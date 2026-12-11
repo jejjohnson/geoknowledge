@@ -54,6 +54,10 @@ jobs:
         with:
           pixi-version: latest
           cache: true
+      - name: Validate the knowledge base
+        run: pixi run kb-validate
+      - name: The strategy pages are current
+        run: pixi run kb-render && git diff --exit-code -- pages
       - name: Run tests
         run: pixi run test
       - name: Upload coverage report
