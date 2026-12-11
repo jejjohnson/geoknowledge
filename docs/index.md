@@ -1,24 +1,15 @@
-# My Research Project
+---
+title: GeoKnowledge
+label: geoknowledge-home
+---
 
-Welcome to the documentation for My Research Project.
+GeoKnowledge holds what the [GeoStack](xref:geostack#why) teaches and what it knows, apart from the libraries that implement it.
+The libraries live in [jejjohnson/geostack](https://github.com/jejjohnson/geostack) and its submodules; this site holds the three things built on top of them.
 
-## Overview
+- **The lenses** ([](#lens-five-lenses)) are five ways of looking at a geoscience problem (data levels, numerical methods, mathematical modelling, scientific ML and data engineering), each with the background pages that develop it.
+- **The courses** ([](#course-hub)) turn the lenses into a curriculum, from the maths and geospatial foundations to databases, orchestration and geo apps, with a card per chapter and, for the chapters built so far, a prose page with a build that runs.
+- **The knowledge base** ([](#knowledge-base-hub)) is a grammar of geoscience problems: a problem is a sentence, parsed into clauses, and a method is chosen for each clause from a small typed vocabulary. Its entries live in `kb/` and the `geokb` package checks, selects and renders them.
 
-This project template demonstrates best practices for reproducible scientific
-research using Python. It integrates modern tools for experiment tracking,
-configuration management, and documentation.
+The applications (methane, ocean surface, land extremes) and their campaigns are here too, because the courses and the knowledge base draw their running examples from them.
 
-## Features
-
-- **Pixi** environment management with conda-forge packages
-- **DVC** for data versioning and pipeline management
-- **Hydra** + **hydra-zen** for configuration management
-- **MyST** for scientific documentation
-- **JupyterLab** and **Marimo** notebook environments
-- **Agent-ready**: `AGENTS.md` and `CODE_REVIEW.md` for coding agents, and a
-  [capability index](api/capabilities.md) of the package
-
-## Getting Started
-
-See the [Getting Started tutorial](tutorials/getting_started.md) to set up
-your environment and run your first experiment.
+Links to the stack's own design pages and reports go to the GeoStack site.

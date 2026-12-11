@@ -1,66 +1,16 @@
 # API Reference
 
-<!-- template-example: the modules, signatures and summaries below are the example package's; rewrite them from your own package after adopting the template. -->
+The `geokb` package is a command line over the knowledge base in `kb/`; its modules live under `geokb._src` and export nothing public yet, so the [capability index](capabilities.md) is short.
+Each command runs as `python -m geokb <command>`, or through the pixi task named beside it.
 
-The public API of the `myproject` package, by module. The
-[capability index](capabilities.md) lists the same names with the first
-sentence of each docstring and is regenerated from the code
-(`pixi run capabilities`); this page adds the signatures. The docstrings in
-`src/myproject/` are the full reference.
+| Command | pixi task | What it does |
+| --- | --- | --- |
+| `validate` | `kb-validate` | Checks references, layers, applications, bindings and the joins of every stored parse; exits non-zero on any problem |
+| `select` | `kb-select` | One verdict per strategy per clause, then the joint plans |
+| `render` | `kb-render` | Writes one Markdown page per strategy under `pages/strategies/` |
+| `lexicon` | `kb-lexicon` | Writes the Lexicon, one HTML page of the four books and their progress, to `docs/design/pages/lexicon.html` (not committed; the docs build writes it) |
+| `reuse` | `kb-reuse` | For each sentence, how much of what it reaches was already general |
+| `fragment <strategy>…` | | Writes a MyST block of each strategy under `docs/courses/shared/kb/`, for a course page to include |
+| `evidence [--geobench <checkout>]` | | Copies the GeoBench metrics files into `evidence/geobench/` with the commit they came from, then checks every evidence pointer against the copies |
 
-## `myproject.data.loading`
-
-Placeholder data loading functions.
-
-```python
-load_raw_data(data_dir: str | Path) -> dict
-```
-
-Load raw data from `data_dir`. Returns `{"data": ..., "labels": ...}`;
-raises `FileNotFoundError` if the directory does not exist.
-
-```python
-load_processed_data(data_dir: str | Path) -> dict
-```
-
-Load processed data from `data_dir`. Returns the splits
-`{"train": ..., "val": ..., "test": ...}`; raises `FileNotFoundError` if the
-directory does not exist.
-
-## `myproject.models.baseline`
-
-```python
-class BaselineModel(hidden_size: int = 64, num_layers: int = 2)
-```
-
-A simple baseline model; `forward(x)` runs the forward pass. Configured by
-`configs/model/baseline.yaml` (`model=baseline`, the default).
-
-## `myproject.models.transformer`
-
-```python
-class TransformerModel(d_model: int = 256, nhead: int = 8, num_layers: int = 6)
-```
-
-A placeholder Transformer encoder; `forward(x)` runs the forward pass.
-Configured by `configs/model/transformer.yaml` (`model=transformer`).
-
-## `myproject.trainers.trainer`
-
-```python
-class Trainer(model: Any, lr: float = 1e-3, epochs: int = 10)
-```
-
-Runs experiments. `Trainer.train(train_data, val_data=None) -> dict` returns
-the per-epoch history `{"train_loss": [...], "val_loss": [...]}`
-(`val_loss` is empty without validation data).
-
-## `myproject.utils.reproducibility`
-
-```python
-seed_everything(seed: int = 42) -> None
-```
-
-Seeds Python's `random`, NumPy and, when it is installed, PyTorch (with
-deterministic cuDNN). Entry points call it once, with the seed from the
-config.
+The design of the knowledge base is [](#design-knowledge-base), and its hundred and thirty sentences are worked in [the sentences page](../design/knowledge_base_sentences.md).

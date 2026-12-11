@@ -6,13 +6,12 @@ applyTo: "**"
 
 When performing code review, use `/CODE_REVIEW.md` as the source of truth for:
 
-- The review checklist (reuse and where code lives, configs, the DVC pipeline, reproducibility and data hygiene, notebooks / docs / citation, tests, Python / dependencies / security)
-- The research-specific checks (settings from the config, one seed, no leakage from the test split, complete DVC stages)
+- The review checklist (reuse and where things live, the knowledge base, pages and built chapters, tests, Python / dependencies / security)
 - Output format and priority levels
 - Suggestion type emojis and review tone
 
 Key principles:
-- Read "Boundaries", "Reuse before you write" and "The contracts" in `/AGENTS.md` first; the review procedure is `.claude/skills/myproject-review/SKILL.md`, with the checklists in `.claude/agents/reuse-reviewer.md` and `.claude/agents/reproducibility-reviewer.md`.
+- Read "Boundaries", "Reuse before you write" and "The contracts" in `/AGENTS.md` first; the review procedure is `.claude/skills/geoknowledge-review/SKILL.md`, with the checklist in `.claude/agents/reuse-reviewer.md`.
 - Sacrifice *cleverness* for *clarity*. Sacrifice *brevity* for *explicitness*.
 - Don't worry about formatting — CI (ruff format, pre-commit) handles that automatically.
 - Be **constructive** and **specific**. Acknowledge good patterns with 👍.
@@ -22,7 +21,7 @@ Key principles:
 
 ## Review guidelines
 
-Every reviewer reads this section: the geostack plugin's `review` skill and its seven reviewers, this repository's own reviewers in `.claude/agents/`, Codex, and GitHub Copilot, which gets a copy in `.github/instructions/code-review.instructions.md` (`pixi run review-guidelines` writes it; a test fails when it is stale). When a review misses something that a later review or a person catches, add it here with the PR linked.
+Every reviewer reads this section: the geostack plugin's `review` skill and its seven reviewers, this repository's own reviewer in `.claude/agents/`, Codex, and GitHub Copilot, which gets a copy in `.github/instructions/code-review.instructions.md` (`pixi run review-guidelines` writes it; a test fails when it is stale). When a review misses something that a later review or a person catches, add it here with the PR linked.
 
 ### Stack-wide checks
 
@@ -36,31 +35,26 @@ The same in every repository of the stack; the plugin's reviewers hold the full 
 - Style: names, typing, module layout, errors and JAX idioms match the neighbouring code; nothing a linter already reports.
 - API and boundaries: a removed or renamed public name is marked breaking; imports point down the stack; every import is declared.
 
-### Research checks
+### Knowledge-base and docs checks
 
-The same in every project made from the research template; `.claude/agents/reproducibility-reviewer.md` holds the full checklist.
-
-- Settings: every value a script uses comes from `cfg`, with its default in `configs/`; no literal hyperparameter in Python.
-- Seeds and splits: randomness comes from a seed the caller passes; splits are made once, before any fitting, and nothing fitted sees the test split.
-- Pipeline: a changed stage lists in `dvc.yaml` every script, module, config key and input it reads and every path it writes.
-- Results: a number or figure in the docs or the PR body comes from a pipeline output or a notebook that reads one, and the PR says which.
-
-<!-- template-example: one bullet under each heading below shows the form; replace them with this project's own. -->
+- Entries: a new entry sits in the right layer and application, every reference resolves, and a new strategy has an implementation link or a recorded search; `pixi run kb-validate` passes.
+- Generated files: `pages/strategies/`, `docs/courses/shared/kb/` and `docs/api/capabilities.md` were regenerated, not edited.
+- Evidence: a number attributed to the bench comes from a copy in `evidence/geobench/` and names its commit.
+- Built chapters: every number on the page comes from the chapter's build, the data is said to be illustrative, and the figure is drawn by its `make_svgs.py` in light and dark.
+- Links: a link into GeoStack is `xref:geostack#label`; no GeoStack page is copied here.
 
 ### Commands a reviewer may run
 
-- `pixi run check` runs lint, format, types and the tests; a single file runs with `pixi run pytest tests/test_<module>.py -o addopts=`, and `pixi run dvc status` shows which stages a change leaves stale.
-
-### Conventions no linter sees
-
-- Every `configs/model/*.yaml` names its class in `_target_` and lists that class's constructor arguments, because `train.py` builds the model with `hydra.utils.instantiate` (`tests/test_configs.py`).
+- `pixi run check` runs lint, format, types and the tests; `pixi run kb-validate` checks the entries; a single test file runs with `pixi run pytest tests/test_<name>.py -o addopts=`.
 
 ### Known traps
 
-- A DVC stage whose output directory holds a git-tracked file (a `.gitkeep`) cannot be reproduced; the stage's script creates the directory instead.
+- The strategy pages and the course fragments are generated: a hand edit passes review and fails CI (`kb-render` then `git diff`) or `tests/test_render.py`.
+- The Lexicon page is written by the docs build and is not committed; a page that links to it builds only after `pixi run kb-lexicon`.
 
 ### Do not flag
 
-- Lint in `notebooks/` and `marimo_notebooks/`: ruff skips them on purpose, and CI only checks that the jupytext notebooks parse.
+- Lint in `notebooks/` and `marimo_notebooks/`: ruff skips them on purpose.
+- The aligned shape comments in the docs' Python sketches: `ruff format` skips Markdown on purpose (code-sketch).
 
 <!-- review-guidelines:end -->

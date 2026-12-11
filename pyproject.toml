@@ -1,10 +1,12 @@
 [project]
-name = "my-research-project"
-version = "0.2.0"
-description = "A scientific research project template"
+name = "geoknowledge"
+version = "0.1.0"
+description = "The GeoStack knowledge base, its lenses and its courses: a grammar of geoscience problems and the tools that check it"
 requires-python = ">=3.12"
 dependencies = [
-    "numpy>=1.26",
+    "cyclopts>=3",
+    "loguru>=0.7",
+    "pyyaml>=6",
 ]
 
 [build-system]
@@ -12,12 +14,17 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/myproject"]
+packages = ["src/geokb"]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 88
 exclude = ["notebooks/", "marimo_notebooks/"]
+
+[tool.ruff.format]
+# The Python sketches in the docs keep their aligned shape comments (code-sketch),
+# which the formatter would collapse.
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
@@ -29,6 +36,10 @@ allowed-confusables = ["−", "×", "∗", "∣", "α", "γ", "ι", "ν", "ο", 
 [tool.ruff.lint.per-file-ignores]
 "notebooks/**/*.py" = ["E501", "I001", "B018"]
 "marimo_notebooks/**/*.py" = ["E501", "I001", "B018"]
+# The knowledge base's tools and tests write the symbols of the maths (σ, ×, −, ′)
+# in strings, comments and docstrings.
+"src/geokb/**/*.py" = ["RUF001", "RUF002", "RUF003"]
+"tests/**/*.py" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
@@ -47,13 +58,13 @@ unresolved-attribute = "ignore"
 unresolved-import = "ignore"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "--cov=src/myproject --cov-report=term-missing --cov-report=xml:coverage.xml"
+testpaths = ["tests", "src/geokb"]
+addopts = "--doctest-modules --cov=src/geokb --cov-report=term-missing --cov-report=xml:coverage.xml"
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 xfail_strict = true
 
 [tool.coverage.run]
-source = ["src/myproject"]
+source = ["src/geokb"]
 omit = ["tests/*"]
 
 [tool.coverage.report]
@@ -72,20 +83,19 @@ channels = ["conda-forge"]
 platforms = ["linux-64", "osx-arm64"]
 
 [tool.pixi.dependencies]
-# Hydra 1.3 does not run on Python 3.14 (argparse rejects its help strings).
-python = ">=3.12,<3.14"
+python = ">=3.12"
 numpy = "*"
 scipy = "*"
 xarray = "*"
 netcdf4 = "*"
 matplotlib = "*"
 dvc = ">=3"
-hydra-core = ">=1.3"
+pyyaml = ">=6"
+cyclopts = ">=3"
+loguru = ">=0.7"
 
 [tool.pixi.pypi-dependencies]
-my-research-project = { path = ".", editable = true }
-hydra-zen = ">=0.13"
-omegaconf = ">=2.3"
+geoknowledge = { path = ".", editable = true }
 
 [tool.pixi.feature.dev.dependencies]
 pytest = ">=8"
@@ -157,12 +167,13 @@ capabilities = { cmd = "python scripts/capabilities.py", description = "Regenera
 review-guidelines = { cmd = "python scripts/review_guidelines.py", description = "Copy AGENTS.md's Review guidelines into Copilot's review instructions" }
 notebooks-to-ipynb = { cmd = "python scripts/convert_notebooks.py --verbose", description = "Convert notebooks/*.py to .ipynb (local only, never committed)" }
 
-# --- Experiments --------------------------------------------------------------
+# --- The knowledge base ---------------------------------------------------------
 
-preprocess = { cmd = "python scripts/preprocess.py", description = "Run the preprocess entry point (Hydra overrides allowed)" }
-train = { cmd = "python scripts/train.py", description = "Train with Hydra configs (e.g. pixi run train model=transformer)" }
-train-zen = { cmd = "python scripts/train_zen.py", description = "Train with the hydra-zen configs" }
-evaluate = { cmd = "python scripts/evaluate.py", description = "Evaluate the trained model" }
+kb-validate = { cmd = "python -m geokb validate", description = "Check references, layers, applications, bindings and the joins of every parse" }
+kb-select = { cmd = "python -m geokb select", description = "One verdict per strategy per clause, then the joint plans" }
+kb-render = { cmd = "python -m geokb render", description = "Write one Markdown page per strategy under pages/strategies/" }
+kb-lexicon = { cmd = "python -m geokb lexicon", description = "Write the Lexicon page (docs/design/pages/lexicon.html)" }
+kb-reuse = { cmd = "python -m geokb reuse", description = "For each sentence, how much of what it reaches was already general" }
 
 # --- GitHub housekeeping ------------------------------------------------------
 

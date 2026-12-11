@@ -1,32 +1,187 @@
+# The GeoKnowledge site: the lenses, the courses and the knowledge base of the
+# GeoStack, moved here from jejjohnson/geostack. Links into GeoStack's own pages
+# are cross-site references (xref:geostack#label), resolved through `references`.
 version: 1
 project:
-  title: My Research Project
+  title: GeoKnowledge
   authors:
-    - name: Jane Doe
-      affiliation: University of Somewhere
+  - name: J. Emmanuel Johnson
+  github: https://github.com/jejjohnson/geoknowledge
   bibliography:
-    - references.bib
-  # Maths macros from the eman-style-math standard ("Maths notation" in
-  # AGENTS.md). Regenerate with its scripts/emit_macros.py myst.
+  - references.bib
   math:
-    '\vect': '\mathbf{#1}'
-    '\mat': '\mathbf{#1}'
-    '\gvect': '\boldsymbol{#1}'
-    '\gmat': '\boldsymbol{#1}'
-    '\op': '\mathrm{#1}'
+    \vect: \mathbf{#1}
+    \mat: \mathbf{#1}
+    \gvect: \boldsymbol{#1}
+    \gmat: \boldsymbol{#1}
+    \op: \mathrm{#1}
+    \rIn: \textcolor{##1d6bb5}{#1}
+    \rExt: \textcolor{##7a4cc2}{#1}
+    \rPar: \textcolor{##a85d00}{#1}
+    \rCon: \textcolor{##5b6672}{#1}
+    \rSta: \textcolor{##0a7a6e}{#1}
+    \rEst: \textcolor{##b02e74}{#1}
+    \rOut: \textcolor{##2b7a30}{#1}
+  references:
+    geostack: https://jejjohnson.github.io/geostack/
   toc:
-    - file: docs/index
-    - title: Notes
+  - file: docs/index.md
+  - title: Lenses
+    children:
+    - file: docs/lenses/five_lenses.md
+    - file: docs/lenses/data_levels.md
       children:
-        - file: docs/notes/background
-        - file: docs/notes/methods
-    - title: Tutorials
+      - file: docs/background/processing_levels.md
+    - file: docs/lenses/numerical_methods.md
       children:
-        - file: docs/tutorials/getting_started
-    - title: API Reference
+      - file: docs/background/jacobian_products.md
+      - file: docs/background/quadratic_forms.md
+    - file: docs/lenses/mathematical_modelling.md
       children:
-        - file: docs/api/reference
-        - file: docs/api/capabilities
+      - file: docs/background/modeling_cycle.md
+        children:
+        - file: docs/background/cycle_retrieval.md
+        - file: docs/background/cycle_quantification.md
+        - file: docs/background/cycle_persistency.md
+      - file: docs/background/navier_stokes.md
+    - file: docs/lenses/scientific_ml.md
+      children:
+      - file: docs/background/ak_kissgp.md
+      - file: docs/background/kernels_attention.md
+      - file: docs/background/drr.md
+      - file: docs/background/manifold_learning.md
+    - file: docs/lenses/data_engineering.md
+      children:
+      - title: Code organisation
+        children:
+        - file: docs/background/kinds_and_roles.md
+        - file: docs/background/role_ladder.md
+          children:
+          - file: docs/background/role_ladder_trace_gas.md
+          - file: docs/background/role_ladder_ocean.md
+        - file: docs/background/execution_roles.md
+      - title: Carriers
+        children:
+        - file: docs/background/carrier_arrays.md
+        - file: docs/background/carrier_trees.md
+      - title: Storage
+        children:
+        - file: docs/background/object_storage.md
+        - file: docs/background/storage_formats.md
+        - file: docs/background/databases_catalogs.md
+        - file: docs/background/versions_identity.md
+      - title: Compute
+        children:
+        - file: docs/background/geo_pipeline.md
+        - file: docs/background/parallelism.md
+        - file: docs/background/backends_apis.md
+  - title: Courses
+    children:
+    - file: docs/courses/course_hub.md
+    - title: Foundations
+      children:
+      - file: docs/courses/course_maths.md
+      - file: docs/courses/course_geospatial.md
+    - title: Theory
+      children:
+      - file: docs/courses/course_operators.md
+        children:
+        - file: docs/courses/course_operators_ch0.md
+        - file: docs/courses/course_operators_ch1.md
+        - file: docs/courses/course_operators_ch2.md
+      - file: docs/courses/course_numerical_methods.md
+      - file: docs/courses/course_modelling.md
+      - file: docs/courses/course_scientific_ml.md
+    - title: Computing
+      children:
+      - file: docs/courses/course_data_structures.md
+      - file: docs/courses/course_algorithms.md
+      - file: docs/courses/course_databases.md
+        children:
+        - file: docs/courses/course_databases_ch0.md
+        - file: docs/courses/course_databases_ch1.md
+        - file: docs/courses/course_databases_ch2.md
+        - file: docs/courses/course_databases_ch3.md
+        - file: docs/courses/course_databases_ch4.md
+        - file: docs/courses/course_databases_ch5.md
+        - file: docs/courses/course_databases_ch6.md
+        - file: docs/courses/course_databases_ch7.md
+        - file: docs/courses/course_databases_ch8.md
+        - file: docs/courses/course_databases_ch9.md
+        - file: docs/courses/course_databases_ch11.md
+        - file: docs/courses/course_databases_ch12.md
+        - file: docs/courses/course_databases_ch13.md
+        - file: docs/courses/course_databases_ch14.md
+        - file: docs/courses/course_databases_ch15.md
+        - file: docs/courses/course_databases_ch17.md
+        - file: docs/courses/course_databases_ch18.md
+        - file: docs/courses/course_databases_ch19.md
+        - file: docs/courses/course_databases_ch20.md
+        - file: docs/courses/course_databases_ch21.md
+        - file: docs/courses/course_databases_ch22.md
+        - file: docs/courses/course_databases_ch23.md
+      - file: docs/courses/course_orchestration.md
+        children:
+        - file: docs/courses/course_orchestration_ch13.md
+        - file: docs/courses/course_orchestration_ch15.md
+        - file: docs/courses/course_orchestration_ch16.md
+        - file: docs/courses/course_orchestration_ch17.md
+        - file: docs/courses/course_orchestration_ch19.md
+        - file: docs/courses/course_orchestration_ch21.md
+      - file: docs/courses/course_engineering.md
+    - title: Delivery
+      children:
+      - file: docs/courses/course_visualisation.md
+      - file: docs/courses/course_geo_apps.md
+        children:
+        - file: docs/courses/course_geo_apps_ch9.md
+        - file: docs/courses/course_geo_apps_ch13.md
+    - file: docs/courses/course_capstone_bank.md
+    - file: docs/courses/course_problem_bank.md
+    - file: docs/courses/course_glossary.md
+  - title: Knowledge base
+    children:
+    - file: docs/design/knowledge_base_hub.md
+    - file: docs/design/knowledge_base_lexicon.md
+    - title: Design
+      children:
+      - file: docs/design/knowledge_base.md
+      - file: docs/design/knowledge_base_planning.md
+    - title: Literature
+      children:
+      - file: docs/design/knowledge_base_sentences.md
+  - title: Applications
+    children:
+    - file: docs/applications/application_stack.md
+      children:
+      - file: docs/applications/sources.md
+        children:
+        - file: docs/applications/campaign_methane.md
+        - file: docs/applications/campaign_methane_monitoring.md
+        - file: docs/applications/campaign_methane_training.md
+        - file: docs/applications/methanebench.md
+      - file: docs/applications/ocean_surface.md
+        children:
+        - file: docs/applications/campaign_ocean_surface.md
+      - file: docs/applications/sensor_fusion.md
+      - file: docs/applications/land_extremes.md
+        children:
+        - file: docs/applications/campaign_land_extremes.md
+      - file: docs/applications/calibration.md
+    - file: docs/lenses/geobench.md
+  - title: Design
+    children:
+    - file: docs/design/courses_migration.md
+    - file: docs/design/course_built_chapters.md
+  - title: API Reference
+    children:
+    - file: docs/api/reference.md
+    - file: docs/api/capabilities.md
 site:
   template: book-theme
-  title: My Research Project
+  title: GeoKnowledge
+  options:
+    logo: docs/assets/logo-light.svg
+    logo_dark: docs/assets/logo-dark.svg
+    favicon: docs/assets/icon.svg
+    style: docs/assets/geostack.css

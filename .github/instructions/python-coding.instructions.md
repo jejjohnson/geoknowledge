@@ -23,9 +23,8 @@ The house style is the maintainer's `python-style` skill; `AGENTS.md` ("House st
 
 ## Where code goes
 
-- Reusable logic lives in the package under `src/`, takes plain arguments (never a Hydra `DictConfig`) and has a test; `scripts/` read the config, call the package and write outputs (see "Boundaries" in `/AGENTS.md`).
-- Every setting a run depends on is a key in `configs/`, not a literal.
-- Seed once per run from the config; pass a `numpy.random.Generator` down rather than drawing from global state.
+- Reusable logic lives in the package under `src/geokb/_src/`, takes paths and entries as arguments and has a test or a doctest (see "Boundaries" in `/AGENTS.md`).
+- A chapter's build script or a figure's `make_svgs.py` is a one-off beside its page; code it needs twice belongs in a GeoStack library.
 
 ## Package Preferences
 
@@ -33,12 +32,11 @@ A runtime dependency goes into `[tool.pixi.dependencies]` in `pyproject.toml` (a
 
 | Purpose | Preferred Package |
 |---------|-------------------|
-| Configuration | `hydra-core` / `omegaconf`, `hydra-zen` |
-| Data and pipeline versioning | `dvc` |
+| Knowledge-base entries | `pyyaml` |
 | Labelled arrays, NetCDF | `xarray`, `netcdf4` |
 | Data containers | `dataclasses` (stdlib) or `attrs` |
 | Logging and script output | `loguru` (never stdlib `logging` or progress `print`s) |
-| CLI arguments (non-Hydra scripts) | `cyclopts` (never argparse, click or typer) |
+| CLI arguments | `cyclopts` (never argparse, click or typer) |
 | Path handling | `pathlib` (stdlib) |
 | HTTP | `httpx` |
 | Testing | `pytest` |

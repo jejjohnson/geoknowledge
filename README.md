@@ -1,272 +1,137 @@
-# My Research Project
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img alt="GeoStack" src="docs/assets/logo-light.svg" width="340">
+  </picture>
+</p>
 
-[![CI](https://github.com/your-org/your-repo/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/your-repo/actions/workflows/ci.yml)
-[![Docs](https://github.com/your-org/your-repo/actions/workflows/pages.yml/badge.svg)](https://your-org.github.io/your-repo)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
-[![Pixi](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json)](https://pixi.sh)
-[![DVC](https://img.shields.io/badge/data%20versioned%20with-DVC-945DD6)](https://dvc.org)
+<p align="center">
+  <a href="https://github.com/jejjohnson/geoknowledge/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jejjohnson/geoknowledge/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://jejjohnson.github.io/geoknowledge"><img alt="Docs" src="https://github.com/jejjohnson/geoknowledge/actions/workflows/pages.yml/badge.svg"></a>
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/python-3.12%2B-blue">
+  <a href="https://pixi.sh"><img alt="Pixi" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json"></a>
+  <a href="https://opensource.org/licenses/MIT"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-yellow.svg"></a>
+</p>
 
-> A batteries-included scientific research project template for reproducible experiments.
+<p align="center">
+  <a href="https://jejjohnson.github.io/geoknowledge/"><b>Docs</b></a> ·
+  <a href="docs/lenses/five_lenses.md"><b>Lenses</b></a> ·
+  <a href="docs/courses/course_hub.md"><b>Courses</b></a> ·
+  <a href="docs/design/knowledge_base_hub.md"><b>Knowledge base</b></a> ·
+  <a href="https://github.com/jejjohnson/geostack"><b>GeoStack</b></a>
+</p>
 
-## Features
+**What the GeoStack teaches and what it knows.**
 
-- 🐍 **Python 3.12+** with modern type annotations
-- 📦 **[Pixi](https://pixi.sh)** for reproducible conda-forge environments across platforms
-- 📊 **[DVC](https://dvc.org)** for data versioning and ML pipeline management
-- ⚙️ **[Hydra](https://hydra.cc)** + **[hydra-zen](https://mit-ll-responsible-ai.github.io/hydra-zen/)** for type-safe configuration management
-- 📓 **[JupyterLab](https://jupyterlab.readthedocs.io)** with LSP, Git integration, and MyST rendering
-- 📝 **[Jupytext](https://jupytext.readthedocs.io)** — notebooks stored as diff-friendly `.py` files, convert to `.ipynb` on demand
-- 🌊 **[Marimo](https://marimo.io)** reactive notebook environment
-- 📚 **[MyST-MD](https://mystmd.org)** for publication-quality documentation
-- 🔍 **[Ruff](https://docs.astral.sh/ruff/)** for fast linting and formatting
-- 🔒 **Pre-commit hooks** for code quality enforcement
-- 🚀 **16 GitHub Actions workflows** for CI/CD, reproducibility, and automation
-- 🖥️ **Cross-platform** support (Linux x86-64, macOS ARM64)
-- 📝 **[CITATION.cff](https://citation-file-format.github.io/)** for academic citations
-- 🔬 **Hydra multirun** sweeps for hyperparameter optimization
-- 🤖 **Agent-ready**: [`AGENTS.md`](AGENTS.md) holds the rules every coding agent follows (with the example-specific passages marked for rewriting), [`CODE_REVIEW.md`](CODE_REVIEW.md) the review checklist, [`docs/api/capabilities.md`](docs/api/capabilities.md) indexes every public name in the package (`pixi run capabilities`), and `.claude/` holds step-by-step skills (adopt the template, add an experiment / dataset / model / notebook, reproduce and write up results) and two read-only reviewers
-- ✍️ **House style**: the agent files follow the maintainer's personal skills in [jejagents](https://github.com/jejjohnson/jejagents) (`python-style`, `eman-style-math`, `code-sketch`, `eman-prose-tech`, `report`, `gh-issue`); "House style" and "Personal skills" in `AGENTS.md` carry their essentials, so an agent without them installed follows the same rules
+The [GeoStack](https://github.com/jejjohnson/geostack) is a JAX-native research stack for geophysical modelling, inference and data assimilation, in twenty-two libraries.
+This repository holds what sits on top of the libraries rather than inside them:
 
-## Project Structure
+- **The lenses**: five ways of looking at a geoscience problem (data levels, numerical methods, mathematical modelling, scientific ML, data engineering), each with the background pages that develop it.
+- **The courses**: a curriculum from the maths and geospatial foundations to databases, orchestration and geo apps, with a card per chapter and, for the chapters built so far, a prose page with a build that runs.
+- **The applications**: methane, the ocean surface and land extremes, with their campaigns, which give the courses and the knowledge base their running examples.
+- **The knowledge base**: a grammar of geoscience problems. A problem is a sentence: it is parsed into clauses, and a method is chosen for each clause from a small typed vocabulary. The entries are YAML in `kb/`, and the `geokb` package checks, selects and renders them.
 
+It all moved here from the geostack repository on 12 December 2026; the libraries, their designs and the reports stay there, and the two sites link to each other.
+
+## The knowledge base
+
+The design is [docs/design/knowledge_base.md](docs/design/knowledge_base.md), and the hundred and thirty sentences are worked in full in [docs/design/knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md).
+The tools in `src/geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
+
+```text
+kb/                          the knowledge base itself, as YAML entries
+  core/                      closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
+  general/                   words any scientific computing uses: nouns, strategies, principles
+  domain/geoscience/         nouns that several applications share
+    methane/                 one application: its nouns, strategies, clauses and sentences
+    ocean/                   another
+    extremes/                a third
+    catalogue/               a fourth: questions asked of the table that describes the data
+  platforms/                 where a sentence runs: memory, speed, languages
+  implementation/            where GeoStack implements each strategy, by file, name and line
+evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
+pages/strategies/            one page per strategy, written from the entries
+src/geokb/                   tools: load, validate, select, render, browse, reuse, evidence
+tests/                       the hundred and thirty sentences: entries, joins, selection, reuse
+docs/                        the site: lenses, courses, applications, the knowledge base's design
 ```
-research_template/
-├── .github/workflows/    # 16 GitHub Actions workflows
-├── .devcontainer/        # VS Code / Codespaces dev container
-├── configs/              # Hydra configuration hierarchy
-│   ├── train.yaml        # Main config with defaults
-│   ├── model/            # Model configs (baseline, transformer)
-│   └── data/             # Data configs (small, full)
-├── data/                 # Data directories (DVC-managed)
-│   ├── raw/
-│   ├── processed/
-│   └── external/
-├── docs/                 # MyST documentation
-├── marimo_notebooks/     # Marimo reactive notebooks
-├── notebooks/            # Jupyter notebooks
-├── results/              # Experiment results (DVC-managed)
-├── scripts/              # Entry point scripts
-├── src/myproject/        # Source package
-│   ├── data/             # Data loading utilities
-│   ├── models/           # Model implementations
-│   ├── trainers/         # Training loops
-│   └── utils/            # Utility functions
-└── tests/                # Test suite
-```
 
-## Quick Start
+An application may build on the core, the general layer and the field's shared nouns, and never on another application.
+The validator enforces this, so what two applications have in common has to sit in the general layer.
 
-### Prerequisites
-
-Install [Pixi](https://pixi.sh):
+## Running it
 
 ```bash
-curl -fsSL https://pixi.sh/install.sh | bash
-```
-
-### Installation
-
-```bash
-git clone https://github.com/your-org/your-repo
-cd your-repo
 pixi install
+pixi run kb-validate          # references, layers, applications, bindings, and the joins of every parse
+pixi run kb-select            # one verdict per strategy per clause, then the joint plans
+pixi run kb-render            # one Markdown page per strategy, under pages/strategies/
+pixi run kb-lexicon           # the Lexicon: one HTML page of the four books and their progress
+pixi run kb-reuse             # for each sentence, how much of what it reaches was already general
+pixi run python -m geokb fragment matched_filter   # a MyST block of one strategy, for a course page to include
+pixi run test                 # the suite, with doctests
+pixi run -e docs docs-build   # the site, into _build/html
 ```
 
-### Run an Experiment
+## Status
+
+A hundred and thirty sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, sixteen from the chapters of the operators course, seventeen from the numerical methods and scientific ML courses, twelve that close gaps those batches left, eighteen that put methane's methods to work in the other applications, twenty-seven that use the last of the courses' seeds, and one whose choice the bytes it keeps decide. A sentence can be asked on more than one platform.
+
+| Sentence | Application | What it exercises |
+| --- | --- | --- |
+| Estimate the methane flux of a point source from one hyperspectral scene, given the wind | methane | four clauses in a chain, named methods, measured against declared error |
+| Decide whether one scene holds a methane plume, with at most one false alarm in a hundred empty scenes | methane | a yes-or-no answer scored as a rate over many scenes |
+| Map the column-averaged methane over a basin from the soundings of several overpasses, with a calibrated error in every cell | methane | reuse: every method it needs came from the sea level sentence |
+| Map the sea level anomaly from the along-track altimetry of several satellites, with a calibrated error in every cell | ocean | two readings that compete, a "for each", calibration |
+| Find every heatwave in 40 years of daily temperature on a grid: when it started, how long it lasted, how far it reached, how hot it got | extremes | time in the nouns, groups the data defines, an answer that is a table |
+| Say how often a given temperature is reached, at the start of a 40-year record and now, with an interval | extremes | two readings, four fitting methods for one clause, three ruled out by what the sentence declares |
+| Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported | methane | records in place of fields, matching and ordering, a table as columns |
+| Say at which overpass the emission rate of one facility rose above what was usual in the year before | methane | a series with no grid, a method that keeps a running state |
+| Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps of up to several days | ocean | readings that are not evenly spaced, two readings that the gaps decide between |
+| Say how fast the sea has been rising at a tide gauge, and how sure that is, from 30 years of hourly sea level | ocean | a table operation ahead of a fit, an error that the plain fit states wrongly |
+| List the scenes of a catalogue, kept as files, that were taken in one month and whose box meets a box around one site, newest first | catalogue | methods that live at rest, where the cost is what is read |
+| Give the probability of detecting a plume as a function of source rate over wind speed | methane | a yes-or-no outcome fitted on a ratio |
+| Estimate a facility's mean emission rate over a year of overpasses, allowing for plumes the satellite missed | methane | an overpass with no plume as evidence; the curve of the sentence above, given |
+| Group a month of detections into sources and list those not on the watchlist, within a day | methane | clustering, an anti-join, a latency |
+| Estimate the emissions of each cell of a basin from a month of soundings and an inventory, with the averaging kernel | methane | a transport Jacobian, an answer that says how much is the prior |
+| Compute the surface geostrophic currents and their errors from a sea level map, away from the equator | ocean | a sentence that starts from another's answer, a balance that fails at the equator |
+| Find every eddy in a year of daily sea level maps | ocean | the same feature on two days, the heatwave's steps in another application |
+| Fill the cloud gaps of a month of sea surface temperature images, and say how large the error is under the clouds | ocean | gaps that are not random |
+| Say whether ten-day forecasts of the sea level map beat persistence | ocean | the first forecast, a reference that costs nothing |
+| Say how much more likely last summer's hottest day has become than in a climate 1.2 °C cooler | extremes | a climate never observed |
+| Map a flood from two radar scenes, with how sure each cell is | floods | a rare class that a threshold over the whole scene cannot see |
+| Say whether a new detector is right more often than the old one on the same scenes | geoapps | paired evidence |
+| Say how far two labellers agree beyond chance | geoapps | agreement that chance gives |
+| Pick the two hundred scenes whose labels would most improve the detector, within a day of labelling | geoapps | a cost that is a person's time |
+| Storage and requests: masks kept as runs or as packed bits, results looked up or run again | geoapps, floods | bytes kept and requests made, which selection now budgets with latency and human effort; the platform's seconds per request |
+| Twenty-seven operations that use the last seeds: projections, datums, frames, time scales and geodesics; drawing; sorting, searching, selecting and sampling; patches; caches and encodings | all six | mostly nothing to choose: two rivals, flipped by `sorted_input` and `integer_keys`; no seed left |
+| Eighteen operations for floods, extremes, the ocean, the catalogue and geoapps, each answered by a method first written for methane | floods, extremes, ocean, catalogue, geoapps | the other application's declarations: even floats choose the grid, a long record chooses bins |
+| The operators course's chapters 0, 12 and 15 and the last seeds of numerical methods, scientific ML and modelling: condition numbers, a neural operator, a hypergradient, red noise, a rare event, conformal intervals, a budget, dimensionless numbers, a residual test | ocean, methane, extremes | no method of those four courses is a seed any more |
+| Integrate an Argo profile through its spline; follow flooded areas six days apart | ocean, floods | the second uses of `integrate` and `track`, which a test now asks of every general verb |
+| Seventeen operations from the numerical methods and scientific ML courses: steppers inside and past their limits, a spectral derivative, a spline, a variogram, drifters, verification and a twin, a Kalman update, sensitivity, minibatches, variational inference, blocked validation, a proper score, two decisions | ocean, methane, extremes | a tolerance, a stability or periodicity property, memory, or the answer asked for; seventeen seeds bound and no strategy added |
+| Sixteen operations from the operators course: a dense and a sparse solve, a column integral, convolutions narrow and wide, a conservative tendency, splitting, restriction and prolongation, unit plumes added and inverted, footprints by rows and by emulator, modes of variance and of one frequency | methane, ocean, geoapps | pairs that a kernel's width, a matrix's size, a tolerance or one declared property flips; fourteen seeds bound |
+| Fifteen operations from the courses' chapters: joins on time and on intervals, radius queries, graph walks, a cheapest flow, a sketch, sliding windows, a reduction over files, a rerun order, heights above the geoid | methane, extremes, catalogue, geoapps, ocean | methods the platform's memory or one declared property decides between; eighteen seeds bound |
+
+Not there yet:
+
+- Most costs are illustrative. The bench has run the two flux methods and the two detection tests, each on one scenario at the referee rung; selection shows what it found beside a plan as a caveat and ranks on the declared costs.
+- Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules of geostack hold, and each points at the metrics file the run wrote (`exercised_in`, `evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
+- Only strategies have pages.
+- Sixty-one of the 208 general strategies serve two or more applications, and none is a seed. Thirty-six have only ever served methane, and eleven are reached by no plan, five of them rivals that are judged and never chosen.
+- Nothing computes for most sentences: they are checked for their joins, their dims and their selection, and no code runs them. No bench scenario exists for the thirteen from the applications.
+- Selection budgets time, memory and accuracy only; `latency` and `human_effort` are stated and not compared.
+
+## The bench is elsewhere
+
+The scenarios with known truth that ran these plans, and their runners, are in [geobench](https://github.com/jejjohnson/geobench), where each scenario is a DVC stage that writes a metrics file.
+The entries here point at the runs (`exercised_in`: scenario, rung of realism, evidence file) and hold none of their numbers; nothing here imports the bench.
+Pages, selection's caveats and the Lexicon read the numbers from copies of the metrics files:
 
 ```bash
-# Preprocess data
-pixi run preprocess
-
-# Train with default config
-pixi run train
-
-# Train with parameter overrides
-pixi run train training.lr=0.001 model=transformer
-
-# Evaluate
-pixi run evaluate
+python -m geokb evidence --geobench ../../geobench   # copy the files, check every pointer
+python -m geokb evidence                             # check every pointer against the copies here
 ```
 
-## Environments
+## Working on it
 
-| Environment | Features | Use Case |
-|-------------|----------|----------|
-| `default` | dev | Testing, linting, training |
-| `docs` | docs | Building MyST documentation |
-| `jupyterlab` | dev + jupyterlab | Interactive notebooks |
-| `marimo` | dev + marimo | Reactive notebooks |
-
-```bash
-# Activate specific environment
-pixi run -e jupyterlab lab
-pixi run -e marimo marimo-edit
-pixi run -e docs docs-build
-```
-
-## Configuration Management
-
-This template uses both [Hydra](https://hydra.cc) and [hydra-zen](https://mit-ll-responsible-ai.github.io/hydra-zen/) for configuration management.
-
-### Classic Hydra (YAML-based)
-
-```bash
-# Use default config
-pixi run train
-
-# Override parameters
-pixi run train training.lr=0.001 training.epochs=50
-
-# Use different model config
-pixi run train model=transformer
-
-# Hyperparameter sweep
-pixi run train -m training.lr=0.001,0.01,0.1
-```
-
-### hydra-zen (Python-based, type-safe)
-
-```bash
-pixi run train-zen
-```
-
-hydra-zen eliminates YAML boilerplate by defining configs as Python dataclasses:
-
-```python
-from hydra_zen import builds, make_config, launch
-
-ModelConfig = builds(BaselineModel, hidden_size=64, num_layers=2)
-ExperimentConfig = make_config(model=ModelConfig, seed=42)
-```
-
-## Experiment Tracking
-
-This template uses [DVC](https://dvc.org) for data and experiment tracking.
-
-```bash
-# Add data to DVC
-dvc add data/raw/dataset.csv
-
-# Run the full pipeline
-dvc repro
-
-# Check pipeline status
-dvc status
-
-# View pipeline DAG
-dvc dag
-
-# Compare metrics across experiments
-dvc metrics diff
-```
-
-The DVC pipeline is defined in `dvc.yaml`:
-1. **preprocess**: Processes raw data → `data/processed/`
-2. **train**: Trains model → final losses in `results/metrics/train_metrics.json` (metrics), per-epoch losses in `results/figures/loss_curve.csv` (plot)
-
-## Documentation
-
-Documentation is built with [MyST-MD](https://mystmd.org) using the book theme.
-
-```bash
-# Serve locally with live reload
-pixi run -e docs docs-serve
-
-# Build static HTML
-pixi run -e docs docs-build
-```
-
-Docs are automatically deployed to GitHub Pages on every push to `main`.
-
-## Notebook Environments
-
-Notebooks are stored as [Jupytext](https://jupytext.readthedocs.io) percent-format
-`.py` scripts — not `.ipynb` files. This keeps the repository clean, diff-friendly,
-and free of committed cell outputs. Generated `.ipynb` files are gitignored.
-
-### Converting to .ipynb
-
-```bash
-# Convert all notebooks/ scripts to .ipynb
-pixi run notebooks-to-ipynb
-
-# Convert a single file
-pixi run jupytext --to notebook notebooks/01_eda.py
-
-# Keep .py and .ipynb in sync while editing (paired mode)
-pixi run -e jupyterlab jupytext --set-formats py:percent,ipynb notebooks/01_eda.py
-```
-
-### JupyterLab
-
-Full-featured JupyterLab with LSP, Git integration, MyST rendering, and spell checking:
-
-```bash
-pixi run -e jupyterlab lab
-```
-
-### Marimo
-
-Reactive, reproducible notebooks in pure Python:
-
-```bash
-pixi run -e marimo marimo-edit
-```
-
-Marimo notebooks in `marimo_notebooks/` are also stored as `.py` files,
-making them diff-friendly and importable as regular Python modules.
-
-## CI/CD Workflows
-
-| Workflow | Trigger | Description |
-|----------|---------|-------------|
-| `ci.yml` | push/PR | pytest on ubuntu + macos; on a stack of PRs, only at its bottom and top |
-| `lint.yml` | push/PR | Ruff linting |
-| `typecheck.yml` | push/PR | ty type checking |
-| `pages.yml` | push to main | Build + deploy MyST docs |
-| `dvc-check.yml` | DVC file changes | Validate DVC pipeline |
-| `notebooks.yml` | notebook changes | Validate Jupytext .py notebooks |
-| `reproducibility.yml` | weekly schedule | Full `dvc repro` |
-| `experiment-report.yml` | PR | DVC metrics diff comment |
-| `citation.yml` | CITATION.cff changes | Validate citation file |
-| `pixi-update.yml` | monthly schedule | Update pixi lockfile |
-| `codeql.yml` | push/PR/schedule | Security scanning |
-| `conventional-commits.yml` | PR | Validate PR title |
-| `label-pr.yml` | PR | Auto-label PRs |
-| `pre-commit-autoupdate.yml` | weekly schedule | Update pre-commit hooks |
-| `release-please.yml` | push to main | Open release PRs, tag releases, update `CHANGELOG.md` and versions |
-| `add-to-project.yml` | issue opened | Add the issue to a GitHub Project (off until `PROJECT_NUMBER` is set) |
-
-## Academic
-
-### Citation
-
-If you use this template, please cite it using the metadata in `CITATION.cff`:
-
-```bibtex
-@software{doe2024myresearch,
-  author = {Doe, Jane},
-  title  = {My Research Project},
-  year   = {2024},
-  url    = {https://github.com/your-org/your-repo},
-}
-```
-
-### References
-
-Add BibTeX references to `references.bib`. They are automatically available
-in MyST documentation and Jupyter notebooks with the `jupyterlab-myst` extension.
-
-### Zenodo
-
-Connect your GitHub repository to [Zenodo](https://zenodo.org) for automatic
-DOI assignment on releases.
-
-## Acknowledgments
-
-This template was inspired by:
-- [jejjohnson/pypackage_template](https://github.com/jejjohnson/pypackage_template) — library-focused Python package template
-- [DrivenData Cookiecutter Data Science](https://drivendata.github.io/cookiecutter-data-science/)
-- [Hydra documentation](https://hydra.cc/docs/intro/)
-- [DVC documentation](https://dvc.org/doc)
+The rules for every agent and contributor are in [AGENTS.md](AGENTS.md): the layout, the contracts for the entries, the package and the pages, and the checks to run before a commit.
