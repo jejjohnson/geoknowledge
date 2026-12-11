@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-    <img alt="GeoStack" src="docs/assets/logo-light.svg" width="340">
+    <img alt="GeoKnowledge" src="docs/assets/logo-light.svg" width="420">
   </picture>
 </p>
 
