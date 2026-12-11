@@ -246,7 +246,7 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
 def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
     problems = []
     name = strategy["id"]
-    verb = knowledge_base.get(strategy.get("verb"), {})
+    verb = knowledge_base.get(strategy.get("verb") or "", {})
     if verb.get("part") != "verb":
         problems.append(f"{name}: verb {strategy.get('verb')!r} is not a verb")
     for step in strategy.get("steps", []):
