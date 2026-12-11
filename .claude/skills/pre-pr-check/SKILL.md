@@ -1,6 +1,6 @@
 ---
 name: pre-pr-check
-description: Run the research project's full pre-PR verification — tests, ruff lint and format on the whole repo, ty, the capability index, the DVC pipeline status for changed stages, the docs build, and the lockfiles — the way CI runs them. Use before committing, pushing or opening a pull request, and after any change to the package, configs, dvc.yaml, dependencies, notebooks or docs.
+description: Run geoknowledge's full pre-PR verification — the knowledge-base validator and the generated pages, tests with doctests, ruff lint and format on the whole repo, ty, the capability index, the docs build, and the lockfile — the way CI runs them. Use before committing, pushing or opening a pull request, and after any change to the entries, the package, dependencies or docs.
 ---
 
 # Pre-PR check
@@ -10,12 +10,21 @@ Run from the repo root and fix what fails before committing. Report results hone
 ## Always
 
 ```bash
-pixi run check          # lint (entire repo: tests/, scripts/), format check, ty, the tests with coverage
+pixi run kb-validate    # references, layers, applications, bindings, joins
+pixi run kb-render && git diff --exit-code -- pages   # the strategy pages are current
+pixi run check          # lint (entire repo), format check, ty, the tests with coverage and doctests
 ```
 
-These are the commands CI runs (`ci.yml`, `lint.yml`, `typecheck.yml`), on Ubuntu and macOS for the tests. `pixi run test-fast` skips coverage for quick iterations.
+These are the commands CI runs (`ci.yml`, `lint.yml`, `typecheck.yml`), on Ubuntu and macOS for the tests. `pixi run test-fast` skips coverage for quick iterations; the whole suite takes about three minutes.
 
-A test that needs Hydra starts with `pytest.importorskip(...)`, so it skips in an environment without it; the pixi default environment has Hydra, so it runs there.
+## When an entry a course page includes changed
+
+```bash
+pixi run python -m geokb fragment <strategy>
+pixi run pytest tests/test_render.py -o addopts=
+```
+
+…and commit `docs/courses/shared/kb/<strategy>.md`.
 
 ## When the package's public names changed
 
@@ -26,44 +35,24 @@ pixi run pytest tests/test_capabilities.py -v -o addopts=
 
 …and commit `docs/api/capabilities.md`.
 
-## When configs, scripts or `dvc.yaml` changed
-
-```bash
-pixi run dvc dag                  # the stage graph still parses and is connected
-pixi run dvc status               # which stages are stale
-pixi run dvc repro <stage>        # rerun the stages you changed
-pixi run dvc metrics diff         # what moved, for the PR description
-```
-
-Commit `dvc.lock` (and `cache: false` metrics files) with the change; never commit data or outputs. (The unadopted template ships no `dvc.lock`: it has no data; delete the one a check run writes.) `dvc-check.yml` and `experiment-report.yml` run on the PR; `reproducibility.yml` reruns everything weekly. The `reproduce-results` skill lists the usual failures.
-
 ## When dependencies changed
 
-`pixi lock` and commit `pixi.lock` (a runtime dependency belongs in `[tool.pixi.dependencies]`, and in `[project] dependencies` too when the package imports it).
-
-## When notebooks changed
-
-```bash
-python3 -c "import ast, sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]" notebooks/*.py
-MPLBACKEND=Agg pixi run python notebooks/<file>.py
-pixi run -e marimo marimo check marimo_notebooks/<file>.py
-```
-
-No `.ipynb` and no `__marimo__/` in `git status`; figures the docs use are committed under `docs/images/`.
+`pixi lock` and commit `pixi.lock` (a runtime dependency belongs in `[tool.pixi.dependencies]`, and in `[project] dependencies` too when the package imports it). Where conda-forge's mapping is unreachable, push the branch and let `pixi-lock.yml` commit the lock.
 
 ## When docs, `myst.yml`, `references.bib` or `CITATION.cff` changed
 
 ```bash
-pixi run -e docs docs-build                                   # read the ⛔️ / ⚠️ lines for your pages
-uvx cffconvert --validate -i CITATION.cff   # what citation.yml runs
+pixi run kb-lexicon                                   # the Lexicon page the docs link to
+pixi run -e docs docs-build                           # read the ⛔️ / ⚠️ lines for your pages
+uvx cffconvert --validate -i CITATION.cff             # what citation.yml runs
 ```
 
-If the theme download is blocked, see the `write-up-results` skill.
+Cross-site references (`xref:geostack#label`) resolve against the GeoStack site; a missing label is a warning to fix. If the theme download is blocked, the `build-course-chapter` skill says how to build against a local clone of the theme.
 
 ## Before pushing
 
-- `git status` shows no stray files (`.plans/`, `_build/`, `outputs/`, `multirun/`, `dvc_plots/`, generated `.ipynb`).
+- `git status` shows no stray files (`.plans/`, `_build/`, generated `.ipynb`, `docs/design/pages/lexicon.html`).
 - Conventional Commits title with a lowercase subject; `!` and a `BREAKING CHANGE:` footer for a breaking change.
 - Push only to your feature branch, only when asked.
 - No AI attribution in commits or the PR description (no `Co-Authored-By:` trailer for an AI, no "Generated with …" line) unless the maintainer asks.
-- The PR description is for a human who did not watch the work: why first, a small before/after table (metrics before and after, for an experiment), what stays the same, one or two bullets on testing, one `Closes #N` line per issue.
+- The PR description is for a human who did not watch the work: why first, a small before/after table, what stays the same, one or two bullets on testing, one `Closes #N` line per issue.

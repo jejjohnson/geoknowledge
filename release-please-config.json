@@ -2,12 +2,11 @@
   "packages": {
     ".": {
       "release-type": "python",
-      "package-name": "my-research-project",
+      "package-name": "geoknowledge",
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "extra-files": [
         "pyproject.toml",
-        "src/myproject/__init__.py",
         {
           "type": "yaml",
           "path": "CITATION.cff",

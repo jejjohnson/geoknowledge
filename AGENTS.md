@@ -4,223 +4,147 @@ Standing instructions for **every** coding agent working in this repository (Cla
 
 The house style (Python, maths notation, prose, pseudocode, reports) comes from the maintainer's personal skills in [jejagents](https://github.com/jejjohnson/jejagents); "House style" and "Personal skills" below say which skill covers what and carry the essentials, so an agent without those skills installed can still follow them. Where a skill and this file disagree, this file wins.
 
-> **Template note.** This repository is a GitHub template for research projects. Passages that describe the bundled example (the `myproject` package, its configs, its DVC stages, its notebooks) start with an HTML comment `<!-- template-example: … -->`; after adopting the template, rewrite each of them from your own code (the `adopt-template` skill walks through the whole adoption). List them with `grep -rnE '(<!--|#) template-example:' --exclude-dir=.git --exclude-dir=.venv --exclude-dir=.pixi .`. Everything without the marker is a rule for every project made from the template.
-
 ## What this repo is
 
-<!-- template-example: describes the example project; rewrite from your code. -->
-
-A reproducible research project: an installable Python package holds the reusable code, thin scripts run it, Hydra configs hold every setting, a DVC pipeline ties data, code, configs and results together, notebooks explore and report, and MyST docs write it up. Experiments, notebooks and the docs are built on the package, so **the package is the project's library of primitives**: a loader, a model or a training step written once there is reused everywhere, and anything a script or a notebook needs twice moves into it.
+GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) teaches and what it knows, apart from the libraries that implement it: the five **lenses** and their background pages, the **courses** (a card per chapter, and a prose page with a build that runs for each chapter built so far), the **applications** and campaigns that give the courses their running examples, and the **knowledge base**, a grammar of geoscience problems whose entries are YAML and whose tool is the `geokb` package. All of it moved here from `jejjohnson/geostack` on 12 December 2026 (geostack commit `b5ee97e`); the libraries, their designs and the reports stayed there.
 
 | Path | Owns |
 |---|---|
-| `src/myproject/data/loading.py` | `load_raw_data(data_dir)`, `load_processed_data(data_dir)` (placeholders: return dicts, raise `FileNotFoundError` for a missing directory) |
-| `src/myproject/models/baseline.py` | `BaselineModel(hidden_size, num_layers)` with `forward(x)` |
-| `src/myproject/models/transformer.py` | `TransformerModel(d_model, nhead, num_layers)` with `forward(x)` (a placeholder) |
-| `src/myproject/trainers/trainer.py` | `Trainer(model, lr, epochs).train(train_data, val_data=None)` → `{"train_loss": [...], "val_loss": [...]}` |
-| `src/myproject/utils/reproducibility.py` | `seed_everything(seed)`: seeds `random`, NumPy and, when installed, PyTorch (deterministic cuDNN) |
-| `scripts/` | Entry points: `preprocess.py`, `train.py` (`@hydra.main` over `configs/train.yaml`), `train_zen.py` (the same models and settings with hydra-zen configs; prints the history, writes no pipeline outputs), `evaluate.py`, `convert_notebooks.py` (jupytext → `.ipynb`), `capabilities.py` (the capability index) |
-| `configs/` | Hydra configs: `train.yaml` (defaults `model: baseline`, `data: small`; `training.*`, `logging.*`), `model/{baseline,transformer}.yaml` (each names its class in `_target_`), `data/{small,full}.yaml` |
-| `dvc.yaml` | The pipeline: `preprocess` (`data/raw` → `data/processed`) → `train` (final losses → metrics `results/metrics/train_metrics.json`; per-epoch losses → plot `results/figures/loss_curve.csv`) |
-| `data/{raw,processed,external}/`, `results/{metrics,figures,tables}/` | DVC-managed data and outputs: gitignored except the `.gitkeep` files, `.dvc` pointers and the `cache: false` metrics JSON; `data/processed/` is the `preprocess` stage's output and is created by it |
-| `notebooks/` | Jupytext percent-format `.py` notebooks (`01_eda.py`, `02_results.py`) |
-| `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
-| `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability index) and its bibliography |
-| `CITATION.cff` | How to cite the project |
-
-`scripts/evaluate.py` writes `results/metrics/eval_metrics.json` but is not a DVC stage yet; `configs/data/*.yaml` and `training.batch_size` / `val_interval` are not read by any script yet.
+| `kb/` | The knowledge base itself, as YAML entries: `core/` (closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives), `general/` (nouns, strategies and principles any scientific computing uses), `domain/geoscience/` (shared nouns, then one folder per application: methane, ocean, extremes, catalogue), `platforms/`, `implementation/` (where GeoStack implements each strategy, by file, name and line) |
+| `src/geokb/` | The tool, `python -m geokb <command>`: `validate`, `select`, `render`, `lexicon`, `reuse`, `fragment`, `evidence`; the logic lives in `src/geokb/_src/` (`entries`, `validate`, `selection`, `render`, `browse`, `reuse`, `evidence`, `costs`, `errors`) and nothing is exported yet |
+| `evidence/geobench/` | Copies of the GeoBench metrics files, each with the geobench commit it came from (`python -m geokb evidence --geobench <checkout>`) |
+| `pages/strategies/` | One Markdown page per strategy, generated by `python -m geokb render` and checked in CI |
+| `tests/` | The hundred and thirty sentences: entries, joins, selection, reuse, rendering, evidence; plus `test_capabilities.py` and `test_review_guidelines.py` from the template |
+| `docs/lenses/`, `docs/background/` | The five lenses and the background pages under them |
+| `docs/courses/` | The course hub, one page per course (a card per chapter), the built chapters (`course_<course>_ch<N>.md`), the glossary and the problem banks; `shared/kb/` holds the knowledge-base fragments some chapters include |
+| `docs/applications/` | The application stack, the applications and their campaigns, and GeoBench (`docs/lenses/geobench.md`) |
+| `docs/design/` | The knowledge base's design, hub, Lexicon, planning and sentences, and the courses' design (`courses_migration.md`, `course_built_chapters.md`) |
+| `docs/templates/built-chapter.md` | The template every built chapter starts from |
+| `docs/images/<page>/` | Each page's figures, with the `make_svgs.py` that draws them in light and dark |
+| `notebooks/background/`, `notebooks/courses/` | Jupytext notebooks that compute the numbers and draw the figures of the background pages (into `docs/images/background_<name>/`) and of the operators course's chapters; `notebooks/geomodels/synthetic_ch4.py` is the synthetic spectrum the operators notebooks share with geostack's radtrax notebooks. They import GeoStack libraries, so they run in geostack's pixi environments, from this repository's root: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py`, or `-e geomodels` for the course notebooks |
+| `docs/assets/` | The site's stylesheet (`geostack.css`, the colour tokens and the `gs-` figure kit) and logos |
+| `myst.yml`, `references.bib` | The site: toc, maths macros, bibliography, and `references` to the GeoStack site |
+| `scripts/` | `capabilities.py` (the capability index), `review_guidelines.py` (Copilot's copy of "Review guidelines"), `convert_notebooks.py` |
 
 ### Boundaries
 
-These hold for every project made from the template:
-
-- **Dependencies point one way: scripts and notebooks → package.** The package never imports a script, Hydra, DVC or a notebook. It takes plain arguments (numbers, paths, arrays), not a `DictConfig`, so it can be tested and reused without a config.
-- **Side effects live in scripts.** Reading configs, choosing paths, writing metrics and figures happen in `scripts/`; the package computes. A function that a script and a notebook both need belongs in the package.
-- **Data and results never go into git.** They are DVC outputs or `dvc add` pointers; `.gitignore` keeps `data/*` and `results/*` out.
-- **No GeoML-stack library is a dependency of the template.** A project that builds on one (gaussx, pyrox, xtremax, …) lists it in `UPSTREAM` in `scripts/capabilities.py` so its API joins the capability index.
+- **The package imports nothing from the docs, and the docs import nothing from the package**, except through files the package writes (`pages/strategies/`, `docs/courses/shared/kb/`, the Lexicon page) and files it reads (`docs/courses/` for which chapters teach what). Those paths are arguments with defaults at the repository root.
+- **GeoStack's pages are linked, never copied.** A link into a GeoStack page is a cross-site reference, `[text](xref:geostack#label)`, resolved through `references` in `myst.yml`; a GeoStack page with no label is linked by its URL (`https://jejjohnson.github.io/geostack/<page>`). GeoStack links back the same way (`xref:geoknowledge#label`).
+- **Entries describe code, they do not hold it.** An implementation entry points at a file, a name and a line in a GeoStack library at a fixed commit; the methods live in the libraries, and a change to a method is made there.
+- **An application builds on the core, the general layer and the field's shared nouns, never on another application.** The validator enforces it, so what two applications share belongs in the general layer.
 
 ## What it is built on
 
-Each tool brings a rule. Breaking one runs fine once on your machine and fails on the next run, the next machine or in CI.
-
 | Tool | Used for | The rule it brings |
 |---|---|---|
-| **pixi** (`[tool.pixi.*]` in `pyproject.toml`, `pixi.lock`) | The one environment manager and task runner: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second), the dev tools (pytest, ruff, ty, pre-commit) in the default environment, and extra environments `docs`, `jupyterlab`, `marimo` | Everything runs through `pixi run <task>`, locally and in CI; `pixi task list` shows the tasks. A dependency goes into `[tool.pixi.dependencies]` (or a feature) and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `[project] dependencies`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand, and never run the system Python. |
-| **Hydra** + **OmegaConf** (`configs/`, `scripts/train.py`) | Every setting of a run, composed from config groups and overridden on the command line | No hard-coded hyperparameter, seed, split or path in a script; read it from `cfg`. Outputs the pipeline tracks go to fixed project-root paths (`get_original_cwd()`), not into Hydra's run directory. |
-| **hydra-zen** (`scripts/train_zen.py`) | Configs generated from Python signatures (`builds`, `make_config`, `ZenStore`) | The structured config is built from the class it configures (`builds(TheClass, populate_full_signature=True)`), so the two cannot drift apart. |
-| **DVC** (`dvc.yaml`, `.dvc/`, `.dvcignore`) | Data versioning and the pipeline from raw data to metrics | Every stage declares everything it reads (`deps`, `params`) and everything it writes (`outs`, `metrics`, `plots`); commit `dvc.lock` and `.dvc` pointer files, never the data. |
-| **NumPy** / `random` (optionally PyTorch) | Numerics and random draws | Seed once per run, from the config, with the package's seeding helper (`seed_everything(cfg.training.seed)` in the example); in new code prefer an explicit `np.random.default_rng(seed)` passed down. |
-| **jupytext** / **marimo** | Notebooks as plain `.py` files | No `.ipynb` is committed (`*.ipynb` is gitignored); notebooks import from the package instead of defining reusable code. |
-| **MyST** (`mystmd`, `myst.yml`) | Documentation and the write-up, with citations from `references.bib` | Pages are MyST Markdown listed in the `myst.yml` toc; cite with `[@key]`. |
-| **pytest**, **ruff**, **ty** | Tests, lint and format (line length 88), type checks | See "Before every commit". |
+| **pixi** (`[tool.pixi.*]` in `pyproject.toml`, `pixi.lock`) | The one environment manager and task runner, locally and in CI | Everything runs through `pixi run <task>`; a dependency goes into `[tool.pixi.dependencies]` (and `[project] dependencies` if the package imports it) and the lock is regenerated (`pixi lock`; where conda-forge's mapping is unreachable, push and let `pixi-lock.yml` commit it). Never `pip install` into an environment by hand. |
+| **PyYAML**, **cyclopts**, **loguru** | Loading the entries, the command line, its output | Entries are plain YAML, one entry per file; the CLI is cyclopts and reports with loguru, never `print` or argparse. |
+| **MyST** (`mystmd`, `myst.yml`) | The site, with citations from `references.bib` and cross-site references to GeoStack | Pages are MyST Markdown listed in the toc; cite with `[@key]`; labels are unique across the site. |
+| **pytest**, **ruff**, **ty** | Tests (with doctests in `src/geokb`), lint and format (line length 88), type checks | See "Before every commit". |
+| **DVC** (`dvc.yaml`, `.dvc/`) | Kept from the template for data the knowledge base may track later | The pipeline has no stages; nothing reads DVC today. |
 
 ## Reuse before you write
 
-Before writing a loader, a model, a training step, a metric or a helper — in the package, a script or a notebook — find out whether it exists:
-
-1. **Search the capability index.** [`docs/api/capabilities.md`](docs/api/capabilities.md) lists every public name in the package, once, with a one-line summary. It is generated (`pixi run capabilities`) and checked by `tests/test_capabilities.py`, so it is current.
-2. **Search the scripts and configs**: an entry point may already do it (`scripts/`), and a setting may already exist (`configs/`).
-3. **If it is missing, add it to the package** in the subpackage that owns the concept (data loading, models, training, utilities), with a test, not inline in the one script or notebook that needs it today.
-4. **One object, one name.** Two modules never export the same name for different things (`tests/test_capabilities.py`); a deliberate exception goes into `ALLOWED_SHARED_NAMES` in `scripts/capabilities.py` with its reason.
-
-<!-- template-example: the names below are the example's; rewrite for your package. -->
+1. **Search the capability indexes**: this repository's [`docs/api/capabilities.md`](docs/api/capabilities.md) (generated by `pixi run capabilities`), and GeoStack's four (one per layer) for anything a course build or a figure script needs.
+2. **Search the knowledge base** before adding an entry: `python -m geokb validate` rejects a duplicate id, not a duplicate idea, so read the layer the entry would join.
+3. **If it is missing, add it where it belongs**: a helper the tool needs twice in `src/geokb/_src/`, with a test; a method in the GeoStack library that owns it, never here.
 
 | You are about to write… | Use instead |
 |---|---|
-| `random.seed(…)`, `np.random.seed(…)`, `torch.manual_seed(…)` at the top of a script | `myproject.utils.reproducibility.seed_everything(cfg.training.seed)` |
-| File reading from `data/raw` or `data/processed` in a script or notebook | `load_raw_data`, `load_processed_data` (extend them) |
-| An epoch loop in a script | `Trainer.train` |
-| A model class in a script or notebook | `src/myproject/models/` (`BaselineModel` as the pattern) |
-| A literal learning rate, epoch count, seed or split fraction | a key in `configs/` (`training.lr`, `training.seed`, `configs/data/*.yaml`), overridden on the command line |
-| A config dataclass written by hand | hydra-zen `builds(TheClass, populate_full_signature=True)` |
-| A shell script that runs the steps in order | a stage in `dvc.yaml`, run with `dvc repro` |
-| A loop calling `jupytext` / `nbconvert` to make `.ipynb` files | `scripts/convert_notebooks.py` (`pixi run notebooks-to-ipynb`) |
+| A strategy page by hand | an entry in `kb/` and `pixi run kb-render` |
+| A knowledge-base block typed into a course page | `python -m geokb fragment <strategy>` and an `{include}` of `docs/courses/shared/kb/<strategy>.md` |
+| A copy of a GeoStack page | a cross-site link, `xref:geostack#label` |
+| An ASCII or Unicode diagram | an HTML figure from the `gs-` kit in `docs/assets/geostack.css`, or an SVG drawn by the page's `make_svgs.py` |
+| A number in a built chapter from memory | a build that runs (the `build-course-chapter` skill) |
 | `os.path.join`, string paths | `pathlib.Path` |
 | A reference typed into a page | an entry in `references.bib`, cited with `[@key]` |
 
 ## The contracts
 
-The step-by-step for each is a skill (see "Recipes").
+### 1. The knowledge base
 
-### 1. The package: pure, typed, tested
+- One entry per YAML file under `kb/`, in the layer and application it belongs to; every reference names an entry that exists, and every stored parse of a sentence joins (`pixi run kb-validate`).
+- Every strategy has an implementation link to GeoStack code at a fixed commit, or a recorded search that found none.
+- Evidence is copied, never typed: `evidence/geobench/` holds the bench's metrics files with their commit, and every `exercised_in` pointer names a copy that holds what it claims.
+- Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked in CI), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the Lexicon (written by the docs build, not committed).
 
-- Reusable code lives in `src/<package>/`, one concept per subpackage; the public functions and classes have type hints and Google-style docstrings in the `python-style` layout (a one-line summary, the defining equation in Unicode, `Algorithm:` for a method, `Args:` with each name's meaning and symbol, `Returns:`, `Raises:`, `Examples:`) and appear in the capability index.
-- Functions take plain arguments (paths as `str | Path`, numbers, arrays) and return values; they do not read configs, environment variables or global state, and do not write files unless that is their job and the path is an argument.
-- Randomness comes from a seed or generator the caller passes, or from `seed_everything` called once by the entry point.
-- Every public function or class has a test in `tests/`.
+### 2. The package
 
-### 2. Configs: every setting in `configs/`
+- `src/geokb/` is typed, documented in the `python-style` layout and tested; its functions take paths and entries as arguments and write files only when that is their job.
+- Doctests run with the suite (`--doctest-modules`), so a docstring example is a test.
 
-- `configs/train.yaml` is the entry config; alternatives are config groups (`configs/model/`, `configs/data/`) chosen with `model=<name>` / `data=<name>` and composed through its `defaults` list.
-- A script reads every value from `cfg`; a new hyperparameter is a new key, with its default in the YAML, never a literal in Python.
-- A config group option must provide every key the script reads from that group (in the example, `train.py` builds `cfg.model` with `hydra.utils.instantiate`, so every `configs/model/*.yaml` names its class in `_target_` and lists that class's constructor arguments; `tests/test_configs.py` builds every option).
-- Sweeps are Hydra multirun (`-m training.lr=0.001,0.01`); a sweep whose jobs write to the same fixed output path overwrites itself, so give each job its own output or use DVC experiments.
-- The hydra-zen path (`scripts/train_zen.py`) generates its configs from signatures; keep the two entry points configuring the same objects.
+### 3. The docs
 
-### 3. The pipeline: DVC stages declare everything
+- Every page is in the `myst.yml` toc and builds with no warnings (`pixi run -e docs docs-build`).
+- Links into GeoStack are cross-site references (Boundaries); a link to a page that moved here is a local label.
+- Figures are HTML from the `gs-` kit or SVG drawn by a `make_svgs.py` beside them, in light and dark, never Unicode or ASCII art.
 
-- Each stage in `dvc.yaml` has a `cmd` and lists as `deps` the script, the package code it imports and the data it reads; as `params` the config keys it uses (keys that exist in the params file — a Hydra defaults group such as `model` is not a key of `configs/train.yaml`; depend on the group file instead); as `outs` what it writes. An output path must not contain files git tracks: DVC refuses to reproduce such a stage (no `.gitkeep` inside an output directory; the stage's script creates the directory).
-- Metrics are flat JSON dicts of scalars (final or summary values) under `results/metrics/`, declared with `cache: false`; per-epoch or per-step values are plots (CSV or JSON) under `results/figures/`; the script writes exactly the paths the stage declares, and notebooks read those shapes.
-- Raw data enters with `dvc add` (commit the `.dvc` pointer) and leaves with `dvc push`; `dvc.lock` is committed after `dvc repro`. The template itself ships no `dvc.lock` (it has no data and no remote, so the lock would pin placeholder outputs nobody can pull); commit one after your first `dvc repro`.
-- What DVC expects in git must not be gitignored: the `.dvc` pointers and the `cache: false` metrics files (without them in `HEAD`, `dvc metrics diff` has nothing to compare). `git check-ignore -v <path>` shows the rule that hides a file; keep the template's `!data/raw/*.dvc` and `!results/metrics/*.json` exceptions when you change `.gitignore`.
+### 4. Built chapters
 
-### 4. Results: regenerable from a commit
-
-- A number or figure in the docs or a paper comes from a pipeline output (or a notebook that reads one), never from a one-off session.
-- Train / validation / test splits are made once, from config fractions and a seed, before any fitting; statistics used to transform data are fitted on the training split only.
-
-### 5. Notebooks
-
-- `notebooks/*.py` are jupytext percent-format scripts: a YAML header, then `# %%` / `# %% [markdown]` cells. `.ipynb` files are generated locally (`pixi run notebooks-to-ipynb`) and never committed.
-- `marimo_notebooks/*.py` are marimo apps (`app = marimo.App(...)`, `@app.cell` functions) with a PEP 723 `# /// script` header listing their dependencies.
-- Notebooks import from the package and read pipeline outputs; figures for the docs are saved under `docs/images/<notebook_name>/` and committed with the notebook.
-- ruff skips both directories (`exclude` in `pyproject.toml`); CI only checks that `notebooks/*.py` parse.
-
-### 6. Docs and citation
-
-- Pages are MyST Markdown under `docs/`, each listed in the `myst.yml` toc; the bibliography is `references.bib`; `CITATION.cff` says how to cite the project and is validated in CI when it changes.
+- A built chapter follows `docs/templates/built-chapter.md` and the `build-course-chapter` skill: a concrete problem on the course's running example, a build that ran (illustrative data, said to be illustrative), every number from that build, prose in the maintainer's voice, exercises with worked solutions.
+- Its card on the course page carries a `:::{seealso}` note pointing at it, and its row in `docs/design/course_built_chapters.md` says where it stands.
 
 ## What enforces them
 
-<!-- template-example: the test rows describe the example's tests; rewrite them. -->
-
 | Check | Enforces |
 |---|---|
-| `tests/test_data.py` | The loaders return the documented keys |
-| `tests/test_models.py` | `BaselineModel` and `TransformerModel` defaults, custom parameters, `repr`, `forward` |
-| `tests/test_configs.py` | Every `model=` option composes and builds as `train.py` builds it; `train_zen.py` offers the same options and defaults; `train.py` writes scalar metrics and a per-epoch plots CSV (skips without Hydra, i.e. outside pixi) |
-| `tests/test_capabilities.py` | `docs/api/capabilities.md` is current; no name bound to two objects |
+| `pixi run kb-validate` (CI) | references, layers, applications, bindings and the joins of every stored parse |
+| `pixi run kb-render` + `git diff --exit-code -- pages` (CI) | the strategy pages are current |
+| `tests/` (CI, `pixi run test`) | the hundred and thirty sentences, selection, reuse, rendering, evidence, the fragments the courses include, the Lexicon's data; doctests in `src/geokb` |
+| `tests/test_capabilities.py` | `docs/api/capabilities.md` is current |
 | `tests/test_review_guidelines.py` | Copilot's review instructions carry the current "Review guidelines" of this file |
-| ruff (`pixi run lint`), ty (`pixi run typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `src/` |
+| ruff (`pixi run lint`), ty (`pixi run typecheck`) | Lint (`E F I UP B SIM RUF`) on the repo, types on `src/` |
 | `.pre-commit-config.yaml` (`pixi run precommit`) | ruff, ruff-format, whitespace, YAML / JSON syntax, files over 5 MB |
-| `notebooks.yml` | `notebooks/*.py` parse; warns on committed `.ipynb` |
-| `dvc-check.yml` | `dvc status` and `dvc dag` run on PRs touching the pipeline |
-| `experiment-report.yml` | A PR comment with `dvc metrics diff`, `dvc params diff`, `dvc status` |
-| `reproducibility.yml` | The whole pipeline (`dvc repro`) weekly and on demand |
-| `citation.yml` | `CITATION.cff` validates |
+| `pages.yml` | the site builds and deploys on every push to `main`, with the Lexicon written first |
 | `conventional-commits.yml` | PR titles are Conventional Commits with a lowercase subject |
-
-Nothing tests `Trainer`, `seed_everything`, `preprocess.py` or `evaluate.py` yet, and `tests/test_configs.py` covers the `model` group only: review the rest by hand.
 
 ## Recipes
 
-Step-by-step recipes for the common jobs live as plain Markdown in `.claude/skills/<name>/SKILL.md` (Claude Code loads them automatically; any agent can read and follow them), and two read-only review checklists in `.claude/agents/`:
+Step-by-step recipes live in `.claude/skills/<name>/SKILL.md` (Claude Code loads them automatically; any agent can read and follow them), and a read-only reviewer in `.claude/agents/`:
 
 | Job | Recipe |
 |---|---|
-| Turn a fresh copy of the template into your project | `adopt-template` |
-| Add an experiment: a config, a DVC stage, metrics, a sweep | `add-experiment` |
-| Add a dataset: DVC-tracked raw data, a loader, a data config, splits | `add-dataset` |
-| Add a model: a class, a config-group option, the training wiring | `add-model` |
-| Add or update a jupytext or marimo notebook | `add-notebook` |
-| Reproduce the results, or debug a pipeline that does not reproduce | `reproduce-results` |
-| Write up methods and results in the MyST docs, cite, update `CITATION.cff` | `write-up-results` |
+| Build a course chapter as a prose-led page from its card | `build-course-chapter` (template `docs/templates/built-chapter.md`) |
 | Verify before a PR | `pre-pr-check` |
-| Review a change | `myproject-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`); every reviewer also reads "Review guidelines" below |
+| Review a change | `geoknowledge-review` (+ the read-only `.claude/agents/reuse-reviewer.md`); every reviewer also reads "Review guidelines" below |
 | Write a squash commit message | `squash-commit` |
 | Link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `pixi run gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
-A research project is not a library other projects build on, so the template ships no downstream plugin or `llms.txt`; the skills above are for work inside the project.
-
 ## Working in the repo
 
-pixi is the one environment manager and task runner. Its manifest is the `[tool.pixi.*]` tables in `pyproject.toml`, and `pixi.lock` is the lockfile of record.
-
 ```bash
-pixi install                          # the default environment (-e <env> for another)
+pixi install                          # the default environment (-e docs for the site)
 pixi run install-hooks                # pre-commit hooks, once per clone
 pixi task list                        # every task with its description
-pixi run test                         # pytest -v with coverage (what CI runs)
-pixi run test-fast                    # pytest -v -o addopts=   (no coverage)
-pixi run lint                         # ruff check .   (entire repo; what CI runs)
+pixi run kb-validate                  # check the entries and every stored parse
+pixi run kb-select                    # verdicts and plans for each sentence
+pixi run kb-render                    # regenerate pages/strategies/
+pixi run kb-lexicon                   # write the Lexicon page the docs link to
+pixi run kb-reuse                     # how much of each sentence was already general
+pixi run python -m geokb fragment <strategy>   # a course page's knowledge-base block
+pixi run test                         # pytest with coverage and doctests (what CI runs)
+pixi run test-fast                    # the same without coverage
+pixi run lint                         # ruff check .   (entire repo)
 pixi run format                       # ruff format . && ruff check --fix .
-pixi run format-check                 # ruff format --check .
-pixi run typecheck                    # ty check src/  (what CI runs)
+pixi run typecheck                    # ty check src/
 pixi run check                        # lint + format-check + typecheck + test
-pixi run precommit                    # pre-commit on every file
 pixi run capabilities                 # regenerate docs/api/capabilities.md
-pixi run preprocess                   # also: train, train-zen, evaluate
-pixi run train training.lr=0.01 model=baseline   # Hydra overrides
-pixi run dvc repro                    # the whole pipeline (dvc repro <stage>: one stage + upstream)
-pixi run dvc status                   # what changed since dvc.lock
-pixi run dvc dag                      # the stage graph
-pixi run dvc add data/raw/<file>      # track a raw file (commit the .dvc pointer)
-pixi run dvc push                     # upload data (dvc pull downloads); needs a remote
-pixi run dvc metrics diff             # compare metrics with the last commit
-pixi run notebooks-to-ipynb           # notebooks/*.py → .ipynb (local only)
-pixi run -e docs docs-build           # myst build --html into _build/html (what pages.yml runs)
+pixi run -e docs docs-build           # myst build --html into _build/html (run kb-lexicon first)
 pixi run -e docs docs-serve           # myst start (live preview)
-pixi run -e jupyterlab lab
-pixi run -e marimo marimo-edit
 ```
 
-Extra arguments after a task name go to its command (`pixi run test-fast tests/test_models.py -k baseline`); the GitHub tasks take positional arguments (`pixi run gh-sub 7 "42 43 44"`, `pixi run gh-block 44 43`).
-
-`[tool.pixi.dependencies]` pins `python` below 3.14: Hydra 1.3 does not run on Python 3.14 (`ValueError: badly formed help string` from argparse). Lift the pin (and re-lock) only once the Hydra release in `pixi.lock` supports it.
-
-Run one test with `pixi run pytest tests/test_models.py::test_baseline_model_init -v -o addopts=`.
-
-### Test tiers
-
-- No markers are registered: every test runs everywhere. CI ("CI", `ci.yml`) runs `pixi run test` (`pytest -v` with the coverage `addopts`) on Ubuntu and macOS, uploads `coverage.xml` and gates nothing on it.
-- `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any other warning into a failure; `xfail_strict = true`.
-- Keep tests fast and offline. A test that needs data, a network or minutes of compute gets a marker: register it under `markers` in `[tool.pytest.ini_options]` first, deselect it in the `test` task, and run it in a separate workflow.
-- The pipeline itself is checked by `reproducibility.yml` (`dvc repro`), not by pytest.
-
-### Tests that assert on random draws
-
-- **Incidental randomness** (any draw would do): a fixed seed (`np.random.default_rng(0)`, `seed_everything(0)`).
-- **Behaviour under test** (a sampler, a stochastic training step): bound the statistic by its own sampling distribution (a number of standard errors), not a tolerance tuned on one draw, and say in a comment where the bound came from.
+The suite takes about three minutes (the sentences load and select the whole knowledge base); `pixi run test-fast tests/test_<name>.py` runs one file.
+`filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any other warning into a failure, and `xfail_strict = true`.
 
 ### Before every commit
 
 All of these must pass, from the repo root:
 
-1. `pixi run check`: lint (the **entire** repo, including `tests/` and `scripts/`; notebooks are excluded by the ruff config), format check, types and the tests, with zero failures. `pixi run test-fast` is the quick loop while you work.
-2. After changing a public name in the package: `pixi run capabilities`.
-3. After changing `dvc.yaml`, a stage's script or its configs: `pixi run dvc status` and `pixi run dvc dag`, and `pixi run dvc repro` for the stages you touched (commit `dvc.lock`).
+1. `pixi run kb-validate`, and `pixi run kb-render` with no change under `pages/`.
+2. `pixi run check`: lint (the entire repo), format check, types and the tests, with zero failures.
+3. After changing a public name in the package: `pixi run capabilities`.
 4. After changing a dependency: `pixi lock` and commit `pixi.lock`.
-5. After changing `docs/`, `myst.yml` or `references.bib`: `pixi run -e docs docs-build`.
+5. After changing `docs/`, `myst.yml` or `references.bib`: `pixi run kb-lexicon && pixi run -e docs docs-build`, with no warnings.
 
 ## Coding principles
 
@@ -245,11 +169,11 @@ These are the `karpathy-coding-principles` skill in four lines.
 - One operation per line, no nested calls that hide an intermediate result.
 - One package base error; subclasses are named by what failed.
 - Extract only real duplicates (code that must change together); code that merely looks alike stays separate.
-- Configs: objects round-trip through `get_config()` / `from_config()` where they are configured, and Hydra / hydra-zen builds the run configs on top (contract 2).
+- Configs: objects round-trip through `get_config()` / `from_config()` where they are configured.
 
 Its JAX/Equinox rules apply when the project uses JAX: logic under `src/<package>/_src/` with public modules that only re-export, jaxtyping with the shared dim vocabulary, einx instead of `axis=` / `.T` / `reshape` / `[:, None]`, lineax for solves, arrays in `eqx.Module`s with `__check_init__` and `eqx.error_if`, `key` keyword-only and last, no silent dtype casts, and the four tests per public forward function (closed-form oracle, hypothesis properties, gradient check, transform invariance).
 
-**CLIs and scripts** use `cyclopts` for arguments and `loguru` for output; never argparse, click, typer, progress `print`s or stdlib `logging`. Hydra entry points (`scripts/train.py`, `train_zen.py`) keep Hydra's own command line. `scripts/capabilities.py` and `scripts/convert_notebooks.py` still use `argparse`; move them over when you next change them, adding `cyclopts` and `loguru` to `[tool.pixi.feature.dev.dependencies]` (or to `[tool.pixi.dependencies]` if a pipeline stage needs them).
+**CLIs and scripts** use `cyclopts` for arguments and `loguru` for output; never argparse, click, typer, progress `print`s or stdlib `logging`. `scripts/capabilities.py` and `scripts/convert_notebooks.py` still use `argparse`; move them over when you next change them.
 
 ### Maths notation
 
@@ -265,7 +189,7 @@ Maths follows `eman-style-math` in every format: the letter says what kind of ob
 - Markdown prose is never hard-wrapped: one line per paragraph or list item in docs, skills and agent instructions; issue bodies follow `report` (one sentence per line); PR text, one line per paragraph. Don't rewrap untouched text in a file you edit.
 - Write-ups (methods, results, notes, the README) are in the maintainer's voice: `eman-prose-tech`, the academic register for methods and results pages and the notes register for `docs/notes/`. Plain words, "we", parentheses rather than em dashes; never invent a result, a citation or a number.
 - A derivation in the docs follows `derivation` with its `derivation-myst` target (TL;DR, numbered assumptions, prose before and after each step, units and numbers checks).
-- Pseudocode in design notes, issues and the README follows `code-sketch`: a shapes header, the equation above each line, an aligned shape column and a status marker (`today (myproject)`, `proposed (X)`, `user`) on every call into the stack.
+- Pseudocode in design notes, issues and the README follows `code-sketch`: a shapes header, the equation above each line, an aligned shape column and a status marker (`today (geokb)`, `proposed (X)`, `user`) on every call into the stack.
 - Never draw ASCII box-and-arrow diagrams; use Mermaid (MyST renders it). Directory trees stay plain text.
 
 ## Personal skills
@@ -277,7 +201,7 @@ The maintainer's skills live in [jejagents](https://github.com/jejjohnson/jejage
 | Write, review or refactor Python (package, scripts, notebooks) | `python-style` |
 | Maths in docstrings, MyST pages, notebooks, issues or PRs | `eman-style-math` |
 | Pseudocode in a design note, issue or README | `code-sketch` |
-| Methods, results and notes in the maintainer's voice | `eman-prose-tech` (with `write-up-results` here) |
+| Methods, results and notes in the maintainer's voice | `eman-prose-tech` (with `build-course-chapter` for a chapter) |
 | A derivation walkthrough in the docs | `derivation`, then `derivation-myst` |
 | A learning explainer page | `explainer` |
 | Write up a research, feature, bug, design, epic or chore report | `report`, then file it with `gh-issue` |
@@ -286,7 +210,7 @@ The maintainer's skills live in [jejagents](https://github.com/jejjohnson/jejage
 
 ## Review guidelines
 
-Every reviewer reads this section: the geostack plugin's `review` skill and its seven reviewers, this repository's own reviewers in `.claude/agents/`, Codex, and GitHub Copilot, which gets a copy in `.github/instructions/code-review.instructions.md` (`pixi run review-guidelines` writes it; a test fails when it is stale). When a review misses something that a later review or a person catches, add it here with the PR linked.
+Every reviewer reads this section: the geostack plugin's `review` skill and its seven reviewers, this repository's own reviewer in `.claude/agents/`, Codex, and GitHub Copilot, which gets a copy in `.github/instructions/code-review.instructions.md` (`pixi run review-guidelines` writes it; a test fails when it is stale). When a review misses something that a later review or a person catches, add it here with the PR linked.
 
 ### Stack-wide checks
 
@@ -300,32 +224,27 @@ The same in every repository of the stack; the plugin's reviewers hold the full 
 - Style: names, typing, module layout, errors and JAX idioms match the neighbouring code; nothing a linter already reports.
 - API and boundaries: a removed or renamed public name is marked breaking; imports point down the stack; every import is declared.
 
-### Research checks
+### Knowledge-base and docs checks
 
-The same in every project made from the research template; `.claude/agents/reproducibility-reviewer.md` holds the full checklist.
-
-- Settings: every value a script uses comes from `cfg`, with its default in `configs/`; no literal hyperparameter in Python.
-- Seeds and splits: randomness comes from a seed the caller passes; splits are made once, before any fitting, and nothing fitted sees the test split.
-- Pipeline: a changed stage lists in `dvc.yaml` every script, module, config key and input it reads and every path it writes.
-- Results: a number or figure in the docs or the PR body comes from a pipeline output or a notebook that reads one, and the PR says which.
-
-<!-- template-example: one bullet under each heading below shows the form; replace them with this project's own. -->
+- Entries: a new entry sits in the right layer and application, every reference resolves, and a new strategy has an implementation link or a recorded search; `pixi run kb-validate` passes.
+- Generated files: `pages/strategies/`, `docs/courses/shared/kb/` and `docs/api/capabilities.md` were regenerated, not edited.
+- Evidence: a number attributed to the bench comes from a copy in `evidence/geobench/` and names its commit.
+- Built chapters: every number on the page comes from the chapter's build, the data is said to be illustrative, and the figure is drawn by its `make_svgs.py` in light and dark.
+- Links: a link into GeoStack is `xref:geostack#label`; no GeoStack page is copied here.
 
 ### Commands a reviewer may run
 
-- `pixi run check` runs lint, format, types and the tests; a single file runs with `pixi run pytest tests/test_<module>.py -o addopts=`, and `pixi run dvc status` shows which stages a change leaves stale.
-
-### Conventions no linter sees
-
-- Every `configs/model/*.yaml` names its class in `_target_` and lists that class's constructor arguments, because `train.py` builds the model with `hydra.utils.instantiate` (`tests/test_configs.py`).
+- `pixi run check` runs lint, format, types and the tests; `pixi run kb-validate` checks the entries; a single test file runs with `pixi run pytest tests/test_<name>.py -o addopts=`.
 
 ### Known traps
 
-- A DVC stage whose output directory holds a git-tracked file (a `.gitkeep`) cannot be reproduced; the stage's script creates the directory instead.
+- The strategy pages and the course fragments are generated: a hand edit passes review and fails CI (`kb-render` then `git diff`) or `tests/test_render.py`.
+- The Lexicon page is written by the docs build and is not committed; a page that links to it builds only after `pixi run kb-lexicon`.
 
 ### Do not flag
 
-- Lint in `notebooks/` and `marimo_notebooks/`: ruff skips them on purpose, and CI only checks that the jupytext notebooks parse.
+- Lint in `notebooks/` and `marimo_notebooks/`: ruff skips them on purpose.
+- The aligned shape comments in the docs' Python sketches: `ruff format` skips Markdown on purpose (code-sketch).
 
 ## Git, commits and pull requests
 
@@ -365,13 +284,13 @@ GraphQL is blocked in Claude sessions; there, and whenever the `gh` CLI is unava
 
 ## Documentation
 
-MyST Markdown built by the `mystmd` CLI from `myst.yml` at the repo root (book theme); `pages.yml` builds it (`pixi run -e docs docs-build`) and deploys `_build/html` to GitHub Pages on every push to `main`. No workflow builds the docs on a pull request, so run `pixi run -e docs docs-build` yourself.
+MyST Markdown built by the `mystmd` CLI from `myst.yml` at the repo root (book theme); `pages.yml` writes the Lexicon, builds the site (`pixi run -e docs docs-build`, with `BASE_URL` set to the repository name) and deploys `_build/html` to GitHub Pages on every push to `main`. No workflow builds the docs on a pull request, so run the build yourself.
 
-- **Pages** live under `docs/` (`notes/` for background and methods, `tutorials/`, `api/`), each listed in the `toc` of `myst.yml`; a page that is not in the toc is not built into the site.
-- **Citations**: add the BibTeX entry to `references.bib` and cite it with `[@key]` (or `{cite:t}` / `{cite:p}`).
-- **Figures** from notebooks go to `docs/images/<notebook_name>/`, committed together with the notebook that makes them.
-- **Notebooks** are not rendered into the site; the docs show their saved figures.
-- **API pages**: `docs/api/capabilities.md` is generated (`pixi run capabilities`); `docs/api/reference.md` is hand-written.
+- **Pages** live under `docs/` and are listed in the `toc` of `myst.yml`; a page that is not in the toc is not built into the site. URLs are flat (a page's URL is its file name, `_` turned into `-`), so keep file names unique.
+- **Cross-site references**: `references.geostack` in `myst.yml` points at the GeoStack site; a link `[text](xref:geostack#label)` resolves against its `myst.xref.json` and fails the build if the label is gone.
+- **Citations**: add the BibTeX entry to `references.bib` and cite it with `[@key]`.
+- **Figures** live in `docs/images/<page>/` with the `make_svgs.py` that draws them; the page shows the light and dark files with two `{image}` directives classed `gs-only-light` and `gs-only-dark`.
+- **API pages**: `docs/api/capabilities.md` is generated (`pixi run capabilities`); `docs/api/reference.md` is the command line, by hand.
 
 ## Plans
 

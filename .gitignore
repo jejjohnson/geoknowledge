@@ -124,3 +124,6 @@ _build/
 *.log
 *.tmp
 *.swp
+
+# The Lexicon, written from kb/ by every docs build (pixi run kb-lexicon)
+docs/design/pages/lexicon.html
