@@ -1,6 +1,6 @@
 [project]
 name = "geoknowledge"
-version = "0.1.0"
+version = "0.1.1"
 description = "The GeoStack knowledge base, its lenses and its courses: a grammar of geoscience problems and the tools that check it"
 requires-python = ">=3.12"
 dependencies = [

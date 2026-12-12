@@ -4,15 +4,15 @@ type: software
 title: GeoKnowledge
 abstract: >-
   The lenses, courses and knowledge base of the GeoStack: a curriculum for
-  geoscience computing and a grammar of geoscience problems, with the tools
-  that check it.
+  geoscience computing and a grammar of geoscience problems, with the tools that
+  check it.
 authors:
   - family-names: Johnson
     given-names: J. Emmanuel
 repository-code: https://github.com/jejjohnson/geoknowledge
 url: https://jejjohnson.github.io/geoknowledge
 license: MIT
-version: 0.1.0
+version: 0.1.1
 date-released: '2026-12-12'
 keywords:
   - scientific computing
