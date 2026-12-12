@@ -39,14 +39,14 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `21300 + 0.0153*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
+| time | `20500 + 0.016*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | accuracy | `0.0` | derived: no error of method: in exact arithmetic it solves A x = b exactly; in floating point it is backward stable, so the relative error is of order κ(A) u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10), which the claim leaves out |
 
 ## Where it is used
 
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system).
-- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 15300000 s is over the budget on its own).
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 16000000 s is over the budget on its own).
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

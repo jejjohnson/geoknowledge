@@ -195,7 +195,7 @@
   costs:
     # w values in each window, read again for every row, and the n outputs
     time:
-      expr: "12*n + 0.135*(n*w)"
+      expr: "13.1*n + 0.127*(n*w)"
       basis: measured
       form: ["n", "n*w"]
       source: "each of the n windows summed afresh over its w values, then divided into its output"

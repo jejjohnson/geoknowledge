@@ -6,8 +6,6 @@
 # five measured times that did not hold in every round of a rerun came back, and
 # binary search's time came back after the rerun for the third batch the same day.
 ungrounded:
-  - binary_search.time
-  - bit_packed_mask.time
   - blended_beta_plane_geostrophy.time
   - conjugate_gradient.accuracy
   - conjugate_gradient.time
@@ -19,7 +17,6 @@ ungrounded:
   - cross_sectional_flux.time
   - exact_distinct_count.time
   - exact_membership.time
-  - fft_convolution.time
   - footprint_emulator.accuracy
   - footprint_emulator.time
   - fourier_neural_operator.memory
@@ -34,7 +31,6 @@ ungrounded:
   - matched_filter.accuracy
   - ordinary_least_squares.time
   - overlap_tracking.time
-  - radix_sort.time
   - recompute_on_request.memory
   - sample_mean.time
   - singular_value_decomposition.time

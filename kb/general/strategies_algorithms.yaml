@@ -31,7 +31,13 @@
       requirement: ascending_by_key
       preconditions: {integer_keys: true}
   costs:
-    time: {expr: "8*n", basis: illustrative}
+    time:
+      expr: "11.4*n"
+      basis: measured
+      form: "n"
+      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §5.2.5: one pass per digit, and 16-bit keys have a fixed number of digits"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     memory:
       expr: "3.25*n"
       basis: measured
@@ -110,7 +116,13 @@
       requirement: latest_at_or_before
       preconditions: {sorted_input: true}
   costs:
-    time: {expr: "20*m", basis: illustrative}
+    time:
+      expr: "5.32*(m*log2(n))"
+      basis: measured
+      form: "m*log2(n)"
+      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §6.2.1: about log₂ n comparisons per query"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     memory:
       expr: "1.01*(n + m)"
       basis: measured
@@ -193,7 +205,7 @@
       preconditions: {evenly_spread: true}
   costs:
     time:
-      expr: "57.9*(m*log2(n))"
+      expr: "58.3*(m*log2(n))"
       basis: measured
       form: "m*log2(n)"
       source: "nine binary searches into the n sorted cell keys for each of the m queries, about log₂ n comparisons each (Knuth 1998, The Art of Computer Programming 3, 2nd ed., §6.2.1); the sort of the n keys is small beside them at these sizes"
@@ -1066,7 +1078,7 @@
     - {question: element_set, requirement: within_radius}
   costs:
     time:
-      expr: "61.7*(m*log2(n))"
+      expr: "62.1*(m*log2(n))"
       basis: measured
       form: "m*log2(n)"
       source: "a balanced tree of the n points, about log₂ n levels deep, descended once for each of the m queries (Omohundro 1989, Five balltree construction algorithms, ICSI TR-89-063); building it is small beside the queries at these sizes"
@@ -1193,7 +1205,7 @@
       preconditions: {invertible_reduction: true}
   costs:
     time:
-      expr: "3.01*n"
+      expr: "3.05*n"
       basis: measured
       form: "n"
       source: "Blelloch (1990), Prefix sums and their applications, CMU-CS-90-190: one scan, then one difference per window"

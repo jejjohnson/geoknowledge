@@ -40,7 +40,7 @@ Settings: `frame` = `7 days`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `12*n + 0.135*(n*w)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 100000, w from 7 to 101 |
+| time | `13.1*n + 0.127*(n*w)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 100000, w from 7 to 101 |
 | memory | `2.01*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 100000 |
 | accuracy | `0.0` | derived: no error of method: each mean is a sum of w values and a division, exact but for rounding of order w u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out |
 

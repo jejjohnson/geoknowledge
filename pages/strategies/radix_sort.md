@@ -38,7 +38,7 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `8*n` | illustrative |
+| time | `11.4*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 1e+06 to 1.6e+07 |
 | memory | `3.25*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 1e+06 to 1.6e+07 |
 | accuracy | `0.0` | derived: a sort moves the keys and computes nothing from them, so the order it returns is the exact order |
 

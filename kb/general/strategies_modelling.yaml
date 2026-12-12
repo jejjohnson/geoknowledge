@@ -183,7 +183,7 @@
       preconditions: {away_from_equator: true}
   costs:
     time:
-      expr: "4.41*N"
+      expr: "4.37*N"
       basis: measured
       form: "N"
       source: "two centred differences and two scalings, one pass over the N cells each"

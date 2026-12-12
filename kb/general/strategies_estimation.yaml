@@ -71,7 +71,7 @@
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
-      expr: "0.0197*(M**3) + 0.0807*(N*M**2)"
+      expr: "0.0151*(M**3) + 0.079*(N*M**2)"
       basis: measured
       form: ["M**3", "N*M**2"]
       source: "an LU factorisation of the M by M covariance, 2M³/3 flops, and a pair of triangular solves of 2M² flops for each of the N cells (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2)"
@@ -131,7 +131,7 @@
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
-      expr: "221000*N + 0.145*(N*m**3)"
+      expr: "221000*N + 0.141*(N*m**3)"
       basis: measured
       form: ["N", "N*m**3"]
       source: "an m by m factorisation for each of the N cells, 2m³/3 flops (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2), and a cost per cell for its tree query and its loop"
@@ -359,7 +359,7 @@
     - {question: function, requirement: probability_of_an_outcome}
   costs:
     time:
-      expr: "11.4*(I*n) + 7.5*(I*n*p)"
+      expr: "14.5*(I*n) + 7.07*(I*n*p)"
       basis: measured
       form: ["I*n", "I*n*p"]
       source: "each of the I Newton steps evaluates the n linear predictors and their weights, and the gradient and Hessian over the n by p design (McCullagh and Nelder 1989, Generalized Linear Models, 2nd ed., §2.5); at p up to 32 the Hessian's n p² products are small beside these"
@@ -409,7 +409,7 @@
       preconditions: {well_sampled: true}
   costs:
     time:
-      expr: "11.5*n"
+      expr: "11.8*n"
       basis: measured
       form: "n"
       source: "two histograms, one pass over the n predictors each"

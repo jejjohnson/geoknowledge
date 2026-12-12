@@ -36,7 +36,7 @@
   costs:
     # K steps of a batch of B samples of p features; only the batch is held
     time:
-      expr: "171*K + 0.252*(K*B*p)"
+      expr: "118*K + 0.246*(K*B*p)"
       basis: measured
       form: ["K", "K*B*p"]
       source: "K steps, each a gradient over a batch of B rows of p features and an Adam update (Kingma and Ba 2015, ICLR), with a fixed cost per step"

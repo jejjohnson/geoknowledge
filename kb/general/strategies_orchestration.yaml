@@ -298,7 +298,7 @@
   costs:
     # 2 n in all, shared among the platform's workers
     time:
-      expr: "5.46*n + 283000*(n/B)"
+      expr: "6.14*n + 278000*(n/B)"
       basis: measured
       form: ["n", "n/B"]
       source: "a pass over the n values, and one task for each block of B that Dask schedules (Rocklin 2015, Proc. 14th Python in Science Conf., 130–136)"

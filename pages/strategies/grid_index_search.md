@@ -41,7 +41,7 @@ Settings: `cell_size` = `1000.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `57.9*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
+| time | `58.3*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
 | memory | `8.22*n + 88.1*m` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
 | accuracy | `0.0` | derived: the grid only narrows the candidates; every candidate's distance is computed in full, so the answer is the one an exhaustive search gives |
 

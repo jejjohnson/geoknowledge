@@ -203,7 +203,7 @@
     - {question: assignment, requirement: same_label_for_the_same_feature}
   costs:
     time:
-      expr: "7.18*(T*N) + 46.5*(T*E*log2(E))"
+      expr: "7.2*(T*N) + 44*(T*E*log2(E))"
       basis: measured
       form: ["T*N", "T*E*log2(E)"]
       source: "a pass over the N cells at each of the T steps, and a k-d tree of the E centroids queried E times, about log₂ E each (Bentley 1975, Commun. ACM 18, 509–517)"
