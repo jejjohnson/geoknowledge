@@ -23,114 +23,89 @@
 
 **What the GeoStack teaches and what it knows.**
 
-The [GeoStack](https://github.com/jejjohnson/geostack) is a JAX-native research stack for geophysical modelling, inference and data assimilation, in twenty-two libraries.
-This repository holds what sits on top of the libraries rather than inside them:
+[GeoStack](https://github.com/jejjohnson/geostack) is a set of JAX libraries for geophysical modelling, inference and data assimilation.
+Here we keep everything about it that is not library code: how to look at a geoscience problem, how to learn the tools, and a knowledge base that takes a problem written as a sentence and says which methods answer it, why the others don't, and where in the libraries each method lives.
+The site is at [jejjohnson.github.io/geoknowledge](https://jejjohnson.github.io/geoknowledge/).
 
-- **The lenses**: five ways of looking at a geoscience problem (data levels, numerical methods, mathematical modelling, scientific ML, data engineering), each with the background pages that develop it.
-- **The courses**: a curriculum from the maths and geospatial foundations to databases, orchestration and geo apps, with a card per chapter and, for the chapters built so far, a prose page with a build that runs.
-- **The applications**: methane, the ocean surface and land extremes, with their campaigns, which give the courses and the knowledge base their running examples.
-- **The knowledge base**: a grammar of geoscience problems. A problem is a sentence: it is parsed into clauses, and a method is chosen for each clause from a small typed vocabulary. The entries are YAML in `kb/`, and the `geokb` package checks, selects and renders them.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/geoknowledge_overview/geoknowledge_overview-dark.png">
+    <img alt="One problem through the knowledge base: the sentence 'Estimate the methane flux of a point source from one hyperspectral scene, given the wind' with what it declares; its parse into four clauses (retrieve the column, convert its units, mask the plume, quantify the flux), each with every rival method and geokb's verdict on it, the chosen one lit; the first parse, which skipped the unit conversion, rejected; and the plan that comes out, its GeoBench error of -18 % to -6 % and the radtrax and plumax code behind it" src="docs/images/readme/geoknowledge_overview/geoknowledge_overview-light.png" width="100%">
+  </picture>
+</p>
 
-It all moved here from the geostack repository on 12 December 2026; the libraries, their designs and the reports stay there, and the two sites link to each other.
+## What is here
 
-## The knowledge base
+| Part | What it is | Start at |
+| --- | --- | --- |
+| Lenses | Five ways of looking at a geoscience problem (data levels, numerical methods, mathematical modelling, scientific ML, data engineering), each with background pages | [five lenses](docs/lenses/five_lenses.md) |
+| Courses | Thirteen courses, from the maths foundations to databases, orchestration and geo apps. Every chapter has a card; 33 chapters are built as full pages whose code runs | [course hub](docs/courses/course_hub.md) |
+| Applications | Methane, the ocean surface and land extremes, with their campaigns. They give the courses and the knowledge base their running examples | [application stack](docs/applications/application_stack.md) |
+| Knowledge base | YAML entries in `kb/` and the `geokb` tool that checks them, selects methods and writes the strategy pages | [knowledge base](docs/design/knowledge_base_hub.md) |
 
-The design is [docs/design/knowledge_base.md](docs/design/knowledge_base.md), and the hundred and thirty sentences are worked in full in [docs/design/knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md).
-The tools in `src/geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
+## The knowledge base on one example
+
+Take a question asked of every new methane detection:
+
+> Estimate the methane flux of a point source from one hyperspectral scene, given the wind.
+
+The knowledge base stores it as a sentence ([`estimate_methane_flux.yaml`](kb/domain/geoscience/methane/sentences/estimate_methane_flux.yaml)) that says what is known (Gaussian noise, a wind estimate with 10 % uncertainty, a forward model), what is asked (a flux with a calibrated interval) and what the answer may cost (an hour on a 16 GB workstation, 25 % error).
+The sentence is parsed into a chain of four clauses, and every clause has a few rival methods, called strategies.
+Running `pixi run python -m geokb select estimate_methane_flux` checks each rival against what the sentence declares:
+
+| Clause | Chosen | Ruled out, and why |
+| --- | --- | --- |
+| Retrieve the column enhancement | matched filter | iterative least squares takes 4,810 s, over the hour; a band ratio gives a relative index, not ppm m |
+| Convert ppm m to kg m⁻² | scale by a constant | three conversions that produce something else (heights, dimensionless groups, time scales) |
+| Mask the plume | threshold | a learned segmentation needs a trained model, which the sentence does not declare; mixtures give probabilities, not one label per pixel |
+| Quantify the flux | cross-sectional flux | the integrated mass enhancement declares an error of 0.52, over the 0.25 allowed |
+
+The parse is checked as well as the methods.
+The first parse we wrote skipped the unit conversion, and the knowledge base rejects it, because the retrieval gives ppm m while the mask expects kg m⁻².
+
+Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
+Where [GeoBench](https://github.com/jejjohnson/geobench) has run that code, selection prints the result beside the plan; here the chosen chain came within −18 % to −6 % of the true rate over eight seeds of a synthetic Permian point source.
+
+There are 130 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,355 entries in all, and one generated page per strategy (211 of them) under [`pages/strategies/`](pages/strategies/).
+The design is [knowledge_base.md](docs/design/knowledge_base.md), and every sentence is worked through in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md).
+
+## Layout
 
 ```text
-kb/                          the knowledge base itself, as YAML entries
-  core/                      closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
-  general/                   words any scientific computing uses: nouns, strategies, principles
-  domain/geoscience/         nouns that several applications share
-    methane/                 one application: its nouns, strategies, clauses and sentences
-    ocean/                   another
-    extremes/                a third
-    catalogue/               a fourth: questions asked of the table that describes the data
-  platforms/                 where a sentence runs: memory, speed, languages
-  implementation/            where GeoStack implements each strategy, by file, name and line
-evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
-pages/strategies/            one page per strategy, written from the entries
-src/geokb/                   tools: load, validate, select, render, browse, reuse, evidence
-tests/                       the hundred and thirty sentences: entries, joins, selection, reuse
-docs/                        the site: lenses, courses, applications, the knowledge base's design
+kb/
+  core/               closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
+  general/            nouns, strategies and principles any scientific computing uses
+  domain/geoscience/  nouns the applications share, then one folder per application
+  platforms/          where a sentence runs: memory, speed, languages
+  implementation/     where GeoStack implements each strategy, by repository, commit, file and line
+evidence/geobench/    GeoBench metrics files, copied with the commit they came from
+pages/strategies/     one page per strategy, generated from the entries
+src/geokb/            the tool: validate, select, render, lexicon, reuse, fragment, evidence
+tests/                the sentences end to end, and the tool
+docs/                 the site: lenses, courses, applications, the knowledge base's design
+notebooks/            the builds behind the background pages and course chapters
 ```
 
-An application may build on the core, the general layer and the field's shared nouns, and never on another application.
-The validator enforces this, so what two applications have in common has to sit in the general layer.
+An application builds on the core, the general layer and the shared nouns, never on another application, and the validator enforces it, so what two applications have in common has to sit in the general layer.
 
 ## Running it
 
 ```bash
 pixi install
-pixi run kb-validate          # references, layers, applications, bindings, and the joins of every parse
-pixi run kb-select            # one verdict per strategy per clause, then the joint plans
-pixi run kb-render            # one Markdown page per strategy, under pages/strategies/
-pixi run kb-lexicon           # the Lexicon: one HTML page of the four books and their progress
-pixi run kb-reuse             # for each sentence, how much of what it reaches was already general
-pixi run python -m geokb fragment matched_filter   # a MyST block of one strategy, for a course page to include
+pixi run kb-validate          # every reference resolves and every parse joins
+pixi run kb-select            # the verdicts and plans for every sentence
+pixi run kb-render            # regenerate pages/strategies/
 pixi run test                 # the suite, with doctests
-pixi run -e docs docs-build   # the site, into _build/html
+pixi run kb-lexicon && pixi run -e docs docs-build   # the site, into _build/html
 ```
 
-## Status
+The notebooks import GeoStack libraries, so they run in GeoStack's environments from a checkout next to this one: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py`.
 
-A hundred and thirty sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, sixteen from the chapters of the operators course, seventeen from the numerical methods and scientific ML courses, twelve that close gaps those batches left, eighteen that put methane's methods to work in the other applications, twenty-seven that use the last of the courses' seeds, and one whose choice the bytes it keeps decide. A sentence can be asked on more than one platform.
+## Limits
 
-| Sentence | Application | What it exercises |
-| --- | --- | --- |
-| Estimate the methane flux of a point source from one hyperspectral scene, given the wind | methane | four clauses in a chain, named methods, measured against declared error |
-| Decide whether one scene holds a methane plume, with at most one false alarm in a hundred empty scenes | methane | a yes-or-no answer scored as a rate over many scenes |
-| Map the column-averaged methane over a basin from the soundings of several overpasses, with a calibrated error in every cell | methane | reuse: every method it needs came from the sea level sentence |
-| Map the sea level anomaly from the along-track altimetry of several satellites, with a calibrated error in every cell | ocean | two readings that compete, a "for each", calibration |
-| Find every heatwave in 40 years of daily temperature on a grid: when it started, how long it lasted, how far it reached, how hot it got | extremes | time in the nouns, groups the data defines, an answer that is a table |
-| Say how often a given temperature is reached, at the start of a 40-year record and now, with an interval | extremes | two readings, four fitting methods for one clause, three ruled out by what the sentence declares |
-| Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported | methane | records in place of fields, matching and ordering, a table as columns |
-| Say at which overpass the emission rate of one facility rose above what was usual in the year before | methane | a series with no grid, a method that keeps a running state |
-| Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps of up to several days | ocean | readings that are not evenly spaced, two readings that the gaps decide between |
-| Say how fast the sea has been rising at a tide gauge, and how sure that is, from 30 years of hourly sea level | ocean | a table operation ahead of a fit, an error that the plain fit states wrongly |
-| List the scenes of a catalogue, kept as files, that were taken in one month and whose box meets a box around one site, newest first | catalogue | methods that live at rest, where the cost is what is read |
-| Give the probability of detecting a plume as a function of source rate over wind speed | methane | a yes-or-no outcome fitted on a ratio |
-| Estimate a facility's mean emission rate over a year of overpasses, allowing for plumes the satellite missed | methane | an overpass with no plume as evidence; the curve of the sentence above, given |
-| Group a month of detections into sources and list those not on the watchlist, within a day | methane | clustering, an anti-join, a latency |
-| Estimate the emissions of each cell of a basin from a month of soundings and an inventory, with the averaging kernel | methane | a transport Jacobian, an answer that says how much is the prior |
-| Compute the surface geostrophic currents and their errors from a sea level map, away from the equator | ocean | a sentence that starts from another's answer, a balance that fails at the equator |
-| Find every eddy in a year of daily sea level maps | ocean | the same feature on two days, the heatwave's steps in another application |
-| Fill the cloud gaps of a month of sea surface temperature images, and say how large the error is under the clouds | ocean | gaps that are not random |
-| Say whether ten-day forecasts of the sea level map beat persistence | ocean | the first forecast, a reference that costs nothing |
-| Say how much more likely last summer's hottest day has become than in a climate 1.2 °C cooler | extremes | a climate never observed |
-| Map a flood from two radar scenes, with how sure each cell is | floods | a rare class that a threshold over the whole scene cannot see |
-| Say whether a new detector is right more often than the old one on the same scenes | geoapps | paired evidence |
-| Say how far two labellers agree beyond chance | geoapps | agreement that chance gives |
-| Pick the two hundred scenes whose labels would most improve the detector, within a day of labelling | geoapps | a cost that is a person's time |
-| Storage and requests: masks kept as runs or as packed bits, results looked up or run again | geoapps, floods | bytes kept and requests made, which selection now budgets with latency and human effort; the platform's seconds per request |
-| Twenty-seven operations that use the last seeds: projections, datums, frames, time scales and geodesics; drawing; sorting, searching, selecting and sampling; patches; caches and encodings | all six | mostly nothing to choose: two rivals, flipped by `sorted_input` and `integer_keys`; no seed left |
-| Eighteen operations for floods, extremes, the ocean, the catalogue and geoapps, each answered by a method first written for methane | floods, extremes, ocean, catalogue, geoapps | the other application's declarations: even floats choose the grid, a long record chooses bins |
-| The operators course's chapters 0, 12 and 15 and the last seeds of numerical methods, scientific ML and modelling: condition numbers, a neural operator, a hypergradient, red noise, a rare event, conformal intervals, a budget, dimensionless numbers, a residual test | ocean, methane, extremes | no method of those four courses is a seed any more |
-| Integrate an Argo profile through its spline; follow flooded areas six days apart | ocean, floods | the second uses of `integrate` and `track`, which a test now asks of every general verb |
-| Seventeen operations from the numerical methods and scientific ML courses: steppers inside and past their limits, a spectral derivative, a spline, a variogram, drifters, verification and a twin, a Kalman update, sensitivity, minibatches, variational inference, blocked validation, a proper score, two decisions | ocean, methane, extremes | a tolerance, a stability or periodicity property, memory, or the answer asked for; seventeen seeds bound and no strategy added |
-| Sixteen operations from the operators course: a dense and a sparse solve, a column integral, convolutions narrow and wide, a conservative tendency, splitting, restriction and prolongation, unit plumes added and inverted, footprints by rows and by emulator, modes of variance and of one frequency | methane, ocean, geoapps | pairs that a kernel's width, a matrix's size, a tolerance or one declared property flips; fourteen seeds bound |
-| Fifteen operations from the courses' chapters: joins on time and on intervals, radius queries, graph walks, a cheapest flow, a sketch, sliding windows, a reduction over files, a rerun order, heights above the geoid | methane, extremes, catalogue, geoapps, ocean | methods the platform's memory or one declared property decides between; eighteen seeds bound |
-
-Not there yet:
-
-- Most costs are illustrative. The bench has run the two flux methods and the two detection tests, each on one scenario at the referee rung; selection shows what it found beside a plan as a caveat and ranks on the declared costs.
-- Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules of geostack hold, and each points at the metrics file the run wrote (`exercised_in`, `evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
-- Only strategies have pages.
-- Sixty-one of the 208 general strategies serve two or more applications, and none is a seed. Thirty-six have only ever served methane, and eleven are reached by no plan, five of them rivals that are judged and never chosen.
-- Nothing computes for most sentences: they are checked for their joins, their dims and their selection, and no code runs them. No bench scenario exists for the thirteen from the applications.
-- Selection budgets time, memory and accuracy only; `latency` and `human_effort` are stated and not compared.
-
-## The bench is elsewhere
-
-The scenarios with known truth that ran these plans, and their runners, are in [geobench](https://github.com/jejjohnson/geobench), where each scenario is a DVC stage that writes a metrics file.
-The entries here point at the runs (`exercised_in`: scenario, rung of realism, evidence file) and hold none of their numbers; nothing here imports the bench.
-Pages, selection's caveats and the Lexicon read the numbers from copies of the metrics files:
-
-```bash
-python -m geokb evidence --geobench ../../geobench   # copy the files, check every pointer
-python -m geokb evidence                             # check every pointer against the copies here
-```
+- Most costs are declared by hand, not measured. GeoBench has measured two flux methods and two detection tests, each on one synthetic scenario; selection shows those results but still ranks on the declared costs.
+- Most sentences are checked and selected but never executed; the code they point at runs only where GeoBench has a scenario for it.
+- Selection compares time, memory and error. Latency and human effort are recorded and not yet compared.
 
 ## Working on it
 

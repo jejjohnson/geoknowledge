@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GeoKnowledge · a problem is a sentence</title>
+<!--
+  The README's overview figure. One problem from the knowledge base, read top to
+  bottom: the sentence, its parse into four clauses, every rival method for each
+  clause with geokb's verdict on it, and the plan that comes out. Every name and
+  number comes from `python -m geokb select estimate_methane_flux` and
+  kb/implementation/geostack.yaml. render.py writes a light and a dark PNG
+  (?theme=light, ?theme=dark).
+-->
+<style>
+  :root {
+    --violet: #7c3aed; --teal: #0d9488;
+    --infeasible: #f59e0b; --wrong: #f43f5e; --undetermined: #94a3b8; --unbound: #64748b;
+    --sans: "Inter", "Liberation Sans", system-ui, sans-serif;
+    --mono: "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+  }
+  .dark {
+    --bg1: #0b1020; --bg2: #111735; --ink: #f1f5f9; --muted: #94a3b8; --faint: #475569;
+    --card: rgba(255,255,255,0.045); --card-line: rgba(255,255,255,0.10);
+    --dim-ink: #7c8aa3; --glow: 0.55; --chosen-bg: #161c3d; --wire: #a5b4fc;
+  }
+  .light {
+    --bg1: #ffffff; --bg2: #f5f3ff; --ink: #0f172a; --muted: #475569; --faint: #cbd5e1;
+    --card: #ffffff; --card-line: #e2e8f0;
+    --dim-ink: #64748b; --glow: 0.25; --chosen-bg: #ffffff; --wire: #6366f1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  #diagram {
+    position: relative; width: 1600px; padding: 46px 56px 40px;
+    color: var(--ink); border-radius: 28px; overflow: hidden;
+    background:
+      radial-gradient(900px 420px at 8% -10%, rgba(124,58,237,0.28), transparent 60%),
+      radial-gradient(800px 420px at 100% 110%, rgba(13,148,136,0.26), transparent 60%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+  }
+  #diagram.light { border: 1px solid #e9e5f5; }
+  #wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+
+  /* --- the sentence --- */
+  .eyebrow { display: flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; }
+  .eyebrow .brand { background: linear-gradient(90deg, var(--violet), var(--teal)); -webkit-background-clip: text; color: transparent; }
+  .eyebrow .sep { color: var(--faint); }
+  .eyebrow .what { color: var(--muted); }
+  .sentence { margin: 18px 0 0; font-size: 38px; line-height: 1.32; font-weight: 600; letter-spacing: -0.01em; max-width: 1400px; }
+  .sentence .ph { padding-bottom: 2px; border-bottom: 4px solid; }
+  .sentence .q4 { border-color: #14b8a6; }
+  .sentence .q1 { border-color: #8b5cf6; }
+  .sentence .given { border-color: var(--muted); border-bottom-style: dashed; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .tag { font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--card-line); background: var(--card); color: var(--muted); }
+  .tag b { color: var(--ink); font-weight: 600; }
+
+  /* --- the parse --- */
+  .parse { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; margin-top: 84px; position: relative; }
+  .clause { position: relative; }
+  .head {
+    position: relative; border-radius: 16px; padding: 14px 16px 13px;
+    color: #fff; font-family: var(--mono); font-size: 16px; font-weight: 700;
+    box-shadow: 0 10px 30px -8px rgba(var(--rgb), var(--glow));
+  }
+  .head .n { font-family: var(--sans); font-size: 12px; letter-spacing: .12em; opacity: .8; display: block; margin-bottom: 3px; font-weight: 700; }
+  .head .unit { font-family: var(--sans); font-size: 13px; font-weight: 500; opacity: .92; display: block; margin-top: 5px; }
+  .k1 .head { background: linear-gradient(135deg, #7c3aed, #8b5cf6); --rgb: 124,58,237; }
+  .k2 .head { background: linear-gradient(135deg, #4f46e5, #6366f1); --rgb: 79,70,229; }
+  .k3 .head { background: linear-gradient(135deg, #0284c7, #0ea5e9); --rgb: 2,132,199; }
+  .k4 .head { background: linear-gradient(135deg, #0d9488, #14b8a6); --rgb: 13,148,136; }
+  .rivals { margin-top: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .rival {
+    border-radius: 12px; padding: 9px 12px; background: var(--card); border: 1px solid var(--card-line);
+    font-size: 12.5px; line-height: 1.4; color: var(--dim-ink);
+  }
+  .rival .nm { font-family: var(--mono); font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--dim-ink); }
+  .rival .v { font-family: var(--sans); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .v.infeasible { color: var(--infeasible); background: rgba(245,158,11,.14); }
+  .v.wrong, .v.over { color: var(--wrong); background: rgba(244,63,94,.13); }
+  .v.undetermined { color: var(--undetermined); background: rgba(148,163,184,.16); }
+  .v.unbound { color: var(--unbound); background: rgba(100,116,139,.16); }
+  .rival.chosen { color: var(--ink); border: 1.5px solid transparent; padding: 11px 13px;
+    background: linear-gradient(var(--chosen-bg), var(--chosen-bg)) padding-box, linear-gradient(135deg, var(--violet), var(--teal)) border-box;
+    box-shadow: 0 8px 26px -10px rgba(124,58,237, var(--glow)); }
+  .rival.chosen .nm { color: var(--ink); font-size: 14px; }
+  .rival.chosen .v { color: #fff; background: linear-gradient(90deg, var(--violet), var(--teal)); }
+
+  .bad { position: absolute; font-size: 13px; color: var(--wrong); font-weight: 600; white-space: nowrap; }
+  .bad span { color: var(--muted); font-weight: 400; }
+
+  /* --- the outcome --- */
+  .outcome { display: grid; grid-template-columns: 2.1fr 1fr 1fr; gap: 18px; margin-top: 40px; }
+  .panel { border-radius: 18px; padding: 18px 20px; background: var(--card); border: 1px solid var(--card-line); }
+  .panel .lbl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .panel .big { font-size: 30px; font-weight: 700; margin-top: 6px; letter-spacing: -0.01em; }
+  .panel .big .grad { background: linear-gradient(90deg, var(--violet), var(--teal)); -webkit-background-clip: text; color: transparent; }
+  .panel .sub { font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+  .panel code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-family: var(--mono); font-size: 13.5px; font-weight: 600; }
+  .chain .s { padding: 5px 10px; border-radius: 8px; color: #fff; }
+  .chain .a { color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; font-size: 13.5px; color: var(--muted); }
+  .foot b { color: var(--ink); font-weight: 700; }
+  .foot code { font-family: var(--mono); }
+  .foot .stats span + span::before { content: "·"; margin: 0 12px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <svg id="wires"></svg>
+
+  <div class="eyebrow"><span class="brand">GeoKnowledge</span><span class="sep">/</span><span class="what">a problem is a sentence</span></div>
+  <div class="sentence">
+    <span class="ph q4" id="ph-flux">Estimate the methane flux of a point source</span>
+    <span class="ph q1" id="ph-scene">from one hyperspectral scene</span>,
+    <span class="ph given">given the wind</span>.
+  </div>
+  <div class="tags">
+    <span class="tag">asks <b>a calibrated interval</b></span>
+    <span class="tag">noise <b>Gaussian</b></span>
+    <span class="tag">forward model <b>available</b></span>
+    <span class="tag">wind error <b>10 %</b></span>
+    <span class="tag">budget <b>1 h · 16 GB</b></span>
+    <span class="tag">error <b>≤ 0.25</b></span>
+    <span class="tag">scene <b>1.59 M pixels × 285 channels</b></span>
+  </div>
+
+  <div class="parse" id="parse">
+    <div class="clause k1" id="k1">
+      <div class="head"><span class="n">CLAUSE 1</span>retrieve_column<span class="unit">gives ppm m</span></div>
+      <div class="rivals">
+        <div class="rival chosen"><div class="nm">matched_filter <span class="v">chosen</span></div></div>
+        <div class="rival"><div class="nm">iterative_least_squares <span class="v infeasible">infeasible</span></div>4,810 s on its own, over the hour</div>
+        <div class="rival"><div class="nm">band_ratio_index <span class="v wrong">wrong answer</span></div>a relative index, not ppm m</div>
+        <div class="rival"><div class="nm">linear_amplitude_fit <span class="v unbound">unbound</span></div>no binding to its contract</div>
+      </div>
+    </div>
+    <div class="clause k2" id="k2">
+      <div class="head"><span class="n">CLAUSE 2</span>convert_column_units<span class="unit">gives kg m⁻²</span></div>
+      <div class="rivals">
+        <div class="rival chosen"><div class="nm">scale_by_constant <span class="v">chosen</span></div></div>
+        <div class="rival"><div class="nm">geoid_height_correction <span class="v wrong">wrong answer</span></div>a height above the geoid</div>
+        <div class="rival"><div class="nm">nondimensionalise <span class="v wrong">wrong answer</span></div>dimensionless groups</div>
+        <div class="rival"><div class="nm">time_scale_conversion <span class="v wrong">wrong answer</span></div>an instant on another time scale</div>
+      </div>
+    </div>
+    <div class="clause k3" id="k3">
+      <div class="head"><span class="n">CLAUSE 3</span>mask_plume<span class="unit">gives one label per pixel</span></div>
+      <div class="rivals">
+        <div class="rival chosen"><div class="nm">threshold_mask <span class="v">chosen</span></div></div>
+        <div class="rival"><div class="nm">learned_segmentation <span class="v undetermined">undetermined</span></div>no trained model is declared</div>
+        <div class="rival"><div class="nm">global_mixture <span class="v wrong">wrong answer</span></div>a probability per pixel</div>
+        <div class="rival"><div class="nm">split_based_mixture <span class="v wrong">wrong answer</span></div>a probability per pixel</div>
+        <div class="rival"><div class="nm">exceeds_reference <span class="v unbound">unbound</span></div>no binding to its contract</div>
+      </div>
+    </div>
+    <div class="clause k4" id="k4">
+      <div class="head"><span class="n">CLAUSE 4</span>quantify_flux<span class="unit">gives a calibrated interval</span></div>
+      <div class="rivals">
+        <div class="rival chosen"><div class="nm">cross_sectional_flux <span class="v">chosen</span></div></div>
+        <div class="rival"><div class="nm">ime_flux <span class="v over">over budget</span></div>admitted, but its plan's error is 0.52</div>
+        <div class="rival"><div class="nm">analytical_bayesian_inversion <span class="v wrong">wrong answer</span></div>an interval per cell</div>
+        <div class="rival"><div class="nm">steady_mass_balance <span class="v unbound">unbound</span></div>no binding to its contract</div>
+      </div>
+    </div>
+    <div class="bad" id="bad">✗ the first parse skipped clause 2 <span>· ppm m cannot feed a mask that takes kg m⁻²</span></div>
+  </div>
+
+  <div class="outcome">
+    <div class="panel">
+      <div class="lbl">the plan</div>
+      <div class="chain">
+        <span class="s" style="background:#7c3aed">matched_filter</span><span class="a">→</span>
+        <span class="s" style="background:#4f46e5">scale_by_constant</span><span class="a">→</span>
+        <span class="s" style="background:#0284c7">threshold_mask</span><span class="a">→</span>
+        <span class="s" style="background:#0d9488">cross_sectional_flux</span>
+      </div>
+      <div class="sub">feasible: 25 s and a declared error of 0.25, inside the hour and the tolerance</div>
+    </div>
+    <div class="panel">
+      <div class="lbl">on GeoBench</div>
+      <div class="big"><span class="grad">−18 % to −6 %</span></div>
+      <div class="sub">error in the source rate over 8 seeds of a synthetic Permian point source</div>
+    </div>
+    <div class="panel">
+      <div class="lbl">the code behind it</div>
+      <div class="sub" style="margin-top:10px">radtrax <code>ColumnEnhancement</code><br>plumax <code>CrossSectionalFlux</code><br>each at a fixed commit, file and line</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="stats"><span><b>130</b> sentences</span><span><b>6</b> applications</span><span><b>1,355</b> entries</span><span><b>211</b> strategies</span></div>
+    <div><code>python -m geokb select estimate_methane_flux</code></div>
+  </div>
+</div>
+<script>
+  // Theme from the query string; render.py screenshots both.
+  const theme = new URLSearchParams(location.search).get("theme") || "dark";
+  document.getElementById("diagram").classList.add(theme);
+
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("wires");
+  const rect = (el) => {
+    const root = document.getElementById("diagram").getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return { l: r.left - root.left, r: r.right - root.left, t: r.top - root.top, b: r.bottom - root.top,
+             cx: (r.left + r.right) / 2 - root.left, cy: (r.top + r.bottom) / 2 - root.top };
+  };
+  const byId = (id) => rect(document.getElementById(id));
+  const head = (id) => rect(document.querySelector(`#${id} .head`));
+  const path = (d, attrs) => {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", d);
+    for (const [k, v] of Object.entries(attrs)) p.setAttribute(k, v);
+    svg.appendChild(p);
+  };
+  const wire = getComputedStyle(document.getElementById("diagram")).getPropertyValue("--wire").trim();
+  const defs = document.createElementNS(NS, "defs");
+  defs.innerHTML = `
+    <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${wire}"/></marker>
+    <marker id="tipbad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f43f5e"/></marker>
+    <filter id="blur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>`;
+  svg.appendChild(defs);
+
+  // "then" between consecutive clauses, glowing.
+  const then = (a, b) => {
+    const p = head(a), q = head(b);
+    const d = `M${p.r + 4},${p.cy} L${q.l - 6},${q.cy}`;
+    path(d, { fill: "none", stroke: "url(#g)", "stroke-width": 10, opacity: 0.45, filter: "url(#blur)" });
+    path(d, { fill: "none", stroke: wire, "stroke-width": 2.5, "marker-end": "url(#tip)" });
+  };
+
+  // The rejected parse arcs from clause 1 over clause 2 into clause 3.
+  const reject = () => {
+    const p = head("k1"), q = head("k3"), k2 = head("k2");
+    const top = k2.t - 30;
+    const x0 = p.r - 40, x1 = q.l + 40;
+    path(`M${x0},${p.t - 2} C${x0},${top - 20} ${x1},${top - 20} ${x1},${q.t - 4}`,
+         { fill: "none", stroke: "#f43f5e", "stroke-width": 2, "stroke-dasharray": "7 6", "marker-end": "url(#tipbad)" });
+    const bad = document.getElementById("bad");
+    const parse = byId("parse");
+    bad.style.left = `${k2.cx - parse.l - bad.offsetWidth / 2}px`;
+    bad.style.top = `${top - parse.t - 30}px`;
+  };
+
+  document.fonts.ready.then(() => {
+    reject();
+    then("k1", "k2"); then("k2", "k3"); then("k3", "k4");
+    document.body.dataset.ready = "1";
+  });
+</script>
+</body>
+</html>
