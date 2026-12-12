@@ -10,6 +10,7 @@ The rules for every agent live in `AGENTS.md`; this file adds only what is speci
 - **One environment manager.** Everything runs through `pixi run <task>` (the `[tool.pixi.*]` tables in `pyproject.toml`; `pixi task list` shows them), the same commands CI runs.
 - **Skills** in `.claude/skills/` load on their own when a task matches their description (or run them as `/<name>`):
   - courses: `build-course-chapter` (a chapter card built into a prose-led page, from `docs/templates/built-chapter.md`);
+  - intake: `decipher` (a loose request or a paper turned into a checked sentence, cases in `tests/intake/`);
   - shipping: `pre-pr-check`, `geoknowledge-review`, `squash-commit`;
   - GitHub housekeeping: `link-gh-issues`.
 - **Personal skills** from [jejagents](https://github.com/jejjohnson/jejagents), when installed in `~/.claude/skills/`, set the house style: `python-style` for any Python, `eman-style-math` for any maths, `code-sketch` for pseudocode, `eman-prose-tech` for write-ups, `derivation` / `derivation-myst` for derivations in the docs, `report` before `gh-issue`. The "House style" and "Personal skills" sections of `AGENTS.md` say which covers what; where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.

@@ -1,0 +1,36 @@
+# Sauzède et al. (2020): depth-resolved particulate organic carbon (through the
+# backscattering coefficient) from surface ocean colour and Argo temperature and
+# salinity profiles, by a neural network trained on BGC-Argo floats.
+id: sauzede_poc_profiles
+source:
+  kind: paper
+  title: "Estimation of oceanic particulate organic carbon with machine learning"
+  doi: 10.5194/isprs-annals-V-2-2020-949-2020
+  bib: sauzede2020estimation
+illustrative: true
+request: >-
+  Ocean colour only sees the top of the ocean, but I want the carbon in particles all the
+  way down. We have Argo temperature and salinity profiles everywhere and the BGC floats
+  that measure backscatter at a few places. Can we learn the profile from the surface
+  and the physics?
+# The knowledge base has the Argo temperature but no word for ocean colour, the
+# backscattering profile or a clause that learns one from the other: a gap.
+candidate:
+  id: poc_profile_from_surface_and_argo
+  text: >-
+    Estimate the particulate backscattering profile under each float from ocean colour
+    and its temperature and salinity profiles, trained on BGC-Argo floats.
+  question: {kind: point_value, requirement: physical_units_per_cell}
+  given: {argo_temperature_levels: {}, ocean_colour_reflectance: {}}
+  budgets: {time_seconds: 3600}
+  platform: workstation_16gb
+  parses:
+    - id: learn_profile
+      clauses: [learn_profile_from_surface]
+expect: gap
+asks:
+  - [unknown, learn_profile_from_surface]
+  - [unknown, ocean_colour_reflectance]
+# The nearest sentence is an Argo profile at every metre: the right floats, the wrong
+# question.
+lookup: [argo_profile_at_every_metre]

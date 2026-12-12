@@ -1,0 +1,35 @@
+# Laparra et al.: information-theoretic measures (entropy, total correlation, mutual
+# information, KL divergence) of multivariate data through rotation-based iterative
+# Gaussianization, which reduces them to marginal operations.
+id: laparra_information_measures
+source:
+  kind: paper
+  title: "Estimating information theoretic measures via multidimensional gaussianization"
+  doi: 10.48550/arXiv.2010.03807
+  bib: laparra2020information
+illustrative: true
+request: >-
+  I have a bunch of variables measured together, maybe twenty of them, and I want to
+  know how much they share, like how redundant they are and how much one set tells me
+  about another, without assuming everything is Gaussian. Histograms fall apart past a
+  couple of dimensions.
+# No strategy measures information yet, and no noun is a multivariate sample: a gap.
+candidate:
+  id: shared_information_of_twenty_variables
+  text: >-
+    Estimate the total correlation of twenty variables and the mutual information
+    between two groups of them, without assuming a Gaussian.
+  question: {kind: point_value, requirement: scalar_in_bits}
+  given: {multivariate_sample: {}}
+  budgets: {time_seconds: 600}
+  platform: workstation_16gb
+  parses:
+    - id: gaussianize
+      clauses: [estimate_shared_information]
+expect: gap
+asks:
+  - [unknown, estimate_shared_information]
+  - [unknown, multivariate_sample]
+# Nothing relevant: the closest words are a histogram, the very estimator the request
+# says fails past a few dimensions.
+lookup: []

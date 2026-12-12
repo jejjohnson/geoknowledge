@@ -1,0 +1,34 @@
+# Collazo et al. (2026): station maxima across Spain, 1981–2022, fitted with a GEV whose
+# parameters vary in space and whose location moves with global warming (TXx), compared
+# between a two-step fit-then-krige and a fully spatial Bayesian model.
+id: collazo_spain_extremes
+source:
+  kind: paper
+  title: "Spatial Patterns of Temperature and Precipitation Extremes Across Spain Under Climate Change: A Comparison of Bayesian Approaches"
+  doi: 10.5194/egusphere-2026-6347
+  bib: collazo2026spatial
+# The request is ours, written as someone might ask before knowing the method.
+illustrative: true
+request: >-
+  We've got decades of station records all over Spain and I want to see how the hottest
+  summer days respond as the planet warms, station by station but with the stations
+  sharing what they can, and with proper uncertainty on everything. Mapping it between
+  the stations would be great too.
+reading: fit_many_stations_together
+candidate:
+  id: spain_summer_maxima_against_warming
+  text: >-
+    Fit the hottest summer day at each Spanish station against global warming, with
+    parameters the stations share, and give an approximate posterior of all of them.
+  # The fully spatial model's prediction between stations has no clause yet.
+  residue: [dependence_between_neighbouring_stations, prediction_between_stations]
+expect: passes
+# The sentence and its clause are found from the loose words; the method is read off them.
+lookup: [fit_many_stations_together, fit_hierarchical_gev]
+near_misses:
+  - why: the warming covariate left out of what was given
+    remove: [given.station_warming_covariate]
+    asks: [given, station_warming_covariate]
+  - why: a budget of a second for thousands of parameters
+    change: {budgets: {time_seconds: 1}}
+    asks: [budget, fit_hierarchical_gev]
