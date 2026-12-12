@@ -1,8 +1,8 @@
-"""Render the GeoKnowledge overview schematic from its HTML source to a 2x PNG.
+"""Render the GeoKnowledge overview figure from its HTML source to 2x PNGs.
 
-``geoknowledge_overview.html`` is the editable source; ``geoknowledge_overview.png``
-next to it is what the README embeds. Re-run after
-editing the HTML, from the repo root::
+``geoknowledge_overview.html`` is the editable source; the light and dark PNGs
+next to it, ``geoknowledge_overview-<theme>.png``, are what the README embeds.
+Re-run after editing the HTML, from the repo root::
 
     uv run --no-project --with playwright --with loguru --with cyclopts \\
         python docs/images/readme/geoknowledge_overview/render.py
@@ -37,7 +37,7 @@ def _launch(p: Playwright) -> Browser:
 
 @app.default
 def render(*names: str) -> None:
-    """Screenshot each source's ``#diagram`` element into ``<stem>.png``.
+    """Screenshot each source's ``#diagram`` element into ``<stem>-<theme>.png``.
 
     Args:
         names: HTML file names in this folder; none renders every one that
@@ -47,15 +47,15 @@ def render(*names: str) -> None:
     with sync_playwright() as p:
         browser = _launch(p)
         page = browser.new_page(
-            device_scale_factor=2, viewport={"width": 2200, "height": 1600}
+            device_scale_factor=2, viewport={"width": 1800, "height": 1400}
         )
         for src in files:
-            page.goto(src.as_uri())
-            page.wait_for_function("document.body.dataset.ready === '1'")
-            page.evaluate("document.fonts.ready")
-            out = src.with_suffix(".png")
-            page.locator("#diagram").screenshot(path=str(out), omit_background=True)
-            logger.info("{} -> {}", src.name, out.name)
+            for theme in ("light", "dark"):
+                page.goto(f"{src.as_uri()}?theme={theme}")
+                page.wait_for_function("document.body.dataset.ready === '1'")
+                out = src.with_name(f"{src.stem}-{theme}.png")
+                page.locator("#diagram").screenshot(path=str(out), omit_background=True)
+                logger.info("{} -> {}", src.name, out.name)
         browser.close()
 
 

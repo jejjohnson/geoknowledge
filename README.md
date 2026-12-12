@@ -27,7 +27,12 @@
 Here we keep everything about it that is not library code: how to look at a geoscience problem, how to learn the tools, and a knowledge base that takes a problem written as a sentence and says which methods answer it, why the others don't, and where in the libraries each method lives.
 The site is at [jejjohnson.github.io/geoknowledge](https://jejjohnson.github.io/geoknowledge/).
 
-<p align="center"><img src="docs/images/readme/geoknowledge_overview/geoknowledge_overview.png" alt="How the knowledge base answers one problem: a sentence that states what is known, what is asked and what the answer may cost; its parse into four clauses joined by then, each giving what the next takes; the geokb commands that validate it, select a method for each clause, read the bench's evidence and write the pages; and what comes out, verdicts for every rival, the chosen plan from matched filter to cross-sectional flux with its bench result, and the GeoStack code behind it" width="100%"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/geoknowledge_overview/geoknowledge_overview-dark.png">
+    <img alt="One problem through the knowledge base: the sentence 'Estimate the methane flux of a point source from one hyperspectral scene, given the wind' with what it declares; its parse into four clauses (retrieve the column, convert its units, mask the plume, quantify the flux), each with every rival method and geokb's verdict on it, the chosen one lit; the first parse, which skipped the unit conversion, rejected; and the plan that comes out, its GeoBench error of -18 % to -6 % and the radtrax and plumax code behind it" src="docs/images/readme/geoknowledge_overview/geoknowledge_overview-light.png" width="100%">
+  </picture>
+</p>
 
 ## What is here
 
