@@ -5,7 +5,6 @@
 # delete its line. It grows only when evidence takes a grounding back: on 12 Dec 2026
 # five measured times that did not hold in every round of a rerun came back.
 ungrounded:
-  - backward_footprint.time
   - ball_tree_radius_query.memory
   - ball_tree_radius_query.time
   - bit_packed_mask.time
@@ -48,7 +47,6 @@ ungrounded:
   - optimal_interpolation.memory
   - optimal_interpolation.time
   - ordinary_least_squares.time
-  - overlap_tracking.memory
   - overlap_tracking.time
   - posterior_sampling.time
   - radix_sort.time
@@ -59,5 +57,4 @@ ungrounded:
   - spectral_derivative.time
   - stochastic_gradient_descent.time
   - truncated_svd_solve.time
-  - unrolled_differentiation.time
   - variational_assimilation_laplace.time

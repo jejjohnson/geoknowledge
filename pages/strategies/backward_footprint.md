@@ -49,7 +49,7 @@ K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `M*R` | illustrative |
+| time | `4*M*R` | derived: M vector-Jacobian products, one per observation, each at most 4 R with the forward run it needs (Griewank and Walther (2008), Evaluating Derivatives, 2nd ed.: a function and its gradient (a vector-Jacobian product) together cost at most about four evaluations of the function, the cheap gradient principle) |
 | memory | `M*E` | derived: the M by E Jacobian |
 | accuracy | `data_dependent` | data dependent |
 
@@ -57,7 +57,7 @@ K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
 
 - `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: admitted. It is in the plan selection chose.
-- `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: infeasible (declared time 350400 s is over the budget on its own).
+- `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: infeasible (declared time 1401600 s is over the budget on its own).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: undetermined (needs adjoint_available, which the sentence does not declare).
 - `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: wrong answer (asked for exact_product; it gives linear_response_matrix).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives linear_response_matrix).

@@ -40,7 +40,7 @@ dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3*K*F*N` | illustrative |
+| time | `4*K*F*N` | derived: the K forward iterations of F operations for each of the N cells, and the backward pass through them, together at most 4 K F N (Griewank and Walther (2008), Evaluating Derivatives, 2nd ed.: a function and its gradient (a vector-Jacobian product) together cost at most about four evaluations of the function, the cheap gradient principle) |
 | memory | `K*N` | derived: every one of the K iterates is held for the backward pass, N numbers each |
 | accuracy | `data_dependent` | data dependent |
 
