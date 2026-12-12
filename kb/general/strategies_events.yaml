@@ -161,7 +161,13 @@
       preconditions: {well_sampled: true}
   costs:
     time: {expr: "3*T*N", basis: illustrative}
-    memory: {expr: "2*N", basis: illustrative}
+    memory:
+      expr: "1.2*(T*N) + 1.99*(E**2)"
+      basis: measured
+      form: ["T*N", "E**2"]
+      source: "the labels of the T + 1 steps, and one step's overlap matrix of E² counts"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [identity_through_time]

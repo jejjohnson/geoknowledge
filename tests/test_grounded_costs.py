@@ -59,8 +59,8 @@ def test_measured_claims_fit_their_files(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
     measured = evidence.measured_costs(knowledge_base)
     # the first batch: eight times (three of two terms) and fifteen memories; the
-    # second batch: seven times (one of two terms) and thirteen memories
-    assert len(measured) == 43
+    # second batch: seven times (one of two terms) and fourteen memories
+    assert len(measured) == 44
     assert evidence.check(knowledge_base, copies) == []
 
 

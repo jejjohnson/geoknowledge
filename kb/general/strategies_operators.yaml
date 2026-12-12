@@ -491,8 +491,11 @@
       requirement: linear_response_matrix
       preconditions: {adjoint_available: true}
   costs:
-    # M backward runs of about R flops each, a forward run's cost.
-    time: {expr: "M*R", basis: illustrative}
+    # M backward runs, each with its forward run at most four forward runs' cost
+    time:
+      expr: "4*M*R"
+      basis: derived
+      derivation: "M vector-Jacobian products, one per observation, each at most 4 R with the forward run it needs (Griewank and Walther (2008), Evaluating Derivatives, 2nd ed.: a function and its gradient (a vector-Jacobian product) together cost at most about four evaluations of the function, the cheap gradient principle)"
     memory:
       expr: "M*E"
       basis: derived
@@ -750,8 +753,11 @@
   satisfies:
     - {question: point_value, requirement: gradient_through_a_minimiser}
   costs:
-    # the K forward iterations again, backwards, with every iterate held
-    time: {expr: "3*K*F*N", basis: illustrative}
+    # the K forward iterations, and the backward pass through them
+    time:
+      expr: "4*K*F*N"
+      basis: derived
+      derivation: "the K forward iterations of F operations for each of the N cells, and the backward pass through them, together at most 4 K F N (Griewank and Walther (2008), Evaluating Derivatives, 2nd ed.: a function and its gradient (a vector-Jacobian product) together cost at most about four evaluations of the function, the cheap gradient principle)"
     memory:
       expr: "K*N"
       basis: derived
