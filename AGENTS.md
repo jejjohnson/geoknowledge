@@ -106,6 +106,8 @@ Step-by-step recipes live in `.claude/skills/<name>/SKILL.md` (Claude Code loads
 |---|---|
 | Build a course chapter as a prose-led page from its card | `build-course-chapter` (template `docs/templates/built-chapter.md`) |
 | Turn a loose request or a paper into a checked sentence, asking only what the check cannot answer | `decipher` (cases in `tests/intake/`) |
+| Turn a paper into an intake case: the request before the method, its reading and near misses | `paper-to-case` |
+| Fill a gap the knowledge base cannot say, sentence first, from the source that attests it | `fill-gap` |
 | Verify before a PR | `pre-pr-check` |
 | Review a change | `geoknowledge-review` (+ the read-only `.claude/agents/reuse-reviewer.md`); every reviewer also reads "Review guidelines" below |
 | Write a squash commit message | `squash-commit` |
