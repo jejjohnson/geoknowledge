@@ -42,14 +42,28 @@
       requirement: calibrated_interval
       preconditions: {linear_regime: true, background_fraction: {min: 0.5}, noise: gaussian}
   costs:
-    time: {expr: "P*C**2 + C**3 + 2*P*C", basis: illustrative}
-    memory: {expr: "P*C + C**2", basis: illustrative}
+    time:
+      expr: "0.195*(P*C**2)"
+      basis: measured
+      form: "P*C**2"
+      source: "the background covariance, a sum of P outer products of C by C (Golub and Van Loan 2013, §1.1); the C³ solve and the 2PC scores are small beside it when P ≫ C"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
+    memory:
+      expr: "4.04*(P*C)"
+      basis: measured
+      form: "P*C"
+      source: "the P by C residuals from the background mean"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
     accuracy: {expr: "0.10", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
   requires: [background_statistics, linearisation]
   notations:
-    numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
+    numpy: "mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False); w = solve(Sigma, t); alpha = (y - mu) @ w / (t @ w)"
     tex:
+      - '\gvect{\mu}_y = \frac{1}{P} \sum_p \vect{y}_p'
+      - '\gmat{\Sigma}_y = \frac{1}{P - 1} \sum_p (\vect{y}_p - \gvect{\mu}_y) (\vect{y}_p - \gvect{\mu}_y)^\top'
       - '\hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}'
   sources:
     - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"

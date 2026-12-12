@@ -202,12 +202,25 @@
   satisfies:
     - {question: assignment, requirement: same_label_for_the_same_feature}
   costs:
-    time: {expr: "10*T*N", basis: illustrative}
-    memory: {expr: "3*N", basis: illustrative}
+    time:
+      expr: "7.18*(T*N) + 46.5*(T*E*log2(E))"
+      basis: measured
+      form: ["T*N", "T*E*log2(E)"]
+      source: "a pass over the N cells at each of the T steps, and a k-d tree of the E centroids queried E times, about log₂ E each (Bentley 1975, Commun. ACM 18, 509–517)"
+      evidence: geobench/costs/third_batch.json
+      notation: scipy
+    memory:
+      expr: "1.5*(T*N)"
+      basis: measured
+      form: "T*N"
+      source: "the T by N labels; the fields of one step are small beside them"
+      evidence: geobench/costs/third_batch.json
+      notation: scipy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [identity_through_time]
   notations:
     tex:
+      - '\vect{c}_t(k) = \frac{1}{\vert A_t(k) \vert} \sum_{\vect{s} \in A_t(k)} \vect{s}'
       - '\ell_t(k) = \ell_{t-1}(\op{argmin}_j \Vert \vect{c}_t(k) - \vect{c}_{t-1}(j) \Vert_2)'
-    scipy: "distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)"
+    scipy: "centroids = np.bincount(labels, weights=positions) / np.bincount(labels); distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)"

@@ -37,7 +37,7 @@
     # at the sizes the clauses ask for (n ≤ 400) a fixed cost of the calls is as
     # large as the factorisation itself
     time:
-      expr: "20400 + 0.016*(n**3)"
+      expr: "21300 + 0.0153*(n**3)"
       basis: measured
       form: ["1", "n**3"]
       source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §4.2: n³/3 for the factor, n² for the two triangular solves; and the cost of the calls"
@@ -144,7 +144,7 @@
     # at the sizes the clauses ask for (n ≤ 400) the n² terms of the count, which move
     # the matrix through memory, weigh as much as its n³ term
     time:
-      expr: "60.3*(n**2) + 0.0589*(n**3)"
+      expr: "51.9*(n**2) + 0.0899*(n**3)"
       basis: measured
       form: ["n**2", "n**3"]
       source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.3: the symmetric QR algorithm, tridiagonalisation in about 4n³/3 and terms in n²"
@@ -432,7 +432,7 @@
     - {question: point_value, requirement: derivative_per_cell}
   costs:
     time:
-      expr: "1.13*P"
+      expr: "1.29*P"
       basis: measured
       form: "P"
       source: "one centred stencil per cell"
@@ -780,7 +780,7 @@
   costs:
     # T steps, each a departure point and an interpolation per cell
     time:
-      expr: "72.7*(T*P)"
+      expr: "70.5*(T*P)"
       basis: measured
       form: "T*P"
       source: "T steps, each a cubic spline's prefilter and its interpolation at the P departure points, a fixed number of operations per cell (Unser (1999), Splines: a perfect fit for signal and image processing, IEEE Signal Processing Magazine 16(6), 22–38)"
@@ -949,7 +949,13 @@
       preconditions: {linear_regime: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
-    memory: {expr: "N*M", basis: illustrative}
+    memory:
+      expr: "0.902*(N**2) + 4.29*(N*M)"
+      basis: measured
+      form: ["N**2", "N*M"]
+      source: "the N by N forecast covariance P, and the N by M columns P Hᵀ and the gain"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation]
@@ -958,7 +964,7 @@
       - "\\mat{G} = \\gmat{\\Sigma}_x \\mat{H}^\\top (\\mat{H} \\gmat{\\Sigma}_x \\mat{H}^\\top + \\gmat{\\Sigma}_\\varepsilon)^{-1}"
       - "\\gvect{\\mu}_{x \\mid y} = \\gvect{\\mu}_x + \\mat{G} (\\vect{y} - \\mat{H} \\gvect{\\mu}_x)"
       - "\\gmat{\\Sigma}_{x \\mid y} = (\\mat{I} - \\mat{G} \\mat{H}) \\gmat{\\Sigma}_x"
-    numpy: "gain = np.linalg.solve(H @ P @ H.T + R, H @ P).T; analysis = forecast + gain @ (observed - H @ forecast)"
+    numpy: "cross = P[:, obs_index]; gain = np.linalg.solve(cross[obs_index] + R, cross.T).T; analysis = forecast + gain @ (observed - forecast[obs_index])"
   sources:
     - "Kalman (1960), J. Basic Eng. 82, 35–45"
 

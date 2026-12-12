@@ -162,11 +162,15 @@ def test_more_samples_than_memory_need_minibatches(knowledge_base):
     assert _best(knowledge_base, changed) == ("ordinary_least_squares",)
 
 
-def test_an_approximate_posterior_when_sampling_takes_days(knowledge_base):
+def test_an_approximate_posterior_is_the_cheaper_plan(knowledge_base):
     sentence = knowledge_base["fit_many_stations_together"]
     found = _verdicts(knowledge_base, sentence, "fit_hierarchical_gev")
-    assert found["posterior_sampling"] == "infeasible"
+    # measured in geobench's fourth batch, 4000 draws of 10 leapfrog steps take about
+    # an hour and a half here, inside the three hours, so sampling is admitted too;
+    # the variational fit takes about a minute and is the plan chosen
+    assert found["posterior_sampling"] == "admitted"
     assert found["variational_inference"] == "admitted"
+    assert _best(knowledge_base, sentence) == ("variational_inference",)
     changed = copy.deepcopy(sentence)
     changed["question"]["requirement"] = "calibrated_interval"
     clause = copy.deepcopy(knowledge_base["fit_hierarchical_gev"])

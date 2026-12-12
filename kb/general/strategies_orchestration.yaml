@@ -297,7 +297,13 @@
     - {question: point_value, requirement: mean_of_a_sample}
   costs:
     # 2 n in all, shared among the platform's workers
-    time: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "5.46*n + 283000*(n/B)"
+      basis: measured
+      form: ["n", "n/B"]
+      source: "a pass over the n values, and one task for each block of B that Dask schedules (Rocklin 2015, Proc. 14th Python in Science Conf., 130–136)"
+      evidence: geobench/costs/fourth_batch.json
+      notation: dask
     memory:
       expr: "B"
       basis: derived
@@ -312,4 +318,4 @@
   notations:
     tex:
       - '\bar{x} = \frac{\sum_p S_p}{\sum_p n_p}'
-    dask: "mean = values.sum().compute() / values.size"
+    dask: "mean = da.from_array(values, chunks=B).sum().compute() / values.size"

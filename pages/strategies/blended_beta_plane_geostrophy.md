@@ -50,7 +50,7 @@ Settings: `gravity` = `9.81`, `blend_width_degrees` = `2.2`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*N` | illustrative |
-| memory | `6*N` | illustrative |
+| memory | `17*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -70,9 +70,13 @@ Searched: xrops (geotoolz) at the commit above, for "geostroph", "equator" and "
 ```tex
 u = W(\phi) u_\beta + (1 - W(\phi)) u_f
 u_\beta = -\frac{g}{\beta} \frac{\partial^2 \eta}{\partial y^2}
+u_f = -\frac{g}{f} \frac{\partial \eta}{\partial y}
 ```
 
 ```numpy
+slope_y, slope_x = np.gradient(eta, dy, dx)
+u_f = -g / f * slope_y
+u_beta = -g / beta * np.gradient(slope_y, dy, axis=0)
 weight = np.exp(-(latitude / blend_width) ** 2)
 u = weight * u_beta + (1 - weight) * u_f
 ```

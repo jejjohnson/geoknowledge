@@ -39,8 +39,8 @@ Settings: `link` = `logistic`, `transform` = `log`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `I*p*10*n` | illustrative |
-| memory | `p*n` | derived: the n by p design matrix |
+| time | `11.4*(I*n) + 7.5*(I*n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json` |
+| memory | `3.9*(n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -68,7 +68,7 @@ P(d = 1 \mid r) = \frac{1}{1 + \exp(-(\beta_0 + \beta_1 \log r))}
 ```
 
 ```statsmodels
-weights = sm.Logit(outcome, sm.add_constant(np.log(predictor))).fit().params
+weights = sm.Logit(outcome, sm.add_constant(np.log(predictors))).fit(method='newton', maxiter=I).params
 ```
 
 ## Principles it rests on

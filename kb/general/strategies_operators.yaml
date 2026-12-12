@@ -200,7 +200,7 @@
   costs:
     # the normal matrix, m n², then its factor, n³ / 3
     time:
-      expr: "0.0124*(m*n**2) + 0.102*(n**3)"
+      expr: "0.0131*(m*n**2) + 0.0938*(n**3)"
       basis: measured
       form: ["m*n**2", "n**3"]
       source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §5.3: the normal matrix Aᵀ A, m n², then its factorisation, n³/3"

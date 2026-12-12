@@ -70,8 +70,20 @@
       requirement: calibrated_interval_per_cell
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
-    time: {expr: "M**3 + N*M**2", basis: illustrative}
-    memory: {expr: "M**2 + N*M", basis: illustrative}
+    time:
+      expr: "0.0197*(M**3) + 0.0807*(N*M**2)"
+      basis: measured
+      form: ["M**3", "N*M**2"]
+      source: "an LU factorisation of the M by M covariance, 2M³/3 flops, and a pair of triangular solves of 2M² flops for each of the N cells (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2)"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
+    memory:
+      expr: "7.4*(N*M)"
+      basis: measured
+      form: "N*M"
+      source: "the M by N cross-covariance and the weights"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy]
@@ -80,7 +92,7 @@
       - '\vect{x}^\star = \mat{G} \vect{y}'
       - '\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}'
       - '\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \mat{G} \mat{H} \gmat{\Sigma}_x'
-    numpy: "K_gX @ solve(K_XX + noise * eye(M), y)"
+    numpy: "weights = solve(K_XX + noise * eye(M), K_Xg); mean = weights.T @ y; variance = prior_variance - (K_Xg * weights).sum(axis=0)"
   sources:
     - "Gandin (1963), Objective Analysis of Meteorological Fields"
     - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582"
@@ -118,8 +130,20 @@
       requirement: calibrated_interval_per_cell
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
-    time: {expr: "N*(M + m**3)", basis: illustrative}
-    memory: {expr: "N + M + m**2", basis: illustrative}
+    time:
+      expr: "221000*N + 0.145*(N*m**3)"
+      basis: measured
+      form: ["N", "N*m**3"]
+      source: "an m by m factorisation for each of the N cells, 2m³/3 flops (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2), and a cost per cell for its tree query and its loop"
+      evidence: geobench/costs/third_batch.json
+      notation: scipy
+    memory:
+      expr: "3.55*(N*m)"
+      basis: measured
+      form: "N*m"
+      source: "the indices of the m neighbours of each of the N cells"
+      evidence: geobench/costs/third_batch.json
+      notation: scipy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [error_propagation, sampling_adequacy]
@@ -127,7 +151,8 @@
     tex:
       - '\hat{x}_g = \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{y}^{\prime}'
       - 'X^{\prime} = \text{the } m \text{ observations nearest to } g'
-    scipy: 'distance, nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=200)'
+      - 'v_g = \sigma_x^2 - \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{k}_{X^{\prime} g}'
+    scipy: 'nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=m)[1]; for each cell g, with X = nearest[g]: w = solve(K_XX + noise * eye(m), k_Xg); mean[g] = w @ y[X]; variance[g] = prior_variance - w @ k_Xg'
   sources:
     - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
 
@@ -333,18 +358,27 @@
   satisfies:
     - {question: function, requirement: probability_of_an_outcome}
   costs:
-    time: {expr: "I*p*10*n", basis: illustrative}
+    time:
+      expr: "11.4*(I*n) + 7.5*(I*n*p)"
+      basis: measured
+      form: ["I*n", "I*n*p"]
+      source: "each of the I Newton steps evaluates the n linear predictors and their weights, and the gradient and Hessian over the n by p design (McCullagh and Nelder 1989, Generalized Linear Models, 2nd ed., §2.5); at p up to 32 the Hessian's n p² products are small beside these"
+      evidence: geobench/costs/fourth_batch.json
+      notation: statsmodels
     memory:
-      expr: "p*n"
-      basis: derived
-      derivation: "the n by p design matrix"
+      expr: "3.9*(n*p)"
+      basis: measured
+      form: "n*p"
+      source: "the n by p design and its weighted copy"
+      evidence: geobench/costs/fourth_batch.json
+      notation: statsmodels
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [dimensionless_scaling, sampling_adequacy]
   notations:
     tex:
       - 'P(d = 1 \mid r) = \frac{1}{1 + \exp(-(\beta_0 + \beta_1 \log r))}'
-    statsmodels: "weights = sm.Logit(outcome, sm.add_constant(np.log(predictor))).fit().params"
+    statsmodels: "weights = sm.Logit(outcome, sm.add_constant(np.log(predictors))).fit(method='newton', maxiter=I).params"
   sources:
     - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases"
 
@@ -375,7 +409,7 @@
       preconditions: {well_sampled: true}
   costs:
     time:
-      expr: "11.9*n"
+      expr: "11.5*n"
       basis: measured
       form: "n"
       source: "two histograms, one pass over the n predictors each"

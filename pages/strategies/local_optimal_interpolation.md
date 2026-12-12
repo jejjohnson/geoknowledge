@@ -50,8 +50,8 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `N*(M + m**3)` | illustrative |
-| memory | `N + M + m**2` | illustrative |
+| time | `221000*N + 0.145*(N*m**3)` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
+| memory | `3.55*(N*m)` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -74,10 +74,14 @@ The bench assembles one from kernellib's Matern, gaussx's conditional and a SciP
 ```tex
 \hat{x}_g = \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{y}^{\prime}
 X^{\prime} = \text{the } m \text{ observations nearest to } g
+v_g = \sigma_x^2 - \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{k}_{X^{\prime} g}
 ```
 
 ```scipy
-distance, nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=200)
+nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=m)[1]
+for each cell g, with X = nearest[g]: w = solve(K_XX + noise * eye(m), k_Xg)
+mean[g] = w @ y[X]
+variance[g] = prior_variance - w @ k_Xg
 ```
 
 ## Principles it rests on

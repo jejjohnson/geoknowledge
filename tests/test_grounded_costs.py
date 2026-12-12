@@ -60,7 +60,7 @@ def test_measured_claims_fit_their_files(knowledge_base):
     measured = evidence.measured_costs(knowledge_base)
     # the first batch: eight times (three of two terms) and fifteen memories; the
     # second batch: seven times (one of two terms) and fourteen memories
-    assert len(measured) == 44
+    assert len(measured) == 62
     assert evidence.check(knowledge_base, copies) == []
 
 
@@ -143,7 +143,7 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
         metrics, "cholesky_solve", ["1", "n**3"], "operations"
     )
     # the committed claim, 20400 + 0.016*(n**3), within the 0.5 % of the check
-    assert constants == pytest.approx((20400, 0.016), rel=0.005)
+    assert constants == pytest.approx((21300, 0.0153), rel=0.005)
     assert spread < evidence.MAX_SPREAD
     # without the fixed cost the same file does not hold n³
     _, alone = evidence.fit(metrics, "cholesky_solve", "n**3", "operations")

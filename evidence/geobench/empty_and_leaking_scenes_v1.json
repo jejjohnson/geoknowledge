@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "fbe63de6a83fc1e4b6c785756516a526f9223723",
+    "commit": "02fc27a6f82de31ddc205952a52ae38f86533eb4",
     "path": "results/metrics/kb/empty_and_leaking_scenes_v1.json"
   },
   "metrics": {

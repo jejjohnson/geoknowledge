@@ -107,7 +107,7 @@
     - {question: boolean, requirement: no_false_negatives}
   costs:
     time:
-      expr: "574*m"
+      expr: "573*m"
       basis: measured
       form: "m"
       source: "k = 7 hashes and bit reads for each of the m queries (Bloom (1970), CACM 13(7), 422–426)"
@@ -336,7 +336,7 @@
   # r runs, each stored as a 4-byte value and a 4-byte length.
   costs:
     time:
-      expr: "1.12*n"
+      expr: "1.11*n"
       basis: measured
       form: "n"
       source: "one pass over the input, a fixed number of operations each (a comparison with the next cell)"

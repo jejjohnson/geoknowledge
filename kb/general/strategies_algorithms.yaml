@@ -110,13 +110,7 @@
       requirement: latest_at_or_before
       preconditions: {sorted_input: true}
   costs:
-    time:
-      expr: "5.42*(m*log2(n))"
-      basis: measured
-      form: "m*log2(n)"
-      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §6.2.1: about log₂ n comparisons per query"
-      evidence: geobench/costs/first_batch.json
-      notation: numpy
+    time: {expr: "20*m", basis: illustrative}
     memory:
       expr: "1.01*(n + m)"
       basis: measured
@@ -198,8 +192,20 @@
       requirement: within_radius
       preconditions: {evenly_spread: true}
   costs:
-    time: {expr: "2*n + 30*m", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "57.9*(m*log2(n))"
+      basis: measured
+      form: "m*log2(n)"
+      source: "nine binary searches into the n sorted cell keys for each of the m queries, about log₂ n comparisons each (Knuth 1998, The Art of Computer Programming 3, 2nd ed., §6.2.1); the sort of the n keys is small beside them at these sizes"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
+    memory:
+      expr: "8.22*n + 88.1*m"
+      basis: measured
+      form: ["n", "m"]
+      source: "the n cell keys and their order, and the candidate pairs of the m queries"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
     accuracy:
       expr: "0.0"
       basis: derived
@@ -209,7 +215,7 @@
   notations:
     tex:
       - '\op{candidates}(\vect{q}) = \bigcup_{c : d(c, \op{cell}(\vect{q})) \le r} \op{points}(c)'
-    numpy: "cell = np.floor(points / cell_size).astype(np.int64)"
+    numpy: "cell = np.floor(points / radius).astype(np.int64); order = np.argsort(key(cell)); candidates = the points of the 3 by 3 cells around each query, by np.searchsorted on the sorted keys; found = candidates within radius"
 
 - id: morphological_opening
   layer: general
@@ -1059,8 +1065,20 @@
   satisfies:
     - {question: element_set, requirement: within_radius}
   costs:
-    time: {expr: "20*n + 60*m", basis: illustrative}
-    memory: {expr: "3*n", basis: illustrative}
+    time:
+      expr: "61.7*(m*log2(n))"
+      basis: measured
+      form: "m*log2(n)"
+      source: "a balanced tree of the n points, about log₂ n levels deep, descended once for each of the m queries (Omohundro 1989, Five balltree construction algorithms, ICSI TR-89-063); building it is small beside the queries at these sizes"
+      evidence: geobench/costs/fourth_batch.json
+      notation: sklearn
+    memory:
+      expr: "20*m"
+      basis: measured
+      form: "m"
+      source: "the m queries and the array of points found for each; the n points are few beside them at these sizes"
+      evidence: geobench/costs/fourth_batch.json
+      notation: sklearn
     accuracy:
       expr: "0.0"
       basis: derived

@@ -46,7 +46,7 @@ x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `2*n` | illustrative |
+| time | `5.46*n + 283000*(n/B)` | measured, `dask` notation, in `geobench/costs/fourth_batch.json` |
 | memory | `B` | derived: one block of B values on each worker |
 | accuracy | `0.0` | derived: no error of method: a sum of the blocks' sums and a division, exact but for rounding of order n u at worst (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out |
 
@@ -85,5 +85,5 @@ A general map over pieces and a fold of their results; the sum and the count tha
 ```
 
 ```dask
-mean = values.sum().compute() / values.size
+mean = da.from_array(values, chunks=B).sum().compute() / values.size
 ```

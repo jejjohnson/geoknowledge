@@ -44,7 +44,7 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M**3 + N*M**2` | illustrative |
-| memory | `N*M` | illustrative |
+| memory | `0.902*(N**2) + 4.29*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -67,8 +67,9 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 ```
 
 ```numpy
-gain = np.linalg.solve(H @ P @ H.T + R, H @ P).T
-analysis = forecast + gain @ (observed - H @ forecast)
+cross = P[:, obs_index]
+gain = np.linalg.solve(cross[obs_index] + R, cross.T).T
+analysis = forecast + gain @ (observed - forecast[obs_index])
 ```
 
 ## Principles it rests on

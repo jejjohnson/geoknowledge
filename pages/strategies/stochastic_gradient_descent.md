@@ -45,7 +45,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `2*K*B*p` | illustrative |
+| time | `171*K + 0.252*(K*B*p)` | measured, `optax` notation, in `geobench/costs/fourth_batch.json` |
 | memory | `B*p + p` | derived: a batch of B samples of p features, and the p parameters |
 | accuracy | `data_dependent` | data dependent |
 
@@ -72,6 +72,7 @@ It is the training step of one model, the 4D-Var network, with any optax optimis
 ```
 
 ```optax
+for each of K steps: grads = jax.grad(loss)(params, X[batch], y[batch])
 updates, opt_state = optimiser.update(grads, opt_state)
 params = optax.apply_updates(params, updates)
 ```
