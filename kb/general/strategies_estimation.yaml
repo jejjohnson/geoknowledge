@@ -374,7 +374,13 @@
       requirement: probability_of_an_outcome
       preconditions: {well_sampled: true}
   costs:
-    time: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "11.9*n"
+      basis: measured
+      form: "n"
+      source: "two histograms, one pass over the n predictors each"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     memory:
       expr: "3.02*n"
       basis: measured

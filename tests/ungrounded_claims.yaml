@@ -2,63 +2,62 @@
 # not said (strategy.criterion). tests/test_grounded_costs.py fails on a new one and on
 # one that is now grounded, so this list only shrinks: ground a claim by citing it,
 # deriving it or measuring it (docs/design/knowledge_base.md, Entry format), then
-# delete its line.
+# delete its line. It grows only when evidence takes a grounding back: on 12 Dec 2026
+# five measured times that did not hold in every round of a rerun came back.
 ungrounded:
   - backward_footprint.time
-  - ball_tree_radius_query.time
   - ball_tree_radius_query.memory
-  - binned_detection_fraction.time
-  - blended_beta_plane_geostrophy.time
+  - ball_tree_radius_query.time
+  - bit_packed_mask.time
   - blended_beta_plane_geostrophy.memory
-  - bloom_filter_membership.time
-  - conjugate_gradient.time
+  - blended_beta_plane_geostrophy.time
   - conjugate_gradient.accuracy
-  - connected_excess_test.time
-  - content_addressed_cache.time
+  - conjugate_gradient.time
   - content_addressed_cache.memory
+  - content_addressed_cache.time
   - convolution.time
   - count_distinct_sketch.time
-  - cross_sectional_flux.time
   - cross_sectional_flux.accuracy
+  - cross_sectional_flux.time
   - distributed_mean.time
   - exact_distinct_count.time
   - exact_membership.time
-  - f_plane_geostrophy.time
-  - footprint_emulator.time
+  - fft_convolution.time
   - footprint_emulator.accuracy
-  - fourier_neural_operator.time
+  - footprint_emulator.time
   - fourier_neural_operator.memory
-  - grid_index_search.time
+  - fourier_neural_operator.time
   - grid_index_search.memory
+  - grid_index_search.time
   - ime_flux.time
   - implicit_differentiation.time
   - implicit_euler_step.time
-  - iterative_least_squares.time
-  - iterative_least_squares.memory
   - iterative_least_squares.accuracy
-  - kalman_update.time
+  - iterative_least_squares.memory
+  - iterative_least_squares.time
   - kalman_update.memory
-  - local_optimal_interpolation.time
+  - kalman_update.time
   - local_optimal_interpolation.memory
+  - local_optimal_interpolation.time
   - logistic_regression.time
-  - matched_filter.time
-  - matched_filter.memory
   - matched_filter.accuracy
-  - nearest_centroid_tracking.time
+  - matched_filter.memory
+  - matched_filter.time
   - nearest_centroid_tracking.memory
-  - optimal_interpolation.time
+  - nearest_centroid_tracking.time
   - optimal_interpolation.memory
+  - optimal_interpolation.time
   - ordinary_least_squares.time
   - overlap_tracking.memory
   - overlap_tracking.time
-  - peak_exceedance_test.time
   - posterior_sampling.time
+  - radix_sort.time
   - recompute_on_request.memory
   - sample_mean.time
-  - semi_lagrangian_advection.time
+  - singular_value_decomposition.time
   - sort_by_key.time
+  - spectral_derivative.time
   - stochastic_gradient_descent.time
-  - tikhonov_regularisation.time
   - truncated_svd_solve.time
   - unrolled_differentiation.time
   - variational_assimilation_laplace.time

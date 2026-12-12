@@ -58,39 +58,60 @@ def test_the_ungrounded_claims_of_contested_strategies_are_the_known_ones(
 def test_measured_claims_fit_their_files(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
     measured = evidence.measured_costs(knowledge_base)
-    # the first batch: thirteen times (four of two terms) and fifteen memories; the
-    # second batch: thirteen memories
-    assert len(measured) == 41
+    # the first batch: eight times (three of two terms) and fifteen memories; the
+    # second batch: seven times (one of two terms) and thirteen memories
+    assert len(measured) == 43
     assert evidence.check(knowledge_base, copies) == []
 
 
 def test_a_constant_that_is_not_the_fit_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["radix_sort"]["costs"]["time"]["expr"] = "8*n"
+    changed["run_length_encoding"]["costs"]["time"]["expr"] = "8*n"
     copies = evidence.load(ROOT / "evidence")
     problems = evidence.check(changed, copies)
     assert any(
-        line.startswith("radix_sort: measured time: states 8") for line in problems
+        line.startswith("run_length_encoding: measured time: states 8")
+        for line in problems
     )
 
 
 def test_a_form_that_does_not_hold_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    cost = changed["radix_sort"]["costs"]["time"]
-    # n log₂ n bends away from what a radix sort costs over the timed sizes
+    cost = changed["run_length_encoding"]["costs"]["time"]
+    # n² bends away from what a single pass costs over the timed sizes
     cost["form"] = "n**2"
     cost["expr"] = "1*(n**2)"
     copies = evidence.load(ROOT / "evidence")
     problems = evidence.check(changed, copies)
-    assert any("spreads" in line for line in problems if line.startswith("radix_sort"))
+    name = "run_length_encoding"
+    assert any("spreads" in line for line in problems if line.startswith(name))
+
+
+def test_a_form_that_does_not_hold_in_a_round_is_reported(knowledge_base):
+    copies = evidence.load(ROOT / "evidence")
+    metrics = copies["geobench/costs/first_batch.json"]["metrics"]
+    # one size three times slower in round 1 only: the median of the three rounds
+    # keeps the other two, so the fit holds there, and round 1 does not
+    key = "run_length_encoding.size0.round1.operations"
+    metrics[key] = 3 * metrics[key]
+    problems = evidence.check(knowledge_base, copies)
+    assert any(
+        line.startswith("run_length_encoding: measured time: the form n spreads")
+        and "in round 1" in line
+        for line in problems
+    )
+    assert not any(
+        line.startswith("run_length_encoding") and "over the timed sizes" in line
+        for line in problems
+    )
 
 
 def test_a_measured_cost_carries_its_form_source_file_and_notation(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    del changed["radix_sort"]["costs"]["time"]["source"]
+    del changed["run_length_encoding"]["costs"]["time"]["source"]
     changed["sort_by_key"]["costs"]["memory"]["notation"] = "fortran"
     problems = validate.validate(changed)
-    assert "radix_sort: a measured cost time needs 'source'" in problems
+    assert "run_length_encoding: a measured cost time needs 'source'" in problems
     assert any("'fortran' notation" in line for line in problems)
 
 
@@ -110,7 +131,7 @@ def test_a_measured_accuracy_needs_a_review(knowledge_base):
 
 def test_a_measured_cost_is_a_constant_times_its_form(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["radix_sort"]["costs"]["time"]["expr"] = "13.6*n + 1"
+    changed["run_length_encoding"]["costs"]["time"]["expr"] = "1.12*n + 1"
     problems = validate.validate(changed)
     assert any("not a positive constant times each term" in line for line in problems)
 
@@ -121,8 +142,8 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
     constants, spread = evidence.fit(
         metrics, "cholesky_solve", ["1", "n**3"], "operations"
     )
-    # the committed claim, 20300 + 0.014*(n**3), within the 0.5 % of the check
-    assert constants == pytest.approx((20300, 0.014), rel=0.005)
+    # the committed claim, 20400 + 0.016*(n**3), within the 0.5 % of the check
+    assert constants == pytest.approx((20400, 0.016), rel=0.005)
     assert spread < evidence.MAX_SPREAD
     # without the fixed cost the same file does not hold n³
     _, alone = evidence.fit(metrics, "cholesky_solve", "n**3", "operations")
@@ -131,7 +152,7 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
 
 def test_a_wrong_constant_of_two_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.014*(n**3)"
+    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.016*(n**3)"
     problems = evidence.check(changed, evidence.load(ROOT / "evidence"))
     assert any(
         line.startswith("cholesky_solve: measured time: states 5000 for 1")
@@ -157,10 +178,10 @@ def test_a_term_the_fit_does_not_need_is_reported(knowledge_base):
 
 def test_two_terms_need_two_more_timed_sizes(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    cost = changed["radix_sort"]["costs"]["time"]
-    # radix sort was timed at three sizes, one too few for two terms
+    cost = changed["run_length_encoding"]["costs"]["time"]
+    # run-length encoding was timed at three sizes, one too few for two terms
     cost["form"] = ["1", "n"]
-    cost["expr"] = "1 + 13.6*n"
+    cost["expr"] = "1 + 1.12*n"
     problems = evidence.check(changed, evidence.load(ROOT / "evidence"))
     assert any("2 terms need 4 timed sizes" in line for line in problems)
 

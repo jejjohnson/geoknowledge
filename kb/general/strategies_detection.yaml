@@ -30,7 +30,13 @@
       requirement: false_alarm_rate_at_most
       preconditions: {noise: gaussian}
   costs:
-    time: {expr: "3*P", basis: illustrative}
+    time:
+      expr: "20.8*P"
+      basis: measured
+      form: "P"
+      source: "the field's maximum, and its median by selection, each one pass over the P cells (Blum, Floyd, Pratt, Rivest and Tarjan (1973), Time bounds for selection, JCSS 7(4), 448–461)"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     memory:
       expr: "3*P"
       basis: measured
@@ -84,7 +90,13 @@
       preconditions: {noise: gaussian}
   costs:
     # S fields of noise are thresholded and grouped to set the limit, then the scene itself.
-    time: {expr: "20*P*(S + 1)", basis: illustrative}
+    time:
+      expr: "32.4*(P*(S + 1))"
+      basis: measured
+      form: "P*(S + 1)"
+      source: "S fields of noise and the scene, each thresholded and its connected cells labelled in one pass over its P cells (Rosenfeld and Pfaltz (1966), Sequential operations in digital picture processing, JACM 13(4), 471–494)"
+      evidence: geobench/costs/second_batch.json
+      notation: scipy
     memory:
       expr: "4*P"
       basis: measured

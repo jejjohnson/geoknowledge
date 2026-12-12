@@ -326,6 +326,38 @@ def fit(
     return (constant,), spread
 
 
+def round_spreads(
+    metrics: dict[str, float],
+    strategy: str,
+    form: str | list[str],
+    quantity: str,
+) -> list[float]:
+    """The spread of the fit in each round of a file timed in rounds.
+
+    A file timed in rounds holds ``<strategy>.size<k>.round<r>.<quantity>`` beside
+    the median ``<strategy>.size<k>.<quantity>``; a file without rounds gives none.
+
+    Examples:
+        >>> metrics = {
+        ...     "f.size0.n": 10.0, "f.size0.round0.operations": 20.0,
+        ...     "f.size1.n": 20.0, "f.size1.round0.operations": 40.0,
+        ...     "f.size0.round1.operations": 20.0, "f.size1.round1.operations": 120.0,
+        ... }
+        >>> round_spreads(metrics, "f", "n", "operations")
+        [1.0, 3.0]
+        >>> round_spreads({"f.size0.operations": 1.0}, "f", "n", "operations")
+        []
+    """
+    spreads = []
+    number = 0
+    while f"{strategy}.size0.round{number}.{quantity}" in metrics:
+        fitted = fit(metrics, strategy, form, f"round{number}.{quantity}")
+        if fitted is not None:
+            spreads.append(fitted[1])
+        number += 1
+    return spreads
+
+
 def stated_constants(expr: str) -> list[float]:
     """The constants of a measured cost, one per term, as its ``expr`` states them.
 
@@ -386,6 +418,16 @@ def _check_measured(
                 f"{name}: the form {cost['form']} spreads {spread:.2f} over the "
                 f"timed sizes, more than {MAX_SPREAD}"
             )
+        # a file timed in rounds: the form must hold in each round, not only on the
+        # median, so that it is not a property of one quiet or busy minute
+        for number, round_spread in enumerate(
+            round_spreads(copy["metrics"], strategy["id"], cost["form"], quantity)
+        ):
+            if round_spread > MAX_SPREAD:
+                problems.append(
+                    f"{name}: the form {cost['form']} spreads {round_spread:.2f} in "
+                    f"round {number}, more than {MAX_SPREAD}"
+                )
         for term, stated, constant in zip(
             terms, stated_constants(cost["expr"]), constants, strict=True
         ):

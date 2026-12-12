@@ -72,7 +72,7 @@
     - {question: assignment, requirement: latest_at_or_before}
   costs:
     time:
-      expr: "13.3*(nl + nr)"
+      expr: "13.9*(nl + nr)"
       basis: measured
       form: "nl + nr"
       source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §5.2.4: one merge of two sorted runs, which a stable sort of their concatenation finds"
@@ -195,7 +195,7 @@
   costs:
     # w values in each window, read again for every row, and the n outputs
     time:
-      expr: "13.1*n + 0.126*(n*w)"
+      expr: "13.1*n + 0.137*(n*w)"
       basis: measured
       form: ["n", "n*w"]
       source: "each of the n windows summed afresh over its w values, then divided into its output"

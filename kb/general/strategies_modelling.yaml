@@ -182,7 +182,13 @@
       requirement: calibrated_interval_per_cell
       preconditions: {away_from_equator: true}
   costs:
-    time: {expr: "10*N", basis: illustrative}
+    time:
+      expr: "4.07*N"
+      basis: measured
+      form: "N"
+      source: "two centred differences and two scalings, one pass over the N cells each"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     memory:
       expr: "5*N"
       basis: measured

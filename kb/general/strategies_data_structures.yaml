@@ -106,7 +106,13 @@
   satisfies:
     - {question: boolean, requirement: no_false_negatives}
   costs:
-    time: {expr: "7*m", basis: illustrative}
+    time:
+      expr: "574*m"
+      basis: measured
+      form: "m"
+      source: "k = 7 hashes and bit reads for each of the m queries (Bloom (1970), CACM 13(7), 422–426)"
+      evidence: geobench/costs/second_batch.json
+      notation: python
     # ten bits per stored key, counted in 8-byte floats
     memory:
       expr: "10*n/64"
@@ -463,13 +469,7 @@
   satisfies:
     - {question: point_value, requirement: lossless_recoding}
   costs:
-    time:
-      expr: "0.165*n"
-      basis: measured
-      form: "n"
-      source: "one pass over the input, a fixed number of operations each"
-      evidence: geobench/costs/first_batch.json
-      notation: numpy
+    time: {expr: "n", basis: illustrative}
     memory:
       expr: "0.266*n"
       basis: measured

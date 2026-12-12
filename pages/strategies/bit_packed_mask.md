@@ -40,7 +40,7 @@ byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.165*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `n` | illustrative |
 | memory | `0.266*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | derived: lossless: one bit per boolean gives back every element |
 | storage | `n/8` | derived: np.packbits keeps one bit per element: n/8 bytes, rounded up |

@@ -41,7 +41,7 @@ c(x_i, t + Δt) = c(x_i − Δt u, t)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `40*T*P` | illustrative |
+| time | `72.7*(T*P)` | measured, `scipy` notation, in `geobench/costs/second_batch.json` |
 | memory | `7.14*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 

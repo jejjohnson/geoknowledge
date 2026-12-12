@@ -49,7 +49,7 @@ Settings: `gravity` = `9.81`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `10*N` | illustrative |
+| time | `4.07*N` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | memory | `5*N` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
