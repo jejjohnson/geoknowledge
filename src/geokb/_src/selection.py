@@ -301,7 +301,9 @@ def select_clause(
                 _judge(strategy, clause, sentence, platform, repeat, criteria)
             )
     order = {"admitted": 0}
-    verdicts.sort(key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf))
+    verdicts.sort(
+        key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf, v.strategy)
+    )
     return verdicts
 
 
@@ -421,7 +423,7 @@ def select_parse(
             resources,
         )
         plans.append(plan)
-    plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
+    plans.sort(key=_rank)
     return verdicts, plans
 
 
@@ -449,7 +451,7 @@ def select_sentence(
         )
         verdicts[parse["id"]] = parse_verdicts
         plans += parse_plans
-    plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
+    plans.sort(key=_rank)
     return verdicts, plans
 
 
@@ -474,6 +476,12 @@ def select_on_platforms(
         moved = {**sentence, "platform": name}
         found[name] = select_sentence(knowledge_base, moved, bench)
     return found
+
+
+def _rank(plan: Plan) -> tuple[bool, float, str, tuple[str, ...]]:
+    """Feasible first, then fastest, then by parse and strategy ids, so plans of equal
+    time keep one order whatever order the entries were loaded in."""
+    return (not plan.feasible, plan.time_seconds, plan.parse, plan.strategies)
 
 
 def _spreads(strategy: Entry, clause: Entry, name: str) -> bool:

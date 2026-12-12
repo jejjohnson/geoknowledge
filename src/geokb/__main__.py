@@ -12,6 +12,7 @@ from geokb._src import (
     browse as browsing,
     entries,
     evidence as evidencing,
+    lookup as looking,
     render as rendering,
     reuse as reusing,
     selection,
@@ -127,6 +128,29 @@ def lexicon(out: Path = LEXICON, courses: Path = COURSES) -> None:
     bench = evidencing.load(DEFAULT_EVIDENCE)
     path = browsing.write_lexicon(knowledge_base, courses, out, bench)
     logger.info(f"{path}")
+
+
+@app.command
+def lookup(
+    *request: str,
+    part: tuple[str, ...] = looking.PARTS,
+    limit: int = 10,
+    root: Path = DEFAULT_ROOT,
+) -> None:
+    """Show the entries a request's words point at, best first.
+
+    The request can be any words (a question, a rambling, a paper's abstract); each
+    entry is scored by the rare words it shares with it, so the same words always
+    give the same entries.
+    """
+    knowledge_base = entries.load(root)
+    hits = looking.lookup(knowledge_base, " ".join(request), part, limit)
+    for hit in hits:
+        logger.info(
+            f"{hit.score:6.2f}  {hit.part:<9}  {hit.id}  ({', '.join(hit.words)})"
+        )
+    if not hits:
+        logger.info("no entry shares a word with the request")
 
 
 @app.command
