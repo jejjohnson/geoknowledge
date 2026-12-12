@@ -6,10 +6,12 @@ import sys
 from pathlib import Path
 
 import cyclopts
+import yaml
 from loguru import logger
 
 from geokb._src import (
     browse as browsing,
+    check as checking,
     entries,
     evidence as evidencing,
     lookup as looking,
@@ -151,6 +153,29 @@ def lookup(
         )
     if not hits:
         logger.info("no entry shares a word with the request")
+
+
+@app.command
+def check(candidate: Path, root: Path = DEFAULT_ROOT) -> None:
+    """Check a candidate sentence kept outside kb/, and print what to ask.
+
+    The candidate is one sentence in the knowledge base's YAML form. Every way it
+    fails (a missing field, an unknown word, a parse that does not join, a fact a
+    method needs, a budget no plan meets) is printed as a question, blocking ones
+    first. Once nothing blocks, the plans follow. Exits non-zero while anything
+    blocks or no plan meets the budgets.
+    """
+    knowledge_base = entries.load(root)
+    sentence = yaml.safe_load(candidate.read_text(encoding="utf-8"))
+    outcome = checking.check(knowledge_base, sentence)
+    for question in outcome.questions:
+        tag = "ask" if question.blocking else "note"
+        logger.info(f"{tag}  [{question.kind}] {question.text}")
+    for plan in outcome.plans[:3]:
+        state = "feasible" if plan.feasible else plan.reason
+        logger.info(f"plan [{plan.parse}] {' → '.join(plan.strategies)}: {state}")
+    if not outcome.passes:
+        sys.exit(1)
 
 
 @app.command
