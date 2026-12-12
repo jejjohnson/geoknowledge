@@ -43,7 +43,7 @@ Settings: `rank` = `100`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*m*n**2` | illustrative |
-| memory | `4.97*(m*n)` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `4.97*(m*n)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

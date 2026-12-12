@@ -39,8 +39,8 @@ Settings: `link` = `logistic`, `transform` = `log`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `11.4*(I*n) + 7.5*(I*n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json` |
-| memory | `3.9*(n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json` |
+| time | `11.4*(I*n) + 7.5*(I*n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json`, timed at I from 10 to 50, n from 20000 to 200000, p from 2 to 32 |
+| memory | `3.9*(n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json`, timed at n from 20000 to 200000, p from 2 to 32 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

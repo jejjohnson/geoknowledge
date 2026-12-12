@@ -37,7 +37,7 @@ x̄ = (1 / n) Σ_i x_i
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n` | illustrative |
-| memory | `19 + 1*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `19 + 1*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 4 to 4e+07 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

@@ -40,7 +40,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*P` | illustrative |
-| memory | `4.5*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `4.5*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

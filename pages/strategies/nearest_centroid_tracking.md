@@ -38,8 +38,8 @@ Settings: `search_radius_km` = `150.0`, `same_sign_only` = `True`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `7.18*(T*N) + 46.5*(T*E*log2(E))` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
-| memory | `1.5*(T*N)` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
+| time | `7.18*(T*N) + 46.5*(T*E*log2(E))` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at E from 300 to 3000, N from 40000 to 1e+06, T from 10 to 30 |
+| memory | `1.5*(T*N)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 40000 to 1e+06, T from 10 to 30 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

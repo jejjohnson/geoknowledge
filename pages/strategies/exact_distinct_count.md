@@ -38,7 +38,7 @@ Spread over workers by a hash of the value, each holds and counts its share; the
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
-| memory | `2.43*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `2.43*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 100000 to 1.6e+07 |
 | accuracy | `0.0` | derived: it counts the distinct values themselves |
 
 ## Where it is used

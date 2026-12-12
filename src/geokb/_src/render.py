@@ -82,7 +82,7 @@ def _moods(strategy: Entry) -> str:
     return _table(["Question", "Requirement", "Needs the sentence to declare"], rows)
 
 
-def _costs(strategy: Entry) -> str:
+def _costs(strategy: Entry, bench: dict[str, Entry]) -> str:
     rows = []
     for criterion in CRITERIA:
         cost = strategy["costs"].get(criterion)
@@ -92,6 +92,19 @@ def _costs(strategy: Entry) -> str:
         # where a grounded number comes from, so a reader can check it
         if cost.get("basis") == "measured":
             basis = f"measured, `{cost['notation']}` notation, in `{cost['evidence']}`"
+            # the sizes the constant was fitted between, so a reader sees its reach
+            if cost["evidence"] in bench:
+                timed = evidence.timed_range(
+                    bench[cost["evidence"]]["metrics"],
+                    strategy["id"],
+                    cost["form"],
+                    evidence.QUANTITY[criterion],
+                )
+                ranges = ", ".join(
+                    f"{symbol} from {lowest:g} to {highest:g}"
+                    for symbol, (lowest, highest) in timed.items()
+                )
+                basis += f", timed at {ranges}"
         elif cost.get("basis") in ("cited", "derived"):
             basis = f"{basis}: {cost.get('source') or cost.get('derivation')}"
         rows.append([criterion, f"`{cost['expr']}`", basis])
@@ -308,7 +321,7 @@ def strategy_page(
             "",
         ]
     if strategy.get("costs"):
-        parts += ["## Costs", "", _costs(strategy), ""]
+        parts += ["## Costs", "", _costs(strategy, bench or {}), ""]
     if strategy.get("exercised_in"):
         parts += _exercised(strategy, bench or {})
     inside = [

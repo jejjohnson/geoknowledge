@@ -39,8 +39,8 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `21300 + 0.0153*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `21300 + 0.0153*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
+| memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | accuracy | `0.0` | derived: no error of method: in exact arithmetic it solves A x = b exactly; in floating point it is backward stable, so the relative error is of order κ(A) u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10), which the claim leaves out |
 
 ## Where it is used

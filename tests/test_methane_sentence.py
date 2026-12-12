@@ -99,10 +99,16 @@ def test_the_bench_adds_caveats_and_changes_no_cost(knowledge_base):
     assert [p.strategies for p in with_bench] == [p.strategies for p in declared]
     assert all(plan.caveats == () for plan in declared)
     by_flux = {plan.strategies[-1]: plan for plan in with_bench}
-    assert by_flux["ime_flux"].caveats == (
+    assert by_flux["ime_flux"].caveats[0] == (
         "bench, permian_point_source_v1 (referee rung): "
-        "relative error -0.21 to -0.13 over 8 seeds",
+        "relative error -0.21 to -0.13 over 8 seeds"
     )
+    # the scene's 1.59·10⁶ pixels lie beyond the 200 000 the matched filter was timed at
+    beyond = [c for c in by_flux["ime_flux"].caveats if "beyond the sizes" in c]
+    assert [c.split(" used")[0] for c in beyond] == [
+        "time of matched_filter",
+        "memory of matched_filter",
+    ]
     assert (
         by_flux["cross_sectional_flux"]
         .caveats[0]

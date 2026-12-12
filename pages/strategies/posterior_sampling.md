@@ -49,7 +49,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `9.55*(K*L*n) + 0.15*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json` |
+| time | `9.55*(K*L*n) + 0.15*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json`, timed at K from 250 to 500, L from 40 to 80, n from 40000 to 80000, p from 16 to 64 |
 | memory | `K*p + p*n` | derived: the K draws of p parameters, and the n by p data |
 | accuracy | `data_dependent` | data dependent |
 

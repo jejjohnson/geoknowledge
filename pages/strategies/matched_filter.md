@@ -51,8 +51,8 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.195*(P*C**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
-| memory | `4.04*(P*C)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| time | `0.195*(P*C**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at C from 100 to 285, P from 10000 to 200000 |
+| memory | `4.04*(P*C)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at C from 100 to 285, P from 10000 to 200000 |
 | accuracy | `0.10` | illustrative |
 
 ## Where it is used

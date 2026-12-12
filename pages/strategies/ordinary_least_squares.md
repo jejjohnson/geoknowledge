@@ -44,7 +44,7 @@ And that the quoted error of the weights is right only if the model is.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n*p**2` | illustrative |
-| memory | `2.05*(n*p)` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `2.05*(n*p)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 8000 to 2e+06, p from 16 to 40 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

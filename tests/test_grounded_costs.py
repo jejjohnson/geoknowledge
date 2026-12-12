@@ -209,3 +209,65 @@ def test_a_cited_cost_names_its_source(knowledge_base):
     changed["sort_by_key"]["costs"]["time"]["basis"] = "cited"
     problems = validate.validate(changed)
     assert "sort_by_key: a cited cost time needs 'source'" in problems
+
+
+# --- a measured cost used beyond the sizes it was timed at ---
+
+
+@pytest.fixture(scope="module")
+def bench() -> dict[str, entries.Entry]:
+    return evidence.load(ROOT / "evidence")
+
+
+def test_the_timed_range_is_the_smallest_and_largest_size_of_each_symbol(bench):
+    metrics = bench["geobench/costs/fourth_batch.json"]["metrics"]
+    timed = evidence.timed_range(
+        metrics, "posterior_sampling", ["K*L*n", "K*L*n*p"], "operations"
+    )
+    # configs/costs/fourth_batch.yaml in geobench: K 250–500, L 40–80, n 40 000–80 000,
+    # p 16–64
+    assert timed == {
+        "K": (250.0, 500.0),
+        "L": (40.0, 80.0),
+        "n": (40000.0, 80000.0),
+        "p": (16.0, 64.0),
+    }
+
+
+def test_a_size_beyond_the_range_is_the_factor_past_its_edge():
+    timed = {"n": (10.0, 1000.0), "m": (5.0, 50.0)}
+    assert evidence.beyond_range(timed, {"n": 4000.0, "m": 1.0}) == {
+        "n": 4.0,
+        "m": 5.0,
+    }
+    assert evidence.beyond_range(timed, {"n": 10.0, "m": 50.0}) == {}
+
+
+def test_a_plan_says_which_measured_cost_it_uses_beyond_its_sizes(
+    knowledge_base, bench
+):
+    sentence = knowledge_base["fit_many_stations_together"]
+    _, plans = selection.select_sentence(knowledge_base, sentence, bench)
+    sampling = next(p for p in plans if p.strategies == ("posterior_sampling",))
+    found = [c for c in sampling.caveats if "beyond the sizes timed" in c]
+    assert len(found) == 1
+    # 6000 parameters against at most 64 timed
+    assert "p = 6 000 (timed up to 64, 94×)" in found[0]
+    # without the mirror there is nothing to read the sizes from
+    _, bare = selection.select_sentence(knowledge_base, sentence)
+    assert all(not plan.caveats for plan in bare)
+
+
+def test_a_clause_inside_the_timed_sizes_carries_no_caveat(knowledge_base, bench):
+    sentence = knowledge_base["fit_many_stations_together"]
+    clause = copy.deepcopy(knowledge_base["fit_hierarchical_gev"])
+    clause["bindings"]["posterior_sampling"]["sizes"] = {
+        "K": 400,
+        "L": 40,
+        "p": 32,
+        "n": 50000,
+    }
+    found = selection.extrapolated(
+        knowledge_base, sentence, clause, "posterior_sampling", bench
+    )
+    assert found == ()

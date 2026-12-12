@@ -39,8 +39,8 @@ Settings: `radius_m` = `5000.0`, `leaf_size` = `40`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `61.7*(m*log2(n))` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json` |
-| memory | `20*m` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json` |
+| time | `61.7*(m*log2(n))` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json`, timed at m from 30000 to 300000, n from 2000 to 200000 |
+| memory | `20*m` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json`, timed at m from 30000 to 300000 |
 | accuracy | `0.0` | derived: the tree skips only balls that lie wholly outside the radius; every point in a ball it opens is tested in full, so the answer is the one an exhaustive search gives |
 
 ## Where it is used

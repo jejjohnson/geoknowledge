@@ -43,8 +43,8 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.0197*(M**3) + 0.0807*(N*M**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
-| memory | `7.4*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| time | `0.0197*(M**3) + 0.0807*(N*M**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
+| memory | `7.4*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

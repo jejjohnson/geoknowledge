@@ -144,6 +144,93 @@ def caveats(
     return tuple(dict.fromkeys(lines))
 
 
+def extrapolated(
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    clause: Entry,
+    name: str,
+    bench: dict[str, Entry],
+) -> tuple[str, ...]:
+    """Which measured costs of a strategy a clause uses beyond the sizes timed.
+
+    A measured constant is a fit between the smallest and the largest size the
+    bench timed; a clause that binds a size outside them uses the form's guess
+    there, so the plan carries it as a caveat beside the declared numbers.
+
+    Args:
+        knowledge_base: All entries.
+        sentence: The sentence, for the sizes it states.
+        clause: The clause, for the sizes its binding of the strategy states.
+        name: The strategy's id.
+        bench: The mirror of the bench's files, from ``evidence.load``.
+
+    Returns:
+        One line per measured criterion used outside its timed sizes.
+
+    Examples:
+        >>> from pathlib import Path
+        >>> from geokb._src.entries import load
+        >>> root = Path(__file__).parents[3]
+        >>> knowledge_base = load(root / "kb")
+        >>> bench = evidence.load(root / "evidence")
+        >>> sentence = knowledge_base["fit_many_stations_together"]
+        >>> clause = knowledge_base["fit_hierarchical_gev"]
+        >>> line = extrapolated(
+        ...     knowledge_base, sentence, clause, "posterior_sampling", bench
+        ... )[0]
+        >>> line.split(":")[0]
+        'time of posterior_sampling used beyond the sizes timed'
+        >>> "p = 6\u2009000 (timed up to 64, 94×)" in line
+        True
+    """
+    binding = clause.get("bindings", {}).get(name)
+    if binding is None:
+        return ()
+    sizes = {**sentence["sizes"], **binding.get("sizes", {})}
+    lines = []
+    for criterion, cost in knowledge_base[name]["costs"].items():
+        if cost.get("basis") != "measured" or cost["evidence"] not in bench:
+            continue
+        metrics = bench[cost["evidence"]]["metrics"]
+        quantity = evidence.QUANTITY[criterion]
+        timed = evidence.timed_range(metrics, name, cost["form"], quantity)
+        factors = evidence.beyond_range(timed, sizes)
+        if not factors:
+            continue
+        used = ", ".join(
+            _beyond_words(symbol, sizes[symbol], timed[symbol], factor)
+            for symbol, factor in factors.items()
+        )
+        lines.append(f"{criterion} of {name} used beyond the sizes timed: {used}")
+    return tuple(lines)
+
+
+def _beyond_words(
+    symbol: str, asked: float, timed: tuple[float, float], factor: float
+) -> str:
+    lowest, highest = timed
+    edge = (
+        f"up to {_number(highest)}" if asked > highest else f"down to {_number(lowest)}"
+    )
+    return f"{symbol} = {_number(asked)} (timed {edge}, {_number(factor, 2)}×)"
+
+
+def _number(value: float, digits: int = 3) -> str:
+    # below a million in full, with a thin space between thousands; above, m·10ⁿ
+    if abs(value) < 1e6:
+        rounded = float(f"{value:.{digits}g}")
+        if rounded == int(rounded):
+            return f"{int(rounded):,}".replace(",", "\u2009")
+        return f"{rounded:g}"
+    mantissa, exponent = f"{value:.{digits}e}".split("e")
+    mantissa = mantissa.rstrip("0").rstrip(".")
+    superscript = str(int(exponent)).translate(SUPERSCRIPTS)
+    return f"{mantissa}·10{superscript}"
+
+
+SUPERSCRIPTS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
 def budgeted(knowledge_base: KnowledgeBase) -> list[Entry]:
     """The criteria a sentence may budget besides time, memory and accuracy.
 
@@ -291,6 +378,11 @@ def select_parse(
         errors = [v.accuracy for v in combination] + given_errors
         strategies = tuple(v.strategy for v in combination)
         found = caveats(knowledge_base, sentence, strategies, bench or {})
+        # a measured cost used beyond the sizes the bench timed is the form's guess
+        for (clause, _), verdict in zip(steps, combination, strict=True):
+            found += extrapolated(
+                knowledge_base, sentence, clause, verdict.strategy, bench or {}
+            )
         known = all(error is not None for error in errors)
         accuracy = combine["accuracy"](errors) if known else None
         tolerance = budgets.get("relative_tolerance")
