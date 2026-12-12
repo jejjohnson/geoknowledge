@@ -56,6 +56,7 @@ And that it is half the mean squared difference, a factor of two that goes missi
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives spatial_dependence).
 - `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives spatial_dependence).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives spatial_dependence).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives spatial_dependence).
 - `sla_variogram_along_track`, clause `sla_variogram`: admitted. It is in the plan selection chose.
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives spatial_dependence).
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives spatial_dependence).

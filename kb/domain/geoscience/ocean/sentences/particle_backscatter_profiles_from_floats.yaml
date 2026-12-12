@@ -1,0 +1,47 @@
+# From Sauzède et al. (2016, 2020), through the intake cases (12 Dec 2026): a profile
+# below the surface learned from what satellites see at the surface and what the floats
+# measure of the water. The sizes are illustrative.
+id: particle_backscatter_profiles_from_floats
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the ocean-colour products at the surface and the temperature and salinity profiles
+  of Argo floats, estimate the particulate backscattering profile under each float,
+  learned from the BGC-Argo floats that measure both.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+  needs: [surface_ocean_colour, float_physics]
+
+declares:
+  # Sauzède et al. (2016) found the BGC-Argo profiles representative of the open ocean,
+  # which is what lets a network trained on them be run under other floats.
+  exchangeable: true
+
+given:
+  float_surface_and_physics: {}
+  bgc_argo_matchups: {}
+
+# What the profile leaves out: the step to carbon, which needs a factor and its error, and
+# coastal waters, which the training floats do not represent.
+residue: [conversion_to_carbon, coastal_waters]
+
+# n matchups to train on, Q profiles to fill, F inputs and Z depths.
+sizes: {n: 5000, Q: 100000, F: 10, Z: 50}
+
+budgets:
+  time_seconds: 3600
+platform: workstation_16gb
+
+parses:
+  - id: learn_then_fill
+    status: accepted
+    connective: then
+    clauses:
+      - learn_profile_from_surface
+
+alternatives:
+  - Turn the backscattering into particulate organic carbon with an empirical factor, the proxy the paper relies on, once a factor and its error are given.
+  - Compare other learned regressors on the same matchups, as the 2020 paper set out to.

@@ -1,0 +1,42 @@
+# From Laparra et al. (2020), through the intake cases (12 Dec 2026): how much a set of
+# variables share, without assuming they are Gaussian. The first sentence whose answer is
+# a measure of information. The mooring and its sizes are illustrative.
+id: shared_information_at_a_mooring
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a year of hourly values of twenty variables a mooring measures together, say how
+  much they share, without assuming they are jointly Gaussian.
+
+question:
+  kind: point_value
+  requirement: shared_information
+  needs: [every_variable_together]
+
+# Whether the variables are jointly Gaussian is what the request leaves open.
+declares: {}
+
+given:
+  mooring_record_of_variables: {}
+
+# What the total correlation leaves out: the units of each variable, which no
+# transformation of one variable alone changes, and when in the year they share most.
+residue: [units_of_each_variable, change_through_the_year]
+
+sizes: {N: 8760, D: 20}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: gaussianize
+    status: accepted
+    connective: then
+    clauses:
+      - estimate_shared_information
+
+alternatives:
+  - Fit one Gaussian and read the total correlation off the correlation matrix, which sees only linear dependence and is exact when the variables are jointly Gaussian.
+  - The mutual information between two groups of the variables is three of these, the total correlation of all of them less that of each group.

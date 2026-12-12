@@ -13,23 +13,21 @@ request: >-
   know how much they share, like how redundant they are and how much one set tells me
   about another, without assuming everything is Gaussian. Histograms fall apart past a
   couple of dimensions.
-# No strategy measures information yet, and no noun is a multivariate sample: a gap.
+# Filled on 12 Dec 2026 from the paper: the mooring sentence, whose plan is RBIG; the
+# Gaussian estimator waits on whether the data are jointly Gaussian, and the joint
+# histogram is ruled out by its memory.
+reading: shared_information_at_a_mooring
 candidate:
   id: shared_information_of_twenty_variables
   text: >-
-    Estimate the total correlation of twenty variables and the mutual information
-    between two groups of them, without assuming a Gaussian.
-  question: {kind: point_value, requirement: scalar_in_bits}
-  given: {multivariate_sample: {}}
-  budgets: {time_seconds: 600}
-  platform: workstation_16gb
-  parses:
-    - id: gaussianize
-      clauses: [estimate_shared_information]
-expect: gap
-asks:
-  - [unknown, estimate_shared_information]
-  - [unknown, multivariate_sample]
-# Nothing relevant: the closest words are a histogram, the very estimator the request
-# says fails past a few dimensions.
-lookup: []
+    Say how much twenty variables measured together share, without assuming a Gaussian.
+expect: passes
+# Lookup from the loose words: the sentence and its method by their summaries.
+lookup: [shared_information_at_a_mooring, rbig_total_correlation]
+near_misses:
+  - why: a budget of a millisecond for a year of twenty variables
+    change: {budgets: {time_seconds: 0.001}}
+    asks: [budget, estimate_shared_information]
+  - why: the record itself left out of what was given
+    remove: [given.mooring_record_of_variables]
+    asks: [missing, given]

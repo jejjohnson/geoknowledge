@@ -15,4 +15,4 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 | `fragment <strategy>…` | | Writes a MyST block of each strategy under `docs/courses/shared/kb/`, for a course page to include |
 | `evidence [--geobench <checkout>]` | | Copies the GeoBench metrics files into `evidence/geobench/` with the commit they came from, then checks every evidence pointer against the copies |
 
-The design of the knowledge base is [](#design-knowledge-base), and its hundred and thirty sentences are worked in [the sentences page](../design/knowledge_base_sentences.md).
+The design of the knowledge base is [](#design-knowledge-base), and its hundred and thirty-two sentences are worked in [the sentences page](../design/knowledge_base_sentences.md).

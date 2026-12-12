@@ -1,0 +1,32 @@
+# Domain layer, geoscience, ocean: the clause of the shared-information sentence.
+- id: estimate_shared_information
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: say how much the variables share, as the information lost by treating them as independent
+  input: mooring_record_of_variables
+  given: []
+  output: shared_information
+  preserves: []
+  question: {kind: point_value, requirement: shared_information}
+  bindings:
+    rbig_total_correlation:
+      inputs: {samples: mooring_record_of_variables}
+      outputs: {information: shared_information}
+      units: {}
+      dims: {sample: [time], feature: [variable]}
+      # K Gaussianization steps.
+      sizes: {K: 100}
+    gaussian_total_correlation:
+      inputs: {samples: mooring_record_of_variables}
+      outputs: {information: shared_information}
+      units: {}
+      dims: {sample: [time], feature: [variable]}
+    histogram_total_correlation:
+      inputs: {samples: mooring_record_of_variables}
+      outputs: {information: shared_information}
+      units: {}
+      dims: {sample: [time], feature: [variable]}
+      # B bins for each variable.
+      sizes: {B: 10}

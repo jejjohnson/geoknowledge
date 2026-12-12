@@ -56,6 +56,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: unbound (no binding from the clause's nouns to its contract).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: admitted. It is in the plan selection chose.
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
+- `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit).
 
 ## In GeoStack
 

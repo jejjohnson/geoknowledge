@@ -697,3 +697,135 @@
     tex:
       - 'p_o = \frac{1}{n} \sum_i [a_i = b_i]'
     numpy: "agreement = np.mean(first == second)"
+
+# How much a set of variables share (their total correlation), three ways: the joint
+# space binned, one Gaussian fitted, or the variables Gaussianized one dimension at a
+# time. From Laparra et al. (2020) and the RBIG paper it builds on (intake, 12 Dec 2026).
+- id: rbig_total_correlation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimate_statistics
+  aliases: [RBIG, rotation-based iterative Gaussianization, multi-information by Gaussianization]
+  summary: >-
+    Measure how much a set of variables share (their total correlation) by turning them
+    into independent Gaussian ones in many small steps, each a Gaussianization of every
+    variable alone followed by a rotation, and adding up what each step removed.
+  hides: >-
+    The number of steps and how each variable is Gaussianized (a histogram, a mixture),
+    which set the bias. That the shared information is read as a sum of one-dimensional
+    quantities, so it needs enough samples for each variable alone but not for the joint
+    space. And a stopping rule, since a step that removes nothing measurable still costs.
+  math: "TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_k Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable"
+  contract:
+    inputs:
+      samples: {dims: ["{sample}", "{feature}"], units: "1"}
+    outputs:
+      information: {dims: [], units: "nat"}
+  settings: {steps: 100, marginal: histogram}
+  satisfies:
+    - {question: point_value, requirement: shared_information}
+  costs:
+    time:
+      expr: "K*(20*N*D + N*D**2 + D**3)"
+      basis: derived
+      derivation: "K steps; each Gaussianizes D variables by sorting N values (N log N, the logarithm folded into 20) and rotates the N samples by a D by D matrix found by an eigen-decomposition (D³)"
+    memory:
+      expr: "N*D + D**2"
+      basis: derived
+      derivation: "the N samples of D variables and one D by D rotation"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [curse_of_dimensionality, sampling_adequacy]
+  notations:
+    tex:
+      - 'T(\vect{x}) = \sum_{d} H(x_{d}) - H(\vect{x})'
+      - '\vect{x}^{(k+1)} = \mat{R}^{(k)} \Psi^{(k)}(\vect{x}^{(k)})'
+      - 'T(\vect{x}) = \sum_{k} \sum_{d} J(x_{d}^{(k)})'
+    numpy: "tc = 0.0; z = x; for _ in range(K): tc += marginal_negentropy(z).sum(); z = norm.ppf(rankdata(z, axis=0) / (len(z) + 1)); z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]"
+  sources:
+    - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks"
+    - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
+
+- id: gaussian_total_correlation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  aliases: [Gaussian multi-information, log-determinant of the correlation]
+  summary: >-
+    Fit one multivariate Gaussian and read the total correlation off its covariance: half
+    the log of the product of the variances over the determinant.
+  hides: >-
+    That a Gaussian sees only linear dependence: variables tied by a curve, or dependent
+    only in their tails, look independent. It is exact when the variables are jointly
+    Gaussian and a lower bound on nothing otherwise.
+  math: "TC = ½ (Σ_d log Σ_dd − log det Σ)"
+  contract:
+    inputs:
+      samples: {dims: ["{sample}", "{feature}"], units: "1"}
+    outputs:
+      information: {dims: [], units: "nat"}
+  settings: {}
+  satisfies:
+    - question: point_value
+      requirement: shared_information
+      preconditions: {jointly_gaussian: true}
+  costs:
+    time:
+      expr: "N*D**2 + D**3"
+      basis: derived
+      derivation: "the sample covariance of N samples of D variables (N D²) and its log-determinant by a Cholesky factor (D³)"
+    memory:
+      expr: "N*D + D**2"
+      basis: derived
+      derivation: "the samples and their D by D covariance"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [sample]}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - 'T = \frac{1}{2} \left( \sum_{d} \log \Sigma_{dd} - \log \det \gmat{\Sigma} \right)'
+    numpy: "tc = -0.5 * np.linalg.slogdet(np.corrcoef(x, rowvar=False))[1]"
+  sources:
+    - "Cover and Thomas (2006), Elements of Information Theory, 2nd ed., Wiley (the entropy of a Gaussian)"
+
+- id: histogram_total_correlation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  aliases: [plug-in entropy, binned total correlation]
+  summary: >-
+    Count the samples in a grid of bins over the joint space and over each variable alone,
+    and take the difference of the plug-in entropies.
+  hides: >-
+    The bins: B per variable make B^D cells in D dimensions, so past a few variables almost
+    every cell is empty and the joint entropy is the log of the sample size, whatever the
+    data. The bias of the plug-in estimate, which grows with the number of cells.
+  math: "Ĥ = −Σ_c p̂_c log p̂_c;  TC = Σ_d Ĥ(x_d) − Ĥ(x), with p̂_c the share of samples in cell c"
+  contract:
+    inputs:
+      samples: {dims: ["{sample}", "{feature}"], units: "1"}
+    outputs:
+      information: {dims: [], units: "nat"}
+  settings: {bins: 10}
+  satisfies:
+    - {question: point_value, requirement: shared_information}
+  costs:
+    time:
+      expr: "N*D + B**D"
+      basis: derived
+      derivation: "one pass to bin the N samples of D variables, and one over the B^D joint cells"
+    memory:
+      expr: "B**D"
+      basis: derived
+      derivation: "one count for each of the B^D joint cells"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
+  requires: [curse_of_dimensionality]
+  notations:
+    tex:
+      - '\hat{H} = - \sum_{c} \hat{p}_{c} \log \hat{p}_{c}'
+      - 'T = \sum_{d} \hat{H}(x_{d}) - \hat{H}(\vect{x})'
+    numpy: "counts = np.histogramdd(x, bins=B)[0]; p = counts[counts > 0] / len(x); h_joint = -np.sum(p * np.log(p))"

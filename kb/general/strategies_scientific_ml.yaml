@@ -321,3 +321,55 @@
     tex:
       - 'a = \mathbb{1}[p(s_1 \mid \vect{y}) > 1/2]'
     numpy: "action = probability[:, 1] > 0.5"
+
+# A network fitted to pairs and run on new inputs: the method of Sauzède et al. (2016,
+# 2020), which learns a backscattering profile from the surface and the physics (intake,
+# 12 Dec 2026).
+- id: multilayer_perceptron_regression
+  layer: general
+  part: strategy
+  rung: model
+  verb: regress
+  aliases: [MLP, feed-forward neural network, neural network regression]
+  summary: >-
+    Fit a network of a few dense layers to pairs of inputs and outputs by gradient descent
+    on their misfit, then run it on new inputs.
+  hides: >-
+    The architecture (layers, widths, activations), the training (its step size, batches
+    and when to stop) and how inputs and outputs are scaled, all of which change the
+    answer. That it is fitted to the pairs it saw: an input unlike them gives an answer
+    with no warning, so it holds only where the new inputs come from the same distribution
+    as the training ones.
+  math: "ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L;  θ̂ = argmin_θ Σ_i ‖y_i − ŷ(x_i; θ)‖²"
+  contract:
+    inputs:
+      train_inputs: {dims: ["{sample}", "{feature}"], units: "1"}
+      train_targets: {dims: ["{sample}", "{output}"], units: "{target}"}
+      inputs: {dims: ["{query}", "{feature}"], units: "1"}
+    outputs:
+      predictions: {dims: ["{query}", "{output}"], units: "{target}"}
+  settings: {hidden_layers: 2, width: 64}
+  satisfies:
+    - question: point_value
+      requirement: best_estimate
+      preconditions: {exchangeable: true}
+  costs:
+    time:
+      expr: "6*E*n*P + 2*Q*P"
+      basis: derived
+      derivation: "E passes over n training pairs, each a forward and a backward pass of about 6 operations per parameter, then one forward pass of about 2 per parameter for each of the Q new inputs; P parameters"
+    memory:
+      expr: "P + n*(F + Z)"
+      basis: derived
+      derivation: "the P parameters and the n training pairs of F inputs and Z outputs"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\hat{\vect{y}} = \mat{W}_{L} \sigma( \mat{W}_{1} \vect{x} + \vect{b}_{1} ) + \vect{b}_{L}'
+      - '\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \sum_{i} \Vert \vect{y}_{i} - \hat{\vect{y}}(\vect{x}_{i}; \gvect{\theta}) \Vert^{2}'
+    sklearn: "predictions = MLPRegressor(hidden_layer_sizes=(64, 64)).fit(train_inputs, train_targets).predict(inputs)"
+  sources:
+    - "Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, doi:10.1002/2015JC011408"
+    - "Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, doi:10.5194/isprs-annals-V-2-2020-949-2020"

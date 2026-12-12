@@ -13,24 +13,20 @@ request: >-
   way down. We have Argo temperature and salinity profiles everywhere and the BGC floats
   that measure backscatter at a few places. Can we learn the profile from the surface
   and the physics?
-# The knowledge base has the Argo temperature but no word for ocean colour, the
-# backscattering profile or a clause that learns one from the other: a gap.
+# Filled on 12 Dec 2026 from the paper: the backscattering sentence, whose plan is a
+# network trained on the BGC-Argo matchups. The step to carbon stays set aside: it needs
+# a factor and its error, which the request does not give.
+reading: particle_backscatter_profiles_from_floats
 candidate:
   id: poc_profile_from_surface_and_argo
-  text: >-
-    Estimate the particulate backscattering profile under each float from ocean colour
-    and its temperature and salinity profiles, trained on BGC-Argo floats.
-  question: {kind: point_value, requirement: physical_units_per_cell}
-  given: {argo_temperature_levels: {}, ocean_colour_reflectance: {}}
-  budgets: {time_seconds: 3600}
-  platform: workstation_16gb
-  parses:
-    - id: learn_profile
-      clauses: [learn_profile_from_surface]
-expect: gap
-asks:
-  - [unknown, learn_profile_from_surface]
-  - [unknown, ocean_colour_reflectance]
-# The nearest sentence is an Argo profile at every metre: the right floats, the wrong
-# question.
-lookup: [argo_profile_at_every_metre]
+expect: passes
+# Lookup from the loose words: the sentence and its clause, ahead of the Argo profile at
+# every metre that was the nearest before.
+lookup: [particle_backscatter_profiles_from_floats, learn_profile_from_surface]
+near_misses:
+  - why: nobody said the floats to fill are like the floats trained on
+    remove: [declares.exchangeable]
+    asks: [property, exchangeable]
+  - why: no BGC-Argo matchups to learn from
+    remove: [given.bgc_argo_matchups]
+    asks: [given, bgc_argo_matchups]

@@ -1,0 +1,16 @@
+# Domain layer, geoscience, ocean: the nouns of the shared-information sentence, from
+# Laparra et al. (2020) through the intake cases (12 Dec 2026). All sizes illustrative.
+- id: mooring_record_of_variables
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time, variable]
+  summary: A year of hourly values of the variables a mooring measures together, each standardised to zero mean and unit variance.
+  declares: {units: "1"}
+- id: shared_information
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: How much a set of variables share (their total correlation), in nats; zero when they are independent.
+  declares: {units: "nat"}

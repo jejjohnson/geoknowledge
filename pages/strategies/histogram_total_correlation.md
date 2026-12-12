@@ -1,0 +1,83 @@
+# histogram_total_correlation
+
+Also called: plug-in entropy, binned total correlation.
+
+Verb: `estimate_statistics`, a kind of `estimation`.
+Rung: primitive.
+Layer: general.
+
+Count the samples in a grid of bins over the joint space and over each variable alone, and take the difference of the plug-in entropies.
+
+## What the name hides
+
+The bins: B per variable make B^D cells in D dimensions, so past a few variables almost every cell is empty and the joint entropy is the log of the sample size, whatever the data.
+The bias of the plug-in estimate, which grows with the number of cells.
+
+## In maths
+
+```text
+Ĥ = −Σ_c p̂_c log p̂_c;  TC = Σ_d Ĥ(x_d) − Ĥ(x), with p̂_c the share of samples in cell c
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `samples` | ({sample}, {feature}) | `1` |
+| output | `information` | scalar | `nat` |
+
+Settings: `bins` = `10`.
+
+## What it can answer
+
+| Question | Requirement | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `shared_information` | none |
+
+## Costs
+
+| Criterion | Declared | Basis |
+| --- | --- | --- |
+| time | `N*D + B**D` | derived: one pass to bin the N samples of D variables, and one over the B^D joint cells |
+| memory | `B**D` | derived: one count for each of the B^D joint cells |
+| accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives shared_information).
+- `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (asked for invertible_covariance; it gives shared_information).
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives shared_information).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives shared_information).
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives shared_information).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives shared_information).
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives shared_information).
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives shared_information).
+- `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives shared_information).
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives shared_information).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: infeasible (declared time 100000000000 s is over the budget on its own).
+- `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives shared_information).
+- `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives shared_information).
+- `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives shared_information).
+
+## In GeoStack
+
+Searched for and not found.
+Searched: gauss_flows at the commit above, for "histogram", "histogramdd" and "plug-in": its histogram estimators are of one variable at a time (_marginal_entropy_hist), and the joint entropy is always the Gaussian one.
+No GeoStack library bins the joint space.
+
+## Other notations
+
+```tex
+\hat{H} = - \sum_{c} \hat{p}_{c} \log \hat{p}_{c}
+T = \sum_{d} \hat{H}(x_{d}) - \hat{H}(\vect{x})
+```
+
+```numpy
+counts = np.histogramdd(x, bins=B)[0]
+p = counts[counts > 0] / len(x)
+h_joint = -np.sum(p * np.log(p))
+```
+
+## Principles it rests on
+
+- `curse_of_dimensionality`: The samples needed to fill a space grow exponentially with its dimension, so a method that bins or counts in the joint space starves long before one that works on one dimension at a time.
