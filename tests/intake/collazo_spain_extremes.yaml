@@ -23,8 +23,9 @@ candidate:
   # The fully spatial model's prediction between stations has no clause yet.
   residue: [dependence_between_neighbouring_stations, prediction_between_stations]
 expect: passes
-# The sentence and its clause are found from the loose words; the method is read off them.
-lookup: [fit_many_stations_together, fit_hierarchical_gev]
+# The sentence is found from the loose words (third, after the attribution sentence and
+# its fit, which share "hottest day" and "warm"); its clause and method are read off it.
+lookup: [fit_many_stations_together]
 near_misses:
   - why: the warming covariate left out of what was given
     remove: [given.station_warming_covariate]
