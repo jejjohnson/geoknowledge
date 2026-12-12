@@ -43,6 +43,14 @@ Settings: `significance` = `0.05`.
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `paired_detector_comparison_v1` | referee | two_proportion_z_test | power 69.0%, false rejections 0.0%, over 200 studies | `evidence/geobench/paired_detector_comparison_v1.json` |
+
 ## Where it is used
 
 - `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (needs paired_samples = False; declared True).

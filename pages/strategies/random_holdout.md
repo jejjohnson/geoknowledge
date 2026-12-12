@@ -52,6 +52,14 @@ Settings: `held_out_share` = `0.03`, `repeats` = `5`.
 | memory | `3*T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `sst_cloud_gaps_v1` | referee | eof_reconstruction → random_holdout | error ratio 0.79 (baseline), 0.35 (clouds_over_cold_water) | `evidence/geobench/sst_cloud_gaps_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives error_where_missing).

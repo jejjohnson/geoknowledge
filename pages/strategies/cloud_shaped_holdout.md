@@ -51,6 +51,14 @@ Settings: `held_out_share` = `0.03`, `repeats` = `5`.
 | memory | `3*T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `sst_cloud_gaps_v1` | referee | eof_reconstruction → cloud_shaped_holdout | error ratio 1.48 (baseline), 0.54 (clouds_over_cold_water) | `evidence/geobench/sst_cloud_gaps_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives error_where_missing).
@@ -80,7 +88,12 @@ The gap fillers (nearest, inverse distance, Laplacian, biharmonic) return no err
 ```
 
 ```numpy
-held = observed & np.roll(~observed, shift, axis=0)
+clouds = observed & np.roll(~observed, -shift, axis=0)
+order = rng.permutation(len(observed))
+per_day = clouds[order].sum(axis=1)
+laid = order[np.cumsum(per_day) - per_day < held_out_share * observed.sum()]
+held = np.zeros_like(observed)
+held[laid] = clouds[laid]
 error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))
 ```
 

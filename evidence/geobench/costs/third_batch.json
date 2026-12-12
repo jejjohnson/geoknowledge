@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "1c718ce52fa05e77840386990f78f037c50bed12",
+    "commit": "74b102ba9c846f663104d144d678526213a9ccfc",
     "path": "results/metrics/kb/costs/third_batch.json"
   },
   "metrics": {

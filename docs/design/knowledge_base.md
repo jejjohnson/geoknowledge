@@ -294,7 +294,7 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
 | Dictionary | 210 strategies, 467 nouns, 42 verbs, 39 properties; every strategy says what its name hides and has an equation and code; 199 strategies are attested | the maintainer |
 | Literature | 130 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
-| Encyclopedia | 608 claims about methods: 378 illustrative, 88 that depend on the data, 50 derived, 66 measured, 7 cited, 12 from the bench, 1 code default, 6 not said | evidence: papers and the bench, each with its scope |
+| Encyclopedia | 618 claims about methods: 378 illustrative, 88 that depend on the data, 50 derived, 66 measured, 7 cited, 22 from the bench, 1 code default, 6 not said | evidence: papers and the bench, each with its scope |
 
 ```mermaid
 flowchart TD
@@ -312,7 +312,7 @@ The bench is not a fifth book: it is a laboratory that produces encyclopedic fac
 Each book is useful in a different way, and none in proportion to its size.
 The dictionary is the most used day to day (library docs, agents choosing a function, students looking up what a name hides), and its value grows with attestation, not with entries.
 The grammar is the most valuable and the least visible: it lets a sentence nobody wrote before still parse and select, and it is what selection, agents and the planner run on, which is why it moves slowly.
-The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 399 of its 608 claims illustrative.
+The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 378 of its 618 claims illustrative.
 The encyclopedia is what decision makers want most and the most dangerous to get wrong: facts go stale, hold only under their conditions, and an idealised one reads like a guarantee.
 
 ## How GeoStack fits
@@ -1191,7 +1191,7 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 - [x] Complete the notations whose claims count work they did not show (optimal interpolation's variance, the local one's solves, the matched filter's background statistics, …), time them in a third batch, and time the strategies stated with scikit-learn, statsmodels, NumPyro, Optax and Dask in a fourth, in a libraries environment (19 claims grounded, one taken back).
 - [x] Judge a measured time on every run of its file together, keeping the earlier runs in the mirror, and stop geobench rerunning a batch whose packages did not move (four times grounded again).
 - [ ] Ground the other 32 (`tests/ungrounded_claims.yaml`): the claims that need review (geoknowledge#14), the times that do not hold (the Kalman update, the blended currents, the SVD, the spectral derivative), an operator's cost, and the Hessian-vector products; and measure each platform's rate on its own machine.
-- [ ] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution.
+- [x] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution (seven scenarios, ten strategies exercised; the cloud-shaped hold-out's notation now holds the share it is given, and the forecast's file measures no strategy yet).
 
 ## Open questions
 

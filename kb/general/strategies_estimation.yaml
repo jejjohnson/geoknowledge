@@ -373,6 +373,13 @@
       evidence: geobench/costs/fourth_batch.json
       notation: statsmodels
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (the largest gap between its curve and the true one, over the years of overpasses); read from the file, never typed here.
+  exercised_in:
+    - scenario: detection_curve_from_overpasses_v1
+      realism: referee
+      evidence: geobench/detection_curve_from_overpasses_v1.json
+      sentence: estimate_detection_probability
+      plan: [elementwise_ratio, logistic_regression]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [dimensionless_scaling, sampling_adequacy]
   notations:
@@ -423,6 +430,13 @@
       evidence: geobench/costs/second_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (the largest gap between its curve and the true one, over the years of overpasses); read from the file, never typed here.
+  exercised_in:
+    - scenario: detection_curve_from_overpasses_v1
+      realism: referee
+      evidence: geobench/detection_curve_from_overpasses_v1.json
+      sentence: estimate_detection_probability
+      plan: [elementwise_ratio, binned_detection_fraction]
   guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
   requires: [sampling_adequacy]
   notations:
@@ -500,6 +514,13 @@
     time: {expr: "K*L*10*n", basis: illustrative}
     memory: {expr: "K + n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (its error on the year's mean rate, and how often its interval held it); read from the file, never typed here.
+  exercised_in:
+    - scenario: annual_emissions_from_overpasses_v1
+      realism: referee
+      evidence: geobench/annual_emissions_from_overpasses_v1.json
+      sentence: estimate_annual_emissions_from_overpasses
+      plan: [thinned_marked_point_process]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [intermittency, detection_bias, sampling_adequacy]
   notations:
@@ -539,12 +560,22 @@
     time: {expr: "R*I*r*T*N", basis: illustrative}
     memory: {expr: "3*T*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (the ratio of its estimated error to the error where the clouds are, per variant); read from the file, never typed here.
+  exercised_in:
+    - scenario: sst_cloud_gaps_v1
+      realism: referee
+      evidence: geobench/sst_cloud_gaps_v1.json
+      sentence: fill_cloud_gaps_sst
+      plan: [eof_reconstruction, cloud_shaped_holdout]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [missing_not_at_random]
   notations:
     tex:
       - '\varepsilon^2 = \frac{1}{\vert H \vert} \sum_{(t, c) \in H} (\hat{x}_{t,c} - x_{t,c})^2'
-    numpy: "held = observed & np.roll(~observed, shift, axis=0); error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))"
+    # Other days' clouds, laid on the observed cells day by day in a random order until
+    # the share is held (geobench found the single shifted mask held what it happened
+    # to cover, whatever the share).
+    numpy: "clouds = observed & np.roll(~observed, -shift, axis=0); order = rng.permutation(len(observed)); per_day = clouds[order].sum(axis=1); laid = order[np.cumsum(per_day) - per_day < held_out_share * observed.sum()]; held = np.zeros_like(observed); held[laid] = clouds[laid]; error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))"
   sources:
     - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
 
@@ -580,6 +611,13 @@
     time: {expr: "R*I*r*T*N", basis: illustrative}
     memory: {expr: "3*T*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (the ratio of its estimated error to the error where the clouds are, per variant); read from the file, never typed here.
+  exercised_in:
+    - scenario: sst_cloud_gaps_v1
+      realism: referee
+      evidence: geobench/sst_cloud_gaps_v1.json
+      sentence: fill_cloud_gaps_sst
+      plan: [eof_reconstruction, random_holdout]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [missing_not_at_random]
   notations:

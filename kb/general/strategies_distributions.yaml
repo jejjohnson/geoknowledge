@@ -428,6 +428,13 @@
     time: {expr: "100*p", basis: illustrative}
     memory: {expr: "p", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (the error of its log ratio, and how often its interval held the true ratio); read from the file, never typed here.
+  exercised_in:
+    - scenario: heatwave_attribution_v1
+      realism: referee
+      evidence: geobench/heatwave_attribution_v1.json
+      sentence: attribute_heatwave_to_warming
+      plan: [posterior_sampling, gev_probability_ratio]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [extreme_value_limit, counterfactual]
   notations:

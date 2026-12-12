@@ -44,6 +44,14 @@ Settings: `significance` = `0.05`, `continuity_correction` = `True`.
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `paired_detector_comparison_v1` | referee | mcnemar_test | power 97.5%, false rejections 1.5%, over 200 studies | `evidence/geobench/paired_detector_comparison_v1.json` |
+
 ## Where it is used
 
 - `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: admitted. It is in the plan selection chose.

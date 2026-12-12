@@ -46,6 +46,14 @@ Settings: `mark_family` = `lognormal`, `sampler` = `nuts`.
 | memory | `K + n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `annual_emissions_from_overpasses_v1` | referee | thinned_marked_point_process | relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97% | `evidence/geobench/annual_emissions_from_overpasses_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives best_estimate, calibrated_interval).
