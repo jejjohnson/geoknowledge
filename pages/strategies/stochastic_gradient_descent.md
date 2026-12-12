@@ -45,7 +45,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `171*K + 0.252*(K*B*p)` | measured, `optax` notation, in `geobench/costs/fourth_batch.json`, timed at B from 64 to 1024, K from 2000 to 8000, p from 8 to 64 |
+| time | `118*K + 0.246*(K*B*p)` | measured, `optax` notation, in `geobench/costs/fourth_batch.json`, timed at B from 64 to 1024, K from 2000 to 8000, p from 8 to 64 |
 | memory | `B*p + p` | derived: a batch of B samples of p features, and the p parameters |
 | accuracy | `data_dependent` | data dependent |
 

@@ -28,6 +28,10 @@ BENCH = "jejjohnson/geobench"
 METRICS = Path("results") / "metrics" / "kb"
 # Rounding of a number the bench found, when it is shown: enough to tell two runs apart.
 DIGITS = 4
+# The folder of the cost files in the mirror, and the folder under it that keeps the
+# earlier runs of each, timed in rounds, which a measured time is judged on together.
+COSTS = "costs"
+HISTORY = "history"
 # The rungs of realism a bench result can sit on, lowest first.
 REALISM = ("referee", "independent_model", "real_truth")
 
@@ -75,9 +79,25 @@ def copy_metrics(geobench: str | Path, out: str | Path) -> list[Path]:
         }
         target = Path(out) / path.relative_to(geobench / METRICS)
         target.parent.mkdir(parents=True, exist_ok=True)
+        _keep_run(target, copy)
         target.write_text(json.dumps(copy, indent=2) + "\n")
         written.append(target)
     return written
+
+
+def _keep_run(target: Path, copy: Entry) -> None:
+    """Move a cost file's earlier run, timed in rounds, to its history before a new
+    run replaces it; the same run under a new commit replaces nothing."""
+    if target.parent.name != COSTS or not target.is_file():
+        return
+    earlier = json.loads(target.read_text())
+    timed_in_rounds = "rounds" in earlier["metrics"]
+    if not timed_in_rounds or earlier["metrics"] == copy["metrics"]:
+        return
+    commit = earlier["source"]["commit"]
+    kept = target.parent / HISTORY / target.stem / f"{commit[:12]}.json"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    target.replace(kept)
 
 
 def load(folder: str | Path) -> dict[str, Entry]:
@@ -390,6 +410,87 @@ def fit(
     return (constant,), spread
 
 
+def pooled(copies: dict[str, Entry], key: str) -> dict[str, float]:
+    """A cost file's metrics with the rounds of its earlier runs pooled in.
+
+    The machine's noise moves a time from one run to the next, so a time is judged on
+    every run the mirror holds: the rounds of each earlier run of the file (under
+    ``history/<file>/``) that timed a strategy at the same sizes are numbered after
+    the file's own, and each size's quantity is their median,
+    q_k = median_r q_{k,r}. Memories are measured once and keep the file's numbers.
+
+    Args:
+        copies: The mirror, from ``load``.
+        key: The cost file, ``geobench/costs/<batch>.json``.
+
+    Returns:
+        The file's metrics, with the pooled rounds and medians of each strategy.
+
+    Examples:
+        >>> now = {"f.size0.n": 1.0, "f.size0.round0.operations": 2.0,
+        ...        "f.size0.operations": 2.0, "rounds": 1.0}
+        >>> before = {"f.size0.n": 1.0, "f.size0.operations": 5.0,
+        ...           "f.size0.round0.operations": 4.0,
+        ...           "f.size0.round1.operations": 6.0}
+        >>> copies = {"geobench/costs/b.json": {"metrics": now},
+        ...           "geobench/costs/history/b/1.json": {"metrics": before}}
+        >>> metrics = pooled(copies, "geobench/costs/b.json")
+        >>> metrics["f.size0.operations"], metrics["f.size0.round2.operations"]
+        (4.0, 6.0)
+    """
+    metrics = dict(copies[key]["metrics"])
+    folder, _, name = key.rpartition("/")
+    prefix = f"{folder}/{HISTORY}/{name.removesuffix('.json')}/"
+    earlier = [
+        copy["metrics"] for path, copy in copies.items() if path.startswith(prefix)
+    ]
+    if not earlier:
+        return metrics
+    quantity = QUANTITY["time"]
+    strategies = {name.split(".size")[0] for name in metrics if ".size0." in name}
+    for strategy in strategies:
+        sizes = _sizes_only(timed_sizes(metrics, strategy, quantity), quantity)
+        rounds = _rounds(metrics, strategy, quantity)
+        for run in earlier:
+            same = _sizes_only(timed_sizes(run, strategy, quantity), quantity) == sizes
+            if same:
+                rounds += _rounds(run, strategy, quantity)
+        for number, values in enumerate(rounds):
+            for index, value in enumerate(values):
+                metrics[f"{strategy}.size{index}.round{number}.{quantity}"] = value
+        for index in range(len(sizes)):
+            # q_k = median_r q_{k,r}
+            values = [values[index] for values in rounds]
+            metrics[f"{strategy}.size{index}.{quantity}"] = statistics.median(values)
+    return metrics
+
+
+def _sizes_only(timed: list[dict[str, float]], quantity: str) -> list[dict[str, float]]:
+    # the size symbols of each timed size, without what was recorded there
+    recorded = (quantity, "seconds", "rate", "numbers", "round")
+    return [
+        {name: value for name, value in sizes.items() if not name.startswith(recorded)}
+        for sizes in timed
+    ]
+
+
+def _rounds(
+    metrics: dict[str, float], strategy: str, quantity: str
+) -> list[list[float]]:
+    # each round's quantity at every size, round by round
+    found = []
+    number = 0
+    while f"{strategy}.size0.round{number}.{quantity}" in metrics:
+        index = 0
+        values = []
+        while f"{strategy}.size{index}.round{number}.{quantity}" in metrics:
+            values.append(metrics[f"{strategy}.size{index}.round{number}.{quantity}"])
+            index += 1
+        found.append(values)
+        number += 1
+    return found
+
+
 def round_spreads(
     metrics: dict[str, float],
     strategy: str,
@@ -465,12 +566,14 @@ def _check_measured(
             problems.append(f"{name}: no evidence file {cost['evidence']}")
             continue
         quantity = QUANTITY[criterion]
-        fitted = fit(copy["metrics"], strategy["id"], cost["form"], quantity)
+        # every run of the file the mirror holds, judged together
+        metrics = pooled(copies, cost["evidence"])
+        fitted = fit(metrics, strategy["id"], cost["form"], quantity)
         if fitted is None:
             problems.append(f"{name}: {cost['evidence']} did not time it")
             continue
         terms = terms_of(cost["form"])
-        timed = len(timed_sizes(copy["metrics"], strategy["id"], quantity))
+        timed = len(timed_sizes(metrics, strategy["id"], quantity))
         if timed < len(terms) + SPARE_SIZES:
             problems.append(
                 f"{name}: {len(terms)} terms need {len(terms) + SPARE_SIZES} timed "
@@ -482,16 +585,15 @@ def _check_measured(
                 f"{name}: the form {cost['form']} spreads {spread:.2f} over the "
                 f"timed sizes, more than {MAX_SPREAD}"
             )
-        # a file timed in rounds: the form must hold in each round, not only on the
-        # median, so that it is not a property of one quiet or busy minute
-        for number, round_spread in enumerate(
-            round_spreads(copy["metrics"], strategy["id"], cost["form"], quantity)
-        ):
-            if round_spread > MAX_SPREAD:
-                problems.append(
-                    f"{name}: the form {cost['form']} spreads {round_spread:.2f} in "
-                    f"round {number}, more than {MAX_SPREAD}"
-                )
+        # a file timed in rounds: the form must hold in most rounds of all the runs,
+        # so that it is a property neither of one busy minute nor of one quiet run
+        spreads = round_spreads(metrics, strategy["id"], cost["form"], quantity)
+        holding = sum(round_spread <= MAX_SPREAD for round_spread in spreads)
+        if spreads and holding <= len(spreads) / 2:
+            problems.append(
+                f"{name}: the form {cost['form']} holds in {holding} of "
+                f"{len(spreads)} rounds, not in most"
+            )
         for term, stated, constant in zip(
             terms, stated_constants(cost["expr"]), constants, strict=True
         ):

@@ -47,8 +47,16 @@ def test_every_copy_names_the_bench_commit_it_came_from():
         source = found["source"]
         assert source["repo"] == "jejjohnson/geobench", name
         assert len(source["commit"]) == 40, name
-        # geobench/<scenario>.json, or geobench/geostack/<scenario>.json
-        assert source["path"] == "results/metrics/kb/" + name.removeprefix("geobench/")
+        # geobench/<scenario>.json, or geobench/geostack/<scenario>.json; an earlier
+        # run of a cost file, geobench/costs/history/<batch>/<commit>.json, names the
+        # file it was and the commit it came from
+        relative = name.removeprefix("geobench/")
+        if "/history/" in relative:
+            folder, _, rest = relative.partition("history/")
+            batch, _, kept = rest.partition("/")
+            assert source["commit"].startswith(kept.removesuffix(".json")), name
+            relative = f"{folder}{batch}.json"
+        assert source["path"] == "results/metrics/kb/" + relative
 
 
 def test_a_link_that_ran_must_point_at_its_run(knowledge_base):

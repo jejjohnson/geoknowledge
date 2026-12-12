@@ -4,6 +4,7 @@ default or honestly data-dependent; the rest are on a list that only shrinks."""
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -60,7 +61,7 @@ def test_measured_claims_fit_their_files(knowledge_base):
     measured = evidence.measured_costs(knowledge_base)
     # the first batch: eight times (three of two terms) and fifteen memories; the
     # second batch: seven times (one of two terms) and fourteen memories
-    assert len(measured) == 62
+    assert len(measured) == 66
     assert evidence.check(knowledge_base, copies) == []
 
 
@@ -87,23 +88,68 @@ def test_a_form_that_does_not_hold_is_reported(knowledge_base):
     assert any("spreads" in line for line in problems if line.startswith(name))
 
 
-def test_a_form_that_does_not_hold_in_a_round_is_reported(knowledge_base):
+def test_one_busy_round_does_not_take_a_time_back(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
     metrics = copies["geobench/costs/first_batch.json"]["metrics"]
-    # one size three times slower in round 1 only: the median of the three rounds
-    # keeps the other two, so the fit holds there, and round 1 does not
+    # one size three times slower in round 1 of the latest run only: the form still
+    # holds in most of the rounds of every run mirrored
     key = "run_length_encoding.size0.round1.operations"
     metrics[key] = 3 * metrics[key]
     problems = evidence.check(knowledge_base, copies)
+    assert not any("run_length_encoding: measured time" in line for line in problems)
+
+
+def test_a_form_that_fails_in_most_rounds_is_reported(knowledge_base):
+    copies = evidence.load(ROOT / "evidence")
+    runs = [
+        copy["metrics"]
+        for path, copy in copies.items()
+        if path == "geobench/costs/first_batch.json"
+        or path.startswith("geobench/costs/history/first_batch/")
+    ]
+    # the smallest size three times slower in every round of every run
+    for metrics in runs:
+        for key in list(metrics):
+            if key.startswith("run_length_encoding.size0.round"):
+                metrics[key] = 3 * metrics[key]
+    problems = evidence.check(knowledge_base, copies)
     assert any(
-        line.startswith("run_length_encoding: measured time: the form n spreads")
-        and "in round 1" in line
+        line.startswith(
+            "run_length_encoding: measured time: the form n holds in 0 of 9"
+        )
         for line in problems
     )
-    assert not any(
-        line.startswith("run_length_encoding") and "over the timed sizes" in line
-        for line in problems
-    )
+
+
+def test_the_rounds_of_every_run_are_pooled():
+    copies = evidence.load(ROOT / "evidence")
+    metrics = evidence.pooled(copies, "geobench/costs/first_batch.json")
+    # three runs mirrored, each timed in three rounds
+    rounds = evidence.round_spreads(metrics, "run_length_encoding", "n", "operations")
+    assert len(rounds) == 9
+    # q_k = median_r q_{k,r} over the nine
+    values = [
+        metrics[f"run_length_encoding.size0.round{number}.operations"]
+        for number in range(9)
+    ]
+    expected = sorted(values)[4]
+    assert metrics["run_length_encoding.size0.operations"] == expected
+
+
+def test_a_new_run_keeps_the_last_one_in_the_history(tmp_path):
+    costs = tmp_path / "costs"
+    costs.mkdir()
+    target = costs / "b.json"
+    earlier = {"source": {"commit": "a" * 40}, "metrics": {"rounds": 3.0, "x": 1.0}}
+    target.write_text(json.dumps(earlier))
+    # the same run under a new commit replaces nothing
+    evidence._keep_run(target, {"metrics": {"rounds": 3.0, "x": 1.0}})
+    assert not (costs / "history").exists()
+    # a new run moves the last one to history/<file>/<commit>.json
+    evidence._keep_run(target, {"metrics": {"rounds": 3.0, "x": 2.0}})
+    kept = costs / "history" / "b" / f"{'a' * 12}.json"
+    assert json.loads(kept.read_text()) == earlier
+    assert not target.exists()
 
 
 def test_a_measured_cost_carries_its_form_source_file_and_notation(knowledge_base):
@@ -138,12 +184,12 @@ def test_a_measured_cost_is_a_constant_times_its_form(knowledge_base):
 
 def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
-    metrics = copies["geobench/costs/first_batch.json"]["metrics"]
+    metrics = evidence.pooled(copies, "geobench/costs/first_batch.json")
     constants, spread = evidence.fit(
         metrics, "cholesky_solve", ["1", "n**3"], "operations"
     )
-    # the committed claim, 20400 + 0.016*(n**3), within the 0.5 % of the check
-    assert constants == pytest.approx((21300, 0.0153), rel=0.005)
+    # the committed claim, 20500 + 0.016*(n**3), within the 0.5 % of the check
+    assert constants == pytest.approx((20500, 0.016), rel=0.005)
     assert spread < evidence.MAX_SPREAD
     # without the fixed cost the same file does not hold n³
     _, alone = evidence.fit(metrics, "cholesky_solve", "n**3", "operations")

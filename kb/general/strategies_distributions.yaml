@@ -276,7 +276,7 @@
   costs:
     # K draws, each L gradient evaluations.
     time:
-      expr: "9.55*(K*L*n) + 0.15*(K*L*n*p)"
+      expr: "10.8*(K*L*n) + 0.0929*(K*L*n*p)"
       basis: measured
       form: ["K*L*n", "K*L*n*p"]
       source: "K draws of L leapfrog steps, each one gradient of the log density: a pass over the n rows and the n by p products of the design (Neal 2011, MCMC using Hamiltonian dynamics, Handbook of Markov Chain Monte Carlo, ch. 5); timed on a Gaussian regression, so a likelihood that costs more per row has a larger first constant"

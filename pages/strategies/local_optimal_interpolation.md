@@ -50,7 +50,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `221000*N + 0.145*(N*m**3)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
+| time | `221000*N + 0.141*(N*m**3)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
 | memory | `3.55*(N*m)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
 | accuracy | `data_dependent` | data dependent |
 

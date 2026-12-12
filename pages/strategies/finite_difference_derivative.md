@@ -40,7 +40,7 @@ And that noise is amplified by one over the spacing.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.29*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
+| time | `1.1*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | memory | `3*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | accuracy | `data_dependent` | data dependent |
 

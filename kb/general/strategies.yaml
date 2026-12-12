@@ -43,7 +43,7 @@
       preconditions: {linear_regime: true, background_fraction: {min: 0.5}, noise: gaussian}
   costs:
     time:
-      expr: "0.195*(P*C**2)"
+      expr: "0.194*(P*C**2)"
       basis: measured
       form: "P*C**2"
       source: "the background covariance, a sum of P outer products of C by C (Golub and Van Loan 2013, §1.1); the C³ solve and the 2PC scores are small beside it when P ≫ C"

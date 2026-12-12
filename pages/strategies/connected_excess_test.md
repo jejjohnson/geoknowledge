@@ -48,7 +48,7 @@ Settings: `false_alarm_rate` = `None`, `k` = `2.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `28.9*(P*(S + 1))` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1.6e+06, S from 5 to 100 |
+| time | `30.4*(P*(S + 1))` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1.6e+06, S from 5 to 100 |
 | memory | `4*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1.6e+06 |
 | accuracy | `data_dependent` | data dependent |
 
