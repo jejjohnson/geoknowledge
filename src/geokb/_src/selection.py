@@ -60,6 +60,8 @@ class Verdict:
         resources: The other budgeted resources (storage, requests, latency, human
             effort), each in its criterion's unit, or ``None`` when it depends on
             the data.
+        undeclared: For an ``undetermined`` verdict, the property the sentence
+            would have to declare.
     """
 
     clause: str
@@ -70,6 +72,7 @@ class Verdict:
     memory_bytes: float | None = None
     accuracy: float | None = None
     resources: dict[str, float | None] = dataclasses.field(default_factory=dict)
+    undeclared: str | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -552,7 +555,7 @@ def _judge(
         value = declared.get(key, "unknown")
         if value == "unknown":
             reason = f"needs {key}, which the sentence does not declare"
-            return Verdict(clause["id"], name, "undetermined", reason)
+            return Verdict(clause["id"], name, "undetermined", reason, undeclared=key)
         if not _holds(required, value):
             reason = f"needs {key} = {required}; declared {value}"
             return Verdict(clause["id"], name, "wrong_answer", reason)

@@ -4,6 +4,7 @@ parse."""
 from __future__ import annotations
 
 import ast
+import dataclasses
 import itertools
 import re
 
@@ -135,9 +136,42 @@ def bound_strategies(knowledge_base: KnowledgeBase) -> set[str]:
     return used
 
 
+@dataclasses.dataclass(frozen=True)
+class ParseFinding:
+    """One way a parse fails to fit its sentence.
+
+    Args:
+        kind: ``dropped`` (the question needs a fact the parse set aside), ``join``
+            (a clause's output is not the next one's input), ``keeps`` (a clause
+            between grid fields loses the frame or grid), ``given`` (a clause is
+            given a noun the sentence does not supply) or ``answer`` (the last clause
+            answers another question).
+        subject: What it is about: the facts, the clause or the noun.
+        message: One line a reader can act on.
+        previous: For a ``join``, the clause before the one that does not join.
+    """
+
+    kind: str
+    subject: str
+    message: str
+    previous: str | None = None
+
+
 def check_parse(
     knowledge_base: KnowledgeBase, sentence: Entry, parse: Entry
 ) -> list[str]:
+    """Check that the clauses of one parse fit together and answer the sentence.
+
+    Returns:
+        One line per problem found: the messages of ``parse_findings``.
+    """
+    findings = parse_findings(knowledge_base, sentence, parse)
+    return [finding.message for finding in findings]
+
+
+def parse_findings(
+    knowledge_base: KnowledgeBase, sentence: Entry, parse: Entry
+) -> list[ParseFinding]:
     """Check that the clauses of one parse fit together and answer the sentence.
 
     Algorithm:
@@ -149,23 +183,26 @@ def check_parse(
         5. The last clause is asked for the sentence's answer.
 
     Returns:
-        One line per problem found.
+        One finding per problem, in the order of the algorithm.
     """
-    problems: list[str] = []
+    findings: list[ParseFinding] = []
     where = f"{sentence['id']}/{parse['id']}"
     question = sentence["question"]
     dropped = set(question.get("needs", [])) & set(sentence.get("residue", []))
     if dropped:
-        problems.append(f"{where}: the question needs dropped facts {sorted(dropped)}")
+        message = f"{where}: the question needs dropped facts {sorted(dropped)}"
+        findings.append(ParseFinding("dropped", ", ".join(sorted(dropped)), message))
     clauses = [knowledge_base[name] for name, _ in flatten(parse)]
     for clause, following in itertools.pairwise(clauses):
         if clause["output"] != following["input"]:
             output_units = noun_attribute(knowledge_base, clause["output"], "units")
             input_units = noun_attribute(knowledge_base, following["input"], "units")
-            problems.append(
+            message = (
                 f"{where}: {clause['id']} outputs {clause['output']} ({output_units}) "
                 f"but {following['id']} takes {following['input']} ({input_units})"
             )
+            finding = ParseFinding("join", following["id"], message, clause["id"])
+            findings.append(finding)
     for clause in clauses:
         input_kind = noun_attribute(knowledge_base, clause["input"], "kind")
         output_kind = noun_attribute(knowledge_base, clause["output"], "kind")
@@ -175,17 +212,18 @@ def check_parse(
         keeps = kept <= set(clause.get("preserves", []))
         if both_grids and not keeps:
             missing = " and ".join(sorted(kept))
-            problems.append(f"{where}: {clause['id']} does not keep the {missing}")
+            message = f"{where}: {clause['id']} does not keep the {missing}"
+            findings.append(ParseFinding("keeps", clause["id"], message))
         for noun in clause.get("given", []):
             if noun not in sentence.get("given", {}):
-                problems.append(
-                    f"{where}: {clause['id']} is given {noun}, not supplied"
-                )
+                message = f"{where}: {clause['id']} is given {noun}, not supplied"
+                findings.append(ParseFinding("given", noun, message))
     last = clauses[-1]["question"]
     asked = (question["kind"], question["requirement"])
     if (last["kind"], last["requirement"]) != asked:
-        problems.append(f"{where}: the last clause does not answer the sentence")
-    return problems
+        message = f"{where}: the last clause does not answer the sentence"
+        findings.append(ParseFinding("answer", clauses[-1]["id"], message))
+    return findings
 
 
 def _check_fields(entry: Entry) -> list[str]:
@@ -581,6 +619,12 @@ def _check_lifted_sizes(
                     where = f"{sentence['id']}: {name}/{strategy}"
                     problems.append(f"{where} lifts over {dim}, which has no size")
     return problems
+
+
+def sentence_problems(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
+    """Every rule the validator checks of one sentence: its platforms, declared
+    properties, budgets, repeat sizes, groups, lifted sizes and the parse checks."""
+    return _check_sentence(knowledge_base, sentence)
 
 
 def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:

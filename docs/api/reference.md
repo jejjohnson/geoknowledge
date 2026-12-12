@@ -11,6 +11,7 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 | `lexicon` | `kb-lexicon` | Writes the Lexicon, one HTML page of the four books and their progress, to `docs/design/pages/lexicon.html` (not committed; the docs build writes it) |
 | `reuse` | `kb-reuse` | For each sentence, how much of what it reaches was already general |
 | `lookup <words>… [--part <part>…] [--limit n]` | | The entries a request's words point at, best first: each entry scored by the rare words it shares with the request (twice for a word in its id or aliases), ties by id, so the same words give the same list |
+| `check <candidate.yaml>` | | Checks a candidate sentence kept outside `kb/` (fields, words, the joins of each parse, selection) and prints each way it fails as a question to the person who asked, blocking ones first, then the plans; exits non-zero while anything blocks |
 | `fragment <strategy>…` | | Writes a MyST block of each strategy under `docs/courses/shared/kb/`, for a course page to include |
 | `evidence [--geobench <checkout>]` | | Copies the GeoBench metrics files into `evidence/geobench/` with the commit they came from, then checks every evidence pointer against the copies |
 
