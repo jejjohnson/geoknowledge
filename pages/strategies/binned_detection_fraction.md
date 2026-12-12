@@ -39,8 +39,8 @@ Settings: `bins` = `10`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `11.5*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
-| memory | `3.02*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| time | `11.5*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
+| memory | `3.02*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

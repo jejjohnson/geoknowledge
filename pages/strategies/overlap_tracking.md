@@ -40,7 +40,7 @@ Settings: `max_gap_steps` = `0`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*T*N` | illustrative |
-| memory | `1.2*(T*N) + 1.99*(E**2)` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `1.2*(T*N) + 1.99*(E**2)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at E from 300 to 3000, N from 40000 to 400000, T from 10 to 30 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

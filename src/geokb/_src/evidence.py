@@ -230,6 +230,70 @@ def timed_sizes(
     return timed
 
 
+def timed_range(
+    metrics: dict[str, float], strategy: str, form: str | list[str], quantity: str
+) -> dict[str, tuple[float, float]]:
+    """The smallest and the largest value of each symbol of a form a file timed.
+
+    A constant fitted to these sizes says what the cost is between them; outside
+    them it is the form's guess, and the memory a size needs or the overhead of a
+    small one can change it (a sampler's cost per step tripled where its data left
+    the cache).
+
+    Args:
+        metrics: A cost file's metrics.
+        strategy: The strategy's id.
+        form: The measured cost's form, one term or a list of them.
+        quantity: ``operations`` or ``numbers``, as ``QUANTITY`` names them.
+
+    Returns:
+        For each symbol of the form, its smallest and largest timed value.
+
+    Examples:
+        >>> metrics = {"f.size0.n": 10.0, "f.size0.operations": 1.0,
+        ...            "f.size1.n": 1000.0, "f.size1.operations": 9.0}
+        >>> timed_range(metrics, "f", "n*log2(n)", "operations")
+        {'n': (10.0, 1000.0)}
+    """
+    names = sorted(set().union(*(costs.symbols(term) for term in terms_of(form))))
+    timed = timed_sizes(metrics, strategy, quantity)
+    return {
+        name: (min(size[name] for size in timed), max(size[name] for size in timed))
+        for name in names
+    }
+
+
+def beyond_range(
+    timed: dict[str, tuple[float, float]], sizes: dict[str, float]
+) -> dict[str, float]:
+    """How far each size lies outside the range it was timed over, where it does.
+
+    f = s / s_max above the range, f = s_min / s below it, for s the size asked.
+
+    Args:
+        timed: The timed range of each symbol, from ``timed_range``.
+        sizes: The sizes a clause binds.
+
+    Returns:
+        The factor f > 1 of each symbol outside its range; empty when every size
+        lies inside.
+
+    Examples:
+        >>> beyond_range({"n": (10.0, 1000.0)}, {"n": 4000.0})
+        {'n': 4.0}
+        >>> beyond_range({"n": (10.0, 1000.0)}, {"n": 500.0})
+        {}
+    """
+    factors = {}
+    for name, (lowest, highest) in timed.items():
+        asked = sizes[name]
+        if asked > highest:
+            factors[name] = asked / highest
+        elif asked < lowest:
+            factors[name] = lowest / asked
+    return factors
+
+
 def _spread_at(
     shape: float, measured: list[float], first: list[float], last: list[float]
 ) -> list[float]:

@@ -41,7 +41,7 @@ i(q) = min{ i : a_i ≥ q }
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*m` | illustrative |
-| memory | `1.01*(n + m)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `1.01*(n + m)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at m from 1000 to 100000, n from 100000 to 1e+07 |
 | accuracy | `0.0` | derived: it only compares keys, and returns the exact position of each query in the sorted keys |
 
 ## Where it is used

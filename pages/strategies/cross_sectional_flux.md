@@ -52,7 +52,7 @@ Settings: `transects` = `10`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*P` | illustrative |
-| memory | `2.14*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
+| memory | `2.14*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
 | accuracy | `0.20` | illustrative |
 
 ## Where the bench exercised it

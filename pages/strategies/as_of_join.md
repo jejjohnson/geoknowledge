@@ -41,8 +41,8 @@ Settings: `tolerance` = `30min`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `13.7*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| memory | `5.25*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `13.7*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at nl from 5000 to 1e+06, nr from 8760 to 4e+06 |
+| memory | `5.25*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at nl from 5000 to 1e+06, nr from 8760 to 4e+06 |
 | accuracy | `0.0` | derived: for each left row it picks the last right row at or before its time, and copies values without computing any |
 
 ## Where it is used

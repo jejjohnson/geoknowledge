@@ -41,7 +41,7 @@ y_i = Σ_j k_j x_{i−j}
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*P*w` | illustrative |
-| memory | `2*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `2*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 4096 to 4e+06 |
 | accuracy | `0.0` | derived: no error of method: each output is a sum of w products, exact but for rounding of order w u relative to the sum of the products' magnitudes (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed.), which the claim leaves out |
 
 ## Where it is used

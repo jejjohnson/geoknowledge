@@ -43,7 +43,7 @@ A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*m*n**2` | illustrative |
-| memory | `5.23*(m*n)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `5.23*(m*n)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at m from 40 to 2500, n from 40 to 400 |
 | accuracy | `0.0` | derived: no error of method: the algorithm is backward stable (Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.6), so a singular value's error is of order u ‖A‖, which the claim leaves out |
 
 ## Where it is used

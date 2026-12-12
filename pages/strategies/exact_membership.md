@@ -37,7 +37,7 @@ present(q) = [q ∈ K]
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n + 2*m` | illustrative |
-| memory | `11*n + 6.15*m` | measured, `python` notation, in `geobench/costs/second_batch.json` |
+| memory | `11*n + 6.15*m` | measured, `python` notation, in `geobench/costs/second_batch.json`, timed at m from 100000 to 1e+06, n from 100000 to 4e+06 |
 | accuracy | `0.0` | derived: it looks each value up in a set of the stored values themselves |
 
 ## Where it is used

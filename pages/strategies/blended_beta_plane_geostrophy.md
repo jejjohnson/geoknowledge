@@ -50,7 +50,7 @@ Settings: `gravity` = `9.81`, `blend_width_degrees` = `2.2`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*N` | illustrative |
-| memory | `17*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| memory | `17*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at N from 10000 to 2.56e+06 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

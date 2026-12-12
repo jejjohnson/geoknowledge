@@ -39,8 +39,8 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.11*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| memory | `0.425*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `1.11*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 4e+06 to 6.4e+07 |
+| memory | `0.425*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 4e+06 to 6.4e+07 |
 | accuracy | `0.0` | derived: lossless: the run values and lengths give back every element |
 | storage | `16*r` | derived: each run keeps its value and its length, 8 bytes each as the notation computes them (a float64 value, an int64 length) |
 

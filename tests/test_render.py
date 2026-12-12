@@ -88,3 +88,8 @@ def test_a_fragment_has_no_table_and_no_list(knowledge_base):
     fragment = render.strategy_fragment(knowledge_base, "matched_filter")
     assert "| --- |" not in fragment
     assert not [line for line in fragment.splitlines() if line.startswith("- ")]
+
+
+def test_a_measured_cost_shows_the_sizes_it_was_timed_at(knowledge_base):
+    page = render.strategy_page(knowledge_base, "posterior_sampling", BENCH)
+    assert "timed at K from 250 to 500, L from 40 to 80" in page
