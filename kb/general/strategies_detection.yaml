@@ -184,6 +184,13 @@
     time: {expr: "2*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (its power and its false rejections over simulated studies); read from the file, never typed here.
+  exercised_in:
+    - scenario: paired_detector_comparison_v1
+      realism: referee
+      evidence: geobench/paired_detector_comparison_v1.json
+      sentence: compare_two_detectors
+      plan: [mcnemar_test]
   guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
   requires: [paired_comparison, multiple_comparisons]
   notations:
@@ -222,6 +229,13 @@
     time: {expr: "2*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (its power and its false rejections over simulated studies); read from the file, never typed here.
+  exercised_in:
+    - scenario: paired_detector_comparison_v1
+      realism: referee
+      evidence: geobench/paired_detector_comparison_v1.json
+      sentence: compare_two_detectors
+      plan: [two_proportion_z_test]
   guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
   requires: [multiple_comparisons]
   notations:

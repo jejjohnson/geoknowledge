@@ -43,6 +43,14 @@ Settings: `bins` = `10`.
 | memory | `3.02*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `detection_curve_from_overpasses_v1` | referee | elementwise_ratio → binned_detection_fraction | largest gap to the true curve 0.29 to 0.50 over 10 years | `evidence/geobench/detection_curve_from_overpasses_v1.json` |
+
 ## Where it is used
 
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (needs well_sampled = True; declared False).

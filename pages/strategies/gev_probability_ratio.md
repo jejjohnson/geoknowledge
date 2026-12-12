@@ -43,6 +43,14 @@ PR = p₁ / p₀,  p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ)
 | memory | `p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `heatwave_attribution_v1` | referee | posterior_sampling → gev_probability_ratio | error of the log ratio -1.24 to 4.15 over 60 records; the 90% interval held 87% | `evidence/geobench/heatwave_attribution_v1.json` |
+
 ## Where it is used
 
 - `attribute_heatwave_to_warming`, clause `read_probability_ratio`: admitted. It is in the plan selection chose.

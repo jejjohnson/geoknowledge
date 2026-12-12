@@ -117,14 +117,19 @@ def load(folder: str | Path) -> dict[str, Entry]:
 
 
 def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
-    """What a metrics file says of one strategy, the last of the plan it ran.
+    """What a metrics file says of one strategy, as the bench measured it.
 
-    A flux run holds the baseline's relative error over seeds; a detection run its
-    detection rate per source rate and its false alarms. A file that measured
-    nothing of the strategy says nothing of it.
+    A flux or emissions run holds the baseline's relative error over its seeds (and,
+    when the plan gives an interval, how often the interval held the truth); an
+    attribution run the error of its log ratio, with the same coverage; a detection
+    run its detection rate per source rate and its false alarms; a curve run the
+    largest gap between the fitted curve and the true one, over its years; a test run
+    its power and false rejections over its studies; a skill or error-ratio run one
+    number per variant. A file that measured nothing of the strategy says nothing of
+    it.
 
     Args:
-        strategy: The strategy, the last step of the plan the bench ran.
+        strategy: The strategy the bench measured.
         metrics: The metrics of one file.
 
     Returns:
@@ -140,13 +145,46 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
         {'relative_error': [-0.2057, -0.1344], 'seeds': 8}
         >>> found("g", metrics)
         {}
+        >>> found("t", {"measure.t.power": 0.975, "measure.t.false_rate": 0.015,
+        ...             "measure.t.studies": 200.0})
+        {'power': 0.975, 'false_rate': 0.015, 'studies': 200}
+        >>> found("s", {"measure.s.skill.baseline": 0.75806,
+        ...             "measure.s.skill.across": -31.2134})
+        {'skill': {'baseline': 0.7581, 'across': -31.2134}}
     """
     prefix = f"measure.{strategy}."
-    key = prefix + "relative_error"
-    if key + ".min" in metrics:
-        low = round(metrics[key + ".min"], DIGITS)
-        high = round(metrics[key + ".max"], DIGITS)
-        return {"relative_error": [low, high], "seeds": int(metrics[key + ".count"])}
+    for name, count in (
+        ("relative_error", "seeds"),
+        ("log_error", "records"),
+        ("curve_error", "years"),
+    ):
+        key = prefix + name
+        if key + ".min" in metrics:
+            low = round(metrics[key + ".min"], DIGITS)
+            high = round(metrics[key + ".max"], DIGITS)
+            numbers: dict[str, object] = {
+                name: [low, high],
+                count: int(metrics[key + ".count"]),
+            }
+            if prefix + "coverage" in metrics:
+                numbers["coverage"] = round(metrics[prefix + "coverage"], DIGITS)
+                numbers["interval"] = metrics[prefix + "interval"]
+            return numbers
+    if prefix + "power" in metrics:
+        return {
+            "power": round(metrics[prefix + "power"], DIGITS),
+            "false_rate": round(metrics[prefix + "false_rate"], DIGITS),
+            "studies": int(metrics[prefix + "studies"]),
+        }
+    for name in ("skill", "ratio"):
+        key = prefix + name + "."
+        values = {
+            variant[len(key) :]: round(value, DIGITS)
+            for variant, value in metrics.items()
+            if variant.startswith(key)
+        }
+        if values:
+            return {name: values}
     key = prefix + "detection_rate."
     rates = {
         int(float(name[len(key) :])): round(value, DIGITS)
@@ -170,14 +208,43 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
     Examples:
         >>> summary({"relative_error": [-0.2057, -0.1344], "seeds": 8})
         'relative error -0.21 to -0.13 over 8 seeds'
+        >>> summary({"relative_error": [-0.38, 0.37], "seeds": 30,
+        ...          "coverage": 0.9667, "interval": 0.9})
+        'relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97%'
         >>> summary({"detection_rate": {40: 0.46, 50: 0.89, 60: 1.0}})
         'sees 90% of sources from 60 kg h⁻¹'
+        >>> summary({"power": 0.975, "false_rate": 0.015, "studies": 200})
+        'power 97.5%, false rejections 1.5%, over 200 studies'
+        >>> summary({"ratio": {"baseline": 1.4815, "cold": 0.5363}})
+        'error ratio 1.48 (baseline), 0.54 (cold)'
         >>> summary({})
         'every variant as expected'
     """
-    if "relative_error" in numbers:
-        low, high = numbers["relative_error"]
-        return f"relative error {low:.2f} to {high:.2f} over {numbers['seeds']} seeds"
+    for name, words in (
+        ("relative_error", "relative error"),
+        ("log_error", "error of the log ratio"),
+        ("curve_error", "largest gap to the true curve"),
+    ):
+        if name in numbers:
+            low, high = numbers[name]
+            count = next(key for key in ("seeds", "records", "years") if key in numbers)
+            line = f"{words} {low:.2f} to {high:.2f} over {numbers[count]} {count}"
+            if "coverage" in numbers:
+                interval = numbers["interval"]
+                coverage = numbers["coverage"]
+                line += f"; the {interval:.0%} interval held {coverage:.0%}"
+            return line
+    if "power" in numbers:
+        return (
+            f"power {numbers['power']:.1%}, false rejections "
+            f"{numbers['false_rate']:.1%}, over {numbers['studies']} studies"
+        )
+    for name, words in (("skill", "skill"), ("ratio", "error ratio")):
+        if name in numbers:
+            values = ", ".join(
+                f"{value:.2f} ({variant})" for variant, value in numbers[name].items()
+            )
+            return f"{words} {values}"
     if "detection_rate" in numbers:
         for rate, detected in sorted(numbers["detection_rate"].items()):
             if detected >= 0.9:

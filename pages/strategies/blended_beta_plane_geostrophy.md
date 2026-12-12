@@ -53,6 +53,14 @@ Settings: `gravity` = `9.81`, `blend_width_degrees` = `2.2`.
 | memory | `17*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at N from 10000 to 2.56e+06 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `geostrophic_currents_from_a_map_v1` | referee | blended_beta_plane_geostrophy | skill 0.76 (baseline), 0.52 (across_the_equator) | `evidence/geobench/geostrophic_currents_from_a_map_v1.json` |
+
 ## Where it is used
 
 - `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives calibrated_interval_per_cell).
