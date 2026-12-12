@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GeoKnowledge · a problem is a sentence</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1600px; }
+  #diagram .katex { font-size: 1.12em; }
+  #diagram .term .eq .katex { font-size: 1.15em; }
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 290px 320px 320px 300px;
+    column-gap: 82px;
+    align-items: center;
+  }
+  .lane .node + .node { margin-top: 14px; }
+  .quote { font-size: 14px; line-height: 1.45; font-style: italic; color: var(--find-ink); }
+  .chain { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 4px; }
+  .clause {
+    background: var(--card); border: 1.5px solid var(--compute);
+    border-radius: 10px; padding: 8px 12px;
+    font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--compute-ink);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  }
+  .clause .unit { font-family: var(--sans); font-weight: 400; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .then { text-align: center; font-size: 11.5px; color: var(--compute); font-weight: 700; letter-spacing: .06em; line-height: 22px; }
+  .term { margin-top: 14px; }
+  .term .eq {
+    color: var(--compute-ink); text-align: center;
+    background: var(--card); border: 1.5px solid var(--compute);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0 2px; line-height: 1.45; }
+  .note b { color: var(--out); }
+  .mod { font-family: var(--mono); font-size: 12px; color: var(--cut); font-weight: 600; }
+  .base-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .slab {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .slab .lib { font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .slab .what { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">GeoKnowledge · a problem is a sentence</div>
+  <div class="subtitle">Write the problem down once, with what is known and what the answer may cost. geokb parses it into clauses, judges every rival method for each, and points the chosen ones at GeoStack code.</div>
+
+  <div class="grid">
+    <!-- column 1: what you supply -->
+    <div class="lane find" id="lane-supply">
+      <div class="lane-head"><span class="verb">supply</span><span class="pkg">one sentence, as YAML</span></div>
+      <div class="node">
+        <div class="name">the problem</div>
+        <div class="desc quote">Estimate the methane flux of a point source from one hyperspectral scene, given the wind.</div>
+      </div>
+      <div class="node">
+        <div class="name">what is known</div>
+        <div class="desc">Gaussian noise · a forward model · the wind, with 10 % uncertainty</div>
+      </div>
+      <div class="node">
+        <div class="name">what is asked</div>
+        <div class="desc">a distribution, with a calibrated interval</div>
+      </div>
+      <div class="node">
+        <div class="name">what it may cost</div>
+        <div class="desc">an hour on a 16 GB workstation, relative error 0.25, for <span class="m">P = 1.59 \cdot 10^6</span> pixels and <span class="m">C = 285</span> channels</div>
+      </div>
+    </div>
+
+    <!-- column 2: the one idea -->
+    <div class="lane compute" id="lane-parse">
+      <div class="lane-head"><span class="verb">one parse</span><span class="pkg">clauses joined by "then"</span></div>
+      <div class="chain">
+        <div class="clause">retrieve_column <span class="unit">→ ppm m</span></div>
+        <div class="then">THEN</div>
+        <div class="clause">convert_column_units <span class="unit">→ kg m⁻²</span></div>
+        <div class="then">THEN</div>
+        <div class="clause">mask_plume <span class="unit">→ a label per pixel</span></div>
+        <div class="then">THEN</div>
+        <div class="clause">quantify_flux <span class="unit">→ an interval</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a parse joins when every clause takes what the one before gives</div>
+        <div class="eq"><span class="m">\mathrm{out}(c_k) = \mathrm{in}(c_{k+1})</span></div>
+      </div>
+      <div class="note">The first parse we wrote skipped the conversion and is <b>rejected</b>: the retrieval gives ppm m and the mask takes kg m⁻².</div>
+    </div>
+
+    <!-- column 3: what geokb does -->
+    <div class="lane cut" id="lane-geokb">
+      <div class="lane-head"><span class="verb">geokb</span><span class="pkg">one command each</span></div>
+      <div class="node">
+        <div class="name">Does it hold together?</div>
+        <div class="desc"><span class="mod">validate</span>: every reference resolves, every layer is respected, every parse joins</div>
+      </div>
+      <div class="node">
+        <div class="name">Which method for each clause?</div>
+        <div class="desc"><span class="mod">select</span>: a verdict for every rival against what the sentence declares, then the plans that fit the budget</div>
+      </div>
+      <div class="node">
+        <div class="name">What did the bench measure?</div>
+        <div class="desc"><span class="mod">evidence</span>: GeoBench's metrics files, copied with their commit, behind every <code>exercised_in</code></div>
+      </div>
+      <div class="node">
+        <div class="name">How much was already general?</div>
+        <div class="desc"><span class="mod">reuse</span>: for each sentence, how much of what it reaches was already general</div>
+      </div>
+      <div class="node">
+        <div class="name">What do people read?</div>
+        <div class="desc"><span class="mod">render</span> · <span class="mod">fragment</span> · <span class="mod">lexicon</span>: strategy pages, course blocks, the Lexicon</div>
+      </div>
+    </div>
+
+    <!-- column 4: what comes out -->
+    <div class="lane out" id="lane-out">
+      <div class="lane-head"><span class="verb">out</span><span class="pkg">a plan, and why</span></div>
+      <div class="node">
+        <div class="name">verdicts</div>
+        <div class="desc"><code>admitted</code> · <code>infeasible</code> · <code>wrong_answer</code> · <code>undetermined</code> · <code>unbound</code>; iterative least squares takes 4,810 s, over the hour</div>
+      </div>
+      <div class="node">
+        <div class="name">a rejected plan</div>
+        <div class="desc">… <code>ime_flux</code> declares an error of 0.52, over the 0.25 allowed</div>
+      </div>
+      <div class="node solid">
+        <div class="name">the plan</div>
+        <div class="desc"><code>matched_filter</code> → <code>scale_by_constant</code> → <code>threshold_mask</code> → <code>cross_sectional_flux</code>: 25 s, error 0.25; on the bench, −18 % to −6 % over 8 seeds</div>
+      </div>
+      <div class="node">
+        <div class="name">the code behind it</div>
+        <div class="desc">radtrax <code>ColumnEnhancement</code> · plumax <code>CrossSectionalFlux</code>, each at a fixed commit, file and line</div>
+      </div>
+      <div class="node">
+        <div class="name">pages</div>
+        <div class="desc">211 strategy pages, the blocks the courses include, the Lexicon</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base-row">
+    <div class="slab">
+      <div class="lib">kb/</div>
+      <div class="what">1,355 YAML entries: the closed core lists, the general strategies, and 130 sentences from six applications.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">GeoStack</div>
+      <div class="what">The libraries that implement the strategies; <code>kb/implementation/</code> points each one at its code.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">GeoBench</div>
+      <div class="what">Scenarios with known truth; their metrics files are copied into <code>evidence/geobench/</code>.</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  typeset(document);
+  document.fonts.ready.then(() => {
+    wire("lane-supply", "lane-parse", { label: "parse", color: "#7b6bb5" });
+    wire("lane-parse", "lane-geokb", { label: "clauses · rivals", color: "#cf9418" });
+    wire("lane-geokb", "lane-out", { label: "verdicts", color: "#3f6fb5" });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>
