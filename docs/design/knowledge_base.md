@@ -26,7 +26,7 @@ A hundred and thirty sentences have been written as entries and selected, in ten
 | 9 Dec 2026 | the first methods the courses seeded: a change point, tides, a sea level trend, a catalogue search | 4 |
 | 6 to 8 Dec 2026 | the first designs: a methane flux, a plume, a methane column, sea level, heatwaves, a return level, unreported emissions | 7 |
 
-The entries and the tools are in [`knowledge/`](https://github.com/jejjohnson/geoknowledge#readme).
+The entries and the tools are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
 This doc states the design the hundred and thirty run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
@@ -948,7 +948,7 @@ Every page that shows what the bench found (a strategy page, a caveat in selecti
 | a plume test | `geobench/empty_and_leaking_scenes_v1.json` | the detection rate per source rate, the scenes, the false alarms |
 | a code link that ran | `geobench/geostack/<scenario>.json` | whether every variant behaved as expected |
 
-Eight code links point at a run of the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
+Eight code links point at a run of the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit geostack's submodule holds (geobench pins geostack, and this repository, as submodules), so a link's `commit` is the code that ran.
 The files under `geobench/geostack/` are those runs.
 
 ## The knowledge base and the bench
@@ -1124,7 +1124,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | The draw dim is a convention | lifting over a dim named `draw` is what turns a point answer into a distribution, and nothing declares which dims are samples | mark a dim as a sample on the noun that carries it |
 | Wrong answers by the dozen | candidates are every method of the clause's verb, and the question asked does the choosing: 82 % of all verdicts are wrong answers, and 123 of 176 clauses have one method left | judge only methods that answer the same kind of question, or keep the wrong answers as the "why not" record and hide them on the pages |
 | Quality criteria nobody states | stability and robustness are on the closed list, and no strategy declares them or sentence budgets them | declare them where a pair differs on them (float32 against float64, a median against a mean), or take them off the list |
-| Ungrounded claims that decide | 136 claims of the 60 strategies that compete in a clause are still illustrative or not said (`tests/ungrounded_claims.yaml`, a list that only shrinks) | cite, derive or measure them, batch by batch |
+| Ungrounded claims that decide | 58 claims of 41 strategies that compete in a clause are still illustrative or not said (`tests/ungrounded_claims.yaml`, a list that only shrinks; it held 160 on 11 Dec 2026) | cite, derive or measure them, batch by batch |
 | Forms that still do not hold | with a second term, the Cholesky solve (a fixed cost and n³), the eigendecomposition (n² and n³), the window aggregate (n and n·w) and, timed at five sizes, the SVD (m n² and n³, spread 1.92) hold; a stable sort costs more per comparison as its keys leave the cache, which no fixed cost lessens, and its clauses ask for n from 40 to 10⁸; the direct convolution costs less per product when the kernel is long | a form that names the level of the memory hierarchy the data sits in, for the sort and the convolution |
 | A measured cost outside its timed sizes | a cost fitted at n ≤ 400 is applied wherever a clause binds the strategy, so `streamfunction_from_vorticity` costs a dense Cholesky solve at a size the bench never timed (it is infeasible either way), and `order_an_archive_along_a_curve` a radix sort of 10⁸ keys, timed up to 1.6·10⁷ | record the timed range with the constant, and mark a cost used outside it as extrapolated |
 | Rounding left out | a derived accuracy of 0 says a method has no error of its own; for a factorisation, a convolution or a mean, its derivation names the rounding it leaves out, of order κ u for a solve, which an ill-conditioned problem makes large | let an accuracy name the condition number a clause binds, `cond*u` |
