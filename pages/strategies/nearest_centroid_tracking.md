@@ -38,8 +38,8 @@ Settings: `search_radius_km` = `150.0`, `same_sign_only` = `True`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `10*T*N` | illustrative |
-| memory | `3*N` | illustrative |
+| time | `7.18*(T*N) + 46.5*(T*E*log2(E))` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
+| memory | `1.5*(T*N)` | measured, `scipy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -65,10 +65,12 @@ Searched: The same search as for overlap tracking, plus "centroid"; nothing link
 ## Other notations
 
 ```tex
+\vect{c}_t(k) = \frac{1}{\vert A_t(k) \vert} \sum_{\vect{s} \in A_t(k)} \vect{s}
 \ell_t(k) = \ell_{t-1}(\op{argmin}_j \Vert \vect{c}_t(k) - \vect{c}_{t-1}(j) \Vert_2)
 ```
 
 ```scipy
+centroids = np.bincount(labels, weights=positions) / np.bincount(labels)
 distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)
 ```
 

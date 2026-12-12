@@ -41,8 +41,8 @@ Settings: `cell_size` = `1000.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `2*n + 30*m` | illustrative |
-| memory | `2*n` | illustrative |
+| time | `57.9*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| memory | `8.22*n + 88.1*m` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `0.0` | derived: the grid only narrows the candidates; every candidate's distance is computed in full, so the answer is the one an exhaustive search gives |
 
 ## Where it is used
@@ -72,5 +72,8 @@ Searched: The four capability indexes and the source of the libraries under refe
 ```
 
 ```numpy
-cell = np.floor(points / cell_size).astype(np.int64)
+cell = np.floor(points / radius).astype(np.int64)
+order = np.argsort(key(cell))
+candidates = the points of the 3 by 3 cells around each query, by np.searchsorted on the sorted keys
+found = candidates within radius
 ```

@@ -43,8 +43,8 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `M**3 + N*M**2` | illustrative |
-| memory | `M**2 + N*M` | illustrative |
+| time | `0.0197*(M**3) + 0.0807*(N*M**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| memory | `7.4*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -55,8 +55,8 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
-- `map_methane_column`, clause `map_xch4`: infeasible (declared time 222656 s is over the budget on its own).
-- `map_sea_surface_height`, clause `map_sla`: infeasible (declared time 24000 s is over the budget on its own).
+- `map_methane_column`, clause `map_xch4`: infeasible (declared time 4792 s is over the budget on its own).
+- `map_sea_surface_height`, clause `map_sla`: infeasible (declared memory 47.4 GB is over the platform).
 
 ## In GeoStack
 
@@ -95,7 +95,9 @@ The error variance comes from a separate posterior adapter.
 ```
 
 ```numpy
-K_gX @ solve(K_XX + noise * eye(M), y)
+weights = solve(K_XX + noise * eye(M), K_Xg)
+mean = weights.T @ y
+variance = prior_variance - (K_Xg * weights).sum(axis=0)
 ```
 
 ## Principles it rests on

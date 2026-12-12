@@ -183,7 +183,7 @@
       preconditions: {away_from_equator: true}
   costs:
     time:
-      expr: "4.07*N"
+      expr: "4.41*N"
       basis: measured
       form: "N"
       source: "two centred differences and two scalings, one pass over the N cells each"
@@ -235,7 +235,13 @@
     - {question: distribution, requirement: calibrated_interval_per_cell}
   costs:
     time: {expr: "40*N", basis: illustrative}
-    memory: {expr: "6*N", basis: illustrative}
+    memory:
+      expr: "17*N"
+      basis: measured
+      form: "N"
+      source: "the slopes, the curvatures, the weight and the currents, each a field of N cells"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [dynamical_balance, error_propagation]
@@ -243,7 +249,8 @@
     tex:
       - 'u = W(\phi) u_\beta + (1 - W(\phi)) u_f'
       - 'u_\beta = -\frac{g}{\beta} \frac{\partial^2 \eta}{\partial y^2}'
-    numpy: "weight = np.exp(-(latitude / blend_width) ** 2); u = weight * u_beta + (1 - weight) * u_f"
+      - 'u_f = -\frac{g}{f} \frac{\partial \eta}{\partial y}'
+    numpy: "slope_y, slope_x = np.gradient(eta, dy, dx); u_f = -g / f * slope_y; u_beta = -g / beta * np.gradient(slope_y, dy, axis=0); weight = np.exp(-(latitude / blend_width) ** 2); u = weight * u_beta + (1 - weight) * u_f"
   sources:
     - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326"
 

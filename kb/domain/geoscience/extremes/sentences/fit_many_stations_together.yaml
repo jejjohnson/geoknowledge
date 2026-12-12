@@ -1,5 +1,7 @@
 # From the scientific ML course, inference, exact and approximate (chapter 11): a posterior
-# of thousands of parameters within hours, where sampling takes days.
+# of thousands of parameters within hours. The course says sampling takes days; with the
+# sampler's cost measured by geobench (fourth batch), 4000 draws of 10 leapfrog steps take
+# about an hour and a half, and the variational fit, about a minute, is still the plan.
 id: fit_many_stations_together
 layer: domain
 part: sentence

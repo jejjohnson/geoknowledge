@@ -49,7 +49,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `K*L*p*10*n` | illustrative |
+| time | `9.55*(K*L*n) + 0.15*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json` |
 | memory | `K*p + p*n` | derived: the K draws of p parameters, and the n by p data |
 | accuracy | `data_dependent` | data dependent |
 
@@ -58,7 +58,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
-- `fit_many_stations_together`, clause `fit_hierarchical_gev`: infeasible (declared time 336000 s is over the budget on its own).
+- `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack
 
@@ -76,7 +76,7 @@ The library gives the two families as NumPyro distributions; the model that ties
 ```
 
 ```numpyro
-MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)
+MCMC(HMC(model, num_steps=L, trajectory_length=None), num_warmup=K // 4, num_samples=K).run(key, sample, covariate)
 ```
 
 ## Principles it rests on

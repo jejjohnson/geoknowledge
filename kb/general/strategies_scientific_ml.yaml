@@ -35,7 +35,13 @@
     - {question: point_value, requirement: least_squared_misfit}
   costs:
     # K steps of a batch of B samples of p features; only the batch is held
-    time: {expr: "2*K*B*p", basis: illustrative}
+    time:
+      expr: "171*K + 0.252*(K*B*p)"
+      basis: measured
+      form: ["K", "K*B*p"]
+      source: "K steps, each a gradient over a batch of B rows of p features and an Adam update (Kingma and Ba 2015, ICLR), with a fixed cost per step"
+      evidence: geobench/costs/fourth_batch.json
+      notation: optax
     memory:
       expr: "B*p + p"
       basis: derived
@@ -46,7 +52,7 @@
   notations:
     tex:
       - "\\gvect{\\theta}^{(i+1)} = \\gvect{\\theta}^{(i)} - \\eta \\nabla_{\\gvect{\\theta}} \\mathcal{L}(\\gvect{\\theta}^{(i)}; \\mathcal{D}^{(i)})"
-    optax: "updates, opt_state = optimiser.update(grads, opt_state); params = optax.apply_updates(params, updates)"
+    optax: "for each of K steps: grads = jax.grad(loss)(params, X[batch], y[batch]); updates, opt_state = optimiser.update(grads, opt_state); params = optax.apply_updates(params, updates)"
 
 - id: importance_sampling
   layer: general

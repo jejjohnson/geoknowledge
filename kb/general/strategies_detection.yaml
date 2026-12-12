@@ -31,7 +31,7 @@
       preconditions: {noise: gaussian}
   costs:
     time:
-      expr: "20.8*P"
+      expr: "18.8*P"
       basis: measured
       form: "P"
       source: "the field's maximum, and its median by selection, each one pass over the P cells (Blum, Floyd, Pratt, Rivest and Tarjan (1973), Time bounds for selection, JCSS 7(4), 448–461)"
@@ -91,7 +91,7 @@
   costs:
     # S fields of noise are thresholded and grouped to set the limit, then the scene itself.
     time:
-      expr: "32.4*(P*(S + 1))"
+      expr: "28.9*(P*(S + 1))"
       basis: measured
       form: "P*(S + 1)"
       source: "S fields of noise and the scene, each thresholded and its connected cells labelled in one pass over its P cells (Rosenfeld and Pfaltz (1966), Sequential operations in digital picture processing, JACM 13(4), 471–494)"

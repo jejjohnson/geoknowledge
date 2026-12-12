@@ -51,8 +51,8 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `P*C**2 + C**3 + 2*P*C` | illustrative |
-| memory | `P*C + C**2` | illustrative |
+| time | `0.195*(P*C**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
+| memory | `4.04*(P*C)` | measured, `numpy` notation, in `geobench/costs/third_batch.json` |
 | accuracy | `0.10` | illustrative |
 
 ## Where it is used
@@ -76,10 +76,15 @@ It also has two other answers to "where does the background come from": one back
 ## Other notations
 
 ```numpy
-((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))
+mu = y.mean(axis=0)
+Sigma = np.cov(y, rowvar=False)
+w = solve(Sigma, t)
+alpha = (y - mu) @ w / (t @ w)
 ```
 
 ```tex
+\gvect{\mu}_y = \frac{1}{P} \sum_p \vect{y}_p
+\gmat{\Sigma}_y = \frac{1}{P - 1} \sum_p (\vect{y}_p - \gvect{\mu}_y) (\vect{y}_p - \gvect{\mu}_y)^\top
 \hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
 ```
 

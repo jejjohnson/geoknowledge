@@ -275,7 +275,13 @@
     - {question: distribution, requirement: approximate_posterior}
   costs:
     # K draws, each L gradient evaluations.
-    time: {expr: "K*L*p*10*n", basis: illustrative}
+    time:
+      expr: "9.55*(K*L*n) + 0.15*(K*L*n*p)"
+      basis: measured
+      form: ["K*L*n", "K*L*n*p"]
+      source: "K draws of L leapfrog steps, each one gradient of the log density: a pass over the n rows and the n by p products of the design (Neal 2011, MCMC using Hamiltonian dynamics, Handbook of Markov Chain Monte Carlo, ch. 5); timed on a Gaussian regression, so a likelihood that costs more per row has a larger first constant"
+      evidence: geobench/costs/fourth_batch.json
+      notation: numpyro
     memory:
       expr: "K*p + p*n"
       basis: derived
@@ -286,7 +292,7 @@
   notations:
     tex:
       - '\gvect{\theta}^{(k)} \sim p(\gvect{\theta} \mid \vect{x}) \propto p(\gvect{\theta}) \prod_i p(x_i; \gvect{\theta}, u_i)'
-    numpyro: "MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)"
+    numpyro: "MCMC(HMC(model, num_steps=L, trajectory_length=None), num_warmup=K // 4, num_samples=K).run(key, sample, covariate)"
 
 - id: l_moments_fit
   layer: general
