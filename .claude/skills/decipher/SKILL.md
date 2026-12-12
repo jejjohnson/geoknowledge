@@ -52,6 +52,12 @@ Each line is a question (`ask` blocks the plan, `note` does not). Fix what you c
 
 **Done when** the check passes, or every blocking question left is `unknown` with no suggestion that fits (a gap: go to step 5), or the person cannot answer (say which question stopped it).
 
+### 4b. Review the reading
+
+The check proves the candidate fits the knowledge base, not that it fits the person. Run the read-only `reading-reviewer` agent (`.claude/agents/reading-reviewer.md`) with the request, the candidate, the person's answers and the stored sentence you started from. It traces every field to the request, an answer or the stored sentence, and flags what was assumed or dropped. Ask the person about each assumed field that decides the plan; move dropped claims to `residue` or into a field.
+
+**Done when** the reviewer's verdict is **faithful**, or every remaining finding is one the person accepted, said in your report.
+
 ## 5. Say what came out
 
 - **Passes:** the sentence in one line, the plan selection chose with its time and error, the caveats beside it, and the alternatives the sentence lists.

@@ -49,7 +49,7 @@ pixi run python -m geokb lookup <the request> --part sentence --part clause --pa
 
 Record in `lookup:` the entries lookup finds from the request in its first ten that the reading uses; a miss is a finding, not a failure (say why in a comment).
 
-**Done when** `pixi run python -m geokb check` on the reading gives what the case will expect: passes, or a gap whose blocking questions are all `unknown`.
+**Done when** `pixi run python -m geokb check` on the reading gives what the case will expect: passes, or a gap whose blocking questions are all `unknown`; and the read-only `reading-reviewer` agent, given the request and the reading, finds no field that the request does not support. A field inherited from the stored sentence that the request does not state (a declared fact, a given, a size) goes into the request if the paper states it, or becomes a near miss if it decides the plan.
 
 ## 5. Name the near misses
 
