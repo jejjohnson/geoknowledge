@@ -1,7 +1,7 @@
-# A hundred and thirty sentences, worked
+# A hundred and thirty-two sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and thirty problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and thirty-two problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the root of the repository:
 
 ```bash
@@ -1162,6 +1162,22 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 131 and 132. The intake gaps
+
+The intake cases (the design's Intake section) found two papers the knowledge base could not say.
+Both are now sentences, written from the papers, with every number illustrative.
+
+| # | App | Sentence | Plan | From | Rivals |
+| --- | --- | --- | --- | --- | --- |
+| 131 | ocean | say how much twenty variables a mooring measures share, without assuming they are jointly Gaussian | RBIG, 1 s | Laparra et al. (2020), Laparra et al. (2011) | a joint histogram, infeasible: 10 bins for each of 20 variables is 10²⁰ cells; a Gaussian fitted, undetermined: the sentence leaves open whether the data are Gaussian, and declared so it is the cheaper plan |
+| 132 | ocean | learn the particulate backscattering profile under each Argo float from the surface ocean colour and its temperature and salinity, on the BGC-Argo floats that measure both | a network of two hidden layers, 62 s | Sauzède et al. (2016, 2020) | none yet; the network holds only where the floats to fill are like the ones trained on (`exchangeable`), which the paper's training set supports for the open ocean |
+
+They brought a property (`jointly_gaussian`), a principle (`curse_of_dimensionality`: what bins the joint space starves first), four strategies and seven nouns.
+Both reuse only general words (their verbs, `sampling_adequacy`, `exchangeable`); the Argo floats of sentence 60 are not reused, since the new nouns are matchups and profiles to fill, not one float's levels.
+Neither step from backscattering to carbon is said: it needs a conversion factor and its error, which the request did not give, so it is residue.
+
+In the code: gauss_flows has the Gaussian closed form and an RBIG flow with a total correlation read off it (links read at `56736ea`); reading them found that its flow Monte-Carlo total correlation fits a Gaussian to every marginal, which gives independent non-Gaussian variables a positive shared information (jejjohnson/gauss_flows#283). No GeoStack library bins the joint space or fits a dense network from inputs to outputs; both searches are recorded.
 
 ## 130. Storage and requests
 

@@ -192,7 +192,7 @@ def _selection_questions(
                 if verdict.strategy not in needed[key]:
                     needed[key].append(verdict.strategy)
                 waiting[key] = waiting.get(key, False) or stuck
-            if admitted or undecided:
+            if admitted:
                 continue
             too_slow = [v for v in clause_verdicts if v.verdict == "infeasible"]
             if too_slow:
@@ -203,6 +203,9 @@ def _selection_questions(
                     "can the budget move?"
                 )
                 questions.append(Question("budget", clause, text, blocking=stuck))
+                continue
+            # A method waiting on a fact may still answer: ask for the fact first.
+            if undecided:
                 continue
             asked = knowledge_base[clause]["question"]["requirement"]
             text = (

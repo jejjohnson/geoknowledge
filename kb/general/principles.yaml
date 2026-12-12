@@ -121,3 +121,8 @@
   part: principle
   statement: Two methods scored on the same samples differ only where they disagree, so a test that treats the scores as independent wastes most of the evidence or overstates it.
   reveals: [a difference called significant on one test set and not on another of the same size]
+- id: curse_of_dimensionality
+  layer: general
+  part: principle
+  statement: The samples needed to fill a space grow exponentially with its dimension, so a method that bins or counts in the joint space starves long before one that works on one dimension at a time.
+  reveals: [a joint histogram with almost every bin empty, an entropy that drops with every added variable]

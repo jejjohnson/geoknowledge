@@ -1,0 +1,23 @@
+# Domain layer, geoscience, ocean: the clause of the backscattering-profile sentence.
+- id: learn_profile_from_surface
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: learn the backscattering profile from the surface and the physics on the floats that measured both, then give it under every other float
+  input: float_surface_and_physics
+  given: [bgc_argo_matchups]
+  output: bbp_profiles
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    multilayer_perceptron_regression:
+      inputs:
+        train_inputs: bgc_argo_matchups.features
+        train_targets: bgc_argo_matchups.bbp
+        inputs: float_surface_and_physics
+      outputs: {predictions: bbp_profiles}
+      units: {target: "m-1"}
+      dims: {sample: [matchup], feature: [feature], query: [profile], output: [depth]}
+      # E passes over the matchups; P parameters of a network of two hidden layers.
+      sizes: {E: 200, P: 1.0e+4}

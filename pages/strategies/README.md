@@ -68,7 +68,9 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`ensemble_covariance`](ensemble_covariance.md) | primitive | Error covariance of an analysis, from the spread of an ensemble of analyses. |
 | [`eof_reconstruction`](eof_reconstruction.md) | algorithm | Fill the gaps of a stack of images with a few patterns in space and time: start the gaps at the mean, take the leading patterns of the whole stack, put back what they give in the gaps, and repeat until the gaps stop changing; the number of patterns is the one that best predicts values held out. |
 | [`exponential_smoothing`](exponential_smoothing.md) | primitive | Follow a series with an average that gives each older value a fixed fraction less weight. |
+| [`gaussian_total_correlation`](gaussian_total_correlation.md) | primitive | Fit one multivariate Gaussian and read the total correlation off its covariance: half the log of the product of the variances over the determinant. |
 | [`grid_convergence_test`](grid_convergence_test.md) | algorithm | Measure the order of a numerical scheme by running it on finer and finer grids against a known answer, and reading the slope of the error. |
+| [`histogram_total_correlation`](histogram_total_correlation.md) | primitive | Count the samples in a grid of bins over the joint space and over each variable alone, and take the difference of the plug-in entropies. |
 | [`importance_sampling`](importance_sampling.md) | algorithm | Estimate an average over one distribution from draws of another, by weighting each draw by how much more likely it is under the first. |
 | [`inverse_distance_weighting`](inverse_distance_weighting.md) | primitive | Average of the observations, each weighted by a power of its inverse distance to the cell. |
 | [`l_moments_fit`](l_moments_fit.md) | primitive | Parameters chosen so that the family's first few L-moments equal those of the sample. |
@@ -83,6 +85,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`median_filter`](median_filter.md) | algorithm | Replace each cell by the middle value of its neighbourhood. |
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
 | [`monte_carlo_propagation`](monte_carlo_propagation.md) | algorithm | Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw through the function, and taking the spread of the outputs. |
+| [`multilayer_perceptron_regression`](multilayer_perceptron_regression.md) | model | Fit a network of a few dense layers to pairs of inputs and outputs by gradient descent on their misfit, then run it on new inputs. |
 | [`optimal_interpolation`](optimal_interpolation.md) | primitive | Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance. |
 | [`ordinary_least_squares`](ordinary_least_squares.md) | algorithm | Fit the weights of a linear model by making the sum of squared misfits as small as it can be. |
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
@@ -90,6 +93,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`persistence_weighted_mean`](persistence_weighted_mean.md) | primitive | Multiply the mean of the rates seen by the share of overpasses that saw the source: how often it is on, times how strongly. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`random_holdout`](random_holdout.md) | algorithm | Hide observed values picked at random, fill them again, and take the misfit there as the error of the gaps. |
+| [`rbig_total_correlation`](rbig_total_correlation.md) | algorithm | Measure how much a set of variables share (their total correlation) by turning them into independent Gaussian ones in many small steps, each a Gaussianization of every variable alone followed by a rotation, and adding up what each step removed. |
 | [`residual_block_bootstrap`](residual_block_bootstrap.md) | algorithm | A name for a loop around a fit: take the misfits of the fit, draw them again in runs of neighbours, add them back to the fitted values, and fit again; the spread of the fits is the error of the weights. |
 | [`running_statistics`](running_statistics.md) | primitive | Update a mean and a variance one value at a time, keeping three numbers and never the data. |
 | [`sample_mean_covariance`](sample_mean_covariance.md) | primitive | Mean and covariance of a set of samples, taken as an estimate of the population they come from. |

@@ -1373,3 +1373,59 @@
   symbols:
     - {path: src/argminax/_src/adjoint/_kstep.py, name: KStep, line: 71}
   differs: Differentiates the last k iterate updates only, in O(k) memory; with k the number of updates it is the full unrolled gradient, and optimistix's RecursiveCheckpointAdjoint is the checkpointed one.
+
+# --- the intake gaps: information measures and a learned profile (12 Dec 2026) ---
+- id: gauss_flows.rbig_total_correlation
+  layer: implementation
+  part: implementation
+  strategy: rbig_total_correlation
+  repo: jejjohnson/gauss_flows
+  commit: 56736ea3874d6cf5027bf948d08458b684ae331a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/init/rbig.py, name: fit_rbig, line: 197}
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: total_correlation_reduction, line: 581}
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: information_reduction, line: 544}
+  differs: >-
+    fit_rbig fits each step's marginals with a Gaussian mixture by EM rather than a
+    histogram, and the total correlation is read as TC(x) − TC(z) between the data and the
+    fitted flow's latent, each TC with histogram marginals and a Gaussian joint entropy, not
+    as the sum of each step's negentropies; its docstring says the two estimators are
+    inconsistent for strongly non-Gaussian marginals. The flow Monte-Carlo
+    total_correlation (line 71) fits a Gaussian to every marginal, which overstates the
+    marginal entropies of non-Gaussian variables (jejjohnson/gauss_flows#283).
+
+- id: gauss_flows.gaussian_total_correlation
+  layer: implementation
+  part: implementation
+  strategy: gaussian_total_correlation
+  repo: jejjohnson/gauss_flows
+  commit: 56736ea3874d6cf5027bf948d08458b684ae331a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: gaussian_total_correlation, line: 335}
+  differs: Takes the covariance, dense or a lineax operator, not the samples; the diagonal is read off structured operators without forming them.
+
+- id: geostack.histogram_total_correlation
+  layer: implementation
+  part: implementation
+  strategy: histogram_total_correlation
+  status: not_found
+  searched: >-
+    gauss_flows at the commit above, for "histogram", "histogramdd" and "plug-in": its
+    histogram estimators are of one variable at a time (_marginal_entropy_hist), and the
+    joint entropy is always the Gaussian one. No GeoStack library bins the joint space.
+
+- id: geostack.multilayer_perceptron_regression
+  layer: implementation
+  part: implementation
+  strategy: multilayer_perceptron_regression
+  status: not_found
+  searched: >-
+    geonnax (463beeb) and pyrox (ef0ce2b), for "MLP", "Perceptron" and dense regression
+    networks among public classes. geonnax's NeuralFieldMLP maps coordinates to a field,
+    not features to targets; pyrox has an MLP only in a design-doc example
+    (design_docs/pyrox/examples/nn/regression_masterclass_eqx.py). No library fits a dense
+    network from inputs to outputs.

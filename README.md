@@ -66,7 +66,7 @@ The first parse we wrote skipped the unit conversion, and the knowledge base rej
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
 Where [GeoBench](https://github.com/jejjohnson/geobench) has run that code, selection prints the result beside the plan; here the chosen chain came within −18 % to −6 % of the true rate over eight seeds of a synthetic Permian point source.
 
-There are 130 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,355 entries in all, and one generated page per strategy (211 of them) under [`pages/strategies/`](pages/strategies/).
+There are 132 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,376 entries in all, and one generated page per strategy (215 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), and every sentence is worked through in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md).
 
 ## Layout

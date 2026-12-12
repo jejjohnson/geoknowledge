@@ -55,6 +55,7 @@ score = (1 / B) Σ_b L(model fitted without block b; block b)
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives error_on_unseen_blocks).
 - `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives error_on_unseen_blocks).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives error_on_unseen_blocks).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives error_on_unseen_blocks).
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives error_on_unseen_blocks).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives error_on_unseen_blocks).
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: admitted. It is in the plan selection chose.

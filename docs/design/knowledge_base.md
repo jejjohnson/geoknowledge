@@ -4,17 +4,18 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with a hundred and thirty sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 12 Dec 2026, with a hundred and thirty-two sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 It is kept as four books (Four books, below): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
 
-A hundred and thirty sentences have been written as entries and selected, in ten batches, newest first:
+A hundred and thirty-two sentences have been written as entries and selected, in eleven batches, newest first:
 
 | Written | Batch | Sentences |
 | --- | --- | --- |
+| 12 Dec 2026 | the two gaps the intake cases found, each from a paper: how much a set of variables share, and a profile learned from the surface | 2 |
 | 11 Dec 2026 | one whose choice the bytes kept and the requests made decide | 1 |
 | 11 Dec 2026 | the last methods the courses seeded: coordinates, drawing, sorting and searching, patches, caches and encodings | 27 |
 | 11 Dec 2026 | methane's methods put to work in floods, extremes, the ocean, the catalogue and geoapps | 18 |
@@ -27,7 +28,7 @@ A hundred and thirty sentences have been written as entries and selected, in ten
 | 6 to 8 Dec 2026 | the first designs: a methane flux, a plume, a methane column, sea level, heatwaves, a return level, unreported emissions | 7 |
 
 The entries and the tools are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
-This doc states the design the hundred and thirty run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the hundred and thirty-two run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -292,9 +293,9 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Book | In the knowledge base on 11 Dec 2026 | Changed by |
 | --- | --- | --- |
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
-| Dictionary | 210 strategies, 467 nouns, 42 verbs, 39 properties; every strategy says what its name hides and has an equation and code; 199 strategies are attested | the maintainer |
-| Literature | 130 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
-| Encyclopedia | 618 claims about methods: 378 illustrative, 88 that depend on the data, 50 derived, 66 measured, 7 cited, 22 from the bench, 1 code default, 6 not said | evidence: papers and the bench, each with its scope |
+| Dictionary | 214 strategies, 474 nouns, 42 verbs, 40 properties; every strategy says what its name hides and has an equation and code; 203 strategies are attested | the maintainer |
+| Literature | 132 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
+| Encyclopedia | 630 claims about methods: 378 illustrative, 92 that depend on the data, 58 derived, 66 measured, 7 cited, 22 from the bench, 1 code default, 6 not said | evidence: papers and the bench, each with its scope |
 
 ```mermaid
 flowchart TD
@@ -312,7 +313,7 @@ The bench is not a fifth book: it is a laboratory that produces encyclopedic fac
 Each book is useful in a different way, and none in proportion to its size.
 The dictionary is the most used day to day (library docs, agents choosing a function, students looking up what a name hides), and its value grows with attestation, not with entries.
 The grammar is the most valuable and the least visible: it lets a sentence nobody wrote before still parse and select, and it is what selection, agents and the planner run on, which is why it moves slowly.
-The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 378 of its 618 claims illustrative.
+The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 378 of its 630 claims illustrative.
 The encyclopedia is what decision makers want most and the most dangerous to get wrong: facts go stale, hold only under their conditions, and an idealised one reads like a guarantee.
 
 ## How GeoStack fits
@@ -1065,12 +1066,13 @@ Four come from the maintainer's papers, with requests we wrote as someone might 
 | --- | --- | --- | --- |
 | Spain's temperature extremes against global warming [@collazo2026spatial] | how the hottest summer days respond to warming, station by station, stations sharing what they can | `fit_many_stations_together`, with prediction between stations as residue | passes; the fully spatial model's mapping between stations has no clause yet |
 | Annual mean emissions of point sources from plume imagers [@east2026annual] | what a site that is only sometimes seen puts out over the year | `estimate_annual_emissions_from_overpasses` | passes; without the detection curve, or without saying it is known, the check asks for it |
-| Particulate organic carbon profiles with machine learning [@sauzede2020estimation] | the carbon in particles all the way down, from ocean colour and Argo profiles | a candidate with the request's own words | a gap: no clause learns a profile from the surface, and no noun is ocean colour |
-| Information measures by Gaussianization [@laparra2020information] | how much twenty variables share, without assuming a Gaussian | a candidate with the request's own words | a gap: no strategy measures information and no noun is a multivariate sample; lookup's nearest method is a histogram, the estimator the paper replaces |
+| Particulate organic carbon profiles with machine learning [@sauzede2020estimation] | the carbon in particles all the way down, from ocean colour and Argo profiles | `particle_backscatter_profiles_from_floats` (added from the paper) | passes, with the step from backscattering to carbon set aside; without saying the floats to fill are like the ones trained on, the check asks |
+| Information measures by Gaussianization [@laparra2020information] | how much twenty variables share, without assuming a Gaussian | `shared_information_at_a_mooring` (added from the paper) | passes, by RBIG; the joint histogram is ruled out by its 10²⁰ cells, and the Gaussian closed form waits on whether the data are Gaussian |
 
 Two findings come out of the cases.
 Lookup finds the problem, not the method: from the loose words, the right sentence is among the first ten for every case that passes, while its method often is not (the thinned point process is not, from "what's it putting out on average"), so the agent reads methods off the clauses.
-And a gap is now visible at intake: the two papers the knowledge base cannot yet say are each a short list of missing words, which is what the improvement loop needs.
+And a gap is now visible at intake: the two papers the knowledge base could not say were each a short list of missing words, which is what the improvement loop needs.
+We filled both from the papers (12 Dec 2026): three strategies for how much variables share (RBIG, a Gaussian fitted, a joint histogram), a network fitted to pairs, a property (`jointly_gaussian`), a principle (`curse_of_dimensionality`), and the nouns, clauses and sentences, with links to gauss_flows for the first two and recorded searches for the others. Filling them found a bug in gauss_flows (jejjohnson/gauss_flows#283: its flow total correlation fits a Gaussian to every marginal, so independent non-Gaussian variables share something).
 
 ## Views
 
@@ -1135,7 +1137,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 1355, of twelve parts (scenarios are in geobench); 210 are strategies, none of them a seed now; a hundred and thirty are sentences, in six applications; two platforms |
+| Entries | `kb/` | 1376, of twelve parts (scenarios are in geobench); 214 are strategies, none of them a seed now; a hundred and thirty-two are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 66 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1186,13 +1188,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Namespaces | entry ids are global, and two parts have already collided on a name | a namespace per part |
 | Verbs for input/output and delivery | load, store, query, plot, publish, serve and alert fit none of the eleven verbs | decide whether the core needs more verbs, or show each is a narrower existing one |
 | Datasets | nouns are kinds, but problems run on real data | datasets as instances of domain nouns, each pointing at a STAC catalog |
-| The parser | an agent proposes the sentence; lookup and check are the interface, and nothing parses free text in code | the words for the two papers the intake cases cannot say (a profile learned from the surface, information measures) |
+| The parser | an agent proposes the sentence; lookup and check are the interface, and nothing parses free text in code | more intake cases, from requests people actually sent, so the agent's half is measured on loose words we did not write |
 | Prose for teaching | entries hold a summary and what a name hides, and no narrative | decide what a course page needs beyond the entries |
 | Populating it | the knowledge exists today in 13 courses, the tech-stack page and library docs | extract entries from those pages, sentence by sentence |
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed a hundred and thirty times over.
+The first milestone, one real problem end to end, is passed a hundred and thirty-two times over.
 
 - [x] Fix the entry format and write the methane sentence's words as entries in it.
 - [x] Build the first bench scenario against a Gaussian plume of known rate.
@@ -1229,7 +1231,7 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 - [ ] Ground the other 32 (`tests/ungrounded_claims.yaml`): the claims that need review (geoknowledge#14), the times that do not hold (the Kalman update, the blended currents, the SVD, the spectral derivative), an operator's cost, and the Hessian-vector products; and measure each platform's rate on its own machine.
 - [x] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution (seven scenarios, ten strategies exercised; the cloud-shaped hold-out's notation now holds the share it is given, and the forecast's file measures no strategy yet).
 - [x] An intake step for loose requests: `geokb lookup` and `geokb check`, which turns each failure of a proposed sentence into a question, a `decipher` skill for the agent that proposes, and eight cases from papers and sentences (two of them gaps) ([](#design-intake)).
-- [ ] Give the two intake gaps their words, from the papers that attest them: a clause that learns a profile from the surface and the physics, and information measures of a multivariate sample.
+- [x] Give the two intake gaps their words, from the papers that attest them: a clause that learns a profile from the surface and the physics, and information measures of a multivariate sample (four strategies, two sentences; the case files now pass).
 
 ## Open questions
 

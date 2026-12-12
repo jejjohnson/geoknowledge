@@ -56,6 +56,7 @@ m = median(x);  s = 1.4826 · median|x − m|;  variance = s²
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives usual_level_and_spread).
 - `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives usual_level_and_spread).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives usual_level_and_spread).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives usual_level_and_spread).
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives usual_level_and_spread).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: admitted. It is in the plan selection chose.
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives usual_level_and_spread).

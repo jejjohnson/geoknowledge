@@ -1,0 +1,36 @@
+# Domain layer, geoscience, ocean: the nouns of the backscattering-profile sentence, from
+# Sauzède et al. (2016, 2020) through the intake cases (12 Dec 2026).
+- id: float_surface_and_physics
+  layer: domain
+  part: noun
+  kind: set
+  dims: [profile, feature]
+  summary: For each Argo profile to fill, the ocean-colour products matched to it at the surface, the physical properties derived from its temperature and salinity, and the day of the year, each standardised.
+  declares: {units: "1"}
+- id: bgc_argo_matchup_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [matchup, feature]
+  summary: The same surface and physical inputs, for each profile of a BGC-Argo float that also measured backscattering.
+  declares: {units: "1"}
+- id: bgc_argo_bbp_profiles
+  layer: domain
+  part: noun
+  kind: set
+  dims: [matchup, depth]
+  summary: The particulate backscattering coefficient a BGC-Argo float measured at each depth of each matched profile.
+  declares: {units: "m-1"}
+- id: bgc_argo_matchups
+  layer: domain
+  part: noun
+  summary: BGC-Argo profiles matched in space and time with ocean-colour products, each with its inputs and the backscattering profile it measured.
+  parts: {features: bgc_argo_matchup_features, bbp: bgc_argo_bbp_profiles}
+  main: bbp
+- id: bbp_profiles
+  layer: domain
+  part: noun
+  kind: set
+  dims: [profile, depth]
+  summary: The particulate backscattering coefficient at each depth under each Argo profile, a proxy of the particulate organic carbon.
+  declares: {units: "m-1"}
