@@ -26,7 +26,7 @@ A hundred and thirty sentences have been written as entries and selected, in ten
 | 9 Dec 2026 | the first methods the courses seeded: a change point, tides, a sea level trend, a catalogue search | 4 |
 | 6 to 8 Dec 2026 | the first designs: a methane flux, a plume, a methane column, sea level, heatwaves, a return level, unreported emissions | 7 |
 
-The entries and the tools are in [`knowledge/`](https://github.com/jejjohnson/geoknowledge#readme).
+The entries and the tools are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
 This doc states the design the hundred and thirty run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
@@ -948,7 +948,7 @@ Every page that shows what the bench found (a strategy page, a caveat in selecti
 | a plume test | `geobench/empty_and_leaking_scenes_v1.json` | the detection rate per source rate, the scenes, the false alarms |
 | a code link that ran | `geobench/geostack/<scenario>.json` | whether every variant behaved as expected |
 
-Eight code links point at a run of the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
+Eight code links point at a run of the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit geostack's submodule holds (geobench pins geostack, and this repository, as submodules), so a link's `commit` is the code that ran.
 The files under `geobench/geostack/` are those runs.
 
 ## The knowledge base and the bench
