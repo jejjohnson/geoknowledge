@@ -11,7 +11,11 @@ illustrative: true
 request: >-
   The satellites catch a plume from this site now and then, but most passes show
   nothing, and I don't know if that's because it was off or because they just couldn't
-  see it. What's it actually putting out on average over the year, give or take?
+  see it. We do know roughly how small a plume each satellite can pick up, depending on
+  the wind. What's it actually putting out on average over the year, give or take?
+# The reading declares the detection probability known and is given its curve: the
+# request says so ("how small a plume each satellite can pick up, depending on the
+# wind"), as the paper infers each instrument's probability of detection.
 reading: estimate_annual_emissions_from_overpasses
 candidate:
   id: site_mean_rate_over_a_year

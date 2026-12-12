@@ -1055,7 +1055,7 @@ flowchart TB
 
 Everything after the proposal is fixed by rule: the same candidate gives the same questions and the same plans.
 
-- **Lookup** (`geokb lookup`) scores each entry by the rare words it shares with the request, twice for a word in its id or aliases, and breaks ties by id. Looking up each sentence's own text finds 159 of the 182 clauses of its accepted parses in the first ten; that is a floor the tests keep, not a target.
+- **Lookup** (`geokb lookup`) scores each entry by the rare words it shares with the request, twice for a word in its id or aliases, and breaks ties by id. Words are cut to their stems (warms, warming and warmed meet) and filler words and single letters are dropped. Looking up each sentence's own text finds 164 of the 184 clauses of its accepted parses in the first ten; that is a floor the tests keep, not a target.
 - **Check** (`geokb check`) runs the knowledge base's own rules on a candidate kept outside `kb/` and turns each failure into a question: a field it must say, the closest entries to a word it does not know, the clause that would join a broken chain, a given the person may have, a fact about the data a method needs, a budget no method meets. A question blocks only when no reading has a plan; what the parse set aside is a note.
 - **Selection** was already deterministic; ties between plans of equal cost now break by id, and a test shuffles the order the entries load in.
 

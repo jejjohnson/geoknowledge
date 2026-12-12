@@ -12,9 +12,10 @@ from geokb._src import check, entries, lookup, selection
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-# Clause recall of lookup at 10, measured on 12 Dec 2026 over the 130 sentences (159 of
-# 182 clauses). It is a floor: a change to lookup may raise it, never lower it.
-CLAUSE_RECALL_FLOOR = 159 / 182
+# Clause recall of lookup at 10, measured on 12 Dec 2026 over the 132 sentences (164 of
+# 184 clauses, with stems and filler words dropped; 159 of 182 before). It is a floor: a
+# change to lookup may raise it, never lower it.
+CLAUSE_RECALL_FLOOR = 164 / 184
 
 
 @pytest.fixture(scope="module")

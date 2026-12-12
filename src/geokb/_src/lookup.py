@@ -27,6 +27,9 @@ STOPWORDS = frozenset(
     [
         "a",
         "about",
+        "actually",
+        "all",
+        "also",
         "an",
         "and",
         "any",
@@ -34,18 +37,28 @@ STOPWORDS = frozenset(
         "as",
         "at",
         "be",
+        "because",
+        "been",
+        "being",
+        "both",
+        "but",
         "by",
         "can",
         "could",
         "did",
         "do",
         "does",
+        "each",
         "for",
         "from",
         "get",
         "getting",
+        "give",
         "got",
+        "had",
+        "has",
         "have",
+        "here",
         "how",
         "i",
         "if",
@@ -61,20 +74,33 @@ STOPWORDS = frozenset(
         "like",
         "me",
         "might",
+        "more",
+        "most",
         "much",
         "my",
         "need",
+        "nothing",
+        "now",
         "of",
+        "off",
         "on",
+        "only",
         "or",
+        "other",
         "our",
         "out",
+        "over",
         "really",
+        "roughly",
+        "same",
         "should",
+        "show",
         "so",
         "some",
         "something",
         "sort",
+        "such",
+        "take",
         "than",
         "that",
         "the",
@@ -83,17 +109,26 @@ STOPWORDS = frozenset(
         "then",
         "there",
         "these",
+        "they",
         "thing",
         "this",
+        "those",
         "to",
+        "too",
         "try",
+        "up",
+        "us",
+        "very",
         "want",
+        "was",
         "we",
+        "were",
         "what",
         "when",
         "where",
-        "which",
         "whether",
+        "which",
+        "while",
         "who",
         "will",
         "with",
@@ -124,22 +159,44 @@ class Hit:
 
 
 def words(text: str) -> list[str]:
-    """The words of a text, lower case, without stopwords, plurals made singular.
+    """The words of a text, lower case, without stopwords, each cut to its stem.
 
     Examples:
         >>> words("How big are the plumes, and did the leaks get worse?")
-        ['big', 'plume', 'leak', 'worse']
+        ['big', 'plum', 'leak', 'wors']
         >>> words("matched_filter (MF)")
-        ['matched', 'filter', 'mf']
+        ['match', 'filter', 'mf']
     """
     tokens = re.findall(r"[a-z0-9]+", text.lower().replace("_", " "))
-    return [_singular(token) for token in tokens if token not in STOPWORDS]
+    # A single letter (the "s" of "that's") names nothing.
+    kept = [token for token in tokens if len(token) > 1 and token not in STOPWORDS]
+    return [_stem(token) for token in kept]
 
 
-def _singular(word: str) -> str:
-    """Drop a plural ``s``, keeping ``ss``, ``us``, ``is`` and short words."""
-    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
-        return word[:-1]
+def _stem(word: str) -> str:
+    """Cut a word to the stem its forms share: warms, warming and warmed to warm.
+
+    One suffix is dropped (``ing``, ``ed``, ``es``, a plural ``s`` but not of ``ss``,
+    ``us`` or ``is``), a doubled final consonant is undone (mapping to map), and a
+    final ``e`` is dropped, so share and sharing meet. A stem keeps three letters.
+
+    Examples:
+        >>> forms = ("warming", "warms", "mapping", "share", "sharing")
+        >>> [_stem(word) for word in forms]
+        ['warm', 'warm', 'map', 'shar', 'shar']
+        >>> [_stem(word) for word in ("gas", "class", "flux", "mf")]
+        ['gas', 'class', 'flux', 'mf']
+    """
+    for suffix in ("ing", "ed", "es", "s"):
+        plural_only = suffix == "s" and word.endswith(("ss", "us", "is"))
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not plural_only:
+            word = word[: -len(suffix)]
+            break
+    doubled = len(word) > 3 and word[-1] == word[-2] and word[-1] not in "aeiouls"
+    if doubled:
+        word = word[:-1]
+    if len(word) > 3 and word.endswith("e"):
+        word = word[:-1]
     return word
 
 
