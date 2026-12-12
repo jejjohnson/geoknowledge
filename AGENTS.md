@@ -109,6 +109,7 @@ Step-by-step recipes live in `.claude/skills/<name>/SKILL.md` (Claude Code loads
 | Turn a paper into an intake case: the request before the method, its reading and near misses | `paper-to-case` |
 | Fill a gap the knowledge base cannot say, sentence first, from the source that attests it | `fill-gap` |
 | Verify before a PR | `pre-pr-check` |
+| Check that a candidate sentence says what its request said, field by field | the read-only `.claude/agents/reading-reviewer.md` (used by `decipher` and `paper-to-case`) |
 | Review a change | `geoknowledge-review` (+ the read-only `.claude/agents/reuse-reviewer.md`); every reviewer also reads "Review guidelines" below |
 | Write a squash commit message | `squash-commit` |
 | Link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `pixi run gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |

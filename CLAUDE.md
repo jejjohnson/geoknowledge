@@ -14,7 +14,8 @@ The rules for every agent live in `AGENTS.md`; this file adds only what is speci
   - shipping: `pre-pr-check`, `geoknowledge-review`, `squash-commit`;
   - GitHub housekeeping: `link-gh-issues`.
 - **Personal skills** from [jejagents](https://github.com/jejjohnson/jejagents), when installed in `~/.claude/skills/`, set the house style: `python-style` for any Python, `eman-style-math` for any maths, `code-sketch` for pseudocode, `eman-prose-tech` for write-ups, `derivation` / `derivation-myst` for derivations in the docs, `report` before `gh-issue`. The "House style" and "Personal skills" sections of `AGENTS.md` say which covers what; where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
-- **Subagent** (`.claude/agents/`), read-only, used by `geoknowledge-review`; run it on any diff that adds code, before committing:
-  - `reuse-reviewer`: does the diff re-implement something in `src/geokb`, a GeoStack library or the knowledge base, or hand-write what `geokb` generates?
+- **Subagents** (`.claude/agents/`), both read-only:
+  - `reuse-reviewer` (used by `geoknowledge-review`; run it on any diff that adds code, before committing): does the diff re-implement something in `src/geokb`, a GeoStack library or the knowledge base, or hand-write what `geokb` generates?
+  - `reading-reviewer` (used by `decipher` and `paper-to-case`): does a candidate sentence say what its request said, no more and no less? Every field traced to the request, an answer or the stored sentence; assumed and dropped ones flagged.
 - **GitHub.** GraphQL is blocked in Claude sessions, so issues, sub-issue and blocked-by links go through REST (`gh api repos/...`, as `link-gh-issues` and `.github/scripts/link-issues.sh` do). When the `gh` CLI is unavailable, use the GitHub MCP tools for the same operations (PRs, issues, review threads, check runs).
 - **Commits.** No `Co-Authored-By: Claude` trailer and no "Generated with Claude Code" line, unless the maintainer asks.
