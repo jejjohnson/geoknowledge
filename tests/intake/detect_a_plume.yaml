@@ -1,0 +1,15 @@
+# The detection sentence: is there a plume in this scene at all.
+id: detect_a_plume
+source:
+  kind: sentence
+illustrative: true
+request: >-
+  Before anyone estimates anything: is there even a methane plume in this scene, or is
+  it just noise and bright ground?
+reading: detect_methane_plume
+expect: passes
+lookup: [detect_methane_plume]
+near_misses:
+  - why: nobody said what the noise is like, which the tests need
+    remove: [declares.noise]
+    asks: [property, noise]

@@ -1,0 +1,31 @@
+# East et al. (2026): annual mean emission rates of 1924 oil-gas point sources from
+# multi-satellite plume imaging, detections and non-detections together, with each
+# instrument's probability of detection inferred for every scene.
+id: east_annual_point_sources
+source:
+  kind: paper
+  title: "Annual mean methane emissions from individual oil-gas point sources worldwide inferred from multi-satellite plume-imaging observations"
+  doi: 10.31223/X5HF8K
+  bib: east2026annual
+illustrative: true
+request: >-
+  The satellites catch a plume from this site now and then, but most passes show
+  nothing, and I don't know if that's because it was off or because they just couldn't
+  see it. What's it actually putting out on average over the year, give or take?
+reading: estimate_annual_emissions_from_overpasses
+candidate:
+  id: site_mean_rate_over_a_year
+  text: >-
+    From a year of overpasses of one site, with and without plumes, estimate its mean
+    emission rate with an interval, allowing for plumes the satellites missed.
+expect: passes
+# The sentence and its clause are found; the method (the thinned point process) is not
+# in the first ten, and is read off the clause.
+lookup: [estimate_annual_emissions_from_overpasses, estimate_mean_emission_rate]
+near_misses:
+  - why: no detection curve, so a pass with nothing seen cannot be weighed
+    remove: [given.detection_probability_curve]
+    asks: [given, detection_probability_curve]
+  - why: nobody said whether the satellites' chance of seeing a plume is known
+    remove: [declares.detection_probability_known]
+    asks: [property, detection_probability_known]

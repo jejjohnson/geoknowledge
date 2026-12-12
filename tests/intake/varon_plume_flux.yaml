@@ -1,0 +1,25 @@
+# The methane flux sentence, the knowledge base's first: a plume's rate from one scene,
+# by the integrated mass enhancement (Varon et al., 2018, in references.bib).
+id: varon_plume_flux
+source:
+  kind: sentence
+  title: "Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes"
+  bib: varon2018
+illustrative: true
+request: >-
+  There's a plume on this hyperspectral scene over a well pad. How much methane is
+  coming out of it, in kg per hour, and how sure are we? We have a wind estimate.
+reading: estimate_methane_flux
+expect: passes
+# Found by its sentence; "how much" and "kg per hour" do not name a method.
+lookup: [estimate_methane_flux]
+near_misses:
+  - why: the parse the design doc first wrote, with no unit conversion
+    change:
+      parses:
+        - id: guess
+          clauses: [retrieve_column, mask_plume, quantify_flux]
+    asks: [join, mask_plume]
+  - why: no wind given, so no flux
+    remove: [given.wind_estimate]
+    asks: [given, wind_estimate]

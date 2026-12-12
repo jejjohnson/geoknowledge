@@ -1036,6 +1036,42 @@ Both change nothing in the vocabulary, so by the permission test they are one us
 The difference is the shape of what they read: a path for study, the graph itself for exploration.
 Exploring is also where cross-domain patterns get noticed, such as the same filter appearing in ocean mapping and in methane persistence, so a scholar's observations go into the improvement loop like anyone else's.
 
+(design-intake)=
+## Intake: from a request to a sentence
+
+People rarely bring a sentence. They bring a rambling ("the satellites catch a plume from this site now and then, but most passes show nothing … what's it putting out on average?"), an email or a paper, and the decipher use starts there.
+The step from those words to a sentence cannot be deterministic, so we split it: an agent proposes, and the knowledge base checks.
+
+```mermaid
+flowchart TB
+  R["request, in its own words"] -->|"agent: proposes"| C["candidate sentence (outside kb/)"]
+  C --> L["lookup: words → entries"]
+  L --> K["check: fields, words, joins, selection"]
+  K -->|passes| P["plans, ranked on declared claims"]
+  K -->|fails| Q["questions to the person"]
+  Q -->|answers| C
+```
+
+Everything after the proposal is fixed by rule: the same candidate gives the same questions and the same plans.
+
+- **Lookup** (`geokb lookup`) scores each entry by the rare words it shares with the request, twice for a word in its id or aliases, and breaks ties by id. Looking up each sentence's own text finds 159 of the 182 clauses of its accepted parses in the first ten; that is a floor the tests keep, not a target.
+- **Check** (`geokb check`) runs the knowledge base's own rules on a candidate kept outside `kb/` and turns each failure into a question: a field it must say, the closest entries to a word it does not know, the clause that would join a broken chain, a given the person may have, a fact about the data a method needs, a budget no method meets. A question blocks only when no reading has a plan; what the parse set aside is a note.
+- **Selection** was already deterministic; ties between plans of equal cost now break by id, and a test shuffles the order the entries load in.
+
+The proposal is the agent's (the `decipher` skill). The cases in `tests/intake/` keep it honest: each is a request in loose words with where it came from, the reading that answers it, and near misses that must raise a named question.
+Four come from the maintainer's papers, with requests we wrote as someone might have asked before knowing the method:
+
+| Paper | Request (illustrative) | Reading | Outcome |
+| --- | --- | --- | --- |
+| Spain's temperature extremes against global warming [@collazo2026spatial] | how the hottest summer days respond to warming, station by station, stations sharing what they can | `fit_many_stations_together`, with prediction between stations as residue | passes; the fully spatial model's mapping between stations has no clause yet |
+| Annual mean emissions of point sources from plume imagers [@east2026annual] | what a site that is only sometimes seen puts out over the year | `estimate_annual_emissions_from_overpasses` | passes; without the detection curve, or without saying it is known, the check asks for it |
+| Particulate organic carbon profiles with machine learning [@sauzede2020estimation] | the carbon in particles all the way down, from ocean colour and Argo profiles | a candidate with the request's own words | a gap: no clause learns a profile from the surface, and no noun is ocean colour |
+| Information measures by Gaussianization [@laparra2020information] | how much twenty variables share, without assuming a Gaussian | a candidate with the request's own words | a gap: no strategy measures information and no noun is a multivariate sample; lookup's nearest method is a histogram, the estimator the paper replaces |
+
+Two findings come out of the cases.
+Lookup finds the problem, not the method: from the loose words, the right sentence is among the first ten for every case that passes, while its method often is not (the thinned point process is not, from "what's it putting out on average"), so the agent reads methods off the clauses.
+And a gap is now visible at intake: the two papers the knowledge base cannot yet say are each a short list of missing words, which is what the improvement loop needs.
+
 ## Views
 
 Views are the pages a use renders.
@@ -1150,7 +1186,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Namespaces | entry ids are global, and two parts have already collided on a name | a namespace per part |
 | Verbs for input/output and delivery | load, store, query, plot, publish, serve and alert fit none of the eleven verbs | decide whether the core needs more verbs, or show each is a narrower existing one |
 | Datasets | nouns are kinds, but problems run on real data | datasets as instances of domain nouns, each pointing at a STAC catalog |
-| The parser | the intake step is a person or an agent, and neither has an interface yet | expose lookup, parse and select as a small interface agents can call |
+| The parser | an agent proposes the sentence; lookup and check are the interface, and nothing parses free text in code | the words for the two papers the intake cases cannot say (a profile learned from the surface, information measures) |
 | Prose for teaching | entries hold a summary and what a name hides, and no narrative | decide what a course page needs beyond the entries |
 | Populating it | the knowledge exists today in 13 courses, the tech-stack page and library docs | extract entries from those pages, sentence by sentence |
 
@@ -1192,6 +1228,8 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 - [x] Judge a measured time on every run of its file together, keeping the earlier runs in the mirror, and stop geobench rerunning a batch whose packages did not move (four times grounded again).
 - [ ] Ground the other 32 (`tests/ungrounded_claims.yaml`): the claims that need review (geoknowledge#14), the times that do not hold (the Kalman update, the blended currents, the SVD, the spectral derivative), an operator's cost, and the Hessian-vector products; and measure each platform's rate on its own machine.
 - [x] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution (seven scenarios, ten strategies exercised; the cloud-shaped hold-out's notation now holds the share it is given, and the forecast's file measures no strategy yet).
+- [x] An intake step for loose requests: `geokb lookup` and `geokb check`, which turns each failure of a proposed sentence into a question, a `decipher` skill for the agent that proposes, and eight cases from papers and sentences (two of them gaps) ([](#design-intake)).
+- [ ] Give the two intake gaps their words, from the papers that attest them: a clause that learns a profile from the surface and the physics, and information measures of a multivariate sample.
 
 ## Open questions
 
