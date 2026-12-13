@@ -1232,6 +1232,7 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 - [x] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution (seven scenarios, ten strategies exercised; the cloud-shaped hold-out's notation now holds the share it is given, and the forecast's file measures no strategy yet).
 - [x] An intake step for loose requests: `geokb lookup` and `geokb check`, which turns each failure of a proposed sentence into a question, a `decipher` skill for the agent that proposes, and eight cases from papers and sentences (two of them gaps) ([](#design-intake)).
 - [x] Give the two intake gaps their words, from the papers that attest them: a clause that learns a profile from the surface and the physics, and information measures of a multivariate sample (four strategies, two sentences; the case files now pass).
+- [ ] Measure which model each intake step needs: run `decipher` on the intake cases with each model as proposer, and plant faults for each model as reviewer ([](#design-knowledge-base-intake-models)).
 
 ## Open questions
 
