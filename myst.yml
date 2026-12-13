@@ -147,6 +147,7 @@ project:
       children:
       - file: docs/design/knowledge_base.md
       - file: docs/design/knowledge_base_planning.md
+      - file: docs/design/knowledge_base_intake_models.md
     - title: Literature
       children:
       - file: docs/design/knowledge_base_sentences.md

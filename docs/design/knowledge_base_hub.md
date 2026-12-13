@@ -54,6 +54,7 @@ It is an experiment in the geobench repository, and its results enter the encycl
 | [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
 | [A hundred and thirty-two sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
+| [Which model for each step of intake](#design-knowledge-base-intake-models) | which intake steps a cheap model can do and which need a strong one, and a harness that measures it on the intake cases | you run intake with agents and pay for them | a draft; nothing is built |
 
 Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
 
