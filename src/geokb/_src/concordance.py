@@ -44,7 +44,7 @@ ROLES = {
 KINDS = {
     "same_clause": "nouns in the same clause",
     "verbs": "verbs whose clauses take it",
-    "takes": "nouns its clauses take and give",
+    "takes": "nouns its clauses take, are given and give",
     "declared_with": "properties declared with it",
     "runs": "runs of clauses it is in",
 }
@@ -226,7 +226,7 @@ def collocations_index(knowledge_base: KnowledgeBase) -> dict[str, dict[str, Any
                     for other in nouns:
                         if other != noun:
                             add(noun, "same_clause", other)
-                for noun in (clause["input"], clause["output"]):
+                for noun in nouns:
                     add(clause["verb"], "takes", noun)
             for run in _runs(steps):
                 label = " → ".join(run)

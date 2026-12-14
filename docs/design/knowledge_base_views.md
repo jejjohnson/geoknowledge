@@ -318,7 +318,7 @@ Every noun, verb and property has the "used in" list strategies already had, wit
 | Verb | the verb of a clause or a strategy; the kind of a narrower verb |
 | Property | declared by a sentence; needed by a mood's precondition; held by a noun; asked about by a near miss |
 
-**Collocations.** `collocations(knowledge_base, name)` counts, over every accepted reading of every sentence, nouns in the same clause, the verbs whose clauses take a noun, the nouns a verb's clauses take and give, properties declared by the same sentence, and the runs of two or three clauses a clause is in. A run never crosses a `for each` or `group by` phrase: the parse is walked as a tree (`entries.walk`), and a phrase's clauses make runs of their own.
+**Collocations.** `collocations(knowledge_base, name)` counts, over every accepted reading of every sentence, nouns in the same clause, the verbs whose clauses take a noun, the nouns a verb's clauses take, are given and give, properties declared by the same sentence, and the runs of two or three clauses a clause is in. A run never crosses a `for each` or `group by` phrase: the parse is walked as a tree (`entries.walk`), and a phrase's clauses make runs of their own.
 
 **Attestation.** The Grammar board counts a word as in use when the concordance has a line for it. Of 507 nouns, 42 verbs and 44 properties, four nouns are unused: `gaussian_field_estimate`, `graph`, `tree` and `valued_point_set`, the true orphans, listed in `tests/unattested_words.yaml` as candidates under rule 11 (a list that only shrinks). The properties the board once counted as unused (`frame`, `grid`, `units`) are held by nouns.
 
