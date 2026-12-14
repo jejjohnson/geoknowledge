@@ -60,6 +60,7 @@ for each key g, keep argmax_{i : k_i = g} t_i
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
+- `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives one_row_per_key).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives one_row_per_key).
 
 ## In GeoStack

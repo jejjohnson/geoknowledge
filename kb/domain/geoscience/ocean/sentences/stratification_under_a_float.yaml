@@ -1,0 +1,36 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): a learned profile is checked by the static stability derived from it.
+id: stratification_under_a_float
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From an Argo float's density at its 60 levels, say how strongly the column resists
+  vertical stirring at each level, and where it is unstable.
+
+question:
+  kind: function
+  requirement: stratification_per_depth
+  needs: [level_depths]
+
+given:
+  argo_density_levels: {}
+  argo_level_depths: {}
+
+residue: [compressibility]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: buoyancy_frequency
+    status: accepted
+    connective: then
+    clauses:
+      - stratification_of_a_column
+
+alternatives:
+  - Smooth the density over a few levels first, so that the noise of each level does not flip the sign.

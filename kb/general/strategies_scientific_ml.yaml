@@ -166,7 +166,7 @@
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
-  requires: [sampling_adequacy]
+  requires: [sampling_adequacy, assimilated_data_not_independent]
   notations:
     tex:
       - "\\text{score} = \\frac{1}{B} \\sum_{b=1}^{B} \\mathcal{L}(\\hat{\\gvect{\\theta}}_{-b}; \\mathcal{D}_b)"

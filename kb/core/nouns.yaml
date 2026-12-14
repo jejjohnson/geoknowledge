@@ -53,3 +53,7 @@
 - {id: integer_keys, layer: core, part: property, type: boolean, summary: "the keys are integers of a fixed number of digits, so they can be sorted digit by digit"}
 - {id: sorted_input, layer: core, part: property, type: boolean, summary: "the record searched is already in order of the key"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}
+- {id: autocorrelated, layer: core, part: property, type: boolean, summary: "neighbouring samples in space or time are not independent of one another, so a sample and its neighbour tell much the same thing"}
+- {id: trend_is_signal, layer: core, part: property, type: boolean, summary: "a slow trend along the record is part of what is asked about, not something to remove before looking"}
+- {id: errors_per_observation_known, layer: core, part: property, type: boolean, summary: "each observation comes with its own error variance, so good and poor observations can be weighed differently"}
+- {id: salinity_measured, layer: core, part: property, type: boolean, summary: "the profile has salinity at every level as well as temperature, so its density can be computed"}

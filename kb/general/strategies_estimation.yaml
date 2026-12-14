@@ -86,7 +86,7 @@
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
-  requires: [error_propagation, sampling_adequacy]
+  requires: [error_propagation, sampling_adequacy, representativeness_error]
   notations:
     tex:
       - '\vect{x}^\star = \mat{G} \vect{y}'
@@ -223,7 +223,7 @@
     memory: {expr: "1e3*N", basis: illustrative}
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
-  requires: [sampling_adequacy]
+  requires: [sampling_adequacy, regression_to_the_mean, training_variability, coupled_hyperparameters]
   notations:
     tex:
       - '(\hat{\vect{x}}, \vect{v}) = g_{\gvect{\theta}}(\vect{y}, \mat{S})'

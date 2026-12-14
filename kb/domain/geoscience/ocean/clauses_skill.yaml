@@ -1,0 +1,139 @@
+# Ocean clauses of the sentences read from the deep-learning best practices for
+# oceanography (Alvera-Azcárate et al. 2026): scores of a learned reconstruction and of an
+# ensemble, and the physics derived from a column and a flow.
+
+- id: score_heatwave_detection
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: score how well the reconstruction finds the heatwave days the satellite saw, as one number
+  input: heatwave_day_pairs
+  given: []
+  output: heatwave_detection_score
+  preserves: []
+  question: {kind: point_value, requirement: event_detection_skill}
+  bindings:
+    critical_success_index: &detection_binding
+      inputs: {forecast: heatwave_day_pairs.reconstructed, observed: heatwave_day_pairs.observed}
+      outputs: {score: heatwave_detection_score}
+      units: {}
+      dims: {sample: [time, cell]}
+      # ten years of days on a grid of 400 by 400 cells
+      sizes: {n: 584000000}
+    equitable_threat_score: *detection_binding
+
+- id: compare_sst_patterns
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: say for each day how alike the reconstructed and the observed map are in local mean, contrast and pattern
+  input: sst_map_pairs
+  given: []
+  output: daily_sst_ssim
+  preserves: []
+  question: {kind: point_value, requirement: pattern_similarity}
+  bindings:
+    structural_similarity_index:
+      inputs: {predicted: sst_map_pairs.reconstructed, observed: sst_map_pairs.observed}
+      outputs: {score: daily_sst_ssim}
+      units: {value: "K"}
+      sizes: {T: 365, n: 1000000, w: 7}
+
+- id: check_ssh_ensemble_spread
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: say whether the ensemble spreads as much as its mean errs against the analysis, over every cell
+  input: ssh_ensemble_forecast
+  given: [ssh_verifying_analysis]
+  output: ssh_spread_skill_ratio
+  preserves: []
+  question: {kind: point_value, requirement: spread_matches_error}
+  bindings:
+    spread_skill_ratio:
+      inputs: {members: ssh_ensemble_forecast, observed: ssh_verifying_analysis}
+      outputs: {ratio: ssh_spread_skill_ratio}
+      units: {value: "m"}
+      dims: {element: [cell]}
+      sizes: {n: 1000000, k: 50}
+
+- id: rank_ssh_analysis_among_members
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: count how often the analysis falls at each rank among the sorted members
+  input: ssh_ensemble_forecast
+  given: [ssh_verifying_analysis]
+  output: ssh_rank_counts
+  preserves: []
+  question: {kind: distribution, requirement: rank_of_truth_uniform}
+  bindings:
+    rank_histogram:
+      inputs: {members: ssh_ensemble_forecast, observed: ssh_verifying_analysis}
+      outputs: {counts: ssh_rank_counts}
+      units: {value: "m"}
+      dims: {element: [cell]}
+      sizes: {n: 1000000, k: 50}
+
+- id: stratification_of_a_column
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: give how strongly the column resists vertical stirring at each level, from how fast density grows with depth
+  input: argo_density_levels
+  given: [argo_level_depths]
+  output: argo_buoyancy_frequency_squared
+  preserves: []
+  question: {kind: function, requirement: stratification_per_depth}
+  bindings:
+    buoyancy_frequency_squared:
+      inputs: {density: argo_density_levels, depth: argo_level_depths}
+      outputs: {frequency_squared: argo_buoyancy_frequency_squared}
+      units: {}
+      sizes: {L: 60}
+
+- id: find_mixed_layer_depth
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: find the depth down to which the column is mixed, below the top ten metres
+  input: argo_column
+  given: [argo_level_depths]
+  output: argo_mixed_layer_depth
+  preserves: []
+  question: {kind: point_value, requirement: depth_of_mixed_layer}
+  bindings:
+    mixed_layer_depth_density_threshold:
+      inputs: {density: argo_column.density, depth: argo_level_depths}
+      outputs: {mixed_layer_depth: argo_mixed_layer_depth}
+      units: {}
+      sizes: {L: 60}
+    mixed_layer_depth_temperature_threshold:
+      inputs: {temperature: argo_column.temperature, depth: argo_level_depths}
+      outputs: {mixed_layer_depth: argo_mixed_layer_depth}
+      units: {}
+      sizes: {L: 60}
+
+- id: stretching_of_surface_currents
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: give how fast water released side by side at each point separates over a week of the surface currents
+  input: drifter_release_positions
+  given: [surface_currents_grid]
+  output: gulf_stream_ftle
+  preserves: []
+  question: {kind: function, requirement: stretching_per_location}
+  bindings:
+    finite_time_lyapunov_exponent:
+      inputs: {position: drifter_release_positions, velocity: surface_currents_grid}
+      outputs: {exponent: gulf_stream_ftle}
+      units: {}
+      sizes: {T: 168, N: 10000}

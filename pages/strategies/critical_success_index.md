@@ -1,0 +1,91 @@
+# critical_success_index
+
+Also called: CSI, threat score.
+
+Lives: in memory.
+
+Verb: `estimate_statistics`, a kind of `estimation`.
+Rung: primitive.
+Layer: general.
+
+The share of the events either the forecast or the observation has that both have: hits over hits, misses and false alarms, leaving out the cases where neither has one.
+
+## What the name hides
+
+Chance: a forecast that flags many cells hits many events by luck, and the score rewards it, so it is a fair score only when the events are rare.
+That it ignores where a miss falls: an event forecast one cell away counts as a miss and a false alarm.
+
+## In maths
+
+```text
+CSI = a / (a + b + c),  a hits, b false alarms, c misses
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `forecast` | ({sample}) | `1` |
+| input | `observed` | ({sample}) | `1` |
+| output | `score` | scalar | `1` |
+
+## What it can answer
+
+| Question | Requirement | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `event_detection_skill` | `chance_agreement_negligible` = True |
+
+## Costs
+
+| Criterion | Declared | Basis |
+| --- | --- | --- |
+| time | `n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives event_detection_skill).
+- `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (asked for invertible_covariance; it gives event_detection_skill).
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives event_detection_skill).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives event_detection_skill).
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives event_detection_skill).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives event_detection_skill).
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives event_detection_skill).
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives event_detection_skill).
+- `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives event_detection_skill).
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives event_detection_skill).
+- `ranks_of_an_ssh_ensemble`, clause `rank_ssh_analysis_among_members`: wrong answer (asked for rank_of_truth_uniform; it gives event_detection_skill).
+- `score_heatwave_days_of_a_reconstruction`, clause `score_heatwave_detection`: wrong answer (needs chance_agreement_negligible = True; declared False).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives event_detection_skill).
+- `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives event_detection_skill).
+- `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives event_detection_skill).
+- `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives event_detection_skill).
+
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`CriticalSuccessIndex`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/metrics/_src/object.py#L188) in `packages/xrtoolz-ops/src/xrops/metrics/_src/object.py`
+
+How the code differs from this entry:
+An operator over two fields, which counts the contingency table of events (cells over a threshold, or matched objects) before taking a / (a + b + c).
+
+## Other notations
+
+```tex
+\op{CSI} = \frac{a}{a + b + c}
+```
+
+```numpy
+score = (forecast & observed).sum() / (forecast | observed).sum()
+```
+
+## Principles it rests on
+
+- `chance_agreement`: Two raters who label at random still agree often when one label is common, so agreement means something only beyond what chance gives.
+- `double_penalty`: A sharp feature placed slightly in the wrong place is penalised twice by a pointwise error, once where it is and once where it should have been, so a pointwise score prefers a smooth answer to a realistic one.
+
+## Sources
+
+- Schaefer (1990), Weather and Forecasting 5, 570–575
+- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469

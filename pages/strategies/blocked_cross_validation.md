@@ -55,6 +55,8 @@ score = (1 / B) Σ_b L(model fitted without block b; block b)
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives error_on_unseen_blocks).
 - `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives error_on_unseen_blocks).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives error_on_unseen_blocks).
+- `ranks_of_an_ssh_ensemble`, clause `rank_ssh_analysis_among_members`: wrong answer (asked for rank_of_truth_uniform; it gives error_on_unseen_blocks).
+- `score_heatwave_days_of_a_reconstruction`, clause `score_heatwave_detection`: wrong answer (asked for event_detection_skill; it gives error_on_unseen_blocks).
 - `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives error_on_unseen_blocks).
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives error_on_unseen_blocks).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives error_on_unseen_blocks).
@@ -78,3 +80,4 @@ scores = cross_val_score(model, features, targets, groups=block, cv=GroupKFold(n
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+- `assimilated_data_not_independent`: Observations a reanalysis has assimilated are part of it, so a model trained on the reanalysis and scored against those observations is not tested on independent data.

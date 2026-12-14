@@ -60,6 +60,7 @@ Settings: `shape` = `3x3`.
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives pieces_that_hold_the_shape).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives pieces_that_hold_the_shape).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives pieces_that_hold_the_shape).
+- `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives pieces_that_hold_the_shape).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives pieces_that_hold_the_shape).
 
 ## In GeoStack

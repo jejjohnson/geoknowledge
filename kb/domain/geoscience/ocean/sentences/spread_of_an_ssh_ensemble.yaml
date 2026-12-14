@@ -1,0 +1,37 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): an ensemble is useful for its uncertainty only if it spreads as much as it errs.
+id: spread_of_an_ssh_ensemble
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Does our 50-member SSH forecast spread as much as its mean errs against the next day's
+  analysis, over the whole basin?
+
+question:
+  kind: point_value
+  requirement: spread_matches_error
+  needs: [ensemble_size]
+
+given:
+  ssh_ensemble_forecast: {}
+  ssh_verifying_analysis: {}
+
+residue: [where_it_is_too_narrow, analysis_error]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: spread_over_error
+    status: accepted
+    connective: then
+    clauses:
+      - check_ssh_ensemble_spread
+
+alternatives:
+  - Count how often the analysis falls at each rank among the members.
+  - Map the ratio cell by cell, to see where the ensemble is too narrow.

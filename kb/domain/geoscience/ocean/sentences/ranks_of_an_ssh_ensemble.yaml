@@ -1,0 +1,37 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): an ensemble calibrated in its spread can still be biased or lopsided.
+id: ranks_of_an_ssh_ensemble
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Count how often the next day's SSH analysis falls at each rank among the 50 sorted members
+  of our forecast, over the whole basin, to see whether the ensemble is too narrow, too wide
+  or biased.
+
+question:
+  kind: distribution
+  requirement: rank_of_truth_uniform
+  needs: [ensemble_size]
+
+given:
+  ssh_ensemble_forecast: {}
+  ssh_verifying_analysis: {}
+
+residue: [neighbouring_cells_not_independent, analysis_error]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: rank_histogram
+    status: accepted
+    connective: then
+    clauses:
+      - rank_ssh_analysis_among_members
+
+alternatives:
+  - Give one number, the spread over the error of the mean.

@@ -1429,3 +1429,142 @@
     not features to targets; pyrox has an MLP only in a design-doc example
     (design_docs/pyrox/examples/nn/regression_masterclass_eqx.py). No library fits a dense
     network from inputs to outputs.
+
+# --- the scores and diagnostics read from the deep-learning best practices for
+# oceanography (Alvera-Azcárate et al. 2026) ---
+- id: geotoolz.critical_success_index
+  layer: implementation
+  part: implementation
+  strategy: critical_success_index
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/object.py, name: CriticalSuccessIndex, line: 188}
+  differs: >-
+    An operator over two fields, which counts the contingency table of events (cells over
+    a threshold, or matched objects) before taking a / (a + b + c).
+
+- id: geostack.equitable_threat_score
+  layer: implementation
+  part: implementation
+  strategy: equitable_threat_score
+  status: not_found
+  searched: >-
+    geotoolz (d66f306), filterax (306fc92) and pyrox (ef0ce2b), for "equitable", "ETS" and
+    "gilbert" among public functions and classes. geotoolz's contingency scores
+    (xrops.metrics._src.object) are POD, FAR, CSI and IoU; none removes the hits of chance.
+
+- id: geotoolz.structural_similarity_index
+  layer: implementation
+  part: implementation
+  strategy: structural_similarity_index
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/structural.py, name: ssim, line: 55}
+  differs: >-
+    Calls scikit-image's structural_similarity on each slice over the named image dims;
+    the window is scikit-image's default unless given.
+
+- id: geotoolz.spread_skill_ratio
+  layer: implementation
+  part: implementation
+  strategy: spread_skill_ratio
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/probabilistic.py, name: spread_skill_ratio, line: 82}
+  differs: ""
+
+- id: filterax.spread_skill_ratio
+  layer: implementation
+  part: implementation
+  strategy: spread_skill_ratio
+  repo: jejjohnson/filterax
+  commit: 306fc9279ef9a5e99de9ad739611e611b8d8b3cd
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: src/filterax/_diagnostics.py, name: spread_skill_ratio, line: 215}
+  differs: ""
+
+- id: geotoolz.rank_histogram
+  layer: implementation
+  part: implementation
+  strategy: rank_histogram
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/probabilistic.py, name: rank_histogram, line: 114}
+  differs: >-
+    An observation equal to members is shared over the ranks around them, so the counts
+    are floats.
+
+- id: filterax.rank_histogram
+  layer: implementation
+  part: implementation
+  strategy: rank_histogram
+  repo: jejjohnson/filterax
+  commit: 306fc9279ef9a5e99de9ad739611e611b8d8b3cd
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: src/filterax/_diagnostics.py, name: rank_histogram, line: 241}
+  differs: ""
+
+- id: geotoolz.buoyancy_frequency_squared
+  layer: implementation
+  part: implementation
+  strategy: buoyancy_frequency_squared
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/ocn/_src/kinematics.py, name: brunt_vaisala_frequency, line: 837}
+  differs: >-
+    The derivative is exact for a quadratic at an inner level, however uneven the levels,
+    and one-sided at the two ends.
+
+- id: geotoolz.mixed_layer_depth_density_threshold
+  layer: implementation
+  part: implementation
+  strategy: mixed_layer_depth_density_threshold
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/ocn/_src/kinematics.py, name: mixed_layer_depth, line: 931}
+  differs: ""
+
+- id: geostack.mixed_layer_depth_temperature_threshold
+  layer: implementation
+  part: implementation
+  strategy: mixed_layer_depth_temperature_threshold
+  status: not_found
+  searched: >-
+    geotoolz (d66f306) and geophysix (fd978d0), for "mixed_layer", "isothermal" and
+    temperature thresholds. geotoolz's mixed_layer_depth takes a density variable only.
+
+- id: tracerax.finite_time_lyapunov_exponent
+  layer: implementation
+  part: implementation
+  strategy: finite_time_lyapunov_exponent
+  repo: jejjohnson/tracerax
+  commit: 102c6ded6f72d2dcd3cab9b6313ace710c1743dd
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/tracerax/_src/analysis/ftle.py, name: ftle, line: 61}
+  differs: >-
+    Pushes tangents through the run by forward mode instead of differencing neighbouring
+    seeds, and splits a long duration into windows so that the product does not overflow.

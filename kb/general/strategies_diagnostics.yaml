@@ -1,0 +1,176 @@
+# General layer: physical diagnostics derived from a field, read from the deep-learning
+# best practices for oceanography (Alvera-Azcárate et al. 2026, §6), where a learned field
+# is checked by the physics derived from it; implemented in geotoolz (xrops.ocn) and
+# tracerax.
+
+# --- the water column ---
+- id: buoyancy_frequency_squared
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: differentiate
+  scales: [in_memory]
+  aliases: [N², Brunt–Väisälä frequency, static stability]
+  summary: >-
+    How strongly a column resists being stirred vertically, at every level: gravity times
+    how fast density grows with depth, over a reference density.
+  hides: >-
+    That a derivative across uneven levels amplifies the noise of each level, so a profile
+    that looks smooth can give an N² that changes sign from level to level. That the
+    density must be potential density, or compression with depth is read as stratification.
+  math: "N²(z) = −(g / ρ₀) ∂ρ/∂z,  z upward"
+  contract:
+    inputs:
+      density: {dims: [level], units: "kg m-3"}
+      depth: {dims: [level], units: "m"}
+    outputs:
+      frequency_squared: {dims: [level], units: "s-2"}
+  settings:
+    reference_density: 1025.0
+  satisfies:
+    - {question: function, requirement: stratification_per_depth}
+  costs:
+    time: {expr: "L", basis: illustrative}
+    memory: {expr: "L", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [differencing_amplifies_noise]
+  notations:
+    tex:
+      - 'N^2(z) = -\frac{g}{\rho_0} \frac{\partial \rho}{\partial z}'
+    numpy: "frequency_squared = 9.81 / 1025.0 * np.gradient(density, depth)"
+  sources:
+    - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+
+- id: mixed_layer_depth_density_threshold
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  scales: [in_memory]
+  aliases: [MLD, de Boyer Montégut criterion]
+  summary: >-
+    The depth of the mixed layer as the first depth below 10 m where density exceeds its
+    value at 10 m by 0.03 kg m⁻³, read linearly between the levels.
+  hides: >-
+    The threshold and the reference depth, which are conventions: a smaller threshold
+    gives a shallower layer. That it needs salinity as well as temperature, and that a
+    column mixed to its bottom has no answer but its deepest level.
+  math: "MLD = min{z > z_ref : ρ(z) − ρ(z_ref) ≥ Δρ},  z_ref = 10 m, Δρ = 0.03 kg m⁻³"
+  contract:
+    inputs:
+      density: {dims: [level], units: "kg m-3"}
+      depth: {dims: [level], units: "m"}
+    outputs:
+      mixed_layer_depth: {dims: [], units: "m"}
+  settings:
+    reference_depth: 10.0
+    threshold: 0.03
+  satisfies:
+    - question: point_value
+      requirement: depth_of_mixed_layer
+      preconditions: {salinity_measured: true}
+  costs:
+    time:
+      expr: "L"
+      basis: derived
+      derivation: "one comparison with the threshold at each of the L levels below the reference, stopping at the first that passes"
+    memory:
+      expr: "L"
+      basis: derived
+      derivation: "the profile itself; nothing beside it but the reference value"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [differencing_amplifies_noise]
+  notations:
+    tex:
+      - '\op{MLD} = \min \{ z > z_\text{ref} : \rho(z) - \rho(z_\text{ref}) \geq \Delta \rho \}'
+    numpy: "mixed_layer_depth = np.interp(density_at_10m + 0.03, density[depth > 10], depth[depth > 10])"
+  sources:
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
+
+- id: mixed_layer_depth_temperature_threshold
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  scales: [in_memory]
+  aliases: [isothermal layer depth]
+  summary: >-
+    The depth of the mixed layer as the first depth below 10 m where temperature falls
+    0.2 K below its value at 10 m, for profiles with no salinity.
+  hides: >-
+    That temperature alone misses salinity: where fresh water sits on top (a barrier
+    layer), the density layer is shallower than the isothermal one, and this depth is too
+    deep. That the threshold is a convention, as for density.
+  math: "MLD_T = min{z > z_ref : T(z_ref) − T(z) ≥ ΔT},  z_ref = 10 m, ΔT = 0.2 K"
+  contract:
+    inputs:
+      temperature: {dims: [level], units: "K"}
+      depth: {dims: [level], units: "m"}
+    outputs:
+      mixed_layer_depth: {dims: [], units: "m"}
+  settings:
+    reference_depth: 10.0
+    threshold: 0.2
+  satisfies:
+    - {question: point_value, requirement: depth_of_mixed_layer}
+  costs:
+    time:
+      expr: "L"
+      basis: derived
+      derivation: "one comparison with the threshold at each of the L levels below the reference, stopping at the first that passes"
+    memory:
+      expr: "L"
+      basis: derived
+      derivation: "the profile itself; nothing beside it but the reference value"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\op{MLD}_T = \min \{ z > z_\text{ref} : T(z_\text{ref}) - T(z) \geq \Delta T \}'
+    numpy: "mixed_layer_depth = depth[(depth > 10) & (temperature_at_10m - temperature >= 0.2)].min()"
+  sources:
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
+
+# --- the flow ---
+- id: finite_time_lyapunov_exponent
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: differentiate
+  scales: [in_memory]
+  aliases: [FTLE, Lagrangian coherent structures]
+  summary: >-
+    How fast two parcels released side by side at each point separate over a fixed time:
+    the logarithm of the largest stretching of the flow map, over the time.
+  hides: >-
+    The duration, which sets which structures show; forward in time the ridges repel and
+    backward they attract. That it differentiates the flow map, so the noise of a learned
+    velocity field and the jumps of a linear read between cells show in the ridges.
+  math: "Λ(x₀) = (1 / |T|) ln √λ_max(∇Φᵀ ∇Φ)"
+  contract:
+    inputs:
+      position: {dims: [particle, coord], units: "m"}
+      velocity: {dims: [cell, coord], units: "m s-1"}
+    outputs:
+      exponent: {dims: [particle], units: "s-1"}
+  settings:
+    duration_days: 7
+  satisfies:
+    - {question: function, requirement: stretching_per_location}
+  costs:
+    time: {expr: "40*T*N", basis: illustrative}
+    memory: {expr: "N", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [particle]}
+  requires: [differencing_amplifies_noise]
+  notations:
+    tex:
+      - '\Lambda(\vect{x}_0) = \frac{1}{\vert T \vert} \ln \sqrt{\lambda_\text{max}(\nabla \Phi^\top \nabla \Phi)}'
+    numpy: "exponent = np.log(np.sqrt(np.linalg.eigvalsh(np.einsum('nji,njk->nik', jacobian, jacobian))[:, -1])) / abs(duration)"
+  sources:
+    - "Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"

@@ -59,6 +59,8 @@ Settings: `reference` = `persistence`, `lead_days` = `10`.
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives beats_reference).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives beats_reference).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives beats_reference).
+- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives beats_reference).
+- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives beats_reference).
 
 ## In GeoStack
 

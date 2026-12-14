@@ -65,6 +65,8 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 - `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives calibrated_interval_per_cell).
 - `derive_geostrophic_currents`, clause `derive_currents_from_sla`: admitted. It is in the plan selection chose.
+- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification_per_depth; it gives calibrated_interval_per_cell).
+- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching_per_location; it gives calibrated_interval_per_cell).
 - `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative_per_cell; it gives calibrated_interval_per_cell).
 - `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives calibrated_interval_per_cell).
 

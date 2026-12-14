@@ -64,6 +64,7 @@ A step of [`pruned_scan`](pruned_scan.md).
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
+- `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives may_hold_a_match).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives may_hold_a_match).
 
 ## In GeoStack

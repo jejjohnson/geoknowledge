@@ -126,3 +126,49 @@
   part: principle
   statement: The samples needed to fill a space grow exponentially with its dimension, so a method that bins or counts in the joint space starves long before one that works on one dimension at a time.
   reveals: [a joint histogram with almost every bin empty, an entropy that drops with every added variable]
+# --- from the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026) ---
+- id: double_penalty
+  layer: general
+  part: principle
+  statement: A sharp feature placed slightly in the wrong place is penalised twice by a pointwise error, once where it is and once where it should have been, so a pointwise score prefers a smooth answer to a realistic one.
+  reveals: [the best-scoring field is smoother than any real one, small scales missing from the method that wins]
+- id: regression_to_the_mean
+  layer: general
+  part: principle
+  statement: A model fitted by its average squared error gives little weight to rare extremes, so it predicts them closer to the mean than they were.
+  reveals: [extremes underestimated in size and in number, a forecast that never reaches the record]
+- id: assimilated_data_not_independent
+  layer: general
+  part: principle
+  statement: Observations a reanalysis has assimilated are part of it, so a model trained on the reanalysis and scored against those observations is not tested on independent data.
+  reveals: [scores against observations as good as against the reanalysis itself]
+- id: train_inference_shift
+  layer: general
+  part: principle
+  statement: A model trained on one product and run on another sees inputs from a different distribution, so the skill measured on the first does not carry over to the second.
+  reveals: [real-time skill below what the hindcast promised]
+- id: representativeness_error
+  layer: general
+  part: principle
+  statement: A point measurement and an average over an area or a time window differ even with no instrument error, by the variability inside the area or the window.
+  reveals: [match-ups that disagree most where the field varies most]
+- id: under_dispersion
+  layer: general
+  part: principle
+  statement: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
+  reveals: [the truth falls outside the ensemble more often than its size allows]
+- id: training_variability
+  layer: general
+  part: principle
+  statement: Training the same network twice from different random seeds gives different models, so a change of setting is an improvement only when its gain exceeds that spread.
+  reveals: [a tuned setting whose gain vanishes on a second seed]
+- id: coupled_hyperparameters
+  layer: general
+  part: principle
+  statement: Some settings of training act together, as the batch size and the learning rate do, so tuning one while the other is held fixed misjudges both.
+  reveals: [a setting that looks bad only because its partner was not moved with it]
+- id: differencing_amplifies_noise
+  layer: general
+  part: principle
+  statement: A derivative multiplies each scale by its wavenumber, so differentiating a field amplifies its smallest scales, where noise and the artefacts of a learned field live.
+  reveals: [a vorticity or a stability diagnostic far noisier than the field it was taken from]

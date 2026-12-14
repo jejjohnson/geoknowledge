@@ -104,6 +104,7 @@ variance = prior_variance - (K_Xg * weights).sum(axis=0)
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+- `representativeness_error`: A point measurement and an average over an area or a time window differ even with no instrument error, by the variability inside the area or the window.
 
 ## Sources
 

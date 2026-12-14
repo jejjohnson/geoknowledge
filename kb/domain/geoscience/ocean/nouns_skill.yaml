@@ -1,0 +1,105 @@
+# Ocean nouns of the sentences read from the deep-learning best practices for
+# oceanography (Alvera-Azcárate et al. 2026): what a learned SST reconstruction, an SSH
+# ensemble and a float's column are scored or diagnosed by.
+
+# --- a learned SST reconstruction against the satellite ---
+- id: reconstructed_heatwave_days
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: For every cell and day, whether the learned SST reconstruction is in a marine heatwave.
+  declares: {units: "1"}
+- id: observed_heatwave_days
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: For every cell and day, whether the satellite SST is in a marine heatwave, where the satellite saw it.
+  declares: {units: "1"}
+- id: heatwave_day_pairs
+  layer: domain
+  part: noun
+  summary: The heatwave days of the reconstruction and of the satellite, on the same cells and days.
+  parts: {reconstructed: reconstructed_heatwave_days, observed: observed_heatwave_days}
+  main: reconstructed
+- id: heatwave_detection_score
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: How well the reconstruction finds the heatwave days the satellite saw, as one number.
+  declares: {units: "1"}
+- id: reconstructed_sst_maps
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The daily SST maps a learned gap filler gives.
+  declares: {units: "K"}
+- id: observed_sst_maps
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The daily satellite SST maps the reconstruction is compared with, on days clear enough to compare.
+  declares: {units: "K"}
+- id: sst_map_pairs
+  layer: domain
+  part: noun
+  summary: The reconstructed and the observed SST maps, day by day.
+  parts: {reconstructed: reconstructed_sst_maps, observed: observed_sst_maps}
+  main: reconstructed
+- id: daily_sst_ssim
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: How alike in pattern the reconstructed and the observed map are, one number per day.
+  declares: {units: "1"}
+
+# --- an SSH ensemble forecast ---
+- id: ssh_spread_skill_ratio
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The spread of the SSH ensemble over the error of its mean, over every cell.
+  declares: {units: "1"}
+- id: ssh_rank_counts
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [rank]
+  summary: How many cells have the verifying analysis at each rank among the sorted members.
+  declares: {units: "1"}
+
+# --- a float's column ---
+- id: argo_density_levels
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [level]
+  summary: The potential density at each level of an Argo float's profile, from its temperature and salinity.
+  declares: {units: "kg m-3"}
+- id: argo_column
+  layer: domain
+  part: noun
+  summary: An Argo float's profile at its levels, as temperature and as density.
+  parts: {temperature: argo_temperature_levels, density: argo_density_levels}
+  main: temperature
+- id: argo_buoyancy_frequency_squared
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [level]
+  summary: The squared buoyancy frequency at each level of the float's profile.
+  declares: {units: "s-2"}
+- id: argo_mixed_layer_depth
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The depth of the mixed layer under the float.
+  declares: {units: "m"}
+
+# --- stretching of the surface flow ---
+- id: gulf_stream_ftle
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [particle]
+  summary: How fast water separates over a week at each release point across the Gulf Stream.
+  declares: {units: "s-1"}
