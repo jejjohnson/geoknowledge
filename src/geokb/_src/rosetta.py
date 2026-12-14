@@ -10,35 +10,30 @@ from __future__ import annotations
 
 from typing import Any
 
-from geokb._src.entries import Entry, KnowledgeBase, by_part
+from geokb._src.entries import Entry, KnowledgeBase, by_part, noun_attribute
 from geokb._src.validate import notation_of
 
 
 def core_kind(knowledge_base: KnowledgeBase, noun: str) -> str | None:
-    """The core noun kind a noun is, following ``is`` and ``kind``, and a compound
-    noun's main part.
+    """The core noun kind a noun is: a core noun itself, else its ``kind`` as the
+    validator reads it (``entries.noun_attribute``: along ``is``, a compound noun's
+    main part, and a dotted reference such as ``plume.mask``).
 
     Examples:
         >>> kb = {
         ...     "grid_field": {"id": "grid_field", "layer": "core"},
-        ...     "sla": {"id": "sla", "layer": "general", "is": "grid_field"},
+        ...     "sla": {"id": "sla", "layer": "general", "kind": "grid_field"},
         ...     "estimate": {"id": "estimate", "layer": "general",
         ...                  "parts": {"mean": "sla"}, "main": "mean"},
         ... }
-        >>> core_kind(kb, "estimate"), core_kind(kb, "nowhere")
-        ('grid_field', None)
+        >>> core_kind(kb, "estimate"), core_kind(kb, "grid_field")
+        ('grid_field', 'grid_field')
+        >>> core_kind(kb, "nowhere") is None
+        True
     """
-    seen: set[str] = set()
-    while noun and noun not in seen:
-        seen.add(noun)
-        entry = knowledge_base.get(noun)
-        if entry is None:
-            return None
-        if entry.get("layer") == "core":
-            return noun
-        main = entry.get("parts", {}).get(entry.get("main", ""))
-        noun = entry.get("is") or entry.get("kind") or main
-    return None
+    if knowledge_base.get(noun, {}).get("layer") == "core":
+        return noun
+    return noun_attribute(knowledge_base, noun, "kind")
 
 
 def _variants(knowledge_base: KnowledgeBase, strategy: str) -> list[str]:
@@ -152,7 +147,7 @@ def row(knowledge_base: KnowledgeBase, strategy: str) -> dict[str, Any]:
     Examples:
         >>> kb = {
         ...     "set": {"id": "set", "layer": "core"},
-        ...     "rows": {"id": "rows", "layer": "general", "is": "set"},
+        ...     "rows": {"id": "rows", "layer": "general", "kind": "set"},
         ...     "numpy": {"id": "numpy", "part": "notation",
         ...               "glossary": {"set": "a DataFrame"}},
         ...     "s": {"id": "s", "part": "strategy", "notations": {"numpy": "df.x"}},
