@@ -2305,7 +2305,7 @@ Reduced model from
 : Physics for Earth scientists [4 · Rigid bodies, oscillators, Lagrange and Hamilton](#course-physics-ch4)
 
 Starting model (layer 2)
-: rigid-body attitude $\mat{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times\mat{I}\boldsymbol{\omega} = \boldsymbol{\tau}$; jitter $\sigma_\theta^2 = \int|H(i\omega)|^2S_\tau(\omega)d\omega$
+: rigid-body attitude $\mat{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times\mat{I}\boldsymbol{\omega} = \boldsymbol{\tau}$; jitter $\sigma_\theta^2 = \int|G(i\omega)|^2S_\tau(\omega)d\omega$ with the torque-to-angle response $G(s) = 1/(I(s^2 + 2\zeta\omega_ns + \omega_n^2))$
 
 Validity switch
 : small angles linearise the attitude dynamics per axis; jitter above the integration frequency blurs, below it shifts
@@ -2354,7 +2354,7 @@ Compute the pixel's angular size and the jitter from a wheel disturbance through
 
 ::::{solution} course-physical-engineering-build-21
 :class: dropdown
-GSD / H is the pixel's angle; the wheel's disturbance spectrum S_τ(ω) is filtered by |H(iω)|² from chapter 3 and integrated for the jitter variance.
+GSD / H is the pixel's angle; S_τ(ω) is the wheel's one-sided torque PSD [N² m² (rad s⁻¹)⁻¹]; one structural mode about the axis, with inertia I, natural frequency ω_n and damping ratio ζ, turns torque into line-of-sight angle through G(s) = 1 / (I (s² + 2ζω_n s + ω_n²)), the dimensional version of chapter 3's transfer function.
 
 ```python
 # Shapes: N_ω frequencies
@@ -2363,8 +2363,13 @@ GSD / H is the pixel's angle; the wheel's disturbance spectrum S_τ(ω) is filte
 theta_pix = 30.0 / 500.0e3
 # → ()
 
-# jitter variance σ² = ∫ |H(iω)|² S_τ(ω) dω   [rad²]
-variance = jnp.trapezoid(jnp.abs(transfer) ** 2 * s_tau, omega_grid)
+# torque-to-angle response G(iω) = 1 / (I (−ω² + 2iζω_nω + ω_n²))   [rad N⁻¹ m⁻¹]
+s = 1j * omega_grid
+compliance = 1.0 / (inertia * (s**2 + 2.0 * zeta * omega_n * s + omega_n**2))
+# → (N_ω,)
+
+# jitter variance σ² = ∫ |G(iω)|² S_τ(ω) dω   [rad²]
+variance = jnp.trapezoid(jnp.abs(compliance) ** 2 * s_tau, omega_grid)
 # → ()
 
 # jitter as a fraction of a pixel   [–]

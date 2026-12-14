@@ -579,8 +579,8 @@ u_star = jnp.sqrt(1.2 * 1.3e-3 * U**2 / rho_0)
 B = g * 2.5e-4 * Q / (rho_0 * c_p)
 # → ()
 
-# Monin–Obukhov length L_MO = u_*³ / B   [m]
-L_mo = u_star**3 / B
+# Monin–Obukhov length |L_MO| = u_*³ / (κ B), κ = 0.4   [m]
+L_mo = u_star**3 / (0.4 * B)
 # → ()
 
 # groups: h / L_MO, h f / u_*, Ro = U / (f L)   [–]
@@ -1281,7 +1281,7 @@ Compute the deformation radius across the heatwave region from stratification, a
 
 ::::{solution} course-physics-build-9
 :class: dropdown
-ψ is the streamfunction on an N × N periodic grid with wavenumbers k, l; q the potential vorticity; L_d the deformation radius from the first baroclinic gravity-wave speed c₁; J the Jacobian.
+ψ is the streamfunction on an N × N periodic grid with wavenumbers k, l; q′ = q − βy is the potential-vorticity anomaly, periodic, so the planetary part βy enters the tendency as −β ∂ψ/∂x rather than through the inversion; L_d is the deformation radius from the first baroclinic gravity-wave speed c₁ and J the Jacobian.
 
 ```python
 # Shapes: N × N grid
@@ -1290,16 +1290,17 @@ Compute the deformation radius across the heatwave region from stratification, a
 deformation_radius = c1 / f
 # → ()
 
-# invert q = ∇²ψ − ψ / L_d²  in Fourier space   [m² s⁻¹]
+# invert the anomaly q′ = ∇²ψ − ψ / L_d²  in Fourier space   [m² s⁻¹]
 k_sq = kx**2 + ky**2
-psi_hat = -jnp.fft.fft2(q) / (k_sq + 1.0 / deformation_radius**2)
+psi_hat = -jnp.fft.fft2(q_anom) / (k_sq + 1.0 / deformation_radius**2)
 psi = jnp.real(jnp.fft.ifft2(psi_hat))
 # → (N, N)
 
-# ∂q/∂t = −J(ψ, q) = −(∂ψ/∂x ∂q/∂y − ∂ψ/∂y ∂q/∂x)   [s⁻²]
+# ∂q′/∂t = −J(ψ, q′) − β ∂ψ/∂x, with J(ψ, q′) = ∂ψ/∂x ∂q′/∂y − ∂ψ/∂y ∂q′/∂x   [s⁻²]
 dpsi_dy, dpsi_dx = jnp.gradient(psi, dx)
-dq_dy, dq_dx = jnp.gradient(q, dx)
-tendency = -(dpsi_dx * dq_dy - dpsi_dy * dq_dx)
+dq_dy, dq_dx = jnp.gradient(q_anom, dx)
+jacobian = dpsi_dx * dq_dy - dpsi_dy * dq_dx
+tendency = -jacobian - beta * dpsi_dx
 # → (N, N)
 ```
 ::::
@@ -1461,7 +1462,7 @@ Step a single-column temperature profile through a mistral event with a K-profil
 
 ::::{solution} course-physics-build-11
 :class: dropdown
-T(z) is the temperature profile on N_z levels of spacing Δz, K(z) the eddy diffusivity from the friction velocity u_* and the mixed-layer depth h, Q the surface flux.
+T(z) is the temperature profile on N_z levels of spacing Δz, with z positive downward; F is the downward turbulent heat flux in kinematic units; K(z) the eddy diffusivity from the friction velocity u_* and the mixed-layer depth h; Q the net surface heat flux, positive into the sea.
 
 ```python
 # Shapes: N_z levels
@@ -1471,12 +1472,12 @@ shape = jnp.where(z < h, z * (1.0 - z / h)**2, 0.0)
 diffusivity = 0.4 * u_star * shape + 1.0e-5
 # → (N_z,)
 
-# flux F = −K ∂T/∂z   [K m s⁻¹]
+# downward flux F = −K ∂T/∂z   [K m s⁻¹]
 flux = -diffusivity * jnp.gradient(temp, dz)
 # → (N_z,)
 
-# ∂T/∂t = −∂F/∂z, with the surface flux at the top   [K s⁻¹]
-flux = flux.at[0].set(-q_surface / (rho_0 * c_p))
+# ∂T/∂t = −∂F/∂z, with the surface heating Q / (ρ₀ c_p) entering at the top   [K s⁻¹]
+flux = flux.at[0].set(q_surface / (rho_0 * c_p))
 tendency = -jnp.gradient(flux, dz)
 # → (N_z,)
 ```
