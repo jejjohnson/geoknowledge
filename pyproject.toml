@@ -131,6 +131,17 @@ playwright = "*"
 [tool.pixi.feature.figures.target.linux-64.dependencies]
 libgbm = "*"
 
+# coordax, a candidate carrier the stack does not pin, at the versions the carrier
+# page's claims were checked on (notebooks/background/carrier_arrays_coordax.py)
+[tool.pixi.feature.coordax.dependencies]
+numpy = "*"
+pandas = "*"
+xarray = "*"
+
+[tool.pixi.feature.coordax.pypi-dependencies]
+coordax = "==0.2.9"
+jax = "==0.12.1"
+
 [tool.pixi.feature.jupyterlab.dependencies]
 jupyterlab = ">=4"
 ipykernel = ">=6.29"
@@ -167,6 +178,8 @@ jupyterlab = { features = ["dev", "jupyterlab"], solve-group = "default" }
 marimo = { features = ["dev", "marimo"], solve-group = "default" }
 # its own solve, so that the chapters' databases move no package of the default one
 courses = { features = ["courses"], solve-group = "courses" }
+# its own solve, so that pinning coordax and JAX moves no package of the default one
+coordax = { features = ["coordax"], solve-group = "coordax" }
 
 # --- Developer loop ----------------------------------------------------------
 
@@ -208,6 +221,9 @@ docs-serve = { cmd = "myst start", description = "Serve the docs with live previ
 
 [tool.pixi.feature.figures.tasks]
 readme-figure = { cmd = "playwright install chromium && python docs/images/readme/geoknowledge_overview/render.py", description = "Render the README overview figure, light and dark, from its HTML" }
+
+[tool.pixi.feature.coordax.tasks]
+coordax-check = { cmd = "python notebooks/background/carrier_arrays_coordax.py", description = "Check what the carrier page says of coordax's Field; writes docs/images/background_carrier_arrays/coordax.json" }
 
 [tool.pixi.feature.jupyterlab.tasks]
 lab = { cmd = "jupyter lab", description = "Start JupyterLab" }

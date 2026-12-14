@@ -1,13 +1,3 @@
-# /// script
-# requires-python = ">=3.12"
-# dependencies = [
-#     "coordax==0.2.9",
-#     "jax==0.12.1",
-#     "numpy",
-#     "pandas",
-#     "xarray",
-# ]
-# ///
 # ---
 # jupyter:
 #   jupytext:
@@ -35,11 +25,11 @@
 # a `SelectedAxis`; station names and hourly times round-trip exactly; and the
 # bytes of the GLORYS and GEBCO coordinates as float64 ticks.
 #
-# coordax is in no pixi environment of the stack, so the script declares its own
-# (the header above) and runs with uv. Not a stage of the DVC pipeline; run it by
-# hand from the repository root:
+# coordax is in no environment of the GeoStack libraries, so it has its own pixi
+# environment here, `coordax`, which pins coordax 0.2.9 and JAX 0.12.1. Not a
+# stage of the DVC pipeline; run it by hand from the repository root:
 #
-#     uv run --script notebooks/background/carrier_arrays_coordax.py
+#     pixi run -e coordax coordax-check
 #
 # It writes `docs/images/background_carrier_arrays/coordax.json`, the file the
 # page's coordax claims are read from.
