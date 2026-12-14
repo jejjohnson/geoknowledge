@@ -1,6 +1,6 @@
 ---
 title: "Geo-Apps & Serving: the read/write web boundary"
-subtitle: "GeoStack · course 13 of 13 · 5 December 2026"
+subtitle: "GeoStack · course 13 of 16 · 5 December 2026"
 short_title: "13 · Geo-Apps & Serving"
 description: "The second Delivery course, for geo-engineers, applied ML engineers and scientific builders turning pipelines into tools. Cloud-native formats let the browser do most read-only exploration with no backend; this course teaches how far the browser goes, where exactly it breaks, and the thin, disciplined server for the rest: identity, private data, concurrent writes by people, and the loop that sends vetted truth back to databases, orchestration, scientific ML and GeoBench. It assumes Visualisation & Communication for how things should look. The running example is geoapps, on PlumeViewer's data."
 label: "course-geo-apps"

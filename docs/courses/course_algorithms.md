@@ -1,6 +1,6 @@
 ---
 title: "Algorithms for scientific computing: what a geophysical pipeline actually does between reading the data and writing the answer"
-subtitle: "GeoStack · course 8 of 13 · 5 December 2026"
+subtitle: "GeoStack · course 8 of 16 · 5 December 2026"
 short_title: "8 · Algorithms for scientific computing"
 description: "Each chapter starts from a physical problem, names the data structure it needs, and says whether the algorithm survives on an accelerator. Chapters are organised by the axes of geoscience data, the same coupling classes geotoolz uses for its operators: quantities, space, time, spectra and variables, their couplings, then continuous fields and volume. Multiscale is a theme across every axis: it is introduced in chapter 2, before any axis, returns as hierarchical and learned methods in chapter 18, and every chapter says how scale shows up in it. Chapters marked core make up a standard algorithms course with a geoscience tinge; the electives are specific to geoscience data, and the classic paradigms (divide and conquer, dynamic programming, greedy, randomised, iterative) are tags every chapter carries, the way linearity became a property in the operator lens. The running example is marine heatwaves in the Mediterranean: forty-two years of satellite SST, cloudy, gap-filled, thresholded and tracked. Each chapter is tagged with the stages it serves and ends with a build step on that data, so by the capstone the student has run the whole pipeline."
 label: "course-algorithms"

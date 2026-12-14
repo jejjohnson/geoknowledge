@@ -2,7 +2,7 @@
 title: "Computing for geoscience: sixteen courses, five applications"
 subtitle: "GeoStack · courses · 5 December 2026"
 short_title: "GeoStack courses"
-description: "Sixteen courses in four layers (three of them still outlines) (foundations, theory, computing, delivery), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels and the trivium, says who owns which topic, and gives reading orders."
+description: "Sixteen courses in four layers (foundations, theory, computing, delivery), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels and the trivium, says who owns which topic, and gives reading orders."
 label: "course-hub"
 date: "2026-12-05"
 keywords: ["courses", "curriculum", "GeoStack", "data levels", "capstones"]
@@ -13,11 +13,11 @@ numbering:
 
 +++ {"part": "abstract"}
 
-Thirteen courses, each with a {term}`running example` of its own from one of the GeoStack applications: methane from the Permian Basin (maths, operators, modelling, data structures, orchestration, geo-apps), the ocean surface over the Gulf Stream and the Mediterranean (geospatial, numerical methods, scientific ML, algorithms), land heat extremes in Spain (databases, visualisation and communication) and sensor fusion (engineering).
-Two are foundations ([Maths for Earth Scientists](#course-maths) and [geospatial foundations](#course-geospatial)); four are theory (operators, numerical methods, scientific ML and mathematical modelling); five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering); and two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
+Sixteen courses, each with a {term}`running example` of its own from one of the GeoStack applications: methane from the Permian Basin (maths, operators, modelling, data structures, orchestration, geo-apps, physical systems engineering, chemistry and biology), the ocean surface over the Gulf Stream and the Mediterranean (geospatial, physics, numerical methods, scientific ML, algorithms), land heat extremes in Spain (databases, visualisation and communication) and sensor fusion (engineering).
+Four are foundations: [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology). Five are theory: operators, numerical methods, mathematical modelling, scientific ML, and [physical systems engineering](#course-physical-engineering). Five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering). Two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
+The three science courses share one grid of modules by layers and one four-layer loop (law, limit, margin, build): physics owns the law and its reduction, physical systems engineering the margin and the build, and chemistry and biology the reaction term that physics leaves out of every transport equation.
 The first four computing courses map onto the ten steps of the [data-engineering lens](#lens-data-engineering); the orchestration course draws that map.
 The [capstone bank](#course-capstone-bank) gives every course a project in each of the GeoStack applications.
-Three courses were added on 14 December 2026 as outlines, one heading per chapter, with their cards still to write: [Physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology) in the foundations, and [Physical systems engineering](#course-physical-engineering) in the theory; the sections below this one describe the first thirteen.
 
 +++
 
@@ -32,11 +32,11 @@ Every course has the same shape: a running example, a contents strata, chapters 
 :class: gs-figure
 
 <div class="gs-co-set" aria-label="The sixteen courses in four layers, foundations first">
-<div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths</span></div><div class="gs-co-tiles">
+<div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths, the place and the physical world</span></div><div class="gs-co-tiles">
 <a class="gs-co-tile gs-co-dom" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
 <a class="gs-co-tile gs-co-clo" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
-<a class="gs-co-tile gs-co-sol" href="#course-physics"><span class="gs-co-tkind">course 14 · outline</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">which law holds exactly here, and which terms you may drop</span></a>
-<a class="gs-co-tile gs-co-tra" href="#course-chemistry-biology"><span class="gs-co-tkind">course 16 · outline</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">the reaction term: what reacts, how fast, and who does it</span></a>
+<a class="gs-co-tile gs-co-sol" href="#course-physics"><span class="gs-co-tkind">course 14</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">which law holds exactly here, and which terms you may drop</span></a>
+<a class="gs-co-tile gs-co-tra" href="#course-chemistry-biology"><span class="gs-co-tkind">course 16</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">the reaction term: what reacts, how fast, and who does it</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Theory</span><span class="gs-co-rowsub">the objects and methods</span></div><div class="gs-co-tiles">
@@ -44,7 +44,7 @@ Every course has the same shape: a running example, a contents strata, chapters 
 <a class="gs-co-tile gs-co-tra" href="#course-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
 <a class="gs-co-tile gs-co-int" href="#course-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
 <a class="gs-co-tile gs-co-lrn" href="#course-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
-<a class="gs-co-tile gs-co-dif" href="#course-physical-engineering"><span class="gs-co-tkind">course 15 · outline</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">from the reduced model to a design with margin, and the test of where it broke</span></a>
+<a class="gs-co-tile gs-co-dif" href="#course-physical-engineering"><span class="gs-co-tkind">course 15</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">from the reduced model to a design with margin, and the test of where it broke</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
@@ -72,11 +72,14 @@ The sixteen courses in their four layers, read top to bottom; each layer feeds t
 | Layer | Course | Owns | Hands on to |
 | --- | --- | --- | --- |
 | Foundations | [Maths for Earth Scientists](#course-maths) | algebra to PDEs, probability and inverse problems, each from a real problem | every course; the anchor methane example and the Permian Methane Budget capstone |
+| Foundations | [Physics for Earth scientists](#course-physics) | each law of physics a geoscientist uses and the dimensionless switch that reduces it: conservation, rotation and stratification, thermodynamics, radiation and spectroscopy, coupled budgets | physical systems engineering (every reduced model, with its validity limit), chemistry and biology (transport), operators (radiative transfer as a forward operator), numerical methods (shallow water and QG) |
+| Foundations | [Earth system chemistry and biology](#course-chemistry-biology) | the reaction term $R(C)$: equilibrium, kinetics, photochemistry, metabolism, populations, cycles and isotopes, up to the methane budget | operators and numerical methods (inversion, stiff solvers), modelling (box and NPZ models), scientific ML (closures for $R$) |
 | Foundations | [Geospatial foundations](#course-geospatial) | the concepts and their traps: ellipsoid and geoid, datums and frames, CRSs and axis order, projections for computing, georeferencing, sensor geometry, resampling, time, metadata conventions | data structures (storing CRSs and grids), algorithms (reprojection, spatial search), databases (spatial indexes and queries) |
 | Theory | [Operators](#course-operators) | what a forward model is made of; adjoints, solution operators, learned operators, inversion | numerical methods (how to apply them), algorithms (how fast), scientific ML (what to learn) |
 | Theory | [Numerical methods](#course-numerical-methods) | discretisation, time stepping, adaptive refinement, optimisation algorithms | algorithms (cost), orchestration (running them) |
 | Theory | [Mathematical modelling](#course-modelling) | the modelling cycle: question, hypothesis ladder, the six steps, twins and references, model choice | operators and numerical methods (what to build), scientific ML (how to fit it), GeoBench (how to score it) |
 | Theory | [Scientific ML](#course-scientific-ml) | representation, models, inference, physics in the loop, evaluation, decisions, ML methodology | orchestration (training, serving, evaluation runs), GeoBench |
+| Theory | [Physical systems engineering](#course-physical-engineering) | from a reduced model to a design with margin: requirements, lumped models, structures, thermal control, optics and detectors, control and estimation, error budgets, trades, calibration and verification | operators (the instrument as observation operator), scientific ML (error budgets as likelihoods), numerical methods (FEM and CFD as referee) |
 | Computing | Data structures, algorithms, databases, orchestration, engineering | held, computed, kept, run, and the code that does it | each other, by the boundaries tables on each page |
 | Delivery | [Visualisation and communication](#course-visualisation) | perception and colour, honest maps, uncertainty on display, figures rebuilt by the pipeline, static web reports | geo-apps and serving (encodings), reviewers and decision-makers |
 | Delivery | [Geo-apps and serving](#course-geo-apps) | the read/write web boundary: direct reads, browser compute, thin APIs, dynamic tiling, identity, signed URLs, licences, validation and concurrent writes, watchlists, the feedback loop | the geoapps platform; vetted labels back to databases, orchestration, scientific ML and GeoBench |
@@ -98,12 +101,12 @@ Each course teaches some of these transitions; the [data levels lens](#lens-data
 :label: tbl-course-hub-levels
 | Transition | What changes | Kind of operation | Carrier | Taught in |
 | --- | --- | --- | --- | --- |
-| L0 → L1, calibrate and geolocate | counts become radiances on located pixels | pointwise calibration; viewing geometry | swath | [geospatial foundations](#course-geospatial) (georeferencing, sensor geometry); data structures (carriers); orchestration (ingest) |
-| L1 → L2, retrieve | radiance becomes a geophysical quantity per pixel | inverse of a forward model, nonlinear, pixel by pixel | swath | operators (forward models, adjoints); maths (inverse problems); scientific ML (inference); algorithms (cost) |
+| L0 → L1, calibrate and geolocate | counts become radiances on located pixels | pointwise calibration; viewing geometry | swath | [physical systems engineering](#course-physical-engineering) (detectors, noise, calibration); [geospatial foundations](#course-geospatial) (georeferencing, sensor geometry); data structures (carriers); orchestration (ingest) |
+| L1 → L2, retrieve | radiance becomes a geophysical quantity per pixel | inverse of a forward model, nonlinear, pixel by pixel | swath | [physics](#course-physics) (Planck, radiative transfer, spectroscopy); operators (forward models, adjoints); maths (inverse problems); scientific ML (inference); algorithms (cost) |
 | L2 → L3, grid | scattered pixels become cells on a fixed grid | resampling and aggregation; change of support | swath → grid | [geospatial foundations](#course-geospatial) (resampling); algorithms (space); data structures (grids, trees) |
 | L3 → L4, map | gaps are filled into a complete field with an uncertainty | state estimation: OI, 4D-Var, learned mapping | grid | scientific ML; operators (covariance, solution operators); numerical methods (solvers) |
 | L4 → L4, forecast | the field is stepped past the data | solution operator or its emulator | grid | numerical methods (stepping); operators (learned operators); orchestration (cycles) |
-| L4 → L5, derive | fields become events, totals and statistics | detection, aggregation, point processes, extremes | grid → tables | algorithms (detection); databases (event tables); scientific ML (extremes, budgets); visualisation (showing them) |
+| L4 → L5, derive | fields become events, totals and statistics | detection, aggregation, point processes, extremes | grid → tables | [chemistry and biology](#course-chemistry-biology) (budgets, isotopes, inversion); algorithms (detection); databases (event tables); scientific ML (extremes, budgets); visualisation (showing them) |
 :::
 
 For the Permian: L1 EMIT radiances, L2 enhancement per pixel, L3 plume masks, L4 emission rates, L5 the persistence and the yearly total.
@@ -117,9 +120,9 @@ The lenses' [trivium](#lens-five-lenses-trivium) is a second way to group the sa
 :label: tbl-course-hub-trivium
 | Part | Question | Courses |
 | --- | --- | --- |
-| Grammar | What are the objects, and how are they written down? | Maths for Earth Scientists, [geospatial foundations](#course-geospatial), data structures, operators |
+| Grammar | What are the objects, and how are they written down? | Maths for Earth Scientists, [geospatial foundations](#course-geospatial), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), data structures, operators |
 | Logic | How do we reason with them: which model, which method, which inference? | mathematical modelling, numerical methods, algorithms, scientific ML |
-| Rhetoric | How does the result reach others and hold up there? | databases (served), orchestration (rerun), engineering (shipped), visualisation and communication (shown), geo-apps and serving (served and acted on) |
+| Rhetoric | How does the result reach others and hold up there? | [physical systems engineering](#course-physical-engineering) (built and verified), databases (served), orchestration (rerun), engineering (shipped), visualisation and communication (shown), geo-apps and serving (served and acted on) |
 :::
 
 (course-hub-capstones)=
@@ -181,6 +184,60 @@ In the order of the layers, foundations first: for each course, the question it 
 **Describing and checking.** How a file says where and when its values are, the global grids that tile the Earth, and how wrong a position may be. {span .gs-co-topics}`CF metadata, global grids, position error.`
 
 {span .gs-co-start}`Start here` [Chapter 4, coordinate reference systems in practice](#course-geospatial-ch4).
+::::
+
+(course-hub-physics)=
+### [14 · Physics for Earth scientists](#course-physics)
+
+::::{div}
+:class: gs-co-course gs-co-sol
+
+> Which law holds exactly here, and which terms am I allowed to drop?
+
+{span .gs-co-meta}`30 chapters · 22 core · 7 parts · foundations`
+
+**Laws and what they conserve.** The skeleton every later chapter hangs on: the question, units and Buckingham Π, symmetry and conservation, and the one template all transport obeys. {span .gs-co-topics}`Bronstein cube, Π groups, Noether, ∂ₜφ + ∇·J = s.`
+
+**Mechanics and fluids.** From Newton to continua; on the geo route, rotation and stratification reduce Navier–Stokes to shallow water and QG. {span .gs-co-topics}`Oscillators, elasticity, Reynolds and Mach, Rossby and geostrophy, N² and Richardson, QG, waves, closures.`
+
+**Thermodynamics and statistical mechanics.** Energy, entropy and moisture, and where the transport constants come from. {span .gs-co-topics}`Potential temperature, Clausius–Clapeyron, Boltzmann, kinetic theory, Langevin.`
+
+**Electromagnetism and radiation.** How the sea glows and what the air does to it. {span .gs-co-topics}`Maxwell, scattering regimes, Planck, radiative transfer, what each band sees.`
+
+**Quantum physics and matter.** The lines that fingerprint a gas, and the detector that sees them. {span .gs-co-topics}`Energy levels, line shapes, methane's SWIR band, band gaps.`
+
+**Relativity, gravity and the nucleus.** The edges, each kept for a geo payoff. {span .gs-co-topics}`GNSS clocks, the geoid and GRACE, decay and dating.`
+
+**Coupled systems.** Where the abstractions meet, and fail. {span .gs-co-topics}`Energy balance, air–sea coupling.`
+
+{span .gs-co-start}`Start here` [Chapter 3, the conservation template](#course-physics-ch3).
+::::
+
+(course-hub-chemistry-biology)=
+### [16 · Earth system chemistry and biology](#course-chemistry-biology)
+
+::::{div}
+:class: gs-co-course gs-co-tra
+
+> What reacts, how fast, and who is doing it?
+
+{span .gs-co-meta}`27 chapters · 22 core · 7 parts · foundations`
+
+**What's new beyond physics.** The question, the emergence ladder, and why molecules have shapes. {span .gs-co-topics}`The budget as specification, new state variables, Born–Oppenheimer.`
+
+**Equilibrium.** Where reactions want to go. {span .gs-co-topics}`Free energy, Henry's law and gas exchange, the carbonate system, the redox ladder.`
+
+**Kinetics.** How fast they get there, and the reaction term put back into transport. {span .gs-co-topics}`Mass action, Arrhenius, QSSA and stiffness, reaction networks, the Damköhler number.`
+
+**Atmospheric chemistry.** Sunlight makes OH, and OH sets methane's lifetime. {span .gs-co-topics}`Photolysis, the methane–OH feedback, aerosols.`
+
+**Life as chemistry.** The microbes that make and eat methane. {span .gs-co-topics}`Metabolism as redox, methanogens and methanotrophs, Q₁₀, Michaelis–Menten, switches, evolution.`
+
+**Populations and ecosystems.** Blooms, crashes and the heatwave's plankton. {span .gs-co-topics}`Bifurcations, NPZ, thermal tolerance, small numbers.`
+
+**Cycles and fingerprints.** The budget from both ends. {span .gs-co-topics}`Box models, isotopes and Keeling plots, top-down inversion.`
+
+{span .gs-co-start}`Start here` [Chapter 11, the reaction term](#course-chemistry-biology-ch11).
 ::::
 
 (course-hub-operators)=
@@ -279,6 +336,33 @@ In the order of the layers, foundations first: for each course, the question it 
 **Evaluate and decide.** Scores against baselines, and turning a posterior into an action. {span .gs-co-topics}`Scores, value of information.`
 
 {span .gs-co-start}`Start here` Chapter 16, validation without leakage, if you already train models.
+::::
+
+(course-hub-physical-engineering)=
+### [15 · Physical systems engineering](#course-physical-engineering)
+
+::::{div}
+:class: gs-co-course gs-co-dif
+
+> Given the physics, how do I build something that works, with margin, and prove it?
+
+{span .gs-co-meta}`28 chapters · 21 core · 7 parts · theory`
+
+**From law to design.** Requirements first, then the two unifiers: scaling and the lumped ODE every discipline shares. {span .gs-co-topics}`Flow-down, Π groups, one ODE in four disciplines, transfer functions.`
+
+**Structures and mechanisms.** Hold its shape through launch and orbit. {span .gs-co-topics}`Beams and buckling, modes and Miles' equation, fatigue and factors of safety.`
+
+**Thermal and fluid systems.** Keep the detector cold, and aim the same tools at the atmosphere. {span .gs-co-topics}`Heat and mass transfer, radiators, cryocoolers, eddy covariance, the reactor view.`
+
+**Optics, detectors and signals.** Photons in, electrons out, bits down. {span .gs-co-topics}`Circuits and power, imaging optics, spectrometers, the SNR equation, digitisation, link budgets.`
+
+**Materials.** Stiffness, expansion and the band gap. {span .gs-co-topics}`Ashby charts, detector semiconductors.`
+
+**Control and estimation.** Hold the aim, and know where you are. {span .gs-co-topics}`PID and margins, pointing and jitter, the Kalman filter.`
+
+**Margins, trades and verification.** Sums shown, operating point chosen, truth checked. {span .gs-co-topics}`Error budgets, Pareto fronts, calibration, reliability, V&V.`
+
+{span .gs-co-start}`Start here` [Chapter 2, one ODE, four disciplines](#course-physical-engineering-ch2).
 ::::
 
 (course-hub-data-structures)=
@@ -474,6 +558,9 @@ One page shape
 One code style
 : The maths lives in the {term}`sketches <sketch>`, folded under each chapter: a sentence defining every symbol, a shapes header, then above each line its Unicode equation with units in brackets and its shape. Nothing is claimed to run.
 
+One loop for the three science courses
+: Physics, chemistry and biology, and physical systems engineering share a grid of modules (mechanics, flow, thermodynamics, radiation, quantum, control, coupled) by four layers (law, limit, margin, build), drawn on the [physics page](#course-physics-loop), and one maths spine that links each layer to the Maths for Earth Scientists modules it needs. Each of their chapters names its cell in the grid.
+
 Core and elective
 : The {term}`core chapters <core chapter>` of each course make up a standard course in that subject with a geoscience tinge; {term}`elective chapters <elective chapter>` serve geoscience data, modelling or platforms.
 
@@ -522,6 +609,12 @@ Modeller
 Scientific ML in practice
 : Maths Modules 8 and 15, then scientific ML Parts III, IV and VI, with the operators course's Part III for what is learned; then orchestration Part VI.
 
+Physical scientist
+: Maths Modules 6, 10, 13 and 14 alongside physics Parts I and II, then physics Parts III and IV; then chemistry and biology Parts III and IV, and modelling chapters 2 and 3.
+
+Instrument and retrieval scientist
+: Physics chapters 18–20 and 23; physical systems engineering Parts IV and VII; then operators chapters 3 and 14, and modelling chapter 5.
+
 Analyst and tool builder
 : Visualisation and communication Parts I and II, then geo-apps and serving; scientific ML chapter 18 for what uncertainty means before drawing it.
 
@@ -530,6 +623,9 @@ Analyst and tool builder
 
 - [Maths for Earth Scientists](#course-maths): the mathematics every course assumes, and the source of the anchor methane example and of the Permian Methane Budget.
 - [Geospatial foundations](#course-geospatial): where and when, exactly; every computing course leans on it.
+- [Physics for Earth scientists](#course-physics): the laws and the switches that reduce them; home of the four-layer loop and the maths spine the science courses share.
+- [Earth system chemistry and biology](#course-chemistry-biology): the reaction term, from free energy to the methane budget.
+- [Physical systems engineering](#course-physical-engineering): from a reduced model to an instrument with margin, verified.
 - [Operators](#course-operators): the objects every forward model, learned model and inversion is built from. Numerical methods applies them, algorithms costs them, scientific ML learns and fits them, orchestration runs them.
 - [Numerical methods](#course-numerical-methods): discretisation, stepping, solving and classical inverse problems, with probabilistic-numerics counterparts; the course form of the [numerical methods lens](#lens-numerical-methods).
 - [Mathematical modelling](#course-modelling): the course form of the [mathematical modelling lens](#lens-mathematical-modelling) and its [modelling cycle](#bg-modeling-cycle): which model, which loop, which referee.
@@ -542,6 +638,7 @@ Analyst and tool builder
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Computing for geoscience: thirteen courses, five applications", the course overview of 5 December 2026, converted on 7 December 2026.
+The three science courses (physics, physical systems engineering, chemistry and biology) were added on 14 December 2026, with their cards, a row of the layer table each, and places in the levels, trivium, shared-shape and reading-order sections.
 Kept: the whole set as a figure and a table, the data-level transitions, the trivium, the capstones, every course card, what the courses share, who owns what, and the reading orders.
 Changed in conversion: the course cards are in course order rather than the artifact's; the "Status" column of the layer table, which said "course" on every row, is dropped; the processing-levels section embeds the data levels lens's figure in place of a one-line ladder; and the "Docs and notes" list keeps only the pages that are on this site.
 Left as artifacts, so not listed: the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
