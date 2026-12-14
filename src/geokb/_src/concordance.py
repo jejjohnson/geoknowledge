@@ -125,7 +125,15 @@ def concordance_index(
     in_sentences = clause_sentences(knowledge_base)
     lines: dict[str, list[tuple[str, str, str]]] = {}
     for entry in sorted(knowledge_base.values(), key=lambda e: e["id"]):
+        read = (
+            {c for p in accepted_parses(entry) for c in _clause_ids(walk(p))}
+            if entry["part"] == "sentence"
+            else set()
+        )
         for name, role in [*uses(entry), *_extra_uses(entry)]:
+            # a clause only a rejected reading uses is a misreading, not a use
+            if role == "clause" and name not in read:
+                continue
             if entry["part"] == "clause" and in_sentences.get(entry["id"]):
                 found = [(s, entry["id"], role) for s in in_sentences[entry["id"]]]
             else:

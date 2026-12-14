@@ -141,3 +141,21 @@ def test_rejected_readings_are_left_out():
     }
     assert concordance.concordance(kb, "x") == [("d", "", "input")]
     assert concordance.collocations(kb, "x") == {}
+    # the sentence uses c, and only a rejected reading uses d
+    assert concordance.concordance(kb, "c") == [("s", "", "clause")]
+    assert concordance.concordance(kb, "d") == []
+
+
+def test_a_rejected_reading_is_not_a_use(knowledge_base, index):
+    rejected = [
+        (sentence["id"], name)
+        for sentence in entries.by_part(knowledge_base, "sentence")
+        for parse in sentence["parses"]
+        if parse.get("status") == "rejected"
+        for name in entries.flatten(parse)
+    ]
+    assert rejected
+    readers = concordance.clause_sentences(knowledge_base)
+    for sentence, (name, _) in rejected:
+        if sentence not in readers.get(name, []):
+            assert (sentence, "", "clause") not in index.get(name, [])
