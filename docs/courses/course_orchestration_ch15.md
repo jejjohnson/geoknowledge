@@ -123,10 +123,12 @@ The directory is named by the attempt, not by the content: a retry of the same c
 ```python
 # each attempt in its own directory, never written once published; the pointer is
 # the one thing replaced
-version = path.parent / f"{path.name}.v-{uuid.uuid4().hex}"
+attempt = uuid.uuid4().hex
+version = path.parent / f"{path.name}.v-{attempt}"
 write_chunks(version, chunks)
 pointer = path.parent / f"{path.name}.current"
-pointer_temporary = pointer.with_name(pointer.name + ".tmp-7f3a")
+# the attempt's own temporary name, so two attempts never write one file
+pointer_temporary = pointer.with_name(f"{pointer.name}.tmp-{attempt}")
 pointer_temporary.write_text(version.name)
 os.replace(pointer_temporary, pointer)  # a file over a file: always one rename
 ```
