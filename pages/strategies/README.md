@@ -61,12 +61,14 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`bootstrap_interval`](bootstrap_interval.md) | algorithm | A name for a loop: draw a new sample from the sample, fit it, and repeat; the spread of the fits is the error. |
 | [`cloud_shaped_holdout`](cloud_shaped_holdout.md) | algorithm | Hide observed values in the shapes real gaps take (the cloud mask of another day laid over a clear one), fill them again, and take the misfit there as the error of the gaps. |
 | [`cohens_kappa`](cohens_kappa.md) | primitive | How far two raters agree beyond what they would by chance, given how often each uses each label, with an interval from resampling the scenes. |
+| [`critical_success_index`](critical_success_index.md) | primitive | The share of the events either the forecast or the observation has that both have: hits over hits, misses and false alarms, leaving out the cases where neither has one. |
 | [`cubic_spline_interpolation`](cubic_spline_interpolation.md) | algorithm | Draw a smooth curve through known values with a cubic piece between each pair, joined so that slope and curvature have no jumps. |
 | [`empirical_null_quantile`](empirical_null_quantile.md) | primitive | The value a statistic exceeds with probability α when there is no signal, from simulated draws without one. |
 | [`empirical_quantile`](empirical_quantile.md) | primitive | The value that a fraction q of a sample lies below. |
 | [`empirical_variogram`](empirical_variogram.md) | algorithm | Measure how unlike two values of a field are as a function of how far apart they were taken. |
 | [`ensemble_covariance`](ensemble_covariance.md) | primitive | Error covariance of an analysis, from the spread of an ensemble of analyses. |
 | [`eof_reconstruction`](eof_reconstruction.md) | algorithm | Fill the gaps of a stack of images with a few patterns in space and time: start the gaps at the mean, take the leading patterns of the whole stack, put back what they give in the gaps, and repeat until the gaps stop changing; the number of patterns is the one that best predicts values held out. |
+| [`equitable_threat_score`](equitable_threat_score.md) | primitive | The critical success index with the hits a random forecast of the same frequency would make taken away, so that flagging more cells is not rewarded for itself. |
 | [`exponential_smoothing`](exponential_smoothing.md) | primitive | Follow a series with an average that gives each older value a fixed fraction less weight. |
 | [`gaussian_total_correlation`](gaussian_total_correlation.md) | primitive | Fit one multivariate Gaussian and read the total correlation off its covariance: half the log of the product of the variances over the determinant. |
 | [`grid_convergence_test`](grid_convergence_test.md) | algorithm | Measure the order of a numerical scheme by running it on finer and finer grids against a known answer, and reading the slope of the error. |
@@ -93,6 +95,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`persistence_weighted_mean`](persistence_weighted_mean.md) | primitive | Multiply the mean of the rates seen by the share of overpasses that saw the source: how often it is on, times how strongly. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`random_holdout`](random_holdout.md) | algorithm | Hide observed values picked at random, fill them again, and take the misfit there as the error of the gaps. |
+| [`rank_histogram`](rank_histogram.md) | primitive | How often the observation falls at each rank among the sorted members: flat for an ensemble drawn from the same distribution as the truth, U-shaped for one too narrow, humped for one too wide. |
 | [`rbig_total_correlation`](rbig_total_correlation.md) | algorithm | Measure how much a set of variables share (their total correlation) by turning them into independent Gaussian ones in many small steps, each a Gaussianization of every variable alone followed by a rotation, and adding up what each step removed. |
 | [`residual_block_bootstrap`](residual_block_bootstrap.md) | algorithm | A name for a loop around a fit: take the misfits of the fit, draw them again in runs of neighbours, add them back to the fitted values, and fit again; the spread of the fits is the error of the weights. |
 | [`running_statistics`](running_statistics.md) | primitive | Update a mean and a variance one value at a time, keeping three numbers and never the data. |
@@ -116,6 +119,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`flag_predicate`](flag_predicate.md) | primitive | Keep the elements whose quality flag passes. |
 | [`index_range_scan`](index_range_scan.md) | algorithm | Fetch the rows whose key lies in a range by walking an ordered index, without reading the rest of the table. |
 | [`minimum_run_length`](minimum_run_length.md) | primitive | Keep the marked steps of a sequence that sit in a run of at least L marked steps in a row. |
+| [`mixed_layer_depth_density_threshold`](mixed_layer_depth_density_threshold.md) | primitive | The depth of the mixed layer as the first depth below 10 m where density exceeds its value at 10 m by 0.03 kg m⁻³, read linearly between the levels. |
+| [`mixed_layer_depth_temperature_threshold`](mixed_layer_depth_temperature_threshold.md) | primitive | The depth of the mixed layer as the first depth below 10 m where temperature falls 0.2 K below its value at 10 m, for profiles with no salinity. |
 | [`morphological_opening`](morphological_opening.md) | algorithm | Remove from a mask every piece too small to hold a given shape, by eroding it and then dilating what is left. |
 | [`nearest_observations`](nearest_observations.md) | primitive | The m points of a set that lie closest to a given location. |
 | [`pruned_scan`](pruned_scan.md) | algorithm | A name for two steps on a table kept in pieces with no index: skip every piece whose stored smallest and largest key lie outside the range, then test each row of the pieces that are left. |
@@ -214,6 +219,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
 | [`bit_packed_mask`](bit_packed_mask.md) | primitive | Store a yes-or-no mask as one bit per cell, eight cells to a byte. |
 | [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md) | algorithm | Geostrophy that holds across the equator: the f-plane form away from it, a form with the second derivative of height and the latitudinal change of f at it, blended with a weight that falls off over about two degrees. |
+| [`buoyancy_frequency_squared`](buoyancy_frequency_squared.md) | primitive | How strongly a column resists being stirred vertically, at every level: gravity times how fast density grows with depth, over a reference density. |
 | [`colour_mapping`](colour_mapping.md) | primitive | Turn each value of a field into a colour through a scale: limits, a normalisation, and a ramp of colours. |
 | [`continuous_ranked_probability_score`](continuous_ranked_probability_score.md) | primitive | Score a probabilistic forecast against what happened with one number that rewards being both sharp and right, in the units of the variable. |
 | [`convolution`](convolution.md) | primitive | Replace each value by a weighted sum of its neighbourhood, with the same weights everywhere. |
@@ -227,6 +233,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`fast_fourier_transform`](fast_fourier_transform.md) | algorithm | Write evenly spaced samples as a sum of waves, and get the amplitude and phase of each. |
 | [`fft_convolution`](fft_convolution.md) | algorithm | Convolve by going to Fourier space: transform the field and the kernel, multiply them wave by wave, and transform back. |
 | [`finite_difference_derivative`](finite_difference_derivative.md) | primitive | Estimate a derivative on a grid from the difference between neighbouring values. |
+| [`finite_time_lyapunov_exponent`](finite_time_lyapunov_exponent.md) | algorithm | How fast two parcels released side by side at each point separate over a fixed time: the logarithm of the largest stretching of the flow map, over the time. |
 | [`flux_divergence`](flux_divergence.md) | algorithm | Change each cell by what crosses its faces, using one flux per face for the two cells that share it. |
 | [`footprint_emulator`](footprint_emulator.md) | model | Predict each observation's row of the Jacobian from the meteorology and where the observation is, with a network trained on rows that the transport model computed. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
@@ -256,6 +263,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`sparse_matvec`](sparse_matvec.md) | primitive | Multiply a mostly-zero matrix by a vector, touching only the entries that are stored. |
 | [`spectral_derivative`](spectral_derivative.md) | algorithm | Differentiate a periodic field by multiplying each of its waves by its wavenumber. |
 | [`split_into_patches`](split_into_patches.md) | primitive | Cut a large array into pieces that fit in memory, each with a margin of its neighbours' cells. |
+| [`spread_skill_ratio`](spread_skill_ratio.md) | primitive | The spread of an ensemble over the error of its mean, both as root mean squares over many cases, corrected for the size of the ensemble so that a reliable one scores 1. |
+| [`structural_similarity_index`](structural_similarity_index.md) | primitive | How alike two maps are in local mean, local contrast and local pattern, compared in a sliding window and averaged over the map, one number per map from −1 to 1. |
 | [`terrain_parallax_correction`](terrain_parallax_correction.md) | algorithm | Move each pixel of a slant view to where its ground point really is, using the height of the terrain or of the cloud it shows. |
 | [`time_scale_conversion`](time_scale_conversion.md) | primitive | Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time) by adding the leap seconds in force at that date. |
 | [`unrolled_differentiation`](unrolled_differentiation.md) | algorithm | Differentiate the result of an iterative solver with respect to its parameters by carrying the gradient back through every one of its K iterations. |

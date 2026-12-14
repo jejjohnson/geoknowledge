@@ -1,0 +1,37 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): a pointwise score prefers a smooth map, so the pattern is scored on its own.
+id: sst_patterns_of_a_reconstruction
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each day of a year, say how alike in pattern our learned SST reconstruction and the
+  satellite map are, fronts and eddies included, and not only how close they are cell by
+  cell.
+
+question:
+  kind: point_value
+  requirement: pattern_similarity
+  needs: [local_contrast]
+
+given:
+  sst_map_pairs: {}
+
+residue: [pointwise_error, cloudy_cells, units_of_the_difference]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: structural_similarity
+    status: accepted
+    connective: then
+    clauses:
+      - compare_sst_patterns
+
+alternatives:
+  - Compare the power spectra of the two maps, to see which scales the reconstruction keeps.
+  - Compare the gradients of the two maps, where fronts are.

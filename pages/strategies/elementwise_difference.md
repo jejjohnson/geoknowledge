@@ -46,6 +46,8 @@ d_i = a_i − b_i
 - `map_flood_extent`, clause `difference_backscatter`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: admitted. It is in the plan selection chose.
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives difference_per_element).
+- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives difference_per_element).
+- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives difference_per_element).
 
 ## In GeoStack
 

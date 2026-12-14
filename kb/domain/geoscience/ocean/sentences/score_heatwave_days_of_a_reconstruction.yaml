@@ -1,0 +1,42 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): a learned reconstruction is scored on the events it is used for, not only pointwise.
+id: score_heatwave_days_of_a_reconstruction
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Score how well our learned SST reconstruction of the North-West Atlantic finds the marine
+  heatwave days the satellite saw over ten years, as one number, fairly however many days it
+  flags.
+
+question:
+  kind: point_value
+  requirement: event_detection_skill
+  needs: [heatwave_frequency]
+
+declares:
+  # Heatwave days are a tenth of the days by construction (a 90th percentile), so a
+  # reconstruction that flags many days hits many by luck.
+  chance_agreement_negligible: false
+
+given:
+  heatwave_day_pairs: {}
+
+residue: [where_the_misses_fall, heatwave_intensity, cloudy_days]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: threat_score_beyond_chance
+    status: accepted
+    connective: then
+    clauses:
+      - score_heatwave_detection
+
+alternatives:
+  - Match heatwaves as events, by their start, duration and area, and score the events, not the days.
+  - Score each cell's days separately and map where the reconstruction misses heatwaves.

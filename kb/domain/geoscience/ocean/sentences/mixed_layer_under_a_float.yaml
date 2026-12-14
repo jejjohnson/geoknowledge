@@ -1,0 +1,40 @@
+# From the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026,
+# §6): the mixed layer depth is one of the derived quantities a learned column is checked by.
+id: mixed_layer_under_a_float
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From an Argo float's temperature and salinity at its 60 levels, find how deep the mixed
+  layer goes under it.
+
+question:
+  kind: point_value
+  requirement: depth_of_mixed_layer
+  needs: [level_depths]
+
+declares:
+  salinity_measured: true
+
+given:
+  argo_column: {}
+  argo_level_depths: {}
+
+residue: [barrier_layer_thickness]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: density_threshold
+    status: accepted
+    connective: then
+    clauses:
+      - find_mixed_layer_depth
+
+alternatives:
+  - Use the depth of the strongest density gradient instead of a threshold.
+  - Use temperature alone, and say the depth is too deep wherever there is a barrier layer.

@@ -60,6 +60,7 @@ Settings: `budget` = `200`.
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives most_informative_within_budget).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives most_informative_within_budget).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives most_informative_within_budget).
+- `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives most_informative_within_budget).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives most_informative_within_budget).
 
 ## In GeoStack

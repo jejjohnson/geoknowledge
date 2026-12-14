@@ -53,3 +53,4 @@
 - {id: integer_keys, layer: core, part: property, type: boolean, summary: "the keys are integers of a fixed number of digits, so they can be sorted digit by digit"}
 - {id: sorted_input, layer: core, part: property, type: boolean, summary: "the record searched is already in order of the key"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}
+- {id: salinity_measured, layer: core, part: property, type: boolean, summary: "the profile has salinity at every level as well as temperature, so its density can be computed"}

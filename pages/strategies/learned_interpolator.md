@@ -74,6 +74,9 @@ mean, variance = model(obs_values, obs_locations, grid_locations)
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+- `regression_to_the_mean`: A model fitted by its average squared error gives little weight to rare extremes, so it predicts them closer to the mean than they were.
+- `training_variability`: Training the same network twice from different random seeds gives different models, so a change of setting is an improvement only when its gain exceeds that spread.
+- `coupled_hyperparameters`: Some settings of training act together, as the batch size and the learning rate do, so tuning one while the other is held fixed misjudges both.
 
 ## Sources
 

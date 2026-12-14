@@ -1,0 +1,93 @@
+# rank_histogram
+
+Also called: Talagrand diagram, verification rank histogram.
+
+Lives: in memory.
+
+Verb: `estimate_statistics`, a kind of `estimation`.
+Rung: primitive.
+Layer: general.
+
+How often the observation falls at each rank among the sorted members: flat for an ensemble drawn from the same distribution as the truth, U-shaped for one too narrow, humped for one too wide.
+
+## What the name hides
+
+That a flat histogram is necessary and not sufficient: an ensemble that is too wide in half the cases and too narrow in the other half can be flat.
+That neighbouring cells are not independent cases, so the counts look more certain than they are.
+That errors in the observation widen it into a U.
+
+## In maths
+
+```text
+h_r = #{cases where exactly r members lie below y},  r = 0, …, E
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `members` | ({element}, member) | `{value}` |
+| input | `observed` | ({element}) | `{value}` |
+| output | `counts` | (rank) | `1` |
+
+## What it can answer
+
+| Question | Requirement | Needs the sentence to declare |
+| --- | --- | --- |
+| `distribution` | `rank_of_truth_uniform` | none |
+
+## Costs
+
+| Criterion | Declared | Basis |
+| --- | --- | --- |
+| time | `n*k` | illustrative |
+| memory | `n*k` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives rank_of_truth_uniform).
+- `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (asked for invertible_covariance; it gives rank_of_truth_uniform).
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives rank_of_truth_uniform).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives rank_of_truth_uniform).
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives rank_of_truth_uniform).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives rank_of_truth_uniform).
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives rank_of_truth_uniform).
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives rank_of_truth_uniform).
+- `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives rank_of_truth_uniform).
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives rank_of_truth_uniform).
+- `ranks_of_an_ssh_ensemble`, clause `rank_ssh_analysis_among_members`: admitted. It is in the plan selection chose.
+- `score_heatwave_days_of_a_reconstruction`, clause `score_heatwave_detection`: wrong answer (asked for event_detection_skill; it gives rank_of_truth_uniform).
+- `shared_information_at_a_mooring`, clause `estimate_shared_information`: wrong answer (asked for shared_information; it gives rank_of_truth_uniform).
+- `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives rank_of_truth_uniform).
+- `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives rank_of_truth_uniform).
+- `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives rank_of_truth_uniform).
+
+## In GeoStack
+
+**jejjohnson/filterax** (GeoML), read.
+- [`rank_histogram`](https://github.com/jejjohnson/filterax/blob/306fc9279ef9a5e99de9ad739611e611b8d8b3cd/src/filterax/_diagnostics.py#L241) in `src/filterax/_diagnostics.py`
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`rank_histogram`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/metrics/_src/probabilistic.py#L114) in `packages/xrtoolz-ops/src/xrops/metrics/_src/probabilistic.py`
+
+How the code differs from this entry:
+An observation equal to members is shared over the ranks around them, so the counts are floats.
+
+## Other notations
+
+```tex
+h_r = \vert \{ n : \#\{ e : x^{(e)}_n < y_n \} = r \} \vert
+```
+
+```numpy
+counts = np.bincount((members < observed[:, None]).sum(1), minlength=k + 1)
+```
+
+## Principles it rests on
+
+- `under_dispersion`: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
+
+## Sources
+
+- Hamill (2001), Mon. Weather Rev. 129, 550–560

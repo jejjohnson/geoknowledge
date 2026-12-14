@@ -81,6 +81,8 @@ next_state = fno(state)
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+- `train_inference_shift`: A model trained on one product and run on another sees inputs from a different distribution, so the skill measured on the first does not carry over to the second.
+- `regression_to_the_mean`: A model fitted by its average squared error gives little weight to rare extremes, so it predicts them closer to the mean than they were.
 
 ## Sources
 

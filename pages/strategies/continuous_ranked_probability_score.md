@@ -54,6 +54,8 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives proper_score).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives proper_score).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: admitted. It is in the plan selection chose.
+- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives proper_score).
+- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives proper_score).
 
 ## In GeoStack
 

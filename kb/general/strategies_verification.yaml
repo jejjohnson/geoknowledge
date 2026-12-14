@@ -1,0 +1,198 @@
+# General layer: scores that verify a field or an ensemble against what was observed,
+# read from the deep-learning best practices for oceanography (Alvera-Azcárate et al.
+# 2026, §6), and implemented in geotoolz (xrops.metrics) and filterax.
+
+# --- detection of events ---
+- id: critical_success_index
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [CSI, threat score]
+  summary: >-
+    The share of the events either the forecast or the observation has that both have:
+    hits over hits, misses and false alarms, leaving out the cases where neither has one.
+  hides: >-
+    Chance: a forecast that flags many cells hits many events by luck, and the score
+    rewards it, so it is a fair score only when the events are rare. That it ignores where
+    a miss falls: an event forecast one cell away counts as a miss and a false alarm.
+  math: "CSI = a / (a + b + c),  a hits, b false alarms, c misses"
+  contract:
+    inputs:
+      forecast: {dims: ["{sample}"], units: "1"}
+      observed: {dims: ["{sample}"], units: "1"}
+    outputs:
+      score: {dims: [], units: "1"}
+  satisfies:
+    - question: point_value
+      requirement: event_detection_skill
+      preconditions: {chance_agreement_negligible: true}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [sum]}
+  requires: [chance_agreement, double_penalty]
+  notations:
+    tex:
+      - '\op{CSI} = \frac{a}{a + b + c}'
+    numpy: "score = (forecast & observed).sum() / (forecast | observed).sum()"
+  sources:
+    - "Schaefer (1990), Weather and Forecasting 5, 570–575"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+
+- id: equitable_threat_score
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [ETS, Gilbert skill score]
+  summary: >-
+    The critical success index with the hits a random forecast of the same frequency
+    would make taken away, so that flagging more cells is not rewarded for itself.
+  hides: >-
+    That the chance it removes assumes forecast and observation independent at each case,
+    which neighbouring cells of one field are not. That it still counts an event one cell
+    away as a miss and a false alarm. That it is undefined when no event is forecast or
+    observed.
+  math: "ETS = (a − a_r) / (a + b + c − a_r),  a_r = (a + b)(a + c) / n"
+  contract:
+    inputs:
+      forecast: {dims: ["{sample}"], units: "1"}
+      observed: {dims: ["{sample}"], units: "1"}
+    outputs:
+      score: {dims: [], units: "1"}
+  satisfies:
+    - {question: point_value, requirement: event_detection_skill}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [sum]}
+  requires: [chance_agreement, double_penalty]
+  notations:
+    tex:
+      - '\op{ETS} = \frac{a - a_r}{a + b + c - a_r}'
+      - 'a_r = \frac{(a + b)(a + c)}{n}'
+    numpy: "a_r = forecast.sum() * observed.sum() / forecast.size; score = ((forecast & observed).sum() - a_r) / ((forecast | observed).sum() - a_r)"
+  sources:
+    - "Gilbert (1884), American Meteorological Journal 1, 166–172"
+
+# --- patterns ---
+- id: structural_similarity_index
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  scales: [in_memory]
+  aliases: [SSIM]
+  summary: >-
+    How alike two maps are in local mean, local contrast and local pattern, compared in a
+    sliding window and averaged over the map, one number per map from −1 to 1.
+  hides: >-
+    The window, which sets the scale the patterns are compared at, and the constants that
+    keep it finite in flat regions, which depend on the range of the data. That it was
+    built for images seen by an eye, not for a physical field: it has no units, weighs
+    every window alike, and needs the gaps filled or masked first.
+  math: "SSIM(x, y) = (2 μ_x μ_y + c₁)(2 σ_xy + c₂) / ((μ_x² + μ_y² + c₁)(σ_x² + σ_y² + c₂))"
+  contract:
+    inputs:
+      predicted: {dims: [time, cell], units: "{value}"}
+      observed: {dims: [time, cell], units: "{value}"}
+    outputs:
+      score: {dims: [time], units: "1"}
+  settings:
+    window: 7
+  satisfies:
+    - {question: point_value, requirement: pattern_similarity}
+  costs:
+    time: {expr: "T*n*w**2", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [time]}
+  requires: [double_penalty]
+  notations:
+    tex:
+      - '\op{SSIM}(x, y) = \frac{(2 \mu_x \mu_y + c_1)(2 \sigma_{xy} + c_2)}{(\mu_x^2 + \mu_y^2 + c_1)(\sigma_x^2 + \sigma_y^2 + c_2)}'
+    numpy: "score = np.array([skimage.metrics.structural_similarity(p, o, win_size=7, data_range=np.ptp(o)) for p, o in zip(predicted, observed)])"
+  sources:
+    - "Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+
+# --- ensembles ---
+- id: spread_skill_ratio
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  scales: [in_memory]
+  aliases: [spread–error ratio, dispersion ratio]
+  summary: >-
+    The spread of an ensemble over the error of its mean, both as root mean squares over
+    many cases, corrected for the size of the ensemble so that a reliable one scores 1.
+  hides: >-
+    That it is an average: an ensemble too wide in calm water and too narrow at the fronts
+    can score 1. That the reference has errors of its own, which add to the error and make
+    an honest ensemble look under-dispersed unless they are added to the spread.
+  math: "SSR = √((E + 1)/E) · √(mean σ²_ens) / √(mean (x̄ − y)²)"
+  contract:
+    inputs:
+      members: {dims: ["{element}", member], units: "{value}"}
+      observed: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      ratio: {dims: [], units: "1"}
+  satisfies:
+    - {question: point_value, requirement: spread_matches_error}
+  costs:
+    time: {expr: "n*k", basis: illustrative}
+    memory: {expr: "n*k", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{element}"]}
+  requires: [under_dispersion]
+  notations:
+    tex:
+      - '\op{SSR} = \sqrt{\frac{E + 1}{E}} \frac{\sqrt{\overline{\sigma^2_\text{ens}}}}{\sqrt{\overline{(\bar{x} - y)^2}}}'
+    numpy: "ratio = np.sqrt((k + 1) / k) * np.sqrt(members.var(1, ddof=1).mean()) / np.sqrt(((members.mean(1) - observed) ** 2).mean())"
+  sources:
+    - "Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+
+- id: rank_histogram
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [Talagrand diagram, verification rank histogram]
+  summary: >-
+    How often the observation falls at each rank among the sorted members: flat for an
+    ensemble drawn from the same distribution as the truth, U-shaped for one too narrow,
+    humped for one too wide.
+  hides: >-
+    That a flat histogram is necessary and not sufficient: an ensemble that is too wide in
+    half the cases and too narrow in the other half can be flat. That neighbouring cells
+    are not independent cases, so the counts look more certain than they are. That errors
+    in the observation widen it into a U.
+  math: "h_r = #{cases where exactly r members lie below y},  r = 0, …, E"
+  contract:
+    inputs:
+      members: {dims: ["{element}", member], units: "{value}"}
+      observed: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      counts: {dims: [rank], units: "1"}
+  satisfies:
+    - {question: distribution, requirement: rank_of_truth_uniform}
+  costs:
+    time: {expr: "n*k", basis: illustrative}
+    memory: {expr: "n*k", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
+  requires: [under_dispersion]
+  notations:
+    tex:
+      - 'h_r = \vert \{ n : \#\{ e : x^{(e)}_n < y_n \} = r \} \vert'
+    numpy: "counts = np.bincount((members < observed[:, None]).sum(1), minlength=k + 1)"
+  sources:
+    - "Hamill (2001), Mon. Weather Rev. 129, 550–560"

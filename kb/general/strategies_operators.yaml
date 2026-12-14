@@ -681,7 +681,7 @@
     memory: {expr: "20*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
-  requires: [sampling_adequacy]
+  requires: [sampling_adequacy, train_inference_shift, regression_to_the_mean]
   notations:
     tex:
       - 'v_{l+1}(\vect{s}) = \sigma ( \mat{W} v_l(\vect{s}) + \mathcal{F}^{-1} ( \mat{R}_l \cdot \mathcal{F} v_l ) (\vect{s}) )'
