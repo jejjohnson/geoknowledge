@@ -920,7 +920,7 @@ Law (layer 1)
 : free energy per electron for each acceptor, from chapter 3: $\Delta G = -nF\Delta E$ with $n$ electrons, Faraday's constant $F$ and redox potential difference $\Delta E$
 
 Limit (layer 2)
-: acceptors are used in order of $\Delta G$ when each is plentiful; methanogenesis starts when sulfate falls below about 0.1–0.2 mM
+: acceptors are used in order of $\Delta G$ when each is plentiful; methanogenesis takes over once sulfate falls to a fraction of a millimolar
 
 Concepts
 : oxidation and reduction; electron donors and acceptors; redox potential; the energy yield of each acceptor; the redox ladder in soils and sediments; why marine sediments rarely emit methane.
@@ -1707,7 +1707,7 @@ Law (layer 1)
 : far-from-equilibrium thermodynamics: a steady state with entropy production $\dot{S}_{int} > 0$ exported to the surroundings; ATP synthesis $\Delta G_{ATP} \approx +50$ kJ mol⁻¹ in cells
 
 Limit (layer 2)
-: a metabolism is viable when its $\Delta G$ per reaction exceeds the minimum for ATP synthesis, about −10 to −20 kJ mol⁻¹: methanogens live near this limit
+: a metabolism is viable when its $\Delta G$ per reaction is more negative than about −10 to −20 kJ mol⁻¹, the smallest step a cell can couple to ATP synthesis; methanogens live near this limit
 
 Concepts
 : open systems; dissipative structures; ATP as the energy currency; catabolism and anabolism; respiration and fermentation; the minimum energy for life.
@@ -2210,7 +2210,7 @@ Builds on
 : [17 · Uptake kinetics](#course-chemistry-biology-ch17); [20 · Population dynamics](#course-chemistry-biology-ch20)
 
 Law (layer 1)
-: $\dot{N} = -\mu PN/(K_N + N) + \text{recycling}$; $\dot{P} = \mu\frac{N}{K_N + N}f(I)P - gZ\frac{P}{K_P + P} - m_PP$; $\dot{Z} = \gamma gZ\frac{P}{K_P + P} - m_ZZ$
+: $\dot{N} = -\mu\frac{N}{K_N + N}f(I)P + m_PP + m_ZZ + (1 - \gamma)gZ\frac{P}{K_P + P}$; $\dot{P} = \mu\frac{N}{K_N + N}f(I)P - gZ\frac{P}{K_P + P} - m_PP$; $\dot{Z} = \gamma gZ\frac{P}{K_P + P} - m_ZZ$
 
 Limit (layer 2)
 : light limitation $f(I) = I/(K_I + I)$ averaged over the mixed layer depth $h$; nutrient limitation when $N \ll K_N$; total nitrogen $N + P + Z$ conserved in a closed box
@@ -2482,7 +2482,7 @@ Law (layer 1)
 : box model $d\vect{M}/dt = \mat{K}\vect{M} + \vect{E}$ with exchange matrix $\mat{K}$ and sources $\vect{E}$; residence time $\tau_i = M_i/F_i^{out}$
 
 Limit (layer 2)
-: linear exchanges for small perturbations; the eigenvalues of $\mat{K}$ are the cycle's response times (the maths spine's eigenvalue row)
+: linear exchanges for small perturbations; the eigenvalues $\lambda_i$ of $\mat{K}$ give the cycle's response times $-1/\lambda_i$ (the maths spine's eigenvalue row)
 
 Concepts
 : reservoirs and fluxes; residence times; multi-box models; response times as eigenvalues; the carbon, methane and nitrogen cycles; anthropogenic perturbations.

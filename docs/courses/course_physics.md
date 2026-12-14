@@ -1593,7 +1593,7 @@ Law (layer 1)
 : Clausius–Clapeyron: $d\ln e_s/dT = L_v/(R_v T^2)$; latent heat flux $Q_{lh} = \rho_a L_v C_E U (q_s - q_a)$
 
 Limit (layer 2)
-: near 300 K, $d\ln e_s/dT \approx 0.065$ K⁻¹: about 7 % per kelvin; the moist adiabat $\Gamma_m < \Gamma_d$ when condensation releases heat
+: near 300 K, $d\ln e_s/dT \approx 0.06$ K⁻¹: about 6–7 % per kelvin; the moist adiabat $\Gamma_m < \Gamma_d$ when condensation releases heat
 
 Concepts
 : vapour pressure and saturation; Clausius–Clapeyron; specific and relative humidity; latent heat; moist adiabats; convective available potential energy; the bulk formula for evaporation.
