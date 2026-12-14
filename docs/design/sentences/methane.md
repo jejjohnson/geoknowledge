@@ -1,0 +1,1184 @@
+---
+title: "Methane"
+subtitle: "Knowledge base · literature · 40 sentences"
+short_title: "Methane"
+label: "literature-methane"
+description: "The 40 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+---
+
+% Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
+
+The 40 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+
+(sentence-advance-a-plume-by-splitting)=
+## Advance a plume by splitting
+
+> Advance a simulated plume an hour in 120 steps of 30 s, taking advection and turbulent diffusion in turn, to within 1 % of an unsplit run.
+
+```{include} parses/advance_a_plume_by_splitting.md
+```
+
+**The chosen plan.** `operator_splitting_step`: 1.8 s, 4·10⁶ bytes at most, a relative error of 0.0025.
+
+**Set aside by the parse:** `wind_changing_within_the_hour`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `split` | `advance_plume_an_hour` | `lie_trotter_step` | admitted |  |
+| `split` | `advance_plume_an_hour` | `operator_splitting_step` | admitted |  |
+| `split` | `advance_plume_an_hour` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `split` | `advance_plume_an_hour` | `explicit_euler_step` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
+| `split` | `advance_plume_an_hour` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `split` | `advance_plume_an_hour` | `implicit_euler_step` | unbound | no binding from the clause's nouns to its contract |
+| `split` | `advance_plume_an_hour` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `split` | `advance_plume_an_hour` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `split` | `advance_plume_an_hour` | `runge_kutta_step` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
+| `split` | `advance_plume_an_hour` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-attach-wind-to-detections)=
+## Attach wind to detections
+
+> From a year of plume detections and an hourly wind record, give each detection the wind valid at or before its time, if that wind is no older than an hour.
+
+```{include} parses/attach_wind_to_detections.md
+```
+
+**The chosen plan.** `as_of_join`: 0.000189 s, 578 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `wind_at_the_plume_height`, `interpolation_between_steps`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `as_of` | `attach_wind_steps` | `as_of_join` | admitted |  |
+| `as_of` | `attach_wind_steps` | `ball_tree_radius_query` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `as_of` | `attach_wind_steps` | `binary_search` | wrong_answer | asked for latest_at_or_before; it gives insertion_position |
+| `as_of` | `attach_wind_steps` | `containment_join` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `as_of` | `attach_wind_steps` | `content_addressed_cache` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `as_of` | `attach_wind_steps` | `dynamic_time_warping` | wrong_answer | asked for latest_at_or_before; it gives least_total_difference |
+| `as_of` | `attach_wind_steps` | `grid_index_search` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `as_of` | `attach_wind_steps` | `hash_lookup` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
+| `as_of` | `attach_wind_steps` | `interval_tree_query` | wrong_answer | asked for latest_at_or_before; it gives overlaps_the_query |
+| `as_of` | `attach_wind_steps` | `kd_tree_search` | wrong_answer | asked for latest_at_or_before; it gives nearest_stored_point |
+| `as_of` | `attach_wind_steps` | `nearest_centroid_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `as_of` | `attach_wind_steps` | `nearest_neighbour_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `as_of` | `attach_wind_steps` | `overlap_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `as_of` | `attach_wind_steps` | `predecessor_search` | undetermined | needs sorted_input, which the sentence does not declare |
+| `as_of` | `attach_wind_steps` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives boxes_overlap |
+| `as_of` | `attach_wind_steps` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `as_of` | `attach_wind_steps` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives equal_keys |
+| `as_of` | `attach_wind_steps` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+:::
+
+(sentence-average-basin-column-over-a-decade)=
+## Average basin column over a decade
+
+> From a decade of good soundings over a basin, about a hundred billion values in a hundred thousand files, give their mean.
+
+```{include} parses/average_basin_column_over_a_decade.md
+```
+
+**The chosen plan.** `distributed_mean`: 642 s, 8·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `seasonal_cycle`, `trend`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `map_then_reduce` | `average_decade_xch4` | `distributed_mean` | admitted |  |
+| `map_then_reduce` | `average_decade_xch4` | `sample_mean` | infeasible | declared memory 800.0 GB is over the platform |
+| `map_then_reduce` | `average_decade_xch4` | `count_distinct_sketch` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count |
+| `map_then_reduce` | `average_decade_xch4` | `exact_distinct_count` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count, exact_count |
+| `map_then_reduce` | `average_decade_xch4` | `group_by_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_group |
+| `map_then_reduce` | `average_decade_xch4` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives count_per_bin |
+| `map_then_reduce` | `average_decade_xch4` | `map_reduce` | wrong_answer | asked for mean_of_a_sample; it gives same_in_any_order |
+| `map_then_reduce` | `average_decade_xch4` | `prefix_sum` | wrong_answer | asked for mean_of_a_sample; it gives total_so_far |
+| `map_then_reduce` | `average_decade_xch4` | `region_summary` | wrong_answer | asked for mean_of_a_sample; it gives records_with_attributes |
+| `map_then_reduce` | `average_decade_xch4` | `running_window_by_prefix_sums` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `map_then_reduce` | `average_decade_xch4` | `sample_maximum` | wrong_answer | asked for mean_of_a_sample; it gives extreme_of_a_sample |
+| `map_then_reduce` | `average_decade_xch4` | `stitch_patches` | wrong_answer | asked for mean_of_a_sample; it gives weighted_blend |
+| `map_then_reduce` | `average_decade_xch4` | `window_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+:::
+
+(sentence-background-covariance-from-few-pixels)=
+## Background covariance from few pixels
+
+> From the 400 background pixels of a scene, estimate the mean radiance and the covariance of the 85 bands, well enough that the matched filter can invert it.
+
+```{include} parses/background_covariance_from_few_pixels.md
+```
+
+**The chosen plan.** `shrinkage_covariance`: 0.00578 s, 388 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `plume_pixels_in_the_background`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `shrink` | `estimate_background_covariance` | `shrinkage_covariance` | admitted |  |
+| `shrink` | `estimate_background_covariance` | `blocked_cross_validation` | wrong_answer | asked for invertible_covariance; it gives error_on_unseen_blocks |
+| `shrink` | `estimate_background_covariance` | `cloud_shaped_holdout` | wrong_answer | asked for invertible_covariance; it gives error_where_missing |
+| `shrink` | `estimate_background_covariance` | `cohens_kappa` | wrong_answer | asked for invertible_covariance; it gives agreement_beyond_chance |
+| `shrink` | `estimate_background_covariance` | `critical_success_index` | wrong_answer | asked for invertible_covariance; it gives event_detection_skill |
+| `shrink` | `estimate_background_covariance` | `effective_resolution_from_spectra` | wrong_answer | asked for invertible_covariance; it gives smallest_resolved_scale |
+| `shrink` | `estimate_background_covariance` | `empirical_quantile` | wrong_answer | asked for invertible_covariance; it gives quantile_of_a_sample |
+| `shrink` | `estimate_background_covariance` | `empirical_variogram` | wrong_answer | asked for invertible_covariance; it gives spatial_dependence |
+| `shrink` | `estimate_background_covariance` | `equitable_threat_score` | wrong_answer | asked for invertible_covariance; it gives event_detection_skill |
+| `shrink` | `estimate_background_covariance` | `gaussian_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
+| `shrink` | `estimate_background_covariance` | `gaussian_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `estimate_background_covariance` | `histogram_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `estimate_background_covariance` | `median_and_mad` | wrong_answer | asked for invertible_covariance; it gives usual_level_and_spread |
+| `shrink` | `estimate_background_covariance` | `percent_agreement` | wrong_answer | asked for invertible_covariance; it gives agreement_beyond_chance |
+| `shrink` | `estimate_background_covariance` | `periodogram` | wrong_answer | asked for invertible_covariance; it gives variance_per_frequency |
+| `shrink` | `estimate_background_covariance` | `persistence_weighted_mean` | wrong_answer | asked for invertible_covariance; it gives best_estimate |
+| `shrink` | `estimate_background_covariance` | `random_holdout` | wrong_answer | asked for invertible_covariance; it gives error_where_missing |
+| `shrink` | `estimate_background_covariance` | `rank_histogram` | wrong_answer | asked for invertible_covariance; it gives rank_of_truth_uniform |
+| `shrink` | `estimate_background_covariance` | `rbig_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
+| `shrink` | `estimate_background_covariance` | `rbig_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `estimate_background_covariance` | `running_statistics` | wrong_answer | asked for invertible_covariance; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `shrink` | `estimate_background_covariance` | `sample_mean_covariance` | wrong_answer | needs samples_per_feature = {'min': 10}; declared 4.7 |
+| `shrink` | `estimate_background_covariance` | `split_conformal_interval` | wrong_answer | asked for invertible_covariance; it gives calibrated_interval |
+| `shrink` | `estimate_background_covariance` | `thinned_marked_point_process` | wrong_answer | asked for invertible_covariance; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-blur-a-simulated-scene)=
+## Blur a simulated scene
+
+> Blur a simulated plume scene of 1000 by 1000 pixels by the instrument's 3 by 3 point spread function, the same across the scene, so it can be compared with what the instrument saw.
+
+```{include} parses/blur_a_simulated_scene.md
+```
+
+**The chosen plan.** `convolution`: 0.018 s, 1.6·10⁷ bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `blur_that_varies_across_the_swath`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `blur` | `blur_by_point_spread` | `convolution` | admitted |  |
+| `blur` | `blur_by_point_spread` | `fft_convolution` | admitted |  |
+| `blur` | `blur_by_point_spread` | `backward_footprint` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `blur` | `blur_by_point_spread` | `footprint_emulator` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `blur` | `blur_by_point_spread` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
+| `blur` | `blur_by_point_spread` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `blur` | `blur_by_point_spread` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+:::
+
+(sentence-coarsen-a-plume-to-a-model-grid)=
+## Coarsen a plume to a model grid
+
+> Put the column of a large-eddy plume on 2 m cells onto cells eight times wider, as a transport model's grid would hold it, without losing or making methane.
+
+```{include} parses/coarsen_a_plume_to_a_model_grid.md
+```
+
+**The chosen plan.** `pyramid_downsample`: 0.00839 s, 6.711·10⁷ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `subgrid_variance_lost`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `restrict` | `coarsen_to_model_grid` | `pyramid_downsample` | admitted |  |
+| `restrict` | `coarsen_to_model_grid` | `reproject_resample` | wrong_answer | asked for conserves_the_total; it gives value_on_the_new_grid |
+:::
+
+(sentence-column-from-a-profile)=
+## Column from a profile
+
+> From methane's number density at 50 retrieval levels, give the column above the ground.
+
+```{include} parses/column_from_a_profile.md
+```
+
+**The chosen plan.** `trapezoid_integration`: 1.5e-07 s, 400 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_atmosphere_above_the_top_level`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `integrate` | `integrate_profile_to_column` | `trapezoid_integration` | admitted |  |
+| `integrate` | `integrate_profile_to_column` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
+| `integrate` | `integrate_profile_to_column` | `gauss_quadrature` | wrong_answer | needs evaluable_anywhere = True; declared False |
+:::
+
+(sentence-conservative-plume-tendency)=
+## Conservative plume tendency
+
+> In a large-eddy simulation of a plume on 500 by 500 cells, give how fast the methane in each cell changes from what the wind carries across its faces, without making or losing any.
+
+```{include} parses/conservative_plume_tendency.md
+```
+
+**The chosen plan.** `flux_divergence`: 0.0025 s, 6·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `boundary_inflow`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `tendency` | `conservative_advection_tendency` | `flux_divergence` | admitted |  |
+| `tendency` | `conservative_advection_tendency` | `blended_beta_plane_geostrophy` | wrong_answer | asked for conserves_the_total; it gives calibrated_interval_per_cell |
+| `tendency` | `conservative_advection_tendency` | `buoyancy_frequency_squared` | wrong_answer | asked for conserves_the_total; it gives stratification_per_depth |
+| `tendency` | `conservative_advection_tendency` | `f_plane_geostrophy` | wrong_answer | asked for conserves_the_total; it gives calibrated_interval_per_cell |
+| `tendency` | `conservative_advection_tendency` | `finite_difference_derivative` | wrong_answer | asked for conserves_the_total; it gives second_order_in_the_spacing, derivative_per_cell |
+| `tendency` | `conservative_advection_tendency` | `finite_time_lyapunov_exponent` | wrong_answer | asked for conserves_the_total; it gives stretching_per_location |
+| `tendency` | `conservative_advection_tendency` | `implicit_differentiation` | wrong_answer | asked for conserves_the_total; it gives gradient_through_a_minimiser |
+| `tendency` | `conservative_advection_tendency` | `spectral_derivative` | wrong_answer | asked for conserves_the_total; it gives exact_for_resolved_waves, derivative_per_cell |
+| `tendency` | `conservative_advection_tendency` | `unrolled_differentiation` | wrong_answer | asked for conserves_the_total; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-count-sources-seen)=
+## Count sources seen
+
+> From a decade of detections by every instrument, about twenty billion rows, say how many distinct sources were seen, to within 2 %.
+
+```{include} parses/count_sources_seen.md
+```
+
+**The chosen plan.** `count_distinct_sketch`: 100 s, 32 800 bytes at most, a relative error of 0.0163.
+
+**Set aside by the parse:** `sources_never_detected`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `count_distinct` | `count_distinct_sources` | `count_distinct_sketch` | admitted |  |
+| `count_distinct` | `count_distinct_sources` | `exact_distinct_count` | infeasible | declared memory 388.8 GB is over the platform |
+| `count_distinct` | `count_distinct_sources` | `distributed_mean` | wrong_answer | asked for approximate_count; it gives mean_of_a_sample |
+| `count_distinct` | `count_distinct_sources` | `group_by_aggregate` | wrong_answer | asked for approximate_count; it gives one_value_per_group |
+| `count_distinct` | `count_distinct_sources` | `histogram` | wrong_answer | asked for approximate_count; it gives count_per_bin |
+| `count_distinct` | `count_distinct_sources` | `map_reduce` | wrong_answer | asked for approximate_count; it gives same_in_any_order |
+| `count_distinct` | `count_distinct_sources` | `prefix_sum` | wrong_answer | asked for approximate_count; it gives total_so_far |
+| `count_distinct` | `count_distinct_sources` | `region_summary` | wrong_answer | asked for approximate_count; it gives records_with_attributes |
+| `count_distinct` | `count_distinct_sources` | `running_window_by_prefix_sums` | wrong_answer | asked for approximate_count; it gives one_value_per_row |
+| `count_distinct` | `count_distinct_sources` | `sample_maximum` | wrong_answer | asked for approximate_count; it gives extreme_of_a_sample |
+| `count_distinct` | `count_distinct_sources` | `sample_mean` | wrong_answer | asked for approximate_count; it gives mean_of_a_sample |
+| `count_distinct` | `count_distinct_sources` | `stitch_patches` | wrong_answer | asked for approximate_count; it gives weighted_blend |
+| `count_distinct` | `count_distinct_sources` | `window_aggregate` | wrong_answer | asked for approximate_count; it gives one_value_per_row |
+:::
+
+(sentence-decide-which-detections-to-notify)=
+## Decide which detections to notify
+
+> For each of a day's 200 detections, decide whether to notify the operator, given the probability that it is a real emission and the cost in hours of a false alarm and of a missed leak.
+
+```{include} parses/decide_which_detections_to_notify.md
+```
+
+**The chosen plan.** `expected_loss_decision`: 8e-07 s, 1 600 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `calibration_of_the_probabilities`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `decide` | `choose_notifications` | `expected_loss_decision` | admitted |  |
+| `decide` | `choose_notifications` | `fixed_threshold_decision` | wrong_answer | needs losses_symmetric = True; declared False |
+:::
+
+(sentence-deduplicate-delivered-detections)=
+## Deduplicate delivered detections
+
+> From a month of plume detections a provider delivered, some delivered again with corrections, keep one row per detection, the one issued last.
+
+```{include} parses/deduplicate_delivered_detections.md
+```
+
+**The chosen plan.** `deduplicate_by_key`: 0.00024 s, 192 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `corrections_that_change_the_key`, `detections_withdrawn`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `latest_per_key` | `keep_latest_version` | `deduplicate_by_key` | admitted |  |
+| `latest_per_key` | `keep_latest_version` | `bloom_filter_membership` | wrong_answer | asked for one_row_per_key; it gives no_false_negatives |
+| `latest_per_key` | `keep_latest_version` | `distance_anti_join` | wrong_answer | asked for one_row_per_key; it gives none_within_radius |
+| `latest_per_key` | `keep_latest_version` | `exact_membership` | wrong_answer | asked for one_row_per_key; it gives no_false_negatives |
+| `latest_per_key` | `keep_latest_version` | `flag_predicate` | wrong_answer | asked for one_row_per_key; it gives all_that_pass |
+| `latest_per_key` | `keep_latest_version` | `index_range_scan` | wrong_answer | asked for one_row_per_key; it gives key_in_range |
+| `latest_per_key` | `keep_latest_version` | `minimum_run_length` | wrong_answer | asked for one_row_per_key; it gives all_that_pass |
+| `latest_per_key` | `keep_latest_version` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for one_row_per_key; it gives depth_of_mixed_layer |
+| `latest_per_key` | `keep_latest_version` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for one_row_per_key; it gives depth_of_mixed_layer |
+| `latest_per_key` | `keep_latest_version` | `morphological_opening` | wrong_answer | asked for one_row_per_key; it gives pieces_that_hold_the_shape |
+| `latest_per_key` | `keep_latest_version` | `pruned_scan` | wrong_answer | asked for one_row_per_key; it gives key_in_range |
+| `latest_per_key` | `keep_latest_version` | `range_pruning` | wrong_answer | asked for one_row_per_key; it gives may_hold_a_match |
+| `latest_per_key` | `keep_latest_version` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
+| `latest_per_key` | `keep_latest_version` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
+| `latest_per_key` | `keep_latest_version` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
+:::
+
+(sentence-detect-methane-plume)=
+## Detect methane plume
+
+> Decide whether one hyperspectral scene holds a methane plume from a point source, with at most one false alarm in a hundred empty scenes.
+
+```{include} parses/detect_methane_plume.md
+```
+
+A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" as "is the flux above zero". Two checks reject it: the flux clause is given a wind the sentence does not supply, and its answer is a rate with an interval, not a yes or no with a false-alarm rate. A mask always marks something, so a flux can be computed from an empty scene.
+
+**The chosen plan.** `matched_filter` → `peak_exceedance_test`: 25.1 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `wind_estimate`, `source_location`, `facility_identity`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `retrieve_detect` | `retrieve_column` | `matched_filter` | admitted |  |
+| `retrieve_detect` | `retrieve_column` | `iterative_least_squares` | infeasible | declared time 4810 s is over the budget on its own |
+| `retrieve_detect` | `retrieve_column` | `band_ratio_index` | wrong_answer | asked for physical_units_per_cell; it gives relative_index_per_cell |
+| `retrieve_detect` | `retrieve_column` | `linear_amplitude_fit` | unbound | no binding from the clause's nouns to its contract |
+| `retrieve_detect` | `detect_plume` | `peak_exceedance_test` | admitted |  |
+| `retrieve_detect` | `detect_plume` | `connected_excess_test` | admitted |  |
+| `retrieve_detect` | `detect_plume` | `cusum_change_point` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
+| `retrieve_detect` | `detect_plume` | `learned_scene_classifier` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `retrieve_detect` | `detect_plume` | `mcnemar_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
+| `retrieve_detect` | `detect_plume` | `residual_structure_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives residuals_are_not_noise |
+| `retrieve_detect` | `detect_plume` | `standard_error_bound_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives within_sampling_error |
+| `retrieve_detect` | `detect_plume` | `two_proportion_z_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
+:::
+
+(sentence-estimate-annual-emissions-from-overpasses)=
+## Estimate annual emissions from overpasses
+
+> From a year of overpasses of one facility, some with a plume and its rate and some with none, estimate the facility's mean emission rate over the year with an interval, allowing for plumes the satellite missed.
+
+```{include} parses/estimate_annual_emissions_from_overpasses.md
+```
+
+**The chosen plan.** `thinned_marked_point_process`: 0.04 s, 32 400 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `night_and_cloud`, `error_of_each_rate`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `thinned_marked_point_process` | admitted |  |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `blocked_cross_validation` | wrong_answer | asked for calibrated_interval; it gives error_on_unseen_blocks |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `cloud_shaped_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `cohens_kappa` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `critical_success_index` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `effective_resolution_from_spectra` | wrong_answer | asked for calibrated_interval; it gives smallest_resolved_scale |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `empirical_quantile` | wrong_answer | asked for calibrated_interval; it gives quantile_of_a_sample |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `empirical_variogram` | wrong_answer | asked for calibrated_interval; it gives spatial_dependence |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `equitable_threat_score` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `gaussian_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `gaussian_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `histogram_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `median_and_mad` | wrong_answer | asked for calibrated_interval; it gives usual_level_and_spread |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `percent_agreement` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `periodogram` | wrong_answer | asked for calibrated_interval; it gives variance_per_frequency |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `persistence_weighted_mean` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `random_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `rank_histogram` | wrong_answer | asked for calibrated_interval; it gives rank_of_truth_uniform |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `rbig_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `rbig_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `running_statistics` | wrong_answer | asked for calibrated_interval; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `sample_mean_covariance` | wrong_answer | asked for calibrated_interval; it gives sample_statistics, invertible_covariance |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `shrinkage_covariance` | wrong_answer | asked for calibrated_interval; it gives invertible_covariance |
+| `thinned_point_process` | `estimate_mean_emission_rate` | `split_conformal_interval` | undetermined | needs exchangeable, which the sentence does not declare |
+:::
+
+(sentence-estimate-detection-probability)=
+## Estimate detection probability
+
+> From a year of overpasses of sources whose rates are known, each with the wind and whether a plume was detected, give the probability of detecting a plume as a function of source rate over wind speed.
+
+```{include} parses/estimate_detection_probability.md
+```
+
+**The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.00043 s, 18 700 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `surface_albedo`, `solar_zenith_angle`, `scene_noise`, `detector_version`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `scale_then_fit` | `scale_rates_by_wind` | `elementwise_ratio` | admitted |  |
+| `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio_per_element; it gives proper_score |
+| `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio_per_element; it gives difference_per_element |
+| `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio_per_element; it gives shortest_path_on_the_ellipsoid |
+| `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio_per_element; it gives beats_reference |
+| `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio_per_element; it gives spread_matches_error |
+| `scale_then_fit` | `scale_rates_by_wind` | `structural_similarity_index` | wrong_answer | asked for ratio_per_element; it gives pattern_similarity |
+| `scale_then_fit` | `fit_detection_curve` | `logistic_regression` | admitted |  |
+| `scale_then_fit` | `fit_detection_curve` | `binned_detection_fraction` | wrong_answer | needs well_sampled = True; declared False |
+| `scale_then_fit` | `fit_detection_curve` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
+| `scale_then_fit` | `fit_detection_curve` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
+| `scale_then_fit` | `fit_detection_curve` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `scale_then_fit` | `fit_detection_curve` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-estimate-methane-flux)=
+## Estimate methane flux
+
+> Estimate the methane flux of a point source from one hyperspectral scene, given the wind.
+
+```{include} parses/estimate_methane_flux.md
+```
+
+A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first parse. The join check rejects it: retrieve_column outputs a column enhancement in ppm m and mask_plume takes a column mass in kg m-2. The unit conversion is its own clause, with its own assumption about air temperature and pressure.
+
+**The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 25.1 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
+
+**Set aside by the parse:** `surface_type`, `facility_identity`, `overpass_time`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `retrieve_convert_mask_quantify` | `retrieve_column` | `matched_filter` | admitted |  |
+| `retrieve_convert_mask_quantify` | `retrieve_column` | `iterative_least_squares` | infeasible | declared time 4810 s is over the budget on its own |
+| `retrieve_convert_mask_quantify` | `retrieve_column` | `band_ratio_index` | wrong_answer | asked for physical_units_per_cell; it gives relative_index_per_cell |
+| `retrieve_convert_mask_quantify` | `retrieve_column` | `linear_amplitude_fit` | unbound | no binding from the clause's nouns to its contract |
+| `retrieve_convert_mask_quantify` | `convert_column_units` | `scale_by_constant` | admitted |  |
+| `retrieve_convert_mask_quantify` | `convert_column_units` | `geoid_height_correction` | wrong_answer | asked for physical_units_per_cell; it gives height_above_the_geoid |
+| `retrieve_convert_mask_quantify` | `convert_column_units` | `nondimensionalise` | wrong_answer | asked for physical_units_per_cell; it gives dimensionless_groups |
+| `retrieve_convert_mask_quantify` | `convert_column_units` | `time_scale_conversion` | wrong_answer | asked for physical_units_per_cell; it gives same_instant_on_a_uniform_scale |
+| `retrieve_convert_mask_quantify` | `mask_plume` | `threshold_mask` | admitted |  |
+| `retrieve_convert_mask_quantify` | `mask_plume` | `exceeds_reference` | unbound | no binding from the clause's nouns to its contract |
+| `retrieve_convert_mask_quantify` | `mask_plume` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `retrieve_convert_mask_quantify` | `mask_plume` | `learned_segmentation` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `retrieve_convert_mask_quantify` | `mask_plume` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `ime_flux` | admitted |  |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `cross_sectional_flux` | admitted |  |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `analytical_bayesian_inversion` | wrong_answer | asked for calibrated_interval; it gives calibrated_interval_per_cell |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `steady_mass_balance` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-find-emission-change)=
+## Find emission change
+
+> From two years of emission rates estimated at one facility, one per overpass, say at which overpass its emission rate rose above what was usual in the year before.
+
+```{include} parses/find_emission_change.md
+```
+
+**The chosen plan.** `median_and_mad` → `cusum_change_point`: 2.85e-06 s, 1 200 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `overpasses_without_a_plume`, `error_of_each_rate`, `detection_limit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `median_and_mad` | admitted |  |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `blocked_cross_validation` | wrong_answer | asked for usual_level_and_spread; it gives error_on_unseen_blocks |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `cloud_shaped_holdout` | wrong_answer | asked for usual_level_and_spread; it gives error_where_missing |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `cohens_kappa` | wrong_answer | asked for usual_level_and_spread; it gives agreement_beyond_chance |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `critical_success_index` | wrong_answer | asked for usual_level_and_spread; it gives event_detection_skill |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `effective_resolution_from_spectra` | wrong_answer | asked for usual_level_and_spread; it gives smallest_resolved_scale |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `empirical_quantile` | wrong_answer | asked for usual_level_and_spread; it gives quantile_of_a_sample |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `empirical_variogram` | wrong_answer | asked for usual_level_and_spread; it gives spatial_dependence |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `equitable_threat_score` | wrong_answer | asked for usual_level_and_spread; it gives event_detection_skill |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `gaussian_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `gaussian_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `histogram_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `percent_agreement` | wrong_answer | asked for usual_level_and_spread; it gives agreement_beyond_chance |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `periodogram` | wrong_answer | asked for usual_level_and_spread; it gives variance_per_frequency |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `persistence_weighted_mean` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `random_holdout` | wrong_answer | asked for usual_level_and_spread; it gives error_where_missing |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `rank_histogram` | wrong_answer | asked for usual_level_and_spread; it gives rank_of_truth_uniform |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `rbig_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `rbig_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `running_statistics` | wrong_answer | needs free_of_outliers = True; declared False |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `sample_mean_covariance` | wrong_answer | asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `shrinkage_covariance` | wrong_answer | asked for usual_level_and_spread; it gives invertible_covariance |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `split_conformal_interval` | wrong_answer | asked for usual_level_and_spread; it gives calibrated_interval |
+| `baseline_then_summed_excess` | `estimate_baseline_flux` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
+| `baseline_then_summed_excess` | `detect_flux_change` | `cusum_change_point` | admitted |  |
+| `baseline_then_summed_excess` | `detect_flux_change` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
+| `baseline_then_summed_excess` | `detect_flux_change` | `peak_exceedance_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `residual_structure_test` | wrong_answer | asked for first_crossing; it gives residuals_are_not_noise |
+| `baseline_then_summed_excess` | `detect_flux_change` | `standard_error_bound_test` | wrong_answer | asked for first_crossing; it gives within_sampling_error |
+| `baseline_then_summed_excess` | `detect_flux_change` | `two_proportion_z_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
+:::
+
+(sentence-find-facilities-near-soundings)=
+## Find facilities near soundings
+
+> For each of 60 000 soundings over a basin, list the facilities within five kilometres of it.
+
+```{include} parses/find_facilities_near_soundings.md
+```
+
+**The chosen plan.** `ball_tree_radius_query`: 0.0409 s, 9.6·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `sounding_footprint`, `plume_transport`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `radius_query` | `find_facilities_within_radius` | `ball_tree_radius_query` | admitted |  |
+| `radius_query` | `find_facilities_within_radius` | `as_of_join` | wrong_answer | asked for within_radius; it gives latest_at_or_before |
+| `radius_query` | `find_facilities_within_radius` | `binary_search` | wrong_answer | asked for within_radius; it gives insertion_position |
+| `radius_query` | `find_facilities_within_radius` | `containment_join` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+| `radius_query` | `find_facilities_within_radius` | `content_addressed_cache` | wrong_answer | asked for within_radius; it gives same_inputs_same_result |
+| `radius_query` | `find_facilities_within_radius` | `dynamic_time_warping` | wrong_answer | asked for within_radius; it gives least_total_difference |
+| `radius_query` | `find_facilities_within_radius` | `grid_index_search` | wrong_answer | needs evenly_spread = True; declared False |
+| `radius_query` | `find_facilities_within_radius` | `hash_lookup` | wrong_answer | asked for within_radius; it gives exact_key_match |
+| `radius_query` | `find_facilities_within_radius` | `interval_tree_query` | wrong_answer | asked for within_radius; it gives overlaps_the_query |
+| `radius_query` | `find_facilities_within_radius` | `kd_tree_search` | wrong_answer | asked for within_radius; it gives nearest_stored_point |
+| `radius_query` | `find_facilities_within_radius` | `nearest_centroid_tracking` | wrong_answer | asked for within_radius; it gives same_label_for_the_same_feature |
+| `radius_query` | `find_facilities_within_radius` | `nearest_neighbour_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+| `radius_query` | `find_facilities_within_radius` | `overlap_tracking` | wrong_answer | asked for within_radius; it gives same_label_for_the_same_feature |
+| `radius_query` | `find_facilities_within_radius` | `predecessor_search` | wrong_answer | asked for within_radius; it gives latest_at_or_before |
+| `radius_query` | `find_facilities_within_radius` | `r_tree_search` | wrong_answer | asked for within_radius; it gives boxes_overlap |
+| `radius_query` | `find_facilities_within_radius` | `recompute_on_request` | wrong_answer | asked for within_radius; it gives same_inputs_same_result |
+| `radius_query` | `find_facilities_within_radius` | `sort_merge_join` | wrong_answer | asked for within_radius; it gives equal_keys |
+| `radius_query` | `find_facilities_within_radius` | `upwind_weighted_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+:::
+
+(sentence-find-maintenance-at-detection)=
+## Find maintenance at detection
+
+> For each plume detection of a year, list the maintenance events reported at the facilities whose time window contains the detection's time.
+
+```{include} parses/find_maintenance_at_detection.md
+```
+
+**The chosen plan.** `interval_tree_query`: 0.00016 s, 72 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `unreported_maintenance`, `facility_of_each_event`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `window_query` | `find_maintenance_covering_detections` | `interval_tree_query` | admitted |  |
+| `window_query` | `find_maintenance_covering_detections` | `as_of_join` | wrong_answer | asked for overlaps_the_query; it gives latest_at_or_before |
+| `window_query` | `find_maintenance_covering_detections` | `ball_tree_radius_query` | wrong_answer | asked for overlaps_the_query; it gives within_radius |
+| `window_query` | `find_maintenance_covering_detections` | `binary_search` | wrong_answer | asked for overlaps_the_query; it gives insertion_position |
+| `window_query` | `find_maintenance_covering_detections` | `containment_join` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
+| `window_query` | `find_maintenance_covering_detections` | `content_addressed_cache` | wrong_answer | asked for overlaps_the_query; it gives same_inputs_same_result |
+| `window_query` | `find_maintenance_covering_detections` | `dynamic_time_warping` | wrong_answer | asked for overlaps_the_query; it gives least_total_difference |
+| `window_query` | `find_maintenance_covering_detections` | `grid_index_search` | wrong_answer | asked for overlaps_the_query; it gives within_radius |
+| `window_query` | `find_maintenance_covering_detections` | `hash_lookup` | wrong_answer | asked for overlaps_the_query; it gives exact_key_match |
+| `window_query` | `find_maintenance_covering_detections` | `kd_tree_search` | wrong_answer | asked for overlaps_the_query; it gives nearest_stored_point |
+| `window_query` | `find_maintenance_covering_detections` | `nearest_centroid_tracking` | wrong_answer | asked for overlaps_the_query; it gives same_label_for_the_same_feature |
+| `window_query` | `find_maintenance_covering_detections` | `nearest_neighbour_match` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
+| `window_query` | `find_maintenance_covering_detections` | `overlap_tracking` | wrong_answer | asked for overlaps_the_query; it gives same_label_for_the_same_feature |
+| `window_query` | `find_maintenance_covering_detections` | `predecessor_search` | wrong_answer | asked for overlaps_the_query; it gives latest_at_or_before |
+| `window_query` | `find_maintenance_covering_detections` | `r_tree_search` | wrong_answer | asked for overlaps_the_query; it gives boxes_overlap |
+| `window_query` | `find_maintenance_covering_detections` | `recompute_on_request` | wrong_answer | asked for overlaps_the_query; it gives same_inputs_same_result |
+| `window_query` | `find_maintenance_covering_detections` | `sort_merge_join` | wrong_answer | asked for overlaps_the_query; it gives equal_keys |
+| `window_query` | `find_maintenance_covering_detections` | `upwind_weighted_match` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
+:::
+
+(sentence-fit-a-background-model-by-minibatches)=
+## Fit a background model by minibatches
+
+> Fit a linear model of the background methane column on 40 predictors over five years of an instrument's soundings, two billion of them, within an hour.
+
+```{include} parses/fit_a_background_model_by_minibatches.md
+```
+
+**The chosen plan.** `stochastic_gradient_descent`: 10.2 s, 328 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `plumes_in_the_soundings`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit` | `fit_background_model` | `stochastic_gradient_descent` | admitted |  |
+| `fit` | `fit_background_model` | `ordinary_least_squares` | infeasible | declared time 6400 s is over the budget on its own |
+| `fit` | `fit_background_model` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit` | `fit_background_model` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
+| `fit` | `fit_background_model` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
+| `fit` | `fit_background_model` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit` | `fit_background_model` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit` | `fit_background_model` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+:::
+
+(sentence-footprints-for-a-week-at-a-tower)=
+## Footprints for a week at a tower
+
+> For a week of hourly measurements at one tower, give how much each rises for a unit emission in each of 10 000 cells of the 1 km grid around it, within six hours.
+
+```{include} parses/footprints_for_a_week_at_a_tower.md
+```
+
+**The chosen plan.** `backward_footprint`: 6 720 s, 1.344·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `transport_model_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `by_rows` | `compute_tower_footprints` | `backward_footprint` | admitted |  |
+| `by_rows` | `compute_tower_footprints` | `perturbation_jacobian` | infeasible | declared time 100000 s is over the budget on its own |
+| `by_rows` | `compute_tower_footprints` | `convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `by_rows` | `compute_tower_footprints` | `fft_convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `by_rows` | `compute_tower_footprints` | `footprint_emulator` | wrong_answer | needs trained_model_available = True; declared False |
+| `by_rows` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
+| `by_rows` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+:::
+
+(sentence-footprints-for-a-year-at-four-towers)=
+## Footprints for a year at four towers
+
+> For every hourly measurement of 2024 at four towers, give how much each rises for a unit emission in each of 10 000 cells of the 1 km grid, within a day and to within 10 %.
+
+```{include} parses/footprints_for_a_year_at_four_towers.md
+```
+
+**The chosen plan.** `footprint_emulator`: 35 s, 2.803·10⁹ bytes at most, a relative error of 0.05.
+
+**Set aside by the parse:** `meteorology_unlike_the_training_years`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `emulated` | `compute_tower_footprints` | `footprint_emulator` | admitted |  |
+| `emulated` | `compute_tower_footprints` | `perturbation_jacobian` | infeasible | declared time 100000 s is over the budget on its own |
+| `emulated` | `compute_tower_footprints` | `backward_footprint` | infeasible | declared time 1401600 s is over the budget on its own |
+| `emulated` | `compute_tower_footprints` | `convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `emulated` | `compute_tower_footprints` | `fft_convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `emulated` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
+| `emulated` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+:::
+
+(sentence-group-detections-into-sources)=
+## Group detections into sources
+
+> From a month of plume detections over a basin by several satellites, group them into sources, one per emitting location, and within a day of the last overpass list the sources not already on the watchlist.
+
+```{include} parses/group_detections_into_sources.md
+```
+
+**The chosen plan.** `density_clustering` → `sample_mean` → `distance_anti_join`: 4.97e-05 s, 16 500 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `facility_of_each_source`, `misplaced_detections`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `cluster_locate_flag` | `cluster_plumes_into_sources` | `density_clustering` | admitted |  |
+| `cluster_locate_flag` | `cluster_plumes_into_sources` | `k_means` | wrong_answer | asked for density_connected; it gives nearest_centre |
+| `cluster_locate_flag` | `cluster_plumes_into_sources` | `union_find` | wrong_answer | asked for density_connected; it gives same_group |
+| `cluster_locate_flag` | `locate_sources` | `sample_mean` | admitted |  |
+| `cluster_locate_flag` | `locate_sources` | `count_distinct_sketch` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count |
+| `cluster_locate_flag` | `locate_sources` | `distributed_mean` | unbound | no binding from the clause's nouns to its contract |
+| `cluster_locate_flag` | `locate_sources` | `exact_distinct_count` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count, exact_count |
+| `cluster_locate_flag` | `locate_sources` | `group_by_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_group |
+| `cluster_locate_flag` | `locate_sources` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives count_per_bin |
+| `cluster_locate_flag` | `locate_sources` | `map_reduce` | wrong_answer | asked for mean_of_a_sample; it gives same_in_any_order |
+| `cluster_locate_flag` | `locate_sources` | `prefix_sum` | wrong_answer | asked for mean_of_a_sample; it gives total_so_far |
+| `cluster_locate_flag` | `locate_sources` | `region_summary` | wrong_answer | asked for mean_of_a_sample; it gives records_with_attributes |
+| `cluster_locate_flag` | `locate_sources` | `running_window_by_prefix_sums` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `cluster_locate_flag` | `locate_sources` | `sample_maximum` | wrong_answer | asked for mean_of_a_sample; it gives extreme_of_a_sample |
+| `cluster_locate_flag` | `locate_sources` | `stitch_patches` | wrong_answer | asked for mean_of_a_sample; it gives weighted_blend |
+| `cluster_locate_flag` | `locate_sources` | `window_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `cluster_locate_flag` | `flag_new_sources` | `distance_anti_join` | admitted |  |
+| `cluster_locate_flag` | `flag_new_sources` | `bloom_filter_membership` | wrong_answer | asked for none_within_radius; it gives no_false_negatives |
+| `cluster_locate_flag` | `flag_new_sources` | `deduplicate_by_key` | wrong_answer | asked for none_within_radius; it gives one_row_per_key |
+| `cluster_locate_flag` | `flag_new_sources` | `exact_membership` | wrong_answer | asked for none_within_radius; it gives no_false_negatives |
+| `cluster_locate_flag` | `flag_new_sources` | `flag_predicate` | wrong_answer | asked for none_within_radius; it gives all_that_pass |
+| `cluster_locate_flag` | `flag_new_sources` | `index_range_scan` | wrong_answer | asked for none_within_radius; it gives key_in_range |
+| `cluster_locate_flag` | `flag_new_sources` | `minimum_run_length` | wrong_answer | asked for none_within_radius; it gives all_that_pass |
+| `cluster_locate_flag` | `flag_new_sources` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for none_within_radius; it gives depth_of_mixed_layer |
+| `cluster_locate_flag` | `flag_new_sources` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for none_within_radius; it gives depth_of_mixed_layer |
+| `cluster_locate_flag` | `flag_new_sources` | `morphological_opening` | wrong_answer | asked for none_within_radius; it gives pieces_that_hold_the_shape |
+| `cluster_locate_flag` | `flag_new_sources` | `pruned_scan` | wrong_answer | asked for none_within_radius; it gives key_in_range |
+| `cluster_locate_flag` | `flag_new_sources` | `range_pruning` | wrong_answer | asked for none_within_radius; it gives may_hold_a_match |
+| `cluster_locate_flag` | `flag_new_sources` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
+| `cluster_locate_flag` | `flag_new_sources` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
+| `cluster_locate_flag` | `flag_new_sources` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
+:::
+
+(sentence-group-facilities-into-networks)=
+## Group facilities into networks
+
+> From the pipelines of a basin, each joining two facilities or junctions, give every facility the number of the network it belongs to.
+
+```{include} parses/group_facilities_into_networks.md
+```
+
+**The chosen plan.** `union_find`: 5.5e-05 s, 80 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `ownership`, `flow_direction`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `merge_pairs` | `group_by_pipelines` | `union_find` | admitted |  |
+| `merge_pairs` | `group_by_pipelines` | `density_clustering` | wrong_answer | asked for same_group; it gives density_connected |
+| `merge_pairs` | `group_by_pipelines` | `k_means` | wrong_answer | asked for same_group; it gives nearest_centre |
+:::
+
+(sentence-how-ill-conditioned-is-the-background)=
+## How ill conditioned is the background
+
+> Give the eigenvalues of the 85-band background covariance of a scene, whose ratio of largest to smallest says how much the matched filter's solve amplifies rounding and noise.
+
+```{include} parses/how_ill_conditioned_is_the_background.md
+```
+
+**The chosen plan.** `eigen_decomposition`: 0.000472 s, 294 000 bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `how_the_covariance_was_estimated`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spectrum` | `spectrum_of_background_covariance` | `eigen_decomposition` | admitted |  |
+| `spectrum` | `spectrum_of_background_covariance` | `singular_value_decomposition` | admitted |  |
+| `spectrum` | `spectrum_of_background_covariance` | `dynamic_mode_decomposition` | wrong_answer | asked for condition_number; it gives modes_with_one_frequency_each |
+| `spectrum` | `spectrum_of_background_covariance` | `fast_fourier_transform` | wrong_answer | asked for condition_number; it gives exact_change_of_basis |
+| `spectrum` | `spectrum_of_background_covariance` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
+:::
+
+(sentence-how-ill-posed-are-the-unit-plumes)=
+## How ill posed are the unit plumes
+
+> Give the singular values of the 2500 by 400 matrix of unit plumes, whose ratio of largest to smallest says how much noise recovering the source rates amplifies.
+
+```{include} parses/how_ill_posed_are_the_unit_plumes.md
+```
+
+**The chosen plan.** `singular_value_decomposition`: 1.6 s, 4.184·10⁷ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `noise_level_of_the_pixels`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spectrum` | `spectrum_of_unit_plumes` | `singular_value_decomposition` | admitted |  |
+| `spectrum` | `spectrum_of_unit_plumes` | `dynamic_mode_decomposition` | wrong_answer | asked for condition_number; it gives modes_with_one_frequency_each |
+| `spectrum` | `spectrum_of_unit_plumes` | `eigen_decomposition` | wrong_answer | needs symmetric_positive_definite = True; declared False |
+| `spectrum` | `spectrum_of_unit_plumes` | `fast_fourier_transform` | wrong_answer | asked for condition_number; it gives exact_change_of_basis |
+| `spectrum` | `spectrum_of_unit_plumes` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
+:::
+
+(sentence-invert-basin-emissions)=
+## Invert basin emissions
+
+> From a month of TROPOMI-like soundings over a basin and a prior inventory, estimate the emissions of each 25 km cell with its posterior error, and say how many independent pieces of information the soundings gave.
+
+```{include} parses/invert_basin_emissions.md
+```
+
+**The chosen plan.** `flag_predicate` → `perturbation_jacobian` → `analytical_bayesian_inversion`: 1 060 s, 4.88·10⁸ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `boundary_conditions`, `transport_model_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `select_jacobian_invert` | `select_valid_soundings` | `flag_predicate` | admitted |  |
+| `select_jacobian_invert` | `select_valid_soundings` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `select_jacobian_invert` | `select_valid_soundings` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
+| `select_jacobian_invert` | `select_valid_soundings` | `distance_anti_join` | wrong_answer | asked for all_that_pass; it gives none_within_radius |
+| `select_jacobian_invert` | `select_valid_soundings` | `exact_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `select_jacobian_invert` | `select_valid_soundings` | `index_range_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `select_jacobian_invert` | `select_valid_soundings` | `minimum_run_length` | unbound | no binding from the clause's nouns to its contract |
+| `select_jacobian_invert` | `select_valid_soundings` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `select_jacobian_invert` | `select_valid_soundings` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `select_jacobian_invert` | `select_valid_soundings` | `morphological_opening` | wrong_answer | asked for all_that_pass; it gives pieces_that_hold_the_shape |
+| `select_jacobian_invert` | `select_valid_soundings` | `pruned_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `select_jacobian_invert` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
+| `select_jacobian_invert` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
+| `select_jacobian_invert` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `select_jacobian_invert` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `select_jacobian_invert` | `build_transport_jacobian` | `perturbation_jacobian` | admitted |  |
+| `select_jacobian_invert` | `build_transport_jacobian` | `backward_footprint` | undetermined | needs adjoint_available, which the sentence does not declare |
+| `select_jacobian_invert` | `build_transport_jacobian` | `convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `select_jacobian_invert` | `build_transport_jacobian` | `fft_convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
+| `select_jacobian_invert` | `build_transport_jacobian` | `footprint_emulator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `select_jacobian_invert` | `build_transport_jacobian` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
+| `select_jacobian_invert` | `build_transport_jacobian` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `analytical_bayesian_inversion` | admitted |  |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `cross_sectional_flux` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate, calibrated_interval |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate, calibrated_interval |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `steady_mass_balance` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-list-upstream-facilities)=
+## List upstream facilities
+
+> From a basin's gathering pipelines, list every facility and junction upstream of the node nearest a detected leak, nearest first by number of segments.
+
+```{include} parses/list_upstream_facilities.md
+```
+
+**The chosen plan.** `breadth_first_search`: 4.4e-05 s, 80 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `segment_lengths`, `valves_closed`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `walk_upstream` | `list_upstream_by_hops` | `breadth_first_search` | admitted |  |
+| `walk_upstream` | `list_upstream_by_hops` | `connected_components` | wrong_answer | asked for by_hops_from_start; it gives one_group_per_connected_region |
+| `walk_upstream` | `list_upstream_by_hops` | `depth_first_search` | wrong_answer | asked for by_hops_from_start; it gives by_discovery |
+| `walk_upstream` | `list_upstream_by_hops` | `dijkstra_shortest_path` | wrong_answer | asked for by_hops_from_start; it gives least_total_cost |
+| `walk_upstream` | `list_upstream_by_hops` | `distance_transform` | wrong_answer | asked for by_hops_from_start; it gives distance_to_nearest |
+| `walk_upstream` | `list_upstream_by_hops` | `incremental_recompute` | wrong_answer | asked for by_hops_from_start; it gives downstream_of_a_change |
+:::
+
+(sentence-map-methane-column)=
+## Map methane column
+
+> Map the column-averaged methane over a basin on a regular grid from the soundings of several overpasses, with a calibrated error in every cell.
+
+```{include} parses/map_methane_column.md
+```
+
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.49 s, 1.05·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `wind_estimate`, `emission_inventory`, `surface_albedo`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `interpolate` | `select_valid_soundings` | `flag_predicate` | admitted |  |
+| `interpolate` | `select_valid_soundings` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `interpolate` | `select_valid_soundings` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
+| `interpolate` | `select_valid_soundings` | `distance_anti_join` | wrong_answer | asked for all_that_pass; it gives none_within_radius |
+| `interpolate` | `select_valid_soundings` | `exact_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `interpolate` | `select_valid_soundings` | `index_range_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `interpolate` | `select_valid_soundings` | `minimum_run_length` | unbound | no binding from the clause's nouns to its contract |
+| `interpolate` | `select_valid_soundings` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `interpolate` | `select_valid_soundings` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `interpolate` | `select_valid_soundings` | `morphological_opening` | wrong_answer | asked for all_that_pass; it gives pieces_that_hold_the_shape |
+| `interpolate` | `select_valid_soundings` | `pruned_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `interpolate` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
+| `interpolate` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
+| `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
+| `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared time 3787 s is over the budget on its own |
+| `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives smooth_through_every_value |
+| `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+| `interpolate` | `map_xch4` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval_per_cell; it gives weighted_average_per_cell |
+| `interpolate` | `map_xch4` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `interpolate` | `map_xch4` | `linear_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives between_neighbours |
+| `interpolate` | `map_xch4` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval_per_cell; it gives field_with_smooth_derivatives |
+:::
+
+(sentence-parallax-of-an-oblique-scene)=
+## Parallax of an oblique scene
+
+> For an oblique scene of 2000 by 2000 pixels over mountains, give how far each pixel must move to sit over its ground point, from a DEM and the view angle.
+
+```{include} parses/parallax_of_an_oblique_scene.md
+```
+
+**The chosen plan.** `terrain_parallax_correction`: 0.08 s, 6.4·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `plume_height_above_the_ground`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `parallax` | `correct_oblique_parallax` | `terrain_parallax_correction` | admitted |  |
+| `parallax` | `correct_oblique_parallax` | `affine_georeference` | wrong_answer | asked for ground_position; it gives map_coordinates_of_a_cell |
+| `parallax` | `correct_oblique_parallax` | `datum_shift` | wrong_answer | asked for ground_position; it gives same_point_in_the_other_datum |
+| `parallax` | `correct_oblique_parallax` | `ecef_to_enu` | wrong_answer | asked for ground_position; it gives local_tangent_coordinates |
+| `parallax` | `correct_oblique_parallax` | `geodetic_to_ecef` | wrong_answer | asked for ground_position; it gives earth_centred_coordinates |
+| `parallax` | `correct_oblique_parallax` | `map_projection` | wrong_answer | asked for ground_position; it gives planar_coordinates |
+| `parallax` | `correct_oblique_parallax` | `solar_position` | wrong_answer | asked for ground_position; it gives sun_angles |
+:::
+
+(sentence-patterns-of-simulated-plumes)=
+## Patterns of simulated plumes
+
+> From 300 simulated plumes on 2500 pixels, each with another wind and stability, find the 12 patterns that hold most of their variation, and how much of each every plume has.
+
+```{include} parses/patterns_of_simulated_plumes.md
+```
+
+**The chosen plan.** `principal_components`: 18.8 s, 1.2·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `plumes_outside_the_simulated_conditions`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `reduce` | `find_plume_patterns` | `principal_components` | admitted |  |
+| `reduce` | `find_plume_patterns` | `dynamic_mode_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives modes_with_one_frequency_each |
+| `reduce` | `find_plume_patterns` | `eigen_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthonormal_modes, condition_number |
+| `reduce` | `find_plume_patterns` | `fast_fourier_transform` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives exact_change_of_basis |
+| `reduce` | `find_plume_patterns` | `singular_value_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number |
+:::
+
+(sentence-plan-tomorrows-tasking)=
+## Plan tomorrows tasking
+
+> Given tomorrow's 40 candidate sites, the 8 overpass slots that could see each, and each site's chance of a detection, assign at most one site to each slot so that the expected number of detections is largest.
+
+```{include} parses/plan_tomorrows_tasking.md
+```
+
+**The chosen plan.** `min_cost_flow`: 0.0004 s, 12 800 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `cloud_forecast_error`, `slew_time_between_sites`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `cheapest_flow` | `assign_slots_to_sites` | `min_cost_flow` | admitted |  |
+| `cheapest_flow` | `assign_slots_to_sites` | `max_flow` | wrong_answer | asked for least_total_cost; it gives maximum_throughput |
+:::
+
+(sentence-plume-from-unit-sources)=
+## Plume from unit sources
+
+> From the emission rate of each of 400 source cells of a site and the stored plume of a unit source in each, give the column enhancement at 2500 pixels.
+
+```{include} parses/plume_from_unit_sources.md
+```
+
+**The chosen plan.** `green_function_superposition`: 0.001 s, 8·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `wind_different_from_the_stored_one`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `superpose` | `superpose_unit_plumes` | `green_function_superposition` | admitted |  |
+| `superpose` | `superpose_unit_plumes` | `backward_footprint` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
+| `superpose` | `superpose_unit_plumes` | `convolution` | wrong_answer | asked for sum_of_unit_responses; it gives same_weights_everywhere |
+| `superpose` | `superpose_unit_plumes` | `fft_convolution` | wrong_answer | asked for sum_of_unit_responses; it gives same_weights_everywhere |
+| `superpose` | `superpose_unit_plumes` | `footprint_emulator` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
+| `superpose` | `superpose_unit_plumes` | `perturbation_jacobian` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
+| `superpose` | `superpose_unit_plumes` | `sparse_matvec` | wrong_answer | asked for sum_of_unit_responses; it gives exact_product |
+:::
+
+(sentence-plume-pixels-on-the-map)=
+## Plume pixels on the map
+
+> Give the map coordinates of each of 5000 pixels of a detected plume from its row and column and the scene's geotransform.
+
+```{include} parses/plume_pixels_on_the_map.md
+```
+
+**The chosen plan.** `affine_georeference`: 2e-05 s, 40 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `a_scene_with_ground_control_points_instead`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `georeference` | `map_coordinates_of_plume_pixels` | `affine_georeference` | admitted |  |
+| `georeference` | `map_coordinates_of_plume_pixels` | `datum_shift` | wrong_answer | asked for map_coordinates_of_a_cell; it gives same_point_in_the_other_datum |
+| `georeference` | `map_coordinates_of_plume_pixels` | `ecef_to_enu` | wrong_answer | asked for map_coordinates_of_a_cell; it gives local_tangent_coordinates |
+| `georeference` | `map_coordinates_of_plume_pixels` | `geodetic_to_ecef` | wrong_answer | asked for map_coordinates_of_a_cell; it gives earth_centred_coordinates |
+| `georeference` | `map_coordinates_of_plume_pixels` | `map_projection` | wrong_answer | asked for map_coordinates_of_a_cell; it gives planar_coordinates |
+| `georeference` | `map_coordinates_of_plume_pixels` | `solar_position` | wrong_answer | asked for map_coordinates_of_a_cell; it gives sun_angles |
+| `georeference` | `map_coordinates_of_plume_pixels` | `terrain_parallax_correction` | wrong_answer | asked for map_coordinates_of_a_cell; it gives ground_position |
+:::
+
+(sentence-propagate-wind-error-to-flux)=
+## Propagate wind error to flux
+
+> From one plume's integrated mass enhancement and a wind speed with its error, give the variance of the flux, when the effective wind is a logarithm of the wind speed.
+
+```{include} parses/propagate_wind_error_to_flux.md
+```
+
+**The chosen plan.** `monte_carlo_propagation`: 0.0002 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_of_the_mass`, `error_of_the_length`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `sample_the_wind` | `propagate_wind_error` | `monte_carlo_propagation` | admitted |  |
+| `sample_the_wind` | `propagate_wind_error` | `importance_sampling` | wrong_answer | asked for spread_through_a_function; it gives weighted_mean_with_effective_size, probability_of_a_rare_event |
+| `sample_the_wind` | `propagate_wind_error` | `linear_error_propagation` | wrong_answer | needs linear_regime = True; declared False |
+| `sample_the_wind` | `propagate_wind_error` | `monte_carlo_estimate` | wrong_answer | asked for spread_through_a_function; it gives mean_with_standard_error, probability_of_a_rare_event |
+| `sample_the_wind` | `propagate_wind_error` | `variance_based_sensitivity` | wrong_answer | asked for spread_through_a_function; it gives share_of_output_variance |
+:::
+
+(sentence-radiance-at-instrument-resolution)=
+## Radiance at instrument resolution
+
+> Convolve a line-by-line radiance spectrum of 4096 wavenumbers in the 2.3 µm window with the spectrometer's line shape, 1001 taps wide and the same across the window.
+
+```{include} parses/radiance_at_instrument_resolution.md
+```
+
+**The chosen plan.** `fft_convolution`: 6.78e-05 s, 99 300 bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `line_shape_that_varies_across_the_detector`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `convolve` | `convolve_with_line_shape` | `fft_convolution` | admitted |  |
+| `convolve` | `convolve_with_line_shape` | `convolution` | admitted |  |
+| `convolve` | `convolve_with_line_shape` | `backward_footprint` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `convolve` | `convolve_with_line_shape` | `footprint_emulator` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `convolve` | `convolve_with_line_shape` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
+| `convolve` | `convolve_with_line_shape` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `convolve` | `convolve_with_line_shape` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+:::
+
+(sentence-rank-facilities-by-unreported-methane)=
+## Rank facilities by unreported methane
+
+> Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported.
+
+```{include} parses/rank_facilities_by_unreported_methane.md
+```
+
+**The chosen plan.** `upwind_weighted_match` → `sample_mean` → `scale_by_constant` → `elementwise_difference` → `sort_by_key`: 0.00302 s, 22 400 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `overpass_schedule`, `detection_limit`, `facility_operator`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `attribute_total_compare_rank` | `attribute_plumes` | `upwind_weighted_match` | admitted |  |
+| `attribute_total_compare_rank` | `attribute_plumes` | `as_of_join` | wrong_answer | asked for one_partner_or_none; it gives latest_at_or_before |
+| `attribute_total_compare_rank` | `attribute_plumes` | `ball_tree_radius_query` | wrong_answer | asked for one_partner_or_none; it gives within_radius |
+| `attribute_total_compare_rank` | `attribute_plumes` | `binary_search` | wrong_answer | asked for one_partner_or_none; it gives insertion_position |
+| `attribute_total_compare_rank` | `attribute_plumes` | `containment_join` | wrong_answer | needs footprints_available = True; declared False |
+| `attribute_total_compare_rank` | `attribute_plumes` | `content_addressed_cache` | wrong_answer | asked for one_partner_or_none; it gives same_inputs_same_result |
+| `attribute_total_compare_rank` | `attribute_plumes` | `dynamic_time_warping` | wrong_answer | asked for one_partner_or_none; it gives least_total_difference |
+| `attribute_total_compare_rank` | `attribute_plumes` | `grid_index_search` | wrong_answer | asked for one_partner_or_none; it gives within_radius |
+| `attribute_total_compare_rank` | `attribute_plumes` | `hash_lookup` | wrong_answer | asked for one_partner_or_none; it gives exact_key_match |
+| `attribute_total_compare_rank` | `attribute_plumes` | `interval_tree_query` | wrong_answer | asked for one_partner_or_none; it gives overlaps_the_query |
+| `attribute_total_compare_rank` | `attribute_plumes` | `kd_tree_search` | wrong_answer | asked for one_partner_or_none; it gives nearest_stored_point |
+| `attribute_total_compare_rank` | `attribute_plumes` | `nearest_centroid_tracking` | wrong_answer | asked for one_partner_or_none; it gives same_label_for_the_same_feature |
+| `attribute_total_compare_rank` | `attribute_plumes` | `nearest_neighbour_match` | wrong_answer | needs sources_well_separated = True; declared False |
+| `attribute_total_compare_rank` | `attribute_plumes` | `overlap_tracking` | wrong_answer | asked for one_partner_or_none; it gives same_label_for_the_same_feature |
+| `attribute_total_compare_rank` | `attribute_plumes` | `predecessor_search` | wrong_answer | asked for one_partner_or_none; it gives latest_at_or_before |
+| `attribute_total_compare_rank` | `attribute_plumes` | `r_tree_search` | wrong_answer | asked for one_partner_or_none; it gives boxes_overlap |
+| `attribute_total_compare_rank` | `attribute_plumes` | `recompute_on_request` | wrong_answer | asked for one_partner_or_none; it gives same_inputs_same_result |
+| `attribute_total_compare_rank` | `attribute_plumes` | `sort_merge_join` | wrong_answer | asked for one_partner_or_none; it gives equal_keys |
+| `attribute_total_compare_rank` | `average_detected_rate` | `sample_mean` | admitted |  |
+| `attribute_total_compare_rank` | `average_detected_rate` | `count_distinct_sketch` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count |
+| `attribute_total_compare_rank` | `average_detected_rate` | `distributed_mean` | unbound | no binding from the clause's nouns to its contract |
+| `attribute_total_compare_rank` | `average_detected_rate` | `exact_distinct_count` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count, exact_count |
+| `attribute_total_compare_rank` | `average_detected_rate` | `group_by_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_group |
+| `attribute_total_compare_rank` | `average_detected_rate` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives count_per_bin |
+| `attribute_total_compare_rank` | `average_detected_rate` | `map_reduce` | wrong_answer | asked for mean_of_a_sample; it gives same_in_any_order |
+| `attribute_total_compare_rank` | `average_detected_rate` | `prefix_sum` | wrong_answer | asked for mean_of_a_sample; it gives total_so_far |
+| `attribute_total_compare_rank` | `average_detected_rate` | `region_summary` | wrong_answer | asked for mean_of_a_sample; it gives records_with_attributes |
+| `attribute_total_compare_rank` | `average_detected_rate` | `running_window_by_prefix_sums` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `attribute_total_compare_rank` | `average_detected_rate` | `sample_maximum` | wrong_answer | asked for mean_of_a_sample; it gives extreme_of_a_sample |
+| `attribute_total_compare_rank` | `average_detected_rate` | `stitch_patches` | wrong_answer | asked for mean_of_a_sample; it gives weighted_blend |
+| `attribute_total_compare_rank` | `average_detected_rate` | `window_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `attribute_total_compare_rank` | `convert_rate_to_annual` | `scale_by_constant` | admitted |  |
+| `attribute_total_compare_rank` | `convert_rate_to_annual` | `geoid_height_correction` | wrong_answer | asked for physical_units_per_cell; it gives height_above_the_geoid |
+| `attribute_total_compare_rank` | `convert_rate_to_annual` | `nondimensionalise` | wrong_answer | asked for physical_units_per_cell; it gives dimensionless_groups |
+| `attribute_total_compare_rank` | `convert_rate_to_annual` | `time_scale_conversion` | wrong_answer | asked for physical_units_per_cell; it gives same_instant_on_a_uniform_scale |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference_per_element; it gives proper_score |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference_per_element; it gives ratio_per_element |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference_per_element; it gives shortest_path_on_the_ellipsoid |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference_per_element; it gives beats_reference |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference_per_element; it gives spread_matches_error |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `structural_similarity_index` | wrong_answer | asked for difference_per_element; it gives pattern_similarity |
+| `attribute_total_compare_rank` | `rank_facilities` | `sort_by_key` | admitted |  |
+| `attribute_total_compare_rank` | `rank_facilities` | `heap_select` | wrong_answer | asked for descending_by_key; it gives smallest_next |
+| `attribute_total_compare_rank` | `rank_facilities` | `quickselect` | wrong_answer | asked for descending_by_key; it gives order_statistic |
+| `attribute_total_compare_rank` | `rank_facilities` | `radix_sort` | wrong_answer | asked for descending_by_key; it gives ascending_by_key |
+| `attribute_total_compare_rank` | `rank_facilities` | `top_k_selection` | wrong_answer | asked for descending_by_key; it gives largest_k |
+| `attribute_total_compare_rank` | `rank_facilities` | `topological_sort` | wrong_answer | asked for descending_by_key; it gives dependencies_first |
+:::
+
+(sentence-recover-rates-from-pixels)=
+## Recover rates from pixels
+
+> From the column enhancement at 2500 pixels and the stored plume of a unit source in each of 400 cells, recover each cell's emission rate without the noise blowing up.
+
+```{include} parses/recover_rates_from_pixels.md
+```
+
+**The chosen plan.** `tikhonov_regularisation`: 0.0115 s, 1.056·10⁷ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `prior_knowledge_of_the_sources`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `regularise` | `recover_source_rates` | `tikhonov_regularisation` | admitted |  |
+| `regularise` | `recover_source_rates` | `truncated_svd_solve` | admitted |  |
+| `regularise` | `recover_source_rates` | `cholesky_solve` | wrong_answer | asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system |
+| `regularise` | `recover_source_rates` | `conjugate_gradient` | wrong_answer | asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system |
+:::
+
+(sentence-solar-zenith-of-soundings)=
+## Solar zenith of soundings
+
+> Give the Sun's zenith and azimuth at each of 60 000 soundings, from where and when each was taken.
+
+```{include} parses/solar_zenith_of_soundings.md
+```
+
+**The chosen plan.** `solar_position`: 0.012 s, 480 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `refraction_near_the_horizon`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `sun` | `sun_angles_of_soundings` | `solar_position` | admitted |  |
+| `sun` | `sun_angles_of_soundings` | `affine_georeference` | wrong_answer | asked for sun_angles; it gives map_coordinates_of_a_cell |
+| `sun` | `sun_angles_of_soundings` | `datum_shift` | wrong_answer | asked for sun_angles; it gives same_point_in_the_other_datum |
+| `sun` | `sun_angles_of_soundings` | `ecef_to_enu` | wrong_answer | asked for sun_angles; it gives local_tangent_coordinates |
+| `sun` | `sun_angles_of_soundings` | `geodetic_to_ecef` | wrong_answer | asked for sun_angles; it gives earth_centred_coordinates |
+| `sun` | `sun_angles_of_soundings` | `map_projection` | wrong_answer | asked for sun_angles; it gives planar_coordinates |
+| `sun` | `sun_angles_of_soundings` | `terrain_parallax_correction` | wrong_answer | asked for sun_angles; it gives ground_position |
+:::
+
+(sentence-soundings-in-utm-metres)=
+## Soundings in utm metres
+
+> Project 60 000 soundings from longitude and latitude on WGS84 into metres of the basin's UTM zone.
+
+```{include} parses/soundings_in_utm_metres.md
+```
+
+**The chosen plan.** `map_projection`: 0.0036 s, 480 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `distortion_far_from_the_zone_centre`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `project` | `project_soundings_to_utm` | `map_projection` | admitted |  |
+| `project` | `project_soundings_to_utm` | `affine_georeference` | wrong_answer | asked for planar_coordinates; it gives map_coordinates_of_a_cell |
+| `project` | `project_soundings_to_utm` | `datum_shift` | wrong_answer | asked for planar_coordinates; it gives same_point_in_the_other_datum |
+| `project` | `project_soundings_to_utm` | `ecef_to_enu` | wrong_answer | asked for planar_coordinates; it gives local_tangent_coordinates |
+| `project` | `project_soundings_to_utm` | `geodetic_to_ecef` | wrong_answer | asked for planar_coordinates; it gives earth_centred_coordinates |
+| `project` | `project_soundings_to_utm` | `solar_position` | wrong_answer | asked for planar_coordinates; it gives sun_angles |
+| `project` | `project_soundings_to_utm` | `terrain_parallax_correction` | wrong_answer | asked for planar_coordinates; it gives ground_position |
+:::
+
+(sentence-whiten-matched-filter-target)=
+## Whiten matched filter target
+
+> Divide the 85-band background covariance of a scene into the methane target signature, the direction the matched filter projects each pixel onto.
+
+```{include} parses/whiten_matched_filter_target.md
+```
+
+**The chosen plan.** `cholesky_solve`: 3.03e-05 s, 175 000 bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `where_the_background_was_taken`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `whiten` | `whiten_target_against_background` | `cholesky_solve` | admitted |  |
+| `whiten` | `whiten_target_against_background` | `conjugate_gradient` | admitted |  |
+| `whiten` | `whiten_target_against_background` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
+| `whiten` | `whiten_target_against_background` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
+:::

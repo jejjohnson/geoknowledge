@@ -16,7 +16,7 @@ This page says why, and what the parts are; the pages it links to say how each p
 +++
 
 The knowledge base is kept as [four books](#kb-four-books): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
-A hundred and forty-three sentences, in six applications, run on this design today; [the sentences page](knowledge_base_sentences.md) works the first hundred and thirty-two through in full.
+A hundred and forty-three sentences, in six applications, run on this design today; [the sentences pages](#design-knowledge-base-sentences) draw every one from the entries, and [seven of them are worked](#design-knowledge-base-worked) in full.
 The entries and the tool are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
 The bench that runs them against a truth it built is a separate experiment, in the geobench repository ([Evidence](#design-knowledge-base-evidence)).
 Where something is planned and not built, the text says so; a decision taken and not yet built is set apart in a note headed *Decided, not built yet*, with its issue.

@@ -203,6 +203,7 @@ notebooks-to-ipynb = { cmd = "python scripts/convert_notebooks.py --verbose", de
 kb-validate = { cmd = "python -m geokb validate", description = "Check references, layers, applications, bindings and the joins of every parse" }
 kb-select = { cmd = "python -m geokb select", description = "One verdict per strategy per clause, then the joint plans" }
 kb-render = { cmd = "python -m geokb render", description = "Write one Markdown page per strategy under pages/strategies/" }
+kb-sentences = { cmd = "python -m geokb sentences", description = "Write the literature pages under docs/design/: the index, a page per application, a parse figure per sentence" }
 kb-lexicon = { cmd = "python -m geokb lexicon", description = "Write the Lexicon page (docs/design/pages/lexicon.html)" }
 kb-reuse = { cmd = "python -m geokb reuse", description = "For each sentence, how much of what it reaches was already general" }
 

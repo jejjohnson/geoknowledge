@@ -1,0 +1,1682 @@
+---
+title: "The ocean"
+subtitle: "Knowledge base · literature · 55 sentences"
+short_title: "The ocean"
+label: "literature-ocean"
+description: "The 55 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+---
+
+% Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
+
+The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+
+(sentence-advect-sst-with-long-steps)=
+## Advect sst with long steps
+
+> Carry a North Atlantic sea surface temperature anomaly on a million cells with the surface currents for ten days, in steps of six hours, four times what an explicit scheme allows.
+
+```{include} parses/advect_sst_with_long_steps.md
+```
+
+**The chosen plan.** `semi_lagrangian_advection`: 2.84 s, 5.712·10⁷ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `mixing_and_air_sea_flux`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `advect` | `advect_sst_ten_days` | `semi_lagrangian_advection` | admitted |  |
+| `advect` | `advect_sst_ten_days` | `implicit_euler_step` | admitted |  |
+| `advect` | `advect_sst_ten_days` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `advect` | `advect_sst_ten_days` | `explicit_euler_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `advect` | `advect_sst_ten_days` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `advect` | `advect_sst_ten_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `advect` | `advect_sst_ten_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `advect` | `advect_sst_ten_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `advect` | `advect_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `advect` | `advect_sst_ten_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+:::
+
+(sentence-altimeter-times-on-tai)=
+## Altimeter times on tai
+
+> Put the UTC times of a million altimeter measurements around the end of 2016 on TAI, across the leap second of 31 December.
+
+```{include} parses/altimeter_times_on_tai.md
+```
+
+**The chosen plan.** `time_scale_conversion`: 0.02 s, 8·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `measurements_inside_the_leap_second`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `tai` | `utc_to_tai` | `time_scale_conversion` | admitted |  |
+| `tai` | `utc_to_tai` | `geoid_height_correction` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives height_above_the_geoid |
+| `tai` | `utc_to_tai` | `nondimensionalise` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives dimensionless_groups |
+| `tai` | `utc_to_tai` | `scale_by_constant` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives physical_units_per_cell |
+:::
+
+(sentence-argo-floats-near-crossovers)=
+## Argo floats near crossovers
+
+> For each of a month's 30 000 altimeter crossovers, list the Argo floats that surfaced within 50 km.
+
+```{include} parses/argo_floats_near_crossovers.md
+```
+
+**The chosen plan.** `grid_index_search`: 0.0209 s, 2.141·10⁷ bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `floats_under_ice`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `radius` | `floats_within_radius_of_crossovers` | `grid_index_search` | admitted |  |
+| `radius` | `floats_within_radius_of_crossovers` | `ball_tree_radius_query` | admitted |  |
+| `radius` | `floats_within_radius_of_crossovers` | `as_of_join` | wrong_answer | asked for within_radius; it gives latest_at_or_before |
+| `radius` | `floats_within_radius_of_crossovers` | `binary_search` | wrong_answer | asked for within_radius; it gives insertion_position |
+| `radius` | `floats_within_radius_of_crossovers` | `containment_join` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+| `radius` | `floats_within_radius_of_crossovers` | `content_addressed_cache` | wrong_answer | asked for within_radius; it gives same_inputs_same_result |
+| `radius` | `floats_within_radius_of_crossovers` | `dynamic_time_warping` | wrong_answer | asked for within_radius; it gives least_total_difference |
+| `radius` | `floats_within_radius_of_crossovers` | `hash_lookup` | wrong_answer | asked for within_radius; it gives exact_key_match |
+| `radius` | `floats_within_radius_of_crossovers` | `interval_tree_query` | wrong_answer | asked for within_radius; it gives overlaps_the_query |
+| `radius` | `floats_within_radius_of_crossovers` | `kd_tree_search` | wrong_answer | asked for within_radius; it gives nearest_stored_point |
+| `radius` | `floats_within_radius_of_crossovers` | `nearest_centroid_tracking` | wrong_answer | asked for within_radius; it gives same_label_for_the_same_feature |
+| `radius` | `floats_within_radius_of_crossovers` | `nearest_neighbour_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+| `radius` | `floats_within_radius_of_crossovers` | `overlap_tracking` | wrong_answer | asked for within_radius; it gives same_label_for_the_same_feature |
+| `radius` | `floats_within_radius_of_crossovers` | `predecessor_search` | wrong_answer | asked for within_radius; it gives latest_at_or_before |
+| `radius` | `floats_within_radius_of_crossovers` | `r_tree_search` | wrong_answer | asked for within_radius; it gives boxes_overlap |
+| `radius` | `floats_within_radius_of_crossovers` | `recompute_on_request` | wrong_answer | asked for within_radius; it gives same_inputs_same_result |
+| `radius` | `floats_within_radius_of_crossovers` | `sort_merge_join` | wrong_answer | asked for within_radius; it gives equal_keys |
+| `radius` | `floats_within_radius_of_crossovers` | `upwind_weighted_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
+:::
+
+(sentence-argo-profile-at-every-metre)=
+## Argo profile at every metre
+
+> From an Argo float's temperature at 60 levels, give the temperature at every metre down to 2000 m, through every measured value and smooth between them.
+
+```{include} parses/argo_profile_at_every_metre.md
+```
+
+**The chosen plan.** `cubic_spline_interpolation`: 4.12e-05 s, 1 920 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `salinity_and_density`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spline` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
+| `spline` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
+| `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+:::
+
+(sentence-benchmarks-in-itrf)=
+## Benchmarks in itrf
+
+> Move 10 000 tide-gauge benchmarks from ETRS89 to ITRF2014, the frame of the altimeters' orbits.
+
+```{include} parses/benchmarks_in_itrf.md
+```
+
+**The chosen plan.** `datum_shift`: 0.0002 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `plate_motion_since_the_epoch`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `datum` | `shift_benchmarks_to_itrf` | `datum_shift` | admitted |  |
+| `datum` | `shift_benchmarks_to_itrf` | `affine_georeference` | wrong_answer | asked for same_point_in_the_other_datum; it gives map_coordinates_of_a_cell |
+| `datum` | `shift_benchmarks_to_itrf` | `ecef_to_enu` | wrong_answer | asked for same_point_in_the_other_datum; it gives local_tangent_coordinates |
+| `datum` | `shift_benchmarks_to_itrf` | `geodetic_to_ecef` | wrong_answer | asked for same_point_in_the_other_datum; it gives earth_centred_coordinates |
+| `datum` | `shift_benchmarks_to_itrf` | `map_projection` | wrong_answer | asked for same_point_in_the_other_datum; it gives planar_coordinates |
+| `datum` | `shift_benchmarks_to_itrf` | `solar_position` | wrong_answer | asked for same_point_in_the_other_datum; it gives sun_angles |
+| `datum` | `shift_benchmarks_to_itrf` | `terrain_parallax_correction` | wrong_answer | asked for same_point_in_the_other_datum; it gives ground_position |
+:::
+
+(sentence-close-a-gulf-stream-heat-budget)=
+## Close a gulf stream heat budget
+
+> Over a year, give how much of the change of heat stored in a box of the Gulf Stream its advection, air–sea flux and diffusion do not explain.
+
+```{include} parses/close_a_gulf_stream_heat_budget.md
+```
+
+**The chosen plan.** `budget_residual`: 3e-09 s, 24 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `errors_of_each_term`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `budget` | `close_the_box_budget` | `budget_residual` | admitted |  |
+| `budget` | `close_the_box_budget` | `gauss_quadrature` | wrong_answer | asked for what_the_terms_do_not_explain; it gives exact_for_polynomials, integral_of_a_profile |
+| `budget` | `close_the_box_budget` | `trapezoid_integration` | wrong_answer | asked for what_the_terms_do_not_explain; it gives area_under_straight_segments, integral_of_a_profile |
+:::
+
+(sentence-contours-of-the-gulf-stream)=
+## Contours of the gulf stream
+
+> Draw the lines where a day's sea surface height of the Gulf Stream is a multiple of 10 cm, which outline the stream and its rings.
+
+```{include} parses/contours_of_the_gulf_stream.md
+```
+
+**The chosen plan.** `marching_squares_contours`: 0.008 s, 1.6·10⁷ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `saddles_where_lines_could_join_either_way`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `contour` | `contour_ssh_every_10_cm` | `marching_squares_contours` | admitted |  |
+| `contour` | `contour_ssh_every_10_cm` | `colour_mapping` | wrong_answer | asked for where_the_field_equals_the_level; it gives colour_per_value |
+| `contour` | `contour_ssh_every_10_cm` | `hillshade` | wrong_answer | asked for where_the_field_equals_the_level; it gives illumination_per_cell |
+:::
+
+(sentence-derive-geostrophic-currents)=
+## Derive geostrophic currents
+
+> From a daily map of sea level anomaly on a regular grid, compute the surface geostrophic currents and their errors, except within a few degrees of the equator.
+
+```{include} parses/derive_geostrophic_currents.md
+```
+
+**The chosen plan.** `f_plane_geostrophy`: 0.000175 s, 1.6·10⁶ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `ekman_current`, `mean_dynamic_topography`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `balance_the_slope` | `derive_currents_from_sla` | `f_plane_geostrophy` | admitted |  |
+| `balance_the_slope` | `derive_currents_from_sla` | `blended_beta_plane_geostrophy` | admitted |  |
+| `balance_the_slope` | `derive_currents_from_sla` | `buoyancy_frequency_squared` | wrong_answer | asked for calibrated_interval_per_cell; it gives stratification_per_depth |
+| `balance_the_slope` | `derive_currents_from_sla` | `finite_difference_derivative` | wrong_answer | asked for calibrated_interval_per_cell; it gives second_order_in_the_spacing, derivative_per_cell |
+| `balance_the_slope` | `derive_currents_from_sla` | `finite_time_lyapunov_exponent` | wrong_answer | asked for calibrated_interval_per_cell; it gives stretching_per_location |
+| `balance_the_slope` | `derive_currents_from_sla` | `flux_divergence` | wrong_answer | asked for calibrated_interval_per_cell; it gives conserves_the_total |
+| `balance_the_slope` | `derive_currents_from_sla` | `implicit_differentiation` | wrong_answer | asked for calibrated_interval_per_cell; it gives gradient_through_a_minimiser |
+| `balance_the_slope` | `derive_currents_from_sla` | `spectral_derivative` | wrong_answer | asked for calibrated_interval_per_cell; it gives exact_for_resolved_waves, derivative_per_cell |
+| `balance_the_slope` | `derive_currents_from_sla` | `unrolled_differentiation` | wrong_answer | asked for calibrated_interval_per_cell; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-dimensionless-numbers-of-the-gulf-stream)=
+## Dimensionless numbers of the gulf stream
+
+> From the Gulf Stream's speed, width and depth, the Coriolis parameter, the eddy viscosity and the buoyancy frequency, give its Rossby, Ekman, Reynolds and Burger numbers.
+
+```{include} parses/dimensionless_numbers_of_the_gulf_stream.md
+```
+
+**The chosen plan.** `nondimensionalise`: 2.16e-07 s, 288 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `scales_that_vary_along_the_stream`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `scales` | `dimensionless_numbers_of_the_stream` | `nondimensionalise` | admitted |  |
+| `scales` | `dimensionless_numbers_of_the_stream` | `geoid_height_correction` | wrong_answer | asked for dimensionless_groups; it gives height_above_the_geoid |
+| `scales` | `dimensionless_numbers_of_the_stream` | `scale_by_constant` | wrong_answer | asked for dimensionless_groups; it gives physical_units_per_cell |
+| `scales` | `dimensionless_numbers_of_the_stream` | `time_scale_conversion` | wrong_answer | asked for dimensionless_groups; it gives same_instant_on_a_uniform_scale |
+:::
+
+(sentence-drifters-from-their-eddy-centres)=
+## Drifters from their eddy centres
+
+> Give the distance and bearing on the ellipsoid from each of 800 drifters to the centre of the eddy it is in.
+
+```{include} parses/drifters_from_their_eddy_centres.md
+```
+
+**The chosen plan.** `geodesic_distance`: 0.00016 s, 6 400 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `eddy_centre_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `geodesic` | `drifter_to_eddy_geodesics` | `geodesic_distance` | admitted |  |
+| `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
+| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference_per_element |
+| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio_per_element |
+| `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
+| `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
+| `geodesic` | `drifter_to_eddy_geodesics` | `structural_similarity_index` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity |
+:::
+
+(sentence-effective-resolution-of-sla-maps)=
+## Effective resolution of sla maps
+
+> Down to what wavelength do our daily sea level maps resolve what the satellite we left out saw along its tracks?
+
+```{include} parses/effective_resolution_of_sla_maps.md
+```
+
+**The chosen plan.** `effective_resolution_from_spectra`: 0.041 s, 4.096·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `resolution_by_region`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `effective_resolution_from_spectra` | admitted |  |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `blocked_cross_validation` | wrong_answer | asked for smallest_resolved_scale; it gives error_on_unseen_blocks |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `cloud_shaped_holdout` | wrong_answer | asked for smallest_resolved_scale; it gives error_where_missing |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `cohens_kappa` | wrong_answer | asked for smallest_resolved_scale; it gives agreement_beyond_chance |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `critical_success_index` | wrong_answer | asked for smallest_resolved_scale; it gives event_detection_skill |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `empirical_quantile` | wrong_answer | asked for smallest_resolved_scale; it gives quantile_of_a_sample |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `empirical_variogram` | wrong_answer | asked for smallest_resolved_scale; it gives spatial_dependence |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `equitable_threat_score` | wrong_answer | asked for smallest_resolved_scale; it gives event_detection_skill |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `gaussian_mutual_information` | wrong_answer | asked for smallest_resolved_scale; it gives information_between_blocks |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `gaussian_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `histogram_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `median_and_mad` | wrong_answer | asked for smallest_resolved_scale; it gives usual_level_and_spread |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `percent_agreement` | wrong_answer | asked for smallest_resolved_scale; it gives agreement_beyond_chance |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `periodogram` | wrong_answer | asked for smallest_resolved_scale; it gives variance_per_frequency |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `persistence_weighted_mean` | wrong_answer | asked for smallest_resolved_scale; it gives best_estimate |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `random_holdout` | wrong_answer | asked for smallest_resolved_scale; it gives error_where_missing |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `rank_histogram` | wrong_answer | asked for smallest_resolved_scale; it gives rank_of_truth_uniform |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `rbig_mutual_information` | wrong_answer | asked for smallest_resolved_scale; it gives information_between_blocks |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `rbig_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `running_statistics` | wrong_answer | asked for smallest_resolved_scale; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `sample_mean_covariance` | wrong_answer | asked for smallest_resolved_scale; it gives sample_statistics, invertible_covariance |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `shrinkage_covariance` | wrong_answer | asked for smallest_resolved_scale; it gives invertible_covariance |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `split_conformal_interval` | wrong_answer | asked for smallest_resolved_scale; it gives calibrated_interval |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `thinned_marked_point_process` | wrong_answer | asked for smallest_resolved_scale; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-ensemble-covariance-of-a-column)=
+## Ensemble covariance of a column
+
+> From 50 ensemble members of a column's temperature at 200 levels, estimate the covariance between levels well enough to invert in a filter.
+
+```{include} parses/ensemble_covariance_of_a_column.md
+```
+
+**The chosen plan.** `shrinkage_covariance`: 0.004 s, 720 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `covariance_between_distant_levels`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `shrink` | `ensemble_covariance_over_levels` | `shrinkage_covariance` | admitted |  |
+| `shrink` | `ensemble_covariance_over_levels` | `blocked_cross_validation` | wrong_answer | asked for invertible_covariance; it gives error_on_unseen_blocks |
+| `shrink` | `ensemble_covariance_over_levels` | `cloud_shaped_holdout` | wrong_answer | asked for invertible_covariance; it gives error_where_missing |
+| `shrink` | `ensemble_covariance_over_levels` | `cohens_kappa` | wrong_answer | asked for invertible_covariance; it gives agreement_beyond_chance |
+| `shrink` | `ensemble_covariance_over_levels` | `critical_success_index` | wrong_answer | asked for invertible_covariance; it gives event_detection_skill |
+| `shrink` | `ensemble_covariance_over_levels` | `effective_resolution_from_spectra` | wrong_answer | asked for invertible_covariance; it gives smallest_resolved_scale |
+| `shrink` | `ensemble_covariance_over_levels` | `empirical_quantile` | wrong_answer | asked for invertible_covariance; it gives quantile_of_a_sample |
+| `shrink` | `ensemble_covariance_over_levels` | `empirical_variogram` | wrong_answer | asked for invertible_covariance; it gives spatial_dependence |
+| `shrink` | `ensemble_covariance_over_levels` | `equitable_threat_score` | wrong_answer | asked for invertible_covariance; it gives event_detection_skill |
+| `shrink` | `ensemble_covariance_over_levels` | `gaussian_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
+| `shrink` | `ensemble_covariance_over_levels` | `gaussian_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `ensemble_covariance_over_levels` | `histogram_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `ensemble_covariance_over_levels` | `median_and_mad` | wrong_answer | asked for invertible_covariance; it gives usual_level_and_spread |
+| `shrink` | `ensemble_covariance_over_levels` | `percent_agreement` | wrong_answer | asked for invertible_covariance; it gives agreement_beyond_chance |
+| `shrink` | `ensemble_covariance_over_levels` | `periodogram` | wrong_answer | asked for invertible_covariance; it gives variance_per_frequency |
+| `shrink` | `ensemble_covariance_over_levels` | `persistence_weighted_mean` | wrong_answer | asked for invertible_covariance; it gives best_estimate |
+| `shrink` | `ensemble_covariance_over_levels` | `random_holdout` | wrong_answer | asked for invertible_covariance; it gives error_where_missing |
+| `shrink` | `ensemble_covariance_over_levels` | `rank_histogram` | wrong_answer | asked for invertible_covariance; it gives rank_of_truth_uniform |
+| `shrink` | `ensemble_covariance_over_levels` | `rbig_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
+| `shrink` | `ensemble_covariance_over_levels` | `rbig_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `ensemble_covariance_over_levels` | `running_statistics` | wrong_answer | asked for invertible_covariance; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `shrink` | `ensemble_covariance_over_levels` | `sample_mean_covariance` | wrong_answer | needs samples_per_feature = {'min': 10}; declared 0.25 |
+| `shrink` | `ensemble_covariance_over_levels` | `split_conformal_interval` | wrong_answer | asked for invertible_covariance; it gives calibrated_interval |
+| `shrink` | `ensemble_covariance_over_levels` | `thinned_marked_point_process` | wrong_answer | asked for invertible_covariance; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-estimate-sea-level-trend)=
+## Estimate sea level trend
+
+> From 30 years of hourly sea level at a tide gauge, say how fast the sea has been rising there, in metres per year, and how sure that is.
+
+```{include} parses/estimate_sea_level_trend.md
+```
+
+**The chosen plan.** `group_by_aggregate` → `residual_block_bootstrap`: 0.0123 s, 43 500 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `vertical_land_motion`, `air_pressure`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `group_by_aggregate` | admitted |  |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `exact_distinct_count` | wrong_answer | asked for one_value_per_group; it gives approximate_count, exact_count |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `histogram` | wrong_answer | asked for one_value_per_group; it gives count_per_bin |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `map_reduce` | wrong_answer | asked for one_value_per_group; it gives same_in_any_order |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `prefix_sum` | wrong_answer | asked for one_value_per_group; it gives total_so_far |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `region_summary` | wrong_answer | asked for one_value_per_group; it gives records_with_attributes |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `running_window_by_prefix_sums` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `sample_maximum` | wrong_answer | asked for one_value_per_group; it gives extreme_of_a_sample |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `sample_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `stitch_patches` | wrong_answer | asked for one_value_per_group; it gives weighted_blend |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `window_aggregate` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `residual_block_bootstrap` | admitted |  |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | wrong_answer | asked for calibrated_interval; it gives calibrated_interval_per_query |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | wrong_answer | asked for calibrated_interval; it gives calibrated_interval_per_query |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-fill-cloud-gaps-sst)=
+## Fill cloud gaps sst
+
+> Fill the cloud gaps in a month of daily sea surface temperature images of a coastal sea, and say how large the error is where clouds were.
+
+```{include} parses/fill_cloud_gaps_sst.md
+```
+
+**The chosen plan.** `eof_reconstruction` → `cloud_shaped_holdout`: 1.86 s, 1.488·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_per_cell`, `never_observed_cells`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives smooth_through_every_value |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate_per_cell; it gives weighted_average_per_cell |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate_per_cell; it gives calibrated_interval_per_cell |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives between_neighbours |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate_per_cell; it gives field_with_smooth_derivatives |
+| `fill_then_hold_out` | `estimate_gap_error` | `cloud_shaped_holdout` | admitted |  |
+| `fill_then_hold_out` | `estimate_gap_error` | `blocked_cross_validation` | wrong_answer | asked for error_where_missing; it gives error_on_unseen_blocks |
+| `fill_then_hold_out` | `estimate_gap_error` | `cohens_kappa` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
+| `fill_then_hold_out` | `estimate_gap_error` | `critical_success_index` | wrong_answer | asked for error_where_missing; it gives event_detection_skill |
+| `fill_then_hold_out` | `estimate_gap_error` | `effective_resolution_from_spectra` | wrong_answer | asked for error_where_missing; it gives smallest_resolved_scale |
+| `fill_then_hold_out` | `estimate_gap_error` | `empirical_quantile` | wrong_answer | asked for error_where_missing; it gives quantile_of_a_sample |
+| `fill_then_hold_out` | `estimate_gap_error` | `empirical_variogram` | wrong_answer | asked for error_where_missing; it gives spatial_dependence |
+| `fill_then_hold_out` | `estimate_gap_error` | `equitable_threat_score` | wrong_answer | asked for error_where_missing; it gives event_detection_skill |
+| `fill_then_hold_out` | `estimate_gap_error` | `gaussian_mutual_information` | wrong_answer | asked for error_where_missing; it gives information_between_blocks |
+| `fill_then_hold_out` | `estimate_gap_error` | `gaussian_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
+| `fill_then_hold_out` | `estimate_gap_error` | `histogram_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
+| `fill_then_hold_out` | `estimate_gap_error` | `median_and_mad` | wrong_answer | asked for error_where_missing; it gives usual_level_and_spread |
+| `fill_then_hold_out` | `estimate_gap_error` | `percent_agreement` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
+| `fill_then_hold_out` | `estimate_gap_error` | `periodogram` | wrong_answer | asked for error_where_missing; it gives variance_per_frequency |
+| `fill_then_hold_out` | `estimate_gap_error` | `persistence_weighted_mean` | wrong_answer | asked for error_where_missing; it gives best_estimate |
+| `fill_then_hold_out` | `estimate_gap_error` | `random_holdout` | wrong_answer | needs missing_at_random = True; declared False |
+| `fill_then_hold_out` | `estimate_gap_error` | `rank_histogram` | wrong_answer | asked for error_where_missing; it gives rank_of_truth_uniform |
+| `fill_then_hold_out` | `estimate_gap_error` | `rbig_mutual_information` | wrong_answer | asked for error_where_missing; it gives information_between_blocks |
+| `fill_then_hold_out` | `estimate_gap_error` | `rbig_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
+| `fill_then_hold_out` | `estimate_gap_error` | `running_statistics` | wrong_answer | asked for error_where_missing; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `fill_then_hold_out` | `estimate_gap_error` | `sample_mean_covariance` | wrong_answer | asked for error_where_missing; it gives sample_statistics, invertible_covariance |
+| `fill_then_hold_out` | `estimate_gap_error` | `shrinkage_covariance` | wrong_answer | asked for error_where_missing; it gives invertible_covariance |
+| `fill_then_hold_out` | `estimate_gap_error` | `split_conformal_interval` | wrong_answer | asked for error_where_missing; it gives calibrated_interval |
+| `fill_then_hold_out` | `estimate_gap_error` | `thinned_marked_point_process` | wrong_answer | asked for error_where_missing; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-find-dominant-tides)=
+## Find dominant tides
+
+> From a year of readings of a tide gauge, with gaps of up to several days, name the five frequencies at which the sea level varies most.
+
+```{include} parses/find_dominant_tides.md
+```
+
+**The chosen plan.** `ordinary_least_squares` → `group_by_aggregate` → `top_k_selection`: 0.0041 s, 2.099·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `storm_surge`, `gauge_datum`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for between_neighbours; it gives smooth_through_every_value |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `eof_reconstruction` | wrong_answer | asked for between_neighbours; it gives best_estimate_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `inverse_distance_weighting` | wrong_answer | asked for between_neighbours; it gives weighted_average_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `learned_interpolator` | wrong_answer | asked for between_neighbours; it gives calibrated_interval_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `linear_interpolation` | wrong_answer | needs well_sampled = True; declared False |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sine_activated_neural_field` | wrong_answer | asked for between_neighbours; it gives field_with_smooth_derivatives |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `periodogram` | admitted |  |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `blocked_cross_validation` | wrong_answer | asked for variance_per_frequency; it gives error_on_unseen_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cloud_shaped_holdout` | wrong_answer | asked for variance_per_frequency; it gives error_where_missing |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cohens_kappa` | wrong_answer | asked for variance_per_frequency; it gives agreement_beyond_chance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `critical_success_index` | wrong_answer | asked for variance_per_frequency; it gives event_detection_skill |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `effective_resolution_from_spectra` | wrong_answer | asked for variance_per_frequency; it gives smallest_resolved_scale |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_quantile` | wrong_answer | asked for variance_per_frequency; it gives quantile_of_a_sample |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_variogram` | wrong_answer | asked for variance_per_frequency; it gives spatial_dependence |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `equitable_threat_score` | wrong_answer | asked for variance_per_frequency; it gives event_detection_skill |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_mutual_information` | wrong_answer | asked for variance_per_frequency; it gives information_between_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `histogram_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `median_and_mad` | wrong_answer | asked for variance_per_frequency; it gives usual_level_and_spread |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `percent_agreement` | wrong_answer | asked for variance_per_frequency; it gives agreement_beyond_chance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `persistence_weighted_mean` | wrong_answer | asked for variance_per_frequency; it gives best_estimate |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `random_holdout` | wrong_answer | asked for variance_per_frequency; it gives error_where_missing |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rank_histogram` | wrong_answer | asked for variance_per_frequency; it gives rank_of_truth_uniform |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_mutual_information` | wrong_answer | asked for variance_per_frequency; it gives information_between_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `running_statistics` | wrong_answer | asked for variance_per_frequency; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `sample_mean_covariance` | wrong_answer | asked for variance_per_frequency; it gives sample_statistics, invertible_covariance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `shrinkage_covariance` | wrong_answer | asked for variance_per_frequency; it gives invertible_covariance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `split_conformal_interval` | wrong_answer | asked for variance_per_frequency; it gives calibrated_interval |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `thinned_marked_point_process` | wrong_answer | asked for variance_per_frequency; it gives best_estimate, calibrated_interval |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `top_k_selection` | admitted |  |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `heap_select` | wrong_answer | asked for largest_k; it gives smallest_next |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `quickselect` | wrong_answer | asked for largest_k; it gives order_statistic |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `radix_sort` | wrong_answer | asked for largest_k; it gives ascending_by_key |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `sort_by_key` | wrong_answer | asked for largest_k; it gives descending_by_key, ascending_by_key |
+| `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `ordinary_least_squares` | admitted |  |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `group_by_aggregate` | admitted |  |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `exact_distinct_count` | wrong_answer | asked for one_value_per_group; it gives approximate_count, exact_count |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `histogram` | wrong_answer | asked for one_value_per_group; it gives count_per_bin |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `map_reduce` | wrong_answer | asked for one_value_per_group; it gives same_in_any_order |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `prefix_sum` | wrong_answer | asked for one_value_per_group; it gives total_so_far |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `region_summary` | wrong_answer | asked for one_value_per_group; it gives records_with_attributes |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `running_window_by_prefix_sums` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `sample_maximum` | wrong_answer | asked for one_value_per_group; it gives extreme_of_a_sample |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `sample_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `stitch_patches` | wrong_answer | asked for one_value_per_group; it gives weighted_blend |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `window_aggregate` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
+| `fit_listed_tides_then_rank` | `rank_tides` | `top_k_selection` | admitted |  |
+| `fit_listed_tides_then_rank` | `rank_tides` | `heap_select` | wrong_answer | asked for largest_k; it gives smallest_next |
+| `fit_listed_tides_then_rank` | `rank_tides` | `quickselect` | wrong_answer | asked for largest_k; it gives order_statistic |
+| `fit_listed_tides_then_rank` | `rank_tides` | `radix_sort` | wrong_answer | asked for largest_k; it gives ascending_by_key |
+| `fit_listed_tides_then_rank` | `rank_tides` | `sort_by_key` | wrong_answer | asked for largest_k; it gives descending_by_key, ascending_by_key |
+| `fit_listed_tides_then_rank` | `rank_tides` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
+:::
+
+(sentence-follow-a-buoy-as-days-arrive)=
+## Follow a buoy as days arrive
+
+> Follow a buoy's daily sea surface temperature with an average that forgets with a time scale of a month, updated as each day arrives.
+
+```{include} parses/follow_a_buoy_as_days_arrive.md
+```
+
+**The chosen plan.** `exponential_smoothing`: 7.3e-06 s, 29 200 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `seasonal_cycle`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `follow` | `follow_buoy_sst` | `exponential_smoothing` | admitted |  |
+| `follow` | `follow_buoy_sst` | `median_filter` | wrong_answer | asked for recency_weighted_mean; it gives robust_local_value |
+:::
+
+(sentence-forecast-an-ensemble-with-a-neural-operator)=
+## Forecast an ensemble with a neural operator
+
+> Advance a thousand members of the quasi-geostrophic model a day ahead within an hour, on its doubly periodic channel, with a neural operator trained on the model's own runs.
+
+```{include} parses/forecast_an_ensemble_with_a_neural_operator.md
+```
+
+**The chosen plan.** `fourier_neural_operator`: 524 s, 1.049·10¹⁰ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `states_unlike_the_training_runs`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `ensemble` | `advance_qg_ensemble_a_day` | `fourier_neural_operator` | admitted |  |
+| `ensemble` | `advance_qg_ensemble_a_day` | `runge_kutta_step` | infeasible | declared time 15099 s is over the budget on its own |
+| `ensemble` | `advance_qg_ensemble_a_day` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `ensemble` | `advance_qg_ensemble_a_day` | `explicit_euler_step` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `implicit_euler_step` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `ensemble` | `advance_qg_ensemble_a_day` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-forecast-sea-level-anomaly)=
+## Forecast sea level anomaly
+
+> Forecast the sea level anomaly map ten days ahead from the maps of the last month, and say whether such forecasts, made from each day of the past year, beat persisting the latest map.
+
+```{include} parses/forecast_sea_level_anomaly.md
+```
+
+**The chosen plan.** `linear_inverse_model` → `mse_skill_score`: 13.2 s, 7.008·10⁹ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `skill_per_cell`, `other_leads`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `linear_inverse_model` | admitted |  |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `euler_maruyama_step` | wrong_answer | asked for state_at_lead; it gives one_draw_of_the_path |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `explicit_euler_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `fourier_neural_operator` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `hindcast_then_score` | `score_against_persistence` | `mse_skill_score` | admitted |  |
+| `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
+| `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference_per_element |
+| `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio_per_element |
+| `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
+| `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
+| `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
+:::
+
+(sentence-gauge-hours-for-altimeter-passes)=
+## Gauge hours for altimeter passes
+
+> For each of 50 altimeter passes over a tide gauge, give the gauge hour at or before it in a 30-year hourly record already in order.
+
+```{include} parses/gauge_hours_for_altimeter_passes.md
+```
+
+**The chosen plan.** `predecessor_search`: 4.79e-06 s, 2.103·10⁶ bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `gaps_in_the_gauge_record`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `search` | `gauge_hour_at_each_pass` | `predecessor_search` | admitted |  |
+| `search` | `gauge_hour_at_each_pass` | `as_of_join` | admitted |  |
+| `search` | `gauge_hour_at_each_pass` | `ball_tree_radius_query` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `search` | `gauge_hour_at_each_pass` | `binary_search` | wrong_answer | asked for latest_at_or_before; it gives insertion_position |
+| `search` | `gauge_hour_at_each_pass` | `containment_join` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `search` | `gauge_hour_at_each_pass` | `content_addressed_cache` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `search` | `gauge_hour_at_each_pass` | `dynamic_time_warping` | wrong_answer | asked for latest_at_or_before; it gives least_total_difference |
+| `search` | `gauge_hour_at_each_pass` | `grid_index_search` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `search` | `gauge_hour_at_each_pass` | `hash_lookup` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
+| `search` | `gauge_hour_at_each_pass` | `interval_tree_query` | wrong_answer | asked for latest_at_or_before; it gives overlaps_the_query |
+| `search` | `gauge_hour_at_each_pass` | `kd_tree_search` | wrong_answer | asked for latest_at_or_before; it gives nearest_stored_point |
+| `search` | `gauge_hour_at_each_pass` | `nearest_centroid_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `search` | `gauge_hour_at_each_pass` | `nearest_neighbour_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `search` | `gauge_hour_at_each_pass` | `overlap_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `search` | `gauge_hour_at_each_pass` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives boxes_overlap |
+| `search` | `gauge_hour_at_each_pass` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `search` | `gauge_hour_at_each_pass` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives equal_keys |
+| `search` | `gauge_hour_at_each_pass` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+:::
+
+(sentence-gnss-motion-by-a-tide-gauge)=
+## Gnss motion by a tide gauge
+
+> From twenty years of daily GNSS positions by a tide gauge, give how far the antenna has moved east, north and up since the first day, so that the gauge's sea level can be corrected for the land's motion.
+
+```{include} parses/gnss_motion_by_a_tide_gauge.md
+```
+
+**The chosen plan.** `geodetic_to_ecef` → `ecef_to_enu`: 0.000307 s, 58 400 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `antenna_changes`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `geodetic_to_ecef` | admitted |  |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `affine_georeference` | wrong_answer | asked for earth_centred_coordinates; it gives map_coordinates_of_a_cell |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `datum_shift` | wrong_answer | asked for earth_centred_coordinates; it gives same_point_in_the_other_datum |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `ecef_to_enu` | wrong_answer | asked for earth_centred_coordinates; it gives local_tangent_coordinates |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `map_projection` | wrong_answer | asked for earth_centred_coordinates; it gives planar_coordinates |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `solar_position` | wrong_answer | asked for earth_centred_coordinates; it gives sun_angles |
+| `ecef_then_enu` | `gnss_to_earth_centred` | `terrain_parallax_correction` | wrong_answer | asked for earth_centred_coordinates; it gives ground_position |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `ecef_to_enu` | admitted |  |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `affine_georeference` | wrong_answer | asked for local_tangent_coordinates; it gives map_coordinates_of_a_cell |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `datum_shift` | wrong_answer | asked for local_tangent_coordinates; it gives same_point_in_the_other_datum |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `geodetic_to_ecef` | wrong_answer | asked for local_tangent_coordinates; it gives earth_centred_coordinates |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `map_projection` | wrong_answer | asked for local_tangent_coordinates; it gives planar_coordinates |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `solar_position` | wrong_answer | asked for local_tangent_coordinates; it gives sun_angles |
+| `ecef_then_enu` | `gnss_to_east_north_up` | `terrain_parallax_correction` | wrong_answer | asked for local_tangent_coordinates; it gives ground_position |
+:::
+
+(sentence-heat-content-of-a-profile)=
+## Heat content of a profile
+
+> From an Argo float's temperature at 60 levels, give its temperature integrated over the upper 2000 m, through a profile that is smooth between the measured values.
+
+```{include} parses/heat_content_of_a_profile.md
+```
+
+**The chosen plan.** `cubic_spline_interpolation` → `trapezoid_integration`: 4.72e-05 s, 16 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `salinity_and_density`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+| `spline_then_integrate` | `integrate_temperature_over_depth` | `trapezoid_integration` | admitted |  |
+| `spline_then_integrate` | `integrate_temperature_over_depth` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
+| `spline_then_integrate` | `integrate_temperature_over_depth` | `gauss_quadrature` | wrong_answer | needs evaluable_anywhere = True; declared False |
+:::
+
+(sentence-heights-above-the-geoid)=
+## Heights above the geoid
+
+> From the along-track sea surface heights of one altimeter cycle, given above the reference ellipsoid, give them above the geoid.
+
+```{include} parses/heights_above_the_geoid.md
+```
+
+**The chosen plan.** `geoid_height_correction`: 0.001 s, 4·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `tide_correction`, `geoid_error_at_short_scales`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `subtract` | `subtract_geoid` | `geoid_height_correction` | admitted |  |
+| `subtract` | `subtract_geoid` | `nondimensionalise` | wrong_answer | asked for height_above_the_geoid; it gives dimensionless_groups |
+| `subtract` | `subtract_geoid` | `scale_by_constant` | wrong_answer | asked for height_above_the_geoid; it gives physical_units_per_cell |
+| `subtract` | `subtract_geoid` | `time_scale_conversion` | wrong_answer | asked for height_above_the_geoid; it gives same_instant_on_a_uniform_scale |
+:::
+
+(sentence-intervals-around-a-learned-map)=
+## Intervals around a learned map
+
+> Give a 90 % interval around a learned map of sea surface height in each of 40 000 cells, from its errors at 5000 held-out along-track points.
+
+```{include} parses/intervals_around_a_learned_map.md
+```
+
+**The chosen plan.** `split_conformal_interval`: 0.00081 s, 320 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `coverage_in_regions_unlike_the_held_out_ones`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `conformal` | `conformal_interval_per_cell` | `split_conformal_interval` | admitted |  |
+| `conformal` | `conformal_interval_per_cell` | `blocked_cross_validation` | wrong_answer | asked for calibrated_interval; it gives error_on_unseen_blocks |
+| `conformal` | `conformal_interval_per_cell` | `cloud_shaped_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `conformal` | `conformal_interval_per_cell` | `cohens_kappa` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `conformal` | `conformal_interval_per_cell` | `critical_success_index` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `conformal` | `conformal_interval_per_cell` | `effective_resolution_from_spectra` | wrong_answer | asked for calibrated_interval; it gives smallest_resolved_scale |
+| `conformal` | `conformal_interval_per_cell` | `empirical_quantile` | wrong_answer | asked for calibrated_interval; it gives quantile_of_a_sample |
+| `conformal` | `conformal_interval_per_cell` | `empirical_variogram` | wrong_answer | asked for calibrated_interval; it gives spatial_dependence |
+| `conformal` | `conformal_interval_per_cell` | `equitable_threat_score` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `conformal` | `conformal_interval_per_cell` | `gaussian_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `conformal` | `conformal_interval_per_cell` | `gaussian_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `conformal` | `conformal_interval_per_cell` | `histogram_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `conformal` | `conformal_interval_per_cell` | `median_and_mad` | wrong_answer | asked for calibrated_interval; it gives usual_level_and_spread |
+| `conformal` | `conformal_interval_per_cell` | `percent_agreement` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `conformal` | `conformal_interval_per_cell` | `periodogram` | wrong_answer | asked for calibrated_interval; it gives variance_per_frequency |
+| `conformal` | `conformal_interval_per_cell` | `persistence_weighted_mean` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `conformal` | `conformal_interval_per_cell` | `random_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `conformal` | `conformal_interval_per_cell` | `rank_histogram` | wrong_answer | asked for calibrated_interval; it gives rank_of_truth_uniform |
+| `conformal` | `conformal_interval_per_cell` | `rbig_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `conformal` | `conformal_interval_per_cell` | `rbig_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `conformal` | `conformal_interval_per_cell` | `running_statistics` | wrong_answer | asked for calibrated_interval; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `conformal` | `conformal_interval_per_cell` | `sample_mean_covariance` | wrong_answer | asked for calibrated_interval; it gives sample_statistics, invertible_covariance |
+| `conformal` | `conformal_interval_per_cell` | `shrinkage_covariance` | wrong_answer | asked for calibrated_interval; it gives invertible_covariance |
+| `conformal` | `conformal_interval_per_cell` | `thinned_marked_point_process` | undetermined | needs detection_probability_known, which the sentence does not declare |
+:::
+
+(sentence-is-the-twin-error-only-noise)=
+## Is the twin error only noise
+
+> Map a model truth sampled where the altimeters passed, and say whether the map's error is only noise or still holds structure in space.
+
+```{include} parses/is_the_twin_error_only_noise.md
+```
+
+**The chosen plan.** `twin_experiment` → `residual_structure_test`: 8 s, 960 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `model_world_unlike_the_ocean`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `twin_then_test` | `run_mapping_twin` | `twin_experiment` | admitted |  |
+| `twin_then_test` | `run_mapping_twin` | `grid_convergence_test` | wrong_answer | asked for error_against_a_known_truth; it gives observed_order_matches_the_design |
+| `twin_then_test` | `test_twin_error_structure` | `residual_structure_test` | admitted |  |
+| `twin_then_test` | `test_twin_error_structure` | `connected_excess_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
+| `twin_then_test` | `test_twin_error_structure` | `cusum_change_point` | wrong_answer | asked for residuals_are_not_noise; it gives first_crossing |
+| `twin_then_test` | `test_twin_error_structure` | `learned_scene_classifier` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
+| `twin_then_test` | `test_twin_error_structure` | `mcnemar_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
+| `twin_then_test` | `test_twin_error_structure` | `peak_exceedance_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
+| `twin_then_test` | `test_twin_error_structure` | `standard_error_bound_test` | wrong_answer | asked for residuals_are_not_noise; it gives within_sampling_error |
+| `twin_then_test` | `test_twin_error_structure` | `two_proportion_z_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
+:::
+
+(sentence-map-sea-surface-height)=
+## Map sea surface height
+
+> Map the sea level anomaly on a regular grid from the along-track altimetry of several satellites, with a calibrated error in every cell.
+
+```{include} parses/map_sea_surface_height.md
+```
+
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 54 s, 2.272·10⁸ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `mean_dynamic_topography`, `tide_model`, `mission_names`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `interpolate` | `select_valid_tracks` | `flag_predicate` | admitted |  |
+| `interpolate` | `select_valid_tracks` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `interpolate` | `select_valid_tracks` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
+| `interpolate` | `select_valid_tracks` | `distance_anti_join` | wrong_answer | asked for all_that_pass; it gives none_within_radius |
+| `interpolate` | `select_valid_tracks` | `exact_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `interpolate` | `select_valid_tracks` | `index_range_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `interpolate` | `select_valid_tracks` | `minimum_run_length` | unbound | no binding from the clause's nouns to its contract |
+| `interpolate` | `select_valid_tracks` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `interpolate` | `select_valid_tracks` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `interpolate` | `select_valid_tracks` | `morphological_opening` | wrong_answer | asked for all_that_pass; it gives pieces_that_hold_the_shape |
+| `interpolate` | `select_valid_tracks` | `pruned_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `interpolate` | `select_valid_tracks` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
+| `interpolate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
+| `interpolate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
+| `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 47.4 GB is over the platform |
+| `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives smooth_through_every_value |
+| `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+| `interpolate` | `map_sla` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval_per_cell; it gives weighted_average_per_cell |
+| `interpolate` | `map_sla` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives between_neighbours |
+| `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval_per_cell; it gives field_with_smooth_derivatives |
+| `assimilate` | `select_valid_tracks` | `flag_predicate` | admitted |  |
+| `assimilate` | `select_valid_tracks` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `assimilate` | `select_valid_tracks` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
+| `assimilate` | `select_valid_tracks` | `distance_anti_join` | wrong_answer | asked for all_that_pass; it gives none_within_radius |
+| `assimilate` | `select_valid_tracks` | `exact_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `assimilate` | `select_valid_tracks` | `index_range_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `assimilate` | `select_valid_tracks` | `minimum_run_length` | unbound | no binding from the clause's nouns to its contract |
+| `assimilate` | `select_valid_tracks` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `assimilate` | `select_valid_tracks` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `assimilate` | `select_valid_tracks` | `morphological_opening` | wrong_answer | asked for all_that_pass; it gives pieces_that_hold_the_shape |
+| `assimilate` | `select_valid_tracks` | `pruned_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `assimilate` | `select_valid_tracks` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
+| `assimilate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
+| `assimilate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `assimilate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `assimilate` | `assimilate_sla` | `variational_assimilation_laplace` | infeasible | declared time 116160 s is over the budget on its own |
+| `assimilate` | `assimilate_sla` | `kalman_update` | undetermined | needs linear_regime, which the sentence does not declare |
+| `assimilate` | `assimilate_sla` | `variational_assimilation` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+:::
+
+(sentence-mean-of-a-forty-year-sst-archive)=
+## Mean of a forty year sst archive
+
+> Give the mean of every value of a 40-year daily sea surface temperature analysis, two hundred billion values, within an hour.
+
+```{include} parses/mean_of_a_forty_year_sst_archive.md
+```
+
+**The chosen plan.** `distributed_mean`: 1 280 s, 8·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `weighting_by_cell_area`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `mean` | `mean_of_the_sst_archive` | `distributed_mean` | admitted |  |
+| `mean` | `mean_of_the_sst_archive` | `sample_mean` | infeasible | declared memory 1600.0 GB is over the platform |
+| `mean` | `mean_of_the_sst_archive` | `count_distinct_sketch` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count |
+| `mean` | `mean_of_the_sst_archive` | `exact_distinct_count` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count, exact_count |
+| `mean` | `mean_of_the_sst_archive` | `group_by_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_group |
+| `mean` | `mean_of_the_sst_archive` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives count_per_bin |
+| `mean` | `mean_of_the_sst_archive` | `map_reduce` | wrong_answer | asked for mean_of_a_sample; it gives same_in_any_order |
+| `mean` | `mean_of_the_sst_archive` | `prefix_sum` | wrong_answer | asked for mean_of_a_sample; it gives total_so_far |
+| `mean` | `mean_of_the_sst_archive` | `region_summary` | wrong_answer | asked for mean_of_a_sample; it gives records_with_attributes |
+| `mean` | `mean_of_the_sst_archive` | `running_window_by_prefix_sums` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+| `mean` | `mean_of_the_sst_archive` | `sample_maximum` | wrong_answer | asked for mean_of_a_sample; it gives extreme_of_a_sample |
+| `mean` | `mean_of_the_sst_archive` | `stitch_patches` | wrong_answer | asked for mean_of_a_sample; it gives weighted_blend |
+| `mean` | `mean_of_the_sst_archive` | `window_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_row |
+:::
+
+(sentence-mix-a-column-for-a-month)=
+## Mix a column for a month
+
+> Mix the heat of a 200-level ocean column for a month in hourly steps, with a mixed layer whose diffusion would need steps of seconds for an explicit scheme, to within 5 %.
+
+```{include} parses/mix_a_column_for_a_month.md
+```
+
+**The chosen plan.** `implicit_euler_step`: 0.0864 s, 8 000 bytes at most, a relative error of 0.02.
+
+**Set aside by the parse:** `surface_fluxes`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `mix` | `mix_column_a_month` | `implicit_euler_step` | admitted |  |
+| `mix` | `mix_column_a_month` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `mix` | `mix_column_a_month` | `explicit_euler_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `mix` | `mix_column_a_month` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `mix` | `mix_column_a_month` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `mix` | `mix_column_a_month` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `mix` | `mix_column_a_month` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `mix` | `mix_column_a_month` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `mix` | `mix_column_a_month` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `mix` | `mix_column_a_month` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-mixed-layer-under-a-float)=
+## Mixed layer under a float
+
+> From an Argo float's temperature and salinity at its 60 levels, find how deep the mixed layer goes under it.
+
+```{include} parses/mixed_layer_under_a_float.md
+```
+
+**The chosen plan.** `mixed_layer_depth_density_threshold`: 6e-08 s, 480 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `barrier_layer_thickness`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `density_threshold` | `find_mixed_layer_depth` | `mixed_layer_depth_density_threshold` | admitted |  |
+| `density_threshold` | `find_mixed_layer_depth` | `mixed_layer_depth_temperature_threshold` | admitted |  |
+| `density_threshold` | `find_mixed_layer_depth` | `bloom_filter_membership` | wrong_answer | asked for depth_of_mixed_layer; it gives no_false_negatives |
+| `density_threshold` | `find_mixed_layer_depth` | `deduplicate_by_key` | wrong_answer | asked for depth_of_mixed_layer; it gives one_row_per_key |
+| `density_threshold` | `find_mixed_layer_depth` | `distance_anti_join` | wrong_answer | asked for depth_of_mixed_layer; it gives none_within_radius |
+| `density_threshold` | `find_mixed_layer_depth` | `exact_membership` | wrong_answer | asked for depth_of_mixed_layer; it gives no_false_negatives |
+| `density_threshold` | `find_mixed_layer_depth` | `flag_predicate` | wrong_answer | asked for depth_of_mixed_layer; it gives all_that_pass |
+| `density_threshold` | `find_mixed_layer_depth` | `index_range_scan` | wrong_answer | asked for depth_of_mixed_layer; it gives key_in_range |
+| `density_threshold` | `find_mixed_layer_depth` | `minimum_run_length` | wrong_answer | asked for depth_of_mixed_layer; it gives all_that_pass |
+| `density_threshold` | `find_mixed_layer_depth` | `morphological_opening` | wrong_answer | asked for depth_of_mixed_layer; it gives pieces_that_hold_the_shape |
+| `density_threshold` | `find_mixed_layer_depth` | `pruned_scan` | wrong_answer | asked for depth_of_mixed_layer; it gives key_in_range |
+| `density_threshold` | `find_mixed_layer_depth` | `range_pruning` | wrong_answer | asked for depth_of_mixed_layer; it gives may_hold_a_match |
+| `density_threshold` | `find_mixed_layer_depth` | `reservoir_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives uniform_sample |
+| `density_threshold` | `find_mixed_layer_depth` | `runs_declustering` | wrong_answer | asked for depth_of_mixed_layer; it gives one_per_cluster |
+| `density_threshold` | `find_mixed_layer_depth` | `uncertainty_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives most_informative_within_budget |
+:::
+
+(sentence-model-heights-at-the-tracks)=
+## Model heights at the tracks
+
+> Give a model's sea surface height at 20 000 along-track points by multiplying its million-cell state by the stored sparse matrix of interpolation weights.
+
+```{include} parses/model_heights_at_the_tracks.md
+```
+
+**The chosen plan.** `sparse_matvec`: 0.00016 s, 1.28·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `weights_outdated_by_a_changed_grid`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `observe` | `sample_model_at_tracks` | `sparse_matvec` | admitted |  |
+| `observe` | `sample_model_at_tracks` | `backward_footprint` | wrong_answer | asked for exact_product; it gives linear_response_matrix |
+| `observe` | `sample_model_at_tracks` | `convolution` | wrong_answer | asked for exact_product; it gives same_weights_everywhere |
+| `observe` | `sample_model_at_tracks` | `fft_convolution` | wrong_answer | asked for exact_product; it gives same_weights_everywhere |
+| `observe` | `sample_model_at_tracks` | `footprint_emulator` | wrong_answer | asked for exact_product; it gives linear_response_matrix |
+| `observe` | `sample_model_at_tracks` | `green_function_superposition` | wrong_answer | asked for exact_product; it gives sum_of_unit_responses |
+| `observe` | `sample_model_at_tracks` | `perturbation_jacobian` | wrong_answer | asked for exact_product; it gives linear_response_matrix |
+:::
+
+(sentence-neural-field-of-gulf-stream-sla)=
+## Neural field of gulf stream sla
+
+> Turn a year of along-track altimetry over the Gulf Stream into daily gap-free maps of sea level anomaly, smooth enough that their gradients give the currents and the vorticity.
+
+```{include} parses/neural_field_of_gulf_stream_sla.md
+```
+
+**The chosen plan.** `sine_activated_neural_field`: 3 550 s, 1.04·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_of_the_map`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `coordinate_network` | `fit_neural_field_to_sla` | `sine_activated_neural_field` | admitted |  |
+| `coordinate_network` | `fit_neural_field_to_sla` | `cubic_spline_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives smooth_through_every_value |
+| `coordinate_network` | `fit_neural_field_to_sla` | `eof_reconstruction` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_estimate_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `inverse_distance_weighting` | wrong_answer | asked for field_with_smooth_derivatives; it gives weighted_average_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `learned_interpolator` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `linear_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives between_neighbours |
+| `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+:::
+
+(sentence-oscillating-sst-modes)=
+## Oscillating sst modes
+
+> From twenty years of weekly sea surface temperature anomalies in a basin, find the patterns that each oscillate at one frequency and grow or decay at one rate.
+
+```{include} parses/oscillating_sst_modes.md
+```
+
+**The chosen plan.** `dynamic_mode_decomposition`: 433 s, 9.984·10⁸ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `seasonal_cycle_removed_before`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `dmd` | `find_oscillating_sst_modes` | `dynamic_mode_decomposition` | admitted |  |
+| `dmd` | `find_oscillating_sst_modes` | `eigen_decomposition` | wrong_answer | asked for modes_with_one_frequency_each; it gives orthonormal_modes, condition_number |
+| `dmd` | `find_oscillating_sst_modes` | `fast_fourier_transform` | wrong_answer | asked for modes_with_one_frequency_each; it gives exact_change_of_basis |
+| `dmd` | `find_oscillating_sst_modes` | `principal_components` | wrong_answer | asked for modes_with_one_frequency_each; it gives most_variance_in_fewest_patterns |
+| `dmd` | `find_oscillating_sst_modes` | `singular_value_decomposition` | wrong_answer | asked for modes_with_one_frequency_each; it gives orthogonal_factors, condition_number |
+:::
+
+(sentence-particle-backscatter-profiles-from-floats)=
+## Particle backscatter profiles from floats
+
+> From the ocean-colour products at the surface and the temperature and salinity profiles of Argo floats, estimate the particulate backscattering profile under each float, learned from the BGC-Argo floats that measure both.
+
+```{include} parses/particle_backscatter_profiles_from_floats.md
+```
+
+**The chosen plan.** `multilayer_perceptron_regression`: 62 s, 2.48·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `conversion_to_carbon`, `coastal_waters`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `learn_then_fill` | `learn_profile_from_surface` | `multilayer_perceptron_regression` | admitted |  |
+| `learn_then_fill` | `learn_profile_from_surface` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval_per_query |
+| `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval_per_query |
+| `learn_then_fill` | `learn_profile_from_surface` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-rank-qg-parameter-sensitivity)=
+## Rank qg parameter sensitivity
+
+> From 8000 runs of the quasi-geostrophic model with six parameters drawn over their ranges, give the share of the eddy kinetic energy's variance each parameter explains.
+
+```{include} parses/rank_qg_parameter_sensitivity.md
+```
+
+**The chosen plan.** `variance_based_sensitivity`: 6.4e-05 s, 384 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `interactions_between_more_than_two_parameters`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `rank` | `rank_qg_parameters` | `variance_based_sensitivity` | admitted |  |
+| `rank` | `rank_qg_parameters` | `importance_sampling` | wrong_answer | asked for share_of_output_variance; it gives weighted_mean_with_effective_size, probability_of_a_rare_event |
+| `rank` | `rank_qg_parameters` | `linear_error_propagation` | wrong_answer | asked for share_of_output_variance; it gives spread_through_a_function |
+| `rank` | `rank_qg_parameters` | `monte_carlo_estimate` | wrong_answer | asked for share_of_output_variance; it gives mean_with_standard_error, probability_of_a_rare_event |
+| `rank` | `rank_qg_parameters` | `monte_carlo_propagation` | wrong_answer | asked for share_of_output_variance; it gives spread_through_a_function |
+:::
+
+(sentence-ranks-of-an-ssh-ensemble)=
+## Ranks of an ssh ensemble
+
+> Count how often the next day's SSH analysis falls at each rank among the 50 sorted members of our forecast, over the whole basin, to see whether the ensemble is too narrow, too wide or biased.
+
+```{include} parses/ranks_of_an_ssh_ensemble.md
+```
+
+**The chosen plan.** `rank_histogram`: 0.05 s, 4·10⁸ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `neighbouring_cells_not_independent`, `analysis_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `rank_histogram` | admitted |  |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `blocked_cross_validation` | wrong_answer | asked for rank_of_truth_uniform; it gives error_on_unseen_blocks |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `cloud_shaped_holdout` | wrong_answer | asked for rank_of_truth_uniform; it gives error_where_missing |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `cohens_kappa` | wrong_answer | asked for rank_of_truth_uniform; it gives agreement_beyond_chance |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `critical_success_index` | wrong_answer | asked for rank_of_truth_uniform; it gives event_detection_skill |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `effective_resolution_from_spectra` | wrong_answer | asked for rank_of_truth_uniform; it gives smallest_resolved_scale |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `empirical_quantile` | wrong_answer | asked for rank_of_truth_uniform; it gives quantile_of_a_sample |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `empirical_variogram` | wrong_answer | asked for rank_of_truth_uniform; it gives spatial_dependence |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `equitable_threat_score` | wrong_answer | asked for rank_of_truth_uniform; it gives event_detection_skill |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `gaussian_mutual_information` | wrong_answer | asked for rank_of_truth_uniform; it gives information_between_blocks |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `gaussian_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `histogram_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `median_and_mad` | wrong_answer | asked for rank_of_truth_uniform; it gives usual_level_and_spread |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `percent_agreement` | wrong_answer | asked for rank_of_truth_uniform; it gives agreement_beyond_chance |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `periodogram` | wrong_answer | asked for rank_of_truth_uniform; it gives variance_per_frequency |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `persistence_weighted_mean` | wrong_answer | asked for rank_of_truth_uniform; it gives best_estimate |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `random_holdout` | wrong_answer | asked for rank_of_truth_uniform; it gives error_where_missing |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `rbig_mutual_information` | wrong_answer | asked for rank_of_truth_uniform; it gives information_between_blocks |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `rbig_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `running_statistics` | wrong_answer | asked for rank_of_truth_uniform; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `sample_mean_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives sample_statistics, invertible_covariance |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `shrinkage_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives invertible_covariance |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `split_conformal_interval` | wrong_answer | asked for rank_of_truth_uniform; it gives calibrated_interval |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `thinned_marked_point_process` | wrong_answer | asked for rank_of_truth_uniform; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-score-an-ssh-ensemble-forecast)=
+## Score an ssh ensemble forecast
+
+> Score a 50-member forecast of sea surface height five days ahead against the analysis of that day, in each of 40 000 cells, rewarding both accuracy and a spread that matches the error.
+
+```{include} parses/score_an_ssh_ensemble_forecast.md
+```
+
+**The chosen plan.** `continuous_ranked_probability_score`: 0.1 s, 1.6·10⁷ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `error_of_the_analysis_itself`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
+| `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference_per_element |
+| `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio_per_element |
+| `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
+| `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
+| `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
+| `crps` | `score_ssh_ensemble` | `structural_similarity_index` | wrong_answer | asked for proper_score; it gives pattern_similarity |
+:::
+
+(sentence-score-heatwave-days-of-a-reconstruction)=
+## Score heatwave days of a reconstruction
+
+> Score how well our learned SST reconstruction of the North-West Atlantic finds the marine heatwave days the satellite saw over ten years, as one number, fairly however many days it flags.
+
+```{include} parses/score_heatwave_days_of_a_reconstruction.md
+```
+
+**The chosen plan.** `equitable_threat_score`: 0.584 s, 4.672·10⁹ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `where_the_misses_fall`, `heatwave_intensity`, `cloudy_days`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `equitable_threat_score` | admitted |  |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `blocked_cross_validation` | wrong_answer | asked for event_detection_skill; it gives error_on_unseen_blocks |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `cloud_shaped_holdout` | wrong_answer | asked for event_detection_skill; it gives error_where_missing |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `cohens_kappa` | wrong_answer | asked for event_detection_skill; it gives agreement_beyond_chance |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `critical_success_index` | wrong_answer | needs chance_agreement_negligible = True; declared False |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `effective_resolution_from_spectra` | wrong_answer | asked for event_detection_skill; it gives smallest_resolved_scale |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `empirical_quantile` | wrong_answer | asked for event_detection_skill; it gives quantile_of_a_sample |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `empirical_variogram` | wrong_answer | asked for event_detection_skill; it gives spatial_dependence |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `gaussian_mutual_information` | wrong_answer | asked for event_detection_skill; it gives information_between_blocks |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `gaussian_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `histogram_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `median_and_mad` | wrong_answer | asked for event_detection_skill; it gives usual_level_and_spread |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `percent_agreement` | wrong_answer | asked for event_detection_skill; it gives agreement_beyond_chance |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `periodogram` | wrong_answer | asked for event_detection_skill; it gives variance_per_frequency |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `persistence_weighted_mean` | wrong_answer | asked for event_detection_skill; it gives best_estimate |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `random_holdout` | wrong_answer | asked for event_detection_skill; it gives error_where_missing |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `rank_histogram` | wrong_answer | asked for event_detection_skill; it gives rank_of_truth_uniform |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `rbig_mutual_information` | wrong_answer | asked for event_detection_skill; it gives information_between_blocks |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `rbig_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `running_statistics` | wrong_answer | asked for event_detection_skill; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `sample_mean_covariance` | wrong_answer | asked for event_detection_skill; it gives sample_statistics, invertible_covariance |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `shrinkage_covariance` | wrong_answer | asked for event_detection_skill; it gives invertible_covariance |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `split_conformal_interval` | wrong_answer | asked for event_detection_skill; it gives calibrated_interval |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `thinned_marked_point_process` | wrong_answer | asked for event_detection_skill; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-send-gliders-to-eddies)=
+## Send gliders to eddies
+
+> Send each of 20 gliders to one of 50 eddies to be sampled, at most one glider an eddy, so that the total days in transit are fewest.
+
+```{include} parses/send_gliders_to_eddies.md
+```
+
+**The chosen plan.** `min_cost_flow`: 0.00154 s, 34 200 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `currents_changing_during_transit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `assign` | `assign_gliders_to_eddies` | `min_cost_flow` | admitted |  |
+| `assign` | `assign_gliders_to_eddies` | `max_flow` | wrong_answer | asked for least_total_cost; it gives maximum_throughput |
+:::
+
+(sentence-shared-information-at-a-mooring)=
+## Shared information at a mooring
+
+> From a year of hourly values of twenty variables a mooring measures together, say how much they share, without assuming they are jointly Gaussian.
+
+```{include} parses/shared_information_at_a_mooring.md
+```
+
+**The chosen plan.** `rbig_total_correlation`: 0.702 s, 1.405·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `units_of_each_variable`, `change_through_the_year`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `gaussianize` | `estimate_shared_information` | `rbig_total_correlation` | admitted |  |
+| `gaussianize` | `estimate_shared_information` | `histogram_total_correlation` | infeasible | declared time 100000000000 s is over the budget on its own |
+| `gaussianize` | `estimate_shared_information` | `blocked_cross_validation` | wrong_answer | asked for shared_information; it gives error_on_unseen_blocks |
+| `gaussianize` | `estimate_shared_information` | `cloud_shaped_holdout` | wrong_answer | asked for shared_information; it gives error_where_missing |
+| `gaussianize` | `estimate_shared_information` | `cohens_kappa` | wrong_answer | asked for shared_information; it gives agreement_beyond_chance |
+| `gaussianize` | `estimate_shared_information` | `critical_success_index` | wrong_answer | asked for shared_information; it gives event_detection_skill |
+| `gaussianize` | `estimate_shared_information` | `effective_resolution_from_spectra` | wrong_answer | asked for shared_information; it gives smallest_resolved_scale |
+| `gaussianize` | `estimate_shared_information` | `empirical_quantile` | wrong_answer | asked for shared_information; it gives quantile_of_a_sample |
+| `gaussianize` | `estimate_shared_information` | `empirical_variogram` | wrong_answer | asked for shared_information; it gives spatial_dependence |
+| `gaussianize` | `estimate_shared_information` | `equitable_threat_score` | wrong_answer | asked for shared_information; it gives event_detection_skill |
+| `gaussianize` | `estimate_shared_information` | `gaussian_mutual_information` | wrong_answer | asked for shared_information; it gives information_between_blocks |
+| `gaussianize` | `estimate_shared_information` | `gaussian_total_correlation` | undetermined | needs jointly_gaussian, which the sentence does not declare |
+| `gaussianize` | `estimate_shared_information` | `median_and_mad` | wrong_answer | asked for shared_information; it gives usual_level_and_spread |
+| `gaussianize` | `estimate_shared_information` | `percent_agreement` | wrong_answer | asked for shared_information; it gives agreement_beyond_chance |
+| `gaussianize` | `estimate_shared_information` | `periodogram` | wrong_answer | asked for shared_information; it gives variance_per_frequency |
+| `gaussianize` | `estimate_shared_information` | `persistence_weighted_mean` | wrong_answer | asked for shared_information; it gives best_estimate |
+| `gaussianize` | `estimate_shared_information` | `random_holdout` | wrong_answer | asked for shared_information; it gives error_where_missing |
+| `gaussianize` | `estimate_shared_information` | `rank_histogram` | wrong_answer | asked for shared_information; it gives rank_of_truth_uniform |
+| `gaussianize` | `estimate_shared_information` | `rbig_mutual_information` | wrong_answer | asked for shared_information; it gives information_between_blocks |
+| `gaussianize` | `estimate_shared_information` | `running_statistics` | wrong_answer | asked for shared_information; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `gaussianize` | `estimate_shared_information` | `sample_mean_covariance` | wrong_answer | asked for shared_information; it gives sample_statistics, invertible_covariance |
+| `gaussianize` | `estimate_shared_information` | `shrinkage_covariance` | wrong_answer | asked for shared_information; it gives invertible_covariance |
+| `gaussianize` | `estimate_shared_information` | `split_conformal_interval` | wrong_answer | asked for shared_information; it gives calibrated_interval |
+| `gaussianize` | `estimate_shared_information` | `thinned_marked_point_process` | wrong_answer | asked for shared_information; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-sla-variogram-along-track)=
+## Sla variogram along track
+
+> From a month of along-track sea level anomalies over the Gulf Stream, 20 000 points, give half the mean squared difference at each separation, to fit the length scale of the map's covariance.
+
+```{include} parses/sla_variogram_along_track.md
+```
+
+**The chosen plan.** `empirical_variogram`: 0.8 s, 3.2·10⁹ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `anisotropy_along_the_stream`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `variogram` | `sla_variogram` | `empirical_variogram` | admitted |  |
+| `variogram` | `sla_variogram` | `blocked_cross_validation` | wrong_answer | asked for spatial_dependence; it gives error_on_unseen_blocks |
+| `variogram` | `sla_variogram` | `cloud_shaped_holdout` | wrong_answer | asked for spatial_dependence; it gives error_where_missing |
+| `variogram` | `sla_variogram` | `cohens_kappa` | wrong_answer | asked for spatial_dependence; it gives agreement_beyond_chance |
+| `variogram` | `sla_variogram` | `critical_success_index` | wrong_answer | asked for spatial_dependence; it gives event_detection_skill |
+| `variogram` | `sla_variogram` | `effective_resolution_from_spectra` | wrong_answer | asked for spatial_dependence; it gives smallest_resolved_scale |
+| `variogram` | `sla_variogram` | `empirical_quantile` | wrong_answer | asked for spatial_dependence; it gives quantile_of_a_sample |
+| `variogram` | `sla_variogram` | `equitable_threat_score` | wrong_answer | asked for spatial_dependence; it gives event_detection_skill |
+| `variogram` | `sla_variogram` | `gaussian_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
+| `variogram` | `sla_variogram` | `gaussian_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
+| `variogram` | `sla_variogram` | `histogram_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
+| `variogram` | `sla_variogram` | `median_and_mad` | wrong_answer | asked for spatial_dependence; it gives usual_level_and_spread |
+| `variogram` | `sla_variogram` | `percent_agreement` | wrong_answer | asked for spatial_dependence; it gives agreement_beyond_chance |
+| `variogram` | `sla_variogram` | `periodogram` | wrong_answer | asked for spatial_dependence; it gives variance_per_frequency |
+| `variogram` | `sla_variogram` | `persistence_weighted_mean` | wrong_answer | asked for spatial_dependence; it gives best_estimate |
+| `variogram` | `sla_variogram` | `random_holdout` | wrong_answer | asked for spatial_dependence; it gives error_where_missing |
+| `variogram` | `sla_variogram` | `rank_histogram` | wrong_answer | asked for spatial_dependence; it gives rank_of_truth_uniform |
+| `variogram` | `sla_variogram` | `rbig_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
+| `variogram` | `sla_variogram` | `rbig_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
+| `variogram` | `sla_variogram` | `running_statistics` | wrong_answer | asked for spatial_dependence; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `variogram` | `sla_variogram` | `sample_mean_covariance` | wrong_answer | asked for spatial_dependence; it gives sample_statistics, invertible_covariance |
+| `variogram` | `sla_variogram` | `shrinkage_covariance` | wrong_answer | asked for spatial_dependence; it gives invertible_covariance |
+| `variogram` | `sla_variogram` | `split_conformal_interval` | wrong_answer | asked for spatial_dependence; it gives calibrated_interval |
+| `variogram` | `sla_variogram` | `thinned_marked_point_process` | wrong_answer | asked for spatial_dependence; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-smooth-an-sst-map)=
+## Smooth an sst map
+
+> Smooth a 4000 by 4000 sea surface temperature map with a Gaussian kernel 51 cells wide, the same everywhere.
+
+```{include} parses/smooth_an_sst_map.md
+```
+
+**The chosen plan.** `fft_convolution`: 0.528 s, 3.878·10⁸ bytes at most, a relative error of 0.
+1 more plan is feasible.
+
+**Set aside by the parse:** `land_cells_in_the_kernel`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `smooth` | `smooth_sst_map` | `fft_convolution` | admitted |  |
+| `smooth` | `smooth_sst_map` | `convolution` | admitted |  |
+| `smooth` | `smooth_sst_map` | `backward_footprint` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `smooth` | `smooth_sst_map` | `footprint_emulator` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `smooth` | `smooth_sst_map` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
+| `smooth` | `smooth_sst_map` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
+| `smooth` | `smooth_sst_map` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+:::
+
+(sentence-spread-of-an-ssh-ensemble)=
+## Spread of an ssh ensemble
+
+> Does our 50-member SSH forecast spread as much as its mean errs against the next day's analysis, over the whole basin?
+
+```{include} parses/spread_of_an_ssh_ensemble.md
+```
+
+**The chosen plan.** `spread_skill_ratio`: 0.05 s, 4·10⁸ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `where_it_is_too_narrow`, `analysis_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `spread_skill_ratio` | admitted |  |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference_per_element |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio_per_element |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
+:::
+
+(sentence-sst-from-iasi-with-input-noise)=
+## Sst from iasi with input noise
+
+> Retrieve the SST at every pixel of a new IASI granule from its principal components, learning from two thousand match-ups with buoys, with error bars that carry the instrument noise we already know.
+
+```{include} parses/sst_from_iasi_with_input_noise.md
+```
+
+**The chosen plan.** `error_propagated_gaussian_process`: 412 s, 1.632·10⁹ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `cloud_screening`, `channel_selection`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `error_propagated_gaussian_process` | admitted |  |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval_per_query; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `gaussian_process_regression` | wrong_answer | needs input_noise_negligible = True; declared False |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval_per_query; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval_per_query; it gives best_estimate |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | wrong_answer | asked for calibrated_interval_per_query; it gives least_squared_misfit, calibrated_interval |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | wrong_answer | asked for calibrated_interval_per_query; it gives calibrated_interval |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval_per_query; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-sst-patterns-of-a-reconstruction)=
+## Sst patterns of a reconstruction
+
+> For each day of a year, say how alike in pattern our learned SST reconstruction and the satellite map are, fronts and eddies included, and not only how close they are cell by cell.
+
+```{include} parses/sst_patterns_of_a_reconstruction.md
+```
+
+**The chosen plan.** `structural_similarity_index`: 17.9 s, 8·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `pointwise_error`, `cloudy_cells`, `units_of_the_difference`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `structural_similarity` | `compare_sst_patterns` | `structural_similarity_index` | admitted |  |
+| `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
+| `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference_per_element |
+| `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio_per_element |
+| `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
+| `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
+| `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |
+:::
+
+(sentence-step-qg-model-ten-days)=
+## Step qg model ten days
+
+> Advance a quasi-geostrophic model of the Gulf Stream ten days in steps of five minutes, inside the explicit limit, to within 1 % of a converged run.
+
+```{include} parses/step_qg_model_ten_days.md
+```
+
+**The chosen plan.** `runge_kutta_step`: 151 s, 2.621·10⁶ bytes at most, a relative error of 6.25e-06.
+
+**Set aside by the parse:** `boundary_forcing`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `step` | `step_qg_ten_days` | `explicit_euler_step` | admitted |  |
+| `step` | `step_qg_ten_days` | `implicit_euler_step` | admitted |  |
+| `step` | `step_qg_ten_days` | `runge_kutta_step` | admitted |  |
+| `step` | `step_qg_ten_days` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `step` | `step_qg_ten_days` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `step` | `step_qg_ten_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_qg_ten_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `step` | `step_qg_ten_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_qg_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `step` | `step_qg_ten_days` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-stratification-under-a-float)=
+## Stratification under a float
+
+> From an Argo float's density at its 60 levels, say how strongly the column resists vertical stirring at each level, and where it is unstable.
+
+```{include} parses/stratification_under_a_float.md
+```
+
+**The chosen plan.** `buoyancy_frequency_squared`: 6e-08 s, 480 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `compressibility`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `buoyancy_frequency` | `stratification_of_a_column` | `buoyancy_frequency_squared` | admitted |  |
+| `buoyancy_frequency` | `stratification_of_a_column` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stratification_per_depth; it gives calibrated_interval_per_cell |
+| `buoyancy_frequency` | `stratification_of_a_column` | `f_plane_geostrophy` | wrong_answer | asked for stratification_per_depth; it gives calibrated_interval_per_cell |
+| `buoyancy_frequency` | `stratification_of_a_column` | `finite_difference_derivative` | wrong_answer | asked for stratification_per_depth; it gives second_order_in_the_spacing, derivative_per_cell |
+| `buoyancy_frequency` | `stratification_of_a_column` | `finite_time_lyapunov_exponent` | wrong_answer | asked for stratification_per_depth; it gives stretching_per_location |
+| `buoyancy_frequency` | `stratification_of_a_column` | `flux_divergence` | wrong_answer | asked for stratification_per_depth; it gives conserves_the_total |
+| `buoyancy_frequency` | `stratification_of_a_column` | `implicit_differentiation` | wrong_answer | asked for stratification_per_depth; it gives gradient_through_a_minimiser |
+| `buoyancy_frequency` | `stratification_of_a_column` | `spectral_derivative` | wrong_answer | asked for stratification_per_depth; it gives exact_for_resolved_waves, derivative_per_cell |
+| `buoyancy_frequency` | `stratification_of_a_column` | `unrolled_differentiation` | wrong_answer | asked for stratification_per_depth; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-streamfunction-from-vorticity)=
+## Streamfunction from vorticity
+
+> From the relative vorticity of a basin's surface flow on 1000 by 1000 cells, give the streamfunction whose Laplacian it is, zero on the coast.
+
+```{include} parses/streamfunction_from_vorticity.md
+```
+
+**The chosen plan.** `conjugate_gradient`: 30 s, 4·10⁷ bytes at most, a relative error of 1e-06.
+
+**Set aside by the parse:** `islands_with_their_own_constant`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `conjugate_gradient` | admitted |  |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16000000 s is over the budget on its own |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
+:::
+
+(sentence-stretching-across-the-gulf-stream)=
+## Stretching across the gulf stream
+
+> At 10 000 points across the Gulf Stream, say how fast water released side by side separates over a week of the surface currents from altimetry, to find the fronts that steer it.
+
+```{include} parses/stretching_across_the_gulf_stream.md
+```
+
+**The chosen plan.** `finite_time_lyapunov_exponent`: 0.0672 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `ageostrophic_and_wind_driven_currents`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `ftle` | `stretching_of_surface_currents` | `finite_time_lyapunov_exponent` | admitted |  |
+| `ftle` | `stretching_of_surface_currents` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stretching_per_location; it gives calibrated_interval_per_cell |
+| `ftle` | `stretching_of_surface_currents` | `buoyancy_frequency_squared` | wrong_answer | asked for stretching_per_location; it gives stratification_per_depth |
+| `ftle` | `stretching_of_surface_currents` | `f_plane_geostrophy` | wrong_answer | asked for stretching_per_location; it gives calibrated_interval_per_cell |
+| `ftle` | `stretching_of_surface_currents` | `finite_difference_derivative` | wrong_answer | asked for stretching_per_location; it gives second_order_in_the_spacing, derivative_per_cell |
+| `ftle` | `stretching_of_surface_currents` | `flux_divergence` | wrong_answer | asked for stretching_per_location; it gives conserves_the_total |
+| `ftle` | `stretching_of_surface_currents` | `implicit_differentiation` | wrong_answer | asked for stretching_per_location; it gives gradient_through_a_minimiser |
+| `ftle` | `stretching_of_surface_currents` | `spectral_derivative` | wrong_answer | asked for stretching_per_location; it gives exact_for_resolved_waves, derivative_per_cell |
+| `ftle` | `stretching_of_surface_currents` | `unrolled_differentiation` | wrong_answer | asked for stretching_per_location; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-tracer-gradient-spectrally)=
+## Tracer gradient spectrally
+
+> On the model's doubly periodic channel of 256 by 256 cells, give the eastward derivative of a tracer whose shortest waves span eight cells, to within 5 %.
+
+```{include} parses/tracer_gradient_spectrally.md
+```
+
+**The chosen plan.** `spectral_derivative`: 0.00262 s, 2.359·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `waves_shorter_than_two_cells`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `finite_difference_derivative` | admitted |  |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `spectral_derivative` | admitted |  |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `blended_beta_plane_geostrophy` | wrong_answer | asked for derivative_per_cell; it gives calibrated_interval_per_cell |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `buoyancy_frequency_squared` | wrong_answer | asked for derivative_per_cell; it gives stratification_per_depth |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `f_plane_geostrophy` | wrong_answer | asked for derivative_per_cell; it gives calibrated_interval_per_cell |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `finite_time_lyapunov_exponent` | wrong_answer | asked for derivative_per_cell; it gives stretching_per_location |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `flux_divergence` | wrong_answer | asked for derivative_per_cell; it gives conserves_the_total |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `implicit_differentiation` | wrong_answer | asked for derivative_per_cell; it gives gradient_through_a_minimiser |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `unrolled_differentiation` | wrong_answer | asked for derivative_per_cell; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-track-ocean-eddies)=
+## Track ocean eddies
+
+> From a year of daily sea level anomaly maps, find every mesoscale eddy: when it was first seen, how long it lived, how large it grew and its peak anomaly, whose sign is its polarity.
+
+```{include} parses/track_ocean_eddies.md
+```
+
+**The chosen plan.** `exceeds_reference` → `connected_components` → `overlap_tracking` → `region_summary`: 0.444 s, 2.834·10⁸ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `centroid_path`, `eddy_shape`, `submesoscale_eddies`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `exceeds_reference` | admitted |  |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `learned_segmentation` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `connected_components` | admitted |  |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `breadth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_hops_from_start |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `depth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_discovery |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives least_total_cost |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `distance_transform` | wrong_answer | asked for one_group_per_connected_region; it gives distance_to_nearest |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `incremental_recompute` | wrong_answer | asked for one_group_per_connected_region; it gives downstream_of_a_change |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `overlap_tracking` | admitted |  |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `nearest_centroid_tracking` | admitted |  |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `as_of_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives latest_at_or_before |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `ball_tree_radius_query` | wrong_answer | asked for same_label_for_the_same_feature; it gives within_radius |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `binary_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives insertion_position |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `containment_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `content_addressed_cache` | wrong_answer | asked for same_label_for_the_same_feature; it gives same_inputs_same_result |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `dynamic_time_warping` | wrong_answer | asked for same_label_for_the_same_feature; it gives least_total_difference |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `grid_index_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives within_radius |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `hash_lookup` | wrong_answer | asked for same_label_for_the_same_feature; it gives exact_key_match |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `interval_tree_query` | wrong_answer | asked for same_label_for_the_same_feature; it gives overlaps_the_query |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `kd_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives nearest_stored_point |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `nearest_neighbour_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `predecessor_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives latest_at_or_before |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `r_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives boxes_overlap |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `recompute_on_request` | wrong_answer | asked for same_label_for_the_same_feature; it gives same_inputs_same_result |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `sort_merge_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives equal_keys |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `upwind_weighted_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
+| `mark_label_link_summarise` | `summarise_eddy` | `region_summary` | admitted |  |
+| `mark_label_link_summarise` | `summarise_eddy` | `count_distinct_sketch` | wrong_answer | asked for records_with_attributes; it gives approximate_count |
+| `mark_label_link_summarise` | `summarise_eddy` | `distributed_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
+| `mark_label_link_summarise` | `summarise_eddy` | `exact_distinct_count` | wrong_answer | asked for records_with_attributes; it gives approximate_count, exact_count |
+| `mark_label_link_summarise` | `summarise_eddy` | `group_by_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_group |
+| `mark_label_link_summarise` | `summarise_eddy` | `histogram` | wrong_answer | asked for records_with_attributes; it gives count_per_bin |
+| `mark_label_link_summarise` | `summarise_eddy` | `map_reduce` | wrong_answer | asked for records_with_attributes; it gives same_in_any_order |
+| `mark_label_link_summarise` | `summarise_eddy` | `prefix_sum` | wrong_answer | asked for records_with_attributes; it gives total_so_far |
+| `mark_label_link_summarise` | `summarise_eddy` | `running_window_by_prefix_sums` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
+| `mark_label_link_summarise` | `summarise_eddy` | `sample_maximum` | wrong_answer | asked for records_with_attributes; it gives extreme_of_a_sample |
+| `mark_label_link_summarise` | `summarise_eddy` | `sample_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
+| `mark_label_link_summarise` | `summarise_eddy` | `stitch_patches` | wrong_answer | asked for records_with_attributes; it gives weighted_blend |
+| `mark_label_link_summarise` | `summarise_eddy` | `window_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
+:::
+
+(sentence-tune-an-analysis-by-its-hypergradient)=
+## Tune an analysis by its hypergradient
+
+> Give how the error of a 3D-Var analysis of sea level on ten million cells, measured at held-out tracks, changes with its background error scale and correlation length.
+
+```{include} parses/tune_an_analysis_by_its_hypergradient.md
+```
+
+**The chosen plan.** `implicit_differentiation`: 500 s, 3.2·10⁸ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `held_out_tracks_near_the_assimilated_ones`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `hypergradient` | `hypergradient_of_the_analysis` | `implicit_differentiation` | admitted |  |
+| `hypergradient` | `hypergradient_of_the_analysis` | `unrolled_differentiation` | infeasible | declared memory 40.0 GB is over the platform |
+| `hypergradient` | `hypergradient_of_the_analysis` | `blended_beta_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval_per_cell |
+| `hypergradient` | `hypergradient_of_the_analysis` | `buoyancy_frequency_squared` | wrong_answer | asked for gradient_through_a_minimiser; it gives stratification_per_depth |
+| `hypergradient` | `hypergradient_of_the_analysis` | `f_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval_per_cell |
+| `hypergradient` | `hypergradient_of_the_analysis` | `finite_difference_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives second_order_in_the_spacing, derivative_per_cell |
+| `hypergradient` | `hypergradient_of_the_analysis` | `finite_time_lyapunov_exponent` | wrong_answer | asked for gradient_through_a_minimiser; it gives stretching_per_location |
+| `hypergradient` | `hypergradient_of_the_analysis` | `flux_divergence` | wrong_answer | asked for gradient_through_a_minimiser; it gives conserves_the_total |
+| `hypergradient` | `hypergradient_of_the_analysis` | `spectral_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative_per_cell |
+:::
+
+(sentence-twin-experiment-for-mapping)=
+## Twin experiment for mapping
+
+> Take a month of sea surface height from a high-resolution model as the truth, sample it where the altimeters passed, map it, and give the error of the map in every cell.
+
+```{include} parses/twin_experiment_for_mapping.md
+```
+
+**The chosen plan.** `twin_experiment`: 8 s, 960 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `model_world_unlike_the_ocean`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `twin` | `run_mapping_twin` | `twin_experiment` | admitted |  |
+| `twin` | `run_mapping_twin` | `grid_convergence_test` | wrong_answer | asked for error_against_a_known_truth; it gives observed_order_matches_the_design |
+:::
+
+(sentence-update-todays-sea-level-map)=
+## Update todays sea level map
+
+> Update today's forecast of sea level anomaly on 40 000 cells with today's 2000 along- track points, and give each cell's error variance.
+
+```{include} parses/update_todays_sea_level_map.md
+```
+
+**The chosen plan.** `kalman_update`: 168 s, 1.429·10¹⁰ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `model_error_growth_since_yesterday`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `update` | `update_sla_with_todays_tracks` | `kalman_update` | admitted |  |
+| `update` | `update_sla_with_todays_tracks` | `variational_assimilation_laplace` | admitted |  |
+| `update` | `update_sla_with_todays_tracks` | `variational_assimilation` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+:::
+
+(sentence-validate-a-learned-map-on-unseen-regions)=
+## Validate a learned map on unseen regions
+
+> Estimate how well a learned map of sea surface height will do on parts of the Gulf Stream it was not trained on, from a million training pairs in ten regions.
+
+```{include} parses/validate_a_learned_map_on_unseen_regions.md
+```
+
+**The chosen plan.** `blocked_cross_validation`: 100 s, 8·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `shift_to_other_ocean_basins`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `blocked` | `score_mapper_on_unseen_regions` | `blocked_cross_validation` | admitted |  |
+| `blocked` | `score_mapper_on_unseen_regions` | `cloud_shaped_holdout` | wrong_answer | asked for error_on_unseen_blocks; it gives error_where_missing |
+| `blocked` | `score_mapper_on_unseen_regions` | `cohens_kappa` | wrong_answer | asked for error_on_unseen_blocks; it gives agreement_beyond_chance |
+| `blocked` | `score_mapper_on_unseen_regions` | `critical_success_index` | wrong_answer | asked for error_on_unseen_blocks; it gives event_detection_skill |
+| `blocked` | `score_mapper_on_unseen_regions` | `effective_resolution_from_spectra` | wrong_answer | asked for error_on_unseen_blocks; it gives smallest_resolved_scale |
+| `blocked` | `score_mapper_on_unseen_regions` | `empirical_quantile` | wrong_answer | asked for error_on_unseen_blocks; it gives quantile_of_a_sample |
+| `blocked` | `score_mapper_on_unseen_regions` | `empirical_variogram` | wrong_answer | asked for error_on_unseen_blocks; it gives spatial_dependence |
+| `blocked` | `score_mapper_on_unseen_regions` | `equitable_threat_score` | wrong_answer | asked for error_on_unseen_blocks; it gives event_detection_skill |
+| `blocked` | `score_mapper_on_unseen_regions` | `gaussian_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
+| `blocked` | `score_mapper_on_unseen_regions` | `gaussian_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
+| `blocked` | `score_mapper_on_unseen_regions` | `histogram_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
+| `blocked` | `score_mapper_on_unseen_regions` | `median_and_mad` | wrong_answer | asked for error_on_unseen_blocks; it gives usual_level_and_spread |
+| `blocked` | `score_mapper_on_unseen_regions` | `percent_agreement` | wrong_answer | asked for error_on_unseen_blocks; it gives agreement_beyond_chance |
+| `blocked` | `score_mapper_on_unseen_regions` | `periodogram` | wrong_answer | asked for error_on_unseen_blocks; it gives variance_per_frequency |
+| `blocked` | `score_mapper_on_unseen_regions` | `persistence_weighted_mean` | wrong_answer | asked for error_on_unseen_blocks; it gives best_estimate |
+| `blocked` | `score_mapper_on_unseen_regions` | `random_holdout` | wrong_answer | asked for error_on_unseen_blocks; it gives error_where_missing |
+| `blocked` | `score_mapper_on_unseen_regions` | `rank_histogram` | wrong_answer | asked for error_on_unseen_blocks; it gives rank_of_truth_uniform |
+| `blocked` | `score_mapper_on_unseen_regions` | `rbig_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
+| `blocked` | `score_mapper_on_unseen_regions` | `rbig_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
+| `blocked` | `score_mapper_on_unseen_regions` | `running_statistics` | wrong_answer | asked for error_on_unseen_blocks; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `blocked` | `score_mapper_on_unseen_regions` | `sample_mean_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives sample_statistics, invertible_covariance |
+| `blocked` | `score_mapper_on_unseen_regions` | `shrinkage_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives invertible_covariance |
+| `blocked` | `score_mapper_on_unseen_regions` | `split_conformal_interval` | wrong_answer | asked for error_on_unseen_blocks; it gives calibrated_interval |
+| `blocked` | `score_mapper_on_unseen_regions` | `thinned_marked_point_process` | wrong_answer | asked for error_on_unseen_blocks; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-verify-qg-order-of-accuracy)=
+## Verify qg order of accuracy
+
+> Run the quasi-geostrophic model on four grids, each twice as fine, against an exact Rossby wave, and say whether the error falls with the square of the spacing as the scheme was designed to.
+
+```{include} parses/verify_qg_order_of_accuracy.md
+```
+
+**The chosen plan.** `grid_convergence_test`: 0.21 s, 2.097·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `boundaries_and_forcing_the_wave_lacks`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `order` | `check_qg_order` | `grid_convergence_test` | admitted |  |
+| `order` | `check_qg_order` | `twin_experiment` | wrong_answer | asked for observed_order_matches_the_design; it gives error_against_a_known_truth |
+:::
+
+(sentence-virtual-drifters-in-the-gulf-stream)=
+## Virtual drifters in the gulf stream
+
+> Release 10 000 virtual drifters across the Gulf Stream and give each one's position every hour for thirty days, carried by the surface currents from altimetry.
+
+```{include} parses/virtual_drifters_in_the_gulf_stream.md
+```
+
+**The chosen plan.** `particle_advection`: 0.288 s, 5.76·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `ageostrophic_and_wind_driven_currents`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `drift` | `track_virtual_drifters` | `particle_advection` | admitted |  |
+| `drift` | `track_virtual_drifters` | `euler_maruyama_step` | wrong_answer | asked for path_of_each_parcel; it gives one_draw_of_the_path |
+| `drift` | `track_virtual_drifters` | `explicit_euler_step` | wrong_answer | asked for path_of_each_parcel; it gives first_order_in_the_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `fourier_neural_operator` | wrong_answer | asked for path_of_each_parcel; it gives state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `implicit_euler_step` | wrong_answer | asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `lie_trotter_step` | wrong_answer | asked for path_of_each_parcel; it gives first_order_in_the_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `linear_inverse_model` | wrong_answer | asked for path_of_each_parcel; it gives state_at_lead |
+| `drift` | `track_virtual_drifters` | `operator_splitting_step` | wrong_answer | asked for path_of_each_parcel; it gives second_order_in_the_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `runge_kutta_step` | wrong_answer | asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `semi_lagrangian_advection` | wrong_answer | asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps |
+:::

@@ -51,7 +51,7 @@ The bench is not a fifth book: it is an experiment in the geobench repository, a
 
 ## What to read
 
-Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worked](knowledge_base_sentences.md) if you have ten minutes; read [the design](#design-knowledge-base) first if you have an hour.
+Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worked](#design-knowledge-base-worked) if you have ten minutes; read [the design](#design-knowledge-base) first if you have an hour.
 
 **Built, and kept current.**
 
@@ -62,7 +62,8 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 - [Selection](#design-knowledge-base-selection): constraints, verdicts per clause, plans for the chain.
 - [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts.
 - [Intake](#design-intake): from a request in loose words to a sentence.
-- [The sentences, worked](knowledge_base_sentences.md): each sentence's parse, verdicts, reuse and code.
+- [The sentences](#design-knowledge-base-sentences): every sentence, written from the entries, with its parse drawn, its plan and its verdicts.
+- [Seven sentences, worked](#design-knowledge-base-worked): the first seven told in full, as the design was built on them.
 
 **Proposals, nothing built yet.**
 
@@ -80,7 +81,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 ## The literature
 
 A hundred and forty-three sentences, in six applications: 55 for the ocean, 40 for methane, 20 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue.
-The Lexicon's literature tab lists every one, and [the sentences page](knowledge_base_sentences.md) works them through.
+The Lexicon's literature tab lists every one, and [the sentences pages](#design-knowledge-base-sentences) draw each one from the entries.
 An application may not build on another: what two of them share has to be an entry of the general layer.
 
 ## Where it comes from and where it goes

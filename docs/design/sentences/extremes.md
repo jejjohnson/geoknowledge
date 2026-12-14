@@ -1,0 +1,679 @@
+---
+title: "Extremes"
+subtitle: "Knowledge base · literature · 20 sentences"
+short_title: "Extremes"
+label: "literature-extremes"
+description: "The 20 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
+---
+
+% Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
+
+The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+
+(sentence-align-2022-with-2003)=
+## Align 2022 with 2003
+
+> Match each day of the 2022 heatwave at a station to the day of the 2003 heatwave at the same stage, though 2003 rose more slowly.
+
+```{include} parses/align_2022_with_2003.md
+```
+
+**The chosen plan.** `dynamic_time_warping`: 4.2e-06 s, 11 200 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `different_peak_temperatures`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `warp` | `align_two_heatwaves` | `dynamic_time_warping` | admitted |  |
+| `warp` | `align_two_heatwaves` | `as_of_join` | wrong_answer | asked for least_total_difference; it gives latest_at_or_before |
+| `warp` | `align_two_heatwaves` | `ball_tree_radius_query` | wrong_answer | asked for least_total_difference; it gives within_radius |
+| `warp` | `align_two_heatwaves` | `binary_search` | wrong_answer | asked for least_total_difference; it gives insertion_position |
+| `warp` | `align_two_heatwaves` | `containment_join` | wrong_answer | asked for least_total_difference; it gives one_partner_or_none |
+| `warp` | `align_two_heatwaves` | `content_addressed_cache` | wrong_answer | asked for least_total_difference; it gives same_inputs_same_result |
+| `warp` | `align_two_heatwaves` | `grid_index_search` | wrong_answer | asked for least_total_difference; it gives within_radius |
+| `warp` | `align_two_heatwaves` | `hash_lookup` | wrong_answer | asked for least_total_difference; it gives exact_key_match |
+| `warp` | `align_two_heatwaves` | `interval_tree_query` | wrong_answer | asked for least_total_difference; it gives overlaps_the_query |
+| `warp` | `align_two_heatwaves` | `kd_tree_search` | wrong_answer | asked for least_total_difference; it gives nearest_stored_point |
+| `warp` | `align_two_heatwaves` | `nearest_centroid_tracking` | wrong_answer | asked for least_total_difference; it gives same_label_for_the_same_feature |
+| `warp` | `align_two_heatwaves` | `nearest_neighbour_match` | wrong_answer | asked for least_total_difference; it gives one_partner_or_none |
+| `warp` | `align_two_heatwaves` | `overlap_tracking` | wrong_answer | asked for least_total_difference; it gives same_label_for_the_same_feature |
+| `warp` | `align_two_heatwaves` | `predecessor_search` | wrong_answer | asked for least_total_difference; it gives latest_at_or_before |
+| `warp` | `align_two_heatwaves` | `r_tree_search` | wrong_answer | asked for least_total_difference; it gives boxes_overlap |
+| `warp` | `align_two_heatwaves` | `recompute_on_request` | wrong_answer | asked for least_total_difference; it gives same_inputs_same_result |
+| `warp` | `align_two_heatwaves` | `sort_merge_join` | wrong_answer | asked for least_total_difference; it gives equal_keys |
+| `warp` | `align_two_heatwaves` | `upwind_weighted_match` | wrong_answer | asked for least_total_difference; it gives one_partner_or_none |
+:::
+
+(sentence-attribute-heatwave-to-warming)=
+## Attribute heatwave to warming
+
+> From 70 years of a region's hottest day each year and the global mean temperature, say how much more likely last summer's hottest day has become than in a climate 1.2 °C cooler, with an interval.
+
+```{include} parses/attribute_heatwave_to_warming.md
+```
+
+**The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0642 s, 130 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `climate_model_ensemble`, `land_use_change`, `aerosol_forcing`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `posterior_sampling` | admitted |  |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
+| `fit_then_compare_climates` | `read_probability_ratio` | `gev_probability_ratio` | admitted |  |
+| `fit_then_compare_climates` | `read_probability_ratio` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `fit_then_compare_climates` | `read_probability_ratio` | `gpd_poisson_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+:::
+
+(sentence-climate-regions-of-stations)=
+## Climate regions of stations
+
+> Split 2000 stations into eight climate regions by six summer statistics, each station in the region whose centre it is nearest.
+
+```{include} parses/climate_regions_of_stations.md
+```
+
+**The chosen plan.** `k_means`: 0.00032 s, 32 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `regions_that_are_not_round`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `cluster` | `cluster_stations_by_climate` | `k_means` | admitted |  |
+| `cluster` | `cluster_stations_by_climate` | `density_clustering` | wrong_answer | asked for nearest_centre; it gives density_connected |
+| `cluster` | `cluster_stations_by_climate` | `union_find` | wrong_answer | asked for nearest_centre; it gives same_group |
+:::
+
+(sentence-count-summer-maxima-by-bin)=
+## Count summer maxima by bin
+
+> Count the summer maxima of every station and year in each 1 K bin from 25 to 50 °C.
+
+```{include} parses/count_summer_maxima_by_bin.md
+```
+
+**The chosen plan.** `histogram`: 0.0028 s, 1.12·10⁶ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `bins_of_unequal_width`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `histogram` | `histogram_of_summer_maxima` | `histogram` | admitted |  |
+| `histogram` | `histogram_of_summer_maxima` | `count_distinct_sketch` | wrong_answer | asked for count_per_bin; it gives approximate_count |
+| `histogram` | `histogram_of_summer_maxima` | `distributed_mean` | wrong_answer | asked for count_per_bin; it gives mean_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `exact_distinct_count` | wrong_answer | asked for count_per_bin; it gives approximate_count, exact_count |
+| `histogram` | `histogram_of_summer_maxima` | `group_by_aggregate` | wrong_answer | asked for count_per_bin; it gives one_value_per_group |
+| `histogram` | `histogram_of_summer_maxima` | `map_reduce` | wrong_answer | asked for count_per_bin; it gives same_in_any_order |
+| `histogram` | `histogram_of_summer_maxima` | `prefix_sum` | wrong_answer | asked for count_per_bin; it gives total_so_far |
+| `histogram` | `histogram_of_summer_maxima` | `region_summary` | wrong_answer | asked for count_per_bin; it gives records_with_attributes |
+| `histogram` | `histogram_of_summer_maxima` | `running_window_by_prefix_sums` | wrong_answer | asked for count_per_bin; it gives one_value_per_row |
+| `histogram` | `histogram_of_summer_maxima` | `sample_maximum` | wrong_answer | asked for count_per_bin; it gives extreme_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `sample_mean` | wrong_answer | asked for count_per_bin; it gives mean_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `stitch_patches` | wrong_answer | asked for count_per_bin; it gives weighted_blend |
+| `histogram` | `histogram_of_summer_maxima` | `window_aggregate` | wrong_answer | asked for count_per_bin; it gives one_value_per_row |
+:::
+
+(sentence-decide-heat-warnings)=
+## Decide heat warnings
+
+> For each of 50 Spanish provinces, issue a heat warning level from the forecast probability of an extreme, a moderate and no heatwave in three days, and the civil protection's costs of each level for each outcome.
+
+```{include} parses/decide_heat_warnings.md
+```
+
+**The chosen plan.** `expected_loss_decision`: 4.5e-07 s, 400 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `calibration_of_the_forecast`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `decide` | `choose_heat_warnings` | `expected_loss_decision` | admitted |  |
+| `decide` | `choose_heat_warnings` | `fixed_threshold_decision` | wrong_answer | needs losses_symmetric = True; declared False |
+:::
+
+(sentence-drought-at-each-heatwave-onset)=
+## Drought at each heatwave onset
+
+> Give each of 400 Iberian heatwaves the weekly drought map in force when it began.
+
+```{include} parses/drought_at_each_heatwave_onset.md
+```
+
+**The chosen plan.** `as_of_join`: 3.41e-05 s, 104 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `drought_maps_issued_late`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `as_of` | `drought_in_force_at_onset` | `as_of_join` | admitted |  |
+| `as_of` | `drought_in_force_at_onset` | `ball_tree_radius_query` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `as_of` | `drought_in_force_at_onset` | `binary_search` | wrong_answer | asked for latest_at_or_before; it gives insertion_position |
+| `as_of` | `drought_in_force_at_onset` | `containment_join` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `as_of` | `drought_in_force_at_onset` | `content_addressed_cache` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `as_of` | `drought_in_force_at_onset` | `dynamic_time_warping` | wrong_answer | asked for latest_at_or_before; it gives least_total_difference |
+| `as_of` | `drought_in_force_at_onset` | `grid_index_search` | wrong_answer | asked for latest_at_or_before; it gives within_radius |
+| `as_of` | `drought_in_force_at_onset` | `hash_lookup` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
+| `as_of` | `drought_in_force_at_onset` | `interval_tree_query` | wrong_answer | asked for latest_at_or_before; it gives overlaps_the_query |
+| `as_of` | `drought_in_force_at_onset` | `kd_tree_search` | wrong_answer | asked for latest_at_or_before; it gives nearest_stored_point |
+| `as_of` | `drought_in_force_at_onset` | `nearest_centroid_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `as_of` | `drought_in_force_at_onset` | `nearest_neighbour_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+| `as_of` | `drought_in_force_at_onset` | `overlap_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
+| `as_of` | `drought_in_force_at_onset` | `predecessor_search` | undetermined | needs sorted_input, which the sentence does not declare |
+| `as_of` | `drought_in_force_at_onset` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives boxes_overlap |
+| `as_of` | `drought_in_force_at_onset` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
+| `as_of` | `drought_in_force_at_onset` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives equal_keys |
+| `as_of` | `drought_in_force_at_onset` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+:::
+
+(sentence-estimate-heat-return-period)=
+## Estimate heat return period
+
+> From 40 years of daily maximum temperature averaged over a region, say how often a given temperature is reached, at the start of the record and now, with an interval.
+
+```{include} parses/estimate_heat_return_period.md
+```
+
+**The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0374 s, 129 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `season`, `global_mean_temperature`, `humidity`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `block_maxima` | `take_annual_maximum` | `sample_maximum` | admitted |  |
+| `block_maxima` | `take_annual_maximum` | `count_distinct_sketch` | wrong_answer | asked for extreme_of_a_sample; it gives approximate_count |
+| `block_maxima` | `take_annual_maximum` | `distributed_mean` | wrong_answer | asked for extreme_of_a_sample; it gives mean_of_a_sample |
+| `block_maxima` | `take_annual_maximum` | `exact_distinct_count` | wrong_answer | asked for extreme_of_a_sample; it gives approximate_count, exact_count |
+| `block_maxima` | `take_annual_maximum` | `group_by_aggregate` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_group |
+| `block_maxima` | `take_annual_maximum` | `histogram` | wrong_answer | asked for extreme_of_a_sample; it gives count_per_bin |
+| `block_maxima` | `take_annual_maximum` | `map_reduce` | wrong_answer | asked for extreme_of_a_sample; it gives same_in_any_order |
+| `block_maxima` | `take_annual_maximum` | `prefix_sum` | wrong_answer | asked for extreme_of_a_sample; it gives total_so_far |
+| `block_maxima` | `take_annual_maximum` | `region_summary` | wrong_answer | asked for extreme_of_a_sample; it gives records_with_attributes |
+| `block_maxima` | `take_annual_maximum` | `running_window_by_prefix_sums` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_row |
+| `block_maxima` | `take_annual_maximum` | `sample_mean` | wrong_answer | asked for extreme_of_a_sample; it gives mean_of_a_sample |
+| `block_maxima` | `take_annual_maximum` | `stitch_patches` | wrong_answer | asked for extreme_of_a_sample; it gives weighted_blend |
+| `block_maxima` | `take_annual_maximum` | `window_aggregate` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_row |
+| `block_maxima` | `fit_annual_maxima` | `posterior_sampling` | admitted |  |
+| `block_maxima` | `fit_annual_maxima` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `block_maxima` | `fit_annual_maxima` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `block_maxima` | `fit_annual_maxima` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `block_maxima` | `fit_annual_maxima` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
+| `block_maxima` | `read_block_return_period` | `gev_return_period` | admitted |  |
+| `block_maxima` | `read_block_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `block_maxima` | `read_block_return_period` | `gpd_poisson_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `set_high_threshold` | `empirical_quantile` | admitted |  |
+| `peaks_over_threshold` | `set_high_threshold` | `blocked_cross_validation` | wrong_answer | asked for quantile_of_a_sample; it gives error_on_unseen_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `cloud_shaped_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `peaks_over_threshold` | `set_high_threshold` | `cohens_kappa` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `peaks_over_threshold` | `set_high_threshold` | `critical_success_index` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `peaks_over_threshold` | `set_high_threshold` | `effective_resolution_from_spectra` | wrong_answer | asked for quantile_of_a_sample; it gives smallest_resolved_scale |
+| `peaks_over_threshold` | `set_high_threshold` | `empirical_variogram` | wrong_answer | asked for quantile_of_a_sample; it gives spatial_dependence |
+| `peaks_over_threshold` | `set_high_threshold` | `equitable_threat_score` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `peaks_over_threshold` | `set_high_threshold` | `gaussian_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `peaks_over_threshold` | `set_high_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `peaks_over_threshold` | `set_high_threshold` | `median_and_mad` | wrong_answer | asked for quantile_of_a_sample; it gives usual_level_and_spread |
+| `peaks_over_threshold` | `set_high_threshold` | `percent_agreement` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `peaks_over_threshold` | `set_high_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance_per_frequency |
+| `peaks_over_threshold` | `set_high_threshold` | `persistence_weighted_mean` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate |
+| `peaks_over_threshold` | `set_high_threshold` | `random_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `peaks_over_threshold` | `set_high_threshold` | `rank_histogram` | wrong_answer | asked for quantile_of_a_sample; it gives rank_of_truth_uniform |
+| `peaks_over_threshold` | `set_high_threshold` | `rbig_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `peaks_over_threshold` | `set_high_threshold` | `running_statistics` | wrong_answer | asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `peaks_over_threshold` | `set_high_threshold` | `sample_mean_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance |
+| `peaks_over_threshold` | `set_high_threshold` | `shrinkage_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives invertible_covariance |
+| `peaks_over_threshold` | `set_high_threshold` | `split_conformal_interval` | wrong_answer | asked for quantile_of_a_sample; it gives calibrated_interval |
+| `peaks_over_threshold` | `set_high_threshold` | `thinned_marked_point_process` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate, calibrated_interval |
+| `peaks_over_threshold` | `mark_exceedances` | `exceeds_reference` | admitted |  |
+| `peaks_over_threshold` | `mark_exceedances` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `peaks_over_threshold` | `mark_exceedances` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
+| `peaks_over_threshold` | `mark_exceedances` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `peaks_over_threshold` | `mark_exceedances` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `runs_declustering` | admitted |  |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `bloom_filter_membership` | wrong_answer | asked for one_per_cluster; it gives no_false_negatives |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `deduplicate_by_key` | wrong_answer | asked for one_per_cluster; it gives one_row_per_key |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `distance_anti_join` | wrong_answer | asked for one_per_cluster; it gives none_within_radius |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `exact_membership` | wrong_answer | asked for one_per_cluster; it gives no_false_negatives |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `flag_predicate` | wrong_answer | asked for one_per_cluster; it gives all_that_pass |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `index_range_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `minimum_run_length` | wrong_answer | asked for one_per_cluster; it gives all_that_pass |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for one_per_cluster; it gives depth_of_mixed_layer |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for one_per_cluster; it gives depth_of_mixed_layer |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `morphological_opening` | wrong_answer | asked for one_per_cluster; it gives pieces_that_hold_the_shape |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gpd_poisson_return_period` | admitted |  |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+:::
+
+(sentence-find-heatwave-events)=
+## Find heatwave events
+
+> From 40 years of daily maximum temperature on a regional grid, find every heatwave: when it started, how long it lasted, how far it reached and how hot it got.
+
+```{include} parses/find_heatwave_events.md
+```
+
+**The chosen plan.** `empirical_quantile` → `exceeds_reference` → `minimum_run_length` → `connected_components` → `region_summary`: 92.8 s, 2.338·10⁹ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `humidity`, `night_temperature`, `population`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `empirical_quantile` | admitted |  |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `blocked_cross_validation` | wrong_answer | asked for quantile_of_a_sample; it gives error_on_unseen_blocks |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `cloud_shaped_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `cohens_kappa` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `critical_success_index` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `effective_resolution_from_spectra` | wrong_answer | asked for quantile_of_a_sample; it gives smallest_resolved_scale |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `empirical_variogram` | wrong_answer | asked for quantile_of_a_sample; it gives spatial_dependence |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `equitable_threat_score` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `gaussian_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `median_and_mad` | wrong_answer | asked for quantile_of_a_sample; it gives usual_level_and_spread |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `percent_agreement` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance_per_frequency |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `persistence_weighted_mean` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `random_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rank_histogram` | wrong_answer | asked for quantile_of_a_sample; it gives rank_of_truth_uniform |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rbig_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `running_statistics` | wrong_answer | asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `sample_mean_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `shrinkage_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives invertible_covariance |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `split_conformal_interval` | wrong_answer | asked for quantile_of_a_sample; it gives calibrated_interval |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `thinned_marked_point_process` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate, calibrated_interval |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `exceeds_reference` | admitted |  |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `minimum_run_length` | admitted |  |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `distance_anti_join` | wrong_answer | asked for all_that_pass; it gives none_within_radius |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `exact_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `flag_predicate` | unbound | no binding from the clause's nouns to its contract |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `index_range_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for all_that_pass; it gives depth_of_mixed_layer |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `morphological_opening` | wrong_answer | asked for all_that_pass; it gives pieces_that_hold_the_shape |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `pruned_scan` | wrong_answer | asked for all_that_pass; it gives key_in_range |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `connected_components` | admitted |  |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `breadth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_hops_from_start |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `depth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_discovery |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives least_total_cost |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `distance_transform` | wrong_answer | asked for one_group_per_connected_region; it gives distance_to_nearest |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `incremental_recompute` | wrong_answer | asked for one_group_per_connected_region; it gives downstream_of_a_change |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `region_summary` | admitted |  |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `count_distinct_sketch` | wrong_answer | asked for records_with_attributes; it gives approximate_count |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `distributed_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `exact_distinct_count` | wrong_answer | asked for records_with_attributes; it gives approximate_count, exact_count |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `group_by_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_group |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `histogram` | wrong_answer | asked for records_with_attributes; it gives count_per_bin |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `map_reduce` | wrong_answer | asked for records_with_attributes; it gives same_in_any_order |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `prefix_sum` | wrong_answer | asked for records_with_attributes; it gives total_so_far |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `running_window_by_prefix_sums` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `sample_maximum` | wrong_answer | asked for records_with_attributes; it gives extreme_of_a_sample |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `sample_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `stitch_patches` | wrong_answer | asked for records_with_attributes; it gives weighted_blend |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `window_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
+:::
+
+(sentence-fit-many-stations-together)=
+## Fit many stations together
+
+> Fit the distribution of annual maximum temperature at 2000 European stations together, with a location that moves with warming and regional parameters they share, and give an approximate posterior of all 6000 parameters within three hours.
+
+```{include} parses/fit_many_stations_together.md
+```
+
+**The chosen plan.** `variational_inference`: 70 s, 1.12·10⁶ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `dependence_between_neighbouring_stations`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `hierarchical` | `fit_hierarchical_gev` | `variational_inference` | admitted |  |
+| `hierarchical` | `fit_hierarchical_gev` | `posterior_sampling` | admitted |  |
+| `hierarchical` | `fit_hierarchical_gev` | `bootstrap_interval` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `hierarchical` | `fit_hierarchical_gev` | `l_moments_fit` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
+| `hierarchical` | `fit_hierarchical_gev` | `maximum_likelihood` | wrong_answer | asked for approximate_posterior; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-heatwave-chance-by-soil-moisture)=
+## Heatwave chance by soil moisture
+
+> From 20 000 summer days at a station, give the probability that a day is a heatwave day as a function of the soil moisture deficit.
+
+```{include} parses/heatwave_chance_by_soil_moisture.md
+```
+
+**The chosen plan.** `binned_detection_fraction`: 0.000236 s, 483 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `dependence_between_consecutive_days`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
+| `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
+| `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
+| `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
+| `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-patterns-of-european-summers)=
+## Patterns of european summers
+
+> From 70 summers of mean temperature anomaly on 20 000 cells over Europe, find the five patterns that hold most of their variation, and how much of each every summer has.
+
+```{include} parses/patterns_of_european_summers.md
+```
+
+**The chosen plan.** `principal_components`: 280 s, 2.24·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `trend_left_in_the_anomalies`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `patterns` | `find_summer_patterns` | `principal_components` | admitted |  |
+| `patterns` | `find_summer_patterns` | `dynamic_mode_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives modes_with_one_frequency_each |
+| `patterns` | `find_summer_patterns` | `eigen_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthonormal_modes, condition_number |
+| `patterns` | `find_summer_patterns` | `fast_fourier_transform` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives exact_change_of_basis |
+| `patterns` | `find_summer_patterns` | `singular_value_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number |
+:::
+
+(sentence-percentile-of-european-daily-maxima)=
+## Percentile of european daily maxima
+
+> Give the 99th percentile of every daily maximum temperature of 2000 European stations over 70 years, fifty million values.
+
+```{include} parses/percentile_of_european_daily_maxima.md
+```
+
+**The chosen plan.** `quickselect`: 0.204 s, 4.088·10⁸ bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `stations_with_short_records`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `select` | `percentile_of_daily_maxima` | `quickselect` | admitted |  |
+| `select` | `percentile_of_daily_maxima` | `heap_select` | wrong_answer | asked for order_statistic; it gives smallest_next |
+| `select` | `percentile_of_daily_maxima` | `radix_sort` | wrong_answer | asked for order_statistic; it gives ascending_by_key |
+| `select` | `percentile_of_daily_maxima` | `sort_by_key` | wrong_answer | asked for order_statistic; it gives descending_by_key, ascending_by_key |
+| `select` | `percentile_of_daily_maxima` | `top_k_selection` | wrong_answer | asked for order_statistic; it gives largest_k |
+| `select` | `percentile_of_daily_maxima` | `topological_sort` | wrong_answer | asked for order_statistic; it gives dependencies_first |
+:::
+
+(sentence-probability-of-a-record-summer)=
+## Probability of a record summer
+
+> From 10 000 summers drawn by a weather generator pushed towards heat, give the probability in the present climate of a summer hotter than any on record, about one in ten thousand.
+
+```{include} parses/probability_of_a_record_summer.md
+```
+
+**The chosen plan.** `importance_sampling`: 1e-05 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `weather_generator_bias`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `reweight` | `estimate_record_probability` | `importance_sampling` | admitted |  |
+| `reweight` | `estimate_record_probability` | `linear_error_propagation` | wrong_answer | asked for probability_of_a_rare_event; it gives spread_through_a_function |
+| `reweight` | `estimate_record_probability` | `monte_carlo_estimate` | wrong_answer | needs draws_per_event = {'min': 10}; declared 1 |
+| `reweight` | `estimate_record_probability` | `monte_carlo_propagation` | wrong_answer | asked for probability_of_a_rare_event; it gives spread_through_a_function |
+| `reweight` | `estimate_record_probability` | `variance_based_sensitivity` | wrong_answer | asked for probability_of_a_rare_event; it gives share_of_output_variance |
+:::
+
+(sentence-red-noise-records-at-a-buoy)=
+## Red noise records at a buoy
+
+> Draw a thousand synthetic centuries of daily sea surface temperature anomaly at a Mediterranean buoy from a red-noise model fitted to its record.
+
+```{include} parses/red_noise_records_at_a_buoy.md
+```
+
+**The chosen plan.** `euler_maruyama_step`: 0.73 s, 2.92·10⁸ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `trend_and_seasonal_cycle`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `red_noise` | `draw_red_noise_records` | `euler_maruyama_step` | admitted |  |
+| `red_noise` | `draw_red_noise_records` | `explicit_euler_step` | wrong_answer | asked for one_draw_of_the_path; it gives first_order_in_the_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `fourier_neural_operator` | wrong_answer | asked for one_draw_of_the_path; it gives state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `implicit_euler_step` | wrong_answer | asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `lie_trotter_step` | wrong_answer | asked for one_draw_of_the_path; it gives first_order_in_the_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `linear_inverse_model` | wrong_answer | asked for one_draw_of_the_path; it gives state_at_lead |
+| `red_noise` | `draw_red_noise_records` | `operator_splitting_step` | wrong_answer | asked for one_draw_of_the_path; it gives second_order_in_the_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `particle_advection` | wrong_answer | asked for one_draw_of_the_path; it gives path_of_each_parcel |
+| `red_noise` | `draw_red_noise_records` | `runge_kutta_step` | wrong_answer | asked for one_draw_of_the_path; it gives fourth_order_in_the_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `semi_lagrangian_advection` | wrong_answer | asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps |
+:::
+
+(sentence-rolling-maximum-temperature)=
+## Rolling maximum temperature
+
+> From fifty years of daily maximum temperature at a Spanish station, give for each day the highest daily maximum of the seven days ending on it.
+
+```{include} parses/rolling_maximum_temperature.md
+```
+
+**The chosen plan.** `window_aggregate`: 0.000255 s, 294 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `missing_days`, `station_moves`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `sliding_max` | `rolling_seven_day_max` | `window_aggregate` | admitted |  |
+| `sliding_max` | `rolling_seven_day_max` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_row; it gives approximate_count |
+| `sliding_max` | `rolling_seven_day_max` | `distributed_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
+| `sliding_max` | `rolling_seven_day_max` | `exact_distinct_count` | wrong_answer | asked for one_value_per_row; it gives approximate_count, exact_count |
+| `sliding_max` | `rolling_seven_day_max` | `group_by_aggregate` | wrong_answer | asked for one_value_per_row; it gives one_value_per_group |
+| `sliding_max` | `rolling_seven_day_max` | `histogram` | wrong_answer | asked for one_value_per_row; it gives count_per_bin |
+| `sliding_max` | `rolling_seven_day_max` | `map_reduce` | wrong_answer | asked for one_value_per_row; it gives same_in_any_order |
+| `sliding_max` | `rolling_seven_day_max` | `prefix_sum` | wrong_answer | asked for one_value_per_row; it gives total_so_far |
+| `sliding_max` | `rolling_seven_day_max` | `region_summary` | wrong_answer | asked for one_value_per_row; it gives records_with_attributes |
+| `sliding_max` | `rolling_seven_day_max` | `running_window_by_prefix_sums` | wrong_answer | needs invertible_reduction = True; declared False |
+| `sliding_max` | `rolling_seven_day_max` | `sample_maximum` | wrong_answer | asked for one_value_per_row; it gives extreme_of_a_sample |
+| `sliding_max` | `rolling_seven_day_max` | `sample_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
+| `sliding_max` | `rolling_seven_day_max` | `stitch_patches` | wrong_answer | asked for one_value_per_row; it gives weighted_blend |
+:::
+
+(sentence-smooth-buoy-temperature)=
+## Smooth buoy temperature
+
+> From thirty years of daily sea surface temperature at a Mediterranean buoy, give for each day the mean of the 31 days centred on it, the smooth climatology a marine heatwave is measured against.
+
+```{include} parses/smooth_buoy_temperature.md
+```
+
+**The chosen plan.** `running_window_by_prefix_sums`: 3.34e-05 s, 263 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `seasonal_cycle_by_calendar_day`, `missing_days`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `sliding_mean` | `running_mean_31_days` | `running_window_by_prefix_sums` | admitted |  |
+| `sliding_mean` | `running_mean_31_days` | `window_aggregate` | admitted |  |
+| `sliding_mean` | `running_mean_31_days` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_row; it gives approximate_count |
+| `sliding_mean` | `running_mean_31_days` | `distributed_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
+| `sliding_mean` | `running_mean_31_days` | `exact_distinct_count` | wrong_answer | asked for one_value_per_row; it gives approximate_count, exact_count |
+| `sliding_mean` | `running_mean_31_days` | `group_by_aggregate` | wrong_answer | asked for one_value_per_row; it gives one_value_per_group |
+| `sliding_mean` | `running_mean_31_days` | `histogram` | wrong_answer | asked for one_value_per_row; it gives count_per_bin |
+| `sliding_mean` | `running_mean_31_days` | `map_reduce` | wrong_answer | asked for one_value_per_row; it gives same_in_any_order |
+| `sliding_mean` | `running_mean_31_days` | `prefix_sum` | wrong_answer | asked for one_value_per_row; it gives total_so_far |
+| `sliding_mean` | `running_mean_31_days` | `region_summary` | wrong_answer | asked for one_value_per_row; it gives records_with_attributes |
+| `sliding_mean` | `running_mean_31_days` | `sample_maximum` | wrong_answer | asked for one_value_per_row; it gives extreme_of_a_sample |
+| `sliding_mean` | `running_mean_31_days` | `sample_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
+| `sliding_mean` | `running_mean_31_days` | `stitch_patches` | wrong_answer | asked for one_value_per_row; it gives weighted_blend |
+:::
+
+(sentence-test-the-red-noise-generator)=
+## Test the red noise generator
+
+> Check that the red-noise generator's records have the variance of the model they are drawn from, within three standard errors, from a thousand draws.
+
+```{include} parses/test_the_red_noise_generator.md
+```
+
+**The chosen plan.** `standard_error_bound_test`: 2e-06 s, 8 000 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `errors_that_change_the_spectrum_but_not_the_variance`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `check` | `check_generator_variance` | `standard_error_bound_test` | admitted |  |
+| `check` | `check_generator_variance` | `connected_excess_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
+| `check` | `check_generator_variance` | `cusum_change_point` | wrong_answer | asked for within_sampling_error; it gives first_crossing |
+| `check` | `check_generator_variance` | `learned_scene_classifier` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
+| `check` | `check_generator_variance` | `mcnemar_test` | wrong_answer | asked for within_sampling_error; it gives difference_at_significance |
+| `check` | `check_generator_variance` | `peak_exceedance_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
+| `check` | `check_generator_variance` | `residual_structure_test` | wrong_answer | asked for within_sampling_error; it gives residuals_are_not_noise |
+| `check` | `check_generator_variance` | `two_proportion_z_test` | wrong_answer | asked for within_sampling_error; it gives difference_at_significance |
+:::
+
+(sentence-typical-summer-maximum-despite-glitches)=
+## Typical summer maximum despite glitches
+
+> From a station's 60 summer maxima, a few of them sensor glitches tens of degrees off, give the typical summer maximum and its spread.
+
+```{include} parses/typical_summer_maximum_despite_glitches.md
+```
+
+**The chosen plan.** `median_and_mad`: 2.4e-06 s, 960 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `which_values_are_glitches`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `robust` | `typical_maximum_despite_glitches` | `median_and_mad` | admitted |  |
+| `robust` | `typical_maximum_despite_glitches` | `blocked_cross_validation` | wrong_answer | asked for usual_level_and_spread; it gives error_on_unseen_blocks |
+| `robust` | `typical_maximum_despite_glitches` | `cloud_shaped_holdout` | wrong_answer | asked for usual_level_and_spread; it gives error_where_missing |
+| `robust` | `typical_maximum_despite_glitches` | `cohens_kappa` | wrong_answer | asked for usual_level_and_spread; it gives agreement_beyond_chance |
+| `robust` | `typical_maximum_despite_glitches` | `critical_success_index` | wrong_answer | asked for usual_level_and_spread; it gives event_detection_skill |
+| `robust` | `typical_maximum_despite_glitches` | `effective_resolution_from_spectra` | wrong_answer | asked for usual_level_and_spread; it gives smallest_resolved_scale |
+| `robust` | `typical_maximum_despite_glitches` | `empirical_quantile` | wrong_answer | asked for usual_level_and_spread; it gives quantile_of_a_sample |
+| `robust` | `typical_maximum_despite_glitches` | `empirical_variogram` | wrong_answer | asked for usual_level_and_spread; it gives spatial_dependence |
+| `robust` | `typical_maximum_despite_glitches` | `equitable_threat_score` | wrong_answer | asked for usual_level_and_spread; it gives event_detection_skill |
+| `robust` | `typical_maximum_despite_glitches` | `gaussian_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
+| `robust` | `typical_maximum_despite_glitches` | `gaussian_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `robust` | `typical_maximum_despite_glitches` | `histogram_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `robust` | `typical_maximum_despite_glitches` | `percent_agreement` | wrong_answer | asked for usual_level_and_spread; it gives agreement_beyond_chance |
+| `robust` | `typical_maximum_despite_glitches` | `periodogram` | wrong_answer | asked for usual_level_and_spread; it gives variance_per_frequency |
+| `robust` | `typical_maximum_despite_glitches` | `persistence_weighted_mean` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate |
+| `robust` | `typical_maximum_despite_glitches` | `random_holdout` | wrong_answer | asked for usual_level_and_spread; it gives error_where_missing |
+| `robust` | `typical_maximum_despite_glitches` | `rank_histogram` | wrong_answer | asked for usual_level_and_spread; it gives rank_of_truth_uniform |
+| `robust` | `typical_maximum_despite_glitches` | `rbig_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
+| `robust` | `typical_maximum_despite_glitches` | `rbig_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `robust` | `typical_maximum_despite_glitches` | `running_statistics` | wrong_answer | needs free_of_outliers = True; declared False |
+| `robust` | `typical_maximum_despite_glitches` | `sample_mean_covariance` | wrong_answer | asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance |
+| `robust` | `typical_maximum_despite_glitches` | `shrinkage_covariance` | wrong_answer | asked for usual_level_and_spread; it gives invertible_covariance |
+| `robust` | `typical_maximum_despite_glitches` | `split_conformal_interval` | wrong_answer | asked for usual_level_and_spread; it gives calibrated_interval |
+| `robust` | `typical_maximum_despite_glitches` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-uncertainty-of-return-levels)=
+## Uncertainty of return levels
+
+> Carry the covariance of a station's fitted location, scale and shape to its 20-, 50- and 100-year return levels.
+
+```{include} parses/uncertainty_of_return_levels.md
+```
+
+**The chosen plan.** `monte_carlo_propagation`: 0.0005 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `dependence_on_the_record_length`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `propagate` | `return_level_uncertainty` | `monte_carlo_propagation` | admitted |  |
+| `propagate` | `return_level_uncertainty` | `importance_sampling` | wrong_answer | asked for spread_through_a_function; it gives weighted_mean_with_effective_size, probability_of_a_rare_event |
+| `propagate` | `return_level_uncertainty` | `linear_error_propagation` | wrong_answer | needs linear_regime = True; declared False |
+| `propagate` | `return_level_uncertainty` | `monte_carlo_estimate` | wrong_answer | asked for spread_through_a_function; it gives mean_with_standard_error, probability_of_a_rare_event |
+| `propagate` | `return_level_uncertainty` | `variance_based_sensitivity` | wrong_answer | asked for spread_through_a_function; it gives share_of_output_variance |
+:::
+
+(sentence-what-the-land-tells-the-heat)=
+## What the land tells the heat
+
+> Over twenty summers at one site, how much do soil moisture and vegetation greenness tell about the land surface temperature, without assuming that they depend on each other linearly?
+
+```{include} parses/what_the_land_tells_the_heat.md
+```
+
+**The chosen plan.** `rbig_mutual_information`: 0.053 s, 59 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `lag_at_which_it_peaks`, `days_not_independent`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `rbig_mutual_information` | admitted |  |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `blocked_cross_validation` | wrong_answer | asked for information_between_blocks; it gives error_on_unseen_blocks |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `cloud_shaped_holdout` | wrong_answer | asked for information_between_blocks; it gives error_where_missing |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `cohens_kappa` | wrong_answer | asked for information_between_blocks; it gives agreement_beyond_chance |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `critical_success_index` | wrong_answer | asked for information_between_blocks; it gives event_detection_skill |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `effective_resolution_from_spectra` | wrong_answer | asked for information_between_blocks; it gives smallest_resolved_scale |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `empirical_quantile` | wrong_answer | asked for information_between_blocks; it gives quantile_of_a_sample |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `empirical_variogram` | wrong_answer | asked for information_between_blocks; it gives spatial_dependence |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `equitable_threat_score` | wrong_answer | asked for information_between_blocks; it gives event_detection_skill |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `gaussian_mutual_information` | wrong_answer | needs jointly_gaussian = True; declared False |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `gaussian_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `histogram_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `median_and_mad` | wrong_answer | asked for information_between_blocks; it gives usual_level_and_spread |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `percent_agreement` | wrong_answer | asked for information_between_blocks; it gives agreement_beyond_chance |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `periodogram` | wrong_answer | asked for information_between_blocks; it gives variance_per_frequency |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `persistence_weighted_mean` | wrong_answer | asked for information_between_blocks; it gives best_estimate |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `random_holdout` | wrong_answer | asked for information_between_blocks; it gives error_where_missing |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `rank_histogram` | wrong_answer | asked for information_between_blocks; it gives rank_of_truth_uniform |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `rbig_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `running_statistics` | wrong_answer | asked for information_between_blocks; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `sample_mean_covariance` | wrong_answer | asked for information_between_blocks; it gives sample_statistics, invertible_covariance |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `shrinkage_covariance` | wrong_answer | asked for information_between_blocks; it gives invertible_covariance |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `split_conformal_interval` | wrong_answer | asked for information_between_blocks; it gives calibrated_interval |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `thinned_marked_point_process` | wrong_answer | asked for information_between_blocks; it gives best_estimate, calibrated_interval |
+:::
