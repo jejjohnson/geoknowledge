@@ -73,6 +73,21 @@ The eighteen courses in their five layers, read top to bottom, numbered in readi
 :::
 ::::
 
+(course-hub-layers)=
+### The five layers
+
+Each layer answers a different question about the same work, and each one feeds the layers below it.
+
+**Foundations: the maths, the place and the physical world.** These are the four courses every other course leans on. [Maths for Earth Scientists](#course-maths) teaches undergraduate mathematics from real problems, and its Permian methane story is the anchor the rest of the set keeps coming back to. [Geospatial foundations](#course-geospatial) is where and when, exactly: the Earth's shape, datums, projections and sensor geometry, the traps every pipeline falls into once. [Physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology) describe the world those numbers measure: which laws hold and which terms we may drop, and the reaction term that physics leaves out of every transport equation. Nothing in this layer is computing yet; it is the vocabulary everything after it is written in.
+
+**Theory: the objects and the methods.** [Operators](#course-operators) says what a forward model is made of, [numerical methods](#course-numerical-methods) how to discretise and step it, [mathematical modelling](#course-modelling) which model to build and when to revise it, and [scientific ML](#course-scientific-ml) how to fit it to data and say how sure we are. [Physical systems engineering](#course-physical-engineering) is theory too, the theory of design: it takes a reduced model to an instrument with margin, and tests where the reduction broke. Uncertainty runs through the layer in two forms, on the computation (numerical methods) and on the world (scientific ML), and every later course inherits both.
+
+**Computing: one pipeline seen from five sides.** [Data structures](#course-data-structures) is what the pipeline holds, [algorithms](#course-algorithms) what it computes and how fast, [databases](#course-databases) where its data is kept and found, [orchestration](#course-orchestration) how it runs many times and reliably, and [engineering](#course-engineering) the code itself, tested, packaged and shipped. The first four follow the ten steps of the [data-engineering lens](#lens-data-engineering), and engineering wraps all of them. A topic they share (arrays, time, scale) is taught once from each side, as the [who-owns-what table](#tbl-course-hub-owners) says.
+
+**Delivery: where results reach people.** [Visualisation and communication](#course-visualisation) is how a result is shown, honestly and with its uncertainty, to a reviewer, a planner or the public. [Geo-apps and serving](#course-geo-apps) is how it is served: a browser reading cloud files directly, a thin API for what has to be written, and the loop that sends vetted labels back down the stack.
+
+**Judgement: is it true, and what should be done.** These are the last two phases of every campaign. [Evidence and attribution](#course-evidence) asks whether a claim about a cause holds: which source made a plume, whether warming made a heatwave likelier, whether a notification cut emissions, each against a counterfactual nobody observes. [Decisions and incentives](#course-decisions) asks what to do about it, and what people do once they know they are watched: expected loss, the value of information, the social cost of methane, incentives, markets and alerts. They come last because they rest on everything above them; a judgement is only as good as the measurement, the model and the pipeline behind it.
+
 :::{table} What each course owns, and whom it hands on to.
 :label: tbl-course-hub-owns
 | Layer | Course | Owns | Hands on to |
@@ -187,6 +202,26 @@ Beside the trivium, a third grouping: the ladder of the sciences, from mathemati
 The ladder of the sciences, meta-layer at the top and mathematics at the base, with the courses that sit on each rung. A course's colour is its layer, as in the whole-set figure, so the ladder also shows when in a campaign each rung is used. Three courses are interfaces and sit between rungs rather than on one: geospatial foundations (the Earth's frame), visualisation and communication (human perception) and geo-apps and serving (the web boundary). Cognitive science as a subject and general economics are left out on purpose: they serve no phase of a campaign, though visualisation draws on perception research.
 :::
 ::::
+
+The ladder reads the same set against the sciences, rung by rung from the top.
+
+**Meta-layer: how we know, what happened, what we value.** Causal inference, falsifiability and historical inference sit here, in [evidence and attribution](#course-evidence), because most claims in geoscience are about a past we cannot rerun. Values sit here too: [chapter 8 of decisions and incentives](#course-decisions-ch8) asks whose costs a loss function counts, a question no optimiser answers.
+
+**Collective systems: agents, incentives and institutions.** [Decisions and incentives](#course-decisions) covers games, principal–agent problems, Goodhart's law, mechanism design, markets and MRV, and puts a price on what is at stake (externalities, damages, risk). It is the one rung where the system we study changes because we measured it.
+
+**Cognition and learning: what learning is.** This rung asks what the methods are doing rather than how to run them. [Part VIII of scientific ML](#course-scientific-ml-part-8) reads learning as a change in uncertainty, after Gupta, and inference and action as lowering one free energy, after Friston; the hypothesis ladder of [mathematical modelling](#course-modelling) is the same idea applied to a model's structure. Cognitive science as a subject stays out, since it serves no phase of a campaign.
+
+**Computation and information: the deepest rung.** Six courses share it. [Numerical methods](#course-numerical-methods) discretises and steps; [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration) and [engineering](#course-engineering) hold, compute, keep, run and ship. [Information theory](#course-algorithms-ch25) says how many bits a field, a sensor or a downlink can carry.
+
+**Biology and chemistry: the reaction term.** [Earth system chemistry and biology](#course-chemistry-biology) adds the organising principles physics does not have (bonding and free energy, then heritable information and selection) and the state variables that come with them: concentrations, rates, biomass and populations.
+
+**Physics and engineering: laws, limits and margins.** [Physics for Earth scientists](#course-physics) owns each law and the dimensionless switch that reduces it; [physical systems engineering](#course-physical-engineering) takes the reduced model to a design with margin. The two share one [four-layer loop](#course-physics-loop): law, limit, margin, build, and back to where the limit broke.
+
+**Mathematics: the base.** [Maths for Earth Scientists](#course-maths) teaches it from real problems. [Operators](#course-operators) sits on this rung as well, where mathematics meets computation, because every model and inversion in the set is built from them.
+
+**Interfaces: between the rungs.** [Geospatial foundations](#course-geospatial), [visualisation and communication](#course-visualisation) and [geo-apps and serving](#course-geo-apps) sit between rungs rather than on one: the Earth's frame every measurement is placed in, the human perception every figure is read by, and the web boundary every result crosses. They are where the rungs touch the world.
+
+Read the two figures together. A tile's colour is its layer, so the ladder also shows when in a campaign each rung is used: computation all the way through, the meta-layer and collective systems only at the end.
 
 (course-hub-capstones)=
 ## Capstones and campaigns
