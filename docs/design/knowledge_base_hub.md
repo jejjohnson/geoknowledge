@@ -25,13 +25,23 @@ A problem is a **sentence**.
 It is parsed into **clauses**, each a noun, a verb and a question.
 **Selection** gives every method that could answer a clause one verdict, and costs the whole chain.
 
-```mermaid
-flowchart TD
-  S["Sentence<br/>From a year of tide gauge readings, name the five strongest tides"] -->|parse| C["Clauses<br/>fit the listed tides, combine each pair, rank"]
-  C -->|select| M["Methods<br/>least squares, group by, top-k"]
-  M -.->|rewrite, a draft| P["Passes<br/>what is read, and in what order"]
-  M --> U["Four uses<br/>document, learn, decipher, improve"]
-```
+(fig-kb-idea)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="A sentence parsed into clauses and given methods" style="max-width: 520px"><div class="gs-step gs-step-fit"><span class="gs-name">Sentence</span><span class="gs-ahead">literature</span><span class="gs-q">From a year of tide gauge readings, name the five strongest tides</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">parse</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Clauses</span><span class="gs-ahead">grammar</span><span class="gs-q">fit the listed tides, then combine each pair, then rank</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">select</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Methods</span><span class="gs-ahead">dictionary</span><span class="gs-q">least squares, group by, top-k</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-assemble"><a class="gs-name" href="#design-knowledge-base">Four uses</a><span class="gs-q">document, learn, decipher, improve</span></div><div class="gs-step gs-step-none gs-step-dashed"><a class="gs-name" href="#design-knowledge-base-planning">Passes</a><span class="gs-ahead">proposal</span><span class="gs-q">what is read, in what order</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+A problem in words is a sentence; parsing it into clauses is the grammar's work, and selection gives each clause a method from the dictionary. The four uses read the result. Rewriting the methods into passes over the data is a [proposal](#design-knowledge-base-planning) (dashed).
+:::
+::::
 
 ## Four books
 
@@ -77,15 +87,7 @@ An application may not build on another: what two of them share has to be an ent
 
 Everything flows out of the knowledge base; the only thing that flows back is evidence, and only through review.
 
-```mermaid
-flowchart TD
-  K["Knowledge base<br/>the language: what methods are,<br/>what they claim, when they apply"]
-  K -->|generated blocks| C["Courses<br/>teach the language"]
-  K -->|plans and claims to test| B["Bench<br/>a chosen truth, a simulated instrument, a score"]
-  K -->|links to functions| S["Stack<br/>radtrax, plumax, kernellib, gaussx and the rest"]
-  B -->|runs the code| S
-  B -.->|evidence with its realism,<br/>after a researcher's review| K
-```
+The [figure on the Evidence page](#fig-kb-pieces) draws it: generated blocks go to the courses, plans and claims to the bench, links to the stack, and evidence comes back only through review.
 
 - **The courses** take a generated block of the method a chapter teaches, as the three built chapters of [Operators](#course-operators) do; a course names the fundamental methods of its subject, which enter as seeds until a sentence uses them ([seeds](#design-knowledge-base-seeds)). A course never holds its own copy of a definition.
 - **The stack** is linked from every method: code that was read, or a recorded search that found nothing. A gap found in the code becomes an issue in its library. The stack never says which method to choose.

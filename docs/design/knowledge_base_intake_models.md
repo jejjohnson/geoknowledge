@@ -52,22 +52,29 @@ We want the choice made from measurements on cases whose right answer we know.
 The chain alternates guesses and checks.
 An agent proposes; code or another agent checks; what fails goes back as a question.
 
-```mermaid
-flowchart TB
-  R["request, in the person's words"] --> A1["1. read for parts<br/>agent"]
-  A1 --> L["2. lookup<br/>code: geokb lookup"]
-  L --> A3["3. write a candidate<br/>agent"]
-  A3 --> K["4. check<br/>code: geokb check"]
-  K -->|"fails: questions"| A5["5. ask the person<br/>agent"]
-  A5 -->|answers| A3
-  K -->|passes| V["4b. review the reading<br/>agent: reading-reviewer"]
-  V -->|"findings: questions"| A5
-  V -->|faithful| P["plan, reported with its caveats"]
-  classDef agent fill:#fde68a,stroke:#b45309
-  classDef code fill:#bfdbfe,stroke:#1d4ed8
-  class A1,A3,A5,V agent
-  class L,K code
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-legend"><div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">Agent</span><span class="gs-who">a model proposes or reviews</span></div><div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">Code</span><span class="gs-who">geokb, deterministic</span></div></div>
+<div class="gs-flow gs-kb" aria-label="The six steps of intake" style="max-width: 600px"><div class="gs-step gs-step-none"><span class="gs-name">A request, in the person's words</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">1 · read for parts</span><span class="gs-ahead">agent</span><span class="gs-q">the answer asked for, the data, the limits, the facts, the asides</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">2 · lookup</span><span class="gs-ahead">code</span><span class="gs-q">words → entries</span><span class="gs-libs">geokb lookup</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">3 · write a candidate</span><span class="gs-ahead">agent</span><span class="gs-q">a sentence in kb/ form</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">4 · check</span><span class="gs-ahead">code</span><span class="gs-q">fields, words, joins, selection</span><span class="gs-libs">geokb check</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-fit"><span class="gs-name">5 · ask the person</span><span class="gs-ahead">agent</span><span class="gs-q">fails, or the reviewer finds something: questions; the answers go back to step 3</span></div><div class="gs-step gs-step-fit"><span class="gs-name">4b · review the reading</span><span class="gs-ahead">reading-reviewer</span><span class="gs-q">passes: does the candidate say what the request said?</span></div></div>
+<div class="gs-arrow"><span class="gs-arrow-label">faithful</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">A plan, reported with its caveats</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Two of the six steps are code and four need an agent; which model each agent step needs is what this page proposes to measure.
+:::
+::::
 
 Two procedures sit beside the chain and also use an agent: `paper-to-case`, which turns a paper into a case with a known reading, and `fill-gap`, which writes the entries a request needs when the knowledge base cannot say it.
 
@@ -82,14 +89,18 @@ We sort a candidate's mistakes into three kinds:
 | unfaithful | consistent with the knowledge base, but not what the person said | a declared fact copied from the stored sentence, an assumed budget, a part of the request dropped, the wrong kind of answer | the reading reviewer only |
 | persistent | written into the knowledge base itself | a wrong contract or cost, a missing rival, a link to the wrong function | the validator sees the form; the rest waits for a person |
 
-```mermaid
-flowchart LR
-  M["a mistake"] --> Q{"breaks a rule?"}
-  Q -->|yes| C["the check asks:<br/>another round"]
-  Q -->|no| F{"in a candidate<br/>or in kb/?"}
-  F -->|candidate| V["the reading reviewer,<br/>or nobody"]
-  F -->|kb/| H["a person, eventually"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="Where a mistake is caught" style="max-width: 640px"><div class="gs-step gs-step-none"><span class="gs-name">A mistake in a reading</span></div>
+<div class="gs-src-split3"><span class="gs-src-split3-l"></span><span class="gs-src-split3-c"></span><span class="gs-src-split3-r"></span></div>
+<div class="gs-kb-grid gs-kb-grid-3"><div class="gs-step gs-step-describe"><span class="gs-name">Breaks a rule</span><span class="gs-q">the check asks: another round</span></div><div class="gs-step gs-step-fit"><span class="gs-name">No rule broken, in a candidate</span><span class="gs-q">the reading reviewer catches it, or nobody</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">No rule broken, in kb/</span><span class="gs-q">a person, eventually</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+A mistake that breaks a rule of the knowledge base is caught by the check. One that breaks none is caught only by the reviewer while it sits in a candidate, and only by a person once it is in `kb/`.
+:::
+::::
 
 A malformed mistake costs a round; an unfaithful one costs a wrong plan unless the reviewer catches it; a persistent one costs every later plan that uses the entry.
 That is the argument for the rule this page tests: **a cheap model where a deterministic check follows, a strong one where none does.**
@@ -181,17 +192,29 @@ That is why the decision rule (§4.5) asks a cheap model to be no worse than the
 
 Each step consumes and produces a typed object, and the harness is built from these:
 
-```mermaid
-flowchart TB
-  RQ["Request<br/>text, source"] --> PA["Parts<br/>answer, data, limits, facts, asides"]
-  PA --> CA["Candidate<br/>a sentence in kb/ form"]
-  CA --> OU["Outcome<br/>questions, plans"]
-  OU --> QS["Question<br/>kind, subject, text, blocking"]
-  QS --> AN["Answer<br/>question, reply, source"]
-  AN --> CA
-  CA --> VE["Verdict<br/>faithful, sources, findings"]
-  VE --> FI["Finding<br/>field, says, request says, kind"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-kb-cols gs-kb" aria-label="The records of one intake run" style="max-width: 640px; margin: 0.5rem auto"><div class="gs-flow gs-kb"><div class="gs-kb-col-title">Reading the request</div><div class="gs-step gs-step-none"><span class="gs-name">Request</span><span class="gs-libs">text, source</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Parts</span><span class="gs-libs">answer, data, limits, facts, asides</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Candidate</span><span class="gs-q">a sentence in kb/ form; answers come back into it</span></div></div>
+<div class="gs-flow gs-kb"><div class="gs-kb-col-title">What comes back</div><div class="gs-step gs-step-describe"><span class="gs-name">Outcome</span><span class="gs-libs">questions, plans</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Question</span><span class="gs-libs">kind, subject, text, blocking</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-none"><span class="gs-name">Answer</span><span class="gs-q">goes back into the candidate</span><span class="gs-libs">question, reply, source</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Verdict</span><span class="gs-libs">faithful, sources, findings</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Finding</span><span class="gs-libs">field, says, request says, kind</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+A request becomes parts and a candidate; the check returns an outcome with questions, whose answers go back into the candidate, and the reviewer returns a verdict with its findings.
+:::
+::::
 
 | Contract | Holds | Exists today |
 | --- | --- | --- |
@@ -217,66 +240,48 @@ The harness types the three contracts that are prose today, so every step of a r
 
 ### 4.1 Architecture
 
-```mermaid
-flowchart TB
-  subgraph inputs["inputs"]
-    C["tests/intake/*.yaml<br/>cases"]
-    K["kb/<br/>entries"]
-    S[".claude/skills, .claude/agents<br/>prompts"]
-  end
-  subgraph harness["geokb._src.evals (proposed)"]
-    LD["load_cases"]
-    PL["FaultPlanter<br/>E2"]
-    PR["Proposer<br/>a model and the decipher skill"]
-    PE["SimulatedPerson<br/>answers from the reading"]
-    RV["Reviewer<br/>a model and the agent text"]
-    RU["run_e1, run_e2"]
-    SC["score, compare"]
-  end
-  subgraph tools["geokb today"]
-    LU["lookup"]
-    CH["check"]
-  end
-  C --> LD --> RU
-  K --> LU
-  K --> CH
-  S --> PR
-  S --> RV
-  PL --> RU
-  RU --> PR
-  PR --> LU
-  PR --> CH
-  RU --> PE
-  RU --> RV
-  RU --> SC --> J["evals/results/(date)_(run).json"]
-  J --> PG["results page"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="The proposed evaluation harness" style="max-width: 600px"><div class="gs-kb-grid gs-kb-grid-3"><div class="gs-step gs-step-fit"><span class="gs-name">Cases</span><span class="gs-libs">tests/intake/*.yaml</span></div><div class="gs-step gs-step-data"><span class="gs-name">Entries</span><span class="gs-libs">kb/</span></div><div class="gs-step gs-step-fit"><span class="gs-name">Prompts</span><span class="gs-libs">.claude/skills, .claude/agents</span></div></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe gs-step-dashed"><span class="gs-name">geokb._src.evals</span><span class="gs-ahead">proposed</span><span class="gs-q">load the cases, plant faults (E2), run a proposer and a simulated person against lookup and check, run a reviewer, score and compare</span><span class="gs-libs">load_cases · FaultPlanter · Proposer · SimulatedPerson · Reviewer · run_e1, run_e2 · score, compare</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">uses geokb as it is today</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">lookup, check</span><span class="gs-libs">geokb lookup · geokb check</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">writes</span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">evals/results/(date)_(run).json</span><span class="gs-q">one file per run</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Results page</span></div></div>
+
+:::{div}
+:class: gs-figcap
+The harness reads the intake cases, the entries and the agents' prompts, and calls geokb's lookup and check as they are today; nothing in it is built (dashed).
+:::
+::::
 
 ### 4.2 E1: the proposer
 
 For each case, model and repeat, run steps 1 to 5 from the case's request with the model as the proposer, until the check passes or $N_{\text{round}}$ rounds are spent.
 The simulated person answers from the case's reading; the reviewer is held at the strongest model, so only the proposer changes.
 
-```mermaid
-sequenceDiagram
-  participant H as harness
-  participant P as proposer (model m)
-  participant T as lookup, check
-  participant Q as simulated person
-  participant V as reviewer (strongest)
-  H->>P: request, decipher skill
-  P->>T: lookup(words)
-  T-->>P: hits
-  loop until the check passes, at most N rounds
-    P->>T: check(candidate)
-    T-->>P: questions
-    P->>Q: the questions, in the person's words
-    Q-->>P: answers from the reading, or "not said"
-  end
-  H->>V: request, candidate, answers, stored sentence
-  V-->>H: verdict, findings
-  H->>H: score: reading, rounds, questions, findings, tokens
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="One run of E1" style="max-width: 600px"><div class="gs-step gs-step-none"><span class="gs-name">1 · the harness hands the proposer the request and the decipher skill</span><span class="gs-ahead">harness</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">2 · the proposer looks the words up</span><span class="gs-ahead">proposer, model m</span><span class="gs-q">lookup returns the closest entries</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">until the check passes, at most N rounds</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">3 · check, then ask</span><span class="gs-ahead">geokb, simulated person</span><span class="gs-q">the check returns questions; the simulated person answers from the reading, or says it was not said</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">4 · the reviewer reads it</span><span class="gs-ahead">reviewer, strongest</span><span class="gs-q">request, candidate, answers and the stored sentence → a verdict and findings</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">5 · the harness scores</span><span class="gs-ahead">harness</span><span class="gs-q">the reading, the rounds, the questions, the findings, the tokens</span></div></div>
+
+:::{div}
+:class: gs-figcap
+One case through E1: the proposer is the model under test, the reviewer is fixed to the strongest model, and the person is simulated from the stored reading.
+:::
+::::
 
 ### 4.3 E2: the reviewer
 
@@ -292,18 +297,22 @@ For each case, take its correct reading and plant one fault at a time; run each 
 A fault is caught when the verdict is not faithful and a finding names the planted field.
 A finding on a correct reading is a false alarm.
 
-```mermaid
-flowchart LR
-  CR["correct reading"] --> F1["inherited_fact"]
-  CR --> F2["assumed_limit"]
-  CR --> F3["dropped_claim"]
-  CR --> F4["wrong_kind"]
-  CR --> OK["unchanged"]
-  F1 & F2 & F3 & F4 --> RV["reviewer (model m)"]
-  OK --> RV
-  RV --> S1["caught: not faithful and names the field"]
-  RV --> S2["false alarm: findings on the unchanged reading"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="Planted faults for E2" style="max-width: 600px"><div class="gs-step gs-step-fit"><span class="gs-name">A correct reading</span><span class="gs-q">the stored sentence of an intake case</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">each fault planted on its own</span></div>
+<div class="gs-kb-grid gs-kb-grid-3"><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">inherited_fact</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">assumed_limit</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">dropped_claim</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">wrong_kind</span></div><div class="gs-step gs-step-fit"><span class="gs-name">unchanged</span><span class="gs-q">the reading as it is</span></div></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">The reviewer, model m</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-assemble"><span class="gs-name">Caught</span><span class="gs-q">not faithful, and the right field named</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">False alarm</span><span class="gs-q">findings on the unchanged reading</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+Each model as the reviewer is scored on readings with one fault planted (dashed) and on the unchanged one: how many faults it catches, naming the field, and how often it flags a reading that is right.
+:::
+::::
 
 ### 4.4 The simulated person
 

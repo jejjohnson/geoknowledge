@@ -3103,3 +3103,25 @@ html:not(.dark) .gs-only-dark, html.dark .gs-only-light { display: none !importa
 }
 .gs-car-cv-cand { margin: 18px auto 0; max-width: 580px; padding-top: 12px; border-top: 1px dashed var(--gs-rule); }
 .gs-car-cv-cand .gs-car-tb { color: var(--gs-muted); }
+
+/* Knowledge base (gs-kb-): the figures of the knowledge-base pages. Each book keeps one colour in every figure:
+   the grammar the describe shelf, the dictionary the data shelf, the literature the fit shelf, the encyclopedia the physics shelf;
+   the uses are the assemble shelf, and the bench and anything proposed are dashed. A step has no number column:
+   its name and a tag share the first row, and the question and the mono line run under them. */
+.gs-kb .gs-step { grid-template-columns: 1fr auto; align-content: start; }
+.gs-kb .gs-q, .gs-kb .gs-libs { grid-column: 1 / -1; }
+.gs-kb .gs-ahead { grid-column: 2; grid-row: 1; }
+.gs-kb .gs-arrow { height: 26px; }
+.gs-kb-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.gs-kb-cols > .gs-flow { margin: 0; max-width: none; }
+.gs-kb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gs-kb-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gs-kb-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gs-kb-grid .gs-step { padding: 8px 10px; }
+.gs-kb-grid .gs-libs { overflow-wrap: anywhere; }
+.gs-kb-col-title { margin: 0 0 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+@media (max-width: 520px) {
+  .gs-kb-cols { grid-template-columns: 1fr; }
+  .gs-kb-grid-3, .gs-kb-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs-kb .gs-ahead { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+}

@@ -208,16 +208,24 @@ A problem parses top-down in three moves:
 
 If a clause has no allowed strategy, there are three causes, checked in order: it was parsed wrong, it can't be answered with the data given, or the library has a gap.
 
-```mermaid
-flowchart TD
-  R["Estimate the methane flux of a point source<br/>from one hyperspectral scene, given the wind"]
-  R --> A["retrieve column<br/>retrieve: scene to ppm m"]
-  R --> U["convert units<br/>convert: ppm m to kg m⁻²"]
-  R --> M["mask plume<br/>mask: field to plume"]
-  R --> G["quantify flux<br/>quantify a source: plume to kg s⁻¹"]
-  A --> F["matched filter"] --> F1["sample mean and covariance"] & F2["linear amplitude fit"]
-  G --> E["mass enhancement"] --> E1["masked sum"] & E2["extent along the wind"] & E3["steady mass balance"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="The methane flux sentence, decomposed" style="max-width: 560px"><div class="gs-step gs-step-fit"><span class="gs-name">Estimate the methane flux of a point source</span><span class="gs-q">from one hyperspectral scene, given the wind</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">four clauses, joined by then</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">1 · retrieve column</span><span class="gs-q">retrieve: scene → ppm m</span><span class="gs-libs">matched filter: sample mean and covariance, linear amplitude fit</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">2 · convert units</span><span class="gs-q">convert: ppm m → kg m⁻², the step the join check requires</span><span class="gs-libs">scale by a constant</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">3 · mask plume</span><span class="gs-q">mask: field → plume</span><span class="gs-libs">threshold mask</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">4 · quantify flux</span><span class="gs-q">quantify a source: plume → kg s⁻¹</span><span class="gs-libs">mass enhancement: masked sum, extent along the wind, steady mass balance</span></div></div>
+
+:::{div}
+:class: gs-figcap
+The sentence reads as three steps, and the type check between clauses requires a fourth: converting units, with its own assumption about the air. Each clause unfolds through its chosen method's steps (the mono line) down to primitives.
+:::
+::::
 
 The sentence reads as three steps, and the join check requires the fourth: converting units is a step of its own, with its own assumption about the air's temperature and pressure.
 
