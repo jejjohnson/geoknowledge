@@ -1061,7 +1061,7 @@ Everything after the proposal is fixed by rule: the same candidate gives the sam
 - **Check** (`geokb check`) runs the knowledge base's own rules on a candidate kept outside `kb/` and turns each failure into a question: a field it must say, the closest entries to a word it does not know, the clause that would join a broken chain, a given the person may have, a fact about the data a method needs, a budget no method meets. A question blocks only when no reading has a plan; what the parse set aside is a note.
 - **Selection** was already deterministic; ties between plans of equal cost now break by id, and a test shuffles the order the entries load in.
 
-The proposal is the agent's (the `decipher` skill). The cases in `tests/intake/` keep it honest: each is a request in loose words with where it came from, the reading that answers it, and near misses that must raise a named question.
+The proposal is the agent's (the `decipher` skill). The cases in `tests/intake/` keep it honest: each is a request in loose words with where it came from and the reading that answers it; the near misses that must raise a named question are stored on that reading's sentence, beside its parses (`near_misses:`), so the literature holds both kinds of wrong reading.
 Four come from the maintainer's papers, with requests we wrote as someone might have asked before knowing the method:
 
 | Paper | Request (illustrative) | Reading | Outcome |

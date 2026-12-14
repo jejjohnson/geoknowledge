@@ -48,6 +48,13 @@ parses:
       - {for_each: satellite, count: S, clauses: [select_valid_tracks]}
       - assimilate_sla
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case sea_level_map).
+near_misses:
+  - why: nobody said what the noise is like
+    remove: [declares.noise]
+    asks: [property, noise]
+
 alternatives:
   - Remove the long-wavelength error of each satellite before mapping (one more clause inside the "for each").
   - Map in space and time together, with a covariance in time as well as in space.

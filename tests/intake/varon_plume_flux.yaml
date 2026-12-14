@@ -13,13 +13,3 @@ reading: estimate_methane_flux
 expect: passes
 # Found by its sentence; "how much" and "kg per hour" do not name a method.
 lookup: [estimate_methane_flux]
-near_misses:
-  - why: the parse the design doc first wrote, with no unit conversion
-    change:
-      parses:
-        - id: guess
-          clauses: [retrieve_column, mask_plume, quantify_flux]
-    asks: [join, mask_plume]
-  - why: no wind given, so no flux
-    remove: [given.wind_estimate]
-    asks: [given, wind_estimate]

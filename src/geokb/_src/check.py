@@ -11,6 +11,7 @@ questions and the same plans.
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 
 from geokb._src import lookup, selection, validate
@@ -256,7 +257,7 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
         knowledge_base: All entries.
         candidate: One sentence, as the knowledge base stores one, kept outside
             ``kb/``. Its ``layer`` defaults to ``domain`` and its parses' ``status``
-            to ``accepted``.
+            to ``accepted``; its ``near_misses``, if any, are set aside.
 
     Returns:
         The questions, and the plans once nothing blocks.
@@ -271,6 +272,9 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
         False
     """
     candidate = {"layer": "domain", "part": "sentence", "sizes": {}, **candidate}
+    # The near misses are readings stored beside the sentence, checked by the
+    # validator and the tests; they are nothing to ask the person about.
+    candidate.pop("near_misses", None)
     candidate["parses"] = [
         {"status": "accepted", **parse} for parse in candidate.get("parses") or []
     ]
@@ -311,6 +315,42 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
     questions = _selection_questions(knowledge_base, candidate, verdicts, plans)
     questions.sort(key=lambda question: not question.blocking)
     return Outcome(tuple(questions), tuple(plans))
+
+
+def apply_near_miss(candidate: Entry, miss: Entry) -> Entry:
+    """A sentence with one of its near misses applied: the wrong reading to check.
+
+    A near miss is a reading that keeps the right parse but drops or changes a fact,
+    stored on the sentence beside the parses it is not. Its ``remove`` paths are dotted
+    (``given.wind_estimate``) and its ``change`` fields replace the sentence's own.
+
+    Args:
+        candidate: The sentence, or a candidate built from it.
+        miss: One entry of the sentence's ``near_misses``: ``why``, ``remove``,
+            ``change`` and the question it must raise in ``asks``.
+
+    Returns:
+        A copy of the candidate with the miss applied, without its ``near_misses``.
+
+    Examples:
+        >>> sentence = {"id": "s", "given": {"wind": {}, "column": {}}}
+        >>> apply_near_miss(sentence, {"remove": ["given.wind"]})["given"]
+        {'column': {}}
+        >>> apply_near_miss(sentence, {"change": {"budgets": {"time_seconds": 1}}})
+        {'id': 's', 'given': {'wind': {}, 'column': {}}, 'budgets': {'time_seconds': 1}}
+        >>> sentence["given"]
+        {'wind': {}, 'column': {}}
+    """
+    changed = copy.deepcopy(candidate)
+    changed.pop("near_misses", None)
+    for path in miss.get("remove", []):
+        *parents, last = path.split(".")
+        holder = changed
+        for key in parents:
+            holder = holder[key]
+        del holder[last]
+    changed.update(copy.deepcopy(miss.get("change", {})))
+    return changed
 
 
 def candidates(knowledge_base: KnowledgeBase) -> list[Entry]:

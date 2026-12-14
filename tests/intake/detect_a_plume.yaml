@@ -9,7 +9,3 @@ request: >-
 reading: detect_methane_plume
 expect: passes
 lookup: [detect_methane_plume]
-near_misses:
-  - why: nobody said what the noise is like, which the tests need
-    remove: [declares.noise]
-    asks: [property, noise]

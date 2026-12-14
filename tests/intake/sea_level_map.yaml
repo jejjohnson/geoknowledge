@@ -9,7 +9,3 @@ request: >-
 reading: map_sea_surface_height
 expect: passes
 lookup: [map_sea_surface_height]
-near_misses:
-  - why: nobody said what the noise is like
-    remove: [declares.noise]
-    asks: [property, noise]

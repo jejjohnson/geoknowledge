@@ -4,8 +4,8 @@ the reading that answers it and the near misses the check must ask about.
 Each case in ``tests/intake/`` holds a request (ours, illustrative), where it came
 from, the reading (a sentence of the knowledge base, changed by ``candidate``, or a
 candidate of its own), and what the check must say: the reading passes, or it is a
-gap whose unknown words are listed. Each near miss changes the reading and names the
-question that must block it.
+gap whose unknown words are listed. The near misses of a reading live on its sentence
+in ``kb/`` (``tests/test_near_misses.py``); a case holds none of its own.
 """
 
 from __future__ import annotations
@@ -43,19 +43,6 @@ def reading(knowledge_base, case: dict) -> dict:
     return {**copy.deepcopy(base), **copy.deepcopy(case.get("candidate", {}))}
 
 
-def near_miss(candidate: dict, miss: dict) -> dict:
-    """The candidate with the miss's dotted paths removed and its fields replaced."""
-    changed = copy.deepcopy(candidate)
-    for path in miss.get("remove", []):
-        *parents, last = path.split(".")
-        holder = changed
-        for key in parents:
-            holder = holder[key]
-        del holder[last]
-    changed.update(copy.deepcopy(miss.get("change", {})))
-    return changed
-
-
 def blocking(outcome) -> list[list[str]]:
     return [[q.kind, q.subject] for q in outcome.questions if q.blocking]
 
@@ -86,11 +73,14 @@ def test_the_reading_gives_what_the_case_expects(knowledge_base, path):
 
 
 @pytest.mark.parametrize("path", CASES, ids=lambda path: path.stem)
-def test_each_near_miss_is_asked_about(knowledge_base, path):
+def test_the_near_misses_of_a_reading_are_asked_about_on_the_case(knowledge_base, path):
+    # The case's own changes (an id, a text, a residue) leave each miss of its sentence
+    # still asked.
     case = load(path)
+    assert "near_misses" not in case
     candidate = reading(knowledge_base, case)
-    for miss in case.get("near_misses", []):
-        outcome = check.check(knowledge_base, near_miss(candidate, miss))
+    for miss in candidate.get("near_misses", []):
+        outcome = check.check(knowledge_base, check.apply_near_miss(candidate, miss))
         assert not outcome.passes, miss["why"]
         assert miss["asks"] in blocking(outcome), (miss["why"], blocking(outcome))
 

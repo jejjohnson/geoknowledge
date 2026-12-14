@@ -53,7 +53,7 @@ Record in `lookup:` the entries lookup finds from the request in its first ten t
 
 ## 5. Name the near misses
 
-Two or three, each one thing the paper needed that a hurried reading drops: a given (the detection curve, the warming covariate), a declared fact (the floats are representative), a budget, a step of the chain. Write each as `remove:` (dotted paths) or `change:`, with the question it must raise in `asks:`.
+Two or three, each one thing the paper needed that a hurried reading drops: a given (the detection curve, the warming covariate), a declared fact (the floats are representative), a budget, a step of the chain. Write each as `remove:` (dotted paths) or `change:`, with the question it must raise in `asks:`, under `near_misses:` on the sentence the case reads as (in `kb/`, not in the case): a near miss is a fact about the sentence, and `tests/test_near_misses.py` checks every stored one.
 
 **Done when** each near miss fails the check with exactly its named question among the blocking ones.
 

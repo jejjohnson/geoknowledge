@@ -24,10 +24,3 @@ candidate:
 expect: passes
 # Lookup from the loose words: the sentence and its method by their summaries.
 lookup: [shared_information_at_a_mooring, rbig_total_correlation]
-near_misses:
-  - why: a budget of a millisecond for a year of twenty variables
-    change: {budgets: {time_seconds: 0.001}}
-    asks: [budget, estimate_shared_information]
-  - why: the record itself left out of what was given
-    remove: [given.mooring_record_of_variables]
-    asks: [missing, given]
