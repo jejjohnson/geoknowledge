@@ -25,6 +25,7 @@ You review one thing: **does the candidate say what the request said, no more an
 4. **Check the reading itself**:
    - the question's kind matches what the person wants back (a number, a map, a profile, an interval, a yes or no, a ranking);
    - an inherited `declares` that the request does not support is a finding even when the check passes: it may be what admits the plan (`exchangeable`, `jointly_gaussian`, `linear_regime`, `detection_probability_known` are the usual ones);
+   - an inherited `given` that the request does not supply (or an answer did not confirm) is a finding even when the check passes: the plan may need it (the detection curve of `estimate_annual_emissions_from_overpasses`, the warming covariate of `fit_many_stations_together`); ask the person whether they have it, in their words;
    - inherited `sizes` and `budgets` are flagged when they decide the plan (the plan's time is near the budget, or a rival is ruled out on size): say which rival would win otherwise;
    - for an intake case from a paper, the plan the check selects is the method the paper used (read the case's header comment and the bib entry).
 5. **Run what helps you judge**, read-only: `pixi run python -m geokb check <candidate>` for the plan and its verdicts, `pixi run python -m geokb select --sentence <stored id>` for the stored sentence, `pixi run python -m geokb lookup <words>` to see whether a dropped claim has an entry.

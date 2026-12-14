@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from geokb._src import entries, selection, validate
+from tests.helpers import clause_verdicts as _verdicts
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -38,11 +39,6 @@ PLANS = {
 @pytest.fixture(scope="module")
 def knowledge_base() -> entries.KnowledgeBase:
     return entries.load(ROOT)
-
-
-def _verdicts(knowledge_base, sentence, clause) -> dict[str, str]:
-    judged = selection.select_clause(knowledge_base, sentence, knowledge_base[clause])
-    return {verdict.strategy: verdict.verdict for verdict in judged}
 
 
 def _best(knowledge_base, sentence) -> tuple[str, ...]:

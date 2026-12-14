@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import statistics
 import subprocess
 from pathlib import Path
@@ -370,6 +371,8 @@ def beyond_range(
         {'n': 4.0}
         >>> beyond_range({"n": (10.0, 1000.0)}, {"n": 500.0})
         {}
+        >>> beyond_range({"n": (10.0, 1000.0)}, {"n": 0.0})
+        {'n': inf}
     """
     factors = {}
     for name, (lowest, highest) in timed.items():
@@ -377,7 +380,8 @@ def beyond_range(
         if asked > highest:
             factors[name] = asked / highest
         elif asked < lowest:
-            factors[name] = lowest / asked
+            # an empty input lies infinitely far below any timed size
+            factors[name] = lowest / asked if asked > 0 else math.inf
     return factors
 
 

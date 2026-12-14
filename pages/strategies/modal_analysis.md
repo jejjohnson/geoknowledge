@@ -12,7 +12,7 @@ Verb: `decompose`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
-The natural frequencies and mode shapes of a structure: the generalized eigenvalues and eigenvectors of its stiffness against its mass.
+The natural angular frequencies and mode shapes of a structure: the square roots of the generalized eigenvalues of its stiffness against its mass, and their eigenvectors.
 
 ## What the name hides
 
@@ -22,7 +22,7 @@ That the stiffness and mass come from a model, often a finite element mesh, whos
 ## In maths
 
 ```text
-K φ = ω² M φ
+K φ = ω² M φ,  ω = √λ in rad s⁻¹ (f = ω / 2π in Hz)
 ```
 
 ## Contract
@@ -61,6 +61,7 @@ Searched: every GeoStack library at the pins of geostack f0bd6e7, for "modal", "
 
 ```numpy
 squared, shapes = scipy.linalg.eigh(stiffness, mass)
+frequencies = np.sqrt(squared)
 ```
 
 ## Sources

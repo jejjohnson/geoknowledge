@@ -345,13 +345,14 @@
   scales: [in_memory]
   aliases: [normal modes, generalized eigenproblem]
   summary: >-
-    The natural frequencies and mode shapes of a structure: the generalized eigenvalues
-    and eigenvectors of its stiffness against its mass.
+    The natural angular frequencies and mode shapes of a structure: the square roots of
+    the generalized eigenvalues of its stiffness against its mass, and their
+    eigenvectors.
   hides: >-
     That the structure is linear and undamped, so the frequencies shift once damping or
     joints that slip matter. That the stiffness and mass come from a model, often a finite
     element mesh, whose resolution sets which modes can be trusted.
-  math: "K φ = ω² M φ"
+  math: "K φ = ω² M φ,  ω = √λ in rad s⁻¹ (f = ω / 2π in Hz)"
   contract:
     inputs:
       stiffness: {dims: [dof, dof], units: "N m-1"}
@@ -376,7 +377,7 @@
   notations:
     tex:
       - '\mat{K} \gvect{\phi} = \omega^2 \mat{M} \gvect{\phi}'
-    numpy: "squared, shapes = scipy.linalg.eigh(stiffness, mass)"
+    numpy: "squared, shapes = scipy.linalg.eigh(stiffness, mass); frequencies = np.sqrt(squared)"
   sources:
     - "Clough and Penzien (1993), Dynamics of Structures, 2nd ed., McGraw-Hill"
 

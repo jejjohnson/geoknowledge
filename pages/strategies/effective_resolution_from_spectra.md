@@ -85,7 +85,7 @@ Two steps: psd_score gives the score at every frequency, and resolved_scale the 
 ```
 
 ```numpy
-score = 1 - np.abs(np.fft.rfft(estimate - reference)).mean(0) ** 2 / np.abs(np.fft.rfft(reference)).mean(0) ** 2
+score = 1 - (np.abs(np.fft.rfft(estimate - reference)) ** 2).mean(0) / (np.abs(np.fft.rfft(reference)) ** 2).mean(0)
 ```
 
 ## Principles it rests on
