@@ -1379,6 +1379,16 @@
     their pinned commits, for: searchsorted, bisect, binary search. Searchsorted is called
     inline in 33 files and is nobody's function.
 
+- id: geostack.predecessor_search
+  layer: implementation
+  part: implementation
+  strategy: predecessor_search
+  status: not_found
+  searched: >-
+    The four capability indexes and the source of the libraries under references/, at
+    their pinned commits, for: searchsorted with side='right', predecessor, at or before,
+    as-of. The searches are inline calls, as for binary_search.
+
 - id: geostack.grid_index_search
   layer: implementation
   part: implementation

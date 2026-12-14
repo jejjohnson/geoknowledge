@@ -19,6 +19,7 @@ declares:
 
 given:
   backscatter_drop_db: {}
+  flood_drop_threshold: {}
 
 residue: [permanent_water_and_radar_shadow]
 

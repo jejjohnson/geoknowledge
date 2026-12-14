@@ -129,7 +129,7 @@ For the mean Tmax, that means each comunidad keeps the sum of Tmax times days an
 
 Administrative levels are one hierarchy; grids give another, where each cell splits into finer cells.
 A **hierarchical key** writes the path from the coarsest cell to a fine one as a string, so a cell's parent is its key with the last character dropped.
-We gave each station a **quadkey** at level 12 (each character picks one of four quarters of the cell above it, as map tiles do); H3 and geohash work the same way, and DuckDB's H3 extension computes H3 cells directly, though we could not install it for this build.
+We gave each station a **quadkey** at level 12 (each character picks one of four quarters of the cell above it, as map tiles do); a geohash works the same way, so its parent is a shorter prefix and the roll-up below applies to it too. H3 does not: its cell index is a packed integer with the resolution in it, so the parent of `85283473fffffff` is `8428347ffffffff`, not a prefix, and a roll-up asks for `h3_cell_to_parent(h, res)` from DuckDB's H3 extension, which we could not install for this build.
 
 ```python
 # Shapes: N_s = 511 stations; one key of 12 characters each

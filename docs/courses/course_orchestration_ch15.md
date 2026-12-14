@@ -116,6 +116,24 @@ os.replace(temporary, path)  # one rename
 ```
 
 Killed at the same point, the atomic writer left no product at all, only a temporary directory that the retry overwrites and a cleanup job deletes, which is the outcome a retry can handle.
+This rename works for the first publication only: once `path` is a directory with chunks in it, a rename onto it fails (`Directory not empty`), and deleting the old directory first would leave a moment with no product at all.
+A product that is published again (a retry after success, a reprocessing) goes under a new, never-reused directory for every attempt, and what moves atomically is a small pointer to it.
+The directory is named by the attempt, not by the content: a retry of the same content would otherwise write into the directory the pointer already names, and a writer killed part-way would leave readers a broken chunk.
+
+```python
+# each attempt in its own directory, never written once published; the pointer is
+# the one thing replaced
+attempt = uuid.uuid4().hex
+version = path.parent / f"{path.name}.v-{attempt}"
+write_chunks(version, chunks)
+pointer = path.parent / f"{path.name}.current"
+# the attempt's own temporary name, so two attempts never write one file
+pointer_temporary = pointer.with_name(f"{pointer.name}.tmp-{attempt}")
+pointer_temporary.write_text(version.name)
+os.replace(pointer_temporary, pointer)  # a file over a file: always one rename
+```
+
+Readers open the directory the pointer names, so they see one version or the next, and old versions are deleted later, once no reader can still hold them.
 
 (course-orchestration-ch15-built-idempotent)=
 ## Idempotent writes: retried, counted once
@@ -135,6 +153,9 @@ ON CONFLICT (scene) DO UPDATE SET rate = excluded.rate;
 
 Side effects need the same treatment, and they are the ones people notice.
 A notification about plume P-2026-0412, sent by a task whose response timed out and that was retried, went out twice when sent plainly; recorded first in a table keyed by the plume (`INSERT … ON CONFLICT DO NOTHING`) and sent only when that insert added a row, it went out once.
+That is **at most once**, and it has the opposite failure: a worker that dies after the insert and before the send, or a send that fails, leaves a row that says "sent" for a message nobody received, and every retry skips it.
+To lose nothing as well, the row is an **outbox** entry with a delivery state: the work inserts the entry (keyed by the plume) in its own transaction, a separate delivery step sends every entry not yet marked delivered, with the plume's key as an idempotency key the receiver honours, and marks it delivered only after the receiver accepts it. A crash then means the message is sent again, and the key lets the receiver drop the copy, so it arrives once.
+Where the receiver cannot drop copies, choose between a lost alert and a duplicate one, and say which.
 I would keep every side effect (emails, alerts, webhooks) in a step of its own, after the work, keyed by the thing it is about, so that retrying the work never repeats the effect.
 
 (course-orchestration-ch15-built-backoff)=

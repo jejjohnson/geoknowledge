@@ -239,19 +239,26 @@ A retry with the same key finds the stored result and returns it instead of tryi
 ```python
 # Shapes: one verdict request with an Idempotency-Key header
 
+replay = "SELECT id, verdict FROM review.label WHERE request_key = %s"
+
 with conn.transaction():
+    # the detection's row lock first, as in the previous sections
+    conn.execute(
+        "SELECT status FROM review.detection WHERE id = %s FOR UPDATE",
+        (detection_id,),
+    )
+    # then the key, read under the lock: a copy of this request that got the lock
+    # first has committed its label by now
     if idempotency_key:
-        done = conn.execute(
-            "SELECT id, verdict FROM review.label WHERE request_key = %s",
-            (idempotency_key,),
-        ).fetchone()
+        done = conn.execute(replay, (idempotency_key,)).fetchone()
         if done:
             return {"label": done[0], "verdict": done[1], "replayed": True}
-    # ... the locked, guarded verdict of the previous sections, storing the key ...
+    # ... the guarded verdict of the previous sections, storing the key ...
 ```
 
 With a key, the first request returned 200 with label 5 and the retry returned the same 200 with label 5 and `replayed: true`, and the table held one label either way.
-Storing the key in the label itself (a `UNIQUE` column) means two copies of the same request racing each other cannot both insert, since the second hits the unique constraint even if both passed the lookup.
+The order matters when the two copies overlap. If the key were read before the lock, both copies could find no label, and the second, waiting on the lock, would wake to a detection already validated and answer 409 instead of replaying. Reading the key after the lock is taken means the second copy sees the first one's committed label and returns it.
+Storing the key in the label itself (a `UNIQUE` column) is the backstop: two copies that somehow both reach the insert cannot both succeed, and the one that hits the constraint looks the key up again and returns the stored result.
 
 (course-geo-apps-ch13-built-tradeoffs)=
 ## Choosing a concurrency control

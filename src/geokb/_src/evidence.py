@@ -461,6 +461,14 @@ def fit(
         ...     [10.0, 100.0, 1000.0])}
         >>> fit(exact, "h", ["1", "n"], "operations")
         ((100.0, 2.0), 1.0)
+
+        A cost that does not grow keeps its fixed term alone:
+
+        >>> flat = {f"k.size{k}.n": float(k + 1) for k in range(4)}
+        >>> flat |= {f"k.size{k}.operations": q for k, q in enumerate(
+        ...     [100.0, 101.0, 99.0, 100.0])}
+        >>> fit(flat, "k", ["1", "n"], "operations")
+        ((100.0, 0.0), 1.02020202020202)
     """
     terms = terms_of(form)
     timed = timed_sizes(metrics, strategy, quantity)
@@ -476,9 +484,16 @@ def fit(
     # c₂ = median_k q_k / (t g_k + f_k)
     constant = statistics.median(ratios)
     spread = max(ratios) / min(ratios)
-    if len(terms) == 2:
-        return (shape * constant, constant), spread
-    return (constant,), spread
+    if len(terms) == 1:
+        return (constant,), spread
+    # the other boundary, t → ∞: c₂ = 0 and c₁ = median_k q_k / g_k, when g is
+    # positive at every timed size
+    if min(first) > 0:
+        first_only = [q / g for q, g in zip(measured, first, strict=True)]
+        first_spread = max(first_only) / min(first_only)
+        if first_spread < spread:
+            return (statistics.median(first_only), 0.0), first_spread
+    return (shape * constant, constant), spread
 
 
 def pooled(copies: dict[str, Entry], key: str) -> dict[str, float]:
@@ -636,7 +651,13 @@ def _check_measured(
         if copy is None:
             problems.append(f"{name}: no evidence file {cost['evidence']}")
             continue
-        quantity = QUANTITY[criterion]
+        quantity = QUANTITY.get(criterion)
+        if quantity is None:
+            problems.append(
+                f"{name}: the bench records no quantity for {criterion} "
+                f"(it records {', '.join(sorted(QUANTITY))})"
+            )
+            continue
         # every run of the file the mirror holds, judged together
         metrics = pooled(copies, cost["evidence"])
         fitted = fit(metrics, strategy["id"], cost["form"], quantity)

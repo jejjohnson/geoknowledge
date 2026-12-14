@@ -727,17 +727,19 @@
     It summarises the regions of a two-dimensional label map, in pixel units unless asked
     to scale. It has no time dim, so it gives no start or duration.
 
-- id: geostack.exceeds_reference
+- id: geotoolz.exceeds_reference
   layer: implementation
   part: implementation
   strategy: exceeds_reference
-  status: not_found
-  searched: >-
-    The four capability indexes of the stack (docs/api/capabilities*.md) for "exceed",
-    "above" and "threshold", and pyrox-xtreme's extraction folder at ef0ce2b. pyrox-xtreme
-    counts and summarises the values above a threshold within blocks of time
-    (exceedance_counts, exceedance_rate, exceedance_statistic); the comparison is inside
-    them and nothing returns the marked field itself.
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  notation: numpy
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/segment/_src/array.py, name: threshold_mask, line: 153}
+  differs: >-
+    The reference may also be Otsu's threshold or a percentile of the field, resolved from the data (another method, threshold_above_background's kind); a number is used as given. A cell with no value is never marked. pyrox-xtreme only counts and summarises exceedances within blocks of time and returns no marked field.
 
 # --- the strategies of the return period sentence ---
 - id: pyrox_xtreme.sample_maximum

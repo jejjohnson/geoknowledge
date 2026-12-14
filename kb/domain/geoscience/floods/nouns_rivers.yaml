@@ -6,6 +6,12 @@
   is: scalar_grid_field
   summary: How far the backscatter fell between the scenes before and during the flood, in each cell.
   declares: {units: "dB"}
+- id: flood_drop_threshold
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: How far the backscatter must fall for a cell to count as flooded.
+  declares: {units: "dB"}
 - id: flooded_cell_mask
   layer: domain
   part: noun

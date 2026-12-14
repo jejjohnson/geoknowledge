@@ -74,7 +74,9 @@ def test_the_earlier_methane_sentences_share_little_with_other_applications(
     # retrieval (ocean), and the connected components, which the heatwave sentence
     # joins with. The balancing batch (11 Dec 2026) put more of their methods to work
     # elsewhere: the sample covariance on an ocean ensemble, and the threshold mask
-    # with its background threshold, dilation and learned rival on floods.
+    # with its background threshold, dilation and learned rival on floods. The flood
+    # mask now marks each cell on its own (review of geostack#441), so the plume mask,
+    # its background threshold and its dilation are methane's alone again.
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    assert rows["estimate_methane_flux"].shared_strategies == 7
-    assert rows["detect_methane_plume"].shared_strategies == 4
+    assert rows["estimate_methane_flux"].shared_strategies == 4
+    assert rows["detect_methane_plume"].shared_strategies == 3

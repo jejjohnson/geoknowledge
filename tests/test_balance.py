@@ -17,7 +17,7 @@ from tests.helpers import first_feasible as _best
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
 PLANS = {
-    "mask_a_flood_with_a_threshold": ("threshold_mask",),
+    "mask_a_flood_with_a_threshold": ("exceeds_reference",),
     "river_systems_of_a_basin": ("union_find",),
     "reaches_below_a_dam": ("breadth_first_search",),
     "when_the_river_began_to_rise": ("cusum_change_point",),
@@ -60,7 +60,13 @@ def test_each_sentence_joins_and_selects_its_plan(knowledge_base, name):
     assert _best(knowledge_base, sentence) == PLANS[name]
 
 
-@pytest.mark.parametrize("name", sorted(PLANS))
+# The flood mask first reused methane's plume mask, which keeps only the largest region
+# and grows it; it now marks every cell on its own, with a general method (review of
+# geostack#441).
+NOT_FROM_METHANE = {"mask_a_flood_with_a_threshold"}
+
+
+@pytest.mark.parametrize("name", sorted(set(PLANS) - NOT_FROM_METHANE))
 def test_each_plan_was_first_written_for_methane(knowledge_base, name):
     apps = _apps(knowledge_base)
     assert "methane" in apps[PLANS[name][0]]

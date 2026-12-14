@@ -134,23 +134,28 @@ with postgres.cursor() as cur:
     # verdicts are rows; the reading is not touched   [–]
     cur.execute("""
     CREATE TABLE qc.verdict (
+        verdict_id  bigint  GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
         station_key integer NOT NULL,
         date        date    NOT NULL,
         provider    text    NOT NULL,
+        height_m    real,                                -- the reading's, NULL too
         test        text    NOT NULL,                    -- 'tmax_ge_tmin'
         verdict     text    NOT NULL CHECK (verdict IN ('pass', 'suspect', 'fail')),
         decided_by  text    NOT NULL,                    -- a run or a person
-        decided_at  timestamptz NOT NULL DEFAULT now(),
-        PRIMARY KEY (station_key, date, provider, test, decided_at)
+        decided_at  timestamptz NOT NULL DEFAULT clock_timestamp()
     );
-    INSERT INTO qc.verdict (station_key, date, provider, test, verdict, decided_by)
-    SELECT station_key, date, provider, 'tmax_ge_tmin', 'suspect', 'qc-run-2026-12-11'
+    INSERT INTO qc.verdict
+        (station_key, date, provider, height_m, test, verdict, decided_by)
+    SELECT station_key, date, provider, height_m,
+           'tmax_ge_tmin', 'suspect', 'qc-run-2026-12-11'
     FROM qc.obs_daily WHERE tmax < tmin;
     """)
 ```
 
 After this, a new reading with its maximum below its minimum is refused, and the 1963 reading has a verdict of `suspect` from the QC run of 11 December, while the reading itself is still 18.0 °C and 21.0 °C, exactly as it was loaded.
+A verdict carries the whole identity of its reading, height included, since two sensors at one station on one day are two readings; the height may be NULL, so a verdict has an identity column of its own as its key, and a join matches heights with `IS NOT DISTINCT FROM`.
 Queries now choose their own policy ("leave out `fail`", "flag `suspect`"), a curator can confirm or overturn the verdict with a new row, and the evidence is never lost.
+Overturning by a new row means the verdict that counts is the latest one for each reading and test, which is what every query of the table reads.
 A `flag` column on the reading is the simple version of the same idea, and it is fine for one test with no history; once there are several tests, or verdicts that change, a table of verdicts is much easier to live with.
 
 (course-databases-ch19-built-evolution)=
@@ -172,13 +177,23 @@ with postgres.cursor() as cur:
     # expand: T̄ nullable, so writers that know nothing of it keep working   [°C]
     cur.execute("ALTER TABLE qc.obs_daily ADD COLUMN tmean real")
 
-    # backfill T̄ = (T_max + T_min) / 2, leaving rows with an open verdict alone   [°C]
+    # backfill T̄ = (T_max + T_min) / 2, leaving rows whose latest verdict on any
+    # test is not a pass alone   [°C]
     cur.execute("""
     UPDATE qc.obs_daily o SET tmean = (tmax + tmin) / 2
-    WHERE tmean IS NULL AND NOT EXISTS (
-        SELECT 1 FROM qc.verdict v
-        WHERE (v.station_key, v.date, v.provider) = (o.station_key, o.date, o.provider)
-          AND v.verdict <> 'pass')""")
+    WHERE tmean IS NULL
+      -- the rule itself: an update re-checks it, whatever the verdict
+      AND tmax >= tmin
+      AND NOT EXISTS (
+        SELECT 1 FROM (
+            SELECT DISTINCT ON (v.test) v.verdict
+            FROM qc.verdict v
+            WHERE (v.station_key, v.date, v.provider)
+                  = (o.station_key, o.date, o.provider)
+              AND v.height_m IS NOT DISTINCT FROM o.height_m
+            ORDER BY v.test, v.decided_at DESC, v.verdict_id DESC
+        ) latest
+        WHERE latest.verdict <> 'pass')""")
 
     # the contract grows at its end
     cur.execute("""CREATE OR REPLACE VIEW qc.tmax_daily AS
@@ -188,7 +203,8 @@ with postgres.cursor() as cur:
 The nullable column means an old writer that knows nothing about `tmean` keeps working, and in the build its insert is accepted.
 The backfill is where the build surprised us.
 The first version updated every row, and it failed with a check violation on the 1963 reading: a constraint added `NOT VALID` skips old rows only until one of them is updated, and a backfill updates all of them.
-So the backfill above leaves out the rows that still have an open verdict, and those keep a NULL mean until a curator decides about them.
+So the backfill above leaves out the rows whose latest verdict is still open, and those keep a NULL mean until a curator decides about them; a reading whose `suspect` was later overturned by a `pass` is filled.
+It also keeps the rule in its own filter, because the update checks the constraint again whatever the verdict says: a reading a curator passes but leaves with its maximum below its minimum stays unfilled until it is corrected.
 
 The view then grows at its end, which `CREATE OR REPLACE VIEW` allows.
 What it does not allow is renaming or dropping a column that is already there, and in the build trying to rename `tmax` to `tmax_c` in place is refused (`cannot change name of view column`), which is precisely the protection the October dashboard needed.

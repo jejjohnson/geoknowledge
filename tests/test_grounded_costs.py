@@ -317,3 +317,38 @@ def test_a_clause_inside_the_timed_sizes_carries_no_caveat(knowledge_base, bench
         knowledge_base, sentence, clause, "posterior_sampling", bench
     )
     assert found == ()
+
+
+def test_a_term_the_fit_does_not_need_can_be_the_second():
+    # a flat cost with the form [1, n]: dropping n (c₂ = 0) spreads 101/99 = 1.0202,
+    # less than any positive slope, so the fit keeps the fixed term alone
+    sizes = [1.0, 2.0, 3.0, 4.0]
+    measured = [100.0, 101.0, 99.0, 100.0]
+    metrics = {f"k.size{k}.n": n for k, n in enumerate(sizes)}
+    metrics |= {f"k.size{k}.operations": q for k, q in enumerate(measured)}
+    constants, spread = evidence.fit(metrics, "k", ["1", "n"], "operations")
+    assert constants == (100.0, 0.0)
+    assert spread == pytest.approx(101.0 / 99.0)
+
+
+def test_a_measured_cost_the_bench_cannot_measure_is_reported(knowledge_base):
+    broken = copy.deepcopy(knowledge_base)
+    strategy, _, cost = evidence.measured_costs(broken)[0]
+    strategy["costs"]["storage"] = {**cost}
+    copies = evidence.load(ROOT / "evidence")
+    problems = evidence.check(broken, copies)
+    assert any("records no quantity for storage" in p for p in problems)
+
+
+def test_a_measured_cost_that_does_not_parse_is_reported():
+    cost = {
+        "expr": "13.6*(",
+        "basis": "measured",
+        "form": "n",
+        "source": "s",
+        "evidence": "e",
+        "notation": "numpy",
+    }
+    problems = validate._check_basis("f", "time", cost, {"numpy": "x"})
+    assert problems
+    assert "cannot be read" in problems[0]

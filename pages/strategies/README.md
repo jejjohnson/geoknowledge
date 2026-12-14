@@ -185,6 +185,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`nearest_centroid_tracking`](nearest_centroid_tracking.md) | algorithm | Give a feature on one frame the label of the nearest feature on the frame before, within a search radius, and a new label otherwise. |
 | [`nearest_neighbour_match`](nearest_neighbour_match.md) | algorithm | Pair each element of one collection with the closest element of another, or with none if the closest is too far. |
 | [`overlap_tracking`](overlap_tracking.md) | algorithm | Give a feature on one frame the label of the feature it overlaps most on the frame before, and a new label when it overlaps none. |
+| [`predecessor_search`](predecessor_search.md) | primitive | Find, for each query, the last value of a sorted list at or before it, by a binary search that lands after any run of equal values and steps back one. |
 | [`r_tree_search`](r_tree_search.md) | algorithm | Find the stored shapes whose bounding boxes meet a query box, by descending a tree of nested boxes. |
 | [`recompute_on_request`](recompute_on_request.md) | primitive | Run the step again for every request, and keep nothing. |
 | [`sort_merge_join`](sort_merge_join.md) | algorithm | Pair the rows of two tables that share a key, by sorting both on the key and walking down them together. |

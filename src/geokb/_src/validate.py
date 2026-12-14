@@ -476,7 +476,15 @@ def _check_basis(
             f"{name}: measured cost {criterion} has {len(terms)} terms, not one or two"
         )
         return problems
-    if not _is_sum_of_terms(str(cost["expr"]), terms):
+    try:
+        is_sum = _is_sum_of_terms(str(cost["expr"]), terms)
+    except SyntaxError as error:
+        problems.append(
+            f"{name}: measured cost {criterion} cannot be read ({error.msg}: "
+            f"{cost['expr']!r} against {cost['form']!r})"
+        )
+        return problems
+    if not is_sum:
         problems.append(
             f"{name}: measured cost {criterion} is not a positive constant times each "
             f"term of its form ({cost['expr']!r} against {cost['form']!r})"

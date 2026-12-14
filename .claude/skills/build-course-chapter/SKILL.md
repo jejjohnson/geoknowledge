@@ -41,10 +41,13 @@ number on the page is real:
   above each line);
 - illustrative data, said to be illustrative, never presented as a real
   provider's record;
-- a local PostgreSQL works as the `postgres` user
-  (`su postgres -c initdb …`, `pg_ctl … -o "-k <dir> -p <port>"`); DuckDB is
-  `pip install "duckdb<2"` in a scratch venv (2.0 changed the result API the
-  course's sketches assume).
+- the build runs in the `courses` environment, which locks DuckDB below 2.0
+  (2.0 changed the result API the course's sketches assume) and the PostgreSQL
+  client: `pixi run -e courses python <build>.py`; a dependency it lacks goes
+  into `[tool.pixi.feature.courses.dependencies]`, never a scratch venv or
+  `pip install`;
+- a local PostgreSQL server works as the `postgres` user
+  (`su postgres -c initdb …`, `pg_ctl … -o "-k <dir> -p <port>"`).
 
 When the run surprises you, that is usually the chapter's best pitfall.
 

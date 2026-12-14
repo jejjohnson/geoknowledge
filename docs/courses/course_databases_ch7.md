@@ -106,15 +106,16 @@ Its data arrives as **granules**, a few minutes of a swath each, and a granule's
 ```python
 # Shapes: N_g = 2,000 granule footprints, each a polygon with [t_start, t_end)
 
-# footprint ∩ point ≠ ∅  and  t ∈ [10 Jul, 20 Jul)
+# footprint ∩ point ≠ ∅  and  [t_start, t_end) ∩ [10 Jul, 20 Jul) ≠ ∅
 over = footprints[
     footprints.intersects(Point(-5.88, 37.42))
-    & (footprints.t_start >= "2022-07-10")
-    & (footprints.t_end < "2022-07-20")
+    & (footprints.t_start < "2022-07-20")
+    & (footprints.t_end > "2022-07-10")
 ]
 ```
 
-It found 12 of the 2,000 granules of July. So we never touched a pixel to answer it.
+The time test is an overlap of two half-open intervals, not a containment: a granule from 9 July 23:59 to 10 July 00:01 looked over Sevilla inside the window, and a filter that asks for the whole granule inside would drop it.
+The build ran the containment filter and found 12 of the 2,000 granules of July; the overlap filter keeps those 12 and adds any that cross either edge of the window. Either way, we never touched a pixel to answer it.
 One granule at 1 km is about a million pixels, so storing pixels as rows would have turned 2,000 granules into two billion rows to answer a question the footprints answer from 2,000.
 A footprint with its times is a **space–time box** in the coarsest sense, and at scale the table gets a spatial index on the footprint and an ordinary index (or a partition) on time, so the filter reads only candidates ([chapter 12](#course-databases-ch12)); matching each selected granule's pixels to the station is then work for the files, as in [chapter 5](#course-databases-ch5-built-extract).
 

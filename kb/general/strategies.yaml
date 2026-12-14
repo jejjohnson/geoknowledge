@@ -263,6 +263,7 @@
       - 'm = \op{dilate}_n(\op{largest}(\{ i : a_i > \op{median}(\vect{a}) + k \sigma \}))'
     scipy: "labels, n = ndimage.label(a > k * sigma)"
 
+
 - id: learned_segmentation
   layer: general
   part: strategy

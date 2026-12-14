@@ -260,7 +260,8 @@ For a project like this one the two tables are enough, and the recursive query s
 The build found the first pitfall.
 Gaps and islands numbers *rows*, not days, so if a day appears twice (two providers' readings for 25 July at Valencia, loaded into a table without the primary key of [chapter 2](#course-databases-ch2-built-identity)), the positions run ahead of the dates and the island splits.
 In the build, Valencia's three-day event of 24 to 26 July became two islands of two rows each, so v2 lost it entirely and v1 would have counted two events.
-Numbering the days with `dense_rank()` over the date (equal dates get equal numbers) keeps the island whole, and a primary key on (station, date) stops the duplicate getting in at all.
+Numbering the days with `dense_rank()` over the date (equal dates get equal numbers) keeps the island whole, but the island still holds four rows for three days, so both `count(*)` in the detection query must become `count(DISTINCT date)`, or a two-day run with one duplicated day passes as three; the 24 to 26 July event would also get a duration of four.
+A primary key on (station, date) stops the duplicate getting in at all, which is the better fix.
 
 Deleting flagged events is the second.
 It makes today's count right and every earlier report unexplainable, so record a verdict instead and let the reports choose their policy.
