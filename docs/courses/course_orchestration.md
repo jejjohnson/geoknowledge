@@ -1,6 +1,6 @@
 ---
 title: "Orchestration: running algorithms many times, on many machines, reliably, and knowing afterwards what ran"
-subtitle: "GeoStack · course 10 of 13 · 5 December 2026"
+subtitle: "GeoStack · course 10 of 16 · 5 December 2026"
 short_title: "10 · Orchestration"
 description: "The fourth course, after data structures, algorithms and databases. An algorithm runs once; this course is about the layer that runs it thousands of times: the Process steps of the GeoStack data-engineering lens (Stream, Split, Apply, Combine) and the orchestrate shelf (pipelines, caching, cycling, evaluation), plus what the docs do not yet describe: the machine, runtimes, platforms, reliability and serving. The running example is the methane basin study: a year of Sentinel-2 over one basin, under two processing baselines and three detector variants, cycled, scored on the Sources benchmark cards and served. Chapters marked core make up the course for anyone who runs pipelines. The course overview shows all four together. The running example is the one from Maths for Earth Scientists: follow the methane in the Permian Basin. Every card is tagged with the stages of that story it serves, and its sketch runs one piece of the basin study."
 label: "course-orchestration"
