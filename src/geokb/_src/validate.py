@@ -77,7 +77,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            fails it; every near miss names its question and removes only what the
            sentence has.
         6. A strategy marked as a seed names the course that teaches it, and is not
-           bound by any clause.
+           bound by any clause; one marked as another's scale (``scale_of``) is the
+           same method at other scales; principles require principles, with no cycle.
         7. Every budget a sentence states is a criterion's, and every criterion a
            sentence may budget says what a step that declares no cost on it counts.
 
@@ -91,6 +92,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_references(knowledge_base, entry)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
+        problems += _check_scale_of(knowledge_base, strategy)
+    problems += _check_principle_order(knowledge_base)
     for link in by_part(knowledge_base, "implementation"):
         problems += _check_implementation(knowledge_base, link)
     for clause in by_part(knowledge_base, "clause"):
@@ -247,6 +250,7 @@ def references(entry: Entry) -> list[str]:
     names += list(entry.get("parts", {}).values())
     names += entry.get("requires", [])
     names += entry.get("steps", [])
+    names.append(entry.get("scale_of"))
     names += [mood["question"] for mood in entry.get("satisfies", [])]
     if entry.get("part") == "clause":
         names += [entry["input"], entry["output"], entry["question"]["kind"]]
@@ -622,6 +626,66 @@ def _check_lifted_sizes(
                 if dim not in sizes:
                     where = f"{sentence['id']}: {name}/{strategy}"
                     problems.append(f"{where} lifts over {dim}, which has no size")
+    return problems
+
+
+def _check_scale_of(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
+    """A strategy marked as another's scale is the same method at other scales: the
+    same verb, the same contract's names, a shared mood, and no scale in common."""
+    other_name = strategy.get("scale_of")
+    if other_name is None:
+        return []
+    name = strategy["id"]
+    other = knowledge_base.get(other_name, {})
+    if other.get("part") != "strategy":
+        return [f"{name}: scale_of names {other_name!r}, which is not a strategy"]
+    problems = []
+    if other.get("scale_of"):
+        problems.append(f"{name}: {other_name} is itself a scale of another strategy")
+    if strategy["verb"] != other["verb"]:
+        problems.append(f"{name}: a scale of {other_name} must have its verb")
+    for side in ("inputs", "outputs"):
+        if set(strategy["contract"][side]) != set(other["contract"][side]):
+            problems.append(f"{name}: a scale of {other_name} must have its {side}")
+    moods = {(m["question"], m["requirement"]) for m in strategy.get("satisfies", [])}
+    others = {(m["question"], m["requirement"]) for m in other.get("satisfies", [])}
+    if not moods & others:
+        problems.append(f"{name}: a scale of {other_name} must share a mood with it")
+    shared = set(strategy.get("scales", [])) & set(other.get("scales", []))
+    if shared or not strategy.get("scales") or not other.get("scales"):
+        problems.append(f"{name}: a scale of {other_name} must live at other scales")
+    return problems
+
+
+def _check_principle_order(knowledge_base: KnowledgeBase) -> list[str]:
+    """A principle requires only principles, and no principle requires itself through
+    others, so the principles can be taught in an order."""
+    principles = {entry["id"]: entry for entry in by_part(knowledge_base, "principle")}
+    problems = []
+    for name, principle in principles.items():
+        for required in principle.get("requires", []):
+            if required not in principles:
+                problems.append(
+                    f"{name}: requires {required!r}, which is not a principle"
+                )
+    # depth-first search for a cycle, from each principle in id order
+    state: dict[str, str] = {}
+
+    def visit(name: str, path: list[str]) -> None:
+        state[name] = "open"
+        for required in principles[name].get("requires", []):
+            if required not in principles:
+                continue
+            if state.get(required) == "open":
+                cycle = " -> ".join([*path, name, required])
+                problems.append(f"{name}: principles require each other ({cycle})")
+            elif required not in state:
+                visit(required, [*path, name])
+        state[name] = "done"
+
+    for name in sorted(principles):
+        if name not in state:
+            visit(name, [])
     return problems
 
 

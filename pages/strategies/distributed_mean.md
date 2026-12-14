@@ -4,6 +4,8 @@ Also called: mean by map and reduce.
 
 Lives: distributed.
 
+The same method as [`sample_mean`](sample_mean.md), at another scale.
+
 Verb: `aggregate`, a kind of `accumulation`.
 Rung: algorithm.
 Layer: general.
