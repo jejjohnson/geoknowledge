@@ -1,0 +1,44 @@
+{
+  "coordax": "0.2.9",
+  "jax": "0.12.1",
+  "from_xarray_axes": [
+    "LabeledAxis",
+    "LabeledAxis"
+  ],
+  "pytree_leaves": 1,
+  "round_trip": {
+    "latitude_exact": true,
+    "longitude_exact": true,
+    "name_kept": false,
+    "attrs_kept": false,
+    "spatial_ref_kept": false
+  },
+  "cmap_under_jit": {
+    "dims": [
+      "latitude"
+    ],
+    "shape": [
+      4
+    ]
+  },
+  "grad_returns_field": true,
+  "offset_1e-7_raises": true,
+  "plain_array_broadcast": {
+    "shape": [
+      5,
+      5
+    ],
+    "dims": [
+      "None",
+      "longitude"
+    ]
+  },
+  "grid_mean_over_x": [
+    "SelectedAxis"
+  ],
+  "stations_round_trip": true,
+  "tick_bytes": {
+    "glorys_360_480": 6720,
+    "gebco_7200_9600": 134400
+  }
+}
