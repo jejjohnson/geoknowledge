@@ -81,6 +81,18 @@ def test_a_fact_declared_unknown_is_pending_like_an_absent_one(knowledge_base):
     assert kinds == ["property"]
 
 
+def test_every_pending_fact_of_a_method_is_assumed_at_once(knowledge_base):
+    # two facts pending for one method: selection names only the first, and the
+    # hypothesis must declare both before it rules the method out of the budget
+    candidate = candidate_of(knowledge_base, "estimate_methane_flux")
+    for fact in ("linear_regime", "background_fraction"):
+        candidate["declares"].pop(fact, None)
+    candidate["budgets"] = {**candidate["budgets"], "time_seconds": 30}
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
+    assert "budget" not in kinds
+    assert "property" in kinds
+
+
 def test_the_budget_is_asked_when_no_answer_to_the_fact_could_meet_it(
     knowledge_base,
 ):

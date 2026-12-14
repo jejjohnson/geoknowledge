@@ -276,15 +276,18 @@ def _admitted_if_declared(
                 if verdict.verdict != "undetermined" or key is None:
                     continue
                 for mood in knowledge_base[verdict.strategy].get("satisfies", []):
-                    required = mood.get("preconditions", {}).get(key)
-                    if required is None:
+                    preconditions = mood.get("preconditions", {})
+                    if key not in preconditions:
                         continue
-                    # a minimum is met by the minimum itself
-                    if isinstance(required, dict) and "min" in required:
-                        required = required["min"]
-                    # an absent fact and one declared "unknown" are both pending
-                    if declares.get(key, "unknown") == "unknown":
-                        declares[key] = required
+                    # every fact the mood waits on, not only the first selection
+                    # named: the method answers only once all of them are declared
+                    for name, required in preconditions.items():
+                        # a minimum is met by the minimum itself
+                        if isinstance(required, dict) and "min" in required:
+                            required = required["min"]
+                        # an absent fact and one declared "unknown" are both pending
+                        if declares.get(name, "unknown") == "unknown":
+                            declares[name] = required
                     break
     if declares == candidate.get("declares", {}):
         return frozenset()
