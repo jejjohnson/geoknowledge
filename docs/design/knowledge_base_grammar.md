@@ -1,0 +1,389 @@
+---
+title: "The grammar"
+subtitle: "Knowledge base · design · built · 14 December 2026"
+short_title: "Grammar"
+label: "design-knowledge-base-grammar"
+description: "The vocabulary and its parts of speech, its four layers from core to implementation, how GeoStack fits, the knowledge areas, rungs and connectives, and grain."
+date: "2026-12-06"
+---
+
++++ {"part": "abstract"}
+
+The grammar is the knowledge base's small, closed core: seven parts of speech, four layers from general to specific, five connectives and seven rungs.
+It says which words exist and how they combine; the dictionary fills it with entries, and selection is the parser that runs on it.
+
++++
+
+## The vocabulary
+
+Every word belongs to exactly one part of speech.
+A word that passes no membership test stays out.
+
+| Part | Keyword | Membership test | Examples |
+| --- | --- | --- | --- |
+| Noun | shape | has a state you can store and index | sequence, set, grid field, point set, graph, quantity |
+| Adjective | property | changes which strategies are allowed; its value is declared on the problem | Gaussian noise, a declared prior covariance, a known wind direction |
+| Verb | action | an intent with no method and no cost | estimate, transform, invert; narrower: map, retrieve, detect |
+| Adverb | strategy | a method: a committed way of doing a verb, with a contract, costs and what it needs | by optimal interpolation, by a matched filter, by a threshold mask |
+| Mood | the question asked | its kind, what counts as a good reply, and by how much | a value with a calibrated interval; yes or no with at most one false alarm in a hundred |
+| Connective | — | builds a phrase out of phrases | then, for each, given, until |
+| Principle | unit of mastery | a statement true of the world that explains why a method works or fails; one idea a learner holds or doesn't | sampling adequacy, the detection limit, units bookkeeping |
+
+Every word is also filed under a category (a knowledge area, below), for browsing only; categories play no part in selection.
+
+**A strategy is a method, and nothing else.**
+A strategy is one method with one verb.
+Its settings are a field inside it, and its `rung` says how big it is ([Syntax](#kb-syntax)).
+
+**A mood has three parts: a question kind, a requirement and parameters.**
+The kind is one of eleven questions (yes or no, which ones, how much, how much and how sure, and so on).
+The requirement says what counts as a good reply, and the parameters say by how much.
+
+```yaml
+# clause detect_plume
+question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
+```
+
+The mood matters because the same noun and verb asked as a different question allow different strategies.
+"Map sea level" as a best guess and as a map with calibrated errors are two moods, and plain 4D-Var serves only the first.
+
+**A named method is a word to translate, not a basic word.**
+"Matched filter", "integrated mass enhancement" and "4D-Var" are names people hand over, and each hides several steps and choices.
+In the knowledge base such a name is an alias for a phrase: an entry that lists its `steps`, each of which is an entry, and a `hides` field that says what the name does not.
+The validator refuses a step that has no entry.
+
+```yaml
+id: ime_flux
+aliases: [integrated mass enhancement, IME]
+steps: [masked_sum, extent_along_direction, steady_mass_balance]
+hides: >-
+  That the last step is an inversion, not an integral: it assumes the plume is steady ...
+```
+
+## Layers of the vocabulary
+
+The vocabulary is layered from general to specific.
+Each layer only narrows the one above it: a domain word is a compound of general words, and nothing below can add to the core.
+GeoStack is not a layer of its own; it is one domain plus one implementation (next section).
+
+| Layer | Holds | Membership test | Examples | Changed by |
+| --- | --- | --- | --- | --- |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, twelve criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
+| Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
+| Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
+
+The validator enforces the direction: an entry may build only on its own layer or a more general one.
+
+### Applications inside a domain
+
+The domain layer is split by application, each in its own folder under `domain/geoscience/`: six so far, `methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`.
+An application holds its nouns, its domain strategies, its clauses and its sentences.
+Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
+
+One rule keeps the split honest: an application may not build on another application.
+What two applications have in common has to be a general word, so reuse between them is forced through the general layer and can be counted.
+
+```text
+map_xch4 (methane) builds on sla_field, which belongs to ocean      ← refused by the validator
+```
+
+`python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
+The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean. For the first seven sentences:
+
+| Sentence | Entries it reaches | General strategies it reaches | Of those, also serving another application |
+| --- | --- | --- | --- |
+| estimate a methane flux | 63 | 17 | 2 |
+| detect a plume | 45 | 13 | 2 |
+| map sea level | 49 | 13 | 8 |
+| map a methane column | 31 | 5 | 5 |
+| find heatwaves | 39 | 5 | 1 |
+| estimate a return period | 65 | 13 | 2 |
+| rank facilities | 43 | 7 | 1 |
+
+The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
+The heatwave sentence, from a third application, reaches 39 entries and five general strategies. One of the five already served methane: the step that joins marked cells that touch, written for plume detection.
+The return period sentence, also from extremes, takes two steps from the ocean's assimilation: the downhill update and the error from the curvature, which a likelihood fit uses unchanged once their dims are a symbol.
+It also reuses two methods of the heatwave sentence, the quantile and the comparison, which this count does not show because both sentences belong to one application.
+The facility ranking sentence has no field in it: its nouns are tables, written as compounds of columns that share a dim.
+It reuses the unit conversion of the flux sentence, on facilities in place of cells, and `group by` a third time.
+With all six applications, on 11 Dec 2026:
+
+| Application | Sentences | General strategies its plans reach | Of those, also serving another application |
+| --- | --- | --- | --- |
+| ocean | 43 | 83 | 33 |
+| methane | 40 | 88 | 52 |
+| extremes | 19 | 39 | 17 |
+| geoapps | 12 | 17 | 5 |
+| floods | 11 | 22 | 14 |
+| catalogue | 5 | 12 | 4 |
+
+Across the whole general layer, 61 of 208 strategies serve two or more applications; 50 serve only the ocean, 36 only methane, 22 only extremes, 12 only geoapps, eight only floods and eight only the catalogue, and 11 are reached by no plan.
+
+### General verbs
+
+Each general verb is one core verb with a narrower intent, stored as `is`.
+Selection matches a clause to strategies on the narrower verb, so a method for retrieving a column is not offered for assimilating an ocean state, though both invert.
+A clause may also be written with a core verb, which then covers every narrower verb under it.
+
+| Core verb | General verbs in use (strategies under each) | Strategies on the core verb itself |
+| --- | --- | --- |
+| Estimation | estimate statistics (16), map (7), fit a distribution (5), propagate uncertainty (5), regress (5), smooth (2), verify (2) | 2 |
+| Transformation | observe (8), differentiate (7), transform coordinates (7), combine (5), decompose (5), convert units (4), encode (3), summarise a distribution (3), visualise (3), regrid (2), tile (1) | 3 |
+| Inversion | quantify a source (4), retrieve (4), solve (4), assimilate (3) | 2 |
+| Accumulation | aggregate (13), integrate (6) | 2 |
+| Classification | detect (8), mask (6), cluster (3), decide (2) | 0 |
+| Simulation | forecast (12) | 1 |
+| Filtering | select (12) | 2 |
+| Matching | track (2) | 15 |
+| Ordering | none | 6 |
+| Traversal | none | 6 |
+| Flow | none | 2 |
+
+Thirty-one general verbs exist, each added when a sentence needed it, and each used by at least two sentences (`tests/test_gaps.py`).
+Ordering, traversal and flow have none, and fifteen of matching's seventeen strategies sit on the core verb itself, so a clause on any of them judges every method of that verb.
+
+Two placements are easy to get wrong.
+The matched filter is a retrieval, not a classification: it returns an amount in every pixel, not a label.
+Turning a plume into a source rate is an inversion, not an accumulation: it recovers a cause from its effect through an assumed steady plume.
+
+### Domain words are compounds
+
+A domain noun is a general noun plus declared properties, or a compound of general nouns, not a new kind:
+
+- a **column enhancement field** is a scalar grid field in ppm m;
+- a **plume** is a column mass field together with the mask of its pixels;
+- **along-track sea level** is values, their positions and their quality flags;
+- a **plume detection** is a decision, one yes or no about a scene.
+
+```yaml
+id: plume
+parts: {field: column_mass_field, mask: plume_mask}
+main: field
+```
+
+Compound nouns also solve a problem of syntax: "then" hands one thing to the next clause, and some steps need two.
+
+Domain strategies are compounds too, but the compound is rarely the one the name suggests.
+Integrated mass enhancement reads like "an integral over a plume, times wind speed, divided by plume length".
+Translated step by step it is a masked sum, a length, and a mass balance that is an inversion.
+If a domain word can't be written as a compound, that is a finding: either a property is missing or the word is genuinely new.
+Eddies and heatwaves were the open tests, because both are events in time, not shapes in space; both are now compounds of per-event parts (first step, peak, extent or lifetime) that share an event dim.
+
+## How GeoStack fits
+
+GeoStack is the geoscience domain plus one implementation of it.
+Its own package layers already follow the lexicon's layers, which gives a direct test of the stack's architecture.
+
+| GeoStack layer | Libraries | Implements words from | Example |
+| --- | --- | --- | --- |
+| Core | gaussx, functax, integrix, kernellib, argminax, filterax, vardax, pipekit, and others | the general layer | Gaussian linear algebra in gaussx; variational assimilation in vardax; pipelines in pipekit |
+| GeoNumerics | gridax, geophysix, spectraldiffx, diagnostix, radiomax, tracerax | general strategies on geophysical grids | finite differences and spectral derivatives on a model grid |
+| GeoStack | geotoolz | domain nouns as containers | a grid field is `GeoArray`, a swath `GeoSwath`, a point set `GeoPoints` |
+| GeoModels | plumax, radtrax, sesmax | domain strategies | a Gaussian plume model in plumax; a radiative-transfer forward model in radtrax |
+| Apps | geoapps | domain sentences run for users | the methane monitoring and attribution pipeline |
+
+GeoStack's three campaigns (methane, land extremes, ocean surface) are the domain's example sentences, and its courses are views over the general and domain layers.
+
+**The rule this gives the stack.**
+A library may only implement words from its own lexicon layer or above.
+A Core library that imports a GeoNumerics library is implementing a general word with a domain dependency, which is a layering error.
+The tech-stack review found three such imports (kernellib and filterax import geophysix; filterax and vardax import diagnostix), so the lexicon turns an existing loose end into a checkable rule.
+
+## Knowledge areas (categories)
+
+The vocabulary splits into regions by part of speech and by where the thing lives: in memory for one call, or at rest and at scale over time.
+
+|  | Nouns | Verbs |
+| --- | --- | --- |
+| In memory, one call | Data structures | Algorithms |
+| At rest or at scale, over time | Databases | Orchestration |
+
+| Area | Holds | Rungs | Seed words |
+| --- | --- | --- | --- |
+| Data structures | nouns and adjectives in memory | ⓪ | array, grid field, swath, point set, graph, tree, sparse matrix, Kronecker operator; sorted, gridded, low-rank, symmetric positive definite |
+| Algorithms | verbs and adverbs in memory | ①–④ | sort, search, solve, factorise, interpolate, filter, optimise; iteratively, recursively, preconditioned |
+| Databases | nouns at rest, and the verbs that only apply to stored nouns | ⓪ at rest | table, catalog, chunked store, index, partition, version; query, join, append; partitioned, versioned, spatially indexed |
+| Orchestration | mostly connectives at scale | above ⑥ | schedule, fan out, backfill, cache; for each partition, when new data arrives, retry until done |
+| Engineering | the rules for writing words down | all | one role per name, naming, tests, versions, deprecation |
+
+Many words exist in more than one area.
+"Sort" in memory is "order by" at rest; "map" in an algorithm is "fan out" in orchestration; "index" is both a data structure and a database object.
+These are one word with a scale adverb ("at rest", "distributed"), not separate entries.
+That keeps translation between areas inside the grammar.
+
+(design-knowledge-base-seeds)=
+### Seeds from the courses
+
+The four areas are also four courses, the stack has eight more, and each course names the fundamental methods of its subject before any sentence here needs them.
+Such a method enters as a **seed**: a strategy with `status: seed`, the `courses` that teach it (course, chapter and the chapter's subject as its `family`), and the `scales` it lives at (`in_memory`, `at_rest`, `distributed`).
+
+A seed is written like any strategy: a summary, what the name hides, a contract, a mood, costs, a line of code and an equation.
+It differs in three ways.
+
+- **Selection does not see it.** A seed is not a candidate for any clause, so adding seeds changes no verdict and no plan.
+- **It has no measurement.** It was written from textbook knowledge. Each seed has since been looked for in the stack, and has a link to code that was read or a recorded search that found nothing; none was run through that code.
+- **The mark comes off when a clause binds it.** The validator reports a seed that a clause uses, and from then on the second-use rule applies to it as to any other strategy.
+
+The first batch was 48 seeds: 25 from Algorithms, 10 from Data structures, 7 from Databases and 6 from Orchestration, counting each once under the course that taught it first.
+Five words that two courses teach at two scales are one entry each, as the paragraph above requires: a hash join is `hash_lookup` at rest, a recursive query is `breadth_first_search` at rest, a roll-up is `group_by_aggregate` over a hierarchy, a chunked read and partition pruning are `range_pruning`, and a streaming aggregation is `map_reduce` with one worker.
+Checkpointing a long run and filling one region from a seed cell got no entry: the first is a way of running `model_trajectory`, and the second is `connected_components` for one component.
+
+The second batch was 56 more, from the other courses: 24 from Numerical methods (most of them shared with Maths and Operators), 11 from Geospatial foundations, 7 from Scientific ML, 5 from Operators, 4 from Mathematical modelling, 4 from Visualisation and 1 from Engineering.
+Maths and Geo apps seeded nothing of their own: what they teach is already an entry, and those entries name them among their courses.
+Engineering seeded one, as the table above expects: it holds the rules for writing words down, and few methods.
+With this batch, 44 of the 59 strategies that came from sentences also say which course teaches them; they stay ordinary strategies, with no seed mark.
+
+The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
+Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
+So a seed's contract is a draft until its first binding, and changing it then is expected.
+Every other seed has been bound since, by the course batches of 10 and 11 Dec 2026 and last by the twenty-seven sentences of the last seeds (sections 103 to 129 of the same page), so no strategy is a seed now; the mark stays for the methods a course adds later.
+
+Three things the courses teach did not fit and were left out: retrying a failed task, a transaction, and a schedule.
+None of them is a method for a verb; they are closer to connectives, which is the open question on code-only detail below.
+
+(kb-syntax)=
+## Syntax: rungs and connectives
+
+Parts of speech say what kind of word something is; the rung says how big a phrase it is.
+The two are separate axes.
+Rungs and connectives are the syntax jejknowledge was missing.
+
+| Rung | What it is | Stored as | Takes |
+| --- | --- | --- | --- |
+| structure | a thing the others act on | a noun with properties | — |
+| primitive | one equation, no state | a strategy with no steps | arrays |
+| algorithm | several primitives joined by connectives | a strategy with `steps` | arrays |
+| model | a method that carries fitted state | a strategy that needs a trained or fitted object | arrays |
+| step | one method applied to real things | a clause: a verb, an input noun, an output noun and a mood | nouns |
+| recipe | steps joined by connectives | a sentence, with its parses | nouns |
+| orchestration | when and where recipes run | not designed yet | recipes |
+
+Settings are not a rung.
+A threshold has no meaning apart from the method it tunes, so settings are a field of the strategy.
+
+**Connectives** build a rung out of lower rungs.
+
+| Connective | Symbol | What the validator checks at the join | Example |
+| --- | --- | --- | --- |
+| then | ∘ | the output noun of one clause is the input noun of the next | retrieve, then convert, then mask, then quantify |
+| given | \| | the noun is supplied by the sentence | quantify the flux given the wind |
+| for each | map | the phrase's input is one element of the collection | for each satellite, select the valid tracks |
+| group by | map over groups | every binding in the phrase groups by the same key, and the key is a noun the clause reads | for each day of the year, find the threshold; for each heatwave, summarise it |
+| until | fixed point | the phrase's output is its own input | iterate until the cost stops falling |
+
+Orchestration connectives (when new data arrives, retry, backfill) are named in the knowledge areas and not yet entries.
+
+**Rules.**
+
+1. **Calls go down only.** An algorithm contains primitives and algorithms below it; a recipe contains steps.
+2. **A recipe of recipes is a recipe.** Sentences nest; that is the recursion. No sentence has used it yet.
+3. **Arrays below the step, nouns from the step up.** Strategies are written on arrays. A clause connects a strategy to real things through a **binding**: which noun feeds which slot of the contract, and what the free units are here.
+4. **Settings stop at the clause.** A binding may fix a strategy's settings for its clause; a sentence never does.
+5. **One role per name.** Every public name in code sits on exactly one rung.
+
+```yaml
+# clause retrieve_column: the matched filter knows nothing about methane, the binding does
+bindings:
+  matched_filter:
+    inputs:  {samples: hyperspectral_scene, target: unit_absorption_spectrum}
+    outputs: {amount: column_enhancement_field}
+    units:   {signal: "uW cm-2 sr-1 nm-1", amount: "ppm m"}
+```
+
+**A contract's dims may be symbols, and a binding says what they stand for.**
+Units already worked this way; dims did not, so every strategy was written for `[cell]` or `[obs]` and none could take a field over time.
+A binding has three ways to fit a strategy to a noun's dims.
+
+| Field of the binding | What it says | Example |
+| --- | --- | --- |
+| `dims` | what a symbol in the contract stands for here | an element is a cell on a day: `{element: [time, cell]}` |
+| `lifted_over` | dims the strategy is applied along independently, which its contract does not mention | a run of days is found in each cell alone: `[cell]` |
+| `grouped` | the elements along some dims are split into groups by a key; an argument that holds those dims is one group's members, and any other holds one value per group | the days are grouped by day of the year: `{dims: [time], by: calendar_day, as: calendar_day}` |
+
+```yaml
+# clause estimate_heat_threshold: a quantile knows nothing about calendars, the binding does
+bindings:
+  empirical_quantile:                 # contract: values [{sample}] → quantile []
+    inputs:  {values: daily_temperature}        # noun dims [time, cell]
+    outputs: {quantile: heat_threshold}         # noun dims [calendar_day, cell]
+    dims: {sample: [time]}
+    lifted_over: [cell]
+    grouped: {dims: [time], by: calendar_day, as: calendar_day}
+```
+
+The validator works out the dims each noun must have and compares: `values` is one group's days in one cell, so the noun is `[time, cell]`; `quantile` is one number per group, so the noun is `[calendar_day, cell]`.
+`group by` in a parse and `grouped` in a binding say the same thing at two levels, and the validator refuses one without the other.
+
+Four rules follow from lifting.
+
+1. **Dims are names.** Their order carries nothing, and the validator compares them as a set.
+2. **An input may lack the lifted dims.** It is then the same for every element along them: the level whose return period is asked is one number, whatever the draw.
+3. **Lifting multiplies the cost.** A strategy lifted over cells runs once per cell, so its time and memory are multiplied by the size of the dim, which the sentence has to give.
+4. **A point method applied to every draw answers with a distribution.** A fitted model is kept as draws of its parameters. A method that reads one set of parameters and gives one answer, lifted over the dim `draw`, gives one answer per draw, and that is an interval with no error formula assumed.
+
+```yaml
+# clause read_block_return_period: the method gives one number; the clause asks for an interval
+bindings:
+  gev_return_period:                  # satisfies: point_value / best_estimate
+    inputs:  {parameters: gev_fit, level: reference_level, covariate: epoch_years}
+    outputs: {period: return_period_estimate}   # noun dims [epoch, draw]
+    dims: {epoch: [epoch]}
+    lifted_over: [draw]               # so it answers distribution / calibrated_interval
+    sizes: {p: 4, draw: 4000}
+```
+
+**A binding may state a cost of its own.**
+Multiplying by a conversion factor is exact; the 3 % error of the column conversion is the air density's, which the factor assumes.
+So the error is written on the binding that sets the factor, under `costs`, and the same strategy converts hours to years with none.
+
+**A table is a compound of columns.**
+A table is not one noun with a `[record, field]` shape, because its fields have different units.
+It is a compound noun whose parts are columns that share a dim: `facility_register` is `facility_locations` in m and `reported_emissions` in t/yr, both over `[facility]`.
+A group key can then be one column, `attributed_plumes.facility`.
+
+There are two kinds of leaf, on different axes.
+A primitive is where *computation* bottoms out.
+A principle is where *understanding* bottoms out.
+Every strategy lists the principles it requires.
+
+**What "then" cannot say.**
+It passes one noun along a straight chain.
+A problem whose steps branch and rejoin needs a connective that does not exist yet; compound nouns have covered every case so far.
+
+## Grain
+
+Parts of speech say what kind of word something is, and rungs how big a phrase is.
+Grain is how finely a word is split, and it changes with the level a sentence speaks at.
+
+**Noun or property depends on the sentence.**
+The same thing is a noun when a clause takes it in or hands it on, and a property when the sentence only declares a fact about it that rules methods in or out.
+In the flux sentence the wind is a noun: it is given, with its uncertainty, and a step multiplies by its speed.
+"The wind direction is known" is a property, a fact that admits a method.
+The direction itself is a part of the wind noun, because a step reads it: the cross-sectional flux to place its transects, the mass enhancement to measure the plume's length.
+In a sentence that estimates the wind, the wind would be a field with properties of its own, such as its height and averaging time.
+
+**The rule for how fine to go:** split a noun into parts only as far as some clause needs those parts.
+Grain is separate from scale (in memory or at rest), which the knowledge areas cover.
+
+**Grain is a hierarchy, and the grammar unfolds it from both sides.**
+A method unfolds through its `steps`, and a noun through its `parts`.
+At each level a reader sees only what that level's clauses read; the rest is implied, carried inside a name.
+
+| Level | What is said | What happens to the wind |
+| --- | --- | --- |
+| sentence | estimate the flux of a plume | implied: one of the things given |
+| clause | quantify the flux, given the wind | a noun, handed over whole: `wind_estimate` |
+| method | cross-sectional flux | its two parts are read: `wind_estimate.direction` places the transects, `wind_estimate.speed` scales the flux |
+| a sentence of its own | estimate the wind over the plume | a field, with height, averaging time and a source |
+
+```yaml
+- id: wind_estimate
+  part: noun
+  parts: {speed: wind_speed, direction: wind_direction}
+  main: speed
+```
+
+Moving down a level is the same act on both sides: unfold a name into what it stands for.
+A level exists only when some sentence speaks at it, which is the second-use rule applied to grain.
+The last row of the table has no entries yet, because no sentence estimates the wind.

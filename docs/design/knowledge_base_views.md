@@ -116,7 +116,7 @@ All seven views are possible and worth building. Five can be computed from the f
 
 ### Rests on
 
-Most of what these views need is already written into `docs/design/knowledge_base.md`; the views mostly render records the design asked to keep, and close gaps it already named.
+Most of what these views need is already written into the design pages; the views mostly render records the design asked to keep, and close gaps it already named.
 
 | Part of the design | What it already says | What it gives the new views |
 | --- | --- | --- |
