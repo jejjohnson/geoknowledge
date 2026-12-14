@@ -14,6 +14,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/filter/_window.py, name: median_filter, line: 304}
@@ -27,6 +28,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/interp/_schemes.py, name: Linear, line: 302}
@@ -41,6 +43,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/geometry/_sphere.py, name: geodesic_distance, line: 245}
@@ -55,6 +58,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/geometry/_frames.py, name: lonlat_to_ecef, line: 111}
@@ -67,6 +71,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/geometry/_frames.py, name: enu_basis, line: 297}
@@ -80,6 +85,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/geometry/_affine.py, name: from_pixel, line: 111}
@@ -95,6 +101,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/project/_linear.py, name: least_squares, line: 67}
@@ -109,6 +116,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/interp/_schemes.py, name: Cubic, line: 438}
@@ -124,6 +132,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/quad/_rules.py, name: trapezoid, line: 220}
@@ -136,6 +145,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/quad/_sphere.py, name: sphere_gauss_legendre, line: 99}
@@ -150,6 +160,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/filter/_fft.py, name: fft_filter, line: 71}
@@ -163,6 +174,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/filter/_separable.py, name: gaussian_filter, line: 237}
@@ -175,6 +187,7 @@
   repo: jejjohnson/functax
   commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/functax/_src/project/_linear.py, name: least_squares, line: 67}
@@ -188,6 +201,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-linalg/src/gaussx_linalg/_strategies/_precond_cg.py, name: PreconditionedCGSolver, line: 33}
@@ -202,6 +216,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-linalg/src/gaussx_linalg/_primitives/_cholesky.py, name: cholesky, line: 88}
@@ -215,6 +230,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-linalg/src/gaussx_linalg/_primitives/_svd.py, name: svd, line: 31}
@@ -230,6 +246,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-linalg/src/gaussx_linalg/_primitives/_eig.py, name: eig, line: 38}
@@ -242,6 +259,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_quadrature/_quadrature.py, name: gauss_hermite_points, line: 22}
@@ -255,6 +273,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py, name: kalman_gain, line: 729}
@@ -268,6 +287,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-sketch/src/gaussx_sketch/_randomized/_svd.py, name: randomized_svd, line: 28}
@@ -282,6 +302,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_ensemble/_eki.py, name: tikhonov_augment, line: 329}
@@ -294,6 +315,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py, name: elbo, line: 321}
@@ -309,6 +331,7 @@
   repo: jejjohnson/gaussx
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py, name: cost_expectation, line: 366}
@@ -324,6 +347,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/scan/_cumulative.py, name: cumulative, line: 27}
@@ -337,6 +361,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/expect/_expectation.py, name: monte_carlo, line: 67}
@@ -349,6 +374,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/scan/_cumulative.py, name: cumulative, line: 27}
@@ -361,6 +387,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/march/_erk.py, name: euler_step, line: 294}
@@ -374,6 +401,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/march/_erk.py, name: rk4_step, line: 384}
@@ -387,6 +415,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/march/_split_explicit.py, name: split_explicit_step, line: 88}
@@ -401,6 +430,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/march/_semi_lagrangian.py, name: semi_lagrangian_step, line: 132}
@@ -414,6 +444,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/march/_imex.py, name: IMEX_SSP2, line: 36}
@@ -428,6 +459,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/operator/_integral.py, name: convolution, line: 460}
@@ -440,6 +472,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/green/_kernels.py, name: green_operator, line: 424}
@@ -454,6 +487,7 @@
   repo: jejjohnson/integrix
   commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
   stack_layer: Core
+  notation: jax
   status: read
   symbols:
     - {path: src/integrix/_src/expect/_expectation.py, name: importance, line: 231}
@@ -467,6 +501,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: array_api
   status: read
   symbols:
     - {path: packages/pipekit-array/src/pipekit_array/named/_reduce.py, name: cumreduce, line: 140}
@@ -480,6 +515,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: array_api
   status: read
   symbols:
     - {path: packages/pipekit-array/src/pipekit_array/named/_window.py, name: coarsen, line: 119}
@@ -494,6 +530,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: GroupBy, line: 275}
@@ -508,6 +545,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: array_api
   status: read
   symbols:
     - {path: packages/pipekit-array/src/pipekit_array/named/_window.py, name: window, line: 34}
@@ -522,6 +560,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: Unique, line: 357}
@@ -536,6 +575,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: array_api
   status: read
   symbols:
     - {path: packages/pipekit-array/src/pipekit_array/operators/_map.py, name: BatchAlong, line: 96}
@@ -548,6 +588,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/execution/_map.py, name: Fold, line: 692}
@@ -562,6 +603,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/core/_graph.py, name: _topological_sort, line: 170}
@@ -576,6 +618,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/operators/_cache.py, name: Cache, line: 47}
@@ -589,6 +632,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: array_api
   status: read
   symbols:
     - {path: packages/pipekit-array/src/pipekit_array/testing/_oracles.py, name: observed_order, line: 396}
@@ -602,6 +646,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/observe/_observers.py, name: Histogram, line: 445}
@@ -616,6 +661,7 @@
   repo: spaceml-org/georeader
   commit: 6065dd4311f63cefce7a7a712cca0b3f0f65e89b
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: georeader/read.py, name: read_from_bounds, line: 667}
@@ -630,6 +676,7 @@
   repo: spaceml-org/georeader
   commit: 6065dd4311f63cefce7a7a712cca0b3f0f65e89b
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: georeader/read.py, name: read_reproject, line: 1348}
@@ -644,6 +691,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/mask/_src/operators.py, name: OpenMask, line: 552}
@@ -658,6 +706,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/restore/_src/operators.py, name: MedianDenoise, line: 560}
@@ -671,6 +720,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/learn/_src/operators.py, name: PixelwiseKMeans, line: 366}
@@ -685,6 +735,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-patcher/src/geopatcher/_src/spatial/aggregation.py, name: ApproxCardinality, line: 1524}
@@ -698,6 +749,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-patcher/src/geopatcher/_src/spatial/aggregation.py, name: Reservoir, line: 1694}
@@ -712,6 +764,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/einx/_src/operators.py, name: SpatialPool, line: 483}
@@ -727,6 +780,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-catalog/src/geocatalog/_src/matchup/engine.py, name: matchup, line: 126}
@@ -742,6 +796,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/geom/_src/operators.py, name: SlidingWindow, line: 1215}
@@ -754,6 +809,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/geom/_src/operators.py, name: Stitch, line: 1244}
@@ -766,6 +822,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/geom/_src/operators.py, name: ToEllipsoidal, line: 4143}
@@ -781,6 +838,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/xrtoolz-ops/src/xrops/geom/_src/crs.py, name: lonlat_to_xy, line: 135}
@@ -794,6 +852,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-array/src/geoarray/_src/geometry.py, name: pixel_coords, line: 739}
@@ -807,6 +866,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/geom/_src/operators.py, name: GeostationaryParallaxCorrect, line: 1878}
@@ -821,6 +881,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/geom/_src/operators.py, name: Reproject, line: 294}
@@ -833,6 +894,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/radiometry/_src/solar.py, name: compute_sza, line: 46}
@@ -847,6 +909,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py, name: power_spectrum, line: 144}
@@ -860,6 +923,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py, name: power_spectrum, line: 144}
@@ -875,6 +939,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/restore/_src/array.py, name: fit_pca, line: 516}
@@ -888,6 +953,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/distributional.py, name: crps_ensemble, line: 52}
@@ -900,6 +966,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/xrtoolz-ops/src/xrops/budgets/_src/residual.py, name: budget_residual, line: 8}
@@ -913,6 +980,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/viz/_src/operators.py, name: ApplyColormap, line: 517}
@@ -925,6 +993,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/measure/_src/operators.py, name: FindContours, line: 204}
@@ -937,6 +1006,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/viz/_src/array.py, name: hillshade, line: 246}
@@ -950,6 +1020,7 @@
   repo: jejjohnson/geotoolz
   commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
   stack_layer: GeoStack
+  notation: numpy
   status: read
   symbols:
     - {path: packages/geotoolz-patcher/src/geopatcher/_src/spatial/aggregation.py, name: StreamingHistogram, line: 1631}
@@ -966,6 +1037,7 @@
   repo: jejjohnson/geophysix
   commit: fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda
   stack_layer: GeoNumerics
+  notation: array_api
   status: read
   symbols:
     - {path: src/geophysix/_src/earth/distance.py, name: great_circle_distance, line: 20}
@@ -980,6 +1052,7 @@
   repo: jejjohnson/geophysix
   commit: fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda
   stack_layer: GeoNumerics
+  notation: array_api
   status: read
   symbols:
     - {path: src/geophysix/_src/earth/geodetic.py, name: geodetic_to_ecef, line: 174}
@@ -993,6 +1066,7 @@
   repo: jejjohnson/gridax
   commit: 2cf8a41614a919467a82dcadf4097eed6cdce7ea
   stack_layer: GeoNumerics
+  notation: jax
   status: read
   symbols:
     - {path: packages/gridax/src/gridax/_src/operators/calculus.py, name: gradient, line: 163}
@@ -1008,6 +1082,7 @@
   repo: jejjohnson/gridax
   commit: 2cf8a41614a919467a82dcadf4097eed6cdce7ea
   stack_layer: GeoNumerics
+  notation: jax
   status: read
   symbols:
     - {path: packages/gridax/src/gridax/_src/advection/advect.py, name: advect, line: 46}
@@ -1022,6 +1097,7 @@
   repo: jejjohnson/gridax
   commit: 2cf8a41614a919467a82dcadf4097eed6cdce7ea
   stack_layer: GeoNumerics
+  notation: jax
   status: read
   symbols:
     - {path: packages/gridax/src/gridax/_src/mask/base.py, name: _run_lengths, line: 49}
@@ -1036,6 +1112,7 @@
   repo: jejjohnson/spectraldiffx
   commit: ffb48487b1b2409da3f0427bd4593901f3030da8
   stack_layer: GeoNumerics
+  notation: jax
   status: read
   symbols:
     - {path: spectraldiffx/_src/fourier/operators.py, name: SpectralDerivative1D, line: 39}
@@ -1049,6 +1126,7 @@
   repo: jejjohnson/tracerax
   commit: 102c6ded6f72d2dcd3cab9b6313ace710c1743dd
   stack_layer: GeoNumerics
+  notation: jax
   status: read
   symbols:
     - {path: src/tracerax/_src/particles/step.py, name: ParticleStep, line: 16}
@@ -1062,6 +1140,7 @@
   repo: jejjohnson/filterax
   commit: 306fc9279ef9a5e99de9ad739611e611b8d8b3cd
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: src/filterax/_diagnostics.py, name: crps_ensemble, line: 408}
@@ -1075,6 +1154,7 @@
   repo: jejjohnson/kernellib
   commit: 85f1b946087606a6d2e0dafd5dffb2d8d623ccc9
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: src/kernellib/_graph/_neighbors.py, name: nearest_neighbors, line: 62}
@@ -1091,6 +1171,7 @@
   repo: jejjohnson/kernellib
   commit: 85f1b946087606a6d2e0dafd5dffb2d8d623ccc9
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: src/kernellib/_geo/_variogram.py, name: empirical_variogram, line: 88}
@@ -1105,6 +1186,7 @@
   repo: jejjohnson/pyrox
   commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: packages/pyrox-gp/src/pyrox_gp/_inference.py, name: svgp_elbo, line: 164}
@@ -1120,6 +1202,7 @@
   repo: jejjohnson/vardax
   commit: 03554876a7e98a05007057a85b16ab96bc26ac81
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: src/vardax/_src/basis/constructors.py, name: eof_basis, line: 333}
@@ -1132,6 +1215,7 @@
   repo: jejjohnson/vardax
   commit: 03554876a7e98a05007057a85b16ab96bc26ac81
   stack_layer: GeoML
+  notation: jax
   status: read
   symbols:
     - {path: src/vardax/_src/training.py, name: train_step, line: 120}
@@ -1147,6 +1231,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/plumax/les_fvm/_src/advection.py, name: advection_tendency, line: 55}
@@ -1159,6 +1244,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/plumax/lagrangian/_src/concentration.py, name: simulate_lagrangian, line: 39}
@@ -1172,6 +1258,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/plumax/lagrangian/_src/met_ensemble.py, name: transport_covariance, line: 142}
@@ -1186,6 +1273,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/plumax/gauss_plume/_src/column.py, name: ColumnPlumeKernel, line: 502}
@@ -1200,6 +1288,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/plumax/population/_src/importance.py, name: ess_report, line: 267}
@@ -1213,6 +1302,7 @@
   repo: jejjohnson/radtrax
   commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: src/radtrax/retrieval/matched_filter/streaming.py, name: WelfordAccumulator, line: 60}
@@ -1229,6 +1319,7 @@
   repo: jejjohnson/sesmax
   commit: d3e0920d60b2a1da359005385f554ef3a3fcbc39
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: packages/sesmax-testing/src/sesmax_testing/_src/checks/convergence.py, name: convergence, line: 25}
@@ -1241,6 +1332,7 @@
   repo: jejjohnson/sesmax
   commit: d3e0920d60b2a1da359005385f554ef3a3fcbc39
   stack_layer: GeoModels
+  notation: jax
   status: read
   symbols:
     - {path: packages/sesmax-experiment/src/sesmax_experiment/_src/problem/twin.py, name: twin, line: 67}
@@ -1591,6 +1683,7 @@
   repo: jejjohnson/pipekit
   commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
   stack_layer: Core
+  notation: python
   status: read
   symbols:
     - {path: packages/pipekit-ops/src/pipekit_ops/core/_operator.py, name: Operator, line: 124}

@@ -1139,7 +1139,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 1507, of twelve parts (scenarios are in geobench); 244 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and forty-three are sentences, in six applications; two platforms |
+| Entries | `kb/` | 1515, of thirteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 244 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and forty-three are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 66 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |

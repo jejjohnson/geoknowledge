@@ -37,6 +37,7 @@ PARTS = (
     "clause",
     "sentence",
     "platform",
+    "notation",
     "scenario",
     "implementation",
 )
@@ -95,6 +96,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
     problems += _check_principle_order(knowledge_base)
+    problems += _check_notations(knowledge_base)
     for link in by_part(knowledge_base, "implementation"):
         problems += _check_implementation(knowledge_base, link)
     for clause in by_part(knowledge_base, "clause"):
@@ -264,6 +266,7 @@ ROLES = (
     "supplies",
     "sentence",
     "scale_of",
+    "notation",
     "declares",
     "asks",
 )
@@ -281,8 +284,9 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         clause), ``input``, ``output`` and ``given`` of a clause, ``binding`` (a
         strategy a clause binds), ``group_by``, ``strategy`` (of an implementation
         link), ``clause`` (of a sentence's parse), ``supplies`` (a noun a sentence
-        gives), ``sentence`` (of a scenario), ``scale_of``, ``declares`` (a property
-        a sentence states) and ``asks`` (an entry a near miss asks about).
+        gives), ``sentence`` (of a scenario), ``scale_of``, ``notation`` (the one an
+        implementation link's code is in), ``declares`` (a property a sentence
+        states) and ``asks`` (an entry a near miss asks about).
 
     Examples:
         >>> clause = {"part": "clause", "verb": "map", "input": "a", "output": "b",
@@ -315,6 +319,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ]
     if entry.get("part") == "implementation":
         found.append((entry["strategy"], "strategy"))
+        found.append((entry.get("notation"), "notation"))
     if entry.get("part") == "sentence":
         found += [
             (name, "clause") for parse in entry["parses"] for name, _ in flatten(parse)
@@ -531,9 +536,12 @@ def _check_implementation(knowledge_base: KnowledgeBase, link: Entry) -> list[st
                 f"{name}: a link that was not found must say what was searched"
             )
         return problems
-    for field in ("repo", "commit", "symbols"):
+    for field in ("repo", "commit", "symbols", "notation"):
         if not link.get(field):
             problems.append(f"{name}: a link needs its {field}")
+    notation = link.get("notation")
+    if notation and knowledge_base.get(notation, {}).get("part") != "notation":
+        problems.append(f"{name}: {notation!r} is not a notation")
     if link.get("status") == "run" and not link.get("exercised_in"):
         problems.append(f"{name}: a link that ran must point at the bench run")
     return problems
@@ -739,6 +747,61 @@ def _check_scale_of(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
     shared = set(strategy.get("scales", [])) & set(other.get("scales", []))
     if shared or not strategy.get("scales") or not other.get("scales"):
         problems.append(f"{name}: a scale of {other_name} must live at other scales")
+    return problems
+
+
+def notation_of(knowledge_base: KnowledgeBase) -> dict[str, str]:
+    """The notation each key names: a notation's own id, and each of its libraries.
+
+    Examples:
+        >>> kb = {"numpy": {"id": "numpy", "part": "notation", "libraries": ["scipy"]}}
+        >>> notation_of(kb)
+        {'numpy': 'numpy', 'scipy': 'numpy'}
+    """
+    found: dict[str, str] = {}
+    for notation in by_part(knowledge_base, "notation"):
+        found[notation["id"]] = notation["id"]
+        for library in notation.get("libraries", []):
+            found.setdefault(library, notation["id"])
+    return found
+
+
+def _check_notations(knowledge_base: KnowledgeBase) -> list[str]:
+    """A notation says its language and scales, types only noun kinds, and shares no
+    library with another; every notation key of a strategy and every measured cost
+    names a notation or one of its libraries."""
+    problems = []
+    kinds = {
+        entry["id"]
+        for entry in by_part(knowledge_base, "noun")
+        if entry.get("layer") == "core"
+    }
+    owners: dict[str, list[str]] = {}
+    for notation in by_part(knowledge_base, "notation"):
+        name = notation["id"]
+        if not notation.get("language"):
+            problems.append(f"{name}: a notation must say its language")
+        for scale in notation.get("scales", []):
+            if scale not in SCALES:
+                problems.append(f"{name}: unknown scale {scale!r}")
+        for kind in notation.get("glossary", {}):
+            if kind not in kinds:
+                problems.append(f"{name}: the glossary types {kind!r}, not a noun kind")
+        for library in [name, *notation.get("libraries", [])]:
+            owners.setdefault(library, []).append(name)
+    for library, names in sorted(owners.items()):
+        if len(names) > 1:
+            problems.append(f"{library}: named by notations {sorted(names)}")
+    named = notation_of(knowledge_base)
+    for strategy in by_part(knowledge_base, "strategy"):
+        for key in strategy.get("notations", {}):
+            if key not in named:
+                problems.append(f"{strategy['id']}: notation {key!r} names no notation")
+        for criterion, cost in strategy.get("costs", {}).items():
+            key = cost.get("notation") if isinstance(cost, dict) else None
+            if key is not None and key not in named:
+                message = f"its {criterion} cost's notation {key!r} names no notation"
+                problems.append(f"{strategy['id']}: {message}")
     return problems
 
 
