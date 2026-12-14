@@ -7,7 +7,7 @@ description: "Seven views computed from the four books (Thesaurus, Field Guide, 
 date: "2026-12-13"
 ---
 
-This page reviews seven derived views proposed by Gemini, and designs how to build them; nothing on it is built yet.
+This page reviews seven derived views proposed by Gemini, and designs how to build them. Each view's section says so when it is built, and from then on describes the view as it is.
 
 The four books (Grammar, Dictionary, Literature, Encyclopedia) hold what is authored.
 The views below are computed from them, never authored, so they add no second source of truth.
@@ -112,7 +112,7 @@ Source: Gemini's note as pasted in chat, 13 Dec 2026.
 (design-knowledge-base-views-design)=
 ## Design
 
-All seven views are possible and worth building. Five can be computed from the foundation as it stands, with small changes; the Rosetta Stone and the Phrasebook's chains need a change to the foundation first. This part says, for each view, what the foundation already gives, what it cannot yet say, and the change that would let it. How full each view is depends on content, which grows with use; that is noted, not counted against a view. Nothing here is built. Counts are from geoknowledge at a972803.
+All seven views are possible and worth building. Five can be computed from the foundation as it stands, with small changes; the Rosetta Stone and the Phrasebook's chains need a change to the foundation first. This part says, for each view, what the foundation already gives, what it cannot yet say, and the change that would let it. How full each view is depends on content, which grows with use; that is noted, not counted against a view. Counts are from geoknowledge at a972803, before any view was built; a built view's section gives its own.
 
 ### Rests on
 
@@ -330,30 +330,25 @@ def usage(knowledge_base: KnowledgeBase, strategy: str, bench: dict[str, Entry])
 
 ### Concordance and collocations
 
-Give every noun, verb and property the "used in" list that strategies already have, with the role it plays, and count attestation from that list rather than from the clause fields alone.
+:::{note} Built 15 December 2026
+`geokb._src.concordance` ([#45](https://github.com/jejjohnson/geoknowledge/issues/45)); in the Lexicon under Literature → Concordance, and on every noun, verb, property and clause page.
+:::
 
-**What exists.** Every Lexicon record carries `points_at` and `pointed_at_by`; strategies also carry `attested_by` and `taught_in`; strategy pages list what selection decided for the strategy in every sentence (`render._uses`). The Grammar board counts the words a sentence exercises: all 42 verbs, 36 of 40 properties, and 354 of 474 nouns.
+Every noun, verb and property has the "used in" list strategies already had, with the role it plays, and attestation is counted from that list rather than from the clause fields alone.
 
-**What the foundation cannot yet say.** `references()` returns a flat list of ids, so a use has no role, and a sentence's `declares` is not in it: the Grammar tab works declarations out on its own. The board counts a noun only as a clause's `input`, `output` or `given`, so its 120 "unused" nouns are 97 parts of compound nouns, 19 general kinds that other nouns name in `is` or `kind`, and 4 true orphans (`gaussian_field_estimate`, `graph`, `tree`, `valued_point_set`). And `flatten` turns a parse into a list, dropping the `for each` and `group by` phrases a collocation should see.
+**Concordance.** `concordance(knowledge_base, name)` returns lines of `(entry, clause, role)`. The roles are those of `validate.uses` (F3) and two more that no reference rule checks: `precondition`, a property a mood needs, and `has`, a property a noun holds. A use inside a clause is shown in each sentence that reads through that clause, as `(sentence, clause, role)`; a clause no sentence reads, and every other use, is `(entry, "", role)`. Rejected parses are left out: they are misreadings, not uses.
 
-**Collocations.** With F3, four kinds of co-occurrence come from the same walk: nouns that appear in the same clause; verbs and the nouns they take (the Grammar tab's `takes`); properties declared together by a sentence; and runs of two or three clauses in a parse, kept inside their phrase. Each is a count over the literature, shown beside the word, with the sentences behind it one click away.
-
-**Roles a concordance line names.**
-
-| Part | Roles |
+| Part | Roles a line names |
 | --- | --- |
-| Noun | input, output or given of a clause; part of a compound; bound into a contract; declared about |
-| Verb | the verb of a clause; the verb of a strategy; narrowed by another verb |
-| Property | declared by a sentence; needed by a mood's precondition; asked about by a near miss |
+| Noun | input, output or given of a clause; supplied by a sentence; part of a compound; the kind of another noun; grouped by in a clause |
+| Verb | the verb of a clause or a strategy; the kind of a narrower verb |
+| Property | declared by a sentence; needed by a mood's precondition; held by a noun; asked about by a near miss |
 
-**Needs.**
+**Collocations.** `collocations(knowledge_base, name)` counts, over every accepted reading of every sentence, nouns in the same clause, the verbs whose clauses take a noun, the nouns a verb's clauses take and give, properties declared by the same sentence, and the runs of two or three clauses a clause is in. A run never crosses a `for each` or `group by` phrase: the parse is walked as a tree (`entries.walk`), and a phrase's clauses make runs of their own.
 
-- F3: `references()` yields `(id, role)`, with a sentence's declared properties among them; a `walk(parse)` that keeps phrases replaces `flatten` where structure matters.
-- `concordance(knowledge_base, name)`, returning lines of sentence, clause and role, and `collocations(knowledge_base, name)`, returning the four kinds above with counts.
-- The Grammar board's noun count reads from `concordance`, so only the 4 orphans show as unused.
-- Each entry page in the Lexicon gets "Used in" and "Found with" sections.
+**Attestation.** The Grammar board counts a word as in use when the concordance has a line for it. Of 507 nouns, 42 verbs and 44 properties, four nouns are unused: `gaussian_field_estimate`, `graph`, `tree` and `valued_point_set`, the true orphans, listed in `tests/unattested_words.yaml` as candidates under rule 11 (a list that only shrinks). The properties the board once counted as unused (`frame`, `grid`, `units`) are held by nouns.
 
-**Done when** every noun, verb and property page shows its uses with their roles and what it is found with, and the board's unused nouns are the true orphans, each either attested or listed as a candidate under rule 11.
+**Tested** (`tests/test_concordance.py`): the unused words are exactly the listed ones; every property a sentence declares has a `declares` line; a clause's uses appear in every sentence that reads through it; no run crosses a phrase; a noun's verb counts add up to the clauses it is in; rejected readings are left out.
 
 ### Field Guide
 
