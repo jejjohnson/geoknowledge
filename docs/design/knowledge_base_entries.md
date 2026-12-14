@@ -1,0 +1,232 @@
+---
+title: "Entries"
+subtitle: "Knowledge base · design · built · 14 December 2026"
+short_title: "Entries"
+label: "design-knowledge-base-entries"
+description: "How a word is stored: the entry format, notations in TeX, NumPy, JAX and SQL, links to GeoStack code, the rules against bloat, and the pages generated from entries."
+date: "2026-12-08"
+---
+
++++ {"part": "abstract"}
+
+Every word of the knowledge base is one YAML entry under `kb/`, stored once, and every page is generated from entries.
+This page is the format, the notations a strategy is written in, the links that tie it to code, and the rules that keep the vocabulary small.
+
++++
+
+## Entry format
+
+Every word is one entry, stored once as YAML under `kb/`, and every page is generated from entries.
+One format serves all parts; fields that don't apply are left out.
+Thirteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, clause, sentence, platform, scenario and implementation.
+No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
+
+A strategy, as stored (shortened):
+
+```yaml
+id: ime_flux
+layer: domain                  # core | general | domain | implementation
+part: strategy
+rung: algorithm                # primitive | algorithm | model
+verb: quantify_source          # one verb, core or narrower
+aliases: [integrated mass enhancement, IME]
+summary: >-
+  A name for three steps: add up the plume's mass, measure the plume's length, and turn
+  mass per length into a source rate with the wind speed.
+hides: >-
+  That the last step is an inversion, not an integral ...
+math: "IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L"
+steps: [masked_sum, extent_along_direction, steady_mass_balance]
+connective: then
+
+contract:                      # on arrays; units may hold free symbols
+  inputs:
+    column_mass: {dims: [cell], units: "kg m-2"}
+    mask:        {dims: [cell], units: "1"}
+    wind_speed:  {dims: [],     units: "m s-1"}
+  outputs:
+    flux:        {dims: [],     units: "kg s-1"}
+settings: {length: downwind_extent}
+
+satisfies:                     # moods it can answer, each with what it needs
+  - question: point_value
+    requirement: best_estimate
+    preconditions: {wind_direction_known: true}
+  - question: distribution
+    requirement: calibrated_interval
+    preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
+
+costs:                         # expressions in the sentence's size symbols
+  time:     {expr: "4*P", basis: illustrative}
+  memory:   {expr: "2*P", basis: illustrative}
+  accuracy: {expr: "0.5", basis: code_default}
+exercised_in:                  # where the bench ran it; the numbers stay in the file
+  - scenario: permian_point_source_v1
+    realism: referee
+    evidence: geobench/permian_point_source_v1.json
+    sentence: estimate_methane_flux
+    plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
+
+guarantees: {reproducibility: true, differentiability: false, splittability: []}
+requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # principles
+notations:
+  numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
+sources:
+  - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"
+```
+
+Three fields carry most of what running the sentences taught.
+
+- **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), `data_dependent` when no number can be declared and the bench must measure it, `cited` (with its `source`), `derived` (with its `derivation`), or `measured`. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the platform's speed, so they can be compared with "within an hour". A cost expression may use `log2` for methods that halve or recurse.
+- **A measured cost is a constant times a cited form.** It carries the `form` (`n*log2(n)`), the `source` that gives the form, the `notation` the bench timed and the `evidence` file, and its `expr` is `c*(form)`. A form may have two terms, `[g, f]`, when the source gives a lower-order term or the calls cost something fixed (the term `1`), and then its `expr` is `c1*(g) + c2*(f)`: the ratio of the two constants is the one under which the form spreads least, and the bench must have timed at least two more sizes than the form has terms, so the spread still tests it. The bench times the notation at sizes that bracket the sizes the clauses ask for, and the knowledge base fits `c`, in operations of the machine that ran it; the sentence's platform turns operations into seconds. `python -m geokb evidence` refits the constants from the file and refuses a constant that is not the fit, or a form whose ratio of cost to form spreads more than twice over the timed sizes; a file timed in rounds (geobench times each batch three times over, minutes apart, with the machine's rate measured beside each size) is judged with every earlier run of it the mirror keeps (`costs/history/`): the constants are fitted to each size's median over all their rounds, and the form must hold there and in most rounds. Time, memory, storage and requests may be measured without review, since they are facts about the code and the machine that ran it; a measured accuracy needs `reviewed`, because only review turns a bench number into a claim about the world ([rule 3](#kb-bench-rules)).
+- **`exercised_in` names the plan.** The bench runs a chain, so the pointer says which one, and holds no number.
+- **`hides`.** What a reader of the name alone would get wrong.
+
+The other parts use fewer fields.
+
+| Part | Its own fields |
+| --- | --- |
+| noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
+| clause | `verb`, `input`, `given`, `output`, `preserves`, `question`, `bindings` |
+| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, `compose` when it overrides a chain rule, and `also_on` when it is asked on other platforms too |
+| platform | memory and arithmetic rate per worker, bytes per number, workers, seconds per request to its store, languages |
+| scenario | kept with the bench, in geobench |
+| implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
+| principle | `statement`, and `reveals`: what its absence looks like from outside |
+
+**Links to code.**
+An implementation entry ties a strategy to the function that implements it, at a fixed commit, and says how the code differs from the entry.
+
+```yaml
+id: plumax.ime_flux
+strategy: ime_flux
+repo: jejjohnson/plumax
+commit: 2a337fc6...
+status: run                    # read | run | not_found
+symbols:
+  - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
+differs: >-
+  The plume length is the largest distance between plume pixels ... The mass sum and the
+  mass balance are inside one operator; only the length is a function of its own.
+```
+
+`read` means the code was checked by eye, `run` that the bench executes it, and `not_found` records a search that found nothing, with what was searched.
+The `differs` text is where the knowledge base and the code correct each other: it changed two numbers in the entries, and it produced two design issues in plumax.
+
+**A known weakness.**
+A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, platform).
+These should be two entries, since one problem is run many times.
+
+## Languages
+
+Every strategy has one math entry, one contract of dimensions and units, and any number of code entries (notations): NumPy and SciPy, JAX, SQL, Rust, and whatever comes next.
+Math says what it is.
+The contract says what goes in and comes out.
+Each notation is one way to write it, and every notation must honour the same contract.
+The mood is not a language: it is an input that picks the strategy.
+
+Worked entry: *map sea level by optimal interpolation* (verb: map, under Estimation).
+Symbols, with shapes for $N$ grid cells and $M$ observations: $\boldsymbol{\mu}_x \in \mathbb{R}^{N}$ is the prior mean of the field, $\mathbf{y} \in \mathbb{R}^{M}$ the observations, $\mathbf{H} \in \mathbb{R}^{M \times N}$ the observation operator that samples the grid at the observation points, $\boldsymbol{\Sigma}_x \in \mathbb{R}^{N \times N}$ the prior covariance, $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{M \times M}$ the observation-error covariance, $\mathbf{G} \in \mathbb{R}^{N \times M}$ the gain and $\boldsymbol{\mu}_{x \mid y} \in \mathbb{R}^{N}$ the posterior mean.
+
+$$
+\mathbf{G} = \boldsymbol{\Sigma}_x \mathbf{H}^\top ( \mathbf{H} \boldsymbol{\Sigma}_x \mathbf{H}^\top + \boldsymbol{\Sigma}_\varepsilon )^{-1}
+$$
+
+$$
+\boldsymbol{\mu}_{x \mid y} = \boldsymbol{\mu}_x + \mathbf{G} ( \mathbf{y} - \mathbf{H} \boldsymbol{\mu}_x )
+$$
+
+| Language | Entry |
+| --- | --- |
+| Math | the two equations above |
+| Contract | observation values (obs), observation locations (obs, coord), grid locations (cell, coord) → mean (cell), variance (cell); values in the field's units, variance in those units squared |
+| NumPy and SciPy | `K_gX @ solve(K_XX + noise * eye(M), y)` |
+| JAX | the same line with a lineax solve, so it traces under `jit` and differentiates |
+| SQL | none: dense linear algebra has no natural SQL form |
+
+The contract is written on arrays with free unit symbols, such as `{value}` and `{length}`, so that one strategy serves sea level in metres and any other field.
+The clause that uses it fills the symbols in ([Selection](#design-knowledge-base-selection)).
+
+The verb "map" has a math entry too, but only a signature: from observations on a point set to a field on a grid.
+The equation belongs to the strategy.
+
+A missing notation is information, not a gap to fill: it says which languages suit which strategies.
+The pattern runs the other way too.
+"Average sea surface temperature by region" (Accumulation) is natural in SQL (`GROUP BY`), pandas, xarray and Polars, and awkward in raw JAX.
+
+**Notation follows scale.**
+In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or TypeScript.
+
+**Translations are checked, not trusted.**
+Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
+The bench in geobench checks two today: the methane chain runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
+Most strategies still have a single NumPy line.
+
+**One meaning, many forms.**
+The knowledge base has one language, and it is about meaning; Python, C++, TeX and SQL are notations, and they are about form.
+A matched filter is one concept, a whitened projection of each pixel's residual onto a target signature, and it can be written as an equation in TeX, a solve in JAX, a loop in C++ or a paragraph in English.
+Linguists draw this line between meaning and form, and machine translation builds on it with an interlingua, one representation of meaning that every language is translated into and out of; the knowledge base plays that role.
+
+```mermaid
+flowchart TD
+  M["The language: meaning<br/>matched filter: a whitened projection onto a target;<br/>needs independent errors"]
+  M --> T["TeX<br/>scene as Y ∈ ℝᴺˣᶜ<br/>ŵ = Σ⁻¹t / tᵀΣ⁻¹t"]
+  M --> J["JAX<br/>scene as Array[cell, channel]<br/>lx.linear_solve(Σ, t)"]
+  M --> C["C++<br/>scene as a 2-D mdspan<br/>cov.llt().solve(t)"]
+  M --> S["SQL<br/>scene as a table of pixel rows<br/>no natural form"]
+```
+
+Each notation needs a binding for the nouns (a noun as a type) and a spelling for the steps.
+That gives two kinds of rule, and their names are kept apart.
+**Grammar** is how concepts combine: a verb takes a noun with certain properties, and a precondition must hold for a strategy to apply; it decides whether a plan means something, and belongs to the language.
+**Syntax** is how symbols are arranged: indentation in Python, templates in C++, `\frac` in TeX; it decides whether a text is well formed in its notation, and belongs to each notation.
+A program can be well formed and still say something the grammar forbids, such as a matched filter on a scene whose errors are not independent; that is the gap the knowledge base exists to close.
+
+| Piece | Is | Lives in |
+| --- | --- | --- |
+| The concept | meaning: what a strategy is, its steps, its preconditions | a dictionary entry |
+| Its spellings | form: the same concept in TeX, NumPy, JAX, SQL, C++ | the entry's `notations` |
+| Bindings | how a noun becomes a type in each notation: a scene as a JAX array or an xarray DataArray, a catalogue as a SQL table, a field as a C++ `mdspan` | a glossary per notation (proposed; see Open questions) |
+| Each notation's own syntax and idioms | einx rather than `.T`, a solve rather than an inverse, macros in MyST | the style guides (`style-python`, `style-math`, `style-code-sketch`), not entries |
+| Real programs | texts written in a notation | the stack: literature in that notation, linked from the entries |
+
+Translation is not one to one.
+Some concepts have no natural form in some notations (a matched filter in SQL), and some features of a notation have no word in the language (C++ templates, Python decorators).
+The language needs a notation's feature only when it changes meaning or cost (precision, memory layout, laziness, parallelism), and those sit with the system constraints.
+In this design *language* means the knowledge base's own language only; Python, C++, TeX and the rest are *notations* everywhere.
+
+## Rules against bloat
+
+These rules keep the vocabulary small enough to stay coherent.
+
+1. **Closed lists at the top.** The eleven verbs, the question kinds, the noun kinds and the criteria don't grow without review. Everything new is a narrower version of an existing word. One addition has been made, and is marked proposed: `quantity`, a noun with no dimensions, because a flux is none of the other eight kinds.
+2. **Second use.** A word enters the vocabulary only when two sentences need it. Until then it lives inside its sentence. A seed from a course is the one exception, and it is marked as such until a clause binds it (see [Seeds from the courses](#design-knowledge-base-seeds)).
+3. **One word, many aliases.** regrid, resample and remap are one verb with aliases. An alias never gets its own entry.
+4. **A named method is an alias for a phrase.** It gets an entry that lists its steps and what it hides; it is never a basic word.
+5. **A step is an entry.** A method may not name a step that the knowledge base cannot describe.
+6. **A method's verb is that of the step that produces its answer.** Integrated mass enhancement ends in a mass balance, so it is an inversion.
+7. **Scale is an adverb.** The same word at rest or distributed is one entry with a scale adverb.
+8. **Properties must bite.** A property is real only if it changes which strategies are allowed.
+9. **Domain nouns are compounds.** A plume or a heatwave is a general noun plus properties until proven otherwise.
+10. **Pages are generated.** No page restates a word; it links to it.
+11. **No entry without an attestation** (proposed). A lexicographer adds a word because it turns up in use, and every entry cites where: a strategy should cite a sentence that selects it or a chapter that teaches it. The 11 strategies no sentence uses today are not wrong but unattested; they would stay on a list of candidates rather than count as coverage. A chapter shows a word is worth knowing; a sentence shows it is needed.
+
+## Pages from entries
+
+Views are the pages a use renders.
+Nothing is authored as a page; every page is a query, so changing a word changes every page that uses it.
+
+| View | Rendered for | Query | Status |
+| --- | --- | --- | --- |
+| Strategy page | document, learn | one strategy: its fields, its steps, what selection decides for it in each sentence, its code links, where the bench exercised it and what it found | built: `python -m geokb render` |
+| Course page | learn | all words in one category, ordered by the principles they require, with sentences as exercises | not built |
+| Campaign page | learn, decipher | a set of sentences about one application, parsed and selected | not built |
+| Decision record | decipher | one sentence selected under a client's constraints, with every rejection and its reason | the `select` command prints it; no page |
+| Gap report | improve | clauses with no allowed strategy, recurring residue, links not found | not built |
+| Library docs, agent skills | document | the words one repo implements, with their rung | not built |
+
+The strategy pages are in `pages/strategies/`, and a test fails when they are older than the entries.
+A page is also a check on its entry: an entry with no contract, or a step with no entry, shows on the page as a hole.
+
+The GeoStack courses and the three campaigns are still the larger test: if the knowledge base is right, they come out as queries instead of being hand-kept.
+That claim is the least supported one here, because entries hold little prose.

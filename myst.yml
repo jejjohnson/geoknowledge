@@ -154,9 +154,17 @@ project:
     - title: Design
       children:
       - file: docs/design/knowledge_base.md
+      - file: docs/design/knowledge_base_grammar.md
+      - file: docs/design/knowledge_base_entries.md
+      - file: docs/design/knowledge_base_selection.md
+      - file: docs/design/knowledge_base_evidence.md
+      - file: docs/design/knowledge_base_intake.md
+    - title: Proposals
+      children:
       - file: docs/design/knowledge_base_planning.md
       - file: docs/design/knowledge_base_intake_models.md
       - file: docs/design/knowledge_base_views.md
+    - file: docs/design/knowledge_base_roadmap.md
     - title: Papers read
       children:
       - file: docs/design/knowledge_base_paper_dl_oceanography.md

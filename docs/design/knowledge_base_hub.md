@@ -35,46 +35,42 @@ flowchart TD
 
 ## Four books
 
-The knowledge base is a language, kept in four books.
-
-| Book | Holds | Grows when |
-| --- | --- | --- |
-| Grammar | how concepts combine: verbs, nouns, properties, clauses, connectives and questions | a review changes it; it stays small |
-| Dictionary | one entry per word and method: what the name hides, its notations, its links to the stack | a sentence or a course needs a word; an entry is attested once one uses it |
-| Literature | what has been said: the sentences with their parses, the applications and the chapters that teach blocks | a new sentence is written; it drives the other two |
-| Encyclopedia | claims about methods in the world (time, memory, accuracy, how they behaved on the bench), each with its source | a source says something new |
-
-The bench is not a fifth book.
-It is an experiment in the geobench repository, and its results enter the encyclopedia as claims labelled with their scenario.
+The knowledge base is a language, kept in four books: a **grammar** (how concepts combine), a **dictionary** (one entry per word and method), a **literature** (the sentences said with it) and an **encyclopedia** (claims about methods in the world, each with its source).
+The bench is not a fifth book: it is an experiment in the geobench repository, and its results enter the encyclopedia as claims labelled with their scenario.
+[The design](#kb-four-books) says what each book holds and who changes it.
 
 ## What to read
 
-| Page | Holds | Read it when | State |
-| --- | --- | --- | --- |
-| [The Lexicon](#design-knowledge-base-lexicon) | the knowledge base read as four books, with a progress board each; [open it](./pages/lexicon.html) | you want to browse the entries, or see how far each book has come | built; written from the entries at every docs build |
-| [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
-| [A hundred and thirty-two sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
-| [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
-| [Which model for each step of intake](#design-knowledge-base-intake-models) | which intake steps a cheap model can do and which need a strong one, and a harness that measures it on the intake cases | you run intake with agents and pay for them | a draft; nothing is built |
-| [Browsing views over the four books](#design-knowledge-base-views) | seven views computed from the entries (Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus), and the eleven foundation changes they need | you want to browse the knowledge base by likeness, use or decision | a draft; nothing is built |
-| [Parsing the deep-learning best practices for oceanography](#design-knowledge-base-paper-dl-oceanography) | what a review paper becomes as entries, and ten ideas the framework cannot yet say (G1 to G10) | you bring a review paper, or want the gaps in the framework | entries entered in the following pull requests; the gaps are open |
-| [Parsing a body of work](#design-knowledge-base-body-of-work) | one author's papers and thesis, what parses, and four new gaps (N1, N3, N4, N5) | you bring many papers at once | entries entered in the following pull requests; the gaps are open |
+Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worked](knowledge_base_sentences.md) if you have ten minutes; read [the design](#design-knowledge-base) first if you have an hour.
 
-Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
+**Built, and kept current.**
+
+- [The Lexicon](#design-knowledge-base-lexicon): the entries read as four books, each with a progress board; [open it](./pages/lexicon.html).
+- [The design](#design-knowledge-base): why a grammar, the four books, the four uses and how the design improves with use.
+- [The grammar](#design-knowledge-base-grammar): parts of speech, layers, rungs and connectives, grain.
+- [Entries](#design-knowledge-base-entries): the entry format, notations, links to code and the rules against bloat.
+- [Selection](#design-knowledge-base-selection): constraints, verdicts per clause, plans for the chain.
+- [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts.
+- [Intake](#design-intake): from a request in loose words to a sentence.
+- [The sentences, worked](knowledge_base_sentences.md): each sentence's parse, verdicts, reuse and code.
+
+**Proposals, nothing built yet.**
+
+- [From a plan to a run](#design-knowledge-base-planning): pushing a selection down, fusing clauses into passes, reductions as folds.
+- [Which model for intake](#design-knowledge-base-intake-models): which intake steps a cheap model can do, and a harness to measure it.
+- [Browsing views](#design-knowledge-base-views): Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus.
+
+**Papers read.**
+
+- [Deep learning for oceanography](#design-knowledge-base-paper-dl-oceanography): what a review paper becomes as entries, and ten ideas the knowledge base cannot yet say.
+- [A body of work](#design-knowledge-base-body-of-work): one author's papers and thesis, and four new gaps.
+
+**What comes next.** The [roadmap](#design-knowledge-base-roadmap): what exists, the gaps, the next steps, the open questions and every decision by date.
 
 ## The literature
 
-A hundred and thirty-two sentences, in six applications:
-
-| Application | Sentences |
-| --- | --- |
-| methane | estimate a flux; detect a plume; map a column; rank facilities by methane they did not report; find when an emission rate changed; estimate a detection probability; estimate annual emissions from overpasses; group detections into sources for a watchlist; invert a basin's emissions; attach winds to detections; find facilities near soundings; list facilities upstream of a leak; group facilities into pipeline networks; plan tomorrow's tasking; count the sources seen; carry the wind's error to a flux; find maintenance at a detection; deduplicate delivered detections; average a decade of soundings; whiten the matched filter's target; estimate a background covariance from few pixels; integrate a profile to a column; blur a simulated scene; convolve a spectrum with a line shape; take a conservative plume tendency; advance a plume by splitting; coarsen a plume to a model grid; add up unit plumes; recover source rates from pixels; footprints for a week at a tower; footprints for a year at four towers; find the patterns of simulated plumes; fit a background model by minibatches; decide which detections to notify; how ill posed the unit plumes are; how ill conditioned the background is; soundings in UTM; plume pixels on the map; the parallax of an oblique scene; the Sun at each sounding |
-| ocean | map sea level; find the dominant tides; estimate a sea level trend; derive geostrophic currents; track eddies; fill cloud gaps; forecast sea level; give heights above the geoid; give the streamfunction from the vorticity; find modes of sea surface temperature that oscillate at one frequency; integrate an Argo profile; step the quasi-geostrophic model; mix a column; advect temperature with long steps; take a derivative spectrally; interpolate an Argo profile; give a variogram; track virtual drifters; verify the model's order; run a mapping twin; update today's map; rank parameter sensitivity; validate a learned map on unseen regions; score an ensemble forecast; forecast an ensemble with a neural operator; tune an analysis by its hypergradient; intervals around a learned map; close a heat budget; the Gulf Stream's dimensionless numbers; is a twin's error only noise; Argo floats near crossovers; the mean of a 40-year archive; smooth an SST map; an ensemble's covariance over levels; send gliders to eddies; benchmarks in ITRF; a GNSS antenna's motion; times on TAI; drifters from their eddies; model heights at the tracks; contours of the Gulf Stream; the gauge hour of each pass; follow a buoy as days arrive; say how much a mooring's variables share; learn a backscattering profile from the surface |
-| extremes | find heatwaves; estimate a return period; attribute a heatwave to warming; smooth a buoy's temperature; give a rolling maximum temperature; fit many stations together; decide heat warnings; red-noise records at a buoy; the probability of a record summer; a typical summer maximum despite glitches; the chance of a heatwave by soil moisture; the uncertainty of return levels; the drought at each heatwave's onset; the patterns of European summers; the 99th percentile of daily maxima; climate regions; align 2022 with 2003; a histogram of summer maxima; test the red-noise generator |
-| floods | map a flood from two radar scenes; follow flooded areas across acquisitions; mask a flood with a threshold; number a basin's river systems; list the reaches below a dam; flag when a river began to rise; despeckle a basin mosaic; clean a basin's flood mask; distance to flood water; a hillshade under the flood map; keep a speckled flood mask |
-| geoapps | compare two detectors; measure labeller agreement; choose scenes to label; list the steps to rerun after an input changes; put a 20 m band on the 10 m grid; scenes far from labelled sites; the next zoom level of a mosaic; colour a column for the viewer; serve the most urgent scene; an audit sample; reuse pipeline results; a mask as runs |
-| catalogue | find the scenes over a site; find which offered scenes are new; keep the latest granule of each scene; count the scenes across missions; order an archive along a curve |
-
+A hundred and forty-three sentences, in six applications: 55 for the ocean, 40 for methane, 20 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue.
+The Lexicon's literature tab lists every one, and [the sentences page](knowledge_base_sentences.md) works them through.
 An application may not build on another: what two of them share has to be an entry of the general layer.
 
 ## Where it comes from and where it goes
@@ -91,14 +87,11 @@ flowchart TD
   B -.->|evidence with its realism,<br/>after a researcher's review| K
 ```
 
-| Piece | What crosses to or from the knowledge base | Never holds |
-| --- | --- | --- |
-| [The courses](#course-hub) | each course names the fundamental methods of its subject, which enter as seeds until a sentence uses them (see [Seeds from the courses](#design-knowledge-base-seeds)); a chapter includes a generated block of the method it teaches, as the three built chapters of [Operators](#course-operators) do | its own copy of a definition |
-| The stack | every method has a link to code that was read, or a recorded search that found nothing; a gap found in the code becomes an issue in its library | which method to choose |
-| The bench | geobench runs the selected chains against a truth it built; each result comes back as a claim in the encyclopedia, labelled with its scenario and realism; by the rules it never overrules a claim on its own, so selection shows it beside a plan as a caveat | definitions of methods, or numbers stripped of their realism |
-| The knowledge base itself | | simulations, scores, its own measurements |
+- **The courses** take a generated block of the method a chapter teaches, as the three built chapters of [Operators](#course-operators) do; a course names the fundamental methods of its subject, which enter as seeds until a sentence uses them ([seeds](#design-knowledge-base-seeds)). A course never holds its own copy of a definition.
+- **The stack** is linked from every method: code that was read, or a recorded search that found nothing. A gap found in the code becomes an issue in its library. The stack never says which method to choose.
+- **The bench** in geobench runs the selected chains against a truth it built, and each result comes back as a claim labelled with its scenario and realism. It never overrules a declared claim on its own, so selection shows it beside a plan as a caveat.
 
-The rules, and where the knowledge base still crosses them, are in [the design](#design-knowledge-base), under "The knowledge base and the bench".
+The rules, and where the knowledge base still crosses them, are on the [Evidence](#design-knowledge-base-evidence) page.
 
 ## Look at it yourself
 
@@ -115,4 +108,4 @@ python -m geokb render     # one Markdown page per method
 `lexicon` writes [the Lexicon](#design-knowledge-base-lexicon), one page for a phone or a laptop: a progress board, then a tab for each book.
 The docs build writes it from the entries at every push to `main`, so [the copy on this site](./pages/lexicon.html) is always current.
 
-The counts, the tests and what each command checks are in the last sections of [the design](#design-knowledge-base), under "What exists".
+The counts, the tests and what each command checks are on the [roadmap](#design-knowledge-base-roadmap), under "What exists".

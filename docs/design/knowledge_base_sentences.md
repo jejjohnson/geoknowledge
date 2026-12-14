@@ -17,7 +17,7 @@ python -m geokb select     # verdicts and plans for each sentence
 ```
 
 What a bench measured for each sentence, variant by variant, is kept with the bench in the [geobench](https://github.com/jejjohnson/geobench) repository (`main` branch, `docs/kb/results.md`).
-How the design came to its present form is in the repository's history and in the design doc's decision log, not here.
+How the design came to its present form is in the repository's history and in the [roadmap's decisions](#design-knowledge-base-roadmap), not here.
 
 | Sentence | Clauses | What it exercises |
 | --- | --- | --- |
@@ -1475,4 +1475,4 @@ Two steps of the iterative retrieval, `forward_jacobian` and `gauss_newton_updat
 
 **How far the numbers can be trusted.**
 Every time and memory cost is a count of operations turned into seconds with one hand-picked rate per machine.
-The bench has measured the accuracy of four chains, each on one scenario at the referee rung, the first of the three rungs of realism in [the design](knowledge_base.md) (a steady Gaussian plume seen through a linear spectrometer with white noise, the world the matched filter assumes); those numbers are claims in the encyclopedia, not costs the entries declare.
+The bench has measured the accuracy of four chains, each on one scenario at the referee rung, the first of the three rungs of realism in [Evidence](#design-knowledge-base-evidence) (a steady Gaussian plume seen through a linear spectrometer with white noise, the world the matched filter assumes); those numbers are claims in the encyclopedia, not costs the entries declare.
