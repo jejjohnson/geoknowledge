@@ -26,3 +26,8 @@ def feasible_plans(
 def first_feasible(knowledge_base: KnowledgeBase, sentence: Entry) -> tuple[str, ...]:
     """The strategies of the fastest plan within the budgets."""
     return feasible_plans(knowledge_base, sentence)[0]
+
+
+def asked(outcome, blocking=True):
+    """The (kind, subject) of each question an outcome asks, blocking or not."""
+    return [(q.kind, q.subject) for q in outcome.questions if q.blocking == blocking]

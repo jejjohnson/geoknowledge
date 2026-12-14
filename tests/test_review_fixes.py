@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from geokb._src import check, entries, evidence, lookup, validate
+from tests.helpers import asked
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -25,10 +26,6 @@ def candidate_of(knowledge_base, sentence_id):
     return copy.deepcopy(kept)
 
 
-def blocking(outcome):
-    return [(q.kind, q.subject) for q in outcome.questions if q.blocking]
-
-
 # --- check on an incomplete candidate (geoknowledge #21) ---
 
 
@@ -36,31 +33,30 @@ def test_a_candidate_without_ids_is_checked(knowledge_base):
     candidate = candidate_of(knowledge_base, "estimate_methane_flux")
     candidate.pop("id")
     candidate["parses"][0].pop("id")
-    assert blocking(check.check(knowledge_base, candidate)) == []
+    assert asked(check.check(knowledge_base, candidate)) == []
 
 
 def test_a_missing_requirement_is_asked_not_raised(knowledge_base):
     candidate = candidate_of(knowledge_base, "estimate_methane_flux")
     candidate["question"].pop("requirement")
-    kinds = [kind for kind, _ in blocking(check.check(knowledge_base, candidate))]
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
     assert "missing" in kinds
 
 
 def test_an_empty_parse_is_asked_not_raised(knowledge_base):
     candidate = candidate_of(knowledge_base, "estimate_methane_flux")
     candidate["parses"][0]["clauses"] = []
-    kinds = [kind for kind, _ in blocking(check.check(knowledge_base, candidate))]
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
     assert "missing" in kinds
 
 
 def test_a_cost_symbol_without_a_size_is_asked_once(knowledge_base):
     candidate = candidate_of(knowledge_base, "estimate_methane_flux")
     candidate.pop("sizes")
-    asked = [
-        s for k, s in blocking(check.check(knowledge_base, candidate)) if k == "size"
-    ]
-    assert asked
-    assert len(asked) == len(set(asked))
+    outcome = check.check(knowledge_base, candidate)
+    sizes = [subject for kind, subject in asked(outcome) if kind == "size"]
+    assert sizes
+    assert len(sizes) == len(set(sizes))
 
 
 # --- a budget question waits on a fact only while the fact could help (#24) ---
@@ -73,7 +69,7 @@ def test_the_budget_waits_while_a_pending_fact_could_bring_a_method_within_it(
     # Gaussian one waits on whether the variables are jointly Gaussian.
     candidate = candidate_of(knowledge_base, "shared_information_at_a_mooring")
     candidate["budgets"] = {"time_seconds": 0.01}
-    kinds = [kind for kind, _ in blocking(check.check(knowledge_base, candidate))]
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
     assert kinds == ["property"]
 
 
@@ -83,7 +79,7 @@ def test_the_budget_is_asked_when_no_answer_to_the_fact_could_meet_it(
     # 1 ms: even the Gaussian estimate (3.5 ms) is over it, whatever the answer.
     candidate = candidate_of(knowledge_base, "shared_information_at_a_mooring")
     candidate["budgets"] = {"time_seconds": 0.001}
-    kinds = [kind for kind, _ in blocking(check.check(knowledge_base, candidate))]
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
     assert sorted(kinds) == ["budget", "property"]
 
 

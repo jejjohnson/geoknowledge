@@ -77,7 +77,8 @@ Searched: geotoolz (d66f306) and geophysix (fd978d0), for "mixed_layer", "isothe
 
 ```numpy
 reference = np.interp(10.0, depth, temperature)
-mixed_layer_depth = depth[(depth > 10) & (reference - temperature >= 0.2)].min()
+deeper = depth[(depth > 10) & (reference - temperature >= 0.2)]
+mixed_layer_depth = deeper.min() if deeper.size else depth.max()
 ```
 
 ## Sources

@@ -79,8 +79,9 @@ Settings: `reference_depth` = `10.0`, `threshold` = `0.03`.
 reference = np.interp(10.0, depth, density)
 levels = np.concatenate([[10.0], depth[depth > 10]])
 values = np.concatenate([[reference], density[depth > 10]])
-k = np.argmax(values >= reference + 0.03)
-mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1])
+crossed = values >= reference + 0.03
+k = np.argmax(crossed)
+mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1]) if crossed.any() else levels[-1]
 ```
 
 ## Principles it rests on

@@ -155,7 +155,8 @@ plotly = ">=5"
 [tool.pixi.environments]
 default = { features = ["dev"], solve-group = "default" }
 docs = { features = ["docs"], solve-group = "default" }
-figures = { features = ["figures"], solve-group = "default" }
+# its own solve, so that Playwright moves no package of the default environment
+figures = { features = ["figures"], solve-group = "figures" }
 jupyterlab = { features = ["dev", "jupyterlab"], solve-group = "default" }
 marimo = { features = ["dev", "marimo"], solve-group = "default" }
 
