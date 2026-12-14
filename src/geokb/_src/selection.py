@@ -223,7 +223,8 @@ def _beyond_words(
     edge = (
         f"up to {_number(highest)}" if asked > highest else f"down to {_number(lowest)}"
     )
-    return f"{symbol} = {_number(asked)} (timed {edge}, {_number(factor, 2)}×)"
+    times = "an empty input" if math.isinf(factor) else f"{_number(factor, 2)}×"
+    return f"{symbol} = {_number(asked)} (timed {edge}, {times})"
 
 
 def _number(value: float, digits: int = 3) -> str:

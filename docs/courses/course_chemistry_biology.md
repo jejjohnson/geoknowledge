@@ -97,12 +97,12 @@ Uses the shared spine defined in Physics for Earth scientists. Chemistry and bio
 
 | Tool | In chemistry | In biology | Maths for Earth Scientists | Maths box |
 |---|---|---|---|---|
-| **Nullspaces** $\mat{S}\vect{v} = 0$ | Conserved quantities of a reaction network | Steady-state metabolism (flux balance) | M11 Systems and vibrations | Linear programming (ch. 10) |
+| **Nullspaces** $\gvect{\ell}^\top \mat{S} = 0$ and $\mat{S}\vect{v} = 0$ | Conserved quantities of a reaction network ($\gvect{\ell}^\top \mat{S} = 0$) | Steady-state metabolism, flux balance ($\mat{S}\vect{v} = 0$) | M11 Systems and vibrations | Linear programming (ch. 10) |
 | **Dynamical systems and bifurcations** | Autocatalysis, oscillating reactions, runaway | Blooms, crashes, tipping points | M13 Dynamic processes | Bifurcations (ch. 20) |
 | **Stochastic processes** | Rare barrier crossings | Small populations, extinction | M15 Randomness, hazard and space | Master equation and Gillespie (ch. 23) |
 | **Graphs and networks** | Reaction mechanisms | Food webs, metabolic networks | M12 Networks, grids and meshes | — |
 
-Here $\mat{S}$ is the stoichiometry matrix (species × reactions) and $\vect{v}$ the vector of reaction rates. Information theory and evolutionary game theory appear only in elective ch. 19, as maths boxes.
+Here $\mat{S}$ is the stoichiometry matrix (species × reactions), $\vect{v}$ the vector of reaction rates and $\gvect{\ell}$ a vector of weights on the species: a combination $\gvect{\ell}^\top \vect{c}$ of the concentrations is conserved whatever the rates when $\gvect{\ell}^\top \mat{S} = 0$, while $\mat{S}\vect{v} = 0$ says the rates hold the network in a steady state. Information theory and evolutionary game theory appear only in elective ch. 19, as maths boxes.
 
 (course-chemistry-biology-contents)=
 ## Contents
@@ -205,7 +205,7 @@ QSSA, chemical families, stiffness.
 
 **Core** · Coupled · L2 · route both · stages Budget · traditionally systems chemistry
 
-Stoichiometry matrices, conserved quantities, $\mat{S}\vect{v} = 0$.
+Stoichiometry matrices; conserved quantities, $\gvect{\ell}^\top \mat{S} = 0$, and steady states, $\mat{S}\vect{v} = 0$.
 
 (course-chemistry-biology-ch11)=
 ### 11 · The reaction term

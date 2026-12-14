@@ -6,7 +6,7 @@ version: 0.1
 
 # Knowledge base: parsing "Best practices in deep learning for oceanography"
 
-J. Emmanuel Johnson · 13 Dec 2026 · the review of [Alvera-Azcárate et al. (2026)](https://doi.org/10.5194/egusphere-2026-7469) read against geoknowledge at a972803; what parses is entered in the pull requests that follow this page
+J. Emmanuel Johnson · 13 Dec 2026 · the review of @alveraazcarate2026bestpractices read against geoknowledge at a972803; what parses is entered in the pull requests that follow this page
 
 
 ## Verdict
@@ -251,9 +251,9 @@ Six choices change the size or the shape of the work; each has a recommendation,
 
 ## Sources
 
-- Alvera-Azcárate et al., [Best practices in deep learning for oceanography](https://doi.org/10.5194/egusphere-2026-7469), EGUsphere preprint, discussion started 2 Dec 2026 (a CLIVAR GSOP initiative); the PDF as uploaded, all 63 pages read.
-- [Hobday et al. (2016)](https://doi.org/10.1016/j.pocean.2015.12.014), the marine heatwave definition the paper cites; [Chelton et al. (2011)](https://doi.org/10.1016/j.pocean.2011.01.002), eddies by closed SSH contours.
-- [El Aouni et al. (2025), OceanBench](https://doi.org/10.52202/085713-0303), the three evaluation tracks.
+- @alveraazcarate2026bestpractices, EGUsphere preprint, discussion started 2 Dec 2026 (a CLIVAR GSOP initiative); the PDF as uploaded, all 63 pages read.
+- @hobday2016, the marine heatwave definition the paper cites; @chelton2011, eddies by closed SSH contours.
+- @elaouni2025oceanbench, the three evaluation tracks.
 - geoknowledge at commit a972803: the entries under `kb/`, and `docs/design/knowledge_base.md` (rules against bloat, Gaps, Open questions).
 - geostack: the `data-levels`, `modeling-cycle` and `six-step-cycle` skills in `plugins/geostack/skills/`.
 - geobench: `docs/design/structure.md` and `configs/scenarios/`.

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import re
 
 from geokb._src import lookup, selection, validate
 from geokb._src.entries import Entry, KnowledgeBase, by_part, flatten
@@ -24,6 +25,8 @@ REQUIRED = ("text", "question", "given", "budgets", "platform", "parses")
 TIME_BUDGET = "time_seconds"
 # How many entries a question offers in place of an unknown one.
 SUGGESTIONS = 3
+# The validator's line for a cost symbol no size is given for.
+SIZE_NEEDED = re.compile(r"cost needs (\w+), which has no size")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -37,8 +40,8 @@ class Question:
             ``validate.ParseFinding``), ``property`` (a method needs a fact about
             the data nobody declared), ``no_method`` (no method gives what a clause
             asks), ``budget`` (no plan meets the budgets), ``residue`` (part of the
-            request the parse set aside) or ``other`` (any other rule of the
-            validator).
+            request the parse set aside), ``size`` (a size a method's cost needs
+            and nobody gave) or ``other`` (any other rule of the validator).
         subject: What it is about: a field, an entry, a clause, a property.
         text: The question, in words the person can answer.
         blocking: Whether the candidate gets no plan until it is answered. A
@@ -102,6 +105,20 @@ def _missing(candidate: Entry) -> list[Question]:
         questions.append(
             Question("missing", TIME_BUDGET, "How long may it take, in seconds?")
         )
+    # The fields inside: an answer of a kind and a requirement, and steps in every
+    # parse, without which the later checks have nothing to walk.
+    question = candidate.get("question")
+    if isinstance(question, dict):
+        if not question.get("kind"):
+            text = "What kind of answer: a number, a distribution, a set, a yes or no?"
+            questions.append(Question("missing", "question.kind", text))
+        if not question.get("requirement"):
+            text = "What must the answer be: a best estimate, an interval, a count?"
+            questions.append(Question("missing", "question.requirement", text))
+    for parse in candidate.get("parses") or []:
+        if not parse.get("clauses"):
+            text = f"Which steps would answer it in the reading `{parse['id']}`?"
+            questions.append(Question("missing", f"{parse['id']}.clauses", text))
     return questions
 
 
@@ -174,8 +191,13 @@ def _selection_questions(
     candidate: Entry,
     verdicts: dict[str, dict[str, list[selection.Verdict]]],
     plans: list[selection.Plan],
+    hoped: frozenset[str] = frozenset(),
 ) -> list[Question]:
-    """Questions from what selection could not decide or could not fit."""
+    """Questions from what selection could not decide or could not fit.
+
+    ``hoped`` holds the clauses some method would answer, within the budget, if the
+    facts it waits on were declared as it needs them.
+    """
     questions = []
     # A clause no method answers blocks only when no other reading has a plan.
     planned = any(plan.feasible for plan in plans)
@@ -196,6 +218,11 @@ def _selection_questions(
             if admitted:
                 continue
             too_slow = [v for v in clause_verdicts if v.verdict == "infeasible"]
+            # A method waiting on a fact may still answer within the budget: ask for
+            # the fact first. If no answer to it could bring a method within the
+            # budget, the budget is the question as well.
+            if undecided and (clause in hoped or not too_slow):
+                continue
             if too_slow:
                 fastest = min(too_slow, key=lambda v: v.time_seconds or 0.0)
                 text = (
@@ -204,9 +231,6 @@ def _selection_questions(
                     "can the budget move?"
                 )
                 questions.append(Question("budget", clause, text, blocking=stuck))
-                continue
-            # A method waiting on a fact may still answer: ask for the fact first.
-            if undecided:
                 continue
             asked = knowledge_base[clause]["question"]["requirement"]
             text = (
@@ -235,6 +259,41 @@ def _selection_questions(
         )
         questions.append(Question("residue", fact, text, blocking=False))
     return questions
+
+
+def _admitted_if_declared(
+    knowledge_base: KnowledgeBase,
+    candidate: Entry,
+    verdicts: dict[str, dict[str, list[selection.Verdict]]],
+) -> frozenset[str]:
+    """The clauses a method would answer if every fact a method waits on were
+    declared as that method needs it."""
+    declares = dict(candidate.get("declares", {}))
+    for clauses in verdicts.values():
+        for clause_verdicts in clauses.values():
+            for verdict in clause_verdicts:
+                key = verdict.undeclared
+                if verdict.verdict != "undetermined" or key is None:
+                    continue
+                for mood in knowledge_base[verdict.strategy].get("satisfies", []):
+                    required = mood.get("preconditions", {}).get(key)
+                    if required is None:
+                        continue
+                    # a minimum is met by the minimum itself
+                    if isinstance(required, dict) and "min" in required:
+                        required = required["min"]
+                    declares.setdefault(key, required)
+                    break
+    if declares == candidate.get("declares", {}):
+        return frozenset()
+    hypothesis = {**candidate, "declares": declares}
+    hoped_verdicts, _ = selection.select_sentence(knowledge_base, hypothesis)
+    return frozenset(
+        clause
+        for clauses in hoped_verdicts.values()
+        for clause, clause_verdicts in clauses.items()
+        if any(v.verdict == "admitted" for v in clause_verdicts)
+    )
 
 
 def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
@@ -271,12 +330,20 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
         >>> outcome.passes
         False
     """
-    candidate = {"layer": "domain", "part": "sentence", "sizes": {}, **candidate}
+    candidate = {
+        "id": "candidate",
+        "layer": "domain",
+        "part": "sentence",
+        "sizes": {},
+        **candidate,
+    }
     # The near misses are readings stored beside the sentence, checked by the
     # validator and the tests; they are nothing to ask the person about.
     candidate.pop("near_misses", None)
+    # An id is a label, not something to ask the person: a parse without one gets one.
     candidate["parses"] = [
-        {"status": "accepted", **parse} for parse in candidate.get("parses") or []
+        {"id": f"reading_{number}", "status": "accepted", **parse}
+        for number, parse in enumerate(candidate.get("parses") or [], start=1)
     ]
     # --- fields ---
     questions = _missing(candidate)
@@ -306,13 +373,24 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
     }
     with_candidate = {**knowledge_base, candidate["id"]: candidate}
     for problem in validate.sentence_problems(with_candidate, candidate):
-        if problem not in seen:
-            questions.append(Question("other", candidate["id"], problem))
+        if problem in seen:
+            continue
+        # A cost that needs a size nobody gave is a size to ask for.
+        unsized = SIZE_NEEDED.search(problem)
+        if unsized:
+            symbol = unsized.group(1)
+            text = f"How large is `{symbol}`? A method's cost needs it ({problem})."
+            asked = {(q.kind, q.subject) for q in questions}
+            if ("size", symbol) not in asked:
+                questions.append(Question("size", symbol, text))
+            continue
+        questions.append(Question("other", candidate["id"], problem))
     if questions:
         return Outcome(tuple(questions), ())
     # --- selection ---
     verdicts, plans = selection.select_sentence(knowledge_base, candidate)
-    questions = _selection_questions(knowledge_base, candidate, verdicts, plans)
+    hoped = _admitted_if_declared(knowledge_base, candidate, verdicts)
+    questions = _selection_questions(knowledge_base, candidate, verdicts, plans, hoped)
     questions.sort(key=lambda question: not question.blocking)
     return Outcome(tuple(questions), tuple(plans))
 

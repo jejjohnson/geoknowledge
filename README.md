@@ -39,7 +39,7 @@ The site is at [jejjohnson.github.io/geoknowledge](https://jejjohnson.github.io/
 | Part | What it is | Start at |
 | --- | --- | --- |
 | Lenses | Five ways of looking at a geoscience problem (data levels, numerical methods, mathematical modelling, scientific ML, data engineering), each with background pages | [five lenses](docs/lenses/five_lenses.md) |
-| Courses | Thirteen courses, from the maths foundations to databases, orchestration and geo apps. Every chapter has a card; 33 chapters are built as full pages whose code runs | [course hub](docs/courses/course_hub.md) |
+| Courses | Sixteen courses, from the maths and physics foundations to databases, orchestration and geo apps (three of them still outlines). Every chapter of the first thirteen has a card; 33 chapters are built as full pages whose code runs | [course hub](docs/courses/course_hub.md) |
 | Applications | Methane, the ocean surface and land extremes, with their campaigns. They give the courses and the knowledge base their running examples | [application stack](docs/applications/application_stack.md) |
 | Knowledge base | YAML entries in `kb/` and the `geokb` tool that checks them, selects methods and writes the strategy pages | [knowledge base](docs/design/knowledge_base_hub.md) |
 
@@ -64,9 +64,9 @@ The parse is checked as well as the methods.
 The first parse we wrote skipped the unit conversion, and the knowledge base rejects it, because the retrieval gives ppm m while the mask expects kg m⁻².
 
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
-Where [GeoBench](https://github.com/jejjohnson/geobench) has run that code, selection prints the result beside the plan; here the chosen chain came within −18 % to −6 % of the true rate over eight seeds of a synthetic Permian point source.
+Where [GeoBench](https://github.com/jejjohnson/geobench) has run the plan, selection prints the result beside it: over eight seeds of a synthetic Permian point source, the chain as the knowledge base states it (NumPy) came within −18 % to −6 % of the true rate, and the same chain through radtrax and plumax within −22 % to −9 % (geobench `74b102b`, [`evidence/geobench/`](evidence/geobench/) and its `geostack/` copy).
 
-There are 132 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,376 entries in all, and one generated page per strategy (215 of them) under [`pages/strategies/`](pages/strategies/).
+There are 143 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,515 entries in all, and one generated page per strategy (245 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), and every sentence is worked through in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md).
 
 ## Layout

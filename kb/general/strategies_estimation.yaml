@@ -716,7 +716,7 @@
     which set the bias. That the shared information is read as a sum of one-dimensional
     quantities, so it needs enough samples for each variable alone but not for the joint
     space. And a stopping rule, since a step that removes nothing measurable still costs.
-  math: "TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_k Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable"
+  math: "TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_{k≥1} Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable after each rotation (Gaussianizing the marginals leaves TC unchanged)"
   contract:
     inputs:
       samples: {dims: ["{sample}", "{feature}"], units: "1"}
@@ -741,8 +741,8 @@
     tex:
       - 'T(\vect{x}) = \sum_{d} H(x_{d}) - H(\vect{x})'
       - '\vect{x}^{(k+1)} = \mat{R}^{(k)} \Psi^{(k)}(\vect{x}^{(k)})'
-      - 'T(\vect{x}) = \sum_{k} \sum_{d} J(x_{d}^{(k)})'
-    numpy: "tc = 0.0; z = x; for _ in range(K): tc += marginal_negentropy(z).sum(); z = norm.ppf(rankdata(z, axis=0) / (len(z) + 1)); z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]"
+      - 'T(\vect{x}) = \sum_{k \geq 1} \sum_{d} J(x_{d}^{(k)})'
+    numpy: "tc = 0.0; z = norm.ppf(rankdata(x, axis=0) / (len(x) + 1)); for _ in range(K): z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]; tc += marginal_negentropy(z).sum(); z = norm.ppf(rankdata(z, axis=0) / (len(z) + 1))"
   sources:
     - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks"
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"

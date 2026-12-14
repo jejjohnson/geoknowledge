@@ -263,7 +263,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`implicit_differentiation`](implicit_differentiation.md) | algorithm | Differentiate the minimiser of an inner cost with respect to its parameters from the condition that its gradient vanishes there, with one linear solve and no memory of the iterations. |
 | [`map_projection`](map_projection.md) | algorithm | Turn longitude and latitude on the ellipsoid into flat coordinates in metres. |
 | [`marching_squares_contours`](marching_squares_contours.md) | algorithm | Draw the lines along which a gridded field equals a given value, by finding where each cell edge crosses it. |
-| [`modal_analysis`](modal_analysis.md) | algorithm | The natural frequencies and mode shapes of a structure: the generalized eigenvalues and eigenvectors of its stiffness against its mass. |
+| [`modal_analysis`](modal_analysis.md) | algorithm | The natural angular frequencies and mode shapes of a structure: the square roots of the generalized eigenvalues of its stiffness against its mass, and their eigenvectors. |
 | [`mse_skill_score`](mse_skill_score.md) | primitive | Score a set of forecasts by how much smaller their squared error is than that of a reference forecast on the same cases, and say whether it is smaller at all. |
 | [`nondimensionalise`](nondimensionalise.md) | primitive | Rewrite a problem in ratios that carry no units, so that fewer numbers describe it and their sizes say which terms matter. |
 | [`observation_operator`](observation_operator.md) | primitive | What the instruments would have measured if the state were the model's. |
