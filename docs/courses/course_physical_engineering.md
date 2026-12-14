@@ -1062,22 +1062,27 @@ Build a three-node network (detector, cold finger, radiator) and find the detect
 
 ::::{solution} course-physical-engineering-build-7
 :class: dropdown
-Three nodes with heat loads P_i, conductances G_ij between them and radiation from the radiator node to deep space at 3 K with area A and emissivity ε; solve G T = P with the radiator linearised.
+Three nodes with heat loads P_i and conductances G_ij between them; the radiator (area A, emissivity ε) rejects εσA(T⁴ − T_s⁴) to deep space at T_s = 3 K. That term is linearised about a guess T₀, with its intercept q₀ = εσA(T₀⁴ − T_s⁴) and slope h_r = 4εσA T₀³, and the solve is repeated with T₀ set to the new radiator temperature until it stops changing.
 
 ```python
 # Shapes: three nodes
 
-# radiator linearised: h_r = 4 ε σ T³ A   [W K⁻¹]
-h_rad = 4.0 * 0.9 * sigma_sb * t_guess**3 * area
-# → ()
+# radiator rejection εσA(T⁴ − T_s⁴) ≈ q₀ + h_r (T − T₀)   [W]
+def solve(t0):
+    # slope h_r = 4 ε σ A T₀³   [W K⁻¹]
+    h_rad = 4.0 * 0.9 * sigma_sb * area * t0**3
+    # intercept q₀ = ε σ A (T₀⁴ − T_s⁴)   [W]
+    q0 = 0.9 * sigma_sb * area * (t0**4 - 3.0**4)
+    # conductances, with h_r on the radiator node   [W K⁻¹]
+    g_matrix = jnp.array([[g12, -g12, 0.0], [-g12, g12 + g23, -g23], [0.0, -g23, g23 + h_rad]])
+    # G T = P, with −q₀ + h_r T₀ moved to the radiator's load   [W]
+    loads = jnp.array([p_det, p_finger, p_rad - q0 + h_rad * t0])
+    return jnp.linalg.solve(g_matrix, loads)
 
-# conductance matrix with the radiator's link to space   [W K⁻¹]
-g_matrix = jnp.array([[g12, -g12, 0.0], [-g12, g12 + g23, -g23], [0.0, -g23, g23 + h_rad]])
-# → (3, 3)
-
-# G T = P (+ h_r T_space at the radiator)   [K]
-loads = jnp.array([p_det, p_finger, p_rad + h_rad * 3.0])
-temps = jnp.linalg.solve(g_matrix, loads)
+# iterate the guess to consistency   [K]
+temps = jnp.full(3, 150.0)
+for _ in range(8):
+    temps = solve(temps[2])
 # → (3,)
 ```
 ::::
@@ -1140,7 +1145,7 @@ Across scales
 :::
 
 :::{caution} Pitfall
-Sizing radiators with beginning-of-life coating properties.
+Sizing radiators with beginning-of-life coating properties, or giving a cold radiator a view of the Sun or the Earth: at 150 K it emits only about 24 W m⁻², so a few percent of sunlight or Earth view leaves nothing to reject.
 :::
 
 ::::{exercise} Build
@@ -1151,22 +1156,27 @@ Size the detector radiator for the hot case at end of life.
 
 ::::{solution} course-physical-engineering-build-8
 :class: dropdown
-Q_int is the internal heat routed to the radiator, S the solar constant falling on it at an angle with absorptance α_s, F_E the view factor to the Earth at T_E; solve for the area A at radiator temperature T_r.
+Q_int is the internal heat routed to the radiator. The radiator faces deep space: shaded from the Sun except at grazing incidence (cos θ = 0.02) and nearly edge-on to the Earth (view factor F_E = 0.05), because a radiator that sees much Sun or Earth absorbs more than it can emit at 150 K. α_s is its solar absorptance at beginning and end of life; the area at radiator temperature T_r is Q_int over the net rejection, and a case whose net rejection is not positive is infeasible at any area.
 
 ```python
 # Shapes: scalars; two coating states
 
 # absorbed per area: α_s S cos θ + ε F_E σ T_E⁴   [W m⁻²]
 alpha_s = jnp.array([0.10, 0.25])
-absorbed = alpha_s * 1361.0 * 0.2 + 0.85 * 0.3 * sigma_sb * 255.0**4
+absorbed = alpha_s * 1361.0 * 0.02 + 0.85 * 0.05 * sigma_sb * 255.0**4
 # → (2,)
 
 # emitted per area ε σ T_r⁴   [W m⁻²]
 emitted = 0.85 * sigma_sb * t_radiator**4
 # → ()
 
-# area A = Q_int / (emitted − absorbed)   [m²]
-area = q_internal / (emitted - absorbed)
+# net rejection per area; it must be positive for any area to work   [W m⁻²]
+net = emitted - absorbed
+feasible = net > 0.0
+# → (2,)
+
+# area A = Q_int / net where feasible   [m²]
+area = jnp.where(feasible, q_internal / net, jnp.inf)
 # → (2,)
 ```
 ::::
