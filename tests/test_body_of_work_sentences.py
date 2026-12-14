@@ -1,6 +1,6 @@
-"""The sentences read from the body of work (docs/design/knowledge_base_body_of_work.md):
-a retrieval with known input noise, a coordinate network, the resolution of a map and
-the information between two blocks of variables."""
+"""The sentences read from the body of work, as its design page lists them: a retrieval
+with known input noise, a coordinate network, the resolution of a map and the
+information between two blocks of variables."""
 
 from __future__ import annotations
 

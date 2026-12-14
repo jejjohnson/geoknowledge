@@ -40,7 +40,7 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         "eof_reconstruction": "wrong_answer",
         # The Argo profile's spline, smooth through every value, gives no error.
         "cubic_spline_interpolation": "wrong_answer",
-        # The neural field of the Gulf Stream sentence gives smooth derivatives, no error.
+        # The Gulf Stream's neural field gives smooth derivatives, and no error.
         "sine_activated_neural_field": "wrong_answer",
     }
 
