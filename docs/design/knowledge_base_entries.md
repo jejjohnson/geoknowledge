@@ -21,6 +21,11 @@ One format serves all parts; fields that don't apply are left out.
 Thirteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, clause, sentence, platform, scenario and implementation.
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
+:::{note} Decided 14 Dec 2026, not built yet
+A contract shared by several strategies becomes an entry of its own, a fourteenth part, `contract`, in the general layer, and a strategy then writes `contract: <id>`.
+A contract is named only when two or more strategies share it (38 groups covering 86 of the 245 strategies on 14 Dec 2026); every other contract stays inline in its strategy ([#40](https://github.com/jejjohnson/geoknowledge/issues/40)).
+:::
+
 A strategy, as stored (shortened):
 
 ```yaml
@@ -82,6 +87,15 @@ Three fields carry most of what running the sentences taught.
 - **`exercised_in` names the plan.** The bench runs a chain, so the pointer says which one, and holds no number.
 - **`hides`.** What a reader of the name alone would get wrong.
 
+:::{note} Decided 14 Dec 2026, not built yet
+Five accuracy claims that decide between methods were reviewed ([#14](https://github.com/jejjohnson/geoknowledge/issues/14)):
+
+- The two flux methods are **cited**, 0.12 each, the upper end of the relative error @varon2018 report (8–12 % and 5–12 %); the absolute floor and the wind's error go into what each hides.
+- The matched filter and iterative least squares are **`data_dependent`**: no source gives either as one relative error, so a plan with either has no known total error.
+- The perturbation Jacobian and the backward footprint are **derived**, 0 against the transport model whose Jacobian each computes; the footprint emulator is `data_dependent` until the bench measures it.
+- Conjugate gradients and the Cholesky solve are **derived** by one rule, the condition number κ times the relative residual or the unit roundoff (`kappa*0.000001`, `kappa*1.1e-16`); κ joins the sizes as a symbol a clause binds.
+:::
+
 The other parts use fewer fields.
 
 | Part | Its own fields |
@@ -113,9 +127,9 @@ differs: >-
 `read` means the code was checked by eye, `run` that the bench executes it, and `not_found` records a search that found nothing, with what was searched.
 The `differs` text is where the knowledge base and the code correct each other: it changed two numbers in the entries, and it produced two design issues in plumax.
 
-**A known weakness.**
-A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, platform).
-These should be two entries, since one problem is run many times.
+**Problem and run.**
+A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, platform), though one problem is run many times.
+The decided way out is the phrase, a sentence with no run fields ([Syntax](#kb-syntax), [#42](https://github.com/jejjohnson/geoknowledge/issues/42)).
 
 ## Languages
 
