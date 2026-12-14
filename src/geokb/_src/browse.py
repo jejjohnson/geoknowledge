@@ -25,6 +25,7 @@ from geokb._src.entries import (
     flatten,
 )
 from geokb._src.render import code_lines
+from geokb._src.rosetta import grid, row
 from geokb._src.thesaurus import thesaurus, unseparated
 from geokb._src.usage import usage_index
 from geokb._src.validate import bound_strategies, references
@@ -491,11 +492,12 @@ def browser_data(
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
         ``application``, the ids it points at and the ids that point at it; a
         strategy also with the sentences that attest it, its Usage Guide,
-        ``usage``, and its neighbours in the Thesaurus, ``neighbours``; a
+        ``usage``, its neighbours in the Thesaurus, ``neighbours``, and its
+        row of the Rosetta Stone, ``rosetta``; a
         noun, verb, property or clause also with its concordance lines,
         ``used_in``, and its collocations, ``found_with``), the ``grammar``,
-        the rival pairs nothing tells apart (``unseparated``), the ``claims``
-        and ``progress``.
+        the rival pairs nothing tells apart (``unseparated``), the Rosetta
+        Stone's grid (``rosetta``), the ``claims`` and ``progress``.
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -538,6 +540,7 @@ def browser_data(
             record["neighbours"] = [
                 [n.other, n.relation, list(n.differs_on)] for n in near[name]
             ]
+            record["rosetta"] = _plain(row(knowledge_base, name))
         if entry["part"] in CONCORDANCE_PARTS:
             record["used_in"] = [list(line) for line in used_in.get(name, [])]
             record["found_with"] = {
@@ -551,6 +554,7 @@ def browser_data(
         "entries": records,
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
+        "rosetta": grid(knowledge_base),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
     }

@@ -76,6 +76,9 @@ p { margin: 0; }
 .pill.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
 .pill.wait { background: color-mix(in srgb, var(--wait) 16%, transparent); color: var(--wait); }
 .pill.miss { background: color-mix(in srgb, var(--miss) 16%, transparent); color: var(--miss); }
+table.grid { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+table.grid th, table.grid td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+table.grid th { color: var(--soft); font-weight: 500; }
 .item { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
 .item:hover { border-color: var(--accent); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 14px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
@@ -136,7 +139,7 @@ details.group .item { background: var(--paper); }
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]]};
 // The Thesaurus's relations, in the order a method's neighbours are listed (geokb's thesaurus.RELATIONS).
@@ -318,8 +321,7 @@ function viewStrategy(entry) {
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);
   if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">From the encyclopedia: each claim with its source.</p>${about.map(claimRow).join("")}</div>`;
-  const code = Object.entries(entry.notations || {}).filter(([name]) => name !== "tex");
-  if (code.length) html += `<div class="card"><h3>In code</h3>${code.map(([name, lines]) => `<span class="soft">${words(name)}</span><pre>${esc([].concat(lines).join("\n"))}</pre>`).join("")}</div>`;
+  html += viewRosettaRow(entry);
   if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
   if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">The sentences that use it.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
@@ -337,7 +339,7 @@ function codeLink(item) {
 }
 
 function viewGeneric(entry) {
-  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours"]);
+  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours", "rosetta"]);
   const keys = Object.keys(entry).filter((key) => !skip.has(key));
   let html = entry.text ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
   if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
@@ -355,6 +357,46 @@ function viewEntry(entry) {
     html += `<div class="card"><h3>Used by</h3>${Object.entries(groups).map(([part, ids]) => `<div class="stack"><span class="soft">${esc(part)}</span><div class="row">${ids.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   }
   return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
+}
+
+function viewRosettaRow(entry) {
+  // the Rosetta Stone: the method in every notation, side by side, with its nouns typed
+  const r = entry.rosetta;
+  if (!r) return "";
+  const cells = Object.entries(r.notations).filter(([name]) => name !== "tex");
+  if (!cells.length) return "";
+  const variants = r.scales.length > 1 ? `<div class="row"><span class="soft">One method at several scales:</span>${r.scales.map((item) => `${link(item.strategy)}${item.scales.length ? `<span class="soft">(${esc(item.scales.join(", ").replace(/_/g, " "))})</span>` : ""}`).join(" ")}</div>` : "";
+  const block = ([name, cell]) => `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px"><div class="row">${E[name] ? link(name) : `<b>${esc(name)}</b>`}${cell.checked.length ? pill("checked", "good") : ""}${cell.code.length ? chip("stack code") : ""}</div>` +
+    Object.entries(cell.forms).map(([key, lines]) => `${key !== name ? `<span class="soft">${esc(words(key))}</span>` : ""}<pre>${esc([].concat(lines).join("\n"))}</pre>`).join("") +
+    (Object.keys(cell.typed).length ? `<dl>${Object.entries(cell.typed).map(([noun, type]) => `<dt>${link(noun)}</dt><dd>${esc(type)}</dd>`).join("")}</dl>` : "") +
+    (cell.code.length ? `<div class="row"><span class="soft">code:</span>${cell.code.map((id) => `<span class="id">${esc(id)}</span>`).join(" ")}</div>` : "") +
+    cell.checked.map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("") + `</div>`;
+  return `<div class="card"><h3>In every notation</h3><p class="soft">The Rosetta Stone: the method written in each notation, its nouns typed as that notation types them, the stack's code under its notation, and the translations run against each other.</p>${variants}${cells.map(block).join("")}</div>`;
+}
+
+function viewRosetta() {
+  // a grid of methods by notation, grouped by verb, with a filter for what a form lacks
+  const notations = all("notation").map((n) => n.id).filter((id) => id !== "tex");
+  const has = state.filter["rosetta/has"] || "", lacks = state.filter["rosetta/lacks"] || "";
+  const pick = (key, chosen, label) => `<div class="filters" role="group" aria-label="${label}"><span class="soft" style="align-self:center">${label}</span>` +
+    [["", "any"], ...notations.map((id) => [id, id])].map(([id, text]) => `<button data-rosetta="${key}:${id}" aria-pressed="${chosen === id}">${esc(text)}</button>`).join("") + `</div>`;
+  const intro = `<p class="soft">Every method against every notation: a form written under the method's notations, or the stack's code linked to it. A method at another scale shares its row. Pick a notation it has and one it lacks to find what is missing.</p>`;
+  const mark = (id, name) => {
+    const cell = ((E[id].rosetta || {}).notations || {})[name];
+    if (!cell) return `<td class="soft">·</td>`;
+    const sign = (Object.keys(cell.forms).length ? "form" : "") + (cell.code.length ? (Object.keys(cell.forms).length ? " + code" : "code") : "");
+    return `<td>${esc(sign)}${cell.checked.length ? " ✓" : ""}</td>`;
+  };
+  let html = intro + pick("has", has, "Written in") + pick("lacks", lacks, "Not in");
+  let shown = 0;
+  for (const [verb, rows] of Object.entries(DATA.rosetta)) {
+    const names = Object.entries(rows).filter(([, cells]) => (!has || cells.includes(has)) && (!lacks || !cells.includes(lacks))).map(([name]) => name);
+    if (!names.length) continue;
+    shown += names.length;
+    html += `<details class="group"${has || lacks ? " open" : ""}><summary><span>${words(verb)}</span><b>${names.length}</b></summary><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${notations.map((id) => `<th>${esc(id)}</th>`).join("")}</tr></thead><tbody>` +
+      names.map((name) => `<tr><td>${link(name)}</td>${notations.map((id) => mark(name, id)).join("")}</tr>`).join("") + `</tbody></table></div></details>`;
+  }
+  return html + `<p class="soft">${shown} methods shown; ✓ marks a translation checked against another.</p>`;
 }
 
 function viewNeighbours(entry) {
@@ -515,7 +557,7 @@ function subTabs(tab) {
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
   const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : viewCode());
+  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
@@ -627,8 +669,9 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta]");
   if (!target) return;
+  if (target.dataset.rosetta) { const [key, value] = target.dataset.rosetta.split(":"); state.filter[`rosetta/${key}`] = value; render(); return; }
   if (target.dataset.sub) { state.sub[state.tab] = target.dataset.sub; render(); }
   else if (target.dataset.by) { state.by[view()] = target.dataset.by; state.filter[view()] = ""; render(); }
   else if (target.dataset.filter !== undefined) { state.filter[view()] = target.dataset.filter; render(); }

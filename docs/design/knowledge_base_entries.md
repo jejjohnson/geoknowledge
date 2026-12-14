@@ -76,6 +76,11 @@ guarantees: {reproducibility: true, differentiability: false, splittability: []}
 requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # principles
 notations:
   numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
+checked:                       # a translation run against another, and how closely
+  - notation: numpy
+    against: jax
+    by: {repo: jejjohnson/geobench, commit: ad58345…, test: "tests/kb/test_methane_geostack.py::…"}
+    tolerance: the baseline's relative flux error within 0.10 absolute, on one seed
 sources:
   - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"
 ```
@@ -85,6 +90,7 @@ Three fields carry most of what running the sentences taught.
 - **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), `data_dependent` when no number can be declared and the bench must measure it, `cited` (with its `source`), `derived` (with its `derivation`), or `measured`. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the platform's speed, so they can be compared with "within an hour". A cost expression may use `log2` for methods that halve or recurse.
 - **A measured cost is a constant times a cited form.** It carries the `form` (`n*log2(n)`), the `source` that gives the form, the `notation` the bench timed and the `evidence` file, and its `expr` is `c*(form)`. A form may have two terms, `[g, f]`, when the source gives a lower-order term or the calls cost something fixed (the term `1`), and then its `expr` is `c1*(g) + c2*(f)`: the ratio of the two constants is the one under which the form spreads least, and the bench must have timed at least two more sizes than the form has terms, so the spread still tests it. The bench times the notation at sizes that bracket the sizes the clauses ask for, and the knowledge base fits `c`, in operations of the machine that ran it; the sentence's platform turns operations into seconds. `python -m geokb evidence` refits the constants from the file and refuses a constant that is not the fit, or a form whose ratio of cost to form spreads more than twice over the timed sizes; a file timed in rounds (geobench times each batch three times over, minutes apart, with the machine's rate measured beside each size) is judged with every earlier run of it the mirror keeps (`costs/history/`): the constants are fitted to each size's median over all their rounds, and the form must hold there and in most rounds. Time, memory, storage and requests may be measured without review, since they are facts about the code and the machine that ran it; a measured accuracy needs `reviewed`, because only review turns a bench number into a claim about the world ([rule 3](#kb-bench-rules)).
 - **`exercised_in` names the plan.** The bench runs a chain, so the pointer says which one, and holds no number.
+- **`checked` names the test.** A translation checked against another names both notations (the first one the strategy is written in), the bench's test at a full commit and the tolerance it held; the validator checks the shape, and `tests/test_rosetta.py` checks the test exists at that commit when a geobench checkout is at hand.
 - **`hides`.** What a reader of the name alone would get wrong.
 
 :::{note} Decided 14 Dec 2026, not built yet
@@ -173,7 +179,7 @@ In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or 
 
 **Translations are checked, not trusted.**
 Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
-The bench in geobench checks two today: the methane chain runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
+The bench in geobench checks two today: the methane chain runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation. Each comparison is recorded as `checked` on the strategy it covers (`matched_filter`, `scale_by_constant`, `ime_flux`, `cross_sectional_flux` and `local_optimal_interpolation`), with the tolerance the test holds, and the Rosetta Stone marks it.
 Most strategies still have a single NumPy line.
 
 **One meaning, many forms.**
