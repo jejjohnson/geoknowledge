@@ -283,50 +283,24 @@ def unseparated(knowledge_base: KnowledgeBase) -> list[tuple[str, str]]:
 
 ### Usage Guide
 
-Gather, per strategy, everything the knowledge base already says about how it misleads or fails, from six fields that live on four kinds of entry. It needs no new entries; F1 gives it the near misses, and F4 lets it group the "why not" lines by cause.
+:::{note} Built 15 December 2026
+`geokb._src.usage` ([#44](https://github.com/jejjohnson/geoknowledge/issues/44)); in the Lexicon under Encyclopedia → Usage guide, and as "How it misleads or fails" on every method's page.
+:::
 
-| Section | Read from | Count today |
-| --- | --- | --- |
-| What the name hides | `hides` on the strategy | 214 of 214 |
-| How the code differs | `differs` on its implementation links | 166 links |
-| Misreadings | rejected parses (`reason`) and near misses (`why`, `asks`) of the sentences whose clauses it can serve | 2 + 14 after step 1 |
-| Why not here | its `wrong_answer`, `undetermined` and `unbound` verdicts with their `reason`, grouped by reason | 82 % of all verdicts are wrong answers |
-| Caveats | measured costs a plan uses beyond the sizes the bench timed (`selection.extrapolated`), and bench caveats from `exercised_in` | 22 of 130 chosen plans |
-| Principles at risk | `reveals` of each principle the strategy `requires`: what its absence looks like from outside | 25 of 25 principles |
+Per strategy, everything the knowledge base already says about how it misleads or fails, gathered from six fields on four kinds of entry. It adds no entries.
 
-**It answers the gap "Wrong answers by the dozen".** The gap proposes keeping wrong answers as the "why not" record and hiding them on the pages. The Usage Guide is where the record goes, grouped by reason so 82 % of verdicts collapse to a few lines per strategy; the Literature tab can then show admitted methods only.
+| Section | Read from |
+| --- | --- |
+| What the name hides | `hides` on the strategy (every one of 245) |
+| How the code differs | `differs` on its implementation links |
+| Misreadings | rejected parses (`reason`) and near misses (`why`) of the sentences whose clauses it can serve: a verdict other than a wrong answer or unbound |
+| Why not here | its verdicts other than `admitted`, grouped by `Verdict.cause` (F4): a mood that gives another answer, a precondition a declared fact rules out, a fact not declared, an unbound clause, or a budget |
+| Caveats | measured costs a clause uses beyond the sizes the bench timed (`selection.extrapolated`), and what the bench found for the plans that use it (`Plan.caveats`) |
+| Principles at risk | `reveals` of each principle it requires, and of the principles those require (F7) |
 
-```python
-# proposed: geokb/_src/usage.py
+`usage_index(knowledge_base, bench)` runs selection once per sentence for every strategy; `usage(knowledge_base, name, bench)` gives one. Of 245 methods, 206 have a "why not" line, 25 a misreading and 54 a caveat. Grouping by cause answers the gap "Wrong answers by the dozen": a method judged wrong in dozens of clauses gets one line per cause, with the clauses under it.
 
-@dataclasses.dataclass(frozen=True)
-class Usage:
-    """How one strategy misleads or fails, from what the entries already say."""
-
-    strategy: str
-    hides: str
-    # (implementation id, differs text)
-    differs: tuple[tuple[str, str], ...]
-    # (sentence, parse or near miss, why)
-    misreadings: tuple[tuple[str, str, str], ...]
-    # reason -> the clauses where selection gave it
-    why_not: dict[str, tuple[str, ...]]
-    caveats: tuple[str, ...]
-    # (principle, reveals)
-    at_risk: tuple[tuple[str, str], ...]
-
-
-def usage(knowledge_base: KnowledgeBase, strategy: str, bench: dict[str, Entry]) -> Usage:
-    """Gather the six sections for one strategy."""
-```
-
-**Needs.**
-
-- `geokb/_src/usage.py`, reusing `selection.select_sentence` and `selection.extrapolated`; nothing recomputed by hand.
-- Selection runs once per sentence for the whole page: the strategy pages already call it per strategy (`render._uses`), so both should share one pass.
-- A Usage tab in the Lexicon, grouped by verb, and a section on each strategy page.
-
-**Done when** each strategy page shows its six sections, and a test checks that a strategy's "why not" lines add up to its verdicts.
+**Tested** (`tests/test_usage.py`): a method's "why not" lines are exactly its verdicts other than `admitted`, over every sentence; every method has a guide and a `hides`; `percent_agreement` shows the `chance_agreement_negligible` precondition; `estimate_methane_flux`'s near misses reach every method its clauses admit; the principles at risk follow what principles require.
 
 ### Concordance and collocations
 

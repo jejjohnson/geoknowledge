@@ -137,7 +137,10 @@ const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["code", "Links to the stack"]],
-  literature: [["sentences", "Sentences"], ["concordance", "Concordance"]]};
+  literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
+  encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]]};
+// What each kind of "why not" cause means (geokb's usage.CAUSES).
+const CAUSES = {mood: "gives another answer than the one asked", precondition: "a declared fact rules it out", undeclared: "a fact it needs was not declared", binding: "the clause does not bind it", budget: "over a budget on its own", other: "other"};
 // How a concordance line reads each role (geokb's concordance.ROLES).
 const ROLES = {verb: "verb of", kind: "the kind of", part: "part of", requires: "required by", step: "step of", answers: "answered by", input: "input of", output: "output of", given: "given to", binding: "bound by", group_by: "grouped by in", strategy: "implemented by", clause: "clause of", supplies: "supplied by", sentence: "sentence of", scale_of: "has the scale variant", notation: "notation of", declares: "declared by", asks: "asked about by", precondition: "needed by a precondition of", has: "held by"};
 // The kinds of collocation (geokb's concordance.KINDS).
@@ -295,6 +298,7 @@ function viewStrategy(entry) {
     ((entry.courses || []).length ? `<p class="soft">Taught in: ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "") +
     ((entry.scales || []).length ? `<div class="row"><span class="soft">Lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}</div>` : "") + `</div>`;
   if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;
+  html += viewUsage(entry);
   const tex = (entry.notations || {}).tex || [];
   if (tex.length || entry.math || (entry.steps || []).length) {
     html += `<div class="card"><h3>${(entry.steps || []).length ? `Its steps, joined by ${esc(entry.connective || "then")}` : "The maths"}</h3>`;
@@ -330,7 +334,7 @@ function codeLink(item) {
 }
 
 function viewGeneric(entry) {
-  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with"]);
+  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage"]);
   const keys = Object.keys(entry).filter((key) => !skip.has(key));
   let html = entry.text ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
   if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
@@ -348,6 +352,37 @@ function viewEntry(entry) {
     html += `<div class="card"><h3>Used by</h3>${Object.entries(groups).map(([part, ids]) => `<div class="stack"><span class="soft">${esc(part)}</span><div class="row">${ids.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   }
   return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
+}
+
+function viewUsage(entry) {
+  // the Usage Guide: how the method misleads or fails, gathered from other entries
+  const u = entry.usage;
+  if (!u) return "";
+  const parts = [];
+  if (u.differs.length) parts.push(["How the code differs", u.differs.length, u.differs.map(([id, text]) => `<div class="stack"><span class="id soft">${esc(id)}</span><span>${esc(text)}</span></div>`).join("")]);
+  if (u.misreadings.length) parts.push(["Misreadings of the sentences it serves", u.misreadings.length, u.misreadings.map(([sentence, which, why]) => `<div class="stack"><div class="row">${link(sentence)}${chip(which)}</div><span>${esc(why)}</span></div>`).join("")]);
+  if (u.why_not.length) parts.push(["Why selection did not take it", u.why_not.length, u.why_not.map(([kind, subject, clauses]) => `<div class="stack"><div class="row">${pill(CAUSES[kind] || kind, kind === "mood" ? "wait" : "miss")}${E[subject] ? link(subject) : `<span class="soft">${esc(words(subject))}</span>`}</div><div class="row"><span class="soft">in ${clauses.length} clause${clauses.length === 1 ? "" : "s"}:</span>${clauses.slice(0, 12).map((id) => link(id)).join(" ")}${clauses.length > 12 ? `<span class="soft">and ${clauses.length - 12} more</span>` : ""}</div></div>`).join("")]);
+  if (u.caveats.length) parts.push(["Caveats on the plans that use it", u.caveats.length, u.caveats.map((line) => `<p>${esc(line)}</p>`).join("")]);
+  if (u.at_risk.length) parts.push(["Principles at risk: what going wrong looks like", u.at_risk.length, u.at_risk.map(([principle, reveals]) => `<div class="row">${link(principle)}<span>${esc(reveals)}</span></div>`).join("")]);
+  if (!parts.length) return "";
+  return `<div class="card"><h3>How it misleads or fails</h3><p class="soft">The Usage Guide, gathered from the code links, the sentences, selection's verdicts, the bench and the principles.</p>` +
+    parts.map(([title, count, body]) => `<details class="group"><summary><span>${esc(title)}</span><b>${count}</b></summary><div class="stack">${body}</div></details>`).join("") + `</div>`;
+}
+
+const USAGE_GROUPS = {
+  verb: ["Verb", (entry) => entry.core_verb],
+  cause: ["Why not", (entry) => entry.usage.why_not.length ? [...new Set(entry.usage.why_not.map(([kind]) => CAUSES[kind] || kind))] : "always taken where judged"],
+};
+
+function viewUsageGuide() {
+  const intro = `<p class="soft">How each method misleads or fails: what its name hides, how the code differs, the misreadings of the sentences it serves, why selection passed it over (grouped by cause, so a page of wrong answers becomes a few lines), the caveats on the plans that use it, and the principles whose absence would show.</p>`;
+  const [pick, key] = groupBy(USAGE_GROUPS);
+  return intro + pick + groups(grouped(all("strategy"), key), (entry) => {
+    const u = entry.usage;
+    return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span><span class="row">` +
+      (u.why_not.length ? chip(`${u.why_not.length} causes`) : "") + (u.misreadings.length ? chip(`${u.misreadings.length} misreadings`) : "") +
+      (u.caveats.length ? chip(`${u.caveats.length} caveats`) : "") + (u.at_risk.length ? chip(`${u.at_risk.length} at risk`) : "") + `</span></button>`;
+  });
 }
 
 function viewUsedIn(entry) {
@@ -458,8 +493,10 @@ const CLAIM_GROUPS = {
 };
 
 function viewEncyclopedia() {
+  const [sub, chosen] = subTabs("encyclopedia");
+  if (chosen === "usage") return sub + viewUsageGuide();
   const [pick, key] = groupBy(CLAIM_GROUPS);
-  const intro = `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
+  const intro = sub + `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
   const principles = all("principle");
   const card = principles.length ? `<details class="group"><summary><span>Principles: statements true of the world</span><b>${principles.length}</b></summary><div class="stack">${principles.map(row).join("")}</div></details>` : "";
   return intro + card + pick + groups(grouped(C, key), (claim) => `<button class="item" data-go="${esc(claim.about)}"><span class="id">${esc(claim.about)}</span>` +

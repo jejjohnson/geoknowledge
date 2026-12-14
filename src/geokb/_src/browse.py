@@ -25,6 +25,7 @@ from geokb._src.entries import (
     flatten,
 )
 from geokb._src.render import code_lines
+from geokb._src.usage import usage_index
 from geokb._src.validate import bound_strategies, references
 
 
@@ -488,7 +489,8 @@ def browser_data(
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
         ``application``, the ids it points at and the ids that point at it; a
-        strategy also with the sentences that attest it; a noun, verb, property
+        strategy also with the sentences that attest it and its Usage Guide,
+        ``usage``; a noun, verb, property
         or clause also with its concordance lines, ``used_in``, and its
         collocations, ``found_with``), the ``grammar``, the ``claims`` and
         ``progress``.
@@ -507,6 +509,7 @@ def browser_data(
     attested = attestations(knowledge_base)
     used_in = concordance_index(knowledge_base)
     found_with = collocations_index(knowledge_base)
+    guide = usage_index(knowledge_base, bench)
     records: dict[str, Any] = {}
     for name in sorted(knowledge_base):
         entry = knowledge_base[name]
@@ -528,6 +531,7 @@ def browser_data(
             record["links"] = _links(knowledge_base, name)
             record["taught_in"] = taught.get(name, [])
             record["attested_by"] = attested.get(name, [])
+            record["usage"] = guide[name].as_record()
         if entry["part"] in CONCORDANCE_PARTS:
             record["used_in"] = [list(line) for line in used_in.get(name, [])]
             record["found_with"] = {
