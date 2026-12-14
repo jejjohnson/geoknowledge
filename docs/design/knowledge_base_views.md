@@ -342,35 +342,19 @@ The key is also the one view that could be its own app: a front end to `decipher
 
 ### Atlas and Syllabus
 
-The Atlas is the knowledge base seen whole, across and down; the Syllabus is the same graph put in an order a learner can follow. The Atlas needs only F3; the Syllabus needs F7.
+:::{note} Built 15 December 2026
+`geokb._src.atlas` ([#47](https://github.com/jejjohnson/geoknowledge/issues/47)); in the Lexicon under Grammar → Atlas and Grammar → Syllabus.
+:::
 
-**Atlas, across.** Entries by layer, the domain layer by application, and each general strategy by how many applications reach it: 61 of 208 serve two or more, 11 are reached by no plan (the reuse report, `geokb reuse`, already computes this). Beside it, the stack's coverage from the implementation links: 166 with code, 74 searched and not found.
+The Atlas is the knowledge base seen whole, across and down; the Syllabus is the same graph put in an order a learner can follow.
 
-**Atlas, down.** The design's Grain section already describes it: a sentence unfolds into clauses, a clause into the strategy chosen, a strategy into its `steps` down to primitives, and a noun into its `parts`. The Atlas draws that hierarchy and lets a reader zoom from an application to a primitive, or from a compound noun to its columns.
+**Across.** `across(knowledge_base)` counts entries by layer and part, the domain layer by application, and reads each general strategy's reach: the applications whose sentences reach it through their accepted readings (`reuse.reached`). On 15 Dec 2026, 58 of 243 general methods are reached by sentences of two or more applications and 27 by none. Beside it, the stack's coverage from the implementation links: 177 read, 8 run and 88 searched and not found; 121 in JAX, 44 in NumPy.
 
-**Syllabus.** An order over the same graph, from three relations the entries already hold and one they do not:
+**Down.** `grain(knowledge_base, sentence, plan)` unfolds a sentence's chosen plan (`chosen_plan`: the first feasible one): its clauses, a `for each` or `group by` phrase kept as a node, the method chosen for each clause, and that method's `steps` down to the primitives. `parts_tree` unfolds a compound noun into its parts.
 
-| Relation | Means | In the foundation |
-| --- | --- | --- |
-| `steps` | learn the parts before the method built from them | yes, 30 strategies |
-| `requires` | learn the principle before the method that needs it | yes, 109 strategies |
-| `courses: {name, chapter}` | the order a course teaches in | yes, on the strategies courses teach |
-| principle before principle | learn error propagation before sampling adequacy, say | no: a principle holds only `statement` and `reveals` (F7) |
+**Syllabus.** `syllabus(knowledge_base, scope)` puts a course's methods (every method and principle for no scope), the steps they are built from and the principles they rest on in layers of a topological sort: a step before the method built from it, a principle before the methods and principles that require it (F7), and within a layer the course's chapter order, then the id. A cycle is refused. The sentences that use a method, from the Concordance, are its exercises.
 
-Scoped to one course or knowledge area, the Syllabus is the Views table's Course page ("all words in one category, ordered by the principles they require, with sentences as exercises"); the sentences that use each word, from the Concordance, are its exercises.
-
-```python
-# proposed: geokb/_src/atlas.py
-
-def atlas(knowledge_base: KnowledgeBase) -> dict[str, Any]:
-    """Entries by layer and application, reuse of general strategies, and the grain tree."""
-
-
-def syllabus(knowledge_base: KnowledgeBase, scope: str | None = None) -> list[list[str]]:
-    """Entries in learning order, as layers of a topological sort; ties broken by chapter, then id."""
-```
-
-**Done when** the Lexicon has an Atlas tab across and down, and a Syllabus per course whose order a test checks is acyclic and respects every `steps` and `requires` edge.
+**Tested** (`tests/test_atlas.py`): a syllabus respects every `steps` and `requires` edge, for every course and for the whole; every course's methods are in its syllabus; a cycle is refused; the grain tree reaches every method of the chosen plan, for every sentence with one; across counts every entry once.
 
 ### Rosetta Stone
 
