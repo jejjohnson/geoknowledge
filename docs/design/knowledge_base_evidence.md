@@ -45,15 +45,21 @@ Five rules keep the pieces apart.
 4. **Each piece keeps its own progress board.** The knowledge base counts what the language covers (the Lexicon, below); the bench counts what it has tested (geobench's results page).
 5. **A gap goes to its owner.** A missing word or precondition goes to the knowledge base; missing code goes to an issue in the library; a missing test goes to the bench as a scenario.
 
-```mermaid
-flowchart TD
-  K["Knowledge base<br/>the language: what methods are,<br/>what they claim, when they apply"]
-  K -->|generated blocks| C["Courses<br/>teach the language"]
-  K -->|plans and claims to test| B["Bench<br/>a chosen truth, a simulated instrument, a score"]
-  K -->|links to functions| S["Stack<br/>radtrax, plumax, kernellib, gaussx and the rest"]
-  B -->|runs the code| S
-  B -.->|evidence with its realism,<br/>after a researcher's review| K
-```
+(fig-kb-pieces)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="The knowledge base, the bench, the stack and the courses" style="max-width: 640px"><div class="gs-step gs-step-data"><a class="gs-name" href="#design-knowledge-base">Knowledge base</a><span class="gs-q">the language: what methods are, what they claim, when they apply</span></div>
+<div class="gs-src-split3"><span class="gs-src-split3-l"></span><span class="gs-src-split3-c"></span><span class="gs-src-split3-r"></span></div>
+<div class="gs-kb-grid gs-kb-grid-3"><div class="gs-step gs-step-fit"><a class="gs-name" href="#course-hub">Courses</a><span class="gs-q">teach the language, with generated blocks</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Bench</span><span class="gs-q">a chosen truth, a simulated instrument, a score</span></div><div class="gs-step gs-step-assemble"><span class="gs-name">Stack</span><span class="gs-q">radtrax, plumax, kernellib, gaussx and the rest</span></div></div>
+<div class="gs-arrow"><span class="gs-arrow-label">the bench runs the stack's code</span></div>
+<div class="gs-step gs-step-physics gs-step-dashed"><span class="gs-name">Back to the knowledge base</span><span class="gs-q">its evidence, with its realism, only after a researcher's review</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Everything flows out of the knowledge base: generated blocks to the courses, plans and claims to the bench, links to the stack. The only thing that flows back is evidence, and only through review.
+:::
+::::
 
 Rule 4 holds since the Lexicon, and rules 1 and 3 since two decisions of 10 Dec 2026.
 Until then selection let a measured error replace a declared one, and the entries held the bench's numbers.

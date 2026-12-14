@@ -89,9 +89,7 @@ Nouns that several applications use, such as the grid a map is asked on, are fil
 One rule keeps the split honest: an application may not build on another application.
 What two applications have in common has to be a general word, so reuse between them is forced through the general layer and can be counted.
 
-```text
-map_xch4 (methane) builds on sla_field, which belongs to ocean      ← refused by the validator
-```
+For example, `map_xch4` (methane) building on `sla_field`, which belongs to the ocean, is refused by the validator.
 
 `python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
 The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean. For the first seven sentences:

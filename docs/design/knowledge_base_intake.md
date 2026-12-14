@@ -10,15 +10,24 @@ date: "2026-12-12"
 People rarely bring a sentence. They bring a rambling ("the satellites catch a plume from this site now and then, but most passes show nothing … what's it putting out on average?"), an email or a paper, and the decipher use starts there.
 The step from those words to a sentence cannot be deterministic, so we split it: an agent proposes, and the knowledge base checks.
 
-```mermaid
-flowchart TB
-  R["request, in its own words"] -->|"agent: proposes"| C["candidate sentence (outside kb/)"]
-  C --> L["lookup: words → entries"]
-  L --> K["check: fields, words, joins, selection"]
-  K -->|passes| P["plans, ranked on declared claims"]
-  K -->|fails| Q["questions to the person"]
-  Q -->|answers| C
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="Intake: from a request to a sentence" style="max-width: 560px"><div class="gs-step gs-step-none"><span class="gs-name">A request, in its own words</span><span class="gs-q">a rambling, an email, a paper</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">an agent proposes</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Candidate sentence</span><span class="gs-ahead">agent</span><span class="gs-q">kept outside kb/</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Lookup</span><span class="gs-ahead">geokb</span><span class="gs-q">words → entries</span><span class="gs-libs">geokb lookup</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Check</span><span class="gs-ahead">geokb</span><span class="gs-q">fields, words, joins, selection</span><span class="gs-libs">geokb check</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-data"><span class="gs-name">Plans</span><span class="gs-q">passes: ranked on declared claims</span></div><div class="gs-step gs-step-assemble"><span class="gs-name">Questions to the person</span><span class="gs-q">fails: each failure is a question; the answers go back into the candidate</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+The step from loose words to a sentence cannot be deterministic, so it is split: an agent proposes, and the knowledge base checks. Everything after the proposal is fixed by rule: the same candidate gives the same questions and the same plans.
+:::
+::::
 
 Everything after the proposal is fixed by rule: the same candidate gives the same questions and the same plans.
 

@@ -171,29 +171,20 @@ Eleven changes cover every view, and each closes a row the design already has op
 
 ### Order of work
 
-```{mermaid}
-flowchart LR
-  subgraph A["A. No change needed"]
-    A1[Thesaurus]
-    A2[Atlas]
-    A3["Usage Guide, in part"]
-    A4["Phrasebook, in part: binding idioms"]
-  end
-  subgraph B["B. Small changes: F1, F3, F4, F7, F10, F11"]
-    B1["Usage Guide, whole"]
-    B2[Concordance]
-    B3[Collocations]
-    B4[Syllabus]
-    B5["Field Guide, first key"]
-  end
-  subgraph C["C. Decide, then build: F2, F5, F6, F8, F9"]
-    C1["Thesaurus, whole"]
-    C2["Field Guide, whole"]
-    C3[Rosetta Stone]
-    C4["Phrasebook, whole"]
-  end
-  A --> B --> C
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="Order of work for the views" style="max-width: 600px"><div class="gs-step gs-step-assemble"><span class="gs-name">A · no change needed</span><span class="gs-q">can start at once</span><span class="gs-libs">Thesaurus · Atlas · Usage Guide, in part · Phrasebook, in part: binding idioms</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">B · small changes: F1, F3, F4, F7, F10, F11</span><span class="gs-q">independent of each other</span><span class="gs-libs">Usage Guide, whole · Concordance · Collocations · Syllabus · Field Guide, first key</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe gs-step-dashed"><span class="gs-name">C · decide, then build: F2, F5, F6, F8, F9</span><span class="gs-q">each begins with a decision (D5 to D8)</span><span class="gs-libs">Thesaurus, whole · Field Guide, whole · Rosetta Stone · Phrasebook, whole</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Phase A needs nothing new from the foundation, phase B six small and independent changes, and phase C a decision each before it is built (dashed).
+:::
+::::
 
 Phase A needs no change to the foundation, so it can start at once. Phase B's six changes are small and independent of each other. Phase C's five begin with a decision each (D5 to D8 below), which is why they come last, not because their views matter less.
 

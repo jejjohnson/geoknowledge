@@ -63,13 +63,22 @@ The dictionary's first bars are full today; its attestation bar is not, and that
 
 ## How it is made
 
-```mermaid
-flowchart TD
-  K["kb/*.yaml<br/>the entries"] -->|load and check| B["browser_data<br/>one JSON record: entries, grammar, claims, progress"]
-  C["docs/courses/<br/>which chapters include a block"] --> B
-  B -->|written into| T["lexicon.html, the template<br/>one HTML file, its script and styles inside it"]
-  T --> P["docs/design/pages/lexicon.html<br/>the page this site links to"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="How the Lexicon page is written" style="max-width: 520px"><div class="gs-pair"><div class="gs-step gs-step-data"><span class="gs-name">kb/*.yaml</span><span class="gs-q">the entries</span></div><div class="gs-step gs-step-fit"><span class="gs-name">docs/courses/</span><span class="gs-q">which chapters include a block</span></div></div>
+<div class="gs-join"><span class="gs-join-head"></span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">browser_data</span><span class="gs-q">one JSON record: entries, grammar, claims, progress</span><span class="gs-libs">geokb lexicon: load and check</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">written into</span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">lexicon.html, the template</span><span class="gs-q">one HTML file, its script and styles inside it</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">docs/design/pages/lexicon.html</span><span class="gs-q">the page this site links to, rewritten at every docs build</span></div></div>
+
+:::{div}
+:class: gs-figcap
+The Lexicon is a view, not a source: it is written from the entries and the course pages at every docs build.
+:::
+::::
 
 `python -m geokb lexicon` loads the entries, reads the course pages for the chapters that include a generated block, and turns both into one JSON record: every entry with its fields, the ids it points at and the ids that point at it, the grammar, the claims and the progress.
 It writes that record into a template (`src/geokb/_src/lexicon.html`) whose script draws the tabs from it, so the page is one file and needs no server.

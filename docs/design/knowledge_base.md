@@ -59,17 +59,26 @@ The knowledge base succeeds if each of these holds.
 
 A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain on what the entries declare; what a bench found elsewhere is shown beside a plan as a caveat, never as a cost; four uses read the result.
 
-```mermaid
-flowchart TD
-  V["Vocabulary<br/>nouns, properties, verbs, strategies, moods"] --> P
-  S["Syntax<br/>rungs, connectives"] --> P
-  Q(["a problem in words"]) --> P["Parse<br/>problem to clauses, plus what was dropped"]
-  P --> X["Select<br/>a verdict per method per clause, then plans for the chain"]
-  E(["Evidence<br/>bench runs the entries point at"]) -. caveats .-> X
-  X --> D["Document"] & L["Learn"] & C["Decipher"] & I["Improve"]
-  D -- new entries --> V
-  I -- reviewed findings --> V
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="The design at a glance" style="max-width: 560px"><div class="gs-step gs-step-none"><a class="gs-name" href="#design-intake">A problem in words</a><span class="gs-ahead">intake</span><span class="gs-q">a request, an email, a paper</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">parse, with the vocabulary and the syntax</span></div>
+<div class="gs-step gs-step-describe"><a class="gs-name" href="#design-knowledge-base-grammar">Clauses</a><span class="gs-ahead">grammar</span><span class="gs-q">a noun, a verb and a question each, joined by connectives; what was dropped is the residue</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">select</span></div>
+<div class="gs-step gs-step-data"><a class="gs-name" href="#design-knowledge-base-selection">Plans</a><span class="gs-ahead">selection</span><span class="gs-q">a verdict per method per clause, then plans for the chain, costed on what the entries declare</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">caveats beside a plan, never in its cost</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><a class="gs-name" href="#design-knowledge-base-evidence">Evidence</a><span class="gs-ahead">evidence</span><span class="gs-q">what the bench found on the same chain, with its realism</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">read by</span></div>
+<div class="gs-step gs-step-assemble"><a class="gs-name" href="#design-knowledge-base">Four uses</a><span class="gs-q">document, learn, decipher, improve</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">new entries, reviewed findings</span></div>
+<div class="gs-step gs-step-describe gs-step-dashed"><a class="gs-name" href="#design-knowledge-base-entries">Back into the vocabulary</a><span class="gs-q">documenting adds entries; research changes the structure, after review</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Each box links to the page that designs it. The intake page turns loose words into a sentence; selection costs plans on declared claims only, and the bench's results stand beside them as caveats (dashed).
+:::
+::::
 
 Each box of the figure has a page of its own:
 
@@ -100,14 +109,27 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Literature | 143 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
 | Encyclopedia | 701 cost claims: 430 illustrative, 110 that depend on the data, 81 derived, 66 measured, 7 cited, 1 code default, 6 not said; and what the bench found, as caveats | evidence: papers and the bench, each with its scope |
 
-```mermaid
-flowchart TD
-  A["Applications, courses<br/>new problems, chapters, papers to decipher"] -->|parsed into sentences| L["Literature<br/>sentences with their parses: a treebank"]
-  B["Bench and studies<br/>experiments at a named rung, published results"] -->|scoped claims| E["Encyclopedia<br/>claims with a source, a scope and a date"]
-  L -->|attests each entry| D["Dictionary<br/>one entry per word, cited by the literature using it"]
-  L -->|what fails to parse, after review| G["Grammar<br/>parts of speech, clauses, preconditions, selection"]
-  E -.->|claims about an entry| D
-```
+(fig-kb-four-books)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-legend"><div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">Grammar</span><span class="gs-who">how concepts combine</span></div><div><span class="gs-chip gs-data"></span><span class="gs-k gs-data">Dictionary</span><span class="gs-who">one entry per word</span></div><div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">Literature</span><span class="gs-who">the sentences said</span></div><div><span class="gs-chip gs-physics"></span><span class="gs-k gs-physics">Encyclopedia</span><span class="gs-who">claims, each with a source</span></div></div>
+<div class="gs-kb-cols gs-kb" aria-label="How the four books grow" style="max-width: 720px; margin: 0.5rem auto"><div class="gs-flow gs-kb"><div class="gs-kb-col-title">The language side</div><div class="gs-step gs-step-none"><span class="gs-name">Applications, courses, papers</span><span class="gs-q">new problems, chapters, papers to decipher</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">parsed into sentences</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Literature</span><span class="gs-q">sentences with their parses: a treebank</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-data"><span class="gs-name">Dictionary</span><span class="gs-q">attested by each sentence that uses it</span></div><div class="gs-step gs-step-describe"><span class="gs-name">Grammar</span><span class="gs-q">changed by what fails to parse, after review</span></div></div></div>
+<div class="gs-flow gs-kb"><div class="gs-kb-col-title">The evidence side</div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Bench and studies</span><span class="gs-q">experiments at a named rung, published results</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">scoped claims</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Encyclopedia</span><span class="gs-q">claims with a source, a scope and a date</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">claims about an entry</span></div>
+<div class="gs-step gs-step-data gs-step-dashed"><span class="gs-name">Dictionary</span><span class="gs-q">the entries the claims point at, without becoming part of them</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+Literature drives the language side: it attests dictionary entries and, through review, changes the grammar. Evidence drives the encyclopedia, whose claims point at entries without becoming part of them. The bench (dashed) is not a fifth book.
+:::
+::::
 
 Literature drives the language side: it attests dictionary entries and, through review, forces changes to the grammar.
 Evidence drives the encyclopedia, whose claims point at the entries they are about without becoming part of them.
@@ -188,15 +210,26 @@ Every parse does two jobs.
 It translates a question into clauses someone can act on, and whatever fails to parse is a finding about the vocabulary.
 The knowledge base improves as a side effect of being used.
 
-```mermaid
-flowchart LR
-  Pr["Problem"] --> Pa["Parse"] --> Se["Select"] --> Ac["Act"]
-  Pa -- unknown word, residue --> Fi["Findings"]
-  Se -- no strategy --> Fi
-  Ac -- outcome differs --> Fi
-  Fi --> Re["Review<br/>second use, no bloat"] --> Vo["Vocabulary"]
-  Vo -- used by every parse --> Pa
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="The improvement loop" style="max-width: 480px"><div class="gs-step gs-step-none"><span class="gs-name">Problem</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Parse</span><span class="gs-q">an unknown word, or residue the question needed: a finding</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Select</span><span class="gs-q">a clause with no allowed method: a finding</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Act</span><span class="gs-q">an outcome that differs from the claim: a finding</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">every finding</span></div>
+<div class="gs-step gs-step-describe gs-step-dashed"><span class="gs-name">Review</span><span class="gs-q">second use, no bloat; the critique-and-improve use runs it</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">only reviewed findings</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Vocabulary</span><span class="gs-q">used by the next parse</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Every parse does two jobs: it translates a question into clauses, and whatever fails becomes a finding. Only a reviewed finding changes the vocabulary, which every later parse uses.
+:::
+::::
 
 | Signal | Where it shows up | What it becomes |
 | --- | --- | --- |

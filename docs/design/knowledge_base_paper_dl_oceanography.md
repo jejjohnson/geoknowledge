@@ -24,17 +24,18 @@ The rest of the doc goes through the paper in order, then the gaps, the plan and
 
 A method paper gives one intake case: a request, its reading and its near misses. A review gives many requests and, around them, advice, and advice is not something the knowledge base stores as such. Each piece of advice is taken apart into the entries that make the check give that advice by itself.
 
-```{mermaid}
-flowchart LR
-  R["A recommendation<br/>from Tables 3 and 4"]
-  R --> S["A sentence: a problem someone asks<br/>(fill a month of cloudy SST, with the error where clouds were)"]
-  R --> T["A strategy: a method, with its moods and costs<br/>(partial convolution; the critical success index)"]
-  R --> P["A property a precondition reads<br/>(autocorrelated samples rule out a random split)"]
-  R --> Q["A principle: why a method works or fails<br/>(the double penalty; regression to the mean)"]
-  R --> N["A near miss: a reading the check must refuse<br/>(persistence as the only baseline)"]
-  R --> O["Outside kb/: geobench, or a stack skill<br/>(blind test sets; the L0 to L4 data levels)"]
-  R --> G["A gap: the framework cannot say it yet<br/>(fit the statistics on the training split only, G1)"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="Where a recommendation of a review paper goes" style="max-width: 640px"><div class="gs-step gs-step-fit"><span class="gs-name">A recommendation</span><span class="gs-q">from Tables 3 and 4 of the review</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">filed in one of seven places</span></div>
+<div class="gs-kb-grid"><div class="gs-step gs-step-fit"><span class="gs-name">A sentence</span><span class="gs-q">a problem someone asks: fill a month of cloudy SST, with the error where clouds were</span></div><div class="gs-step gs-step-data"><span class="gs-name">A strategy</span><span class="gs-q">a method with its moods and costs: partial convolution; the critical success index</span></div><div class="gs-step gs-step-describe"><span class="gs-name">A property</span><span class="gs-q">what a precondition reads: autocorrelated samples rule out a random split</span></div><div class="gs-step gs-step-physics"><span class="gs-name">A principle</span><span class="gs-q">why a method works or fails: the double penalty; regression to the mean</span></div><div class="gs-step gs-step-fit gs-step-dashed"><span class="gs-name">A near miss</span><span class="gs-q">a reading the check must refuse: persistence as the only baseline</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Outside kb/</span><span class="gs-q">geobench, or a stack skill: blind test sets; the L0 to L4 data levels</span></div><div class="gs-step gs-step-none gs-step-dashed gs-wide"><span class="gs-name">A gap</span><span class="gs-q">what the framework cannot say yet: fit the statistics on the training split only (G1)</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+A method paper gives one intake case; a review gives many requests and, around them, advice, which the knowledge base files in seven places.
+:::
+::::
 
 The sections below go through the paper in order and file each idea in one of these seven places. Two of the GeoStack's own axes also meet the paper: the a priori and a posteriori closures of Section 2.4 are the inner and outer loops of the `modeling-cycle` skill, and the five emulator challenges of Section 2.3 are what step 3 of the `six-step-cycle` skill must check before an emulator replaces its simulator.
 

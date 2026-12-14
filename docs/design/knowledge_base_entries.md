@@ -181,14 +181,18 @@ The knowledge base has one language, and it is about meaning; Python, C++, TeX a
 A matched filter is one concept, a whitened projection of each pixel's residual onto a target signature, and it can be written as an equation in TeX, a solve in JAX, a loop in C++ or a paragraph in English.
 Linguists draw this line between meaning and form, and machine translation builds on it with an interlingua, one representation of meaning that every language is translated into and out of; the knowledge base plays that role.
 
-```mermaid
-flowchart TD
-  M["The language: meaning<br/>matched filter: a whitened projection onto a target;<br/>needs independent errors"]
-  M --> T["TeX<br/>scene as Y ∈ ℝᴺˣᶜ<br/>ŵ = Σ⁻¹t / tᵀΣ⁻¹t"]
-  M --> J["JAX<br/>scene as Array[cell, channel]<br/>lx.linear_solve(Σ, t)"]
-  M --> C["C++<br/>scene as a 2-D mdspan<br/>cov.llt().solve(t)"]
-  M --> S["SQL<br/>scene as a table of pixel rows<br/>no natural form"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="One meaning, four notations" style="max-width: 600px"><div class="gs-step gs-step-data"><span class="gs-name">The language: meaning</span><span class="gs-q">matched filter: a whitened projection of each pixel's residual onto a target; needs independent errors</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">written in</span></div>
+<div class="gs-kb-grid"><div class="gs-step gs-step-none"><span class="gs-name">TeX</span><span class="gs-q">scene as Y ∈ ℝᴺˣᶜ</span><span class="gs-libs">ŵ = Σ⁻¹t / tᵀΣ⁻¹t</span></div><div class="gs-step gs-step-none"><span class="gs-name">JAX</span><span class="gs-q">scene as Array[cell, channel]</span><span class="gs-libs">lx.linear_solve(Σ, t)</span></div><div class="gs-step gs-step-none"><span class="gs-name">C++</span><span class="gs-q">scene as a 2-D mdspan</span><span class="gs-libs">cov.llt().solve(t)</span></div><div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">SQL</span><span class="gs-q">scene as a table of pixel rows</span><span class="gs-libs">no natural form</span></div></div></div>
+
+:::{div}
+:class: gs-figcap
+The matched filter is one concept, written four ways; each notation needs a binding for the nouns and a spelling for the steps, and SQL has no natural form for it (dashed).
+:::
+::::
 
 Each notation needs a binding for the nouns (a noun as a type) and a spelling for the steps.
 That gives two kinds of rule, and their names are kept apart.

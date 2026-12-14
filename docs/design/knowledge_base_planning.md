@@ -70,13 +70,24 @@ A planner can push a read below those, and it cannot fuse through them.
 
 ## Three plans, not one
 
-```mermaid
-flowchart TD
-  S["Sentence<br/>what is asked"] -->|parse| L["Clauses<br/>the logical plan"]
-  L -->|select| M["Strategies<br/>the method plan"]
-  M -->|rewrite, proposed here| P["Passes<br/>the physical plan"]
-  P -->|run, not ours| R["pipekit, xarray or Zax"]
-```
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-kb" aria-label="From a sentence to a run" style="max-width: 480px"><div class="gs-step gs-step-fit"><span class="gs-name">Sentence</span><span class="gs-q">what is asked</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">parse</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Clauses</span><span class="gs-q">the logical plan</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">select</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Strategies</span><span class="gs-q">the method plan</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">rewrite: proposed here</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Passes</span><span class="gs-ahead">proposal</span><span class="gs-q">the physical plan: what is read, in what order, held where</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">run: not ours</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">pipekit, xarray or Zax</span><span class="gs-q">the engines that execute the passes</span></div></div>
+
+:::{div}
+:class: gs-figcap
+Selection ends at the method plan. This page proposes the step after it (dashed), the way a query engine turns a logical plan into a physical one; running it belongs to the engines.
+:::
+::::
 
 The first three exist.
 The physical plan is a list of **passes**: each pass reads some chunks once, runs one or more clauses on them, and writes or holds a result.
