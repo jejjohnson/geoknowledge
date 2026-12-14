@@ -93,6 +93,19 @@ def test_every_pending_fact_of_a_method_is_assumed_at_once(knowledge_base):
     assert "property" in kinds
 
 
+def test_the_facts_assumed_are_those_of_the_mood_the_clause_asks_for(knowledge_base):
+    # optimal interpolation has two moods; the interval this map asks for needs the
+    # noise as well as the prior covariance, and both are pending
+    candidate = candidate_of(knowledge_base, "map_sea_surface_height")
+    candidate["parses"] = [p for p in candidate["parses"] if p["id"] == "interpolate"]
+    candidate["sizes"] = {**candidate["sizes"], "N": 1000, "M": 100}
+    candidate["budgets"] = {"time_seconds": 0.01}
+    candidate["declares"] = {"trained_model_available": True}
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
+    assert "budget" not in kinds
+    assert "property" in kinds
+
+
 def test_the_budget_is_asked_when_no_answer_to_the_fact_could_meet_it(
     knowledge_base,
 ):

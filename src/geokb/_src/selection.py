@@ -532,6 +532,33 @@ def _holds(required: Any, declared: Any) -> bool:
     return declared == required
 
 
+def answering_moods(strategy: Entry, clause: Entry) -> list[Entry]:
+    """The moods of a strategy that answer what a clause asks, first the one judged.
+
+    A point method applied to every draw of a sample (a binding lifted over
+    ``draw``) answers an interval question with its best estimate per draw.
+
+    Examples:
+        >>> strategy = {"id": "s", "satisfies": [
+        ...     {"question": "point_value", "requirement": "best_estimate"}]}
+        >>> clause = {"question": {"kind": "point_value",
+        ...                        "requirement": "best_estimate"}}
+        >>> len(answering_moods(strategy, clause))
+        1
+    """
+    asked = clause["question"]
+    binding = clause.get("bindings", {}).get(strategy["id"])
+    wanted = (asked["kind"], asked["requirement"])
+    over_draws = binding is not None and DRAW in binding.get("lifted_over", [])
+    if over_draws and wanted == INTERVAL:
+        wanted = BEST_ESTIMATE
+    return [
+        mood
+        for mood in strategy.get("satisfies", [])
+        if (mood["question"], mood["requirement"]) == wanted
+    ]
+
+
 def _judge(
     strategy: Entry,
     clause: Entry,
@@ -543,16 +570,7 @@ def _judge(
     name = strategy["id"]
     asked = clause["question"]
     binding = clause.get("bindings", {}).get(name)
-    wanted = (asked["kind"], asked["requirement"])
-    # A point method applied to every draw of a sample answers with a distribution.
-    over_draws = binding is not None and DRAW in binding.get("lifted_over", [])
-    if over_draws and wanted == INTERVAL:
-        wanted = BEST_ESTIMATE
-    moods = [
-        mood
-        for mood in strategy.get("satisfies", [])
-        if (mood["question"], mood["requirement"]) == wanted
-    ]
+    moods = answering_moods(strategy, clause)
     if not moods:
         offered = ", ".join(
             mood["requirement"] for mood in strategy.get("satisfies", [])

@@ -270,25 +270,24 @@ def _admitted_if_declared(
     declared as that method needs it."""
     declares = dict(candidate.get("declares", {}))
     for clauses in verdicts.values():
-        for clause_verdicts in clauses.values():
+        for clause_name, clause_verdicts in clauses.items():
             for verdict in clause_verdicts:
-                key = verdict.undeclared
-                if verdict.verdict != "undetermined" or key is None:
+                if verdict.verdict != "undetermined":
                     continue
-                for mood in knowledge_base[verdict.strategy].get("satisfies", []):
-                    preconditions = mood.get("preconditions", {})
-                    if key not in preconditions:
-                        continue
-                    # every fact the mood waits on, not only the first selection
-                    # named: the method answers only once all of them are declared
-                    for name, required in preconditions.items():
-                        # a minimum is met by the minimum itself
-                        if isinstance(required, dict) and "min" in required:
-                            required = required["min"]
-                        # an absent fact and one declared "unknown" are both pending
-                        if declares.get(name, "unknown") == "unknown":
-                            declares[name] = required
-                    break
+                strategy = knowledge_base[verdict.strategy]
+                # the mood selection judged: the one that answers this clause
+                moods = selection.answering_moods(strategy, knowledge_base[clause_name])
+                if not moods:
+                    continue
+                # every fact that mood waits on, not only the first selection named:
+                # the method answers only once all of them are declared
+                for name, required in moods[0].get("preconditions", {}).items():
+                    # a minimum is met by the minimum itself
+                    if isinstance(required, dict) and "min" in required:
+                        required = required["min"]
+                    # an absent fact and one declared "unknown" are both pending
+                    if declares.get(name, "unknown") == "unknown":
+                        declares[name] = required
     if declares == candidate.get("declares", {}):
         return frozenset()
     hypothesis = {**candidate, "declares": declares}
