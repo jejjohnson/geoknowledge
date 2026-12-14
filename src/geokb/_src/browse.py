@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, selection
+from geokb._src import atlas, evidence, phrasebook, selection
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -498,7 +498,8 @@ def browser_data(
         ``used_in``, and its collocations, ``found_with``), the ``grammar``,
         the rival pairs nothing tells apart (``unseparated``), the Rosetta
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
-        syllabus of every course), the ``claims`` and ``progress``.
+        syllabus of every course), the ``phrasebook`` (every binding idiom and
+        phrase with its uses), the ``claims`` and ``progress``.
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -557,6 +558,16 @@ def browser_data(
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
         "rosetta": grid(knowledge_base),
         "atlas": _atlas(knowledge_base, bench),
+        "phrasebook": [
+            {
+                "pattern": idiom.pattern,
+                "over": idiom.over,
+                "uses": [list(use) for use in idiom.uses],
+                "applications": list(idiom.applications),
+                "changes_mood": idiom.changes_mood,
+            }
+            for idiom in phrasebook.idioms(knowledge_base)
+        ],
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
     }

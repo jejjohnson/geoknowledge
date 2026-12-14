@@ -381,9 +381,15 @@ Every strategy against every notation, with each noun typed as that notation typ
 
 ### Phrasebook
 
+:::{note} Binding idioms built 15 December 2026
+`geokb._src.phrasebook` ([#49](https://github.com/jejjohnson/geoknowledge/issues/49)); in the Lexicon under Grammar → Phrasebook. Chain idioms wait on phrases (F9).
+:::
+
 The patterns bigger than a method and smaller than a sentence, each with the sentences that use it. They come in two shapes, and the foundation already holds one of them.
 
-**Binding idioms, today.** How a clause fits a method to its nouns is written in its bindings, so these patterns can be listed now from the 262 bindings: a point method lifted over `draw`, which turns a best estimate into an interval (the design's fourth rule of lifting); a method applied per group of a calendar key (`grouped`); a method lifted over cells, members or patches (`lifted_over`); a contract's dim symbols filled in (`dims`). Each pattern is shown with the clauses and applications that use it and the mood it changes.
+**Binding idioms, built.** How a clause fits a method to its nouns is written in its bindings, so `idioms(knowledge_base)` reads these patterns from the 277 bindings: a point method lifted over `draw`, which turns a best estimate into an interval (selection's rule for lifting, marked as changing the mood; 3 uses); a method applied per group of a key (`grouped`, 7); a method lifted over cells, members, patches or another dim (`lifted_over`, 8); a contract's dim symbols filled in (`dims`, 203). A binding that lifts and groups at once is filed under the first of these that holds, so each falls in exactly one idiom. Beside them, the `for each` and `group by` phrases of the accepted parses (11 uses over 9 kinds of item). Each idiom is shown with the clauses or sentences that use it and the applications they belong to.
+
+**Tested** (`tests/test_phrasebook.py`): every binding with `lifted_over`, `grouped` or `dims` falls in exactly one idiom; only lifting over `draw` changes the mood, as selection treats it; every phrase of an accepted reading is listed.
 
 **Chain idioms, after F9.** A run of clauses that recurs, such as retrieve, then convert units, then mask, cannot be named today: every one of the 179 clauses is written on a domain noun, and "a recipe of recipes is a recipe" has never been used. F9 adds a phrase: a general-layer recipe whose slots are noun kinds, which a sentence can use as one of its steps. Three conventions the Gaps table names become grammar in the same change, so the phrases that rely on them can be written down: the draw dim (mark a dim as a sample on the noun), scattering back (name the two ways a grouped result returns), and gathering after "for each".
 
