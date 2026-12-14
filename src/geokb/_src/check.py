@@ -282,7 +282,9 @@ def _admitted_if_declared(
                     # a minimum is met by the minimum itself
                     if isinstance(required, dict) and "min" in required:
                         required = required["min"]
-                    declares.setdefault(key, required)
+                    # an absent fact and one declared "unknown" are both pending
+                    if declares.get(key, "unknown") == "unknown":
+                        declares[key] = required
                     break
     if declares == candidate.get("declares", {}):
         return frozenset()

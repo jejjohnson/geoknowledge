@@ -73,6 +73,14 @@ def test_the_budget_waits_while_a_pending_fact_could_bring_a_method_within_it(
     assert kinds == ["property"]
 
 
+def test_a_fact_declared_unknown_is_pending_like_an_absent_one(knowledge_base):
+    candidate = candidate_of(knowledge_base, "shared_information_at_a_mooring")
+    candidate["budgets"] = {"time_seconds": 0.01}
+    candidate["declares"] = {"jointly_gaussian": "unknown"}
+    kinds = [kind for kind, _ in asked(check.check(knowledge_base, candidate))]
+    assert kinds == ["property"]
+
+
 def test_the_budget_is_asked_when_no_answer_to_the_fact_could_meet_it(
     knowledge_base,
 ):
