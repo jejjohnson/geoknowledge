@@ -2,7 +2,7 @@
 
 Also called: Kalman filter analysis, Bayesian linear update.
 
-Taught in: numerical methods (chapter 28), scientific ml (chapter 5), operators (chapter 8).
+Taught in: numerical methods (chapter 28), scientific ml (chapter 5), operators (chapter 8), physical engineering (chapter 22).
 
 Lives: in memory.
 

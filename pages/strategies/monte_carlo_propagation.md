@@ -2,6 +2,8 @@
 
 Also called: sampling propagation.
 
+Taught in: physical engineering (chapter 23).
+
 Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

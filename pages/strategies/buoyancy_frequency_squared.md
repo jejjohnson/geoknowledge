@@ -2,6 +2,8 @@
 
 Also called: N², Brunt–Väisälä frequency, static stability.
 
+Taught in: physics (chapter 8).
+
 Lives: in memory.
 
 Verb: `differentiate`, a kind of `transformation`.

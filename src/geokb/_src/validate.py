@@ -43,6 +43,7 @@ RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
 COURSES = (
     "algorithms",
+    "chemistry_biology",
     "data_structures",
     "databases",
     "engineering",
@@ -53,6 +54,8 @@ COURSES = (
     "numerical_methods",
     "operators",
     "orchestration",
+    "physical_engineering",
+    "physics",
     "scientific_ml",
     "visualisation",
 )

@@ -926,6 +926,7 @@
     - {name: numerical_methods, chapter: 28, family: sequential_data_assimilation}
     - {name: scientific_ml, chapter: 5, family: one_gaussian_four_forms}
     - {name: operators, chapter: 8, family: covariance_operators}
+    - {name: physical_engineering, chapter: 22, family: state_estimation}
   scales: [in_memory]
   aliases: [Kalman filter analysis, Bayesian linear update]
   summary: >-
@@ -977,6 +978,7 @@
     - {name: numerical_methods, chapter: 29, family: forward_uq_and_sensitivity}
     - {name: maths, chapter: 8, family: measurement_and_error}
     - {name: geospatial, chapter: 16, family: accuracy_and_uncertainty}
+    - {name: physical_engineering, chapter: 23, family: error_budgets}
   scales: [in_memory]
   aliases: [delta method]
   summary: >-

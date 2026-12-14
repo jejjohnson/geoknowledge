@@ -44,6 +44,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`learned_segmentation`](learned_segmentation.md) | model | A fitted network that labels each cell from its neighbourhood. |
 | [`mcnemar_test`](mcnemar_test.md) | primitive | Decide whether two classifiers scored on the same samples differ, from the samples where one is right and the other wrong. |
 | [`peak_exceedance_test`](peak_exceedance_test.md) | algorithm | Say yes when the largest value of the field, in background standard deviations, is above a threshold set so that noise alone crosses it in a share α of fields. |
+| [`pid_controller`](pid_controller.md) | primitive | An actuation from the error between what is wanted and what is measured: in proportion to the error, to its sum over time and to its rate of change. |
 | [`residual_structure_test`](residual_structure_test.md) | algorithm | Decide whether the misfit of a model looks like noise or has a pattern left in it, by testing the residuals for correlation with their neighbours and with the inputs. |
 | [`split_based_mixture`](split_based_mixture.md) | algorithm | Cut the scene into tiles, keep the tiles whose histogram holds both classes, fit two Gaussians to their values, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`standard_error_bound_test`](standard_error_bound_test.md) | primitive | Test code that draws random numbers by checking that a statistic of its output lies within a few standard errors of the value it should have. |
@@ -79,6 +80,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`histogram_total_correlation`](histogram_total_correlation.md) | primitive | Count the samples in a grid of bins over the joint space and over each variable alone, and take the difference of the plug-in entropies. |
 | [`importance_sampling`](importance_sampling.md) | algorithm | Estimate an average over one distribution from draws of another, by weighting each draw by how much more likely it is under the first. |
 | [`inverse_distance_weighting`](inverse_distance_weighting.md) | primitive | Average of the observations, each weighted by a power of its inverse distance to the cell. |
+| [`keeling_plot`](keeling_plot.md) | algorithm | The isotopic signature of the source that adds to a background: the intercept of the measured δ against the reciprocal of the concentration. |
 | [`l_moments_fit`](l_moments_fit.md) | primitive | Parameters chosen so that the family's first few L-moments equal those of the sample. |
 | [`laplace_covariance`](laplace_covariance.md) | primitive | Error covariance of an estimate, from the curvature of the cost at its minimum. |
 | [`learned_interpolator`](learned_interpolator.md) | model | A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet. |
@@ -89,6 +91,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`maximum_likelihood`](maximum_likelihood.md) | algorithm | A name for a loop and one last step: move the parameters downhill on the negative log-likelihood until it stops falling, then read their error from its curvature. |
 | [`median_and_mad`](median_and_mad.md) | primitive | The middle value of a sample, and a spread taken from the middle of the distances to it, which a few extreme members cannot move. |
 | [`median_filter`](median_filter.md) | algorithm | Replace each cell by the middle value of its neighbourhood. |
+| [`michaelis_menten_fit`](michaelis_menten_fit.md) | algorithm | Fit the maximum rate and the half-saturation concentration of an uptake that rises with the substrate and saturates, by nonlinear least squares on the rates measured at several concentrations. |
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
 | [`monte_carlo_propagation`](monte_carlo_propagation.md) | algorithm | Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw through the function, and taking the spread of the outputs. |
 | [`multilayer_perceptron_regression`](multilayer_perceptron_regression.md) | model | Fit a network of a few dense layers to pairs of inputs and outputs by gradient descent on their misfit, then run it on new inputs. |
@@ -129,6 +132,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`mixed_layer_depth_temperature_threshold`](mixed_layer_depth_temperature_threshold.md) | primitive | The depth of the mixed layer as the first depth below 10 m where temperature falls 0.2 K below its value at 10 m, for profiles with no salinity. |
 | [`morphological_opening`](morphological_opening.md) | algorithm | Remove from a mask every piece too small to hold a given shape, by eroding it and then dilating what is left. |
 | [`nearest_observations`](nearest_observations.md) | primitive | The m points of a set that lie closest to a given location. |
+| [`pareto_front`](pareto_front.md) | algorithm | Keep the designs no other design beats on every objective at once: the ones where improving one objective costs another. |
 | [`pruned_scan`](pruned_scan.md) | algorithm | A name for two steps on a table kept in pieces with no index: skip every piece whose stored smallest and largest key lie outside the range, then test each row of the pieces that are left. |
 | [`range_pruning`](range_pruning.md) | primitive | Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for. |
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
@@ -204,10 +208,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
 | [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
+| [`gillespie_simulation`](gillespie_simulation.md) | algorithm | Simulate a network of reactions one event at a time, drawing when the next reaction happens and which one it is from their propensities, for counts too small for rate equations. |
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
 | [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
 | [`model_trajectory`](model_trajectory.md) | model | The states a dynamical model passes through when started from a given initial state. |
+| [`one_box_model`](one_box_model.md) | model | Carry the burden of a well-mixed reservoir forward in time: what enters, minus the burden over its lifetime. |
 | [`operator_splitting_step`](operator_splitting_step.md) | algorithm | Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it. |
 | [`particle_advection`](particle_advection.md) | algorithm | Follow parcels through a velocity field by moving each one with the velocity where it is. |
 | [`persistence_forecast`](persistence_forecast.md) | primitive | Forecast that the field at the lead is the field today. |
@@ -221,7 +227,9 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`adjoint_gradient`](adjoint_gradient.md) | primitive | The gradient of the misfit with respect to the initial state, carried back through the model. |
 | [`affine_georeference`](affine_georeference.md) | primitive | Go between the row and column of a raster cell and its map coordinates with six numbers. |
+| [`arrhenius_rate`](arrhenius_rate.md) | primitive | The rate constant of a reaction at a temperature, from the height of its energy barrier: a prefactor times the fraction of collisions energetic enough to cross it. |
 | [`backward_footprint`](backward_footprint.md) | algorithm | Build the matrix of how each observation responds to each unknown one observation at a time: run the model backwards from the observation, by its adjoint or by releasing particles back in time, and read off its sensitivity to every unknown at once. |
+| [`beer_lambert_transmittance`](beer_lambert_transmittance.md) | primitive | The fraction of light that crosses a medium without being absorbed: the exponential of minus the optical depth summed along the path. |
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
 | [`bit_packed_mask`](bit_packed_mask.md) | primitive | Store a yes-or-no mask as one bit per cell, eight cells to a byte. |
 | [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md) | algorithm | Geostrophy that holds across the equator: the f-plane form away from it, a form with the second derivative of height and the latitudinal change of f at it, blended with a weight that falls off over about two degrees. |
@@ -230,6 +238,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`continuous_ranked_probability_score`](continuous_ranked_probability_score.md) | primitive | Score a probabilistic forecast against what happened with one number that rewards being both sharp and right, in the units of the variable. |
 | [`convolution`](convolution.md) | primitive | Replace each value by a weighted sum of its neighbourhood, with the same weights everywhere. |
 | [`datum_shift`](datum_shift.md) | algorithm | Move coordinates from one geodetic datum to another with three shifts, three small rotations and a scale. |
+| [`detector_signal_to_noise`](detector_signal_to_noise.md) | primitive | The signal of a pixel over its noise, with the shot noise of the signal and of the dark current added in quadrature to the read noise. |
 | [`dynamic_mode_decomposition`](dynamic_mode_decomposition.md) | algorithm | Find the patterns of a record that each oscillate at one frequency and grow or decay at one rate, from the best linear map that carries each snapshot to the next. |
 | [`ecef_to_enu`](ecef_to_enu.md) | primitive | Express a position as east, north and up from a reference point, by a shift and a rotation. |
 | [`eigen_decomposition`](eigen_decomposition.md) | algorithm | Find the directions a symmetric matrix only stretches, and by how much. |
@@ -254,14 +263,18 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`implicit_differentiation`](implicit_differentiation.md) | algorithm | Differentiate the minimiser of an inner cost with respect to its parameters from the condition that its gradient vanishes there, with one linear solve and no memory of the iterations. |
 | [`map_projection`](map_projection.md) | algorithm | Turn longitude and latitude on the ellipsoid into flat coordinates in metres. |
 | [`marching_squares_contours`](marching_squares_contours.md) | algorithm | Draw the lines along which a gridded field equals a given value, by finding where each cell edge crosses it. |
+| [`modal_analysis`](modal_analysis.md) | algorithm | The natural frequencies and mode shapes of a structure: the generalized eigenvalues and eigenvectors of its stiffness against its mass. |
 | [`mse_skill_score`](mse_skill_score.md) | primitive | Score a set of forecasts by how much smaller their squared error is than that of a reference forecast on the same cases, and say whether it is smaller at all. |
 | [`nondimensionalise`](nondimensionalise.md) | primitive | Rewrite a problem in ratios that carry no units, so that fewer numbers describe it and their sizes say which terms matter. |
 | [`observation_operator`](observation_operator.md) | primitive | What the instruments would have measured if the state were the model's. |
 | [`perturbation_jacobian`](perturbation_jacobian.md) | algorithm | Build the matrix of how each observation responds to each unknown by running the forward model once with each unknown raised by a unit, and once without. |
+| [`planck_brightness_temperature`](planck_brightness_temperature.md) | primitive | The temperature a black body would need to emit a given radiance at a given wavenumber: the Planck function solved for temperature. |
+| [`potential_temperature`](potential_temperature.md) | primitive | The temperature a parcel of dry air would have if brought adiabatically to a reference pressure, so that parcels at different heights can be compared. |
 | [`principal_components`](principal_components.md) | algorithm | Find the few patterns that hold most of the variance of a dataset, and describe each sample by how much of each pattern it has. |
 | [`pyramid_downsample`](pyramid_downsample.md) | algorithm | Build coarser copies of a grid by averaging blocks of cells, each level at half the resolution of the one below. |
 | [`reproject_resample`](reproject_resample.md) | algorithm | Put a field on another grid: for each cell of the new grid, find where it falls on the old one and estimate a value there. |
 | [`run_length_encoding`](run_length_encoding.md) | primitive | Store a sequence as its values and how many times each repeats in a row. |
+| [`saturation_vapour_pressure`](saturation_vapour_pressure.md) | primitive | The pressure of water vapour in equilibrium with liquid water at a temperature, from an empirical fit to the Clausius–Clapeyron relation, about 7 % more per kelvin. |
 | [`scale_by_constant`](scale_by_constant.md) | primitive | Multiply every value by one conversion factor. |
 | [`singular_value_decomposition`](singular_value_decomposition.md) | algorithm | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
 | [`solar_position`](solar_position.md) | algorithm | The Sun's zenith and azimuth angles at a place and an instant. |
@@ -270,10 +283,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`spectral_derivative`](spectral_derivative.md) | algorithm | Differentiate a periodic field by multiplying each of its waves by its wavenumber. |
 | [`split_into_patches`](split_into_patches.md) | primitive | Cut a large array into pieces that fit in memory, each with a margin of its neighbours' cells. |
 | [`spread_skill_ratio`](spread_skill_ratio.md) | primitive | The spread of an ensemble over the error of its mean, both as root mean squares over many cases, corrected for the size of the ensemble so that a reliable one scores 1. |
+| [`stoichiometric_conservation_laws`](stoichiometric_conservation_laws.md) | algorithm | The combinations of species a network of reactions never changes, whatever the rates: a basis of the left nullspace of its stoichiometry matrix. |
 | [`structural_similarity_index`](structural_similarity_index.md) | primitive | How alike two maps are in local mean, local contrast and local pattern, compared in a sliding window and averaged over the map, one number per map from −1 to 1. |
 | [`terrain_parallax_correction`](terrain_parallax_correction.md) | algorithm | Move each pixel of a slant view to where its ground point really is, using the height of the terrain or of the cloud it shows. |
 | [`time_scale_conversion`](time_scale_conversion.md) | primitive | Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time) by adding the leap seconds in force at that date. |
 | [`unrolled_differentiation`](unrolled_differentiation.md) | algorithm | Differentiate the result of an iterative solver with respect to its parameters by carrying the gradient back through every one of its K iterations. |
+| [`voigt_line_shape`](voigt_line_shape.md) | primitive | The shape of an absorption line broadened both by the motion of the molecules (Doppler, Gaussian) and by their collisions (pressure, Lorentzian): the convolution of the two, computed through the Faddeeva function. |
 
 ## traversal
 

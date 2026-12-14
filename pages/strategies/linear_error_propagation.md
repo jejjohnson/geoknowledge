@@ -2,7 +2,7 @@
 
 Also called: delta method.
 
-Taught in: numerical methods (chapter 29), maths (chapter 8), geospatial (chapter 16).
+Taught in: numerical methods (chapter 29), maths (chapter 8), geospatial (chapter 16), physical engineering (chapter 23).
 
 Lives: in memory.
 

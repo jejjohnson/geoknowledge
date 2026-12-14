@@ -4,17 +4,19 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 12 Dec 2026, with a hundred and thirty-two sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 14 Dec 2026, with a hundred and forty-three sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 It is kept as four books (Four books, below): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
 
-A hundred and thirty-two sentences have been written as entries and selected, in eleven batches, newest first:
+A hundred and forty-three sentences have been written as entries and selected, in thirteen batches, newest first:
 
 | Written | Batch | Sentences |
 | --- | --- | --- |
+| 14 Dec 2026 | four requests from the maintainer's body of work: a retrieval with known input noise, a neural field of sea level, the resolution of a map, what the land tells the heat | 4 |
+| 14 Dec 2026 | the scores and diagnostics of the deep-learning best practices for oceanography: heatwave days, patterns, ensembles, a float's column, stretching | 7 |
 | 12 Dec 2026 | the two gaps the intake cases found, each from a paper: how much a set of variables share, and a profile learned from the surface | 2 |
 | 11 Dec 2026 | one whose choice the bytes kept and the requests made decide | 1 |
 | 11 Dec 2026 | the last methods the courses seeded: coordinates, drawing, sorting and searching, patches, caches and encodings | 27 |
@@ -28,7 +30,7 @@ A hundred and thirty-two sentences have been written as entries and selected, in
 | 6 to 8 Dec 2026 | the first designs: a methane flux, a plume, a methane column, sea level, heatwaves, a return level, unreported emissions | 7 |
 
 The entries and the tools are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
-This doc states the design the hundred and thirty-two run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the hundred and forty-three run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows the first hundred and thirty-two in full: their parse, their selection and their code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -1137,7 +1139,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 1376, of twelve parts (scenarios are in geobench); 214 are strategies, none of them a seed now; a hundred and thirty-two are sentences, in six applications; two platforms |
+| Entries | `kb/` | 1507, of twelve parts (scenarios are in geobench); 244 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and forty-three are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 66 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1194,7 +1196,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed a hundred and thirty-two times over.
+The first milestone, one real problem end to end, is passed a hundred and forty-three times over.
 
 - [x] Fix the entry format and write the methane sentence's words as entries in it.
 - [x] Build the first bench scenario against a Gaussian plume of known rate.
