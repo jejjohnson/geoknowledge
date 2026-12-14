@@ -2,6 +2,8 @@
 
 Also called: geostrophic currents.
 
+Taught in: physics (chapter 7).
+
 Verb: `differentiate`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

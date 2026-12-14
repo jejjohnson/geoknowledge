@@ -82,6 +82,8 @@ project:
       children:
       - file: docs/courses/course_maths.md
       - file: docs/courses/course_geospatial.md
+      - file: docs/courses/course_physics.md
+      - file: docs/courses/course_chemistry_biology.md
     - title: Theory
       children:
       - file: docs/courses/course_operators.md
@@ -92,6 +94,7 @@ project:
       - file: docs/courses/course_numerical_methods.md
       - file: docs/courses/course_modelling.md
       - file: docs/courses/course_scientific_ml.md
+      - file: docs/courses/course_physical_engineering.md
     - title: Computing
       children:
       - file: docs/courses/course_data_structures.md

@@ -155,6 +155,8 @@
   part: strategy
   rung: primitive
   verb: differentiate
+  courses:
+    - {name: physics, chapter: 7, family: rotation}
   aliases: [geostrophic currents]
   summary: >-
     Turn the slope of the sea surface into the surface current that balances it, with

@@ -1,0 +1,632 @@
+# General layer: seeds of the three courses outlined on 14 December 2026 (Physics for
+# Earth scientists, Physical systems engineering, Earth system chemistry and biology).
+# A seed is a method a course teaches before any sentence uses it: it names its chapter
+# and is not bound by a clause until a sentence asks for it.
+
+# --- Physics for Earth scientists ---
+- id: planck_brightness_temperature
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: convert_units
+  status: seed
+  courses:
+    - {name: physics, chapter: 19, family: blackbody_radiation}
+  scales: [in_memory]
+  aliases: [brightness temperature, inverse Planck]
+  summary: >-
+    The temperature a black body would need to emit a given radiance at a given
+    wavenumber: the Planck function solved for temperature.
+  hides: >-
+    That the result is a temperature only of a black body: a surface with an emissivity
+    below one, or an atmosphere that absorbs on the way, gives a brightness temperature
+    below the true one. That it holds at one wavenumber, so a channel of finite width
+    needs its response function or a band correction.
+  math: "T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)"
+  contract:
+    inputs:
+      radiance: {dims: ["{sample}"], units: "W m-2 sr-1 cm"}
+      wavenumber: {dims: [], units: "cm-1"}
+    outputs:
+      temperature: {dims: ["{sample}"], units: "K"}
+  satisfies:
+    - {question: point_value, requirement: temperature_of_a_black_body}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - 'T_b = \frac{c_2 \tilde{\nu}}{\ln(1 + c_1 \tilde{\nu}^3 / L)}'
+    numpy: "temperature = c2 * wavenumber / np.log1p(c1 * wavenumber**3 / radiance)"
+  sources:
+    - "Petty (2006), A First Course in Atmospheric Radiation, 2nd ed., Sundog Publishing"
+
+- id: beer_lambert_transmittance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  status: seed
+  courses:
+    - {name: physics, chapter: 20, family: radiative_transfer}
+  scales: [in_memory]
+  aliases: [Beer–Lambert law, extinction along a path]
+  summary: >-
+    The fraction of light that crosses a medium without being absorbed: the exponential
+    of minus the optical depth summed along the path.
+  hides: >-
+    That nothing is emitted or scattered into the beam: it holds for the shortwave of a
+    clear sky, not for the thermal infrared or a cloud. That the optical depth is
+    monochromatic, so a channel that averages over lines of different strengths is not the
+    exponential of its mean optical depth.
+  math: "T = exp(−Σ_l m_l τ_l)"
+  contract:
+    inputs:
+      optical_depth: {dims: [layer, "{wavelength}"], units: "1"}
+      air_mass: {dims: [layer], units: "1"}
+    outputs:
+      transmittance: {dims: ["{wavelength}"], units: "1"}
+  satisfies:
+    - {question: function, requirement: transmittance_per_wavelength}
+  costs:
+    time: {expr: "L*W", basis: illustrative}
+    memory: {expr: "L*W", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{wavelength}"]}
+  requires: []
+  notations:
+    tex:
+      - 'T = \exp\left(-\sum_l m_l \tau_l\right)'
+    numpy: "transmittance = np.exp(-(air_mass[:, None] * optical_depth).sum(0))"
+  sources:
+    - "Petty (2006), A First Course in Atmospheric Radiation, 2nd ed., Sundog Publishing"
+
+- id: voigt_line_shape
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  status: seed
+  courses:
+    - {name: physics, chapter: 23, family: molecular_spectroscopy}
+  scales: [in_memory]
+  aliases: [Voigt profile, Faddeeva function]
+  summary: >-
+    The shape of an absorption line broadened both by the motion of the molecules
+    (Doppler, Gaussian) and by their collisions (pressure, Lorentzian): the convolution of
+    the two, computed through the Faddeeva function.
+  hides: >-
+    That the line's width and centre depend on pressure and temperature, from line
+    parameters (such as HITRAN's) that carry errors of their own. That far wings and line
+    mixing, which matter for methane's dense bands, are outside it.
+  math: "V(ν; σ, γ) = Re w((ν − ν₀ + iγ) / (σ√2)) / (σ√(2π))"
+  contract:
+    inputs:
+      wavenumber: {dims: ["{wavelength}"], units: "cm-1"}
+      centre: {dims: [], units: "cm-1"}
+      doppler_width: {dims: [], units: "cm-1"}
+      lorentz_width: {dims: [], units: "cm-1"}
+    outputs:
+      profile: {dims: ["{wavelength}"], units: "cm"}
+  satisfies:
+    - {question: function, requirement: line_shape_per_wavenumber}
+  costs:
+    time: {expr: "40*W", basis: illustrative}
+    memory: {expr: "W", basis: illustrative}
+    accuracy: {expr: "1e-6", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{wavelength}"]}
+  requires: []
+  notations:
+    tex:
+      - 'V(\nu; \sigma, \gamma) = \frac{\op{Re} w(z)}{\sigma \sqrt{2 \pi}}'
+      - 'z = \frac{\nu - \nu_0 + i \gamma}{\sigma \sqrt{2}}'
+    numpy: "profile = scipy.special.voigt_profile(wavenumber - centre, doppler_width, lorentz_width)"
+  sources:
+    - "Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88"
+
+- id: saturation_vapour_pressure
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: physics, chapter: 13, family: moist_thermodynamics}
+  scales: [in_memory]
+  aliases: [Clausius–Clapeyron, Magnus formula, Bolton formula]
+  summary: >-
+    The pressure of water vapour in equilibrium with liquid water at a temperature, from
+    an empirical fit to the Clausius–Clapeyron relation, about 7 % more per kelvin.
+  hides: >-
+    That the fit is over liquid water: below freezing, over ice, it is lower. That it is
+    a fit over a range of temperatures, outside which it drifts from the integrated
+    Clausius–Clapeyron relation.
+  math: "e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K"}
+    outputs:
+      vapour_pressure: {dims: ["{sample}"], units: "hPa"}
+  satisfies:
+    - {question: point_value, requirement: saturation_vapour_pressure}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - 'e_s(T) = 6.112 \exp\left(\frac{17.67 (T - 273.15)}{T - 29.65}\right)'
+    numpy: "vapour_pressure = 6.112 * np.exp(17.67 * (temperature - 273.15) / (temperature - 29.65))"
+  sources:
+    - "Bolton (1980), Mon. Weather Rev. 108, 1046–1053"
+
+- id: potential_temperature
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: physics, chapter: 12, family: thermodynamics}
+  scales: [in_memory]
+  aliases: [theta]
+  summary: >-
+    The temperature a parcel of dry air would have if brought adiabatically to a
+    reference pressure, so that parcels at different heights can be compared.
+  hides: >-
+    That the air is dry: moisture changes the exponent and, once it condenses, the heat
+    released makes the equivalent potential temperature the conserved one. That the
+    reference pressure is a convention, 1000 hPa as a rule.
+  math: "θ = T (p₀ / p)^(R_d / c_p)"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K"}
+      pressure: {dims: ["{sample}"], units: "Pa"}
+    outputs:
+      potential_temperature: {dims: ["{sample}"], units: "K"}
+  settings:
+    reference_pressure: 100000.0
+  satisfies:
+    - {question: point_value, requirement: temperature_brought_to_a_reference_pressure}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - '\theta = T \left(\frac{p_0}{p}\right)^{R_d / c_p}'
+    numpy: "potential_temperature = temperature * (100000.0 / pressure) ** 0.2857"
+  sources:
+    - "Wallace and Hobbs (2006), Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press"
+
+# --- Physical systems engineering ---
+- id: detector_signal_to_noise
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: physical_engineering, chapter: 15, family: detectors_and_noise}
+  scales: [in_memory]
+  aliases: [SNR equation, CCD equation]
+  summary: >-
+    The signal of a pixel over its noise, with the shot noise of the signal and of the
+    dark current added in quadrature to the read noise.
+  hides: >-
+    That the noises are taken as independent and the signal as steady over the
+    integration: stray light, nonlinearity and fixed-pattern noise are outside it. That
+    the signal is counted in electrons, so the gain from counts must be known.
+  math: "SNR = S / √(S + D t + σ_r²)"
+  contract:
+    inputs:
+      signal: {dims: ["{sample}"], units: "1"}
+      dark_current: {dims: [], units: "s-1"}
+      integration_time: {dims: [], units: "s"}
+      read_noise: {dims: [], units: "1"}
+    outputs:
+      ratio: {dims: ["{sample}"], units: "1"}
+  satisfies:
+    - {question: point_value, requirement: signal_over_noise}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - '\op{SNR} = \frac{S}{\sqrt{S + D t + \sigma_r^2}}'
+    numpy: "ratio = signal / np.sqrt(signal + dark_current * integration_time + read_noise**2)"
+  sources:
+    - "Janesick (2007), Photon Transfer, SPIE Press"
+
+- id: pid_controller
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: decide
+  status: seed
+  courses:
+    - {name: physical_engineering, chapter: 20, family: feedback}
+  scales: [in_memory]
+  aliases: [PID control, three-term controller]
+  summary: >-
+    An actuation from the error between what is wanted and what is measured: in
+    proportion to the error, to its sum over time and to its rate of change.
+  hides: >-
+    The three gains, which trade speed against overshoot and stability, and whose margins
+    hold only for the plant they were tuned on. That the derivative amplifies measurement
+    noise, and that the integral winds up when the actuator saturates.
+  math: "u(t) = K_p e(t) + K_i ∫₀ᵗ e dτ + K_d de/dt"
+  contract:
+    inputs:
+      error: {dims: [time], units: "{value}"}
+    outputs:
+      actuation: {dims: [time], units: "{action}"}
+  settings:
+    proportional_gain: 1.0
+    integral_gain: 0.1
+    derivative_gain: 0.0
+  satisfies:
+    - {question: point_value, requirement: actuation_that_holds_a_setpoint}
+  costs:
+    time: {expr: "T", basis: illustrative}
+    memory: {expr: "T", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - 'u(t) = K_p e(t) + K_i \int_0^t e(\tau) \mathrm{d}\tau + K_d \frac{\mathrm{d}e}{\mathrm{d}t}'
+    numpy: "actuation = kp * error + ki * np.cumsum(error) * dt + kd * np.gradient(error, dt)"
+  sources:
+    - "Åström and Murray (2008), Feedback Systems, Princeton University Press"
+
+- id: pareto_front
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: select
+  status: seed
+  courses:
+    - {name: physical_engineering, chapter: 24, family: trade_studies}
+  scales: [in_memory]
+  aliases: [non-dominated set, Pareto frontier]
+  summary: >-
+    Keep the designs no other design beats on every objective at once: the ones where
+    improving one objective costs another.
+  hides: >-
+    That it does not choose: every design on the front is defensible, and picking one
+    needs weights or a requirement the front does not give. That with many objectives
+    almost every design is on it.
+  math: "F = {x : ∄ y with f_k(y) ≤ f_k(x) for all k and < for one}"
+  contract:
+    inputs:
+      objectives: {dims: [design, objective], units: "1"}
+    outputs:
+      on_front: {dims: [design], units: "1"}
+  satisfies:
+    - {question: element_set, requirement: designs_no_other_beats}
+  costs:
+    time:
+      expr: "n**2*k"
+      basis: derived
+      derivation: "each of the n designs compared with every other on k objectives"
+    memory:
+      expr: "n*k"
+      basis: derived
+      derivation: "the objectives of every design"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - 'F = \{ x : \nexists y, f_k(y) \leq f_k(x) \forall k, f_k(y) < f_k(x) \exists k \}'
+    numpy: "on_front = ~((objectives[:, None] <= objectives[None]).all(-1) & (objectives[:, None] < objectives[None]).any(-1)).any(0)"
+  sources:
+    - "Kung, Luccio and Preparata (1975), J. ACM 22, 469–476"
+
+- id: modal_analysis
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: physical_engineering, chapter: 5, family: vibration_and_modes}
+  scales: [in_memory]
+  aliases: [normal modes, generalized eigenproblem]
+  summary: >-
+    The natural frequencies and mode shapes of a structure: the generalized eigenvalues
+    and eigenvectors of its stiffness against its mass.
+  hides: >-
+    That the structure is linear and undamped, so the frequencies shift once damping or
+    joints that slip matter. That the stiffness and mass come from a model, often a finite
+    element mesh, whose resolution sets which modes can be trusted.
+  math: "K φ = ω² M φ"
+  contract:
+    inputs:
+      stiffness: {dims: [dof, dof], units: "N m-1"}
+      mass: {dims: [dof, dof], units: "kg"}
+    outputs:
+      frequencies: {dims: [mode], units: "s-1"}
+      shapes: {dims: [dof, mode], units: "1"}
+  satisfies:
+    - {question: function, requirement: natural_frequencies_and_shapes}
+  costs:
+    time:
+      expr: "10*n**3"
+      basis: derived
+      derivation: "a dense symmetric generalized eigenproblem of size n, a Cholesky of the mass then a symmetric eigensolve, both of order n³"
+    memory:
+      expr: "3*n**2"
+      basis: derived
+      derivation: "the two matrices and the eigenvectors"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\mat{K} \gvect{\phi} = \omega^2 \mat{M} \gvect{\phi}'
+    numpy: "squared, shapes = scipy.linalg.eigh(stiffness, mass)"
+  sources:
+    - "Clough and Penzien (1993), Dynamics of Structures, 2nd ed., McGraw-Hill"
+
+# --- Earth system chemistry and biology ---
+- id: arrhenius_rate
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 8, family: barriers}
+  scales: [in_memory]
+  aliases: [Arrhenius equation]
+  summary: >-
+    The rate constant of a reaction at a temperature, from the height of its energy
+    barrier: a prefactor times the fraction of collisions energetic enough to cross it.
+  hides: >-
+    That the prefactor and the activation energy are fitted over a range of temperatures
+    and may themselves depend on temperature. That reactions with a pressure-dependent
+    third body, as many in the atmosphere, need the Troe form instead.
+  math: "k(T) = A exp(−E_a / (R T))"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K"}
+    outputs:
+      rate_constant: {dims: ["{sample}"], units: "{rate}"}
+  settings:
+    prefactor: 1.0
+    activation_energy: 50000.0
+  satisfies:
+    - {question: point_value, requirement: rate_constant_at_a_temperature}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - 'k(T) = A \exp\left(-\frac{E_a}{R T}\right)'
+    numpy: "rate_constant = prefactor * np.exp(-activation_energy / (8.314 * temperature))"
+  sources:
+    - "Atkins and de Paula (2010), Physical Chemistry, 9th ed., Oxford University Press"
+
+- id: michaelis_menten_fit
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 17, family: uptake_kinetics}
+  scales: [in_memory]
+  aliases: [Monod fit, saturating uptake]
+  summary: >-
+    Fit the maximum rate and the half-saturation concentration of an uptake that rises
+    with the substrate and saturates, by nonlinear least squares on the rates measured at
+    several concentrations.
+  hides: >-
+    That the form comes from a quasi-steady state of one enzyme and one substrate: a
+    community of microbes, or a second limiting substrate, can look saturating for other
+    reasons. That the two parameters trade off when no concentration reaches saturation.
+    That linearised fits (Lineweaver–Burk) weight the smallest rates most.
+  math: "v(S) = V_max S / (K_m + S)"
+  contract:
+    inputs:
+      concentration: {dims: [sample], units: "{concentration}"}
+      rate: {dims: [sample], units: "{rate}"}
+    outputs:
+      maximum_rate: {dims: [], units: "{rate}"}
+      half_saturation: {dims: [], units: "{concentration}"}
+  satisfies:
+    - {question: point_value, requirement: saturating_rate_parameters}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - 'v(S) = \frac{V_\text{max} S}{K_m + S}'
+    numpy: "(maximum_rate, half_saturation), _ = scipy.optimize.curve_fit(lambda s, v, k: v * s / (k + s), concentration, rate)"
+  sources:
+    - "Michaelis and Menten (1913), Biochem. Z. 49, 333–369"
+
+- id: keeling_plot
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [two-end-member mixing line]
+  summary: >-
+    The isotopic signature of the source that adds to a background: the intercept of the
+    measured δ against the reciprocal of the concentration.
+  hides: >-
+    That there is one source and one steady background: two sources mixing give the
+    signature of their blend, and a background that drifts over the samples bends the
+    line. That the intercept is an extrapolation, uncertain when the concentrations span
+    little, and that ordinary least squares biases it when the concentration has errors.
+  math: "δ = δ_s + C_b (δ_b − δ_s) / C"
+  contract:
+    inputs:
+      concentration: {dims: [sample], units: "{concentration}"}
+      delta: {dims: [sample], units: "permil"}
+    outputs:
+      source_signature: {dims: [], units: "permil"}
+  satisfies:
+    - {question: point_value, requirement: isotopic_signature_of_a_source}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\delta = \delta_s + \frac{C_b (\delta_b - \delta_s)}{C}'
+    numpy: "source_signature = np.polyfit(1.0 / concentration, delta, 1)[1]"
+  sources:
+    - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334"
+    - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022"
+
+- id: gillespie_simulation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: forecast
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 23, family: small_numbers}
+  scales: [in_memory]
+  aliases: [stochastic simulation algorithm, SSA]
+  summary: >-
+    Simulate a network of reactions one event at a time, drawing when the next reaction
+    happens and which one it is from their propensities, for counts too small for rate
+    equations.
+  hides: >-
+    That it is exact for a well-mixed volume only. That one run is one draw, so an answer
+    is a statistic over many runs. That every event is simulated, which is slow once the
+    counts are large enough for the rate equations to be right.
+  math: "τ ~ Exp(a₀),  P(reaction j) = a_j / a₀,  a₀ = Σ_j a_j(x)"
+  contract:
+    inputs:
+      counts: {dims: [species], units: "1"}
+      stoichiometry: {dims: [species, reaction], units: "1"}
+      rate_constants: {dims: [reaction], units: "s-1"}
+    outputs:
+      path: {dims: [event, species], units: "1"}
+  satisfies:
+    - {question: distribution, requirement: one_draw_of_small_counts}
+  costs:
+    time: {expr: "E*R", basis: illustrative}
+    memory: {expr: "E*S", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\tau \sim \op{Exp}(a_0), a_0 = \sum_j a_j(\vect{x})'
+    numpy: "tau = rng.exponential(1.0 / propensities.sum()); reaction = rng.choice(len(propensities), p=propensities / propensities.sum())"
+  sources:
+    - "Gillespie (1977), J. Phys. Chem. 81, 2340–2361"
+
+- id: one_box_model
+  layer: general
+  part: strategy
+  rung: model
+  verb: forecast
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 24, family: global_cycles}
+  scales: [in_memory]
+  aliases: [box model, residence time]
+  summary: >-
+    Carry the burden of a well-mixed reservoir forward in time: what enters, minus the
+    burden over its lifetime.
+  hides: >-
+    That the reservoir is well mixed and the lifetime constant: methane's lifetime grows
+    as methane uses up OH, so a pulse decays more slowly than the steady lifetime says.
+    That a hemisphere or a layer that mixes slowly needs a second box.
+  math: "dM/dt = E − M / τ"
+  contract:
+    inputs:
+      emissions: {dims: [time], units: "{mass} s-1"}
+      initial_burden: {dims: [], units: "{mass}"}
+    outputs:
+      burden: {dims: [time], units: "{mass}"}
+  settings:
+    lifetime_years: 9.1
+  satisfies:
+    - {question: function, requirement: burden_over_time}
+  costs:
+    time: {expr: "T", basis: illustrative}
+    memory: {expr: "T", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\frac{\mathrm{d}M}{\mathrm{d}t} = E - \frac{M}{\tau}'
+    numpy: "burden = scipy.integrate.solve_ivp(lambda t, m: np.interp(t, times, emissions) - m / lifetime, (times[0], times[-1]), [initial_burden], t_eval=times).y[0]"
+  sources:
+    - "Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press"
+
+- id: stoichiometric_conservation_laws
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 10, family: reaction_networks}
+  scales: [in_memory]
+  aliases: [conserved moieties, left nullspace of the stoichiometry]
+  summary: >-
+    The combinations of species a network of reactions never changes, whatever the rates:
+    a basis of the left nullspace of its stoichiometry matrix.
+  hides: >-
+    That the basis is not unique: any combination of conserved quantities is conserved,
+    so the ones with a chemical meaning (atoms, charge) must be picked out. That an open
+    system, with sources and sinks written as reactions, conserves less.
+  math: "ℓᵀ S = 0  ⇒  d(ℓᵀ x)/dt = ℓᵀ S v = 0"
+  contract:
+    inputs:
+      stoichiometry: {dims: [species, reaction], units: "1"}
+    outputs:
+      conserved: {dims: [law, species], units: "1"}
+  satisfies:
+    - {question: element_set, requirement: quantities_a_network_conserves}
+  costs:
+    time:
+      expr: "S**2*R"
+      basis: derived
+      derivation: "a singular value decomposition of the S × R stoichiometry matrix"
+    memory:
+      expr: "S*R + S**2"
+      basis: derived
+      derivation: "the matrix and its left singular vectors"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\gvect{\ell}^\top \mat{S} = 0'
+    numpy: "conserved = scipy.linalg.null_space(stoichiometry.T).T"
+  sources:
+    - "Feinberg (2019), Foundations of Chemical Reaction Network Theory, Springer"

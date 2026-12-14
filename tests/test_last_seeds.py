@@ -70,9 +70,19 @@ def test_each_sentence_joins_and_selects_its_plan(knowledge_base, name):
     assert _best(knowledge_base, sentence) == PLANS[name]
 
 
-def test_no_strategy_is_a_seed_any_more(knowledge_base):
+# The courses outlined on 14 December 2026 brought seeds of their own.
+NEW_COURSES = {"physics", "physical_engineering", "chemistry_biology"}
+
+
+def test_no_strategy_of_the_first_courses_is_a_seed_any_more(knowledge_base):
     strategies = entries.by_part(knowledge_base, "strategy")
-    assert [entry["id"] for entry in strategies if entry.get("status")] == []
+    left = [
+        entry["id"]
+        for entry in strategies
+        if entry.get("status")
+        and not {course["name"] for course in entry["courses"]} <= NEW_COURSES
+    ]
+    assert left == []
 
 
 def test_integer_keys_sort_digit_by_digit(knowledge_base):

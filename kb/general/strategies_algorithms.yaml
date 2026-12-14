@@ -1147,6 +1147,8 @@
   part: strategy
   rung: algorithm
   verb: propagate_uncertainty
+  courses:
+    - {name: physical_engineering, chapter: 23, family: error_budgets}
   aliases: [sampling propagation]
   summary: >-
     Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw

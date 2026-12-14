@@ -9,6 +9,8 @@
   part: strategy
   rung: primitive
   verb: differentiate
+  courses:
+    - {name: physics, chapter: 8, family: stratification}
   scales: [in_memory]
   aliases: [N², Brunt–Väisälä frequency, static stability]
   summary: >-

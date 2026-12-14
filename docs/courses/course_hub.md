@@ -1,8 +1,8 @@
 ---
-title: "Computing for geoscience: thirteen courses, five applications"
+title: "Computing for geoscience: sixteen courses, five applications"
 subtitle: "GeoStack · courses · 5 December 2026"
 short_title: "GeoStack courses"
-description: "Thirteen courses in four layers (foundations, theory, computing, delivery), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels and the trivium, says who owns which topic, and gives reading orders."
+description: "Sixteen courses in four layers (three of them still outlines) (foundations, theory, computing, delivery), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels and the trivium, says who owns which topic, and gives reading orders."
 label: "course-hub"
 date: "2026-12-05"
 keywords: ["courses", "curriculum", "GeoStack", "data levels", "capstones"]
@@ -17,6 +17,7 @@ Thirteen courses, each with a {term}`running example` of its own from one of the
 Two are foundations ([Maths for Earth Scientists](#course-maths) and [geospatial foundations](#course-geospatial)); four are theory (operators, numerical methods, scientific ML and mathematical modelling); five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering); and two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
 The first four computing courses map onto the ten steps of the [data-engineering lens](#lens-data-engineering); the orchestration course draws that map.
 The [capstone bank](#course-capstone-bank) gives every course a project in each of the GeoStack applications.
+Three courses were added on 14 December 2026 as outlines, one heading per chapter, with their cards still to write: [Physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology) in the foundations, and [Physical systems engineering](#course-physical-engineering) in the theory; the sections below this one describe the first thirteen.
 
 +++
 
@@ -30,10 +31,12 @@ Every course has the same shape: a running example, a contents strata, chapters 
 ::::{div}
 :class: gs-figure
 
-<div class="gs-co-set" aria-label="The thirteen courses in four layers, foundations first">
+<div class="gs-co-set" aria-label="The sixteen courses in four layers, foundations first">
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths</span></div><div class="gs-co-tiles">
 <a class="gs-co-tile gs-co-dom" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
 <a class="gs-co-tile gs-co-clo" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
+<a class="gs-co-tile gs-co-sol" href="#course-physics"><span class="gs-co-tkind">course 14 · outline</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">which law holds exactly here, and which terms you may drop</span></a>
+<a class="gs-co-tile gs-co-tra" href="#course-chemistry-biology"><span class="gs-co-tkind">course 16 · outline</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">the reaction term: what reacts, how fast, and who does it</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Theory</span><span class="gs-co-rowsub">the objects and methods</span></div><div class="gs-co-tiles">
@@ -41,6 +44,7 @@ Every course has the same shape: a running example, a contents strata, chapters 
 <a class="gs-co-tile gs-co-tra" href="#course-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
 <a class="gs-co-tile gs-co-int" href="#course-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
 <a class="gs-co-tile gs-co-lrn" href="#course-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
+<a class="gs-co-tile gs-co-dif" href="#course-physical-engineering"><span class="gs-co-tkind">course 15 · outline</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">from the reduced model to a design with margin, and the test of where it broke</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
@@ -59,7 +63,7 @@ Every course has the same shape: a running example, a contents strata, chapters 
 
 :::{div}
 :class: gs-figcap
-The thirteen courses in their four layers, read top to bottom; each layer feeds the ones below it. Choose a course to read about it.
+The sixteen courses in their four layers, read top to bottom; each layer feeds the ones below it. Choose a course to read about it.
 :::
 ::::
 

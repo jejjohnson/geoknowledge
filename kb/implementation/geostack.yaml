@@ -1660,3 +1660,167 @@
     - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: gaussian_mutual_information, line: 376}
   differs: >-
     Takes the joint covariance and the size of the first block, not the samples.
+
+# --- the seeds of the physics, physical engineering and chemistry–biology courses ---
+- id: radiomax.planck_brightness_temperature
+  layer: implementation
+  part: implementation
+  strategy: planck_brightness_temperature
+  repo: jejjohnson/radiomax
+  commit: aed318f3d625bdb03238d8febf839eade217d6ec
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/radiomax/_src/thermal/brightness.py, name: brightness_temperature, line: 23}
+  differs: ""
+
+- id: radtrax.beer_lambert_transmittance
+  layer: implementation
+  part: implementation
+  strategy: beer_lambert_transmittance
+  repo: jejjohnson/radtrax
+  commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/solvers/beer_lambert.py, name: BeerLambert, line: 66}
+  differs: >-
+    A solver that gives the radiance at the sensor along the two-way solar path, with the
+    surface reflectance and the solar irradiance, not the transmittance alone; its air mass
+    is plane-parallel or, with spherical=True, each layer's spherical shell.
+
+- id: geostack.voigt_line_shape
+  layer: implementation
+  part: implementation
+  strategy: voigt_line_shape
+  status: not_found
+  searched: >-
+    radtrax (8c49ff1), radiomax (aed318f) and geophysix (fd978d0), for "voigt",
+    "faddeeva", "humlicek" and "line_shape". radtrax's synthetic spectroscopy sums
+    Lorentzian lines in a private helper (radtrax/spectroscopy/synthetic.py, _lorentz_sum);
+    no public function gives a Voigt profile.
+
+- id: geostack.saturation_vapour_pressure
+  layer: implementation
+  part: implementation
+  strategy: saturation_vapour_pressure
+  status: not_found
+  searched: >-
+    geophysix (fd978d0) and geotoolz (d66f306), for "saturation", "vapour", "vapor",
+    "clausius", "magnus" and "tetens". geophysix's thermodynamics (thermo/gas.py) is of dry
+    air and virtual temperature; no function gives the saturation vapour pressure.
+
+- id: geophysix.potential_temperature
+  layer: implementation
+  part: implementation
+  strategy: potential_temperature
+  repo: jejjohnson/geophysix
+  commit: fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/geophysix/_src/thermo/gas.py, name: potential_temperature, line: 157}
+  differs: ""
+
+- id: geostack.detector_signal_to_noise
+  layer: implementation
+  part: implementation
+  strategy: detector_signal_to_noise
+  status: not_found
+  searched: >-
+    radtrax (8c49ff1) and radiomax (aed318f), for "snr", "signal_to_noise", "shot",
+    "dark" and "read_noise". radtrax's SNRNoise (instrument/noise.py) takes a given
+    signal-to-noise ratio per band and a floor; nothing builds the ratio from the shot,
+    dark and read noise of a detector.
+
+- id: geostack.pid_controller
+  layer: implementation
+  part: implementation
+  strategy: pid_controller
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "pid", "controller",
+    "proportional" and "setpoint". The controllers found adapt a solver's step size
+    (integrix's imex_stepsize_controller) or an ensemble's schedule (filterax's
+    DataMisfitController); none controls a plant.
+
+- id: geostack.pareto_front
+  layer: implementation
+  part: implementation
+  strategy: pareto_front
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "pareto" and
+    "dominated". The matches are the generalised Pareto distribution of extremes
+    (integrix's Pareto-smoothed importance weights, plumax's marks), not a front of
+    designs.
+
+- id: geostack.modal_analysis
+  layer: implementation
+  part: implementation
+  strategy: modal_analysis
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "modal", "normal_modes"
+    and generalised eigenproblems of a stiffness and a mass. sesmax's ModalTransform
+    (sesmax-core, gfd/modal.py) diagonalises the vertical coupling of a layered
+    quasi-geostrophic ocean, which is the same algebra on another operator, not the modes
+    of a structure.
+
+- id: geostack.arrhenius_rate
+  layer: implementation
+  part: implementation
+  strategy: arrhenius_rate
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "arrhenius",
+    "activation_energy" and "rate_constant". No library has chemical kinetics.
+
+- id: geostack.michaelis_menten_fit
+  layer: implementation
+  part: implementation
+  strategy: michaelis_menten_fit
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "michaelis", "monod" and
+    "half_saturation". No library fits saturating uptake.
+
+- id: geostack.keeling_plot
+  layer: implementation
+  part: implementation
+  strategy: keeling_plot
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "keeling", "isotope",
+    "delta13" and "mixing_line". No library handles isotopic ratios.
+
+- id: geostack.gillespie_simulation
+  layer: implementation
+  part: implementation
+  strategy: gillespie_simulation
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "gillespie",
+    "stochastic_simulation", "propensity" and "master_equation". No library simulates
+    reactions event by event.
+
+- id: geostack.one_box_model
+  layer: implementation
+  part: implementation
+  strategy: one_box_model
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "box_model", "one_box",
+    "lifetime" and "burden". plumax's inversions estimate sources from columns, not a
+    global burden; no library steps a well-mixed reservoir.
+
+- id: geostack.stoichiometric_conservation_laws
+  layer: implementation
+  part: implementation
+  strategy: stoichiometric_conservation_laws
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack f0bd6e7, for "stoichiometr",
+    "null_space" and "conserved". The nullspaces found are of a graph Laplacian
+    (kernellib's graph_null_space) and of a model's linear operator (pyrox-lgm), not of a
+    stoichiometry.
