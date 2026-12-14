@@ -1,6 +1,6 @@
 ---
 title: "Geo-Apps & Serving: the read/write web boundary"
-subtitle: "GeoStack · course 13 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 13 of 18 · 5 December 2026"
 short_title: "13 · Geo-Apps & Serving"
 description: "The second Delivery course, for geo-engineers, applied ML engineers and scientific builders turning pipelines into tools. Cloud-native formats let the browser do most read-only exploration with no backend; this course teaches how far the browser goes, where exactly it breaks, and the thin, disciplined server for the rest: identity, private data, concurrent writes by people, and the loop that sends vetted truth back to databases, orchestration, scientific ML and GeoBench. It assumes Visualisation & Communication for how things should look. The running example is geoapps, on PlumeViewer's data."
 label: "course-geo-apps"
@@ -1937,7 +1937,7 @@ Deliverable: the running app with its API contract, an end-to-end smoke test, an
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and **geo-apps & serving**; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), **geo-apps & serving**, [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

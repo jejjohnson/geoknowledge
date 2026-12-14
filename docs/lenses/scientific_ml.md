@@ -445,6 +445,8 @@ $$
 
 The stand-in $q$ is a point and its curvature (MAP, Laplace, INLA), a projection (moment matching: EKF, UKF, EP, the EnKF), the best member of a family (variational), or draws (MCMC, SMC, ABC). Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-sml-flag">7</span>.
 
+Every variational stand-in minimises the variational free energy, $F[q] = \mathrm{KL}(q(\vect{x}) \| p(\vect{x} \mid \vect{y}; \gvect{\theta})) - \log p(\vect{y}; \gvect{\theta})$, which is the negative ELBO: the second term does not depend on $q$, so lowering $F$ moves $q$ towards the posterior, and the minimum bounds the evidence. Friston's name for this is perception; the [mathematical modelling lens](#lens-mathematical-modelling-free-energy) reads the whole modelling cycle this way, and [scientific ML chapter 22](#course-scientific-ml-ch22) teaches it.
+
 (lens-scientific-ml-step-amortized)=
 ##### Amortized
 
@@ -454,7 +456,7 @@ $$
 q(\vect{x} \mid \vect{y}; \gvect{\nu}) \approx p(\vect{x} \mid \vect{y}; \gvect{\theta})
 $$
 
-The map from $\vect{y}$ to $q$, with parameters $\gvect{\nu}$, is trained once and then costs one pass for each new $\vect{y}$; it is the six-step cycle's step 5. In the stack: `vardax` `AmortizedPosterior` and `FourDVarNet`, and `pipekit-train`. In the ocean example it is learned DA; in the sources example, a network from image to $Q$. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-sml-flag">4</span>.
+The map from $\vect{y}$ to $q$, with parameters $\gvect{\nu}$, is trained once and then costs one pass for each new $\vect{y}$; it is the six-step cycle's step 5. Trained by minimising $F$ averaged over simulations, it is perception learned once and reused. In the stack: `vardax` `AmortizedPosterior` and `FourDVarNet`, and `pipekit-train`. In the ocean example it is learned DA; in the sources example, a network from image to $Q$. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-sml-flag">4</span>.
 
 (lens-scientific-ml-part-physics)=
 ### IV · Physics in the loop

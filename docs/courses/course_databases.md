@@ -1,6 +1,6 @@
 ---
 title: "Databases for geoscience: how many people and jobs ask questions of data that keeps changing, and get the right answer"
-subtitle: "GeoStack · course 9 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 9 of 18 · 5 December 2026"
 short_title: "9 · Databases for geoscience"
 description: "The third course after data structures and algorithms. Data structures asked how one program lays out data and what an operation costs; this course asks how data is shared, queried, changed and found. It is taught with the tools most engineers actually meet: pandas and GeoPandas, DuckDB and SQL, PostgreSQL with PostGIS when many writers share one store, object storage, Zarr and Icechunk for arrays, and STAC for catalogues, with the formats they read and write. Chapters marked core make up a standard databases course with a geoscience tinge. Every card is tagged with the stages of the running example it serves, and its sketch builds the table, store or catalogue that stage needs. The running example is a Spanish weather-station archive for heat extremes."
 label: "course-databases"
@@ -2562,7 +2562,7 @@ Deliverable: the database, its schema diagram, the plans and timings of five que
 - **The storage series:** [Storage formats](#bg-storage-formats), [Databases and Catalogs](#bg-databases-catalogs) (measured indexes, row and column stores, STAC and pgstac) and [Versions and identity](#bg-versions-identity).
 - **Designs:** the [GeoStack product catalog](https://jejjohnson.github.io/geostack/product-catalog) and [Level 2 collections](https://jejjohnson.github.io/geostack/l2-collections).
 - **The docs:** the [data-engineering lens](#lens-data-engineering) of the GeoStack site.
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), **databases**, [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), **databases**, [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

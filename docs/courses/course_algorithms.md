@@ -1,6 +1,6 @@
 ---
 title: "Algorithms for scientific computing: what a geophysical pipeline actually does between reading the data and writing the answer"
-subtitle: "GeoStack · course 8 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 8 of 18 · 5 December 2026"
 short_title: "8 · Algorithms for scientific computing"
 description: "Each chapter starts from a physical problem, names the data structure it needs, and says whether the algorithm survives on an accelerator. Chapters are organised by the axes of geoscience data, the same coupling classes geotoolz uses for its operators: quantities, space, time, spectra and variables, their couplings, then continuous fields and volume. Multiscale is a theme across every axis: it is introduced in chapter 2, before any axis, returns as hierarchical and learned methods in chapter 18, and every chapter says how scale shows up in it. Chapters marked core make up a standard algorithms course with a geoscience tinge; the electives are specific to geoscience data, and the classic paradigms (divide and conquer, dynamic programming, greedy, randomised, iterative) are tags every chapter carries, the way linearity became a property in the operator lens. The running example is marine heatwaves in the Mediterranean: forty-two years of satellite SST, cloudy, gap-filled, thresholded and tracked. Each chapter is tagged with the stages it serves and ends with a build step on that data, so by the capstone the student has run the whole pipeline."
 label: "course-algorithms"
@@ -36,7 +36,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 :label: tbl-course-algorithms-stages
 | Stage | What has to be right | Chapters |
 | --- | --- | --- |
-| 1 · Satellites | Infrared SST every day, under clouds | [3](#course-algorithms-ch3), [5](#course-algorithms-ch5), [10](#course-algorithms-ch10), [14](#course-algorithms-ch14), [16](#course-algorithms-ch16) |
+| 1 · Satellites | Infrared SST every day, under clouds | [3](#course-algorithms-ch3), [5](#course-algorithms-ch5), [10](#course-algorithms-ch10), [14](#course-algorithms-ch14), [16](#course-algorithms-ch16), [25](#course-algorithms-ch25) |
 | 2 · Gaps | Cloudy L3 pixels filled into a daily L4 map | [0](#course-algorithms-ch0), [2](#course-algorithms-ch2), [6](#course-algorithms-ch6), [14](#course-algorithms-ch14), [18](#course-algorithms-ch18), [19](#course-algorithms-ch19), [21](#course-algorithms-ch21) |
 | 3 · Climatology | A seasonal baseline and its 90th percentile | [0](#course-algorithms-ch0), [1](#course-algorithms-ch1), [4](#course-algorithms-ch4), [12](#course-algorithms-ch12), [13](#course-algorithms-ch13), [20](#course-algorithms-ch20), [23](#course-algorithms-ch23), [24](#course-algorithms-ch24) |
 | 4 · Events | Heatwaves found in space and time | [2](#course-algorithms-ch2), [4](#course-algorithms-ch4), [6](#course-algorithms-ch6), [7](#course-algorithms-ch7), [8](#course-algorithms-ch8), [9](#course-algorithms-ch9), [11](#course-algorithms-ch11), [24](#course-algorithms-ch24) |
@@ -47,7 +47,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 Running-example data: Copernicus Marine (CMEMS) L3 and L4 SST, including the OSTIA analysis; Argo and surface drifters; CMEMS SSH for eddies. Heatwave definition after [Hobday et al. (2016)](https://doi.org/10.1016/j.pocean.2015.12.014). GeoBench cards: ocn.sst.map, ocn.sst.derive. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 (course-algorithms-contents)=
-## Twenty-five chapters and a capstone
+## Twenty-six chapters and a capstone
 
 Read top to bottom: each chapter builds on the ones above it; choose a row to go to its chapter.
 
@@ -81,6 +81,7 @@ Read top to bottom: each chapter builds on the ones above it; choose a row to go
 <a class="gs-co-layer gs-co-inv" href="#course-algorithms-ch22"><span class="gs-co-n">22</span><span class="gs-co-lt"><span class="gs-co-lname">Monte Carlo and Markov chain Monte Carlo</span><span class="gs-co-lshort">sampling, importance, quasi-random, HMC, SMC</span></span><span class="gs-co-lneeds">builds on 0</span></a>
 <a class="gs-co-layer gs-co-inv" href="#course-algorithms-ch23"><span class="gs-co-n">23</span><span class="gs-co-lt"><span class="gs-co-lname">Sketching and randomised structures</span><span class="gs-co-lshort">randomised SVD, random projections, Bloom filters, reservoirs</span></span><span class="gs-co-lneeds">builds on 19</span></a>
 <a class="gs-co-layer gs-co-par" href="#course-algorithms-ch24"><span class="gs-co-n">24</span><span class="gs-co-lt"><span class="gs-co-lname">Parallel and streaming algorithms</span><span class="gs-co-lshort">reductions, scans, mergeable summaries, one-pass algorithms</span></span><span class="gs-co-lneeds">builds on 0, 1, 2, 4, 12, 18</span></a>
+<a class="gs-co-layer gs-co-cov" href="#course-algorithms-ch25"><span class="gs-co-n">25</span><span class="gs-co-lt"><span class="gs-co-lname">Information theory</span><span class="gs-co-lshort">entropy, mutual information, channel capacity, rate–distortion</span></span><span class="gs-co-lneeds">builds on 2, 11, 22</span></a>
 <a class="gs-co-layer gs-co-cap" href="#course-algorithms-capstone"><span class="gs-co-n">C</span><span class="gs-co-lt"><span class="gs-co-lname">Mediterranean marine heatwaves, found and followed</span><span class="gs-co-lshort">The capstone</span></span><span class="gs-co-lneeds">builds on every chapter</span></a>
 </div>
 
@@ -92,6 +93,7 @@ Read top to bottom: each chapter builds on the ones above it; choose a row to go
 <div><span class="gs-chip gs-co-comp"></span><span class="gs-who">Part V · Couplings</span></div>
 <div><span class="gs-chip gs-co-inv"></span><span class="gs-who">Part VI · Fields and distributions</span></div>
 <div><span class="gs-chip gs-co-par"></span><span class="gs-who">Part VII · Parallel and streaming</span></div>
+<div><span class="gs-chip gs-co-cov"></span><span class="gs-who">Part VIII · Information</span></div>
 <div><span class="gs-chip gs-co-cap"></span><span class="gs-who">Capstone</span></div>
 </div>
 
@@ -258,6 +260,7 @@ Where each topic of a standard algorithms or numerical-methods course lands here
 | Interpolation and approximation | [21](#course-algorithms-ch21) | [MIT 18.330 Introduction to Numerical Analysis](https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/) |
 | Monte Carlo methods | [22](#course-algorithms-ch22) | [Owen, Monte Carlo theory, methods and examples](https://artowen.su.domains/mc/) |
 | Sketching, streaming and parallel algorithms | [23](#course-algorithms-ch23), [24](#course-algorithms-ch24) | [Leskovec, Rajaraman and Ullman, Mining of Massive Datasets](http://www.mmds.org/) |
+| Information theory | [25](#course-algorithms-ch25) | [MacKay, Information Theory, Inference, and Learning Algorithms](https://www.inference.org.uk/mackay/itila/) |
 :::
 
 (course-algorithms-code-conventions)=
@@ -1349,6 +1352,9 @@ Builds on
 Algorithms
 : exchange arguments and when greedy is optimal; interval scheduling and earliest-deadline-first; set cover; submodular maximisation and lazy greedy with a priority queue; cost-benefit greedy for unequal costs; k-center and k-means++ seeding; bin packing for job batching; orbit-constrained scheduling as interval selection.
 
+Sequential choice
+: When each look teaches you where to look next, placement becomes a bandit: exploration (sites seldom seen) against exploitation (sites known to matter); upper confidence bounds and Thompson sampling; regret as the score. Expected free energy joins the two in one objective, an epistemic term (expected information gain) plus a pragmatic one (expected preference for the outcome); [scientific ML chapter 22](#course-scientific-ml-ch22) derives it, and [decisions and incentives chapter 3](#course-decisions-ch3) builds tasking on both.
+
 Data structures
 : priority queues, sets, sorted intervals.
 
@@ -1356,7 +1362,7 @@ Geoscience
 : Where to put five floats to cover the most heatwave days: greedy placement.
 
 ML
-: Active learning and Bayesian experimental design choose points greedily; k-means++ is greedy seeding with randomisation.
+: Active learning and Bayesian experimental design choose points greedily; k-means++ is greedy seeding with randomisation; bandits and expected free energy choose them sequentially.
 
 Cost
 : Plain greedy $\mathcal{O}(k n)$ evaluations of $f$; lazy greedy far fewer in practice. Heaps and data-dependent loops keep it on the host.
@@ -1409,6 +1415,9 @@ Builds on
 
 Algorithms
 : P, NP, NP-completeness and reductions; set cover, knapsack and graph partitioning as NP-hard; linear programming by simplex and interior points, duality and shadow prices; integer programs, LP relaxation and rounding; branch and bound and cutting planes; backtracking and constraint satisfaction; local search, simulated annealing and genetic algorithms; approximation ratios.
+
+Limits of computation
+: Beyond intractable lies impossible: some questions no program answers for every input (the halting problem, and Rice's theorem that no non-trivial property of what a program computes is decidable), so "check that this pipeline never produces a NaN" can be tested, not proved, in general. And computing has a physical floor: Landauer's bound says erasing one bit dissipates at least $k_B T \ln 2$, about $3 \times 10^{-21}$ J at room temperature, far below what real chips spend but a hard limit all the same. See [information theory](#course-algorithms-ch25) for what a bit is.
 
 Data structures
 : constraint matrices, search trees, incumbent solutions and bounds.
@@ -1827,7 +1836,7 @@ error = np.abs(p90_stream[sample] - p90_exact[sample]).max()
 (course-algorithms-part-7)=
 ## Part VII · Parallel and streaming
 
-What makes the other twenty-four chapters run on an archive instead of a scene. Called volume rather than scale, because scale here means resolution.
+What makes the other chapters run on an archive instead of a scene. Called volume rather than scale, because scale here means resolution.
 
 (course-algorithms-ch24)=
 ### 24 · Parallel and streaming algorithms
@@ -1892,6 +1901,86 @@ def on_new_day(day_map, state):
 ```
 ::::
 
+(course-algorithms-part-8)=
+## Part VIII · Information
+
+What a bit is, and how many of them a field, a sensor or a downlink can carry. An elective part, used by the physical systems engineering course's data and link budgets and by scientific ML.
+
+(course-algorithms-ch25)=
+### 25 · Information theory
+
+*Elective* · entropy, mutual information, channel capacity, rate–distortion · stages 1 · Satellites · iter · accelerator: **jit**
+
+A message is surprising only if you could not have guessed it. Entropy counts that surprise in bits; it sets how small a file can be compressed without loss, how much one measurement tells you about another, and how fast a satellite can send its data home.
+
+Builds on
+: [2 · Scale and resolution: multiscale thinking](#course-algorithms-ch2); [11 · Sequences: alignment, change points and compression](#course-algorithms-ch11); [22 · Monte Carlo and Markov chain Monte Carlo](#course-algorithms-ch22)
+
+Algorithms
+: Shannon entropy $H(X) = -\sum_x p(x) \log_2 p(x)$ and the source-coding theorem; Huffman and arithmetic coding as entropy coders; joint and conditional entropy; mutual information $I(X; Y) = H(X) - H(X \mid Y)$ and its estimators (histograms, k-nearest neighbours); the Kullback–Leibler divergence; channel capacity $C = B \log_2(1 + \mathrm{SNR})$ (Shannon–Hartley); rate–distortion: the fewest bits for a given error, and why lossy compression of a field has a floor.
+
+Data structures
+: histograms and probability tables, code tables and prefix trees, k-d trees for nearest-neighbour estimators (chapter 5).
+
+Geoscience
+: How many bits a day of Mediterranean SST really holds once the climatology is removed; where to put a float so its readings tell the most about the basin's heatwave state (mutual information, the criterion behind chapter 16's greedy placement); and how much a satellite can send down in one ground-station pass, which the physical systems engineering course turns into its [data budget](#course-physical-engineering-ch16) and [link budget](#course-physical-engineering-ch17).
+
+ML
+: Cross-entropy is the training loss of every classifier; the ELBO is a bound written in KL divergences; the information bottleneck reads a network's layers as compression; mutual information scores features and active-learning queries.
+
+Cost
+: Plug-in entropy is one histogram, $\mathcal{O}(n)$; nearest-neighbour mutual information is $\mathcal{O}(n \log n)$ with a tree; both are biased at small $n$, so report their bias with a shuffle test.
+
+:::{dropdown} Transitions and scales
+Transitions
+: retrieve, derive
+
+Across scales
+: Entropy depends on the quantisation and the resolution: the same field holds fewer bits per pixel at coarser grids, and anomalies hold fewer than raw values because the climatology was predictable.
+:::
+
+:::{caution} Pitfall
+Mutual information from a histogram on a few hundred samples is biased upwards; a quantisation step chosen after the fact changes every entropy you report.
+:::
+
+::::{exercise} Build
+:label: course-algorithms-build-25
+:nonumber:
+Measure the entropy of one day's quantised SST anomalies against what a lossless compressor achieves, and rank candidate float sites by the mutual information between their SST and the basin's heatwave indicator.
+::::
+
+::::{solution} course-algorithms-build-25
+:class: dropdown
+Entropy and mutual information on Mediterranean SST. a is the anomaly field quantised to 0.05 °C steps; h is the daily basin heatwave indicator (1 if any cell is in a heatwave); x_c is a candidate site's daily SST anomaly.
+
+```python
+# Shapes: N_lat × N_lon pixels for one day; T days; N_c candidate sites
+
+# quantise: k = round(a / 0.05)   [–]
+# (N_lat, N_lon) → (N_pix,)
+codes = np.round(anomaly_day[np.isfinite(anomaly_day)] / 0.05).astype(np.int32)
+
+# H = −∑ p log₂ p   [bits per pixel]
+_, counts = np.unique(codes, return_counts=True)
+p = counts / counts.sum()
+entropy = -(p * np.log2(p)).sum()
+
+# what a real lossless coder achieves   [bits per pixel]
+achieved = 8 * len(numcodecs.Zstd(level=9).encode(codes.tobytes())) / codes.size
+
+# I(X_c; H) = H(H) − H(H | X_c), plug-in on 20 bins per site   [bits]
+def mutual_information(x, h, bins=20):
+    joint, _, _ = np.histogram2d(x, h, bins=[bins, 2])
+    pxy = joint / joint.sum()
+    px, py = pxy.sum(1, keepdims=True), pxy.sum(0, keepdims=True)
+    nz = pxy > 0
+    return (pxy[nz] * np.log2(pxy[nz] / (px @ py)[nz])).sum()
+
+# (N_c, T) → (N_c,)
+scores = np.array([mutual_information(site_series[c], heatwave_flag) for c in range(n_candidates)])
+```
+::::
+
 (course-algorithms-paths)=
 ## Connections and paths
 
@@ -1921,7 +2010,7 @@ Multiscale
 | --- | --- | --- |
 | [0 · Cost models and paradigms](#course-algorithms-ch0) | — | 1, 2, 3, 4, 19, 22, 24 |
 | [1 · Quantities: numbers, precision, units and conservation](#course-algorithms-ch1) | 0 | 2, 13, 24 |
-| [2 · Scale and resolution: multiscale thinking](#course-algorithms-ch2) | 0, 1 | 6, 10, 13, 14, 18, 21, 24 |
+| [2 · Scale and resolution: multiscale thinking](#course-algorithms-ch2) | 0, 1 | 6, 10, 13, 14, 18, 21, 24, 25 |
 | [3 · Strings, hashing and identifiers](#course-algorithms-ch3) | 0 | 11 |
 | [4 · Ordering and selection](#course-algorithms-ch4) | 0 | 5, 10, 24 |
 | [5 · Spatial search](#course-algorithms-ch5) | 4 | 8, 9, 14, 16, 21 |
@@ -1930,7 +2019,7 @@ Multiscale
 | [8 · Computational geometry](#course-algorithms-ch8) | 5 | 13 |
 | [9 · Clustering](#course-algorithms-ch9) | 5, 7 | — |
 | [10 · Irregular time: sampling, windows, joins and calendars](#course-algorithms-ch10) | 2, 4 | 11, 14 |
-| [11 · Sequences: alignment, change points and compression](#course-algorithms-ch11) | 3, 10 | 12 |
+| [11 · Sequences: alignment, change points and compression](#course-algorithms-ch11) | 3, 10 | 12, 25 |
 | [12 · Recursions over time](#course-algorithms-ch12) | 11 | 15, 24 |
 | [13 · Spectral algorithms: matching, unmixing and continuum removal](#course-algorithms-ch13) | 1, 2, 8 | — |
 | [14 · Collocation and resampling across geometries](#course-algorithms-ch14) | 2, 5, 10 | — |
@@ -1941,9 +2030,10 @@ Multiscale
 | [19 · Iterative solvers](#course-algorithms-ch19) | 0 | 20, 21, 23 |
 | [20 · Optimisation algorithms](#course-algorithms-ch20) | 19 | — |
 | [21 · Interpolation and approximation](#course-algorithms-ch21) | 2, 5, 19 | — |
-| [22 · Monte Carlo and Markov chain Monte Carlo](#course-algorithms-ch22) | 0 | — |
+| [22 · Monte Carlo and Markov chain Monte Carlo](#course-algorithms-ch22) | 0 | 25 |
 | [23 · Sketching and randomised structures](#course-algorithms-ch23) | 19 | — |
 | [24 · Parallel and streaming algorithms](#course-algorithms-ch24) | 0, 1, 2, 4, 12, 18 | — |
+| [25 · Information theory](#course-algorithms-ch25) | 2, 11, 22 | — |
 :::
 
 (course-algorithms-theme)=
@@ -1980,6 +2070,7 @@ Scale is not an axis of its own: it is a property of every axis. Chapter 2 gives
 | [22 · Monte Carlo and Markov chain Monte Carlo](#course-algorithms-ch22) | Multilevel Monte Carlo spends most samples on cheap coarse models and a few on fine corrections. |
 | [23 · Sketching and randomised structures](#course-algorithms-ch23) | A sketch is a coarse summary with a stated error, the randomised cousin of a pyramid level. |
 | [24 · Parallel and streaming algorithms](#course-algorithms-ch24) | Chunk sizes and pyramid levels in the store decide which scales are cheap to read. |
+| [25 · Information theory](#course-algorithms-ch25) | Entropy depends on resolution and quantisation: coarser grids and anomalies hold fewer bits per pixel. |
 :::
 
 (course-algorithms-map)=
@@ -2016,6 +2107,7 @@ The stack's rule is that JAX is the compiled step and pre- and post-processing s
 | [22 · Monte Carlo and Markov chain Monte Carlo](#course-algorithms-ch22) | chains of samples, particle arrays with weights, PRNG keys. | jit | vmap over chains and particles. |
 | [23 · Sketching and randomised structures](#course-algorithms-ch23) | random matrices, hash tables, bit arrays, fixed-size reservoirs. | jit | Matrix sketches jit; hash structures stay on the host. |
 | [24 · Parallel and streaming algorithms](#course-algorithms-ch24) | chunked arrays (Zarr), tiles with halos, summary pytrees, sharded arrays. | jit | Scans and reductions are native; running them on many machines is orchestration. |
+| [25 · Information theory](#course-algorithms-ch25) | histograms, code tables, k-d trees for estimators. | jit | Histograms jit; entropy coders and tree-based estimators stay on the host. |
 :::
 
 (course-algorithms-capstone)=
@@ -2050,7 +2142,7 @@ Covered in the companion lenses instead:
 - **The maths prerequisites** (linear algebra, calculus, probability): [Maths for Earth Scientists](#course-maths).
 - **Data structures** (arrays and amortised growth, stacks and queues, hash tables, balanced trees, B-trees, heaps, tries, union-find, interval and Fenwick trees): the companion [data-structures curriculum](#course-data-structures). Each card here names the structures it needs, as a link to that course.
 - **Automatic differentiation**: an algorithm, but the operator lens owns it as Jacobian–vector and vector–Jacobian products (its chapter 6).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), **algorithms**, [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), **algorithms**, [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

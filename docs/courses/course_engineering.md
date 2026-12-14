@@ -1,6 +1,6 @@
 ---
 title: "Engineering: writing, testing, shipping and keeping scientific code that others depend on"
-subtitle: "GeoStack · course 11 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 11 of 18 · 5 December 2026"
 short_title: "11 · Engineering"
 description: "The fifth course, after data structures, algorithms, databases and orchestration. Those four follow the data: how it is held, computed, kept and run. This one follows the code itself: how it is versioned, packaged, tested, typed, documented, released, built into images, deployed and shared. Testing numerical and stochastic code gets more room than in any general course, because that is where scientific code differs. The running example is a sensor-fusion library, `fusionops`: the spectral-response, point-spread and sampling operators that fuse EMIT with Sentinel-2, turned from a notebook into a package others can install, trust and deploy."
 label: "course-engineering"
@@ -2236,7 +2236,7 @@ Deliverable: the repository at 1.0, its CI history, a release with SBOM and sign
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), **engineering**, [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), **engineering**, [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

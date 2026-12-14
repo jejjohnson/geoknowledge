@@ -1,6 +1,6 @@
 ---
 title: "Mathematical modelling: from a question to a model you can defend"
-subtitle: "GeoStack · course 5 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 5 of 18 · 5 December 2026"
 short_title: "5 · Mathematical modelling"
 description: "The course form of the GeoStack modelling-cycle lens. Two cycles run through it. The modelling cycle says how a model gets better: compare it with data, decide whether the misfit is noise or structure, then estimate with the model fixed (the inner loop) or change the model (the outer loop), one rung of a hypothesis ladder at a time. The six-step cycle says how a trusted method gets fast without getting wrong: a simple model, an oracle, an emulator, inference with the emulator, amortized inference, and an improve step that scores every change against the step it replaces. The other theory courses say what a model is made of (operators), how it is solved (numerical methods) and how it is fitted (scientific ML); this one says which model to build, how to tell when it is wrong, and what referees the answer. The running example is the Permian plume from Maths for Earth Scientists, with a forecast wind 12° off the truth."
 label: "course-modelling"
@@ -2120,7 +2120,7 @@ Deliverable: a model log (one row per lap: what compare found, what changed, the
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

@@ -1,6 +1,6 @@
 ---
 title: "Geospatial foundations: where and when, exactly"
-subtitle: "GeoStack · course 2 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 2 of 18 · 5 December 2026"
 short_title: "2 · Geospatial foundations"
 description: "A foundation course beside Maths for Earth Scientists: the Earth's shape and heights, datums and reference frames, coordinate reference systems and their axis-order traps, projections and geodesics, how a raster and a swath are placed on the ground, viewing geometry, resampling, time scales and the Sun, metadata conventions, global grids and the error budget of a position. Its running example follows ocean altimetry over the Gulf Stream from a satellite's orbit to a map of sea-surface height."
 label: "course-geospatial"
@@ -1695,7 +1695,7 @@ How sure
 ## Further reading in GeoStack
 
 - **The lenses:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The courses:** all sixteen, with how they fit together, on [the courses page](#course-hub).
+- **The courses:** all eighteen, with how they fit together, on [the courses page](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

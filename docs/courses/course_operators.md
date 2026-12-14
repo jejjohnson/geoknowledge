@@ -1,6 +1,6 @@
 ---
 title: "Operators: the parts every forward model, learned model and inversion is built from"
-subtitle: "GeoStack · course 3 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 3 of 18 · 5 December 2026"
 short_title: "3 · Operators"
 description: "Scientific-computing and machine-learning workflows are compositions of a few kinds of operator. Part I sorts the core operators by what they do to a function, with linearity, randomness, equivariance and causality as properties every chapter discusses. Part II builds composite operators from them, Part III approximates and learns those composites, and Part IV runs them backwards. The running example is the Permian plume from Maths for Earth Scientists: one retrieval from one shortwave-infrared scene, written as a chain of operators with an adjoint running back up it, then the source's persistence across many overpasses. This is the course form of the operator lens; its coverage of GeoStack and its list of gaps are kept below."
 label: "course-operators"
@@ -1837,7 +1837,7 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

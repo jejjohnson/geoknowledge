@@ -1,6 +1,6 @@
 ---
 title: "Physical systems engineering: from a reduced model to a design with margin"
-subtitle: "GeoStack · course 15 of 16 · 14 December 2026"
+subtitle: "GeoStack · course 15 of 18 · 14 December 2026"
 short_title: "15 · Physical engineering"
 description: "Given the physics, how do you build something that works, with margin, and prove it? This course takes the reduced models that Physics for Earth scientists ends with and sizes, budgets, controls and verifies them, with one Earth-observation instrument as the thread: a SWIR imaging spectrometer that must see methane plumes down to a target detection limit. Twenty-eight chapters in seven parts: from law to design, structures, thermal and fluid systems, optics, detectors and signals, materials, control and estimation, and margins, trades and verification. It is about physical hardware and measurement; software engineering for scientific code is the Engineering course."
 label: "course-physical-engineering"
@@ -1868,7 +1868,7 @@ Numerical methods
 : [18 · Sampling, calendars and windows](#course-numerical-methods-ch18); [19 · Frequency](#course-numerical-methods-ch19)
 
 Algorithms
-: [11 · Sequences: alignment, change points and compression](#course-algorithms-ch11)
+: [11 · Sequences: alignment, change points and compression](#course-algorithms-ch11); [25 · Information theory](#course-algorithms-ch25)
 
 Across scales
 : A sample (µs), a frame (ms), an orbit's data (minutes of downlink).
@@ -1959,6 +1959,9 @@ Maths for Earth Scientists
 
 Physics for Earth scientists
 : [17 · Maxwell and Lorentz](#course-physics-ch17)
+
+Algorithms
+: [25 · Information theory](#course-algorithms-ch25)
 
 Across scales
 : A PCB trace (cm) at GHz; a downlink (thousands of km).

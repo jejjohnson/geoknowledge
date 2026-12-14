@@ -1,6 +1,6 @@
 ---
 title: "Physics for Earth scientists: which law holds, and what you may drop"
-subtitle: "GeoStack · course 14 of 16 · 14 December 2026"
+subtitle: "GeoStack · course 14 of 18 · 14 December 2026"
 short_title: "14 · Physics"
 description: "Physics the way a geoscientist uses it. Every chapter starts from an exact conservation, symmetry or field law, then derives the dimensionless number that says which terms of it can be dropped for the problem in front of you, and ends by measuring where that reduction breaks. Thirty chapters in seven parts: laws and what they conserve, mechanics and fluids (with rotation and stratification on the geo route), thermodynamics and statistical mechanics, electromagnetism and radiation, quantum physics and matter, relativity, gravity and the nucleus, and coupled systems. The running example is a marine heatwave in the western Mediterranean, followed from sunlight to satellite."
 label: "course-physics"
@@ -60,29 +60,29 @@ Every module of both lanes runs the same loop, from the exact law down to the ha
 {span .gs-name}`1 · First-principles law` {span .gs-lvl}`this course` {span .gs-q}`an exact conservation, symmetry or field law: ∇·σ + f = ρa, Maxwell, Navier–Stokes`
 :::
 
-<div class=r"gs-arrow"></div>
+<div class="gs-arrow"></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-cov
 {span .gs-name}`2 · Principled abstraction` {span .gs-lvl}`this course and the engineering lane` {span .gs-q}`a dimensionless switch (Ro ≪ 1, Bi ≪ 1, τ ≪ 1, L ≪ λ) collapses a 3D PDE into a 1D ODE or a lumped model`
 :::
 
-<div class=r"gs-arrow"></div>
+<div class="gs-arrow"></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-lin
 {span .gs-name}`3 · Trade-offs and margins` {span .gs-lvl}`engineering lane` {span .gs-q}`noise floors, factors of safety, thermal and stability margins, Pareto fronts`
 :::
 
-<div class=r"gs-arrow"></div>
+<div class="gs-arrow"></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-int
 {span .gs-name}`4 · Applied synthesis` {span .gs-lvl}`engineering lane` {span .gs-q}`size, control, build and verify on a simulation or a prototype`
 :::
 
-<div class=r"gs-arrow"></div>
-<div class=r"gs-co-handover">then check where layer 2 broke, and go back to it, or to the law</div>
+<div class="gs-arrow"></div>
+<div class="gs-co-handover">then check where layer 2 broke, and go back to it, or to the law</div>
 ::::
 
 :::{div}
@@ -103,7 +103,7 @@ Maths is not a wall of prerequisites in front of the course: it runs across ever
 | Layer | Maths | Maths for Earth Scientists | Not taught there yet |
 | --- | --- | --- | --- |
 | 1 · Laws | balance laws $\partial_t q + \nabla\cdot\vect{F} = S$; the operators $\nabla$, $\nabla\cdot$, $\nabla\times$, $\nabla^2$; action principles $\delta\int L dt = 0$ | [10](#course-maths-m10), [14](#course-maths-m14), [6](#course-maths-m6) | calculus of variations: a maths box in [chapter 2](#course-physics-ch2) |
-| 2 · Limits | Buckingham Π; control-volume integrals; linearisation about an equilibrium; Fourier and Laplace transforms; expansions in a small $\varepsilon$ | [1](#course-maths-m1), [7](#course-maths-m7), [6](#course-maths-m6), [9](#course-maths-m9), [5](#course-maths-m5) | asymptotics and perturbation methods, the engine of layer 2: a maths box in [chapter 9](#course-physics-ch9), and a candidate module for the maths course |
+| 2 · Limits | Buckingham Π; control-volume integrals; linearisation about an equilibrium; Fourier and Laplace transforms; expansions in a small $\varepsilon$ | [1](#course-maths-m1), [7](#course-maths-m7), [6](#course-maths-m6), [9](#course-maths-m9), [5](#course-maths-m5) | asymptotics and perturbation methods, the engine of layer 2: a [maths box in chapter 9](#course-physics-maths-asymptotics), until the maths course gains a module for them |
 | 3 · Margins | uncertainty propagation; Bayes; sensitivities $\partial y/\partial\theta$; eigenvalue stability, $\mathrm{Re}(\lambda) < 0$; constrained optimisation, $\nabla f = \mu\nabla g$ | [8](#course-maths-m8), [15](#course-maths-m15), [11](#course-maths-m11), [6](#course-maths-m6) | Lagrange multipliers and Pareto fronts: a maths box in [engineering chapter 24](#course-physical-engineering-ch24) |
 | 4 · Build | $\mathcal{A}u = f$ becomes $\mat{A}\vect{u} = \vect{b}$; time steppers and CFL limits; meshes; the gain update $\hat{\vect{x}} = \vect{x} + \mat{K}(\vect{y} - \mat{H}\vect{x})$ | [13](#course-maths-m13), [14](#course-maths-m14), [11](#course-maths-m11), [12](#course-maths-m12) | handed on to [numerical methods](#course-numerical-methods) and [operators](#course-operators) |
 :::
@@ -1236,6 +1236,19 @@ Limit (layer 2)
 
 Concepts
 : the shallow-water equations; potential vorticity; the deformation radius; asymptotic expansion in $Ro$; the QG equation and its streamfunction; what QG cannot do (fronts, $Ro \sim 1$).
+
+(course-physics-maths-asymptotics)=
+:::{note} Maths box: asymptotics and perturbation methods
+:class: dropdown
+Layer 2 of every chapter is an expansion in a small parameter, and this chapter is the first where it is done in full. The Maths for Earth Scientists course does not teach it yet, so the essentials are here.
+
+1. **Make it dimensionless and find $\varepsilon$.** Scale every variable by its typical size (chapter 1); the small parameter is the ratio of two terms, here $\varepsilon = Ro = U/(fL)$, the inertial against the Coriolis term.
+2. **Expand.** Write each unknown as a series, $\vect{u} = \vect{u}_0 + \varepsilon\vect{u}_1 + \varepsilon^2\vect{u}_2 + \dots$, substitute, and collect powers of $\varepsilon$: each order is a simpler problem than the whole.
+3. **Solve order by order.** At $\mathcal{O}(1)$ shallow water gives geostrophic balance, $f\hat{\vect{z}}\times\vect{u}_0 = -g\nabla\eta_0$, which fixes the flow but not how it evolves; the evolution appears only at $\mathcal{O}(\varepsilon)$, where requiring the next-order problem to have a solution (a solvability condition) gives the QG equation.
+4. **Know when it fails.** A regular expansion fails where a small parameter multiplies the highest derivative: thin boundary layers appear, and matched asymptotic expansions join an inner and an outer solution. Slow drift on top of fast oscillation needs multiple scales, with a fast and a slow time treated as separate variables. Both reappear in the Ekman layer and in wave–mean flow interaction (chapters 7 and 10).
+
+A one-line check of the idea: the positive root of $x^2 + \varepsilon x - 1 = 0$ is $x = 1 - \varepsilon/2 + \varepsilon^2/8 + \mathcal{O}(\varepsilon^4)$, and at $\varepsilon = 0.1$ the first three terms give $0.95125$ against the exact $0.95125$ to five figures. Bender and Orszag's *Advanced Mathematical Methods for Scientists and Engineers* is the standard text; Vallis's *Atmospheric and Oceanic Fluid Dynamics* derives QG this way.
+:::
 
 Trade-offs
 : QG is one scalar equation and runs a thousand times faster than shallow water; it has no gravity waves and no fronts, both of which matter near coasts and at the submesoscale.
