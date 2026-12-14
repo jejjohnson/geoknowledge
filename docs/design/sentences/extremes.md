@@ -55,6 +55,12 @@ The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 
 **The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0642 s, 130 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, heatwave_attribution_v1 (referee rung): error of the log ratio -1.24 to 4.15 over 60 records; the 90% interval held 87%
+- time of posterior_sampling used beyond the sizes timed: K = 4 000 (timed up to 500, 8×), L = 20 (timed down to 40, 2×), n = 70 (timed down to 40 000, 570×), p = 4 (timed down to 16, 4×)
+
+
 **Set aside by the parse:** `climate_model_ensemble`, `land_use_change`, `aerosol_forcing`.
 
 :::{dropdown} Every verdict
@@ -149,6 +155,12 @@ The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 
 **The chosen plan.** `as_of_join`: 3.41e-05 s, 104 000 bytes at most, a relative error of 0.
 
+Beside it, as selection reports them:
+
+- time of as_of_join used beyond the sizes timed: nl = 400 (timed down to 5 000, 12×), nr = 2 090 (timed down to 8 760, 4.2×)
+- memory of as_of_join used beyond the sizes timed: nl = 400 (timed down to 5 000, 12×), nr = 2 090 (timed down to 8 760, 4.2×)
+
+
 **Set aside by the parse:** `drought_maps_issued_late`.
 
 :::{dropdown} Every verdict
@@ -183,6 +195,11 @@ The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 ```
 
 **The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0374 s, 129 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of posterior_sampling used beyond the sizes timed: K = 4 000 (timed up to 500, 8×), L = 20 (timed down to 40, 2×), n = 40 (timed down to 40 000, 1 000×), p = 4 (timed down to 16, 4×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `season`, `global_mean_temperature`, `humidity`.

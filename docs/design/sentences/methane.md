@@ -82,6 +82,11 @@ The 40 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 
 **The chosen plan.** `distributed_mean`: 642 s, 8·10⁶ bytes at most, a relative error of 0.
 
+Beside it, as selection reports them:
+
+- time of distributed_mean used beyond the sizes timed: n = 1·10¹¹ (timed up to 4·10⁷, 2 500×)
+
+
 **Set aside by the parse:** `seasonal_cycle`, `trend`.
 
 :::{dropdown} Every verdict
@@ -325,6 +330,13 @@ The 40 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" as "is the flux above zero". Two checks reject it: the flux clause is given a wind the sentence does not supply, and its answer is a rate with an interval, not a yes or no with a false-alarm rate. A mask always marks something, so a flux can be computed from an empty scene.
 
 **The chosen plan.** `matched_filter` → `peak_exceedance_test`: 25.1 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, empty_and_leaking_scenes_v1 (referee rung): sees 90% of sources from 60 kg h⁻¹
+- time of matched_filter used beyond the sizes timed: P = 1.59·10⁶ (timed up to 200 000, 7.9×)
+- memory of matched_filter used beyond the sizes timed: P = 1.59·10⁶ (timed up to 200 000, 7.9×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `wind_estimate`, `source_location`, `facility_identity`.
@@ -355,6 +367,11 @@ A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" a
 ```
 
 **The chosen plan.** `thinned_marked_point_process`: 0.04 s, 32 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, annual_emissions_from_overpasses_v1 (referee rung): relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97%
+
 
 **Set aside by the parse:** `night_and_cloud`, `error_of_each_rate`.
 
@@ -397,6 +414,13 @@ A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" a
 
 **The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.00043 s, 18 700 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, detection_curve_from_overpasses_v1 (referee rung): largest gap to the true curve 0.07 to 0.17 over 10 years
+- time of logistic_regression used beyond the sizes timed: n = 300 (timed down to 20 000, 67×)
+- memory of logistic_regression used beyond the sizes timed: n = 300 (timed down to 20 000, 67×)
+
+
 **Set aside by the parse:** `surface_albedo`, `solar_zenith_angle`, `scene_noise`, `detector_version`.
 
 :::{dropdown} Every verdict
@@ -430,6 +454,13 @@ A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" a
 A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first parse. The join check rejects it: retrieve_column outputs a column enhancement in ppm m and mask_plume takes a column mass in kg m-2. The unit conversion is its own clause, with its own assumption about air temperature and pressure.
 
 **The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 25.1 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
+
+Beside it, as selection reports them:
+
+- bench, permian_point_source_v1 (referee rung): relative error -0.18 to -0.06 over 8 seeds
+- time of matched_filter used beyond the sizes timed: P = 1.59·10⁶ (timed up to 200 000, 7.9×)
+- memory of matched_filter used beyond the sizes timed: P = 1.59·10⁶ (timed up to 200 000, 7.9×)
+
 
 **Set aside by the parse:** `surface_type`, `facility_identity`, `overpass_time`.
 
@@ -583,6 +614,11 @@ A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first par
 ```
 
 **The chosen plan.** `stochastic_gradient_descent`: 10.2 s, 328 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of stochastic_gradient_descent used beyond the sizes timed: K = 1·10⁶ (timed up to 8 000, 120×)
+
 
 **Set aside by the parse:** `plumes_in_the_soundings`.
 
@@ -1035,6 +1071,11 @@ A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first par
 ```
 
 **The chosen plan.** `upwind_weighted_match` → `sample_mean` → `scale_by_constant` → `elementwise_difference` → `sort_by_key`: 0.00302 s, 22 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- memory of sort_by_key used beyond the sizes timed: n = 800 (timed down to 1 000, 1.2×)
+
 
 **Set aside by the parse:** `overpass_schedule`, `detection_limit`, `facility_operator`.
 

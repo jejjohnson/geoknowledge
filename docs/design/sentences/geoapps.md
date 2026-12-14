@@ -104,6 +104,11 @@ The 12 sentences filed under `geoapps`, by id. Each is drawn from its entry, sel
 
 **The chosen plan.** `mcnemar_test`: 8e-07 s, 3 200 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, paired_detector_comparison_v1 (referee rung): power 97.5%, false rejections 1.5%, over 200 studies
+
+
 **Set aside by the parse:** `error_types`, `representativeness_of_the_labelled_scenes`.
 
 :::{dropdown} Every verdict
@@ -308,6 +313,12 @@ The 12 sentences filed under `geoapps`, by id. Each is drawn from its entry, sel
 ```
 
 **The chosen plan.** `run_length_encoding`: 0.00112 s, 3.4·10⁶ bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- time of run_length_encoding used beyond the sizes timed: n = 1·10⁶ (timed down to 4·10⁶, 4×)
+- memory of run_length_encoding used beyond the sizes timed: n = 1·10⁶ (timed down to 4·10⁶, 4×)
+
 
 **Set aside by the parse:** `masks_with_many_small_pieces`.
 

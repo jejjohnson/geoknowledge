@@ -253,6 +253,10 @@ def sentence_section(
         best = feasible[0]
         others = len(feasible) - 1
         lines += [f"**The chosen plan.** {_plan_text(best)}"]
+        if best.caveats:
+            lines += ["", "Beside it, as selection reports them:", ""]
+            lines += [f"- {' '.join(str(caveat).split())}" for caveat in best.caveats]
+            lines += [""]
         if others:
             lines += [f"{others} more plan{'s are' if others > 1 else ' is'} feasible."]
         lines += [""]

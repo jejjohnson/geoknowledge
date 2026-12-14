@@ -50,6 +50,11 @@ The 5 sentences filed under `catalogue`, by id. Each is drawn from its entry, se
 
 **The chosen plan.** `bloom_filter_membership`: 2.79 s, 2.5·10⁹ bytes at most, a relative error of 0.0082.
 
+Beside it, as selection reports them:
+
+- time of bloom_filter_membership used beyond the sizes timed: m = 5·10⁶ (timed up to 1·10⁶, 5×)
+
+
 **Set aside by the parse:** `scenes_that_changed_upstream`.
 
 :::{dropdown} Every verdict
@@ -81,6 +86,11 @@ The 5 sentences filed under `catalogue`, by id. Each is drawn from its entry, se
 ```
 
 **The chosen plan.** `pruned_scan` → `r_tree_search` → `sort_by_key`: 0.000621 s, 672 000 bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- memory of sort_by_key used beyond the sizes timed: n = 40 (timed down to 1 000, 25×)
+
 
 **Set aside by the parse:** `exact_footprint`, `cloud_cover`, `processing_level`.
 
@@ -169,6 +179,12 @@ The 5 sentences filed under `catalogue`, by id. Each is drawn from its entry, se
 ```
 
 **The chosen plan.** `space_filling_key` → `radix_sort`: 5.14 s, 2.6·10⁹ bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- time of radix_sort used beyond the sizes timed: n = 1·10⁸ (timed up to 1.6·10⁷, 6.2×)
+- memory of radix_sort used beyond the sizes timed: n = 1·10⁸ (timed up to 1.6·10⁷, 6.2×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `scenes_that_cross_a_curve_jump`.

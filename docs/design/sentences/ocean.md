@@ -19,6 +19,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `semi_lagrangian_advection`: 2.84 s, 5.712·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of semi_lagrangian_advection used beyond the sizes timed: T = 40 (timed up to 5, 8×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `mixing_and_air_sea_flux`.
@@ -193,6 +198,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `f_plane_geostrophy`: 0.000175 s, 1.6·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, geostrophic_currents_from_a_map_v1 (referee rung): skill 0.76 (baseline), -31.21 (across_the_equator)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `ekman_current`, `mean_dynamic_topography`.
@@ -385,6 +395,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `eof_reconstruction` → `cloud_shaped_holdout`: 1.86 s, 1.488·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, sst_cloud_gaps_v1 (referee rung): error ratio 1.48 (baseline), 0.54 (clouds_over_cold_water)
+
 
 **Set aside by the parse:** `error_per_cell`, `never_observed_cells`.
 
@@ -781,6 +796,12 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 
 **The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 54 s, 2.272·10⁸ bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- time of local_optimal_interpolation used beyond the sizes timed: N = 40 000 (timed up to 2 000, 20×)
+- memory of local_optimal_interpolation used beyond the sizes timed: N = 40 000 (timed up to 2 000, 20×)
+
+
 **Set aside by the parse:** `mean_dynamic_topography`, `tide_model`, `mission_names`.
 
 :::{dropdown} Every verdict
@@ -838,6 +859,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `distributed_mean`: 1 280 s, 8·10⁶ bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- time of distributed_mean used beyond the sizes timed: n = 2·10¹¹ (timed up to 4·10⁷, 5 000×)
+
 
 **Set aside by the parse:** `weighting_by_cell_area`.
 
@@ -1253,6 +1279,12 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `fft_convolution`: 0.528 s, 3.878·10⁸ bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- time of fft_convolution used beyond the sizes timed: P = 1.6·10⁷ (timed up to 4·10⁶, 4×)
+- memory of fft_convolution used beyond the sizes timed: P = 1.6·10⁷ (timed up to 4·10⁶, 4×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `land_cells_in_the_kernel`.
@@ -1477,6 +1509,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `exceeds_reference` → `connected_components` → `overlap_tracking` → `region_summary`: 0.444 s, 2.834·10⁸ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- memory of overlap_tracking used beyond the sizes timed: T = 365 (timed up to 30, 12×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `centroid_path`, `eddy_shape`, `submesoscale_eddies`.
@@ -1582,6 +1619,11 @@ The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```
 
 **The chosen plan.** `kalman_update`: 168 s, 1.429·10¹⁰ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- memory of kalman_update used beyond the sizes timed: M = 2 000 (timed up to 500, 4×), N = 40 000 (timed up to 4 000, 10×)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `model_error_growth_since_yesterday`.

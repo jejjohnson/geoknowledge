@@ -99,6 +99,12 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 
 **The chosen plan.** `nearest_centroid_tracking`: 5.41 s, 9·10⁹ bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- time of nearest_centroid_tracking used beyond the sizes timed: N = 2.5·10⁷ (timed up to 1·10⁶, 25×)
+- memory of nearest_centroid_tracking used beyond the sizes timed: N = 2.5·10⁷ (timed up to 1·10⁶, 25×)
+
+
 **Set aside by the parse:** `areas_that_merge_or_split`.
 
 :::{dropdown} Every verdict
@@ -176,6 +182,12 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 ```
 
 **The chosen plan.** `bit_packed_mask`: 0.0174 s, 2.128·10⁸ bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- time of bit_packed_mask used beyond the sizes timed: n = 1·10⁸ (timed up to 6.4·10⁷, 1.6×)
+- memory of bit_packed_mask used beyond the sizes timed: n = 1·10⁸ (timed up to 6.4·10⁷, 1.6×)
+
 
 **Set aside by the parse:** `masks_cleaned_before_they_are_kept`.
 

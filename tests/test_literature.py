@@ -84,3 +84,14 @@ def test_a_rejected_reading_keeps_its_reason(written):
 def test_the_index_counts_every_sentence(knowledge_base, written):
     total = len(entries.by_part(knowledge_base, "sentence"))
     assert f"{total} sentences" in written["knowledge_base_sentences.md"]
+
+
+def test_the_chosen_plan_keeps_its_caveats(knowledge_base, bench, written):
+    _, plans = literature.best_plans(
+        knowledge_base, knowledge_base["estimate_methane_flux"], bench
+    )
+    best = next(plan for plan in plans if plan.feasible)
+    assert best.caveats
+    page = written["sentences/methane.md"]
+    for caveat in best.caveats:
+        assert " ".join(str(caveat).split()) in page
