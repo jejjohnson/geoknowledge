@@ -2396,7 +2396,8 @@ plan = {
     "population": "Permian sites detected at least once before 2024-06",
     "comparison": "never-notified sites; staggered DiD",
     "errors": "clustered by operator",
-    "primary": "estimator == 'did' and baseline == 'pre-year'",
+    # every knob fixed, so the primary analysis is exactly one setting of the grid
+    "primary": "baseline == 'pre-year' and homogenisation == 'neighbour' and wind == 'era5' and estimator == 'did' and threshold == 100.0",
     "refuted_if": ["90 % interval includes 0", "any pre-trend |t| > 2"],
     "knobs": ["baseline", "homogenisation", "wind", "estimator", "threshold"],
     "window": "2022-01/2025-12",
@@ -2547,7 +2548,7 @@ Run the notification evaluation over every combination of the knobs, report the 
 
 ::::{solution} course-evidence-build-25
 :class: dropdown
-choices is the grid of knob settings; estimate_effect returns the effect and its interval for one setting. For the E-value, the effect is a risk ratio RR of detection; E = RR + √(RR (RR − 1)) for RR ≥ 1 (invert RR first if below 1).
+choices is the grid of knob settings; estimate_effect returns the effect and its interval for one setting. For the E-value, the effect is a risk ratio RR of detection; E = RR + √(RR (RR − 1)) for RR ≥ 1, so a ratio below one is inverted first and one above is used as it is.
 
 ```python
 # Shapes: K settings
@@ -2568,8 +2569,8 @@ robust_share = (runs["high"] < 0).mean()
 # the knob that moves the effect most: variance of the mean effect per setting   [–]
 moved_by = {k: runs.groupby(k)["effect"].mean().var() for k in grid}
 
-# E = RR + √(RR (RR − 1)), with RR ≥ 1   [–]
-rr = 1.0 / headline_risk_ratio
+# E = RR + √(RR (RR − 1)), with RR taken as ≥ 1 (inverted only if below one)   [–]
+rr = max(headline_risk_ratio, 1.0 / headline_risk_ratio)
 e_value = rr + np.sqrt(rr * (rr - 1.0))
 # → (3,), (), dict of 5, ()
 ```
