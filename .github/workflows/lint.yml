@@ -19,3 +19,7 @@ jobs:
           cache: true
       - name: Run linter
         run: pixi run lint
+      # the hooks as a gate: a file a hook would change (a missing final newline,
+      # trailing spaces, unformatted code) fails here instead of reaching main
+      - name: Run the pre-commit hooks
+        run: pixi run precommit

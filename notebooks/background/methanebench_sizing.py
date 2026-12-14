@@ -108,4 +108,6 @@ power
 
 # %%
 OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text(json.dumps({"seed": SEED, "bias_pct": bias, "power": power}, indent=2))
+# one final newline, as the end-of-file hook expects
+results = {"seed": SEED, "bias_pct": bias, "power": power}
+OUT.write_text(json.dumps(results, indent=2) + "\n")

@@ -84,4 +84,5 @@ def scene() -> str:
 
 
 if __name__ == "__main__":
-    (HERE / "scene.svg").write_text(scene())
+    # one final newline, as the end-of-file hook expects
+    (HERE / "scene.svg").write_text(scene() + "\n")
