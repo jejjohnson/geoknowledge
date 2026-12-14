@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from geokb._src import evidence, selection
+from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -48,6 +49,10 @@ NOT_GRAMMAR = {
     "principle": ("encyclopedia", "a statement true of the world that explains why"),
     "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
 }
+
+
+#: the parts whose Lexicon records carry their concordance and collocations
+CONCORDANCE_PARTS = ("noun", "verb", "property", "clause")
 
 
 def _text(entry: Entry) -> str:
@@ -212,7 +217,7 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
         the strategies that carry it out, and the nouns its clauses take and
         give), ``properties`` (each with the strategies whose preconditions
         need it and the sentences that declare it) and ``exercised`` (one bar
-        per kind of word: how many some sentence uses).
+        per kind of word: how many the concordance finds in use, in any role).
     """
     sentences = by_part(knowledge_base, "sentence")
     clauses_used = {
@@ -221,16 +226,10 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
         for parse in sentence["parses"]
         for clause, _ in flatten(parse)
     }
-    verbs_used: set[str] = set()
-    nouns_used: set[str] = set()
-    for name in clauses_used:
-        clause = knowledge_base[name]
-        verb = clause["verb"]
-        # a narrower verb exercises the verbs it narrows, up to its core verb
-        while verb:
-            verbs_used.add(verb)
-            verb = knowledge_base[verb].get("is")
-        nouns_used |= {clause["input"], clause["output"], *clause.get("given", [])}
+    # a word is in use when the concordance has a line for it, in any role
+    in_use = {
+        name for name, lines in concordance_index(knowledge_base).items() if lines
+    }
     declared = {
         key: [s["id"] for s in sentences if key in s.get("declares", {})]
         for key in (p["id"] for p in by_part(knowledge_base, "property"))
@@ -276,22 +275,17 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
         }
         for prop in by_part(knowledge_base, "property")
     ]
-    words_of = {
-        "verb": (by_part(knowledge_base, "verb"), verbs_used),
-        "noun": (by_part(knowledge_base, "noun"), nouns_used),
-        "property": (
-            by_part(knowledge_base, "property"),
-            {key for key, ids in declared.items() if ids},
-        ),
-    }
     labels = {
-        "verb": "Verbs a sentence uses",
-        "noun": "Nouns a sentence uses",
-        "property": "Properties a sentence declares",
+        "verb": "Verbs in use",
+        "noun": "Nouns in use",
+        "property": "Properties in use",
     }
     exercised = [
-        {"label": labels[part], **_share(words, lambda e, used=used: e["id"] in used)}
-        for part, (words, used) in words_of.items()
+        {
+            "label": label,
+            **_share(by_part(knowledge_base, part), lambda e: e["id"] in in_use),
+        }
+        for part, label in labels.items()
     ]
     counts: dict[str, int] = {}
     for entry in knowledge_base.values():
@@ -494,8 +488,10 @@ def browser_data(
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
         ``application``, the ids it points at and the ids that point at it; a
-        strategy also with the sentences that attest it), the ``grammar``, the
-        ``claims`` and ``progress``.
+        strategy also with the sentences that attest it; a noun, verb, property
+        or clause also with its concordance lines, ``used_in``, and its
+        collocations, ``found_with``), the ``grammar``, the ``claims`` and
+        ``progress``.
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -509,6 +505,8 @@ def browser_data(
             if name in knowledge_base and name != entry["id"]:
                 pointed.setdefault(name, []).append(entry["id"])
     attested = attestations(knowledge_base)
+    used_in = concordance_index(knowledge_base)
+    found_with = collocations_index(knowledge_base)
     records: dict[str, Any] = {}
     for name in sorted(knowledge_base):
         entry = knowledge_base[name]
@@ -530,6 +528,12 @@ def browser_data(
             record["links"] = _links(knowledge_base, name)
             record["taught_in"] = taught.get(name, [])
             record["attested_by"] = attested.get(name, [])
+        if entry["part"] in CONCORDANCE_PARTS:
+            record["used_in"] = [list(line) for line in used_in.get(name, [])]
+            record["found_with"] = {
+                kind: [list(pair) for pair in pairs]
+                for kind, pairs in found_with.get(name, {}).items()
+            }
         if entry["part"] == "sentence":
             record.update(_sentence(knowledge_base, entry, bench or {}))
         records[name] = record

@@ -1,0 +1,10 @@
+# Nouns, verbs and properties that no entry uses, in any role: candidates under rule 11,
+# no entry without an attestation (docs/design/knowledge_base_entries.md). The
+# concordance lists every use; tests/test_concordance.py fails on a word that joins this
+# list and on one that is used now, so it only shrinks: attest a word with a sentence or
+# an entry that uses it, then delete its line.
+unattested:
+  - gaussian_field_estimate
+  - graph
+  - tree
+  - valued_point_set

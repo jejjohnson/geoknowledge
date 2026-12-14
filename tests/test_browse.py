@@ -112,7 +112,7 @@ def test_the_grammar_counts_what_the_literature_exercises(knowledge_base, data):
     # a narrower verb hangs under the verb it narrows
     assert "retrieve" in verbs["inversion"]["narrower"]
     exercised = {line["label"]: line for line in data["grammar"]["exercised"]}
-    used = exercised["Verbs a sentence uses"]
+    used = exercised["Verbs in use"]
     # retrieve is used by the methane sentences, and so is the core verb it narrows
     assert "retrieve" not in used["missing"]
     assert "inversion" not in used["missing"]
