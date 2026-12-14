@@ -23,10 +23,7 @@ Scientific-computing and machine-learning workflows are compositions of a few ki
 
 The same story as [Maths for Earth Scientists](#course-maths). Somewhere under West Texas, gas that has sat in rock for millions of years finds a crack, a loose valve, a tank hatch left open. It slips into the wind, invisible. Hundreds of kilometres up, a satellite catches the faint shadow it casts in sunlight. Between the leak and the pixel sit six operators: a plume, Beer–Lambert, a spectral response, a blur, a sampling and a restriction. This course names each one, says what it does to a function, and runs the chain backwards to the rate.
 
-The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths):
-
-```{embed} #fig-course-maths-scene
-```
+The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths), drawn in [its scene](#fig-course-maths-scene).
 
 
 :::{table} The six stages of the running example, and the chapters that serve each.

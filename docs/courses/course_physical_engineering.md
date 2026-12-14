@@ -43,9 +43,6 @@ Computation from the first chapter
 How it is assessed
 : Each part adds a page to the imager's design file. The capstone is the design review: requirements traced, budgets closed with margin, and the test plan that would show which reduction broke.
 
-```{embed} #fig-course-physics-loop
-```
-
 (course-physical-engineering-spine)=
 ## The maths spine
 

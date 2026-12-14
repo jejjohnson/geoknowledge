@@ -54,6 +54,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | A strategy page by hand | an entry in `kb/` and `pixi run kb-render` |
 | A knowledge-base block typed into a course page | `python -m geokb fragment <strategy>` and an `{include}` of `docs/courses/shared/kb/<strategy>.md` |
 | A copy of a GeoStack page | a cross-site link, `xref:geostack#label` |
+| A figure another page already draws, copied or `{embed}`ded | a cross-reference to its label, `[text](#fig-…)` |
 | An ASCII or Unicode diagram | an HTML figure from the `gs-` kit in `docs/assets/geostack.css`, or an SVG drawn by the page's `make_svgs.py` |
 | A number in a built chapter from memory | a build that runs (the `build-course-chapter` skill) |
 | `os.path.join`, string paths | `pathlib.Path` |

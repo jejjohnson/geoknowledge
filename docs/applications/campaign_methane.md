@@ -22,10 +22,7 @@ A methane monitoring system is not built once. It starts with a first look at th
 
 Before the campaign, the thing it watches. Somewhere under West Texas, gas that has sat in rock for millions of years finds a crack, a loose valve, a tank hatch left open. It slips into the wind, invisible. Hundreds of kilometres up, a satellite catches the faint shadow it casts in sunlight. The [maths course](#course-maths) turns that shadow into a rate with an error bar, and a year of overpasses into a total; this is the anchor example of the whole course set, and six courses take it as their running example (maths, operators, modelling, data structures, orchestration and geo-apps).
 
-```{embed} #fig-course-maths-scene
-```
-
-The numbered markers are the six stages of the running example of Maths for Earth Scientists, listed in [its stages table](#tbl-course-maths-stages).
+The [scene](#fig-course-maths-scene) of Maths for Earth Scientists draws it, with the six stages of its running example listed in [its stages table](#tbl-course-maths-stages).
 
 Running-example data: [UNEP Eye on Methane (MARS)](https://methanedata.unep.org) plumes, sources and persistence; the [Carbon Mapper data portal](https://data.carbonmapper.org/); [NASA EMIT](https://earth.jpl.nasa.gov/emit/); Sentinel-2 and TROPOMI on [Copernicus](https://sentinels.copernicus.eu/).
 
@@ -443,10 +440,7 @@ Findings send a model back to phase 2, and the archive is reprocessed.
 
 Once the campaign is running, phases 0, 3, 4 and 5 run side by side as lanes of one pipeline: new scenes, frames and registry updates trigger the scheduler, and each lane loads, applies, combines and commits. This is the running example of the [orchestration](#course-orchestration) course; the numbers are its stages.
 
-```{embed} #fig-course-orchestration-scene
-```
-
-From the orchestration course.
+The pipeline is drawn in the [orchestration](#course-orchestration) course's [scene](#fig-course-orchestration-scene).
 
 (campaign-methane-rows)=
 ## Rows: one capstone per course
@@ -496,10 +490,7 @@ Two things run under every phase. The **reference** loop collects labels: phase 
 
 The app changes with the task. All six are apps of [geoapps](https://github.com/jejjohnson/geoapps), built in the [Geo-Apps & Serving](#course-geo-apps) course.
 
-```{embed} #fig-course-geo-apps-scene
-```
-
-How the six apps are served, from the [Geo-Apps & Serving](#course-geo-apps) course: the browser reads from storage, a thin API writes through identity to PostGIS, and vetted labels go back down the stack. The numbers are that course's stages.
+How the six apps are served is drawn in the [Geo-Apps & Serving](#course-geo-apps) course's [scene](#fig-course-geo-apps-scene): the browser reads from storage, a thin API writes through identity to PostGIS, and vetted labels go back down the stack.
 
 :::{figure} ../images/campaign_methane/apps-2.svg
 :label: fig-campaign-methane-apps-2
@@ -526,10 +517,7 @@ What a screen looks like: PlumeViewer, the methane viewer the apps grow from, wi
 
 The thread through the campaign is versioning. Without it, a basin total in phase 5 cannot say which detector, which labels and which retrieval it came from.
 
-```{embed} #fig-course-data-structures-scene
-```
-
-The entities these artefacts live in, from the [data-structures](#course-data-structures) course: scenes to mitigation, every entity with its versions. The numbers are that course's stages.
+The entities these artefacts live in are drawn in the [data-structures](#course-data-structures) course's [scene](#fig-course-data-structures-scene): scenes to mitigation, every entity with its versions.
 
 :::{table} What passes between phases.
 :label: tbl-campaign-methane-pass

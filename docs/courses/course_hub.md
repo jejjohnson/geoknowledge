@@ -100,10 +100,7 @@ No gap stays open between layers: geospatial practice has its own course; decisi
 
 The GeoStack lenses describe every product by its {term}`data level`, from L0 raw counts to L5 derived quantities, and every step by the operation that moves data up a level.
 The carrier changes with it: swaths at the bottom, grids in the middle, tables at the top.
-Each course teaches some of these transitions; the [data levels lens](#lens-data-levels) draws the chain:
-
-:::{embed} #fig-lens-data-levels-3
-:::
+Each course teaches some of these transitions; the [data levels lens](#lens-data-levels) draws the chain, one operation per level, in [its figure](#fig-lens-data-levels-3), and the table below names the courses that teach each step.
 
 :::{table} Each transition between data levels, and the courses that teach it.
 :label: tbl-course-hub-levels

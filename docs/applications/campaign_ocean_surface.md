@@ -210,10 +210,7 @@ Referee
 Eight regions, each chosen because it breaks a different assumption. Boxes are approximate; the upwelling systems are a family to compare with each other.
 :::
 
-```{embed} #fig-course-geospatial-scene
-```
-
-From orbit to map, from the [geospatial foundations](#course-geospatial) course: heights, the geoid, tracks and a grid. The numbers are that course's stages.
+From orbit to map is drawn in the [geospatial foundations](#course-geospatial) course's [scene](#fig-course-geospatial-scene): heights, the geoid, tracks and a grid.
 
 ### What this phase asks of each course
 
@@ -361,15 +358,9 @@ Fusion
 The twin loop behind every referee. Its bottom rung is QG or shallow water, not Lorenz: the simplest model that is still the ocean.
 :::
 
-```{embed} #fig-course-numerical-methods-scene
-```
+The QG model is drawn in the [numerical methods](#course-numerical-methods) course's [scene](#fig-course-numerical-methods-scene).
 
-The QG model, from the [numerical methods](#course-numerical-methods) course. The numbers are that course's stages.
-
-```{embed} #fig-course-scientific-ml-scene
-```
-
-SSH mapping compared, from the [scientific ML](#course-scientific-ml) course: OI, 4D-Var with QG and a neural mapper, scored on a withheld satellite. The numbers are that course's stages.
+SSH mapping compared is drawn in the [scientific ML](#course-scientific-ml) course's [scene](#fig-course-scientific-ml-scene): OI, 4D-Var with QG and a neural mapper, scored on a withheld satellite.
 
 ### What this phase asks of each course
 
@@ -440,15 +431,9 @@ Fusion
 | **Agulhas and Southern Ocean** | Agulhas rings shed |
 :::
 
-```{embed} #fig-course-algorithms-scene
-```
+Marine heatwaves from SST are drawn in the [algorithms](#course-algorithms) course's [scene](#fig-course-algorithms-scene): gaps filled, events detected and tracked.
 
-Marine heatwaves from SST, from the [algorithms](#course-algorithms) course: gaps filled, events detected and tracked. The numbers are that course's stages.
-
-```{embed} #fig-course-engineering-scene
-```
-
-Sensor fusion as a band inside Monitor, from the [engineering](#course-engineering) course: sensors with different footprints, bands and times combined into one field. The numbers are that course's stages.
+Sensor fusion as a band inside Monitor is drawn in the [engineering](#course-engineering) course's [scene](#fig-course-engineering-scene): sensors with different footprints, bands and times combined into one field.
 
 ### What this phase asks of each course
 
@@ -652,10 +637,7 @@ Two things run under every phase. The **reference** loop collects labels: phase 
 
 The app changes with the task. All six are apps of [geoapps](https://github.com/jejjohnson/geoapps), built in the [Geo-Apps & Serving](#course-geo-apps) course.
 
-```{embed} #fig-course-geo-apps-scene
-```
-
-The same six geoapps apps as in the other campaigns, over gridded states and tracks.
+The same six geoapps apps as in the other campaigns, over gridded states and tracks; the geo-apps course's [scene](#fig-course-geo-apps-scene) draws how they are served.
 
 :::{table} One app per phase.
 :label: tbl-campaign-ocean-surface-apps

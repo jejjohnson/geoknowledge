@@ -23,10 +23,7 @@ The course form of the GeoStack [modelling-cycle lens](#bg-modeling-cycle). Two 
 
 The same story as [Maths for Earth Scientists](#course-maths). Somewhere under West Texas, gas that has sat in rock for millions of years finds a crack, a loose valve, a tank hatch left open. It slips into the wind, invisible. Hundreds of kilometres up, a satellite catches the faint shadow it casts in sunlight. The maths course writes down the equations; this course asks which equations, how to tell when they are wrong, and how fast they can be made before they stop being trusted. The first model blows the plume along the forecast wind; the misfit says the wind is 12° off, and the outer loop finds it.
 
-The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths):
-
-```{embed} #fig-course-maths-scene
-```
+The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths), drawn in [its scene](#fig-course-maths-scene).
 
 
 :::{table} The six stages of the running example, and the chapters that serve each.
