@@ -538,6 +538,39 @@ Each candidate architecture is run with random process forms, then placed by its
 - **[3]** **No priors over physics-constrained functions.** Random functions exist (GPs in pyrox-gp, kernels in kernellib), and so do monotone interpolants (functax `Pchip`, `Steffen`) and monotone couplings (gauss_flows), but nothing draws functions that are bounded, monotone and stochastic together. **Proposed:** A shape-constrained random-function prior in pyrox-gp, on kernellib's kernels.
 - **[4]** **Nothing compares structures.** Evidence exists model by model (`argminax.diagnose` `evidence`, pyrox's marginal likelihoods), but no tool runs candidates side by side and places them on the plane. **Proposed:** Candidate structures as an axis of pipekit-evaluate's Benchmark, with lineage in pipekit-experiment.
 
+(lens-mathematical-modelling-free-energy)=
+## The cycle as free-energy minimisation
+
+The modelling cycle has a second reading, after Karl Friston: every loop in it lowers one quantity, the variational free energy. This describes the cycle the lens already draws, not brains. As a theory of the brain the free-energy principle is debated; the lens uses only its mathematics, variational Bayes and expected free energy, which is not.
+
+Symbols: $\vect{s}$ the hidden quantities (state and parameters), $\vect{o}$ the observations, $H$ a hypothesis (a rung of the ladder), $p(\vect{o}, \vect{s} \mid H)$ the generative model under it, $q(\vect{s})$ the belief about $\vect{s}$, $a$ a choice of what to observe next, and $\tilde{p}(\vect{o})$ the outcomes the modeller prefers to see.
+
+$$
+F[q] = \mathbb{E}_{q}[\log q(\vect{s}) - \log p(\vect{o}, \vect{s} \mid H)] = \mathrm{KL}(q(\vect{s}) \| p(\vect{s} \mid \vect{o}, H)) - \log p(\vect{o} \mid H)
+$$
+
+$F$ is the negative evidence lower bound. Because the divergence is never negative, $F \geq -\log p(\vect{o} \mid H)$.
+
+:::{table} The modelling cycle read as free-energy minimisation.
+:label: tbl-lens-mathematical-modelling-free-energy
+| Loop | What changes | What it does to $F$ |
+| --- | --- | --- |
+| Inner loop | the belief $q$, with $H$ fixed | lowers the divergence term: $q$ moves towards the posterior, which is what OI, 4D-Var and variational DA each do in their own approximation |
+| Outer loop | the hypothesis $H$, one rung at a time | compares rungs by their minimum $F$, a bound on $-\log p(\vect{o} \mid H)$, the evidence the [maximum-entropy route](#lens-mathematical-modelling-maxent) ranks with |
+| Revising the observing system | the next observation $a$, an action | chooses $a$ by the expected free energy $G(a)$ below |
+| Step 5 of the six-step cycle | the map from $\vect{o}$ to $q$ | amortized inference: perception learned once, then reused |
+:::
+
+$$
+G(a) = -\mathbb{E}_{p(\vect{o} \mid a)}[\mathrm{KL}(q(\vect{s} \mid \vect{o}, a) \| q(\vect{s}))] - \mathbb{E}_{p(\vect{o} \mid a)}[\log \tilde{p}(\vect{o})]
+$$
+
+The first term is the epistemic value: the information the observation is expected to add, which is Gupta's learning as a change in uncertainty, measured before the data arrive. The second is the pragmatic value: how much the expected outcome matches what the modeller wants to see. Pure active learning keeps only the first; a pure decision keeps only the second.
+
+**Where it is taught.** [Scientific ML chapters 21 and 22](#course-scientific-ml-ch21) (learning as a change in uncertainty; free energy and active inference), [algorithms chapter 16](#course-algorithms-ch16) (choosing what to observe) and [decisions and incentives chapter 3](#course-decisions-ch3) (tasking by expected free energy).
+
+- **No tasking by expected free energy.** vardax's amortized posteriors and pyrox's variational fits minimise $F$ for inference; nothing in the stack chooses the next observation by $G$.
+
 :::{admonition} Sources and status
 :class: dropdown
 Shelves as on the [Layer Map](https://jejjohnson.github.io/geostack/stack-layer-map) (geostack PR #331). "Inherited" marks libraries the stack uses but does not contribute to. The six-step cycle is from geostack's `six-step-cycle` skill. The hypothesis ladder, the kinds of learning and the maximum-entropy route follow H. V. Gupta, *Towards a General Theory of Learning with Models & Data*, the 2017 Robert E. Horton Lecture (Annual Meeting of the American Meteorological Society, Seattle).

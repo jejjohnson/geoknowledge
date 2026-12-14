@@ -1,6 +1,6 @@
 ---
 title: "Scientific ML: learning from geoscience data, with physics and honest uncertainty"
-subtitle: "GeoStack · course 6 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 6 of 18 · 5 December 2026"
 short_title: "6 · Scientific ML"
 description: "The course form of the scientific-ML lens, on the arc of J.-A. Goulet's Probabilistic Machine Learning for Civil Engineers: representation, the model, the problem, physics in the loop, evaluation and decisions, with a new part on methodology (labels, validation without leakage, shift, calibration), which is where geoscience ML most often goes wrong. Part III is what you believe before any data; Part IV is what you compute once data arrive, after Osvaldo Simeone's split between estimation and learning, plus bilevel problems and the computation itself. The running example is mapping sea-surface height over the Gulf Stream from altimetry: OI, 4D-Var with QG and learned maps, validated, calibrated and scored."
 label: "course-scientific-ml"
@@ -37,17 +37,17 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | Stage | What has to be right | Chapters |
 | --- | --- | --- |
 | 1 · Tracks | Sparse along-track SSH and SWOT swaths | [0](#course-scientific-ml-ch0) |
-| 2 · Prior | What SSH looks like: covariances, dynamics, networks | [0](#course-scientific-ml-ch0), [1](#course-scientific-ml-ch1), [2](#course-scientific-ml-ch2), [3](#course-scientific-ml-ch3), [5](#course-scientific-ml-ch5), [6](#course-scientific-ml-ch6), [7](#course-scientific-ml-ch7), [9](#course-scientific-ml-ch9), [15](#course-scientific-ml-ch15) |
-| 3 · Map | OI, 4D-Var with QG, learned maps | [0](#course-scientific-ml-ch0), [3](#course-scientific-ml-ch3), [4](#course-scientific-ml-ch4), [7](#course-scientific-ml-ch7), [8](#course-scientific-ml-ch8), [10](#course-scientific-ml-ch10), [11](#course-scientific-ml-ch11), [12](#course-scientific-ml-ch12), [14](#course-scientific-ml-ch14), [15](#course-scientific-ml-ch15) |
-| 4 · Uncertainty | A spread that grows between tracks | [6](#course-scientific-ml-ch6), [11](#course-scientific-ml-ch11), [12](#course-scientific-ml-ch12), [13](#course-scientific-ml-ch13), [18](#course-scientific-ml-ch18) |
+| 2 · Prior | What SSH looks like: covariances, dynamics, networks | [0](#course-scientific-ml-ch0), [1](#course-scientific-ml-ch1), [2](#course-scientific-ml-ch2), [3](#course-scientific-ml-ch3), [5](#course-scientific-ml-ch5), [6](#course-scientific-ml-ch6), [7](#course-scientific-ml-ch7), [9](#course-scientific-ml-ch9), [15](#course-scientific-ml-ch15), [21](#course-scientific-ml-ch21) |
+| 3 · Map | OI, 4D-Var with QG, learned maps | [0](#course-scientific-ml-ch0), [3](#course-scientific-ml-ch3), [4](#course-scientific-ml-ch4), [7](#course-scientific-ml-ch7), [8](#course-scientific-ml-ch8), [10](#course-scientific-ml-ch10), [11](#course-scientific-ml-ch11), [12](#course-scientific-ml-ch12), [14](#course-scientific-ml-ch14), [15](#course-scientific-ml-ch15), [22](#course-scientific-ml-ch22) |
+| 4 · Uncertainty | A spread that grows between tracks | [6](#course-scientific-ml-ch6), [11](#course-scientific-ml-ch11), [12](#course-scientific-ml-ch12), [13](#course-scientific-ml-ch13), [18](#course-scientific-ml-ch18), [21](#course-scientific-ml-ch21) |
 | 5 · Score | Withheld satellites, resolution, coverage | [16](#course-scientific-ml-ch16), [17](#course-scientific-ml-ch17), [18](#course-scientific-ml-ch18), [19](#course-scientific-ml-ch19) |
-| 6 · Decide | Where to sample next | [20](#course-scientific-ml-ch20) |
+| 6 · Decide | Where to sample next | [20](#course-scientific-ml-ch20), [22](#course-scientific-ml-ch22) |
 :::
 
 Running-example data: the [2020a](https://github.com/ocean-data-challenges/2020a_SSH_mapping_NATL60) and [2021a](https://github.com/ocean-data-challenges/2021a_SSH_mapping_OSE) SSH mapping data challenges; CMEMS along-track L3 and DUACS L4; SWOT L2. GeoBench card: ocn.ssh.map. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane); methane appears here as a second example in the bank's Sources column.
 
 (course-scientific-ml-contents)=
-## Twenty-one chapters and a capstone
+## Twenty-three chapters and a capstone
 
 Read top to bottom: each chapter builds on the ones above it; choose a row to go to its chapter.
 
@@ -77,6 +77,8 @@ Read top to bottom: each chapter builds on the ones above it; choose a row to go
 <a class="gs-co-layer gs-co-par" href="#course-scientific-ml-ch18"><span class="gs-co-n">18</span><span class="gs-co-lt"><span class="gs-co-lname">Calibration</span><span class="gs-co-lshort">reliability, coverage, proper scores</span></span><span class="gs-co-lneeds">builds on 11, 16</span></a>
 <a class="gs-co-layer gs-co-tra" href="#course-scientific-ml-ch19"><span class="gs-co-n">19</span><span class="gs-co-lt"><span class="gs-co-lname">Scores and benchmarks</span><span class="gs-co-lshort">skill against baselines; GeoBench primitives, activities and cards</span></span><span class="gs-co-lneeds">builds on 16, 18</span></a>
 <a class="gs-co-layer gs-co-tra" href="#course-scientific-ml-ch20"><span class="gs-co-n">20</span><span class="gs-co-lt"><span class="gs-co-lname">Decisions</span><span class="gs-co-lshort">expected utility, value of information, where to look next</span></span><span class="gs-co-lneeds">builds on 11, 18</span></a>
+<a class="gs-co-layer gs-co-sol" href="#course-scientific-ml-ch21"><span class="gs-co-n">21</span><span class="gs-co-lt"><span class="gs-co-lname">Learning as a change in uncertainty</span><span class="gs-co-lshort">Gupta's theory: hypotheses add information, data move it, in bits</span></span><span class="gs-co-lneeds">builds on 9, 11</span></a>
+<a class="gs-co-layer gs-co-sol" href="#course-scientific-ml-ch22"><span class="gs-co-n">22</span><span class="gs-co-lt"><span class="gs-co-lname">Free energy and active inference</span><span class="gs-co-lshort">F = −ELBO for perception; expected free energy for action</span></span><span class="gs-co-lneeds">builds on 12, 20, 21</span></a>
 <a class="gs-co-layer gs-co-cap" href="#course-scientific-ml-capstone"><span class="gs-co-n">C</span><span class="gs-co-lt"><span class="gs-co-lname">an SSH map you can defend</span><span class="gs-co-lshort">The capstone</span></span><span class="gs-co-lneeds">builds on every chapter</span></a>
 </div>
 
@@ -88,6 +90,7 @@ Read top to bottom: each chapter builds on the ones above it; choose a row to go
 <div><span class="gs-chip gs-co-int"></span><span class="gs-who">Part V · Physics in the loop</span></div>
 <div><span class="gs-chip gs-co-par"></span><span class="gs-who">Part VI · Methodology</span></div>
 <div><span class="gs-chip gs-co-tra"></span><span class="gs-who">Part VII · Evaluate and decide</span></div>
+<div><span class="gs-chip gs-co-sol"></span><span class="gs-who">Part VIII · What learning is</span></div>
 <div><span class="gs-chip gs-co-cap"></span><span class="gs-who">Capstone</span></div>
 </div>
 
@@ -340,7 +343,9 @@ Where each topic of a standard probabilistic-ML or deep-learning course lands he
 | Cross-validation for structured data | [16](#course-scientific-ml-ch16) | [Roberts et al., Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure (Ecography, 2017)](https://doi.org/10.1111/ecog.02881) |
 | Proper scores and calibration | [18](#course-scientific-ml-ch18) | [Gneiting and Raftery, Strictly proper scoring rules (JASA, 2007)](https://doi.org/10.1198/016214506000001437) |
 | Probabilistic ML for engineering decisions | [20](#course-scientific-ml-ch20) | [Goulet, Probabilistic Machine Learning for Civil Engineers](https://profs.polymtl.ca/jagoulet/Site/Goulet_web_page_BOOK.html) |
-| Estimation versus learning, bilevel, shift, benchmarks | [8](#course-scientific-ml-ch8), [9](#course-scientific-ml-ch9), [10](#course-scientific-ml-ch10), [17](#course-scientific-ml-ch17), [19](#course-scientific-ml-ch19) |  |
+| Learning theory: bias–variance, generalisation | [9](#course-scientific-ml-ch9), [17](#course-scientific-ml-ch17) | [Shalev-Shwartz and Ben-David, Understanding Machine Learning](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/) |
+| Active inference and the free energy | [22](#course-scientific-ml-ch22) | [Parr, Pezzulo and Friston, Active Inference (MIT Press, 2022, open access)](https://doi.org/10.7551/mitpress/12441.001.0001) |
+| Estimation versus learning, bilevel, shift, benchmarks | [8](#course-scientific-ml-ch8), [9](#course-scientific-ml-ch9), [10](#course-scientific-ml-ch10), [17](#course-scientific-ml-ch17), [19](#course-scientific-ml-ch19), [21](#course-scientific-ml-ch21) |  |
 :::
 
 (course-scientific-ml-code-conventions)=
@@ -1072,10 +1077,10 @@ Builds on
 : [1 · Probability as a modelling language](#course-scientific-ml-ch1); [4 · Networks](#course-scientific-ml-ch4)
 
 Concepts
-: the target $p(\theta \mid \mathcal{D})$ or its mode; empirical risk and maximum likelihood; regularisation as a prior; stochastic optimisation; hyperparameters; the evidence for model comparison.
+: the target $p(\theta \mid \mathcal{D})$ or its mode; empirical risk and maximum likelihood; regularisation as a prior; stochastic optimisation; hyperparameters; the evidence for model comparison; the bias–variance decomposition; sample complexity and generalisation bounds (VC dimension, Rademacher complexity, PAC-Bayes), what they promise for a test set drawn like the training set, and why they say nothing once it is not ([chapter 17](#course-scientific-ml-ch17)).
 
 Trade-offs
-: More data reduces variance; more parameters reduce bias and need more data; a prior trades one for the other.
+: More data reduces variance; more parameters reduce bias and need more data; a prior trades one for the other. Classical bounds are loose for deep networks, which generalise better than their parameter counts suggest; the bounds still say which quantities matter.
 
 Geoscience
 : Covariance hyperparameters, or network weights, learned once over many days.
@@ -1681,7 +1686,7 @@ Builds on
 : [16 · Data, labels and validation without leakage](#course-scientific-ml-ch16)
 
 Concepts
-: covariate, label and concept shift; out-of-distribution detection; domain adaptation and transfer; testing by held-out region, sensor and season; physics as a source of invariance.
+: covariate, label and concept shift; out-of-distribution detection; domain adaptation and transfer; testing by held-out region, sensor and season; physics as a source of invariance; where the generalisation bounds of [chapter 9](#course-scientific-ml-ch9) stop applying, and why leakage ([chapter 16](#course-scientific-ml-ch16)) and shift are the two ways a test score lies.
 
 Trade-offs
 : Training on more domains helps more than any adaptation trick; physics features shift less than raw ones.
@@ -1904,7 +1909,7 @@ Builds on
 : [11 · Inference: exact and approximate](#course-scientific-ml-ch11); [18 · Calibration](#course-scientific-ml-ch18)
 
 Concepts
-: actions, utilities and expected utility; the value of information and why it is never negative; sequential decisions and Markov decision processes; tasking and sampling design; costs of false alarms and misses.
+: actions, utilities and expected utility; the value of information and why it is never negative; sequential decisions and Markov decision processes; bandits: exploration against exploitation, Thompson sampling and regret; tasking and sampling design; costs of false alarms and misses; expected free energy as one objective for learning and acting ([chapter 22](#course-scientific-ml-ch22)).
 
 Trade-offs
 : Exact value of information is expensive; greedy one-step look-ahead is a good approximation (algorithms chapter 16).
@@ -1933,6 +1938,9 @@ Algorithms
 
 Orchestration
 : none
+
+Decisions and incentives
+: [1 · Loss and expected utility](#course-decisions-ch1); [2 · Value of information](#course-decisions-ch2); [3 · Sequential decisions and tasking](#course-decisions-ch3); [21 · Thresholds and false alarms](#course-decisions-ch21)
 
 Across scales
 : Value of information decides where the next observation goes, at every scale.
@@ -1967,6 +1975,185 @@ best = max(candidate_sections, key=variance_reduction)
 ```
 ::::
 
+(course-scientific-ml-part-8)=
+## Part VIII · What learning is
+
+Two theories of what learning is, both written in the probability of Part I: Gupta's, where learning is a change in uncertainty measured in bits, and Friston's, where inference and action both lower one quantity, the variational free energy. Neither adds a method; both say what the methods of Parts IV and VII are doing.
+
+(course-scientific-ml-ch21)=
+### 21 · Learning as a change in uncertainty
+
+*Elective* · Gupta's general theory: hypotheses add information, data move it · stages 2 · Prior, 4 · Uncertainty
+
+A detective who rules out half the suspects has learned something, even before finding the culprit. Gupta's theory measures learning that way: each hypothesis in a model rules out possibilities, data rule out more, and what was learned is how much the uncertainty changed.
+
+Builds on
+: [9 · Learning: parameters over a dataset](#course-scientific-ml-ch9); [11 · Inference: exact and approximate](#course-scientific-ml-ch11)
+
+Concepts
+: information as a restriction of what the model can do; the hypothesis ladder (conservation laws, architecture, process forms, uncertainty), after Gupta's 2017 Horton Lecture, drawn in the [mathematical modelling lens](#lens-mathematical-modelling-ladder); learning as a change in uncertainty, not only a reduction (a posterior can narrow, widen or move); information gained as the divergence $\mathrm{KL}(p(\vect{x} \mid \vect{y}) \| p(\vect{x}))$ in bits; expected information gain as the mutual information between state and data; over- and under-constrained models; the [maximum-entropy route](#lens-mathematical-modelling-maxent): add only the information the evidence justifies.
+
+Trade-offs
+: A strong hypothesis gains information cheaply and risks being wrong (over-constrained); a weak one is safe and leaves the data to do the work (under-constrained).
+
+Geoscience
+: How many bits a week of along-track altimetry adds about the Gulf Stream's eddy field over the climatological prior, and how many more a SWOT swath adds; a posterior that widens when a new track contradicts the map is learning too.
+
+ML
+: Pretraining is a hypothesis that restricts what a network will fit; fine-tuning is learning measured against it; the information bottleneck reads a network's layers the same way.
+
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
+Toolbox
+: NumPyro, JAX.
+
+In GeoStack
+: The mathematical modelling lens holds the ladder and the maximum-entropy route; gauss_flows and gaussx compute entropy, KL divergence and mutual information; no scorer measures learning as a change in uncertainty yet.
+
+Maths for Earth Scientists
+: [8 · Measurement and Error](#course-maths-m8); [15 · Randomness, Hazard and Space](#course-maths-m15)
+
+Mathematical modelling
+: [9 · The outer loop and the hypothesis ladder](#course-modelling-ch9); [10 · Identifiability and sensitivity](#course-modelling-ch10)
+
+Algorithms
+: [25 · Information theory](#course-algorithms-ch25)
+
+Across scales
+: The bits a track adds depend on the scale mapped: much about the mesoscale near the track, almost nothing about the submesoscale between tracks.
+:::
+
+:::{caution} Pitfall
+Counting a narrower posterior as more learning when it narrowed because the error model was too optimistic: the bits are only as honest as the likelihood.
+:::
+
+::::{exercise} Build
+:label: course-scientific-ml-build-21
+:nonumber:
+Compute the information a week of nadir tracks, and of one SWOT swath, adds about the mapped SSH at a set of grid points: the KL divergence from the Gaussian prior to the posterior, in bits.
+::::
+
+::::{solution} course-scientific-ml-build-21
+:class: dropdown
+The prior is N(μ₀, Σ₀) on k grid points, the posterior N(μ₁, Σ₁) from the GP of chapter 3 with the tracks' H and R; KL(N₁ ‖ N₀) = ½ [tr(Σ₀⁻¹Σ₁) + (μ₀ − μ₁)ᵀ Σ₀⁻¹ (μ₀ − μ₁) − k + log det Σ₀ − log det Σ₁].
+
+```python
+# Shapes: k grid points; N_y observations per design
+
+def posterior(prior_mean, prior_cov, h, noise_var, y):
+    # S = H Σ₀ Hᵀ + R   [m²]
+    innovation_cov = h @ prior_cov @ h.T + noise_var * jnp.eye(h.shape[0])
+    # K = Σ₀ Hᵀ S⁻¹, by a solve   [–]
+    gain = jnp.linalg.solve(innovation_cov, h @ prior_cov).T
+    # μ₁ = μ₀ + K (y − H μ₀); Σ₁ = Σ₀ − K H Σ₀   [m], [m²]
+    return prior_mean + gain @ (y - h @ prior_mean), prior_cov - gain @ h @ prior_cov
+
+
+def kl_bits(mean1, cov1, mean0, cov0):
+    k = mean0.shape[0]
+    # Σ₀⁻¹ Σ₁ and Σ₀⁻¹ (μ₀ − μ₁), by solves   [–]
+    trace_term = jnp.trace(jnp.linalg.solve(cov0, cov1))
+    diff = mean0 - mean1
+    mahalanobis = diff @ jnp.linalg.solve(cov0, diff)
+    logdet = jnp.linalg.slogdet(cov0)[1] - jnp.linalg.slogdet(cov1)[1]
+    # KL in nats, then bits   [bits]
+    return 0.5 * (trace_term + mahalanobis - k + logdet) / jnp.log(2.0)
+
+
+# (k,), (k, k) → ()
+bits_nadir = kl_bits(*posterior(mu0, cov0, h_nadir, 0.03**2, y_nadir), mu0, cov0)
+bits_swot = kl_bits(*posterior(mu0, cov0, h_swot, 0.01**2, y_swot), mu0, cov0)
+```
+::::
+
+(course-scientific-ml-ch22)=
+### 22 · Free energy and active inference
+
+*Elective* · variational free energy for perception, expected free energy for action · stages 3 · Map, 6 · Decide
+
+Your brain never sees the world directly: it guesses, compares the guess with what arrives, and fixes the guess. Friston's free energy is the score of that guess; every variational method in this course already lowers it, and active inference uses the same score to decide where to look next.
+
+Builds on
+: [12 · Amortized inference](#course-scientific-ml-ch12); [20 · Decisions](#course-scientific-ml-ch20); [21 · Learning as a change in uncertainty](#course-scientific-ml-ch21)
+
+Concepts
+: the variational free energy $F[q] = \mathbb{E}_q[\log q(\vect{s}) - \log p(\vect{o}, \vect{s})] = \mathrm{KL}(q(\vect{s}) \| p(\vect{s} \mid \vect{o})) - \log p(\vect{o})$, the negative ELBO; lowering $F$ moves $q$ towards the posterior (perception, the inner loop); $F \geq -\log p(\vect{o})$, so $F$ bounds the evidence that compares models (the outer loop); amortized inference as perception learned once; expected free energy for a choice of observation, $G = -(\text{epistemic value}) - (\text{pragmatic value})$, whose epistemic term is chapter 21's expected information gain; active learning and Bayesian optimisation as special cases. Here $q(\vect{s})$ is the belief about hidden states $\vect{s}$, $p(\vect{o}, \vect{s})$ the generative model and $\vect{o}$ the observations.
+
+Trade-offs
+: One objective for inference and action is economical; the preferences in the pragmatic term still have to be written down, and they are a loss function by another name.
+
+Geoscience
+: The SSH map's variational posterior is the free-energy minimum; choosing the next glider section by expected free energy weighs what it would teach (chapter 20's variance reduction, now in bits) against what it is for (seeing the edge of a predicted eddy).
+
+ML
+: Variational autoencoders, stochastic variational inference and amortized posteriors all minimise $F$; curiosity-driven exploration in reinforcement learning maximises the epistemic term.
+
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
+Toolbox
+: NumPyro (SVI with Trace_ELBO), JAX.
+
+In GeoStack
+: vardax's amortized posteriors and pyrox's variational fits minimise $F$; no tasking by expected free energy yet. The [mathematical modelling lens](#lens-mathematical-modelling-free-energy) reads the modelling cycle as free-energy minimisation.
+
+Maths for Earth Scientists
+: [8 · Measurement and Error](#course-maths-m8); [15 · Randomness, Hazard and Space](#course-maths-m15)
+
+Mathematical modelling
+: [8 · The inner loop](#course-modelling-ch8); [9 · The outer loop and the hypothesis ladder](#course-modelling-ch9)
+
+Algorithms
+: [16 · Choosing what to observe](#course-algorithms-ch16); [25 · Information theory](#course-algorithms-ch25)
+
+Decisions and incentives
+: [3 · Sequential decisions and tasking](#course-decisions-ch3)
+
+Across scales
+: The same objective at every scale: a pixel's retrieval, a map's assimilation, a season's tasking plan.
+:::
+
+:::{caution} Pitfall
+Reading the free-energy principle's claims about brains as settled because its mathematics is: as a theory of cognition it is debated; the course uses only variational Bayes and the expected-free-energy rule, which are not.
+:::
+
+::::{exercise} Build
+:label: course-scientific-ml-build-22
+:nonumber:
+Fit the SSH map's posterior by minimising $F$ and compare the final $F$ with the exact $-\log p(\vect{o})$ of the Gaussian model; then rank candidate glider sections by expected free energy.
+::::
+
+::::{solution} course-scientific-ml-build-22
+:class: dropdown
+For the linear-Gaussian map the evidence is exact, so F − (−log p(o)) = KL(q ‖ posterior) can be read off. For a section c with operator H_c and noise R_c, the epistemic value is the mutual information ½ log det(I + R_c⁻¹ H_c Σ H_cᵀ) and the pragmatic value the expected log preference for the observed sea-surface slope, here a preference for steep gradients (an eddy edge).
+
+```python
+# Shapes: N_y observations; N_c candidate sections
+
+# exact evidence: −log p(o) = −log N(o; H μ₀, H Σ₀ Hᵀ + R)   [nats]
+innovation_cov = h @ cov0 @ h.T + 0.03**2 * jnp.eye(h.shape[0])
+neg_log_evidence = -jax.scipy.stats.multivariate_normal.logpdf(y, h @ mu0, innovation_cov)
+
+# F after SVI: the ELBO loss is F   [nats]
+svi = SVI(ssh_model, AutoNormal(ssh_model), optax.adam(1e-2), Trace_ELBO())
+result = svi.run(jax.random.PRNGKey(0), 5_000, h, y)
+free_energy = result.losses[-1]
+gap = free_energy - neg_log_evidence
+# → (): KL(q ‖ p(s | o)) ≥ 0
+
+
+def expected_free_energy(section):
+    h_c, r_c = observe_section(section)
+    # epistemic: ½ log det(I + R⁻¹ H Σ Hᵀ)   [nats]
+    epistemic = 0.5 * jnp.linalg.slogdet(jnp.eye(h_c.shape[0]) + h_c @ posterior_cov @ h_c.T / r_c)[1]
+    # pragmatic: 𝔼[log p̃(o)], with p̃ ∝ exp(|∇η| / g₀) on the section   [nats]
+    pragmatic = (predicted_slope(section) / 1e-5).mean()
+    # G = −epistemic − pragmatic
+    return -epistemic - pragmatic
+
+
+# (N_c,) → index
+best = min(candidate_sections, key=expected_free_energy)
+```
+::::
+
 (course-scientific-ml-paths)=
 ## Connections and paths
 
@@ -1997,10 +2184,10 @@ Emission inventories
 | [6 · Beyond the Gaussian](#course-scientific-ml-ch6) | 5 | 7 |
 | [7 · Model families](#course-scientific-ml-ch7) | 5, 6 | — |
 | [8 · Estimation: one state per instance](#course-scientific-ml-ch8) | 1, 5 | 10, 11, 14 |
-| [9 · Learning: parameters over a dataset](#course-scientific-ml-ch9) | 1, 4 | 10, 12, 15, 16 |
+| [9 · Learning: parameters over a dataset](#course-scientific-ml-ch9) | 1, 4 | 10, 12, 15, 16, 21 |
 | [10 · Bilevel: learning through estimation](#course-scientific-ml-ch10) | 8, 9 | — |
-| [11 · Inference: exact and approximate](#course-scientific-ml-ch11) | 5, 8 | 12, 13, 18, 20 |
-| [12 · Amortized inference](#course-scientific-ml-ch12) | 9, 11 | — |
+| [11 · Inference: exact and approximate](#course-scientific-ml-ch11) | 5, 8 | 12, 13, 18, 20, 21 |
+| [12 · Amortized inference](#course-scientific-ml-ch12) | 9, 11 | 22 |
 | [13 · Probabilistic numerics](#course-scientific-ml-ch13) | 11 | — |
 | [14 · Differentiable physics](#course-scientific-ml-ch14) | 4, 8 | 15 |
 | [15 · Hybrid models](#course-scientific-ml-ch15) | 9, 14 | — |
@@ -2008,7 +2195,9 @@ Emission inventories
 | [17 · Shift and generalisation](#course-scientific-ml-ch17) | 16 | — |
 | [18 · Calibration](#course-scientific-ml-ch18) | 11, 16 | 19, 20 |
 | [19 · Scores and benchmarks](#course-scientific-ml-ch19) | 16, 18 | — |
-| [20 · Decisions](#course-scientific-ml-ch20) | 11, 18 | — |
+| [20 · Decisions](#course-scientific-ml-ch20) | 11, 18 | 22 |
+| [21 · Learning as a change in uncertainty](#course-scientific-ml-ch21) | 9, 11 | 22 |
+| [22 · Free energy and active inference](#course-scientific-ml-ch22) | 12, 20, 21 | — |
 :::
 
 (course-scientific-ml-boundary)=
@@ -2050,7 +2239,7 @@ Deliverable: three maps of one year with their spreads, a score table on the dat
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), **scientific ML**, [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), **scientific ML**, [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

@@ -1,6 +1,6 @@
 ---
 title: "Numerical methods: the forward model, built and run backwards"
-subtitle: "GeoStack · course 4 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 4 of 18 · 5 December 2026"
 short_title: "4 · Numerical methods"
 description: "Thirty chapters read as primitives, then the forward model, then the forward model run backwards. The starting point is X.-S. Yang's Mathematical Modelling for Earth Sciences, resplit for this stack: inverse problems become a part of their own, random fields join the foundations, and discretisation splits into the equation and its geometry, space and the other coordinates, time, and solve-and-verify. Six chapters carry a probabilistic-numerics counterpart (marked P), after Hennig, Osborne and Kersting. The operators course says what each operator is; this one says how to discretise, step and solve it. The running example is a quasi-geostrophic model of the Gulf Stream: built, verified against exact Rossby waves, stepped, and run backwards by 4D-Var and an ensemble filter against altimetry. The methane story that began the set is told at the top of the methane campaign."
 label: "course-numerical-methods"
@@ -2725,7 +2725,7 @@ Deliverable: a convergence plot at the scheme's order, energy and enstrophy cons
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

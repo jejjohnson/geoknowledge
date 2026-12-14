@@ -1,6 +1,6 @@
 ---
 title: "Visualisation & Communication: a figure is a measurement instrument"
-subtitle: "GeoStack · course 12 of 16 · 5 December 2026"
+subtitle: "GeoStack · course 12 of 18 · 5 December 2026"
 short_title: "12 · Visualisation & Communication"
 description: "The first of the two Delivery courses, for everyone: modellers, Earth scientists and engineers. A figure or map that distorts area, hides uncertainty, uses a broken colour map or cannot be rebuilt from the pipeline is a bug. This course teaches perception and colour, honest maps, two kinds of uncertainty on display, figures as code, static web reports that need no server, and drawing the same numbers for different readers. Servers, identity, writes and feedback loops are the second Delivery course, Geo-Apps & Serving. The running example is heat extremes across Spain, from the databases course's station archive."
 label: "course-visualisation"
@@ -1503,7 +1503,7 @@ Deliverable: the plates as SVG and PNG with provenance, the companion page, a th
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), **visualisation & communication** and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), **visualisation & communication**, [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown

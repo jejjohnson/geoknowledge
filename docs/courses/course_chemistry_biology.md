@@ -1,6 +1,6 @@
 ---
 title: "Earth system chemistry and biology: what reacts, how fast, and who does it"
-subtitle: "GeoStack · course 16 of 16 · 14 December 2026"
+subtitle: "GeoStack · course 16 of 18 · 14 December 2026"
 short_title: "16 · Chemistry and biology"
 description: "Every Earth-system tracer obeys ∂C/∂t + u·∇C = D∇²C + R(C). Physics for Earth scientists teaches every term but R; this course teaches R: first as chemistry (equilibrium, kinetics, photochemistry), then as biology (metabolism, populations), then both together as global cycles measured from space. Twenty-seven chapters in seven parts. The running example is the methane budget, from the microbes and rocks that make methane to the OH radical that destroys it, with an ocean route through the carbon chemistry and plankton of the Mediterranean marine heatwave."
 label: "course-chemistry-biology"
@@ -57,21 +57,21 @@ Each rung keeps the physics below it, but swaps intractable microscopic detail f
 {span .gs-name}`Physics` {span .gs-lvl}`conservation and symmetry` {span .gs-q}`state: fields, particles, continua`
 :::
 
-<div class=r"gs-arrow"><span class=r"gs-arrow-label">+ many electrons + statistical ensembles</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">+ many electrons + statistical ensembles</span></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-cov
 {span .gs-name}`Chemistry` {span .gs-lvl}`bonding, free energy, reaction networks` {span .gs-q}`state: concentrations and rates`
 :::
 
-<div class=r"gs-arrow"><span class=r"gs-arrow-label">+ heritable code + fuel burning + selection</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">+ heritable code + fuel burning + selection</span></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-int
 {span .gs-name}`Biology` {span .gs-lvl}`information, homeostasis, evolution` {span .gs-q}`state: biomass and populations`
 :::
 
-<div class=r"gs-arrow"><span class=r"gs-arrow-label">+ planetary transport</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">+ planetary transport</span></div>
 
 :::{div}
 :class: gs-step gs-co-step gs-co-par
