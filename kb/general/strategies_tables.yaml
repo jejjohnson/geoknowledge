@@ -118,6 +118,7 @@
   part: strategy
   rung: primitive
   verb: aggregate
+  scales: [in_memory]
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
   summary: The average of a sample.

@@ -2,6 +2,10 @@
 
 Taught in: maths (chapter 8).
 
+Lives: in memory.
+
+At other scales: [`distributed_mean`](distributed_mean.md).
+
 Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.

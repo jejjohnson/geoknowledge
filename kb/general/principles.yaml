@@ -51,6 +51,7 @@
   part: principle
   statement: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
   reveals: [intervals that are too narrow, a rate of events that is too high]
+  requires: [extreme_value_limit]
 - id: dimensionless_scaling
   layer: general
   part: principle
@@ -61,16 +62,19 @@
   part: principle
   statement: A source that emits only part of the time has a total set by how often it is on as much as by how strongly, so a mean over the times it was seen overstates it.
   reveals: [annual totals far above inventories for sources seen once]
+  requires: [sampling_adequacy]
 - id: detection_bias
   layer: general
   part: principle
   statement: An observation that saw nothing is not an observation of zero when the instrument misses weak signals, so the detected values are a biased sample of the true ones.
   reveals: [totals that change with the detection limit of the instrument]
+  requires: [detection_limit]
 - id: information_content
   layer: general
   part: principle
   statement: Observations constrain only some combinations of the unknowns; the rest of the answer is the prior, and the averaging kernel says which is which.
   reveals: [a map that looks like the inventory wherever the satellite saw little]
+  requires: [non_uniqueness]
 - id: localisation_error
   layer: general
   part: principle
@@ -81,6 +85,7 @@
   part: principle
   statement: A diagnostic relation between fields, such as geostrophy, holds only where the terms it drops are small, and fails where its leading term vanishes.
   reveals: [currents that grow without bound near the equator]
+  requires: [dimensionless_scaling]
 - id: identity_through_time
   layer: general
   part: principle
@@ -91,6 +96,7 @@
   part: principle
   statement: When whether a value is missing depends on the value itself or on what causes it, the observed values are not a sample of the missing ones, and errors measured where data exist understate those where they do not.
   reveals: [a gap-filled field that is too smooth or too warm under clouds]
+  requires: [sampling_adequacy]
 - id: reference_forecast
   layer: general
   part: principle
@@ -111,6 +117,7 @@
   part: principle
   statement: A sample chosen for being informative is not a sample of the population, so rates and errors measured on it do not hold for the population.
   reveals: [a detector that looks worse, or better, on the labelled set than in use]
+  requires: [sampling_adequacy]
 - id: chance_agreement
   layer: general
   part: principle
@@ -126,6 +133,7 @@
   part: principle
   statement: The samples needed to fill a space grow exponentially with its dimension, so a method that bins or counts in the joint space starves long before one that works on one dimension at a time.
   reveals: [a joint histogram with almost every bin empty, an entropy that drops with every added variable]
+  requires: [sampling_adequacy]
 # --- from the deep-learning best practices for oceanography (Alvera-Azcárate et al. 2026) ---
 - id: double_penalty
   layer: general
@@ -147,16 +155,19 @@
   part: principle
   statement: A model trained on one product and run on another sees inputs from a different distribution, so the skill measured on the first does not carry over to the second.
   reveals: [real-time skill below what the hindcast promised]
+  requires: [sampling_bias]
 - id: representativeness_error
   layer: general
   part: principle
   statement: A point measurement and an average over an area or a time window differ even with no instrument error, by the variability inside the area or the window.
   reveals: [match-ups that disagree most where the field varies most]
+  requires: [sampling_adequacy]
 - id: under_dispersion
   layer: general
   part: principle
   statement: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
   reveals: [the truth falls outside the ensemble more often than its size allows]
+  requires: [error_propagation]
 - id: training_variability
   layer: general
   part: principle
@@ -183,3 +194,4 @@
   part: principle
   statement: An error in an input moves the output by the slope of the function times the error, so a predictive variance that ignores input noise is too small where the function is steep and right where it is flat.
   reveals: [intervals as narrow on the steep part of a retrieval as on its flat part, coverage that fails where the signal changes fastest]
+  requires: [error_propagation, linearisation]

@@ -278,6 +278,8 @@
   part: strategy
   rung: algorithm
   verb: aggregate
+  # The same method as sample_mean, at the distributed scale (rules against bloat, 7).
+  scale_of: sample_mean
   aliases: [mean by map and reduce]
   summary: >-
     A mean over more values than fit in memory: each worker reads its files and returns a

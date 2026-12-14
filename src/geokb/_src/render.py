@@ -280,6 +280,17 @@ def strategy_page(
     if strategy.get("scales"):
         scales = ", ".join(scale.replace("_", " ") for scale in strategy["scales"])
         parts += [f"Lives: {scales}.", ""]
+    if strategy.get("scale_of"):
+        other = strategy["scale_of"]
+        parts += [f"The same method as [`{other}`]({other}.md), at another scale.", ""]
+    at_other_scales = [
+        entry["id"]
+        for entry in by_part(knowledge_base, "strategy")
+        if entry.get("scale_of") == name
+    ]
+    if at_other_scales:
+        links = ", ".join(f"[`{other}`]({other}.md)" for other in at_other_scales)
+        parts += [f"At other scales: {links}.", ""]
     parts += [
         f"Verb: {verb_text}.",
         f"Rung: {strategy['rung']}.",
