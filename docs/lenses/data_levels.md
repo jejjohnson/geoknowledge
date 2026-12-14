@@ -1,6 +1,6 @@
 ---
 title: "Data levels"
-subtitle: "GeoStack · lens 1 of 5 · 1 December 2026"
+subtitle: "GeoStack · lens 1 of 6 · 1 December 2026"
 short_title: "1 · Data levels"
 description: "The scientific axis of the data: how far a dataset has come from the instrument, from L0 telemetry to L5 derived products. Each arrow between two levels is a named step, ML can enter at every one, and a benchmark's task is named by its transition. The data-engineering lens is the same data read on the engineering axis: which tool moves and stores it."
 label: "lens-data-levels"
@@ -12,6 +12,11 @@ date: "2026-12-01"
 The scientific axis of the data: how far a dataset has come from the instrument, from L0 telemetry to L5 derived products. Each arrow between two levels is a named step, ML can enter at every one, and a benchmark's task is named by its transition. The [data-engineering lens](#lens-data-engineering) is the same data read on the engineering axis: which tool moves and stores it.
 
 +++
+
+:::{admonition} Taught in the courses
+:class: seealso
+Which course teaches each transition is the [course hub's levels table](#tbl-course-hub-levels): physical systems engineering and geospatial foundations calibrate and geolocate, physics and operators retrieve, geospatial foundations and algorithms grid, scientific ML and numerical methods map and forecast, and chemistry and biology, algorithms and scientific ML derive. The two steps after L5, attributing a cause and deciding what to do, belong to the [judgement lens](#lens-judgement) and its two courses.
+:::
 
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
@@ -78,11 +83,15 @@ Each level is coloured by the shelf that computes the step into it. The dashed l
 <div class="gs-arrow"><span class="gs-arrow-label"><span class="gs-lvl-code">L4</span>reanalysis, forecast</span></div>
 <div class="gs-step gs-step-fit gs-step-dashed"><span class="gs-name">Derive</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span><span class="gs-q">extremes, indicators, impacts; still open</span><span class="gs-libs">pyrox-xtreme · diagnostix</span></div>
 <div class="gs-arrow"><span class="gs-arrow-label"><span class="gs-lvl-code">L5</span>derived products</span></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Attribute</span><span class="gs-tags"><span class="gs-lvl">L5 → claim</span></span><span class="gs-q">which source, which cause, which intervention, each against a counterfactual</span><span class="gs-libs">no library; the judgement lens</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">claims about causes</span></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Decide</span><span class="gs-tags"><span class="gs-lvl">claim → action</span></span><span class="gs-q">what to do, at what threshold, and what people will do in turn</span><span class="gs-libs">no library; the judgement lens</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">actions, alerts, policies</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-The same chain read the other way: each box is an operation and each arrow is the data level it hands on, so a step is named by the levels on its two arrows. Each operation is coloured by the shelf that computes it. In-situ networks have no L0 or L1; they join at two operations, by matchup when gridding and by assimilation when modelling.
+The same chain read the other way: each box is an operation and each arrow is the data level it hands on, so a step is named by the levels on its two arrows. Each operation is coloured by the shelf that computes it. In-situ networks have no L0 or L1; they join at two operations, by matchup when gridding and by assimilation when modelling. Past L5 the chain leaves the levels: attributing a cause and deciding what to do are dashed because no library does them yet, and they belong to the [judgement lens](#lens-judgement).
 :::
 ::::
 

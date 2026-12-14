@@ -1,15 +1,15 @@
 ---
-title: "Five lenses on the stack"
-subtitle: "GeoStack · design note · 1 December 2026"
-short_title: "Five lenses"
-description: "Five lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, and data engineering how all of it runs at scale. Each lens has its own page; this one maps them and gives the order to read them in."
+title: "Six lenses on the stack"
+subtitle: "GeoStack · design note · 1 December 2026, revised 14 December 2026"
+short_title: "Six lenses"
+description: "Six lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, data engineering how all of it runs at scale, and judgement what the results are for (whether a claim about a cause holds, and what should be done about it). Each lens has its own page; this one maps them and gives the order to read them in."
 label: "lens-five-lenses"
 date: "2026-12-01"
 ---
 
 +++ {"part": "abstract"}
 
-Five lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, and data engineering how all of it runs at scale. Each lens has its own page; this one maps them and gives the order to read them in. The five applications the stack exists for have [pages of their own](#app-application-stack). In every lens each step is coloured by the shelf it lands on, the colours fall in the same order, and that order is the seam the layers follow.
+Six lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, data engineering how all of it runs at scale, and judgement what the results are for (whether a claim about a cause holds, and what should be done about it). Each lens has its own page; this one maps them and gives the order to read them in. The five applications the stack exists for have [pages of their own](#app-application-stack). In every lens each step is coloured by the shelf it lands on, the colours fall in the same order, and that order is the seam the layers follow. The [eighteen courses](#course-hub) teach the lenses; the [table below](#lens-five-lenses-courses) says which course teaches which.
 
 +++
 
@@ -73,6 +73,15 @@ Find, process, deliver: geotoolz from search to publish, and the carriers that f
 :::::
 
 :::::{div}
+:class: gs-shelf
+::::{card} Judgement
+:link: judgement.md
+<span class="gs-art">Rhetoric</span>
+What the results are for: attributing a cause against a counterfactual (a source, an event, an intervention) and deciding what to do, once people know they are watched. Mostly gaps in code; taught in two courses.
+::::
+:::::
+
+:::::{div}
 :class: gs-shelf gs-shelf-assemble
 ::::{card} Application stack
 :link: ../applications/application_stack.md
@@ -114,12 +123,14 @@ The lenses are not independent: each one leans on the ones before it. Read in th
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-orch"><span class="gs-num">5</span><a class="gs-name" href="#lens-data-engineering">Data engineering</a><span class="gs-q">how all of it runs at scale</span></div>
 <div class="gs-arrow"></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-num">6</span><a class="gs-name" href="#lens-judgement">Judgement</a><span class="gs-q">what the results are for</span></div>
+<div class="gs-arrow"></div>
 <div class="gs-step gs-step-assemble"><span class="gs-num"></span><span class="gs-name"><a href="#app-application-stack">Applications</a> and <a href="#lens-geobench">GeoBench</a></span><span class="gs-q">where the lenses meet</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-Read top to bottom. Each stop is coloured by the shelf its lens lands on, as on the cards above; the tags mark the three places a page looks ahead, listed below the table.
+Read top to bottom. Each stop is coloured by the shelf its lens lands on, as on the cards above (judgement is dashed: it has no shelf yet); the tags mark the three places a page looks ahead, listed below the table.
 :::
 ::::
 
@@ -131,6 +142,7 @@ Read top to bottom. Each stop is coloured by the shelf its lens lands on, as on 
 | **3 · Mathematical modelling** | How does a model improve? | [Mathematical modelling](#lens-mathematical-modelling) | [The modeling cycle](#bg-modeling-cycle), then its three examples: [retrieval](#bg-cycle-retrieval), [quantification](#bg-cycle-quantification), [persistency](#bg-cycle-persistency) | tell a random misfit from a systematic one, and say which loop it sends you round |
 | **4 · Scientific ML** | Which parts of a model can be learned, and how do we check them? | [Scientific ML](#lens-scientific-ml) | | place an emulator, an amortised estimator or a learned closure in the six-step cycle |
 | **5 · Data engineering** | How does any of this run on real archives? | [Data engineering](#lens-data-engineering) | data structures (carrier arrays, carrier trees, to come); code organisation ([role ladder](#bg-role-ladder), rung by rung and roles to come); storage ([object storage](#bg-object-storage), [formats](#bg-storage-formats), [databases and catalogs](#bg-databases-catalogs), [versions](#bg-versions-identity)); compute ([pipeline](#bg-geo-pipeline), [parallelism](#bg-parallelism), [backends](#bg-backends-apis)) | take a method from a notebook to a versioned product someone else can find |
+| **6 · Judgement** | What is a result for, and does a claim about its cause hold? | [Judgement](#lens-judgement) | the [evidence](#course-evidence) and [decisions](#course-decisions) courses | say what a claim is compared against, what would refute it, and what acting on it is worth |
 | **Then** | Where do the lenses meet? | [Application stack](#app-application-stack) and its five applications | [GeoBench](#lens-geobench) | read an application, or a benchmark card, as a path through all five lenses |
 
 Why this order:
@@ -140,6 +152,7 @@ Why this order:
 - **Numerical methods before modelling.** The modelling cycle runs forward models and solves inverse problems; numerical methods is where both are built.
 - **Modelling before scientific ML.** The cycle says *why* you need an emulator or an amortised estimator (steps 3 to 5); scientific ML says *how* to build one.
 - **Data engineering last.** It is the floor the others stand on, but most readers arrive for the science; by stop 5 they know what has to be stored, versioned and scaled.
+- **Judgement after everything it judges.** Attribution and decisions act on L5 products, so they need the data, the models, the fits and the pipeline before them; a judgement is only as good as what it rests on.
 
 Three places look ahead, and that is deliberate:
 
@@ -147,7 +160,7 @@ Three places look ahead, and that is deliberate:
 2. The [modeling cycle](#bg-modeling-cycle)'s emulator steps name tools that [scientific ML](#lens-scientific-ml) builds.
 3. [Numerical methods](#lens-numerical-methods) names the carriers (DimArray, CField, GeoArray) that stop 5 defines.
 
-Shortcuts: an engineer can read stop 0, then 1, then 5. A scientist can stop after 4 and come back to 5 when the method has to scale.
+Shortcuts: an engineer can read stop 0, then 1, then 5. A scientist can stop after 4 and come back to 5 when the method has to scale. Anyone acting on a result, a policy analyst or a reviewer, can read stop 0, then 1, then 6.
 
 (lens-five-lenses-trivium)=
 ## Trivium: what the lenses ask
@@ -164,12 +177,12 @@ The medieval arts of language as a map of the lenses, not a set of new names: gr
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">Logic</span><span class="gs-q">what follows from what</span><span class="gs-libs">numerical methods · scientific ML · modelling cycle</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Rhetoric</span><span class="gs-q">convincing someone else</span><span class="gs-libs">evaluation · decisions · publishing · mostly gaps</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Rhetoric</span><span class="gs-q">convincing someone else</span><span class="gs-libs">GeoBench · judgement · publishing · taught, mostly gaps in code</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-Read top to bottom, as the curriculum was taught. Rhetoric is dashed because it is mostly gaps.
+Read top to bottom, as the curriculum was taught. Rhetoric is dashed because its code is mostly gaps, though the courses now teach it.
 :::
 ::::
 
@@ -177,15 +190,36 @@ Read top to bottom, as the curriculum was taught. Rhetoric is dashed because it 
 |---|---|---|---|
 | **Grammar** | What is this, and where? | data levels, carriers, data engineering; the notation standard | strong every value carries its level, grid and stagger |
 | **Logic** | What follows from it? | numerical methods, scientific ML, mathematical modelling | strong forward models, inference, the six-step cycle |
-| **Rhetoric** | Why should anyone believe it? | evaluation and benchmarks, decisions, publishing; the applications | thin evaluation is split ([scientific-ML note 3](#lens-scientific-ml)), decisions have no home ([scientific-ML note 5](#lens-scientific-ml)), commit and publish are proposals ([data engineering](#lens-data-engineering), steps 9 and 10) |
+| **Rhetoric** | Why should anyone believe it, and what is it for? | evaluation and benchmarks ([GeoBench](#lens-geobench)), attribution and decisions ([judgement](#lens-judgement)), publishing; the applications | taught, thin in code: the delivery and judgement courses teach it, but evaluation is split ([scientific-ML note 3](#lens-scientific-ml)), no library computes a counterfactual contrast or a value of information ([judgement](#lens-judgement)), and commit and publish are proposals ([data engineering](#lens-data-engineering), steps 9 and 10) |
 
 - **Grammar comes first because information is relational.** "3.14" is not information until it is streamflow in m³/s; data says something only about a named quantity in a context (H. V. Gupta, 2017 Horton Lecture). Carriers, units and data levels are that context.
-- **Rhetoric is the stack's weakest third.** It names things well and reasons about them well; showing others the result is where the open notes cluster.
+- **Rhetoric is the stack's weakest third in code.** It names things well and reasons about them well; showing others the result, and saying what it is for, is where the open notes cluster. The teaching caught up first: the delivery and judgement courses cover it, so the gaps are now libraries, not ideas.
+- **The courses use the same trivium.** The [course hub's table](#tbl-course-hub-trivium) groups the courses by it, with one difference worth knowing: data engineering is grammar here, because the lens names steps and carriers, while the courses that run and ship those steps (databases, orchestration, engineering) are rhetoric there, because they make a result hold up for someone else.
+
+(lens-five-lenses-courses)=
+## Lenses and courses
+
+The lenses read the stack; the [courses](#course-hub) teach it. Each lens has a course or a few that teach it, and each lens page says which chapters in a note under its abstract.
+
+:::{table} Each lens, the courses that teach it, and their layer on the course hub.
+:label: tbl-lens-five-lenses-courses
+| Lens | Taught in | Course layer |
+| --- | --- | --- |
+| [Data levels](#lens-data-levels) | every course acts on one or more transitions ([the hub's levels table](#tbl-course-hub-levels)) | all |
+| [Numerical methods](#lens-numerical-methods) | [numerical methods](#course-numerical-methods), chapter for chapter | theory |
+| [Mathematical modelling](#lens-mathematical-modelling) | [mathematical modelling](#course-modelling); the four-layer loop of [physics](#course-physics) and [physical systems engineering](#course-physical-engineering) | theory, foundations |
+| [Scientific ML](#lens-scientific-ml) | [scientific ML](#course-scientific-ml), part for part | theory |
+| [Data engineering](#lens-data-engineering) | [data structures](#course-data-structures), [databases](#course-databases), [orchestration](#course-orchestration) | computing |
+| [Judgement](#lens-judgement) | [evidence and attribution](#course-evidence), [decisions and incentives](#course-decisions) | judgement |
+| [GeoBench](#lens-geobench) | parts of modelling, scientific ML, evidence and attribution, and orchestration | theory, computing, judgement |
+:::
+
+Two layers have no lens of their own. The foundations courses (maths, geospatial, physics, chemistry and biology) are what the lenses assume, and the delivery courses (visualisation, geo-apps) are where a lens's result reaches people.
 
 (lens-five-lenses-across-the-lenses)=
 ## Across the lenses
 
-The colours fall in the same order in every method lens: describe, fit, physics, assemble, orchestrate, with data entering from GeoStack. Under the three method lenses, nothing in GeoNumerics, GeoStack or GeoModels sits on the wrong shelf. Each page numbers its own notes. Numerical methods has two, both gaps (finite elements, probabilistic numerics), and marks smaller gaps on its rows. Scientific ML has seven: four on how the Core repos split, and three gaps (decisions, probabilistic solvers, and SMC and simulation-based inference). The modelling cycle's one note is the evaluation split, scientific-ML note 3 seen from the loop. The data levels place every dataset and every step on one scientific axis from L0 to L5, and data engineering is the floor the others stand on: the steps marked D are its steps, and only commit and publish are still proposals. The applications, with their own notes, are on [the application pages](#app-application-stack).
+The colours fall in the same order in every method lens: describe, fit, physics, assemble, orchestrate, with data entering from GeoStack. Under the three method lenses, nothing in GeoNumerics, GeoStack or GeoModels sits on the wrong shelf. Each page numbers its own notes. Numerical methods has two, both gaps (finite elements, probabilistic numerics), and marks smaller gaps on its rows. Scientific ML has seven: four on how the Core repos split, and three gaps (decisions, probabilistic solvers, and SMC and simulation-based inference). Judgement has five, all gaps: no causal estimators, no event attribution, no decision analysis, no multiverse runs, and incentives, which are taught rather than coded. The modelling cycle's one note is the evaluation split, scientific-ML note 3 seen from the loop. The data levels place every dataset and every step on one scientific axis from L0 to L5, and data engineering is the floor the others stand on: the steps marked D are its steps, and only commit and publish are still proposals. The applications, with their own notes, are on [the application pages](#app-application-stack).
 
 :::{admonition} Sources and status
 :class: dropdown

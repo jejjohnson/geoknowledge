@@ -13,6 +13,11 @@ A benchmark is an experiment on methods, and geoscience can test four things: in
 
 +++
 
+:::{admonition} Taught in the courses
+:class: seealso
+No single course teaches the bench; four parts of four courses do. [Mathematical modelling chapters 11–13](#course-modelling-ch11) build the twins, the oracle and the validation designs; [scientific ML chapters 16–19](#course-scientific-ml-ch16) the splits without leakage, shift, calibration and scores; [evidence and attribution chapters 23–25](#course-evidence-ch23) pre-registration, forking paths and sensitivity, which a card is built from; and [orchestration chapter 18](#course-orchestration-ch18) the evaluation runs that fill the cells.
+:::
+
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
 <div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">fit</span><span class="gs-who">inferax, pyrox</span></div>
@@ -865,7 +870,7 @@ The engine first, proved on exact problems; then the card schema in geobench; th
 | No footprint-aware observation operator | [Sensor fusion](#app-sensor-fusion) note 1 | `obs.fusion.support` | 4 |
 | No sub-grid eddy closures | [Ocean surface](#app-ocean-surface) note 1 | the ocean ladder's process rung; the identification card | 4 |
 | The taxonomy has no scale axis | this page, what a score can see | scale-partitioned scores | 0 |
-| Decisions have no home | [Scientific ML](#lens-scientific-ml) note 5 | the fourth kind of truth | after 4 |
+| Decisions have no library | [Scientific ML](#lens-scientific-ml) note 5; [Judgement](#lens-judgement) note 3 | the fourth kind of truth | after 4 |
 
 :::{admonition} Sources and status
 :class: dropdown

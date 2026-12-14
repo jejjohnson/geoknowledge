@@ -1,6 +1,6 @@
 ---
 title: "Scientific machine learning"
-subtitle: "GeoStack · lens 4 of 5 · 1 December 2026"
+subtitle: "GeoStack · lens 4 of 6 · 1 December 2026"
 short_title: "4 · Scientific ML"
 description: "A curriculum in five parts on the arc of James-A. Goulet's Probabilistic Machine Learning for Civil Engineers: representation, the model, the problem, physics in the loop, and evaluation and decisions. Part II is what you believe before any data: how the uncertainty is held and which family holds it."
 label: "lens-scientific-ml"
@@ -12,6 +12,11 @@ date: "2026-12-01"
 A curriculum in five parts on the arc of James-A. Goulet's *Probabilistic Machine Learning for Civil Engineers*: representation, the model, the problem, physics in the loop, and evaluation and decisions. Part II is what you believe before any data: how the uncertainty is held and which family holds it. Part III is what you compute once data arrive: the target (after Osvaldo Simeone's split between estimation and learning, plus bilevel, plus the computation itself, after Hennig, Osborne and Kersting's *Probabilistic Numerics*) and the method, from exact to approximate to amortized. Where the [numerical-methods lens](#lens-numerical-methods) puts uncertainty on the computation, this one puts it on the world. The pipeline view, from data to evaluation, lives on the [applications page](#app-application-stack).
 
 +++
+
+:::{admonition} Taught in the courses
+:class: seealso
+The [scientific ML course](#course-scientific-ml) follows this lens part by part on SSH mapping over the Gulf Stream: representation is [its Part II](#course-scientific-ml-part-2), the model [Part III](#course-scientific-ml-part-3), the problem [Part IV](#course-scientific-ml-part-4), physics in the loop [Part V](#course-scientific-ml-part-5), and evaluate and decide [Parts VI](#course-scientific-ml-part-6) and [VII](#course-scientific-ml-part-7). Its [Part VIII](#course-scientific-ml-part-8) adds what learning is, and decisions grow into a course of their own, [decisions and incentives](#course-decisions).
+:::
 
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
@@ -197,7 +202,7 @@ V · Evaluate, decide
 
 :::{div}
 :class: gs-step gs-step-plain gs-step-dashed gs-wide
-<span class="gs-name">Decisions</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">5</span></span><span class="gs-q">value of information, where to look next</span><span class="gs-libs">no home</span>
+<span class="gs-name">Decisions</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">5</span></span><span class="gs-q">value of information, where to look next</span><span class="gs-libs">no library; the judgement lens</span>
 :::
 ::::
 :::::
@@ -498,7 +503,7 @@ $$
 a^\star = \mathrm{argmax}_{a \in \mathcal{A}}\ \mathbb{E}_{p(\vect{x} \mid \vect{y})}\left[U(a, \vect{x})\right]
 $$
 
-Expected utility, the value of information, where to observe next and sequential decisions have no home in the stack yet; [Decisions, after Goulet](#lens-scientific-ml-decisions-after-goulet) works them through below. Shelf: gap <span class="gs-badge gs-sml-flag">5</span>.
+Expected utility, the value of information, where to observe next and sequential decisions have no library in the stack yet; [Decisions, after Goulet](#lens-scientific-ml-decisions-after-goulet) works them through below, and the [judgement lens](#lens-judgement) reads them, with attribution, as what a result is for. Shelf: gap <span class="gs-badge gs-sml-flag">5</span>.
 
 (lens-scientific-ml-sciml)=
 ### Targets against methods
@@ -613,7 +618,7 @@ VoI is never negative, so an observation is worth making when its value exceeds 
 - **[2]** **pyrox is split from inferax by framework.** pyrox-gp and pyrox-lgm infer too (Laplace, INLA). What sets pyrox apart is NumPyro, a dependency boundary rather than a concept. **Proposed:** Say so on the layer map.
 - **[3]** **Evaluation is split.** diagnostix's generic skill scores are the evaluate step, while pipekit-evaluate has the scorer framework and no scores. **Proposed:** An issue on diagnostix to move its generic scores into pipekit-evaluate.
 - **[4]** **inferax's test is too narrow.** "An estimate with its uncertainty" fits argminax, filterax and vardax, but not manipy or much of gauss_flows. Part III suggests a sharper test: inferax holds estimation and learning through estimation (bilevel), while pure learning sits in pipekit-train, pyrox and geonnax. manipy and gauss_flows are then the cases to decide, being closer to pure learning. **Proposed:** Restate the test as "estimation, and learning through estimation", and decide where manipy and gauss_flows belong under it.
-- **[5]** **Decisions have no home.** Goulet's arc ends with expected utility, the value of information and sequential decisions. For your applications that means which site to revisit, which sensor to task, and where an extra observation most reduces the uncertainty in an emission rate or a state. Nothing in the stack computes VoI or solves a decision process. **Proposed:** A design issue on where decision analysis lives: the expected-utility and VoI maths beside the inference in inferax, the tasking in the app layer.
+- **[5]** **Decisions have no library.** They are taught ([scientific ML chapters 20](#course-scientific-ml-ch20) and [22](#course-scientific-ml-ch22), and the [decisions and incentives](#course-decisions) course), and the [judgement lens](#lens-judgement) carries this gap with the attribution gaps beside it. Goulet's arc ends with expected utility, the value of information and sequential decisions. For your applications that means which site to revisit, which sensor to task, and where an extra observation most reduces the uncertainty in an emission rate or a state. Nothing in the stack computes VoI or solves a decision process. **Proposed:** A design issue on where decision analysis lives: the expected-utility and VoI maths beside the inference in inferax, the tasking in the app layer.
 - **[6]** **Probabilistic numerics has no home.** The computation row is empty: no probabilistic linear solver, Bayesian quadrature, probabilistic finite differences or ODE filter. The pieces exist: gaussx's `IntegratedWienerSDE` is an ODE filter's prior, and its `kalman_filter` and `nonlinear_kalman_filter` are the filter. **Proposed:** [geostack#353](https://github.com/jejjohnson/geostack/pull/353) puts each beside its classical method: BayesCG in gaussx, Bayesian quadrature in integrix.expect, the ODE filter in integrix.march on gaussx's SDE priors and filters, probabilistic stencils in gridax.stencils.
 - **[7]** **Two families are thin: SMC and simulation-based inference.** Approximate: there is no particle filter, SMC sampler or ABC. Amortized: neural posterior estimation exists only in pieces (gauss_flows conditioners; vardax's `ConditionalFlowHead` is a stub). Implicit models, the simulators themselves, have no method that uses them as they are. **Proposed:** SMC in filterax beside its filters; neural posterior estimation in vardax on gauss_flows conditioners.
 

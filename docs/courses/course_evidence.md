@@ -21,7 +21,7 @@ Geoscience asks three kinds of cause question: which source made this plume, whe
 (course-evidence-why)=
 ## Why this course
 
-Every GeoStack campaign has an attribute phase, and no other course teaches its logic. With [decisions and incentives](#course-decisions) it makes up the judgement layer of the set, the last two phases of every campaign: is the claim true, and what should be done about it. The theory courses say what a model is made of, how it is solved, which one to build and how to fit it; this one asks what a fitted model lets you claim about causes, and what it does not.
+Every GeoStack campaign has an attribute phase, and no other course teaches its logic. With [decisions and incentives](#course-decisions) it makes up the judgement layer of the set, the last two phases of every campaign: is the claim true, and what should be done about it. The [judgement lens](#lens-judgement) reads both against the stack. The theory courses say what a model is made of, how it is solved, which one to build and how to fit it; this one asks what a fitted model lets you claim about causes, and what it does not.
 
 Geoscience asks three kinds of cause question, and the course is built on them.
 

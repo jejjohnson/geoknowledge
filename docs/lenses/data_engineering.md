@@ -1,6 +1,6 @@
 ---
 title: "Data engineering"
-subtitle: "GeoStack · lens 5 of 5 · 1 December 2026"
+subtitle: "GeoStack · lens 5 of 6 · 1 December 2026"
 short_title: "5 · Data engineering"
 description: "The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps."
 label: "lens-data-engineering"
@@ -12,6 +12,11 @@ date: "2026-12-01"
 The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps. Under the steps sit the carriers, which every lens holds.
 
 +++
+
+:::{admonition} Taught in the courses
+:class: seealso
+The computing courses split the ten steps between them. Find is [databases](#course-databases) (object storage, array stores and catalogues, [chapters 20–23](#course-databases-ch20)); Process is [orchestration](#course-orchestration), Stream, Split, Apply and Combine as [chapters 3–6](#course-orchestration-ch3); Deliver is databases again ([versioning, chapter 18](#course-databases-ch18), and [the hand-off to serving, chapter 25](#course-databases-ch25)) with [provenance, orchestration chapter 16](#course-orchestration-ch16). The carriers that flow between the steps are [data structures chapter 4](#course-data-structures-ch4), and what each step costs is [algorithms](#course-algorithms).
+:::
 
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>

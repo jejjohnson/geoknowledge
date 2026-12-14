@@ -1694,7 +1694,7 @@ How sure
 (course-geospatial-further-reading)=
 ## Further reading in GeoStack
 
-- **The lenses:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
+- **The lenses:** the [data-engineering lens](#lens-data-engineering), the [six lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
 - **The courses:** all eighteen, with how they fit together, on [the courses page](#course-hub).
 
 :::{admonition} Sources and status

@@ -1833,7 +1833,7 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 (course-operators-further-reading)=
 ## Further reading in GeoStack
 
-- **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
+- **The docs:** the [data-engineering lens](#lens-data-engineering), the [six lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
 - **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation), [geo-apps & serving](#course-geo-apps), [physics](#course-physics), [chemistry and biology](#course-chemistry-biology), [physical systems engineering](#course-physical-engineering), [evidence and attribution](#course-evidence) and [decisions and incentives](#course-decisions); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
