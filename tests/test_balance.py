@@ -16,7 +16,7 @@ from geokb._src.reuse import application, reached
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
 PLANS = {
-    "mask_a_flood_with_a_threshold": ("cellwise_threshold",),
+    "mask_a_flood_with_a_threshold": ("exceeds_reference",),
     "river_systems_of_a_basin": ("union_find",),
     "reaches_below_a_dam": ("breadth_first_search",),
     "when_the_river_began_to_rise": ("cusum_change_point",),

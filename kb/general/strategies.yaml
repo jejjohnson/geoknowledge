@@ -264,35 +264,6 @@
     scipy: "labels, n = ndimage.label(a > k * sigma)"
 
 
-- id: cellwise_threshold
-  layer: general
-  part: strategy
-  rung: primitive
-  verb: mask
-  summary: >-
-    Mark each cell whose value is above a threshold, every cell on its own.
-  hides: >-
-    The threshold itself, which the caller sets; and that a cell is judged alone, so a
-    lone noisy cell is marked as readily as one inside a large region. A cell with no
-    value is never marked.
-  math: "b_i = [a_i > τ]"
-  contract:
-    inputs:
-      field: {dims: [cell], units: "{amount}"}
-    outputs:
-      mask: {dims: [cell], units: "1"}
-  satisfies:
-    - {question: assignment, requirement: one_label_per_cell}
-  costs:
-    time: {expr: "P", basis: illustrative}
-    memory: {expr: "2*P", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: [cell]}
-  requires: []
-  notations:
-    tex:
-      - 'b_i = [a_i > \tau]'
-    numpy: "mask = field > threshold"
 - id: learned_segmentation
   layer: general
   part: strategy

@@ -117,11 +117,13 @@ os.replace(temporary, path)  # one rename
 
 Killed at the same point, the atomic writer left no product at all, only a temporary directory that the retry overwrites and a cleanup job deletes, which is the outcome a retry can handle.
 This rename works for the first publication only: once `path` is a directory with chunks in it, a rename onto it fails (`Directory not empty`), and deleting the old directory first would leave a moment with no product at all.
-A product that is published again (a retry after success, a reprocessing) goes under a new, never-reused directory each time, and what moves atomically is a small pointer to it:
+A product that is published again (a retry after success, a reprocessing) goes under a new, never-reused directory for every attempt, and what moves atomically is a small pointer to it.
+The directory is named by the attempt, not by the content: a retry of the same content would otherwise write into the directory the pointer already names, and a writer killed part-way would leave readers a broken chunk.
 
 ```python
-# each version in its own directory; the pointer is the one thing replaced
-version = path.parent / f"{path.name}.v-{content_hash}"
+# each attempt in its own directory, never written once published; the pointer is
+# the one thing replaced
+version = path.parent / f"{path.name}.v-{uuid.uuid4().hex}"
 write_chunks(version, chunks)
 pointer = path.parent / f"{path.name}.current"
 pointer_temporary = pointer.with_name(pointer.name + ".tmp-7f3a")

@@ -32,7 +32,6 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
-| [`cellwise_threshold`](cellwise_threshold.md) | primitive | Mark each cell whose value is above a threshold, every cell on its own. |
 | [`connected_excess_test`](connected_excess_test.md) | algorithm | A name for three steps: mark the cells above k background standard deviations, find the largest group of marked cells that touch, and say yes when it is larger than noise alone makes it in a share α of fields. |
 | [`cusum_change_point`](cusum_change_point.md) | algorithm | Find when the level of a series shifted, by adding up its departures from a reference until the sum crosses a limit. |
 | [`density_clustering`](density_clustering.md) | algorithm | Group the points that lie in crowded regions, and leave the points in sparse regions without a label. |

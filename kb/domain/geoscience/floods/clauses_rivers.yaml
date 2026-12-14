@@ -7,19 +7,24 @@
   verb: mask
   text: mark each cell whose backscatter fell by more than the threshold
   input: backscatter_drop_db
-  given: []
+  given: [flood_drop_threshold]
   output: flooded_cell_mask
   preserves: [frame, grid]
   question: {kind: assignment, requirement: one_label_per_cell}
   # Each cell on its own, as the clause asks: the plume mask (threshold_mask) keeps only
   # the largest region and grows it, which drops the smaller flooded regions.
   bindings:
-    cellwise_threshold: &flood_mask_binding
+    exceeds_reference:
+      inputs: {field: backscatter_drop_db, reference: flood_drop_threshold}
+      outputs: {above: flooded_cell_mask}
+      units: {value: "dB"}
+      dims: {element: [cell]}
+      sizes: {n: 25000000}
+    learned_segmentation:
       inputs: {field: backscatter_drop_db}
       outputs: {mask: flooded_cell_mask}
       units: {amount: "dB"}
       sizes: {P: 25000000}
-    learned_segmentation: *flood_mask_binding
 
 - id: group_reaches_into_systems
   layer: domain
