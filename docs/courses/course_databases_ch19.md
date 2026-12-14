@@ -181,7 +181,10 @@ with postgres.cursor() as cur:
     # test is not a pass alone   [°C]
     cur.execute("""
     UPDATE qc.obs_daily o SET tmean = (tmax + tmin) / 2
-    WHERE tmean IS NULL AND NOT EXISTS (
+    WHERE tmean IS NULL
+      -- the rule itself: an update re-checks it, whatever the verdict
+      AND tmax >= tmin
+      AND NOT EXISTS (
         SELECT 1 FROM (
             SELECT DISTINCT ON (v.test) v.verdict
             FROM qc.verdict v
@@ -201,6 +204,7 @@ The nullable column means an old writer that knows nothing about `tmean` keeps w
 The backfill is where the build surprised us.
 The first version updated every row, and it failed with a check violation on the 1963 reading: a constraint added `NOT VALID` skips old rows only until one of them is updated, and a backfill updates all of them.
 So the backfill above leaves out the rows whose latest verdict is still open, and those keep a NULL mean until a curator decides about them; a reading whose `suspect` was later overturned by a `pass` is filled.
+It also keeps the rule in its own filter, because the update checks the constraint again whatever the verdict says: a reading a curator passes but leaves with its maximum below its minimum stays unfilled until it is corrected.
 
 The view then grows at its end, which `CREATE OR REPLACE VIEW` allows.
 What it does not allow is renaming or dropping a column that is already there, and in the build trying to rename `tmax` to `tmax_c` in place is refused (`cannot change name of view column`), which is precisely the protection the October dashboard needed.
