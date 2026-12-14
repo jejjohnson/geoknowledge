@@ -14,6 +14,7 @@ from geokb._src import (
     check as checking,
     entries,
     evidence as evidencing,
+    literature,
     lookup as looking,
     render as rendering,
     reuse as reusing,
@@ -96,6 +97,18 @@ def render(out: Path = DEFAULT_ROOT.parent / "pages" / "strategies") -> None:
     bench = evidencing.load(DEFAULT_EVIDENCE)
     written = rendering.write_pages(knowledge_base, out, bench)
     logger.info(f"{len(written)} pages under {out}")
+
+
+DESIGN = REPOSITORY / "docs" / "design"
+
+
+@app.command
+def sentences(out: Path = DESIGN) -> None:
+    """Write the literature: an index, a page per application, a parse per sentence."""
+    knowledge_base = entries.load(DEFAULT_ROOT)
+    bench = evidencing.load(DEFAULT_EVIDENCE)
+    written = literature.write_pages(knowledge_base, out, bench)
+    logger.info(f"{len(written)} files under {out}")
 
 
 FRAGMENTS = REPOSITORY / "docs" / "courses" / "shared" / "kb"

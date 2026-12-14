@@ -237,7 +237,7 @@ Maths and Geo apps seeded nothing of their own: what they teach is already an en
 Engineering seeded one, as the table above expects: it holds the rules for writing words down, and few methods.
 With this batch, 44 of the 59 strategies that came from sentences also say which course teaches them; they stay ordinary strategies, with no seed mark.
 
-The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
+The first eight seeds were bound by four short sentences (the change point, the tides, the sea level trend and the catalogue search, on [the sentences pages](#design-knowledge-base-sentences)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
 Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
 So a seed's contract is a draft until its first binding, and changing it then is expected.
 Every other seed has been bound since, by the course batches of 10 and 11 Dec 2026 and last by the twenty-seven sentences of the last seeds (sections 103 to 129 of the same page), so no strategy is a seed now; the mark stays for the methods a course adds later.

@@ -8,6 +8,7 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 | `validate` | `kb-validate` | Checks references, layers, applications, bindings and the joins of every stored parse; exits non-zero on any problem |
 | `select` | `kb-select` | One verdict per strategy per clause, then the joint plans |
 | `render` | `kb-render` | Writes one Markdown page per strategy under `pages/strategies/` |
+| `sentences` | `kb-sentences` | Writes the literature pages under `docs/design/`: an index, a page per application and a parse figure per sentence |
 | `lexicon` | `kb-lexicon` | Writes the Lexicon, one HTML page of the four books and their progress, to `docs/design/pages/lexicon.html` (not committed; the docs build writes it) |
 | `reuse` | `kb-reuse` | For each sentence, how much of what it reaches was already general |
 | `lookup <words>… [--part <part>…] [--limit n]` | | The entries a request's words point at, best first: each entry scored by the rare words it shares with the request, cut to their stems (twice for a word in its id or aliases), ties by id, so the same words give the same list |
@@ -15,4 +16,4 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 | `fragment <strategy>…` | | Writes a MyST block of each strategy under `docs/courses/shared/kb/`, for a course page to include |
 | `evidence [--geobench <checkout>]` | | Copies the GeoBench metrics files into `evidence/geobench/` with the commit they came from, then checks every evidence pointer against the copies |
 
-The design of the knowledge base is [](#design-knowledge-base), and its hundred and thirty-two sentences are worked in [the sentences page](../design/knowledge_base_sentences.md).
+The design of the knowledge base is [](#design-knowledge-base), and its sentences are on [the sentences pages](#design-knowledge-base-sentences), written by `python -m geokb sentences`.

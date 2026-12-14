@@ -176,6 +176,14 @@ project:
     - title: Literature
       children:
       - file: docs/design/knowledge_base_sentences.md
+        children:
+        - file: docs/design/sentences/ocean.md
+        - file: docs/design/sentences/methane.md
+        - file: docs/design/sentences/extremes.md
+        - file: docs/design/sentences/geoapps.md
+        - file: docs/design/sentences/floods.md
+        - file: docs/design/sentences/catalogue.md
+      - file: docs/design/knowledge_base_worked.md
   - title: Applications
     children:
     - file: docs/applications/application_stack.md

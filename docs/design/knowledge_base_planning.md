@@ -23,7 +23,7 @@ It is a companion to [knowledge_base.md](knowledge_base.md), and it changes noth
 
 ## The problem, on real data
 
-The heatwave sentence asks for every heatwave in 40 years of daily maximum temperature on a regional grid (section 5 of [knowledge_base_sentences.md](knowledge_base_sentences.md)).
+The heatwave sentence asks for every heatwave in 40 years of daily maximum temperature on a regional grid (section 5 of [the worked sentences](#design-knowledge-base-worked)).
 It is given the regional field as a noun, already cut out.
 In practice the field sits in a global archive, and cutting it out is the first thing that happens.
 
