@@ -55,6 +55,9 @@ It is an experiment in the geobench repository, and its results enter the encycl
 | [A hundred and thirty-two sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
 | [Which model for each step of intake](#design-knowledge-base-intake-models) | which intake steps a cheap model can do and which need a strong one, and a harness that measures it on the intake cases | you run intake with agents and pay for them | a draft; nothing is built |
+| [Browsing views over the four books](#design-knowledge-base-views) | seven views computed from the entries (Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus), and the eleven foundation changes they need | you want to browse the knowledge base by likeness, use or decision | a draft; nothing is built |
+| [Parsing the deep-learning best practices for oceanography](#design-knowledge-base-paper-dl-oceanography) | what a review paper becomes as entries, and ten ideas the framework cannot yet say (G1 to G10) | you bring a review paper, or want the gaps in the framework | entries entered in the following pull requests; the gaps are open |
+| [Parsing a body of work](#design-knowledge-base-body-of-work) | one author's papers and thesis, what parses, and four new gaps (N1, N3, N4, N5) | you bring many papers at once | entries entered in the following pull requests; the gaps are open |
 
 Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
 
