@@ -46,6 +46,7 @@ That the covariance of p channels needs many more than p samples to be estimated
 A step of [`matched_filter`](matched_filter.md).
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (needs samples_per_feature = {'min': 10}; declared 4.7).
+- `effective_resolution_of_sla_maps`, clause `resolve_map_against_held_out_tracks`: wrong answer (asked for smallest_resolved_scale; it gives sample_statistics, invertible_covariance).
 - `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (needs samples_per_feature = {'min': 10}; declared 0.25).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives sample_statistics, invertible_covariance).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance).
@@ -61,6 +62,7 @@ A step of [`matched_filter`](matched_filter.md).
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives sample_statistics, invertible_covariance).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance).
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives sample_statistics, invertible_covariance).
+- `what_the_land_tells_the_heat`, clause `information_between_land_and_heat`: wrong answer (asked for information_between_blocks; it gives sample_statistics, invertible_covariance).
 
 ## In GeoStack
 

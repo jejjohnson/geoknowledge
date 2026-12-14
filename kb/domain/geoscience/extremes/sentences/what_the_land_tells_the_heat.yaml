@@ -1,0 +1,41 @@
+# From the body of work (docs/design/knowledge_base_body_of_work.md): Johnson et al. (2021),
+# "Gaussianizing the Earth", read as a request.
+id: what_the_land_tells_the_heat
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Over twenty summers at one site, how much do soil moisture and vegetation greenness tell
+  about the land surface temperature, without assuming that they depend on each other
+  linearly?
+
+question:
+  kind: point_value
+  requirement: information_between_blocks
+  needs: [same_days]
+
+declares:
+  # In a drought, temperature rises fast once the soil is dry: the dependence saturates.
+  jointly_gaussian: false
+
+given:
+  site_summer_records: {}
+
+residue: [lag_at_which_it_peaks, days_not_independent]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: gaussianize_then_measure
+    status: accepted
+    connective: then
+    clauses:
+      - information_between_land_and_heat
+
+alternatives:
+  - Stack lagged copies of the land records, and rank the lags by the information each gives.
+  - Measure the information linearly, as a lower bound, and compare.

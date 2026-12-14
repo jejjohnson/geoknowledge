@@ -216,6 +216,9 @@ def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
         "stochastic_gradient_descent": "wrong_answer",
         # the backscattering profiles' network: a best estimate, without an interval
         "multilayer_perceptron_regression": "wrong_answer",
+        # the IASI retrieval's regressions: an interval at each query, not on a trend
+        "gaussian_process_regression": "wrong_answer",
+        "error_propagated_gaussian_process": "wrong_answer",
     }
     assert [plan.strategies[-1] for plan in plans] == ["residual_block_bootstrap"]
 

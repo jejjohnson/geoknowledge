@@ -46,6 +46,7 @@ Settings: `q` = `0.9`.
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives quantile_of_a_sample).
+- `effective_resolution_of_sla_maps`, clause `resolve_map_against_held_out_tracks`: wrong answer (asked for smallest_resolved_scale; it gives quantile_of_a_sample).
 - `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (asked for invertible_covariance; it gives quantile_of_a_sample).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives quantile_of_a_sample).
 - `estimate_heat_return_period`, clause `set_high_threshold`: admitted. A feasible plan uses it, but a faster one was chosen.
@@ -61,6 +62,7 @@ Settings: `q` = `0.9`.
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives quantile_of_a_sample).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives quantile_of_a_sample).
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives quantile_of_a_sample).
+- `what_the_land_tells_the_heat`, clause `information_between_land_and_heat`: wrong answer (asked for information_between_blocks; it gives quantile_of_a_sample).
 
 ## In GeoStack
 

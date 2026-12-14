@@ -46,6 +46,7 @@ CSI = a / (a + b + c),  a hits, b false alarms, c misses
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives event_detection_skill).
+- `effective_resolution_of_sla_maps`, clause `resolve_map_against_held_out_tracks`: wrong answer (asked for smallest_resolved_scale; it gives event_detection_skill).
 - `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (asked for invertible_covariance; it gives event_detection_skill).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives event_detection_skill).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives event_detection_skill).
@@ -61,6 +62,7 @@ CSI = a / (a + b + c),  a hits, b false alarms, c misses
 - `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives event_detection_skill).
 - `typical_summer_maximum_despite_glitches`, clause `typical_maximum_despite_glitches`: wrong answer (asked for usual_level_and_spread; it gives event_detection_skill).
 - `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives event_detection_skill).
+- `what_the_land_tells_the_heat`, clause `information_between_land_and_heat`: wrong answer (asked for information_between_blocks; it gives event_detection_skill).
 
 ## In GeoStack
 

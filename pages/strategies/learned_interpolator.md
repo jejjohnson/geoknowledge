@@ -50,6 +50,7 @@ x̂, v = g_θ(y, locations)
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `map_sea_surface_height`, clause `map_sla`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives calibrated_interval_per_cell).
 
 ## In GeoStack
 

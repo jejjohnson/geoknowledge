@@ -1,0 +1,37 @@
+# From the body of work (docs/design/knowledge_base_body_of_work.md): the effective
+# resolution that OceanBench and the neural-field paper score maps by, read as a request.
+id: effective_resolution_of_sla_maps
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Down to what wavelength do our daily sea level maps resolve what the satellite we left
+  out saw along its tracks?
+
+question:
+  kind: point_value
+  requirement: smallest_resolved_scale
+  needs: [track_segments]
+
+given:
+  held_out_track_pairs: {}
+  along_track_spacing: {}
+
+residue: [resolution_by_region]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: psd_score
+    status: accepted
+    connective: then
+    clauses:
+      - resolve_map_against_held_out_tracks
+
+alternatives:
+  - Give the score at every wavelength, not only where it crosses one half.
+  - Compute the resolution in boxes over the region and map it.

@@ -172,3 +172,14 @@
   part: principle
   statement: A derivative multiplies each scale by its wavenumber, so differentiating a field amplifies its smallest scales, where noise and the artefacts of a learned field live.
   reveals: [a vorticity or a stability diagnostic far noisier than the field it was taken from]
+# --- from the body of work (docs/design/knowledge_base_body_of_work.md) ---
+- id: information_invariant_under_invertible_maps
+  layer: general
+  part: principle
+  statement: Mutual information and total correlation do not change when each variable is transformed by an invertible map of its own, so a method may Gaussianize the variables first and measure the information in the Gaussian space.
+  reveals: [an information that changes when one variable is rescaled or logged, which then measures the estimator and not the data]
+- id: input_noise_propagates_through_the_slope
+  layer: general
+  part: principle
+  statement: An error in an input moves the output by the slope of the function times the error, so a predictive variance that ignores input noise is too small where the function is steep and right where it is flat.
+  reveals: [intervals as narrow on the steep part of a retrieval as on its flat part, coverage that fails where the signal changes fastest]

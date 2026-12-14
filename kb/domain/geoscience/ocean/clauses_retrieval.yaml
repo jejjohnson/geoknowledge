@@ -1,0 +1,77 @@
+# Ocean clauses of the sentences read from the body of work
+# (docs/design/knowledge_base_body_of_work.md).
+
+- id: retrieve_sst_with_input_noise
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: retrieve the SST at every pixel from its principal components, with a variance that carries the instrument noise
+  input: iasi_retrieval_inputs
+  given: []
+  output: iasi_sst_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval_per_query}
+  bindings:
+    error_propagated_gaussian_process:
+      inputs:
+        features: iasi_retrieval_inputs.training_components
+        targets: iasi_retrieval_inputs.training_temperatures
+        queries: iasi_retrieval_inputs.scene_components
+        input_noise: iasi_retrieval_inputs.noise
+      outputs: {mean: iasi_sst_estimate.mean, variance: iasi_sst_estimate.variance}
+      units: {value: "K"}
+      # N match-ups, M pixels of a granule, D components
+      sizes: {N: 2000, M: 100000, D: 20}
+    gaussian_process_regression:
+      inputs:
+        features: iasi_retrieval_inputs.training_components
+        targets: iasi_retrieval_inputs.training_temperatures
+        queries: iasi_retrieval_inputs.scene_components
+      outputs: {mean: iasi_sst_estimate.mean, variance: iasi_sst_estimate.variance}
+      units: {value: "K"}
+      sizes: {N: 2000, M: 100000}
+
+- id: fit_neural_field_to_sla
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the sea level anomaly in every grid cell and day, as a smooth function whose gradients are usable
+  input: along_track_sla
+  given: [regional_grid]
+  output: sla_field
+  preserves: []
+  question: {kind: point_value, requirement: field_with_smooth_derivatives}
+  bindings:
+    sine_activated_neural_field:
+      inputs:
+        obs_values: along_track_sla.values
+        obs_locations: along_track_sla.coordinates
+        grid_locations: regional_grid
+      outputs: {mean: sla_field}
+      units: {value: "m", length: "m"}
+      # K steps of B of the N observations through a network of P weights, then M cell-days
+      sizes: {K: 2000, B: 4096, N: 1000000, P: 300000, M: 3650000}
+
+- id: resolve_map_against_held_out_tracks
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: give the shortest wavelength at which the map's error along the left-out tracks is still below half the sea level's variance
+  input: held_out_track_pairs
+  given: [along_track_spacing]
+  output: map_effective_resolution
+  preserves: []
+  question: {kind: point_value, requirement: smallest_resolved_scale}
+  bindings:
+    effective_resolution_from_spectra:
+      inputs:
+        estimate: held_out_track_pairs.mapped
+        reference: held_out_track_pairs.observed
+        spacing: along_track_spacing
+      outputs: {wavelength: map_effective_resolution}
+      units: {value: "m", length: "m"}
+      # S segments of L points
+      sizes: {S: 2000, L: 256}

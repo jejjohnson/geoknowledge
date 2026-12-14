@@ -54,3 +54,6 @@
 - {id: sorted_input, layer: core, part: property, type: boolean, summary: "the record searched is already in order of the key"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}
 - {id: salinity_measured, layer: core, part: property, type: boolean, summary: "the profile has salinity at every level as well as temperature, so its density can be computed"}
+- {id: input_noise_negligible, layer: core, part: property, type: boolean, summary: "the errors of the inputs to a regression are small beside the scale over which the fitted function changes, so they can be left out"}
+- {id: input_noise_covariance_known, layer: core, part: property, type: boolean, summary: "the covariance of the errors of the inputs is known beforehand, from the instrument or its processing"}
+- {id: locally_linear_at_noise_scale, layer: core, part: property, type: boolean, summary: "over the spread of the input errors the fitted function is close to its tangent, so a first-order expansion carries the error"}

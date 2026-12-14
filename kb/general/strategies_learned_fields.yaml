@@ -1,0 +1,296 @@
+# General layer: regressions with noisy inputs, coordinate networks, the resolution of a
+# map from its spectra, and information between blocks of variables, read from the body
+# of work in docs/design/knowledge_base_body_of_work.md.
+
+# --- Gaussian processes ---
+- id: gaussian_process_regression
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  scales: [in_memory]
+  aliases: [GP regression, kriging in feature space]
+  summary: >-
+    Predict a target from features as the mean of a Gaussian process conditioned on the
+    training pairs, with a predictive variance at every query.
+  hides: >-
+    The kernel and its hyperparameters, which set how smooth the function may be. That the
+    features are taken as exact: the variance counts the noise of the targets and the
+    distance from the training data, not errors in the features themselves. That exact
+    training is cubic in the number of samples.
+  math: "μ_* = K_*X (K_XX + σ² I)⁻¹ y,  σ²_* = k_** − K_*X (K_XX + σ² I)⁻¹ K_X*"
+  contract:
+    inputs:
+      features: {dims: [sample, feature], units: "1"}
+      targets: {dims: [sample], units: "{value}"}
+      queries: {dims: [query, feature], units: "1"}
+    outputs:
+      mean: {dims: [query], units: "{value}"}
+      variance: {dims: [query], units: "{value}2"}
+  settings:
+    kernel: squared_exponential
+  satisfies:
+    - question: distribution
+      requirement: calibrated_interval_per_query
+      preconditions: {input_noise_negligible: true}
+  costs:
+    time:
+      expr: "N**3 + M*N**2"
+      basis: derived
+      derivation: "one factorisation of the N × N kernel matrix, then one triangular solve of N² per query for its variance"
+    memory:
+      expr: "N**2 + M*N"
+      basis: derived
+      derivation: "the kernel matrix and its factor, and the cross-kernel between the queries and the training samples"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\mu_* = \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \vect{y}'
+      - '\sigma^2_* = k_{**} - \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \mat{K}_{X*}'
+    numpy: "mean = cross @ np.linalg.solve(gram + noise * np.eye(len(targets)), targets)"
+  sources:
+    - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press"
+
+- id: error_propagated_gaussian_process
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  scales: [in_memory]
+  aliases: [input-noise GP, NIGP, Taylor-propagated GP]
+  summary: >-
+    A Gaussian process regression whose predictive variance adds the known noise of the
+    inputs, carried through the slope of the fitted mean to first order.
+  hides: >-
+    That the expansion is first order: where the function curves within the spread of the
+    input errors, the added variance is wrong, and the mean is not corrected at all. That
+    the input-noise covariance must be known, from the instrument or its processing, and in
+    the space of the features (after any compression). That the gradient of the fitted mean
+    is needed at every query.
+  math: "σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*"
+  contract:
+    inputs:
+      features: {dims: [sample, feature], units: "1"}
+      targets: {dims: [sample], units: "{value}"}
+      queries: {dims: [query, feature], units: "1"}
+      input_noise: {dims: [feature, feature], units: "1"}
+    outputs:
+      mean: {dims: [query], units: "{value}"}
+      variance: {dims: [query], units: "{value}2"}
+  settings:
+    kernel: squared_exponential
+    order: 1
+  satisfies:
+    - question: distribution
+      requirement: calibrated_interval_per_query
+      preconditions: {input_noise_covariance_known: true, locally_linear_at_noise_scale: true}
+  costs:
+    time:
+      expr: "N**3 + M*N**2 + M*N*D + M*D**2"
+      basis: derived
+      derivation: "the plain regression, then the gradient of the mean at each query (N kernel derivatives in D features) and its quadratic form with the D × D input-noise covariance"
+    memory:
+      expr: "N**2 + M*N + D**2"
+      basis: derived
+      derivation: "the plain regression's matrices and the input-noise covariance"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [sampling_adequacy, input_noise_propagates_through_the_slope]
+  notations:
+    tex:
+      - '\sigma^2_{*,\text{in}} = \sigma^2_* + \nabla \mu_*^\top \gmat{\Sigma}_x \nabla \mu_*'
+    numpy: "variance = variance + np.einsum('md,de,me->m', mean_gradient, input_noise, mean_gradient)"
+  sources:
+    - "McHutchon and Rasmussen (2011), Gaussian process training with input noise, NeurIPS 24"
+    - "Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, arXiv:2005.09907"
+
+# --- coordinate networks ---
+- id: sine_activated_neural_field
+  layer: general
+  part: strategy
+  rung: model
+  verb: map
+  scales: [in_memory]
+  aliases: [SIREN, neural field, implicit neural representation]
+  summary: >-
+    Fit a network with sine activations that maps coordinates (space and time) to the
+    field, on the observations alone, then evaluate it anywhere; its derivatives are smooth
+    and exact, so gradients of the map are usable.
+  hides: >-
+    The frequency of the first layer, which sets the finest scale it can fit: too high and
+    it fits the noise between the tracks, too low and it smooths the eddies. That nothing
+    holds it near a prior away from the data, so it can oscillate in the gaps. That two
+    fits from different seeds differ, and that the fit is an optimisation with its own
+    stopping rule.
+  math: "x̂(s, t) = g_θ(s, t),  θ = argmin Σ_n (g_θ(s_n, t_n) − y_n)²,  g of sine layers"
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+  settings:
+    layers: 5
+    width: 256
+    first_frequency: 30.0
+  satisfies:
+    - {question: point_value, requirement: field_with_smooth_derivatives}
+  costs:
+    time: {expr: "K*B*P + M*P", basis: illustrative}
+    memory: {expr: "N + P", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: false, differentiability: true, splittability: [cell]}
+  requires: [sampling_adequacy, training_variability]
+  notations:
+    tex:
+      - '\hat{x}(\vect{s}, t) = g_{\gvect{\theta}}(\vect{s}, t)'
+      - '\vect{z}_1 = \sin(\omega_0 (\mat{W}_0 \vect{s} + \vect{b}_0))'
+    numpy: "z = np.sin(omega0 * (coords @ weights[0] + biases[0]))"
+  sources:
+    - "Sitzmann et al. (2020), Implicit neural representations with periodic activation functions, NeurIPS 33"
+    - "Johnson et al. (2022), Neural fields for fast and scalable interpolation of geophysical ocean variables, NeurIPS ML4PS workshop, arXiv:2211.10444"
+
+# --- scores in wavenumber ---
+- id: effective_resolution_from_spectra
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [effective resolution, resolved scale, PSD score]
+  summary: >-
+    The shortest wavelength a map resolves: where the power spectrum of its error, along
+    independent segments, reaches half that of the reference.
+  hides: >-
+    The level, half by convention. That the segments must be long enough to hold the
+    wavelengths asked about and be tapered, and that the reference has noise of its own,
+    which sets a floor on the error spectrum at short wavelengths. That one number hides
+    a resolution that varies from region to region.
+  math: "score(k) = 1 − P_e(k) / P_y(k),  λ_eff = 1 / k where score(k) = ½"
+  contract:
+    inputs:
+      estimate: {dims: [segment, along], units: "{value}"}
+      reference: {dims: [segment, along], units: "{value}"}
+      spacing: {dims: [], units: "{length}"}
+    outputs:
+      wavelength: {dims: [], units: "{length}"}
+  settings:
+    level: 0.5
+  satisfies:
+    - {question: point_value, requirement: smallest_resolved_scale}
+  costs:
+    time:
+      expr: "10*S*L*log2(L)"
+      basis: derived
+      derivation: "two fast Fourier transforms of length L on each of S segments, one of the error and one of the reference, at 5 L log₂ L operations each"
+    memory:
+      expr: "S*L"
+      basis: derived
+      derivation: "the segments and their spectra"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [segment]}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\op{score}(k) = 1 - \frac{P_e(k)}{P_y(k)}'
+      - '\lambda_\text{eff} = 1 / k_{1/2}'
+    numpy: "score = 1 - np.abs(np.fft.rfft(estimate - reference)).mean(0) ** 2 / np.abs(np.fft.rfft(reference)).mean(0) ** 2"
+  sources:
+    - "Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109"
+    - "Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, arXiv:2309.15599"
+
+# --- information between blocks ---
+- id: rbig_mutual_information
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [RBIG mutual information]
+  summary: >-
+    How much two blocks of variables tell each other, as the total correlation of all of
+    them less that of each block, each measured by Gaussianizing in many small rotations
+    and marginal steps.
+  hides: >-
+    The number of steps and the marginal estimator, which set the bias for a short record.
+    That the samples are taken as independent: days of one summer are not, so the record
+    is shorter than it looks. That three Gaussianizations are fitted, one for the whole and
+    one for each block.
+  math: "I(X; Y) = T(X, Y) − T(X) − T(Y)"
+  contract:
+    inputs:
+      first: {dims: ["{sample}", "{first_feature}"], units: "1"}
+      second: {dims: ["{sample}", "{second_feature}"], units: "1"}
+    outputs:
+      information: {dims: [], units: nat}
+  settings:
+    steps: 100
+    marginal: histogram
+  satisfies:
+    - {question: point_value, requirement: information_between_blocks}
+  costs:
+    time:
+      expr: "3*K*(20*N*D + N*D**2 + D**3)"
+      basis: derived
+      derivation: "three Gaussianizations of K steps, each step a marginal Gaussianization of every one of D variables over N samples and a rotation"
+    memory:
+      expr: "N*D + D**2"
+      basis: derived
+      derivation: "the samples and one rotation at a time"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [curse_of_dimensionality, information_invariant_under_invertible_maps]
+  notations:
+    tex:
+      - 'I(X; Y) = T(X, Y) - T(X) - T(Y)'
+    numpy: "information = total_correlation(np.hstack([first, second])) - total_correlation(first) - total_correlation(second)"
+  sources:
+    - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
+    - "Johnson et al. (2021), Gaussianizing the Earth: multidimensional information measures for Earth data analysis, arXiv:2010.06476"
+
+- id: gaussian_mutual_information
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  scales: [in_memory]
+  aliases: [linear mutual information, canonical-correlation information]
+  summary: >-
+    How much two blocks of variables tell each other if together they are Gaussian: half
+    the logarithm of the product of the blocks' covariance determinants over that of the
+    whole.
+  hides: >-
+    That every dependence is taken as linear, so a dependence that bends or saturates, as
+    soil moisture's on temperature in a drought does, counts for less than it is.
+  math: "I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|)"
+  contract:
+    inputs:
+      first: {dims: ["{sample}", "{first_feature}"], units: "1"}
+      second: {dims: ["{sample}", "{second_feature}"], units: "1"}
+    outputs:
+      information: {dims: [], units: nat}
+  satisfies:
+    - question: point_value
+      requirement: information_between_blocks
+      preconditions: {jointly_gaussian: true}
+  costs:
+    time:
+      expr: "N*D**2 + D**3"
+      basis: derived
+      derivation: "the D × D sample covariance of N samples and three determinants"
+    memory:
+      expr: "N*D + D**2"
+      basis: derived
+      derivation: "the samples and their covariance"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: [information_invariant_under_invertible_maps]
+  notations:
+    tex:
+      - 'I(X; Y) = \frac{1}{2} \ln \frac{\vert \gmat{\Sigma}_x \vert \vert \gmat{\Sigma}_y \vert}{\vert \gmat{\Sigma} \vert}'
+    numpy: "information = 0.5 * (np.linalg.slogdet(np.cov(first.T))[1] + np.linalg.slogdet(np.cov(second.T))[1] - np.linalg.slogdet(np.cov(np.hstack([first, second]).T))[1])"
+  sources:
+    - "Cover and Thomas (2006), Elements of Information Theory, 2nd ed., Wiley"
