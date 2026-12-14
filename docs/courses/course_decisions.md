@@ -866,7 +866,7 @@ available = options.loc[options.cost_per_t <= price, "volume_kt"].sum()
 
 {span .gs-co-meta}`route both`
 
-A cost or benefit in the future counts less than one today, by a discount factor $e^{-\rho t}$. The rate $\rho$ is partly an ethical choice (how much later generations count) and partly empirical (growth, returns). Methane's perturbation lifetime is about twelve years, so most of its warming comes soon; the choice of time horizon (GWP20 against GWP100) and of discount rate moves its value against CO₂ by a factor of about three.
+A cost or benefit in the future counts less than one today, by a discount factor $e^{-\rho t}$. The rate $\rho$ is partly an ethical choice (how much later generations count) and partly empirical (growth, returns). Methane's perturbation lifetime is about twelve years [@forster2021ar6], so most of its warming comes soon; the choice of time horizon (GWP20 against GWP100) and of discount rate moves its value against CO₂ by a factor of about three.
 
 :::{tip} In plain words
 A dollar next year is worth a bit less than a dollar today. Methane warms hard and fades in about a decade, so how you count the future changes how much cutting it seems worth.
@@ -882,7 +882,7 @@ Trade-offs
 : A high rate favours today's costs and short-lived gases; a low one favours the far future and long-lived gases.
 
 Geoscience
-: With IPCC AR6 values, fossil methane's GWP is about 83 over 20 years and about 30 over 100: the same tonne avoided looks nearly three times as valuable on the shorter horizon.
+: With IPCC AR6 values [@forster2021ar6], fossil methane's GWP is about 83 over 20 years and about 30 over 100: the same tonne avoided looks nearly three times as valuable on the shorter horizon.
 
 ML
 : The discount factor in reinforcement learning is the same object, chosen for convergence rather than ethics.
@@ -1053,7 +1053,7 @@ Trade-offs
 : A single number is easy to use and hides a chain of contested choices; a range is honest and harder to act on.
 
 Geoscience
-: Published estimates are of the order of a thousand to a few thousand US dollars per tonne; the US EPA's 2023 report gives about \$1,600 per tonne for 2020 emissions at a 2 % discount rate. The sketch's number is illustrative and smaller, because its chain is simpler.
+: Published estimates are of the order of a thousand to a few thousand US dollars per tonne; the US EPA's 2023 report gives \$1,600 per tonne (in 2020 dollars) for 2020 emissions at a 2 % discount rate [@epa2023scghg]. The sketch's number is illustrative and smaller, because its chain is simpler.
 
 ML
 : An emulator of the pulse response is how integrated models compute it fast; its error is part of the number's.

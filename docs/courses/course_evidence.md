@@ -305,6 +305,7 @@ Each card's sketch is its build step on the running example: a paragraph definin
 import hashlib
 import itertools
 import json
+from pathlib import Path
 
 import numpy as np
 import numpyro
@@ -1087,7 +1088,7 @@ Propagate the chapter 6 posterior over facilities through an ownership table wit
 
 ::::{solution} course-evidence-build-8
 :class: dropdown
-P(k | y) is the posterior over facilities; ownership gives P(operator | facility, t) from records valid at the detection time t.
+P(k | y) is the posterior over facilities; ownership gives P(operator | facility, t) from records valid at the detection time t. Where a facility has no valid record, or its match probabilities sum to less than one, the missing probability stays on an explicit unknown operator rather than being spread over the known ones.
 
 ```python
 # Shapes: K facilities; O operators; M ownership rows
@@ -1103,8 +1104,9 @@ valid = ownership[(ownership.valid_from <= t) & (t < ownership.valid_to)]
 # P(o | y) = ∑ₖ P(o | k) P(k | y)   [–]
 joint = valid.assign(p=valid.facility.map(facility_post) * valid.match_prob)
 operator_post = joint.groupby("operator")["p"].sum()
-operator_post /= operator_post.sum()
-# → (O,)
+# P(unknown | y) = 1 − ∑ₒ P(o | y): no valid record, or an unmatched share   [–]
+operator_post["unknown"] = 1.0 - operator_post.sum()
+# → (O + 1,): sums to one with the unknown kept
 ```
 ::::
 
@@ -1987,7 +1989,7 @@ Builds on
 : [4 · Identification](#course-evidence-ch4); [18 · Experiments, and why we rarely have them](#course-evidence-ch18)
 
 Concepts
-: the 2 × 2 DiD; two-way fixed effects; parallel trends and pre-trends; event-study coefficients; staggered adoption and its bias; clustered standard errors.
+: the 2 × 2 DiD; two-way fixed effects; parallel trends and pre-trends; event-study coefficients; staggered adoption and why pooled two-way fixed effects then compare late-notified sites with already-notified ones; cohort-by-cohort and interaction-weighted estimators [@sun2021]; clustered standard errors.
 
 Trade-offs
 : Two-way fixed effects are simple and biased under staggered rollout with changing effects; the newer estimators are unbiased and need more care.
@@ -2030,26 +2032,38 @@ Estimate an event study of persistence around each site's notification month, wi
 
 ::::{solution} course-evidence-build-19
 :class: dropdown
-panel has one row per site and month; k is the month relative to notification (never-notified sites have no k); the coefficients β_k for k ≠ −1 are the event study, with k = −1 the reference.
+panel has one row per site and month, with months as integers; k is the month relative to a site's notification g, and k = −1 is the reference. Each notification cohort is estimated against never-notified sites only, so no already-notified site is ever a control, and the cohort coefficients β_gk are averaged with weights by cohort size: an interaction-weighted estimator after Sun and Abraham.
 
 ```python
-# Shapes: S sites × T months rows; K = 13 event-time bins
+# Shapes: G cohorts; S sites × T months rows; K = 12 event-time dummies
 
 panel = load_panel("2022-01/2025-12")
-# k = month − notice_month, binned to −6 … +6   [months]
-panel["k"] = (panel["month"] - panel["notice_month"]).clip(-6, 6)
-for k in range(-6, 7):
-    if k != -1:
-        panel[f"e{k + 6}"] = (panel["k"] == k).astype(int)
-# → (S·T, … + 12 dummies)
+never = panel[panel["notice_month"].isna()]
+cohorts = panel["notice_month"].dropna().unique()
+names = [f"e{k + 6}" for k in range(-6, 7) if k != -1]
+# → (G,)
 
-# pᵢₜ = αᵢ + γₜ + ∑_{k ≠ −1} β_k 𝟙[kᵢₜ = k] + εᵢₜ   [–]
-terms = " + ".join(f"e{k + 6}" for k in range(-6, 7) if k != -1)
-model = smf.ols(f"persistence ~ {terms} + C(site) + C(month)", panel).fit(
-    cov_type="cluster", cov_kwds={"groups": panel["operator"]}
-)
-beta = model.params.filter(like="e")
-# → (12,): flat before 0 if trends were parallel
+estimates, sizes = [], []
+for g in cohorts:
+    # one cohort against the never-notified only
+    stack = pd.concat([panel[panel["notice_month"] == g], never])
+    # k = month − g for the cohort, binned to −6 … +6; none for the never-notified   [months]
+    k = (stack["month"] - g).clip(-6, 6).where(stack["notice_month"] == g)
+    for j in range(-6, 7):
+        if j != -1:
+            stack[f"e{j + 6}"] = (k == j).astype(int)
+    # pᵢₜ = αᵢ + γₜ + ∑_{k ≠ −1} β_gk 𝟙[kᵢₜ = k] + εᵢₜ   [–]
+    fit = smf.ols(f"persistence ~ {' + '.join(names)} + C(site) + C(month)", stack).fit(
+        cov_type="cluster", cov_kwds={"groups": stack["operator"]}
+    )
+    estimates.append(fit.params[names])
+    sizes.append(stack.loc[stack["notice_month"] == g, "site"].nunique())
+# → G series of (K,)
+
+# β_k = ∑_g w_g β_gk, with w_g the cohort's share of notified sites   [–]
+weights = np.array(sizes) / sum(sizes)
+beta = pd.concat(estimates, axis=1) @ weights
+# → (K,): flat before 0 if trends were parallel
 ```
 ::::
 
@@ -2277,14 +2291,15 @@ Fit a binomial GLM of monthly detections out of clear overpasses on site and mon
 
 ::::{solution} course-evidence-build-22
 :class: dropdown
-dᵢₜ detections out of nᵢₜ clear overpasses; logit P(detect) = αᵢ + γₜ + δ postᵢₜ; δ is the notice effect on the log-odds.
+dᵢₜ detections out of nᵢₜ clear overpasses; logit P(detect) = αᵢ + γₜ + δ postᵢₜ; δ is the notice effect on the log-odds. As in chapter 19, the fit uses one notification cohort g and the never-notified sites, so no already-notified site is a control.
 
 ```python
 # Shapes: S × T site-months
 
+panel = panel[(panel["notice_month"] == g) | panel["notice_month"].isna()].copy()
 panel["detections"] = panel["n_detected"]
 panel["misses"] = panel["n_clear"] - panel["n_detected"]
-# → (S·T,) each
+# → (S·T,) each, for one cohort and the never-notified
 
 # dᵢₜ ~ Binomial(nᵢₜ, σ(αᵢ + γₜ + δ postᵢₜ))
 model = smf.glm(
@@ -2703,16 +2718,23 @@ Write a run record for one setting of the evaluation that hashes the inputs, the
 
 ::::{solution} course-evidence-build-27
 :class: dropdown
-Each input is identified by the SHA-256 of its bytes; the record is the set of hashes plus the configuration and the output.
+Each input is identified by the SHA-256 of all its bytes: for a Zarr store, every chunk as well as the metadata, since corrected values can leave the metadata unchanged. The record is the set of hashes plus the configuration and the output.
 
 ```python
 # Shapes: one run
 
 def digest(path):
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+    # every byte of the input: a file, or every chunk and metadata file of a store, in sorted order
+    root = Path(path)
+    files = sorted(f for f in root.rglob("*") if f.is_file()) if root.is_dir() else [root]
+    hasher = hashlib.sha256()
+    for f in files:
+        hasher.update(str(f.relative_to(root) if root.is_dir() else f.name).encode())
+        hasher.update(f.read_bytes())
+    return hasher.hexdigest()
 
 record = {
-    "inputs": {p: digest(p) for p in ["plumes_v3.parquet", "era5_u10.zarr/.zmetadata", "ownership.parquet"]},
+    "inputs": {p: digest(p) for p in ["plumes_v3.parquet", "era5_u10.zarr", "ownership.parquet"]},
     "code": git_commit,
     "plan": seal,
     "setting": choices[0],
