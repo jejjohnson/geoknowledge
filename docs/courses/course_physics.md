@@ -1200,9 +1200,9 @@ From an Argo profile in the heatwave, compute $N^2$ and the mixed-layer depth, t
 n_squared = (g / rho_0) * jnp.gradient(rho, z)
 # → (N_z,)
 
-# mixed-layer depth: first z where ρ − ρ(10 m) > 0.03   [m]
+# mixed-layer depth: first z where ρ − ρ(10 m) > 0.03; NaN if the profile never crosses it   [m]
 below = rho - jnp.interp(10.0, z, rho) > 0.03
-mld = z[jnp.argmax(below)]
+mld = jnp.where(jnp.any(below), z[jnp.argmax(below)], jnp.nan)
 # → ()
 
 # gradient Richardson number Ri = N² / (∂U/∂z)²   [–]
@@ -3047,8 +3047,9 @@ q_lw = 0.99 * sigma_sb * t_sea**4 - q_lw_down
 q_net = q_sw - q_lw - q_sh - q_lh
 # → (N_t,)
 
-# the first day the sea lost heat
-turn = jnp.argmax(q_net < 0.0)
+# the first day the sea lost heat; −1 if it never did
+losing = q_net < 0.0
+turn = jnp.where(jnp.any(losing), jnp.argmax(losing), -1)
 # → ()
 ```
 ::::

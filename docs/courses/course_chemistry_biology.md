@@ -2089,8 +2089,9 @@ def step(frac, _):
 _, path = jax.lax.scan(step, 0.01, None, length=300)
 # → (300,)
 
-# days to pass one half   [days]
-half_time = jnp.argmax(path > 0.5)
+# days to pass one half; −1 if it does not within the run   [days]
+past_half = path > 0.5
+half_time = jnp.where(jnp.any(past_half), jnp.argmax(past_half), -1)
 # → ()
 ```
 ::::
@@ -2712,9 +2713,12 @@ x are the emissions of four regions, x_a the inventory prior with covariance B, 
 ```python
 # Shapes: 4 regions; 12 observations
 
-# gain K = B Hᵀ (H B Hᵀ + R)⁻¹   [Tg yr⁻¹ ppb⁻¹]
+# innovation covariance S = H B Hᵀ + R   [ppb²]
 innovation_cov = h_op @ b_cov @ h_op.T + r_cov
-gain = b_cov @ h_op.T @ jnp.linalg.inv(innovation_cov)
+# → (12, 12)
+
+# gain K = B Hᵀ S⁻¹, as the solve Kᵀ = S⁻¹ H B (S and B symmetric)   [Tg yr⁻¹ ppb⁻¹]
+gain = jnp.linalg.solve(innovation_cov, h_op @ b_cov).T
 # → (4, 12)
 
 # posterior x̂ = x_a + K (y − H x_a)   [Tg yr⁻¹]

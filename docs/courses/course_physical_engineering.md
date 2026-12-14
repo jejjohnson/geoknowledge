@@ -790,8 +790,9 @@ sag = mass * g * length**3 / (3.0 * youngs * inertia)
 p_critical = jnp.pi**2 * youngs * inertia / (2.0 * length) ** 2
 # → (N_h,)
 
-# smallest depth with δ < 5 µm   [m]
-depth_needed = depth[jnp.argmax(sag < 5.0e-6)]
+# smallest depth (depths ascending) with δ < 5 µm; NaN if none is stiff enough   [m]
+stiff = sag < 5.0e-6
+depth_needed = jnp.where(jnp.any(stiff), depth[jnp.argmax(stiff)], jnp.nan)
 # → ()
 ```
 ::::
@@ -1895,8 +1896,9 @@ step = full_well / 2.0**bits
 sigma_q = step / jnp.sqrt(12.0)
 # → (N_b,)
 
-# smallest b with σ_q < 0.1 σ_dark   [bit]
-bits_needed = bits[jnp.argmax(sigma_q < 0.1 * sigma_dark)]
+# smallest b (bits ascending) with σ_q < 0.1 σ_dark; NaN if none on the grid   [bit]
+fine = sigma_q < 0.1 * sigma_dark
+bits_needed = jnp.where(jnp.any(fine), bits[jnp.argmax(fine)], jnp.nan)
 # → ()
 
 # data rate R = N_pix N_ch b f   [Gbit s⁻¹]
@@ -1974,7 +1976,7 @@ Close a downlink budget at X-band from 500 km altitude to a station at 10° elev
 
 ::::{solution} course-physical-engineering-build-17
 :class: dropdown
-P_t is the transmit power, G_t and G_r the antenna gains in dBi, d the slant range, f = 8.2 GHz, T_sys the system noise temperature and R the data rate; work in decibels.
+P_t is the transmit power, G_t and G_r the antenna gains in dBi, d the slant range, f = 8.2 GHz, T_sys the system noise temperature and R the data rate from chapter 16, which that sketch gives in Gbit s⁻¹ and this one converts back to bit s⁻¹; work in decibels.
 
 ```python
 # Shapes: scalars
@@ -1988,8 +1990,12 @@ loss = 20.0 * jnp.log10(4.0 * jnp.pi * slant_range / wavelength)
 p_r = 10.0 * jnp.log10(p_t) + g_t + g_r - loss
 # → ()
 
+# R from chapter 16 in Gbit s⁻¹ → bit s⁻¹   [bit s⁻¹]
+rate_bps = rate * 1.0e9
+# → ()
+
 # E_b/N₀ = P_r − 10 log₁₀(k_B T_sys R)   [dB]
-eb_n0 = p_r - 10.0 * jnp.log10(k_b * t_sys * rate)
+eb_n0 = p_r - 10.0 * jnp.log10(k_b * t_sys * rate_bps)
 # → ()
 ```
 ::::
@@ -2169,8 +2175,12 @@ e_gap = h * c / 2.5e-6
 dark = d_ref * (temps / t_ref) ** 3 * jnp.exp(-e_gap / k_b * (1.0 / temps - 1.0 / t_ref))
 # → (N_T,)
 
-# warmest T with D < 0.1 s_dark   [K]
-t_needed = temps[jnp.argmax(dark > 0.1 * s_dark) - 1]
+# temperatures that meet the dark-current limit D < 0.1 s_dark   [–]
+meets = dark < 0.1 * s_dark
+# → (N_T,) bool
+
+# warmest that meets it; NaN if none on the grid does (infeasible)   [K]
+t_needed = jnp.where(jnp.any(meets), jnp.max(jnp.where(meets, temps, -jnp.inf)), jnp.nan)
 # → ()
 ```
 ::::
@@ -2646,13 +2656,16 @@ Sweep pixel size and aperture, compute detection limit and swath for each, and k
 
 ::::{solution} course-physical-engineering-build-24
 :class: dropdown
-For each design (GSD w, aperture D): the detection limit from the SNR of chapter 15 and the flow-down of chapter 0; the swath from the detector's 1000 pixels; a design dominates another if it is no worse on both and better on one.
+For each design (GSD w, aperture D): the detection limit falls with aperture (more photons, chapter 15) and rises with pixel size beyond a clutter scale w_c (a point-source plume is diluted into a more varied background, chapter 0); the swath is the detector's 1000 pixels times w. A design dominates another if it is no worse on both and better on one.
 
 ```python
 # Shapes: N designs
 
-# objectives: detection limit Q_min ∝ w / (D w √t) and swath = 1000 w   [kg h⁻¹], [km]
-q_min = q_ref * (w_ref * d_ref) / (gsd * aperture) * gsd / w_ref
+# detection limit Q_min = Q_ref (D_ref / D)(1 + w / w_c)   [kg h⁻¹]
+q_min = q_ref * (d_ref / aperture) * (1.0 + gsd / w_clutter)
+# → (N,)
+
+# swath = 1000 w   [km]
 swath = 1000.0 * gsd / 1.0e3
 # → (N,), (N,)
 
@@ -2932,8 +2945,9 @@ For each Biot number Bi in a sweep, the lumped model gives the detector temperat
 residual = jnp.abs(t_lumped - t_full)
 # → (N_Bi,)
 
-# the switch value where the reduction stops passing   [–]
-breaks_at = biot[jnp.argmax(residual > 0.1)]
+# the first switch value (Bi ascending) where the reduction stops passing; NaN if it never does   [–]
+fails = residual > 0.1
+breaks_at = jnp.where(jnp.any(fails), biot[jnp.argmax(fails)], jnp.nan)
 # → ()
 ```
 ::::
