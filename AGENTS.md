@@ -94,7 +94,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | `tests/test_capabilities.py` | `docs/api/capabilities.md` is current |
 | `tests/test_review_guidelines.py` | Copilot's review instructions carry the current "Review guidelines" of this file |
 | ruff (`pixi run lint`), ty (`pixi run typecheck`) | Lint (`E F I UP B SIM RUF`) on the repo, types on `src/` |
-| `.pre-commit-config.yaml` (`pixi run precommit`) | ruff, ruff-format, whitespace, YAML / JSON syntax, files over 5 MB |
+| `.pre-commit-config.yaml` (`pixi run precommit`, and in `lint.yml`) | ruff, ruff-format, whitespace, a final newline, YAML / JSON syntax, files over 5 MB |
 | `pages.yml` | the site builds and deploys on every push to `main`, with the Lexicon written first |
 | `conventional-commits.yml` | PR titles are Conventional Commits with a lowercase subject |
 
