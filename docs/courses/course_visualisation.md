@@ -1,7 +1,7 @@
 ---
 title: "Visualisation & Communication: a figure is a measurement instrument"
-subtitle: "GeoStack · course 12 of 18 · 5 December 2026"
-short_title: "12 · Visualisation & Communication"
+subtitle: "GeoStack · course 15 of 18 · 5 December 2026"
+short_title: "15 · Visualisation & Communication"
 description: "The first of the two Delivery courses, for everyone: modellers, Earth scientists and engineers. A figure or map that distorts area, hides uncertainty, uses a broken colour map or cannot be rebuilt from the pipeline is a bug. This course teaches perception and colour, honest maps, two kinds of uncertainty on display, figures as code, static web reports that need no server, and drawing the same numbers for different readers. Servers, identity, writes and feedback loops are the second Delivery course, Geo-Apps & Serving. The running example is heat extremes across Spain, from the databases course's station archive."
 label: "course-visualisation"
 date: "2026-12-05"

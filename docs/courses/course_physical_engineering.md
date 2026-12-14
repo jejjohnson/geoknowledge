@@ -1,7 +1,7 @@
 ---
 title: "Physical systems engineering: from a reduced model to a design with margin"
-subtitle: "GeoStack · course 15 of 18 · 14 December 2026"
-short_title: "15 · Physical engineering"
+subtitle: "GeoStack · course 9 of 18 · 14 December 2026"
+short_title: "9 · Physical engineering"
 description: "Given the physics, how do you build something that works, with margin, and prove it? This course takes the reduced models that Physics for Earth scientists ends with and sizes, budgets, controls and verifies them, with one Earth-observation instrument as the thread: a SWIR imaging spectrometer that must see methane plumes down to a target detection limit. Twenty-eight chapters in seven parts: from law to design, structures, thermal and fluid systems, optics, detectors and signals, materials, control and estimation, and margins, trades and verification. It is about physical hardware and measurement; software engineering for scientific code is the Engineering course."
 label: "course-physical-engineering"
 date: "2026-12-14"
@@ -42,9 +42,6 @@ Computation from the first chapter
 
 How it is assessed
 : Each part adds a page to the imager's design file. The capstone is the design review: requirements traced, budgets closed with margin, and the test plan that would show which reduction broke.
-
-```{embed} #fig-course-physics-loop
-```
 
 (course-physical-engineering-spine)=
 ## The maths spine

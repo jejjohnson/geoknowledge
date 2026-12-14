@@ -109,10 +109,7 @@ Reference
 Referee
 : synthetic series with planted spikes, shifts and stuck values: what the first pass flags and misses
 
-```{embed} #fig-course-databases-scene
-```
-
-The archive this campaign starts from, from the [databases](#course-databases) course: stations on a grid, one summer at one station, corrections kept, return levels served. The numbers are that course's stages.
+The archive this campaign starts from is drawn in the [databases](#course-databases) course's [scene](#fig-course-databases-scene): stations on a grid, one summer at one station, corrections kept, return levels served.
 
 ### What this phase asks of each course
 
@@ -409,10 +406,7 @@ Referee
 Fusion
 : stations with the E-OBS grid for maps between stations
 
-```{embed} #fig-course-visualisation-scene
-```
-
-The report this campaign ends in, from the [visualisation](#course-visualisation) course: a return-level map, a station's return levels with and without one degree of warming, heatwave days since 1950, and one plate per reader. The numbers are that course's stages.
+The report this campaign ends in is drawn in the [visualisation](#course-visualisation) course's [scene](#fig-course-visualisation-scene): a return-level map, a station's return levels with and without one degree of warming, heatwave days since 1950, and one plate per reader.
 
 ### What this phase asks of each course
 
@@ -487,10 +481,7 @@ Two things run under every phase. The **reference** loop collects labels: phase 
 
 The app changes with the task. All six are apps of [geoapps](https://github.com/jejjohnson/geoapps), built in the [Geo-Apps & Serving](#course-geo-apps) course.
 
-```{embed} #fig-course-geo-apps-scene
-```
-
-The same six geoapps apps as in the [methane campaign](#campaign-methane), over station data instead of scenes.
+The same six geoapps apps as in the [methane campaign](#campaign-methane), over station data instead of scenes; the geo-apps course's [scene](#fig-course-geo-apps-scene) draws how they are served.
 
 :::{table} One app per phase.
 :label: tbl-campaign-land-extremes-apps

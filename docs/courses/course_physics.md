@@ -1,7 +1,7 @@
 ---
 title: "Physics for Earth scientists: which law holds, and what you may drop"
-subtitle: "GeoStack · course 14 of 18 · 14 December 2026"
-short_title: "14 · Physics"
+subtitle: "GeoStack · course 3 of 18 · 14 December 2026"
+short_title: "3 · Physics"
 description: "Physics the way a geoscientist uses it. Every chapter starts from an exact conservation, symmetry or field law, then derives the dimensionless number that says which terms of it can be dropped for the problem in front of you, and ends by measuring where that reduction breaks. Thirty chapters in seven parts: laws and what they conserve, mechanics and fluids (with rotation and stratification on the geo route), thermodynamics and statistical mechanics, electromagnetism and radiation, quantum physics and matter, relativity, gravity and the nucleus, and coupled systems. The running example is a marine heatwave in the western Mediterranean, followed from sunlight to satellite."
 label: "course-physics"
 date: "2026-12-14"

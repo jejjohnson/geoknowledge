@@ -18,7 +18,7 @@ The status table at the end is the single record of progress: every pull request
 :::{important} TL;DR
 - **21 pages and a glossary:** the courses hub, 13 courses, the capstone bank, 3 campaigns, the tech stack, and 2 geoapps design docs, plus one glossary page for their shared vocabulary. Nothing else from the hub's "Docs and notes" list moves in this round.
 - **Native MyST, like the lenses:** frontmatter, an abstract, dollar maths, code sketches, and a "Sources and status" dropdown. No embedded original HTML page.
-- **Figures at artifact quality, drawn once:** live figures in HTML, as the lenses have, as detailed as the artifact's. A figure has one home page; every other page links to it or embeds it, and never redraws it ([](#cm-figures)).
+- **Figures at artifact quality, drawn once:** live figures in HTML, as the lenses have, as detailed as the artifact's. A figure has one home page; every other page links to it, and never redraws or embeds it ([](#cm-figures)).
 - **As much MyST as the content allows:** a MyST element wherever one carries the meaning (definitions, algorithms, exercises, glossary terms, labelled equations, tabs, cards, includes), and raw HTML only inside live figures ([](#cm-myst)).
 - **One page per course**, its chapters as sections of that page.
 - **Campaigns live under Applications**, as children of the application they work through; the capstone bank stays under Courses and links to them.
@@ -200,8 +200,8 @@ Five rules hold for every figure on a migrated page.
 2. **Labelled and captioned.** Every figure is a `{div}` of class `gs-figure` with a label `fig-<page label>-<name>`, named rather than numbered so that it survives reordering, and a caption in a nested `{div}` of class `gs-figcap` that says what to look at.
    Live figures are not numbered, so a cross-reference to one writes its own text: `[the six phases](#fig-campaign-methane-phases)`.
 3. **Drawn once.** A figure has one home: the page that owns its idea.
-   Every other page links to it, or shows it inline with `{embed}`, which copies the figure from its home at build time; no page redraws a figure.
-   A figure already on the site, such as the data-levels ladder of the [data levels lens](#lens-data-levels), is embedded as it is.
+   Every other page links to it with a cross-reference; no page redraws a figure or copies it with `{embed}`, so a reader meets each figure once, on its home page.
+   A figure already on the site, such as the data-levels chain of the [data levels lens](#lens-data-levels), is linked where it is.
 4. **Registered.** The figure register in [](#cm-figure-register) lists each shared figure, its home and the pages that use it; a pull request that adds a figure checks the register first and adds its row.
 5. **Static.** A live figure has no script; what the artifact made interactive becomes static, by the rules in [](#cm-convert).
 
@@ -230,10 +230,7 @@ The six phases of the methane campaign, each with its data, model, pipeline and 
 ::::
 ```
 
-```markdown
-:::{embed} #fig-campaign-methane-phases
-:::
-```
+Another page refers to it with `[the six phases](#fig-campaign-methane-phases)`.
 
 - **Raw HTML cannot hold maths**, so a figure with maths is written as nested `{div}`s whose text sits in paragraphs of `{span}` roles, as the lens figures do; `display: contents` on `.gs-figure p` lets those spans lay out as if the paragraph were not there.
 - **Reuse the shared kit first:** `gs-flow`, `gs-step`, `gs-arrow`, `gs-join`, `gs-split`, `gs-pair`, `gs-badge`, `gs-chip`, the legend and the shelf colours.
@@ -241,7 +238,7 @@ The six phases of the methane campaign, each with its data, model, pipeline and 
 - **Colours** are the tokens of `geostack.css`, which are redefined under `html.dark`, so every figure reads in both themes.
 - **Width:** a figure fits a 390 px phone; one that cannot scrolls sideways inside a `gs-scroll` wrapper, never the page.
 
-Checked with mystmd 1.15: a labelled live figure resolves as a cross-reference and `{embed}` copies it onto another page with its HTML and maths intact.
+Checked with mystmd 1.15: a labelled live figure resolves as a cross-reference. `{embed}` would copy it onto another page with its HTML and maths intact, which is exactly the duplicate the site avoids; it was used until 14 December 2026 and removed then.
 
 (cm-figure-register)=
 ### Figure register
@@ -250,28 +247,28 @@ Shared figures expected from a first reading of the sources; each pull request c
 
 | Figure | Home | Used by |
 | --- | --- | --- |
-| The data levels, L0 to L5 | [Data levels](#lens-data-levels) (exists) | the hub (embeds `fig-lens-data-levels-3`), every course's "where it acts" section |
+| The data levels, L0 to L5 | [Data levels](#lens-data-levels) (exists) | the hub (links `fig-lens-data-levels-3`), every course's "where it acts" section |
 | The role ladder | [The role ladder](#bg-role-ladder) (exists) | the hub; Engineering links it, and its table adds a Permian example per rung |
 | The ten GeoStack steps, each owned by a course | the hub | the computing courses |
 | The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
 | The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
 | The six campaign phases, one row per course | the capstone bank, [`tbl-course-capstone-bank-format`](#tbl-course-capstone-bank-format) (exists, a table) | the three campaigns, every course's capstone section |
-| A heat report: return-level map, return-level plot, fan chart, three readers | Visualisation, [`fig-course-visualisation-scene`](#fig-course-visualisation-scene) (exists) | the land extremes campaign (embedded) |
-| The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign (embedded) |
+| A heat report: return-level map, return-level plot, fan chart, three readers | Visualisation, [`fig-course-visualisation-scene`](#fig-course-visualisation-scene) (exists) | the land extremes campaign (linked) |
+| The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (linked: their sources drew the same scene); Data structures, Orchestration, the methane campaign (linked) |
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
 | The seam: what geoapps owns and what it borrows | geoapps: what to own, what to borrow, [`fig-design-geoapps-seam`](xref:geostack#fig-design-geoapps-seam) (exists) | none yet |
 | The eight Postgres schemas of the methane campaign | removed on 11 December 2026 with the draft schema, which moved to geoapps ([](xref:geostack#am-group-h)) | none |
 | The stack's six layers, each library coloured by status | the tech stack, [`fig-design-tech-stack-layers`](xref:geostack#fig-design-tech-stack-layers) (exists, a live figure) | none yet |
 | The methane data model: scenes to retrievals, plumes, sources, facilities, owners | Data structures, [`fig-course-data-structures-scene`](#fig-course-data-structures-scene) (exists) | Databases, the PostgreSQL schema page |
-| Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign (embedded); Visualisation |
+| Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign (linked); Visualisation |
 | Mediterranean marine heatwaves: SST with clouds, one cell against its climatology, tracked events | Algorithms, [`fig-course-algorithms-scene`](#fig-course-algorithms-scene) (exists) | the ocean surface campaign |
-| The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign (embedded) |
+| The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign (linked) |
 | A sensor-fusion library: EMIT and Sentinel-2, operators with adjoints, the package | Engineering, [`fig-course-engineering-scene`](#fig-course-engineering-scene) (exists) | none yet |
-| The ocean surface state: mixed layer, fronts, eddies, the sensors above | the ocean surface campaign, [`fig-campaign-ocean-surface-physics`](#fig-campaign-ocean-surface-physics) (exists) | none yet; the campaign embeds the Geospatial, Numerical methods, Scientific ML, Algorithms and Engineering scenes |
+| The ocean surface state: mixed layer, fronts, eddies, the sensors above | the ocean surface campaign, [`fig-campaign-ocean-surface-physics`](#fig-campaign-ocean-surface-physics) (exists) | none yet; the campaign links the Geospatial, Numerical methods, Scientific ML, Algorithms and Engineering scenes |
 | Each campaign at a glance: six phases left to right | each campaign, `fig-campaign-<name>-runex` (exists) | the capstone bank links them |
 | How a Spanish heatwave forms | the land extremes campaign, [`fig-campaign-land-extremes-physics`](#fig-campaign-land-extremes-physics) (exists) | none yet |
-| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | the three campaigns (embedded); not the geoapps design page, whose figure is a different one: the seam between what we own and what we borrow |
+| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | the three campaigns (linked); not the geoapps design page, whose figure is a different one: the seam between what we own and what we borrow |
 
 (cm-myst)=
 ## Using MyST to the full
@@ -286,7 +283,6 @@ Every element below was checked to build with mystmd 1.15.
 | `abbreviations` in `myst.yml` | acronyms used across pages (IME, CSF, STAC, COG, GSD, SSH), expanded on hover; a page's own go in its frontmatter |
 | `+++ {"part": "abstract"}` | the abstract |
 | Cross-references `[](#label)` | every link inside the site, with numbered text and a hover preview |
-| `{embed}` | showing a figure, table or block from its home page |
 | `{include}` | text several pages share word for word, kept in `docs/courses/shared/`; text that differs per course is written per page |
 | Labelled equations, `$$ … $$ (eq-…)` | every display equation another sentence refers to |
 | `{prf:definition}`, `{prf:theorem}`, `{prf:algorithm}`, `{prf:example}` | definitions, results, algorithms and worked examples, labelled and numbered |
@@ -320,7 +316,7 @@ Not used: `{anywidget}`, since figures stay in the page and need no script; `{if
 | A term used across courses | a `{term}` that links to the glossary |
 | "How to read a chapter card", code conventions and other sections every course repeats | one `{include}` from `docs/courses/shared/`, if the text is the same in every course |
 | A diagram drawn in HTML or SVG | a figure ([](#cm-figures)) |
-| A diagram another page already draws | an `{embed}` of that page's figure |
+| A diagram another page already draws | a cross-reference to that page's figure, never an `{embed}` |
 | A table | a `{list-table}` or `{table}` with a caption and a label; one wider than a phone is split, or its last columns go into a dropdown |
 | A tile grid of links | a `###` section per tile, its heading linking to the page; a `{grid}` of `{card}`s only for a few one-line tiles |
 | A phase switcher (campaigns) | a `{tab-set}` with one `{tab-item}` per phase; a diagram that changed with the switch is drawn once per phase or once with every phase in it |
@@ -348,7 +344,7 @@ When it moves later, its new page gets the cross-references.
 3. Check the figure register: which of the source's figures already have a home, and which this page will be home to.
 4. Write the frontmatter, the abstract and the section headings with their labels, mirroring the source's order.
 5. Convert the prose, then the tables, then the maths, then the code sketches, using the MyST elements in [](#cm-myst).
-6. Build the figures this page is home to, adding CSS only under the family's prefix, and embed or link the rest; add their rows to the register.
+6. Build the figures this page is home to, adding CSS only under the family's prefix, and link the rest; add their rows to the register.
 7. Add new terms to the glossary and mark their uses with `{term}`.
 8. Turn the links into cross-references by label, by the rules in [](#cm-links).
 9. Add the page to the `toc` in `myst.yml` at its place in [](#cm-toc).
@@ -410,9 +406,9 @@ A cross-reference to a page that lands in a later pull request is written as pla
 | CM-D7 | No page links to a claude.ai artifact | decided 7 Dec 2026 |
 | CM-D8 | Course and campaign files carry a `course_` or `campaign_` prefix so that no address collides | forced: MyST addresses come from file names |
 | CM-D9 | Figures are live figures in the page, as the lenses have, at the artifact's level of detail; not widgets, which search, print and readers without JavaScript would miss | decided 7 Dec 2026 |
-| CM-D10 | A figure is drawn once, on its home page; other pages link to it or embed it | decided 7 Dec 2026 |
+| CM-D10 | A figure is drawn once, on its home page; other pages link to it (embedding it as well was dropped on 14 Dec 2026, since an embed shows the reader the same figure twice) | decided 7 Dec 2026, revised 14 Dec 2026 |
 | CM-D11 | Pages use the MyST element that carries the meaning; raw HTML appears only inside live figures | decided 7 Dec 2026 |
-| CM-D12 | Where two sources drew the same scene, the first course in reading order is its home and the others embed it: Operators and Mathematical modelling embed the methane scene of Maths for Earth scientists | decided 8 Dec 2026 |
+| CM-D12 | Where two sources drew the same scene, the first course in reading order is its home and the others link to it: Operators and Mathematical modelling link the methane scene of Maths for Earth scientists | decided 8 Dec 2026, revised 14 Dec 2026 |
 
 (cm-open)=
 ## Open questions

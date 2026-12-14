@@ -1,7 +1,7 @@
 ---
 title: "Operators: the parts every forward model, learned model and inversion is built from"
-subtitle: "GeoStack · course 3 of 18 · 5 December 2026"
-short_title: "3 · Operators"
+subtitle: "GeoStack · course 5 of 18 · 5 December 2026"
+short_title: "5 · Operators"
 description: "Scientific-computing and machine-learning workflows are compositions of a few kinds of operator. Part I sorts the core operators by what they do to a function, with linearity, randomness, equivariance and causality as properties every chapter discusses. Part II builds composite operators from them, Part III approximates and learns those composites, and Part IV runs them backwards. The running example is the Permian plume from Maths for Earth Scientists: one retrieval from one shortwave-infrared scene, written as a chain of operators with an adjoint running back up it, then the source's persistence across many overpasses. This is the course form of the operator lens; its coverage of GeoStack and its list of gaps are kept below."
 label: "course-operators"
 date: "2026-12-05"
@@ -23,10 +23,7 @@ Scientific-computing and machine-learning workflows are compositions of a few ki
 
 The same story as [Maths for Earth Scientists](#course-maths). Somewhere under West Texas, gas that has sat in rock for millions of years finds a crack, a loose valve, a tank hatch left open. It slips into the wind, invisible. Hundreds of kilometres up, a satellite catches the faint shadow it casts in sunlight. Between the leak and the pixel sit six operators: a plume, Beer–Lambert, a spectral response, a blur, a sampling and a restriction. This course names each one, says what it does to a function, and runs the chain backwards to the rate.
 
-The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths):
-
-```{embed} #fig-course-maths-scene
-```
+The scene and its six {term}`stages <stage>` are those of [Maths for Earth Scientists](#course-maths), drawn in [its scene](#fig-course-maths-scene).
 
 
 :::{table} The six stages of the running example, and the chapters that serve each.

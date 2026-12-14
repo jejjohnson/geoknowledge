@@ -1,7 +1,7 @@
 ---
 title: "Engineering: writing, testing, shipping and keeping scientific code that others depend on"
-subtitle: "GeoStack · course 11 of 18 · 5 December 2026"
-short_title: "11 · Engineering"
+subtitle: "GeoStack · course 14 of 18 · 5 December 2026"
+short_title: "14 · Engineering"
 description: "The fifth course, after data structures, algorithms, databases and orchestration. Those four follow the data: how it is held, computed, kept and run. This one follows the code itself: how it is versioned, packaged, tested, typed, documented, released, built into images, deployed and shared. Testing numerical and stochastic code gets more room than in any general course, because that is where scientific code differs. The running example is a sensor-fusion library, `fusionops`: the spectral-response, point-spread and sampling operators that fuse EMIT with Sentinel-2, turned from a notebook into a package others can install, trust and deploy."
 label: "course-engineering"
 date: "2026-12-05"

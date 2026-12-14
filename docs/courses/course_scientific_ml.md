@@ -1,7 +1,7 @@
 ---
 title: "Scientific ML: learning from geoscience data, with physics and honest uncertainty"
-subtitle: "GeoStack · course 6 of 18 · 5 December 2026"
-short_title: "6 · Scientific ML"
+subtitle: "GeoStack · course 8 of 18 · 5 December 2026"
+short_title: "8 · Scientific ML"
 description: "The course form of the scientific-ML lens, on the arc of J.-A. Goulet's Probabilistic Machine Learning for Civil Engineers: representation, the model, the problem, physics in the loop, evaluation and decisions, with a new part on methodology (labels, validation without leakage, shift, calibration), which is where geoscience ML most often goes wrong. Part III is what you believe before any data; Part IV is what you compute once data arrive, after Osvaldo Simeone's split between estimation and learning, plus bilevel problems and the computation itself. The running example is mapping sea-surface height over the Gulf Stream from altimetry: OI, 4D-Var with QG and learned maps, validated, calibrated and scored."
 label: "course-scientific-ml"
 date: "2026-12-05"

@@ -2,7 +2,7 @@
 title: "Computing for geoscience: eighteen courses, five applications"
 subtitle: "GeoStack · courses · 5 December 2026"
 short_title: "GeoStack courses"
-description: "Eighteen courses in four layers (foundations, theory, computing, delivery), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels, the trivium and a ladder of the sciences, says who owns which topic, and gives reading orders."
+description: "Eighteen courses in five layers (foundations, theory, computing, delivery, judgement), each with a running example of its own from one of the GeoStack applications: methane from the Permian Basin, the ocean surface over the Gulf Stream and the Mediterranean, land heat extremes in Spain, and sensor fusion. This page draws the whole set, places each course on the data levels, the trivium and a ladder of the sciences, says who owns which topic, and gives reading orders."
 label: "course-hub"
 date: "2026-12-05"
 keywords: ["courses", "curriculum", "GeoStack", "data levels", "capstones"]
@@ -14,7 +14,8 @@ numbering:
 +++ {"part": "abstract"}
 
 Eighteen courses, each with a {term}`running example` of its own from one of the GeoStack applications: methane from the Permian Basin (maths, operators, modelling, data structures, orchestration, geo-apps, physical systems engineering, chemistry and biology, evidence and attribution, decisions and incentives), the ocean surface over the Gulf Stream and the Mediterranean (geospatial, physics, numerical methods, scientific ML, algorithms), land heat extremes in Spain (databases, visualisation and communication) and sensor fusion (engineering).
-Four are foundations: [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology). Six are theory: operators, numerical methods, mathematical modelling, scientific ML, [physical systems engineering](#course-physical-engineering), and [evidence and attribution](#course-evidence), the logic of the attribute phase. Five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering). Three are delivery: how results are shown (visualisation and communication), served to people who act on them (geo-apps and serving), and what those people do with them ([decisions and incentives](#course-decisions)).
+Four are foundations: [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [physics for Earth scientists](#course-physics) and [Earth system chemistry and biology](#course-chemistry-biology). Five are theory: operators, numerical methods, mathematical modelling, scientific ML, and [physical systems engineering](#course-physical-engineering). Five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering). Two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving). Two are judgement, the attribute and analyse phases every campaign ends with: whether a claim about a cause is true ([evidence and attribution](#course-evidence)), and what should be done about it ([decisions and incentives](#course-decisions)).
+The courses are numbered in reading order, layer by layer.
 The three science courses share one grid of modules by layers and one four-layer loop (law, limit, margin, build): physics owns the law and its reduction, physical systems engineering the margin and the build, and chemistry and biology the reaction term that physics leaves out of every transport equation.
 The first four computing courses map onto the ten steps of the [data-engineering lens](#lens-data-engineering); the orchestration course draws that map.
 The [capstone bank](#course-capstone-bank) gives every course a project in each of the GeoStack applications.
@@ -24,48 +25,51 @@ The [capstone bank](#course-capstone-bank) gives every course a project in each 
 (course-hub-set)=
 ## The whole set
 
-Read top to bottom: each layer builds on the ones above it.
+Read top to bottom: each layer builds on the ones above it, and the colour of a course is its layer's on every figure of this page.
 Every course has the same shape: a running example, a contents strata, chapters with folded sketches, and a {term}`capstone`.
 
 (fig-course-hub-set)=
 ::::{div}
 :class: gs-figure
 
-<div class="gs-co-set" aria-label="The eighteen courses in four layers, foundations first">
+<div class="gs-co-set" aria-label="The eighteen courses in five layers, foundations first">
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths, the place and the physical world</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-dom" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
-<a class="gs-co-tile gs-co-clo" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
-<a class="gs-co-tile gs-co-sol" href="#course-physics"><span class="gs-co-tkind">course 14</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">which law holds exactly here, and which terms you may drop</span></a>
-<a class="gs-co-tile gs-co-tra" href="#course-chemistry-biology"><span class="gs-co-tkind">course 16</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">the reaction term: what reacts, how fast, and who does it</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-physics"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">which law holds exactly here, and which terms you may drop</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-chemistry-biology"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">the reaction term: what reacts, how fast, and who does it</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Theory</span><span class="gs-co-rowsub">the objects and methods</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-sol" href="#course-operators"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></a>
-<a class="gs-co-tile gs-co-tra" href="#course-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
-<a class="gs-co-tile gs-co-lrn" href="#course-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
-<a class="gs-co-tile gs-co-dif" href="#course-physical-engineering"><span class="gs-co-tkind">course 15</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">from the reduced model to a design with margin, and the test of where it broke</span></a>
-<a class="gs-co-tile gs-co-non" href="#course-evidence"><span class="gs-co-tkind">course 17</span><span class="gs-co-tname">Evidence and attribution</span><span class="gs-co-tgloss">did X cause Y, and how do we know? Source, event and intervention attribution</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-operators"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-numerical-methods"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-modelling"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-scientific-ml"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-physical-engineering"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">from the reduced model to a design with margin, and the test of where it broke</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-dif" href="#course-data-structures"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></a>
-<a class="gs-co-tile gs-co-lin" href="#course-algorithms"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></a>
-<a class="gs-co-tile gs-co-cov" href="#course-databases"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></a>
-<a class="gs-co-tile gs-co-par" href="#course-orchestration"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-engineering"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-data-structures"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-algorithms"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-databases"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-orchestration"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-engineering"><span class="gs-co-tkind">course 14</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Delivery</span><span class="gs-co-rowsub">to people</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-comp" href="#course-visualisation"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></a>
-<a class="gs-co-tile gs-co-per" href="#course-geo-apps"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></a>
-<a class="gs-co-tile gs-co-inv" href="#course-decisions"><span class="gs-co-tkind">course 18</span><span class="gs-co-tname">Decisions and incentives</span><span class="gs-co-tgloss">what should be done, what it is worth, and what people do once they are watched</span></a>
+<a class="gs-co-tile gs-co-ly-delivery" href="#course-visualisation"><span class="gs-co-tkind">course 15</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></a>
+<a class="gs-co-tile gs-co-ly-delivery" href="#course-geo-apps"><span class="gs-co-tkind">course 16</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></a>
+</div></div>
+<div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
+<div class="gs-co-row"><div class="gs-co-rowlabel"><span>Judgement</span><span class="gs-co-rowsub">is it true, and what should be done</span></div><div class="gs-co-tiles">
+<a class="gs-co-tile gs-co-ly-judgement" href="#course-evidence"><span class="gs-co-tkind">course 17</span><span class="gs-co-tname">Evidence and attribution</span><span class="gs-co-tgloss">did X cause Y, and how do we know? Source, event and intervention attribution</span></a>
+<a class="gs-co-tile gs-co-ly-judgement" href="#course-decisions"><span class="gs-co-tkind">course 18</span><span class="gs-co-tname">Decisions and incentives</span><span class="gs-co-tgloss">what should be done, what it is worth, and what people do once they are watched</span></a>
 </div></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-The eighteen courses in their four layers, read top to bottom; each layer feeds the ones below it. Choose a course to read about it.
+The eighteen courses in their five layers, read top to bottom, numbered in reading order and coloured by layer; each layer feeds the ones below it. Choose a course to read about it.
 :::
 ::::
 
@@ -82,11 +86,11 @@ The eighteen courses in their four layers, read top to bottom; each layer feeds 
 | Theory | [Mathematical modelling](#course-modelling) | the modelling cycle: question, hypothesis ladder, the six steps, twins and references, model choice | operators and numerical methods (what to build), scientific ML (how to fit it), GeoBench (how to score it) |
 | Theory | [Scientific ML](#course-scientific-ml) | representation, models, inference, physics in the loop, evaluation, decisions, ML methodology | orchestration (training, serving, evaluation runs), GeoBench |
 | Theory | [Physical systems engineering](#course-physical-engineering) | from a reduced model to a design with margin: requirements, lumped models, structures, thermal control, optics and detectors, control and estimation, error budgets, trades, calibration and verification | operators (the instrument as observation operator), scientific ML (error budgets as likelihoods), numerical methods (FEM and CFD as referee) |
-| Theory | [Evidence and attribution](#course-evidence) | the attribute phase's logic: potential outcomes and causal graphs, source attribution, historical inference (baselines, records, proxies), event attribution, intervention evaluation, sensitivity analysis and the habits that stop us fooling ourselves | decisions and incentives (what a claim is worth), GeoBench (validation designs for attribution), geo-apps (the attribution app) |
 | Computing | Data structures, algorithms, databases, orchestration, engineering | held, computed, kept, run, and the code that does it | each other, by the boundaries tables on each page |
 | Delivery | [Visualisation and communication](#course-visualisation) | perception and colour, honest maps, uncertainty on display, figures rebuilt by the pipeline, static web reports | geo-apps and serving (encodings), reviewers and decision-makers |
 | Delivery | [Geo-apps and serving](#course-geo-apps) | the read/write web boundary: direct reads, browser compute, thin APIs, dynamic tiling, identity, signed URLs, licences, validation and concurrent writes, watchlists, the feedback loop | the geoapps platform; vetted labels back to databases, orchestration, scientific ML and GeoBench |
-| Delivery | [Decisions and incentives](#course-decisions) | from a result to an action: expected loss and the value of information, several objectives and whose values choose, the social cost of methane, damages and catastrophe risk, games, principal–agent problems, Goodhart's law and mechanism design, markets and MRV, alert thresholds | geo-apps and serving (alerts as policy), evidence and attribution (did the policy work?), the analyse phase of every campaign |
+| Judgement | [Evidence and attribution](#course-evidence) | the attribute phase's logic: potential outcomes and causal graphs, source attribution, historical inference (baselines, records, proxies), event attribution, intervention evaluation, sensitivity analysis and the habits that stop us fooling ourselves | decisions and incentives (what a claim is worth), GeoBench (validation designs for attribution), geo-apps (the attribution app) |
+| Judgement | [Decisions and incentives](#course-decisions) | from a result to an action: expected loss and the value of information, several objectives and whose values choose, the social cost of methane, damages and catastrophe risk, games, principal–agent problems, Goodhart's law and mechanism design, markets and MRV, alert thresholds | geo-apps and serving (alerts as policy), evidence and attribution (did the policy work?), the analyse phase of every campaign |
 :::
 
 No gap stays open between layers: geospatial practice has its own course; decisions start in scientific-ML chapter 20 (the value of information) and are a course of their own in [decisions and incentives](#course-decisions); and the attribute phase, which every campaign has, is taught as logic in [evidence and attribution](#course-evidence).
@@ -96,10 +100,7 @@ No gap stays open between layers: geospatial practice has its own course; decisi
 
 The GeoStack lenses describe every product by its {term}`data level`, from L0 raw counts to L5 derived quantities, and every step by the operation that moves data up a level.
 The carrier changes with it: swaths at the bottom, grids in the middle, tables at the top.
-Each course teaches some of these transitions; the [data levels lens](#lens-data-levels) draws the chain:
-
-:::{embed} #fig-lens-data-levels-3
-:::
+Each course teaches some of these transitions; the [data levels lens](#lens-data-levels) draws the chain, one operation per level, in [its figure](#fig-lens-data-levels-3), and the table below names the courses that teach each step.
 
 :::{table} Each transition between data levels, and the courses that teach it.
 :label: tbl-course-hub-levels
@@ -134,48 +135,56 @@ The lenses' [trivium](#lens-five-lenses-trivium) is a second way to group the sa
 (course-hub-ladder)=
 ## The ladder of the sciences
 
-Beside the trivium, a third grouping: the ladder of the sciences, from mathematics at the base to the meta-layer of how we know and what we value at the top. Read it top to bottom. It shows where the set is deep (computation, which seven courses share) and where it stops on purpose (cognitive science and general economics, which serve no phase of a campaign).
+Beside the trivium, a third grouping: the ladder of the sciences, from mathematics at the base to the meta-layer of how we know and what we value at the top. Read it top to bottom. It shows where the set is deep (computation, which six courses share) and where it stops on purpose (cognitive science and general economics, which serve no phase of a campaign).
 
 (fig-course-hub-ladder)=
 ::::{div}
 :class: gs-figure
 
-<div class="gs-co-set" aria-label="The ladder of the sciences, from the meta-layer at the top to mathematics at the base, with the courses on each rung">
+<div class="gs-co-set gs-co-ladder" aria-label="The ladder of the sciences, from the meta-layer at the top to mathematics at the base, with the courses on each rung coloured by layer">
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Meta-layer</span><span class="gs-co-rowsub">how we know, what happened, what we value</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-non" href="#course-evidence"><span class="gs-co-tkind">course 17</span><span class="gs-co-tname">Evidence and attribution</span><span class="gs-co-tgloss">causes, falsifiability, historical inference</span></a>
-<a class="gs-co-tile gs-co-inv" href="#course-decisions-ch8"><span class="gs-co-tkind">course 18, ch. 8</span><span class="gs-co-tname">Whose objective?</span><span class="gs-co-tgloss">values, equity, the ethics of disclosure</span></a>
+<a class="gs-co-tile gs-co-ly-judgement" href="#course-evidence"><span class="gs-co-tkind">course 17</span><span class="gs-co-tname">Evidence and attribution</span><span class="gs-co-tgloss">causes, falsifiability, historical inference</span></a>
+<a class="gs-co-tile gs-co-ly-judgement" href="#course-decisions-ch8"><span class="gs-co-tkind">course 18, ch. 8</span><span class="gs-co-tname">Whose objective?</span><span class="gs-co-tgloss">values, equity, the ethics of disclosure</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Collective systems</span><span class="gs-co-rowsub">agents, incentives, institutions</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-inv" href="#course-decisions"><span class="gs-co-tkind">course 18</span><span class="gs-co-tname">Decisions and incentives</span><span class="gs-co-tgloss">games, incentives, MRV; externalities, damages and risk</span></a>
+<a class="gs-co-tile gs-co-ly-judgement" href="#course-decisions"><span class="gs-co-tkind">course 18</span><span class="gs-co-tname">Decisions and incentives</span><span class="gs-co-tgloss">games, incentives, MRV; externalities, damages and risk</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Cognition and learning</span><span class="gs-co-rowsub">what learning is</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-lrn" href="#course-scientific-ml-part-8"><span class="gs-co-tkind">course 6, Part VIII</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">Gupta's learning as a change in uncertainty; free energy</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the hypothesis ladder</span></a>
-<a class="gs-co-tile gs-co-sol" href="#course-operators"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">what is learned</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-scientific-ml-part-8"><span class="gs-co-tkind">course 8, Part VIII</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">Gupta's learning as a change in uncertainty; free energy</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-modelling"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the hypothesis ladder</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computation and information</span><span class="gs-co-rowsub">the deepest rung</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-tra" href="#course-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping</span></a>
-<a class="gs-co-tile gs-co-dif" href="#course-data-structures"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">held</span></a>
-<a class="gs-co-tile gs-co-lin" href="#course-algorithms"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">computed, and information theory</span></a>
-<a class="gs-co-tile gs-co-cov" href="#course-databases"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">kept and found</span></a>
-<a class="gs-co-tile gs-co-par" href="#course-orchestration"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">run</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-engineering"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">shipped</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-numerical-methods"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-data-structures"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">held</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-algorithms"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">computed, and information theory</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-databases"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">kept and found</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-orchestration"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">run</span></a>
+<a class="gs-co-tile gs-co-ly-computing" href="#course-engineering"><span class="gs-co-tkind">course 14</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">shipped</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Biology and chemistry</span><span class="gs-co-rowsub">the reaction term</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-tra" href="#course-chemistry-biology"><span class="gs-co-tkind">course 16</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">what reacts, how fast, and who does it</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-chemistry-biology"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Earth system chemistry and biology</span><span class="gs-co-tgloss">what reacts, how fast, and who does it</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Physics and engineering</span><span class="gs-co-rowsub">laws, limits, margins</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-sol" href="#course-physics"><span class="gs-co-tkind">course 14</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">the law and its reduction</span></a>
-<a class="gs-co-tile gs-co-dif" href="#course-physical-engineering"><span class="gs-co-tkind">course 15</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">the margin and the build</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-physics"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Physics for Earth scientists</span><span class="gs-co-tgloss">the law and its reduction</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-physical-engineering"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Physical systems engineering</span><span class="gs-co-tgloss">the margin and the build</span></a>
 </div></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Mathematics</span><span class="gs-co-rowsub">the base</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-dom" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">every rung leans on it</span></a>
+<a class="gs-co-tile gs-co-ly-foundations" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">every rung leans on it</span></a>
+<a class="gs-co-tile gs-co-ly-theory" href="#course-operators"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the objects every model and inversion is built from, where maths meets computation</span></a>
 </div></div>
+</div>
+
+<div class="gs-legend" aria-label="Layers">
+<div><span class="gs-chip gs-co-ly-foundations"></span><span class="gs-who">Foundations</span></div>
+<div><span class="gs-chip gs-co-ly-theory"></span><span class="gs-who">Theory</span></div>
+<div><span class="gs-chip gs-co-ly-computing"></span><span class="gs-who">Computing</span></div>
+<div><span class="gs-chip gs-co-ly-delivery"></span><span class="gs-who">Delivery</span></div>
+<div><span class="gs-chip gs-co-ly-judgement"></span><span class="gs-who">Judgement</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-The ladder of the sciences, meta-layer at the top and mathematics at the base, with the courses that sit on each rung. Three courses sit on none: geospatial foundations, visualisation and communication, and geo-apps and serving. Cognitive science and general economics are left out on purpose: they serve no phase of a campaign.
+The ladder of the sciences, meta-layer at the top and mathematics at the base, with the courses that sit on each rung. A course's colour is its layer, as in the whole-set figure, so the ladder also shows when in a campaign each rung is used. Three courses are interfaces and sit between rungs rather than on one: geospatial foundations (the Earth's frame), visualisation and communication (human perception) and geo-apps and serving (the web boundary). Cognitive science as a subject and general economics are left out on purpose: they serve no phase of a campaign, though visualisation draws on perception research.
 :::
 ::::
 
@@ -196,7 +205,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ### [1 · Maths for Earth Scientists](#course-maths)
 
 ::::{div}
-:class: gs-co-course gs-co-dom
+:class: gs-co-course gs-co-ly-foundations
 
 > Which mathematics does the Permian methane problem need, from algebra to PDEs and inverse problems?
 
@@ -221,7 +230,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ### [2 · Geospatial foundations](#course-geospatial)
 
 ::::{div}
-:class: gs-co-course gs-co-clo
+:class: gs-co-course gs-co-ly-foundations
 
 > Where and when, exactly: the Earth's shape, coordinates, sensor geometry and time that every other course leans on.
 
@@ -241,10 +250,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-physics)=
-### [14 · Physics for Earth scientists](#course-physics)
+### [3 · Physics for Earth scientists](#course-physics)
 
 ::::{div}
-:class: gs-co-course gs-co-sol
+:class: gs-co-course gs-co-ly-foundations
 
 > Which law holds exactly here, and which terms am I allowed to drop?
 
@@ -268,10 +277,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-chemistry-biology)=
-### [16 · Earth system chemistry and biology](#course-chemistry-biology)
+### [4 · Earth system chemistry and biology](#course-chemistry-biology)
 
 ::::{div}
-:class: gs-co-course gs-co-tra
+:class: gs-co-course gs-co-ly-foundations
 
 > What reacts, how fast, and who is doing it?
 
@@ -295,10 +304,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-operators)=
-### [3 · Operators](#course-operators)
+### [5 · Operators](#course-operators)
 
 ::::{div}
-:class: gs-co-course gs-co-sol
+:class: gs-co-course gs-co-ly-theory
 
 > What are forward models, learned models and inversions made of?
 
@@ -316,10 +325,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-numerical-methods)=
-### [4 · Numerical methods](#course-numerical-methods)
+### [6 · Numerical methods](#course-numerical-methods)
 
 ::::{div}
-:class: gs-co-course gs-co-tra
+:class: gs-co-course gs-co-ly-theory
 
 > How are operators discretised, stepped and solved, and how is the forward model run backwards?
 
@@ -341,10 +350,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-modelling)=
-### [5 · Mathematical modelling](#course-modelling)
+### [7 · Mathematical modelling](#course-modelling)
 
 ::::{div}
-:class: gs-co-course gs-co-int
+:class: gs-co-course gs-co-ly-theory
 
 > How do you go from a question to a model you can defend, and know which part to revise when it fails?
 
@@ -366,10 +375,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-scientific-ml)=
-### [6 · Scientific ML](#course-scientific-ml)
+### [8 · Scientific ML](#course-scientific-ml)
 
 ::::{div}
-:class: gs-co-course gs-co-lrn
+:class: gs-co-course gs-co-ly-theory
 
 > How do we learn from geoscience data honestly: which model, which inference, and how do we know it worked?
 
@@ -395,10 +404,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-physical-engineering)=
-### [15 · Physical systems engineering](#course-physical-engineering)
+### [9 · Physical systems engineering](#course-physical-engineering)
 
 ::::{div}
-:class: gs-co-course gs-co-dif
+:class: gs-co-course gs-co-ly-theory
 
 > Given the physics, how do I build something that works, with margin, and prove it?
 
@@ -421,36 +430,11 @@ In the order of the layers, foundations first: for each course, the question it 
 {span .gs-co-start}`Start here` [Chapter 2, one ODE, four disciplines](#course-physical-engineering-ch2).
 ::::
 
-(course-hub-evidence)=
-### [17 · Evidence and attribution](#course-evidence)
-
-::::{div}
-:class: gs-co-course gs-co-non
-
-> Did X cause Y, how sure are we, and how do we know we are not fooling ourselves?
-
-{span .gs-co-meta}`28 chapters · 23 core · 6 parts · theory`
-
-**What a cause is.** Two languages for causes and the trap they exist to avoid. {span .gs-co-topics}`Estimands, confounding and Simpson's paradox, potential outcomes, causal graphs and the do-operator, identification.`
-
-**Source attribution.** Which facility made this plume, and how sure. {span .gs-co-topics}`Forward models as causal models, a posterior over sources, confusers, from facility to operator.`
-
-**Historical inference.** The past every claim leans on. {span .gs-co-topics}`Baselines and reference periods, homogenisation, proxies and dating, reanalysis, path dependence.`
-
-**Event attribution.** Did warming make this heatwave likelier, or worse? {span .gs-co-topics}`Factual and counterfactual worlds, PR and FAR, extremes, conditional attribution (storylines).`
-
-**Intervention evaluation.** Did the notifications work? {span .gs-co-topics}`Experiments, difference-in-differences, synthetic controls, natural experiments, persistence as the outcome.`
-
-**Not fooling ourselves.** The habits that make a causal claim worth believing. {span .gs-co-topics}`Pre-registration, forking paths, sensitivity analysis and the multiverse, selection by detection, provenance.`
-
-{span .gs-co-start}`Start here` [Chapter 2, potential outcomes](#course-evidence-ch2).
-::::
-
 (course-hub-data-structures)=
-### [7 · Data structures](#course-data-structures)
+### [10 · Data structures](#course-data-structures)
 
 ::::{div}
-:class: gs-co-course gs-co-dif
+:class: gs-co-course gs-co-ly-computing
 
 > What does the pipeline hold, and what does each operation on it cost?
 
@@ -472,10 +456,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-algorithms)=
-### [8 · Algorithms](#course-algorithms)
+### [11 · Algorithms](#course-algorithms)
 
 ::::{div}
-:class: gs-co-course gs-co-lin
+:class: gs-co-course gs-co-ly-computing
 
 > What does the pipeline compute, and how fast?
 
@@ -501,10 +485,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-databases)=
-### [9 · Databases](#course-databases)
+### [12 · Databases](#course-databases)
 
 ::::{div}
-:class: gs-co-course gs-co-cov
+:class: gs-co-course gs-co-ly-computing
 
 > Where is data kept, how is it found, and how does it stay correct while it changes?
 
@@ -526,10 +510,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-orchestration)=
-### [10 · Orchestration](#course-orchestration)
+### [13 · Orchestration](#course-orchestration)
 
 ::::{div}
-:class: gs-co-course gs-co-par
+:class: gs-co-course gs-co-ly-computing
 
 > How does the computation run many times, on many machines, reliably?
 
@@ -551,10 +535,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-engineering)=
-### [11 · Engineering](#course-engineering)
+### [14 · Engineering](#course-engineering)
 
 ::::{div}
-:class: gs-co-course gs-co-int
+:class: gs-co-course gs-co-ly-computing
 
 > How is the code that does all this tested, packaged, shipped and kept working?
 
@@ -576,10 +560,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-visualisation)=
-### [12 · Visualisation and communication](#course-visualisation)
+### [15 · Visualisation and communication](#course-visualisation)
 
 ::::{div}
-:class: gs-co-course gs-co-comp
+:class: gs-co-course gs-co-ly-delivery
 
 > A figure is a measurement instrument: how do you show results, and how sure you are, honestly?
 
@@ -599,10 +583,10 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-geo-apps)=
-### [13 · Geo-apps and serving](#course-geo-apps)
+### [16 · Geo-apps and serving](#course-geo-apps)
 
 ::::{div}
-:class: gs-co-course gs-co-per
+:class: gs-co-course gs-co-ly-delivery
 
 > Where does the compute live, and how do people safely read, decide and write?
 
@@ -623,15 +607,40 @@ In the order of the layers, foundations first: for each course, the question it 
 {span .gs-co-start}`Start here` Chapter 0, the seam.
 ::::
 
+(course-hub-evidence)=
+### [17 · Evidence and attribution](#course-evidence)
+
+::::{div}
+:class: gs-co-course gs-co-ly-judgement
+
+> Did X cause Y, how sure are we, and how do we know we are not fooling ourselves?
+
+{span .gs-co-meta}`28 chapters · 23 core · 6 parts · judgement`
+
+**What a cause is.** Two languages for causes and the trap they exist to avoid. {span .gs-co-topics}`Estimands, confounding and Simpson's paradox, potential outcomes, causal graphs and the do-operator, identification.`
+
+**Source attribution.** Which facility made this plume, and how sure. {span .gs-co-topics}`Forward models as causal models, a posterior over sources, confusers, from facility to operator.`
+
+**Historical inference.** The past every claim leans on. {span .gs-co-topics}`Baselines and reference periods, homogenisation, proxies and dating, reanalysis, path dependence.`
+
+**Event attribution.** Did warming make this heatwave likelier, or worse? {span .gs-co-topics}`Factual and counterfactual worlds, PR and FAR, extremes, conditional attribution (storylines).`
+
+**Intervention evaluation.** Did the notifications work? {span .gs-co-topics}`Experiments, difference-in-differences, synthetic controls, natural experiments, persistence as the outcome.`
+
+**Not fooling ourselves.** The habits that make a causal claim worth believing. {span .gs-co-topics}`Pre-registration, forking paths, sensitivity analysis and the multiverse, selection by detection, provenance.`
+
+{span .gs-co-start}`Start here` [Chapter 2, potential outcomes](#course-evidence-ch2).
+::::
+
 (course-hub-decisions)=
 ### [18 · Decisions and incentives](#course-decisions)
 
 ::::{div}
-:class: gs-co-course gs-co-inv
+:class: gs-co-course gs-co-ly-judgement
 
 > Given what we know and how sure we are, what should be done, and what will people do once they know we are watching?
 
-{span .gs-co-meta}`24 chapters · 19 core · 6 parts · delivery`
+{span .gs-co-meta}`24 chapters · 19 core · 6 parts · judgement`
 
 **Deciding under uncertainty.** One decision-maker and an uncertain world. {span .gs-co-topics}`Loss and expected utility, value of information, bandits and expected free energy, minimax regret.`
 
@@ -693,9 +702,9 @@ Each row says which side each computing course teaches, so nothing is taught twi
 | Correctness | invariants of a structure | error analysis | constraints on data | retries and idempotence | tests on code |
 :::
 
-The theory and delivery courses share topics too, and the same rule holds.
+The theory and judgement courses share topics too, and the same rule holds.
 
-:::{table} Topics shared by the theory and delivery courses, and which side each teaches.
+:::{table} Topics shared by the theory and judgement courses, and which side each teaches.
 :label: tbl-course-hub-owners-theory
 | Topic | Mathematical modelling | Scientific ML | Evidence and attribution | Decisions and incentives |
 | --- | --- | --- | --- | --- |
@@ -763,7 +772,7 @@ Analyst and tool builder
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Computing for geoscience: thirteen courses, five applications", the course overview of 5 December 2026, converted on 7 December 2026.
-The three science courses (physics, physical systems engineering, chemistry and biology) were added on 14 December 2026, with their cards, a row of the layer table each, and places in the levels, trivium, shared-shape and reading-order sections. Evidence and attribution and decisions and incentives were added the same day, from the design doc "Design: evidence, decisions and the gaps in the GeoStack courses", with the ladder of the sciences, a second who-owns-what table, and the new parts of scientific ML (What learning is) and algorithms (Information).
+The three science courses (physics, physical systems engineering, chemistry and biology) were added on 14 December 2026, with their cards, a row of the layer table each, and places in the levels, trivium, shared-shape and reading-order sections. Evidence and attribution and decisions and incentives were added the same day, from the design doc "Design: evidence, decisions and the gaps in the GeoStack courses", with the ladder of the sciences, a second who-owns-what table, and the new parts of scientific ML (What learning is) and algorithms (Information). Later that day, after a review, the courses were renumbered in reading order, the two new courses became a fifth layer (judgement), every course took its layer's colour on the hub's figures, and operators moved to the mathematics rung of the ladder.
 Kept: the whole set as a figure and a table, the data-level transitions, the trivium, the capstones, every course card, what the courses share, who owns what, and the reading orders.
 Changed in conversion: the course cards are in course order rather than the artifact's; the "Status" column of the layer table, which said "course" on every row, is dropped; the processing-levels section embeds the data levels lens's figure in place of a one-line ladder; and the "Docs and notes" list keeps only the pages that are on this site.
 Left as artifacts, so not listed: the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
