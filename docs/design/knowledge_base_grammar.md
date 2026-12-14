@@ -39,6 +39,11 @@ Its settings are a field inside it, and its `rung` says how big it is ([Syntax](
 The kind is one of eleven questions (yes or no, which ones, how much, how much and how sure, and so on).
 The requirement says what counts as a good reply, and the parameters say by how much.
 
+:::{note} Decided 14 Dec 2026, not built yet
+The requirements become a closed list per question kind, as the question kinds are, so that two moods that mean the same thing match.
+A suffix that names the axis an answer is given over (`_per_cell`, `_per_query`) is not part of a requirement, because the binding's dims already say it: `best_estimate_per_cell` merges into `best_estimate`, and `calibrated_interval_per_cell` and `calibrated_interval_per_query` into `calibrated_interval` ([#39](https://github.com/jejjohnson/geoknowledge/issues/39)).
+:::
+
 ```yaml
 # clause detect_plume
 question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
@@ -281,6 +286,12 @@ Orchestration connectives (when new data arrives, retry, backfill) are named in 
 3. **Arrays below the step, nouns from the step up.** Strategies are written on arrays. A clause connects a strategy to real things through a **binding**: which noun feeds which slot of the contract, and what the free units are here.
 4. **Settings stop at the clause.** A binding may fix a strategy's settings for its clause; a sentence never does.
 5. **One role per name.** Every public name in code sits on exactly one rung.
+
+:::{note} Decided 14 Dec 2026, not built yet
+A **phrase** is the problem half of a sentence: a sentence with no run fields (budgets, platform, sizes) whose slots are typed by noun kind, which another sentence may use as one step.
+That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 143 run on the same platform, and 89 state no sizes, so their run half is already nearly empty.
+The first phrase is promoted on its second real use, when the Concordance finds a run of clauses that recurs ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), [#45](https://github.com/jejjohnson/geoknowledge/issues/45)).
+:::
 
 ```yaml
 # clause retrieve_column: the matched filter knows nothing about methane, the binding does

@@ -72,6 +72,15 @@ The list is closed, like the eleven verbs: a new criterion is a deliberate decis
 | Derived | Money | — | under €200 a month | computed from time, storage and I/O at the platform's prices | computed |
 | Derived | Energy | — | a carbon budget | computed from time on the platform's hardware | computed |
 
+:::{note} Decided 14 Dec 2026, not built yet
+Two quality criteria join the list, declared on strategies and budgeted by sentences:
+
+- **`sensitivity`**, the smallest effect a method detects, which separates the connected-excess and peak-exceedance plume tests; its values are read from geobench's detection-curve metrics in `evidence/geobench/`, never typed.
+- **`approximation`**, whether a method's error vanishes as it is given more compute, which separates posterior sampling (exact in the limit) from variational inference (biased however much is spent).
+
+Tikhonov regularisation against the truncated SVD is not separated by `approximation`, since both are biased by design; it is separated by a property the sentence declares, `spectral_gap`: whether the singular spectrum has a gap where truncation can cut ([#41](https://github.com/jejjohnson/geoknowledge/issues/41)).
+:::
+
 Money and energy are never declared by a strategy, because they depend on where it runs.
 They are computed from the resource criteria and the platform's prices and hardware.
 
@@ -171,11 +180,17 @@ A caveat never changes a rank or a verdict; [rule 3](#kb-bench-rules) says why.
 | mass enhancement | 0.52, over the 0.25 tolerance | relative error −0.21 to −0.13 over 8 seeds | rejected |
 
 The mass enhancement's 0.52 is plumax's code default of ±50 %.
+
+:::{note} Decided 14 Dec 2026, not built yet
+Both flux methods' accuracies become cited, 0.12 each, from @varon2018, so the mass enhancement stops being rejected by a code default and the two plans are ranked on time.
+A plan through the matched filter has no known total error once its accuracy is `data_dependent`, so the sentence's 25 % tolerance is not checked on it ([#14](https://github.com/jejjohnson/geoknowledge/issues/14); [Entries](#design-knowledge-base-entries)).
+:::
 The bench's smaller error holds in a world built the way the matched filter assumes, so it does not rescue the plan; a researcher who believes it holds more widely writes a new declared claim, with its basis.
 
 **What selection still cannot do.**
 When an accuracy cannot be written as one relative error, selection has nothing to compare with a budget.
 The two detection tests are both feasible and ranked by time alone; the bench reports that one sees fainter sources, and only a sentence that asks for a sensitivity could use that.
+The criterion `sensitivity` (above, decided) is that ask.
 
 **The type check between clauses.**
 Every connective joins the output noun of one clause to the input noun of the next, and the validator requires them to be the same noun, with the same frame, grid and units.

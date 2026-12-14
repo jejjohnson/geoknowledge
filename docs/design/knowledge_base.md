@@ -19,7 +19,7 @@ The knowledge base is kept as [four books](#kb-four-books): a grammar (how conce
 A hundred and forty-three sentences, in six applications, run on this design today; [the sentences page](knowledge_base_sentences.md) works the first hundred and thirty-two through in full.
 The entries and the tool are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
 The bench that runs them against a truth it built is a separate experiment, in the geobench repository ([Evidence](#design-knowledge-base-evidence)).
-Where something is planned and not built, the text says so.
+Where something is planned and not built, the text says so; a decision taken and not yet built is set apart in a note headed *Decided, not built yet*, with its issue.
 
 ## Motivation
 
