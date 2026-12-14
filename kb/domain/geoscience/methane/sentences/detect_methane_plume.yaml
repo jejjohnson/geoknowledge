@@ -52,6 +52,13 @@ parses:
       interval, not a yes or no with a false-alarm rate. A mask always marks something, so
       a flux can be computed from an empty scene.
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case detect_a_plume).
+near_misses:
+  - why: nobody said what the noise is like, which the tests need
+    remove: [declares.noise]
+    asks: [property, noise]
+
 alternatives:
   - Detect on the radiance directly, with no retrieval (one clause, a learned strategy).
   - Detect in several overpasses of one site together, which lowers the limit for a persistent source.

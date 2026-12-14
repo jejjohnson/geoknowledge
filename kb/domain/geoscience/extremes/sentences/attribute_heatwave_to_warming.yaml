@@ -44,6 +44,16 @@ parses:
       - fit_maxima_against_warming
       - read_probability_ratio
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case heatwave_attribution).
+near_misses:
+  - why: the cooler climate set aside, which the answer needs
+    change: {residue: [climate_model_ensemble, warming_levels]}
+    asks: [dropped, warming_levels]
+  - why: a reference level the request never gave
+    remove: [given.reference_level]
+    asks: [given, reference_level]
+
 alternatives:
   - Fit the same distribution to each model of a climate ensemble with and without its forcing, and combine the ratios as the protocol does.
   - Fit the threshold excesses of daily values in place of the annual maxima, as the return-period sentence's second reading does.

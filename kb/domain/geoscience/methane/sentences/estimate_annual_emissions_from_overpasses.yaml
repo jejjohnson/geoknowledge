@@ -39,6 +39,16 @@ parses:
     clauses:
       - estimate_mean_emission_rate
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case east_annual_point_sources).
+near_misses:
+  - why: no detection curve, so a pass with nothing seen cannot be weighed
+    remove: [given.detection_probability_curve]
+    asks: [given, detection_probability_curve]
+  - why: nobody said whether the satellites' chance of seeing a plume is known
+    remove: [declares.detection_probability_known]
+    asks: [property, detection_probability_known]
+
 alternatives:
   - Multiply the mean rate seen by the share of overpasses that saw a plume, which needs no curve and has no interval.
   - Model the source as on or off from one overpass to the next, so that a long leak and many short ones differ.

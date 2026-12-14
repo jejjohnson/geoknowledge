@@ -74,7 +74,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
         5. Every accepted parse passes the join check, and every rejected parse still
-           fails it.
+           fails it; every near miss names its question and removes only what the
+           sentence has.
         6. A strategy marked as a seed names the course that teaches it, and is not
            bound by any clause.
         7. Every budget a sentence states is a criterion's, and every criterion a
@@ -624,6 +625,29 @@ def _check_lifted_sizes(
     return problems
 
 
+def _check_near_misses(sentence: Entry) -> list[str]:
+    """Each near miss says why, names the question it must raise, and removes only
+    paths the sentence has; whether the check asks it is the tests' job."""
+    problems = []
+    for miss in sentence.get("near_misses", []):
+        where = f"{sentence['id']}: near miss {miss.get('why', '')!r}"
+        if not miss.get("why"):
+            problems.append(f"{sentence['id']}: a near miss must say why")
+        asks = miss.get("asks")
+        if not (isinstance(asks, list) and len(asks) == 2):
+            problems.append(f"{where} must ask [kind, subject]")
+        if not miss.get("remove") and not miss.get("change"):
+            problems.append(f"{where} removes and changes nothing")
+        for path in miss.get("remove", []):
+            holder: object = sentence
+            for key in path.split("."):
+                if not isinstance(holder, dict) or key not in holder:
+                    problems.append(f"{where} removes {path!r}, which it does not have")
+                    break
+                holder = holder[key]
+    return problems
+
+
 def sentence_problems(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
     """Every rule the validator checks of one sentence: its platforms, declared
     properties, budgets, repeat sizes, groups, lifted sizes and the parse checks."""
@@ -649,6 +673,7 @@ def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]
     for key in sentence.get("budgets", {}):
         if key not in budget_keys:
             problems.append(f"{sentence['id']}: budget {key!r} names no criterion")
+    problems += _check_near_misses(sentence)
     for parse in sentence["parses"]:
         for _, count in flatten(parse):
             if count is not None and count not in sentence["sizes"]:

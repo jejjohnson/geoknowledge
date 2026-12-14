@@ -67,6 +67,6 @@ The check proves the candidate fits the knowledge base, not that it fits the per
 
 ## 6. Keep the case
 
-When a request was worth deciphering, add it to `tests/intake/` as a case: the request (marked `illustrative: true` if you wrote it), its source, the reading (`reading:` a stored sentence plus `candidate:` changes, or a whole `candidate:`), `expect: passes` or `gap` with its `asks`, what `lookup` finds from the request, and a near miss or two with the question each must raise. `pixi run test-fast tests/test_intake_cases.py` checks them.
+When a request was worth deciphering, add it to `tests/intake/` as a case: the request (marked `illustrative: true` if you wrote it), its source, the reading (`reading:` a stored sentence plus `candidate:` changes, or a whole `candidate:`), `expect: passes` or `gap` with its `asks`, what `lookup` finds from the request, and a near miss or two with the question each must raise, stored under `near_misses:` on the reading's sentence in `kb/` (the case holds none). `pixi run test-fast tests/test_intake_cases.py tests/test_near_misses.py` checks them.
 
 **Done when** the case passes the test, and its near misses each raise their named question.

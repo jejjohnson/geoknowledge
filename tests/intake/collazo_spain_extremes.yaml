@@ -26,10 +26,3 @@ expect: passes
 # The sentence is found from the loose words (third, after the attribution sentence and
 # its fit, which share "hottest day" and "warm"); its clause and method are read off it.
 lookup: [fit_many_stations_together]
-near_misses:
-  - why: the warming covariate left out of what was given
-    remove: [given.station_warming_covariate]
-    asks: [given, station_warming_covariate]
-  - why: a budget of a second for thousands of parameters
-    change: {budgets: {time_seconds: 1}}
-    asks: [budget, fit_hierarchical_gev]

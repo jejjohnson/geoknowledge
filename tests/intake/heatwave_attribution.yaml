@@ -9,10 +9,3 @@ request: >-
 reading: attribute_heatwave_to_warming
 expect: passes
 lookup: [attribute_heatwave_to_warming, read_probability_ratio]
-near_misses:
-  - why: the cooler climate set aside, which the answer needs
-    change: {residue: [climate_model_ensemble, warming_levels]}
-    asks: [dropped, warming_levels]
-  - why: a reference level the request never gave
-    remove: [given.reference_level]
-    asks: [given, reference_level]

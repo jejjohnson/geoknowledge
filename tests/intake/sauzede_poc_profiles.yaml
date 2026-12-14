@@ -23,10 +23,3 @@ expect: passes
 # Lookup from the loose words: the sentence and its clause, ahead of the Argo profile at
 # every metre that was the nearest before.
 lookup: [particle_backscatter_profiles_from_floats, learn_profile_from_surface]
-near_misses:
-  - why: nobody said the floats to fill are like the floats trained on
-    remove: [declares.exchangeable]
-    asks: [property, exchangeable]
-  - why: no BGC-Argo matchups to learn from
-    remove: [given.bgc_argo_matchups]
-    asks: [given, bgc_argo_matchups]

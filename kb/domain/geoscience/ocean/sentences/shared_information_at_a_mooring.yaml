@@ -37,6 +37,16 @@ parses:
     clauses:
       - estimate_shared_information
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case laparra_information_measures).
+near_misses:
+  - why: a budget of a millisecond for a year of twenty variables
+    change: {budgets: {time_seconds: 0.001}}
+    asks: [budget, estimate_shared_information]
+  - why: the record itself left out of what was given
+    remove: [given.mooring_record_of_variables]
+    asks: [missing, given]
+
 alternatives:
   - Fit one Gaussian and read the total correlation off the correlation matrix, which sees only linear dependence and is exact when the variables are jointly Gaussian.
   - The mutual information between two groups of the variables is three of these, the total correlation of all of them less that of each group.

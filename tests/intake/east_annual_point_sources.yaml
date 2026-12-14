@@ -26,10 +26,3 @@ expect: passes
 # The sentence and its clause are found; the method (the thinned point process) is not
 # in the first ten, and is read off the clause.
 lookup: [estimate_annual_emissions_from_overpasses, estimate_mean_emission_rate]
-near_misses:
-  - why: no detection curve, so a pass with nothing seen cannot be weighed
-    remove: [given.detection_probability_curve]
-    asks: [given, detection_probability_curve]
-  - why: nobody said whether the satellites' chance of seeing a plume is known
-    remove: [declares.detection_probability_known]
-    asks: [property, detection_probability_known]

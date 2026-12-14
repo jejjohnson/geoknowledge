@@ -42,6 +42,16 @@ parses:
     clauses:
       - learn_profile_from_surface
 
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case sauzede_poc_profiles).
+near_misses:
+  - why: nobody said the floats to fill are like the floats trained on
+    remove: [declares.exchangeable]
+    asks: [property, exchangeable]
+  - why: no BGC-Argo matchups to learn from
+    remove: [given.bgc_argo_matchups]
+    asks: [given, bgc_argo_matchups]
+
 alternatives:
   - Turn the backscattering into particulate organic carbon with an empirical factor, the proxy the paper relies on, once a factor and its error are given.
   - Compare other learned regressors on the same matchups, as the 2020 paper set out to.

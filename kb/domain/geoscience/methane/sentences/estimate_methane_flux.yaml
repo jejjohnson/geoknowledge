@@ -54,6 +54,19 @@ parses:
       its own clause, with its own assumption about air temperature and pressure.
 
 # Other ways to read the same sentence, not yet written as parses.
+# Readings near this one that drop or change a field; each must raise its
+# question (from the intake case varon_plume_flux).
+near_misses:
+  - why: the parse the design doc first wrote, with no unit conversion
+    change:
+      parses:
+        - id: guess
+          clauses: [retrieve_column, mask_plume, quantify_flux]
+    asks: [join, mask_plume]
+  - why: no wind given, so no flux
+    remove: [given.wind_estimate]
+    asks: [given, wind_estimate]
+
 alternatives:
   - Fit the source rate of a plume model directly to the column field (one Inversion clause in place of mask and integrate).
   - Mask on the ppm m field first and convert only the plume pixels.

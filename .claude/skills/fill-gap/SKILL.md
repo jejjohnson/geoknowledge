@@ -59,7 +59,7 @@ Search the libraries at the commits geostack pins (`git -C ../geostack ls-tree H
 ## 7. Test it and close the case
 
 - A sentence test (`tests/test_<batch>.py`, like `tests/test_intake_gaps.py`): each sentence joins and selects its plan, and one test per rival verdict that matters.
-- The intake case: `reading:` the new sentence, `expect: passes`, the `lookup:` hits, and near misses with their questions.
+- The intake case: `reading:` the new sentence, `expect: passes` and the `lookup:` hits; the near misses, with their questions, go under `near_misses:` on the new sentence.
 - Tests that list every candidate of a verb (`grep -rn "wrong_answer" tests`) gain the new rival with a comment.
 
 **Done when** `pixi run check` passes.
