@@ -1,6 +1,6 @@
 ---
 title: "Mathematical modelling"
-subtitle: "GeoStack · lens 3 of 5 · 1 December 2026"
+subtitle: "GeoStack · lens 3 of 6 · 1 December 2026"
 short_title: "3 · Mathematical modelling"
 description: "The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system."
 label: "lens-mathematical-modelling"
@@ -12,6 +12,11 @@ date: "2026-12-01"
 The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises and how to tell which rung a misfit points at.
 
 +++
+
+:::{admonition} Taught in the courses
+:class: seealso
+The [mathematical modelling course](#course-modelling) teaches this lens on the Permian plume: the modelling cycle in [chapters 1](#course-modelling-ch1) and [7–9](#course-modelling-ch7), the hypothesis ladder in [chapter 9](#course-modelling-ch9), identifiability and sensitivity in [chapter 10](#course-modelling-ch10), twins, the oracle and validation designs in [chapters 11–13](#course-modelling-ch11), the six-step cycle in [chapters 14–17](#course-modelling-ch14) and three worked cycles in [chapters 18–20](#course-modelling-ch18). The physics courses' four-layer loop meets the ladder [below](#lens-mathematical-modelling-loop), and the free-energy reading is [scientific ML chapter 22](#course-scientific-ml-ch22).
+:::
 
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
@@ -306,6 +311,24 @@ Gupta names scale, dimension and spatial structure, lumped against distributed. 
 | **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity, a distribution $p(K)$ over sub-grid values; stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
 
 Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
+
+(lens-mathematical-modelling-loop)=
+### The four-layer loop on the same ladder
+
+The physics courses teach every law through a [four-layer loop](#fig-course-physics-loop): the exact law, the limit that reduces it, the margin, the build, and back to whichever limit broke. Read against the ladder, the loop is the same structure seen from the engineering side. Its layer 2 is not one rung but three: a dimensionless switch picks which equations hold (Ro ≪ 1 gives QG, optical depth decides whether scattering stays), which structure the model takes (Bi ≪ 1 lumps a body into one temperature, a steady wind gives one plume instead of a train of puffs), and which closures stand in for what was dropped. The return arrow is the outer loop.
+
+:::{table} The four-layer loop of the physics courses, read as rungs of the hypothesis ladder.
+:label: tbl-lens-mathematical-modelling-loop
+| Loop layer | Rung it fixes | What it decides | Taught in |
+| --- | --- | --- | --- |
+| 1 · Law | conservation laws $H_\text{CL}$ | the exact balance law: mass, momentum, energy, radiance | [physics, Part I](#course-physics-part-1) |
+| 2 · Limit | conservation laws $H_\text{CL}$, architecture $H_\text{SA}$, process forms $H_\text{PP}$ | the reduced equations a switch allows; the structure (lumped or distributed, steady or transient, how many layers); the closures | every L2 chapter of [physics](#course-physics) |
+| 3 · Margin | uncertainty $H_\text{UN}$ | the error budget, which is the likelihood the inner loop uses | [physical systems engineering, chapter 23](#course-physical-engineering-ch23) |
+| 4 · Build | solution and parameters, $\gvect{\theta}$ and $\vect{x}$ | the solve, then the fit: size it, estimate it, verify it | every build step of [physical systems engineering](#course-physical-engineering) |
+| Back to where layer 2 broke | the outer loop | a misfit the margin cannot explain revises the lowest rung that can | [physical systems engineering, chapter 27](#course-physical-engineering-ch27); [diagnose, then revise](#lens-mathematical-modelling-diagnose) |
+:::
+
+Two things follow. A reduced model is a choice on the ladder, not a different project: moving from QG to shallow water, or from absorption only to scattering, is one outer-loop step on the conservation-law rung, and the rows of [the table above](#lens-mathematical-modelling-each-rung-in-three-of-the-applications) already list where each application makes it. And "check where layer 2 broke" is this lens's diagnose step under another name: both send a systematic misfit up the ladder one rung at a time, never straight to the biggest model.
 
 (lens-mathematical-modelling-revise)=
 ## Try to improve the hypothesis: four steps

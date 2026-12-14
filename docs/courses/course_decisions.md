@@ -29,7 +29,7 @@ People are not electrons. A forward model does not change because you measured i
 ## How the course works
 
 Builds on the evidence course
-: [Evidence and attribution](#course-evidence) says whether a claim is true and how sure we are; this course takes that claim, with its interval, as input. Together they make up the judgement layer of the set. On the trivium, the evidence course is logic and this one rhetoric.
+: [Evidence and attribution](#course-evidence) says whether a claim is true and how sure we are; this course takes that claim, with its interval, as input. Together they make up the judgement layer of the set, and the [judgement lens](#lens-judgement) reads both against the stack. On the trivium, the evidence course is logic and this one rhetoric.
 
 Two routes
 : The **Permian route** designs a methane notification policy, end to end. The **heatwave route** follows the 2022 Mediterranean marine heatwave and Spain's heat extremes through valuation, risk and insurance ([Part III](#course-decisions-part-3)). Each card names its route: `permian`, `heatwave` or `both`.

@@ -1,6 +1,6 @@
 ---
 title: "Numerical methods"
-subtitle: "GeoStack · lens 2 of 5 · 1 December 2026"
+subtitle: "GeoStack · lens 2 of 6 · 1 December 2026"
 short_title: "2 · Numerical methods"
 description: "A curriculum in three parts and thirty chapters, read as primitives, then the forward model, then the forward model run backwards."
 label: "lens-numerical-methods"
@@ -12,6 +12,11 @@ date: "2026-12-01"
 A curriculum in three parts and thirty chapters, read as primitives, then the forward model, then the forward model run backwards. Its starting point is Xin-She Yang's *Mathematical Modelling for Earth Sciences*, resplit for this stack: inverse problems become a part of their own, random fields join the foundations, and discretisation splits into the equation, geometry, space, other coordinates, time, stepping, and solve-and-verify. The applications have [their own page](#app-application-stack).
 
 +++
+
+:::{admonition} Taught in the courses
+:class: seealso
+Each chapter of this lens is the chapter of the same number in the [numerical methods course](#course-numerical-methods), which adds a card, a sketch and a build on a QG model of the Gulf Stream: Part I is [chapters 1–7](#course-numerical-methods-ch1), the forward model [chapters 8–24](#course-numerical-methods-ch8) and inverse problems [chapters 25–30](#course-numerical-methods-ch25). The chapters marked P have their probabilistic counterpart in [scientific ML chapter 13](#course-scientific-ml-ch13), and what each solver costs is [algorithms chapters 19–22](#course-algorithms-ch19).
+:::
 
 <div class="gs-legend" aria-label="Shelves">
 <div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
