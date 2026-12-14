@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from geokb._src.entries import Entry, KnowledgeBase, by_part, noun_attribute
+from geokb._src.errors import EntryError
 from geokb._src.validate import notation_of
 
 
@@ -21,9 +22,10 @@ def core_kind(knowledge_base: KnowledgeBase, noun: str) -> str | None:
 
     Examples:
         >>> kb = {
-        ...     "grid_field": {"id": "grid_field", "layer": "core"},
-        ...     "sla": {"id": "sla", "layer": "general", "kind": "grid_field"},
-        ...     "estimate": {"id": "estimate", "layer": "general",
+        ...     "grid_field": {"id": "grid_field", "part": "noun", "layer": "core"},
+        ...     "sla": {"id": "sla", "part": "noun", "layer": "general",
+        ...             "kind": "grid_field"},
+        ...     "estimate": {"id": "estimate", "part": "noun", "layer": "general",
         ...                  "parts": {"mean": "sla"}, "main": "mean"},
         ... }
         >>> core_kind(kb, "estimate"), core_kind(kb, "grid_field")
@@ -33,7 +35,10 @@ def core_kind(knowledge_base: KnowledgeBase, noun: str) -> str | None:
     """
     if knowledge_base.get(noun, {}).get("layer") == "core":
         return noun
-    return noun_attribute(knowledge_base, noun, "kind")
+    try:
+        return noun_attribute(knowledge_base, noun, "kind")
+    except EntryError:
+        return None
 
 
 def _variants(knowledge_base: KnowledgeBase, strategy: str) -> list[str]:
@@ -146,8 +151,9 @@ def row(knowledge_base: KnowledgeBase, strategy: str) -> dict[str, Any]:
 
     Examples:
         >>> kb = {
-        ...     "set": {"id": "set", "layer": "core"},
-        ...     "rows": {"id": "rows", "layer": "general", "kind": "set"},
+        ...     "set": {"id": "set", "part": "noun", "layer": "core"},
+        ...     "rows": {"id": "rows", "part": "noun", "layer": "general",
+        ...              "kind": "set"},
         ...     "numpy": {"id": "numpy", "part": "notation",
         ...               "glossary": {"set": "a DataFrame"}},
         ...     "s": {"id": "s", "part": "strategy", "notations": {"numpy": "df.x"}},
