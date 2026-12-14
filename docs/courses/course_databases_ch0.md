@@ -125,8 +125,8 @@ Keeping both values with the time each was known is [chapter 18](#course-databas
 Then the shared afternoon.
 We ran two processes that each appended 200 rows to the same CSV the way a script usually does it: read the file, add a row, write it back.
 In this run one writer read the file while the other was rewriting it, found it empty and crashed at its first row, and the file ended with 200 rows of the 400 meant for it; in other runs both survive and rows are silently lost instead.
-The same two processes inserting into one DuckDB file kept all 400 rows, because the engine holds a lock on the file and each insert is a transaction, so the writers took turns.
-[Chapter 17](#course-databases-ch17-built) is about what a server adds when writers must not even take turns.
+Inserting into one DuckDB file instead, the two processes never corrupted it, but they did not take turns either: DuckDB lets one process at a time hold the file for writing, and a second process's connection is refused with an error rather than queued. In a rerun with DuckDB 1.5, each process opening the file for every insert had most of its inserts refused, so the writers need a retry or a schedule that runs them one after the other ([chapter 17](#course-databases-ch17-built) does the latter). What the file does give is that a refused insert is an error the writer sees, never a half-written file.
+[Chapter 17](#course-databases-ch17-built) is about what a server adds, which is writers that do not have to take turns at all.
 
 (course-databases-ch0-built-ladder)=
 ## The toolbox ladder

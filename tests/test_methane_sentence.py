@@ -61,6 +61,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "nondimensionalise": "wrong_answer",
         "time_scale_conversion": "wrong_answer",
         "threshold_mask": "admitted",
+        # every cell on its own: no binding from the plume clause, which wants a region
+        "cellwise_threshold": "unbound",
         "learned_segmentation": "undetermined",
         # a general word added for the heatwave sentence is offered here too
         "exceeds_reference": "unbound",

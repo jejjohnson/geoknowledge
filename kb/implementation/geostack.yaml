@@ -1028,6 +1028,20 @@
   differs: >-
     More than the entry: each event's rate enters through importance-weighted evidence from its own posterior, the intensity comes from a registry (diurnal, seasonal, renewal), and several instruments' detection probabilities combine as a union with their coverage. The Poisson process is pyrox-xtreme's.
 
+- id: geotoolz.cellwise_threshold
+  layer: implementation
+  part: implementation
+  strategy: cellwise_threshold
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  notation: numpy
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/segment/_src/array.py, name: threshold_mask, line: 153}
+  differs: >-
+    The threshold may also be Otsu's or a percentile of the field, resolved from the data; a number is used as given.
+
 - id: geotoolz.f_plane_geostrophy
   layer: implementation
   part: implementation

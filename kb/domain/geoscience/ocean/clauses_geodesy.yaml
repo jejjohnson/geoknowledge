@@ -145,7 +145,7 @@
   preserves: []
   question: {kind: assignment, requirement: latest_at_or_before}
   bindings:
-    binary_search:
+    predecessor_search:
       inputs: {sorted_values: gauge_hourly_times, queries: pass_times}
       outputs: {position: gauge_hour_of_pass}
       units: {value: "s"}

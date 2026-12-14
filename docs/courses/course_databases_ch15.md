@@ -143,7 +143,7 @@ pg.execute("SELECT id FROM hotspot ORDER BY p <-> point(-5.98, 37.39) LIMIT 3")
 
 The box query took 53 ms without the index and 2.2 ms with it; the three nearest hotspots took 173 ms without (a full scan and a sort) and 0.04 ms with it, reading 8 pages, because GiST walks its tree in order of distance and stops after three.
 The index was 133 MB on a 104 MB table, larger than the data, which is typical of R-trees on points.
-(Distances between `point`s are in the units of the coordinates, degrees here, which is fine for ranking a few nearby hotspots and wrong for anything measured, as [chapter 12](#course-databases-ch12-built) showed; PostGIS geography avoids it.)
+(Distances between `point`s are in the units of the coordinates, degrees here, so the three are the nearest in degree space, not on the ground: at Sevilla's latitude a degree of longitude is about 0.79 of a degree of latitude, so a hotspot 0.011° east (about 970 m) is nearer than one 0.010° north (about 1,110 m), and this query ranks them the other way round, the defect of [chapter 12](#course-databases-ch12-built). For a true nearest neighbour, index points in a projected metric system, such as UTM zone 30N, or use PostGIS geography.)
 
 (course-databases-ch15-built-cost)=
 ## What every index costs

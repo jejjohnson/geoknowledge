@@ -227,7 +227,7 @@ The team wants the feed and the corrections to keep writing to the DuckDB file t
 
 ::::{solution} ex-course-databases-ch17-built-duckdb
 :class: dropdown
-Run the two loads as two steps of one scheduled job, so one process writes the file at a time, with the guarded upsert so their order does not matter. If the loads must stay independent, each writes its own staging file (or Parquet files in object storage) and a third step merges them into the analysts' file; analysts reading the file while the merge runs should open it read-only, or read a copy the merge publishes when it finishes. And once more than a couple of writers are involved, the records belong in PostgreSQL, with DuckDB reading from it or from exports.
+Run the two loads as two steps of one scheduled job, so one process writes the file at a time, with the guarded upsert so their order does not matter. If the loads must stay independent, each writes its own staging file (or Parquet files in object storage) and a third step merges them into the analysts' file; analysts read a copy the merge publishes when it finishes, since DuckDB lets several processes open a file read-only only while no process holds it for writing, so opening the merge's own file read-only still fails while the merge runs. And once more than a couple of writers are involved, the records belong in PostgreSQL, with DuckDB reading from it or from exports.
 ::::
 
 (course-databases-ch17-built-second-case)=

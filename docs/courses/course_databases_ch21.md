@@ -200,7 +200,7 @@ The cube receives one month per update and is read mostly as "one month over a r
 
 ::::{solution} ex-course-databases-ch21-built-align
 :class: dropdown
-One chunk per calendar month in time needs variable-length chunks, which Zarr v3 does not have yet, so use one day (or seven days) in time with larger spatial chunks, e.g. (1, 78, 127) or (7, 39, 64). A July correction then rewrites only July's chunks, never June's or August's, and two writers correcting different months never share a chunk, so they rebase cleanly. The reads of a month over a region fetch more, smaller chunks, so check the request count against the window as in [chapter 20](#course-databases-ch20-built-range). This was not run.
+One chunk per calendar month in time needs variable-length chunks, which Zarr v3 does not have yet, so use one day in time with larger spatial chunks, e.g. (1, 78, 127). A July correction then rewrites only July's chunks, never June's or August's, and two writers correcting different months never share a chunk, so they rebase cleanly. Seven-day chunks do not give that: counted from 1 January, they run 25 June to 1 July and 30 July to 5 August, so a July correction still rewrites chunks that June and August share. The reads of a month over a region fetch more, smaller chunks, so check the request count against the window as in [chapter 20](#course-databases-ch20-built-range). This was not run.
 ::::
 
 ::::{exercise} Pinning a training set

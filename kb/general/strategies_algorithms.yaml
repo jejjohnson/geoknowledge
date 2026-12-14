@@ -111,10 +111,6 @@
       position: {dims: ["{query}"], units: "1"}
   satisfies:
     - {question: assignment, requirement: insertion_position}
-    # The position of a query in a sorted record is its latest value at or before.
-    - question: assignment
-      requirement: latest_at_or_before
-      preconditions: {sorted_input: true}
   costs:
     time:
       expr: "5.32*(m*log2(n))"
@@ -140,6 +136,53 @@
     tex:
       - "i(q) = \\min \\{ i : a_i \\ge q \\}"
     numpy: "np.searchsorted(sorted_values, queries, side='left')"
+
+- id: predecessor_search
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: matching
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
+  scales: [in_memory]
+  summary: >-
+    Find, for each query, the last value of a sorted list at or before it, by a binary
+    search that lands after any run of equal values and steps back one.
+  hides: >-
+    That the list is sorted and stays sorted. That a query before the first value has no
+    predecessor, and gets the position −1, which indexes the last value in NumPy unless
+    the caller masks it.
+  math: "i(q) = max{ i : a_i ≤ q },  or −1 when a₀ > q"
+  contract:
+    inputs:
+      sorted_values: {dims: ["{element}"], units: "{value}"}
+      queries: {dims: ["{query}"], units: "{value}"}
+    outputs:
+      position: {dims: ["{query}"], units: "1"}
+  satisfies:
+    # The position of a query in a sorted record is its latest value at or before.
+    - question: assignment
+      requirement: latest_at_or_before
+      preconditions: {sorted_input: true}
+  costs:
+    time:
+      expr: "5.32*(m*log2(n))"
+      basis: derived
+      derivation: "the measured cost of binary_search, whose search it is with the other side, and one subtraction a query, which the constant absorbs"
+    memory:
+      expr: "n + m"
+      basis: derived
+      derivation: "the sorted values and the queries"
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it only compares keys, and returns the exact position of each query's predecessor"
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "i(q) = \\max \\{ i : a_i \\le q \\}"
+    numpy: "position = np.searchsorted(sorted_values, queries, side='right') - 1"
 
 - id: kd_tree_search
   layer: general

@@ -11,8 +11,10 @@
   output: flooded_cell_mask
   preserves: [frame, grid]
   question: {kind: assignment, requirement: one_label_per_cell}
+  # Each cell on its own, as the clause asks: the plume mask (threshold_mask) keeps only
+  # the largest region and grows it, which drops the smaller flooded regions.
   bindings:
-    threshold_mask: &flood_mask_binding
+    cellwise_threshold: &flood_mask_binding
       inputs: {field: backscatter_drop_db}
       outputs: {mask: flooded_cell_mask}
       units: {amount: "dB"}

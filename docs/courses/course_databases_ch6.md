@@ -24,7 +24,7 @@ Along the way we catalogue runs, give every forecast value its valid time, pair 
 - A forecast value has a run (initialisation) time, a member and a lead time, and its **valid time** is run time plus lead; on any day of the summer, 10 different runs forecast it.
 - Joining forecasts to observations on the run date instead of the valid date gave a one-day error of 1.89 °C instead of 1.10 °C, and a curve that still rose with lead, so nothing looked wrong.
 - Verified lead by lead, the member error grew from 1.10 °C at one day to 5.15 °C at ten, and the ensemble mean's from 0.92 to 4.25 °C.
-- The ensemble's spread (1.66 °C at five days) was well below the ensemble mean's error (2.33 °C), so it is under-dispersive; averaging members before verifying hides that and makes the forecast look 1.22 times better than any member.
+- The ensemble's spread (1.66 °C at five days) was well below the ensemble mean's error (2.33 °C), so it is under-dispersive; averaging members before storing keeps the mean's real gain (1.22 times smaller error than a member) and hides the under-dispersion.
 - Widening the matchup window from the same day to ±1 and ±2 days tripled and quintupled the pairs at three days' lead and raised the error from 1.98 to 2.36 and 2.45 °C, which is why the window is fixed before the scores are seen.
 :::
 
@@ -141,8 +141,8 @@ Averaging the members cancels the parts they disagree on.
 Its spread was 1.66 °C, well below 2.33, so the ensemble was **under-dispersive**: the real outcome fell outside the members more often than their spread suggests, which is common and is what calibration corrects.
 
 Averaging the members before storing or verifying throws the second message away.
-The averaged forecast has no spread to check.
-Verifying it as if it were a single model run makes it look 1.22 times better than any member, which it is not, since nobody can issue a forecast that is the average of a future they did not know.
+The mean itself is a fair forecast: all the members exist when the forecast is issued, so their average can be issued too, and its smaller error (1.22 times smaller than a member's) is a real improvement as a point forecast.
+What is lost is the spread, so the averaged forecast can no longer say how sure it is, and nothing shows that the ensemble was too confident.
 So the matchup table keeps every member, and the ensemble mean and spread are aggregates computed from it, never stored instead of it.
 
 (course-databases-ch6-built-window)=

@@ -24,7 +24,7 @@ PLANS = {
     "drifters_from_their_eddy_centres": ("geodesic_distance",),
     "model_heights_at_the_tracks": ("sparse_matvec",),
     "contours_of_the_gulf_stream": ("marching_squares_contours",),
-    "gauge_hours_for_altimeter_passes": ("binary_search",),
+    "gauge_hours_for_altimeter_passes": ("predecessor_search",),
     "follow_a_buoy_as_days_arrive": ("exponential_smoothing",),
     "percentile_of_european_daily_maxima": ("quickselect",),
     "climate_regions_of_stations": ("k_means",),
@@ -96,7 +96,7 @@ def test_integer_keys_sort_digit_by_digit(knowledge_base):
 def test_a_few_queries_in_a_sorted_record_are_searched(knowledge_base):
     sentence = copy.deepcopy(knowledge_base["gauge_hours_for_altimeter_passes"])
     # 20 m for 50 passes against 20 (m + n) for the join over 262 800 hours
-    assert _best(knowledge_base, sentence) == ("binary_search",)
+    assert _best(knowledge_base, sentence) == ("predecessor_search",)
     sentence["declares"]["sorted_input"] = False
     assert _best(knowledge_base, sentence) == ("as_of_join",)
 

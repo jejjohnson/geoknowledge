@@ -228,7 +228,7 @@ with postgres.cursor() as cur:
 
 The function `audit.as_of` is equation {eq}`eq-course-databases-ch18-built-as-of` written in SQL: filter to the changes at or before $t$, sort newest first and take one.
 The trigger that fills the table (`audit.capture()`, an `AFTER INSERT OR UPDATE OR DELETE` trigger that inserts one row per change) is left out of the block for length.
-The `actor` column reads a setting the app puts at the start of each transaction (`SET app.actor = 'curator:ana'`), and falls back to the database user for scripts and pipelines, so a change made from `psql` is still attributed to someone.
+The `actor` column reads a setting the app puts at the start of each transaction (`SET LOCAL app.actor = 'curator:ana'`, or `set_config('app.actor', :a, true)`), and falls back to the database user for scripts and pipelines, so a change made from `psql` is still attributed to someone. The setting must be local to the transaction: a plain `SET` outlives the commit, and the next transaction on a reused connection would be recorded as Ana's.
 
 In the build, Madrid Retiro is loaded as `Madrid Retiro` and a curator later renames it to `Madrid, Retiro`.
 Reading the row as of a moment between the two returns the old name, and the trail shows an insert by `postgres` followed by an update by `curator:ana`.
@@ -252,19 +252,24 @@ with postgres.cursor() as cur:
     )""")
 
     # N₃₅(t) = |{d ∈ July 1997 : T_max(d) ≥ 35 °C, as recorded at t}|   [days]
+    # t = the release's own as_of when none is given
     cur.execute(
         """
     SELECT count(*) FILTER (WHERE h.tmax >= (r.params->>'threshold_c')::float)
     FROM archive.release r
-    JOIN archive.tmax_history h ON h.recorded @> %s::timestamptz
-    WHERE r.release_id = 'heat-report-2025'""",
+    JOIN archive.tmax_history h
+      ON h.recorded @> coalesce(%s::timestamptz, r.as_of)
+    WHERE r.release_id = 'heat-report-2025'
+      AND h.station_key = 1
+      AND h.date BETWEEN DATE '1997-07-01' AND DATE '1997-07-31'""",
         [t],
     )
 ```
 
 where $N_{35}(t)$ counts the July 1997 days at or above the release's threshold, as the archive recorded them at time $t$.
-Run with the release's own `as_of`, it gives 10 days, which is the 2025 report exactly.
-Run with today's date, it gives 5.
+The station and the month are in the query, because the history table holds the whole archive, and the moment defaults to the release's own `as_of`, so the report is rebuilt from what its row stored.
+Run that way, it gives 10 days, which is the 2025 report exactly.
+Run with today's date as $t$, it gives 5.
 The correction moved the count this much because the readings sit close to the threshold, which is very typical of heatwave statistics and is also why a report that cannot say which moment it read is very hard to defend.
 
 So the answer to the health service is a sentence rather than an argument: the 2025 report read the archive before the homogenisation of March 2026, and here is the same query at both moments.
