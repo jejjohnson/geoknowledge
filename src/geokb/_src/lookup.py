@@ -176,9 +176,11 @@ def words(text: str) -> list[str]:
 def _stem(word: str) -> str:
     """Cut a word to the stem its forms share: warms, warming and warmed to warm.
 
-    One suffix is dropped (``ing``, ``ed``, ``es``, a plural ``s`` but not of ``ss``,
-    ``us`` or ``is``), a doubled final consonant is undone (mapping to map), and a
-    final ``e`` is dropped, so share and sharing meet. A stem keeps three letters.
+    A plural ``s`` is dropped (but not of ``ss``, ``us`` or ``is``), then one
+    suffix (``ing``, ``ed``, ``es``), a doubled final consonant is undone (mapping to
+    map), a final ``e`` is dropped, so share and sharing meet, and a final ``y``
+    after a consonant becomes ``i``, so eddy and eddies meet. A stem keeps three
+    letters.
 
     Examples:
         >>> forms = ("warming", "warms", "mapping", "share", "sharing")
@@ -186,10 +188,18 @@ def _stem(word: str) -> str:
         ['warm', 'warm', 'map', 'shar', 'shar']
         >>> [_stem(word) for word in ("gas", "class", "flux", "mf")]
         ['gas', 'class', 'flux', 'mf']
+        >>> [_stem(word) for word in ("speed", "speeds", "mapping", "mappings")]
+        ['spe', 'spe', 'map', 'map']
+        >>> [_stem(word) for word in ("eddy", "eddies", "day")]
+        ['eddi', 'eddi', 'day']
     """
-    for suffix in ("ing", "ed", "es", "s"):
-        plural_only = suffix == "s" and word.endswith(("ss", "us", "is"))
-        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not plural_only:
+    # a plural s first, so a plural and its singular meet: speeds and speed,
+    # mappings and mapping
+    plural = word.endswith("s") and not word.endswith(("ss", "us", "is"))
+    if plural and len(word) - 1 >= 3:
+        word = word[:-1]
+    for suffix in ("ing", "ed", "es"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
             word = word[: -len(suffix)]
             break
     doubled = len(word) > 3 and word[-1] == word[-2] and word[-1] not in "aeiouls"
@@ -197,6 +207,9 @@ def _stem(word: str) -> str:
         word = word[:-1]
     if len(word) > 3 and word.endswith("e"):
         word = word[:-1]
+    # eddy and eddie (from eddies) meet at eddi
+    if len(word) > 3 and word.endswith("y") and word[-2] not in "aeiou":
+        word = word[:-1] + "i"
     return word
 
 

@@ -197,7 +197,7 @@
     tex:
       - '\op{score}(k) = 1 - \frac{P_e(k)}{P_y(k)}'
       - '\lambda_\text{eff} = 1 / k_{1/2}'
-    numpy: "score = 1 - np.abs(np.fft.rfft(estimate - reference)).mean(0) ** 2 / np.abs(np.fft.rfft(reference)).mean(0) ** 2"
+    numpy: "score = 1 - (np.abs(np.fft.rfft(estimate - reference)) ** 2).mean(0) / (np.abs(np.fft.rfft(reference)) ** 2).mean(0)"
   sources:
     - "Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109"
     - "Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, arXiv:2309.15599"

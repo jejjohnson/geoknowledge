@@ -111,7 +111,7 @@ The shared spine is drawn in the [physics course](#course-physics-spine). Chemis
 :label: tbl-course-chemistry-biology-spine
 | Tool | In chemistry | In biology | Maths for Earth Scientists | Maths box |
 | --- | --- | --- | --- | --- |
-| nullspaces, $\mat{S}\vect{v} = 0$ | the conserved quantities of a reaction network | steady-state metabolism (flux balance) | [11](#course-maths-m11) | linear programming, in [chapter 10](#course-chemistry-biology-ch10) |
+| nullspaces, $\vect{w}^\top\mat{S} = 0$ and $\mat{S}\vect{v} = 0$ | the conserved quantities of a reaction network, from the left nullspace ($\vect{w}^\top\mat{S} = 0$) | steady-state metabolism (flux balance), from the right nullspace ($\mat{S}\vect{v} = 0$) | [11](#course-maths-m11) | linear programming, in [chapter 10](#course-chemistry-biology-ch10) |
 | dynamical systems and bifurcations | autocatalysis, oscillating reactions, runaway | blooms, crashes, tipping points | [13](#course-maths-m13) | bifurcations, in [chapter 20](#course-chemistry-biology-ch20) |
 | stochastic processes | rare barrier crossings | small populations and extinction | [15](#course-maths-m15) | the master equation and Gillespie, in [chapter 23](#course-chemistry-biology-ch23) |
 | graphs and networks | reaction mechanisms | food webs and metabolic networks | [12](#course-maths-m12) | — |

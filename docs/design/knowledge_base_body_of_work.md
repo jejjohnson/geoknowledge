@@ -39,9 +39,9 @@ The full PDF could not be read here, so the chapter list beyond those fragments 
 
 | Year | Work | Where | Role | Access | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2020, 2025 | Information theory measures via multidimensional Gaussianization | [arXiv 2010.03807](https://arxiv.org/abs/2010.03807); IEEE TPAMI 47 (2025) | C | abstract | parsed |
-| 2021 | Gaussianizing the Earth: multidimensional information measures for Earth data analysis | [arXiv 2010.06476](https://arxiv.org/abs/2010.06476); IEEE Geoscience and Remote Sensing Magazine | L | abstract | new |
-| 2020 | Information theory in density destructors | [arXiv 2012.01012](https://arxiv.org/abs/2012.01012) | L | abstract | new |
+| 2020, 2025 | Information theory measures via multidimensional Gaussianization | [@laparra2020information]; IEEE TPAMI 47 (2025) | C | abstract | parsed |
+| 2021 | Gaussianizing the Earth: multidimensional information measures for Earth data analysis | [@johnson2020gaussianizing]; IEEE Geoscience and Remote Sensing Magazine | L | abstract | new |
+| 2020 | Information theory in density destructors | [@johnson2020destructors] | L | abstract | new |
 | 2022 | Orthonormal convolutions for the rotation-based iterative Gaussianization | arXiv 2206.03860 | C | abstract | new |
 | 2021 | Spatio-temporal Gaussianization flows for extreme event detection | EGU21-15729 | C | abstract | new |
 
@@ -49,9 +49,9 @@ The full PDF could not be read here, so the chapter list beyond those fragments 
 
 | Year | Work | Where | Role | Access | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2020 | Accounting for input noise in Gaussian process parameter retrieval | IEEE GRSL 17(3) 391–395; [arXiv 2005.09907](https://arxiv.org/abs/2005.09907) | L | part | new |
-| 2020 | Disentangling derivatives, uncertainty and error in Gaussian process models | [arXiv 2012.04947](https://arxiv.org/abs/2012.04947) | L | abstract | new, overlaps the letter |
-| 2020 | Kernel methods and their derivatives: concept and perspectives for the Earth system sciences | PLOS ONE 15(10) e0235885; [arXiv 2007.14706](https://arxiv.org/abs/2007.14706) | L | abstract | new, mostly G2 and G8 |
+| 2020 | Accounting for input noise in Gaussian process parameter retrieval | IEEE GRSL 17(3) 391–395; [@johnson2020inputnoise] | L | part | new |
+| 2020 | Disentangling derivatives, uncertainty and error in Gaussian process models | [@johnson2020disentangling] | L | abstract | new, overlaps the letter |
+| 2020 | Kernel methods and their derivatives: concept and perspectives for the Earth system sciences | PLOS ONE 15(10) e0235885; [@johnson2020kernelderivatives] | L | abstract | new, mostly G2 and G8 |
 | 2021 | Learning relevant features of optical water types | IEEE GRSL | C | abstract | new |
 | 2022 | The kernelized Taylor diagram | arXiv 2205.08864 | C | abstract | new, N1 |
 
@@ -59,23 +59,23 @@ The full PDF could not be read here, so the chapter list beyond those fragments 
 
 | Year | Work | Where | Role | Access | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2022 | Neural fields for fast and scalable interpolation of geophysical ocean variables | NeurIPS ML4PS workshop; [arXiv 2211.10444](https://arxiv.org/abs/2211.10444) | L | full | new |
-| 2023 | OceanBench: the sea surface height edition | NeurIPS Datasets and Benchmarks; [arXiv 2309.15599](https://arxiv.org/abs/2309.15599) | L | part | new, half N4 |
-| 2024 | SPDE priors for uncertainty quantification of end-to-end neural data assimilation | [arXiv 2402.01855](https://arxiv.org/abs/2402.01855) v1 | C (v1 only) | abstract | new |
-| 2025 | OceanBench: a benchmark for data-driven global ocean forecasting systems | NeurIPS Datasets and Benchmarks, [doi 10.52202/085713-0303](https://doi.org/10.52202/085713-0303) | C | abstract | new, G6 |
-| 2026 | Best practices in deep learning for oceanography | [EGUsphere 2026-7469](https://doi.org/10.5194/egusphere-2026-7469) | C | full | parsed |
+| 2022 | Neural fields for fast and scalable interpolation of geophysical ocean variables | NeurIPS ML4PS workshop; [@johnson2022neuralfields] | L | full | new |
+| 2023 | OceanBench: the sea surface height edition | NeurIPS Datasets and Benchmarks; [@johnson2023oceanbench] | L | part | new, half N4 |
+| 2024 | SPDE priors for uncertainty quantification of end-to-end neural data assimilation | [@beauchamp2024spde] v1 | C (v1 only) | abstract | new |
+| 2025 | OceanBench: a benchmark for data-driven global ocean forecasting systems | NeurIPS Datasets and Benchmarks, [@elaouni2025oceanbench] | C | abstract | new, G6 |
+| 2026 | Best practices in deep learning for oceanography | [@alveraazcarate2026bestpractices] | C | full | parsed |
 
 ### Biogeochemistry, extremes, methane and others
 
 | Year | Work | Where | Role | Access | Status |
 | --- | --- | --- | --- | --- | --- |
 | 2020 | Estimation of oceanic particulate organic carbon with machine learning | ISPRS Annals V-2-2020 | C | full | parsed |
-| 2024, 2025 | AI-driven weather forecasts enable anticipated attribution of extreme events | [arXiv 2408.16433](https://arxiv.org/abs/2408.16433); Earth's Future 13(8) | C | abstract | new, N3 |
-| 2025 | A multimethod attribution analysis of Spain's 2024 extreme precipitation event | [BAMS, doi 10.1175/BAMS-D-25-0049.1](https://doi.org/10.1175/bams-d-25-0049.1) | C | abstract | new |
+| 2024, 2025 | AI-driven weather forecasts enable anticipated attribution of extreme events | [@jimenezesteve2024anticipated]; Earth's Future 13(8) | C | abstract | new, N3 |
+| 2025 | A multimethod attribution analysis of Spain's 2024 extreme precipitation event | [@barriopedro2025spain] | C | abstract | new |
 | 2026 | Spatial patterns of temperature and precipitation extremes across Spain | EGUsphere 2026-6347 | C | full | parsed |
-| 2025, 2026 | Operational machine learning for remote spectroscopic detection of CH4 point sources | [arXiv 2511.07719](https://arxiv.org/abs/2511.07719) | C | abstract | new, N5 |
+| 2025, 2026 | Operational machine learning for remote spectroscopic detection of CH4 point sources | [@ruzicka2025marshyperspectral] | C | abstract | new, N5 |
 | 2026 | Annual mean methane emissions from individual oil-gas point sources worldwide | EarthArXiv | C | full | parsed |
-| 2020 | RotNet: fast and scalable estimation of stellar rotation periods | [arXiv 2012.01985](https://arxiv.org/abs/2012.01985) | L | abstract | outside the applications |
+| 2020 | RotNet: fast and scalable estimation of stellar rotation periods | [@johnson2020rotnet] | L | abstract | outside the applications |
 
 Two works sometimes attributed to the author are not his: Mahecha et al. (2020) on Earth system data cubes, and the MARS-S2L methane monitoring paper.
 The software (rbig, gauss_flows, uncertain_gps, ml4ssh, oceanbench, the GeoStack libraries) is where several of these methods are implemented; it is linked from the implementation entries, not parsed as literature.
@@ -157,4 +157,4 @@ Framework changes in this order: G2, then G6 with G10, then G5 extended to sampl
 ## Sources
 
 - [The author's site and paper list](https://jejjohnson.netlify.app/papers) and [alphaXiv profile](https://www.alphaxiv.org/@j-emmanuel-johnson).
-- The DOIs and arXiv records linked in the inventory above.
+- The works cited in the inventory above, each an entry of `references.bib`.

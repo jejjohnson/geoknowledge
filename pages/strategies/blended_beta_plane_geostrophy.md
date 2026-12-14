@@ -85,7 +85,7 @@ u_f = -\frac{g}{f} \frac{\partial \eta}{\partial y}
 
 ```numpy
 slope_y, slope_x = np.gradient(eta, dy, dx)
-u_f = -g / f * slope_y
+u_f = np.divide(-g * slope_y, f, out=np.zeros_like(slope_y), where=f != 0)
 u_beta = -g / beta * np.gradient(slope_y, dy, axis=0)
 weight = np.exp(-(latitude / blend_width) ** 2)
 u = weight * u_beta + (1 - weight) * u_f

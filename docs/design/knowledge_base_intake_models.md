@@ -117,10 +117,10 @@ $$
 \mathbb{P}(K = k) = (1 - r_{\pi})^{k - 1} r_{\pi}, \text{ so } \mathbb{E}[K] = 1 / r_{\pi}.
 $$
 
-With $c_s(m) \ge 0$ the expected cost of one call of step $s$ on model $m$ (its tokens times their price), the expected cost of a request is
+With $c_s(m) \ge 0$ the expected cost of one call of step $s$ on model $m$ (its tokens times their price), and since every round writes but only the $K - 1$ rounds that fail ask, $\mathbb{E}[K - 1] = (1 - r_{\pi}) / r_{\pi}$, the expected cost of a request is
 
 $$
-\mathbb{E}[C_{\pi}] = c_{\text{read}}(\pi_{\text{read}}) + \frac{c_{\text{write}}(\pi_{\text{write}}) + c_{\text{ask}}(\pi_{\text{ask}})}{r_{\pi}} + c_{\text{review}}(\pi_{\text{review}}).
+\mathbb{E}[C_{\pi}] = c_{\text{read}}(\pi_{\text{read}}) + \frac{c_{\text{write}}(\pi_{\text{write}})}{r_{\pi}} + \frac{(1 - r_{\pi}) c_{\text{ask}}(\pi_{\text{ask}})}{r_{\pi}} + c_{\text{review}}(\pi_{\text{review}}).
 $$
 
 A cheaper proposer lowers every $c$ but may lower $r_{\pi}$, so it pays in rounds; the harness measures both.

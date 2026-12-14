@@ -70,7 +70,7 @@ Searched: The same search as for overlap tracking, plus "centroid"; nothing link
 ```
 
 ```scipy
-centroids = np.bincount(labels, weights=positions) / np.bincount(labels)
+centroids = np.stack([np.bincount(labels, weights=positions[:, axis]) for axis in range(positions.shape[1])], axis=1) / np.bincount(labels)[:, None]
 distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)
 ```
 

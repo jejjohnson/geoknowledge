@@ -88,7 +88,7 @@
   notations:
     tex:
       - '\op{MLD} = \min \{ z > z_\text{ref} : \rho(z) - \rho(z_\text{ref}) \geq \Delta \rho \}'
-    numpy: "mixed_layer_depth = np.interp(density_at_10m + 0.03, density[depth > 10], depth[depth > 10])"
+    numpy: "reference = np.interp(10.0, depth, density); levels = np.concatenate([[10.0], depth[depth > 10]]); values = np.concatenate([[reference], density[depth > 10]]); crossed = values >= reference + 0.03; k = np.argmax(crossed); mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1]) if crossed.any() else levels[-1]"
   sources:
     - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
 
@@ -133,7 +133,7 @@
   notations:
     tex:
       - '\op{MLD}_T = \min \{ z > z_\text{ref} : T(z_\text{ref}) - T(z) \geq \Delta T \}'
-    numpy: "mixed_layer_depth = depth[(depth > 10) & (temperature_at_10m - temperature >= 0.2)].min()"
+    numpy: "reference = np.interp(10.0, depth, temperature); deeper = depth[(depth > 10) & (reference - temperature >= 0.2)]; mixed_layer_depth = deeper.min() if deeper.size else depth.max()"
   sources:
     - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
 

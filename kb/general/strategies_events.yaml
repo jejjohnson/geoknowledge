@@ -223,4 +223,4 @@
     tex:
       - '\vect{c}_t(k) = \frac{1}{\vert A_t(k) \vert} \sum_{\vect{s} \in A_t(k)} \vect{s}'
       - '\ell_t(k) = \ell_{t-1}(\op{argmin}_j \Vert \vect{c}_t(k) - \vect{c}_{t-1}(j) \Vert_2)'
-    scipy: "centroids = np.bincount(labels, weights=positions) / np.bincount(labels); distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)"
+    scipy: "centroids = np.stack([np.bincount(labels, weights=positions[:, axis]) for axis in range(positions.shape[1])], axis=1) / np.bincount(labels)[:, None]; distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)"

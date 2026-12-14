@@ -700,8 +700,13 @@ def _check_lifted_sizes(
     size, since each multiplies or enters the cost."""
     problems = []
     for name, _ in flatten(parse):
-        for strategy, binding in knowledge_base[name].get("bindings", {}).items():
-            sizes = {**sentence["sizes"], **binding.get("sizes", {})}
+        # An unknown clause or strategy is reported by the reference check; this
+        # check skips it rather than stop the whole run on a KeyError.
+        clause = knowledge_base.get(name, {})
+        for strategy, binding in clause.get("bindings", {}).items():
+            if strategy not in knowledge_base:
+                continue
+            sizes = {**sentence.get("sizes", {}), **binding.get("sizes", {})}
             where = f"{sentence['id']}: {name}/{strategy}"
             for dim in binding.get("lifted_over", []):
                 if dim not in sizes:
@@ -716,7 +721,13 @@ def _check_lifted_sizes(
             for criterion, cost in sorted(declared_costs.items()):
                 if cost.get("expr", costs.DATA_DEPENDENT) == costs.DATA_DEPENDENT:
                     continue
-                for symbol in sorted(costs.symbols(cost["expr"]) - set(sizes)):
+                try:
+                    needed = costs.symbols(cost["expr"])
+                except SyntaxError:
+                    message = f"its {criterion} cost {cost['expr']!r} does not parse"
+                    problems.append(f"{where}: {message}")
+                    continue
+                for symbol in sorted(needed - set(sizes)):
                     message = f"its {criterion} cost needs {symbol}, which has no size"
                     problems.append(f"{where}: {message}")
     return problems

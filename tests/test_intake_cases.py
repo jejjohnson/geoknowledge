@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 from geokb._src import check, entries, lookup
+from tests.helpers import asked
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -44,7 +45,8 @@ def reading(knowledge_base, case: dict) -> dict:
 
 
 def blocking(outcome) -> list[list[str]]:
-    return [[q.kind, q.subject] for q in outcome.questions if q.blocking]
+    # as lists, the shape a case's YAML stores them in
+    return [list(question) for question in asked(outcome)]
 
 
 def test_there_are_cases_from_papers_and_from_sentences():

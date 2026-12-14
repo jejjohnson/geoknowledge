@@ -17,7 +17,7 @@ And a stopping rule, since a step that removes nothing measurable still costs.
 ## In maths
 
 ```text
-TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_k Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable
+TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_{k≥1} Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable after each rotation (Gaussianizing the marginals leaves TC unchanged)
 ```
 
 ## Contract
@@ -80,15 +80,15 @@ The flow Monte-Carlo total_correlation (line 71) fits a Gaussian to every margin
 ```tex
 T(\vect{x}) = \sum_{d} H(x_{d}) - H(\vect{x})
 \vect{x}^{(k+1)} = \mat{R}^{(k)} \Psi^{(k)}(\vect{x}^{(k)})
-T(\vect{x}) = \sum_{k} \sum_{d} J(x_{d}^{(k)})
+T(\vect{x}) = \sum_{k \geq 1} \sum_{d} J(x_{d}^{(k)})
 ```
 
 ```numpy
 tc = 0.0
-z = x
-for _ in range(K): tc += marginal_negentropy(z).sum()
+z = norm.ppf(rankdata(x, axis=0) / (len(x) + 1))
+for _ in range(K): z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]
+tc += marginal_negentropy(z).sum()
 z = norm.ppf(rankdata(z, axis=0) / (len(z) + 1))
-z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]
 ```
 
 ## Principles it rests on

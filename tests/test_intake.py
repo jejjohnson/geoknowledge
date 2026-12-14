@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from geokb._src import check, entries, lookup, selection
+from tests.helpers import asked
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -85,10 +86,6 @@ def flux(knowledge_base) -> dict:
     """The methane flux sentence, as an agent would write it outside kb/."""
     found = {c["id"]: c for c in check.candidates(knowledge_base)}
     return found["estimate_methane_flux"]
-
-
-def asked(outcome, blocking=True):
-    return [(q.kind, q.subject) for q in outcome.questions if q.blocking == blocking]
 
 
 def test_every_sentence_of_the_knowledge_base_passes_as_a_candidate(knowledge_base):
