@@ -1,10 +1,13 @@
 ---
-label: design-knowledge-base-planning
+title: "From a plan to a run"
+subtitle: "Knowledge base · proposal · 9 December 2026"
+short_title: "Planning"
+label: "design-knowledge-base-planning"
+description: "Rewriting a selected plan so that it reads less, holds less and makes fewer passes: pushing selections down, fusing clauses into passes, reductions as folds. Nothing on this page is built."
+date: "2026-12-09"
 ---
 
-# Knowledge base: from a selected plan to one that runs well
-
-J. Emmanuel Johnson · draft, 9 Dec 2026 · nothing on this page is built
+Nothing on this page is built.
 
 The knowledge base ends at a chain of methods, one per clause.
 This page designs the step after it: rewriting that chain into one that reads less, holds less and makes fewer passes, the way a query engine plans a query.

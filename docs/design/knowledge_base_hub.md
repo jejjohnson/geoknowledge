@@ -1,6 +1,7 @@
 ---
-title: "The GeoStack knowledge base"
-short_title: "Knowledge base"
+title: "The knowledge base"
+subtitle: "Knowledge base · overview · built · 14 December 2026"
+short_title: "Overview"
 description: "A grammar for geoscience problems: a problem in plain words is parsed into steps, a method is chosen for each by rule, and the same entries document, learn, decipher and improve. It is kept as four books: grammar, dictionary, literature and encyclopedia. This page is the way in."
 label: "knowledge-base-hub"
 date: "2026-12-09"

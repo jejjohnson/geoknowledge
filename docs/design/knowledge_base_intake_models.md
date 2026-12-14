@@ -1,12 +1,13 @@
 ---
-label: design-knowledge-base-intake-models
-status: draft
-version: 0.2
+title: "Which model for intake"
+subtitle: "Knowledge base · proposal · 13 December 2026"
+short_title: "Intake models"
+label: "design-knowledge-base-intake-models"
+description: "Which steps of intake a cheap model can do and which need a strong one, and a harness that measures it on the intake cases. Nothing on this page is built."
+date: "2026-12-13"
 ---
 
-# Knowledge base: which model for each step of intake
-
-J. Emmanuel Johnson · draft 2, 13 Dec 2026 · nothing on this page is built
+Nothing on this page is built.
 
 Intake turns a loose request into a sentence the knowledge base can select a plan for ([](#design-intake)).
 Two of its steps are code and four need an agent, and an agent can be a small, cheap model or a large one.

@@ -1,4 +1,11 @@
-# A hundred and thirty-two sentences, worked
+---
+title: "The sentences, worked"
+subtitle: "Knowledge base · literature · built"
+short_title: "Sentences"
+label: "design-knowledge-base-sentences"
+description: "Each sentence in full: its parse, its verdicts, what it reused and where its code is."
+date: "2026-12-09"
+---
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
 The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and thirty-two problems, with the entries, the selection and the code as they stand.

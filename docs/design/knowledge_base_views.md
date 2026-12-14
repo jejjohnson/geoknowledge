@@ -1,12 +1,13 @@
 ---
-label: design-knowledge-base-views
-status: draft
-version: 0.1
+title: "Browsing views"
+subtitle: "Knowledge base · proposal · 13 December 2026"
+short_title: "Views"
+label: "design-knowledge-base-views"
+description: "Seven views computed from the four books (Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus): a review of the proposal and the design to build them."
+date: "2026-12-13"
 ---
 
-# Knowledge base: browsing views over the four books
-
-J. Emmanuel Johnson · 13 Dec 2026 · a review of seven derived views proposed by Gemini, and the design to build them; nothing on this page is built
+This page reviews seven derived views proposed by Gemini, and designs how to build them; nothing on it is built yet.
 
 The four books (Grammar, Dictionary, Literature, Encyclopedia) hold what is authored.
 The views below are computed from them, never authored, so they add no second source of truth.

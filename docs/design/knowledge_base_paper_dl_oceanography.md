@@ -1,12 +1,13 @@
 ---
-label: design-knowledge-base-paper-dl-oceanography
-status: draft
-version: 0.1
+title: "Deep learning for oceanography"
+subtitle: "Knowledge base · paper read · 13 December 2026"
+short_title: "DL for oceanography"
+label: "design-knowledge-base-paper-dl-oceanography"
+description: "What the review of deep-learning best practices for oceanography becomes as entries, and ten ideas the knowledge base cannot yet say."
+date: "2026-12-13"
 ---
 
-# Knowledge base: parsing "Best practices in deep learning for oceanography"
-
-J. Emmanuel Johnson · 13 Dec 2026 · the review of @alveraazcarate2026bestpractices read against geoknowledge at a972803; what parses is entered in the pull requests that follow this page
+The review [@alveraazcarate2026bestpractices] was read against geoknowledge at `a972803`; what parses was entered in the pull requests that followed this page.
 
 
 ## Verdict
