@@ -1,10 +1,11 @@
 ---
-label: design-knowledge-base
+title: "Knowledge base design"
+subtitle: "Knowledge base · design · built · revised 14 December 2026"
+short_title: "Design"
+label: "design-knowledge-base"
+description: "The design the knowledge base runs on: a small typed vocabulary, rules for composing it, selection of a method per step, and four uses of one source."
+date: "2026-12-06"
 ---
-
-# GeoStack knowledge base: a grammar for geoscience problems
-
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 14 Dec 2026, with a hundred and forty-three sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.

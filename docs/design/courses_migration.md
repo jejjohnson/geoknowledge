@@ -1,6 +1,6 @@
 ---
 title: "Migrating the courses into the docs"
-subtitle: "Design · working page · the GeoStack courses, campaigns and their design pages, moved from artifacts into MyST the way the lenses were"
+subtitle: "Courses · design · working page · 7 December 2026"
 short_title: "Courses migration"
 description: "The plan for moving the GeoStack courses hub, the thirteen courses, the capstone bank, the three campaigns, the tech stack page and the two geoapps design docs from claude.ai artifacts into native MyST pages. Where each page goes, the page format the lenses set, how each kind of source element converts, the order of the pull requests, and a status table every pull request updates, so that any agent can pick the work up."
 date: 2026-12-07

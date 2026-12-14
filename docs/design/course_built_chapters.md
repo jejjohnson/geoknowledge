@@ -1,6 +1,6 @@
 ---
-title: "Built chapters: from a chapter card to a chapter page"
-subtitle: "Design · working page · how a course chapter grows from its card into a page you can learn from"
+title: "Built chapters"
+subtitle: "Courses · design · working page · 11 December 2026"
 short_title: "Built chapters"
 description: "The format for built course chapters: one prose-led page per chapter beside the course's syllabus, starting from a concrete problem on the course's own running example, with every idea explained in paragraphs and the build spread through them, carried by a template (docs/templates/built-chapter.md) and a skill (build-course-chapter). The pilot is three chapters of the databases course, with chapter 18 as the worked example."
 label: "design-built-chapters"

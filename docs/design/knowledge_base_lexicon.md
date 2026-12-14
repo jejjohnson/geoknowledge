@@ -1,6 +1,6 @@
 ---
-title: "The Lexicon: the knowledge base as four books"
-subtitle: "Design · the page that shows the knowledge base, written from its entries"
+title: "The Lexicon"
+subtitle: "Knowledge base · design · built · 10 December 2026"
 short_title: Lexicon
 label: design-knowledge-base-lexicon
 description: "The Lexicon is one HTML page, written from the knowledge base's entries at every docs build, that shows the dictionary, the encyclopedia, the grammar and the literature, each with a progress board."

@@ -1,12 +1,13 @@
 ---
-label: design-knowledge-base-body-of-work
-status: draft
-version: 0.1
+title: "A body of work"
+subtitle: "Knowledge base · papers read · 14 December 2026"
+short_title: "Body of work"
+label: "design-knowledge-base-body-of-work"
+description: "One author's papers and thesis read against the knowledge base: what parses, and four new gaps."
+date: "2026-12-14"
 ---
 
-# Knowledge base: parsing a body of work
-
-J. Emmanuel Johnson · 14 Dec 2026 · the author's own papers and thesis read against geoknowledge at a972803; what parses is entered in the pull requests that follow this page
+The papers and thesis were read against geoknowledge at `a972803`; what parses was entered in the pull requests that followed this page.
 
 This page goes through the papers, preprints and thesis of one author, J. Emmanuel Johnson, and says for each what the knowledge base can take in as entries and what it cannot yet say.
 It is the same exercise as [the oceanography review](#design-knowledge-base-paper-dl-oceanography), done over about twenty-eight works instead of one.
