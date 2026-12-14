@@ -7,6 +7,7 @@ import ast
 import dataclasses
 import itertools
 import re
+from typing import Any
 
 from geokb._src import costs
 from geokb._src.entries import (
@@ -244,28 +245,98 @@ def _check_fields(entry: Entry) -> list[str]:
     return problems
 
 
-def references(entry: Entry) -> list[str]:
-    """Ids of the entries one entry points at."""
-    names = [entry.get("verb"), entry.get("is"), entry.get("kind")]
-    names += list(entry.get("parts", {}).values())
-    names += entry.get("requires", [])
-    names += entry.get("steps", [])
-    names.append(entry.get("scale_of"))
-    names += [mood["question"] for mood in entry.get("satisfies", [])]
+# The roles in which an entry can use another; ``references`` is every use but the
+# last two, which name properties a sentence states or a near miss asks about.
+ROLES = (
+    "verb",
+    "kind",
+    "part",
+    "requires",
+    "step",
+    "answers",
+    "input",
+    "output",
+    "given",
+    "binding",
+    "group_by",
+    "strategy",
+    "clause",
+    "supplies",
+    "sentence",
+    "scale_of",
+    "declares",
+    "asks",
+)
+_NOT_REFERENCES = ("declares", "asks")
+
+
+def uses(entry: Entry) -> list[tuple[str, str]]:
+    """Every entry one entry uses, each with the role it plays there.
+
+    Returns:
+        Pairs of id and role, in the order of ``ROLES`` within each kind of entry:
+        ``verb`` (the verb of a clause or a strategy, or the one a verb narrows),
+        ``kind`` (``is`` or ``kind`` of a noun), ``part`` (a part of a compound
+        noun), ``requires``, ``step``, ``answers`` (the question kind of a mood or a
+        clause), ``input``, ``output`` and ``given`` of a clause, ``binding`` (a
+        strategy a clause binds), ``group_by``, ``strategy`` (of an implementation
+        link), ``clause`` (of a sentence's parse), ``supplies`` (a noun a sentence
+        gives), ``sentence`` (of a scenario), ``scale_of``, ``declares`` (a property
+        a sentence states) and ``asks`` (an entry a near miss asks about).
+
+    Examples:
+        >>> clause = {"part": "clause", "verb": "map", "input": "a", "output": "b",
+        ...           "question": {"kind": "point_value"}, "given": ["g"]}
+        >>> [role for _, role in uses(clause)]
+        ['verb', 'input', 'output', 'answers', 'given']
+        >>> sentence = {"part": "sentence", "parses": [{"clauses": ["c"]}],
+        ...             "given": {"g": {}}, "declares": {"noise": "gaussian"}}
+        >>> uses(sentence)
+        [('c', 'clause'), ('g', 'supplies'), ('noise', 'declares')]
+    """
+    # names may be None while gathering (an entry without ``is``); they are dropped
+    found: list[tuple[Any, str]] = []
+    found.append((entry.get("verb"), "verb"))
+    found += [(entry.get("is"), "kind"), (entry.get("kind"), "kind")]
+    found += [(name, "part") for name in entry.get("parts", {}).values()]
+    found += [(name, "requires") for name in entry.get("requires", [])]
+    found += [(name, "step") for name in entry.get("steps", [])]
+    found += [(mood["question"], "answers") for mood in entry.get("satisfies", [])]
     if entry.get("part") == "clause":
-        names += [entry["input"], entry["output"], entry["question"]["kind"]]
-        names += entry.get("given", [])
-        names += list(entry.get("bindings", {}))
+        found += [(entry["input"], "input"), (entry["output"], "output")]
+        found.append((entry["question"]["kind"], "answers"))
+        found += [(name, "given") for name in entry.get("given", [])]
+        found += [(name, "binding") for name in entry.get("bindings", {})]
         grouped = [b.get("grouped", {}) for b in entry.get("bindings", {}).values()]
-        names += [group["by"].partition(".")[0] for group in grouped if "by" in group]
+        found += [
+            (group["by"].partition(".")[0], "group_by")
+            for group in grouped
+            if "by" in group
+        ]
     if entry.get("part") == "implementation":
-        names.append(entry["strategy"])
+        found.append((entry["strategy"], "strategy"))
     if entry.get("part") == "sentence":
-        names += [name for parse in entry["parses"] for name, _ in flatten(parse)]
-        names += list(entry.get("given", {}))
+        found += [
+            (name, "clause") for parse in entry["parses"] for name, _ in flatten(parse)
+        ]
+        found += [(name, "supplies") for name in entry.get("given", {})]
+        found += [(name, "declares") for name in entry.get("declares", {})]
+        found += [
+            (miss["asks"][1], "asks")
+            for miss in entry.get("near_misses", [])
+            if isinstance(miss.get("asks"), list) and len(miss["asks"]) == 2
+        ]
     if entry.get("part") == "scenario":
-        names.append(entry["sentence"])
-    return [name for name in names if name is not None]
+        found.append((entry["sentence"], "sentence"))
+    found.append((entry.get("scale_of"), "scale_of"))
+    return [(name, role) for name, role in found if name is not None]
+
+
+def references(entry: Entry) -> list[str]:
+    """Ids of the entries one entry points at: its ``uses`` but the properties a
+    sentence states and what its near misses ask about, which the sentence rules
+    check on their own."""
+    return [name for name, role in uses(entry) if role not in _NOT_REFERENCES]
 
 
 def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
@@ -617,15 +688,29 @@ def _check_groups(
 def _check_lifted_sizes(
     knowledge_base: KnowledgeBase, sentence: Entry, parse: Entry
 ) -> list[str]:
-    """Every dim a binding lifts over has a size, since it multiplies the cost."""
+    """Every dim a binding lifts over, and every symbol of its strategy's costs, has a
+    size, since each multiplies or enters the cost."""
     problems = []
     for name, _ in flatten(parse):
         for strategy, binding in knowledge_base[name].get("bindings", {}).items():
             sizes = {**sentence["sizes"], **binding.get("sizes", {})}
+            where = f"{sentence['id']}: {name}/{strategy}"
             for dim in binding.get("lifted_over", []):
                 if dim not in sizes:
-                    where = f"{sentence['id']}: {name}/{strategy}"
                     problems.append(f"{where} lifts over {dim}, which has no size")
+            # Every symbol of every cost the plan would evaluate has a size, so a
+            # crossover between rivals can be computed and selection never stops on
+            # an unbound symbol.
+            declared_costs = {
+                **knowledge_base[strategy].get("costs", {}),
+                **binding.get("costs", {}),
+            }
+            for criterion, cost in sorted(declared_costs.items()):
+                if cost.get("expr", costs.DATA_DEPENDENT) == costs.DATA_DEPENDENT:
+                    continue
+                for symbol in sorted(costs.symbols(cost["expr"]) - set(sizes)):
+                    message = f"its {criterion} cost needs {symbol}, which has no size"
+                    problems.append(f"{where}: {message}")
     return problems
 
 

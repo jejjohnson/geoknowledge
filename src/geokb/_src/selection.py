@@ -62,6 +62,13 @@ class Verdict:
             the data.
         undeclared: For an ``undetermined`` verdict, the property the sentence
             would have to declare.
+        cause: What decided a verdict other than ``admitted``, as a kind and a
+            subject: ``("mood", requirement)`` when the strategy does not give what
+            was asked, ``("precondition", property)`` when a declared fact rules it
+            out, ``("undeclared", property)`` when the fact is not declared,
+            ``("binding", clause)`` when the clause does not bind it, and
+            ``("budget", criterion)`` when it is over a budget on its own (``time``,
+            ``memory`` or a criterion's id).
     """
 
     clause: str
@@ -73,6 +80,7 @@ class Verdict:
     accuracy: float | None = None
     resources: dict[str, float | None] = dataclasses.field(default_factory=dict)
     undeclared: str | None = None
+    cause: tuple[str, str] | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -549,19 +557,25 @@ def _judge(
             mood["requirement"] for mood in strategy.get("satisfies", [])
         )
         reason = f"asked for {asked['requirement']}; it gives {offered}"
-        return Verdict(clause["id"], name, "wrong_answer", reason)
+        cause = ("mood", asked["requirement"])
+        return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
     declared = sentence.get("declares", {})
     for key, required in moods[0].get("preconditions", {}).items():
         value = declared.get(key, "unknown")
         if value == "unknown":
             reason = f"needs {key}, which the sentence does not declare"
-            return Verdict(clause["id"], name, "undetermined", reason, undeclared=key)
+            cause = ("undeclared", key)
+            return Verdict(
+                clause["id"], name, "undetermined", reason, undeclared=key, cause=cause
+            )
         if not _holds(required, value):
             reason = f"needs {key} = {required}; declared {value}"
-            return Verdict(clause["id"], name, "wrong_answer", reason)
+            cause = ("precondition", key)
+            return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
     if binding is None:
         reason = "no binding from the clause's nouns to its contract"
-        return Verdict(clause["id"], name, "unbound", reason)
+        cause = ("binding", clause["id"])
+        return Verdict(clause["id"], name, "unbound", reason, cause=cause)
     sizes = {**sentence["sizes"], **binding.get("sizes", {})}
     repeats = sizes[repeat] if repeat is not None else 1
     # A strategy lifted over dims runs once for every element along them.
@@ -607,12 +621,22 @@ def _judge(
     budgets = sentence["budgets"]
     if time_seconds > budgets["time_seconds"]:
         reason = f"declared time {time_seconds:.0f} s is over the budget on its own"
-        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
+        cause = ("budget", "time")
+        return Verdict(
+            clause["id"], name, "infeasible", reason, *measured, resources, cause=cause
+        )
     if memory_bytes > capacity:
         reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the platform"
-        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
+        cause = ("budget", "memory")
+        return Verdict(
+            clause["id"], name, "infeasible", reason, *measured, resources, cause=cause
+        )
     over = _over_budget(criteria, resources, budgets)
     if over:
         reason = f"declared {over} on its own"
-        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
+        # the line opens with the criterion's id, which has no spaces
+        cause = ("budget", over.split(" ", 1)[0])
+        return Verdict(
+            clause["id"], name, "infeasible", reason, *measured, resources, cause=cause
+        )
     return Verdict(clause["id"], name, "admitted", "", *measured, resources)

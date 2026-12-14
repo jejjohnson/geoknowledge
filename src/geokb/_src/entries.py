@@ -3,6 +3,7 @@ id."""
 
 from __future__ import annotations
 
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +55,10 @@ def by_part(knowledge_base: KnowledgeBase, part: str) -> list[Entry]:
     return sorted(entries, key=lambda entry: entry["id"])
 
 
+# The phrases a parse may hold, each repeating its own clauses.
+PHRASES = ("for_each", "group_by")
+
+
 def flatten(parse: Entry) -> list[tuple[str, str | None]]:
     """List the clauses of a parse in order, each with the size symbol it repeats over.
 
@@ -76,6 +81,47 @@ def flatten(parse: Entry) -> list[tuple[str, str | None]]:
         else:
             flat += [(name, item["count"]) for name in item["clauses"]]
     return flat
+
+
+@dataclasses.dataclass(frozen=True)
+class Step:
+    """One item of a parse, as written: a clause, or a phrase holding steps of its own.
+
+    Args:
+        clause: The clause's id, or ``None`` for a phrase.
+        phrase: ``for_each`` or ``group_by`` for a phrase, ``None`` for a clause.
+        over: What a phrase repeats over (``satellite``, ``year``).
+        count: The size symbol of that repeat.
+        steps: The steps inside a phrase, in order.
+    """
+
+    clause: str | None = None
+    phrase: str | None = None
+    over: str | None = None
+    count: str | None = None
+    steps: tuple[Step, ...] = ()
+
+
+def walk(parse: Entry) -> tuple[Step, ...]:
+    """The steps of a parse as a tree: ``flatten`` drops its phrases, this keeps them.
+
+    Examples:
+        >>> phrase = {"group_by": "year", "count": "Y", "clauses": ["take_max"]}
+        >>> steps = walk({"clauses": [phrase, "fit"]})
+        >>> steps[0].phrase, steps[0].over, [s.clause for s in steps[0].steps]
+        ('group_by', 'year', ['take_max'])
+        >>> steps[1]
+        Step(clause='fit', phrase=None, over=None, count=None, steps=())
+    """
+    found: list[Step] = []
+    for item in parse["clauses"]:
+        if isinstance(item, str):
+            found.append(Step(clause=item))
+            continue
+        phrase = next(key for key in PHRASES if key in item)
+        inner = walk({"clauses": item["clauses"]})
+        found.append(Step(None, phrase, item[phrase], item.get("count"), inner))
+    return tuple(found)
 
 
 def application(entry: Entry) -> str | None:
