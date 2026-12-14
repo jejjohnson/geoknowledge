@@ -2941,12 +2941,12 @@ Using the effective radiating temperature as the surface temperature.
 ::::{exercise} Build
 :label: course-physics-build-28
 :nonumber:
-Compute Earth's effective and one-layer surface temperatures, then the warming from a 4 W m⁻² forcing with Planck feedback only.
+Compute Earth's effective and one-layer surface temperatures, then the effective and surface warming from a 4 W m⁻² forcing with Planck feedback only.
 ::::
 
 ::::{solution} course-physics-build-28
 :class: dropdown
-S₀ is the solar constant, α the planetary albedo, ΔF a forcing; T_e the effective temperature and λ_P the Planck feedback.
+S₀ is the solar constant, α the planetary albedo, ΔF a forcing; T_e the effective temperature and λ_P the Planck feedback. The forcing changes T_e; in the one-layer model the surface follows as T_s = 2^(1/4) T_e, so its change carries the same factor.
 
 ```python
 # Shapes: scalars
@@ -2959,9 +2959,13 @@ t_e = ((1.0 - 0.3) * 1361.0 / (4.0 * sigma_sb)) ** 0.25
 t_s = 2.0**0.25 * t_e
 # → ()
 
-# Planck response λ_P = 4σT_e³, ΔT = ΔF / λ_P   [W m⁻² K⁻¹], [K]
+# Planck response λ_P = 4σT_e³; effective-temperature change ΔT_e = ΔF / λ_P   [W m⁻² K⁻¹], [K]
 planck_feedback = 4.0 * sigma_sb * t_e**3
-warming = 4.0 / planck_feedback
+warming_effective = 4.0 / planck_feedback
+# → ()
+
+# surface change in the one-layer model, ΔT_s = 2^(1/4) ΔT_e   [K]
+warming_surface = 2.0**0.25 * warming_effective
 # → ()
 ```
 ::::
