@@ -1,0 +1,93 @@
+# Ocean nouns of the sentences read from the body of work
+# (docs/design/knowledge_base_body_of_work.md): a retrieval from compressed spectra with
+# known input noise, a coordinate network fitted to the tracks, and the resolution of a map.
+
+# --- SST from IASI's principal components ---
+- id: iasi_training_components
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, feature]
+  summary: The leading principal components of IASI's spectra at the match-ups with buoys, standardised.
+  declares: {units: "1"}
+- id: iasi_training_temperatures
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample]
+  summary: The buoy SST at each match-up.
+  declares: {units: "K"}
+- id: iasi_scene_components
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query, feature]
+  summary: The principal components of every pixel of a new IASI granule, standardised as the training ones.
+  declares: {units: "1"}
+- id: iasi_component_noise_covariance
+  layer: domain
+  part: noun
+  kind: set
+  dims: [feature, feature]
+  summary: The covariance of the instrument noise, carried into the space of the principal components.
+  declares: {units: "1"}
+- id: iasi_retrieval_inputs
+  layer: domain
+  part: noun
+  summary: The match-ups to learn from, the granule to retrieve and the noise of its components.
+  parts: {training_components: iasi_training_components, training_temperatures: iasi_training_temperatures, scene_components: iasi_scene_components, noise: iasi_component_noise_covariance}
+  main: scene_components
+- id: iasi_sst_mean
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The retrieved SST at every pixel of the granule.
+  declares: {units: "K"}
+- id: iasi_sst_variance
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The variance of the retrieved SST at every pixel.
+  declares: {units: "K2"}
+- id: iasi_sst_estimate
+  layer: domain
+  part: noun
+  summary: The retrieved SST at every pixel of the granule, with its variance.
+  parts: {mean: iasi_sst_mean, variance: iasi_sst_variance}
+  main: mean
+
+# --- the resolution of a map along held-out tracks ---
+- id: mapped_sla_on_held_out_tracks
+  layer: domain
+  part: noun
+  kind: set
+  dims: [segment, along]
+  summary: The mapped sea level anomaly read along the tracks of the satellite left out of the map, in segments of equal length.
+  declares: {units: "m"}
+- id: held_out_track_sla
+  layer: domain
+  part: noun
+  kind: set
+  dims: [segment, along]
+  summary: The sea level anomaly the left-out satellite measured, in the same segments.
+  declares: {units: "m"}
+- id: held_out_track_pairs
+  layer: domain
+  part: noun
+  summary: The map and the left-out satellite along the same segments of track.
+  parts: {mapped: mapped_sla_on_held_out_tracks, observed: held_out_track_sla}
+  main: mapped
+- id: along_track_spacing
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The distance between neighbouring measurements along a track.
+  declares: {units: "m"}
+- id: map_effective_resolution
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The shortest wavelength the map resolves, against the left-out satellite.
+  declares: {units: "m"}

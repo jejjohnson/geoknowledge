@@ -1,0 +1,42 @@
+# From the body of work (docs/design/knowledge_base_body_of_work.md): Johnson, Laparra and
+# Camps-Valls (2020), the input-noise letter, read as a request.
+id: sst_from_iasi_with_input_noise
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Retrieve the SST at every pixel of a new IASI granule from its principal components,
+  learning from two thousand match-ups with buoys, with error bars that carry the
+  instrument noise we already know.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval_per_query
+  needs: [input_noise_covariance]
+
+declares:
+  input_noise_negligible: false
+  input_noise_covariance_known: true
+  locally_linear_at_noise_scale: true
+
+given:
+  iasi_retrieval_inputs: {}
+
+residue: [cloud_screening, channel_selection]
+
+sizes: {}
+
+budgets:
+  time_seconds: 3600
+platform: workstation_16gb
+
+parses:
+  - id: propagate_the_input_noise
+    status: accepted
+    connective: then
+    clauses:
+      - retrieve_sst_with_input_noise
+
+alternatives:
+  - Train the regression on inputs with noise added, so that it learns to be smooth where the noise is large.
+  - Integrate the kernel over the input noise exactly, where the first order is not enough.

@@ -1,0 +1,36 @@
+# From the body of work (docs/design/knowledge_base_body_of_work.md): Johnson et al. (2022),
+# neural fields for the interpolation of ocean variables, read as a request.
+id: neural_field_of_gulf_stream_sla
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Turn a year of along-track altimetry over the Gulf Stream into daily gap-free maps of sea
+  level anomaly, smooth enough that their gradients give the currents and the vorticity.
+
+question:
+  kind: point_value
+  requirement: field_with_smooth_derivatives
+  needs: [derivatives_of_the_map]
+
+given:
+  along_track_sla: {}
+  regional_grid: {}
+
+residue: [error_of_the_map]
+
+sizes: {}
+
+budgets:
+  time_seconds: 7200
+platform: workstation_16gb
+
+parses:
+  - id: coordinate_network
+    status: accepted
+    connective: then
+    clauses:
+      - fit_neural_field_to_sla
+
+alternatives:
+  - Map by local optimal interpolation, and take the gradients by finite differences on the grid.

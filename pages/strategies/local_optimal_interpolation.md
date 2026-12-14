@@ -62,6 +62,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `map_sla`: admitted. It is in the plan selection chose.
+- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 
 ## In GeoStack
 

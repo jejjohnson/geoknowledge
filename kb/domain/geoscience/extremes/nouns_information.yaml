@@ -1,0 +1,30 @@
+# Extremes nouns of the sentence read from the body of work
+# (docs/design/knowledge_base_body_of_work.md, "Gaussianizing the Earth"): what the land
+# tells the heat in a drought.
+
+- id: site_soil_and_vegetation_days
+  layer: domain
+  part: noun
+  kind: set
+  dims: [time, variable]
+  summary: Soil moisture and vegetation greenness on every summer day at one site, each standardised.
+  declares: {units: "1"}
+- id: site_surface_temperature_days
+  layer: domain
+  part: noun
+  kind: set
+  dims: [time, variable]
+  summary: Land surface temperature by day and by night on the same days, each standardised.
+  declares: {units: "1"}
+- id: site_summer_records
+  layer: domain
+  part: noun
+  summary: The land and the heat records of one site, on the same summer days.
+  parts: {land: site_soil_and_vegetation_days, heat: site_surface_temperature_days}
+  main: land
+- id: land_heat_shared_information
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: How much the land's state and the surface temperature tell each other, in nats.
+  declares: {units: "nat"}

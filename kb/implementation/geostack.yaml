@@ -1568,3 +1568,95 @@
   differs: >-
     Pushes tangents through the run by forward mode instead of differencing neighbouring
     seeds, and splits a long duration into windows so that the product does not overflow.
+
+# --- the regressions, fields and information measures read from the body of work
+# (docs/design/knowledge_base_body_of_work.md) ---
+- id: pyrox.gaussian_process_regression
+  layer: implementation
+  part: implementation
+  strategy: gaussian_process_regression
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-gp/src/pyrox_gp/_models.py, name: GPPrior, line: 81}
+    - {path: packages/pyrox-gp/src/pyrox_gp/_models.py, name: ConditionedGP, line: 623}
+  differs: >-
+    The prior holds the kernel, the training inputs and the solver; conditioning on the
+    targets (GPPrior.condition) gives the ConditionedGP that predicts.
+
+- id: pyrox.error_propagated_gaussian_process
+  layer: implementation
+  part: implementation
+  strategy: error_propagated_gaussian_process
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-gp/src/pyrox_gp/_models.py, name: ConditionedGP.predict_gradient, line: 713}
+    - {path: packages/pyrox-gp/src/pyrox_gp/_uncertain.py, name: uncertain_gp_predict, line: 34}
+  differs: >-
+    No function adds the first-order term on its own: predict_gradient gives the gradient
+    of the mean it needs, and uncertain_gp_predict takes the kernel expectations under a
+    Gaussian input with any integrator of gaussx (TaylorIntegrator among them), which also
+    corrects the mean.
+
+- id: geonnax.sine_activated_neural_field
+  layer: implementation
+  part: implementation
+  strategy: sine_activated_neural_field
+  repo: jejjohnson/geonnax
+  commit: 463beeb13050edadc16cbccded61a3c94a6cf6c6
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: src/geonnax/_src/fields/_siren.py, name: SIREN, line: 338}
+  differs: >-
+    The network alone, with the initialisation of each layer; fitting it to the
+    observations is the caller's training loop.
+
+- id: geotoolz.effective_resolution_from_spectra
+  layer: implementation
+  part: implementation
+  strategy: effective_resolution_from_spectra
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/spectral.py, name: psd_score, line: 112}
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/spectral.py, name: resolved_scale, line: 204}
+  differs: >-
+    Two steps: psd_score gives the score at every frequency, and resolved_scale the
+    wavelength where it falls to the level, interpolated in its logarithm.
+
+- id: gauss_flows.rbig_mutual_information
+  layer: implementation
+  part: implementation
+  strategy: rbig_mutual_information
+  repo: jejjohnson/gauss_flows
+  commit: 56736ea3874d6cf5027bf948d08458b684ae331a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/init/rbig.py, name: fit_rbig, line: 197}
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: mutual_information, line: 126}
+  differs: >-
+    mutual_information takes three trained flows and estimates H(X) + H(Y) − H(X, Y) by
+    Monte Carlo, not by the total correlations the RBIG steps remove; fit_rbig fits each
+    flow in closed form.
+
+- id: gauss_flows.gaussian_mutual_information
+  layer: implementation
+  part: implementation
+  strategy: gaussian_mutual_information
+  repo: jejjohnson/gauss_flows
+  commit: 56736ea3874d6cf5027bf948d08458b684ae331a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/gauss-flows-models/src/gauss_flows_models/_src/info_theory.py, name: gaussian_mutual_information, line: 376}
+  differs: >-
+    Takes the joint covariance and the size of the first block, not the samples.

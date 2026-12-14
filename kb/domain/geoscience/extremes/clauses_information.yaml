@@ -1,0 +1,23 @@
+# Extremes clauses of the sentence read from the body of work
+# (docs/design/knowledge_base_body_of_work.md, "Gaussianizing the Earth").
+
+- id: information_between_land_and_heat
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: say how much the soil and the vegetation tell about the surface temperature, as one number of information
+  input: site_summer_records
+  given: []
+  output: land_heat_shared_information
+  preserves: []
+  question: {kind: point_value, requirement: information_between_blocks}
+  bindings:
+    rbig_mutual_information: &information_binding
+      inputs: {first: site_summer_records.land, second: site_summer_records.heat}
+      outputs: {information: land_heat_shared_information}
+      units: {}
+      dims: {sample: [time], first_feature: [variable], second_feature: [variable]}
+      # K steps; N days of twenty summers; D variables in all
+      sizes: {K: 100, N: 1840, D: 4}
+    gaussian_mutual_information: *information_binding
