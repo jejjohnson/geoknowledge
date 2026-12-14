@@ -147,6 +147,10 @@ project:
     - file: docs/courses/course_capstone_bank.md
     - file: docs/courses/course_problem_bank.md
     - file: docs/courses/course_glossary.md
+    - title: Design
+      children:
+      - file: docs/design/courses_migration.md
+      - file: docs/design/course_built_chapters.md
   - title: Knowledge base
     children:
     - file: docs/design/knowledge_base_hub.md
@@ -191,10 +195,6 @@ project:
         - file: docs/applications/campaign_land_extremes.md
       - file: docs/applications/calibration.md
     - file: docs/lenses/geobench.md
-  - title: Design
-    children:
-    - file: docs/design/courses_migration.md
-    - file: docs/design/course_built_chapters.md
   - title: API Reference
     children:
     - file: docs/api/reference.md
