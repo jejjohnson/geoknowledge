@@ -112,6 +112,14 @@ def test_a_noun_is_counted_once_per_clause_it_is_in(knowledge_base):
         assert sum(n for _, n in collocations[noun]["verbs"]) == count
 
 
+def test_a_verb_takes_every_noun_of_its_clauses(knowledge_base):
+    collocations = concordance.collocations_index(knowledge_base)
+    clause = knowledge_base["keep_scenes_over_site"]
+    taken = dict(collocations[clause["verb"]]["takes"])
+    for noun in (clause["input"], clause["output"], *clause.get("given", [])):
+        assert noun in taken
+
+
 def test_rejected_readings_are_left_out():
     kb = {
         "s": {
