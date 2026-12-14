@@ -148,6 +148,11 @@ project:
       - file: docs/design/knowledge_base.md
       - file: docs/design/knowledge_base_planning.md
       - file: docs/design/knowledge_base_intake_models.md
+      - file: docs/design/knowledge_base_views.md
+    - title: Papers read
+      children:
+      - file: docs/design/knowledge_base_paper_dl_oceanography.md
+      - file: docs/design/knowledge_base_body_of_work.md
     - title: Literature
       children:
       - file: docs/design/knowledge_base_sentences.md
