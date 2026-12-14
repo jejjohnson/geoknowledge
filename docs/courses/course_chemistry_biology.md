@@ -1,7 +1,7 @@
 ---
 title: "Earth system chemistry and biology: what reacts, how fast, and who does it"
-subtitle: "GeoStack · course 16 of 18 · 14 December 2026"
-short_title: "16 · Chemistry and biology"
+subtitle: "GeoStack · course 4 of 18 · 14 December 2026"
+short_title: "4 · Chemistry and biology"
 description: "Every Earth-system tracer obeys ∂C/∂t + u·∇C = D∇²C + R(C). Physics for Earth scientists teaches every term but R; this course teaches R: first as chemistry (equilibrium, kinetics, photochemistry), then as biology (metabolism, populations), then both together as global cycles measured from space. Twenty-seven chapters in seven parts. The running example is the methane budget, from the microbes and rocks that make methane to the OH radical that destroys it, with an ocean route through the carbon chemistry and plankton of the Mediterranean marine heatwave."
 label: "course-chemistry-biology"
 date: "2026-12-14"

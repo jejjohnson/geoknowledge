@@ -1,7 +1,7 @@
 ---
 title: "Databases for geoscience: how many people and jobs ask questions of data that keeps changing, and get the right answer"
-subtitle: "GeoStack · course 9 of 18 · 5 December 2026"
-short_title: "9 · Databases for geoscience"
+subtitle: "GeoStack · course 12 of 18 · 5 December 2026"
+short_title: "12 · Databases for geoscience"
 description: "The third course after data structures and algorithms. Data structures asked how one program lays out data and what an operation costs; this course asks how data is shared, queried, changed and found. It is taught with the tools most engineers actually meet: pandas and GeoPandas, DuckDB and SQL, PostgreSQL with PostGIS when many writers share one store, object storage, Zarr and Icechunk for arrays, and STAC for catalogues, with the formats they read and write. Chapters marked core make up a standard databases course with a geoscience tinge. Every card is tagged with the stages of the running example it serves, and its sketch builds the table, store or catalogue that stage needs. The running example is a Spanish weather-station archive for heat extremes."
 label: "course-databases"
 date: "2026-12-05"

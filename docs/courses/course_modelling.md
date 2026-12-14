@@ -1,7 +1,7 @@
 ---
 title: "Mathematical modelling: from a question to a model you can defend"
-subtitle: "GeoStack · course 5 of 18 · 5 December 2026"
-short_title: "5 · Mathematical modelling"
+subtitle: "GeoStack · course 7 of 18 · 5 December 2026"
+short_title: "7 · Mathematical modelling"
 description: "The course form of the GeoStack modelling-cycle lens. Two cycles run through it. The modelling cycle says how a model gets better: compare it with data, decide whether the misfit is noise or structure, then estimate with the model fixed (the inner loop) or change the model (the outer loop), one rung of a hypothesis ladder at a time. The six-step cycle says how a trusted method gets fast without getting wrong: a simple model, an oracle, an emulator, inference with the emulator, amortized inference, and an improve step that scores every change against the step it replaces. The other theory courses say what a model is made of (operators), how it is solved (numerical methods) and how it is fitted (scientific ML); this one says which model to build, how to tell when it is wrong, and what referees the answer. The running example is the Permian plume from Maths for Earth Scientists, with a forecast wind 12° off the truth."
 label: "course-modelling"
 date: "2026-12-05"

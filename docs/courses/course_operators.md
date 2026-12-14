@@ -1,7 +1,7 @@
 ---
 title: "Operators: the parts every forward model, learned model and inversion is built from"
-subtitle: "GeoStack · course 3 of 18 · 5 December 2026"
-short_title: "3 · Operators"
+subtitle: "GeoStack · course 5 of 18 · 5 December 2026"
+short_title: "5 · Operators"
 description: "Scientific-computing and machine-learning workflows are compositions of a few kinds of operator. Part I sorts the core operators by what they do to a function, with linearity, randomness, equivariance and causality as properties every chapter discusses. Part II builds composite operators from them, Part III approximates and learns those composites, and Part IV runs them backwards. The running example is the Permian plume from Maths for Earth Scientists: one retrieval from one shortwave-infrared scene, written as a chain of operators with an adjoint running back up it, then the source's persistence across many overpasses. This is the course form of the operator lens; its coverage of GeoStack and its list of gaps are kept below."
 label: "course-operators"
 date: "2026-12-05"

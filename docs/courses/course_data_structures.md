@@ -1,7 +1,7 @@
 ---
 title: "Data structures for scientific computing: what a geophysical pipeline holds, and why it holds it that way"
-subtitle: "GeoStack · course 7 of 18 · 5 December 2026"
-short_title: "7 · Data structures for scientific computing"
+subtitle: "GeoStack · course 10 of 18 · 5 December 2026"
+short_title: "10 · Data structures for scientific computing"
 description: "The companion to the algorithms curriculum. Each chapter starts from what geoscience data is (functional, heavy rather than big, multiscale, full of gaps), names the structure that holds it, its operations and their cost, and says whether it survives on an accelerator. The same running example threads through all twenty-two chapters: the methane pipeline, seen this time through what it keeps in memory and on disk at every step. Chapters marked core make up a standard data-structures course with a geoscience tinge; the electives serve modellers and high-performance work. Tables, indexes in practice, catalogues and versioned stores are left for the databases course. Every chapter is tagged with the data-level transitions it serves (retrieve, grid, map, forecast, derive), and the build steps lead into the Sources benchmark cards. The course overview shows all five courses together, and the engineering course covers testing, packaging and shipping the code. The running example is the one from Maths for Earth Scientists: follow the methane in the Permian Basin, from the leak through the air and the satellite to a rate and an annual inventory. Every card is tagged with the stages it serves, and its sketch builds the structure that stage needs."
 label: "course-data-structures"
 date: "2026-12-05"

@@ -2951,6 +2951,14 @@ html.dark {
 .gs-co-par { --c: var(--gs-co-par); --cb: var(--gs-co-par-band); }
 .gs-co-cap { --c: var(--gs-co-cap); --cb: var(--gs-co-cap-band); }
 
+/* The five layers of the course set. On the hub a course's tile and card take its layer's colour,
+   so the whole-set figure and the ladder of the sciences read against each other. */
+.gs-co-ly-foundations { --c: var(--gs-co-dom); --cb: var(--gs-co-dom-band); }
+.gs-co-ly-theory { --c: var(--gs-co-inv); --cb: var(--gs-co-inv-band); }
+.gs-co-ly-computing { --c: var(--gs-co-dif); --cb: var(--gs-co-dif-band); }
+.gs-co-ly-delivery { --c: var(--gs-co-comp); --cb: var(--gs-co-comp-band); }
+.gs-co-ly-judgement { --c: var(--gs-co-sol); --cb: var(--gs-co-sol-band); }
+
 /* A chip in a legend, in its family's colours. */
 .gs-chip[class*="gs-co-"] { background: var(--c); border-color: var(--c); }
 html.dark .gs-chip[class*="gs-co-"] { background: var(--cb); }
@@ -2997,6 +3005,8 @@ html.dark .gs-co-layer + .gs-co-layer { border-top-color: var(--gs-line); }
 .gs-co-tkind { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
 a.gs-co-tile:hover .gs-co-tname { text-decoration: underline; }
 .gs-co-set .gs-arrow { height: 30px; margin-left: 9rem; }
+/* The ladder of the sciences: the same rows as rungs, a hairline between each instead of an arrow. */
+.gs-co-ladder .gs-co-row + .gs-co-row { border-top: 1px solid var(--gs-rule); margin-top: 10px; padding-top: 10px; }
 @media (max-width: 600px) {
   .gs-co-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .gs-co-set .gs-arrow { margin-left: 0; }
