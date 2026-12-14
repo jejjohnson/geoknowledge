@@ -1,0 +1,115 @@
+# General layer: notations, the forms a method is written in (F8 of the browsing-views
+# design). A strategy's `notations` keys and a measured cost's `notation` each name a
+# notation or one of its libraries; an implementation link names the notation its code
+# is in. Each glossary says how a notation types each kind of noun.
+
+- id: tex
+  layer: general
+  part: notation
+  language: LaTeX mathematics, with the site's kind-named macros
+  libraries: []
+  scales: []
+  summary: The maths of a method, as the pages and the courses write it.
+  glossary:
+    quantity: a scalar symbol with its units, $x$
+    sequence: a vector indexed by its order, $\vect{x} \in \mathbb{R}^{N}$
+    set: a set of records, $\mathcal{D} = \{(\vect{x}_n, y_n)\}$
+    grid_field: a vector over the cells of a grid, $\vect{x} \in \mathbb{R}^{N_{\Omega}}$
+    point_cloud: values at scattered points, $\{(\vect{s}_n, y_n)\}$
+    volume: a field over cells and time, $\mat{X} \in \mathbb{R}^{T \times N_{\Omega}}$
+
+- id: python
+  layer: general
+  part: notation
+  language: Python, with its standard library and libraries of records and geometry
+  libraries: [pint, astropy, shapely, pyproj, networkx]
+  scales: [in_memory]
+  summary: Plain Python over records, queues, graphs and shapes, where an array would not help.
+  glossary:
+    quantity: a float, or a pint Quantity with its units
+    sequence: a list in order
+    set: a list of dicts, one per record
+    tree: nested dicts, or a heap as a list
+    graph: a networkx graph, or a dict of neighbour lists
+    geometry: a shapely geometry in a stated CRS
+
+- id: numpy
+  layer: general
+  part: notation
+  language: Python with NumPy arrays held in memory
+  libraries: [scipy, pandas, sklearn, statsmodels, xarray, rasterio, rioxarray, skimage, matplotlib, salib]
+  scales: [in_memory]
+  summary: Arrays in memory and the libraries built on them, the notation most methods are first written in.
+  glossary:
+    quantity: a NumPy scalar or a 0-d array
+    sequence: a 1-D array, or a pandas Series indexed by time
+    set: a pandas DataFrame, one row per record
+    grid_field: a 2-D array (rows, columns), or an xarray DataArray with its dims and CRS
+    point_cloud: an (N, 2) array of coordinates beside an (N,) array of values
+    volume: a 3-D array (time, rows, columns), or an xarray DataArray
+
+- id: jax
+  layer: general
+  part: notation
+  language: Python with JAX arrays, traceable, differentiable and compiled
+  libraries: [lineax, numpyro, optax, optimistix, gridax, plumax, geonnax, integrix, argminax]
+  scales: [in_memory]
+  summary: The GeoStack's own notation, in which most of the stack's methods are written.
+  glossary:
+    quantity: Float[Array, ""]
+    sequence: Float[Array, "time"]
+    set: a pytree of arrays sharing a leading "sample" dim
+    grid_field: Float[Array, "cell"], or Float[Array, "y x"] on a regular grid
+    point_cloud: Float[Array, "obs coord"] beside Float[Array, "obs"]
+    volume: Float[Array, "time cell"]
+
+- id: array_api
+  layer: general
+  part: notation
+  language: Python against the Array API standard, dispatched to NumPy or JAX
+  libraries: []
+  scales: [in_memory]
+  summary: Code written once against the Array API (pipekit-array), run on whichever array library the caller passes.
+  glossary:
+    quantity: a 0-d array of the caller's library
+    sequence: a 1-D array of the caller's library
+    grid_field: an array with named dims (pipekit-array's DimArray)
+    volume: an array with named dims, time first
+
+- id: sql
+  layer: general
+  part: notation
+  language: SQL over tables at rest
+  libraries: [sql_rollup]
+  scales: [at_rest]
+  summary: Queries over tables in a database or files, for data kept and found rather than held.
+  glossary:
+    quantity: one row of one column
+    sequence: a table ordered by a time column
+    set: a table, one row per record
+    grid_field: a table of (row, column, value), or of (cell id, value)
+    point_cloud: a table of (x, y, value) with a spatial index
+    volume: a table of (time, cell id, value)
+
+- id: dask
+  layer: general
+  part: notation
+  language: Python with Dask arrays and dataframes, chunked over workers
+  libraries: []
+  scales: [distributed]
+  summary: Arrays and tables too large for one memory, split into chunks that workers compute.
+  glossary:
+    sequence: a dask array chunked along time
+    set: a dask dataframe, partitioned by row
+    grid_field: a dask array chunked in tiles
+    volume: a dask array chunked in time and space
+
+- id: dvc
+  layer: general
+  part: notation
+  language: a DVC pipeline (dvc.yaml), stages with their dependencies and outputs
+  libraries: []
+  scales: []
+  summary: A method written as pipeline stages, for what is run many times and must be re-run only when an input changes.
+  glossary:
+    set: a directory of files tracked as one output
