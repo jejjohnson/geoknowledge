@@ -18,7 +18,7 @@ Where a sample's signal grows with its own background level, as an absorption do
 ## In maths
 
 ```text
-α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)
+Σ_y w = J_h;  α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
 ```
 
 ## Contract
@@ -68,12 +68,47 @@ Run by the bench on `permian_point_source_v1` (referee rung), calling apply_imag
 ## Other notations
 
 ```tex
-\gmat{\Sigma}_y \vect{w} = \vect{t}
-\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}
+\rIn{\gmat{\Sigma}_y} \rEst{\vect{w}} = \rExt{\mat{J}_h}
+\rOut{\hat{\alpha}_n} = \frac{\rEst{\vect{w}}^\top (\rIn{\vect{y}_n} - \rIn{\gvect{\mu}_y})}{\rEst{\vect{w}}^\top \rExt{\mat{J}_h}}
 ```
 
 ```numpy
 ((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))
+```
+
+```jax
+def linear_amplitude_fit(
+    samples: Float[Array, "obs channel"],
+    target: Float[Array, "channel"],
+    mean: Float[Array, "channel"],
+    covariance: Float[Array, "channel channel"],
+) -> Float[Array, "obs"]:
+    operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
+    # Σ_y w = J_h
+    solution = lx.linear_solve(operator, target)
+    filter_direction = solution.value
+    # yₙ − μ_y
+    residual = einx.subtract("obs channel, channel -> obs channel", samples, mean)
+    # wᵀ (yₙ − μ_y)
+    projection = einx.dot("obs channel, channel -> obs", residual, filter_direction)
+    # wᵀ J_h
+    normalisation = einx.dot("channel, channel ->", filter_direction, target)
+    # α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
+    amount = projection / normalisation
+    return amount
+```
+
+```rust
+fn linear_amplitude_fit(samples: ArrayView2<f64>, target: ArrayView1<f64>, mean: ArrayView1<f64>, covariance: ArrayView2<f64>) -> Array1<f64> {
+    // Σ_y w = J_h
+    let filter_direction = covariance.to_owned().solve(&target.to_owned()).unwrap();
+    // yₙ − μ_y
+    let residual = &samples - &mean;
+    // wᵀ J_h
+    let normalisation = filter_direction.dot(&target);
+    // α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
+    residual.dot(&filter_direction) / normalisation
+}
 ```
 
 ## Principles it rests on

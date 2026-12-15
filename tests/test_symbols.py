@@ -178,3 +178,32 @@ def test_each_carrier_maps_the_maths_dims_to_its_own_axes(knowledge_base):
     assert maps["geopoints"]["obs"] == "obs" and maps["cfield"]["cell"] == "y x"
     for carrier in entries.by_part(knowledge_base, "carrier"):
         assert symbols.check_carrier(knowledge_base, carrier) == []
+
+
+def test_a_missing_form_says_why(knowledge_base):
+    segmentation = knowledge_base["learned_segmentation"]
+    assert "rust" not in segmentation["notations"]
+    assert "trained network" in segmentation["absent"]["rust"]
+
+    def no_reason(strategy):
+        strategy["absent"]["rust"] = ""
+
+    problems = _problems(knowledge_base, "learned_segmentation", no_reason)
+    assert problems == ["learned_segmentation: say why there is no rust form"]
+
+
+def test_settings_follow_the_inputs(knowledge_base):
+    # band_ratio_index takes its two channels as settings, after the samples
+    ratio = knowledge_base["band_ratio_index"]
+    assert symbols.rust_arguments(ratio["notations"]["rust"]) == [
+        "samples",
+        "absorbing",
+        "reference",
+    ]
+    assert symbols.check(knowledge_base, ratio) == []
+
+
+def test_an_input_and_an_output_may_share_a_name(knowledge_base):
+    scale = knowledge_base["scale_by_constant"]
+    roles = [row["role"] for row in symbols.describe(knowledge_base, scale)["rows"]]
+    assert roles[:2] == ["input", "parameter"] and "output" in roles

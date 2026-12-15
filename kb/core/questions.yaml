@@ -6,7 +6,7 @@
 - {id: cardinality, layer: core, part: question, summary: how many}
 - {id: element_set, layer: core, part: question, summary: which elements}
 - {id: ordered_list, layer: core, part: question, summary: elements in an order}
-- {id: point_value, layer: core, part: question, summary: one value, or one value per element of a field}
+- {id: point_value, layer: core, part: question, summary: "one value, or one value per element of a field"}
 - {id: distribution, layer: core, part: question, summary: a value with its uncertainty}
 - {id: assignment, layer: core, part: question, summary: a label or partner for every element}
 - {id: function, layer: core, part: question, summary: a relation that can be evaluated on new inputs}

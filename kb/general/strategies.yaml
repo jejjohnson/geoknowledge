@@ -34,7 +34,7 @@
     outputs:
       amount: {dims: [obs], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
   where:
-    - {symbol: N, means: the number of samples, one per observation}
+    - {symbol: N, means: "the number of samples, one per observation"}
     - {symbol: '\gvect{\mu}_y', means: "the background's mean spectrum", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y}}', units: "{signal}"}
     - {symbol: '\gmat{\Sigma}_y', means: "the background's covariance", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}', units: "{signal}²"}
   settings: {ridge: 0.0, background_passes: 3}
@@ -142,8 +142,9 @@
     That the covariance of p channels needs many more than p samples to be estimated
     well, and that a few samples holding the signal itself, a plume, bias the background
     they are meant to describe.
-  math: "μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ"
+  math: "μ_y = (1/N) Σₙ yₙ,  Σ_y = (1/(N − 1)) Σₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ"
   contract: mean_and_covariance_of_samples
+  sizes: {sample: 'N', feature: 'D_y'}
   settings: {}
   satisfies:
     - question: point_value
@@ -163,9 +164,34 @@
   notations:
     # One equation per item: a page shows each on its own line.
     tex:
-      - '\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i'
-      - '\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top'
+      - '\rOut{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}'
+      - '\rOut{\gmat{\Sigma}_y} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})(\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})^\top'
     numpy: "mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False)"
+    jax: |-
+      def sample_mean_covariance(
+          samples: Float[Array, "sample feature"],
+      ) -> tuple[Float[Array, "feature"], Float[Array, "feature feature"]]:
+          num_samples = samples.shape[0]
+          # μ_y = (1/N) ∑ₙ yₙ
+          mean = einx.mean("[sample] feature", samples)
+          # yₙ − μ_y
+          residual = einx.subtract("sample feature, feature -> sample feature", samples, mean)
+          # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+          scatter = einx.dot("sample row, sample col -> row col", residual, residual)
+          # Σ_y = scatter / (N − 1)
+          covariance = scatter / (num_samples - 1)
+          return mean, covariance
+    rust: |-
+      fn sample_mean_covariance(samples: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>) {
+          let num_samples = samples.nrows() as f64;
+          // μ_y = (1/N) ∑ₙ yₙ
+          let mean = samples.mean_axis(Axis(0)).unwrap();
+          // yₙ − μ_y
+          let residual = &samples - &mean;
+          // Σ_y = (1/(N − 1)) ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+          let covariance = residual.t().dot(&residual) / (num_samples - 1.0);
+          (mean, covariance)
+      }
 
 - id: linear_amplitude_fit
   layer: general
@@ -176,19 +202,21 @@
     - {name: operators, chapter: 1, family: linear_structure}
   aliases: [generalised least squares amplitude]
   summary: Amount of a known signature in each sample, by least squares weighted with a given background covariance.
-  math: "α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
+  math: "Σ_y w = J_h;  α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)"
   hides: >-
     That the signature is one vector for every sample. Where a sample's signal grows with
     its own background level, as an absorption does with brightness, the amount comes out
     scaled by that level over the mean one.
   contract:
     inputs:
-      samples: {dims: [obs, channel], units: "{signal}"}
-      target: {dims: [channel], units: "{signal} / {amount}"}
-      mean: {dims: [channel], units: "{signal}"}
-      covariance: {dims: [channel, channel], units: "{signal}2"}
+      samples: {dims: [obs, channel], units: "{signal}", symbol: '\mat{Y}', element: '\vect{y}_n', role: input}
+      target: {dims: [channel], units: "{signal} / {amount}", symbol: '\mat{J}_h', role: external}
+      mean: {dims: [channel], units: "{signal}", symbol: '\gvect{\mu}_y', role: input}
+      covariance: {dims: [channel, channel], units: "{signal}2", symbol: '\gmat{\Sigma}_y', role: input}
     outputs:
-      amount: {dims: [obs], units: "{amount}"}
+      amount: {dims: [obs], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
+  where:
+    - {symbol: '\vect{w}', means: "the filter: the target whitened by the background covariance", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y}}', units: "1 / ({signal} {amount})"}
   settings: {ridge: 0.0}
   satisfies:
     - question: point_value
@@ -205,9 +233,40 @@
   requires: [linearisation]
   notations:
     tex:
-      - '\gmat{\Sigma}_y \vect{w} = \vect{t}'
-      - '\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}'
+      - '\rIn{\gmat{\Sigma}_y} \rEst{\vect{w}} = \rExt{\mat{J}_h}'
+      - '\rOut{\hat{\alpha}_n} = \frac{\rEst{\vect{w}}^\top (\rIn{\vect{y}_n} - \rIn{\gvect{\mu}_y})}{\rEst{\vect{w}}^\top \rExt{\mat{J}_h}}'
     numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
+    jax: |-
+      def linear_amplitude_fit(
+          samples: Float[Array, "obs channel"],
+          target: Float[Array, "channel"],
+          mean: Float[Array, "channel"],
+          covariance: Float[Array, "channel channel"],
+      ) -> Float[Array, "obs"]:
+          operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
+          # Σ_y w = J_h
+          solution = lx.linear_solve(operator, target)
+          filter_direction = solution.value
+          # yₙ − μ_y
+          residual = einx.subtract("obs channel, channel -> obs channel", samples, mean)
+          # wᵀ (yₙ − μ_y)
+          projection = einx.dot("obs channel, channel -> obs", residual, filter_direction)
+          # wᵀ J_h
+          normalisation = einx.dot("channel, channel ->", filter_direction, target)
+          # α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
+          amount = projection / normalisation
+          return amount
+    rust: |-
+      fn linear_amplitude_fit(samples: ArrayView2<f64>, target: ArrayView1<f64>, mean: ArrayView1<f64>, covariance: ArrayView2<f64>) -> Array1<f64> {
+          // Σ_y w = J_h
+          let filter_direction = covariance.to_owned().solve(&target.to_owned()).unwrap();
+          // yₙ − μ_y
+          let residual = &samples - &mean;
+          // wᵀ J_h
+          let normalisation = filter_direction.dot(&target);
+          // α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
+          residual.dot(&filter_direction) / normalisation
+      }
 
 - id: band_ratio_index
   layer: general
@@ -219,12 +278,15 @@
     That every other difference between the two channels is read as the absorber: a
     surface brighter in one channel than the other, aerosol, and the instrument's own
     calibration. A dark or bright surface moves the ratio as much as a plume does.
-  math: "r = y_absorbing / y_reference"
+  math: "rₙ = y_{n, j_abs} / y_{n, j_ref}"
   contract:
     inputs:
-      samples: {dims: [obs, channel], units: "{signal}"}
+      samples: {dims: [obs, channel], units: "{signal}", symbol: '\mat{Y}', element: 'y', role: input}
     outputs:
-      index: {dims: [obs], units: "1"}
+      index: {dims: [obs], units: "1", symbol: '\vect{r}', element: 'r_n', role: output}
+  where:
+    - {symbol: 'j_\text{abs}', means: "the absorbing channel", role: parameter, shape: '\{1, \ldots, N_{\mathcal{S}_y}\}', units: "1"}
+    - {symbol: 'j_\text{ref}', means: "the reference channel", role: parameter, shape: '\{1, \ldots, N_{\mathcal{S}_y}\}', units: "1"}
   settings: {absorbing_channel: null, reference_channel: null}
   satisfies:
     - {question: point_value, requirement: relative_index}
@@ -236,8 +298,22 @@
   requires: []
   notations:
     tex:
-      - 'r = \frac{y_\text{abs}}{y_\text{ref}}'
+      - '\rOut{r_n} = \frac{\rIn{y}_{n, \rPar{j_\text{abs}}}}{\rIn{y}_{n, \rPar{j_\text{ref}}}}'
     numpy: "y[:, absorbing] / y[:, reference]"
+    jax: |-
+      def band_ratio_index(
+          samples: Float[Array, "obs channel"], *, absorbing: int, reference: int
+      ) -> Float[Array, "obs"]:
+          absorbed = samples[:, absorbing]
+          referenced = samples[:, reference]
+          # rₙ = y_{n, j_abs} / y_{n, j_ref}
+          index = absorbed / referenced
+          return index
+    rust: |-
+      fn band_ratio_index(samples: ArrayView2<f64>, absorbing: usize, reference: usize) -> Array1<f64> {
+          // rₙ = y_{n, j_abs} / y_{n, j_ref}
+          &samples.column(absorbing) / &samples.column(reference)
+      }
 
 - id: iterative_least_squares
   layer: general
@@ -259,9 +335,16 @@
   connective: until
   contract:
     inputs:
-      samples: {dims: [obs, channel], units: "{signal}"}
+      samples: {dims: [obs, channel], units: "{signal}", symbol: '\mat{Y}', element: '\vect{y}_n', role: input}
     outputs:
-      amount: {dims: [obs], units: "{amount}"}   # the state element asked for; the other S − 1 are nuisance
+      amount: {dims: [obs], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}   # the state element asked for; the other S − 1 are nuisance
+  where:
+    - {symbol: '\vect{x}', means: "the state: the amount and the nuisance terms the forward model needs", role: estimated, shape: '\mathbb{R}^{D_x}', units: "{amount}, and the nuisance terms' own"}
+    - {symbol: '\vect{x}_0', means: "the first guess of the state", role: external, shape: '\mathbb{R}^{D_x}', units: "as the state"}
+    - {symbol: h, means: "the forward model: what the instrument would see of a state", role: external, shape: '\mathbb{R}^{D_x} \to \mathbb{R}^{N_{\mathcal{S}_y}}', units: "{signal}"}
+    - {symbol: '\mat{J}', means: "the forward model's Jacobian at the current state", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times D_x}', units: "{signal} per unit of the state"}
+    - {symbol: '\gmat{\Sigma}_\varepsilon', means: "the covariance of the measurement noise", role: parameter, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}', units: "{signal}2"}
+    - {symbol: i, means: "the position of the amount in the state", role: parameter, shape: '\{1, \ldots, D_x\}', units: "1"}
   settings: {max_iterations: 10}
   satisfies:
     - question: point_value
@@ -278,9 +361,79 @@
   requires: [linearisation, non_uniqueness]
   notations:
     tex:
-      - '\vect{x} \leftarrow \vect{x} + (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J})^{-1} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y} - h(\vect{x}))'
-      - '\mat{J} = \frac{\partial h}{\partial \vect{x}}'
+      - '\rEst{\vect{x}} = \rExt{\vect{x}_0} \text{ at the start}'
+      - '\rEst{\mat{J}} = \frac{\partial \rExt{h}}{\partial \rEst{\vect{x}}}'
+      - '\rEst{\vect{x}} \leftarrow \rEst{\vect{x}} + (\rEst{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} \rEst{\mat{J}})^{-1} \rEst{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} (\rIn{\vect{y}_n} - \rExt{h}(\rEst{\vect{x}}))'
+      - '\rOut{\hat{\alpha}_n} = [\rEst{\vect{x}}]_{\rPar{i}}'
     scipy: 'result = optimize.least_squares(residual, initial_state, method="lm")'
+    jax: |-
+      def iterative_least_squares(
+          samples: Float[Array, "obs channel"],
+          *,
+          forward: Callable,
+          initial_state: Float[Array, "state"],
+          noise_covariance: Float[Array, "channel channel"],
+          iterations: int = 10,
+          target: int = 0,
+      ) -> Float[Array, "obs"]:
+          noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+          whiten = jax.vmap(lambda column: lx.linear_solve(noise, column).value, 1, 1)
+
+          def retrieve(observation):
+              def step(state, _):
+                  # J = ∂h/∂x at the current state
+                  jacobian = jax.jacfwd(forward)(state)
+                  # y − h(x)
+                  residual = observation - forward(state)
+                  # Σ_ε⁻¹ J
+                  whitened = whiten(jacobian)
+                  # Jᵀ Σ_ε⁻¹ J and Jᵀ Σ_ε⁻¹ (y − h(x))
+                  normal = einx.dot("channel row, channel col -> row col", jacobian, whitened)
+                  gradient = einx.dot("channel state, channel -> state", whitened, residual)
+                  # x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
+                  normal_operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+                  increment = lx.linear_solve(normal_operator, gradient).value
+                  return state + increment, None
+
+              final, _ = jax.lax.scan(step, initial_state, None, length=iterations)
+              # α̂ₙ = [x]ᵢ
+              return final[target]
+
+          amount = jax.vmap(retrieve)(samples)
+          return amount
+    rust: |-
+      fn iterative_least_squares(
+          samples: ArrayView2<f64>,
+          forward: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          jacobian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+          initial_state: ArrayView1<f64>,
+          noise_covariance: ArrayView2<f64>,
+          iterations: usize,
+          target: usize,
+      ) -> Array1<f64> {
+          let noise = noise_covariance.to_owned();
+          let retrieve = |observation: ArrayView1<f64>| {
+              let mut state = initial_state.to_owned();
+              for _ in 0..iterations {
+                  // J = ∂h/∂x at the current state
+                  let jac = jacobian(state.view());
+                  // Σ_ε⁻¹ J, one column at a time
+                  let mut whitened = Array2::<f64>::zeros(jac.raw_dim());
+                  for (j, column) in jac.columns().into_iter().enumerate() {
+                      whitened.column_mut(j).assign(&noise.solve(&column.to_owned()).unwrap());
+                  }
+                  // y − h(x)
+                  let residual = &observation - &forward(state.view());
+                  // x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
+                  let normal = jac.t().dot(&whitened);
+                  let gradient = whitened.t().dot(&residual);
+                  state = &state + &normal.solve(&gradient).unwrap();
+              }
+              // α̂ₙ = [x]ᵢ
+              state[target]
+          };
+          samples.rows().into_iter().map(retrieve).collect()
+      }
 
 - id: threshold_mask
   layer: general
@@ -297,10 +450,18 @@
     method or a percentile elsewhere), which groups are kept (the largest here; every group
     above a minimum area elsewhere), and whether the mask is grown. The middle step is a
     traversal of a graph, not a classification.
-  math: "m = dilate_n(largest_component(a > median(a) + k σ))"
+  math: "σ = 1.4826 median(|a − median(a)|);  ℰ = {n : aₙ > median(a) + k σ};  m = dilate_r(largest(ℰ))"
   steps: [threshold_above_background, connected_components, binary_dilation]
   connective: then
   contract: mask_on_a_field
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\sigma', means: "the background spread, from the median absolute deviation", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{amount}"}
+    - {symbol: k, means: "how many spreads above the median a cell must be", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: r, means: "how many cells the mask is grown by", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\mathcal{E}', means: "the cells in excess"}
+    - {symbol: '\op{largest}', means: "the largest group of cells that touch through a face"}
+    - {symbol: '\op{dilate}', means: "grows a set of cells by one cell through each face, r times"}
   settings: {k: 2.0, dilate: 3}
   satisfies:
     - {question: assignment, requirement: one_label}
@@ -312,8 +473,112 @@
   requires: [background_statistics, sampling_adequacy]
   notations:
     tex:
-      - 'm = \op{dilate}_n(\op{largest}(\{ i : a_i > \op{median}(\vect{a}) + k \sigma \}))'
+      - '\rEst{\sigma} = 1.4826 \op{median}(\vert \rIn{\vect{a}} - \op{median}(\rIn{\vect{a}}) \vert)'
+      - '\mathcal{E} = \{ n : \rIn{a_n} > \op{median}(\rIn{\vect{a}}) + \rPar{k} \rEst{\sigma} \}'
+      - '\rOut{\vect{m}} = \op{dilate}_{\rPar{r}}(\op{largest}(\mathcal{E}))'
     scipy: "labels, n = ndimage.label(a > k * sigma)"
+    jax: |-
+      def threshold_mask(
+          field: GeoArray["y x"], *, k: float = 2.0, dilate: int = 3
+      ) -> GeoArray["y x"]:
+          values = jnp.asarray(field.data)
+          centre = jnp.median(values)
+          # σ = 1.4826 median(|a − median(a)|)
+          spread = 1.4826 * jnp.median(jnp.abs(values - centre))
+          # ℰ = {n : aₙ > median(a) + k σ}
+          excess = values > centre + k * spread
+          # each group of excess cells that touch, labelled by its largest cell number
+          labels = connected_labels(excess)
+          flat_labels = einx.rearrange("y x -> (y x)", labels)
+          # largest(ℰ): the label the most cells hold (0 marks no group)
+          counts = jnp.bincount(flat_labels, length=flat_labels.size + 1)
+          counts = counts.at[0].set(0)
+          # no group when nothing is in excess: then the mask is empty
+          largest = jnp.logical_and(labels == jnp.argmax(counts), labels > 0)
+          # m = dilate_r(largest(ℰ)), one cell through each face at a time
+          mask = jax.lax.fori_loop(0, dilate, lambda _, grown: face_max(grown), largest)
+          return geoops.carrier.wrap_like(field, mask)
+
+
+      def face_max(values):
+          """The largest of each cell and its four face neighbours, zero beyond the edge."""
+          padded = jnp.pad(values, 1)
+          vertical = jnp.maximum(padded[:-2, 1:-1], padded[2:, 1:-1])
+          horizontal = jnp.maximum(padded[1:-1, :-2], padded[1:-1, 2:])
+          return jnp.maximum(values, jnp.maximum(vertical, horizontal))
+
+
+      def connected_labels(excess):
+          """Label each group of touching cells with the largest cell number in it."""
+          height, width = excess.shape
+          numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+          start = jnp.where(excess, numbers, 0)
+
+          def spread(state):
+              labels, _ = state
+              merged = jnp.where(excess, face_max(labels), 0)
+              return merged, jnp.any(merged != labels)
+
+          labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
+          return labels
+    rust: |-
+      fn threshold_mask(field: &GeoArray<f64>, k: f64, dilate: usize) -> GeoArray<bool> {
+          let values = &field.data;
+          let centre = median(values.iter().copied().collect());
+          // σ = 1.4826 median(|a − median(a)|)
+          let spread = 1.4826 * median(values.iter().map(|v| (v - centre).abs()).collect());
+          // ℰ = {n : aₙ > median(a) + k σ}
+          let excess = values.mapv(|v| v > centre + k * spread);
+          // largest(ℰ), by a flood fill through the faces from each unvisited excess cell
+          let mut mask = largest_group(&excess);
+          // m = dilate_r(largest(ℰ)), one cell through each face at a time
+          for _ in 0..dilate {
+              mask = grow(&mask);
+          }
+          GeoArray { data: mask, transform: field.transform }
+      }
+
+      fn median(mut values: Vec<f64>) -> f64 {
+          values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+          let middle = values.len() / 2;
+          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+      }
+
+      fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
+          let mut found = Vec::new();
+          if row > 0 { found.push((row - 1, col)); }
+          if row + 1 < shape.0 { found.push((row + 1, col)); }
+          if col > 0 { found.push((row, col - 1)); }
+          if col + 1 < shape.1 { found.push((row, col + 1)); }
+          found
+      }
+
+      fn largest_group(excess: &Array2<bool>) -> Array2<bool> {
+          let shape = excess.dim();
+          let mut group = Array2::<usize>::zeros(shape);
+          let (mut count, mut best, mut best_size) = (0, 0, 0);
+          for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
+              if group[start] != 0 { continue; }
+              count += 1;
+              let (mut size, mut queue) = (0, VecDeque::from([start]));
+              group[start] = count;
+              while let Some((row, col)) = queue.pop_front() {
+                  size += 1;
+                  for next in faces(row, col, shape) {
+                      if excess[next] && group[next] == 0 { group[next] = count; queue.push_back(next); }
+                  }
+              }
+              if size > best_size { best = count; best_size = size; }
+          }
+          group.mapv(|label| label != 0 && label == best)
+      }
+
+      fn grow(mask: &Array2<bool>) -> Array2<bool> {
+          let shape = mask.dim();
+          Array2::from_shape_fn(shape, |(row, col)| {
+              mask[(row, col)] || faces(row, col, shape).into_iter().any(|next| mask[next])
+          })
+      }
 
 
 - id: learned_segmentation
@@ -328,8 +593,15 @@
     The labels it was trained on, which someone drew with their own idea of where a
     plume ends, and the neighbourhood it sees, which sets the smallest and the largest
     object it can find.
-  math: "m = g_θ(a)"
+  math: "mₙ = [g_θ(a)ₙ > τ]"
   contract: mask_on_a_field
+  sizes: {element: 'N'}
+  where:
+    - {symbol: g, means: "the network: a field in, a probability for each cell out"}
+    - {symbol: '\gvect{\theta}', means: "the network's weights, fitted on labelled fields", role: parameter, shape: '\mathbb{R}^{D_\theta}', units: "1"}
+    - {symbol: '\tau', means: "the probability above which a cell is kept", role: parameter, shape: '[0, 1]', units: "1"}
+  absent:
+    rust: "a trained network: Rust would only call it through an exported runtime, which is not this method's code"
   settings: {}
   satisfies:
     - question: assignment
@@ -343,8 +615,18 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - 'm = g_{\gvect{\theta}}(\vect{a})'
+      - '\rOut{m_n} = [g_{\rPar{\gvect{\theta}}}(\rIn{\vect{a}})_n > \rPar{\tau}]'
     python: 'mask = model(field) > 0.5'
+    jax: |-
+      def learned_segmentation(
+          field: GeoArray["y x"], *, network: Callable, threshold: float = 0.5
+      ) -> GeoArray["y x"]:
+          values = jnp.asarray(field.data)
+          # g_θ(a), a probability for each cell
+          probability = network(values)
+          # mₙ = [g_θ(a)ₙ > τ]
+          mask = probability > threshold
+          return geoops.carrier.wrap_like(field, mask)
 
 - id: scale_by_constant
   layer: general
@@ -361,9 +643,12 @@
   math: "b = c a"
   contract:
     inputs:
-      field: {dims: ["{element}"], units: "{from}"}
+      field: {dims: ["{element}"], units: "{from}", symbol: '\vect{a}', element: 'a_n', role: input}
     outputs:
-      field: {dims: ["{element}"], units: "{to}"}
+      field: {dims: ["{element}"], units: "{to}", symbol: '\vect{b}', element: 'b_n', role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: c, means: "the conversion factor", role: parameter, shape: '\mathbb{R}', units: "{to} / {from}"}
   settings: {factor: null}
   satisfies:
     - {question: point_value, requirement: physical_units}
@@ -377,8 +662,20 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - 'b = c a'
+      - '\rOut{b_n} = \rPar{c} \rIn{a_n}'
     numpy: "factor * a"
+    jax: |-
+      def scale_by_constant(
+          field: Float[Array, "element"], *, factor: float
+      ) -> Float[Array, "element"]:
+          # bₙ = c aₙ
+          scaled = factor * field
+          return scaled
+    rust: |-
+      fn scale_by_constant(field: ArrayView1<f64>, factor: f64) -> Array1<f64> {
+          // bₙ = c aₙ
+          &field * factor
+      }
   checked:
     - notation: numpy
       against: jax

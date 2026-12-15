@@ -51,7 +51,29 @@ def is_symbolised(strategy: Entry) -> bool:
         >>> is_symbolised({"contract": {"inputs": {"x": {"dims": []}}}})
         False
     """
-    return any("symbol" in argument for argument in arguments(strategy).values())
+    return any("symbol" in argument for _, _, argument in sided(strategy))
+
+
+def sided(strategy: Entry) -> list[tuple[str, str, Entry]]:
+    """Every argument of a strategy's contract with its side and name, inputs first.
+
+    An input and an output may share a name (a field scaled in place), so they are
+    kept apart here.
+
+    Examples:
+        >>> contract = {"inputs": {"field": {"symbol": "a"}},
+        ...             "outputs": {"field": {"symbol": "b"}}}
+        >>> [(side, name) for side, name, _ in sided({"contract": contract})]
+        [('inputs', 'field'), ('outputs', 'field')]
+    """
+    contract = strategy.get("contract")
+    if not isinstance(contract, dict):
+        return []
+    return [
+        (side, name, argument)
+        for side in ("inputs", "outputs")
+        for name, argument in contract.get(side, {}).items()
+    ]
 
 
 def arguments(strategy: Entry) -> dict[str, Entry]:
@@ -111,7 +133,7 @@ def declared(strategy: Entry) -> dict[str, str | None]:
         {'\\\\vect{x}': 'input', 'x_n': 'input', '\\\\mathcal{D}': None}
     """
     symbols: dict[str, str | None] = {}
-    for argument in arguments(strategy).values():
+    for _, _, argument in sided(strategy):
         for key in ("symbol", "element"):
             if key in argument:
                 symbols[_plain(argument[key])] = argument.get("role")
@@ -139,7 +161,12 @@ def annotation(knowledge_base: KnowledgeBase, argument: Entry) -> str:
     if carrier is not None:
         entry = knowledge_base.get(f"carrier.{carrier}", {})
         maps = entry.get("maps", {})
-        mapped = [maps.get(dim, dim) for dim in argument.get("dims", [])]
+        # a dim the clause binds is one of the carrier's spatial domains
+        spatial = entry.get("spatial", "")
+        mapped = [
+            spatial if dim.startswith("{") else maps.get(dim, dim)
+            for dim in argument.get("dims", [])
+        ]
         return f'{entry.get("annotation", carrier)}["{" ".join(mapped)}"]'
     jaxtyping = DTYPES.get(argument.get("dtype", "float"), ("Float", None))[0]
     return f'{jaxtyping or "Shaped"}[Array, "{" ".join(dims)}"]'
@@ -155,7 +182,7 @@ def tables(strategy: Entry) -> dict[str, list[str]]:
         {'rows': ['k', 'v'], 'groups': ['a']}
     """
     found: dict[str, list[str]] = {}
-    for name, argument in arguments(strategy).items():
+    for _, name, argument in sided(strategy):
         if "table" in argument:
             found.setdefault(argument["table"], []).append(name)
     return found
@@ -173,7 +200,7 @@ def table_annotation(strategy: Entry, table: str) -> str:
     """
     columns = [
         (name, argument)
-        for name, argument in arguments(strategy).items()
+        for _, name, argument in sided(strategy)
         if argument.get("table") == table
     ]
     row = " ".join(dim.strip("{}") for dim in columns[0][1].get("dims", []))
@@ -192,7 +219,9 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
         3. Every ``where`` entry says what its symbol means.
         4. The code agrees with the contract: a JAX and a Rust form for arrays, whose
            signatures name the inputs in order and (JAX) type them as the contract
-           does; a DuckDB and a Polars form for tables, naming every column.
+           does, with any settings after them (keyword-only in JAX); a DuckDB and a
+           Polars form for tables, naming every column. A form that does not fit the
+           method is left out with its reason (``absent``).
 
     Returns:
         One line per problem; none for a strategy that names no symbol, unless its
@@ -215,7 +244,7 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
                 f"{name}: colours {symbol} as {role}, declared as {symbols[symbol]}"
             )
     shown = set(found)
-    for argument_name, argument in arguments(strategy).items():
+    for _, argument_name, argument in sided(strategy):
         forms = {
             _plain(argument[key]) for key in ("symbol", "element") if key in argument
         }
@@ -300,7 +329,11 @@ def _check_dims(
                 problems.append(f"{where}: give {dim} a size symbol in sizes")
         elif knowledge_base.get(f"dim.{dim}", {}).get("part") != "dim":
             problems.append(f"{where}: dim {dim!r} is not in the vocabulary")
-        if maps is not None and dim not in maps:
+        if maps is not None and dim.startswith("{"):
+            spatial = knowledge_base[f"carrier.{carrier}"].get("spatial")
+            if not spatial:
+                problems.append(f"{where}: carrier {carrier} has no spatial axes")
+        elif maps is not None and dim not in maps:
             problems.append(f"{where}: carrier {carrier} holds no dim {dim!r}")
     return problems
 
@@ -309,29 +342,38 @@ def _check_code(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
     """The code of a symbolised strategy agrees with its contract (step 4)."""
     name = strategy["id"]
     notations = strategy.get("notations", {})
+    absent = strategy.get("absent", {})
     contract = strategy["contract"]
     inputs = list(contract.get("inputs", {}))
+    problems = []
+    for language, reason in absent.items():
+        if knowledge_base.get(language, {}).get("part") != "notation":
+            problems.append(f"{name}: absent {language!r} is not a notation")
+        elif language in notations:
+            problems.append(f"{name}: {language} is written and also said absent")
+        elif not reason:
+            problems.append(f"{name}: say why there is no {language} form")
     if tables(strategy):
         columns = [column for found in tables(strategy).values() for column in found]
-        problems = []
         for language in ("duckdb", "polars"):
             code = notations.get(language)
             if code is None:
-                problems.append(f"{name}: a table method is written in {language}")
+                if language not in absent:
+                    problems.append(f"{name}: a table method is written in {language}")
                 continue
             for column in columns:
                 if not re.search(rf"\b{column}\b", code):
                     problems.append(f"{name}: its {language} form names no {column}")
         return problems
-    problems = []
     for language in ("jax", "rust"):
-        if language not in notations:
+        if language not in notations and language not in absent:
             problems.append(f"{name}: an array method is written in {language}")
     if "jax" in notations:
         problems += _check_jax(knowledge_base, name, notations["jax"], contract)
     if "rust" in notations:
+        # the inputs first, in order; the settings may follow them
         found = rust_arguments(notations["rust"])
-        if found != inputs:
+        if found[: len(inputs)] != inputs:
             problems.append(f"{name}: its rust form takes {found}, not {inputs}")
     return problems
 
@@ -461,7 +503,7 @@ def describe(knowledge_base: KnowledgeBase, strategy: Entry) -> Entry:
         ('Float[Array, ""]', ['jax', 'numpy'])
     """
     rows = []
-    for name, argument in arguments(strategy).items():
+    for _, name, argument in sided(strategy):
         rows.append(
             {
                 "role": argument.get("role", ""),

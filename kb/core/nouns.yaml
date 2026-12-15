@@ -6,7 +6,7 @@
 - {id: set, layer: core, part: noun, summary: an unordered collection of records}
 - {id: tree, layer: core, part: noun, summary: a hierarchy with one parent per node}
 - {id: graph, layer: core, part: noun, summary: nodes joined by edges}
-- {id: geometry, layer: core, part: noun, summary: points, lines and polygons in a frame}
+- {id: geometry, layer: core, part: noun, summary: "points, lines and polygons in a frame"}
 - {id: grid_field, layer: core, part: noun, summary: values sampled on a regular grid}
 - {id: point_cloud, layer: core, part: noun, summary: values at scattered locations}
 - {id: volume, layer: core, part: noun, summary: values sampled on a three-dimensional grid}

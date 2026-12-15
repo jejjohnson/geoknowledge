@@ -5,8 +5,8 @@
 # names its carrier (`carrier: geoarray`) only when the method reads what the carrier
 # holds beyond the numbers, such as a grid's cell area; a primitive takes plain arrays,
 # whose dims are the maths' flattened ones (kb/core/dims.yaml). `maps` gives the
-# carrier's own axes for each dim of the vocabulary, and `annotation` the type the code
-# writes.
+# carrier's own axes for each dim of the vocabulary, `spatial` its axes for a dim the
+# clause binds (a field on obs or on cells), and `annotation` the type the code writes.
 
 - id: carrier.geoarray
   layer: general
@@ -19,6 +19,7 @@
     attributes, so a method can read cell areas and distances. An orthorectified image
     (observed) and a regular L3 or L4 map (the state) both travel in it.
   maps: {obs: "y x", cell: "y x", channel: band, time: time, patch: patch}
+  spatial: "y x"
 
 - id: carrier.geoswath
   layer: general
@@ -30,6 +31,7 @@
     Data in sensor geometry: an image with a latitude and a longitude for every pixel
     instead of an affine grid, as a satellite's L1 and L2 swaths are delivered.
   maps: {obs: "row col", channel: band, time: time}
+  spatial: "row col"
 
 - id: carrier.geopoints
   layer: general
@@ -41,6 +43,7 @@
     Scattered observations: a position (and optionally a depth, a time and a valid flag)
     for each point, as altimeter tracks, Argo floats, buoys and stations are.
   maps: {obs: obs, var: variable, time: time}
+  spatial: obs
 
 - id: carrier.cfield
   layer: general
@@ -52,6 +55,7 @@
     A field on a model's staggered grid: named dims with the position of each axis on
     the C-grid (centre or face), so a stencil reads the right neighbours.
   maps: {cell: "y x", level: z, time: time, member: member}
+  spatial: "y x"
 
 - id: carrier.table
   layer: general

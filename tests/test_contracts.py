@@ -88,3 +88,10 @@ def test_two_strategies_with_the_same_inline_contract_are_reported(knowledge_bas
     assert (
         "linear_inverse_model, persistence_forecast: share a contract; name it once"
     ) in problems
+
+
+def test_a_comma_in_an_unquoted_flow_mapping_is_refused(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["geometry"]["lines and polygons"] = None
+    problems = validate.validate(changed)
+    assert "geometry: 'lines and polygons' is a stray key: quote the text" in problems

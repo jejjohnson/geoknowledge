@@ -548,8 +548,17 @@
     feature as equally noisy and uncorrelated. That the amount is chosen to make the
     covariance close in a squared error, not to make its inverse good. And that it biases
     the largest variances down and the smallest up.
-  math: "Σ̂ = (1 − λ) S + λ (tr S / p) I"
+  math: "Σ_y = (1 − λ) S + λ s̄² I,  S the sample covariance over N,  s̄² = tr S / D_y,  λ = min(b̄², d²) / d²"
   contract: mean_and_covariance_of_samples
+  sizes: {sample: 'N', feature: 'D_y'}
+  where:
+    - {symbol: '\tilde{\vect{y}}_n', means: "sample n less the mean", role: estimated, shape: '\mathbb{R}^{D_y}', units: "{signal}"}
+    - {symbol: '\mat{S}', means: "the sample covariance, divided by N", role: estimated, shape: '\mathbb{R}^{D_y \times D_y}', units: "{signal}2"}
+    - {symbol: '\bar{s}^2', means: "the mean variance, the target's scale", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{signal}2"}
+    - {symbol: 'd^2', means: "how far the sample covariance is from the scaled identity", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{signal}4"}
+    - {symbol: '\bar{b}^2', means: "how far one sample's outer product strays from the sample covariance, on average", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{signal}4"}
+    - {symbol: '\lambda', means: "the shrinkage, between 0 and 1", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\mat{I}', means: "the identity"}
   satisfies:
     - {question: point_value, requirement: invertible_covariance}
   costs:
@@ -560,8 +569,71 @@
   requires: [background_statistics]
   notations:
     tex:
-      - '\hat{\gmat{\Sigma}} = (1 - \lambda) \mat{S} + \lambda \frac{\op{tr} \mat{S}}{p} \mat{I}'
+      - '\rOut{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}'
+      - '\rEst{\tilde{\vect{y}}_n} = \rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y}'
+      - '\rEst{\mat{S}} = \frac{1}{N} \sum_{n=1}^{N} \rEst{\tilde{\vect{y}}_n} \rEst{\tilde{\vect{y}}_n}^\top'
+      - '\rEst{\bar{s}^2} = \frac{\op{tr} \rEst{\mat{S}}}{D_y}'
+      - '\rEst{d^2} = \Vert \rEst{\mat{S}} - \rEst{\bar{s}^2} \mat{I} \Vert_F^2'
+      - '\rEst{\bar{b}^2} = \frac{1}{N^2} \sum_{n=1}^{N} \Vert \rEst{\tilde{\vect{y}}_n} \rEst{\tilde{\vect{y}}_n}^\top - \rEst{\mat{S}} \Vert_F^2'
+      - '\rEst{\lambda} = \frac{\min(\rEst{\bar{b}^2}, \rEst{d^2})}{\rEst{d^2}}'
+      - '\rOut{\gmat{\Sigma}_y} = (1 - \rEst{\lambda}) \rEst{\mat{S}} + \rEst{\lambda} \rEst{\bar{s}^2} \mat{I}'
     sklearn: "covariance = LedoitWolf().fit(samples).covariance_"
+    jax: |-
+      def shrinkage_covariance(
+          samples: Float[Array, "sample feature"],
+      ) -> tuple[Float[Array, "feature"], Float[Array, "feature feature"]]:
+          num_samples, num_features = samples.shape
+          # μ_y = (1/N) ∑ₙ yₙ
+          mean = einx.mean("[sample] feature", samples)
+          # ỹₙ = yₙ − μ_y
+          centred = einx.subtract("sample feature, feature -> sample feature", samples, mean)
+          # S = (1/N) ∑ₙ ỹₙ ỹₙᵀ
+          scatter = einx.dot("sample row, sample col -> row col", centred, centred)
+          sample_covariance = scatter / num_samples
+          # s̄² = tr S / D_y
+          mean_variance = jnp.trace(sample_covariance) / num_features
+          identity = jnp.eye(num_features, dtype=samples.dtype)
+          # d² = ‖S − s̄² I‖²_F
+          target_distance = jnp.sum((sample_covariance - mean_variance * identity) ** 2)
+          # ∑ₙ ‖ỹₙ ỹₙᵀ − S‖²_F = ∑ₙ ‖ỹₙ‖⁴ − N ‖S‖²_F
+          squared_norms = einx.sum("sample [feature]", centred**2)
+          spread = jnp.sum(squared_norms**2) - num_samples * jnp.sum(sample_covariance**2)
+          # b̄² = spread / N²
+          sampling_distance = spread / num_samples**2
+          # λ = min(b̄², d²) / d², and 0 when S is already the scaled identity
+          has_distance = target_distance > 0
+          safe_distance = jnp.where(has_distance, target_distance, 1.0)
+          ratio = jnp.minimum(sampling_distance, target_distance) / safe_distance
+          shrinkage = jnp.where(has_distance, ratio, 0.0)
+          # Σ_y = (1 − λ) S + λ s̄² I
+          shrunk = (1 - shrinkage) * sample_covariance
+          covariance = shrunk + shrinkage * mean_variance * identity
+          return mean, covariance
+    rust: |-
+      fn shrinkage_covariance(samples: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>) {
+          let (num_samples, num_features) = (samples.nrows() as f64, samples.ncols());
+          // μ_y = (1/N) ∑ₙ yₙ
+          let mean = samples.mean_axis(Axis(0)).unwrap();
+          // ỹₙ = yₙ − μ_y
+          let centred = &samples - &mean;
+          // S = (1/N) ∑ₙ ỹₙ ỹₙᵀ
+          let sample_covariance = centred.t().dot(&centred) / num_samples;
+          // s̄² = tr S / D_y
+          let mean_variance = sample_covariance.diag().sum() / num_features as f64;
+          let identity = Array2::<f64>::eye(num_features);
+          // d² = ‖S − s̄² I‖²_F
+          let target_distance = (&sample_covariance - &(&identity * mean_variance)).mapv(|v| v * v).sum();
+          // ∑ₙ ‖ỹₙ ỹₙᵀ − S‖²_F = ∑ₙ ‖ỹₙ‖⁴ − N ‖S‖²_F
+          let fourth: f64 = centred.rows().into_iter().map(|row| row.dot(&row).powi(2)).sum();
+          let spread = fourth - num_samples * sample_covariance.mapv(|v| v * v).sum();
+          // b̄² = spread / N²
+          let sampling_distance = spread / (num_samples * num_samples);
+          // λ = min(b̄², d²) / d², and 0 when S is already the scaled identity
+          let shrinkage = if target_distance > 0.0 { sampling_distance.min(target_distance) / target_distance } else { 0.0 };
+          // Σ_y = (1 − λ) S + λ s̄² I
+          let covariance = &sample_covariance * (1.0 - shrinkage) + &identity * (shrinkage * mean_variance);
+          (mean, covariance)
+      }
   sources:
     - "Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411"
 

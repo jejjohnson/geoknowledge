@@ -17,21 +17,21 @@ A name for two steps: estimate the background's mean and covariance from the sam
 **1. `sample_mean_covariance`** (`estimate_statistics`). Mean and covariance of a set of samples, taken as an estimate of the population they come from.
 
 $$
-\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i
+\rOut{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}
 $$
 
 $$
-\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top
+\rOut{\gmat{\Sigma}_y} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})(\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})^\top
 $$
 
 **2. `linear_amplitude_fit`** (`retrieve`). Amount of a known signature in each sample, by least squares weighted with a given background covariance.
 
 $$
-\gmat{\Sigma}_y \vect{w} = \vect{t}
+\rIn{\gmat{\Sigma}_y} \rEst{\vect{w}} = \rExt{\mat{J}_h}
 $$
 
 $$
-\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}
+\rOut{\hat{\alpha}_n} = \frac{\rEst{\vect{w}}^\top (\rIn{\vect{y}_n} - \rIn{\gvect{\mu}_y})}{\rEst{\vect{w}}^\top \rExt{\mat{J}_h}}
 $$
 
 **Where the stack implements it**

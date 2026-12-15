@@ -14,7 +14,7 @@ A dark or bright surface moves the ratio as much as a plume does.
 ## In maths
 
 ```text
-r = y_absorbing / y_reference
+rₙ = y_{n, j_abs} / y_{n, j_ref}
 ```
 
 ## Contract
@@ -59,9 +59,27 @@ It also has a multi-pass form that compares with a reference scene of the same p
 ## Other notations
 
 ```tex
-r = \frac{y_\text{abs}}{y_\text{ref}}
+\rOut{r_n} = \frac{\rIn{y}_{n, \rPar{j_\text{abs}}}}{\rIn{y}_{n, \rPar{j_\text{ref}}}}
 ```
 
 ```numpy
 y[:, absorbing] / y[:, reference]
+```
+
+```jax
+def band_ratio_index(
+    samples: Float[Array, "obs channel"], *, absorbing: int, reference: int
+) -> Float[Array, "obs"]:
+    absorbed = samples[:, absorbing]
+    referenced = samples[:, reference]
+    # rₙ = y_{n, j_abs} / y_{n, j_ref}
+    index = absorbed / referenced
+    return index
+```
+
+```rust
+fn band_ratio_index(samples: ArrayView2<f64>, absorbing: usize, reference: usize) -> Array1<f64> {
+    // rₙ = y_{n, j_abs} / y_{n, j_ref}
+    &samples.column(absorbing) / &samples.column(reference)
+}
 ```

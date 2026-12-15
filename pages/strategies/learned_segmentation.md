@@ -15,7 +15,7 @@ The labels it was trained on, which someone drew with their own idea of where a 
 ## In maths
 
 ```text
-m = g_θ(a)
+mₙ = [g_θ(a)ₙ > τ]
 ```
 
 ## Contract
@@ -58,11 +58,23 @@ Searched: plumax, radtrax and geotoolz at the commits above, for "unet", "segmen
 ## Other notations
 
 ```tex
-m = g_{\gvect{\theta}}(\vect{a})
+\rOut{m_n} = [g_{\rPar{\gvect{\theta}}}(\rIn{\vect{a}})_n > \rPar{\tau}]
 ```
 
 ```python
 mask = model(field) > 0.5
+```
+
+```jax
+def learned_segmentation(
+    field: GeoArray["y x"], *, network: Callable, threshold: float = 0.5
+) -> GeoArray["y x"]:
+    values = jnp.asarray(field.data)
+    # g_θ(a), a probability for each cell
+    probability = network(values)
+    # mₙ = [g_θ(a)ₙ > τ]
+    mask = probability > threshold
+    return geoops.carrier.wrap_like(field, mask)
 ```
 
 ## Principles it rests on
