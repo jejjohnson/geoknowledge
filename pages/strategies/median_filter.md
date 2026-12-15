@@ -19,7 +19,7 @@ It keeps edges, and it removes anything narrower than half the window, signal in
 ## In maths
 
 ```text
-y_i = median{ x_j : j ∈ N(i) }
+y_i = median{ x_j : j ∈ N(i) }, N(i) the k × k cells centred on cell i (k odd), the field mirrored past its edges (d c b a | a b c d)
 ```
 
 ## Contract
@@ -67,9 +67,60 @@ An operator on a GeoArray, over its two trailing axes.
 ## Other notations
 
 ```tex
-y_i = \op{median} \{ x_j : j \in \mathcal{N}(i) \}
+\rOut{y_i} = \op{median} \{ \rIn{x_j} : j \in \rEst{N(i)} \}, \text{ the } \rPar{k} \times \rPar{k} \text{ window mirrored past the edges of the } \rPar{H} \times \rPar{W} \text{ grid}
 ```
 
 ```scipy
 ndimage.median_filter(field, size=5)
+```
+
+```jax
+def median_filter(
+    field: Float[Array, "cell"], *, shape: tuple[int, int], size: int
+) -> Float[Array, "cell"]:
+    grid = einx.rearrange("(row column) -> row column", field, row=shape[0])
+    # mirrored past the edges, d c b a | a b c d
+    half = size // 2
+    padded = jnp.pad(grid, half, mode="symmetric")
+    # N(i): the k × k cells round each cell, one shifted copy per offset
+    windows = jnp.stack(
+        [
+            padded[dy : dy + shape[0], dx : dx + shape[1]]
+            for dy in range(size)
+            for dx in range(size)
+        ]
+    )
+    # y_i = median{x_j : j ∈ N(i)}
+    smoothed = einx.rearrange("row column -> (row column)", jnp.median(windows, axis=0))
+    return smoothed
+```
+
+```rust
+fn median_filter(field: ArrayView1<f64>, shape: (usize, usize), size: usize) -> Array1<f64> {
+    let (rows, columns) = shape;
+    let half = (size / 2) as isize;
+    // mirrored past the edges, d c b a | a b c d
+    let mirror = |i: isize, n: usize| {
+        let n = n as isize;
+        let folded = if i < 0 {
+            -i - 1
+        } else if i >= n {
+            2 * n - i - 1
+        } else {
+            i
+        };
+        folded as usize
+    };
+    Array1::from_shape_fn(rows * columns, |cell| {
+        let (r, c) = ((cell / columns) as isize, (cell % columns) as isize);
+        // N(i): the k × k cells round cell i
+        let mut window: Vec<f64> = (-half..=half)
+            .flat_map(|dy| (-half..=half).map(move |dx| (dy, dx)))
+            .map(|(dy, dx)| field[mirror(r + dy, rows) * columns + mirror(c + dx, columns)])
+            .collect();
+        // y_i = median{x_j : j ∈ N(i)}
+        window.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        window[window.len() / 2]
+    })
+}
 ```

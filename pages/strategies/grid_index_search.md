@@ -18,7 +18,7 @@ Points crowded into a few cells bring the full scan back there.
 ## In maths
 
 ```text
-candidates(q) = the points in the cells within r of cell(q)
+cell(x) = ⌊x / r⌋; the points sorted by cell, and for a query the points of the 3 × 3 cells round cell(q) found by binary search, kept when ‖x_i − q‖ ≤ r. Each answer row lists its points in order of index, −1 after them
 ```
 
 ## Contract
@@ -70,7 +70,8 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\op{candidates}(\vect{q}) = \bigcup_{c : d(c, \op{cell}(\vect{q})) \le r} \op{points}(c)
+\rEst{\op{cell}}(\vect{x}) = \lfloor \vect{x} / \rPar{r} \rfloor, \text{ the points sorted by it}
+\rOut{N(\vect{q})} = \{ i : \rEst{\op{cell}}(\rIn{\vect{x}_i}) - \rEst{\op{cell}}(\rIn{\vect{q}}) \in \{-1, 0, 1\}^2, \ \Vert \rIn{\vect{x}_i} - \rIn{\vect{q}} \Vert \leq \rPar{r} \}, \text{ at most } \rPar{C} \text{ of them}
 ```
 
 ```numpy
@@ -78,4 +79,99 @@ cell = np.floor(points / radius).astype(np.int64)
 order = np.argsort(key(cell))
 candidates = the points of the 3 by 3 cells around each query, by np.searchsorted on the sorted keys
 found = candidates within radius
+```
+
+```jax
+def grid_index_search(
+    points: Float[Array, "stored coord"],
+    queries: Float[Array, "query coord"],
+    *,
+    radius: float,
+    capacity: int,
+    candidates: int,
+) -> Int[Array, "query candidate"]:
+    # cell(x) = ⌊x / r⌋, shifted so the cells round every point are numbered too
+    cell = jnp.floor(points / radius).astype(int)
+    lowest = einx.min("[stored] coord", cell) - 1
+    width = einx.max("[stored] coord", cell) - lowest + 2
+    key = (cell[:, 0] - lowest[0]) * width[1] + (cell[:, 1] - lowest[1])
+    # the points sorted by cell
+    order = jnp.argsort(key)
+    sorted_keys = key[order]
+    shifts = jnp.array([(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)])
+
+    def search(query):
+        # the 3 × 3 cells round cell(q); one outside the grid holds no point
+        home = jnp.floor(query / radius).astype(int) - lowest + shifts
+        inside = jnp.all((home >= 0) & (home < width), axis=-1)
+        keys = jnp.where(inside, home[:, 0] * width[1] + home[:, 1], -1)
+        # each cell's run of points, by binary search on the sorted keys
+        first = jnp.searchsorted(sorted_keys, keys, side="left")
+        counts = jnp.searchsorted(sorted_keys, keys, side="right") - first
+        ends = jnp.cumsum(counts)
+        # slot s reads the cell whose run covers it, room for a fixed number of candidates
+        slot = jnp.arange(candidates)
+        which = jnp.minimum(jnp.searchsorted(ends, slot, side="right"), 8)
+        position = first[which] + slot - (ends[which] - counts[which])
+        index = order[jnp.clip(position, 0, order.size - 1)]
+        # kept when ‖x_i − q‖ ≤ r
+        gap = jnp.linalg.norm(points[index] - query, axis=-1)
+        near = (slot < ends[-1]) & (gap <= radius)
+        return jnp.where(near, index, -1), ends[-1]
+
+    found, totals = jax.vmap(search)(queries)
+    found = eqx.error_if(
+        found, jnp.any(totals > candidates), "more candidates than the room for them"
+    )
+    found = eqx.error_if(
+        found,
+        jnp.any(jnp.sum(found >= 0, axis=-1) > capacity),
+        "more neighbours than the room for them",
+    )
+    # each row's points in order of index, −1 after them, cut to C
+    stored = points.shape[0]
+    found = jnp.sort(jnp.where(found < 0, stored, found), axis=-1)[:, :capacity]
+    neighbours = jnp.where(found == stored, -1, found)
+    return neighbours
+```
+
+```rust
+fn grid_index_search(
+    points: ArrayView2<f64>,
+    queries: ArrayView2<f64>,
+    radius: f64,
+    capacity: usize,
+) -> Array2<isize> {
+    // cell(x) = ⌊x / r⌋, and the points of each cell
+    let cell = |x: f64, y: f64| ((x / radius).floor() as i64, (y / radius).floor() as i64);
+    let mut cells: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    for (i, point) in points.rows().into_iter().enumerate() {
+        cells.entry(cell(point[0], point[1])).or_default().push(i);
+    }
+    let mut neighbours = Array2::from_elem((queries.nrows(), capacity), -1);
+    for (row, query) in queries.rows().into_iter().enumerate() {
+        let (cx, cy) = cell(query[0], query[1]);
+        // the points of the 3 × 3 cells round cell(q), kept when ‖x_i − q‖ ≤ r
+        let mut found: Vec<usize> = (-1..=1)
+            .flat_map(|dx| (-1..=1).map(move |dy| (cx + dx, cy + dy)))
+            .filter_map(|key| cells.get(&key))
+            .flatten()
+            .copied()
+            .filter(|&i| {
+                ((points[[i, 0]] - query[0]).powi(2) + (points[[i, 1]] - query[1]).powi(2)).sqrt()
+                    <= radius
+            })
+            .collect();
+        // the row's points in order of index, −1 after them
+        found.sort_unstable();
+        assert!(
+            found.len() <= capacity,
+            "more neighbours than the room for them"
+        );
+        for (slot, &i) in found.iter().enumerate() {
+            neighbours[[row, slot]] = i as isize;
+        }
+    }
+    neighbours
+}
 ```

@@ -19,7 +19,7 @@ And the build, which is paid once and again whenever the points change.
 ## In maths
 
 ```text
-j(q) = argmin_j ‖q − p_j‖
+j(q) = argmin_j ‖q − p_j‖: the points split at the median along x, then y, in turn; a query descends to its leaf, then backs up, entering the far side of a split only when the split is nearer than the best point so far
 ```
 
 ## Contract
@@ -72,9 +72,71 @@ It finds neighbours among the stored points themselves and takes no separate que
 ## Other notations
 
 ```tex
-j(\vect{q}) = \mathrm{argmin}_j \Vert \vect{q} - \vect{p}_j \Vert_2
+\rOut{j(\vect{q})} = \mathrm{argmin}_j \Vert \rIn{\vect{q}} - \rIn{\vect{p}_j} \Vert
+\text{the far side of a split at } s \text{ along axis } a \text{ is entered only when } \vert \rIn{\vect{q}}_a - s \vert < \rEst{\beta}
 ```
 
 ```scipy
 distance, nearest = spatial.cKDTree(points).query(queries, k=1)
+```
+
+```rust
+fn kd_tree_search(points: ArrayView2<f64>, queries: ArrayView2<f64>) -> Array1<usize> {
+    // the tree in place: each slice's median along its depth's axis, its halves below it
+    fn build(points: ArrayView2<f64>, members: &mut [usize], depth: usize) {
+        if members.len() <= 1 {
+            return;
+        }
+        let axis = depth % 2;
+        let middle = members.len() / 2;
+        members.select_nth_unstable_by(middle, |&a, &b| {
+            points[[a, axis]].partial_cmp(&points[[b, axis]]).unwrap()
+        });
+        let (lower, upper) = members.split_at_mut(middle);
+        build(points, lower, depth + 1);
+        build(points, &mut upper[1..], depth + 1);
+    }
+    fn nearest(
+        points: ArrayView2<f64>,
+        members: &[usize],
+        depth: usize,
+        query: ArrayView1<f64>,
+        best: &mut (f64, usize),
+    ) {
+        if members.is_empty() {
+            return;
+        }
+        let axis = depth % 2;
+        let middle = members.len() / 2;
+        let split = members[middle];
+        let gap = ((points[[split, 0]] - query[0]).powi(2)
+            + (points[[split, 1]] - query[1]).powi(2))
+        .sqrt();
+        if gap < best.0 || (gap == best.0 && split < best.1) {
+            *best = (gap, split);
+        }
+        // descend to the query's side, then the far side only when the split is nearer than β
+        let offset = query[axis] - points[[split, axis]];
+        let (near, far) = if offset < 0.0 {
+            (&members[..middle], &members[middle + 1..])
+        } else {
+            (&members[middle + 1..], &members[..middle])
+        };
+        nearest(points, near, depth + 1, query, best);
+        if offset.abs() <= best.0 {
+            nearest(points, far, depth + 1, query, best);
+        }
+    }
+    let mut members: Vec<usize> = (0..points.nrows()).collect();
+    build(points, &mut members, 0);
+    queries
+        .rows()
+        .into_iter()
+        .map(|query| {
+            let mut best = (f64::INFINITY, usize::MAX);
+            nearest(points, &members, 0, query, &mut best);
+            best.1
+        })
+        .collect()
+}
 ```

@@ -18,7 +18,7 @@ And that it also rounds the corners and cuts the thin bridges of what it keeps.
 ## In maths
 
 ```text
-A ∘ B = (A ⊖ B) ⊕ B
+A ∘ B = (A ⊖ B) ⊕ B with B the k × k square: erosion keeps a cell when every cell of B round it is in A (nothing beyond the edge is), dilation sets a cell when any cell of B round it is
 ```
 
 ## Contract
@@ -74,9 +74,67 @@ It is an operator on a GeoArray mask and applies over the trailing spatial axes;
 ## Other notations
 
 ```tex
-A \circ B = (A \ominus B) \oplus B
+\rEst{A \ominus B} = \{ i : i + b \in \rIn{A} \text{ for every } b \in \rPar{B} \}, \text{ nothing beyond the edge of the } \rPar{H} \times \rPar{W} \text{ grid being in } \rIn{A}
+\rOut{A \circ B} = (\rEst{A \ominus B}) \oplus \rPar{B} = \{ i : i - b \in \rEst{A \ominus B} \text{ for some } b \in \rPar{B} \}
 ```
 
 ```scipy
 ndimage.binary_opening(mask, structure=np.ones((3, 3)))
+```
+
+```jax
+def morphological_opening(
+    mask: Bool[Array, "cell"], *, shape: tuple[int, int], size: int = 3
+) -> Bool[Array, "cell"]:
+    grid = einx.rearrange("(row column) -> row column", mask, row=shape[0])
+    half = size // 2
+
+    def shifted(cells):
+        # the k × k square round every cell, nothing beyond the edge
+        padded = jnp.pad(cells, half, constant_values=False)
+        return jnp.stack(
+            [
+                padded[dy : dy + shape[0], dx : dx + shape[1]]
+                for dy in range(size)
+                for dx in range(size)
+            ]
+        )
+
+    # A ⊖ B: every cell of the square in the mask
+    eroded = jnp.all(shifted(grid), axis=0)
+    # (A ⊖ B) ⊕ B: any cell of the square in the erosion
+    opened = jnp.any(shifted(eroded), axis=0)
+    return einx.rearrange("row column -> (row column)", opened)
+```
+
+```rust
+fn morphological_opening(
+    mask: ArrayView1<bool>,
+    shape: (usize, usize),
+    size: usize,
+) -> Array1<bool> {
+    let (rows, columns) = shape;
+    let half = (size / 2) as isize;
+    // a cell of the square round (r, c), nothing beyond the edge
+    let at = |cells: &Array1<bool>, r: isize, c: isize| {
+        r >= 0
+            && c >= 0
+            && (r as usize) < rows
+            && (c as usize) < columns
+            && cells[r as usize * columns + c as usize]
+    };
+    let square = move || (-half..=half).flat_map(move |dy| (-half..=half).map(move |dx| (dy, dx)));
+    let cell = |i: usize| ((i / columns) as isize, (i % columns) as isize);
+    let mask = mask.to_owned();
+    // A ⊖ B: every cell of the square in the mask
+    let eroded = Array1::from_shape_fn(rows * columns, |i| {
+        let (r, c) = cell(i);
+        square().all(|(dy, dx)| at(&mask, r + dy, c + dx))
+    });
+    // (A ⊖ B) ⊕ B: any cell of the square in the erosion
+    Array1::from_shape_fn(rows * columns, |i| {
+        let (r, c) = cell(i);
+        square().any(|(dy, dx)| at(&eroded, r + dy, c + dx))
+    })
+}
 ```

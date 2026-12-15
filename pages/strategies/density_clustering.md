@@ -21,7 +21,7 @@ A point on a border goes to whichever group reaches it first.
 ## In maths
 
 ```text
-x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m; a cluster is a set of connected core points and their neighbours
+x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m (itself counted); a cluster is a set of core points joined through neighbours, with every point within ε of one; clusters numbered by their first core point, noise −1, and a border point near two clusters joins the earlier
 ```
 
 ## Contract
@@ -63,11 +63,91 @@ Geoproducts reads Carbon Mapper sources that were clustered this way, and does n
 ## Other notations
 
 ```tex
-\vert \{ j : \Vert \vect{x}_i - \vect{x}_j \Vert_2 \le \varepsilon \} \vert \ge m
+\rEst{K} = \{ i : \vert \{ j : \Vert \rIn{\vect{x}_i} - \rIn{\vect{x}_j} \Vert \leq \rPar{\varepsilon} \} \vert \geq \rPar{m} \}
+\rOut{z_i} = \text{the cluster of the core points joined to } i \text{ through neighbours within } \rPar{\varepsilon}, \text{ numbered by their first point; } -1 \text{ for a point near none of } \rEst{K}
 ```
 
 ```sklearn
 label = DBSCAN(eps=radius, min_samples=min_neighbours).fit_predict(points)
+```
+
+```jax
+def density_clustering(
+    points: Float[Array, "element coord"], *, radius: float, min_neighbours: int
+) -> Int[Array, "element"]:
+    n = points.shape[0]
+    # j is a neighbour of i when ‖x_i − x_j‖ ≤ ε, i itself included
+    squared = einx.sum("a b [coord]", (points[:, None] - points[None]) ** 2)
+    near = squared <= radius**2
+    # K, the core points
+    core = einx.sum("a [b]", near) >= min_neighbours
+    linked = near & core[:, None] & core[None, :]
+    # each core point takes the smallest number among the core points joined to it
+    root = jnp.where(core, jnp.arange(n), n)
+
+    def spread(state):
+        root, _ = state
+        joined = einx.min("a [b]", jnp.where(linked, root[None, :], n))
+        smaller = jnp.minimum(root, joined)
+        return smaller, jnp.any(smaller != root)
+
+    root, _ = jax.lax.while_loop(lambda state: state[1], spread, (root, True))
+    # a border point joins the earliest cluster among its core neighbours
+    border = einx.min("a [b]", jnp.where(near & core[None, :], root[None, :], n))
+    root = jnp.where(core, root, border)
+    # clusters numbered by their first core point; −1 for noise
+    first = core & (root == jnp.arange(n))
+    number = jnp.cumsum(first) - 1
+    label = jnp.where(root < n, number[jnp.minimum(root, n - 1)], -1)
+    return label
+```
+
+```rust
+fn density_clustering(
+    points: ArrayView2<f64>,
+    radius: f64,
+    min_neighbours: usize,
+) -> Array1<isize> {
+    let n = points.nrows();
+    // j is a neighbour of i when ‖x_i − x_j‖ ≤ ε, i itself included
+    let neighbours: Vec<Vec<usize>> = (0..n)
+        .map(|i| {
+            (0..n)
+                .filter(|&j| {
+                    (&points.row(i) - &points.row(j)).mapv(|d| d * d).sum() <= radius * radius
+                })
+                .collect()
+        })
+        .collect();
+    // K, the core points
+    let core: Vec<bool> = neighbours
+        .iter()
+        .map(|list| list.len() >= min_neighbours)
+        .collect();
+    let mut label = Array1::from_elem(n, -1isize);
+    let mut cluster = 0;
+    // clusters numbered by their first core point; each grown through its core points
+    for start in 0..n {
+        if !core[start] || label[start] >= 0 {
+            continue;
+        }
+        label[start] = cluster;
+        let mut queue = VecDeque::from([start]);
+        while let Some(i) = queue.pop_front() {
+            for &j in &neighbours[i] {
+                // a border point keeps the earliest cluster that reached it
+                if label[j] < 0 {
+                    label[j] = cluster;
+                    if core[j] {
+                        queue.push_back(j);
+                    }
+                }
+            }
+        }
+        cluster += 1;
+    }
+    label
+}
 ```
 
 ## Sources

@@ -18,7 +18,7 @@ And what the cost is: length, time and resistance give different routes, and the
 ## In maths
 
 ```text
-d(v) = min over paths from s to v of Σ_e w_e
+d(v) = min over paths from s to v of Σ_e w_e: settle the unsettled node u of least d(u), then d(v) ← min(d(v), d(u) + w_uv) for its edges, n times
 ```
 
 ## Contract
@@ -61,11 +61,66 @@ Scipy's shortest_path is called inside manipy's Isomap.
 ## Other notations
 
 ```tex
-d(v) = \min_{\text{paths } s \to v} \sum_{e \in \text{path}} w_e
+\rOut{d(s)} = 0, \text{ every other } \rOut{d(v)} = \infty, \text{ with } \rEst{w_{uv}} = \min \{ \rIn{w_e} : e = (u, v) \in \rIn{\mathcal{E}} \}, \text{ from } s = \rPar{s}
+\rEst{u} = \mathrm{argmin}_{v \text{ unsettled}} \rOut{d(v)}, \text{ then } \rOut{d(v)} \leftarrow \min(\rOut{d(v)}, \rOut{d(u)} + \rEst{w_{uv}}), \text{ } n \text{ times}
 ```
 
 ```scipy
 cost = sparse.csgraph.dijkstra(graph, indices=start)
+```
+
+```jax
+def dijkstra_shortest_path(
+    edges: Int[Array, "edge end"], cost: Float[Array, "edge"], *, start: int, nodes: int
+) -> Float[Array, "node"]:
+    # w_uv, the cheapest edge from u to v, ∞ where there is none
+    weights = jnp.full((nodes, nodes), jnp.inf).at[edges[:, 0], edges[:, 1]].min(cost)
+    least = jnp.full(nodes, jnp.inf).at[start].set(0.0)
+    settled = jnp.zeros(nodes, dtype=bool)
+
+    def settle(_, state):
+        least, settled = state
+        # u, the unsettled node of least cost so far
+        node = jnp.argmin(jnp.where(settled, jnp.inf, least))
+        # d(v) ← min(d(v), d(u) + w_uv)
+        least = jnp.minimum(least, least[node] + weights[node])
+        return least, settled.at[node].set(True)
+
+    least_cost, _ = jax.lax.fori_loop(0, nodes, settle, (least, settled))
+    return least_cost
+```
+
+```rust
+fn dijkstra_shortest_path(
+    edges: ArrayView2<usize>,
+    cost: ArrayView1<f64>,
+    start: usize,
+    nodes: usize,
+) -> Array1<f64> {
+    let mut outgoing = vec![Vec::new(); nodes];
+    for (edge, &weight) in edges.rows().into_iter().zip(cost.iter()) {
+        outgoing[edge[0]].push((edge[1], weight));
+    }
+    let mut least = Array1::from_elem(nodes, f64::INFINITY);
+    least[start] = 0.0;
+    // the frontier, least cost first (costs negated: the heap gives the largest)
+    let mut frontier = BinaryHeap::from([(std::cmp::Reverse(0u64), start)]);
+    while let Some((std::cmp::Reverse(bits), node)) = frontier.pop() {
+        // u, settled once: a later, dearer entry for it is skipped
+        if f64::from_bits(bits) > least[node] {
+            continue;
+        }
+        for &(next, weight) in &outgoing[node] {
+            // d(v) ← min(d(v), d(u) + w_uv)
+            let through = least[node] + weight;
+            if through < least[next] {
+                least[next] = through;
+                frontier.push((std::cmp::Reverse(through.to_bits()), next));
+            }
+        }
+    }
+    least
+}
 ```
 
 ## Sources
