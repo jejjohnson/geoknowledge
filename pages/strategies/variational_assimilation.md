@@ -106,7 +106,9 @@ def variational_assimilation(
     window = int(jnp.max(obs_steps)) + 1
 
     def nearest_cell(location):
-        offset = einx.subtract("cell coord, coord -> cell coord", grid_locations, location)
+        offset = einx.subtract(
+            "cell coord, coord -> cell coord", grid_locations, location
+        )
         return jnp.argmin(einx.sum("cell [coord]", offset**2))
 
     cells = jax.lax.map(nearest_cell, obs_locations)
@@ -123,13 +125,15 @@ def variational_assimilation(
         # 𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [X]_{tᵢ, cᵢ})², with
         # Σ_x⁻¹ applied to a vector by the caller's operator, so no dense matrix is held
         departure = initial - background
-        prior_term = 0.5 * einx.dot("cell, cell ->", departure, prior_precision(departure))
+        prior_term = 0.5 * einx.dot(
+            "cell, cell ->", departure, prior_precision(departure)
+        )
         misfit = obs_values - predicted(initial)
         return prior_term + 0.5 * jnp.sum(misfit**2) / noise_variance
 
-    # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which is
-    # the adjoint's; it keeps a few pairs of vectors, not a dense Hessian, and stops when
-    # the gradient has fallen by the tolerance
+    # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the
+    # model, which is the adjoint's; it keeps a few pairs of vectors, not a
+    # dense Hessian, and stops when the gradient has fallen by the tolerance
     optimiser = optax.lbfgs()
     value_and_gradient = optax.value_and_grad_from_state(objective)
     first_norm = jnp.linalg.norm(jax.grad(objective)(background))
@@ -145,7 +149,9 @@ def variational_assimilation(
             gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
         )
         state = optax.apply_updates(state, updates)
-        return state, opt_state, jnp.linalg.norm(jax.grad(objective)(state)), taken + 1
+        # the line search left 𝒥 and ∇𝒥 at the new state in opt_state: no extra pass
+        _, gradient = value_and_gradient(state, state=opt_state)
+        return state, opt_state, jnp.linalg.norm(gradient), taken + 1
 
     start = (background, optimiser.init(background), first_norm, 0)
     analysis, _, norm, _ = jax.lax.while_loop(keep_going, iterate, start)

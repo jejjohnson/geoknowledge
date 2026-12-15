@@ -273,7 +273,9 @@
 
           # at most the observations there are; none is an error, not an empty answer
           if neighbours < 1 or obs_values.shape[0] < 1:
-              raise ValueError("local optimal interpolation needs neighbours and observations")
+              raise ValueError(
+                  "local optimal interpolation needs neighbours and observations"
+              )
           neighbours = min(neighbours, obs_values.shape[0])
 
           def one_cell(location):
@@ -288,8 +290,12 @@
               operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
               cross = matern(einx.rearrange("coord -> 1 coord", location), places)[0]
               # x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
-              mean = einx.dot("n, n ->", cross, lx.linear_solve(operator, obs_values[nearest]).value)
-              variance = prior_variance - einx.dot("n, n ->", cross, lx.linear_solve(operator, cross).value)
+              mean = einx.dot(
+                  "n, n ->", cross, lx.linear_solve(operator, obs_values[nearest]).value
+              )
+              variance = prior_variance - einx.dot(
+                  "n, n ->", cross, lx.linear_solve(operator, cross).value
+              )
               return mean, variance
 
           # one cell at a time, so memory holds one m-by-m covariance, not one per cell
@@ -392,7 +398,9 @@
           power: float = 2.0,
       ) -> Float[Array, "cell"]:
           # d_{c,i} = ‖s_{x,c} − s_{y,i}‖
-          offset = einx.subtract("cell coord, obs coord -> cell obs coord", grid_locations, obs_locations)
+          offset = einx.subtract(
+              "cell coord, obs coord -> cell obs coord", grid_locations, obs_locations
+          )
           squared = einx.sum("cell obs [coord]", offset**2)
           # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight or gradient
           # is infinite
@@ -563,7 +571,9 @@
           window = int(jnp.max(obs_steps)) + 1
 
           def nearest_cell(location):
-              offset = einx.subtract("cell coord, coord -> cell coord", grid_locations, location)
+              offset = einx.subtract(
+                  "cell coord, coord -> cell coord", grid_locations, location
+              )
               return jnp.argmin(einx.sum("cell [coord]", offset**2))
 
           cells = jax.lax.map(nearest_cell, obs_locations)
@@ -580,13 +590,15 @@
               # 𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [X]_{tᵢ, cᵢ})², with
               # Σ_x⁻¹ applied to a vector by the caller's operator, so no dense matrix is held
               departure = initial - background
-              prior_term = 0.5 * einx.dot("cell, cell ->", departure, prior_precision(departure))
+              prior_term = 0.5 * einx.dot(
+                  "cell, cell ->", departure, prior_precision(departure)
+              )
               misfit = obs_values - predicted(initial)
               return prior_term + 0.5 * jnp.sum(misfit**2) / noise_variance
 
-          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which is
-          # the adjoint's; it keeps a few pairs of vectors, not a dense Hessian, and stops when
-          # the gradient has fallen by the tolerance
+          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the
+          # model, which is the adjoint's; it keeps a few pairs of vectors, not a
+          # dense Hessian, and stops when the gradient has fallen by the tolerance
           optimiser = optax.lbfgs()
           value_and_gradient = optax.value_and_grad_from_state(objective)
           first_norm = jnp.linalg.norm(jax.grad(objective)(background))
@@ -602,7 +614,9 @@
                   gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
               )
               state = optax.apply_updates(state, updates)
-              return state, opt_state, jnp.linalg.norm(jax.grad(objective)(state)), taken + 1
+              # the line search left 𝒥 and ∇𝒥 at the new state in opt_state: no extra pass
+              _, gradient = value_and_gradient(state, state=opt_state)
+              return state, opt_state, jnp.linalg.norm(gradient), taken + 1
 
           start = (background, optimiser.init(background), first_norm, 0)
           analysis, _, norm, _ = jax.lax.while_loop(keep_going, iterate, start)
@@ -708,7 +722,9 @@
           window = int(jnp.max(obs_steps)) + 1
 
           def nearest_cell(location):
-              offset = einx.subtract("cell coord, coord -> cell coord", grid_locations, location)
+              offset = einx.subtract(
+                  "cell coord, coord -> cell coord", grid_locations, location
+              )
               return jnp.argmin(einx.sum("cell [coord]", offset**2))
 
           cells = jax.lax.map(nearest_cell, obs_locations)
@@ -725,13 +741,15 @@
               # 𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [X]_{tᵢ, cᵢ})², with
               # Σ_x⁻¹ applied to a vector by the caller's operator, so no dense matrix is held
               departure = initial - background
-              prior_term = 0.5 * einx.dot("cell, cell ->", departure, prior_precision(departure))
+              prior_term = 0.5 * einx.dot(
+                  "cell, cell ->", departure, prior_precision(departure)
+              )
               misfit = obs_values - predicted(initial)
               return prior_term + 0.5 * jnp.sum(misfit**2) / noise_variance
 
-          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which is
-          # the adjoint's; it keeps a few pairs of vectors, not a dense Hessian, and stops when
-          # the gradient has fallen by the tolerance
+          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the
+          # model, which is the adjoint's; it keeps a few pairs of vectors, not a
+          # dense Hessian, and stops when the gradient has fallen by the tolerance
           optimiser = optax.lbfgs()
           value_and_gradient = optax.value_and_grad_from_state(objective)
           first_norm = jnp.linalg.norm(jax.grad(objective)(background))
@@ -747,7 +765,9 @@
                   gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
               )
               state = optax.apply_updates(state, updates)
-              return state, opt_state, jnp.linalg.norm(jax.grad(objective)(state)), taken + 1
+              # the line search left 𝒥 and ∇𝒥 at the new state in opt_state: no extra pass
+              _, gradient = value_and_gradient(state, state=opt_state)
+              return state, opt_state, jnp.linalg.norm(gradient), taken + 1
 
           start = (background, optimiser.init(background), first_norm, 0)
           analysis, _, norm, _ = jax.lax.while_loop(keep_going, iterate, start)
@@ -761,10 +781,14 @@
           transposed = jax.linear_transpose(linearised, analysis)
 
           def gauss_newton(vector):
-              return prior_precision(vector) + transposed(linearised(vector))[0] / noise_variance
+              return (
+                  prior_precision(vector) + transposed(linearised(vector))[0] / noise_variance
+              )
 
           structure = jax.ShapeDtypeStruct(analysis.shape, analysis.dtype)
-          hessian = lx.FunctionLinearOperator(gauss_newton, structure, lx.positive_semidefinite_tag)
+          hessian = lx.FunctionLinearOperator(
+              gauss_newton, structure, lx.positive_semidefinite_tag
+          )
           conjugate = lx.CG(rtol=1e-8, atol=1e-8, max_steps=solver_iterations)
 
           def probe(subkey):

@@ -174,7 +174,9 @@
           for index, (fan_in, fan_out) in enumerate(zip(sizes[:-1], sizes[1:])):
               key, weight_key, bias_key = jax.random.split(key, 3)
               bound = 1 / fan_in if index == 0 else jnp.sqrt(6 / fan_in) / first_frequency
-              weight = jax.random.uniform(weight_key, (fan_in, fan_out), minval=-bound, maxval=bound)
+              weight = jax.random.uniform(
+                  weight_key, (fan_in, fan_out), minval=-bound, maxval=bound
+              )
               bias = jax.random.uniform(bias_key, (fan_out,), minval=-bound, maxval=bound)
               params.append((weight, bias))
 
@@ -183,13 +185,17 @@
               # start above assumes; g = W_L z_L + b_L
               hidden = locations
               for weight, bias in params[:-1]:
-                  hidden = jnp.sin(first_frequency * (einx.dot("n a, a b -> n b", hidden, weight) + bias))
+                  hidden = jnp.sin(
+                      first_frequency * (einx.dot("n a, a b -> n b", hidden, weight) + bias)
+                  )
               weight, bias = params[-1]
               return (einx.dot("n a, a b -> n b", hidden, weight) + bias)[:, 0]
 
           def loss(params, chosen):
               # Σᵢ (g_θ(s_{y,i}) − yᵢ)², as a mean over a batch of the observations
-              return jnp.mean((field(params, obs_locations[chosen]) - obs_values[chosen]) ** 2)
+              return jnp.mean(
+                  (field(params, obs_locations[chosen]) - obs_values[chosen]) ** 2
+              )
 
           # θ = argmin, by Adam
           optimiser = optax.adam(learning_rate)
@@ -198,8 +204,9 @@
 
           def update(carry, subkey):
               params, state = carry
-              # B of the N observations, drawn afresh at every step
-              chosen = jax.random.choice(subkey, obs_values.shape[0], (batch,), replace=False)
+              # B of the N observations, drawn afresh at every step (with replacement, so a
+              # step costs B and not a shuffle of all N)
+              chosen = jax.random.randint(subkey, (batch,), 0, obs_values.shape[0])
               gradient = jax.grad(loss)(params, chosen)
               changes, state = optimiser.update(gradient, state)
               return (optax.apply_updates(params, changes), state), None

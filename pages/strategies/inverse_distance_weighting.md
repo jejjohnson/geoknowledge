@@ -87,7 +87,9 @@ def inverse_distance_weighting(
     power: float = 2.0,
 ) -> Float[Array, "cell"]:
     # d_{c,i} = ‖s_{x,c} − s_{y,i}‖
-    offset = einx.subtract("cell coord, obs coord -> cell obs coord", grid_locations, obs_locations)
+    offset = einx.subtract(
+        "cell coord, obs coord -> cell obs coord", grid_locations, obs_locations
+    )
     squared = einx.sum("cell obs [coord]", offset**2)
     # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight or gradient
     # is infinite

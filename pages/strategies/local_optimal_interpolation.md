@@ -112,7 +112,9 @@ def local_optimal_interpolation(
 
     # at most the observations there are; none is an error, not an empty answer
     if neighbours < 1 or obs_values.shape[0] < 1:
-        raise ValueError("local optimal interpolation needs neighbours and observations")
+        raise ValueError(
+            "local optimal interpolation needs neighbours and observations"
+        )
     neighbours = min(neighbours, obs_values.shape[0])
 
     def one_cell(location):
@@ -127,8 +129,12 @@ def local_optimal_interpolation(
         operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
         cross = matern(einx.rearrange("coord -> 1 coord", location), places)[0]
         # x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
-        mean = einx.dot("n, n ->", cross, lx.linear_solve(operator, obs_values[nearest]).value)
-        variance = prior_variance - einx.dot("n, n ->", cross, lx.linear_solve(operator, cross).value)
+        mean = einx.dot(
+            "n, n ->", cross, lx.linear_solve(operator, obs_values[nearest]).value
+        )
+        variance = prior_variance - einx.dot(
+            "n, n ->", cross, lx.linear_solve(operator, cross).value
+        )
         return mean, variance
 
     # one cell at a time, so memory holds one m-by-m covariance, not one per cell
