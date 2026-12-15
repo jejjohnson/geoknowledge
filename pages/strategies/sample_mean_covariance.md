@@ -15,7 +15,7 @@ That the covariance of p channels needs many more than p samples to be estimated
 ## In maths
 
 ```text
-μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ
+μ_y = (1/N) Σₙ yₙ,  Σ_y = (1/(N − 1)) Σₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
 ```
 
 ## Contract
@@ -86,13 +86,42 @@ Each of those is a strategy of its own that the knowledge base does not have yet
 ## Other notations
 
 ```tex
-\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i
-\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top
+\rOut{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}
+\rOut{\gmat{\Sigma}_y} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})(\rIn{\vect{y}_n} - \rOut{\gvect{\mu}_y})^\top
 ```
 
 ```numpy
 mu = y.mean(axis=0)
 Sigma = np.cov(y, rowvar=False)
+```
+
+```jax
+def sample_mean_covariance(
+    samples: Float[Array, "sample feature"],
+) -> tuple[Float[Array, "feature"], Float[Array, "feature feature"]]:
+    num_samples = samples.shape[0]
+    # μ_y = (1/N) ∑ₙ yₙ
+    mean = einx.mean("[sample] feature", samples)
+    # yₙ − μ_y
+    residual = einx.subtract("sample feature, feature -> sample feature", samples, mean)
+    # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+    scatter = einx.dot("sample row, sample col -> row col", residual, residual)
+    # Σ_y = scatter / (N − 1)
+    covariance = scatter / (num_samples - 1)
+    return mean, covariance
+```
+
+```rust
+fn sample_mean_covariance(samples: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>) {
+    let num_samples = samples.nrows() as f64;
+    // μ_y = (1/N) ∑ₙ yₙ
+    let mean = samples.mean_axis(Axis(0)).unwrap();
+    // yₙ − μ_y
+    let residual = &samples - &mean;
+    // Σ_y = (1/(N − 1)) ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+    let covariance = residual.t().dot(&residual) / (num_samples - 1.0);
+    (mean, covariance)
+}
 ```
 
 ## Principles it rests on

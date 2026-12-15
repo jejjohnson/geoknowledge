@@ -67,11 +67,27 @@ Air 15 K colder changes the factor by 5.5 %, more than the 3 % the strategy decl
 ## Other notations
 
 ```tex
-b = c a
+\rOut{b_n} = \rPar{c} \rIn{a_n}
 ```
 
 ```numpy
 factor * a
+```
+
+```jax
+def scale_by_constant(
+    field: Float[Array, "element"], *, factor: float
+) -> Float[Array, "element"]:
+    # bₙ = c aₙ
+    scaled = factor * field
+    return scaled
+```
+
+```rust
+fn scale_by_constant(field: ArrayView1<f64>, factor: f64) -> Array1<f64> {
+    // bₙ = c aₙ
+    &field * factor
+}
 ```
 
 ## Principles it rests on

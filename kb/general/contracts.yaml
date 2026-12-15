@@ -203,13 +203,20 @@
     samples:
       dims: ['{sample}', '{feature}']
       units: '{signal}'
+      symbol: '\mat{Y}'
+      element: '\vect{y}_n'
+      role: input
   outputs:
     mean:
       dims: ['{feature}']
       units: '{signal}'
+      symbol: '\gvect{\mu}_y'
+      role: output
     covariance:
       dims: ['{feature}', '{feature}']
       units: '{signal}2'
+      symbol: '\gmat{\Sigma}_y'
+      role: output
 
 # bloom_filter_membership, exact_membership
 - id: membership_of_queries
@@ -360,10 +367,19 @@
     field:
       dims: ['{element}']
       units: '{amount}'
+      carrier: geoarray
+      symbol: '\vect{a}'
+      element: 'a_n'
+      role: input
   outputs:
     mask:
       dims: ['{element}']
       units: '1'
+      dtype: bool
+      carrier: geoarray
+      symbol: '\vect{m}'
+      element: 'm_n'
+      role: output
 
 # ball_tree_radius_query, grid_index_search
 - id: neighbours_of_query_points

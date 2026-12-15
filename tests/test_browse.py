@@ -143,7 +143,7 @@ def test_a_symbolised_strategy_carries_its_symbols_to_the_page(data):
     grouped = data["entries"]["group_by_aggregate"]["symbols"]
     assert [item["name"] for item in grouped["contract"]] == ["rows", "groups"]
     assert grouped["code"][:2] == ["duckdb", "polars"]
-    assert "symbols" not in data["entries"]["cross_sectional_flux"]
+    assert "symbols" not in data["entries"]["extent_along_direction"]
 
 
 def test_the_page_draws_the_roles_and_the_code_tabs():

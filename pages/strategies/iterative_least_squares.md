@@ -72,12 +72,86 @@ It also offers LBFGS and a dual solve in observation space.
 ## Other notations
 
 ```tex
-\vect{x} \leftarrow \vect{x} + (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J})^{-1} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y} - h(\vect{x}))
-\mat{J} = \frac{\partial h}{\partial \vect{x}}
+\rEst{\vect{x}} = \rExt{\vect{x}_0} \text{ at the start}
+\rEst{\mat{J}} = \frac{\partial \rExt{h}}{\partial \rEst{\vect{x}}}
+\rEst{\vect{x}} \leftarrow \rEst{\vect{x}} + (\rEst{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} \rEst{\mat{J}})^{-1} \rEst{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} (\rIn{\vect{y}_n} - \rExt{h}(\rEst{\vect{x}}))
+\rOut{\hat{\alpha}_n} = [\rEst{\vect{x}}]_{\rPar{i}}
 ```
 
 ```scipy
 result = optimize.least_squares(residual, initial_state, method="lm")
+```
+
+```jax
+def iterative_least_squares(
+    samples: Float[Array, "obs channel"],
+    *,
+    forward: Callable,
+    initial_state: Float[Array, "state"],
+    noise_covariance: Float[Array, "channel channel"],
+    iterations: int = 10,
+    target: int = 0,
+) -> Float[Array, "obs"]:
+    noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+    whiten = jax.vmap(lambda column: lx.linear_solve(noise, column).value, 1, 1)
+
+    def retrieve(observation):
+        def step(state, _):
+            # J = ∂h/∂x at the current state
+            jacobian = jax.jacfwd(forward)(state)
+            # y − h(x)
+            residual = observation - forward(state)
+            # Σ_ε⁻¹ J
+            whitened = whiten(jacobian)
+            # Jᵀ Σ_ε⁻¹ J and Jᵀ Σ_ε⁻¹ (y − h(x))
+            normal = einx.dot("channel row, channel col -> row col", jacobian, whitened)
+            gradient = einx.dot("channel state, channel -> state", whitened, residual)
+            # x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
+            normal_operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+            increment = lx.linear_solve(normal_operator, gradient).value
+            return state + increment, None
+
+        final, _ = jax.lax.scan(step, initial_state, None, length=iterations)
+        # α̂ₙ = [x]ᵢ
+        return final[target]
+
+    amount = jax.vmap(retrieve)(samples)
+    return amount
+```
+
+```rust
+fn iterative_least_squares(
+    samples: ArrayView2<f64>,
+    forward: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    jacobian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+    initial_state: ArrayView1<f64>,
+    noise_covariance: ArrayView2<f64>,
+    iterations: usize,
+    target: usize,
+) -> Array1<f64> {
+    let noise = noise_covariance.to_owned();
+    let retrieve = |observation: ArrayView1<f64>| {
+        let mut state = initial_state.to_owned();
+        for _ in 0..iterations {
+            // J = ∂h/∂x at the current state
+            let jac = jacobian(state.view());
+            // Σ_ε⁻¹ J, one column at a time
+            let mut whitened = Array2::<f64>::zeros(jac.raw_dim());
+            for (j, column) in jac.columns().into_iter().enumerate() {
+                whitened.column_mut(j).assign(&noise.solve(&column.to_owned()).unwrap());
+            }
+            // y − h(x)
+            let residual = &observation - &forward(state.view());
+            // x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
+            let normal = jac.t().dot(&whitened);
+            let gradient = whitened.t().dot(&residual);
+            state = &state + &normal.solve(&gradient).unwrap();
+        }
+        // α̂ₙ = [x]ᵢ
+        state[target]
+    };
+    samples.rows().into_iter().map(retrieve).collect()
+}
 ```
 
 ## Principles it rests on

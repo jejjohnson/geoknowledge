@@ -25,7 +25,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-λ_k = ∫ Ω(x_k, y) dy;  Q = U · mean_k λ_k
+ξₙ = sₙ · ê_φ;  λ_k = (A / h) Σ ΔΩₙ over the plume cells within h/2 of ζ_k;  Q = (U_eff / K) Σ_k λ_k
 ```
 
 ## Contract
@@ -84,13 +84,87 @@ It returns one flux per transect, and leaves the mean to the caller: a flat prof
 ## Other notations
 
 ```tex
-\lambda_k = \int \Omega(x_k, y) \mathrm{d}y
-Q = \frac{U}{K} \sum_{k=1}^{K} \lambda_k
+\rEst{\hat{\vect{e}}_\phi} = (\sin \rExt{\phi}, \cos \rExt{\phi})
+\rEst{\xi_n} = \rCon{\vect{s}_n} \cdot \rEst{\hat{\vect{e}}_\phi}
+\rEst{\lambda_k} = \frac{\rCon{A}}{\rCon{h}} \sum_{n \in \rIn{\mathcal{M}} : \vert \rEst{\xi_n} - \rEst{\zeta_k} \vert < \rCon{h} / 2} \rIn{\Delta\Omega_n}
+\rOut{Q} = \frac{\rExt{U_\text{eff}}}{\rPar{K}} \sum_{k=1}^{\rPar{K}} \rEst{\lambda_k}
 ```
 
 ```numpy
 line_density = (column_mass * mask).sum(axis=1) * cell_size
 flux = wind_speed * line_density.mean()
+```
+
+```jax
+def cross_sectional_flux(
+    column_mass: GeoArray["y x"],
+    mask: GeoArray["y x"],
+    wind_speed: Float[Array, ""],
+    wind_direction: Float[Array, ""],
+    *,
+    transects: int = 10,
+) -> Float[Array, ""]:
+    a, b, c, d, e, f = column_mass.transform
+    # A = |a e − b d|, and h the side of a square cell
+    cell_area = abs(a * e - b * d)
+    cell_size = jnp.sqrt(cell_area)
+    mass = jnp.asarray(column_mass.data)
+    in_plume = jnp.asarray(mask.data)
+    rows, cols = jnp.indices(mass.shape)
+    # sₙ, the centre of cell n on the map
+    east = a * (cols + 0.5) + b * (rows + 0.5) + c
+    north = d * (cols + 0.5) + e * (rows + 0.5) + f
+    # ê_φ = (sin φ, cos φ)
+    heading = jnp.deg2rad(wind_direction)
+    # ξₙ = sₙ · ê_φ
+    along = east * jnp.sin(heading) + north * jnp.cos(heading)
+    # ζ_k, spread evenly over the plume's extent along the wind
+    first = jnp.min(jnp.where(in_plume, along, jnp.inf))
+    last = jnp.max(jnp.where(in_plume, along, -jnp.inf))
+    steps = (jnp.arange(transects) + 0.5) / transects
+    positions = first + (last - first) * steps
+    # the plume cells within h/2 of each transect
+    offset = einx.subtract("y x, transect -> transect y x", along, positions)
+    on_line = jnp.logical_and(jnp.abs(offset) < cell_size / 2, in_plume)
+    # λ_k = (A / h) ∑ ΔΩₙ over those cells
+    line_mass = einx.sum("transect [y x]", jnp.where(on_line, mass, 0.0))
+    line_density = cell_area / cell_size * line_mass
+    # Q = (U_eff / K) ∑_k λ_k
+    flux = wind_speed * jnp.mean(line_density)
+    return flux
+```
+
+```rust
+fn cross_sectional_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind_speed: f64, wind_direction: f64, transects: usize) -> f64 {
+    let [a, b, c, d, e, f] = column_mass.transform;
+    // A = |a e − b d|, and h the side of a square cell
+    let cell_area = (a * e - b * d).abs();
+    let cell_size = cell_area.sqrt();
+    let heading = wind_direction.to_radians();
+    // ξₙ = sₙ · ê_φ, with sₙ the centre of cell n and ê_φ = (sin φ, cos φ)
+    let along = Array2::from_shape_fn(column_mass.data.raw_dim(), |(row, col)| {
+        let (x, y) = (col as f64 + 0.5, row as f64 + 0.5);
+        (a * x + b * y + c) * heading.sin() + (d * x + e * y + f) * heading.cos()
+    });
+    // the plume's extent along the wind
+    let (mut first, mut last) = (f64::INFINITY, f64::NEG_INFINITY);
+    Zip::from(&along).and(&mask.data).for_each(|&xi, &inside| {
+        if inside { first = first.min(xi); last = last.max(xi); }
+    });
+    let mut total = 0.0;
+    for k in 0..transects {
+        // ζ_k, spread evenly over that extent
+        let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
+        // λ_k = (A / h) ∑ ΔΩₙ over the plume cells within h/2 of ζ_k
+        let mut line_mass = 0.0;
+        Zip::from(&along).and(&mask.data).and(&column_mass.data).for_each(|&xi, &inside, &mass| {
+            if inside && (xi - position).abs() < cell_size / 2.0 { line_mass += mass; }
+        });
+        total += cell_area / cell_size * line_mass;
+    }
+    // Q = (U_eff / K) ∑_k λ_k
+    wind_speed * total / transects as f64
+}
 ```
 
 ## Principles it rests on

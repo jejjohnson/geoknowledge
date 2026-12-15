@@ -68,11 +68,11 @@
   where:
     - {symbol: '\mathcal{R}', means: the region the budget closes over}
     - {symbol: M, means: the amount stored in the region, shape: '\mathbb{R}', units: "{amount}"}
-    - {symbol: '\vect{q}_\text{src}', means: the sources, each positive, role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{src}}', units: "{rate}"}
-    - {symbol: '\vect{q}_\text{snk}', means: the sinks, each positive, role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{snk}}', units: "{rate}"}
+    - {symbol: '\vect{q}_\text{src}', means: "the sources, each positive", role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{src}}', units: "{rate}"}
+    - {symbol: '\vect{q}_\text{snk}', means: "the sinks, each positive", role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{snk}}', units: "{rate}"}
     - {symbol: '\vect{F}', means: the flux density through the boundary, role: input, shape: '\mathbb{R}^3', units: "{rate} m-2"}
     - {symbol: '\hat{\vect{n}}', means: the outward unit normal of the boundary, role: constant, shape: '\mathbb{R}^3', units: "1"}
-    - {symbol: '\vect{1}', means: a vector of ones, so that 1ᵀ q is the sum of the terms, shape: '\mathbb{R}^{N_\mathcal{Q}}', units: "1"}
+    - {symbol: '\vect{1}', means: "a vector of ones, so that 1ᵀ q is the sum of the terms", shape: '\mathbb{R}^{N_\mathcal{Q}}', units: "1"}
   satisfies:
     - {question: point_value, requirement: what_the_terms_do_not_explain}
   costs:

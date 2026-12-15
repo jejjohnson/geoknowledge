@@ -250,8 +250,28 @@ def parse_findings(
     return findings
 
 
+def _stray_keys(value: Any) -> list[str]:
+    """Keys a comma made in an unquoted flow mapping: words with spaces and no value.
+
+    Examples:
+        >>> import yaml
+        >>> _stray_keys(yaml.safe_load("{means: the sources, each positive}"))
+        ['each positive']
+        >>> _stray_keys(yaml.safe_load('{means: "the sources, each positive"}'))
+        []
+    """
+    if isinstance(value, dict):
+        found = [k for k, v in value.items() if v is None and " " in str(k)]
+        return found + [key for v in value.values() for key in _stray_keys(v)]
+    if isinstance(value, list):
+        return [key for item in value for key in _stray_keys(item)]
+    return []
+
+
 def _check_fields(entry: Entry) -> list[str]:
     problems = []
+    for key in _stray_keys(entry):
+        problems.append(f"{entry['id']}: {key!r} is a stray key: quote the text")
     if entry.get("layer") not in LAYERS:
         problems.append(f"{entry['id']}: unknown layer {entry.get('layer')!r}")
     if entry.get("part") not in PARTS:
