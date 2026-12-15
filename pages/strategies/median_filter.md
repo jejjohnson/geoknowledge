@@ -101,15 +101,14 @@ fn median_filter(field: ArrayView1<f64>, shape: (usize, usize), size: usize) -> 
     let half = (size / 2) as isize;
     // mirrored past the edges, d c b a | a b c d
     let mirror = |i: isize, n: usize| {
+        // folded over 2n first, so a window wider than the grid still lands in it
         let n = n as isize;
-        let folded = if i < 0 {
-            -i - 1
-        } else if i >= n {
-            2 * n - i - 1
+        let folded = i.rem_euclid(2 * n);
+        (if folded >= n {
+            2 * n - 1 - folded
         } else {
-            i
-        };
-        folded as usize
+            folded
+        }) as usize
     };
     Array1::from_shape_fn(rows * columns, |cell| {
         let (r, c) = ((cell / columns) as isize, (cell % columns) as isize);

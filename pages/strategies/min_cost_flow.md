@@ -18,7 +18,7 @@ A fixed cost for using an edge, or a cost that falls with volume, makes it a muc
 ## In maths
 
 ```text
-min Σ_e c_e f_e with 0 ≤ f_e ≤ u_e and, at every node, flow out − flow in = b_v: from a super source feeding every supply and a super sink draining every demand, send flow along the cheapest path with room (Bellman–Ford, backward arcs at −c_e) until all supply is sent, and an error when the network cannot carry it
+min Σ_e c_e f_e with 0 ≤ f_e ≤ u_e and, at every node, flow out − flow in = b_v: from a super source feeding every supply and a super sink draining every demand, send flow along the cheapest path with room (Bellman–Ford, backward arcs at −c_e) until all supply is sent; the supply must balance and no cost be negative, and the network must carry it, or it is an error
 ```
 
 ## Contract
@@ -75,12 +75,20 @@ def min_cost_flow(
     supply: Float[Array, "node"],
 ) -> Float[Array, "edge"]:
     nodes, count = supply.size, capacity.size
+    # the supply must balance, and no cost may be negative: a negative cycle would
+    # pay to circulate, which paths from the source never find
+    scale = jnp.sum(jnp.abs(supply))
+    imbalance = jnp.abs(jnp.sum(supply)) > 1e-9 * scale
+    supply = eqx.error_if(supply, imbalance, "supply and demand do not balance")
+    supply = eqx.error_if(supply, jnp.any(unit_cost < 0), "a unit cost is negative")
     # a super source n feeds each supply, a super sink n + 1 drains each demand
     source, sink = nodes, nodes + 1
     every = jnp.arange(nodes)
     tails = jnp.concatenate([edges[:, 0], jnp.full(nodes, source), every])
     heads = jnp.concatenate([edges[:, 1], every, jnp.full(nodes, sink)])
-    limits = jnp.concatenate([capacity, jnp.maximum(supply, 0.0), jnp.maximum(-supply, 0.0)])
+    limits = jnp.concatenate(
+        [capacity, jnp.maximum(supply, 0.0), jnp.maximum(-supply, 0.0)]
+    )
     costs = jnp.concatenate([unit_cost, jnp.zeros(2 * nodes)])
     # the residual graph: each arc forwards at c_e, then backwards at −c_e
     arc_tails = jnp.concatenate([tails, heads])
@@ -92,7 +100,9 @@ def min_cost_flow(
         return jnp.concatenate([limits - flow, flow])
 
     def cheapest(flow):
-        return residual_path(arc_tails, arc_heads, room(flow), source, nodes + 2, arc_costs)
+        return residual_path(
+            arc_tails, arc_heads, room(flow), source, nodes + 2, arc_costs
+        )
 
     def reachable(state):
         _, parent = state
@@ -112,7 +122,11 @@ def min_cost_flow(
     flow, _ = jax.lax.while_loop(reachable, augment, (flow, cheapest(flow)))
     # every supply sent, or the network cannot carry it
     unsent = jnp.sum(jnp.maximum(supply, 0.0)) - jnp.sum(flow[count : count + nodes])
-    flow = eqx.error_if(flow, unsent > 1e-9 * jnp.sum(jnp.abs(supply)), "the network cannot carry the supply")
+    flow = eqx.error_if(
+        flow,
+        unsent > 1e-9 * jnp.sum(jnp.abs(supply)),
+        "the network cannot carry the supply",
+    )
     return flow[:count]
 
 
@@ -129,7 +143,11 @@ def residual_path(tails, heads, room, start, nodes, cost=None):
         offer = jnp.where(room > 0, distance[tails] + weights, jnp.inf)
         best = jnp.full(nodes, jnp.inf).at[heads].min(offer)
         # the lowest-numbered arc giving the best offer, taken only on a strict improvement
-        arc = jnp.full(nodes, arcs).at[heads].min(jnp.where(offer == best[heads], jnp.arange(arcs), arcs))
+        arc = (
+            jnp.full(nodes, arcs)
+            .at[heads]
+            .min(jnp.where(offer == best[heads], jnp.arange(arcs), arcs))
+        )
         better = best < distance
         return jnp.where(better, best, distance), jnp.where(better, arc, parent)
 
@@ -139,6 +157,7 @@ def residual_path(tails, heads, room, start, nodes, cost=None):
 
 def path_arcs(parent, tails, start, end, arcs):
     """The arcs on the path the parents give, from end back to start, as a mask."""
+
     def back(state):
         node, on_path = state
         arc = parent[node]
@@ -158,6 +177,17 @@ fn min_cost_flow(
     supply: ArrayView1<f64>,
 ) -> Array1<f64> {
     let (nodes, count) = (supply.len(), capacity.len());
+    // the supply must balance, and no cost may be negative: a negative cycle would
+    // pay to circulate, which paths from the source never find
+    let scale: f64 = supply.iter().map(|b| b.abs()).sum();
+    assert!(
+        supply.sum().abs() <= 1e-9 * scale,
+        "supply and demand do not balance"
+    );
+    assert!(
+        unit_cost.iter().all(|&c| c >= 0.0),
+        "a unit cost is negative"
+    );
     // a super source n feeds each supply, a super sink n + 1 drains each demand
     let (source, sink) = (nodes, nodes + 1);
     let mut arcs: Vec<(usize, usize, f64, f64)> = (0..count)
