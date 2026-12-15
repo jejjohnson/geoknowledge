@@ -478,12 +478,16 @@
               # J_{h,t}ᵀ wₜ
               _, observe_back = jax.vjp(observe, state)
               forcing = observe_back(piece)[0]
-              # λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ, nothing carried into the last time
+              # λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ
               adjoint = carried + forcing
               return adjoint, None
 
-          nothing = jnp.zeros_like(trajectory[0])
-          first, _ = jax.lax.scan(backward, nothing, (trajectory, pieces), reverse=True)
+          # λ_{T−1} = J_{h,T−1}ᵀ w_{T−1}: no model step leaves the last state, so none is
+          # differentiated there
+          _, observe_last = jax.vjp(observe, trajectory[-1])
+          last = observe_last(pieces[-1])[0]
+          earlier = (trajectory[:-1], pieces[:-1])
+          first, _ = jax.lax.scan(backward, last, earlier, reverse=True)
           # ∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − λ₀
           prior = lx.MatrixLinearOperator(prior_covariance, lx.positive_semidefinite_tag)
           departure = trajectory[0] - prior_mean
