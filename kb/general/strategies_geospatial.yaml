@@ -131,12 +131,22 @@
     That each projection is good in a zone and wrong outside it, with no error raised. And
     the axis order of the input, longitude first or latitude first, which libraries and
     standards disagree on.
-  math: "(x, y) = P(λ, φ); for a conformal P the scale factor k(λ, φ) is the same in every direction"
+  math: "(x, y) = P(λ, φ), here UTM: the transverse Mercator on WGS84 by Krüger's series in the third flattening n to n⁶ (Karney 2011), central meridian 6z − 183°, scale k₀ = 0.9996 on it, false easting 500 km and false northing 10 000 km in the south; for a conformal P the scale factor k(λ, φ) is the same in every direction"
   contract:
     inputs:
-      lonlat: {dims: ["{element}", coord], units: "degree"}
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
     outputs:
-      xy: {dims: ["{element}", coord], units: "m"}
+      xy: {dims: ["{element}", coord], units: "m", symbol: '\mat{X}', element: '(x_i, y_i)', index: [i], role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: f, means: "the flattening, 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: n, means: "the third flattening, f / (2 − f)", role: estimated, shape: '[0, 1)', units: "1"}
+    - {symbol: A, means: "the rectifying radius, a/(1 + n) (1 + n²/4 + n⁴/64 + n⁶/256)", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\alpha_j', index: [j], means: "Krüger's coefficients, series in n to n⁶", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '(\xi^{\prime}, \eta^{\prime})', means: "the Gauss–Schreiber coordinates of the point on the sphere of the conformal latitude", role: estimated, shape: '\mathbb{R}^{2}', units: "1"}
+    - {symbol: 'z', means: "the UTM zone, 1 … 60; 30 for EPSG:32630", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'k_0', means: "the scale on the central meridian, 0.9996", role: constant, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings: {crs: "EPSG:32630"}
   satisfies:
     - {question: point_value, requirement: planar_coordinates}
@@ -148,9 +158,78 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - '(x, y) = P(\lambda, \varphi)'
-      - 'k(\lambda, \varphi, \alpha) = k(\lambda, \varphi) \text{ for every direction } \alpha, \text{ when } P \text{ is conformal}'
+      - '(\rEst{(\xi^{\prime}, \eta^{\prime})}) = \left( \mathrm{atan2}(\tau^{\prime}, \cos \lambda^{\prime}), \ \mathrm{atanh}(\sin \lambda^{\prime} / \sqrt{1 + \tau^{\prime 2}}) \right), \ \tau^{\prime} \text{ the conformal latitude''s tangent at } \phi_i, \ \lambda^{\prime} = \lambda_i - (6 \rPar{z} - 183)^\circ, \text{ with } \rIn{(\lambda_i, \phi_i)}'
+      - '\rOut{(x_i, y_i)} = \rCon{k_0} \rEst{A} \left( \eta^{\prime} + \sum_{j=1}^{6} \rEst{\alpha_j} \cos 2j \xi^{\prime} \sinh 2j \eta^{\prime}, \ \xi^{\prime} + \sum_{j=1}^{6} \rEst{\alpha_j} \sin 2j \xi^{\prime} \cosh 2j \eta^{\prime} \right) + \text{the false easting and northing}, \text{ with } \rEst{n} \text{ from } \rCon{a}, \rCon{f}'
     pyproj: "x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32630', always_xy=True).transform(lon, lat)"
+    jax: |-
+      def map_projection(
+          lonlat: Float[Array, "element coord"], *, zone: int = 30, north: bool = True, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element coord"]:
+          # n, A, and Krüger's α_j to n⁶ (Karney 2011, eq. 35)
+          n = flattening / (2 - flattening)
+          rectifying = semi_major / (1 + n) * (1 + n**2 / 4 + n**4 / 64 + n**6 / 256)
+          alpha = jnp.array([
+              n / 2 - 2 * n**2 / 3 + 5 * n**3 / 16 + 41 * n**4 / 180 - 127 * n**5 / 288 + 7891 * n**6 / 37800,
+              13 * n**2 / 48 - 3 * n**3 / 5 + 557 * n**4 / 1440 + 281 * n**5 / 630 - 1983433 * n**6 / 1935360,
+              61 * n**3 / 240 - 103 * n**4 / 140 + 15061 * n**5 / 26880 + 167603 * n**6 / 181440,
+              49561 * n**4 / 161280 - 179 * n**5 / 168 + 6601661 * n**6 / 7257600,
+              34729 * n**5 / 80640 - 3418889 * n**6 / 1995840,
+              212378941 * n**6 / 319334400,
+          ])
+          eccentricity = 2 * jnp.sqrt(n) / (1 + n)
+          lon = jnp.deg2rad(lonlat[:, 0] - (6 * zone - 183))
+          lat = jnp.deg2rad(lonlat[:, 1])
+          # τ′, the tangent of the conformal latitude
+          conformal = jnp.sinh(jnp.arctanh(jnp.sin(lat)) - eccentricity * jnp.arctanh(eccentricity * jnp.sin(lat)))
+          # ξ′, η′ on the sphere
+          xi = jnp.arctan2(conformal, jnp.cos(lon))
+          eta = jnp.arctanh(jnp.sin(lon) / jnp.sqrt(1 + conformal**2))
+          # ξ = ξ′ + Σ α_j sin 2jξ′ cosh 2jη′, η = η′ + Σ α_j cos 2jξ′ sinh 2jη′
+          j2 = 2 * jnp.arange(1, 7)
+          north_part = xi + einx.dot("j, element j -> element", alpha, jnp.sin(j2 * xi[:, None]) * jnp.cosh(j2 * eta[:, None]))
+          east_part = eta + einx.dot("j, element j -> element", alpha, jnp.cos(j2 * xi[:, None]) * jnp.sinh(j2 * eta[:, None]))
+          # x = 500 km + k₀ A η, y = k₀ A ξ (+ 10 000 km in the south)
+          x = 500000.0 + 0.9996 * rectifying * east_part
+          y = (0.0 if north else 10000000.0) + 0.9996 * rectifying * north_part
+          xy = jnp.stack([x, y], axis=1)
+          return xy
+    rust: |-
+      fn map_projection(lonlat: ArrayView2<f64>, zone: u32, north: bool, semi_major: f64, flattening: f64) -> Array2<f64> {
+          // n, A, and Krüger's α_j to n⁶ (Karney 2011, eq. 35)
+          let n = flattening / (2.0 - flattening);
+          let rectifying = semi_major / (1.0 + n) * (1.0 + n.powi(2) / 4.0 + n.powi(4) / 64.0 + n.powi(6) / 256.0);
+          let alpha = [
+              n / 2.0 - 2.0 * n.powi(2) / 3.0 + 5.0 * n.powi(3) / 16.0 + 41.0 * n.powi(4) / 180.0 - 127.0 * n.powi(5) / 288.0 + 7891.0 * n.powi(6) / 37800.0,
+              13.0 * n.powi(2) / 48.0 - 3.0 * n.powi(3) / 5.0 + 557.0 * n.powi(4) / 1440.0 + 281.0 * n.powi(5) / 630.0 - 1983433.0 * n.powi(6) / 1935360.0,
+              61.0 * n.powi(3) / 240.0 - 103.0 * n.powi(4) / 140.0 + 15061.0 * n.powi(5) / 26880.0 + 167603.0 * n.powi(6) / 181440.0,
+              49561.0 * n.powi(4) / 161280.0 - 179.0 * n.powi(5) / 168.0 + 6601661.0 * n.powi(6) / 7257600.0,
+              34729.0 * n.powi(5) / 80640.0 - 3418889.0 * n.powi(6) / 1995840.0,
+              212378941.0 * n.powi(6) / 319334400.0,
+          ];
+          let eccentricity = 2.0 * n.sqrt() / (1.0 + n);
+          let central = (6 * zone) as f64 - 183.0;
+          let mut xy = Array2::zeros((lonlat.nrows(), 2));
+          for i in 0..lonlat.nrows() {
+              let lon = (lonlat[[i, 0]] - central).to_radians();
+              let lat = lonlat[[i, 1]].to_radians();
+              // τ′, the tangent of the conformal latitude
+              let conformal = (lat.sin().atanh() - eccentricity * (eccentricity * lat.sin()).atanh()).sinh();
+              // ξ′, η′ on the sphere
+              let xi = conformal.atan2(lon.cos());
+              let eta = (lon.sin() / (1.0 + conformal * conformal).sqrt()).atanh();
+              // ξ = ξ′ + Σ α_j sin 2jξ′ cosh 2jη′, η = η′ + Σ α_j cos 2jξ′ sinh 2jη′
+              let (mut north_part, mut east_part) = (xi, eta);
+              for (j, a) in alpha.iter().enumerate() {
+                  let k = 2.0 * (j + 1) as f64;
+                  north_part += a * (k * xi).sin() * (k * eta).cosh();
+                  east_part += a * (k * xi).cos() * (k * eta).sinh();
+              }
+              // x = 500 km + k₀ A η, y = k₀ A ξ (+ 10 000 km in the south)
+              xy[[i, 0]] = 500000.0 + 0.9996 * rectifying * east_part;
+              xy[[i, 1]] = if north { 0.0 } else { 10000000.0 } + 0.9996 * rectifying * north_part;
+          }
+          xy
+      }
 
 - id: geodesic_distance
   layer: general
@@ -167,14 +246,21 @@
     That the sphere formula is wrong by up to half a percent, and the flat formula by far
     more away from its origin. That the direction changes along the path, so the bearing
     there is not the bearing back turned around.
-  math: "s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁, φ₁) and (λ₂, φ₂)"
+  math: "s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁, φ₁) and (λ₂, φ₂), solved by Vincenty's (1975) iteration on the auxiliary sphere until λ changes by less than 10⁻¹² rad, then his series for s; α₁ in degrees clockwise from north; it fails to converge within about a degree of the antipodal point, where the result is NaN (Karney's method, which pyproj's Geod uses, covers that too)"
   contract:
     inputs:
-      first: {dims: ["{element}", coord], units: "degree"}
-      second: {dims: ["{element}", coord], units: "degree"}
+      first: {dims: ["{element}", coord], units: "degree", symbol: '\mat{P}_1', element: '(\lambda_{1}, \phi_{1})', role: input}
+      second: {dims: ["{element}", coord], units: "degree", symbol: '\mat{P}_2', element: '(\lambda_{2}, \phi_{2})', role: input}
     outputs:
-      distance: {dims: ["{element}"], units: "m"}
-      azimuth: {dims: ["{element}"], units: "degree"}
+      distance: {dims: ["{element}"], units: "m", symbol: '\vect{s}', element: 's_{12}', role: output}
+      azimuth: {dims: ["{element}"], units: "degree", symbol: '\gvect{\alpha}', element: '\alpha_1', role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: f, means: "the flattening, 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: '\lambda', means: "the longitude on the auxiliary sphere, iterated from L = λ₂ − λ₁", role: estimated, shape: '\mathbb{R}', units: rad}
+    - {symbol: '\sigma', means: "the arc between the two points on the auxiliary sphere", role: estimated, shape: '[0, \pi]', units: rad}
+    - {symbol: 'U_k', index: [k], means: "the reduced latitude of point k, atan((1 − f) tan φ_k)", role: estimated, shape: '[-\pi/2, \pi/2]', units: rad}
   satisfies:
     - {question: point_value, requirement: shortest_path_on_the_ellipsoid}
   costs:
@@ -185,8 +271,107 @@
   requires: []
   notations:
     tex:
-      - '(s_{12}, \alpha_1) = \op{inverse}_{a, f}(\lambda_1, \varphi_1, \lambda_2, \varphi_2)'
+      - '\rEst{U_k} = \arctan((1 - \rCon{f}) \tan \phi_k), \ \phi_k \text{ from } \rIn{(\lambda_{1}, \phi_{1})}, \rIn{(\lambda_{2}, \phi_{2})}, \text{ and } \rEst{\lambda} \leftarrow L + (1 - C) \rCon{f} \sin \alpha (\rEst{\sigma} + C \sin \rEst{\sigma} (\ldots)) \text{ until it settles}'
+      - '\rOut{s_{12}} = b A (\rEst{\sigma} - \Delta \sigma), \ b = \rCon{a} (1 - \rCon{f}), \text{ and } \rOut{\alpha_1} = \mathrm{atan2}(\cos \rEst{U_2} \sin \rEst{\lambda}, \cos \rEst{U_1} \sin \rEst{U_2} - \sin \rEst{U_1} \cos \rEst{U_2} \cos \rEst{\lambda})'
     pyproj: "azimuth, back_azimuth, distance = Geod(ellps='WGS84').inv(lon1, lat1, lon2, lat2)"
+    jax: |-
+      def geodesic_distance(
+          first: Float[Array, "element coord"],
+          second: Float[Array, "element coord"],
+          *,
+          semi_major: float = 6378137.0,
+          flattening: float = 1 / 298.257223563,
+          max_iterations: int = 200,
+      ) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          minor = semi_major * (1 - flattening)
+          # U_k = atan((1 − f) tan φ_k), and L = λ₂ − λ₁
+          u1 = jnp.arctan((1 - flattening) * jnp.tan(jnp.deg2rad(first[:, 1])))
+          u2 = jnp.arctan((1 - flattening) * jnp.tan(jnp.deg2rad(second[:, 1])))
+          difference = jnp.deg2rad(second[:, 0] - first[:, 0])
+
+          def sphere(lam):
+              # σ, α and cos 2σ_m on the auxiliary sphere for the current λ
+              sin_sigma = jnp.hypot(jnp.cos(u2) * jnp.sin(lam), jnp.cos(u1) * jnp.sin(u2) - jnp.sin(u1) * jnp.cos(u2) * jnp.cos(lam))
+              cos_sigma = jnp.sin(u1) * jnp.sin(u2) + jnp.cos(u1) * jnp.cos(u2) * jnp.cos(lam)
+              sigma = jnp.arctan2(sin_sigma, cos_sigma)
+              sin_alpha = jnp.cos(u1) * jnp.cos(u2) * jnp.sin(lam) / jnp.where(sin_sigma == 0, 1.0, sin_sigma)
+              cos2_alpha = 1 - sin_alpha**2
+              safe = jnp.where(cos2_alpha == 0, 1.0, cos2_alpha)
+              cos_2m = jnp.where(cos2_alpha == 0, 0.0, cos_sigma - 2 * jnp.sin(u1) * jnp.sin(u2) / safe)
+              return sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m
+
+          def step(carry):
+              lam, _, taken = carry
+              _, _, sigma, sin_alpha, cos2_alpha, cos_2m = sphere(lam)
+              sin_sigma, cos_sigma = jnp.sin(sigma), jnp.cos(sigma)
+              c = flattening / 16 * cos2_alpha * (4 + flattening * (4 - 3 * cos2_alpha))
+              # λ ← L + (1 − C) f sin α (σ + C sin σ (cos 2σ_m + C cos σ (−1 + 2 cos² 2σ_m)))
+              new = difference + (1 - c) * flattening * sin_alpha * (sigma + c * sin_sigma * (cos_2m + c * cos_sigma * (-1 + 2 * cos_2m**2)))
+              return new, jnp.max(jnp.abs(new - lam)), taken + 1
+
+          lam, change, _ = jax.lax.while_loop(lambda c: (c[1] > 1e-12) & (c[2] < max_iterations), step, (difference, jnp.inf, 0))
+          sin_sigma, cos_sigma, sigma, _, cos2_alpha, cos_2m = sphere(lam)
+          # s = b A (σ − Δσ), Vincenty's series in u² = cos²α (a² − b²)/b²
+          u_sq = cos2_alpha * (semi_major**2 - minor**2) / minor**2
+          big_a = 1 + u_sq / 16384 * (4096 + u_sq * (-768 + u_sq * (320 - 175 * u_sq)))
+          big_b = u_sq / 1024 * (256 + u_sq * (-128 + u_sq * (74 - 47 * u_sq)))
+          delta = big_b * sin_sigma * (cos_2m + big_b / 4 * (cos_sigma * (-1 + 2 * cos_2m**2) - big_b / 6 * cos_2m * (-3 + 4 * sin_sigma**2) * (-3 + 4 * cos_2m**2)))
+          distance = minor * big_a * (sigma - delta)
+          # α₁, clockwise from north
+          azimuth = jnp.rad2deg(jnp.arctan2(jnp.cos(u2) * jnp.sin(lam), jnp.cos(u1) * jnp.sin(u2) - jnp.sin(u1) * jnp.cos(u2) * jnp.cos(lam)))
+          # an iteration that did not settle (near the antipode) gives NaN
+          unsettled = change > 1e-12
+          return jnp.where(unsettled, jnp.nan, distance), jnp.where(unsettled, jnp.nan, azimuth)
+    rust: |-
+      fn geodesic_distance(first: ArrayView2<f64>, second: ArrayView2<f64>, semi_major: f64, flattening: f64, max_iterations: usize) -> (Array1<f64>, Array1<f64>) {
+          let minor = semi_major * (1.0 - flattening);
+          let count = first.nrows();
+          let (mut distance, mut azimuth) = (Array1::from_elem(count, f64::NAN), Array1::from_elem(count, f64::NAN));
+          for i in 0..count {
+              // U_k = atan((1 − f) tan φ_k), and L = λ₂ − λ₁
+              let u1 = ((1.0 - flattening) * first[[i, 1]].to_radians().tan()).atan();
+              let u2 = ((1.0 - flattening) * second[[i, 1]].to_radians().tan()).atan();
+              let difference = (second[[i, 0]] - first[[i, 0]]).to_radians();
+              // σ, α and cos 2σ_m on the auxiliary sphere for the current λ
+              let sphere = |lam: f64| {
+                  let sin_sigma = (u2.cos() * lam.sin()).hypot(u1.cos() * u2.sin() - u1.sin() * u2.cos() * lam.cos());
+                  let cos_sigma = u1.sin() * u2.sin() + u1.cos() * u2.cos() * lam.cos();
+                  let sigma = sin_sigma.atan2(cos_sigma);
+                  let sin_alpha = if sin_sigma == 0.0 { 0.0 } else { u1.cos() * u2.cos() * lam.sin() / sin_sigma };
+                  let cos2_alpha = 1.0 - sin_alpha * sin_alpha;
+                  let cos_2m = if cos2_alpha == 0.0 { 0.0 } else { cos_sigma - 2.0 * u1.sin() * u2.sin() / cos2_alpha };
+                  (sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m)
+              };
+              let mut lam = difference;
+              let mut settled = false;
+              for _ in 0..max_iterations {
+                  let (sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m) = sphere(lam);
+                  let c = flattening / 16.0 * cos2_alpha * (4.0 + flattening * (4.0 - 3.0 * cos2_alpha));
+                  // λ ← L + (1 − C) f sin α (σ + C sin σ (cos 2σ_m + C cos σ (−1 + 2 cos² 2σ_m)))
+                  let new = difference + (1.0 - c) * flattening * sin_alpha * (sigma + c * sin_sigma * (cos_2m + c * cos_sigma * (-1.0 + 2.0 * cos_2m * cos_2m)));
+                  let change = (new - lam).abs();
+                  lam = new;
+                  if change <= 1e-12 {
+                      settled = true;
+                      break;
+                  }
+              }
+              // an iteration that did not settle (near the antipode) gives NaN
+              if !settled {
+                  continue;
+              }
+              let (sin_sigma, cos_sigma, sigma, _, cos2_alpha, cos_2m) = sphere(lam);
+              // s = b A (σ − Δσ), Vincenty's series in u² = cos²α (a² − b²)/b²
+              let u_sq = cos2_alpha * (semi_major * semi_major - minor * minor) / (minor * minor);
+              let big_a = 1.0 + u_sq / 16384.0 * (4096.0 + u_sq * (-768.0 + u_sq * (320.0 - 175.0 * u_sq)));
+              let big_b = u_sq / 1024.0 * (256.0 + u_sq * (-128.0 + u_sq * (74.0 - 47.0 * u_sq)));
+              let delta = big_b * sin_sigma * (cos_2m + big_b / 4.0 * (cos_sigma * (-1.0 + 2.0 * cos_2m * cos_2m) - big_b / 6.0 * cos_2m * (-3.0 + 4.0 * sin_sigma * sin_sigma) * (-3.0 + 4.0 * cos_2m * cos_2m)));
+              distance[i] = minor * big_a * (sigma - delta);
+              // α₁, clockwise from north
+              azimuth[i] = (u2.cos() * lam.sin()).atan2(u1.cos() * u2.sin() - u1.sin() * u2.cos() * lam.cos()).to_degrees();
+          }
+          (distance, azimuth)
+      }
   sources:
     - "Karney (2013), J. Geod. 87, 43–55"
 
@@ -473,12 +658,17 @@
     The estimate: nearest keeps categories and shifts features by up to half a cell,
     bilinear smooths and invents values between classes, and only an area-weighted average
     keeps totals. And that a field resampled twice is not the field resampled once.
-  math: "y_i = Σ_j w_ij x_j, with weights from the place of new cell i among the old cells j"
+  math: "y_i = Σ_j w_ij x_j, here bilinear: new cell i's centre, given in the old grid's coordinates, placed among the centres of the old cells of a north-up grid (transform a, c, e, f), and the four around it weighted by the opposite rectangles' areas; a centre outside the old cells' centres gets NaN; the new centres in the old grid's coordinates come from the projection, as map_projection or its inverse gives them"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{x}', element: 'x_j', index: [j], role: input}
     outputs:
-      regridded: {dims: ["{new_cell}"], units: "{value}"}
+      regridded: {dims: ["{new_cell}"], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: output}
+  sizes: {cell: 'P', new_cell: 'M'}
+  where:
+    - {symbol: '(X_i, Y_i)', means: "the centre of new cell i in the old grid's coordinates", role: parameter, shape: '\mathbb{R}^{2}', units: m}
+    - {symbol: '(a, c, e, f)', means: "the old grid's north-up transform: x = a·col + c, y = e·row + f", role: parameter, shape: '\mathbb{R}^{4}', units: m}
+    - {symbol: 'w_{ij}', means: "the weight old cell j gives new cell i: bilinear among the four centres around it, 0 elsewhere", role: estimated, shape: '[0, 1]', units: "1"}
   settings: {method: "bilinear"}
   satisfies:
     - {question: point_value, requirement: value_on_the_new_grid}
@@ -490,8 +680,52 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "y_i = \\sum_j w_{ij} x_j"
+      - '\rEst{w_{ij}} = (1 - \vert u_i - c_j \vert)(1 - \vert v_i - r_j \vert) \text{ for the four cells } j \text{ around } (u_i, v_i) = ((\rPar{(X_i, Y_i)} - (c, f)) / (a, e)) - 1/2, \text{ with } \rPar{(a, c, e, f)}'
+      - '\rOut{y_i} = \sum_j \rEst{w_{ij}} \rIn{x_j}'
     rioxarray: "regridded = field.rio.reproject('EPSG:32630', resampling=Resampling.bilinear)"
+    jax: |-
+      def reproject_resample(
+          field: Float[Array, "cell"],
+          *,
+          shape: tuple[int, int],
+          transform: tuple[float, float, float, float],
+          locations: Float[Array, "new_cell coord"],
+      ) -> Float[Array, "new_cell"]:
+          rows, columns = shape
+          a, c, e, f = transform
+          grid = einx.rearrange("(row column) -> row column", field, row=rows)
+          # (u, v): the new centres in the old cells' indices, centres at whole numbers
+          u = (locations[:, 0] - c) / a - 0.5
+          v = (locations[:, 1] - f) / e - 0.5
+          j = jnp.clip(jnp.floor(u).astype(int), 0, columns - 2)
+          i = jnp.clip(jnp.floor(v).astype(int), 0, rows - 2)
+          s, t = u - j, v - i
+          # y = Σ_j w_ij x_j over the four around, by the opposite rectangles' areas
+          value = (1 - t) * ((1 - s) * grid[i, j] + s * grid[i, j + 1]) + t * ((1 - s) * grid[i + 1, j] + s * grid[i + 1, j + 1])
+          # NaN outside the old cells' centres
+          inside = (u >= 0) & (u <= columns - 1) & (v >= 0) & (v <= rows - 1)
+          regridded = jnp.where(inside, value, jnp.nan)
+          return regridded
+    rust: |-
+      fn reproject_resample(field: ArrayView1<f64>, shape: (usize, usize), transform: [f64; 4], locations: ArrayView2<f64>) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let [a, c, e, f] = transform;
+          let at = |i: usize, j: usize| field[i * columns + j];
+          Array1::from_shape_fn(locations.nrows(), |k| {
+              // (u, v): the new centre in the old cells' indices, centres at whole numbers
+              let u = (locations[[k, 0]] - c) / a - 0.5;
+              let v = (locations[[k, 1]] - f) / e - 0.5;
+              // NaN outside the old cells' centres
+              if !(u >= 0.0 && u <= (columns - 1) as f64 && v >= 0.0 && v <= (rows - 1) as f64) {
+                  return f64::NAN;
+              }
+              let j = (u.floor() as usize).min(columns - 2);
+              let i = (v.floor() as usize).min(rows - 2);
+              let (s, t) = (u - j as f64, v - i as f64);
+              // y = Σ_j w_ij x_j over the four around, by the opposite rectangles' areas
+              (1.0 - t) * ((1.0 - s) * at(i, j) + s * at(i, j + 1)) + t * ((1.0 - s) * at(i + 1, j) + s * at(i + 1, j + 1))
+          })
+      }
 
 - id: time_scale_conversion
   layer: general
@@ -508,12 +742,15 @@
     That UTC is not uniform: a minute can hold 61 seconds, so differences of UTC stamps
     are off by the leap seconds between them. That the table of leap seconds is data,
     published and changing, not a formula.
-  math: "TAI = UTC + ΔAT(date);  GPS = TAI − 19 s"
+  math: "TAI = UTC + ΔAT(date), ΔAT = 10 s from 1972-01-01 and one more at each of the 27 leap seconds since (37 s from 2017-01-01, IERS Bulletin C 70); UTC as POSIX seconds, which skip the leap seconds, and TAI as seconds from the same epoch; before 1972 UTC was not stepped by whole seconds, and the result is NaN; GPS = TAI − 19 s"
   contract:
     inputs:
-      utc: {dims: ["{element}"], units: "s"}
+      utc: {dims: ["{element}"], units: "s", symbol: '\vect{t}_{\text{UTC}}', element: 't_{\text{UTC},i}', index: [i], role: input}
     outputs:
-      tai: {dims: ["{element}"], units: "s"}
+      tai: {dims: ["{element}"], units: "s", symbol: '\vect{t}_{\text{TAI}}', element: 't_{\text{TAI},i}', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\Delta_{\text{AT}}(t)', means: "TAI − UTC in force at instant t, from the table of leap seconds", role: constant, shape: '\{10, \ldots, 37\}', units: s}
   satisfies:
     - {question: point_value, requirement: same_instant_on_a_uniform_scale}
   costs:
@@ -524,9 +761,29 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - "t_\\text{TAI} = t_\\text{UTC} + \\Delta_\\text{AT}(\\text{date})"
-      - "t_\\text{GPS} = t_\\text{TAI} - 19"
+      - '\rOut{t_{\text{TAI},i}} = \rIn{t_{\text{UTC},i}} + \rCon{\Delta_{\text{AT}}(t)}|_{t = \rIn{t_{\text{UTC},i}}}'
     astropy: "tai = Time(utc, scale='utc').tai"
+    jax: |-
+      def time_scale_conversion(utc: Float[Array, "element"]) -> Float[Array, "element"]:
+          # the start of each step of ΔAT, in POSIX seconds: 1972-01-01, 1972-07-01, 1973-01-01, …, 2017-01-01
+          steps = jnp.array([63072000, 78796800, 94694400, 126230400, 157766400, 189302400, 220924800, 252460800, 283996800, 315532800, 362793600, 394329600, 425865600, 489024000, 567993600, 631152000, 662688000, 709948800, 741484800, 773020800, 820454400, 867715200, 915148800, 1136073600, 1230768000, 1341100800, 1435708800, 1483228800], dtype=utc.dtype)
+          # ΔAT = 10 s at the first step, one more at each later one
+          in_force = jnp.searchsorted(steps, utc, side="right")
+          offset = 9.0 + in_force
+          # TAI = UTC + ΔAT, and NaN before 1972
+          tai = jnp.where(in_force > 0, utc + offset, jnp.nan)
+          return tai
+    rust: |-
+      fn time_scale_conversion(utc: ArrayView1<f64>) -> Array1<f64> {
+          // the start of each step of ΔAT, in POSIX seconds: 1972-01-01, 1972-07-01, 1973-01-01, …, 2017-01-01
+          let steps: [f64; 28] = [63072000.0, 78796800.0, 94694400.0, 126230400.0, 157766400.0, 189302400.0, 220924800.0, 252460800.0, 283996800.0, 315532800.0, 362793600.0, 394329600.0, 425865600.0, 489024000.0, 567993600.0, 631152000.0, 662688000.0, 709948800.0, 741484800.0, 773020800.0, 820454400.0, 867715200.0, 915148800.0, 1136073600.0, 1230768000.0, 1341100800.0, 1435708800.0, 1483228800.0];
+          utc.mapv(|t| {
+              // ΔAT = 10 s at the first step, one more at each later one
+              let in_force = steps.partition_point(|&s| s <= t);
+              // TAI = UTC + ΔAT, and NaN before 1972
+              if in_force == 0 { f64::NAN } else { t + 9.0 + in_force as f64 }
+          })
+      }
 
 - id: solar_position
   layer: general
@@ -541,14 +798,19 @@
     That local solar time is not clock time: it differs by the longitude within the time
     zone and by the equation of time, up to sixteen minutes. Near the horizon, refraction
     lifts the Sun by half a degree, and whether that is included is a setting.
-  math: "cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination and h its hour angle"
+  math: "cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination and h its hour angle, both from NOAA's solar calculator (after Meeus): the Sun's mean longitude and anomaly, its equation of centre, apparent longitude and the corrected obliquity give δ, the equation of time gives the true solar time and h; azimuth clockwise from north; no refraction, so near the horizon the Sun appears higher than this"
   contract:
     inputs:
-      lonlat: {dims: ["{element}", coord], units: "degree"}
-      time: {dims: ["{element}"], units: "s"}
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
+      time: {dims: ["{element}"], units: "s", symbol: '\vect{t}', element: 't_i', index: [i], role: input}
     outputs:
-      zenith: {dims: ["{element}"], units: "degree"}
-      azimuth: {dims: ["{element}"], units: "degree"}
+      zenith: {dims: ["{element}"], units: "degree", symbol: '\gvect{\theta}_s', element: '\theta_{s,i}', index: [i], role: output}
+      azimuth: {dims: ["{element}"], units: "degree", symbol: '\gvect{\psi}_s', element: '\psi_{s,i}', index: [i], role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: '\delta_i', index: [i], means: "the Sun's declination at instant i", role: estimated, shape: '[-23.44, 23.44]', units: degree}
+    - {symbol: 'h_i', index: [i], means: "the Sun's hour angle at point i: 0 at local solar noon, 15° an hour", role: estimated, shape: '[-180, 180)', units: degree}
+    - {symbol: 'E_i', index: [i], means: "the equation of time: true solar time less mean solar time", role: estimated, shape: '[-17, 17]', units: min}
   satisfies:
     - {question: point_value, requirement: sun_angles}
   costs:
@@ -559,8 +821,92 @@
   requires: []
   notations:
     tex:
-      - "\\cos \\theta_s = \\sin \\varphi \\sin \\delta + \\cos \\varphi \\cos \\delta \\cos h"
+      - '\rEst{\delta_i}, \rEst{E_i} \text{ from the Julian century of } \rIn{t_i} \text{ (NOAA, after Meeus)}, \text{ and } \rEst{h_i} = (\text{UTC minutes} + \rEst{E_i} + 4 \lambda_i) / 4 - 180, \text{ with } \rIn{(\lambda_i, \phi_i)}'
+      - '\cos \rOut{\theta_{s,i}} = \sin \phi_i \sin \rEst{\delta_i} + \cos \phi_i \cos \rEst{\delta_i} \cos \rEst{h_i}, \text{ and } \rOut{\psi_{s,i}} \text{ from } \cos \psi = (\sin \phi_i \cos \theta_{s,i} - \sin \rEst{\delta_i}) / (\cos \phi_i \sin \theta_{s,i}), \text{ turned by the sign of } h_i'
     numpy: "cos_zenith = np.sin(lat) * np.sin(declination) + np.cos(lat) * np.cos(declination) * np.cos(hour_angle)"
+    jax: |-
+      def solar_position(lonlat: Float[Array, "element coord"], time: Float[Array, "element"]) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          rad, deg = jnp.deg2rad, jnp.rad2deg
+          lon, lat = lonlat[:, 0], rad(lonlat[:, 1])
+          # the Julian century from POSIX seconds
+          century = (time / 86400.0 + 2440587.5 - 2451545.0) / 36525.0
+          # the Sun's mean longitude, mean anomaly, and the eccentricity of the Earth's orbit
+          mean_long = jnp.mod(280.46646 + century * (36000.76983 + century * 0.0003032), 360.0)
+          anomaly = 357.52911 + century * (35999.05029 - 0.0001537 * century)
+          eccentricity = 0.016708634 - century * (0.000042037 + 0.0000001267 * century)
+          # the equation of centre, the apparent longitude, and the corrected obliquity
+          centre = (
+              jnp.sin(rad(anomaly)) * (1.914602 - century * (0.004817 + 0.000014 * century))
+              + jnp.sin(rad(2 * anomaly)) * (0.019993 - 0.000101 * century)
+              + jnp.sin(rad(3 * anomaly)) * 0.000289
+          )
+          node = rad(125.04 - 1934.136 * century)
+          apparent = mean_long + centre - 0.00569 - 0.00478 * jnp.sin(node)
+          obliquity = 23 + (26 + (21.448 - century * (46.815 + century * (0.00059 - century * 0.001813))) / 60) / 60 + 0.00256 * jnp.cos(node)
+          # δ, the declination
+          declination = jnp.arcsin(jnp.sin(rad(obliquity)) * jnp.sin(rad(apparent)))
+          # E, the equation of time in minutes
+          y = jnp.tan(rad(obliquity / 2)) ** 2
+          equation = 4 * deg(
+              y * jnp.sin(2 * rad(mean_long))
+              - 2 * eccentricity * jnp.sin(rad(anomaly))
+              + 4 * eccentricity * y * jnp.sin(rad(anomaly)) * jnp.cos(2 * rad(mean_long))
+              - 0.5 * y**2 * jnp.sin(4 * rad(mean_long))
+              - 1.25 * eccentricity**2 * jnp.sin(2 * rad(anomaly))
+          )
+          # h, from the true solar time in minutes
+          true_solar = jnp.mod(jnp.mod(time, 86400.0) / 60.0 + equation + 4 * lon, 1440.0)
+          hour = rad(jnp.where(true_solar < 0, true_solar / 4 + 180, true_solar / 4 - 180))
+          # cos θ_s = sin φ sin δ + cos φ cos δ cos h
+          cos_zenith = jnp.clip(jnp.sin(lat) * jnp.sin(declination) + jnp.cos(lat) * jnp.cos(declination) * jnp.cos(hour), -1, 1)
+          zenith = jnp.arccos(cos_zenith)
+          # the azimuth, clockwise from north, turned by the sign of h
+          cos_azimuth = jnp.clip((jnp.sin(lat) * cos_zenith - jnp.sin(declination)) / (jnp.cos(lat) * jnp.sin(zenith)), -1, 1)
+          angle = deg(jnp.arccos(cos_azimuth))
+          azimuth = jnp.where(hour > 0, jnp.mod(angle + 180, 360.0), jnp.mod(540 - angle, 360.0))
+          return deg(zenith), azimuth
+    rust: |-
+      fn solar_position(lonlat: ArrayView2<f64>, time: ArrayView1<f64>) -> (Array1<f64>, Array1<f64>) {
+          let count = time.len();
+          let (mut zenith, mut azimuth) = (Array1::zeros(count), Array1::zeros(count));
+          for i in 0..count {
+              let (lon, lat) = (lonlat[[i, 0]], lonlat[[i, 1]].to_radians());
+              // the Julian century from POSIX seconds
+              let century = (time[i] / 86400.0 + 2440587.5 - 2451545.0) / 36525.0;
+              // the Sun's mean longitude, mean anomaly, and the eccentricity of the Earth's orbit
+              let mean_long = (280.46646 + century * (36000.76983 + century * 0.0003032)).rem_euclid(360.0);
+              let anomaly = 357.52911 + century * (35999.05029 - 0.0001537 * century);
+              let eccentricity = 0.016708634 - century * (0.000042037 + 0.0000001267 * century);
+              // the equation of centre, the apparent longitude, and the corrected obliquity
+              let centre = anomaly.to_radians().sin() * (1.914602 - century * (0.004817 + 0.000014 * century))
+                  + (2.0 * anomaly).to_radians().sin() * (0.019993 - 0.000101 * century)
+                  + (3.0 * anomaly).to_radians().sin() * 0.000289;
+              let node = (125.04 - 1934.136 * century).to_radians();
+              let apparent = mean_long + centre - 0.00569 - 0.00478 * node.sin();
+              let obliquity = 23.0 + (26.0 + (21.448 - century * (46.815 + century * (0.00059 - century * 0.001813))) / 60.0) / 60.0 + 0.00256 * node.cos();
+              // δ, the declination
+              let declination = (obliquity.to_radians().sin() * apparent.to_radians().sin()).asin();
+              // E, the equation of time in minutes
+              let y = (obliquity / 2.0).to_radians().tan().powi(2);
+              let (l2, m) = ((2.0 * mean_long).to_radians(), anomaly.to_radians());
+              let equation = 4.0
+                  * (y * l2.sin() - 2.0 * eccentricity * m.sin() + 4.0 * eccentricity * y * m.sin() * l2.cos()
+                      - 0.5 * y * y * (4.0 * mean_long).to_radians().sin()
+                      - 1.25 * eccentricity * eccentricity * (2.0 * m).sin())
+                  .to_degrees();
+              // h, from the true solar time in minutes
+              let true_solar = (time[i].rem_euclid(86400.0) / 60.0 + equation + 4.0 * lon).rem_euclid(1440.0);
+              let hour = if true_solar < 0.0 { true_solar / 4.0 + 180.0 } else { true_solar / 4.0 - 180.0 }.to_radians();
+              // cos θ_s = sin φ sin δ + cos φ cos δ cos h
+              let cos_zenith = (lat.sin() * declination.sin() + lat.cos() * declination.cos() * hour.cos()).clamp(-1.0, 1.0);
+              let z = cos_zenith.acos();
+              // the azimuth, clockwise from north, turned by the sign of h
+              let angle = ((lat.sin() * cos_zenith - declination.sin()) / (lat.cos() * z.sin())).clamp(-1.0, 1.0).acos().to_degrees();
+              zenith[i] = z.to_degrees();
+              azimuth[i] = if hour > 0.0 { (angle + 180.0).rem_euclid(360.0) } else { (540.0 - angle).rem_euclid(360.0) };
+          }
+          (zenith, azimuth)
+      }
 
 # Keep what is not already known: points with nothing within a radius in a reference set.
 - id: distance_anti_join

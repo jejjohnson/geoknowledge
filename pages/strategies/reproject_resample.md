@@ -20,7 +20,7 @@ And that a field resampled twice is not the field resampled once.
 ## In maths
 
 ```text
-y_i = Σ_j w_ij x_j, with weights from the place of new cell i among the old cells j
+y_i = Σ_j w_ij x_j, here bilinear: new cell i's centre, given in the old grid's coordinates, placed among the centres of the old cells of a north-up grid (transform a, c, e, f), and the four around it weighted by the opposite rectangles' areas; a centre outside the old cells' centres gets NaN; the new centres in the old grid's coordinates come from the projection, as map_projection or its inverse gives them
 ```
 
 ## Contract
@@ -66,11 +66,59 @@ georeader is spaceml-org's library, which GeoStack pins and does not own.
 ## Other notations
 
 ```tex
-y_i = \sum_j w_{ij} x_j
+\rEst{w_{ij}} = (1 - \vert u_i - c_j \vert)(1 - \vert v_i - r_j \vert) \text{ for the four cells } j \text{ around } (u_i, v_i) = ((\rPar{(X_i, Y_i)} - (c, f)) / (a, e)) - 1/2, \text{ with } \rPar{(a, c, e, f)}
+\rOut{y_i} = \sum_j \rEst{w_{ij}} \rIn{x_j}
 ```
 
 ```rioxarray
 regridded = field.rio.reproject('EPSG:32630', resampling=Resampling.bilinear)
+```
+
+```jax
+def reproject_resample(
+    field: Float[Array, "cell"],
+    *,
+    shape: tuple[int, int],
+    transform: tuple[float, float, float, float],
+    locations: Float[Array, "new_cell coord"],
+) -> Float[Array, "new_cell"]:
+    rows, columns = shape
+    a, c, e, f = transform
+    grid = einx.rearrange("(row column) -> row column", field, row=rows)
+    # (u, v): the new centres in the old cells' indices, centres at whole numbers
+    u = (locations[:, 0] - c) / a - 0.5
+    v = (locations[:, 1] - f) / e - 0.5
+    j = jnp.clip(jnp.floor(u).astype(int), 0, columns - 2)
+    i = jnp.clip(jnp.floor(v).astype(int), 0, rows - 2)
+    s, t = u - j, v - i
+    # y = Σ_j w_ij x_j over the four around, by the opposite rectangles' areas
+    value = (1 - t) * ((1 - s) * grid[i, j] + s * grid[i, j + 1]) + t * ((1 - s) * grid[i + 1, j] + s * grid[i + 1, j + 1])
+    # NaN outside the old cells' centres
+    inside = (u >= 0) & (u <= columns - 1) & (v >= 0) & (v <= rows - 1)
+    regridded = jnp.where(inside, value, jnp.nan)
+    return regridded
+```
+
+```rust
+fn reproject_resample(field: ArrayView1<f64>, shape: (usize, usize), transform: [f64; 4], locations: ArrayView2<f64>) -> Array1<f64> {
+    let (rows, columns) = shape;
+    let [a, c, e, f] = transform;
+    let at = |i: usize, j: usize| field[i * columns + j];
+    Array1::from_shape_fn(locations.nrows(), |k| {
+        // (u, v): the new centre in the old cells' indices, centres at whole numbers
+        let u = (locations[[k, 0]] - c) / a - 0.5;
+        let v = (locations[[k, 1]] - f) / e - 0.5;
+        // NaN outside the old cells' centres
+        if !(u >= 0.0 && u <= (columns - 1) as f64 && v >= 0.0 && v <= (rows - 1) as f64) {
+            return f64::NAN;
+        }
+        let j = (u.floor() as usize).min(columns - 2);
+        let i = (v.floor() as usize).min(rows - 2);
+        let (s, t) = (u - j as f64, v - i as f64);
+        // y = Σ_j w_ij x_j over the four around, by the opposite rectangles' areas
+        (1.0 - t) * ((1.0 - s) * at(i, j) + s * at(i, j + 1)) + t * ((1.0 - s) * at(i + 1, j) + s * at(i + 1, j + 1))
+    })
+}
 ```
 
 ## Principles it rests on
