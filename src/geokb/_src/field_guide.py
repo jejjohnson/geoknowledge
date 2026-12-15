@@ -113,8 +113,8 @@ def _answers_for(required: list[Any]) -> list[tuple[str, Any]]:
 def _verdict(mood: Entry, declared: dict[str, Any]) -> str:
     """Selection's verdict on a mood's facts: ``admitted``, ``waiting`` or ``out``.
 
-    The facts are judged in the mood's order, as selection judges them: the first
-    one not known makes the method wait, the first one not met rules it out.
+    Read from ``selection.first_failed_fact``, so the key judges facts in the
+    mood's order exactly as selection does.
 
     Examples:
         >>> mood = {"preconditions": {"a": True, "b": True}}
@@ -123,13 +123,10 @@ def _verdict(mood: Entry, declared: dict[str, Any]) -> str:
         >>> _verdict(mood, {"a": False}), _verdict(mood, {"a": True, "b": True})
         ('out', 'admitted')
     """
-    for fact, required in mood.get("preconditions", {}).items():
-        value = declared.get(fact, "unknown")
-        if value == "unknown":
-            return "waiting"
-        if not selection.holds(required, value):
-            return "out"
-    return "admitted"
+    failed = selection.first_failed_fact(mood, declared)
+    if failed is None:
+        return "admitted"
+    return "waiting" if failed[0] == "undeclared" else "out"
 
 
 def _split(alive: list[tuple[Entry, Entry]], declared: dict[str, Any]) -> str | None:

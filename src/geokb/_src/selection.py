@@ -555,6 +555,36 @@ def holds(required: Any, declared: Any) -> bool:
     return declared == required
 
 
+def first_failed_fact(
+    mood: Entry, declared: dict[str, Any]
+) -> tuple[str, str, Any, Any] | None:
+    """The first fact of a mood a sentence leaves unknown or does not meet.
+
+    The facts are judged in the mood's order: the first one not declared (or
+    declared ``unknown``) is ``undeclared``, the first one not met is
+    ``precondition``. ``None`` when every fact holds.
+
+    Returns:
+        ``(status, fact, required, declared value)``, or ``None``.
+
+    Examples:
+        >>> mood = {"preconditions": {"a": True, "b": {"min": 3}}}
+        >>> first_failed_fact(mood, {"a": True, "b": 1})
+        ('precondition', 'b', {'min': 3}, 1)
+        >>> first_failed_fact(mood, {"b": 1})
+        ('undeclared', 'a', True, 'unknown')
+        >>> first_failed_fact(mood, {"a": True, "b": 5}) is None
+        True
+    """
+    for key, required in mood.get("preconditions", {}).items():
+        value = declared.get(key, "unknown")
+        if value == "unknown":
+            return "undeclared", key, required, value
+        if not holds(required, value):
+            return "precondition", key, required, value
+    return None
+
+
 def answering_moods(strategy: Entry, clause: Entry) -> list[Entry]:
     """The moods of a strategy that answer what a clause asks, first the one judged.
 
@@ -601,19 +631,18 @@ def _judge(
         reason = f"asked for {asked['requirement']}; it gives {offered}"
         cause = ("mood", asked["requirement"])
         return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
-    declared = sentence.get("declares", {})
-    for key, required in moods[0].get("preconditions", {}).items():
-        value = declared.get(key, "unknown")
-        if value == "unknown":
+    failed = first_failed_fact(moods[0], sentence.get("declares", {}))
+    if failed is not None:
+        status, key, required, value = failed
+        if status == "undeclared":
             reason = f"needs {key}, which the sentence does not declare"
             cause = ("undeclared", key)
             return Verdict(
                 clause["id"], name, "undetermined", reason, undeclared=key, cause=cause
             )
-        if not holds(required, value):
-            reason = f"needs {key} = {required}; declared {value}"
-            cause = ("precondition", key)
-            return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
+        reason = f"needs {key} = {required}; declared {value}"
+        cause = ("precondition", key)
+        return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
     if binding is None:
         reason = "no binding from the clause's nouns to its contract"
         cause = ("binding", clause["id"])
