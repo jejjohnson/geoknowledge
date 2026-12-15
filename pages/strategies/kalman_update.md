@@ -20,7 +20,7 @@ The observation operator is taken as linear.
 ## In maths
 
 ```text
-G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ = (I − G H) Σ_x
+G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, H picking the observed cells;  μ⁺ = μ + G (y − H μ);  v = diag((I − G H) P)
 ```
 
 ## Contract
@@ -61,15 +61,71 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 ## Other notations
 
 ```tex
-\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
-\gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \mat{G} (\vect{y} - \mat{H} \gvect{\mu}_x)
-\gmat{\Sigma}_{x \mid y} = (\mat{I} - \mat{G} \mat{H}) \gmat{\Sigma}_x
+\rEst{\mat{G}} = \rPar{\gmat{\Sigma}_x} \rPar{\mat{H}}^\top (\rPar{\mat{H}} \rPar{\gmat{\Sigma}_x} \rPar{\mat{H}}^\top + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1}
+\rOut{\gvect{\mu}_{x \mid y}} = \rIn{\gvect{\mu}_x} + \rEst{\mat{G}} (\rIn{\vect{y}} - \rPar{\mat{H}} \rIn{\gvect{\mu}_x})
+\rOut{\vect{v}} = \op{diag}((\mat{I} - \rEst{\mat{G}} \rPar{\mat{H}}) \rPar{\gmat{\Sigma}_x})
 ```
 
 ```numpy
 cross = P[:, obs_index]
 gain = np.linalg.solve(cross[obs_index] + R, cross.T).T
 analysis = forecast + gain @ (observed - forecast[obs_index])
+```
+
+```jax
+def kalman_update(
+    forecast_mean: Float[Array, "cell"],
+    observed: Float[Array, "obs"],
+    *,
+    forecast_covariance: Float[Array, "cell cell"],
+    observed_cells: Int[Array, "obs"],
+    noise_variance: float,
+) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+    # P Hᵀ and H P Hᵀ + σ_ε² I: H picks the observed cells, so no H is formed
+    cross = forecast_covariance[:, observed_cells]
+    identity = jnp.eye(observed.size, dtype=observed.dtype)
+    innovation = cross[observed_cells] + noise_variance * identity
+    operator = lx.MatrixLinearOperator(innovation, lx.positive_semidefinite_tag)
+    # G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, one solve per cell's row of P Hᵀ
+    gain = jax.vmap(lambda row: lx.linear_solve(operator, row).value)(cross)
+    # μ⁺ = μ + G (y − H μ)
+    residual = observed - forecast_mean[observed_cells]
+    analysis_mean = forecast_mean + einx.dot("cell obs, obs -> cell", gain, residual)
+    # v = diag(P) − diag(G H P), and diag(G H P)_i = Σ_j G_ij (P Hᵀ)_ij
+    analysis_variance = jnp.diagonal(forecast_covariance) - einx.sum(
+        "cell [obs]", gain * cross
+    )
+    return analysis_mean, analysis_variance
+```
+
+```rust
+fn kalman_update(
+    forecast_mean: ArrayView1<f64>,
+    observed: ArrayView1<f64>,
+    forecast_covariance: ArrayView2<f64>,
+    observed_cells: &[usize],
+    noise_variance: f64,
+) -> (Array1<f64>, Array1<f64>) {
+    let (cells, count) = (forecast_mean.len(), observed.len());
+    // P Hᵀ and H P Hᵀ + σ_ε² I: H picks the observed cells, so no H is formed
+    let cross = Array2::from_shape_fn((cells, count), |(i, j)| {
+        forecast_covariance[[i, observed_cells[j]]]
+    });
+    let innovation = Array2::from_shape_fn((count, count), |(a, b)| {
+        cross[[observed_cells[a], b]] + if a == b { noise_variance } else { 0.0 }
+    });
+    let factor = innovation.factorizec(UPLO::Lower).unwrap();
+    // y − H μ, and μ⁺ = μ + G (y − H μ) with G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹
+    let residual = Array1::from_shape_fn(count, |j| observed[j] - forecast_mean[observed_cells[j]]);
+    let weights = factor.solvec(&residual).unwrap();
+    let analysis_mean = &forecast_mean + &cross.dot(&weights);
+    // v_i = P_ii − (P Hᵀ)_i (H P Hᵀ + σ_ε² I)⁻¹ (P Hᵀ)_iᵀ
+    let analysis_variance = Array1::from_shape_fn(cells, |i| {
+        let row = cross.row(i).to_owned();
+        forecast_covariance[[i, i]] - row.dot(&factor.solvec(&row).unwrap())
+    });
+    (analysis_mean, analysis_variance)
+}
 ```
 
 ## Principles it rests on

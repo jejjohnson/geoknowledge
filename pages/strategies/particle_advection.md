@@ -21,7 +21,7 @@ And what happens to a parcel that reaches land or the edge.
 ## In maths
 
 ```text
-dx_p/dt = u(x_p, t)
+x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path holds T positions from the release
 ```
 
 ## Contract
@@ -71,9 +71,79 @@ It returns the concentration field the particles make, not their paths.
 ## Other notations
 
 ```tex
-\frac{\mathrm{d}\vect{x}_p}{\mathrm{d}t} = \vect{u}(\vect{x}_p, t)
+\rEst{\vect{u}(\vect{s})} = \text{the bilinear interpolant of } \rExt{\mat{U}} \text{, its nodes } \rPar{h} \text{ apart, at } \vect{s}
+\rOut{\vect{x}_p^{(t+1)}} = \rOut{\vect{x}_p^{(t)}} + \rPar{\Delta t} \rEst{\vect{u}(\vect{s})} \vert_{\vect{s} = \rOut{\vect{x}_p^{(t)}}}, \text{ from } \rOut{\vect{x}_p^{(0)}} = \rIn{\vect{x}_p}, \text{ for } t < \rPar{T} - 1
 ```
 
-```numpy
-position = position + step * interpolate(velocity, position)
+```jax
+def particle_advection(
+    position: Float[Array, "particle coord"],
+    velocity: Float[Array, "cell coord"],
+    *,
+    shape: tuple[int, int],
+    spacing: float,
+    step: float,
+    steps: int,
+) -> Float[Array, "time particle coord"]:
+    # the velocity as two grids, rows then columns, its components (y, x)
+    grids = einx.rearrange(
+        "(row column) coord -> coord row column", velocity, row=shape[0]
+    )
+
+    def velocity_at(points):
+        # u(s): bilinear between the four nearest nodes, held at the edge beyond the grid
+        index = einx.rearrange("particle coord -> coord particle", points / spacing)
+
+        def component(grid):
+            return jax.scipy.ndimage.map_coordinates(
+                grid, list(index), order=1, mode="nearest"
+            )
+
+        return einx.rearrange(
+            "coord particle -> particle coord", jax.vmap(component)(grids)
+        )
+
+    def advance(points, _):
+        # x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)})
+        return points + step * velocity_at(points), points
+
+    _, path = jax.lax.scan(advance, position, None, length=steps)
+    return path
+```
+
+```rust
+fn particle_advection(
+    position: ArrayView2<f64>,
+    velocity: ArrayView2<f64>,
+    shape: (usize, usize),
+    spacing: f64,
+    step: f64,
+    steps: usize,
+) -> Array3<f64> {
+    let (rows, columns) = shape;
+    // u(s): bilinear between the four nearest nodes, held at the edge beyond the grid
+    let velocity_at = |y: f64, x: f64, coord: usize| {
+        let r = (y / spacing).clamp(0.0, (rows - 1) as f64);
+        let c = (x / spacing).clamp(0.0, (columns - 1) as f64);
+        let (r0, c0) = (
+            (r.floor() as usize).min(rows - 2),
+            (c.floor() as usize).min(columns - 2),
+        );
+        let (fr, fc) = (r - r0 as f64, c - c0 as f64);
+        let node = |i: usize, j: usize| velocity[[i * columns + j, coord]];
+        (1.0 - fr) * ((1.0 - fc) * node(r0, c0) + fc * node(r0, c0 + 1))
+            + fr * ((1.0 - fc) * node(r0 + 1, c0) + fc * node(r0 + 1, c0 + 1))
+    };
+    let mut path = Array3::<f64>::zeros((steps, position.nrows(), 2));
+    let mut points = position.to_owned();
+    for t in 0..steps {
+        path.index_axis_mut(Axis(0), t).assign(&points);
+        // x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)})
+        let moved = Array2::from_shape_fn(points.dim(), |(p, coord)| {
+            points[[p, coord]] + step * velocity_at(points[[p, 0]], points[[p, 1]], coord)
+        });
+        points = moved;
+    }
+    path
+}
 ```
