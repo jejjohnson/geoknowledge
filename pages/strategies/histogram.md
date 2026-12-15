@@ -19,7 +19,7 @@ And counts in bins of unequal width must be divided by the width to be compared.
 ## In maths
 
 ```text
-c_b = |{ i : e_b ≤ x_i < e_{b+1} }|
+c_b = |{ i : e_b ≤ x_i < e_{b+1} }|, the last bin closed on the right; B equal bins from min x to max x, or from min x − ½ to max x + ½ when every value is the same (as np.histogram)
 ```
 
 ## Contract
@@ -82,7 +82,8 @@ An observer that captures histograms of what flows through a pipeline.
 ## Other notations
 
 ```tex
-c_b = \vert \{ i : e_b \le x_i < e_{b+1} \} \vert
+\rEst{e_b} = \min_i \rIn{x_i} + \frac{b}{B} (\max_i \rIn{x_i} - \min_i \rIn{x_i}), \ b = 0, \ldots, B
+\rOut{c_b} = \vert \{ i : \rEst{e_b} \leq \rIn{x_i} < \rEst{e_{b+1}} \} \vert, \text{ the last bin closed}
 ```
 
 ```numpy
@@ -91,4 +92,37 @@ counts, edges = np.histogram(values, bins=50)
 
 ```sql
 SELECT width_bucket(value, 0, 100, 50) AS bin, count(*) FROM t GROUP BY bin
+```
+
+```jax
+def histogram(values: Float[Array, "element"], *, bins: int = 50) -> Int[Array, "bin"]:
+    # e_b: B + 1 equal edges over the range, widened by ½ when it is a point
+    low, high = jnp.min(values), jnp.max(values)
+    flat = low == high
+    edges = jnp.linspace(jnp.where(flat, low - 0.5, low), jnp.where(flat, high + 0.5, high), bins + 1)
+    # the bin with e_b ≤ x < e_{b+1}, the last one closed
+    index = jnp.clip(jnp.searchsorted(edges, values, side="right") - 1, 0, bins - 1)
+    # c_b
+    counts = jnp.bincount(index, length=bins)
+    return counts
+```
+
+```rust
+fn histogram(values: ArrayView1<f64>, bins: usize) -> Array1<usize> {
+    // e_b: B + 1 equal edges over the range, widened by ½ when it is a point
+    let mut low = values.fold(f64::INFINITY, |m, &v| m.min(v));
+    let mut high = values.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+    if low == high {
+        (low, high) = (low - 0.5, high + 0.5);
+    }
+    let step = (high - low) / bins as f64;
+    let edges: Vec<f64> = (0..=bins).map(|b| if b == bins { high } else { low + b as f64 * step }).collect();
+    // c_b: the bin with e_b ≤ x < e_{b+1}, the last one closed
+    let mut counts = Array1::zeros(bins);
+    for &x in values {
+        let index = edges.partition_point(|&e| e <= x).saturating_sub(1).min(bins - 1);
+        counts[index] += 1;
+    }
+    counts
+}
 ```

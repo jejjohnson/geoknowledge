@@ -19,7 +19,7 @@ And about one man in twelve does not tell red from green.
 ## In maths
 
 ```text
-colour_i = ramp((x_i − x_min) / (x_max − x_min)), clipped to [0, 1]
+colour_i = ramp_k, k = ⌊K t_i⌋ clipped to 0 … K − 1, t_i = (x_i − x_min) / (x_max − x_min) (0 when the limits are equal); a NaN gets the colour (0, 0, 0, 0) (as matplotlib's ListedColormap)
 ```
 
 ## Contract
@@ -59,9 +59,43 @@ Settings: `ramp` = `viridis`.
 ## Other notations
 
 ```tex
-u_i = \frac{x_i - x_\text{min}}{x_\text{max} - x_\text{min}}
+\rEst{t_i} = \frac{\rIn{x_i} - \rPar{x_{\min}}}{\rPar{x_{\max}} - \rPar{x_{\min}}}, \text{ and } \rOut{\vect{c}_i} = \text{row } \min(\max(\lfloor K \rEst{t_i} \rfloor, 0), K - 1) \text{ of } \rPar{\mat{R}}
 ```
 
 ```matplotlib
 colour = plt.get_cmap('viridis')(Normalize(vmin, vmax)(field))
+```
+
+```jax
+def colour_mapping(
+    field: Float[Array, "cell"], *, ramp: Float[Array, "entry channel"], vmin: float, vmax: float
+) -> Float[Array, "cell channel"]:
+    # t_i = (x_i − x_min) / (x_max − x_min), 0 when the limits are equal
+    span = vmax - vmin
+    scaled = jnp.where(span > 0, (field - vmin) / jnp.where(span > 0, span, 1.0), 0.0)
+    # k = ⌊K t⌋, clipped into the ramp
+    entries = ramp.shape[0]
+    index = jnp.clip(jnp.floor(scaled * entries), 0, entries - 1).astype(int)
+    # the ramp's colour; a NaN gets (0, 0, 0, 0)
+    colour = jnp.where(jnp.isnan(field)[:, None], 0.0, ramp[index])
+    return colour
+```
+
+```rust
+fn colour_mapping(field: ArrayView1<f64>, ramp: ArrayView2<f64>, vmin: f64, vmax: f64) -> Array2<f64> {
+    let entries = ramp.nrows();
+    let mut colour = Array2::zeros((field.len(), ramp.ncols()));
+    for (i, &x) in field.iter().enumerate() {
+        // a NaN gets (0, 0, 0, 0)
+        if x.is_nan() {
+            continue;
+        }
+        // t_i = (x_i − x_min) / (x_max − x_min), 0 when the limits are equal
+        let scaled = if vmax > vmin { (x - vmin) / (vmax - vmin) } else { 0.0 };
+        // k = ⌊K t⌋, clipped into the ramp
+        let index = (scaled * entries as f64).floor().clamp(0.0, (entries - 1) as f64) as usize;
+        colour.row_mut(i).assign(&ramp.row(index));
+    }
+    colour
+}
 ```
