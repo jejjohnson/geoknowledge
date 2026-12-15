@@ -107,7 +107,11 @@ def variational_assimilation_laplace(
     cells = einx.rearrange("obs 1 -> obs", nearest)
     # Σ_x: Matérn of smoothness 3/2 over the grid, about a mean of zero
     gap = einx.subtract("a coord, b coord -> a b coord", grid_locations[:, 1:], grid_locations[:, 1:])
-    scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", gap**2)) / length_scale
+    squared = einx.sum("a b [coord]", gap**2)
+    # r, with a safe square root at r = 0 so the gradient stays finite there
+    apart = squared > 0
+    distance = jnp.where(apart, jnp.sqrt(jnp.where(apart, squared, 1.0)), 0.0)
+    scaled = jnp.sqrt(3.0) * distance / length_scale
     prior = lx.MatrixLinearOperator(prior_variance * (1 + scaled) * jnp.exp(-scaled), lx.positive_semidefinite_tag)
 
     def cost(initial, _):

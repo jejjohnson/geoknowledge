@@ -117,7 +117,11 @@ def optimal_interpolation(
     def matern(first, second):
         # k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
         offset = einx.subtract("a coord, b coord -> a b coord", first, second)
-        scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", offset**2)) / length_scale
+        squared = einx.sum("a b [coord]", offset**2)
+        # r, with a safe square root at r = 0 so the gradient stays finite there
+        apart = squared > 0
+        distance = jnp.where(apart, jnp.sqrt(jnp.where(apart, squared, 1.0)), 0.0)
+        scaled = jnp.sqrt(3.0) * distance / length_scale
         return prior_variance * (1 + scaled) * jnp.exp(-scaled)
 
     # K_yy + σ_ε² I, and k_c for every cell

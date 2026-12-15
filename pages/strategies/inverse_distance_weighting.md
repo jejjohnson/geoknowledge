@@ -88,13 +88,17 @@ def inverse_distance_weighting(
 ) -> Float[Array, "cell"]:
     # d_{c,i} = ‖s_{x,c} − s_{y,i}‖
     offset = einx.subtract("cell coord, obs coord -> cell obs coord", grid_locations, obs_locations)
-    distance = jnp.sqrt(einx.sum("cell obs [coord]", offset**2))
-    # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight is infinite
-    on_top = distance == 0
-    safe = jnp.where(on_top, 1.0, distance)
+    squared = einx.sum("cell obs [coord]", offset**2)
+    # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight or gradient
+    # is infinite
+    on_top = squared == 0
+    safe = jnp.sqrt(jnp.where(on_top, 1.0, squared))
     weights = jnp.where(on_top, 0.0, safe**-power)
-    # x̂_c = Σ w y / Σ w
-    blended = einx.dot("cell obs, obs -> cell", weights, obs_values) / einx.sum("cell [obs]", weights)
+    # x̂_c = Σ w y / Σ w, with a safe total where every weight is zero (the cell sits on
+    # observations) so the branch not taken gives no NaN gradient
+    total = einx.sum("cell [obs]", weights)
+    safe_total = jnp.where(total > 0, total, 1.0)
+    blended = einx.dot("cell obs, obs -> cell", weights, obs_values) / safe_total
     # a cell on an observation takes its value (the mean, if several sit there)
     hits = einx.sum("cell [obs]", on_top)
     exact = einx.dot("cell obs, obs -> cell", on_top, obs_values) / jnp.maximum(hits, 1)
