@@ -22,6 +22,8 @@ K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ
 
 ## Contract
 
+The contract `jacobian_at_observation_locations`, shared with [`backward_footprint`](backward_footprint.md), [`footprint_emulator`](footprint_emulator.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `locations` | (obs, coord) | `{length}` |

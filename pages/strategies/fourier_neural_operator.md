@@ -27,6 +27,8 @@ v_{l+1}(s) = σ(W v_l(s) + 𝓕⁻¹(R_l · 𝓕v_l)(s)),  x_{t+Δ} ≈ Q v_L
 
 ## Contract
 
+The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`implicit_euler_step`](implicit_euler_step.md), [`runge_kutta_step`](runge_kutta_step.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `state` | ({element}) | `{value}` |

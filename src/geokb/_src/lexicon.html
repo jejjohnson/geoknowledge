@@ -321,7 +321,7 @@ function viewStrategy(entry) {
     } else html += tex.length ? tex.map(math).join("") : `<pre>${esc(entry.math)}</pre>`;
     html += `</div>`;
   }
-  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((s) => s.named_contract === entry.named_contract && s.id !== entry.id).map((s) => link(s.id)).join(", ")}.</p>` : ""}${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);

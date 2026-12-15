@@ -21,6 +21,8 @@ d = [max_i a_i / σ > z],  z = Φ⁻¹((1 − α)^(1/N)),  σ = 1.4826 · median
 
 ## Contract
 
+The contract `decision_on_a_field`, shared with [`connected_excess_test`](connected_excess_test.md), [`learned_scene_classifier`](learned_scene_classifier.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{amount}` |

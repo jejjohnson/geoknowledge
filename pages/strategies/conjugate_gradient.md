@@ -24,6 +24,8 @@ A x = b;  x_{k+1} = x_k + α_k p_k, with the p_k conjugate with respect to A
 
 ## Contract
 
+The contract `solution_of_a_linear_system`, shared with [`cholesky_solve`](cholesky_solve.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `right_side` | ({unknown}) | `{signal}` |

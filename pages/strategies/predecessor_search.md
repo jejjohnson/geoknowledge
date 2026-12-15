@@ -23,6 +23,8 @@ i(q) = max{ i : a_i ≤ q },  or −1 when a₀ > q
 
 ## Contract
 
+The contract `position_in_sorted_values`, shared with [`binary_search`](binary_search.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `sorted_values` | ({element}) | `{value}` |

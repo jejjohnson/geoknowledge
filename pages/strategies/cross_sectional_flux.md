@@ -30,6 +30,8 @@ The name stands for these steps, joined by `then`.
 
 ## Contract
 
+The contract `flux_from_column_and_wind`, shared with [`ime_flux`](ime_flux.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `column_mass` | (cell) | `kg m-2` |

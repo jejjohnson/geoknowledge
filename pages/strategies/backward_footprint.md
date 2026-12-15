@@ -34,6 +34,8 @@ K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
 
 ## Contract
 
+The contract `jacobian_at_observation_locations`, shared with [`footprint_emulator`](footprint_emulator.md), [`perturbation_jacobian`](perturbation_jacobian.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `locations` | (obs, coord) | `{length}` |

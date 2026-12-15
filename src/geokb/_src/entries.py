@@ -3,6 +3,7 @@ id."""
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 from pathlib import Path
 from typing import Any
@@ -46,7 +47,39 @@ def load(root: Path) -> KnowledgeBase:
                 raise EntryError(f"{path}: duplicate id {entry['id']!r}")
             entry["_file"] = str(path.relative_to(root))
             knowledge_base[entry["id"]] = entry
+    _resolve_contracts(knowledge_base)
     return knowledge_base
+
+
+def _resolve_contracts(knowledge_base: KnowledgeBase) -> None:
+    """Give a strategy that names a contract that contract's inputs and outputs.
+
+    The strategy keeps the name under ``named_contract``; every reader of
+    ``contract`` then sees the same dict, whether it was written inline or named.
+
+    Raises:
+        EntryError: If a strategy names an entry that is not a contract.
+
+    Examples:
+        >>> kb = {"shared": {"id": "shared", "part": "contract",
+        ...                  "inputs": {"x": {"dims": []}}, "outputs": {}},
+        ...       "s": {"id": "s", "part": "strategy", "contract": "shared"}}
+        >>> _resolve_contracts(kb)
+        >>> kb["s"]["named_contract"], list(kb["s"]["contract"]["inputs"])
+        ('shared', ['x'])
+    """
+    for entry in knowledge_base.values():
+        name = entry.get("contract")
+        if entry.get("part") != "strategy" or not isinstance(name, str):
+            continue
+        named = knowledge_base.get(name, {})
+        if named.get("part") != "contract":
+            raise EntryError(f"{entry['id']}: contract {name!r} is not a contract")
+        entry["named_contract"] = name
+        # a copy each, so a change to one strategy's contract leaves the others
+        entry["contract"] = copy.deepcopy(
+            {"inputs": named.get("inputs", {}), "outputs": named.get("outputs", {})}
+        )
 
 
 def by_part(knowledge_base: KnowledgeBase, part: str) -> list[Entry]:

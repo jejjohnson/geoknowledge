@@ -22,6 +22,8 @@ TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ�
 
 ## Contract
 
+The contract `total_correlation_of_features`, shared with [`gaussian_total_correlation`](gaussian_total_correlation.md), [`histogram_total_correlation`](histogram_total_correlation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `samples` | ({sample}, {feature}) | `1` |

@@ -22,6 +22,8 @@ p(flood | x) = π₁ 𝒩(x; μ₁, σ₁²) / Σ_k π_k 𝒩(x; μ_k, σ_k²), 
 
 ## Contract
 
+The contract `probability_on_cells`, shared with [`global_mixture`](global_mixture.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{value}` |

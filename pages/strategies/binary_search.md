@@ -23,6 +23,8 @@ i(q) = min{ i : a_i ≥ q }
 
 ## Contract
 
+The contract `position_in_sorted_values`, shared with [`predecessor_search`](predecessor_search.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `sorted_values` | ({element}) | `{value}` |

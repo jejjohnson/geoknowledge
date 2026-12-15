@@ -21,6 +21,8 @@ label_t(k) = label_{t−1}(argmin_j ‖c_t(k) − c_{t−1}(j)‖) if that dista
 
 ## Contract
 
+The contract `tracks_from_labels`, shared with [`overlap_tracking`](overlap_tracking.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `labels` | (time, {element}) | `1` |

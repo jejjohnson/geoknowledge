@@ -21,6 +21,8 @@ Spread over workers by a hash of the value, each holds and counts its share; the
 
 ## Contract
 
+The contract `distinct_count_of_values`, shared with [`count_distinct_sketch`](count_distinct_sketch.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({element}) | `1` |

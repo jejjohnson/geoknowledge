@@ -22,6 +22,8 @@ x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ
 
 ## Contract
 
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`local_optimal_interpolation`](local_optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

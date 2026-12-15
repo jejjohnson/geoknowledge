@@ -26,6 +26,8 @@ d(v) = the fewest edges on a path from s to v
 
 ## Contract
 
+The contract `order_of_a_traversal`, shared with [`depth_first_search`](depth_first_search.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `start` | scalar | `1` |

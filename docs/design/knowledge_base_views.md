@@ -161,7 +161,7 @@ Eleven changes cover every view, and each closes a row the design already has op
 | F2 | requirements as a closed list, like verbs | Thesaurus, Field Guide | Gaps: requirements | decision, then a review of 149 strings |
 | F3 | `references()` returns each id with its role; parses are walked as trees, not flattened | Concordance and collocations, Atlas | Rules against bloat 11 (attestation) | small |
 | F4 | a cause on every verdict: the missing mood, the failed precondition, the unbound slot or the budget | Usage Guide, Field Guide | Gaps: wrong answers by the dozen | small; `Verdict.undeclared` already does it for one kind |
-| F5 | a named contract several strategies point to | Thesaurus | Gaps: shared contracts; bindings repeated between applications | medium |
+| F5 | a named contract several strategies point to (built 15 Dec 2026, [#40](https://github.com/jejjohnson/geoknowledge/issues/40)) | Thesaurus | Gaps: shared contracts; bindings repeated between applications | medium |
 | F6 | sensitivity and quality (order, stability, approximation) as criteria a strategy declares and a sentence budgets | Field Guide, Thesaurus | Open question: sensitivity; Gaps: quality criteria nobody states | decision |
 | F7 | `requires` on principles | Syllabus | Views: Course page | small schema |
 | F8 | a notation as an entry (language, library, the scale it serves), a glossary of bindings per notation, `notation` on implementation links, checked translations recorded | Rosetta Stone | Open question: where bindings live; Languages: translations are checked, not trusted; Gaps: a notation that changes the cost | decision, then medium |

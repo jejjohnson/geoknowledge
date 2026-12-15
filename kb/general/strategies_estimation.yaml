@@ -51,14 +51,7 @@
     that the solve grows as the cube of the number of observations, which is why a local
     version exists.
   math: "x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x"
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
-      variance: {dims: [cell], units: "{value}2"}
+  contract: gridded_mean_and_variance_from_observations
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null}
   satisfies:
     # The best linear estimate needs the covariance, not Gaussian errors.
@@ -113,14 +106,7 @@
   math: "for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observations nearest to g"
   steps: [nearest_observations, optimal_interpolation]
   connective: for_each
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
-      variance: {dims: [cell], units: "{value}2"}
+  contract: gridded_mean_and_variance_from_observations
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null, neighbours: 200}
   satisfies:
     - question: point_value
@@ -179,13 +165,7 @@
     smallest and the largest observation, so it cannot show a peak that no observation
     hit.
   math: "x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)"
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
+  contract: gridded_mean_from_observations
   settings: {power: 2}
   satisfies:
     - {question: point_value, requirement: weighted_average_per_cell}
@@ -214,14 +194,7 @@
     way, gives an answer with no warning, and its uncertainty is calibrated only on
     fields like the ones it was trained on.
   math: "x̂, v = g_θ(y, locations)"
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
-      variance: {dims: [cell], units: "{value}2"}
+  contract: gridded_mean_and_variance_from_observations
   settings: {}
   satisfies:
     - question: distribution
@@ -265,13 +238,7 @@
     - adjoint_gradient
     - descent_update
   connective: until
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
+  contract: gridded_mean_from_observations
   settings: {max_iterations: 50}
   satisfies:
     # It returns one best state. An error estimate needs an ensemble or the Hessian,
@@ -313,14 +280,7 @@
   math: "x₀⋆ = argmin 𝒥(x₀);  Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹"
   steps: [variational_assimilation, laplace_covariance]
   connective: then
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
-      variance: {dims: [cell], units: "{value}2"}
+  contract: gridded_mean_and_variance_from_observations
   settings: {max_iterations: 50, probes: 30, solver_iterations: 200}
   satisfies:
     - question: distribution
@@ -357,12 +317,7 @@
     been folded into it. A fit by maximum likelihood with its large-sample error, which is
     poor where few outcomes sit, at the two ends of the curve.
   math: "P(detected | r) = 1 / (1 + exp(−(β₀ + β₁ log r)));  β̂ = argmax_β Σ_i [d_i log P(r_i) + (1 − d_i) log(1 − P(r_i))]"
-  contract:
-    inputs:
-      predictor: {dims: ["{sample}"], units: "{predictor}"}
-      outcome: {dims: ["{sample}"], units: "1"}
-    outputs:
-      weights: {dims: [param], units: "one per parameter"}
+  contract: weights_from_outcomes
   settings: {link: logistic, transform: log}
   satisfies:
     - {question: function, requirement: probability_of_an_outcome}
@@ -412,12 +367,7 @@
     enough outcomes for its share to mean anything, which a year of overpasses rarely
     gives at the low and high ends.
   math: "P̂_k = Σ_{i ∈ bin k} d_i / n_k"
-  contract:
-    inputs:
-      predictor: {dims: ["{sample}"], units: "{predictor}"}
-      outcome: {dims: ["{sample}"], units: "1"}
-    outputs:
-      weights: {dims: [param], units: "one per parameter"}
+  contract: weights_from_outcomes
   settings: {bins: 10}
   satisfies:
     - question: function
@@ -555,13 +505,7 @@
   math: "ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H = cloud masks of other days laid on observed values"
   steps: [eof_reconstruction]
   connective: for_each
-  contract:
-    inputs:
-      values: {dims: [time, cell], units: "{value}"}
-      observed: {dims: [time, cell], units: "1"}
-      filled: {dims: [time, cell], units: "{value}"}
-    outputs:
-      error: {dims: [], units: "{value}"}
+  contract: holdout_error_of_a_fill
   settings: {held_out_share: 0.03, repeats: 5}
   satisfies:
     - {question: point_value, requirement: error_where_missing}
@@ -604,13 +548,7 @@
   math: "ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H drawn at random from the observed values"
   steps: [eof_reconstruction]
   connective: for_each
-  contract:
-    inputs:
-      values: {dims: [time, cell], units: "{value}"}
-      observed: {dims: [time, cell], units: "1"}
-      filled: {dims: [time, cell], units: "{value}"}
-    outputs:
-      error: {dims: [], units: "{value}"}
+  contract: holdout_error_of_a_fill
   settings: {held_out_share: 0.03, repeats: 5}
   satisfies:
     - question: point_value
@@ -651,12 +589,7 @@
     a plume. Resampling has to be by scene, not by pixel, because pixels of one scene
     are not independent.
   math: "κ = (p_o − p_e) / (1 − p_e),  p_e = Σ_k p_{1k} p_{2k}"
-  contract:
-    inputs:
-      first: {dims: ["{sample}"], units: "1"}
-      second: {dims: ["{sample}"], units: "1"}
-    outputs:
-      agreement: {dims: [draw], units: "1"}
+  contract: agreement_of_two_labellings
   settings: {resample_by: scene, resamples: 1000}
   satisfies:
     - {question: distribution, requirement: agreement_beyond_chance}
@@ -685,12 +618,7 @@
     everything without looking. It is agreement beyond chance only when no label
     dominates.
   math: "p_o = (1/n) Σ_i [a_i = b_i]"
-  contract:
-    inputs:
-      first: {dims: ["{sample}"], units: "1"}
-      second: {dims: ["{sample}"], units: "1"}
-    outputs:
-      agreement: {dims: [draw], units: "1"}
+  contract: agreement_of_two_labellings
   settings: {resample_by: scene, resamples: 1000}
   satisfies:
     - question: distribution
@@ -726,11 +654,7 @@
     quantities, so it needs enough samples for each variable alone but not for the joint
     space. And a stopping rule, since a step that removes nothing measurable still costs.
   math: "TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_{k≥1} Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable after each rotation (Gaussianizing the marginals leaves TC unchanged)"
-  contract:
-    inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "1"}
-    outputs:
-      information: {dims: [], units: "nat"}
+  contract: total_correlation_of_features
   settings: {steps: 100, marginal: histogram}
   satisfies:
     - {question: point_value, requirement: shared_information}
@@ -770,11 +694,7 @@
     only in their tails, look independent. It is exact when the variables are jointly
     Gaussian and a lower bound on nothing otherwise.
   math: "TC = ½ (Σ_d log Σ_dd − log det Σ)"
-  contract:
-    inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "1"}
-    outputs:
-      information: {dims: [], units: "nat"}
+  contract: total_correlation_of_features
   settings: {}
   satisfies:
     - question: point_value
@@ -813,11 +733,7 @@
     every cell is empty and the joint entropy is the log of the sample size, whatever the
     data. The bias of the plug-in estimate, which grows with the number of cells.
   math: "Ĥ = −Σ_c p̂_c log p̂_c;  TC = Σ_d Ĥ(x_d) − Ĥ(x), with p̂_c the share of samples in cell c"
-  contract:
-    inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "1"}
-    outputs:
-      information: {dims: [], units: "nat"}
+  contract: total_correlation_of_features
   settings: {bins: 10}
   satisfies:
     - {question: point_value, requirement: shared_information}

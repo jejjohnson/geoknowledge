@@ -26,6 +26,8 @@ K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model
 
 ## Contract
 
+The contract `jacobian_at_observation_locations`, shared with [`backward_footprint`](backward_footprint.md), [`perturbation_jacobian`](perturbation_jacobian.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `locations` | (obs, coord) | `{length}` |

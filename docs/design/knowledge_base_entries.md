@@ -18,12 +18,11 @@ This page is the format, the notations a strategy is written in, the links that 
 
 Every word is one entry, stored once as YAML under `kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
-Thirteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, clause, sentence, platform, scenario and implementation.
+Fourteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario and implementation.
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
-:::{note} Decided 14 Dec 2026, not built yet
-A contract shared by several strategies becomes an entry of its own, a fourteenth part, `contract`, in the general layer, and a strategy then writes `contract: <id>`.
-A contract is named only when two or more strategies share it (38 groups covering 86 of the 245 strategies on 14 Dec 2026); every other contract stays inline in its strategy ([#40](https://github.com/jejjohnson/geoknowledge/issues/40)).
+:::{note} Built 15 Dec 2026 ([#40](https://github.com/jejjohnson/geoknowledge/issues/40))
+A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 245 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application. The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
 :::
 
 A strategy, as stored (shortened):

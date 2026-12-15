@@ -34,6 +34,8 @@ The name stands for these steps, joined by `until`.
 
 ## Contract
 
+The contract `parameter_draws_with_a_covariate`, shared with [`bootstrap_interval`](bootstrap_interval.md), [`posterior_sampling`](posterior_sampling.md), [`variational_inference`](variational_inference.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |

@@ -29,6 +29,8 @@ S_i = Σ_{j ≤ i} x_j,  W_i = S_i − S_{i−w}
 
 ## Contract
 
+The contract `windowed_reduction`, shared with [`window_aggregate`](window_aggregate.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({element}) | `{value}` |

@@ -21,6 +21,8 @@ TC = ½ (Σ_d log Σ_dd − log det Σ)
 
 ## Contract
 
+The contract `total_correlation_of_features`, shared with [`histogram_total_correlation`](histogram_total_correlation.md), [`rbig_total_correlation`](rbig_total_correlation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `samples` | ({sample}, {feature}) | `1` |

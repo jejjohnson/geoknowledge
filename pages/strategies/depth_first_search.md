@@ -23,6 +23,8 @@ visit(v): mark v, then visit each unmarked neighbour of v in turn
 
 ## Contract
 
+The contract `order_of_a_traversal`, shared with [`breadth_first_search`](breadth_first_search.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `start` | scalar | `1` |

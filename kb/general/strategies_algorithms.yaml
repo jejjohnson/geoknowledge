@@ -103,12 +103,7 @@
     That the list is sorted and stays sorted: on unsorted input it returns a position and
     no error. And which end of a run of equal values it lands on.
   math: "i(q) = min{ i : a_i ≥ q }"
-  contract:
-    inputs:
-      sorted_values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{value}"}
-    outputs:
-      position: {dims: ["{query}"], units: "1"}
+  contract: position_in_sorted_values
   satisfies:
     - {question: assignment, requirement: insertion_position}
   costs:
@@ -153,12 +148,7 @@
     predecessor, and gets the position −1, which indexes the last value in NumPy unless
     the caller masks it.
   math: "i(q) = max{ i : a_i ≤ q },  or −1 when a₀ > q"
-  contract:
-    inputs:
-      sorted_values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{value}"}
-    outputs:
-      position: {dims: ["{query}"], units: "1"}
+  contract: position_in_sorted_values
   satisfies:
     # The position of a query in a sorted record is its latest value at or before.
     - question: assignment
@@ -235,12 +225,7 @@
     The cell size: too small and most cells are empty, too large and each cell is a full
     scan. Points crowded into a few cells bring the full scan back there.
   math: "candidates(q) = the points in the cells within r of cell(q)"
-  contract:
-    inputs:
-      points: {dims: ["{stored}", coord], units: "{length}"}
-      queries: {dims: ["{query}", coord], units: "{length}"}
-    outputs:
-      neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
+  contract: neighbours_of_query_points
   settings: {cell_size: 1000.0}
   satisfies:
     - question: element_set
@@ -390,12 +375,7 @@
     graph. At rest, a loop in the links makes the query run for ever unless the rows
     already visited are remembered.
   math: "d(v) = the fewest edges on a path from s to v"
-  contract:
-    inputs:
-      start: {dims: [], units: "1"}
-      edges: {dims: ["{edge}", end], units: "1"}
-    outputs:
-      order: {dims: ["{node}"], units: "1"}
+  contract: order_of_a_traversal
   satisfies:
     - {question: ordered_list, requirement: by_hops_from_start}
   costs:
@@ -425,12 +405,7 @@
     another order gives another answer. And that the path it finds to a node is not a
     short one.
   math: "visit(v): mark v, then visit each unmarked neighbour of v in turn"
-  contract:
-    inputs:
-      start: {dims: [], units: "1"}
-      edges: {dims: ["{edge}", end], units: "1"}
-    outputs:
-      order: {dims: ["{node}"], units: "1"}
+  contract: order_of_a_traversal
   satisfies:
     - {question: ordered_list, requirement: by_discovery}
   costs:
@@ -869,11 +844,7 @@
     That the number of steps grows with the square root of the condition number, so the
     preconditioner is usually the real method. And the rule for stopping.
   math: "A x = b;  x_{k+1} = x_k + α_k p_k, with the p_k conjugate with respect to A"
-  contract:
-    inputs:
-      right_side: {dims: ["{unknown}"], units: "{signal}"}
-    outputs:
-      solution: {dims: ["{unknown}"], units: "{value}"}
+  contract: solution_of_a_linear_system
   settings: {rtol: 1e-06}
   satisfies:
     - {question: point_value, requirement: residual_below_tolerance}
@@ -915,13 +886,7 @@
     them is cut off. And what is done outside the range, where it either refuses or holds
     the end value.
   math: "f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x ≤ x_{i+1}"
-  contract:
-    inputs:
-      positions: {dims: ["{element}"], units: "{coordinate}"}
-      values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{coordinate}"}
-    outputs:
-      estimate: {dims: ["{query}"], units: "{value}"}
+  contract: values_at_query_positions
   satisfies:
     # A straight line across a gap longer than the variation flattens it.
     - question: point_value
@@ -995,11 +960,7 @@
     sketches can be merged, which is why it is used. And that it counts distinct values
     only: it cannot say which, or how often each came.
   math: "n̂ = α_m m² / Σ_j 2^(−M_j), with M_j the longest run seen in register j of m"
-  contract:
-    inputs:
-      values: {dims: ["{element}"], units: "1"}
-    outputs:
-      distinct: {dims: [], units: "1"}
+  contract: distinct_count_of_values
   settings: {registers: 4096}
   satisfies:
     - {question: cardinality, requirement: approximate_count}
@@ -1110,12 +1071,7 @@
     adapts to how the points crowd, which is why it does not care whether they are evenly
     spread, and a ball on a sphere needs a metric on the sphere, not on degrees.
   math: "N(q) = { i : ‖x_i − q‖ ≤ r },  visiting a node only if its region lies within r of q"
-  contract:
-    inputs:
-      points: {dims: ["{stored}", coord], units: "{length}"}
-      queries: {dims: ["{query}", coord], units: "{length}"}
-    outputs:
-      neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
+  contract: neighbours_of_query_points
   settings: {radius_m: 5000.0, leaf_size: 40}
   satisfies:
     - {question: element_set, requirement: within_radius}
@@ -1157,11 +1113,7 @@
     Spread over workers by a hash of the value, each holds and counts its share; the
     shuffle that sends each value to its worker is not costed.
   math: "|{ v_i : i = 1, …, n }|"
-  contract:
-    inputs:
-      values: {dims: ["{element}"], units: "1"}
-    outputs:
-      distinct: {dims: [], units: "1"}
+  contract: distinct_count_of_values
   satisfies:
     - {question: cardinality, requirement: approximate_count}
     - {question: cardinality, requirement: exact_count}
@@ -1203,11 +1155,7 @@
   math: "x⁽ᵏ⁾ ~ p(x),  y⁽ᵏ⁾ = f(x⁽ᵏ⁾),  Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ"
   steps: [monte_carlo_estimate]
   connective: for_each
-  contract:
-    inputs:
-      input_covariance: {dims: ["{input}", "{input}"], units: "{value}2"}
-    outputs:
-      output_covariance: {dims: ["{output}", "{output}"], units: "{signal}2"}
+  contract: propagated_covariance
   settings: {draws: 10000}
   satisfies:
     - {question: distribution, requirement: spread_through_a_function}
@@ -1238,11 +1186,7 @@
   math: "S_i = Σ_{j ≤ i} x_j,  W_i = S_i − S_{i−w}"
   steps: [prefix_sum]
   connective: then
-  contract:
-    inputs:
-      values: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      reduced: {dims: ["{element}"], units: "{value}"}
+  contract: windowed_reduction
   settings: {frame: "31 days", reduction: mean}
   satisfies:
     - question: point_value

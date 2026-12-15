@@ -1,0 +1,559 @@
+# General layer: contracts, the inputs and outputs two or more strategies share,
+# named once. A strategy writes `contract: <id>`; a contract only one strategy has
+# stays inline on it. Each entry names the strategies that point at it above it.
+
+# count_distinct_sketch, exact_distinct_count
+- id: distinct_count_of_values
+  layer: general
+  part: contract
+  inputs:
+    values:
+      dims: ['{element}']
+      units: '1'
+  outputs:
+    distinct:
+      dims: []
+      units: '1'
+
+# distributed_mean, sample_mean
+- id: mean_of_samples
+  layer: general
+  part: contract
+  inputs:
+    values:
+      dims: ['{sample}']
+      units: '{value}'
+  outputs:
+    mean:
+      dims: []
+      units: '{value}'
+
+# running_window_by_prefix_sums, window_aggregate
+- id: windowed_reduction
+  layer: general
+  part: contract
+  inputs:
+    values:
+      dims: ['{element}']
+      units: '{value}'
+  outputs:
+    reduced:
+      dims: ['{element}']
+      units: '{value}'
+
+# connected_excess_test, learned_scene_classifier, peak_exceedance_test
+- id: decision_on_a_field
+  layer: general
+  part: contract
+  inputs:
+    field:
+      dims: [cell]
+      units: '{amount}'
+  outputs:
+    decision:
+      dims: []
+      units: '1'
+
+# mcnemar_test, two_proportion_z_test
+- id: test_on_paired_outcomes
+  layer: general
+  part: contract
+  inputs:
+    first_correct:
+      dims: ['{sample}']
+      units: '1'
+    second_correct:
+      dims: ['{sample}']
+      units: '1'
+  outputs:
+    decision:
+      dims: []
+      units: '1'
+
+# blended_beta_plane_geostrophy, f_plane_geostrophy
+- id: geostrophic_velocity_from_height
+  layer: general
+  part: contract
+  inputs:
+    height:
+      dims: [cell]
+      units: '{height}'
+    height_variance:
+      dims: [cell]
+      units: '{height}2'
+  outputs:
+    velocity:
+      dims: [cell, axis]
+      units: '{speed}'
+    velocity_variance:
+      dims: [cell, axis]
+      units: '{speed}2'
+
+# finite_difference_derivative, spectral_derivative
+- id: derivative_of_a_field
+  layer: general
+  part: contract
+  inputs:
+    field:
+      dims: [cell]
+      units: '{value}'
+  outputs:
+    derivative:
+      dims: [cell]
+      units: '{value} / {length}'
+
+# implicit_differentiation, unrolled_differentiation
+- id: gradient_of_hyperparameters
+  layer: general
+  part: contract
+  inputs:
+    hyperparameters:
+      dims: ['{param}']
+      units: '1'
+  outputs:
+    gradient:
+      dims: ['{param}']
+      units: '{loss}'
+
+# cloud_shaped_holdout, random_holdout
+- id: holdout_error_of_a_fill
+  layer: general
+  part: contract
+  inputs:
+    values:
+      dims: [time, cell]
+      units: '{value}'
+    observed:
+      dims: [time, cell]
+      units: '1'
+    filled:
+      dims: [time, cell]
+      units: '{value}'
+  outputs:
+    error:
+      dims: []
+      units: '{value}'
+
+# cohens_kappa, percent_agreement
+- id: agreement_of_two_labellings
+  layer: general
+  part: contract
+  inputs:
+    first:
+      dims: ['{sample}']
+      units: '1'
+    second:
+      dims: ['{sample}']
+      units: '1'
+  outputs:
+    agreement:
+      dims: [draw]
+      units: '1'
+
+# critical_success_index, equitable_threat_score
+- id: score_of_a_yes_no_forecast
+  layer: general
+  part: contract
+  inputs:
+    forecast:
+      dims: ['{sample}']
+      units: '1'
+    observed:
+      dims: ['{sample}']
+      units: '1'
+  outputs:
+    score:
+      dims: []
+      units: '1'
+
+# gaussian_mutual_information, rbig_mutual_information
+- id: mutual_information_of_two_sets
+  layer: general
+  part: contract
+  inputs:
+    first:
+      dims: ['{sample}', '{first_feature}']
+      units: '1'
+    second:
+      dims: ['{sample}', '{second_feature}']
+      units: '1'
+  outputs:
+    information:
+      dims: []
+      units: nat
+
+# gaussian_total_correlation, histogram_total_correlation, rbig_total_correlation
+- id: total_correlation_of_features
+  layer: general
+  part: contract
+  inputs:
+    samples:
+      dims: ['{sample}', '{feature}']
+      units: '1'
+  outputs:
+    information:
+      dims: []
+      units: nat
+
+# sample_mean_covariance, shrinkage_covariance
+- id: mean_and_covariance_of_samples
+  layer: general
+  part: contract
+  inputs:
+    samples:
+      dims: ['{sample}', '{feature}']
+      units: '{signal}'
+  outputs:
+    mean:
+      dims: ['{feature}']
+      units: '{signal}'
+    covariance:
+      dims: ['{feature}', '{feature}']
+      units: '{signal}2'
+
+# bloom_filter_membership, exact_membership
+- id: membership_of_queries
+  layer: general
+  part: contract
+  inputs:
+    queries:
+      dims: ['{query}']
+      units: '1'
+  outputs:
+    maybe_present:
+      dims: ['{query}']
+      units: '1'
+
+# bootstrap_interval, maximum_likelihood, posterior_sampling, variational_inference
+- id: parameter_draws_with_a_covariate
+  layer: general
+  part: contract
+  inputs:
+    sample:
+      dims: ['{sample}']
+      units: '{value}'
+    covariate:
+      dims: ['{sample}']
+      units: '{covariate}'
+  outputs:
+    draws:
+      dims: [draw, param]
+      units: '{parameter}'
+
+# explicit_euler_step, fourier_neural_operator, implicit_euler_step, runge_kutta_step
+- id: one_step_of_a_state
+  layer: general
+  part: contract
+  inputs:
+    state:
+      dims: ['{element}']
+      units: '{value}'
+  outputs:
+    next_state:
+      dims: ['{element}']
+      units: '{value}'
+
+# lie_trotter_step, operator_splitting_step
+- id: one_step_on_cells
+  layer: general
+  part: contract
+  inputs:
+    state:
+      dims: [cell]
+      units: '{value}'
+  outputs:
+    next_state:
+      dims: [cell]
+      units: '{value}'
+
+# linear_inverse_model, persistence_forecast
+- id: forecast_from_history
+  layer: general
+  part: contract
+  inputs:
+    history:
+      dims: [time, cell]
+      units: '{value}'
+  outputs:
+    forecast:
+      dims: [cell]
+      units: '{value}'
+
+# cubic_spline_interpolation, linear_interpolation
+- id: values_at_query_positions
+  layer: general
+  part: contract
+  inputs:
+    positions:
+      dims: ['{element}']
+      units: '{coordinate}'
+    values:
+      dims: ['{element}']
+      units: '{value}'
+    queries:
+      dims: ['{query}']
+      units: '{coordinate}'
+  outputs:
+    estimate:
+      dims: ['{query}']
+      units: '{value}'
+
+# inverse_distance_weighting, sine_activated_neural_field, variational_assimilation
+- id: gridded_mean_from_observations
+  layer: general
+  part: contract
+  inputs:
+    obs_values:
+      dims: [obs]
+      units: '{value}'
+    obs_locations:
+      dims: [obs, coord]
+      units: '{length}'
+    grid_locations:
+      dims: [cell, coord]
+      units: '{length}'
+  outputs:
+    mean:
+      dims: [cell]
+      units: '{value}'
+
+# learned_interpolator, local_optimal_interpolation, optimal_interpolation, variational_assimilation_laplace
+- id: gridded_mean_and_variance_from_observations
+  layer: general
+  part: contract
+  inputs:
+    obs_values:
+      dims: [obs]
+      units: '{value}'
+    obs_locations:
+      dims: [obs, coord]
+      units: '{length}'
+    grid_locations:
+      dims: [cell, coord]
+      units: '{length}'
+  outputs:
+    mean:
+      dims: [cell]
+      units: '{value}'
+    variance:
+      dims: [cell]
+      units: '{value}2'
+
+# global_mixture, split_based_mixture
+- id: probability_on_cells
+  layer: general
+  part: contract
+  inputs:
+    field:
+      dims: [cell]
+      units: '{value}'
+  outputs:
+    probability:
+      dims: [cell]
+      units: '1'
+
+# learned_segmentation, threshold_mask
+- id: mask_on_cells
+  layer: general
+  part: contract
+  inputs:
+    field:
+      dims: [cell]
+      units: '{amount}'
+  outputs:
+    mask:
+      dims: [cell]
+      units: '1'
+
+# ball_tree_radius_query, grid_index_search
+- id: neighbours_of_query_points
+  layer: general
+  part: contract
+  inputs:
+    points:
+      dims: ['{stored}', coord]
+      units: '{length}'
+    queries:
+      dims: ['{query}', coord]
+      units: '{length}'
+  outputs:
+    neighbours:
+      dims: ['{query}', '{candidate}']
+      units: '1'
+
+# binary_search, predecessor_search
+- id: position_in_sorted_values
+  layer: general
+  part: contract
+  inputs:
+    sorted_values:
+      dims: ['{element}']
+      units: '{value}'
+    queries:
+      dims: ['{query}']
+      units: '{value}'
+  outputs:
+    position:
+      dims: ['{query}']
+      units: '1'
+
+# content_addressed_cache, recompute_on_request
+- id: result_for_a_request
+  layer: general
+  part: contract
+  inputs:
+    request:
+      dims: ['{query}']
+      units: '1'
+  outputs:
+    stored_result:
+      dims: ['{query}']
+      units: '1'
+
+# backward_footprint, footprint_emulator, perturbation_jacobian
+- id: jacobian_at_observation_locations
+  layer: general
+  part: contract
+  inputs:
+    locations:
+      dims: [obs, coord]
+      units: '{length}'
+  outputs:
+    jacobian:
+      dims: [obs, '{unknown}']
+      units: '{signal} / ({rate})'
+
+# convolution, fft_convolution
+- id: smoothing_by_a_kernel
+  layer: general
+  part: contract
+  inputs:
+    field:
+      dims: ['{element}']
+      units: '{value}'
+    kernel:
+      dims: ['{tap}']
+      units: '1'
+  outputs:
+    smoothed:
+      dims: ['{element}']
+      units: '{value}'
+
+# linear_error_propagation, monte_carlo_propagation
+- id: propagated_covariance
+  layer: general
+  part: contract
+  inputs:
+    input_covariance:
+      dims: ['{input}', '{input}']
+      units: '{value}2'
+  outputs:
+    output_covariance:
+      dims: ['{output}', '{output}']
+      units: '{signal}2'
+
+# binned_detection_fraction, logistic_regression
+- id: weights_from_outcomes
+  layer: general
+  part: contract
+  inputs:
+    predictor:
+      dims: ['{sample}']
+      units: '{predictor}'
+    outcome:
+      dims: ['{sample}']
+      units: '1'
+  outputs:
+    weights:
+      dims: [param]
+      units: one per parameter
+
+# ordinary_least_squares, stochastic_gradient_descent
+- id: weights_from_features
+  layer: general
+  part: contract
+  inputs:
+    features:
+      dims: ['{sample}', feature]
+      units: '{value}'
+    targets:
+      dims: ['{sample}']
+      units: '{signal}'
+  outputs:
+    weights:
+      dims: [feature]
+      units: '{signal}'
+
+# cholesky_solve, conjugate_gradient
+- id: solution_of_a_linear_system
+  layer: general
+  part: contract
+  inputs:
+    right_side:
+      dims: ['{unknown}']
+      units: '{signal}'
+  outputs:
+    solution:
+      dims: ['{unknown}']
+      units: '{value}'
+
+# tikhonov_regularisation, truncated_svd_solve
+- id: stable_estimate_from_observations
+  layer: general
+  part: contract
+  inputs:
+    observed:
+      dims: [obs]
+      units: '{signal}'
+  outputs:
+    estimate:
+      dims: ['{unknown}']
+      units: '{value}'
+
+# gev_return_period, gpd_poisson_return_period
+- id: return_period_with_a_covariate
+  layer: general
+  part: contract
+  inputs:
+    parameters:
+      dims: [param]
+      units: '{parameter}'
+    level:
+      dims: []
+      units: '{value}'
+    covariate:
+      dims: ['{epoch}']
+      units: '{covariate}'
+  outputs:
+    period:
+      dims: ['{epoch}']
+      units: '{time}'
+
+# nearest_centroid_tracking, overlap_tracking
+- id: tracks_from_labels
+  layer: general
+  part: contract
+  inputs:
+    labels:
+      dims: [time, '{element}']
+      units: '1'
+  outputs:
+    tracks:
+      dims: [time, '{element}']
+      units: '1'
+
+# breadth_first_search, depth_first_search
+- id: order_of_a_traversal
+  layer: general
+  part: contract
+  inputs:
+    start:
+      dims: []
+      units: '1'
+    edges:
+      dims: ['{edge}', end]
+      units: '1'
+  outputs:
+    order:
+      dims: ['{node}']
+      units: '1'
