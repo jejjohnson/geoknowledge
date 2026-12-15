@@ -20,7 +20,7 @@ And that it holds two values only, so a mask with several labels needs a plane o
 ## In maths
 
 ```text
-byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}
+byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}, the first value in the lowest bit, the last byte padded with zeros
 ```
 
 ## Contract
@@ -60,9 +60,37 @@ Geotoolz's quality-flag counts read bits out of packed flags with a lookup table
 ## Other notations
 
 ```tex
-b_j = \sum_{k=0}^{7} 2^k x_{8j+k}
+\rOut{y_j} = \sum_{b=0}^{7} 2^b \rIn{x_{8j+b}}, \text{ with } x = 0 \text{ past the end}
 ```
 
 ```numpy
-packed = np.packbits(values.astype(bool))
+packed = np.packbits(values.astype(bool), bitorder='little')
+```
+
+```jax
+def bit_packed_mask(values: Bool[Array, "element"]) -> Int[Array, "byte"]:
+    # the last byte padded with zeros
+    padding = -values.size % 8
+    bits = jnp.pad(values, (0, padding)).astype(jnp.uint8)
+    # y_j = Σ_b 2^b x_{8j+b}
+    weights = jnp.left_shift(jnp.uint8(1), jnp.arange(8, dtype=jnp.uint8))
+    packed = einx.dot("(byte bit), bit -> byte", bits, weights, bit=8).astype(jnp.uint8)
+    return packed
+```
+
+```rust
+fn bit_packed_mask(values: ArrayView1<bool>) -> Vec<u8> {
+    // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros
+    values
+        .as_slice()
+        .unwrap()
+        .chunks(8)
+        .map(|chunk| {
+            chunk
+                .iter()
+                .enumerate()
+                .fold(0u8, |byte, (b, &bit)| byte | ((bit as u8) << b))
+        })
+        .collect()
+}
 ```

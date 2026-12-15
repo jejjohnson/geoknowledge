@@ -16,7 +16,7 @@ Spread over workers by a hash of the key, each holds its share and answers the q
 ## In maths
 
 ```text
-present(q) = [q ∈ K]
+p_j = [q_j ∈ K]: the stored keys sorted once, each query found by binary search
 ```
 
 ## Contract
@@ -69,10 +69,31 @@ Searched: The source of the libraries under references/, for "membership", "in_a
 ## Other notations
 
 ```tex
-\mathrm{present}(q) = [q \in K]
+\rOut{p_j} = [\rIn{q_j} \in \rPar{K}]
 ```
 
 ```python
 stored = set(keys)
 maybe_present = [query in stored for query in queries]
+```
+
+```jax
+def exact_membership(
+    queries: Int[Array, "query"], *, keys: Int[Array, "element"]
+) -> Bool[Array, "query"]:
+    # K sorted once, each query found by binary search
+    stored = jnp.sort(keys)
+    place = jnp.clip(jnp.searchsorted(stored, queries), 0, stored.size - 1)
+    # p_j = [q_j ∈ K]
+    maybe_present = stored[place] == queries
+    return maybe_present
+```
+
+```rust
+fn exact_membership(queries: ArrayView1<i64>, keys: ArrayView1<i64>) -> Array1<bool> {
+    // K in a hash set
+    let stored: HashSet<i64> = keys.iter().copied().collect();
+    // p_j = [q_j ∈ K]
+    queries.mapv(|query| stored.contains(&query))
+}
 ```

@@ -23,9 +23,13 @@
   math: "y_i = Σ_{j ∈ nz(i)} A_ij x_j"
   contract:
     inputs:
-      vector: {dims: ["{column}"], units: "{value}"}
+      vector: {dims: ["{column}"], units: "{value}", symbol: '\vect{x}', element: 'x_j', index: [j], role: input}
     outputs:
-      product: {dims: ["{row}"], units: "{signal}"}
+      product: {dims: ["{row}"], units: "{signal}", symbol: '\vect{y}', element: 'y_i', index: [i], role: output}
+  sizes: {row: 'M', column: 'N'}
+  where:
+    - {symbol: '\mat{A}', means: "the matrix in compressed rows: each row's stored columns and values, one after another", role: parameter, shape: '\mathbb{R}^{M \times N}', units: "{signal} / {value}"}
+    - {symbol: 'nz(i)', index: [i], means: "the columns row i stores", role: estimated, shape: '\subseteq \{0, \ldots, N - 1\}', units: "1"}
   satisfies:
     - {question: point_value, requirement: exact_product}
   costs:
@@ -36,8 +40,38 @@
   requires: []
   notations:
     tex:
-      - "y_i = \\sum_{j \\in \\text{nz}(i)} A_{ij} x_j"
+      - '\rOut{y_i} = \sum_{j \in \rEst{nz(i)}} \rPar{\mat{A}}_{ij} \rIn{x_j}'
     scipy: "product = matrix @ vector  # matrix: sparse.csr_array"
+    jax: |-
+      def sparse_matvec(
+          vector: Float[Array, "column"],
+          *,
+          indptr: Int[Array, "row_and_one"],
+          indices: Int[Array, "stored"],
+          data: Float[Array, "stored"],
+      ) -> Float[Array, "row"]:
+          rows = indptr.size - 1
+          # the row of every stored value
+          row_of = jnp.repeat(
+              jnp.arange(rows), jnp.diff(indptr), total_repeat_length=data.size
+          )
+          # y_i = Σ_{j ∈ nz(i)} A_ij x_j
+          product = jax.ops.segment_sum(data * vector[indices], row_of, num_segments=rows)
+          return product
+    rust: |-
+      fn sparse_matvec(
+          vector: ArrayView1<f64>,
+          indptr: &[usize],
+          indices: &[usize],
+          data: &[f64],
+      ) -> Array1<f64> {
+          // y_i = Σ_{j ∈ nz(i)} A_ij x_j, row i's stored values between indptr_i and indptr_{i+1}
+          Array1::from_shape_fn(indptr.len() - 1, |i| {
+              (indptr[i]..indptr[i + 1])
+                  .map(|k| data[k] * vector[indices[k]])
+                  .sum()
+          })
+      }
 
 - id: hash_lookup
   layer: general
@@ -58,13 +92,17 @@
     And that the constant time is an average, which a poor hash destroys. As a join it
     matches on equality only, a missing key matches nothing, and the table that is hashed
     must fit in memory.
-  math: "slot(k) = h(k) mod m"
+  math: "slot(k) = h(k) mod m, m the smallest power of two at least twice the keys; each key stored at its slot or, if taken, the next free one (linear probing); a query walks from its slot until its key or an empty slot. partner_j is the row of q_j, −1 when absent, the first row for a repeated key"
   contract:
     inputs:
-      keys: {dims: ["{element}"], units: "1"}
-      queries: {dims: ["{query}"], units: "1"}
+      keys: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
+      queries: {dims: ["{query}"], units: "1", dtype: int, symbol: '\vect{q}', element: 'q_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{query}"], units: "1"}
+      partner: {dims: ["{query}"], units: "1", dtype: int, symbol: '\vect{r}', element: 'r_j', index: [j], role: output}
+  sizes: {element: 'n', query: 'Q'}
+  where:
+    - {symbol: h, means: "the hash, MurmurHash3's 64-bit finaliser", role: constant, shape: '\mathbb{Z} \to \{0, 1\}^{64}', units: "1"}
+    - {symbol: m, means: "the slots, the smallest power of two at least twice the keys", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: assignment, requirement: exact_key_match}
   costs:
@@ -75,11 +113,59 @@
   requires: []
   notations:
     tex:
-      - "i = h(k) \\bmod m"
-      - "A \\bowtie B = \\{ (a, b) : a.k = b.k \\}"
+      - '\text{slot}(x) = \rCon{h}(x) \bmod \rEst{m}, \text{ then the next slot along until a free one (to store) or the key or a free one (to find)}'
+      - '\rOut{r_j} = \text{the first } i \text{ with } \rIn{k_i} = \rIn{q_j}, \text{ or } -1'
     python: "partner = [table.get(query) for query in queries]  # table: a dict from key to row"
     sql: "SELECT * FROM a JOIN b USING (key)"
     pandas: "a.merge(b, on='key', how='inner')"
+    jax: |-
+      def hash_lookup(
+          keys: Int[Array, "element"], queries: Int[Array, "query"]
+      ) -> Int[Array, "query"]:
+          # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+          if not jax.config.read("jax_enable_x64"):
+              raise ValueError("hash_lookup needs jax_enable_x64")
+          # m, the smallest power of two at least twice the keys
+          slots = 1 << (2 * keys.size - 1).bit_length()
+
+          def slot(value):
+              # slot(x) = h(x) mod m
+              return (finalise(value) & jnp.uint64(slots - 1)).astype(int)
+
+          def walk(table, value, start):
+              # step along while the slot holds another key
+              def other(place):
+                  return (table[place] >= 0) & (keys[table[place]] != value)
+
+              return jax.lax.while_loop(other, lambda place: (place + 1) % slots, start)
+
+          def insert(row, table):
+              place = walk(table, keys[row], slot(keys[row]))
+              # a repeated key keeps its first row
+              return table.at[place].set(jnp.where(table[place] >= 0, table[place], row))
+
+          table = jax.lax.fori_loop(0, keys.size, insert, jnp.full(slots, -1))
+          # r_j: the row in q_j's slot, −1 when the walk ends at a free one
+          partner = jax.vmap(lambda query: table[walk(table, query, slot(query))])(queries)
+          return partner
+
+
+      def finalise(values):
+          # h(x): MurmurHash3's 64-bit finaliser
+          hashed = values.astype(jnp.uint64)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+          return hashed ^ (hashed >> 33)
+    rust: |-
+      fn hash_lookup(keys: ArrayView1<i64>, queries: ArrayView1<i64>) -> Array1<isize> {
+          // the keys in a hash table, a repeated key keeping its first row
+          let mut table: HashMap<i64, usize> = HashMap::with_capacity(keys.len());
+          for (row, &key) in keys.iter().enumerate() {
+              table.entry(key).or_insert(row);
+          }
+          // r_j, −1 when q_j is absent
+          queries.mapv(|query| table.get(&query).map_or(-1, |&row| row as isize))
+      }
 
 - id: bloom_filter_membership
   layer: general
@@ -96,8 +182,14 @@
     The rate of wrong yeses, fixed by the bits per value and worse once the set grows past
     the size it was planned for. That nothing can be removed. And that it answers
     membership only: the value is not stored.
-  math: "p ≈ (1 − e^(−k n / m))^k, for n values, m bits and k hashes"
+  math: "m = b n bits; each stored key sets bits h_i(x) = (h₁(x) + i h₂(x)) mod m, i < k; a query is maybe present when all k of its bits are set. Never a false no; false yes with chance ≈ (1 − e^(−k n / m))^k"
   contract: membership_of_queries
+  sizes: {query: 'Q'}
+  where:
+    - {symbol: K, means: "the stored keys, n of them", role: parameter, shape: '\mathbb{Z}^{n}', units: "1"}
+    - {symbol: m, means: "the bits of the filter, b for each stored key", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: k, means: "the number of bits each key sets", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'h_i', index: [i], means: "bit i of a key: two halves of one 64-bit hash, combined as h₁ + i h₂", role: constant, shape: '\mathbb{Z} \to \{0, \ldots, m - 1\}', units: "1"}
   settings: {bits_per_value: 10, hashes: 7}
   satisfies:
     - {question: boolean, requirement: no_false_negatives}
@@ -122,8 +214,76 @@
   requires: []
   notations:
     tex:
-      - "p \\approx (1 - e^{-k n / m})^k"
+      - '\text{bit } \rCon{h_i}(x) \text{ is set for every } x \in \rPar{K} \text{ and } i < \rPar{k}, \text{ in } \rPar{m} \text{ bits}'
+      - '\rOut{p_j} = \bigwedge_{i < \rPar{k}} \text{bit } \rCon{h_i}(\rIn{q_j}), \text{ wrong only as a false yes, with chance} \approx (1 - e^{-\rPar{k} n / \rPar{m}})^{\rPar{k}}'
     python: "maybe_present = all(bits[h(value) % size] for h in hashes)"
+    jax: |-
+      def bloom_filter_membership(
+          queries: Int[Array, "query"],
+          *,
+          keys: Int[Array, "element"],
+          bits_per_value: int = 10,
+          hashes: int = 7,
+      ) -> Bool[Array, "query"]:
+          # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+          if not jax.config.read("jax_enable_x64"):
+              raise ValueError("bloom_filter_membership needs jax_enable_x64")
+          # m = b n bits
+          size = bits_per_value * keys.size
+
+          def positions(values):
+              # h_i(x) = (h₁(x) + i h₂(x)) mod m, from the two halves of one 64-bit hash
+              hashed = finalise(values)
+              first = hashed & jnp.uint64(0xFFFFFFFF)
+              second = (hashed >> 32) | jnp.uint64(1)
+              step = jnp.arange(hashes, dtype=jnp.uint64)
+              offsets = einx.multiply("v, i -> v i", second, step)
+              return (einx.add("v, v i -> v i", first, offsets) % size).astype(int)
+
+          # every stored key sets its k bits
+          bits = jnp.zeros(size, dtype=bool).at[positions(keys).ravel()].set(True)
+          # p_j: all k bits of q_j set
+          maybe_present = einx.all("query [i]", bits[positions(queries)])
+          return maybe_present
+
+
+      def finalise(values):
+          # h(x): MurmurHash3's 64-bit finaliser
+          hashed = values.astype(jnp.uint64)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+          return hashed ^ (hashed >> 33)
+    rust: |-
+      fn bloom_filter_membership(
+          queries: ArrayView1<i64>,
+          keys: ArrayView1<i64>,
+          bits_per_value: usize,
+          hashes: u64,
+      ) -> Array1<bool> {
+          // m = b n bits
+          let size = (bits_per_value * keys.len()) as u64;
+          // h_i(x) = (h₁(x) + i h₂(x)) mod m, from the two halves of one 64-bit hash
+          let positions = move |value: i64| {
+              let hashed = fmix64(value);
+              let (first, second) = (hashed & 0xFFFF_FFFF, (hashed >> 32) | 1);
+              (0..hashes).map(move |i| (first.wrapping_add(i.wrapping_mul(second)) % size) as usize)
+          };
+          // every stored key sets its k bits
+          let mut bits = vec![false; size as usize];
+          for &key in keys {
+              positions(key).for_each(|p| bits[p] = true);
+          }
+          // p_j: all k bits of q_j set
+          queries.mapv(|query| positions(query).all(|p| bits[p]))
+      }
+
+      fn fmix64(value: i64) -> u64 {
+          // h(x): MurmurHash3's 64-bit finaliser
+          let mut hashed = value as u64;
+          hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xFF51_AFD7_ED55_8CCD);
+          hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+          hashed ^ (hashed >> 33)
+      }
   sources:
     - "Bloom (1970), Commun. ACM 13, 422–426"
 
@@ -141,14 +301,19 @@
     Whether the ends are included, which decides if two intervals that only touch overlap.
     And that the saving comes from the answer being small: a query that overlaps most
     intervals costs as much as a scan.
-  math: "{ i : a_i ≤ q_hi and b_i ≥ q_lo }"
+  math: "overlapping_{j,i} = [a_i ≤ q_j ≤ b_i]: a centred tree, each node holding the intervals across its centre (sorted by start and by end) and the rest split left and right of it; a query reads the node's intervals from the side it lies on until one misses, then goes down that side"
   contract:
     inputs:
-      start: {dims: ["{element}"], units: "{time}"}
-      end: {dims: ["{element}"], units: "{time}"}
-      queries: {dims: ["{query}"], units: "{time}"}
+      start: {dims: ["{element}"], units: "{time}", symbol: '\vect{a}', element: 'a_i', index: [i], role: input}
+      end: {dims: ["{element}"], units: "{time}", symbol: '\vect{b}', element: 'b_i', index: [i], role: input}
+      queries: {dims: ["{query}"], units: "{time}", symbol: '\vect{q}', element: 'q_j', index: [j], role: input}
     outputs:
-      overlapping: {dims: ["{query}", "{element}"], units: "1"}
+      overlapping: {dims: ["{query}", "{element}"], units: "1", dtype: bool, symbol: '\mat{O}', element: 'O_{j,i}', role: output}
+  sizes: {element: 'n', query: 'Q'}
+  where:
+    - {symbol: 'c_\nu', index: [nu], means: "the centre of node ν, the median of its intervals' ends", role: estimated, shape: '\mathbb{R}', units: "{time}"}
+  absent:
+    jax: "a tree walked node by node, a different path for every query, is pointer chasing that JAX's fixed shapes do not hold; with an answer the size of every pair, the array form is the comparison a_i ≤ q_j ≤ b_i itself, which is no tree"
   satisfies:
     - {question: element_set, requirement: overlaps_the_query}
   costs:
@@ -159,8 +324,80 @@
   requires: []
   notations:
     tex:
-      - "\\{ i : a_i \\le q_\\text{hi} \\text{ and } b_i \\ge q_\\text{lo} \\}"
+      - '\rOut{O_{j,i}} = [\rIn{a_i} \leq \rIn{q_j} \leq \rIn{b_i}]'
+      - '\text{node } \nu \text{ holds the intervals with } \rIn{a_i} \leq \rEst{c_\nu} \leq \rIn{b_i}; \text{ for } \rIn{q_j} < \rEst{c_\nu} \text{ it reads them by start, else by end, then goes down that side}'
     pandas: "pd.IntervalIndex.from_arrays(start, end, closed='both').overlaps(pd.Interval(lo, hi, closed='both'))"
+    rust: |-
+      fn interval_tree_query(
+          start: ArrayView1<f64>,
+          end: ArrayView1<f64>,
+          queries: ArrayView1<f64>,
+      ) -> Array2<bool> {
+          struct Node {
+              centre: f64,
+              // the intervals across the centre, by start and by end (latest first)
+              by_start: Vec<usize>,
+              by_end: Vec<usize>,
+              left: Option<Box<Node>>,
+              right: Option<Box<Node>>,
+          }
+          fn build(
+              members: Vec<usize>,
+              start: ArrayView1<f64>,
+              end: ArrayView1<f64>,
+          ) -> Option<Box<Node>> {
+              if members.is_empty() {
+                  return None;
+              }
+              // c, the median of the intervals' ends
+              let mut ends: Vec<f64> = members.iter().flat_map(|&i| [start[i], end[i]]).collect();
+              ends.sort_by(|a, b| a.partial_cmp(b).unwrap());
+              let centre = ends[ends.len() / 2];
+              let (mut across, mut left, mut right) = (Vec::new(), Vec::new(), Vec::new());
+              for i in members {
+                  if end[i] < centre {
+                      left.push(i)
+                  } else if start[i] > centre {
+                      right.push(i)
+                  } else {
+                      across.push(i)
+                  }
+              }
+              let mut by_start = across.clone();
+              by_start.sort_by(|&a, &b| start[a].partial_cmp(&start[b]).unwrap());
+              let mut by_end = across;
+              by_end.sort_by(|&a, &b| end[b].partial_cmp(&end[a]).unwrap());
+              Some(Box::new(Node {
+                  centre,
+                  by_start,
+                  by_end,
+                  left: build(left, start, end),
+                  right: build(right, start, end),
+              }))
+          }
+          let root = build((0..start.len()).collect(), start, end);
+          let mut overlapping = Array2::from_elem((queries.len(), start.len()), false);
+          for (j, &query) in queries.iter().enumerate() {
+              let mut node = root.as_deref();
+              while let Some(here) = node {
+                  // read the node's intervals from the query's side until one misses, then go down it
+                  if query < here.centre {
+                      here.by_start
+                          .iter()
+                          .take_while(|&&i| start[i] <= query)
+                          .for_each(|&i| overlapping[[j, i]] = true);
+                      node = here.left.as_deref();
+                  } else {
+                      here.by_end
+                          .iter()
+                          .take_while(|&&i| end[i] >= query)
+                          .for_each(|&i| overlapping[[j, i]] = true);
+                      node = here.right.as_deref();
+                  }
+              }
+          }
+          overlapping
+      }
 
 - id: heap_select
   layer: general
@@ -177,12 +414,15 @@
   hides: >-
     That only the smallest is cheap to reach: the rest are in no order. And that elements
     of equal priority come out in no promised order unless a counter is added to the key.
-  math: "pop returns min_i k_i; push and pop each move one element along one path of the tree"
+  math: "a binary heap of the items, each parent's priority at most its children's, built from the bottom up by sifting each parent down; the root is the item of least priority, and pop and push each move one item along one path of the tree"
   contract:
     inputs:
-      priority: {dims: ["{element}"], units: "{value}"}
+      priority: {dims: ["{element}"], units: "{value}", symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
     outputs:
-      next: {dims: [], units: "1"}
+      next: {dims: [], units: "1", dtype: int, symbol: 'i^{*}', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: 'H_t', index: [t], means: "the item at place t of the heap; its children are at 2t + 1 and 2t + 2", role: estimated, shape: '\{0, \ldots, n - 1\}', units: "1"}
   satisfies:
     - {question: ordered_list, requirement: smallest_next}
   costs:
@@ -193,9 +433,66 @@
   requires: []
   notations:
     tex:
-      - '\op{pop}() = \min_i k_i'
-      - '\text{cost of a push or a pop} = O(\log n)'
+      - '\rIn{k_{H_t}} \leq \rIn{k_{H_u}} \text{ for each child } u = 2t + 1, 2t + 2 \text{ of every place } t \text{ of } \rEst{H_t}'
+      - '\rOut{i^{*}} = \rEst{H_0} = \mathrm{argmin}_i \rIn{k_i}'
     python: "priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))"
+    jax: |-
+      def heap_select(priority: Float[Array, "element"]) -> Int[Array, ""]:
+          size = priority.size
+
+          def sift(start, heap):
+              # move the item at start down until neither child has a smaller priority
+              def step(state):
+                  node, heap, _ = state
+
+                  def key(place):
+                      return jnp.where(
+                          place < size, priority[heap[jnp.minimum(place, size - 1)]], jnp.inf
+                      )
+
+                  smallest = jnp.where(key(2 * node + 1) < key(node), 2 * node + 1, node)
+                  smallest = jnp.where(
+                      key(2 * node + 2) < key(smallest), 2 * node + 2, smallest
+                  )
+                  moved = smallest != node
+                  swapped = heap.at[node].set(heap[smallest]).at[smallest].set(heap[node])
+                  return smallest, jnp.where(moved, swapped, heap), moved
+
+              _, heap, _ = jax.lax.while_loop(
+                  lambda state: state[2], step, (start, heap, True)
+              )
+              return heap
+
+          # H: built from the bottom up, each parent sifted down
+          heap = jax.lax.fori_loop(
+              0, size // 2, lambda k, heap: sift(size // 2 - 1 - k, heap), jnp.arange(size)
+          )
+          # i* = H_0, the item of least priority
+          return heap[0]
+    rust: |-
+      fn heap_select(priority: ArrayView1<f64>) -> usize {
+          let size = priority.len();
+          let mut heap: Vec<usize> = (0..size).collect();
+          // H: built from the bottom up, each parent sifted down
+          for start in (0..size / 2).rev() {
+              let mut node = start;
+              loop {
+                  let mut smallest = node;
+                  for child in [2 * node + 1, 2 * node + 2] {
+                      if child < size && priority[heap[child]] < priority[heap[smallest]] {
+                          smallest = child;
+                      }
+                  }
+                  if smallest == node {
+                      break;
+                  }
+                  heap.swap(node, smallest);
+                  node = smallest;
+              }
+          }
+          // i* = H_0, the item of least priority
+          heap[0]
+      }
 
 - id: space_filling_key
   layer: general
@@ -215,12 +512,18 @@
     The word mostly: neighbours across some cell edges get numbers far apart, so a range
     of keys is not a region. The resolution is fixed when the key is made. And nearness in
     the key is nearness in the grid's coordinates, not on the Earth.
-  math: "key = the bits of the cell indices i_x and i_y, interleaved"
+  math: "i_x = ⌊(x − x₀)/Δ⌋ and i_y = ⌊(y − y₀)/Δ⌋, held in 0 … 2^B − 1; key = Σ_b bit_b(i_x) 2^(2b) + bit_b(i_y) 2^(2b+1): the bits of the cell indices interleaved (a Morton key), so nearby cells mostly get nearby keys"
   contract:
     inputs:
-      position: {dims: ["{element}", coord], units: "{length}"}
+      position: {dims: ["{element}", coord], units: "{length}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
     outputs:
-      key: {dims: ["{element}"], units: "1"}
+      key: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{z}', element: 'z_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\vect{x}_0', means: "the corner of the grid the cells are counted from", role: parameter, shape: '\mathbb{R}^{2}', units: "{length}"}
+    - {symbol: '\Delta', means: "the width of a cell", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: B, means: "the bits per axis, at most 16", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{c}_i', index: [i], means: "the cell of point i, (i_x, i_y), each held in 0 … 2^B − 1", role: estimated, shape: '\{0, \ldots, 2^B - 1\}^{2}', units: "1"}
   settings: {bits_per_axis: 16}
   satisfies:
     - {question: point_value, requirement: mostly_order_keeping}
@@ -232,8 +535,54 @@
   requires: []
   notations:
     tex:
-      - '\op{key} = \sum_{b=0}^{B-1} (2^{2b} i_{x,b} + 2^{2b+1} i_{y,b})'
+      - '\rEst{\vect{c}_i} = \lfloor (\rIn{\vect{x}_i} - \rPar{\vect{x}_0}) / \rPar{\Delta} \rfloor, \text{ held in } 0, \ldots, 2^{\rPar{B}} - 1'
+      - '\rOut{z_i} = \sum_{b < \rPar{B}} \text{bit}_b(\rEst{\vect{c}_i}_x) 2^{2b} + \text{bit}_b(\rEst{\vect{c}_i}_y) 2^{2b+1}'
     numpy: "key = sum(((ix >> b) & 1) << (2 * b) | ((iy >> b) & 1) << (2 * b + 1) for b in range(16))"
+    jax: |-
+      def space_filling_key(
+          position: Float[Array, "element coord"],
+          *,
+          origin: Float[Array, "coord"],
+          cell: float,
+          bits: int = 16,
+      ) -> Int[Array, "element"]:
+          # c_i = ⌊(x_i − x₀)/Δ⌋, held in 0 … 2^B − 1
+          index = jnp.clip(jnp.floor((position - origin) / cell), 0, 2**bits - 1).astype(
+              jnp.uint32
+          )
+          key = jnp.zeros(position.shape[0], dtype=jnp.uint32)
+          for b in range(bits):
+              # bit b of i_x to place 2b, of i_y to place 2b + 1
+              key = (
+                  key
+                  | (((index[:, 0] >> b) & 1) << (2 * b))
+                  | (((index[:, 1] >> b) & 1) << (2 * b + 1))
+              )
+          return key
+    rust: |-
+      fn space_filling_key(
+          position: ArrayView2<f64>,
+          origin: [f64; 2],
+          cell: f64,
+          bits: u32,
+      ) -> Array1<u32> {
+          // c_i = ⌊(x_i − x₀)/Δ⌋, held in 0 … 2^B − 1
+          let index = |value: f64, start: f64| {
+              ((value - start) / cell)
+                  .floor()
+                  .clamp(0.0, ((1u32 << bits) - 1) as f64) as u32
+          };
+          Array1::from_shape_fn(position.nrows(), |i| {
+              let (x, y) = (
+                  index(position[[i, 0]], origin[0]),
+                  index(position[[i, 1]], origin[1]),
+              );
+              // bit b of i_x to place 2b, of i_y to place 2b + 1
+              (0..bits).fold(0u32, |key, b| {
+                  key | (((x >> b) & 1) << (2 * b)) | (((y >> b) & 1) << (2 * b + 1))
+              })
+          })
+      }
 
 - id: union_find
   layer: general
@@ -251,12 +600,16 @@
     That groups can only merge: there is no way to cut one. And that the label of a group
     is whichever member happens to be its root, which means nothing and changes as groups
     merge.
-  math: "find(a) = find(b) exactly when a and b have been joined, directly or through others"
+  math: "find(a) = find(b) exactly when a and b have been joined: each pair joins the roots of its two ends, the larger root hung under the smaller, so a root is its group's least element; groups numbered in order of their least element"
   contract:
     inputs:
-      pairs: {dims: ["{pair}", end], units: "1"}
+      pairs: {dims: ["{pair}", end], units: "1", dtype: int, symbol: '\mathcal{P}', role: input}
     outputs:
-      group: {dims: ["{element}"], units: "1"}
+      group: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{g}', element: 'g_a', index: [a], role: output}
+  sizes: {element: 'n', pair: 'P'}
+  where:
+    - {symbol: 'find(a)', index: [a], means: "the root of a's tree: follow each element to its parent until one is its own", role: estimated, shape: '\{0, \ldots, n - 1\}', units: "1"}
+    - {symbol: n, means: "the number of elements, numbered from 0", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: assignment, requirement: same_group}
   costs:
@@ -267,8 +620,59 @@
   requires: []
   notations:
     tex:
-      - '\op{find}(a) = \op{find}(b) \iff a \text{ and } b \text{ have been joined}'
+      - '\text{for each } (a, b) \in \rIn{\mathcal{P}} \text{: hang } \max(\rEst{find(a)}, \rEst{find(b)}) \text{ under } \min(\rEst{find(a)}, \rEst{find(b)})'
+      - '\rOut{g_a} = \text{the number of the group of } a, \text{ groups of the } \rPar{n} \text{ elements counted in order of } \rEst{find(a)}'
     scipy: "count, group = sparse.csgraph.connected_components(graph_of_pairs, directed=False)"
+    jax: |-
+      def union_find(
+          pairs: Int[Array, "pair end"], *, elements: int
+      ) -> Int[Array, "element"]:
+          def find(parent, element):
+              # follow parents until an element is its own
+              return jax.lax.while_loop(
+                  lambda node: parent[node] != node, lambda node: parent[node], element
+              )
+
+          def join(k, parent):
+              first, second = find(parent, pairs[k, 0]), find(parent, pairs[k, 1])
+              # the larger root hangs under the smaller, so a root is its group's least element
+              return parent.at[jnp.maximum(first, second)].set(jnp.minimum(first, second))
+
+          every = jnp.arange(elements)
+          parent = jax.lax.fori_loop(0, pairs.shape[0], join, every)
+          root = jax.vmap(lambda element: find(parent, element))(every)
+          # groups numbered in order of their least element
+          number = jnp.cumsum(root == every) - 1
+          group = number[root]
+          return group
+    rust: |-
+      fn union_find(pairs: ArrayView2<usize>, elements: usize) -> Array1<usize> {
+          let mut parent: Vec<usize> = (0..elements).collect();
+          fn find(parent: &mut Vec<usize>, mut node: usize) -> usize {
+              // follow parents, halving the path on the way
+              while parent[node] != node {
+                  parent[node] = parent[parent[node]];
+                  node = parent[node];
+              }
+              node
+          }
+          for pair in pairs.rows() {
+              let (first, second) = (find(&mut parent, pair[0]), find(&mut parent, pair[1]));
+              // the larger root hangs under the smaller, so a root is its group's least element
+              parent[first.max(second)] = first.min(second);
+          }
+          // groups numbered in order of their least element
+          let mut number = vec![usize::MAX; elements];
+          let mut count = 0;
+          Array1::from_shape_fn(elements, |element| {
+              let root = find(&mut parent, element);
+              if number[root] == usize::MAX {
+                  number[root] = count;
+                  count += 1;
+              }
+              number[root]
+          })
+      }
 
 - id: pyramid_downsample
   layer: general
@@ -290,9 +694,13 @@
   math: "c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + c^(ℓ)_{2i+1,2j+1})"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\mat{c}^{(\ell)}', element: 'c^{(\ell)}_{i,j}', index: [i, j], role: input}
     outputs:
-      coarse: {dims: ["{coarse_cell}"], units: "{value}"}
+      coarse: {dims: ["{coarse_cell}"], units: "{value}", symbol: '\mat{c}^{(\ell+1)}', element: 'c^{(\ell+1)}_{i,j}', index: [i, j], role: output}
+  sizes: {cell: 'H W', coarse_cell: '\lfloor H / 2 \rfloor \lfloor W / 2 \rfloor'}
+  where:
+    - {symbol: H, means: "the rows of the finer grid; a last odd row is dropped", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: W, means: "the columns of the finer grid; a last odd column is dropped", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: block_mean}
     # The mean of a block times its area is the block's total, so totals are kept.
@@ -305,8 +713,28 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "c^{(\\ell+1)}_{i,j} = \\frac{1}{4} \\sum_{a, b \\in \\{0, 1\\}} c^{(\\ell)}_{2i+a, 2j+b}"
+      - '\rOut{c^{(\ell+1)}_{i,j}} = \frac{1}{4} (\rIn{c^{(\ell)}_{2i,2j}} + \rIn{c^{(\ell)}_{2i+1,2j}} + \rIn{c^{(\ell)}_{2i,2j+1}} + \rIn{c^{(\ell)}_{2i+1,2j+1}}), \text{ on the } \lfloor \rPar{H} / 2 \rfloor \times \lfloor \rPar{W} / 2 \rfloor \text{ grid}'
     xarray: "coarse = field.coarsen(x=2, y=2, boundary='trim').mean()"
+    jax: |-
+      def pyramid_downsample(
+          field: Float[Array, "cell"], *, shape: tuple[int, int]
+      ) -> Float[Array, "coarse_cell"]:
+          rows, columns = shape[0] // 2 * 2, shape[1] // 2 * 2
+          grid = einx.rearrange("(row column) -> row column", field, row=shape[0])
+          # c^(ℓ+1)_{i,j}, the mean of each 2 × 2 block; a last odd row or column dropped
+          coarse = einx.mean("(row [2]) (column [2]) -> row column", grid[:rows, :columns])
+          return einx.rearrange("row column -> (row column)", coarse)
+    rust: |-
+      fn pyramid_downsample(field: ArrayView1<f64>, shape: (usize, usize)) -> Array1<f64> {
+          let (rows, columns) = (shape.0 / 2, shape.1 / 2);
+          let at = |r: usize, c: usize| field[r * shape.1 + c];
+          // c^(ℓ+1)_{i,j}, the mean of each 2 × 2 block; a last odd row or column dropped
+          Array1::from_shape_fn(rows * columns, |k| {
+              let (i, j) = (k / columns, k % columns);
+              (at(2 * i, 2 * j) + at(2 * i + 1, 2 * j) + at(2 * i, 2 * j + 1) + at(2 * i + 1, 2 * j + 1))
+                  / 4.0
+          })
+      }
 
 - id: run_length_encoding
   layer: general
@@ -320,13 +748,16 @@
   hides: >-
     That it pays only when values come in runs, as masks and flags do; on noisy data it
     doubles the size. And that reaching the n-th element now means adding up runs.
-  math: "x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)"
+  math: "x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …): a run starts where a value differs from the one before it; in JAX the runs come first, then runs of length 0 up to the length of the input"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "1"}
+      values: {dims: ["{element}"], units: "1", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      run_value: {dims: ["{run}"], units: "1"}
-      run_length: {dims: ["{run}"], units: "1"}
+      run_value: {dims: ["{run}"], units: "1", symbol: '\vect{v}', element: 'v_r', index: [r], role: output}
+      run_length: {dims: ["{run}"], units: "1", dtype: int, symbol: '\vect{n}', element: 'n_r', index: [r], role: output}
+  sizes: {element: 'N', run: 'R'}
+  where:
+    - {symbol: 's_r', index: [r], means: "where run r starts: the first place, and every place whose value differs from the one before it", role: estimated, shape: '\{0, \ldots, N - 1\}', units: "1"}
   satisfies:
     - {question: point_value, requirement: lossless_recoding}
   # r runs, each stored as a 4-byte value and a 4-byte length.
@@ -357,9 +788,37 @@
   requires: []
   notations:
     tex:
-      - 'x_t = v_r \text{ for } N_{r-1} < t \le N_r'
-      - 'N_r = \sum_{s=1}^{r} n_s'
+      - '\rEst{s_r} = \text{the } r\text{th place } i \text{ with } i = 0 \text{ or } \rIn{x_i} \neq \rIn{x_{i-1}}'
+      - '\rOut{v_r} = \rIn{x_{s_r}}, \text{ and } \rOut{n_r} = \rEst{s_{r+1}} - \rEst{s_r}, \text{ with } s_R = N'
     numpy: "starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]]); lengths = np.diff(np.r_[starts, values.size])"
+    jax: |-
+      def run_length_encoding(
+          values: Float[Array, "element"],
+      ) -> tuple[Float[Array, "run"], Int[Array, "run"]]:
+          size = values.size
+          # s_r: the first place, and every place whose value differs from the one before
+          starts_here = jnp.concatenate([jnp.ones(1, dtype=bool), values[1:] != values[:-1]])
+          # at most N runs; the room past the last one holds the end, N
+          starts = jnp.nonzero(starts_here, size=size, fill_value=size)[0]
+          # n_r = s_{r+1} − s_r, 0 past the last run
+          run_length = jnp.diff(jnp.concatenate([starts, jnp.full(1, size)]))
+          # v_r = x_{s_r}
+          run_value = jnp.where(run_length > 0, values[jnp.minimum(starts, size - 1)], 0)
+          return run_value, run_length
+    rust: |-
+      fn run_length_encoding(values: ArrayView1<f64>) -> (Vec<f64>, Vec<usize>) {
+          let (mut run_value, mut run_length) = (Vec::new(), Vec::<usize>::new());
+          for &value in values {
+              // a run continues while the value repeats, and starts where it changes
+              if run_value.last() == Some(&value) {
+                  *run_length.last_mut().unwrap() += 1;
+              } else {
+                  run_value.push(value);
+                  run_length.push(1);
+              }
+          }
+          (run_value, run_length)
+      }
 
 - id: range_pruning
   layer: general
@@ -380,13 +839,17 @@
     fetched and decompressed. That the pieces were laid out when the data was written, for
     some other reader's pattern. And that a filter on anything but the layout's own
     columns, or on a function of them, reads everything with no warning.
-  math: "read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R"
+  math: "read_p = [extent(p) ∩ R ≠ ∅] = [min_p ≤ R_max and max_p ≥ R_min]: a piece is read only when the range its statistics record meets the range asked for"
   contract:
     inputs:
-      piece_min: {dims: ["{piece}"], units: "{value}"}
-      piece_max: {dims: ["{piece}"], units: "{value}"}
+      piece_min: {dims: ["{piece}"], units: "{value}", symbol: '\vect{l}', element: 'l_p', index: [p], role: input}
+      piece_max: {dims: ["{piece}"], units: "{value}", symbol: '\vect{u}', element: 'u_p', index: [p], role: input}
     outputs:
-      read: {dims: ["{hit}"], units: "1"}
+      read: {dims: ["{piece}"], units: "1", dtype: bool, symbol: '\vect{d}', element: 'd_p', index: [p], role: output}
+  sizes: {piece: 'P'}
+  where:
+    - {symbol: 'R_{\min}', means: "the lower end of the range asked for", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'R_{\max}', means: "the upper end of the range asked for", role: parameter, shape: '\mathbb{R}', units: "{value}"}
   satisfies:
     - {question: element_set, requirement: may_hold_a_match}
   costs:
@@ -397,9 +860,32 @@
   requires: []
   notations:
     tex:
-      - "\\{ p : \\text{extent}(p) \\cap R \\ne \\emptyset \\}"
+      - '\rOut{d_p} = [\rIn{l_p} \leq \rPar{R_{\max}} \text{ and } \rIn{u_p} \geq \rPar{R_{\min}}]'
     xarray: "region = xr.open_zarr(store)[name].sel(time=slice(start, stop)).load()"
     sql: "SELECT * FROM read_parquet('obs/*/*.parquet', hive_partitioning = true) WHERE year = 2024"
+    jax: |-
+      def range_pruning(
+          piece_min: Float[Array, "piece"],
+          piece_max: Float[Array, "piece"],
+          *,
+          low: float,
+          high: float,
+      ) -> Bool[Array, "piece"]:
+          # d_p = [l_p ≤ R_max and u_p ≥ R_min]: the pieces whose recorded range meets the one asked for
+          read = (piece_min <= high) & (piece_max >= low)
+          return read
+    rust: |-
+      fn range_pruning(
+          piece_min: ArrayView1<f64>,
+          piece_max: ArrayView1<f64>,
+          low: f64,
+          high: f64,
+      ) -> Array1<bool> {
+          // d_p = [l_p ≤ R_max and u_p ≥ R_min]: the pieces whose recorded range meets the one asked for
+          Array1::from_shape_fn(piece_min.len(), |p| {
+              piece_min[p] <= high && piece_max[p] >= low
+          })
+      }
 
 - id: exact_membership
   layer: general
@@ -412,8 +898,11 @@
     Memory for every stored key, which is what a Bloom filter trades for a few false
     positives. Spread over workers by a hash of the key, each holds its share and answers
     the queries that hash to it; sending them there is not costed.
-  math: "present(q) = [q ∈ K]"
+  math: "p_j = [q_j ∈ K]: the stored keys sorted once, each query found by binary search"
   contract: membership_of_queries
+  sizes: {query: 'Q'}
+  where:
+    - {symbol: K, means: "the stored keys", role: parameter, shape: '\mathbb{Z}^{n}', units: "1"}
   satisfies:
     - {question: boolean, requirement: no_false_negatives}
   costs:
@@ -433,8 +922,25 @@
   requires: []
   notations:
     tex:
-      - '\mathrm{present}(q) = [q \in K]'
+      - '\rOut{p_j} = [\rIn{q_j} \in \rPar{K}]'
     python: "stored = set(keys); maybe_present = [query in stored for query in queries]"
+    jax: |-
+      def exact_membership(
+          queries: Int[Array, "query"], *, keys: Int[Array, "element"]
+      ) -> Bool[Array, "query"]:
+          # K sorted once, each query found by binary search
+          stored = jnp.sort(keys)
+          place = jnp.clip(jnp.searchsorted(stored, queries), 0, stored.size - 1)
+          # p_j = [q_j ∈ K]
+          maybe_present = stored[place] == queries
+          return maybe_present
+    rust: |-
+      fn exact_membership(queries: ArrayView1<i64>, keys: ArrayView1<i64>) -> Array1<bool> {
+          // K in a hash set
+          let stored: HashSet<i64> = keys.iter().copied().collect();
+          // p_j = [q_j ∈ K]
+          queries.mapv(|query| stored.contains(&query))
+      }
 
 # Storage and I/O (11 Dec 2026): the rival run-length encoding had none. Both answer
 # lossless_recoding; what separates them is the bytes they leave, n/8 against 8 r.
@@ -452,12 +958,13 @@
     That its size is fixed by the number of cells, however few of them are set: a mask
     with one small plume costs as much as one that is half water. And that it holds two
     values only, so a mask with several labels needs a plane of bits for each.
-  math: "byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}"
+  math: "byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}, the first value in the lowest bit, the last byte padded with zeros"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "1"}
+      values: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      packed: {dims: ["{byte}"], units: "1"}
+      packed: {dims: ["{byte}"], units: "1", dtype: int, symbol: '\vect{y}', element: 'y_j', index: [j], role: output}
+  sizes: {element: 'n', byte: '\lceil n / 8 \rceil'}
   satisfies:
     - {question: point_value, requirement: lossless_recoding}
   costs:
@@ -487,5 +994,29 @@
   requires: []
   notations:
     tex:
-      - 'b_j = \sum_{k=0}^{7} 2^k x_{8j+k}'
-    numpy: "packed = np.packbits(values.astype(bool))"
+      - '\rOut{y_j} = \sum_{b=0}^{7} 2^b \rIn{x_{8j+b}}, \text{ with } x = 0 \text{ past the end}'
+    numpy: "packed = np.packbits(values.astype(bool), bitorder='little')"
+    jax: |-
+      def bit_packed_mask(values: Bool[Array, "element"]) -> Int[Array, "byte"]:
+          # the last byte padded with zeros
+          padding = -values.size % 8
+          bits = jnp.pad(values, (0, padding)).astype(jnp.uint8)
+          # y_j = Σ_b 2^b x_{8j+b}
+          weights = jnp.left_shift(jnp.uint8(1), jnp.arange(8, dtype=jnp.uint8))
+          packed = einx.dot("(byte bit), bit -> byte", bits, weights, bit=8).astype(jnp.uint8)
+          return packed
+    rust: |-
+      fn bit_packed_mask(values: ArrayView1<bool>) -> Vec<u8> {
+          // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros
+          values
+              .as_slice()
+              .unwrap()
+              .chunks(8)
+              .map(|chunk| {
+                  chunk
+                      .iter()
+                      .enumerate()
+                      .fold(0u8, |byte, (b, &bit)| byte | ((bit as u8) << b))
+              })
+              .collect()
+      }

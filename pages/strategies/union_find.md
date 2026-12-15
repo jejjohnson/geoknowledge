@@ -20,7 +20,7 @@ And that the label of a group is whichever member happens to be its root, which 
 ## In maths
 
 ```text
-find(a) = find(b) exactly when a and b have been joined, directly or through others
+find(a) = find(b) exactly when a and b have been joined: each pair joins the roots of its two ends, the larger root hung under the smaller, so a root is its group's least element; groups numbered in order of their least element
 ```
 
 ## Contract
@@ -59,9 +59,64 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\op{find}(a) = \op{find}(b) \iff a \text{ and } b \text{ have been joined}
+\text{for each } (a, b) \in \rIn{\mathcal{P}} \text{: hang } \max(\rEst{find(a)}, \rEst{find(b)}) \text{ under } \min(\rEst{find(a)}, \rEst{find(b)})
+\rOut{g_a} = \text{the number of the group of } a, \text{ groups of the } \rPar{n} \text{ elements counted in order of } \rEst{find(a)}
 ```
 
 ```scipy
 count, group = sparse.csgraph.connected_components(graph_of_pairs, directed=False)
+```
+
+```jax
+def union_find(
+    pairs: Int[Array, "pair end"], *, elements: int
+) -> Int[Array, "element"]:
+    def find(parent, element):
+        # follow parents until an element is its own
+        return jax.lax.while_loop(
+            lambda node: parent[node] != node, lambda node: parent[node], element
+        )
+
+    def join(k, parent):
+        first, second = find(parent, pairs[k, 0]), find(parent, pairs[k, 1])
+        # the larger root hangs under the smaller, so a root is its group's least element
+        return parent.at[jnp.maximum(first, second)].set(jnp.minimum(first, second))
+
+    every = jnp.arange(elements)
+    parent = jax.lax.fori_loop(0, pairs.shape[0], join, every)
+    root = jax.vmap(lambda element: find(parent, element))(every)
+    # groups numbered in order of their least element
+    number = jnp.cumsum(root == every) - 1
+    group = number[root]
+    return group
+```
+
+```rust
+fn union_find(pairs: ArrayView2<usize>, elements: usize) -> Array1<usize> {
+    let mut parent: Vec<usize> = (0..elements).collect();
+    fn find(parent: &mut Vec<usize>, mut node: usize) -> usize {
+        // follow parents, halving the path on the way
+        while parent[node] != node {
+            parent[node] = parent[parent[node]];
+            node = parent[node];
+        }
+        node
+    }
+    for pair in pairs.rows() {
+        let (first, second) = (find(&mut parent, pair[0]), find(&mut parent, pair[1]));
+        // the larger root hangs under the smaller, so a root is its group's least element
+        parent[first.max(second)] = first.min(second);
+    }
+    // groups numbered in order of their least element
+    let mut number = vec![usize::MAX; elements];
+    let mut count = 0;
+    Array1::from_shape_fn(elements, |element| {
+        let root = find(&mut parent, element);
+        if number[root] == usize::MAX {
+            number[root] = count;
+            count += 1;
+        }
+        number[root]
+    })
+}
 ```
