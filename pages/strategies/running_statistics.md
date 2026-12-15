@@ -103,8 +103,10 @@ def running_statistics(
         squares = squares + step * (value - mean)
         return (count, mean, squares), None
 
+    # the count in integers, so it never stops at a float's last whole number
+    count = jnp.zeros((), dtype=int)
     zero = jnp.zeros((), dtype=values.dtype)
-    (count, mean, squares), _ = jax.lax.scan(add, (zero, zero, zero), values)
+    (count, mean, squares), _ = jax.lax.scan(add, (count, zero, zero), values)
     # s² = M_N / (N − 1)
     variance = squares / (count - 1)
     return mean, variance
@@ -112,17 +114,17 @@ def running_statistics(
 
 ```rust
 fn running_statistics(values: impl IntoIterator<Item = f64>) -> (f64, f64) {
-    let (mut count, mut mean, mut squares) = (0.0, 0.0, 0.0);
+    let (mut count, mut mean, mut squares) = (0usize, 0.0, 0.0);
     for value in values {
-        count += 1.0;
+        count += 1;
         // μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n
         let step = value - mean;
-        mean += step / count;
+        mean += step / count as f64;
         // M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n)
         squares += step * (value - mean);
     }
     // s² = M_N / (N − 1)
-    (mean, squares / (count - 1.0))
+    (mean, squares / (count - 1) as f64)
 }
 ```
 
