@@ -20,7 +20,7 @@ The name stands for these steps, joined by `for_each`.
 
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
-| 1 | [`nearest_observations`](nearest_observations.md) | `select` | The m points of a set that lie closest to a given location. |
+| 1 | [`nearest_observations`](nearest_observations.md) | `select` | The few points of a set that lie closest to a given location. |
 
 ## In maths
 

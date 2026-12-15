@@ -13,15 +13,15 @@ The k, which trades false cells against missed ones, and that the background is 
 ## In maths
 
 ```text
-b_i = [a_i > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)
+bₙ = [aₙ > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{amount}` |
-| output | `above` | (cell) | `1` |
+| input | `field` | ({element}) | `{amount}` |
+| output | `above` | ({element}) | `1` |
 
 ## What it can answer
 
@@ -43,12 +43,40 @@ The threshold is absolute, Otsu's or a percentile; there is no k-sigma rule.
 ## Other notations
 
 ```tex
-b_i = [a_i > \op{median}(\vect{a}) + k \sigma]
-\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)
+\rEst{\sigma} = 1.4826 \op{median}(\vert \rIn{\vect{a}} - \op{median}(\rIn{\vect{a}}) \vert)
+\rOut{b_n} = [\rIn{a_n} > \op{median}(\rIn{\vect{a}}) + \rPar{k} \rEst{\sigma}]
 ```
 
 ```numpy
 centre = np.median(field)
 spread = 1.4826 * np.median(np.abs(field - centre))
 above = field > centre + k * spread
+```
+
+```jax
+def threshold_above_background(
+    field: Float[Array, "element"], *, k: float = 2.0
+) -> Bool[Array, "element"]:
+    centre = jnp.median(field)
+    # σ = 1.4826 median(|a − median(a)|)
+    spread = 1.4826 * jnp.median(jnp.abs(field - centre))
+    # bₙ = [aₙ > median(a) + k σ]
+    above = field > centre + k * spread
+    return above
+```
+
+```rust
+fn threshold_above_background(field: ArrayView1<f64>, k: f64) -> Array1<bool> {
+    let centre = median(field.to_vec());
+    // σ = 1.4826 median(|a − median(a)|)
+    let spread = 1.4826 * median(field.iter().map(|v| (v - centre).abs()).collect());
+    // bₙ = [aₙ > median(a) + k σ]
+    field.mapv(|value| value > centre + k * spread)
+}
+
+fn median(mut values: Vec<f64>) -> f64 {
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let middle = values.len() / 2;
+    if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+}
 ```

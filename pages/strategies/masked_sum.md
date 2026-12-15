@@ -13,15 +13,15 @@ That every cell of the mask counts in full and every cell outside it not at all:
 ## In maths
 
 ```text
-m = A Σ_{i ∈ mask} Ω_i
+m = A Σ_{n ∈ ℳ} aₙ
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{density}` |
-| input | `mask` | (cell) | `1` |
+| input | `field` | ({element}) | `{density}` |
+| input | `mask` | ({element}) | `1` |
 | output | `total` | scalar | `{total}` |
 
 ## What it can answer
@@ -43,7 +43,7 @@ The sum is inside IMEEstimate and is returned as ime_kg; it is not a function of
 ## Other notations
 
 ```tex
-m = A \sum_{i \in \text{mask}} \Omega_i
+\rOut{m} = \rCon{A} \sum_{n \in \rIn{\mathcal{M}}} \rIn{a_n}
 ```
 
 ```numpy
@@ -52,4 +52,26 @@ field[mask].sum() * cell_area
 
 ```sql
 SELECT SUM(value) * :cell_area FROM field WHERE in_mask
+```
+
+```jax
+def masked_sum(field: GeoArray["y x"], mask: GeoArray["y x"]) -> Float[Array, ""]:
+    a, b, _, d, e, _ = field.transform
+    # A = |a e − b d|
+    cell_area = abs(a * e - b * d)
+    inside = jnp.where(jnp.asarray(mask.data), jnp.asarray(field.data), 0.0)
+    # m = A ∑_{n ∈ ℳ} aₙ
+    total = cell_area * einx.sum("[y x]", inside)
+    return total
+```
+
+```rust
+fn masked_sum(field: &GeoArray<f64>, mask: &GeoArray<bool>) -> f64 {
+    let [a, b, _, d, e, _] = field.transform;
+    // A = |a e − b d|
+    let cell_area = (a * e - b * d).abs();
+    // m = A ∑_{n ∈ ℳ} aₙ
+    let inside: f64 = Zip::from(&field.data).and(&mask.data).fold(0.0, |total, &value, &kept| if kept { total + value } else { total });
+    cell_area * inside
+}
 ```

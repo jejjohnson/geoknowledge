@@ -12,18 +12,39 @@
     That every cell of the mask counts in full and every cell outside it not at all: a
     mask that is too tight drops the edges of the field, and one that is too wide adds
     noise and background.
-  math: "m = A Σ_{i ∈ mask} Ω_i"
+  math: "m = A Σ_{n ∈ ℳ} aₙ"
   contract:
     inputs:
-      field: {dims: [cell], units: "{density}"}
-      mask: {dims: [cell], units: "1"}
+      field: {dims: ["{element}"], units: "{density}", carrier: geoarray, symbol: '\vect{a}', element: 'a_n', role: input}
+      mask: {dims: ["{element}"], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
     outputs:
-      total: {dims: [], units: "{total}"}
+      total: {dims: [], units: "{total}", symbol: m, role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: A, means: "the area of one cell, from the grid's transform", role: constant, shape: '\mathbb{R}_{> 0}', units: m2}
   notations:
     tex:
-      - 'm = A \sum_{i \in \text{mask}} \Omega_i'
+      - '\rOut{m} = \rCon{A} \sum_{n \in \rIn{\mathcal{M}}} \rIn{a_n}'
     numpy: "field[mask].sum() * cell_area"
     sql: "SELECT SUM(value) * :cell_area FROM field WHERE in_mask"
+    jax: |-
+      def masked_sum(field: GeoArray["y x"], mask: GeoArray["y x"]) -> Float[Array, ""]:
+          a, b, _, d, e, _ = field.transform
+          # A = |a e − b d|
+          cell_area = abs(a * e - b * d)
+          inside = jnp.where(jnp.asarray(mask.data), jnp.asarray(field.data), 0.0)
+          # m = A ∑_{n ∈ ℳ} aₙ
+          total = cell_area * einx.sum("[y x]", inside)
+          return total
+    rust: |-
+      fn masked_sum(field: &GeoArray<f64>, mask: &GeoArray<bool>) -> f64 {
+          let [a, b, _, d, e, _] = field.transform;
+          // A = |a e − b d|
+          let cell_area = (a * e - b * d).abs();
+          // m = A ∑_{n ∈ ℳ} aₙ
+          let inside: f64 = Zip::from(&field.data).and(&mask.data).fold(0.0, |total, &value, &kept| if kept { total + value } else { total });
+          cell_area * inside
+      }
 
 - id: extent_along_direction
   layer: general
@@ -34,16 +55,40 @@
   hides: >-
     That the direction has to be known, the wind as a rule, and that a mask with a gap
     or a stray cell far downwind gets a length set by the gap or the stray cell.
-  math: "L = h · (number of rows along the direction that the mask touches)"
+  math: "L = h · N_rows, N_rows the rows of the grid that the mask touches"
   contract:
     inputs:
-      mask: {dims: [cell], units: "1"}
+      mask: {dims: ["{element}"], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
     outputs:
-      length: {dims: [], units: "{length}"}
+      length: {dims: [], units: "{length}", symbol: L, role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: h, means: "the height of one row of the grid, from its transform", role: constant, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: 'N_\text{rows}', means: "the rows of the grid with at least one cell of the mask", role: estimated, shape: '\mathbb{N}', units: "1"}
   notations:
     tex:
-      - 'L = h N_\text{rows}'
+      - '\rEst{N_\text{rows}} = \vert \{ \text{rows holding a cell of } \rIn{\mathcal{M}} \} \vert'
+      - '\rOut{L} = \rCon{h} \rEst{N_\text{rows}}'
     numpy: "cell_size * mask.any(axis=1).sum()"
+    jax: |-
+      def extent_along_direction(mask: GeoArray["y x"]) -> Float[Array, ""]:
+          _, b, _, _, e, _ = mask.transform
+          # h, the height of one row
+          row_height = jnp.hypot(b, e)
+          # N_rows, the rows with a cell of the mask
+          touched = einx.any("y [x]", jnp.asarray(mask.data))
+          rows = jnp.sum(touched)
+          # L = h N_rows
+          length = row_height * rows
+          return length
+    rust: |-
+      fn extent_along_direction(mask: &GeoArray<bool>) -> f64 {
+          let [_, b, _, _, e, _] = mask.transform;
+          // N_rows, the rows with a cell of the mask
+          let rows = mask.data.rows().into_iter().filter(|row| row.iter().any(|&kept| kept)).count();
+          // L = h N_rows, h the height of one row
+          b.hypot(e) * rows as f64
+      }
 
 - id: transect_integrals
   layer: general
@@ -54,17 +99,92 @@
   hides: >-
     Where the lines are drawn: across the wind, whose direction has to be known, and far
     enough from the source for the plume to have mixed across them.
-  math: "λ_k = ∫ Ω(x_k, y) dy"
+  math: "ξₙ = sₙ · ê_φ;  λ_k = (A / h) Σ aₙ over the mask's cells with −h/2 ≤ ξₙ − ζ_k < h/2"
   contract:
     inputs:
-      field: {dims: [cell], units: "{density}"}
+      field: {dims: ["{element}"], units: "{density}", carrier: geoarray, symbol: '\vect{a}', element: 'a_n', role: input}
+      mask: {dims: ["{element}"], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
+      direction: {dims: [], units: degree, symbol: '\phi', role: external}
     outputs:
-      line_density: {dims: [transect], units: "{total} / {length}"}
+      line_density: {dims: [transect], units: "{total} / {length}", symbol: '\gvect{\lambda}', element: '\lambda_k', role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\vect{s}_n', means: "the centre of cell n on the map, from the grid's transform", role: constant, shape: '\mathbb{R}^2', units: m}
+    - {symbol: '\hat{\vect{e}}_\phi', means: "the unit vector of the direction, phi clockwise from north", role: estimated, shape: '\mathbb{R}^2', units: "1"}
+    - {symbol: '\xi_n', means: "how far along the direction cell n lies", role: estimated, shape: '\mathbb{R}', units: m}
+    - {symbol: '\zeta_k', means: "where line k crosses the direction, spread evenly over the mask", role: estimated, shape: '\mathbb{R}', units: m}
+    - {symbol: A, means: "the area of one cell", role: constant, shape: '\mathbb{R}_{> 0}', units: m2}
+    - {symbol: h, means: "the side of one cell, the width of a line", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
   notations:
     tex:
-      - '\lambda_k = \int \Omega(x_k, y) \mathrm{d}y'
-    numpy: 'line_density = field.sum(axis=1) * cell_size'
-
+      - '\rEst{\hat{\vect{e}}_\phi} = (\sin \rExt{\phi}, \cos \rExt{\phi})'
+      - '\rEst{\xi_n} = \rCon{\vect{s}_n} \cdot \rEst{\hat{\vect{e}}_\phi}'
+      - '\rOut{\lambda_k} = \frac{\rCon{A}}{\rCon{h}} \sum_{n \in \rIn{\mathcal{M}} : -\rCon{h} / 2 \le \rEst{\xi_n} - \rEst{\zeta_k} < \rCon{h} / 2} \rIn{a_n}'
+    numpy: line_density = field.sum(axis=1) * cell_size
+    jax: |-
+      def transect_integrals(
+          field: GeoArray["y x"],
+          mask: GeoArray["y x"],
+          direction: Float[Array, ""],
+          *,
+          transects: int = 10,
+      ) -> Float[Array, "transect"]:
+          a, b, c, d, e, f = field.transform
+          # A = |a e − b d|, and h the side of a square cell
+          cell_area = abs(a * e - b * d)
+          cell_size = jnp.sqrt(cell_area)
+          values = jnp.asarray(field.data)
+          inside = jnp.asarray(mask.data)
+          rows, cols = jnp.indices(values.shape)
+          # sₙ, the centre of cell n on the map
+          east = a * (cols + 0.5) + b * (rows + 0.5) + c
+          north = d * (cols + 0.5) + e * (rows + 0.5) + f
+          # ê_φ = (sin φ, cos φ), and ξₙ = sₙ · ê_φ
+          heading = jnp.deg2rad(direction)
+          along = east * jnp.sin(heading) + north * jnp.cos(heading)
+          # ζ_k, spread evenly over the mask's extent along the direction
+          first = jnp.min(jnp.where(inside, along, jnp.inf))
+          last = jnp.max(jnp.where(inside, along, -jnp.inf))
+          steps = (jnp.arange(transects) + 0.5) / transects
+          positions = first + (last - first) * steps
+          # the cells of the mask with −h/2 ≤ ξₙ − ζ_k < h/2, half open so that a line
+          # between two rows takes one of them
+          offset = einx.subtract("y x, transect -> transect y x", along, positions)
+          in_band = jnp.logical_and(offset >= -cell_size / 2, offset < cell_size / 2)
+          on_line = jnp.logical_and(in_band, inside)
+          # λ_k = (A / h) ∑ aₙ over those cells
+          line_total = einx.sum("transect [y x]", jnp.where(on_line, values, 0.0))
+          line_density = cell_area / cell_size * line_total
+          return line_density
+    rust: |-
+      fn transect_integrals(field: &GeoArray<f64>, mask: &GeoArray<bool>, direction: f64, transects: usize) -> Array1<f64> {
+          let [a, b, c, d, e, f] = field.transform;
+          // A = |a e − b d|, and h the side of a square cell
+          let cell_area = (a * e - b * d).abs();
+          let cell_size = cell_area.sqrt();
+          // ξₙ = sₙ · ê_φ, with sₙ the centre of cell n and ê_φ = (sin φ, cos φ)
+          let heading = direction.to_radians();
+          let along = Array2::from_shape_fn(field.data.dim(), |(row, col)| {
+              let (x, y) = (col as f64 + 0.5, row as f64 + 0.5);
+              (a * x + b * y + c) * heading.sin() + (d * x + e * y + f) * heading.cos()
+          });
+          // ζ_k, spread evenly over the mask's extent along the direction
+          let kept: Vec<f64> = Zip::from(&along).and(&mask.data).fold(Vec::new(), |mut found, &position, &on| {
+              if on { found.push(position); }
+              found
+          });
+          let first = kept.iter().cloned().fold(f64::INFINITY, f64::min);
+          let last = kept.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+          Array1::from_shape_fn(transects, |k| {
+              let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
+              // λ_k = (A / h) ∑ aₙ over the mask's cells with −h/2 ≤ ξₙ − ζ_k < h/2
+              let total = Zip::from(&field.data).and(&mask.data).and(&along).fold(0.0, |sum, &value, &on, &place| {
+                  let offset = place - position;
+                  if on && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 { sum + value } else { sum }
+              });
+              cell_area / cell_size * total
+          })
+      }
 - id: steady_mass_balance
   layer: general
   part: strategy
@@ -82,11 +202,13 @@
   math: "Q = U λ,  λ = m / L"
   contract:
     inputs:
-      mass: {dims: [], units: "kg"}
-      length: {dims: [], units: "m"}
-      speed: {dims: [], units: "m s-1"}
+      mass: {dims: [], units: "kg", symbol: m, role: input}
+      length: {dims: [], units: "m", symbol: L, role: input}
+      speed: {dims: [], units: "m s-1", symbol: U, role: external}
     outputs:
-      rate: {dims: [], units: "kg s-1"}
+      rate: {dims: [], units: "kg s-1", symbol: Q, role: output}
+  where:
+    - {symbol: '\lambda', means: "the mass per unit length along the wind", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: kg m-1}
   settings: {}
   satisfies:
     - {question: point_value, requirement: best_estimate}
@@ -101,9 +223,25 @@
   requires: [error_propagation, units_bookkeeping]
   notations:
     tex:
-      - '\lambda = \frac{m}{L}'
-      - 'Q = U \lambda'
+      - '\rEst{\lambda} = \frac{\rIn{m}}{\rIn{L}}'
+      - '\rOut{Q} = \rExt{U} \rEst{\lambda}'
     numpy: "speed * mass / length"
+    jax: |-
+      def steady_mass_balance(
+          mass: Float[Array, ""], length: Float[Array, ""], speed: Float[Array, ""]
+      ) -> Float[Array, ""]:
+          # λ = m / L
+          line_density = mass / length
+          # Q = U λ
+          rate = speed * line_density
+          return rate
+    rust: |-
+      fn steady_mass_balance(mass: f64, length: f64, speed: f64) -> f64 {
+          // λ = m / L
+          let line_density = mass / length;
+          // Q = U λ
+          speed * line_density
+      }
 
 # --- steps of variational assimilation ---
 # Symbols as in vardax: state x, forward model f, observation operator h, prior mean μ_x,
@@ -125,20 +263,46 @@
     has errors of its own that act like physics nobody asked for: first-order upwind
     advection adds a diffusivity of half the speed times the cell size. And the boundary
     decides the budget: a domain that wraps around keeps what should have left.
-  math: "x_t = f(x_{t−1}),  t = 1, …, T"
+  math: "x_t = f(x_{t−1}) for t = 1, …, T − 1;  X = (x₀, x₁, …, x_{T−1})"
   contract:
     inputs:
-      initial_state: {dims: [cell], units: "{value}"}
+      initial_state: {dims: [cell], units: "{value}", symbol: '\vect{x}_0', role: input}
     outputs:
-      trajectory: {dims: [time, cell], units: "{value}"}
+      trajectory: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', role: output}
+  where:
+    - {symbol: '\vect{x}_t', index: [t], means: "the state after t steps", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: f, means: "the model: one step forward in time", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: T, means: "the number of states in the trajectory, the first one given", role: parameter, shape: '\mathbb{N}', units: "1"}
   costs:
     time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
   notations:
     tex:
-      - '\vect{x}_t = f(\vect{x}_{t-1})'
-    jax: 'trajectory = jax.lax.scan(lambda state, _: (step(state), state), initial_state, length=n)[1]'
+      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}}), \text{ for } t = 1, \ldots, \rPar{T} - 1'
+      - '\rOut{\mat{X}} = (\rIn{\vect{x}_0}, \rEst{\vect{x}_1}, \ldots, \rEst{\vect{x}_{T-1}})'
+    jax: |-
+      def model_trajectory(
+          initial_state: Float[Array, "cell"], *, step: Callable, steps: int
+      ) -> Float[Array, "time cell"]:
+          def advance(state, _):
+              # x_t = f(x_{t−1})
+              following = step(state)
+              return following, state
 
+          # X = (x₀, x₁, …, x_{T−1}): each state before its step
+          _, trajectory = jax.lax.scan(advance, initial_state, None, length=steps)
+          return trajectory
+    rust: |-
+      fn model_trajectory(initial_state: ArrayView1<f64>, step: impl Fn(ArrayView1<f64>) -> Array1<f64>, steps: usize) -> Array2<f64> {
+          let mut trajectory = Array2::<f64>::zeros((steps, initial_state.len()));
+          let mut state = initial_state.to_owned();
+          // X = (x₀, x₁, …, x_{T−1}), with x_t = f(x_{t−1})
+          for t in 0..steps {
+              trajectory.row_mut(t).assign(&state);
+              state = step(state.view());
+          }
+          trajectory
+      }
 - id: observation_operator
   layer: general
   part: strategy
@@ -150,19 +314,33 @@
   hides: >-
     Everything the instrument does that the operator leaves out: its footprint, its
     averaging kernel, its bias. A misfit then counts those as errors of the state.
-  math: "ŷ_t = h(x_t)"
+  math: "ŷ = h(x)"
   contract:
     inputs:
-      state: {dims: [cell], units: "{value}"}
+      state: {dims: [cell], units: "{value}", symbol: '\vect{x}', role: input}
     outputs:
-      predicted: {dims: [obs], units: "{signal}"}
+      predicted: {dims: [obs], units: "{signal}", symbol: '\hat{\vect{y}}', role: output}
+  where:
+    - {symbol: h, means: "the observation operator: what the instruments would see of a state", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_y}}', units: "{signal}"}
   costs:
     time: {expr: "M", basis: illustrative}
     memory: {expr: "M", basis: illustrative}
   notations:
     tex:
-      - '\hat{\vect{y}}_t = h(\vect{x}_t)'
+      - '\rOut{\hat{\vect{y}}} = \rExt{h}(\rIn{\vect{x}})'
     numpy: 'predicted = obs_operator @ state'
+    jax: |-
+      def observation_operator(
+          state: Float[Array, "cell"], *, observe: Callable
+      ) -> Float[Array, "obs"]:
+          # ŷ = h(x)
+          predicted = observe(state)
+          return predicted
+    rust: |-
+      fn observation_operator(state: ArrayView1<f64>, observe: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+          // ŷ = h(x)
+          observe(state)
+      }
 
 - id: weighted_misfit_cost
   layer: general
@@ -175,21 +353,65 @@
   hides: >-
     The two covariances, of the prior and of the observations, which weigh one against
     the other: with a prior covariance that is too small, the observations are ignored.
-  math: "𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − ŷ_t‖²_Σ_ε⁻¹"
+  math: "𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ), with y and ŷ the observations of every time, stacked"
   contract:
     inputs:
-      initial_state: {dims: [cell], units: "{value}"}
-      predicted: {dims: [obs], units: "{signal}"}
-      observed: {dims: [obs], units: "{signal}"}
+      initial_state: {dims: [cell], units: "{value}", symbol: '\vect{x}_0', role: input}
+      predicted: {dims: [obs], units: "{signal}", symbol: '\hat{\vect{y}}', role: input}
+      observed: {dims: [obs], units: "{signal}", symbol: '\vect{y}', role: input}
     outputs:
-      cost: {dims: [], units: "1"}
+      cost: {dims: [], units: "1", symbol: '\mathcal{J}', role: output}
+  where:
+    - {symbol: '\gvect{\mu}_x', means: "the background: the prior mean of the first state", role: constant, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
+    - {symbol: '\gmat{\Sigma}_\varepsilon', means: "the covariance of the observation error", role: parameter, shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_y}}', units: "{signal}2"}
   costs:
     time: {expr: "N + M", basis: illustrative}
     memory: {expr: "N + M", basis: illustrative}
   notations:
     tex:
-      - '\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - \hat{\vect{y}}_t \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}'
+      - '\rOut{\mathcal{J}} = \frac{1}{2} (\rIn{\vect{x}_0} - \rCon{\gvect{\mu}_x})^\top \rPar{\gmat{\Sigma}_x}^{-1} (\rIn{\vect{x}_0} - \rCon{\gvect{\mu}_x}) + \frac{1}{2} (\rIn{\vect{y}} - \rIn{\hat{\vect{y}}})^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} (\rIn{\vect{y}} - \rIn{\hat{\vect{y}}})'
     numpy: 'prior = initial_state - prior_mean; misfit = observed - predicted; cost = 0.5 * prior @ prior_precision @ prior + 0.5 * misfit @ noise_precision @ misfit'
+    jax: |-
+      def weighted_misfit_cost(
+          initial_state: Float[Array, "cell"],
+          predicted: Float[Array, "obs"],
+          observed: Float[Array, "obs"],
+          *,
+          prior_mean: Float[Array, "cell"],
+          prior_covariance: Float[Array, "cell cell"],
+          noise_covariance: Float[Array, "obs obs"],
+      ) -> Float[Array, ""]:
+          prior = lx.MatrixLinearOperator(prior_covariance, lx.positive_semidefinite_tag)
+          noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+          # x₀ − μ_x and y − ŷ
+          departure = initial_state - prior_mean
+          misfit = observed - predicted
+          # ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
+          background = 0.5 * einx.dot("cell, cell ->", departure, lx.linear_solve(prior, departure).value)
+          # ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
+          observation = 0.5 * einx.dot("obs, obs ->", misfit, lx.linear_solve(noise, misfit).value)
+          # 𝒥, the two together
+          cost = background + observation
+          return cost
+    rust: |-
+      fn weighted_misfit_cost(
+          initial_state: ArrayView1<f64>,
+          predicted: ArrayView1<f64>,
+          observed: ArrayView1<f64>,
+          prior_mean: ArrayView1<f64>,
+          prior_covariance: ArrayView2<f64>,
+          noise_covariance: ArrayView2<f64>,
+      ) -> f64 {
+          // x₀ − μ_x and y − ŷ
+          let departure = &initial_state - &prior_mean;
+          let misfit = &observed - &predicted;
+          // ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
+          let background = 0.5 * departure.dot(&prior_covariance.to_owned().solve(&departure).unwrap());
+          // ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
+          let observation = 0.5 * misfit.dot(&noise_covariance.to_owned().solve(&misfit).unwrap());
+          background + observation
+      }
 
 - id: adjoint_gradient
   layer: general
@@ -204,22 +426,105 @@
     model itself, or a model written in a framework that can differentiate it. And that
     the whole trajectory is held for the backward pass, or recomputed in pieces from
     saved states.
-  math: "∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − Σ_t J_f,tᵀ J_hᵀ Σ_ε⁻¹ (y_t − ŷ_t)"
+  math: "w = Σ_ε⁻¹ r;  λ_{T−1} = J_{h,T−1}ᵀ w_{T−1};  λ_t = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ w_t;  ∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − λ₀"
   contract:
     inputs:
-      trajectory: {dims: [time, cell], units: "{value}"}
-      residual: {dims: [obs], units: "{signal}"}
+      trajectory: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_t', index: [t], role: input}
+      residual: {dims: [obs], units: "{signal}", symbol: '\vect{r}', role: input}
     outputs:
-      gradient: {dims: [cell], units: "1 / {value}"}
+      gradient: {dims: [cell], units: "1 / {value}", symbol: '\nabla \mathcal{J}', role: output}
+  where:
+    - {symbol: '\vect{w}', means: "the residuals weighted by the inverse error covariance", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y}}', units: "1 / {signal}"}
+    - {symbol: '\vect{w}_t', index: [t], means: "the part of w that belongs to time t", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y} / T}', units: "1 / {signal}"}
+    - {symbol: '\gvect{\lambda}_t', index: [t], means: "the adjoint state at time t: what the cost owes to x_t, carried back from later times", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "1 / {value}"}
+    - {symbol: '\mat{J}_{f,t}', index: [t], means: "the Jacobian of the model step taken from x_(t-1)", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "1"}
+    - {symbol: '\mat{J}_{h,t}', index: [t], means: "the Jacobian of the observation operator at x_t", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y} / T \times N_{\Omega_x}}', units: "{signal} / {value}"}
+    - {symbol: T, means: "the number of states in the trajectory", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\gvect{\mu}_x', means: "the background: the prior mean of the first state", role: constant, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
+    - {symbol: '\gmat{\Sigma}_\varepsilon', means: "the covariance of the observation error, every time's observations stacked", role: parameter, shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_y}}', units: "{signal}2"}
   costs:
     # About one more run of the model, backwards.
     time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
   notations:
     tex:
-      - '\nabla \mathcal{J} = \gmat{\Sigma}_x^{-1} (\vect{x}_0 - \gvect{\mu}_x) - \sum_t \mat{J}_{f,t}^\top \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y}_t - \hat{\vect{y}}_t)'
-    jax: 'gradient = jax.grad(cost)(initial_state)'
+      - '\rEst{\vect{w}} = \rPar{\gmat{\Sigma}_\varepsilon}^{-1} \rIn{\vect{r}}'
+      - '\rEst{\gvect{\lambda}_{T-1}} = \rEst{\mat{J}_{h,T-1}}^\top \rEst{\vect{w}_{T-1}}'
+      - '\rEst{\gvect{\lambda}_t} = \rEst{\mat{J}_{f,t+1}}^\top \rEst{\gvect{\lambda}_{t+1}} + \rEst{\mat{J}_{h,t}}^\top \rEst{\vect{w}_t}, \text{ for } t = \rPar{T} - 2, \ldots, 0'
+      - '\rOut{\nabla \mathcal{J}} = \rPar{\gmat{\Sigma}_x}^{-1} (\rIn{\vect{x}_0} - \rCon{\gvect{\mu}_x}) - \rEst{\gvect{\lambda}_0}'
+    jax: |-
+      def adjoint_gradient(
+          trajectory: Float[Array, "time cell"],
+          residual: Float[Array, "obs"],
+          *,
+          step: Callable,
+          observe: Callable,
+          prior_mean: Float[Array, "cell"],
+          prior_covariance: Float[Array, "cell cell"],
+          noise_covariance: Float[Array, "obs obs"],
+      ) -> Float[Array, "cell"]:
+          noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+          # w = Σ_ε⁻¹ r, then wₜ: the part of each time
+          weighted = lx.linear_solve(noise, residual).value
+          num_times = trajectory.shape[0]
+          pieces = einx.rearrange("(time site) -> time site", weighted, time=num_times)
 
+          def backward(later, inputs):
+              state, piece = inputs
+              # J_{f,t+1}ᵀ λ_{t+1}: the model step from xₜ, run backwards
+              _, step_back = jax.vjp(step, state)
+              carried = step_back(later)[0]
+              # J_{h,t}ᵀ wₜ
+              _, observe_back = jax.vjp(observe, state)
+              forcing = observe_back(piece)[0]
+              # λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ
+              adjoint = carried + forcing
+              return adjoint, None
+
+          # λ_{T−1} = J_{h,T−1}ᵀ w_{T−1}: no model step leaves the last state, so none is
+          # differentiated there
+          _, observe_last = jax.vjp(observe, trajectory[-1])
+          last = observe_last(pieces[-1])[0]
+          earlier = (trajectory[:-1], pieces[:-1])
+          first, _ = jax.lax.scan(backward, last, earlier, reverse=True)
+          # ∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − λ₀
+          prior = lx.MatrixLinearOperator(prior_covariance, lx.positive_semidefinite_tag)
+          departure = trajectory[0] - prior_mean
+          background = lx.linear_solve(prior, departure).value
+          gradient = background - first
+          return gradient
+    rust: |-
+      fn adjoint_gradient(
+          trajectory: ArrayView2<f64>,
+          residual: ArrayView1<f64>,
+          step_transpose: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+          observe_transpose: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+          prior_mean: ArrayView1<f64>,
+          prior_covariance: ArrayView2<f64>,
+          noise_covariance: ArrayView2<f64>,
+      ) -> Array1<f64> {
+          // w = Σ_ε⁻¹ r
+          let weighted = noise_covariance.to_owned().solve(&residual.to_owned()).unwrap();
+          let num_times = trajectory.nrows();
+          let per_time = residual.len() / num_times;
+          // λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ, from the last time back to the first;
+          // step_transpose(x, v) is J_f(x)ᵀ v and observe_transpose(x, v) is J_h(x)ᵀ v
+          let mut adjoint = Array1::<f64>::zeros(trajectory.ncols());
+          for t in (0..num_times).rev() {
+              let state = trajectory.row(t);
+              let piece = weighted.slice(s![t * per_time..(t + 1) * per_time]);
+              let carried = if t + 1 < num_times {
+                  step_transpose(state, adjoint.view())
+              } else {
+                  Array1::zeros(adjoint.len())
+              };
+              adjoint = carried + observe_transpose(state, piece);
+          }
+          // ∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − λ₀
+          let departure = &trajectory.row(0) - &prior_mean;
+          prior_covariance.to_owned().solve(&departure).unwrap() - adjoint
+      }
 - id: descent_update
   layer: general
   part: strategy
@@ -233,25 +538,45 @@
     That the approximate inverse curvature is built from the last few gradients, so the
     first steps are poor, and that the length of each step comes from a line search,
     which evaluates the cost again.
-  math: "x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
+  math: "x₀⁺ = x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
   # Written for the initial state of an assimilation, and its argument names still say so.
   # The dims are a symbol since a likelihood fit moves a parameter vector the same way.
   contract:
     inputs:
-      initial_state: {dims: ["{unknown}"], units: "{value}"}
-      gradient: {dims: ["{unknown}"], units: "1 / {value}"}
+      initial_state: {dims: ["{unknown}"], units: "{value}", symbol: '\vect{x}_0', role: input}
+      gradient: {dims: ["{unknown}"], units: "1 / {value}", symbol: '\nabla \mathcal{J}', role: input}
     outputs:
-      initial_state: {dims: ["{unknown}"], units: "{value}"}
+      initial_state: {dims: ["{unknown}"], units: "{value}", symbol: '\vect{x}_0^{+}', role: output}
+  sizes: {unknown: 'D_x'}
+  where:
+    - {symbol: '\mat{P}', means: "the preconditioner: an approximation of the inverse Hessian, such as L-BFGS keeps", role: parameter, shape: '\mathbb{R}^{D_x \times D_x}', units: "{value}2"}
   costs:
     time: {expr: "N", basis: illustrative}
     memory: {expr: "N", basis: illustrative}
 
-# --- error of an analysis ---
   notations:
     tex:
-      - '\vect{x}_0 \leftarrow \vect{x}_0 - \mat{P} \nabla \mathcal{J}'
-      - '\mat{P} \approx (\nabla^2 \mathcal{J})^{-1}'
+      - '\rOut{\vect{x}_0^{+}} = \rIn{\vect{x}_0} - \rPar{\mat{P}} \rIn{\nabla \mathcal{J}}'
+      - '\rPar{\mat{P}} \approx (\nabla^2 \mathcal{J})^{-1}'
     scipy: 'result = optimize.minimize(cost, initial_state, jac=gradient, method="L-BFGS-B")'
+    jax: |-
+      def descent_update(
+          initial_state: Float[Array, "unknown"],
+          gradient: Float[Array, "unknown"],
+          *,
+          precondition: Callable,
+      ) -> Float[Array, "unknown"]:
+          # P ∇𝒥
+          direction = precondition(gradient)
+          # x₀⁺ = x₀ − P ∇𝒥
+          updated = initial_state - direction
+          return updated
+    rust: |-
+      fn descent_update(initial_state: ArrayView1<f64>, gradient: ArrayView1<f64>, precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+          // x₀⁺ = x₀ − P ∇𝒥
+          &initial_state - &precondition(gradient)
+      }
+# --- error of an analysis ---
 - id: laplace_covariance
   layer: general
   part: strategy
@@ -263,24 +588,52 @@
   hides: >-
     That it is exact only for a Gaussian, and good only when the sample is large: with few
     data the cost is not a parabola around its minimum.
-  math: "Σ ≈ (∇²𝒥)⁻¹ at the minimum;  for a least-squares misfit, (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹ with J = ∂ŷ / ∂x₀"
+  math: "H = ∇²𝒥(x⋆);  Σ_x|y ≈ H⁻¹;  vᵢ = [Σ_x|y]ᵢᵢ"
   # Written for the analysis of an assimilation, and its argument name still says so.
   contract:
     inputs:
-      analysis: {dims: ["{unknown}"], units: "{value}"}
+      analysis: {dims: ["{unknown}"], units: "{value}", symbol: '\vect{x}^\star', role: input}
     outputs:
-      variance: {dims: ["{unknown}"], units: "{value}2"}
+      variance: {dims: ["{unknown}"], units: "{value}2", symbol: '\vect{v}', element: 'v_i', role: output}
+  sizes: {unknown: 'D_x'}
+  where:
+    - {symbol: '\mathcal{J}', means: "the cost the analysis minimises", role: external, shape: '\mathbb{R}^{D_x} \to \mathbb{R}', units: "1"}
+    - {symbol: '\mat{H}', means: "the Hessian of the cost at the analysis", role: estimated, shape: '\mathbb{R}^{D_x \times D_x}', units: "1 / {value}2"}
+    - {symbol: '\gmat{\Sigma}_{x \mid y}', means: "the posterior covariance, by the Laplace approximation", role: estimated, shape: '\mathbb{R}^{D_x \times D_x}', units: "{value}2"}
   costs:
     # Kp probes, each a solve of Kc iterations, each iteration one forward and one backward run.
     time: {expr: "Kp*Kc*2*T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
   notations:
     tex:
-      - '\gmat{\Sigma}_{x \mid y} \approx (\nabla^2 \mathcal{J}(\vect{x}_0^\star))^{-1}'
-      - '\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}'
-      - '\mat{J} = \frac{\partial \hat{\vect{y}}}{\partial \vect{x}_0}'
-    jax: 'hessian = jax.hessian(cost)(analysis); covariance = jnp.linalg.inv(hessian)'
-
+      - '\rEst{\mat{H}} = \nabla^2 \rExt{\mathcal{J}}(\rIn{\vect{x}^\star})'
+      - '\rEst{\gmat{\Sigma}_{x \mid y}} \approx \rEst{\mat{H}}^{-1}'
+      - '\rOut{v_i} = [\rEst{\gmat{\Sigma}_{x \mid y}}]_{ii}'
+    jax: |-
+      def laplace_covariance(
+          analysis: Float[Array, "unknown"], *, cost: Callable
+      ) -> Float[Array, "unknown"]:
+          # H = ∇²𝒥(x⋆)
+          hessian = jax.hessian(cost)(analysis)
+          operator = lx.MatrixLinearOperator(hessian, lx.positive_semidefinite_tag)
+          identity = jnp.eye(analysis.size, dtype=analysis.dtype)
+          # Σ_x|y ≈ H⁻¹, one column at a time: H Σ = I
+          covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(identity)
+          # vᵢ = [Σ_x|y]ᵢᵢ
+          variance = jnp.diagonal(covariance)
+          return variance
+    rust: |-
+      fn laplace_covariance(analysis: ArrayView1<f64>, hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>) -> Array1<f64> {
+          // H = ∇²𝒥(x⋆)
+          let curvature = hessian(analysis);
+          let size = analysis.len();
+          // vᵢ = [H⁻¹]ᵢᵢ, from H z = eᵢ for each unit vector eᵢ
+          Array1::from_shape_fn(size, |i| {
+              let mut unit = Array1::<f64>::zeros(size);
+              unit[i] = 1.0;
+              curvature.solve(&unit).unwrap()[i]
+          })
+      }
 - id: ensemble_covariance
   layer: general
   part: strategy
@@ -293,21 +646,39 @@
     That E members give a covariance of rank E − 1 at most, so cells far apart seem
     correlated by chance, and that the spread is too small when the members share an
     error that none of them samples.
-  math: "Σ_x|y ≈ (1 / (E − 1)) Σ_e (x⁽ᵉ⁾ − x̄)(x⁽ᵉ⁾ − x̄)ᵀ"
+  math: "vᵢ = (1 / (N_𝓔 − 1)) Σ_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²: the diagonal of the ensemble covariance"
   contract:
     inputs:
-      analyses: {dims: [member, cell], units: "{value}"}
+      analyses: {dims: [member, cell], units: "{value}", symbol: '\mat{X}', element: 'x^{(e)}_i', role: input}
     outputs:
-      variance: {dims: [cell], units: "{value}2"}
+      variance: {dims: [cell], units: "{value}2", symbol: '\vect{v}', element: 'v_i', role: output}
+  where:
+    - {symbol: '\bar{x}_i', means: "the ensemble mean at cell i", role: estimated, shape: '\mathbb{R}', units: "{value}"}
   costs:
     time: {expr: "E*N", basis: illustrative}
     memory: {expr: "E*N", basis: illustrative}
 
-# --- steps of the threshold mask ---
   notations:
     tex:
-      - '\gmat{\Sigma}_{x \mid y} \approx \frac{1}{E - 1} \sum_{e=1}^{E} (\vect{x}^{(e)} - \bar{\vect{x}})(\vect{x}^{(e)} - \bar{\vect{x}})^\top'
+      - '\rEst{\bar{x}_i} = \frac{1}{N_\mathcal{E}} \sum_{e=1}^{N_\mathcal{E}} \rIn{x^{(e)}_i}'
+      - '\rOut{v_i} = \frac{1}{N_\mathcal{E} - 1} \sum_{e=1}^{N_\mathcal{E}} (\rIn{x^{(e)}_i} - \rEst{\bar{x}_i})^2'
     numpy: 'variance = analyses.var(axis=0, ddof=1)'
+    jax: |-
+      def ensemble_covariance(analyses: Float[Array, "member cell"]) -> Float[Array, "cell"]:
+          num_members = analyses.shape[0]
+          # x̄ᵢ = (1/N_𝓔) ∑_e xᵢ⁽ᵉ⁾
+          mean = einx.mean("[member] cell", analyses)
+          # xᵢ⁽ᵉ⁾ − x̄ᵢ
+          anomaly = einx.subtract("member cell, cell -> member cell", analyses, mean)
+          # vᵢ = (1/(N_𝓔 − 1)) ∑_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²
+          variance = einx.sum("[member] cell", anomaly**2) / (num_members - 1)
+          return variance
+    rust: |-
+      fn ensemble_covariance(analyses: ArrayView2<f64>) -> Array1<f64> {
+          // vᵢ = (1/(N_𝓔 − 1)) ∑_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²
+          analyses.var_axis(Axis(0), 1.0)
+      }
+# --- steps of the threshold mask ---
 - id: threshold_above_background
   layer: general
   part: strategy
@@ -318,17 +689,45 @@
     The k, which trades false cells against missed ones, and that the background is one
     median and one spread for the whole field, which is wrong where the background
     changes across it.
-  math: "b_i = [a_i > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)"
+  math: "bₙ = [aₙ > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)"
   contract:
     inputs:
-      field: {dims: [cell], units: "{amount}"}
+      field: {dims: ["{element}"], units: "{amount}", symbol: '\vect{a}', element: 'a_n', role: input}
     outputs:
-      above: {dims: [cell], units: "1"}
+      above: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{b}', element: 'b_n', role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\sigma', means: "the background spread, from the median absolute deviation", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{amount}"}
+    - {symbol: k, means: "how many spreads above the median a cell must be", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
   notations:
     tex:
-      - 'b_i = [a_i > \op{median}(\vect{a}) + k \sigma]'
-      - '\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)'
+      - '\rEst{\sigma} = 1.4826 \op{median}(\vert \rIn{\vect{a}} - \op{median}(\rIn{\vect{a}}) \vert)'
+      - '\rOut{b_n} = [\rIn{a_n} > \op{median}(\rIn{\vect{a}}) + \rPar{k} \rEst{\sigma}]'
     numpy: 'centre = np.median(field); spread = 1.4826 * np.median(np.abs(field - centre)); above = field > centre + k * spread'
+    jax: |-
+      def threshold_above_background(
+          field: Float[Array, "element"], *, k: float = 2.0
+      ) -> Bool[Array, "element"]:
+          centre = jnp.median(field)
+          # σ = 1.4826 median(|a − median(a)|)
+          spread = 1.4826 * jnp.median(jnp.abs(field - centre))
+          # bₙ = [aₙ > median(a) + k σ]
+          above = field > centre + k * spread
+          return above
+    rust: |-
+      fn threshold_above_background(field: ArrayView1<f64>, k: f64) -> Array1<bool> {
+          let centre = median(field.to_vec());
+          // σ = 1.4826 median(|a − median(a)|)
+          let spread = 1.4826 * median(field.iter().map(|v| (v - centre).abs()).collect());
+          // bₙ = [aₙ > median(a) + k σ]
+          field.mapv(|value| value > centre + k * spread)
+      }
+
+      fn median(mut values: Vec<f64>) -> f64 {
+          values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+          let middle = values.len() / 2;
+          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+      }
 
 - id: connected_components
   layer: general
@@ -341,13 +740,14 @@
   hides: >-
     What "touch" means: along which dims two elements are neighbours, and whether diagonals
     count. On a grid over time, a neighbour may be the same cell on the next day.
-  math: "labels = components of the graph whose nodes are marked elements and whose edges join neighbours"
+  math: "ℓᵢ = ℓⱼ ⟺ a path of marked neighbours joins i and j"
   # The dims are a symbol: a clause says what an element is (a cell; a cell on a day).
   contract:
     inputs:
-      above: {dims: ["{element}"], units: "1"}
+      above: {dims: ["{element}"], units: "1", dtype: bool, many: true, symbol: '\vect{b}', element: 'b_i', index: [i], role: input}
     outputs:
-      labels: {dims: ["{element}"], units: "1"}
+      labels: {dims: ["{element}"], units: "1", dtype: int, many: true, symbol: '\gvect{\ell}', element: '\ell_i', index: [i], role: output}
+  sizes: {element: 'N'}
   # It answered only as a step of threshold_mask and connected_excess_test until the
   # heatwave sentence asked for the groups themselves.
   satisfies:
@@ -360,8 +760,67 @@
   requires: []
   notations:
     tex:
-      - '\ell_i = \ell_j \iff \text{a path of marked neighbours joins } i \text{ and } j'
+      - '\rOut{\ell_i} = \rOut{\ell_j} \iff \rIn{b_i} = \rIn{b_j} = 1 \text{ and a path of marked neighbours joins } i \text{ and } j'
+      - '\rOut{\ell_i} = 0 \iff \rIn{b_i} = 0'
     scipy: "labels, count = ndimage.label(above)"
+    jax: |-
+      def connected_components(above: Bool[Array, "*element"]) -> Int[Array, "*element"]:
+          # number the marked elements 1, 2, …; the others 0
+          numbers = jnp.arange(1, above.size + 1).reshape(above.shape)
+          start = jnp.where(above, numbers, 0)
+
+          def spread(state):
+              labels, _ = state
+              # each marked element takes the largest label among itself and its face neighbours
+              merged = jnp.where(above, face_max(labels), 0)
+              return merged, jnp.any(merged != labels)
+
+          # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until nothing changes
+          labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
+          return labels
+
+
+      def face_max(values):
+          """The largest of each element and its two neighbours along every axis."""
+          result = values
+          for axis in range(values.ndim):
+              size = values.shape[axis]
+              widths = [(1, 1) if other == axis else (0, 0) for other in range(values.ndim)]
+              padded = jnp.pad(values, widths)
+              before = jax.lax.slice_in_dim(padded, 0, size, axis=axis)
+              after = jax.lax.slice_in_dim(padded, 2, size + 2, axis=axis)
+              result = jnp.maximum(result, jnp.maximum(before, after))
+          return result
+    rust: |-
+      fn connected_components(above: ArrayViewD<bool>) -> ArrayD<i64> {
+          let shape = above.shape().to_vec();
+          let mut labels = ArrayD::<i64>::zeros(IxDyn(&shape));
+          let mut next = 0;
+          // ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: a flood fill from each
+          // marked element not yet labelled, through the neighbours along every axis
+          for (start, &marked) in above.indexed_iter() {
+              let start = start.slice().to_vec();
+              if !marked || labels[IxDyn(&start)] != 0 { continue; }
+              next += 1;
+              labels[IxDyn(&start)] = next;
+              let mut queue = VecDeque::from([start]);
+              while let Some(index) = queue.pop_front() {
+                  for axis in 0..shape.len() {
+                      for step in [-1i64, 1] {
+                          let position = index[axis] as i64 + step;
+                          if position < 0 || position >= shape[axis] as i64 { continue; }
+                          let mut neighbour = index.clone();
+                          neighbour[axis] = position as usize;
+                          if above[IxDyn(&neighbour)] && labels[IxDyn(&neighbour)] == 0 {
+                              labels[IxDyn(&neighbour)] = next;
+                              queue.push_back(neighbour);
+                          }
+                      }
+                  }
+              }
+          }
+          labels
+      }
 
 - id: binary_dilation
   layer: general
@@ -375,19 +834,55 @@
     That the n cells are counted on the grid and not in metres, so the same setting
     grows a mask further on a coarse grid than on a fine one, and that the neighbourhood
     (four or eight neighbours) decides the shape it grows into.
-  math: "m ← m ∪ neighbours(m), n times"
+  math: "ℳ₀ = ℳ;  ℳ_{s+1} = ℳ_s ∪ 𝒩(ℳ_s);  the output is ℳ_r"
   contract:
     inputs:
-      mask: {dims: [cell], units: "1"}
+      mask: {dims: ["{element}"], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
     outputs:
-      mask: {dims: [cell], units: "1"}
+      mask: {dims: ["{element}"], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}_r', role: output}
 
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\mathcal{M}_s', index: [s], means: "the mask after s steps", role: estimated, shape: 'a set of cells', units: "1"}
+    - {symbol: r, means: "how many cells the mask is grown by", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\mathcal{N}', means: "the cells that share a face with a cell of the set"}
 # --- steps of iterative least squares ---
   notations:
     tex:
-      - 'm_{s+1} = m_s \cup \mathcal{N}(m_s)'
-      - 's = 0, 1, \ldots, n - 1'
+      - '\rEst{\mathcal{M}_0} = \rIn{\mathcal{M}}'
+      - '\rEst{\mathcal{M}_{s+1}} = \rEst{\mathcal{M}_s} \cup \mathcal{N}(\rEst{\mathcal{M}_s}), \text{ for } s = 0, \ldots, \rPar{r} - 1'
+      - '\rOut{\mathcal{M}_r} \text{ is the last}'
     scipy: 'mask = ndimage.binary_dilation(mask, iterations=n)'
+    jax: |-
+      def binary_dilation(mask: GeoArray["y x"], *, iterations: int) -> GeoArray["y x"]:
+          grown = jnp.asarray(mask.data)
+          # ℳ_{s+1} = ℳ_s ∪ 𝒩(ℳ_s), r times
+          grown = jax.lax.fori_loop(0, iterations, lambda _, current: face_max(current), grown)
+          return geoops.carrier.wrap_like(mask, grown)
+
+
+      def face_max(values):
+          """The largest of each cell and its four face neighbours, zero beyond the edge."""
+          padded = jnp.pad(values, 1)
+          vertical = jnp.maximum(padded[:-2, 1:-1], padded[2:, 1:-1])
+          horizontal = jnp.maximum(padded[1:-1, :-2], padded[1:-1, 2:])
+          return jnp.maximum(values, jnp.maximum(vertical, horizontal))
+    rust: |-
+      fn binary_dilation(mask: &GeoArray<bool>, iterations: usize) -> GeoArray<bool> {
+          let shape = mask.data.dim();
+          let mut grown = mask.data.clone();
+          // ℳ_{s+1} = ℳ_s ∪ 𝒩(ℳ_s), r times
+          for _ in 0..iterations {
+              grown = Array2::from_shape_fn(shape, |(row, col)| {
+                  grown[(row, col)]
+                      || (row > 0 && grown[(row - 1, col)])
+                      || (row + 1 < shape.0 && grown[(row + 1, col)])
+                      || (col > 0 && grown[(row, col - 1)])
+                      || (col + 1 < shape.1 && grown[(row, col + 1)])
+              });
+          }
+          GeoArray { data: grown, transform: mask.transform }
+      }
 - id: forward_jacobian
   layer: general
   part: strategy
@@ -436,16 +931,37 @@
     That the draws without a signal must have the noise of the real fields, its
     correlation in space included, and that a quantile far in the tail needs many draws:
     the 0.999 quantile rests on one draw in a thousand.
-  math: "q = the (1 − α) quantile of T(ε_s) over draws ε_s of the noise alone"
+  math: "q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_ℰ draws of the noise alone"
   contract:
     inputs:
-      statistics: {dims: [draw], units: "{statistic}"}
+      statistics: {dims: [member], units: "{statistic}", symbol: '\vect{t}', element: 't_e', role: input}
     outputs:
-      quantile: {dims: [], units: "{statistic}"}
+      quantile: {dims: [], units: "{statistic}", symbol: q, role: output}
+  where:
+    - {symbol: '\alpha', means: "the false alarm rate", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: 'N_{\mathcal{E}}', means: "the number of draws of noise alone"}
+    - {symbol: Q, means: "the quantile over the draws, at the level in its subscript"}
   notations:
     tex:
-      - 'q = Q_{1 - \alpha} \{ T(\gvect{\varepsilon}^{(s)}) \}_{s=1}^{S}'
+      - '\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_{\mathcal{E}}}'
     numpy: "np.quantile(null_statistics, 1 - alpha)"
+    jax: |-
+      def empirical_null_quantile(
+          statistics: Float[Array, "member"], *, false_alarm_rate: float
+      ) -> Float[Array, ""]:
+          # q = Q_{1−α}{tₑ}, interpolated between order statistics
+          quantile = jnp.quantile(statistics, 1 - false_alarm_rate)
+          return quantile
+    rust: |-
+      fn empirical_null_quantile(statistics: ArrayView1<f64>, false_alarm_rate: f64) -> f64 {
+          let mut sorted = statistics.to_vec();
+          sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+          // q = Q_{1−α}{tₑ}, interpolated between order statistics as NumPy's default
+          let position = (1.0 - false_alarm_rate) * (sorted.len() - 1) as f64;
+          let (below, fraction) = (position.floor() as usize, position.fract());
+          let above = (below + 1).min(sorted.len() - 1);
+          sorted[below] + fraction * (sorted[above] - sorted[below])
+      }
 
 # --- step of the local interpolation ---
 - id: nearest_observations
@@ -455,19 +971,38 @@
   verb: select
   courses:
     - {name: algorithms, chapter: 5, family: spatial_search}
-  summary: The m points of a set that lie closest to a given location.
+  summary: The few points of a set that lie closest to a given location.
   hides: >-
     Which distance is used. On longitude and latitude a distance in degrees is not a
     distance on the Earth, and away from the equator the nearest points in degrees are
     not the nearest in kilometres.
-  math: "X' = the m points x_j of X with the smallest ‖x_j − g‖"
+  math: "𝒦 = the N_nb indices j whose points sⱼ are nearest the target s₀"
   contract:
     inputs:
-      locations: {dims: [obs, coord], units: "{length}"}
-      target: {dims: [coord], units: "{length}"}
+      locations: {dims: [obs, coord], units: "{length}", symbol: '\mat{S}', element: '\vect{s}_j', role: input}
+      target: {dims: [coord], units: "{length}", symbol: '\vect{s}_0', role: input}
     outputs:
-      indices: {dims: [neighbour], units: "1"}
+      indices: {dims: [neighbour], units: "1", dtype: int, symbol: '\mathcal{K}', role: output}
   notations:
     tex:
-      - 'X^{\prime} = \op{argmin}_{S \subset X, \vert S \vert = m} \sum_{\vect{x}_j \in S} \Vert \vect{x}_j - \vect{g} \Vert'
-    scipy: "KDTree(locations).query(target, k=m)[1]"
+      - '\rOut{\mathcal{K}} = \op{argmin}_{K \subseteq \{1, \ldots, N_{\Omega_y}\}, \vert K \vert = N_\text{nb}} \sum_{j \in K} \Vert \rIn{\vect{s}_j} - \rIn{\vect{s}_0} \Vert_2'
+    scipy: "KDTree(locations).query(target, k=count)[1]"
+    jax: |-
+      def nearest_observations(
+          locations: Float[Array, "obs coord"], target: Float[Array, "coord"], *, count: int
+      ) -> Int[Array, "neighbour"]:
+          # ‖sⱼ − s₀‖ for every point
+          offset = einx.subtract("obs coord, coord -> obs coord", locations, target)
+          distance = jnp.sqrt(einx.sum("obs [coord]", offset**2))
+          # 𝒦: the N_nb smallest distances, nearest first
+          _, indices = jax.lax.top_k(-distance, count)
+          return indices
+    rust: |-
+      fn nearest_observations(locations: ArrayView2<f64>, target: ArrayView1<f64>, count: usize) -> Array1<i64> {
+          // ‖sⱼ − s₀‖ for every point
+          let distance: Vec<f64> = locations.rows().into_iter().map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt()).collect();
+          // 𝒦: the N_nb smallest distances, nearest first
+          let mut order: Vec<usize> = (0..distance.len()).collect();
+          order.sort_by(|&a, &b| distance[a].partial_cmp(&distance[b]).unwrap());
+          order.into_iter().take(count).map(|j| j as i64).collect()
+      }

@@ -9,7 +9,11 @@ The states a dynamical model passes through when started from a given initial st
 **`model_trajectory`.** What one step of the model is made of, which decides three things. The step size has a limit set by the stencil, and past it the trajectory grows without bound. The scheme has errors of its own that act like physics nobody asked for: first-order upwind advection adds a diffusivity of half the speed times the cell size. And the boundary decides the budget: a domain that wraps around keeps what should have left.
 
 $$
-\vect{x}_t = f(\vect{x}_{t-1})
+\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}}), \text{ for } t = 1, \ldots, \rPar{T} - 1
+$$
+
+$$
+\rOut{\mat{X}} = (\rIn{\vect{x}_0}, \rEst{\vect{x}_1}, \ldots, \rEst{\vect{x}_{T-1}})
 $$
 
 **Where the stack implements it**

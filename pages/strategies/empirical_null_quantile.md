@@ -13,14 +13,14 @@ That the draws without a signal must have the noise of the real fields, its corr
 ## In maths
 
 ```text
-q = the (1 − α) quantile of T(ε_s) over draws ε_s of the noise alone
+q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_ℰ draws of the noise alone
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `statistics` | (draw) | `{statistic}` |
+| input | `statistics` | (member) | `{statistic}` |
 | output | `quantile` | scalar | `{statistic}` |
 
 ## What it can answer
@@ -45,9 +45,30 @@ The null draws are rotated and shifted copies of the candidate's mask inside the
 ## Other notations
 
 ```tex
-q = Q_{1 - \alpha} \{ T(\gvect{\varepsilon}^{(s)}) \}_{s=1}^{S}
+\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_{\mathcal{E}}}
 ```
 
 ```numpy
 np.quantile(null_statistics, 1 - alpha)
+```
+
+```jax
+def empirical_null_quantile(
+    statistics: Float[Array, "member"], *, false_alarm_rate: float
+) -> Float[Array, ""]:
+    # q = Q_{1−α}{tₑ}, interpolated between order statistics
+    quantile = jnp.quantile(statistics, 1 - false_alarm_rate)
+    return quantile
+```
+
+```rust
+fn empirical_null_quantile(statistics: ArrayView1<f64>, false_alarm_rate: f64) -> f64 {
+    let mut sorted = statistics.to_vec();
+    sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    // q = Q_{1−α}{tₑ}, interpolated between order statistics as NumPy's default
+    let position = (1.0 - false_alarm_rate) * (sorted.len() - 1) as f64;
+    let (below, fraction) = (position.floor() as usize, position.fract());
+    let above = (below + 1).min(sorted.len() - 1);
+    sorted[below] + fraction * (sorted[above] - sorted[below])
+}
 ```

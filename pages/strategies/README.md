@@ -131,7 +131,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`mixed_layer_depth_density_threshold`](mixed_layer_depth_density_threshold.md) | primitive | The depth of the mixed layer as the first depth below 10 m where density exceeds its value at 10 m by 0.03 kg m⁻³, read linearly between the levels. |
 | [`mixed_layer_depth_temperature_threshold`](mixed_layer_depth_temperature_threshold.md) | primitive | The depth of the mixed layer as the first depth below 10 m where temperature falls 0.2 K below its value at 10 m, for profiles with no salinity. |
 | [`morphological_opening`](morphological_opening.md) | algorithm | Remove from a mask every piece too small to hold a given shape, by eroding it and then dilating what is left. |
-| [`nearest_observations`](nearest_observations.md) | primitive | The m points of a set that lie closest to a given location. |
+| [`nearest_observations`](nearest_observations.md) | primitive | The few points of a set that lie closest to a given location. |
 | [`pareto_front`](pareto_front.md) | algorithm | Keep the designs no other design beats on every objective at once: the ones where improving one objective costs another. |
 | [`pruned_scan`](pruned_scan.md) | algorithm | A name for two steps on a table kept in pieces with no index: skip every piece whose stored smallest and largest key lie outside the range, then test each row of the pieces that are left. |
 | [`range_pruning`](range_pruning.md) | primitive | Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for. |

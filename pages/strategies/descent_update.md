@@ -15,7 +15,7 @@ That the approximate inverse curvature is built from the last few gradients, so 
 ## In maths
 
 ```text
-x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹
+x₀⁺ = x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹
 ```
 
 ## Contract
@@ -54,10 +54,31 @@ The default minimiser is BFGS from optimistix; a first-order optax minimiser is 
 ## Other notations
 
 ```tex
-\vect{x}_0 \leftarrow \vect{x}_0 - \mat{P} \nabla \mathcal{J}
-\mat{P} \approx (\nabla^2 \mathcal{J})^{-1}
+\rOut{\vect{x}_0^{+}} = \rIn{\vect{x}_0} - \rPar{\mat{P}} \rIn{\nabla \mathcal{J}}
+\rPar{\mat{P}} \approx (\nabla^2 \mathcal{J})^{-1}
 ```
 
 ```scipy
 result = optimize.minimize(cost, initial_state, jac=gradient, method="L-BFGS-B")
+```
+
+```jax
+def descent_update(
+    initial_state: Float[Array, "unknown"],
+    gradient: Float[Array, "unknown"],
+    *,
+    precondition: Callable,
+) -> Float[Array, "unknown"]:
+    # P ∇𝒥
+    direction = precondition(gradient)
+    # x₀⁺ = x₀ − P ∇𝒥
+    updated = initial_state - direction
+    return updated
+```
+
+```rust
+fn descent_update(initial_state: ArrayView1<f64>, gradient: ArrayView1<f64>, precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+    // x₀⁺ = x₀ − P ∇𝒥
+    &initial_state - &precondition(gradient)
+}
 ```
