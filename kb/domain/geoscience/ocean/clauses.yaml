@@ -50,7 +50,7 @@
   verb: assimilate
   text: recover the sea level anomaly in every grid cell, with its error, through an ocean model
   input: along_track_sla
-  given: [regional_grid]
+  given: [regional_grid, sla_background]
   output: sla_map_estimate
   preserves: []
   question: {kind: distribution, requirement: calibrated_interval}
@@ -58,8 +58,10 @@
     variational_assimilation:
       inputs:
         obs_values: along_track_sla.values
+        obs_steps: along_track_sla.steps
         obs_locations: along_track_sla.coordinates
         grid_locations: regional_grid
+        background: sla_background
       outputs: {mean: sla_map_estimate.mean}
       units: {value: "m", length: "m"}
       # The forward model is a quasi-geostrophic ocean model: 50 iterations,
@@ -68,8 +70,10 @@
     variational_assimilation_laplace:
       inputs:
         obs_values: along_track_sla.values
+        obs_steps: along_track_sla.steps
         obs_locations: along_track_sla.coordinates
         grid_locations: regional_grid
+        background: sla_background
       outputs: {mean: sla_map_estimate.mean, variance: sla_map_estimate.variance}
       units: {value: "m", length: "m"}
       # Kp random probes of the variance, Kc solver iterations per probe.

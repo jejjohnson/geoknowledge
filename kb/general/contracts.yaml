@@ -349,7 +349,7 @@
       dims: ['{query}']
       units: '{value}'
 
-# inverse_distance_weighting, sine_activated_neural_field, variational_assimilation
+# inverse_distance_weighting, sine_activated_neural_field
 - id: gridded_mean_from_observations
   layer: general
   part: contract
@@ -357,18 +357,31 @@
     obs_values:
       dims: [obs]
       units: '{value}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      role: input
     obs_locations:
       dims: [obs, coord]
       units: '{length}'
+      symbol: '\mat{S}_y'
+      element: '\vect{s}_{y,i}'
+      index: [i]
+      role: input
     grid_locations:
       dims: [cell, coord]
       units: '{length}'
+      symbol: '\mat{S}_x'
+      element: '\vect{s}_{x,c}'
+      role: input
   outputs:
     mean:
       dims: [cell]
       units: '{value}'
+      symbol: '\hat{\vect{x}}'
+      element: '\hat{x}_c'
+      role: output
 
-# learned_interpolator, local_optimal_interpolation, optimal_interpolation, variational_assimilation_laplace
+# learned_interpolator, local_optimal_interpolation, optimal_interpolation
 - id: gridded_mean_and_variance_from_observations
   layer: general
   part: contract
@@ -376,19 +389,35 @@
     obs_values:
       dims: [obs]
       units: '{value}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      role: input
     obs_locations:
       dims: [obs, coord]
       units: '{length}'
+      symbol: '\mat{S}_y'
+      element: '\vect{s}_{y,i}'
+      index: [i]
+      role: input
     grid_locations:
       dims: [cell, coord]
       units: '{length}'
+      symbol: '\mat{S}_x'
+      element: '\vect{s}_{x,c}'
+      role: input
   outputs:
     mean:
       dims: [cell]
       units: '{value}'
+      symbol: '\hat{\vect{x}}'
+      element: '\hat{x}_c'
+      role: output
     variance:
       dims: [cell]
       units: '{value}2'
+      symbol: '\vect{v}'
+      element: 'v_c'
+      role: output
 
 # global_mixture, split_based_mixture
 - id: probability_on_cells

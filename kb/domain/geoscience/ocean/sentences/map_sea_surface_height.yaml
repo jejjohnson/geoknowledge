@@ -21,6 +21,8 @@ declares:
 
 given:
   regional_grid: {}
+  # the state an assimilation starts from; the interpolating reading does not read it
+  sla_background: {}
 
 # The mean dynamic topography turns an anomaly into the full height; it is left out here.
 residue: [mean_dynamic_topography, tide_model, mission_names]

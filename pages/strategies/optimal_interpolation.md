@@ -17,12 +17,12 @@ The covariance of the field, whose form and length scale are chosen beforehand, 
 ## In maths
 
 ```text
-x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x
+K_yy = [k(s_{y,i}, s_{y,j})];  k_c = [k(s_{x,c}, s_{y,i})]_i;  x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y;  v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c, with k Matérn-3/2: the gain form x⋆ = G y, G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹, with H picking the observed locations
 ```
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`local_optimal_interpolation`](local_optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`local_optimal_interpolation`](local_optimal_interpolation.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -92,15 +92,85 @@ The error variance comes from a separate posterior adapter.
 ## Other notations
 
 ```tex
-\vect{x}^\star = \mat{G} \vect{y}
-\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
-\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \mat{G} \mat{H} \gmat{\Sigma}_x
+\rEst{\mat{K}_{yy}} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j}, \text{ and } \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i}
+\rOut{\hat{x}_c} = \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_{yy}} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rIn{\vect{y}}
+\rOut{v_c} = \rPar{\sigma_x^2} - \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_{yy}} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rEst{\vect{k}_c}
+k(\vect{s}, \vect{s}^\prime) = \rPar{\sigma_x^2} (1 + \sqrt{3} r / \rPar{\ell}) \exp(-\sqrt{3} r / \rPar{\ell}), \text{ with } r = \Vert \vect{s} - \vect{s}^\prime \Vert
 ```
 
 ```numpy
 weights = solve(K_XX + noise * eye(M), K_Xg)
 mean = weights.T @ y
 variance = prior_variance - (K_Xg * weights).sum(axis=0)
+```
+
+```jax
+def optimal_interpolation(
+    obs_values: Float[Array, "obs"],
+    obs_locations: Float[Array, "obs coord"],
+    grid_locations: Float[Array, "cell coord"],
+    *,
+    length_scale: float,
+    prior_variance: float,
+    noise_variance: float,
+) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+    def matern(first, second):
+        # k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+        offset = einx.subtract("a coord, b coord -> a b coord", first, second)
+        squared = einx.sum("a b [coord]", offset**2)
+        # r, with a safe square root at r = 0 so the gradient stays finite there
+        apart = squared > 0
+        distance = jnp.where(apart, jnp.sqrt(jnp.where(apart, squared, 1.0)), 0.0)
+        scaled = jnp.sqrt(3.0) * distance / length_scale
+        return prior_variance * (1 + scaled) * jnp.exp(-scaled)
+
+    # K_yy + σ_ε² I, and k_c for every cell
+    identity = jnp.eye(obs_values.shape[0], dtype=obs_values.dtype)
+    covariance = matern(obs_locations, obs_locations) + noise_variance * identity
+    operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
+    cross = matern(grid_locations, obs_locations)
+    # x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y
+    weights = lx.linear_solve(operator, obs_values).value
+    mean = einx.dot("cell obs, obs -> cell", cross, weights)
+    # v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
+    solved = jax.vmap(lambda row: lx.linear_solve(operator, row).value)(cross)
+    variance = prior_variance - einx.dot("cell obs, cell obs -> cell", cross, solved)
+    return mean, variance
+```
+
+```rust
+fn optimal_interpolation(
+    obs_values: ArrayView1<f64>,
+    obs_locations: ArrayView2<f64>,
+    grid_locations: ArrayView2<f64>,
+    length_scale: f64,
+    prior_variance: f64,
+    noise_variance: f64,
+) -> (Array1<f64>, Array1<f64>) {
+    // k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+    let matern = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+        let scaled = 3f64.sqrt() * (&a - &b).mapv(|v| v * v).sum().sqrt() / length_scale;
+        prior_variance * (1.0 + scaled) * (-scaled).exp()
+    };
+
+    let count = obs_values.len();
+    // K_yy + σ_ε² I
+    let covariance = Array2::from_shape_fn((count, count), |(i, j)| {
+        matern(obs_locations.row(i), obs_locations.row(j)) + if i == j { noise_variance } else { 0.0 }
+    });
+    // factored once, then reused for the weights and every cell's variance
+    let factor = covariance.factorizec(UPLO::Lower).unwrap();
+    let weights = factor.solvec(&obs_values.to_owned()).unwrap();
+    let cells = grid_locations.nrows();
+    let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
+    for c in 0..cells {
+        // k_c, then x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y and v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
+        let cross = Array1::from_shape_fn(count, |i| matern(grid_locations.row(c), obs_locations.row(i)));
+        mean[c] = cross.dot(&weights);
+        variance[c] = prior_variance - cross.dot(&factor.solvec(&cross).unwrap());
+    }
+    (mean, variance)
+}
 ```
 
 ## Principles it rests on

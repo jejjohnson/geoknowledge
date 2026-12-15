@@ -18,7 +18,7 @@
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">along track sla</span><span class="gs-q">m</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">assimilate sla</span><span class="gs-ahead">assimilate</span><span class="gs-q">recover the sea level anomaly in every grid cell, with its error, through an ocean model; given regional grid</span><span class="gs-libs">assimilate_sla</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">assimilate sla</span><span class="gs-ahead">assimilate</span><span class="gs-q">recover the sea level anomaly in every grid cell, with its error, through an ocean model; given regional grid, sla background</span><span class="gs-libs">assimilate_sla</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">sla map estimate</span><span class="gs-q">m</span></div></div></div>
 

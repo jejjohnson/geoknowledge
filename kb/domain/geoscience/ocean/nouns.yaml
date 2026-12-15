@@ -18,11 +18,17 @@
   is: point_coordinates
   summary: Position of each along-track measurement in a local projected frame.
   declares: {units: "m"}
+- id: track_steps
+  layer: domain
+  part: noun
+  is: point_values
+  summary: The model step in which each along-track measurement falls, counted from the start of the window.
+  declares: {units: "1"}
 - id: along_track_sla
   layer: domain
   part: noun
   summary: Sea level anomalies measured along the ground tracks of an altimeter.
-  parts: {values: sla_values, coordinates: track_coordinates, flags: track_flags}
+  parts: {values: sla_values, coordinates: track_coordinates, flags: track_flags, steps: track_steps}
   main: values
 - id: sla_field
   layer: domain
@@ -42,3 +48,9 @@
   summary: A map of sea level anomaly with its error variance.
   parts: {mean: sla_field, variance: sla_variance_field}
   main: mean
+- id: sla_background
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The sea level anomaly the window starts from before the tracks are used, a forecast or the climatology; zero when there is nothing better.
+  declares: {units: "m"}
