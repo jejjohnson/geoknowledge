@@ -21,7 +21,7 @@ And which process goes first, which shifts the answer.
 ## In maths
 
 ```text
-x_{t+1} = e^(Δt B) e^(Δt A) x_t
+x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t, which for linear parts is e^(Δt B) e^(Δt A) x_t
 ```
 
 ## Contract
@@ -67,11 +67,28 @@ Searched: integrix's march and pipekit-cycle, for "trotter", "lie" and "split"; 
 ## Other notations
 
 ```tex
-\vect{x}_{t+1} = e^{\Delta t \mat{B}} e^{\Delta t \mat{A}} \vect{x}_t
+\rOut{\vect{x}_{t+1}} = \rExt{\Phi_B}^{\rPar{\Delta t}} \circ \rExt{\Phi_A}^{\rPar{\Delta t}} (\rIn{\vect{x}_t})
 ```
 
-```python
-state = step_b(step_a(state, step), step)
+```jax
+def lie_trotter_step(
+    state: Float[Array, "cell"], *, step_a: Callable, step_b: Callable, step: float
+) -> Float[Array, "cell"]:
+    # x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t
+    next_state = step_b(step_a(state, step), step)
+    return next_state
+```
+
+```rust
+fn lie_trotter_step(
+    state: ArrayView1<f64>,
+    step_a: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+    step_b: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+    step: f64,
+) -> Array1<f64> {
+    // x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t
+    step_b(step_a(state, step).view(), step)
+}
 ```
 
 ## Sources

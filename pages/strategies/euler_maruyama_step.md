@@ -19,7 +19,7 @@ And which reading of the noise, Itô or Stratonovich, the model was written in.
 ## In maths
 
 ```text
-x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ξ_t, with ξ_t standard normal
+x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t, ξ_t standard normal, for T steps from the given state
 ```
 
 ## Contract
@@ -63,9 +63,51 @@ Plumax steps its Ornstein–Uhlenbeck offsets with the exact transition instead,
 ## Other notations
 
 ```tex
-\vect{x}_{t+1} = \vect{x}_t + \Delta t f(\vect{x}_t) + \sqrt{\Delta t} g(\vect{x}_t) \gvect{\xi}_t
+\rOut{\vect{x}_{t+1}} = \rOut{\vect{x}_t} + \rPar{\Delta t} \rExt{f}(\rOut{\vect{x}_t}) + \sqrt{\rPar{\Delta t}} \rExt{g}(\rOut{\vect{x}_t}) \odot \rEst{\gvect{\xi}_t}, \text{ from } \rOut{\vect{x}_0} = \rIn{\vect{x}}, \text{ for } t < \rPar{T} - 1
 ```
 
-```numpy
-next_state = state + step * drift(state) + np.sqrt(step) * diffusion(state) * rng.standard_normal(state.shape)
+```jax
+def euler_maruyama_step(
+    state: Float[Array, "element"],
+    *,
+    drift: Callable,
+    diffusion: Callable,
+    step: float,
+    steps: int,
+    key: PRNGKeyArray,
+) -> Float[Array, "time element"]:
+    def advance(current, subkey):
+        # ξ_t standard normal, and x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t
+        noise = jax.random.normal(subkey, current.shape, dtype=current.dtype)
+        shock = jnp.sqrt(step) * diffusion(current) * noise
+        following = current + step * drift(current) + shock
+        return following, current
+
+    # the path: x₀, x₁, …, x_{T−1}
+    _, path = jax.lax.scan(advance, state, jax.random.split(key, steps))
+    return path
+```
+
+```rust
+fn euler_maruyama_step(
+    state: ArrayView1<f64>,
+    drift: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    diffusion: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    step: f64,
+    steps: usize,
+    seed: u64,
+) -> Array2<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let mut path = Array2::<f64>::zeros((steps, state.len()));
+    let mut current = state.to_owned();
+    for t in 0..steps {
+        path.row_mut(t).assign(&current);
+        // ξ_t standard normal, and x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t
+        let noise: Array1<f64> =
+            Array1::from_shape_simple_fn(state.len(), || StandardNormal.sample(&mut rng));
+        let shock = step.sqrt() * diffusion(current.view()) * noise;
+        current = &current + &(step * &drift(current.view())) + shock;
+    }
+    path
+}
 ```

@@ -115,10 +115,18 @@
     field:
       dims: [cell]
       units: '{value}'
+      symbol: '\vect{f}'
+      element: 'f_i'
+      index: [i]
+      role: input
   outputs:
     derivative:
       dims: [cell]
       units: '{value} / {length}'
+      symbol: '\vect{g}'
+      element: 'g_i'
+      index: [i]
+      role: output
 
 # implicit_differentiation, unrolled_differentiation
 - id: gradient_of_hyperparameters
@@ -299,10 +307,14 @@
     state:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{x}_t'
+      role: input
   outputs:
     next_state:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{x}_{t+1}'
+      role: output
 
 # lie_trotter_step, operator_splitting_step
 - id: one_step_on_cells
@@ -312,10 +324,14 @@
     state:
       dims: [cell]
       units: '{value}'
+      symbol: '\vect{x}_t'
+      role: input
   outputs:
     next_state:
       dims: [cell]
       units: '{value}'
+      symbol: '\vect{x}_{t+1}'
+      role: output
 
 # linear_inverse_model, persistence_forecast
 - id: forecast_from_history

@@ -19,7 +19,7 @@ And that noise is amplified by one over the spacing.
 ## In maths
 
 ```text
-∂f/∂x ≈ (f_{i+1} − f_{i−1}) / 2h
+gᵢ = (f_{i+1} − f_{i−1}) / 2h inside;  g₁ = (−3f₁ + 4f₂ − f₃) / 2h and g_N = (3f_N − 4f_{N−1} + f_{N−2}) / 2h at the ends, second order everywhere
 ```
 
 ## Contract
@@ -69,11 +69,40 @@ On a staggered grid the difference lands on the faces, so it is second order wit
 ## Other notations
 
 ```tex
-\frac{\partial f}{\partial x} \approx \frac{f_{i+1} - f_{i-1}}{2h}
+\rOut{g_i} = \frac{\rIn{f_{i+1}} - \rIn{f_{i-1}}}{2 \rPar{h}}, \text{ for } 1 < i < N_{\Omega_x}
+\rOut{g_1} = \frac{-3 \rIn{f_1} + 4 \rIn{f_2} - \rIn{f_3}}{2 \rPar{h}}, \text{ and } \rOut{g_N} = \frac{3 \rIn{f_N} - 4 \rIn{f_{N-1}} + \rIn{f_{N-2}}}{2 \rPar{h}}, \text{ with } N = N_{\Omega_x}
 ```
 
 ```numpy
 derivative = np.gradient(field, spacing, edge_order=2)
+```
+
+```jax
+def finite_difference_derivative(
+    field: Float[Array, "cell"], *, spacing: float
+) -> Float[Array, "cell"]:
+    # gᵢ = (f_{i+1} − f_{i−1}) / 2h inside
+    inside = (field[2:] - field[:-2]) / (2 * spacing)
+    # one-sided, second order at the two ends
+    first = (-3 * field[0] + 4 * field[1] - field[2]) / (2 * spacing)
+    last = (3 * field[-1] - 4 * field[-2] + field[-3]) / (2 * spacing)
+    derivative = jnp.concatenate([first[None], inside, last[None]])
+    return derivative
+```
+
+```rust
+fn finite_difference_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+    let n = field.len();
+    Array1::from_shape_fn(n, |i| match i {
+        // one-sided, second order at the two ends
+        0 => (-3.0 * field[0] + 4.0 * field[1] - field[2]) / (2.0 * spacing),
+        _ if i == n - 1 => {
+            (3.0 * field[n - 1] - 4.0 * field[n - 2] + field[n - 3]) / (2.0 * spacing)
+        }
+        // gᵢ = (f_{i+1} − f_{i−1}) / 2h inside
+        _ => (field[i + 1] - field[i - 1]) / (2.0 * spacing),
+    })
+}
 ```
 
 ## Sources

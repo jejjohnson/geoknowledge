@@ -716,8 +716,10 @@
     The order: one-sided differences err in proportion to the spacing and add a diffusion
     of their own; centred ones err with its square and ripple at sharp edges. What is done
     at the boundary. And that noise is amplified by one over the spacing.
-  math: "∂f/∂x ≈ (f_{i+1} − f_{i−1}) / 2h"
+  math: "gᵢ = (f_{i+1} − f_{i−1}) / 2h inside;  g₁ = (−3f₁ + 4f₂ − f₃) / 2h and g_N = (3f_N − 4f_{N−1} + f_{N−2}) / 2h at the ends, second order everywhere"
   contract: derivative_of_a_field
+  where:
+    - {symbol: h, means: "the spacing of the cells", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
   satisfies:
     - {question: point_value, requirement: second_order_in_the_spacing}
     - {question: point_value, requirement: derivative}
@@ -741,8 +743,33 @@
   requires: []
   notations:
     tex:
-      - "\\frac{\\partial f}{\\partial x} \\approx \\frac{f_{i+1} - f_{i-1}}{2h}"
+      - '\rOut{g_i} = \frac{\rIn{f_{i+1}} - \rIn{f_{i-1}}}{2 \rPar{h}}, \text{ for } 1 < i < N_{\Omega_x}'
+      - '\rOut{g_1} = \frac{-3 \rIn{f_1} + 4 \rIn{f_2} - \rIn{f_3}}{2 \rPar{h}}, \text{ and } \rOut{g_N} = \frac{3 \rIn{f_N} - 4 \rIn{f_{N-1}} + \rIn{f_{N-2}}}{2 \rPar{h}}, \text{ with } N = N_{\Omega_x}'
     numpy: "derivative = np.gradient(field, spacing, edge_order=2)"
+    jax: |-
+      def finite_difference_derivative(
+          field: Float[Array, "cell"], *, spacing: float
+      ) -> Float[Array, "cell"]:
+          # gᵢ = (f_{i+1} − f_{i−1}) / 2h inside
+          inside = (field[2:] - field[:-2]) / (2 * spacing)
+          # one-sided, second order at the two ends
+          first = (-3 * field[0] + 4 * field[1] - field[2]) / (2 * spacing)
+          last = (3 * field[-1] - 4 * field[-2] + field[-3]) / (2 * spacing)
+          derivative = jnp.concatenate([first[None], inside, last[None]])
+          return derivative
+    rust: |-
+      fn finite_difference_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+          let n = field.len();
+          Array1::from_shape_fn(n, |i| match i {
+              // one-sided, second order at the two ends
+              0 => (-3.0 * field[0] + 4.0 * field[1] - field[2]) / (2.0 * spacing),
+              _ if i == n - 1 => {
+                  (3.0 * field[n - 1] - 4.0 * field[n - 2] + field[n - 3]) / (2.0 * spacing)
+              }
+              // gᵢ = (f_{i+1} − f_{i−1}) / 2h inside
+              _ => (field[i + 1] - field[i - 1]) / (2.0 * spacing),
+          })
+      }
   sources:
     - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326: centred differences of altimetric sea level for surface currents"
 
@@ -797,8 +824,12 @@
     That the field is periodic and smooth; a jump, or a domain that does not wrap, rings
     across the whole grid. For such fields the error falls faster than any power of the
     spacing, which no stencil does.
-  math: "∂f/∂x = F⁻¹[ i k F[f] ]"
+  math: "g = 𝔉⁻¹[i k_m 𝔉[f]], k_m = 2π m / (N h), the field taken as periodic; the Nyquist mode, which has no sign, set to zero"
   contract: derivative_of_a_field
+  where:
+    - {symbol: h, means: "the spacing of the cells", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: k_m, means: "the wavenumber of mode m, two pi m over the length of the domain", role: constant, shape: '\mathbb{R}', units: "1 / {length}"}
+    - {symbol: '\mathfrak{F}', means: "the discrete Fourier transform over the cells"}
   satisfies:
     - {question: point_value, requirement: exact_for_resolved_waves}
     - question: point_value
@@ -818,9 +849,48 @@
   requires: []
   notations:
     tex:
-      - "\\frac{\\partial f}{\\partial x} = \\mathfrak{F}^{-1} [ i k \\mathfrak{F}[f] ]"
-    numpy: "derivative = np.fft.irfft(1j * wavenumber * np.fft.rfft(field), n=field.size)"
-
+      - '\rCon{k_m} = \frac{2 \pi m}{N_{\Omega_x} \rPar{h}}, \text{ for } m = 0, \ldots, \lfloor N_{\Omega_x} / 2 \rfloor, \text{ and } 0 \text{ at the Nyquist mode}'
+      - '\rOut{\vect{g}} = \mathfrak{F}^{-1} \left[ i \rCon{k_m} \mathfrak{F}[\rIn{\vect{f}}]_m \right]'
+    numpy: derivative = np.fft.irfft(1j * wavenumber * np.fft.rfft(field), n=field.size)
+    jax: |-
+      def spectral_derivative(
+          field: Float[Array, "cell"], *, spacing: float
+      ) -> Float[Array, "cell"]:
+          count = field.size
+          # k_m = 2π m / (N h), the field taken as periodic
+          wavenumber = 2 * jnp.pi * jnp.fft.rfftfreq(count, d=spacing)
+          # the Nyquist mode of an even count has no sign: its derivative is set to zero
+          if count % 2 == 0:
+              wavenumber = wavenumber.at[-1].set(0.0)
+          # g = 𝔉⁻¹[i k 𝔉[f]]
+          derivative = jnp.fft.irfft(1j * wavenumber * jnp.fft.rfft(field), n=count)
+          return derivative
+    rust: |-
+      fn spectral_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+          let count = field.len();
+          let mut planner = FftPlanner::new();
+          let mut buffer: Vec<Complex<f64>> = field.iter().map(|&f| Complex::new(f, 0.0)).collect();
+          planner.plan_fft_forward(count).process(&mut buffer);
+          for (m, value) in buffer.iter_mut().enumerate() {
+              // k_m = 2π m / (N h) on the full spectrum, the negative modes above N/2
+              let mode = if m <= count / 2 {
+                  m as f64
+              } else {
+                  m as f64 - count as f64
+              };
+              let nyquist = count % 2 == 0 && m == count / 2;
+              let wavenumber = if nyquist {
+                  0.0
+              } else {
+                  2.0 * std::f64::consts::PI * mode / (count as f64 * spacing)
+              };
+              // i k_m 𝔉[f]_m
+              *value = Complex::new(0.0, wavenumber) * *value;
+          }
+          // g = 𝔉⁻¹[…], rustfft leaving the 1/N to the caller
+          planner.plan_fft_inverse(count).process(&mut buffer);
+          Array1::from_shape_fn(count, |i| buffer[i].re / count as f64)
+      }
 - id: particle_advection
   layer: general
   part: strategy
@@ -988,6 +1058,10 @@
     so halving the step only halves it.
   math: "x_{t+1} = x_t + Δt f(x_t)"
   contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: f, means: "the tendency: the time derivative of the state", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value} / s"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   satisfies:
     - {question: point_value, requirement: first_order_in_the_step}
     - question: point_value
@@ -1012,8 +1086,24 @@
   requires: []
   notations:
     tex:
-      - "\\vect{x}_{t+1} = \\vect{x}_t + \\Delta t f(\\vect{x}_t)"
+      - '\rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t} + \rPar{\Delta t} \rExt{f}(\rIn{\vect{x}_t})'
     numpy: "next_state = state + step * tendency(state)"
+    jax: |-
+      def explicit_euler_step(
+          state: Float[Array, "element"], *, tendency: Callable, step: float
+      ) -> Float[Array, "element"]:
+          # x_{t+1} = x_t + Δt f(x_t)
+          next_state = state + step * tendency(state)
+          return next_state
+    rust: |-
+      fn explicit_euler_step(
+          state: ArrayView1<f64>,
+          tendency: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          step: f64,
+      ) -> Array1<f64> {
+          // x_{t+1} = x_t + Δt f(x_t)
+          &state + &(step * &tendency(state))
+      }
 
 - id: runge_kutta_step
   layer: general
@@ -1033,6 +1123,11 @@
     energy or mass drift unless the scheme in space keeps them.
   math: "x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)"
   contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: f, means: "the tendency: the time derivative of the state", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value} / s"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: '\vect{k}_j', index: [j], means: "stage j: the tendency at a trial state", role: estimated, shape: '\mathbb{R}^{N}', units: "{value} / s"}
   satisfies:
     - {question: point_value, requirement: fourth_order_in_the_step}
     - question: point_value
@@ -1056,8 +1151,36 @@
   requires: []
   notations:
     tex:
-      - "\\vect{x}_{t+1} = \\vect{x}_t + \\frac{\\Delta t}{6} (\\vect{k}_1 + 2 \\vect{k}_2 + 2 \\vect{k}_3 + \\vect{k}_4)"
+      - '\rEst{\vect{k}_1} = \rExt{f}(\rIn{\vect{x}_t}), \text{ and } \rEst{\vect{k}_2} = \rExt{f}(\rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{2} \rEst{\vect{k}_1})'
+      - '\rEst{\vect{k}_3} = \rExt{f}(\rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{2} \rEst{\vect{k}_2}), \text{ and } \rEst{\vect{k}_4} = \rExt{f}(\rIn{\vect{x}_t} + \rPar{\Delta t} \rEst{\vect{k}_3})'
+      - '\rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{6} (\rEst{\vect{k}_1} + 2 \rEst{\vect{k}_2} + 2 \rEst{\vect{k}_3} + \rEst{\vect{k}_4})'
     numpy: "next_state = state + step / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4)"
+    jax: |-
+      def runge_kutta_step(
+          state: Float[Array, "element"], *, tendency: Callable, step: float
+      ) -> Float[Array, "element"]:
+          # k₁ = f(x_t), k₂ = f(x_t + Δt k₁ / 2), k₃ = f(x_t + Δt k₂ / 2), k₄ = f(x_t + Δt k₃)
+          first = tendency(state)
+          second = tendency(state + 0.5 * step * first)
+          third = tendency(state + 0.5 * step * second)
+          fourth = tendency(state + step * third)
+          # x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
+          next_state = state + step / 6 * (first + 2 * second + 2 * third + fourth)
+          return next_state
+    rust: |-
+      fn runge_kutta_step(
+          state: ArrayView1<f64>,
+          tendency: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          step: f64,
+      ) -> Array1<f64> {
+          // k₁ = f(x_t), k₂ = f(x_t + Δt k₁ / 2), k₃ = f(x_t + Δt k₂ / 2), k₄ = f(x_t + Δt k₃)
+          let first = tendency(state);
+          let second = tendency((&state + &(0.5 * step * &first)).view());
+          let third = tendency((&state + &(0.5 * step * &second)).view());
+          let fourth = tendency((&state + &(step * &third)).view());
+          // x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
+          &state + &(step / 6.0 * (first + 2.0 * second + 2.0 * third + fourth))
+      }
 
 - id: operator_splitting_step
   layer: general
@@ -1076,8 +1199,12 @@
     That the processes are not really sequential: the error of taking them in turn is set
     by how much they fail to commute, and it stays even when each sub-step is exact. The
     order matters, and a symmetric order is one order of accuracy better.
-  math: "x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t"
+  math: "x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t (Strang), which for linear parts is e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t"
   contract: one_step_on_cells
+  where:
+    - {symbol: '\Phi_A', means: "the flow of the first part (advection, say) over a time it is given", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\Phi_B', means: "the flow of the second part (reaction, say) over a time it is given", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   satisfies:
     - {question: point_value, requirement: second_order_in_the_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -1100,9 +1227,28 @@
   requires: []
   notations:
     tex:
-      - "\\vect{x}_{t+1} = e^{\\Delta t \\mat{A} / 2} e^{\\Delta t \\mat{B}} e^{\\Delta t \\mat{A} / 2} \\vect{x}_t"
-    python: "state = step_a(step_b(step_a(state, step / 2), step), step / 2)"
-
+      - '\rOut{\vect{x}_{t+1}} = \rExt{\Phi_A}^{\rPar{\Delta t} / 2} \circ \rExt{\Phi_B}^{\rPar{\Delta t}} \circ \rExt{\Phi_A}^{\rPar{\Delta t} / 2} (\rIn{\vect{x}_t})'
+    jax: |-
+      def operator_splitting_step(
+          state: Float[Array, "cell"], *, step_a: Callable, step_b: Callable, step: float
+      ) -> Float[Array, "cell"]:
+          # x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t
+          half = step_a(state, step / 2)
+          full = step_b(half, step)
+          next_state = step_a(full, step / 2)
+          return next_state
+    rust: |-
+      fn operator_splitting_step(
+          state: ArrayView1<f64>,
+          step_a: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+          step_b: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+          step: f64,
+      ) -> Array1<f64> {
+          // x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t
+          let half = step_a(state, step / 2.0);
+          let full = step_b(half.view(), step);
+          step_a(full.view(), step / 2.0)
+      }
 - id: semi_lagrangian_advection
   layer: general
   part: strategy
@@ -1167,12 +1313,19 @@
     The square root: a kick proportional to the step is a different, noiseless model. That
     single paths converge only with the square root of the step. And which reading of the
     noise, Itô or Stratonovich, the model was written in.
-  math: "x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ξ_t, with ξ_t standard normal"
+  math: "x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t, ξ_t standard normal, for T steps from the given state"
   contract:
     inputs:
-      state: {dims: ["{element}"], units: "{value}"}
+      state: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', role: input}
     outputs:
-      path: {dims: [time, "{element}"], units: "{value}"}
+      path: {dims: [time, "{element}"], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_t', index: [t], role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: f, means: "the drift", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value} / s"}
+    - {symbol: g, means: "the diffusion, one scale per element", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value} / s^(1/2)"}
+    - {symbol: '\gvect{\xi}_t', index: [t], means: "a standard normal draw for every element at step t", role: estimated, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: T, means: "the number of states in the path, the first one given", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: distribution, requirement: one_draw_of_the_path}
   costs:
@@ -1184,9 +1337,49 @@
   requires: []
   notations:
     tex:
-      - "\\vect{x}_{t+1} = \\vect{x}_t + \\Delta t f(\\vect{x}_t) + \\sqrt{\\Delta t} g(\\vect{x}_t) \\gvect{\\xi}_t"
-    numpy: "next_state = state + step * drift(state) + np.sqrt(step) * diffusion(state) * rng.standard_normal(state.shape)"
+      - '\rOut{\vect{x}_{t+1}} = \rOut{\vect{x}_t} + \rPar{\Delta t} \rExt{f}(\rOut{\vect{x}_t}) + \sqrt{\rPar{\Delta t}} \rExt{g}(\rOut{\vect{x}_t}) \odot \rEst{\gvect{\xi}_t}, \text{ from } \rOut{\vect{x}_0} = \rIn{\vect{x}}, \text{ for } t < \rPar{T} - 1'
+    jax: |-
+      def euler_maruyama_step(
+          state: Float[Array, "element"],
+          *,
+          drift: Callable,
+          diffusion: Callable,
+          step: float,
+          steps: int,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "time element"]:
+          def advance(current, subkey):
+              # ξ_t standard normal, and x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t
+              noise = jax.random.normal(subkey, current.shape, dtype=current.dtype)
+              shock = jnp.sqrt(step) * diffusion(current) * noise
+              following = current + step * drift(current) + shock
+              return following, current
 
+          # the path: x₀, x₁, …, x_{T−1}
+          _, path = jax.lax.scan(advance, state, jax.random.split(key, steps))
+          return path
+    rust: |-
+      fn euler_maruyama_step(
+          state: ArrayView1<f64>,
+          drift: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          diffusion: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          step: f64,
+          steps: usize,
+          seed: u64,
+      ) -> Array2<f64> {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let mut path = Array2::<f64>::zeros((steps, state.len()));
+          let mut current = state.to_owned();
+          for t in 0..steps {
+              path.row_mut(t).assign(&current);
+              // ξ_t standard normal, and x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t
+              let noise: Array1<f64> =
+                  Array1::from_shape_simple_fn(state.len(), || StandardNormal.sample(&mut rng));
+              let shock = step.sqrt() * diffusion(current.view()) * noise;
+              current = &current + &(step * &drift(current.view())) + shock;
+          }
+          path
+      }
 - id: implicit_euler_step
   layer: general
   part: strategy
@@ -1203,8 +1396,12 @@
     That it is stable at any step, and that stable is not accurate: a step far past the
     explicit limit damps fast motions that were really there. The solve, linear or not, is
     the cost and usually the method.
-  math: "x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_t"
+  math: "(I − Δt L) x_{t+1} = x_t for a linear tendency f = L, solved by BiCGStab from products with L alone"
   contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\mat{L}', means: "the tendency, linear, given as its product with a vector", role: external, shape: '\mathbb{R}^{N \times N}', units: "1 / s"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   satisfies:
     - {question: point_value, requirement: stable_at_any_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -1224,9 +1421,70 @@
   requires: []
   notations:
     tex:
-      - "(\\mat{I} - \\Delta t \\mat{L}) \\vect{x}_{t+1} = \\vect{x}_t"
-    lineax: "next_state = lx.linear_solve(identity - step * operator, state).value"
+      - '(\mat{I} - \rPar{\Delta t} \rExt{\mat{L}}) \rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t}'
+    jax: |-
+      def implicit_euler_step(
+          state: Float[Array, "element"],
+          *,
+          operator: Callable,
+          step: float,
+          rtol: float = 1e-10,
+          max_steps: int = 1000,
+      ) -> Float[Array, "element"]:
+          # (I − Δt L) v, from products with L alone
+          def system(vector):
+              return vector - step * operator(vector)
 
+          structure = jax.ShapeDtypeStruct(state.shape, state.dtype)
+          matrix = lx.FunctionLinearOperator(system, structure)
+          # (I − Δt L) x_{t+1} = x_t, by BiCGStab, which needs no symmetry; it raises if it fails
+          solver = lx.BiCGStab(rtol=rtol, atol=rtol, max_steps=max_steps)
+          next_state = lx.linear_solve(matrix, state, solver).value
+          return next_state
+    rust: |-
+      fn implicit_euler_step(
+          state: ArrayView1<f64>,
+          operator: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          step: f64,
+          rtol: f64,
+          max_steps: usize,
+      ) -> Array1<f64> {
+          // (I − Δt L) v, from products with L alone
+          let system = |v: ArrayView1<f64>| &v - &(step * &operator(v));
+          // (I − Δt L) x_{t+1} = x_t by BiCGStab, from x_t as the first guess
+          let mut solution = state.to_owned();
+          let mut residual = &state - &system(solution.view());
+          let shadow = residual.clone();
+          let (mut rho, mut alpha, mut omega) = (1.0, 1.0, 1.0);
+          let mut direction = Array1::<f64>::zeros(state.len());
+          let mut pushed = Array1::<f64>::zeros(state.len());
+          let target = rtol * state.dot(&state).sqrt();
+          for _ in 0..max_steps {
+              if residual.dot(&residual).sqrt() <= target {
+                  return solution;
+              }
+              let next_rho = shadow.dot(&residual);
+              let beta = (next_rho / rho) * (alpha / omega);
+              rho = next_rho;
+              direction = &residual + &(beta * &(&direction - &(omega * &pushed)));
+              pushed = system(direction.view());
+              alpha = rho / shadow.dot(&pushed);
+              let half = &residual - &(alpha * &pushed);
+              // converged at the half step: the second half would divide zero by zero
+              if half.dot(&half).sqrt() <= target {
+                  return solution + alpha * &direction;
+              }
+              let turned = system(half.view());
+              omega = turned.dot(&half) / turned.dot(&turned);
+              solution = solution + alpha * &direction + omega * &half;
+              residual = &half - &(omega * &turned);
+          }
+          assert!(
+              residual.dot(&residual).sqrt() <= target,
+              "BiCGStab did not converge"
+          );
+          solution
+      }
 - id: grid_convergence_test
   layer: general
   part: strategy

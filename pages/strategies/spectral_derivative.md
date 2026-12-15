@@ -18,7 +18,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 ## In maths
 
 ```text
-∂f/∂x = F⁻¹[ i k F[f] ]
+g = 𝔉⁻¹[i k_m 𝔉[f]], k_m = 2π m / (N h), the field taken as periodic; the Nyquist mode, which has no sign, set to zero
 ```
 
 ## Contract
@@ -62,9 +62,53 @@ The contract `derivative_of_a_field`, shared with [`finite_difference_derivative
 ## Other notations
 
 ```tex
-\frac{\partial f}{\partial x} = \mathfrak{F}^{-1} [ i k \mathfrak{F}[f] ]
+\rCon{k_m} = \frac{2 \pi m}{N_{\Omega_x} \rPar{h}}, \text{ for } m = 0, \ldots, \lfloor N_{\Omega_x} / 2 \rfloor, \text{ and } 0 \text{ at the Nyquist mode}
+\rOut{\vect{g}} = \mathfrak{F}^{-1} \left[ i \rCon{k_m} \mathfrak{F}[\rIn{\vect{f}}]_m \right]
 ```
 
 ```numpy
 derivative = np.fft.irfft(1j * wavenumber * np.fft.rfft(field), n=field.size)
+```
+
+```jax
+def spectral_derivative(
+    field: Float[Array, "cell"], *, spacing: float
+) -> Float[Array, "cell"]:
+    count = field.size
+    # k_m = 2π m / (N h), the field taken as periodic
+    wavenumber = 2 * jnp.pi * jnp.fft.rfftfreq(count, d=spacing)
+    # the Nyquist mode of an even count has no sign: its derivative is set to zero
+    if count % 2 == 0:
+        wavenumber = wavenumber.at[-1].set(0.0)
+    # g = 𝔉⁻¹[i k 𝔉[f]]
+    derivative = jnp.fft.irfft(1j * wavenumber * jnp.fft.rfft(field), n=count)
+    return derivative
+```
+
+```rust
+fn spectral_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+    let count = field.len();
+    let mut planner = FftPlanner::new();
+    let mut buffer: Vec<Complex<f64>> = field.iter().map(|&f| Complex::new(f, 0.0)).collect();
+    planner.plan_fft_forward(count).process(&mut buffer);
+    for (m, value) in buffer.iter_mut().enumerate() {
+        // k_m = 2π m / (N h) on the full spectrum, the negative modes above N/2
+        let mode = if m <= count / 2 {
+            m as f64
+        } else {
+            m as f64 - count as f64
+        };
+        let nyquist = count % 2 == 0 && m == count / 2;
+        let wavenumber = if nyquist {
+            0.0
+        } else {
+            2.0 * std::f64::consts::PI * mode / (count as f64 * spacing)
+        };
+        // i k_m 𝔉[f]_m
+        *value = Complex::new(0.0, wavenumber) * *value;
+    }
+    // g = 𝔉⁻¹[…], rustfft leaving the 1/N to the caller
+    planner.plan_fft_inverse(count).process(&mut buffer);
+    Array1::from_shape_fn(count, |i| buffer[i].re / count as f64)
+}
 ```

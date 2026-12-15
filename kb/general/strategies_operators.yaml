@@ -412,8 +412,12 @@
     of the step itself, however exact each sub-step. That the symmetric order costs one
     more half-step per step and removes that order of error. And which process goes first,
     which shifts the answer.
-  math: "x_{t+1} = e^(Δt B) e^(Δt A) x_t"
+  math: "x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t, which for linear parts is e^(Δt B) e^(Δt A) x_t"
   contract: one_step_on_cells
+  where:
+    - {symbol: '\Phi_A', means: "the flow of the first part (advection, say) over a time it is given", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\Phi_B', means: "the flow of the second part (reaction, say) over a time it is given", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   satisfies:
     - {question: point_value, requirement: first_order_in_the_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -436,8 +440,24 @@
   requires: []
   notations:
     tex:
-      - '\vect{x}_{t+1} = e^{\Delta t \mat{B}} e^{\Delta t \mat{A}} \vect{x}_t'
-    python: "state = step_b(step_a(state, step), step)"
+      - '\rOut{\vect{x}_{t+1}} = \rExt{\Phi_B}^{\rPar{\Delta t}} \circ \rExt{\Phi_A}^{\rPar{\Delta t}} (\rIn{\vect{x}_t})'
+    jax: |-
+      def lie_trotter_step(
+          state: Float[Array, "cell"], *, step_a: Callable, step_b: Callable, step: float
+      ) -> Float[Array, "cell"]:
+          # x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t
+          next_state = step_b(step_a(state, step), step)
+          return next_state
+    rust: |-
+      fn lie_trotter_step(
+          state: ArrayView1<f64>,
+          step_a: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+          step_b: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+          step: f64,
+      ) -> Array1<f64> {
+          // x_{t+1} = Φ_B(Δt) ∘ Φ_A(Δt) x_t
+          step_b(step_a(state, step).view(), step)
+      }
   sources:
     - "Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551"
 
@@ -710,8 +730,20 @@
     open boundary needs padding. That only the modes it keeps are learned, so detail finer
     than them is left to the pointwise layers. And an error that is a property of the
     training, known only from held-out runs.
-  math: "v_{l+1}(s) = σ(W v_l(s) + 𝓕⁻¹(R_l · 𝓕v_l)(s)),  x_{t+Δ} ≈ Q v_L"
+  math: "v₀ = P x_t;  v_{l+1} = σ(W_l v_l + 𝔉⁻¹(R_l · 𝔉v_l)), R_l acting on the lowest M modes only;  x_{t+1} = Q v_L"
   contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\vect{v}_l', index: [l], means: "the hidden channels after layer l, at every element", role: estimated, shape: '\mathbb{R}^{N \times C}', units: "1"}
+    - {symbol: '\mat{P}', means: "the lifting: one value per element to C channels", role: parameter, shape: '\mathbb{R}^{C}', units: "1"}
+    - {symbol: '\mat{W}_l', index: [l], means: "the pointwise mixing of channels in layer l", role: parameter, shape: '\mathbb{R}^{C \times C}', units: "1"}
+    - {symbol: '\mat{R}_l', index: [l], means: "the spectral weights of layer l: a complex C by C matrix for each of the lowest M modes", role: parameter, shape: '\mathbb{C}^{M \times C \times C}', units: "1"}
+    - {symbol: '\mat{Q}', means: "the projection: C channels back to one value per element", role: parameter, shape: '\mathbb{R}^{C}', units: "1"}
+    - {symbol: '\sigma', means: "the activation, GELU"}
+    - {symbol: '\mathfrak{F}', means: "the discrete Fourier transform over the elements"}
+    - {symbol: L, means: "the number of layers"}
+  absent:
+    rust: "a trained network: Rust would only call it through an exported runtime, which is not this method's code"
   settings: {modes: 16, width: 32, layers: 4}
   satisfies:
     - question: point_value
@@ -726,8 +758,32 @@
   requires: [sampling_adequacy, train_inference_shift, regression_to_the_mean]
   notations:
     tex:
-      - 'v_{l+1}(\vect{s}) = \sigma ( \mat{W} v_l(\vect{s}) + \mathcal{F}^{-1} ( \mat{R}_l \cdot \mathcal{F} v_l ) (\vect{s}) )'
-    geonnax: "next_state = fno(state)"
+      - '\rEst{\vect{v}_0} = \rPar{\mat{P}} \rIn{\vect{x}_t}'
+      - '\rEst{\vect{v}_{l+1}} = \sigma ( \rPar{\mat{W}_l} \rEst{\vect{v}_l} + \mathfrak{F}^{-1} ( \rPar{\mat{R}_l} \cdot \mathfrak{F} \rEst{\vect{v}_l} ) )'
+      - '\rOut{\vect{x}_{t+1}} = \rPar{\mat{Q}} \rEst{\vect{v}_L}'
+    geonnax: next_state = fno(state)
+    jax: |-
+      def fourier_neural_operator(
+          state: Float[Array, "element"], *, params: dict
+      ) -> Float[Array, "element"]:
+          count = state.size
+          # v₀ = P x_t: one value per element lifted to C channels
+          hidden = einx.multiply("element, channel -> element channel", state, params["lift"])
+          for mixing, spectral in zip(params["mixing"], params["spectral"]):
+              modes = spectral.shape[0]
+              # 𝔉 v_l, and R_l · 𝔉 v_l on the lowest M modes, the rest dropped
+              transformed = jnp.fft.rfft(hidden, axis=0)
+              kept = einx.dot("mode a, mode a b -> mode b", transformed[:modes], spectral)
+              filtered = jnp.zeros_like(transformed).at[:modes].set(kept)
+              global_part = jnp.fft.irfft(filtered, n=count, axis=0)
+              # v_{l+1} = σ(W_l v_l + 𝔉⁻¹(R_l · 𝔉 v_l))
+              local_part = einx.dot("element a, a b -> element b", hidden, mixing)
+              hidden = jax.nn.gelu(local_part + global_part)
+          # x_{t+1} = Q v_L
+          next_state = einx.dot(
+              "element channel, channel -> element", hidden, params["project"]
+          )
+          return next_state
   sources:
     - "Li et al. (2021), Fourier neural operator for parametric partial differential equations, ICLR"
 

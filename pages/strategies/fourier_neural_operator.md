@@ -22,7 +22,7 @@ And an error that is a property of the training, known only from held-out runs.
 ## In maths
 
 ```text
-v_{l+1}(s) = σ(W v_l(s) + 𝓕⁻¹(R_l · 𝓕v_l)(s)),  x_{t+Δ} ≈ Q v_L
+v₀ = P x_t;  v_{l+1} = σ(W_l v_l + 𝔉⁻¹(R_l · 𝔉v_l)), R_l acting on the lowest M modes only;  x_{t+1} = Q v_L
 ```
 
 ## Contract
@@ -73,11 +73,37 @@ The network alone, with optional factorised spectral weights and padding for a d
 ## Other notations
 
 ```tex
-v_{l+1}(\vect{s}) = \sigma ( \mat{W} v_l(\vect{s}) + \mathcal{F}^{-1} ( \mat{R}_l \cdot \mathcal{F} v_l ) (\vect{s}) )
+\rEst{\vect{v}_0} = \rPar{\mat{P}} \rIn{\vect{x}_t}
+\rEst{\vect{v}_{l+1}} = \sigma ( \rPar{\mat{W}_l} \rEst{\vect{v}_l} + \mathfrak{F}^{-1} ( \rPar{\mat{R}_l} \cdot \mathfrak{F} \rEst{\vect{v}_l} ) )
+\rOut{\vect{x}_{t+1}} = \rPar{\mat{Q}} \rEst{\vect{v}_L}
 ```
 
 ```geonnax
 next_state = fno(state)
+```
+
+```jax
+def fourier_neural_operator(
+    state: Float[Array, "element"], *, params: dict
+) -> Float[Array, "element"]:
+    count = state.size
+    # v₀ = P x_t: one value per element lifted to C channels
+    hidden = einx.multiply("element, channel -> element channel", state, params["lift"])
+    for mixing, spectral in zip(params["mixing"], params["spectral"]):
+        modes = spectral.shape[0]
+        # 𝔉 v_l, and R_l · 𝔉 v_l on the lowest M modes, the rest dropped
+        transformed = jnp.fft.rfft(hidden, axis=0)
+        kept = einx.dot("mode a, mode a b -> mode b", transformed[:modes], spectral)
+        filtered = jnp.zeros_like(transformed).at[:modes].set(kept)
+        global_part = jnp.fft.irfft(filtered, n=count, axis=0)
+        # v_{l+1} = σ(W_l v_l + 𝔉⁻¹(R_l · 𝔉 v_l))
+        local_part = einx.dot("element a, a b -> element b", hidden, mixing)
+        hidden = jax.nn.gelu(local_part + global_part)
+    # x_{t+1} = Q v_L
+    next_state = einx.dot(
+        "element channel, channel -> element", hidden, params["project"]
+    )
+    return next_state
 ```
 
 ## Principles it rests on
