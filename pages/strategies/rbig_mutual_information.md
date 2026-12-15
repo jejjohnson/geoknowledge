@@ -19,7 +19,7 @@ That three Gaussianizations are fitted, one for the whole and one for each block
 ## In maths
 
 ```text
-I(X; Y) = T(X, Y) − T(X) − T(Y)
+I(X; Y) = T(X, Y) − T(X) − T(Y), each total correlation by K steps of rotation-based iterative Gaussianization: each column to standard normal by its ranks, Φ⁻¹((r + ½) / n), then rotated onto the principal axes; a rotation leaves the joint entropy as it was, so the total correlation it removes is the marginal entropy it takes away, Σ_d (H(g_d) − H(z_d)), g the Gaussianized columns and z the rotated ones, each H from a histogram of ⌈√n⌉ equal bins; T the sum over the steps, with no stopping rule: once the data are Gaussian a further step still removes the histograms' noise, so the estimate drifts up with K, and with the axes then near-degenerate two implementations rotate differently and agree only within that noise
 ```
 
 ## Contract
@@ -81,11 +81,95 @@ mutual_information takes three trained flows and estimates H(X) + H(Y) − H(X, 
 ## Other notations
 
 ```tex
-I(X; Y) = T(X, Y) - T(X) - T(Y)
+\rEst{\mat{G}^{(k)}} = \Phi^{-1}\left( \frac{\op{rank}(\rEst{\mat{Z}^{(k-1)}}) + 1/2}{N} \right) \text{ column by column, and } \rEst{\mat{Z}^{(k)}} = \rEst{\mat{G}^{(k)}} \mat{V}^{(k)} \text{ onto its principal axes, from } \rIn{\mat{X}}, \rIn{\mat{Y}} \text{ or both}
+\rEst{T(\cdot)} = \sum_{k=1}^{\rPar{K}} \sum_d \left( \rEst{H(z)}|_{\rEst{\mat{G}^{(k)}}_{:, d}} - \rEst{H(z)}|_{\rEst{\mat{Z}^{(k)}}_{:, d}} \right), \text{ and } \rOut{I(X; Y)} = \rEst{T(\cdot)}|_{[X, Y]} - \rEst{T(\cdot)}|_{X} - \rEst{T(\cdot)}|_{Y}
 ```
 
 ```numpy
 information = total_correlation(np.hstack([first, second])) - total_correlation(first) - total_correlation(second)
+```
+
+```jax
+def rbig_mutual_information(
+    first: Float[Array, "sample first_feature"], second: Float[Array, "sample second_feature"], *, steps: int = 100
+) -> Float[Array, ""]:
+    size = first.shape[0]
+    bins = int(jnp.ceil(jnp.sqrt(size)))
+
+    def entropy(column):
+        # H(z), from a histogram of ⌈√n⌉ equal bins
+        low, high = jnp.min(column), jnp.max(column)
+        width = (high - low) / bins
+        index = jnp.clip(jnp.floor((column - low) / width).astype(int), 0, bins - 1)
+        p = jnp.bincount(index, length=bins) / size
+        return -jnp.sum(jnp.where(p > 0, p * jnp.log(jnp.where(p > 0, p, 1.0) / width), 0.0))
+
+    def total_correlation(data):
+        def step(z, _):
+            # each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
+            ranks = jnp.argsort(jnp.argsort(z, axis=0), axis=0)
+            gaussian = jax.scipy.special.ndtri((ranks + 0.5) / size)
+            # onto the principal axes; the marginal entropy it takes away is the total correlation removed
+            _, axes = jnp.linalg.eigh(einx.dot("n i, n j -> i j", gaussian, gaussian) / size)
+            rotated = gaussian @ axes
+            before = jnp.sum(jax.vmap(entropy, in_axes=1)(gaussian))
+            after = jnp.sum(jax.vmap(entropy, in_axes=1)(rotated))
+            return rotated, before - after
+
+        _, removed = jax.lax.scan(step, data, None, length=steps)
+        return jnp.sum(removed)
+
+    # I(X; Y) = T(X, Y) − T(X) − T(Y)
+    joint = jnp.concatenate([first, second], axis=1)
+    information = total_correlation(joint) - total_correlation(first) - total_correlation(second)
+    return information
+```
+
+```rust
+fn rbig_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>, steps: usize) -> f64 {
+    let size = first.nrows();
+    let bins = (size as f64).sqrt().ceil() as usize;
+    let normal = Normal::new(0.0, 1.0).unwrap();
+    // H(z), from a histogram of ⌈√n⌉ equal bins
+    let entropy = |column: ArrayView1<f64>| {
+        let low = column.fold(f64::INFINITY, |a, &b| a.min(b));
+        let high = column.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+        let width = (high - low) / bins as f64;
+        let mut counts = vec![0usize; bins];
+        for &v in column {
+            counts[(((v - low) / width).floor().max(0.0) as usize).min(bins - 1)] += 1;
+        }
+        counts.iter().filter(|&&c| c > 0).map(|&c| {
+            let p = c as f64 / size as f64;
+            -p * (p / width).ln()
+        }).sum::<f64>()
+    };
+    let total_correlation = |data: Array2<f64>| {
+        let mut z = data;
+        let mut removed = 0.0;
+        for _ in 0..steps {
+            // each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
+            let mut gaussian = Array2::zeros(z.dim());
+            for d in 0..z.ncols() {
+                let mut order: Vec<usize> = (0..size).collect();
+                order.sort_by(|&a, &b| z[[a, d]].partial_cmp(&z[[b, d]]).unwrap());
+                for (rank, &i) in order.iter().enumerate() {
+                    gaussian[[i, d]] = normal.inverse_cdf((rank as f64 + 0.5) / size as f64);
+                }
+            }
+            // onto the principal axes; the marginal entropy it takes away is the total correlation removed
+            let (_, axes) = (gaussian.t().dot(&gaussian) / size as f64).eigh(UPLO::Lower).unwrap();
+            z = gaussian.dot(&axes);
+            let before: f64 = gaussian.columns().into_iter().map(|c| entropy(c)).sum();
+            let after: f64 = z.columns().into_iter().map(|c| entropy(c)).sum();
+            removed += before - after;
+        }
+        removed
+    };
+    // I(X; Y) = T(X, Y) − T(X) − T(Y)
+    let joint = ndarray::concatenate![Axis(1), first, second];
+    total_correlation(joint) - total_correlation(first.to_owned()) - total_correlation(second.to_owned())
+}
 ```
 
 ## Principles it rests on

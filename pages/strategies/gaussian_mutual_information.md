@@ -17,7 +17,7 @@ That every dependence is taken as linear, so a dependence that bends or saturate
 ## In maths
 
 ```text
-I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|)
+I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|), the covariances the samples' (with n − 1, which cancels), the log-determinants from Cholesky factors
 ```
 
 ## Contract
@@ -76,11 +76,40 @@ Takes the joint covariance and the size of the first block, not the samples.
 ## Other notations
 
 ```tex
-I(X; Y) = \frac{1}{2} \ln \frac{\vert \gmat{\Sigma}_x \vert \vert \gmat{\Sigma}_y \vert}{\vert \gmat{\Sigma} \vert}
+\rEst{\gmat{\Sigma}_x}, \rEst{\gmat{\Sigma}_y}, \rEst{\gmat{\Sigma}_{xy}} \text{ the sample covariances of } \rIn{\mat{X}}, \rIn{\mat{Y}} \text{ and } [\rIn{\mat{X}}, \rIn{\mat{Y}}]
+\rOut{I(X; Y)} = \frac{1}{2} \left( \ln \vert \rEst{\gmat{\Sigma}_x} \vert + \ln \vert \rEst{\gmat{\Sigma}_y} \vert - \ln \vert \rEst{\gmat{\Sigma}_{xy}} \vert \right)
 ```
 
 ```numpy
 information = 0.5 * (np.linalg.slogdet(np.cov(first.T))[1] + np.linalg.slogdet(np.cov(second.T))[1] - np.linalg.slogdet(np.cov(np.hstack([first, second]).T))[1])
+```
+
+```jax
+def gaussian_mutual_information(first: Float[Array, "sample first_feature"], second: Float[Array, "sample second_feature"]) -> Float[Array, ""]:
+    def log_determinant(block):
+        # ln |Σ| = 2 Σ ln diag(L), from the Cholesky factor of the sample covariance
+        anomalies = einx.subtract("n d, d -> n d", block, einx.mean("[n] d", block))
+        covariance = einx.dot("n i, n j -> i j", anomalies, anomalies) / (block.shape[0] - 1)
+        return 2 * jnp.sum(jnp.log(jnp.diag(jnp.linalg.cholesky(covariance))))
+
+    joint = jnp.concatenate([first, second], axis=1)
+    # I = ½ (ln |Σ_x| + ln |Σ_y| − ln |Σ_xy|)
+    information = 0.5 * (log_determinant(first) + log_determinant(second) - log_determinant(joint))
+    return information
+```
+
+```rust
+fn gaussian_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>) -> f64 {
+    let log_determinant = |block: ArrayView2<f64>| {
+        // ln |Σ| = 2 Σ ln diag(L), from the Cholesky factor of the sample covariance
+        let anomalies = &block - &block.mean_axis(Axis(0)).unwrap();
+        let covariance = anomalies.t().dot(&anomalies) / (block.nrows() as f64 - 1.0);
+        2.0 * covariance.cholesky(UPLO::Lower).unwrap().diag().mapv(f64::ln).sum()
+    };
+    let joint = ndarray::concatenate![Axis(1), first, second];
+    // I = ½ (ln |Σ_x| + ln |Σ_y| − ln |Σ_xy|)
+    0.5 * (log_determinant(first) + log_determinant(second) - log_determinant(joint.view()))
+}
 ```
 
 ## Principles it rests on

@@ -18,15 +18,24 @@
     features are taken as exact: the variance counts the noise of the targets and the
     distance from the training data, not errors in the features themselves. That exact
     training is cubic in the number of samples.
-  math: "μ_* = K_*X (K_XX + σ² I)⁻¹ y,  σ²_* = k_** − K_*X (K_XX + σ² I)⁻¹ K_X*"
+  math: "μ_* = K_*X (K_XX + σ² I)⁻¹ y, σ²_* = k_** − K_*X (K_XX + σ² I)⁻¹ K_X*, with the squared-exponential kernel k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²)) (so k_** = s²) and the solves by one Cholesky factor; σ²_* the variance of the function, without the targets' noise"
   contract:
     inputs:
-      features: {dims: [sample, feature], units: "1"}
-      targets: {dims: [sample], units: "{value}"}
-      queries: {dims: [query, feature], units: "1"}
+      features: {dims: [sample, feature], units: "1", symbol: '\mat{X}', element: '\vect{x}_n', index: [n], role: input}
+      targets: {dims: [sample], units: "{value}", symbol: '\vect{y}', element: 'y_n', index: [n], role: input}
+      queries: {dims: [query, feature], units: "1", symbol: '\mat{X}_*', element: '\vect{x}_{*m}', index: [m], role: input}
     outputs:
-      mean: {dims: [query], units: "{value}"}
-      variance: {dims: [query], units: "{value}2"}
+      mean: {dims: [query], units: "{value}", symbol: '\gvect{\mu}_*', element: '\mu_m', index: [m], role: output}
+      variance: {dims: [query], units: "{value}2", symbol: '\gvect{\sigma}^2_*', element: '\sigma^2_m', index: [m], role: output}
+  sizes: {sample: 'N', query: 'M', feature: 'D'}
+  where:
+    - {symbol: 'k(\vect{x}, \vect{x}^{\prime})', means: "the squared-exponential kernel, s² exp(−‖x − x′‖² / (2ℓ²))", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
+    - {symbol: '\ell', means: "the kernel's length scale, in the units of the features", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: 's^2', means: "the kernel's amplitude, the prior variance of the function", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma^2', means: "the variance of the noise on the targets", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\mat{K}_{XX}', means: "the kernel between the samples", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "{value}2"}
+    - {symbol: '\mat{K}_{*X}', means: "the kernel between the queries and the samples", role: estimated, shape: '\mathbb{R}^{M \times N}', units: "{value}2"}
+    - {symbol: '\gvect{\alpha}', means: "the weights (K_XX + σ² I)⁻¹ y, found by a Cholesky solve", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}-1"}
   settings:
     kernel: squared_exponential
   satisfies:
@@ -47,9 +56,67 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\mu_* = \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \vect{y}'
-      - '\sigma^2_* = k_{**} - \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \mat{K}_{X*}'
+      - '\rEst{\gvect{\alpha}} = (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rIn{\vect{y}}, \text{ and } \rOut{\gvect{\mu}_*} = \rEst{\mat{K}_{*X}} \rEst{\gvect{\alpha}}, \text{ with } \rEst{k(\vect{x}, \vect{x}^{\prime})} = \rPar{s^2} \exp(-\Vert \vect{x} - \vect{x}^{\prime} \Vert^2 / (2 \rPar{\ell}^2)) \text{ between } \rIn{\mat{X}} \text{ and } \rIn{\mat{X}_*}'
+      - '\rOut{\gvect{\sigma}^2_*} = \rPar{s^2} - \op{diag}(\rEst{\mat{K}_{*X}} (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rEst{\mat{K}_{*X}}^\top)'
     numpy: "mean = cross @ np.linalg.solve(gram + noise * np.eye(len(targets)), targets)"
+    jax: |-
+      def gaussian_process_regression(
+          features: Float[Array, "sample feature"],
+          targets: Float[Array, "sample"],
+          queries: Float[Array, "query feature"],
+          *,
+          lengthscale: float,
+          amplitude: float,
+          noise: float,
+      ) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+          # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+          def kernel(left, right):
+              distance = einx.sum("i j [d]", einx.subtract("i d, j d -> i j d", left, right) ** 2)
+              return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+          # K_XX + σ² I, factored once
+          gram = kernel(features, features) + noise * jnp.eye(targets.size)
+          factor = jax.scipy.linalg.cho_factor(gram, lower=True)
+          # α = (K_XX + σ² I)⁻¹ y, and μ_* = K_*X α
+          cross = kernel(queries, features)
+          weights = jax.scipy.linalg.cho_solve(factor, targets)
+          mean = cross @ weights
+          # σ²_* = s² − diag(K_*X (K_XX + σ² I)⁻¹ K_X*)
+          reduction = einx.sum("m [n]", cross * jax.scipy.linalg.cho_solve(factor, cross.T).T)
+          variance = amplitude - reduction
+          return mean, variance
+    rust: |-
+      fn gaussian_process_regression(
+          features: ArrayView2<f64>,
+          targets: ArrayView1<f64>,
+          queries: ArrayView2<f64>,
+          lengthscale: f64,
+          amplitude: f64,
+          noise: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          // k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+          let kernel = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+              amplitude * (-(&a - &b).mapv(|d| d * d).sum() / (2.0 * lengthscale * lengthscale)).exp()
+          };
+          let n = targets.len();
+          // K_XX + σ² I, factored once
+          let gram = Array2::from_shape_fn((n, n), |(i, j)| {
+              kernel(features.row(i), features.row(j)) + if i == j { noise } else { 0.0 }
+          });
+          let factor = gram.factorizec(UPLO::Lower).unwrap();
+          // α = (K_XX + σ² I)⁻¹ y
+          let weights = factor.solvec(&targets.to_owned()).unwrap();
+          let queries_count = queries.nrows();
+          let mut mean = Array1::zeros(queries_count);
+          let mut variance = Array1::zeros(queries_count);
+          for m in 0..queries_count {
+              let cross = Array1::from_shape_fn(n, |j| kernel(queries.row(m), features.row(j)));
+              // μ_* = K_*X α, and σ²_* = s² − K_*X (K_XX + σ² I)⁻¹ K_X*
+              mean[m] = cross.dot(&weights);
+              variance[m] = amplitude - cross.dot(&factor.solvec(&cross).unwrap());
+          }
+          (mean, variance)
+      }
   sources:
     - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press"
 
@@ -69,16 +136,26 @@
     the input-noise covariance must be known, from the instrument or its processing, and in
     the space of the features (after any compression). That the gradient of the fitted mean
     is needed at every query.
-  math: "σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*"
+  math: "σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*, the GP of gaussian_process_regression (squared-exponential kernel), with ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n) the gradient of the mean in the query's features; the mean itself unchanged"
   contract:
     inputs:
-      features: {dims: [sample, feature], units: "1"}
-      targets: {dims: [sample], units: "{value}"}
-      queries: {dims: [query, feature], units: "1"}
-      input_noise: {dims: [feature, feature], units: "1"}
+      features: {dims: [sample, feature], units: "1", symbol: '\mat{X}', element: '\vect{x}_n', index: [n], role: input}
+      targets: {dims: [sample], units: "{value}", symbol: '\vect{y}', element: 'y_n', index: [n], role: input}
+      queries: {dims: [query, feature], units: "1", symbol: '\mat{X}_*', element: '\vect{x}_{*m}', index: [m], role: input}
+      input_noise: {dims: [feature, feature], units: "1", symbol: '\gmat{\Sigma}_x', role: input}
     outputs:
-      mean: {dims: [query], units: "{value}"}
-      variance: {dims: [query], units: "{value}2"}
+      mean: {dims: [query], units: "{value}", symbol: '\gvect{\mu}_*', element: '\mu_m', index: [m], role: output}
+      variance: {dims: [query], units: "{value}2", symbol: '\gvect{\sigma}^2_*', element: '\sigma^2_m', index: [m], role: output}
+  sizes: {sample: 'N', query: 'M', feature: 'D'}
+  where:
+    - {symbol: 'k(\vect{x}, \vect{x}^{\prime})', means: "the squared-exponential kernel, s² exp(−‖x − x′‖² / (2ℓ²))", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
+    - {symbol: '\ell', means: "the kernel's length scale, in the units of the features", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: 's^2', means: "the kernel's amplitude, the prior variance of the function", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma^2', means: "the variance of the noise on the targets", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\mat{K}_{XX}', means: "the kernel between the samples", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "{value}2"}
+    - {symbol: '\mat{K}_{*X}', means: "the kernel between the queries and the samples", role: estimated, shape: '\mathbb{R}^{M \times N}', units: "{value}2"}
+    - {symbol: '\gvect{\alpha}', means: "the weights (K_XX + σ² I)⁻¹ y, found by a Cholesky solve", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}-1"}
+    - {symbol: '\nabla \mu_m', index: [m], means: "the gradient of the mean in the features of query m", role: estimated, shape: '\mathbb{R}^{D}', units: "{value}"}
   settings:
     kernel: squared_exponential
     order: 1
@@ -100,8 +177,84 @@
   requires: [sampling_adequacy, input_noise_propagates_through_the_slope]
   notations:
     tex:
-      - '\sigma^2_{*,\text{in}} = \sigma^2_* + \nabla \mu_*^\top \gmat{\Sigma}_x \nabla \mu_*'
+      - '\rEst{\gvect{\alpha}} = (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rIn{\vect{y}}, \text{ and } \rOut{\gvect{\mu}_*} = \rEst{\mat{K}_{*X}} \rEst{\gvect{\alpha}}, \text{ with } \rEst{k(\vect{x}, \vect{x}^{\prime})} = \rPar{s^2} \exp(-\Vert \vect{x} - \vect{x}^{\prime} \Vert^2 / (2 \rPar{\ell}^2)) \text{ between } \rIn{\mat{X}} \text{ and } \rIn{\mat{X}_*}'
+      - '\rEst{\nabla \mu_m} = -\frac{1}{\rPar{\ell}^2} \sum_n (\rEst{\gvect{\alpha}})_n \rEst{k(\vect{x}, \vect{x}^{\prime})}|_{\rIn{\vect{x}_{*m}}, \rIn{\vect{x}_n}} (\rIn{\vect{x}_{*m}} - \rIn{\vect{x}_n})'
+      - '\rOut{\sigma^2_m} = \rPar{s^2} - (\rEst{\mat{K}_{*X}} (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rEst{\mat{K}_{*X}}^\top)_{mm} + \rEst{\nabla \mu_m}^\top \rIn{\gmat{\Sigma}_x} \rEst{\nabla \mu_m}'
     numpy: "variance = variance + np.einsum('md,de,me->m', mean_gradient, input_noise, mean_gradient)"
+    jax: |-
+      def error_propagated_gaussian_process(
+          features: Float[Array, "sample feature"],
+          targets: Float[Array, "sample"],
+          queries: Float[Array, "query feature"],
+          input_noise: Float[Array, "feature feature"],
+          *,
+          lengthscale: float,
+          amplitude: float,
+          noise: float,
+      ) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+          # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+          def kernel(left, right):
+              distance = einx.sum("i j [d]", einx.subtract("i d, j d -> i j d", left, right) ** 2)
+              return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+          # K_XX + σ² I, factored once
+          gram = kernel(features, features) + noise * jnp.eye(targets.size)
+          factor = jax.scipy.linalg.cho_factor(gram, lower=True)
+          # α = (K_XX + σ² I)⁻¹ y, and μ_* = K_*X α
+          cross = kernel(queries, features)
+          weights = jax.scipy.linalg.cho_solve(factor, targets)
+          mean = cross @ weights
+          # σ²_* = s² − diag(K_*X (K_XX + σ² I)⁻¹ K_X*)
+          reduction = einx.sum("m [n]", cross * jax.scipy.linalg.cho_solve(factor, cross.T).T)
+          variance = amplitude - reduction
+          # ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n)
+          offsets = einx.subtract("m d, n d -> m n d", queries, features)
+          weighted = einx.multiply("m n, n -> m n", cross, weights)
+          gradient = -einx.dot("m n, m n d -> m d", weighted, offsets) / lengthscale**2
+          # σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*
+          variance = variance + einx.dot("m d, d e, m e -> m", gradient, input_noise, gradient)
+          return mean, variance
+    rust: |-
+      fn error_propagated_gaussian_process(
+          features: ArrayView2<f64>,
+          targets: ArrayView1<f64>,
+          queries: ArrayView2<f64>,
+          input_noise: ArrayView2<f64>,
+          lengthscale: f64,
+          amplitude: f64,
+          noise: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          // k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+          let kernel = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+              amplitude * (-(&a - &b).mapv(|d| d * d).sum() / (2.0 * lengthscale * lengthscale)).exp()
+          };
+          let n = targets.len();
+          // K_XX + σ² I, factored once
+          let gram = Array2::from_shape_fn((n, n), |(i, j)| {
+              kernel(features.row(i), features.row(j)) + if i == j { noise } else { 0.0 }
+          });
+          let factor = gram.factorizec(UPLO::Lower).unwrap();
+          // α = (K_XX + σ² I)⁻¹ y
+          let weights = factor.solvec(&targets.to_owned()).unwrap();
+          let queries_count = queries.nrows();
+          let mut mean = Array1::zeros(queries_count);
+          let mut variance = Array1::zeros(queries_count);
+          for m in 0..queries_count {
+              let cross = Array1::from_shape_fn(n, |j| kernel(queries.row(m), features.row(j)));
+              // μ_* = K_*X α, and σ²_* = s² − K_*X (K_XX + σ² I)⁻¹ K_X*
+              mean[m] = cross.dot(&weights);
+              variance[m] = amplitude - cross.dot(&factor.solvec(&cross).unwrap());
+              // ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n)
+              let mut gradient = Array1::<f64>::zeros(features.ncols());
+              for j in 0..n {
+                  let offset = &queries.row(m) - &features.row(j);
+                  gradient.scaled_add(-weights[j] * cross[j] / (lengthscale * lengthscale), &offset);
+              }
+              // σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*
+              variance[m] += gradient.dot(&input_noise.dot(&gradient));
+          }
+          (mean, variance)
+      }
   sources:
     - "McHutchon and Rasmussen (2011), Gaussian process training with input noise, NeurIPS 24"
     - "Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, arXiv:2005.09907"
@@ -236,14 +389,20 @@
     wavelengths asked about and be tapered, and that the reference has noise of its own,
     which sets a floor on the error spectrum at short wavelengths. That one number hides
     a resolution that varies from region to region.
-  math: "score(k) = 1 − P_e(k) / P_y(k),  λ_eff = 1 / k where score(k) = ½"
+  math: "score(k) = 1 − P_e(k) / P_y(k), P the periodograms |FFT|² averaged over the segments (no taper here; geotoolz tapers with a Hann window and removes a linear trend first), at k_m = m / (L Δ), m = 1 … L/2; λ_eff = 1 / k at the first bin where the score falls to ½, k placed between that bin and the one before by linear interpolation in ln k; 1 / k₁ when it is already there at the first bin, and NaN when it never falls"
   contract:
     inputs:
-      estimate: {dims: [segment, along], units: "{value}"}
-      reference: {dims: [segment, along], units: "{value}"}
-      spacing: {dims: [], units: "{length}"}
+      estimate: {dims: [segment, along], units: "{value}", symbol: '\hat{\mat{Y}}', element: '\hat{\vect{y}}_s', index: [s], role: input}
+      reference: {dims: [segment, along], units: "{value}", symbol: '\mat{Y}', element: '\vect{y}_s', index: [s], role: input}
+      spacing: {dims: [], units: "{length}", symbol: '\Delta', role: input}
     outputs:
-      wavelength: {dims: [], units: "{length}"}
+      wavelength: {dims: [], units: "{length}", symbol: '\lambda_{\text{eff}}', role: output}
+  sizes: {segment: 'S', along: 'L'}
+  where:
+    - {symbol: 'k_m', index: [m], means: "the m-th wavenumber of a segment, m / (L Δ)", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{length}-1"}
+    - {symbol: 'P_e(k)', means: "the power of the error at wavenumber k, averaged over the segments", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
+    - {symbol: 'P_y(k)', means: "the power of the reference at wavenumber k, averaged over the segments", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
+    - {symbol: 'c', means: "the level the score falls to", role: parameter, shape: '(0, 1)', units: "1"}
   settings:
     level: 0.5
   satisfies:
@@ -262,9 +421,63 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\op{score}(k) = 1 - \frac{P_e(k)}{P_y(k)}'
-      - '\lambda_\text{eff} = 1 / k_{1/2}'
+      - '\rEst{P_e(k)} = \frac{1}{S} \sum_s \vert \mathcal{F}[\rIn{\hat{\vect{y}}_s} - \rIn{\vect{y}_s}](k) \vert^2, \ \rEst{P_y(k)} = \frac{1}{S} \sum_s \vert \mathcal{F}[\rIn{\vect{y}_s}](k) \vert^2, \text{ at } \rEst{k_m} = m / (L \rIn{\Delta})'
+      - '\rOut{\lambda_{\text{eff}}} = 1 / k, \text{ the first } k \text{ where } 1 - \rEst{P_e(k)} / \rEst{P_y(k)} = \rPar{c}, \text{ interpolated in } \ln k'
     numpy: "score = 1 - (np.abs(np.fft.rfft(estimate - reference)) ** 2).mean(0) / (np.abs(np.fft.rfft(reference)) ** 2).mean(0)"
+    jax: |-
+      def effective_resolution_from_spectra(
+          estimate: Float[Array, "segment along"], reference: Float[Array, "segment along"], spacing: Float[Array, ""], *, level: float = 0.5
+      ) -> Float[Array, ""]:
+          length = reference.shape[1]
+          # P_e and P_y: the periodograms averaged over the segments, the mean (m = 0) left out
+          error_power = einx.mean("[segment] k", jnp.abs(jnp.fft.rfft(estimate - reference)) ** 2)[1:]
+          reference_power = einx.mean("[segment] k", jnp.abs(jnp.fft.rfft(reference)) ** 2)[1:]
+          score = 1 - error_power / reference_power
+          # k_m = m / (L Δ), m = 1 … L/2
+          log_k = jnp.log(jnp.arange(1, score.size + 1) / (length * spacing))
+          # the first bin at or below the level, and the bin before it
+          below = score <= level
+          first = jnp.argmax(below)
+          before = jnp.maximum(first - 1, 0)
+          # ln k interpolated where the score crosses the level
+          fraction = (score[before] - level) / (score[before] - score[first])
+          log_crossing = jnp.where(first == 0, log_k[0], log_k[before] + fraction * (log_k[first] - log_k[before]))
+          # NaN when the score never falls to the level
+          wavelength = jnp.where(jnp.any(below), jnp.exp(-log_crossing), jnp.nan)
+          return wavelength
+    rust: |-
+      fn effective_resolution_from_spectra(estimate: ArrayView2<f64>, reference: ArrayView2<f64>, spacing: f64, level: f64) -> f64 {
+          let (segments, length) = reference.dim();
+          let bins = length / 2;
+          let fft = FftPlanner::<f64>::new().plan_fft_forward(length);
+          // P_e and P_y: the periodograms averaged over the segments
+          let mut error_power = vec![0.0; bins + 1];
+          let mut reference_power = vec![0.0; bins + 1];
+          for s in 0..segments {
+              let mut error: Vec<Complex<f64>> = (0..length).map(|i| Complex::new(estimate[[s, i]] - reference[[s, i]], 0.0)).collect();
+              let mut signal: Vec<Complex<f64>> = (0..length).map(|i| Complex::new(reference[[s, i]], 0.0)).collect();
+              fft.process(&mut error);
+              fft.process(&mut signal);
+              for m in 0..=bins {
+                  error_power[m] += error[m].norm_sqr() / segments as f64;
+                  reference_power[m] += signal[m].norm_sqr() / segments as f64;
+              }
+          }
+          // score(k_m) = 1 − P_e / P_y, and ln k_m, k_m = m / (L Δ), m = 1 … L/2
+          let score = |m: usize| 1.0 - error_power[m] / reference_power[m];
+          let log_k = |m: usize| (m as f64 / (length as f64 * spacing)).ln();
+          match (1..=bins).find(|&m| score(m) <= level) {
+              // already at the level at the first bin
+              Some(1) => 1.0 / (1.0 / (length as f64 * spacing)),
+              // ln k interpolated where the score crosses the level
+              Some(m) => {
+                  let fraction = (score(m - 1) - level) / (score(m - 1) - score(m));
+                  (-(log_k(m - 1) + fraction * (log_k(m) - log_k(m - 1)))).exp()
+              }
+              // NaN when the score never falls to the level
+              None => f64::NAN,
+          }
+      }
   sources:
     - "Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109"
     - "Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, arXiv:2309.15599"
@@ -286,8 +499,15 @@
     That the samples are taken as independent: days of one summer are not, so the record
     is shorter than it looks. That three Gaussianizations are fitted, one for the whole and
     one for each block.
-  math: "I(X; Y) = T(X, Y) − T(X) − T(Y)"
+  math: "I(X; Y) = T(X, Y) − T(X) − T(Y), each total correlation by K steps of rotation-based iterative Gaussianization: each column to standard normal by its ranks, Φ⁻¹((r + ½) / n), then rotated onto the principal axes; a rotation leaves the joint entropy as it was, so the total correlation it removes is the marginal entropy it takes away, Σ_d (H(g_d) − H(z_d)), g the Gaussianized columns and z the rotated ones, each H from a histogram of ⌈√n⌉ equal bins; T the sum over the steps, with no stopping rule: once the data are Gaussian a further step still removes the histograms' noise, so the estimate drifts up with K, and with the axes then near-degenerate two implementations rotate differently and agree only within that noise"
   contract: mutual_information_of_two_sets
+  sizes: {sample: 'N', first_feature: 'D_x', second_feature: 'D_y'}
+  where:
+    - {symbol: K, means: "the number of Gaussianization steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'T(\cdot)', means: "the total correlation of a set: the sum of its marginal entropies less its joint entropy", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: nat}
+    - {symbol: '\mat{Z}^{(k)}', index: [k], means: "the data after step k: Gaussianized by ranks, then rotated onto its principal axes", role: estimated, shape: '\mathbb{R}^{N \times D}', units: "1"}
+    - {symbol: 'H(z)', means: "the entropy of one column, from a histogram of ⌈√n⌉ equal bins", role: estimated, shape: '\mathbb{R}', units: nat}
+    - {symbol: '\mat{G}^{(k)}', index: [k], means: "the data at step k after its columns are Gaussianized by their ranks, before the rotation", role: estimated, shape: '\mathbb{R}^{N \times D}', units: "1"}
   settings:
     steps: 100
     marginal: histogram
@@ -307,8 +527,88 @@
   requires: [curse_of_dimensionality, information_invariant_under_invertible_maps]
   notations:
     tex:
-      - 'I(X; Y) = T(X, Y) - T(X) - T(Y)'
+      - '\rEst{\mat{G}^{(k)}} = \Phi^{-1}\left( \frac{\op{rank}(\rEst{\mat{Z}^{(k-1)}}) + 1/2}{N} \right) \text{ column by column, and } \rEst{\mat{Z}^{(k)}} = \rEst{\mat{G}^{(k)}} \mat{V}^{(k)} \text{ onto its principal axes, from } \rIn{\mat{X}}, \rIn{\mat{Y}} \text{ or both}'
+      - '\rEst{T(\cdot)} = \sum_{k=1}^{\rPar{K}} \sum_d \left( \rEst{H(z)}|_{\rEst{\mat{G}^{(k)}}_{:, d}} - \rEst{H(z)}|_{\rEst{\mat{Z}^{(k)}}_{:, d}} \right), \text{ and } \rOut{I(X; Y)} = \rEst{T(\cdot)}|_{[X, Y]} - \rEst{T(\cdot)}|_{X} - \rEst{T(\cdot)}|_{Y}'
     numpy: "information = total_correlation(np.hstack([first, second])) - total_correlation(first) - total_correlation(second)"
+    jax: |-
+      def rbig_mutual_information(
+          first: Float[Array, "sample first_feature"], second: Float[Array, "sample second_feature"], *, steps: int = 100
+      ) -> Float[Array, ""]:
+          size = first.shape[0]
+          bins = int(jnp.ceil(jnp.sqrt(size)))
+
+          def entropy(column):
+              # H(z), from a histogram of ⌈√n⌉ equal bins
+              low, high = jnp.min(column), jnp.max(column)
+              width = (high - low) / bins
+              index = jnp.clip(jnp.floor((column - low) / width).astype(int), 0, bins - 1)
+              p = jnp.bincount(index, length=bins) / size
+              return -jnp.sum(jnp.where(p > 0, p * jnp.log(jnp.where(p > 0, p, 1.0) / width), 0.0))
+
+          def total_correlation(data):
+              def step(z, _):
+                  # each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
+                  ranks = jnp.argsort(jnp.argsort(z, axis=0), axis=0)
+                  gaussian = jax.scipy.special.ndtri((ranks + 0.5) / size)
+                  # onto the principal axes; the marginal entropy it takes away is the total correlation removed
+                  _, axes = jnp.linalg.eigh(einx.dot("n i, n j -> i j", gaussian, gaussian) / size)
+                  rotated = gaussian @ axes
+                  before = jnp.sum(jax.vmap(entropy, in_axes=1)(gaussian))
+                  after = jnp.sum(jax.vmap(entropy, in_axes=1)(rotated))
+                  return rotated, before - after
+
+              _, removed = jax.lax.scan(step, data, None, length=steps)
+              return jnp.sum(removed)
+
+          # I(X; Y) = T(X, Y) − T(X) − T(Y)
+          joint = jnp.concatenate([first, second], axis=1)
+          information = total_correlation(joint) - total_correlation(first) - total_correlation(second)
+          return information
+    rust: |-
+      fn rbig_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>, steps: usize) -> f64 {
+          let size = first.nrows();
+          let bins = (size as f64).sqrt().ceil() as usize;
+          let normal = Normal::new(0.0, 1.0).unwrap();
+          // H(z), from a histogram of ⌈√n⌉ equal bins
+          let entropy = |column: ArrayView1<f64>| {
+              let low = column.fold(f64::INFINITY, |a, &b| a.min(b));
+              let high = column.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+              let width = (high - low) / bins as f64;
+              let mut counts = vec![0usize; bins];
+              for &v in column {
+                  counts[(((v - low) / width).floor().max(0.0) as usize).min(bins - 1)] += 1;
+              }
+              counts.iter().filter(|&&c| c > 0).map(|&c| {
+                  let p = c as f64 / size as f64;
+                  -p * (p / width).ln()
+              }).sum::<f64>()
+          };
+          let total_correlation = |data: Array2<f64>| {
+              let mut z = data;
+              let mut removed = 0.0;
+              for _ in 0..steps {
+                  // each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
+                  let mut gaussian = Array2::zeros(z.dim());
+                  for d in 0..z.ncols() {
+                      let mut order: Vec<usize> = (0..size).collect();
+                      order.sort_by(|&a, &b| z[[a, d]].partial_cmp(&z[[b, d]]).unwrap());
+                      for (rank, &i) in order.iter().enumerate() {
+                          gaussian[[i, d]] = normal.inverse_cdf((rank as f64 + 0.5) / size as f64);
+                      }
+                  }
+                  // onto the principal axes; the marginal entropy it takes away is the total correlation removed
+                  let (_, axes) = (gaussian.t().dot(&gaussian) / size as f64).eigh(UPLO::Lower).unwrap();
+                  z = gaussian.dot(&axes);
+                  let before: f64 = gaussian.columns().into_iter().map(|c| entropy(c)).sum();
+                  let after: f64 = z.columns().into_iter().map(|c| entropy(c)).sum();
+                  removed += before - after;
+              }
+              removed
+          };
+          // I(X; Y) = T(X, Y) − T(X) − T(Y)
+          let joint = ndarray::concatenate![Axis(1), first, second];
+          total_correlation(joint) - total_correlation(first.to_owned()) - total_correlation(second.to_owned())
+      }
   sources:
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
     - "Johnson et al. (2021), Gaussianizing the Earth: multidimensional information measures for Earth data analysis, arXiv:2010.06476"
@@ -327,8 +627,13 @@
   hides: >-
     That every dependence is taken as linear, so a dependence that bends or saturates, as
     soil moisture's on temperature in a drought does, counts for less than it is.
-  math: "I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|)"
+  math: "I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|), the covariances the samples' (with n − 1, which cancels), the log-determinants from Cholesky factors"
   contract: mutual_information_of_two_sets
+  sizes: {sample: 'N', first_feature: 'D_x', second_feature: 'D_y'}
+  where:
+    - {symbol: '\gmat{\Sigma}_x', means: "the sample covariance of the first set", role: estimated, shape: '\mathbb{R}^{D_x \times D_x}', units: "1"}
+    - {symbol: '\gmat{\Sigma}_y', means: "the sample covariance of the second set", role: estimated, shape: '\mathbb{R}^{D_y \times D_y}', units: "1"}
+    - {symbol: '\gmat{\Sigma}_{xy}', means: "the sample covariance of the two sets side by side", role: estimated, shape: '\mathbb{R}^{(D_x + D_y) \times (D_x + D_y)}', units: "1"}
   satisfies:
     - question: point_value
       requirement: information_between_blocks
@@ -347,7 +652,32 @@
   requires: [information_invariant_under_invertible_maps]
   notations:
     tex:
-      - 'I(X; Y) = \frac{1}{2} \ln \frac{\vert \gmat{\Sigma}_x \vert \vert \gmat{\Sigma}_y \vert}{\vert \gmat{\Sigma} \vert}'
+      - '\rEst{\gmat{\Sigma}_x}, \rEst{\gmat{\Sigma}_y}, \rEst{\gmat{\Sigma}_{xy}} \text{ the sample covariances of } \rIn{\mat{X}}, \rIn{\mat{Y}} \text{ and } [\rIn{\mat{X}}, \rIn{\mat{Y}}]'
+      - '\rOut{I(X; Y)} = \frac{1}{2} \left( \ln \vert \rEst{\gmat{\Sigma}_x} \vert + \ln \vert \rEst{\gmat{\Sigma}_y} \vert - \ln \vert \rEst{\gmat{\Sigma}_{xy}} \vert \right)'
     numpy: "information = 0.5 * (np.linalg.slogdet(np.cov(first.T))[1] + np.linalg.slogdet(np.cov(second.T))[1] - np.linalg.slogdet(np.cov(np.hstack([first, second]).T))[1])"
+    jax: |-
+      def gaussian_mutual_information(first: Float[Array, "sample first_feature"], second: Float[Array, "sample second_feature"]) -> Float[Array, ""]:
+          def log_determinant(block):
+              # ln |Σ| = 2 Σ ln diag(L), from the Cholesky factor of the sample covariance
+              anomalies = einx.subtract("n d, d -> n d", block, einx.mean("[n] d", block))
+              covariance = einx.dot("n i, n j -> i j", anomalies, anomalies) / (block.shape[0] - 1)
+              return 2 * jnp.sum(jnp.log(jnp.diag(jnp.linalg.cholesky(covariance))))
+
+          joint = jnp.concatenate([first, second], axis=1)
+          # I = ½ (ln |Σ_x| + ln |Σ_y| − ln |Σ_xy|)
+          information = 0.5 * (log_determinant(first) + log_determinant(second) - log_determinant(joint))
+          return information
+    rust: |-
+      fn gaussian_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>) -> f64 {
+          let log_determinant = |block: ArrayView2<f64>| {
+              // ln |Σ| = 2 Σ ln diag(L), from the Cholesky factor of the sample covariance
+              let anomalies = &block - &block.mean_axis(Axis(0)).unwrap();
+              let covariance = anomalies.t().dot(&anomalies) / (block.nrows() as f64 - 1.0);
+              2.0 * covariance.cholesky(UPLO::Lower).unwrap().diag().mapv(f64::ln).sum()
+          };
+          let joint = ndarray::concatenate![Axis(1), first, second];
+          // I = ½ (ln |Σ_x| + ln |Σ_y| − ln |Σ_xy|)
+          0.5 * (log_determinant(first) + log_determinant(second) - log_determinant(joint.view()))
+      }
   sources:
     - "Cover and Thomas (2006), Elements of Information Theory, 2nd ed., Wiley"

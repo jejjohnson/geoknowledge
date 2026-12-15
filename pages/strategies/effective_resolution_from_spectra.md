@@ -19,7 +19,7 @@ That one number hides a resolution that varies from region to region.
 ## In maths
 
 ```text
-score(k) = 1 − P_e(k) / P_y(k),  λ_eff = 1 / k where score(k) = ½
+score(k) = 1 − P_e(k) / P_y(k), P the periodograms |FFT|² averaged over the segments (no taper here; geotoolz tapers with a Hann window and removes a linear trend first), at k_m = m / (L Δ), m = 1 … L/2; λ_eff = 1 / k at the first bin where the score falls to ½, k placed between that bin and the one before by linear interpolation in ln k; 1 / k₁ when it is already there at the first bin, and NaN when it never falls
 ```
 
 ## Contract
@@ -80,12 +80,70 @@ Two steps: psd_score gives the score at every frequency, and resolved_scale the 
 ## Other notations
 
 ```tex
-\op{score}(k) = 1 - \frac{P_e(k)}{P_y(k)}
-\lambda_\text{eff} = 1 / k_{1/2}
+\rEst{P_e(k)} = \frac{1}{S} \sum_s \vert \mathcal{F}[\rIn{\hat{\vect{y}}_s} - \rIn{\vect{y}_s}](k) \vert^2, \ \rEst{P_y(k)} = \frac{1}{S} \sum_s \vert \mathcal{F}[\rIn{\vect{y}_s}](k) \vert^2, \text{ at } \rEst{k_m} = m / (L \rIn{\Delta})
+\rOut{\lambda_{\text{eff}}} = 1 / k, \text{ the first } k \text{ where } 1 - \rEst{P_e(k)} / \rEst{P_y(k)} = \rPar{c}, \text{ interpolated in } \ln k
 ```
 
 ```numpy
 score = 1 - (np.abs(np.fft.rfft(estimate - reference)) ** 2).mean(0) / (np.abs(np.fft.rfft(reference)) ** 2).mean(0)
+```
+
+```jax
+def effective_resolution_from_spectra(
+    estimate: Float[Array, "segment along"], reference: Float[Array, "segment along"], spacing: Float[Array, ""], *, level: float = 0.5
+) -> Float[Array, ""]:
+    length = reference.shape[1]
+    # P_e and P_y: the periodograms averaged over the segments, the mean (m = 0) left out
+    error_power = einx.mean("[segment] k", jnp.abs(jnp.fft.rfft(estimate - reference)) ** 2)[1:]
+    reference_power = einx.mean("[segment] k", jnp.abs(jnp.fft.rfft(reference)) ** 2)[1:]
+    score = 1 - error_power / reference_power
+    # k_m = m / (L Δ), m = 1 … L/2
+    log_k = jnp.log(jnp.arange(1, score.size + 1) / (length * spacing))
+    # the first bin at or below the level, and the bin before it
+    below = score <= level
+    first = jnp.argmax(below)
+    before = jnp.maximum(first - 1, 0)
+    # ln k interpolated where the score crosses the level
+    fraction = (score[before] - level) / (score[before] - score[first])
+    log_crossing = jnp.where(first == 0, log_k[0], log_k[before] + fraction * (log_k[first] - log_k[before]))
+    # NaN when the score never falls to the level
+    wavelength = jnp.where(jnp.any(below), jnp.exp(-log_crossing), jnp.nan)
+    return wavelength
+```
+
+```rust
+fn effective_resolution_from_spectra(estimate: ArrayView2<f64>, reference: ArrayView2<f64>, spacing: f64, level: f64) -> f64 {
+    let (segments, length) = reference.dim();
+    let bins = length / 2;
+    let fft = FftPlanner::<f64>::new().plan_fft_forward(length);
+    // P_e and P_y: the periodograms averaged over the segments
+    let mut error_power = vec![0.0; bins + 1];
+    let mut reference_power = vec![0.0; bins + 1];
+    for s in 0..segments {
+        let mut error: Vec<Complex<f64>> = (0..length).map(|i| Complex::new(estimate[[s, i]] - reference[[s, i]], 0.0)).collect();
+        let mut signal: Vec<Complex<f64>> = (0..length).map(|i| Complex::new(reference[[s, i]], 0.0)).collect();
+        fft.process(&mut error);
+        fft.process(&mut signal);
+        for m in 0..=bins {
+            error_power[m] += error[m].norm_sqr() / segments as f64;
+            reference_power[m] += signal[m].norm_sqr() / segments as f64;
+        }
+    }
+    // score(k_m) = 1 − P_e / P_y, and ln k_m, k_m = m / (L Δ), m = 1 … L/2
+    let score = |m: usize| 1.0 - error_power[m] / reference_power[m];
+    let log_k = |m: usize| (m as f64 / (length as f64 * spacing)).ln();
+    match (1..=bins).find(|&m| score(m) <= level) {
+        // already at the level at the first bin
+        Some(1) => 1.0 / (1.0 / (length as f64 * spacing)),
+        // ln k interpolated where the score crosses the level
+        Some(m) => {
+            let fraction = (score(m - 1) - level) / (score(m - 1) - score(m));
+            (-(log_k(m - 1) + fraction * (log_k(m) - log_k(m - 1)))).exp()
+        }
+        // NaN when the score never falls to the level
+        None => f64::NAN,
+    }
+}
 ```
 
 ## Principles it rests on

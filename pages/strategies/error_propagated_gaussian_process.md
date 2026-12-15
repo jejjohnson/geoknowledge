@@ -19,7 +19,7 @@ That the gradient of the fitted mean is needed at every query.
 ## In maths
 
 ```text
-σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*
+σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*, the GP of gaussian_process_regression (squared-exponential kernel), with ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n) the gradient of the mean in the query's features; the mean itself unchanged
 ```
 
 ## Contract
@@ -71,11 +71,91 @@ No function adds the first-order term on its own: predict_gradient gives the gra
 ## Other notations
 
 ```tex
-\sigma^2_{*,\text{in}} = \sigma^2_* + \nabla \mu_*^\top \gmat{\Sigma}_x \nabla \mu_*
+\rEst{\gvect{\alpha}} = (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rIn{\vect{y}}, \text{ and } \rOut{\gvect{\mu}_*} = \rEst{\mat{K}_{*X}} \rEst{\gvect{\alpha}}, \text{ with } \rEst{k(\vect{x}, \vect{x}^{\prime})} = \rPar{s^2} \exp(-\Vert \vect{x} - \vect{x}^{\prime} \Vert^2 / (2 \rPar{\ell}^2)) \text{ between } \rIn{\mat{X}} \text{ and } \rIn{\mat{X}_*}
+\rEst{\nabla \mu_m} = -\frac{1}{\rPar{\ell}^2} \sum_n (\rEst{\gvect{\alpha}})_n \rEst{k(\vect{x}, \vect{x}^{\prime})}|_{\rIn{\vect{x}_{*m}}, \rIn{\vect{x}_n}} (\rIn{\vect{x}_{*m}} - \rIn{\vect{x}_n})
+\rOut{\sigma^2_m} = \rPar{s^2} - (\rEst{\mat{K}_{*X}} (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rEst{\mat{K}_{*X}}^\top)_{mm} + \rEst{\nabla \mu_m}^\top \rIn{\gmat{\Sigma}_x} \rEst{\nabla \mu_m}
 ```
 
 ```numpy
 variance = variance + np.einsum('md,de,me->m', mean_gradient, input_noise, mean_gradient)
+```
+
+```jax
+def error_propagated_gaussian_process(
+    features: Float[Array, "sample feature"],
+    targets: Float[Array, "sample"],
+    queries: Float[Array, "query feature"],
+    input_noise: Float[Array, "feature feature"],
+    *,
+    lengthscale: float,
+    amplitude: float,
+    noise: float,
+) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+    # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+    def kernel(left, right):
+        distance = einx.sum("i j [d]", einx.subtract("i d, j d -> i j d", left, right) ** 2)
+        return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+    # K_XX + σ² I, factored once
+    gram = kernel(features, features) + noise * jnp.eye(targets.size)
+    factor = jax.scipy.linalg.cho_factor(gram, lower=True)
+    # α = (K_XX + σ² I)⁻¹ y, and μ_* = K_*X α
+    cross = kernel(queries, features)
+    weights = jax.scipy.linalg.cho_solve(factor, targets)
+    mean = cross @ weights
+    # σ²_* = s² − diag(K_*X (K_XX + σ² I)⁻¹ K_X*)
+    reduction = einx.sum("m [n]", cross * jax.scipy.linalg.cho_solve(factor, cross.T).T)
+    variance = amplitude - reduction
+    # ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n)
+    offsets = einx.subtract("m d, n d -> m n d", queries, features)
+    weighted = einx.multiply("m n, n -> m n", cross, weights)
+    gradient = -einx.dot("m n, m n d -> m d", weighted, offsets) / lengthscale**2
+    # σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*
+    variance = variance + einx.dot("m d, d e, m e -> m", gradient, input_noise, gradient)
+    return mean, variance
+```
+
+```rust
+fn error_propagated_gaussian_process(
+    features: ArrayView2<f64>,
+    targets: ArrayView1<f64>,
+    queries: ArrayView2<f64>,
+    input_noise: ArrayView2<f64>,
+    lengthscale: f64,
+    amplitude: f64,
+    noise: f64,
+) -> (Array1<f64>, Array1<f64>) {
+    // k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+    let kernel = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+        amplitude * (-(&a - &b).mapv(|d| d * d).sum() / (2.0 * lengthscale * lengthscale)).exp()
+    };
+    let n = targets.len();
+    // K_XX + σ² I, factored once
+    let gram = Array2::from_shape_fn((n, n), |(i, j)| {
+        kernel(features.row(i), features.row(j)) + if i == j { noise } else { 0.0 }
+    });
+    let factor = gram.factorizec(UPLO::Lower).unwrap();
+    // α = (K_XX + σ² I)⁻¹ y
+    let weights = factor.solvec(&targets.to_owned()).unwrap();
+    let queries_count = queries.nrows();
+    let mut mean = Array1::zeros(queries_count);
+    let mut variance = Array1::zeros(queries_count);
+    for m in 0..queries_count {
+        let cross = Array1::from_shape_fn(n, |j| kernel(queries.row(m), features.row(j)));
+        // μ_* = K_*X α, and σ²_* = s² − K_*X (K_XX + σ² I)⁻¹ K_X*
+        mean[m] = cross.dot(&weights);
+        variance[m] = amplitude - cross.dot(&factor.solvec(&cross).unwrap());
+        // ∇μ_* = −(1/ℓ²) Σ_n α_n k(x_*, x_n) (x_* − x_n)
+        let mut gradient = Array1::<f64>::zeros(features.ncols());
+        for j in 0..n {
+            let offset = &queries.row(m) - &features.row(j);
+            gradient.scaled_add(-weights[j] * cross[j] / (lengthscale * lengthscale), &offset);
+        }
+        // σ²_*,in = σ²_* + ∇μ_*ᵀ Σ_x ∇μ_*
+        variance[m] += gradient.dot(&input_noise.dot(&gradient));
+    }
+    (mean, variance)
+}
 ```
 
 ## Principles it rests on
