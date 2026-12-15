@@ -91,6 +91,9 @@ def upwind_weighted_match(
     max_distance: float,
     candidates: int,
 ) -> Int[Array, "left"]:
+    # no candidates: nothing has a partner
+    if right.shape[0] == 0:
+        return jnp.full(left.shape[0], -1)
     # u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
     angle = jnp.deg2rad(direction)
     travel = jnp.stack([jnp.sin(angle), jnp.cos(angle)], axis=-1)

@@ -48,6 +48,9 @@
           *,
           max_distance: float,
       ) -> Int[Array, "left"]:
+          # no candidates: nothing has a partner
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
           # ‖a_i − b_j‖ for every pair
           distance = jnp.sqrt(einx.sum("i j [coord]", (left[:, None] - right[None]) ** 2))
           # j(i) = argmin_j, or −1 beyond d_max
@@ -113,6 +116,9 @@
       def containment_join(
           left: Float[Array, "left coord"], right: Float[Array, "right vertex coord"]
       ) -> Int[Array, "left"]:
+          # no polygons: no point is inside one
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
           # each polygon's edges, vertex v to v + 1 and the last back to the first; NaN padding makes no edge
           start = right
           end = jnp.roll(right, -1, axis=1)
@@ -214,6 +220,9 @@
           max_distance: float,
           candidates: int,
       ) -> Int[Array, "left"]:
+          # no candidates: nothing has a partner
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
           # u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
           angle = jnp.deg2rad(direction)
           travel = jnp.stack([jnp.sin(angle), jnp.cos(angle)], axis=-1)

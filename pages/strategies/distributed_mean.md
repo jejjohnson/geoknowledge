@@ -113,10 +113,8 @@ def distributed_mean(values: Float[Array, "sample"], *, piece: int) -> Float[Arr
 fn distributed_mean(values: ArrayView1<f64>, piece: usize) -> f64 {
     // S_p and n_p, each worked out where its piece lives
     let parts: Vec<(f64, usize)> = values
-        .as_slice()
-        .unwrap()
-        .chunks(piece)
-        .map(|chunk| (chunk.iter().sum(), chunk.len()))
+        .axis_chunks_iter(Axis(0), piece)
+        .map(|chunk| (chunk.sum(), chunk.len()))
         .collect();
     // x̄ = Σ_p S_p / Σ_p n_p
     let (total, count) = parts

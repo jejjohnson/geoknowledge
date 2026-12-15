@@ -77,6 +77,9 @@ SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)
 def containment_join(
     left: Float[Array, "left coord"], right: Float[Array, "right vertex coord"]
 ) -> Int[Array, "left"]:
+    # no polygons: no point is inside one
+    if right.shape[0] == 0:
+        return jnp.full(left.shape[0], -1)
     # each polygon's edges, vertex v to v + 1 and the last back to the first; NaN padding makes no edge
     start = right
     end = jnp.roll(right, -1, axis=1)

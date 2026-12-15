@@ -98,6 +98,9 @@ def nearest_neighbour_match(
     *,
     max_distance: float,
 ) -> Int[Array, "left"]:
+    # no candidates: nothing has a partner
+    if right.shape[0] == 0:
+        return jnp.full(left.shape[0], -1)
     # ‖a_i − b_j‖ for every pair
     distance = jnp.sqrt(einx.sum("i j [coord]", (left[:, None] - right[None]) ** 2))
     # j(i) = argmin_j, or −1 beyond d_max
