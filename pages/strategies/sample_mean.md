@@ -78,7 +78,7 @@ On arrays, the mean is NumPy's or xarray's own.
 ## Other notations
 
 ```tex
-\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\rOut{\bar{x}} = \frac{1}{n} \sum_i \rIn{x_i}
 ```
 
 ```numpy
@@ -87,6 +87,20 @@ values.mean()
 
 ```sql
 SELECT avg(value) FROM sample
+```
+
+```jax
+def sample_mean(values: Float[Array, "sample"]) -> Float[Array, ""]:
+    # x̄ = (1/n) Σ_i x_i
+    mean = jnp.mean(values)
+    return mean
+```
+
+```rust
+fn sample_mean(values: ArrayView1<f64>) -> f64 {
+    // x̄ = (1/n) Σ_i x_i
+    values.sum() / values.len() as f64
+}
 ```
 
 ## Principles it rests on

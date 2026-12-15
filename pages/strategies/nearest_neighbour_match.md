@@ -80,8 +80,7 @@ Neither pairs the points of one set with those of another, and neither returns n
 ## Other notations
 
 ```tex
-j(i) = \op{argmin}_j \Vert \vect{a}_i - \vect{b}_j \Vert
-j(i) = \text{none if } \min_j \Vert \vect{a}_i - \vect{b}_j \Vert > d_\text{max}
+\rOut{j(i)} = \mathrm{argmin}_j \Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert, \text{ or } -1 \text{ when that is more than } \rPar{d_{\max}}
 ```
 
 ```scipy
@@ -90,6 +89,38 @@ distance, partner = spatial.cKDTree(right).query(left, distance_upper_bound=500.
 
 ```sql
 SELECT DISTINCT ON (a.id) a.id, b.id FROM a JOIN b ON ST_DWithin(a.geom, b.geom, 500) ORDER BY a.id, ST_Distance(a.geom, b.geom)
+```
+
+```jax
+def nearest_neighbour_match(
+    left: Float[Array, "left coord"],
+    right: Float[Array, "right coord"],
+    *,
+    max_distance: float,
+) -> Int[Array, "left"]:
+    # ‖a_i − b_j‖ for every pair
+    distance = jnp.sqrt(einx.sum("i j [coord]", (left[:, None] - right[None]) ** 2))
+    # j(i) = argmin_j, or −1 beyond d_max
+    nearest = jnp.argmin(distance, axis=-1)
+    partner = jnp.where(einx.min("i [j]", distance) <= max_distance, nearest, -1)
+    return partner
+```
+
+```rust
+fn nearest_neighbour_match(
+    left: ArrayView2<f64>,
+    right: ArrayView2<f64>,
+    max_distance: f64,
+) -> Array1<isize> {
+    Array1::from_shape_fn(left.nrows(), |i| {
+        // j(i) = argmin_j ‖a_i − b_j‖, or −1 beyond d_max
+        let gap = |j: usize| (&left.row(i) - &right.row(j)).mapv(|d| d * d).sum().sqrt();
+        match (0..right.nrows()).min_by(|&a, &b| gap(a).partial_cmp(&gap(b)).unwrap()) {
+            Some(j) if gap(j) <= max_distance => j as isize,
+            _ => -1,
+        }
+    })
+}
 ```
 
 ## Principles it rests on

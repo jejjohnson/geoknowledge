@@ -62,11 +62,27 @@ It returns the logarithm of the rate over the wind, the predictor of the detecti
 ## Other notations
 
 ```tex
-r_i = a_i / b_i
+\rOut{r_i} = \rIn{a_i} / \rIn{b_i}
 ```
 
 ```numpy
 ratio = numerator / denominator
+```
+
+```jax
+def elementwise_ratio(
+    numerator: Float[Array, "element"], denominator: Float[Array, "element"]
+) -> Float[Array, "element"]:
+    # r_i = a_i / b_i
+    ratio = numerator / denominator
+    return ratio
+```
+
+```rust
+fn elementwise_ratio(numerator: ArrayView1<f64>, denominator: ArrayView1<f64>) -> Array1<f64> {
+    // r_i = a_i / b_i
+    &numerator / &denominator
+}
 ```
 
 ## Principles it rests on

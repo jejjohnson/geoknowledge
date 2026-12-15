@@ -21,7 +21,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-j(i) = argmax_j w(‖a_i − b_j‖) · v(∠(a_i − b_j, u_i)),  over the b_j within d_max
+j(i) = argmax_j w(‖a_i − b_j‖) v(θ_ij) over the K nearest b_j within d_max, with w(d) = 1 − d / d_max and v(θ) = (1 + cos θ) / 2, θ_ij the angle between a_i − b_j (from the candidate to the element) and the direction of travel u_i; −1 when none is within d_max
 ```
 
 ## Contract
@@ -74,11 +74,84 @@ The words appear only for histograms, raster windows and quality checks.
 ## Other notations
 
 ```tex
-j(i) = \op{argmax}_{j : \Vert \vect{a}_i - \vect{b}_j \Vert \le d_\text{max}} w(\Vert \vect{a}_i - \vect{b}_j \Vert) v(\angle(\vect{a}_i - \vect{b}_j, \vect{u}_i))
+\rEst{\vect{u}_i} = (\sin \rIn{\phi_i}, \cos \rIn{\phi_i}), \text{ and } \cos \rEst{\theta_{ij}} = \frac{(\rIn{\vect{a}_i} - \rIn{\vect{b}_j}) \cdot \rEst{\vect{u}_i}}{\Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert}
+\rOut{j(i)} = \mathrm{argmax}_j \left( 1 - \frac{\Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert}{\rPar{d_{\max}}} \right) \frac{1 + \cos \rEst{\theta_{ij}}}{2}, \text{ over the } \rPar{K} \text{ nearest within } \rPar{d_{\max}}; -1 \text{ if none}
 ```
 
 ```numpy
 partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]
+```
+
+```jax
+def upwind_weighted_match(
+    left: Float[Array, "left coord"],
+    right: Float[Array, "right coord"],
+    direction: Float[Array, "left"],
+    *,
+    max_distance: float,
+    candidates: int,
+) -> Int[Array, "left"]:
+    # u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
+    angle = jnp.deg2rad(direction)
+    travel = jnp.stack([jnp.sin(angle), jnp.cos(angle)], axis=-1)
+    # a_i − b_j, from each candidate to the element
+    offset = left[:, None] - right[None]
+    distance = jnp.sqrt(einx.sum("i j [coord]", offset**2))
+    # cos θ_ij, taken as 1 where the two points coincide
+    along = einx.dot("i j coord, i coord -> i j", offset, travel)
+    cosine = jnp.where(
+        distance > 0, along / jnp.where(distance > 0, distance, 1.0), 1.0
+    )
+    # w(d) v(θ) = (1 − d / d_max)(1 + cos θ)/2
+    score = (1 - distance / max_distance) * (1 + cosine) / 2
+    # only the K nearest within d_max are scored
+    kept = min(candidates, right.shape[0])
+    _, nearest = jax.lax.top_k(-distance, kept)
+    near_score = jnp.take_along_axis(score, nearest, axis=-1)
+    near_distance = jnp.take_along_axis(distance, nearest, axis=-1)
+    near_score = jnp.where(near_distance <= max_distance, near_score, -jnp.inf)
+    best = jnp.argmax(near_score, axis=-1)
+    chosen = jnp.take_along_axis(nearest, best[:, None], axis=-1)[:, 0]
+    partner = jnp.where(jnp.isfinite(jnp.max(near_score, axis=-1)), chosen, -1)
+    return partner
+```
+
+```rust
+fn upwind_weighted_match(
+    left: ArrayView2<f64>,
+    right: ArrayView2<f64>,
+    direction: ArrayView1<f64>,
+    max_distance: f64,
+    candidates: usize,
+) -> Array1<isize> {
+    Array1::from_shape_fn(left.nrows(), |i| {
+        // u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
+        let angle = direction[i].to_radians();
+        let travel = [angle.sin(), angle.cos()];
+        let gap = |j: usize| (&left.row(i) - &right.row(j)).mapv(|d| d * d).sum().sqrt();
+        // only the K nearest within d_max are scored
+        let mut near: Vec<usize> = (0..right.nrows()).collect();
+        near.sort_by(|&a, &b| gap(a).partial_cmp(&gap(b)).unwrap().then(a.cmp(&b)));
+        near.truncate(candidates);
+        near.retain(|&j| gap(j) <= max_distance);
+        // w(d) v(θ) = (1 − d / d_max)(1 + cos θ)/2, cos θ = 1 where the points coincide
+        let score = |j: usize| {
+            let d = gap(j);
+            let along = (left[[i, 0]] - right[[j, 0]]) * travel[0]
+                + (left[[i, 1]] - right[[j, 1]]) * travel[1];
+            let cosine = if d > 0.0 { along / d } else { 1.0 };
+            (1.0 - d / max_distance) * (1.0 + cosine) / 2.0
+        };
+        // the best score, the first of equal ones
+        near.iter()
+            .copied()
+            .fold(None, |best: Option<usize>, j| match best {
+                Some(b) if score(b) >= score(j) => Some(b),
+                _ => Some(j),
+            })
+            .map_or(-1, |j| j as isize)
+    })
+}
 ```
 
 ## Principles it rests on
