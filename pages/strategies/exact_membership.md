@@ -81,6 +81,9 @@ maybe_present = [query in stored for query in queries]
 def exact_membership(
     queries: Int[Array, "query"], *, keys: Int[Array, "element"]
 ) -> Bool[Array, "query"]:
+    # no keys stored: nothing is present
+    if keys.size == 0:
+        return jnp.zeros(queries.shape, dtype=bool)
     # K sorted once, each query found by binary search
     stored = jnp.sort(keys)
     place = jnp.clip(jnp.searchsorted(stored, queries), 0, stored.size - 1)

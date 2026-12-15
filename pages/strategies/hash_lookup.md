@@ -94,6 +94,9 @@ def hash_lookup(
     # the hash needs 64-bit words; without x64, JAX would quietly make them 32
     if not jax.config.read("jax_enable_x64"):
         raise ValueError("hash_lookup needs jax_enable_x64")
+    # no keys stored: no query has a row
+    if keys.size == 0:
+        return jnp.full(queries.shape, -1)
     # m, the smallest power of two at least twice the keys
     slots = 1 << (2 * keys.size - 1).bit_length()
 

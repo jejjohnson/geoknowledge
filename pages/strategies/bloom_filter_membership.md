@@ -93,6 +93,9 @@ def bloom_filter_membership(
     # the hash needs 64-bit words; without x64, JAX would quietly make them 32
     if not jax.config.read("jax_enable_x64"):
         raise ValueError("bloom_filter_membership needs jax_enable_x64")
+    # no keys stored: nothing is present
+    if keys.size == 0:
+        return jnp.zeros(queries.shape, dtype=bool)
     # m = b n bits
     size = bits_per_value * keys.size
 
@@ -127,6 +130,10 @@ fn bloom_filter_membership(
     bits_per_value: usize,
     hashes: u64,
 ) -> Array1<bool> {
+    // no keys stored: nothing is present
+    if keys.is_empty() {
+        return Array1::from_elem(queries.len(), false);
+    }
     // m = b n bits
     let size = (bits_per_value * keys.len()) as u64;
     // h_i(x) = (h₁(x) + i h₂(x)) mod m, from the two halves of one 64-bit hash
