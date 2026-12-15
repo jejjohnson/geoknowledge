@@ -22,7 +22,7 @@ That reactions with a pressure-dependent third body, as many in the atmosphere, 
 ## In maths
 
 ```text
-k(T) = A exp(−E_a / (R T))
+k(T) = A exp(−E_a / (R T)), R = 8.314462618 J mol⁻¹ K⁻¹ (exact from the 2019 SI); A and E_a are the entry's settings
 ```
 
 ## Contract
@@ -57,11 +57,31 @@ No library has chemical kinetics.
 ## Other notations
 
 ```tex
-k(T) = A \exp\left(-\frac{E_a}{R T}\right)
+\rOut{k_i} = \rPar{A} \exp\left(-\frac{\rPar{E_a}}{\rCon{R} \rIn{T_i}}\right)
 ```
 
 ```numpy
-rate_constant = prefactor * np.exp(-activation_energy / (8.314 * temperature))
+rate_constant = prefactor * np.exp(-activation_energy / (8.314462618 * temperature))
+```
+
+```jax
+def arrhenius_rate(
+    temperature: Float[Array, "sample"], *, prefactor: float = 1.0, activation_energy: float = 50000.0
+) -> Float[Array, "sample"]:
+    # R, the molar gas constant (J mol⁻¹ K⁻¹)
+    gas_constant = 8.314462618
+    # k = A exp(−E_a / (R T))
+    rate_constant = prefactor * jnp.exp(-activation_energy / (gas_constant * temperature))
+    return rate_constant
+```
+
+```rust
+fn arrhenius_rate(temperature: ArrayView1<f64>, prefactor: f64, activation_energy: f64) -> Array1<f64> {
+    // R, the molar gas constant (J mol⁻¹ K⁻¹)
+    let gas_constant = 8.314462618;
+    // k = A exp(−E_a / (R T))
+    temperature.mapv(|t| prefactor * (-activation_energy / (gas_constant * t)).exp())
+}
 ```
 
 ## Sources

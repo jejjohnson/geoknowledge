@@ -536,14 +536,15 @@
     That the structure is linear and undamped, so the frequencies shift once damping or
     joints that slip matter. That the stiffness and mass come from a model, often a finite
     element mesh, whose resolution sets which modes can be trusted.
-  math: "K φ = ω² M φ,  ω = √λ in rad s⁻¹ (f = ω / 2π in Hz)"
+  math: "K φ = ω² M φ, solved as the symmetric problem A v = λ v with M = L Lᵀ, A = L⁻¹ K L⁻ᵀ and φ = L⁻ᵀ v, so φᵀ M φ = I; ω = √λ in rad s⁻¹ (f = ω / 2π in Hz), λ ascending and rounded up to 0 for a rigid-body mode"
   contract:
     inputs:
-      stiffness: {dims: [dof, dof], units: "N m-1"}
-      mass: {dims: [dof, dof], units: "kg"}
+      stiffness: {dims: [dof, dof], units: "N m-1", symbol: '\mat{K}', element: 'K_{ij}', index: [i, j], role: input}
+      mass: {dims: [dof, dof], units: "kg", symbol: '\mat{M}', element: 'M_{ij}', index: [i, j], role: input}
     outputs:
-      frequencies: {dims: [mode], units: "s-1"}
-      shapes: {dims: [dof, mode], units: "1"}
+      frequencies: {dims: [mode], units: "s-1", symbol: '\gvect{\omega}', element: '\omega_m', index: [m], role: output}
+      shapes: {dims: [dof, mode], units: "1", symbol: '\gmat{\Phi}', element: '\gvect{\phi}_m', index: [m], role: output}
+  sizes: {dof: 'n', mode: 'n'}
   satisfies:
     - {question: function, requirement: natural_frequencies_and_shapes}
   costs:
@@ -560,8 +561,67 @@
   requires: []
   notations:
     tex:
-      - '\mat{K} \gvect{\phi} = \omega^2 \mat{M} \gvect{\phi}'
+      - '\rIn{\mat{K}} \rOut{\gvect{\phi}_m} = \rOut{\omega_m}^2 \rIn{\mat{M}} \rOut{\gvect{\phi}_m}, \text{ with } \rOut{\gvect{\phi}_m}^\top \rIn{\mat{M}} \rOut{\gvect{\phi}_m} = 1'
     numpy: "squared, shapes = scipy.linalg.eigh(stiffness, mass); frequencies = np.sqrt(squared)"
+    jax: |-
+      def modal_analysis(
+          stiffness: Float[Array, "dof dof"], mass: Float[Array, "dof dof"]
+      ) -> tuple[Float[Array, "mode"], Float[Array, "dof mode"]]:
+          # M = L Lᵀ
+          lower = jnp.linalg.cholesky(mass)
+          # L⁻¹ K
+          half = jax.scipy.linalg.solve_triangular(lower, stiffness, lower=True)
+          # A = L⁻¹ (L⁻¹ K)ᵀ = L⁻¹ K L⁻ᵀ, since K is symmetric
+          half_transposed = einx.rearrange("row col -> col row", half)
+          reduced = jax.scipy.linalg.solve_triangular(lower, half_transposed, lower=True)
+          # A v = λ v, λ ascending
+          squared, vectors = jnp.linalg.eigh(reduced)
+          # φ = L⁻ᵀ v, so φᵀ M φ = I
+          shapes = jax.scipy.linalg.solve_triangular(lower, vectors, lower=True, trans="T")
+          # ω = √λ; a rigid-body mode can round just below zero
+          frequencies = jnp.sqrt(jnp.maximum(squared, 0.0))
+          return frequencies, shapes
+    rust: |-
+      fn modal_analysis(stiffness: ArrayView2<f64>, mass: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>) {
+          // M = L Lᵀ
+          let lower = mass.to_owned().cholesky(UPLO::Lower).unwrap();
+          // L⁻¹ K, then A = L⁻¹ (L⁻¹ K)ᵀ = L⁻¹ K L⁻ᵀ, made exactly symmetric
+          let half = forward_substitute(&lower, &stiffness.to_owned());
+          let reduced = forward_substitute(&lower, &half.t().to_owned());
+          let reduced = (&reduced + &reduced.t()) / 2.0;
+          // A v = λ v, λ ascending
+          let (squared, vectors) = reduced.eigh(UPLO::Lower).unwrap();
+          // φ = L⁻ᵀ v, so φᵀ M φ = I
+          let shapes = backward_substitute_transposed(&lower, &vectors);
+          // ω = √λ; a rigid-body mode can round just below zero
+          (squared.mapv(|value| value.max(0.0).sqrt()), shapes)
+      }
+
+      fn forward_substitute(lower: &Array2<f64>, rhs: &Array2<f64>) -> Array2<f64> {
+          // L X = B, row by row from the top
+          let mut solution = rhs.clone();
+          for i in 0..lower.nrows() {
+              for k in 0..i {
+                  let row = solution.row(k).to_owned();
+                  solution.row_mut(i).scaled_add(-lower[[i, k]], &row);
+              }
+              solution.row_mut(i).mapv_inplace(|value| value / lower[[i, i]]);
+          }
+          solution
+      }
+
+      fn backward_substitute_transposed(lower: &Array2<f64>, rhs: &Array2<f64>) -> Array2<f64> {
+          // Lᵀ X = B, row by row from the bottom
+          let mut solution = rhs.clone();
+          for i in (0..lower.nrows()).rev() {
+              for k in i + 1..lower.nrows() {
+                  let row = solution.row(k).to_owned();
+                  solution.row_mut(i).scaled_add(-lower[[k, i]], &row);
+              }
+              solution.row_mut(i).mapv_inplace(|value| value / lower[[i, i]]);
+          }
+          solution
+      }
   sources:
     - "Clough and Penzien (1993), Dynamics of Structures, 2nd ed., McGraw-Hill"
 
@@ -583,12 +643,17 @@
     That the prefactor and the activation energy are fitted over a range of temperatures
     and may themselves depend on temperature. That reactions with a pressure-dependent
     third body, as many in the atmosphere, need the Troe form instead.
-  math: "k(T) = A exp(−E_a / (R T))"
+  math: "k(T) = A exp(−E_a / (R T)), R = 8.314462618 J mol⁻¹ K⁻¹ (exact from the 2019 SI); A and E_a are the entry's settings"
   contract:
     inputs:
-      temperature: {dims: ["{sample}"], units: "K"}
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
     outputs:
-      rate_constant: {dims: ["{sample}"], units: "{rate}"}
+      rate_constant: {dims: ["{sample}"], units: "{rate}", symbol: '\vect{k}', element: 'k_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'A', means: "the pre-exponential factor", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
+    - {symbol: 'E_a', means: "the activation energy", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "J mol-1"}
+    - {symbol: 'R', means: "the molar gas constant, 8.314462618 J mol⁻¹ K⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
   settings:
     prefactor: 1.0
     activation_energy: 50000.0
@@ -602,8 +667,24 @@
   requires: []
   notations:
     tex:
-      - 'k(T) = A \exp\left(-\frac{E_a}{R T}\right)'
-    numpy: "rate_constant = prefactor * np.exp(-activation_energy / (8.314 * temperature))"
+      - '\rOut{k_i} = \rPar{A} \exp\left(-\frac{\rPar{E_a}}{\rCon{R} \rIn{T_i}}\right)'
+    numpy: "rate_constant = prefactor * np.exp(-activation_energy / (8.314462618 * temperature))"
+    jax: |-
+      def arrhenius_rate(
+          temperature: Float[Array, "sample"], *, prefactor: float = 1.0, activation_energy: float = 50000.0
+      ) -> Float[Array, "sample"]:
+          # R, the molar gas constant (J mol⁻¹ K⁻¹)
+          gas_constant = 8.314462618
+          # k = A exp(−E_a / (R T))
+          rate_constant = prefactor * jnp.exp(-activation_energy / (gas_constant * temperature))
+          return rate_constant
+    rust: |-
+      fn arrhenius_rate(temperature: ArrayView1<f64>, prefactor: f64, activation_energy: f64) -> Array1<f64> {
+          // R, the molar gas constant (J mol⁻¹ K⁻¹)
+          let gas_constant = 8.314462618;
+          // k = A exp(−E_a / (R T))
+          temperature.mapv(|t| prefactor * (-activation_energy / (gas_constant * t)).exp())
+      }
   sources:
     - "Atkins and de Paula (2010), Physical Chemistry, 9th ed., Oxford University Press"
 
@@ -626,14 +707,15 @@
     community of microbes, or a second limiting substrate, can look saturating for other
     reasons. That the two parameters trade off when no concentration reaches saturation.
     That linearised fits (Lineweaver–Burk) weight the smallest rates most.
-  math: "v(S) = V_max S / (K_m + S)"
+  math: "v(S) = V_max S / (K_m + S), fitted by least squares: started from the Hanes–Woolf line S/v = K_m/V_max + S/V_max, then 20 Gauss–Newton steps on (V_max, K_m), each a 2 × 2 normal system solved by Cramer's rule"
   contract:
     inputs:
-      concentration: {dims: [sample], units: "{concentration}"}
-      rate: {dims: [sample], units: "{rate}"}
+      concentration: {dims: [sample], units: "{concentration}", symbol: '\vect{S}', element: 'S_i', index: [i], role: input}
+      rate: {dims: [sample], units: "{rate}", symbol: '\vect{v}', element: 'v_i', index: [i], role: input}
     outputs:
-      maximum_rate: {dims: [], units: "{rate}"}
-      half_saturation: {dims: [], units: "{concentration}"}
+      maximum_rate: {dims: [], units: "{rate}", symbol: 'V_\text{max}', role: output}
+      half_saturation: {dims: [], units: "{concentration}", symbol: 'K_m', role: output}
+  sizes: {sample: 'n'}
   satisfies:
     - {question: point_value, requirement: saturating_rate_parameters}
   costs:
@@ -644,8 +726,76 @@
   requires: []
   notations:
     tex:
-      - 'v(S) = \frac{V_\text{max} S}{K_m + S}'
+      - '(\rOut{V_\text{max}}, \rOut{K_m}) = \mathrm{argmin} \sum_i \left( \rIn{v_i} - \frac{\rOut{V_\text{max}} \rIn{S_i}}{\rOut{K_m} + \rIn{S_i}} \right)^2'
     numpy: "(maximum_rate, half_saturation), _ = scipy.optimize.curve_fit(lambda s, v, k: v * s / (k + s), concentration, rate)"
+    jax: |-
+      def michaelis_menten_fit(
+          concentration: Float[Array, "sample"], rate: Float[Array, "sample"], *, iterations: int = 20
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          # --- start: the Hanes–Woolf line S/v = K_m/V_max + S/V_max ---
+          ratio = concentration / rate
+          centred_concentration = concentration - jnp.mean(concentration)
+          centred_ratio = ratio - jnp.mean(ratio)
+          slope = jnp.sum(centred_concentration * centred_ratio) / jnp.sum(centred_concentration**2)
+          intercept = jnp.mean(ratio) - slope * jnp.mean(concentration)
+          start = jnp.stack([1.0 / slope, intercept / slope])
+
+          # --- Gauss–Newton on (V_max, K_m) ---
+          def step(_, params):
+              maximum, half = params[0], params[1]
+              # S / (K_m + S)
+              saturation = concentration / (half + concentration)
+              # r = v − V_max S / (K_m + S)
+              residual = rate - maximum * saturation
+              # ∂v/∂V_max = S/(K_m+S), ∂v/∂K_m = −V_max S/(K_m+S)²
+              d_maximum = saturation
+              d_half = -maximum * saturation / (half + concentration)
+              # JᵀJ = [[a, b], [b, c]] and Jᵀr = (g_V, g_K)
+              a = jnp.sum(d_maximum**2)
+              b = jnp.sum(d_maximum * d_half)
+              c = jnp.sum(d_half**2)
+              g_maximum = jnp.sum(d_maximum * residual)
+              g_half = jnp.sum(d_half * residual)
+              # Δ = (JᵀJ)⁻¹ Jᵀr by Cramer's rule
+              determinant = a * c - b * b
+              delta_maximum = (c * g_maximum - b * g_half) / determinant
+              delta_half = (a * g_half - b * g_maximum) / determinant
+              return jnp.stack([maximum + delta_maximum, half + delta_half])
+
+          fitted = jax.lax.fori_loop(0, iterations, step, start)
+          return fitted[0], fitted[1]
+    rust: |-
+      fn michaelis_menten_fit(concentration: ArrayView1<f64>, rate: ArrayView1<f64>, iterations: usize) -> (f64, f64) {
+          // --- start: the Hanes–Woolf line S/v = K_m/V_max + S/V_max ---
+          let ratio = &concentration / &rate;
+          let (mean_s, mean_ratio) = (concentration.mean().unwrap(), ratio.mean().unwrap());
+          let covariance: f64 = concentration.iter().zip(&ratio).map(|(&s, &q)| (s - mean_s) * (q - mean_ratio)).sum();
+          let variance: f64 = concentration.iter().map(|&s| (s - mean_s).powi(2)).sum();
+          let slope = covariance / variance;
+          let intercept = mean_ratio - slope * mean_s;
+          let (mut maximum, mut half) = (1.0 / slope, intercept / slope);
+          // --- Gauss–Newton on (V_max, K_m) ---
+          for _ in 0..iterations {
+              let (mut a, mut b, mut c, mut g_maximum, mut g_half) = (0.0, 0.0, 0.0, 0.0, 0.0);
+              for (&s, &v) in concentration.iter().zip(rate.iter()) {
+                  // ∂v/∂V_max = S/(K_m+S), ∂v/∂K_m = −V_max S/(K_m+S)², r = v − V_max S/(K_m+S)
+                  let saturation = s / (half + s);
+                  let d_half = -maximum * saturation / (half + s);
+                  let residual = v - maximum * saturation;
+                  // JᵀJ = [[a, b], [b, c]] and Jᵀr = (g_V, g_K)
+                  a += saturation * saturation;
+                  b += saturation * d_half;
+                  c += d_half * d_half;
+                  g_maximum += saturation * residual;
+                  g_half += d_half * residual;
+              }
+              // Δ = (JᵀJ)⁻¹ Jᵀr by Cramer's rule
+              let determinant = a * c - b * b;
+              maximum += (c * g_maximum - b * g_half) / determinant;
+              half += (a * g_half - b * g_maximum) / determinant;
+          }
+          (maximum, half)
+      }
   sources:
     - "Michaelis and Menten (1913), Biochem. Z. 49, 333–369"
 
@@ -667,13 +817,17 @@
     signature of their blend, and a background that drifts over the samples bends the
     line. That the intercept is an extrapolation, uncertain when the concentrations span
     little, and that ordinary least squares biases it when the concentration has errors.
-  math: "δ = δ_s + C_b (δ_b − δ_s) / C"
+  math: "δ = δ_s + C_b (δ_b − δ_s) / C, so δ is a line in 1/C whose intercept is the source signature δ_s, fitted by ordinary least squares"
   contract:
     inputs:
-      concentration: {dims: [sample], units: "{concentration}"}
-      delta: {dims: [sample], units: "permil"}
+      concentration: {dims: [sample], units: "{concentration}", symbol: '\vect{C}', element: 'C_i', index: [i], role: input}
+      delta: {dims: [sample], units: "permil", symbol: '\gvect{\delta}', element: '\delta_i', index: [i], role: input}
     outputs:
-      source_signature: {dims: [], units: "permil"}
+      source_signature: {dims: [], units: "permil", symbol: '\delta_s', role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'C_b', means: "the background concentration", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{concentration}"}
+    - {symbol: '\delta_b', means: "the background isotopic signature", role: estimated, shape: '\mathbb{R}', units: permil}
   satisfies:
     - {question: point_value, requirement: isotopic_signature_of_a_source}
   costs:
@@ -684,8 +838,30 @@
   requires: []
   notations:
     tex:
-      - '\delta = \delta_s + \frac{C_b (\delta_b - \delta_s)}{C}'
+      - '\rIn{\delta_i} = \rOut{\delta_s} + \frac{\rEst{C_b} (\rEst{\delta_b} - \rOut{\delta_s})}{\rIn{C_i}}'
     numpy: "source_signature = np.polyfit(1.0 / concentration, delta, 1)[1]"
+    jax: |-
+      def keeling_plot(concentration: Float[Array, "sample"], delta: Float[Array, "sample"]) -> Float[Array, ""]:
+          # x = 1/C
+          inverse = 1.0 / concentration
+          centred_inverse = inverse - jnp.mean(inverse)
+          centred_delta = delta - jnp.mean(delta)
+          # slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          slope = jnp.sum(centred_inverse * centred_delta) / jnp.sum(centred_inverse**2)
+          # δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          source_signature = jnp.mean(delta) - slope * jnp.mean(inverse)
+          return source_signature
+    rust: |-
+      fn keeling_plot(concentration: ArrayView1<f64>, delta: ArrayView1<f64>) -> f64 {
+          // x = 1/C
+          let inverse = concentration.mapv(|c| 1.0 / c);
+          let (mean_inverse, mean_delta) = (inverse.mean().unwrap(), delta.mean().unwrap());
+          // slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          let covariance: f64 = inverse.iter().zip(delta.iter()).map(|(&x, &d)| (x - mean_inverse) * (d - mean_delta)).sum();
+          let variance: f64 = inverse.iter().map(|&x| (x - mean_inverse).powi(2)).sum();
+          // δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          mean_delta - covariance / variance * mean_inverse
+      }
   sources:
     - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334"
     - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022"
@@ -708,14 +884,21 @@
     That it is exact for a well-mixed volume only. That one run is one draw, so an answer
     is a statistic over many runs. That every event is simulated, which is slow once the
     counts are large enough for the rate equations to be right.
-  math: "τ ~ Exp(a₀),  P(reaction j) = a_j / a₀,  a₀ = Σ_j a_j(x)"
+  math: "a_j(x) = k_j Π_i C(x_i, r_ij) by mass action, C the binomial coefficient (zero when x_i < r_ij); a₀ = Σ_j a_j; τ ~ Exp(a₀); P(reaction j) = a_j / a₀; x ← x + S_{:j}. A fixed number of events: once a₀ = 0 the state stays and the clock is infinite"
   contract:
     inputs:
-      counts: {dims: [species], units: "1"}
-      stoichiometry: {dims: [species, reaction], units: "1"}
-      rate_constants: {dims: [reaction], units: "s-1"}
+      counts: {dims: [species], units: "1", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
+      stoichiometry: {dims: [species, reaction], units: "1", symbol: '\mat{S}', element: 'S_{ij}', index: [i, j], role: input}
+      rate_constants: {dims: [reaction], units: "s-1", symbol: '\vect{k}', element: 'k_j', index: [j], role: input}
+      reactant_orders: {dims: [species, reaction], units: "1", symbol: '\mat{R}', element: 'r_{ij}', index: [i, j], role: input}
     outputs:
-      path: {dims: [event, species], units: "1"}
+      path: {dims: [event, species], units: "1", symbol: '\mat{X}', element: '\vect{x}_e', index: [e], role: output}
+      times: {dims: [event], units: "s", symbol: '\vect{t}', element: 't_e', index: [e], role: output}
+  sizes: {species: 'S', reaction: 'R', event: 'E'}
+  where:
+    - {symbol: 'a_j', index: [j], means: "the propensity of reaction j in the current state", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "s-1"}
+    - {symbol: 'a_0', means: "the total propensity, Σ_j a_j", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "s-1"}
+    - {symbol: '\tau', means: "the wait before the next event", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: s}
   satisfies:
     - {question: distribution, requirement: one_draw_of_small_counts}
   costs:
@@ -726,8 +909,95 @@
   requires: []
   notations:
     tex:
-      - '\tau \sim \op{Exp}(a_0), a_0 = \sum_j a_j(\vect{x})'
+      - '\rEst{a_j} = \rIn{k_j} \prod_i \binom{\rIn{x_i}}{\rIn{r_{ij}}}, \rEst{a_0} = \sum_j \rEst{a_j}, \rEst{\tau} \sim \mathrm{Exp}(\rEst{a_0})'
+      - 'P(j) = \rEst{a_j} / \rEst{a_0}, \rOut{\vect{x}_e} = \rOut{\vect{x}_{e-1}} + \rIn{S_{ij}}|_{j}, \rOut{t_e} = \rOut{t_{e-1}} + \rEst{\tau}'
     numpy: "tau = rng.exponential(1.0 / propensities.sum()); reaction = rng.choice(len(propensities), p=propensities / propensities.sum())"
+    jax: |-
+      def gillespie_simulation(
+          counts: Float[Array, "species"],
+          stoichiometry: Float[Array, "species reaction"],
+          rate_constants: Float[Array, "reaction"],
+          reactant_orders: Float[Array, "species reaction"],
+          *,
+          events: int = 1000,
+          key: PRNGKeyArray,
+      ) -> tuple[Float[Array, "event species"], Float[Array, "event"]]:
+          def step(carry, step_key):
+              state, clock = carry
+              # log C(x_i, r_ij) = log Γ(x+1) − log Γ(r+1) − log Γ(x−r+1), zero propensity when x_i < r_ij
+              enough = einx.greater_equal("species, species reaction -> species reaction", state, reactant_orders)
+              spare = einx.subtract("species, species reaction -> species reaction", state, reactant_orders)
+              log_numerator = jax.scipy.special.gammaln(state + 1.0)
+              log_denominator = jax.scipy.special.gammaln(reactant_orders + 1.0) + jax.scipy.special.gammaln(jnp.maximum(spare, 0.0) + 1.0)
+              log_choose = einx.subtract("species, species reaction -> species reaction", log_numerator, log_denominator)
+              log_choose = jnp.where(enough, log_choose, -jnp.inf)
+              # log a_j = log k_j + Σ_i log C(x_i, r_ij)
+              log_propensity = jnp.log(rate_constants) + einx.sum("[species] reaction", log_choose)
+              # a₀ = Σ_j a_j
+              total = jnp.sum(jnp.exp(log_propensity))
+              wait_key, choice_key = jax.random.split(step_key)
+              # τ ~ Exp(a₀); with a₀ = 0 the wait is infinite
+              wait = jax.random.exponential(wait_key, dtype=state.dtype) / total
+              # j with probability a_j / a₀
+              reaction = jax.random.categorical(choice_key, log_propensity)
+              # x ← x + S_{:j}, unless nothing can happen
+              moved = state + stoichiometry[:, reaction]
+              new_state = jnp.where(total > 0, moved, state)
+              new_clock = clock + wait
+              return (new_state, new_clock), (new_state, new_clock)
+
+          keys = jax.random.split(key, events)
+          start = (counts, jnp.zeros((), counts.dtype))
+          _, (path, times) = jax.lax.scan(step, start, keys)
+          return path, times
+    rust: |-
+      fn gillespie_simulation(
+          counts: ArrayView1<f64>,
+          stoichiometry: ArrayView2<f64>,
+          rate_constants: ArrayView1<f64>,
+          reactant_orders: ArrayView2<f64>,
+          events: usize,
+          rng: &mut impl Rng,
+      ) -> (Array2<f64>, Array1<f64>) {
+          let (species, reactions) = stoichiometry.dim();
+          let (mut state, mut clock) = (counts.to_owned(), 0.0);
+          let (mut path, mut times) = (Array2::zeros((events, species)), Array1::zeros(events));
+          for e in 0..events {
+              // a_j = k_j Π_i C(x_i, r_ij), C(x, r) = Π_{m<r} (x − m)/(m + 1), zero when x < r
+              let propensities: Vec<f64> = (0..reactions)
+                  .map(|j| {
+                      let choose: f64 = (0..species)
+                          .map(|i| (0..reactant_orders[[i, j]] as usize).map(|m| (state[i] - m as f64) / (m as f64 + 1.0)).product::<f64>())
+                          .product();
+                      rate_constants[j] * choose
+                  })
+                  .collect();
+              // a₀ = Σ_j a_j
+              let total: f64 = propensities.iter().sum();
+              if total > 0.0 {
+                  // τ ~ Exp(a₀)
+                  clock += -(1.0 - rng.gen_range(0.0..1.0_f64)).ln() / total;
+                  // j with probability a_j / a₀
+                  let target = rng.gen_range(0.0..1.0_f64) * total;
+                  let mut running = 0.0;
+                  let reaction = propensities
+                      .iter()
+                      .position(|&a| {
+                          running += a;
+                          running > target
+                      })
+                      .unwrap_or(reactions - 1);
+                  // x ← x + S_{:j}
+                  state += &stoichiometry.column(reaction);
+              } else {
+                  // nothing can happen: the wait is infinite
+                  clock = f64::INFINITY;
+              }
+              path.row_mut(e).assign(&state);
+              times[e] = clock;
+          }
+          (path, times)
+      }
   sources:
     - "Gillespie (1977), J. Phys. Chem. 81, 2340–2361"
 
@@ -748,13 +1018,19 @@
     That the reservoir is well mixed and the lifetime constant: methane's lifetime grows
     as methane uses up OH, so a pulse decays more slowly than the steady lifetime says.
     That a hemisphere or a layer that mixes slowly needs a second box.
-  math: "dM/dt = E − M / τ"
+  math: "dM/dt = E − M / τ with E linear between its samples (as np.interp), integrated exactly: over a step h with a = h/τ, M_{k+1} = e^{−a} M_k + E_k τ (1 − e^{−a}) + (E_{k+1} − E_k)(τ − τ² (1 − e^{−a}) / h), 1 − e^{−a} by expm1; τ = 9.1 years, the entry's setting, as the default"
   contract:
     inputs:
-      emissions: {dims: [time], units: "{mass} s-1"}
-      initial_burden: {dims: [], units: "{mass}"}
+      emissions: {dims: [time], units: "{mass} s-1", symbol: '\vect{E}', element: 'E_k', index: [k], role: input}
+      initial_burden: {dims: [], units: "{mass}", symbol: 'M_0', role: input}
+      times: {dims: [time], units: "s", symbol: '\vect{t}', element: 't_k', index: [k], role: input}
     outputs:
-      burden: {dims: [time], units: "{mass}"}
+      burden: {dims: [time], units: "{mass}", symbol: '\vect{M}', element: 'M_k', index: [k], role: output}
+  sizes: {time: 'T'}
+  where:
+    - {symbol: '\tau', means: "the lifetime of the burden", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: 'h_k', index: [k], means: "the step t_{k+1} − t_k", role: estimated, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: 'a_k', index: [k], means: "the step in lifetimes, h_k / τ", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings:
     lifetime_years: 9.1
   satisfies:
@@ -767,8 +1043,52 @@
   requires: []
   notations:
     tex:
-      - '\frac{\mathrm{d}M}{\mathrm{d}t} = E - \frac{M}{\tau}'
+      - '\frac{\mathrm{d}M}{\mathrm{d}t} = E - \frac{M}{\rPar{\tau}}, \text{ so } \rOut{M_{k+1}} = e^{-\rEst{a_k}} \rOut{M_k} + \rIn{E_k} \rPar{\tau} (1 - e^{-\rEst{a_k}}) + (\rIn{E_{k+1}} - \rIn{E_k}) \left( \rPar{\tau} - \frac{\rPar{\tau}^2 (1 - e^{-\rEst{a_k}})}{\rEst{h_k}} \right)'
+      - '\rEst{h_k} = \rIn{t_{k+1}} - \rIn{t_k}, \rEst{a_k} = \rEst{h_k} / \rPar{\tau}, \rOut{M_k}|_{k=0} = \rIn{M_0}'
     numpy: "burden = scipy.integrate.solve_ivp(lambda t, m: np.interp(t, times, emissions) - m / lifetime, (times[0], times[-1]), [initial_burden], t_eval=times).y[0]"
+    jax: |-
+      def one_box_model(
+          emissions: Float[Array, "time"],
+          initial_burden: Float[Array, ""],
+          times: Float[Array, "time"],
+          *,
+          lifetime: float = 287170560.0,
+      ) -> Float[Array, "time"]:
+          # h = t_{k+1} − t_k and 1 − e^{−a}, a = h/τ; τ defaults to 9.1 years in seconds
+          steps = jnp.diff(times)
+          decayed = -jnp.expm1(-steps / lifetime)
+          # E_k τ (1 − e^{−a}), what a constant E adds over the step
+          constant_part = emissions[:-1] * lifetime * decayed
+          # (E_{k+1} − E_k)(τ − τ² (1 − e^{−a}) / h), what the ramp adds
+          ramp_part = jnp.diff(emissions) * (lifetime - lifetime**2 * decayed / steps)
+          forcing = constant_part + ramp_part
+          retained = 1.0 - decayed
+
+          def advance(burden, step_inputs):
+              kept, added = step_inputs
+              # M_{k+1} = e^{−a} M_k + forcing
+              following = kept * burden + added
+              return following, following
+
+          _, later = jax.lax.scan(advance, initial_burden, (retained, forcing))
+          burden = jnp.concatenate([jnp.atleast_1d(initial_burden), later])
+          return burden
+    rust: |-
+      fn one_box_model(emissions: ArrayView1<f64>, initial_burden: f64, times: ArrayView1<f64>, lifetime: f64) -> Array1<f64> {
+          let mut burden = Array1::zeros(times.len());
+          burden[0] = initial_burden;
+          for k in 0..times.len() - 1 {
+              // h = t_{k+1} − t_k and 1 − e^{−a}, a = h/τ
+              let step = times[k + 1] - times[k];
+              let decayed = -(-step / lifetime).exp_m1();
+              // E_k τ (1 − e^{−a}) + (E_{k+1} − E_k)(τ − τ² (1 − e^{−a}) / h)
+              let constant_part = emissions[k] * lifetime * decayed;
+              let ramp_part = (emissions[k + 1] - emissions[k]) * (lifetime - lifetime * lifetime * decayed / step);
+              // M_{k+1} = e^{−a} M_k + both
+              burden[k + 1] = (1.0 - decayed) * burden[k] + constant_part + ramp_part;
+          }
+          burden
+      }
   sources:
     - "Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press"
 
@@ -789,12 +1109,15 @@
     That the basis is not unique: any combination of conserved quantities is conserved,
     so the ones with a chemical meaning (atoms, charge) must be picked out. That an open
     system, with sources and sinks written as reactions, conserves less.
-  math: "ℓᵀ S = 0  ⇒  d(ℓᵀ x)/dt = ℓᵀ S v = 0"
+  math: "ℓᵀ S = 0 ⇒ d(ℓᵀ x)/dt = ℓᵀ S v = 0: the laws are an orthonormal basis of the null space of Sᵀ, the right singular vectors of Sᵀ whose singular value is at most max(S, R) ε σ_max (scipy.linalg.null_space's cut); C = S − rank laws, returned first, the S − C rows after them NaN so the shape is fixed"
   contract:
     inputs:
-      stoichiometry: {dims: [species, reaction], units: "1"}
+      stoichiometry: {dims: [species, reaction], units: "1", symbol: '\mat{S}', element: 'S_{ij}', index: [i, j], role: input}
     outputs:
-      conserved: {dims: [law, species], units: "1"}
+      conserved: {dims: [law, species], units: "1", symbol: '\mat{L}', element: '\gvect{\ell}_c', index: [c], role: output}
+  sizes: {species: 'S', reaction: 'R', law: 'C'}
+  where:
+    - {symbol: '\sigma_q', index: [q], means: "the singular values of Sᵀ, descending", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
   satisfies:
     - {question: element_set, requirement: quantities_a_network_conserves}
   costs:
@@ -811,7 +1134,36 @@
   requires: []
   notations:
     tex:
-      - '\gvect{\ell}^\top \mat{S} = 0'
+      - '\rOut{\gvect{\ell}_c}^\top \rIn{\mat{S}} = \vect{0}, \text{ the right singular vectors of } \rIn{\mat{S}}^\top \text{ with } \rEst{\sigma_q} \leq \max(S, R) \epsilon \rEst{\sigma_q}|_{q=1}'
     numpy: "conserved = scipy.linalg.null_space(stoichiometry.T).T"
+    jax: |-
+      def stoichiometric_conservation_laws(stoichiometry: Float[Array, "species reaction"]) -> Float[Array, "law species"]:
+          species, reactions = stoichiometry.shape
+          # Sᵀ = U Σ Vᵀ, Vᵀ square (species × species), σ descending
+          transposed = einx.rearrange("species reaction -> reaction species", stoichiometry)
+          _, singular, right = jnp.linalg.svd(transposed, full_matrices=True)
+          # rank: σ above max(S, R) ε σ_max
+          tolerance = max(species, reactions) * jnp.finfo(stoichiometry.dtype).eps * singular[0]
+          rank = jnp.sum(singular > tolerance)
+          # the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          flipped = right[::-1]
+          is_law = jnp.arange(species) < species - rank
+          conserved = einx.where("law, law species, -> law species", is_law, flipped, jnp.nan)
+          return conserved
+    rust: |-
+      fn stoichiometric_conservation_laws(stoichiometry: ArrayView2<f64>) -> Array2<f64> {
+          let (species, reactions) = stoichiometry.dim();
+          // Sᵀ padded with S zero rows, so the thin SVD returns every right singular vector
+          let mut padded = Array2::zeros((reactions + species, species));
+          padded.slice_mut(s![..reactions, ..]).assign(&stoichiometry.t());
+          // Sᵀ = U Σ Vᵀ, σ descending
+          let (_, singular, right) = padded.svd(false, true).unwrap();
+          let right = right.unwrap();
+          // rank: σ above max(S, R) ε σ_max
+          let tolerance = species.max(reactions) as f64 * f64::EPSILON * singular[0];
+          let rank = singular.iter().filter(|&&value| value > tolerance).count();
+          // the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          Array2::from_shape_fn((species, species), |(c, i)| if c < species - rank { right[[species - 1 - c, i]] } else { f64::NAN })
+      }
   sources:
     - "Feinberg (2019), Foundations of Chemical Reaction Network Theory, Springer"
