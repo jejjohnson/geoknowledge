@@ -18,7 +18,7 @@ And that the path it finds to a node is not a short one.
 ## In maths
 
 ```text
-visit(v): mark v, then visit each unmarked neighbour of v in turn
+visit(u): mark u and add it to the order, then visit each unmarked neighbour of u in order of number; from s, unreached nodes get −1
 ```
 
 ## Contract
@@ -62,9 +62,71 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\op{visit}(v) = \op{mark}(v), \text{ then } \op{visit}(w) \text{ for each unmarked } w \in \mathcal{N}(v)
+\text{visit}(u) \text{: append } u \text{ to } \rOut{\vect{o}}, \text{ then visit}(v) \text{ for each } v \in \rEst{N(u)} \text{ not yet in } \rOut{\vect{o}}, \text{ in order of number}
+\rOut{\vect{o}} = \text{the order of visit}(\rIn{s}), \text{ over the edges } \rIn{\mathcal{E}}, \text{ the rest of the } \rPar{n} \text{ nodes marked } -1
 ```
 
 ```scipy
 order, parent = sparse.csgraph.depth_first_order(graph, start)
+```
+
+```jax
+def depth_first_search(
+    start: Int[Array, ""], edges: Int[Array, "edge end"], *, nodes: int
+) -> Int[Array, "node"]:
+    # N(u): a_uv when an edge runs from u to v
+    adjacency = jnp.zeros((nodes, nodes), dtype=bool).at[edges[:, 0], edges[:, 1]].set(True)
+    order = jnp.full(nodes, -1).at[0].set(start)
+    seen = jnp.zeros(nodes, dtype=bool).at[start].set(True)
+    # the path from s to the node being visited, as a stack
+    stack = jnp.full(nodes, -1).at[0].set(start)
+
+    def open_path(state):
+        depth = state[0]
+        return depth > 0
+
+    def step(state):
+        depth, count, order, seen, stack = state
+        # the first unmarked neighbour of the node on top
+        fresh = adjacency[stack[depth - 1]] & ~seen
+        found = jnp.any(fresh)
+        nxt = jnp.argmax(fresh)
+        # visit it and go down, or, with none left, go back up
+        order = jnp.where(found, order.at[count].set(nxt), order)
+        stack = jnp.where(found, stack.at[depth].set(nxt), stack)
+        seen = seen.at[nxt].set(seen[nxt] | found)
+        return jnp.where(found, depth + 1, depth - 1), count + found, order, seen, stack
+
+    _, _, order, _, _ = jax.lax.while_loop(open_path, step, (1, 1, order, seen, stack))
+    return order
+```
+
+```rust
+fn depth_first_search(start: usize, edges: ArrayView2<usize>, nodes: usize) -> Array1<isize> {
+    // N(u), in order of number
+    let mut neighbours = vec![Vec::new(); nodes];
+    for edge in edges.rows() {
+        neighbours[edge[0]].push(edge[1]);
+    }
+    neighbours.iter_mut().for_each(|list| list.sort_unstable());
+    let mut seen = vec![false; nodes];
+    seen[start] = true;
+    // the path from s to the node being visited, as a stack
+    let (mut order, mut stack) = (vec![start], vec![start]);
+    while let Some(&top) = stack.last() {
+        // the first unmarked neighbour of the node on top: visit it and go down, or go back up
+        match neighbours[top].iter().find(|&&next| !seen[next]) {
+            Some(&next) => {
+                seen[next] = true;
+                order.push(next);
+                stack.push(next);
+            }
+            None => {
+                stack.pop();
+            }
+        }
+    }
+    // the nodes never reached are marked −1
+    Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
+}
 ```

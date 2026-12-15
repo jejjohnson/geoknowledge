@@ -387,13 +387,18 @@
     be opened. That distance is straight-line in the coordinates given, so longitude and
     latitude need projecting first. And the build, which is paid once and again whenever
     the points change.
-  math: "j(q) = argmin_j ‖q − p_j‖"
+  math: "j(q) = argmin_j ‖q − p_j‖: the points split at the median along x, then y, in turn; a query descends to its leaf, then backs up, entering the far side of a split only when the split is nearer than the best point so far"
   contract:
     inputs:
-      points: {dims: ["{stored}", coord], units: "{length}"}
-      queries: {dims: ["{query}", coord], units: "{length}"}
+      points: {dims: ["{stored}", coord], units: "{length}", symbol: '\mat{P}', element: '\vect{p}_j', index: [j], role: input}
+      queries: {dims: ["{query}", coord], units: "{length}", symbol: '\mat{Q}', element: '\vect{q}', role: input}
     outputs:
-      nearest: {dims: ["{query}"], units: "1"}
+      nearest: {dims: ["{query}"], units: "1", dtype: int, symbol: 'j(\vect{q})', role: output}
+  sizes: {stored: 'n', query: 'm'}
+  where:
+    - {symbol: '\beta', means: "the distance to the nearest point found so far, which prunes every split farther than it", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{length}"}
+  absent:
+    jax: "a tree walked node by node, backing up a different way for every query, is pointer chasing that JAX's fixed shapes do not hold; the array form of the question is a brute-force argmin or a grid index"
   satisfies:
     - {question: assignment, requirement: nearest_stored_point}
   costs:
@@ -404,8 +409,68 @@
   requires: []
   notations:
     tex:
-      - "j(\\vect{q}) = \\mathrm{argmin}_j \\Vert \\vect{q} - \\vect{p}_j \\Vert_2"
+      - '\rOut{j(\vect{q})} = \mathrm{argmin}_j \Vert \rIn{\vect{q}} - \rIn{\vect{p}_j} \Vert'
+      - '\text{the far side of a split at } s \text{ along axis } a \text{ is entered only when } \vert \rIn{\vect{q}}_a - s \vert < \rEst{\beta}'
     scipy: "distance, nearest = spatial.cKDTree(points).query(queries, k=1)"
+    rust: |-
+      fn kd_tree_search(points: ArrayView2<f64>, queries: ArrayView2<f64>) -> Array1<usize> {
+          // the tree in place: each slice's median along its depth's axis, its halves below it
+          fn build(points: ArrayView2<f64>, members: &mut [usize], depth: usize) {
+              if members.len() <= 1 {
+                  return;
+              }
+              // the split axis cycles through every coordinate
+              let axis = depth % points.ncols();
+              let middle = members.len() / 2;
+              members.select_nth_unstable_by(middle, |&a, &b| {
+                  points[[a, axis]].partial_cmp(&points[[b, axis]]).unwrap()
+              });
+              let (lower, upper) = members.split_at_mut(middle);
+              build(points, lower, depth + 1);
+              build(points, &mut upper[1..], depth + 1);
+          }
+          fn nearest(
+              points: ArrayView2<f64>,
+              members: &[usize],
+              depth: usize,
+              query: ArrayView1<f64>,
+              best: &mut (f64, usize),
+          ) {
+              if members.is_empty() {
+                  return;
+              }
+              let axis = depth % points.ncols();
+              let middle = members.len() / 2;
+              let split = members[middle];
+              // ‖q − p_split‖ over every coordinate
+              let gap = (&points.row(split) - &query).mapv(|d| d * d).sum().sqrt();
+              if gap < best.0 || (gap == best.0 && split < best.1) {
+                  *best = (gap, split);
+              }
+              // descend to the query's side, then the far side only when the split is nearer than β
+              let offset = query[axis] - points[[split, axis]];
+              let (near, far) = if offset < 0.0 {
+                  (&members[..middle], &members[middle + 1..])
+              } else {
+                  (&members[middle + 1..], &members[..middle])
+              };
+              nearest(points, near, depth + 1, query, best);
+              if offset.abs() <= best.0 {
+                  nearest(points, far, depth + 1, query, best);
+              }
+          }
+          let mut members: Vec<usize> = (0..points.nrows()).collect();
+          build(points, &mut members, 0);
+          queries
+              .rows()
+              .into_iter()
+              .map(|query| {
+                  let mut best = (f64::INFINITY, usize::MAX);
+                  nearest(points, &members, 0, query, &mut best);
+                  best.1
+              })
+              .collect()
+      }
 
 - id: grid_index_search
   layer: general
@@ -421,8 +486,13 @@
   hides: >-
     The cell size: too small and most cells are empty, too large and each cell is a full
     scan. Points crowded into a few cells bring the full scan back there.
-  math: "candidates(q) = the points in the cells within r of cell(q)"
+  math: "cell(x) = ⌊x / r⌋; the points sorted by cell, and for a query the points of the 3 × 3 cells round cell(q) found by binary search, kept when ‖x_i − q‖ ≤ r. Each answer row lists its points in order of index, −1 after them"
   contract: neighbours_of_query_points
+  sizes: {stored: 'n', query: 'm', candidate: 'C'}
+  where:
+    - {symbol: r, means: "the radius of the search", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: C, means: "the room for neighbours in each row of the answer; −1 fills what is left, and more neighbours than that is an error", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\op{cell}', means: "the cell of the grid a point falls in, the cells r wide", role: estimated, shape: '\mathbb{Z}^{2}', units: "1"}
   settings: {cell_size: 1000.0}
   satisfies:
     - question: element_set
@@ -451,8 +521,113 @@
   requires: []
   notations:
     tex:
-      - '\op{candidates}(\vect{q}) = \bigcup_{c : d(c, \op{cell}(\vect{q})) \le r} \op{points}(c)'
+      - '\rEst{\op{cell}}(\vect{x}) = \lfloor \vect{x} / \rPar{r} \rfloor, \text{ the points sorted by it}'
+      - '\rOut{N(\vect{q})} = \{ i : \rEst{\op{cell}}(\rIn{\vect{x}_i}) - \rEst{\op{cell}}(\rIn{\vect{q}}) \in \{-1, 0, 1\}^2, \ \Vert \rIn{\vect{x}_i} - \rIn{\vect{q}} \Vert \leq \rPar{r} \}, \text{ at most } \rPar{C} \text{ of them}'
     numpy: "cell = np.floor(points / radius).astype(np.int64); order = np.argsort(key(cell)); candidates = the points of the 3 by 3 cells around each query, by np.searchsorted on the sorted keys; found = candidates within radius"
+    jax: |-
+      def grid_index_search(
+          points: Float[Array, "stored coord"],
+          queries: Float[Array, "query coord"],
+          *,
+          radius: float,
+          capacity: int,
+          candidates: int,
+      ) -> Int[Array, "query candidate"]:
+          # the 3 × 3 cells are a plane's: two coordinates only
+          if points.shape[1] != 2:
+              raise ValueError("grid_index_search works on two coordinates")
+          # cell(x) = ⌊x / r⌋, shifted so the cells round every point are numbered too
+          cell = jnp.floor(points / radius).astype(int)
+          lowest = einx.min("[stored] coord", cell) - 1
+          width = einx.max("[stored] coord", cell) - lowest + 2
+          key = (cell[:, 0] - lowest[0]) * width[1] + (cell[:, 1] - lowest[1])
+          # the points sorted by cell
+          order = jnp.argsort(key)
+          sorted_keys = key[order]
+          shifts = jnp.array([(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)])
+
+          def search(query):
+              # the 3 × 3 cells round cell(q); one outside the grid holds no point
+              home = jnp.floor(query / radius).astype(int) - lowest + shifts
+              inside = jnp.all((home >= 0) & (home < width), axis=-1)
+              keys = jnp.where(inside, home[:, 0] * width[1] + home[:, 1], -1)
+              # each cell's run of points, by binary search on the sorted keys
+              first = jnp.searchsorted(sorted_keys, keys, side="left")
+              counts = jnp.searchsorted(sorted_keys, keys, side="right") - first
+              ends = jnp.cumsum(counts)
+              # slot s reads the cell whose run covers it, room for a fixed number of candidates
+              slot = jnp.arange(candidates)
+              which = jnp.minimum(jnp.searchsorted(ends, slot, side="right"), 8)
+              position = first[which] + slot - (ends[which] - counts[which])
+              index = order[jnp.clip(position, 0, order.size - 1)]
+              # kept when ‖x_i − q‖ ≤ r
+              gap = jnp.linalg.norm(points[index] - query, axis=-1)
+              near = (slot < ends[-1]) & (gap <= radius)
+              return jnp.where(near, index, -1), ends[-1]
+
+          found, totals = jax.vmap(search)(queries)
+          found = eqx.error_if(
+              found, jnp.any(totals > candidates), "more candidates than the room for them"
+          )
+          found = eqx.error_if(
+              found,
+              jnp.any(jnp.sum(found >= 0, axis=-1) > capacity),
+              "more neighbours than the room for them",
+          )
+          # each row's points in order of index, −1 after them, cut to C
+          stored = points.shape[0]
+          found = jnp.sort(jnp.where(found < 0, stored, found), axis=-1)
+          # C columns, padded when there are fewer candidate slots than that
+          found = jnp.pad(
+              found, ((0, 0), (0, max(0, capacity - candidates))), constant_values=stored
+          )
+          found = found[:, :capacity]
+          neighbours = jnp.where(found == stored, -1, found)
+          return neighbours
+    rust: |-
+      fn grid_index_search(
+          points: ArrayView2<f64>,
+          queries: ArrayView2<f64>,
+          radius: f64,
+          capacity: usize,
+      ) -> Array2<isize> {
+          // the 3 × 3 cells are a plane's: two coordinates only
+          assert!(
+              points.ncols() == 2,
+              "grid_index_search works on two coordinates"
+          );
+          // cell(x) = ⌊x / r⌋, and the points of each cell
+          let cell = |x: f64, y: f64| ((x / radius).floor() as i64, (y / radius).floor() as i64);
+          let mut cells: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+          for (i, point) in points.rows().into_iter().enumerate() {
+              cells.entry(cell(point[0], point[1])).or_default().push(i);
+          }
+          let mut neighbours = Array2::from_elem((queries.nrows(), capacity), -1);
+          for (row, query) in queries.rows().into_iter().enumerate() {
+              let (cx, cy) = cell(query[0], query[1]);
+              // the points of the 3 × 3 cells round cell(q), kept when ‖x_i − q‖ ≤ r
+              let mut found: Vec<usize> = (-1..=1)
+                  .flat_map(|dx| (-1..=1).map(move |dy| (cx + dx, cy + dy)))
+                  .filter_map(|key| cells.get(&key))
+                  .flatten()
+                  .copied()
+                  .filter(|&i| {
+                      ((points[[i, 0]] - query[0]).powi(2) + (points[[i, 1]] - query[1]).powi(2)).sqrt()
+                          <= radius
+                  })
+                  .collect();
+              // the row's points in order of index, −1 after them
+              found.sort_unstable();
+              assert!(
+                  found.len() <= capacity,
+                  "more neighbours than the room for them"
+              );
+              for (slot, &i) in found.iter().enumerate() {
+                  neighbours[[row, slot]] = i as isize;
+              }
+          }
+          neighbours
+      }
 
 - id: morphological_opening
   layer: general
@@ -468,12 +643,18 @@
   hides: >-
     The shape and its size, which decide what counts as noise. And that it also rounds the
     corners and cuts the thin bridges of what it keeps.
-  math: "A ∘ B = (A ⊖ B) ⊕ B"
+  math: "A ∘ B = (A ⊖ B) ⊕ B with B the k × k square: erosion keeps a cell when every cell of B round it is in A (nothing beyond the edge is), dilation sets a cell when any cell of B round it is"
   contract:
     inputs:
-      mask: {dims: [cell], units: "1"}
+      mask: {dims: [cell], units: "1", dtype: bool, symbol: 'A', role: input}
     outputs:
-      opened: {dims: [cell], units: "1"}
+      opened: {dims: [cell], units: "1", dtype: bool, symbol: 'A \circ B', role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: H, means: "the rows of the grid; the cells are numbered row by row", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: W, means: "the columns of the grid", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: B, means: "the structuring element: the k × k square centred on a cell", role: parameter, shape: '\text{cells}', units: "1"}
+    - {symbol: 'A \ominus B', means: "the erosion: the cells whose whole square lies in the mask", role: estimated, shape: '\{0, 1\}^{H \times W}', units: "1"}
   settings: {shape: "3x3"}
   satisfies:
     - {question: element_set, requirement: pieces_that_hold_the_shape}
@@ -485,8 +666,62 @@
   requires: []
   notations:
     tex:
-      - "A \\circ B = (A \\ominus B) \\oplus B"
+      - '\rEst{A \ominus B} = \{ i : i + b \in \rIn{A} \text{ for every } b \in \rPar{B} \}, \text{ nothing beyond the edge of the } \rPar{H} \times \rPar{W} \text{ grid being in } \rIn{A}'
+      - '\rOut{A \circ B} = (\rEst{A \ominus B}) \oplus \rPar{B} = \{ i : i - b \in \rEst{A \ominus B} \text{ for some } b \in \rPar{B} \}'
     scipy: "ndimage.binary_opening(mask, structure=np.ones((3, 3)))"
+    jax: |-
+      def morphological_opening(
+          mask: Bool[Array, "cell"], *, shape: tuple[int, int], size: int = 3
+      ) -> Bool[Array, "cell"]:
+          grid = einx.rearrange("(row column) -> row column", mask, row=shape[0])
+          half = size // 2
+
+          def shifted(cells):
+              # the k × k square round every cell, nothing beyond the edge
+              padded = jnp.pad(cells, half, constant_values=False)
+              return jnp.stack(
+                  [
+                      padded[dy : dy + shape[0], dx : dx + shape[1]]
+                      for dy in range(size)
+                      for dx in range(size)
+                  ]
+              )
+
+          # A ⊖ B: every cell of the square in the mask
+          eroded = jnp.all(shifted(grid), axis=0)
+          # (A ⊖ B) ⊕ B: any cell of the square in the erosion
+          opened = jnp.any(shifted(eroded), axis=0)
+          return einx.rearrange("row column -> (row column)", opened)
+    rust: |-
+      fn morphological_opening(
+          mask: ArrayView1<bool>,
+          shape: (usize, usize),
+          size: usize,
+      ) -> Array1<bool> {
+          let (rows, columns) = shape;
+          let half = (size / 2) as isize;
+          // a cell of the square round (r, c), nothing beyond the edge
+          let at = |cells: &Array1<bool>, r: isize, c: isize| {
+              r >= 0
+                  && c >= 0
+                  && (r as usize) < rows
+                  && (c as usize) < columns
+                  && cells[r as usize * columns + c as usize]
+          };
+          let square = move || (-half..=half).flat_map(move |dy| (-half..=half).map(move |dx| (dy, dx)));
+          let cell = |i: usize| ((i / columns) as isize, (i % columns) as isize);
+          let mask = mask.to_owned();
+          // A ⊖ B: every cell of the square in the mask
+          let eroded = Array1::from_shape_fn(rows * columns, |i| {
+              let (r, c) = cell(i);
+              square().all(|(dy, dx)| at(&mask, r + dy, c + dx))
+          });
+          // (A ⊖ B) ⊕ B: any cell of the square in the erosion
+          Array1::from_shape_fn(rows * columns, |i| {
+              let (r, c) = cell(i);
+              square().any(|(dy, dx)| at(&eroded, r + dy, c + dx))
+          })
+      }
 
 - id: median_filter
   layer: general
@@ -501,12 +736,18 @@
     The window size. That it is not linear: the median of a sum is not the sum of the
     medians, so it cannot be swapped with an average or undone. It keeps edges, and it
     removes anything narrower than half the window, signal included.
-  math: "y_i = median{ x_j : j ∈ N(i) }"
+  math: "y_i = median{ x_j : j ∈ N(i) }, N(i) the k × k cells centred on cell i (k odd), the field mirrored past its edges (d c b a | a b c d)"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{x}', element: 'x_j', index: [j], role: input}
     outputs:
-      smoothed: {dims: [cell], units: "{value}"}
+      smoothed: {dims: [cell], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: H, means: "the rows of the grid; the cells are numbered row by row", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: W, means: "the columns of the grid", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: k, means: "the side of the window, odd", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'N(i)', index: [i], means: "the k × k cells centred on cell i, the field mirrored past its edges", role: estimated, shape: '\text{cells}', units: "1"}
   settings: {size: 5}
   satisfies:
     - {question: point_value, requirement: robust_local_value}
@@ -518,8 +759,54 @@
   requires: []
   notations:
     tex:
-      - "y_i = \\op{median} \\{ x_j : j \\in \\mathcal{N}(i) \\}"
+      - '\rOut{y_i} = \op{median} \{ \rIn{x_j} : j \in \rEst{N(i)} \}, \text{ the } \rPar{k} \times \rPar{k} \text{ window mirrored past the edges of the } \rPar{H} \times \rPar{W} \text{ grid}'
     scipy: "ndimage.median_filter(field, size=5)"
+    jax: |-
+      def median_filter(
+          field: Float[Array, "cell"], *, shape: tuple[int, int], size: int
+      ) -> Float[Array, "cell"]:
+          grid = einx.rearrange("(row column) -> row column", field, row=shape[0])
+          # mirrored past the edges, d c b a | a b c d
+          half = size // 2
+          padded = jnp.pad(grid, half, mode="symmetric")
+          # N(i): the k × k cells round each cell, one shifted copy per offset
+          windows = jnp.stack(
+              [
+                  padded[dy : dy + shape[0], dx : dx + shape[1]]
+                  for dy in range(size)
+                  for dx in range(size)
+              ]
+          )
+          # y_i = median{x_j : j ∈ N(i)}
+          smoothed = einx.rearrange("row column -> (row column)", jnp.median(windows, axis=0))
+          return smoothed
+    rust: |-
+      fn median_filter(field: ArrayView1<f64>, shape: (usize, usize), size: usize) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let half = (size / 2) as isize;
+          // mirrored past the edges, d c b a | a b c d
+          let mirror = |i: isize, n: usize| {
+              // folded over 2n first, so a window wider than the grid still lands in it
+              let n = n as isize;
+              let folded = i.rem_euclid(2 * n);
+              (if folded >= n {
+                  2 * n - 1 - folded
+              } else {
+                  folded
+              }) as usize
+          };
+          Array1::from_shape_fn(rows * columns, |cell| {
+              let (r, c) = ((cell / columns) as isize, (cell % columns) as isize);
+              // N(i): the k × k cells round cell i
+              let mut window: Vec<f64> = (-half..=half)
+                  .flat_map(|dy| (-half..=half).map(move |dx| (dy, dx)))
+                  .map(|(dy, dx)| field[mirror(r + dy, rows) * columns + mirror(c + dx, columns)])
+                  .collect();
+              // y_i = median{x_j : j ∈ N(i)}
+              window.sort_by(|a, b| a.partial_cmp(b).unwrap());
+              window[window.len() / 2]
+          })
+      }
 
 - id: distance_transform
   layer: general
@@ -534,12 +821,19 @@
     Which distance. Counting steps to neighbours gives diamonds or squares, not circles;
     the exact straight-line version is a different algorithm. And cell distances are
     metres only on a grid of equal cells.
-  math: "d_i = min_{j ∈ mask} ‖s_i − s_j‖"
+  math: "d_i = min_{j ∈ mask} ‖s_i − s_j‖, exactly: squared distances are separable, so take g(p) = min_q (p − q)² + f(q) along every column of f (0 on the mask, ∞ off it), then along every row, and d = h √g for cells h apart"
   contract:
     inputs:
-      mask: {dims: [cell], units: "1"}
+      mask: {dims: [cell], units: "1", dtype: bool, symbol: '\vect{m}', element: 'm_j', index: [j], role: input}
     outputs:
-      distance: {dims: [cell], units: "{length}"}
+      distance: {dims: [cell], units: "{length}", symbol: '\vect{d}', element: 'd_i', index: [i], role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: H, means: "the rows of the grid; the cells are numbered row by row", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: W, means: "the columns of the grid", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{s}_i', index: [i], means: "the centre of cell i, in cells", role: constant, shape: '\mathbb{Z}^{2}', units: "1"}
+    - {symbol: h, means: "the width of a cell", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: g, means: "the squared distance in cells, after the columns and then after the rows", role: estimated, shape: '\mathbb{R}_{\geq 0}^{H \times W}', units: "1"}
   satisfies:
     - {question: point_value, requirement: distance_to_nearest}
   costs:
@@ -550,8 +844,91 @@
   requires: []
   notations:
     tex:
-      - "d_i = \\min_{j \\in \\text{mask}} \\Vert \\vect{s}_i - \\vect{s}_j \\Vert_2"
+      - '\rOut{d_i} = \rPar{h} \min_{j : \rIn{m_j}} \Vert \rCon{\vect{s}_i} - \rCon{\vect{s}_j} \Vert'
+      - '\rEst{g}(p) = \min_q (p - q)^2 + f(q) \text{ along each of the } \rPar{W} \text{ columns, then each of the } \rPar{H} \text{ rows, from } f = 0 \text{ on the mask and } \infty \text{ off it; } \rOut{d_i} = \rPar{h} \sqrt{\rEst{g}}'
     scipy: "ndimage.distance_transform_edt(~mask) * cell_size"
+    jax: |-
+      def distance_transform(
+          mask: Bool[Array, "cell"], *, shape: tuple[int, int], spacing: float
+      ) -> Float[Array, "cell"]:
+          # f: 0 on the mask, ∞ off it
+          grid = einx.rearrange("(row column) -> row column", mask, row=shape[0])
+          cost = jnp.where(grid, 0.0, jnp.inf)
+
+          def lower_envelope(line):
+              # g(p) = min_q (p − q)² + f(q), along one line
+              place = jnp.arange(line.size, dtype=cost.dtype)
+              squares = einx.subtract("p, q -> p q", place, place) ** 2
+              return einx.min("p [q]", squares + line[None, :])
+
+          # squared distances are separable: the columns, then the rows
+          columns = jax.vmap(lower_envelope, in_axes=1, out_axes=1)(cost)
+          squared = jax.vmap(lower_envelope)(columns)
+          # d = h √g
+          distance = spacing * jnp.sqrt(einx.rearrange("row column -> (row column)", squared))
+          return distance
+    rust: |-
+      fn distance_transform(mask: ArrayView1<bool>, shape: (usize, usize), spacing: f64) -> Array1<f64> {
+          // g(p) = min_q (p − q)² + f(q) along one line, by its lower envelope of parabolas
+          fn lower_envelope(f: &[f64]) -> Vec<f64> {
+              let n = f.len();
+              let (mut apex, mut bound, mut k) = (vec![0usize; n], vec![0.0f64; n + 1], 0usize);
+              let first = (0..n).find(|&q| f[q].is_finite());
+              let Some(first) = first else {
+                  return vec![f64::INFINITY; n];
+              };
+              apex[0] = first;
+              bound[0] = f64::NEG_INFINITY;
+              bound[1] = f64::INFINITY;
+              for q in first + 1..n {
+                  if !f[q].is_finite() {
+                      continue;
+                  }
+                  // where the parabola from q overtakes the last one on the envelope
+                  let cross = |v: usize| {
+                      ((f[q] + (q * q) as f64) - (f[v] + (v * v) as f64)) / (2.0 * (q as f64 - v as f64))
+                  };
+                  let mut s = cross(apex[k]);
+                  while s <= bound[k] {
+                      k -= 1;
+                      s = cross(apex[k]);
+                  }
+                  k += 1;
+                  apex[k] = q;
+                  bound[k] = s;
+                  bound[k + 1] = f64::INFINITY;
+              }
+              let mut j = 0;
+              (0..n)
+                  .map(|p| {
+                      while bound[j + 1] < p as f64 {
+                          j += 1;
+                      }
+                      (p as f64 - apex[j] as f64).powi(2) + f[apex[j]]
+                  })
+                  .collect()
+          }
+          let (rows, columns) = shape;
+          // f: 0 on the mask, ∞ off it
+          let mut squared = Array2::from_shape_fn(shape, |(r, c)| {
+              if mask[r * columns + c] {
+                  0.0
+              } else {
+                  f64::INFINITY
+              }
+          });
+          // squared distances are separable: the columns, then the rows
+          for c in 0..columns {
+              let line = lower_envelope(&squared.column(c).to_vec());
+              squared.column_mut(c).assign(&Array1::from(line));
+          }
+          for r in 0..rows {
+              let line = lower_envelope(&squared.row(r).to_vec());
+              squared.row_mut(r).assign(&Array1::from(line));
+          }
+          // d = h √g
+          Array1::from_iter(squared.iter().map(|g| spacing * g.sqrt()))
+      }
 
 - id: breadth_first_search
   layer: general
@@ -571,8 +948,12 @@
     And that it holds the whole current frontier in memory, which can be most of the
     graph. At rest, a loop in the links makes the query run for ever unless the rows
     already visited are remembered.
-  math: "d(v) = the fewest edges on a path from s to v"
+  math: "o₀ = s; take the nodes from the front of the order in turn, and add each one's unseen neighbours N(u), in order of number, at the back: the nodes in order of the fewest edges from s, d(v); unreached nodes get −1"
   contract: order_of_a_traversal
+  sizes: {node: 'n', edge: 'E'}
+  where:
+    - {symbol: n, means: "the number of nodes, numbered from 0", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'N(u)', index: [u], means: "the nodes an edge runs to from node u, in order of number", role: estimated, shape: '\subseteq \{0, \ldots, n - 1\}', units: "1"}
   satisfies:
     - {question: ordered_list, requirement: by_hops_from_start}
   costs:
@@ -583,9 +964,58 @@
   requires: []
   notations:
     tex:
-      - "d(v) = \\min \\{ k : \\text{a path of } k \\text{ edges joins } s \\text{ to } v \\}"
+      - '\rOut{o_0} = \rIn{s}, \text{ and for } k = 0, 1, \ldots \text{: append to } \rOut{\vect{o}} \text{ the nodes of } \rEst{N(o_k)} \text{ not yet in it, in order of number}'
+      - '\text{so } \rOut{\vect{o}} \text{ lists the nodes reached by } \rIn{\mathcal{E}} \text{ in order of } d(v) = \text{the fewest edges from } \rIn{s} \text{ to } v, \text{ the rest of the } \rPar{n} \text{ nodes marked } -1'
     scipy: "order, parent = sparse.csgraph.breadth_first_order(graph, start)"
     sql: "WITH RECURSIVE up(id) AS (SELECT :start UNION SELECT r.upstream FROM reaches r JOIN up ON r.id = up.id) SELECT id FROM up"
+    jax: |-
+      def breadth_first_search(
+          start: Int[Array, ""], edges: Int[Array, "edge end"], *, nodes: int
+      ) -> Int[Array, "node"]:
+          # N(u): a_uv when an edge runs from u to v
+          adjacency = jnp.zeros((nodes, nodes), dtype=bool).at[edges[:, 0], edges[:, 1]].set(True)
+          # the order is the queue: nodes before head are taken, before tail are found
+          order = jnp.full(nodes, -1).at[0].set(start)
+          seen = jnp.zeros(nodes, dtype=bool).at[start].set(True)
+
+          def queued(state):
+              head, tail, _, _ = state
+              return head < tail
+
+          def take(state):
+              head, tail, order, seen = state
+              # the unseen neighbours of o_head, in order of number, join the back
+              fresh = adjacency[order[head]] & ~seen
+              slots = jnp.where(fresh, tail + jnp.cumsum(fresh) - 1, nodes)
+              order = order.at[slots].set(jnp.arange(nodes), mode="drop")
+              return head + 1, tail + jnp.sum(fresh), order, seen | fresh
+
+          _, _, order, _ = jax.lax.while_loop(queued, take, (0, 1, order, seen))
+          return order
+    rust: |-
+      fn breadth_first_search(start: usize, edges: ArrayView2<usize>, nodes: usize) -> Array1<isize> {
+          // N(u), in order of number
+          let mut neighbours = vec![Vec::new(); nodes];
+          for edge in edges.rows() {
+              neighbours[edge[0]].push(edge[1]);
+          }
+          neighbours.iter_mut().for_each(|list| list.sort_unstable());
+          let mut seen = vec![false; nodes];
+          seen[start] = true;
+          let (mut order, mut queue) = (Vec::new(), VecDeque::from([start]));
+          // take from the front; the unseen neighbours join the back
+          while let Some(node) = queue.pop_front() {
+              order.push(node);
+              for &next in &neighbours[node] {
+                  if !seen[next] {
+                      seen[next] = true;
+                      queue.push_back(next);
+                  }
+              }
+          }
+          // the nodes never reached are marked −1
+          Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
+      }
 
 - id: depth_first_search
   layer: general
@@ -601,8 +1031,12 @@
     That the order depends on which neighbour is taken first, so the same graph stored in
     another order gives another answer. And that the path it finds to a node is not a
     short one.
-  math: "visit(v): mark v, then visit each unmarked neighbour of v in turn"
+  math: "visit(u): mark u and add it to the order, then visit each unmarked neighbour of u in order of number; from s, unreached nodes get −1"
   contract: order_of_a_traversal
+  sizes: {node: 'n', edge: 'E'}
+  where:
+    - {symbol: n, means: "the number of nodes, numbered from 0", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'N(u)', index: [u], means: "the nodes an edge runs to from node u, in order of number", role: estimated, shape: '\subseteq \{0, \ldots, n - 1\}', units: "1"}
   satisfies:
     - {question: ordered_list, requirement: by_discovery}
   costs:
@@ -613,8 +1047,66 @@
   requires: []
   notations:
     tex:
-      - '\op{visit}(v) = \op{mark}(v), \text{ then } \op{visit}(w) \text{ for each unmarked } w \in \mathcal{N}(v)'
+      - '\text{visit}(u) \text{: append } u \text{ to } \rOut{\vect{o}}, \text{ then visit}(v) \text{ for each } v \in \rEst{N(u)} \text{ not yet in } \rOut{\vect{o}}, \text{ in order of number}'
+      - '\rOut{\vect{o}} = \text{the order of visit}(\rIn{s}), \text{ over the edges } \rIn{\mathcal{E}}, \text{ the rest of the } \rPar{n} \text{ nodes marked } -1'
     scipy: "order, parent = sparse.csgraph.depth_first_order(graph, start)"
+    jax: |-
+      def depth_first_search(
+          start: Int[Array, ""], edges: Int[Array, "edge end"], *, nodes: int
+      ) -> Int[Array, "node"]:
+          # N(u): a_uv when an edge runs from u to v
+          adjacency = jnp.zeros((nodes, nodes), dtype=bool).at[edges[:, 0], edges[:, 1]].set(True)
+          order = jnp.full(nodes, -1).at[0].set(start)
+          seen = jnp.zeros(nodes, dtype=bool).at[start].set(True)
+          # the path from s to the node being visited, as a stack
+          stack = jnp.full(nodes, -1).at[0].set(start)
+
+          def open_path(state):
+              depth = state[0]
+              return depth > 0
+
+          def step(state):
+              depth, count, order, seen, stack = state
+              # the first unmarked neighbour of the node on top
+              fresh = adjacency[stack[depth - 1]] & ~seen
+              found = jnp.any(fresh)
+              nxt = jnp.argmax(fresh)
+              # visit it and go down, or, with none left, go back up
+              order = jnp.where(found, order.at[count].set(nxt), order)
+              stack = jnp.where(found, stack.at[depth].set(nxt), stack)
+              seen = seen.at[nxt].set(seen[nxt] | found)
+              return jnp.where(found, depth + 1, depth - 1), count + found, order, seen, stack
+
+          _, _, order, _, _ = jax.lax.while_loop(open_path, step, (1, 1, order, seen, stack))
+          return order
+    rust: |-
+      fn depth_first_search(start: usize, edges: ArrayView2<usize>, nodes: usize) -> Array1<isize> {
+          // N(u), in order of number
+          let mut neighbours = vec![Vec::new(); nodes];
+          for edge in edges.rows() {
+              neighbours[edge[0]].push(edge[1]);
+          }
+          neighbours.iter_mut().for_each(|list| list.sort_unstable());
+          let mut seen = vec![false; nodes];
+          seen[start] = true;
+          // the path from s to the node being visited, as a stack
+          let (mut order, mut stack) = (vec![start], vec![start]);
+          while let Some(&top) = stack.last() {
+              // the first unmarked neighbour of the node on top: visit it and go down, or go back up
+              match neighbours[top].iter().find(|&&next| !seen[next]) {
+                  Some(&next) => {
+                      seen[next] = true;
+                      order.push(next);
+                      stack.push(next);
+                  }
+                  None => {
+                      stack.pop();
+                  }
+              }
+          }
+          // the nodes never reached are marked −1
+          Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
+      }
 
 - id: dijkstra_shortest_path
   layer: general
@@ -630,13 +1122,18 @@
     That no cost is negative; with one, the answer is wrong and nothing says so. And what
     the cost is: length, time and resistance give different routes, and the route is only
     as good as the cost.
-  math: "d(v) = min over paths from s to v of Σ_e w_e"
+  math: "d(v) = min over paths from s to v of Σ_e w_e: settle the unsettled node u of least d(u), then d(v) ← min(d(v), d(u) + w_uv) for its edges, n times"
   contract:
     inputs:
-      edges: {dims: ["{edge}", end], units: "1"}
-      cost: {dims: ["{edge}"], units: "{cost}"}
+      edges: {dims: ["{edge}", end], units: "1", dtype: int, symbol: '\mathcal{E}', role: input}
+      cost: {dims: ["{edge}"], units: "{cost}", symbol: '\vect{w}', element: 'w_e', role: input}
     outputs:
-      least_cost: {dims: ["{node}"], units: "{cost}"}
+      least_cost: {dims: ["{node}"], units: "{cost}", symbol: '\vect{d}', element: 'd(v)', index: [v], role: output}
+  sizes: {node: 'n', edge: 'E'}
+  where:
+    - {symbol: s, means: "the node the paths start from", role: parameter, shape: '\{0, \ldots, n - 1\}', units: "1"}
+    - {symbol: 'w_{uv}', means: "the least cost of an edge from u to v, infinite where there is none", role: estimated, shape: '[0, \infty]', units: "{cost}"}
+    - {symbol: u, means: "the node settled next: the unsettled one of least cost so far", role: estimated, shape: '\{0, \ldots, n - 1\}', units: "1"}
   satisfies:
     - {question: point_value, requirement: cheapest_path_cost}
   costs:
@@ -647,8 +1144,59 @@
   requires: []
   notations:
     tex:
-      - "d(v) = \\min_{\\text{paths } s \\to v} \\sum_{e \\in \\text{path}} w_e"
+      - '\rOut{d(s)} = 0, \text{ every other } \rOut{d(v)} = \infty, \text{ with } \rEst{w_{uv}} = \min \{ \rIn{w_e} : e = (u, v) \in \rIn{\mathcal{E}} \}, \text{ from } s = \rPar{s}'
+      - '\rEst{u} = \mathrm{argmin}_{v \text{ unsettled}} \rOut{d(v)}, \text{ then } \rOut{d(v)} \leftarrow \min(\rOut{d(v)}, \rOut{d(u)} + \rEst{w_{uv}}), \text{ } n \text{ times}'
     scipy: "cost = sparse.csgraph.dijkstra(graph, indices=start)"
+    jax: |-
+      def dijkstra_shortest_path(
+          edges: Int[Array, "edge end"], cost: Float[Array, "edge"], *, start: int, nodes: int
+      ) -> Float[Array, "node"]:
+          # w_uv, the cheapest edge from u to v, ∞ where there is none
+          weights = jnp.full((nodes, nodes), jnp.inf).at[edges[:, 0], edges[:, 1]].min(cost)
+          least = jnp.full(nodes, jnp.inf).at[start].set(0.0)
+          settled = jnp.zeros(nodes, dtype=bool)
+
+          def settle(_, state):
+              least, settled = state
+              # u, the unsettled node of least cost so far
+              node = jnp.argmin(jnp.where(settled, jnp.inf, least))
+              # d(v) ← min(d(v), d(u) + w_uv)
+              least = jnp.minimum(least, least[node] + weights[node])
+              return least, settled.at[node].set(True)
+
+          least_cost, _ = jax.lax.fori_loop(0, nodes, settle, (least, settled))
+          return least_cost
+    rust: |-
+      fn dijkstra_shortest_path(
+          edges: ArrayView2<usize>,
+          cost: ArrayView1<f64>,
+          start: usize,
+          nodes: usize,
+      ) -> Array1<f64> {
+          let mut outgoing = vec![Vec::new(); nodes];
+          for (edge, &weight) in edges.rows().into_iter().zip(cost.iter()) {
+              outgoing[edge[0]].push((edge[1], weight));
+          }
+          let mut least = Array1::from_elem(nodes, f64::INFINITY);
+          least[start] = 0.0;
+          // the frontier, least cost first (costs negated: the heap gives the largest)
+          let mut frontier = BinaryHeap::from([(std::cmp::Reverse(0u64), start)]);
+          while let Some((std::cmp::Reverse(bits), node)) = frontier.pop() {
+              // u, settled once: a later, dearer entry for it is skipped
+              if f64::from_bits(bits) > least[node] {
+                  continue;
+              }
+              for &(next, weight) in &outgoing[node] {
+                  // d(v) ← min(d(v), d(u) + w_uv)
+                  let through = least[node] + weight;
+                  if through < least[next] {
+                      least[next] = through;
+                      frontier.push((std::cmp::Reverse(through.to_bits()), next));
+                  }
+              }
+          }
+          least
+      }
   sources:
     - "Dijkstra (1959), Numerische Mathematik 1, 269–271"
 
@@ -667,13 +1215,20 @@
     That what flows is conserved at every node in between, and capacities are hard limits;
     a network that leaks or stores is another problem. The answer equals the capacity of
     the tightest cut, and the cut is often what was wanted.
-  math: "max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every other node"
+  math: "max Σ_{e out of s} f_e with 0 ≤ f_e ≤ c_e and flow in = flow out at every other node: send the room left δ along the path P of fewest arcs with room (Edmonds–Karp) until the sink is out of reach"
   contract:
     inputs:
-      edges: {dims: ["{edge}", end], units: "1"}
-      capacity: {dims: ["{edge}"], units: "{rate}"}
+      edges: {dims: ["{edge}", end], units: "1", dtype: int, symbol: '\mathcal{E}', role: input}
+      capacity: {dims: ["{edge}"], units: "{rate}", symbol: '\vect{c}', element: 'c_e', role: input}
     outputs:
-      throughput: {dims: [], units: "{rate}"}
+      throughput: {dims: [], units: "{rate}", symbol: '\phi', role: output}
+  sizes: {node: 'n', edge: 'E'}
+  where:
+    - {symbol: 'f_e', index: [e], means: "the flow on edge e; a backward arc of the residual graph carries it back", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{rate}"}
+    - {symbol: P, means: "the next path from source to sink through arcs with room left: forward arcs with c_e − f_e > 0, backward arcs with f_e > 0", role: estimated, shape: '\subseteq \text{arcs}', units: "1"}
+    - {symbol: '\delta', means: "the room left on the tightest arc of the path", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
+    - {symbol: s, means: "the source", role: parameter, shape: '\{0, \ldots, n - 1\}', units: "1"}
+    - {symbol: t, means: "the sink", role: parameter, shape: '\{0, \ldots, n - 1\}', units: "1"}
   satisfies:
     - {question: point_value, requirement: maximum_throughput}
   costs:
@@ -684,9 +1239,160 @@
   requires: []
   notations:
     tex:
-      - "\\max \\sum_{e \\in \\delta^+(s)} f_e"
-      - "0 \\le f_e \\le c_e"
+      - '\rEst{P} = \text{the path of fewest arcs from } \rPar{s} \text{ to } \rPar{t} \text{ with } \rIn{c_e} - \rEst{f_e} > 0 \text{ forwards or } \rEst{f_e} > 0 \text{ backwards, over } \rIn{\mathcal{E}}'
+      - '\rEst{\delta} = \min_{\text{arcs of } \rEst{P}} \text{room}, \text{ then } \rEst{f_e} \leftarrow \rEst{f_e} \pm \rEst{\delta} \text{ along } \rEst{P}, \text{ until there is no path}'
+      - '\rOut{\phi} = \sum_{e \text{ out of } \rPar{s}} \rEst{f_e} - \sum_{e \text{ into } \rPar{s}} \rEst{f_e}'
     scipy: "sparse.csgraph.maximum_flow(capacity, source, sink).flow_value"
+    jax: |-
+      def max_flow(
+          edges: Int[Array, "edge end"], capacity: Float[Array, "edge"], *, source: int, sink: int, nodes: int
+      ) -> Float[Array, ""]:
+          count = capacity.size
+          # the residual graph: each edge forwards, then each edge backwards
+          tails = jnp.concatenate([edges[:, 0], edges[:, 1]])
+          heads = jnp.concatenate([edges[:, 1], edges[:, 0]])
+
+          def room(flow):
+              # c_e − f_e on the forward arcs, f_e on the backward ones
+              return jnp.concatenate([capacity - flow, flow])
+
+          def reachable(state):
+              _, parent = state
+              return parent[sink] < 2 * count
+
+          def augment(state):
+              flow, parent = state
+              # P, the path of fewest arcs with room, and δ, its tightest arc
+              on_path = path_arcs(parent, tails, source, sink, 2 * count)
+              delta = jnp.min(jnp.where(on_path, room(flow), jnp.inf))
+              # f_e ± δ along P
+              flow = flow + delta * (on_path[:count].astype(flow.dtype) - on_path[count:])
+              return flow, residual_path(tails, heads, room(flow), source, nodes)
+
+          flow = jnp.zeros_like(capacity)
+          start = (flow, residual_path(tails, heads, room(flow), source, nodes))
+          flow, _ = jax.lax.while_loop(reachable, augment, start)
+          # φ, what leaves the source less what comes back to it
+          throughput = jnp.sum(jnp.where(edges[:, 0] == source, flow, 0.0)) - jnp.sum(
+              jnp.where(edges[:, 1] == source, flow, 0.0)
+          )
+          return throughput
+
+
+      def residual_path(tails, heads, room, start, nodes, cost=None):
+          """The arcs of a path from start with room on every arc: fewest arcs, or, with costs, the cheapest (Bellman–Ford)."""
+          arcs = tails.size
+          weights = jnp.ones(arcs) if cost is None else cost
+          distance = jnp.full(nodes, jnp.inf).at[start].set(0.0)
+          parent = jnp.full(nodes, arcs)
+
+          def relax(_, state):
+              distance, parent = state
+              # d(tail) + cost over every arc with room
+              offer = jnp.where(room > 0, distance[tails] + weights, jnp.inf)
+              best = jnp.full(nodes, jnp.inf).at[heads].min(offer)
+              # the lowest-numbered arc giving the best offer, taken only on a strict improvement
+              arc = jnp.full(nodes, arcs).at[heads].min(jnp.where(offer == best[heads], jnp.arange(arcs), arcs))
+              better = best < distance
+              return jnp.where(better, best, distance), jnp.where(better, arc, parent)
+
+          _, parent = jax.lax.fori_loop(0, nodes, relax, (distance, parent))
+          return parent
+
+
+      def path_arcs(parent, tails, start, end, arcs):
+          """The arcs on the path the parents give, from end back to start, as a mask."""
+          def back(state):
+              node, on_path = state
+              arc = parent[node]
+              return tails[arc], on_path.at[arc].set(True)
+
+          _, on_path = jax.lax.while_loop(
+              lambda state: state[0] != start, back, (end, jnp.zeros(arcs, dtype=bool))
+          )
+          return on_path
+    rust: |-
+      fn max_flow(
+          edges: ArrayView2<usize>,
+          capacity: ArrayView1<f64>,
+          source: usize,
+          sink: usize,
+          nodes: usize,
+      ) -> f64 {
+          let count = capacity.len();
+          // the residual graph: arc e forwards, arc count + e backwards, both kept by each node
+          let mut arcs_at = vec![Vec::new(); nodes];
+          for e in 0..count {
+              arcs_at[edges[[e, 0]]].push(e);
+              arcs_at[edges[[e, 1]]].push(count + e);
+          }
+          let ends = |arc: usize| {
+              if arc < count {
+                  (edges[[arc, 0]], edges[[arc, 1]])
+              } else {
+                  (edges[[arc - count, 1]], edges[[arc - count, 0]])
+              }
+          };
+          let mut flow = vec![0.0; count];
+          // c_e − f_e forwards, f_e backwards
+          let room = |flow: &Vec<f64>, arc: usize| {
+              if arc < count {
+                  capacity[arc] - flow[arc]
+              } else {
+                  flow[arc - count]
+              }
+          };
+          loop {
+              // P, the path of fewest arcs with room, by breadth-first search
+              let mut parent = vec![usize::MAX; nodes];
+              let mut queue = VecDeque::from([source]);
+              let mut reached = vec![false; nodes];
+              reached[source] = true;
+              while let Some(node) = queue.pop_front() {
+                  for &arc in &arcs_at[node] {
+                      let (_, next) = ends(arc);
+                      if !reached[next] && room(&flow, arc) > 0.0 {
+                          reached[next] = true;
+                          parent[next] = arc;
+                          queue.push_back(next);
+                      }
+                  }
+              }
+              if !reached[sink] {
+                  break;
+              }
+              // δ, the tightest arc of P, then f_e ± δ along it
+              let mut path = Vec::new();
+              let mut node = sink;
+              while node != source {
+                  path.push(parent[node]);
+                  node = ends(parent[node]).0;
+              }
+              let delta = path
+                  .iter()
+                  .map(|&arc| room(&flow, arc))
+                  .fold(f64::INFINITY, f64::min);
+              for &arc in &path {
+                  if arc < count {
+                      flow[arc] += delta
+                  } else {
+                      flow[arc - count] -= delta
+                  }
+              }
+          }
+          // φ, what leaves the source less what comes back to it
+          (0..count)
+              .map(|e| {
+                  if edges[[e, 0]] == source {
+                      flow[e]
+                  } else if edges[[e, 1]] == source {
+                      -flow[e]
+                  } else {
+                      0.0
+                  }
+              })
+              .sum()
+      }
 
 - id: min_cost_flow
   layer: general
@@ -702,15 +1408,19 @@
   hides: >-
     That the cost of an edge is proportional to what flows on it. A fixed cost for using
     an edge, or a cost that falls with volume, makes it a much harder problem.
-  math: "min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node"
+  math: "min Σ_e c_e f_e with 0 ≤ f_e ≤ u_e and, at every node, flow out − flow in = b_v: from a super source feeding every supply and a super sink draining every demand, send flow along the cheapest path with room (Bellman–Ford, backward arcs at −c_e) until all supply is sent; the supply must balance and no cost be negative, and the network must carry it, or it is an error"
   contract:
     inputs:
-      edges: {dims: ["{edge}", end], units: "1"}
-      capacity: {dims: ["{edge}"], units: "{rate}"}
-      unit_cost: {dims: ["{edge}"], units: "{cost}"}
-      supply: {dims: ["{node}"], units: "{rate}"}
+      edges: {dims: ["{edge}", end], units: "1", dtype: int, symbol: '\mathcal{E}', role: input}
+      capacity: {dims: ["{edge}"], units: "{rate}", symbol: '\vect{u}', element: 'u_e', role: input}
+      unit_cost: {dims: ["{edge}"], units: "{cost}", symbol: '\vect{c}', element: 'c_e', role: input}
+      supply: {dims: ["{node}"], units: "{rate}", symbol: '\vect{b}', element: 'b_v', role: input}
     outputs:
-      flow: {dims: ["{edge}"], units: "{rate}"}
+      flow: {dims: ["{edge}"], units: "{rate}", symbol: '\vect{f}', element: 'f_e', index: [e], role: output}
+  sizes: {node: 'n', edge: 'E'}
+  where:
+    - {symbol: P, means: "the next cheapest path from the super source to the super sink through arcs with room; a backward arc costs −c_e", role: estimated, shape: '\subseteq \text{arcs}', units: "1"}
+    - {symbol: '\delta', means: "the room left on the tightest arc of the path, the supply it starts from and the demand it ends at included", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
   satisfies:
     - {question: plan, requirement: least_total_cost}
   costs:
@@ -721,9 +1431,204 @@
   requires: []
   notations:
     tex:
-      - "\\min \\sum_e c_e f_e"
-      - "0 \\le f_e \\le u_e"
+      - '\rEst{P} = \text{the cheapest path over } \rIn{\mathcal{E}} \text{ from the super source to the super sink with room, costs } \rIn{c_e} \text{ forwards and } -\rIn{c_e} \text{ backwards}'
+      - '\rEst{\delta} = \min_{\text{arcs of } \rEst{P}} \text{room, with } \rIn{u_e} - \rOut{f_e} \text{ forwards, } \rOut{f_e} \text{ backwards, and the } \rIn{b_v} \text{ left at the ends}'
+      - '\rOut{f_e} \leftarrow \rOut{f_e} \pm \rEst{\delta} \text{ along } \rEst{P}, \text{ until every supply is sent: } \min \sum_e \rIn{c_e} \rOut{f_e}'
     networkx: "flow = nx.min_cost_flow(graph)"
+    jax: |-
+      def min_cost_flow(
+          edges: Int[Array, "edge end"],
+          capacity: Float[Array, "edge"],
+          unit_cost: Float[Array, "edge"],
+          supply: Float[Array, "node"],
+      ) -> Float[Array, "edge"]:
+          nodes, count = supply.size, capacity.size
+          # the supply must balance, and no cost may be negative: a negative cycle would
+          # pay to circulate, which paths from the source never find
+          scale = jnp.sum(jnp.abs(supply))
+          imbalance = jnp.abs(jnp.sum(supply)) > 1e-9 * scale
+          supply = eqx.error_if(supply, imbalance, "supply and demand do not balance")
+          supply = eqx.error_if(supply, jnp.any(unit_cost < 0), "a unit cost is negative")
+          # a super source n feeds each supply, a super sink n + 1 drains each demand
+          source, sink = nodes, nodes + 1
+          every = jnp.arange(nodes)
+          tails = jnp.concatenate([edges[:, 0], jnp.full(nodes, source), every])
+          heads = jnp.concatenate([edges[:, 1], every, jnp.full(nodes, sink)])
+          limits = jnp.concatenate(
+              [capacity, jnp.maximum(supply, 0.0), jnp.maximum(-supply, 0.0)]
+          )
+          costs = jnp.concatenate([unit_cost, jnp.zeros(2 * nodes)])
+          # the residual graph: each arc forwards at c_e, then backwards at −c_e
+          arc_tails = jnp.concatenate([tails, heads])
+          arc_heads = jnp.concatenate([heads, tails])
+          arc_costs = jnp.concatenate([costs, -costs])
+          arcs = arc_tails.size
+
+          def room(flow):
+              return jnp.concatenate([limits - flow, flow])
+
+          def cheapest(flow):
+              return residual_path(
+                  arc_tails, arc_heads, room(flow), source, nodes + 2, arc_costs
+              )
+
+          def reachable(state):
+              _, parent = state
+              return parent[sink] < arcs
+
+          def augment(state):
+              flow, parent = state
+              # P, the cheapest path with room, and δ, its tightest arc
+              on_path = path_arcs(parent, arc_tails, source, sink, arcs)
+              delta = jnp.min(jnp.where(on_path, room(flow), jnp.inf))
+              # f_e ± δ along P
+              half = arcs // 2
+              flow = flow + delta * (on_path[:half].astype(flow.dtype) - on_path[half:])
+              return flow, cheapest(flow)
+
+          flow = jnp.zeros_like(limits)
+          flow, _ = jax.lax.while_loop(reachable, augment, (flow, cheapest(flow)))
+          # every supply sent, or the network cannot carry it
+          unsent = jnp.sum(jnp.maximum(supply, 0.0)) - jnp.sum(flow[count : count + nodes])
+          flow = eqx.error_if(
+              flow,
+              unsent > 1e-9 * jnp.sum(jnp.abs(supply)),
+              "the network cannot carry the supply",
+          )
+          return flow[:count]
+
+
+      def residual_path(tails, heads, room, start, nodes, cost=None):
+          """The arcs of a path from start with room on every arc: fewest arcs, or, with costs, the cheapest (Bellman–Ford)."""
+          arcs = tails.size
+          weights = jnp.ones(arcs) if cost is None else cost
+          distance = jnp.full(nodes, jnp.inf).at[start].set(0.0)
+          parent = jnp.full(nodes, arcs)
+
+          def relax(_, state):
+              distance, parent = state
+              # d(tail) + cost over every arc with room
+              offer = jnp.where(room > 0, distance[tails] + weights, jnp.inf)
+              best = jnp.full(nodes, jnp.inf).at[heads].min(offer)
+              # the lowest-numbered arc giving the best offer, taken only on a strict improvement
+              arc = (
+                  jnp.full(nodes, arcs)
+                  .at[heads]
+                  .min(jnp.where(offer == best[heads], jnp.arange(arcs), arcs))
+              )
+              better = best < distance
+              return jnp.where(better, best, distance), jnp.where(better, arc, parent)
+
+          _, parent = jax.lax.fori_loop(0, nodes, relax, (distance, parent))
+          return parent
+
+
+      def path_arcs(parent, tails, start, end, arcs):
+          """The arcs on the path the parents give, from end back to start, as a mask."""
+
+          def back(state):
+              node, on_path = state
+              arc = parent[node]
+              return tails[arc], on_path.at[arc].set(True)
+
+          _, on_path = jax.lax.while_loop(
+              lambda state: state[0] != start, back, (end, jnp.zeros(arcs, dtype=bool))
+          )
+          return on_path
+    rust: |-
+      fn min_cost_flow(
+          edges: ArrayView2<usize>,
+          capacity: ArrayView1<f64>,
+          unit_cost: ArrayView1<f64>,
+          supply: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          let (nodes, count) = (supply.len(), capacity.len());
+          // the supply must balance, and no cost may be negative: a negative cycle would
+          // pay to circulate, which paths from the source never find
+          let scale: f64 = supply.iter().map(|b| b.abs()).sum();
+          assert!(
+              supply.sum().abs() <= 1e-9 * scale,
+              "supply and demand do not balance"
+          );
+          assert!(
+              unit_cost.iter().all(|&c| c >= 0.0),
+              "a unit cost is negative"
+          );
+          // a super source n feeds each supply, a super sink n + 1 drains each demand
+          let (source, sink) = (nodes, nodes + 1);
+          let mut arcs: Vec<(usize, usize, f64, f64)> = (0..count)
+              .map(|e| (edges[[e, 0]], edges[[e, 1]], capacity[e], unit_cost[e]))
+              .collect();
+          arcs.extend((0..nodes).map(|v| (source, v, supply[v].max(0.0), 0.0)));
+          arcs.extend((0..nodes).map(|v| (v, sink, (-supply[v]).max(0.0), 0.0)));
+          let half = arcs.len();
+          let mut flow = vec![0.0; half];
+          // the residual graph: arc a forwards at c_e, arc half + a backwards at −c_e
+          let arc = |a: usize| {
+              if a < half {
+                  (arcs[a].0, arcs[a].1, arcs[a].3)
+              } else {
+                  (arcs[a - half].1, arcs[a - half].0, -arcs[a - half].3)
+              }
+          };
+          let room = |flow: &Vec<f64>, a: usize| {
+              if a < half {
+                  arcs[a].2 - flow[a]
+              } else {
+                  flow[a - half]
+              }
+          };
+          loop {
+              // P, the cheapest path with room, by Bellman–Ford
+              let mut distance = vec![f64::INFINITY; nodes + 2];
+              let mut parent = vec![usize::MAX; nodes + 2];
+              distance[source] = 0.0;
+              for _ in 0..nodes + 2 {
+                  let mut changed = false;
+                  for a in 0..2 * half {
+                      let (tail, head, cost) = arc(a);
+                      if room(&flow, a) > 0.0 && distance[tail] + cost < distance[head] {
+                          distance[head] = distance[tail] + cost;
+                          parent[head] = a;
+                          changed = true;
+                      }
+                  }
+                  if !changed {
+                      break;
+                  }
+              }
+              if distance[sink].is_infinite() {
+                  break;
+              }
+              // δ, the tightest arc of P, then f_e ± δ along it
+              let mut path = Vec::new();
+              let mut node = sink;
+              while node != source {
+                  path.push(parent[node]);
+                  node = arc(parent[node]).0;
+              }
+              let delta = path
+                  .iter()
+                  .map(|&a| room(&flow, a))
+                  .fold(f64::INFINITY, f64::min);
+              for &a in &path {
+                  if a < half {
+                      flow[a] += delta
+                  } else {
+                      flow[a - half] -= delta
+                  }
+              }
+          }
+          // every supply sent, or the network cannot carry it
+          let unsent: f64 = (0..nodes)
+              .map(|v| supply[v].max(0.0) - flow[count + v])
+              .sum();
+          assert!(
+              unsent <= 1e-9 * supply.iter().map(|b| b.abs()).sum::<f64>(),
+              "the network cannot carry the supply"
+          );
+          Array1::from(flow[..count].to_vec())
+      }
 
 - id: k_means
   layer: general
@@ -740,12 +1645,16 @@
     The number k, which is given and not found. The start, which changes the answer. And
     the shape it assumes: round groups of similar size in the units of the coordinates, so
     a variable left unscaled decides the result.
-  math: "min over labels z and centres μ of Σ_i ‖x_i − μ_{z_i}‖²"
+  math: "min over labels z and centres μ of Σ_i ‖x_i − μ_{z_i}‖²: centres started by k-means++ (each next one a point drawn with chance ∝ its squared distance to the nearest chosen), then Lloyd's steps (each point to its nearest centre, each centre to the mean of its points) until no label changes"
   contract:
     inputs:
-      points: {dims: ["{element}", feature], units: "{value}"}
+      points: {dims: ["{element}", feature], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
     outputs:
-      label: {dims: ["{element}"], units: "1"}
+      label: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{z}', element: 'z_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: k, means: "the number of clusters", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\gvect{\mu}_c', index: [c], means: "the centre of cluster c", role: estimated, shape: '\mathbb{R}^{D}', units: "{value}"}
   settings: {k: 3}
   satisfies:
     - {question: assignment, requirement: nearest_centre}
@@ -757,8 +1666,127 @@
   requires: [non_uniqueness]
   notations:
     tex:
-      - "\\min_{z, \\gvect{\\mu}} \\sum_i \\Vert \\vect{x}_i - \\gvect{\\mu}_{z_i} \\Vert_2^2"
+      - '\min_{\rOut{\vect{z}}, \rEst{\gvect{\mu}_c}} \sum_i \Vert \rIn{\vect{x}_i} - \rEst{\gvect{\mu}_{z_i}} \Vert^2, \text{ over } \rPar{k} \text{ clusters}'
+      - '\rOut{z_i} = \mathrm{argmin}_c \Vert \rIn{\vect{x}_i} - \rEst{\gvect{\mu}_c} \Vert, \text{ then } \rEst{\gvect{\mu}_c} = \text{the mean of the } \rIn{\vect{x}_i} \text{ with } \rOut{z_i} = c, \text{ until no } \rOut{z_i} \text{ changes}'
     scipy: "centres, label = cluster.vq.kmeans2(points, k, minit='++', seed=0)"
+    jax: |-
+      def k_means(
+          points: Float[Array, "element feature"],
+          *,
+          k: int,
+          iterations: int = 300,
+          key: PRNGKeyArray,
+      ) -> Int[Array, "element"]:
+          def squared_gaps(centres):
+              return einx.sum(
+                  "element centre [feature]", (points[:, None] - centres[None]) ** 2
+              )
+
+          # k-means++: each next centre drawn with chance ∝ its squared distance to the chosen
+          keys = jax.random.split(key, k)
+          first = jax.random.randint(keys[0], (), 0, points.shape[0])
+          centres = (
+              jnp.zeros((k, points.shape[1]), dtype=points.dtype).at[:].set(points[first])
+          )
+
+          def choose(c, centres):
+              # the squared distance to the nearest of the c centres chosen so far
+              chosen = jnp.where(jnp.arange(k) < c, squared_gaps(centres), jnp.inf)
+              nearest = einx.min("element [centre]", chosen)
+              # when every point already sits on a centre, any point will do
+              total = jnp.sum(nearest)
+              chance = jnp.where(
+                  total > 0, nearest / jnp.where(total > 0, total, 1.0), 1.0 / nearest.size
+              )
+              pick = jax.random.choice(keys[c], points.shape[0], p=chance)
+              return centres.at[c].set(points[pick])
+
+          centres = jax.lax.fori_loop(1, k, choose, centres)
+
+          def unsettled(state):
+              _, changed, count = state
+              return changed & (count < iterations)
+
+          def lloyd(state):
+              centres, _, count = state
+              # z_i, the nearest centre
+              label = jnp.argmin(squared_gaps(centres), axis=-1)
+              # μ_c, the mean of its points; a centre with none stays put
+              totals = jnp.zeros_like(centres).at[label].add(points)
+              sizes = jnp.zeros(k, dtype=points.dtype).at[label].add(1.0)
+              moved = jnp.where(
+                  sizes[:, None] > 0, totals / jnp.maximum(sizes, 1.0)[:, None], centres
+              )
+              return moved, jnp.any(moved != centres), count + 1
+
+          centres, _, _ = jax.lax.while_loop(unsettled, lloyd, (centres, True, 0))
+          label = jnp.argmin(squared_gaps(centres), axis=-1)
+          return label
+    rust: |-
+      fn k_means(points: ArrayView2<f64>, k: usize, iterations: usize, seed: u64) -> Array1<usize> {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let gap = |i: usize, centre: ArrayView1<f64>| (&points.row(i) - &centre).mapv(|d| d * d).sum();
+          let n = points.nrows();
+          // k-means++: each next centre drawn with chance ∝ its squared distance to the chosen
+          let mut centres = Array2::<f64>::zeros((k, points.ncols()));
+          centres.row_mut(0).assign(&points.row(rng.gen_range(0..n)));
+          for c in 1..k {
+              let nearest: Vec<f64> = (0..n)
+                  .map(|i| {
+                      (0..c)
+                          .map(|j| gap(i, centres.row(j)))
+                          .fold(f64::INFINITY, f64::min)
+                  })
+                  .collect();
+              // when every point already sits on a centre, any point will do
+              let total: f64 = nearest.iter().sum();
+              let pick = if total > 0.0 {
+                  let mut draw = rng.gen_range(0.0..total);
+                  nearest
+                      .iter()
+                      .position(|&w| {
+                          draw -= w;
+                          draw < 0.0
+                      })
+                      .unwrap_or(n - 1)
+              } else {
+                  rng.gen_range(0..n)
+              };
+              centres.row_mut(c).assign(&points.row(pick));
+          }
+          let nearest_centre = |centres: &Array2<f64>, i: usize| {
+              (0..k)
+                  .min_by(|&a, &b| {
+                      gap(i, centres.row(a))
+                          .partial_cmp(&gap(i, centres.row(b)))
+                          .unwrap()
+                  })
+                  .unwrap()
+          };
+          for _ in 0..iterations {
+              // z_i, the nearest centre
+              let label: Vec<usize> = (0..n).map(|i| nearest_centre(&centres, i)).collect();
+              // μ_c, the mean of its points; a centre with none stays put
+              let mut moved = centres.clone();
+              for c in 0..k {
+                  let members: Vec<usize> = (0..n).filter(|&i| label[i] == c).collect();
+                  if !members.is_empty() {
+                      moved.row_mut(c).assign(
+                          &(members
+                              .iter()
+                              .fold(Array1::zeros(points.ncols()), |s, &i| s + &points.row(i))
+                              / members.len() as f64),
+                      );
+                  }
+              }
+              let settled = moved == centres;
+              centres = moved;
+              if settled {
+                  break;
+              }
+          }
+          (0..n).map(|i| nearest_centre(&centres, i)).collect()
+      }
 
 - id: density_clustering
   layer: general
@@ -776,12 +1804,17 @@
     Two numbers, the radius and how many neighbours make a crowd, which together define
     what a cluster is. One radius for the whole set, so groups of different density cannot
     both be found. A point on a border goes to whichever group reaches it first.
-  math: "x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m; a cluster is a set of connected core points and their neighbours"
+  math: "x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m (itself counted); a cluster is a set of core points joined through neighbours, with every point within ε of one; clusters numbered by their first core point, noise −1, and a border point near two clusters joins the earlier"
   contract:
     inputs:
-      points: {dims: ["{element}", coord], units: "{length}"}
+      points: {dims: ["{element}", coord], units: "{length}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
     outputs:
-      label: {dims: ["{element}"], units: "1"}
+      label: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{z}', element: 'z_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\varepsilon', means: "the radius of a neighbourhood", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: m, means: "the fewest points, itself included, that make a core point", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'K', means: "the core points", role: estimated, shape: '\subseteq \{1, \ldots, n\}', units: "1"}
   settings: {radius: 500.0, min_neighbours: 5}
   satisfies:
     - {question: assignment, requirement: density_connected}
@@ -793,8 +1826,84 @@
   requires: []
   notations:
     tex:
-      - "\\vert \\{ j : \\Vert \\vect{x}_i - \\vect{x}_j \\Vert_2 \\le \\varepsilon \\} \\vert \\ge m"
+      - '\rEst{K} = \{ i : \vert \{ j : \Vert \rIn{\vect{x}_i} - \rIn{\vect{x}_j} \Vert \leq \rPar{\varepsilon} \} \vert \geq \rPar{m} \}'
+      - '\rOut{z_i} = \text{the cluster of the core points joined to } i \text{ through neighbours within } \rPar{\varepsilon}, \text{ numbered by their first point; } -1 \text{ for a point near none of } \rEst{K}'
     sklearn: "label = DBSCAN(eps=radius, min_samples=min_neighbours).fit_predict(points)"
+    jax: |-
+      def density_clustering(
+          points: Float[Array, "element coord"], *, radius: float, min_neighbours: int
+      ) -> Int[Array, "element"]:
+          n = points.shape[0]
+          # j is a neighbour of i when ‖x_i − x_j‖ ≤ ε, i itself included
+          squared = einx.sum("a b [coord]", (points[:, None] - points[None]) ** 2)
+          near = squared <= radius**2
+          # K, the core points
+          core = einx.sum("a [b]", near) >= min_neighbours
+          linked = near & core[:, None] & core[None, :]
+          # each core point takes the smallest number among the core points joined to it
+          root = jnp.where(core, jnp.arange(n), n)
+
+          def spread(state):
+              root, _ = state
+              joined = einx.min("a [b]", jnp.where(linked, root[None, :], n))
+              smaller = jnp.minimum(root, joined)
+              return smaller, jnp.any(smaller != root)
+
+          root, _ = jax.lax.while_loop(lambda state: state[1], spread, (root, True))
+          # a border point joins the earliest cluster among its core neighbours
+          border = einx.min("a [b]", jnp.where(near & core[None, :], root[None, :], n))
+          root = jnp.where(core, root, border)
+          # clusters numbered by their first core point; −1 for noise
+          first = core & (root == jnp.arange(n))
+          number = jnp.cumsum(first) - 1
+          label = jnp.where(root < n, number[jnp.minimum(root, n - 1)], -1)
+          return label
+    rust: |-
+      fn density_clustering(
+          points: ArrayView2<f64>,
+          radius: f64,
+          min_neighbours: usize,
+      ) -> Array1<isize> {
+          let n = points.nrows();
+          // j is a neighbour of i when ‖x_i − x_j‖ ≤ ε, i itself included
+          let neighbours: Vec<Vec<usize>> = (0..n)
+              .map(|i| {
+                  (0..n)
+                      .filter(|&j| {
+                          (&points.row(i) - &points.row(j)).mapv(|d| d * d).sum() <= radius * radius
+                      })
+                      .collect()
+              })
+              .collect();
+          // K, the core points
+          let core: Vec<bool> = neighbours
+              .iter()
+              .map(|list| list.len() >= min_neighbours)
+              .collect();
+          let mut label = Array1::from_elem(n, -1isize);
+          let mut cluster = 0;
+          // clusters numbered by their first core point; each grown through its core points
+          for start in 0..n {
+              if !core[start] || label[start] >= 0 {
+                  continue;
+              }
+              label[start] = cluster;
+              let mut queue = VecDeque::from([start]);
+              while let Some(i) = queue.pop_front() {
+                  for &j in &neighbours[i] {
+                      // a border point keeps the earliest cluster that reached it
+                      if label[j] < 0 {
+                          label[j] = cluster;
+                          if core[j] {
+                              queue.push_back(j);
+                          }
+                      }
+                  }
+              }
+              cluster += 1;
+          }
+          label
+      }
   sources:
     - "Ester et al. (1996), Proc. KDD-96, 226–231"
 
@@ -813,13 +1922,16 @@
     That it aligns anything with anything: there is always a best alignment, even between
     unrelated series. The window that limits the stretching is what keeps it honest. Its
     distance is not a metric, so it cannot go into an index that needs one.
-  math: "D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1))"
+  math: "D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1)), D(−1, −1) = 0 and ∞ beyond; the path back from D(n−1, m−1) steps diagonally on a tie, then up, then left, and partner_i is the first b_j the path pairs with a_i"
   contract:
     inputs:
-      first: {dims: ["{first}"], units: "{value}"}
-      second: {dims: ["{second}"], units: "{value}"}
+      first: {dims: ["{first}"], units: "{value}", symbol: '\vect{a}', element: 'a_i', index: [i], role: input}
+      second: {dims: ["{second}"], units: "{value}", symbol: '\vect{b}', element: 'b_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{first}"], units: "1"}
+      partner: {dims: ["{first}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'p_i', index: [i], role: output}
+  sizes: {first: 'n', second: 'm'}
+  where:
+    - {symbol: 'D(i,j)', index: [i, j], means: "the least total cost of aligning a up to i with b up to j", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}"}
   satisfies:
     - {question: assignment, requirement: least_total_difference}
   costs:
@@ -830,8 +1942,113 @@
   requires: [non_uniqueness]
   notations:
     tex:
-      - "D_{i,j} = \\vert a_i - b_j \\vert + \\min(D_{i-1,j}, D_{i,j-1}, D_{i-1,j-1})"
+      - '\rEst{D(i,j)} = \vert \rIn{a_i} - \rIn{b_j} \vert + \min(\rEst{D(i-1,j)}, \rEst{D(i,j-1)}, \rEst{D(i-1,j-1)}), \text{ from } D(-1, -1) = 0'
+      - '\rOut{p_i} = \text{the first } j \text{ the path back from } \rEst{D(n-1,m-1)} \text{ pairs with } i \text{ (diagonal first on a tie, then up, then left)}'
     numpy: "D[i, j] = abs(a[i] - b[j]) + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])"
+    jax: |-
+      def dynamic_time_warping(
+          first: Float[Array, "first"], second: Float[Array, "second"]
+      ) -> Int[Array, "first"]:
+          # |a_i − b_j|
+          cost = jnp.abs(einx.subtract("i, j -> i j", first, second))
+
+          def row(state, costs):
+              above, corner = state
+              # min(D(i−1, j), D(i−1, j−1)), D(i−1, −1) being the corner
+              up_or_diagonal = jnp.minimum(above, jnp.concatenate([corner[None], above[:-1]]))
+
+              def along(left, pair):
+                  # D(i, j) = |a_i − b_j| + min(…, D(i, j−1))
+                  value = pair[0] + jnp.minimum(pair[1], left)
+                  return value, value
+
+              _, current = jax.lax.scan(along, jnp.inf, (costs, up_or_diagonal))
+              return (current, jnp.inf), current
+
+          start = (jnp.full(second.shape, jnp.inf), jnp.zeros((), dtype=cost.dtype))
+          _, table = jax.lax.scan(row, start, cost)
+
+          def back(state):
+              i, j, partner = state
+              # partner_i, overwritten until the first j the path pairs with i
+              partner = partner.at[i].set(j)
+              diagonal = jnp.where((i > 0) & (j > 0), table[i - 1, j - 1], jnp.inf)
+              up = jnp.where(i > 0, table[i - 1, j], jnp.inf)
+              left = jnp.where(j > 0, table[i, j - 1], jnp.inf)
+              # diagonal first on a tie, then up, then left
+              step_i = (diagonal <= jnp.minimum(up, left)) | (up <= left)
+              step_j = (diagonal <= jnp.minimum(up, left)) | (left < up)
+              return i - step_i, j - step_j, partner
+
+          partner = jnp.full(first.shape, -1)
+          state = (first.size - 1, second.size - 1, partner)
+          i, j, partner = jax.lax.while_loop(lambda s: (s[0] > 0) | (s[1] > 0), back, state)
+          return partner.at[0].set(0)
+    rust: |-
+      fn dynamic_time_warping(first: ArrayView1<f64>, second: ArrayView1<f64>) -> Array1<usize> {
+          let (n, m) = (first.len(), second.len());
+          // D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1)), D(−1, −1) = 0
+          let mut table = Array2::from_elem((n, m), f64::INFINITY);
+          for i in 0..n {
+              for j in 0..m {
+                  let before = if i == 0 && j == 0 {
+                      0.0
+                  } else {
+                      let up = if i > 0 {
+                          table[[i - 1, j]]
+                      } else {
+                          f64::INFINITY
+                      };
+                      let left = if j > 0 {
+                          table[[i, j - 1]]
+                      } else {
+                          f64::INFINITY
+                      };
+                      let diagonal = if i > 0 && j > 0 {
+                          table[[i - 1, j - 1]]
+                      } else {
+                          f64::INFINITY
+                      };
+                      up.min(left).min(diagonal)
+                  };
+                  table[[i, j]] = (first[i] - second[j]).abs() + before;
+              }
+          }
+          // back from D(n−1, m−1): diagonal first on a tie, then up, then left
+          let mut partner = Array1::zeros(n);
+          let (mut i, mut j) = (n - 1, m - 1);
+          loop {
+              // partner_i, overwritten until the first j the path pairs with i
+              partner[i] = j;
+              if i == 0 && j == 0 {
+                  break;
+              }
+              let diagonal = if i > 0 && j > 0 {
+                  table[[i - 1, j - 1]]
+              } else {
+                  f64::INFINITY
+              };
+              let up = if i > 0 {
+                  table[[i - 1, j]]
+              } else {
+                  f64::INFINITY
+              };
+              let left = if j > 0 {
+                  table[[i, j - 1]]
+              } else {
+                  f64::INFINITY
+              };
+              if diagonal <= up.min(left) {
+                  i -= 1;
+                  j -= 1
+              } else if up <= left {
+                  i -= 1
+              } else {
+                  j -= 1
+              }
+          }
+          partner
+      }
 
 - id: cusum_change_point
   layer: general
@@ -1706,8 +2923,17 @@
     A tree built once for many queries: for a few queries a scan is cheaper. The depth
     adapts to how the points crowd, which is why it does not care whether they are evenly
     spread, and a ball on a sphere needs a metric on the sphere, not on degrees.
-  math: "N(q) = { i : ‖x_i − q‖ ≤ r },  visiting a node only if its region lies within r of q"
+  math: "N(q) = { i : ‖x_i − q‖ ≤ r }: the points split in two along their widest coordinate until a leaf holds at most L, each node a ball (centre c, radius R) round its points; a query enters a node only when ‖q − c‖ − R ≤ r. Each answer row lists its points in order of index, −1 after them"
   contract: neighbours_of_query_points
+  sizes: {stored: 'n', query: 'm', candidate: 'C'}
+  where:
+    - {symbol: r, means: "the radius of the search", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: C, means: "the room for neighbours in each row of the answer; −1 fills what is left, and more neighbours than that is an error", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{c}_\nu', index: [nu], means: "the centre of node ν's ball, the mean of its points", role: estimated, shape: '\mathbb{R}^{D_s}', units: "{length}"}
+    - {symbol: 'R_\nu', index: [nu], means: "the radius of node ν's ball: its farthest point from the centre", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{length}"}
+    - {symbol: L, means: "the most points a leaf holds", role: parameter, shape: '\mathbb{N}', units: "1"}
+  absent:
+    jax: "a tree walked node by node, a different path for every query, is pointer chasing that JAX's fixed shapes do not hold; grid_index_search is the array form of the same question"
   settings: {radius_m: 5000.0, leaf_size: 40}
   satisfies:
     - {question: element_set, requirement: within_radius}
@@ -1734,8 +2960,98 @@
   requires: []
   notations:
     tex:
-      - 'N(q) = \{ i : \Vert \vect{x}_i - \vect{q} \Vert_2 \le r \}'
+      - '\rOut{N(\vect{q})} = \{ i : \Vert \rIn{\vect{x}_i} - \rIn{\vect{q}} \Vert \leq \rPar{r} \}, \text{ at most } \rPar{C} \text{ of them}'
+      - '\text{node } \nu \text{ is entered only when } \Vert \rIn{\vect{q}} - \rEst{\vect{c}_\nu} \Vert - \rEst{R_\nu} \leq \rPar{r}, \text{ its leaves holding at most } \rPar{L} \text{ points}'
     sklearn: "neighbours = BallTree(points).query_radius(queries, r=radius)"
+    rust: |-
+      fn ball_tree_radius_query(
+          points: ArrayView2<f64>,
+          queries: ArrayView2<f64>,
+          radius: f64,
+          leaf_size: usize,
+          capacity: usize,
+      ) -> Array2<isize> {
+          let root = build_ball(points, (0..points.nrows()).collect(), leaf_size);
+          let mut neighbours = Array2::from_elem((queries.nrows(), capacity), -1);
+          for (row, query) in queries.rows().into_iter().enumerate() {
+              let distance = |a: ArrayView1<f64>| (&a - &query).mapv(|d| d * d).sum().sqrt();
+              let mut found: Vec<usize> = Vec::new();
+              let mut stack = vec![&root];
+              while let Some(node) = stack.pop() {
+                  // enter a node only when ‖q − c‖ − R ≤ r
+                  if distance(node.centre.view()) - node.radius > radius {
+                      continue;
+                  }
+                  match &node.children {
+                      Some((left, right)) => stack.extend([left.as_ref(), right.as_ref()]),
+                      None => found.extend(
+                          node.points
+                              .iter()
+                              .filter(|&&i| distance(points.row(i)) <= radius),
+                      ),
+                  }
+              }
+              // the row's points in order of index, −1 after them
+              found.sort_unstable();
+              assert!(
+                  found.len() <= capacity,
+                  "more neighbours than the room for them"
+              );
+              for (slot, &i) in found.iter().enumerate() {
+                  neighbours[[row, slot]] = i as isize;
+              }
+          }
+          neighbours
+      }
+
+      struct Ball {
+          centre: Array1<f64>,
+          radius: f64,
+          // the points of a leaf, or its two children
+          points: Vec<usize>,
+          children: Option<(Box<Ball>, Box<Ball>)>,
+      }
+
+      fn build_ball(points: ArrayView2<f64>, mut members: Vec<usize>, leaf_size: usize) -> Ball {
+          let count = members.len() as f64;
+          // c, the mean of the node's points, and R, the farthest of them from it
+          let centre = members
+              .iter()
+              .fold(Array1::zeros(points.ncols()), |sum, &i| {
+                  sum + &points.row(i)
+              })
+              / count;
+          let gap = |i: usize| (&points.row(i) - &centre).mapv(|d| d * d).sum().sqrt();
+          let radius = members.iter().map(|&i| gap(i)).fold(0.0, f64::max);
+          if members.len() <= leaf_size {
+              return Ball {
+                  centre,
+                  radius,
+                  points: members,
+                  children: None,
+              };
+          }
+          // split at the median of the widest coordinate
+          let spread = |d: usize| {
+              let values = members.iter().map(|&i| points[[i, d]]);
+              values.clone().fold(f64::MIN, f64::max) - values.fold(f64::MAX, f64::min)
+          };
+          let axis = (0..points.ncols())
+              .max_by(|&a, &b| spread(a).partial_cmp(&spread(b)).unwrap())
+              .unwrap();
+          members.sort_by(|&a, &b| points[[a, axis]].partial_cmp(&points[[b, axis]]).unwrap());
+          let upper = members.split_off(members.len() / 2);
+          let children = (
+              Box::new(build_ball(points, members, leaf_size)),
+              Box::new(build_ball(points, upper, leaf_size)),
+          );
+          Ball {
+              centre,
+              radius,
+              points: Vec::new(),
+              children: Some(children),
+          }
+      }
 
 - id: exact_distinct_count
   layer: general

@@ -520,13 +520,23 @@
     points:
       dims: ['{stored}', coord]
       units: '{length}'
+      symbol: '\mat{X}'
+      element: '\vect{x}_i'
+      index: [i]
+      role: input
     queries:
       dims: ['{query}', coord]
       units: '{length}'
+      symbol: '\mat{Q}'
+      element: '\vect{q}'
+      role: input
   outputs:
     neighbours:
       dims: ['{query}', '{candidate}']
       units: '1'
+      dtype: int
+      symbol: 'N(\vect{q})'
+      role: output
 
 # binary_search, predecessor_search
 - id: position_in_sorted_values
@@ -771,10 +781,21 @@
     start:
       dims: []
       units: '1'
+      dtype: int
+      symbol: s
+      role: input
     edges:
       dims: ['{edge}', end]
       units: '1'
+      dtype: int
+      symbol: '\mathcal{E}'
+      role: input
   outputs:
     order:
       dims: ['{node}']
       units: '1'
+      dtype: int
+      symbol: '\vect{o}'
+      element: 'o_k'
+      index: [k]
+      role: output
