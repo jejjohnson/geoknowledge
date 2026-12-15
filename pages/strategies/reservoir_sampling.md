@@ -74,11 +74,48 @@ An aggregation over patches: it returns at most k values drawn evenly from every
 ## Other notations
 
 ```tex
-P(\text{item } t \text{ is kept}) = \frac{k}{t}
+\rOut{\vect{r}} = (\rIn{x_0}, \ldots, \rIn{x_{k-1}}) \text{ at first, for } k = \rPar{k}
+\rEst{J_t} \sim \mathcal{U}\{0, \ldots, t\}, \text{ and } \rOut{\vect{r}}_{J_t} \leftarrow \rIn{x_t} \text{ when } \rEst{J_t} < \rPar{k}, \text{ for each later } t
 ```
 
 ```python
 sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)
+```
+
+```jax
+def reservoir_sampling(
+    values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
+) -> Float[Array, "kept"]:
+    def offer(sample, item):
+        place, value, draw = item
+        # J_t, uniform on 0 … t
+        slot = jax.random.randint(draw, (), 0, place + 1)
+        # x_t takes place J_t when it falls in the reservoir
+        return jnp.where(jnp.arange(k) == slot, value, sample), None
+
+    later = jnp.arange(k, values.size)
+    draws = jax.random.split(key, later.size)
+    sample, _ = jax.lax.scan(offer, values[:k], (later, values[k:], draws))
+    return sample
+```
+
+```rust
+fn reservoir_sampling(values: impl IntoIterator<Item = f64>, k: usize, seed: u64) -> Vec<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let mut sample = Vec::with_capacity(k);
+    for (place, value) in values.into_iter().enumerate() {
+        if place < k {
+            sample.push(value);
+        } else {
+            // J_t, uniform on 0 … t; x_t takes place J_t when it falls in the reservoir
+            let slot = rng.gen_range(0..=place);
+            if slot < k {
+                sample[slot] = value;
+            }
+        }
+    }
+    sample
+}
 ```
 
 ## Principles it rests on

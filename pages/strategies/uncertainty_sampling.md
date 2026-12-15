@@ -17,7 +17,7 @@ And that many picks at once may all be near-copies of one hard case.
 ## In maths
 
 ```text
-pick the k samples with the smallest |s_i − 1/2|
+chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of
 ```
 
 ## Contract
@@ -71,11 +71,39 @@ Searched: The source of the libraries under references/, for "active", "acquisit
 ## Other notations
 
 ```tex
-S = \op{argmin}_{\vert S \vert = k} \sum_{i \in S} \vert s_i - 1/2 \vert
+\rEst{d_i} = \vert \rIn{s_i} - 1/2 \vert
+\rOut{c_i} = [\rEst{d_i} \text{ is among the } \rPar{k} \text{ smallest}]
 ```
 
 ```numpy
-chosen = np.argsort(np.abs(scores - 0.5))[:budget]
+chosen = np.zeros(scores.size, bool)
+chosen[np.argsort(np.abs(scores - 0.5))[:budget]] = True
+```
+
+```jax
+def uncertainty_sampling(
+    scores: Float[Array, "element"], *, budget: int
+) -> Bool[Array, "element"]:
+    # d_i = |s_i − 1/2|
+    distance = jnp.abs(scores - 0.5)
+    # the k smallest distances, as the k largest of their negatives
+    _, picked = jax.lax.top_k(-distance, budget)
+    chosen = jnp.zeros(scores.shape, dtype=bool).at[picked].set(True)
+    return chosen
+```
+
+```rust
+fn uncertainty_sampling(scores: ArrayView1<f64>, budget: usize) -> Array1<bool> {
+    // d_i = |s_i − 1/2|, then the k smallest
+    let mut order: Vec<usize> = (0..scores.len()).collect();
+    let distance = |i: usize| (scores[i] - 0.5).abs();
+    order.sort_by(|&a, &b| distance(a).partial_cmp(&distance(b)).unwrap());
+    let mut chosen = Array1::from_elem(scores.len(), false);
+    for &i in &order[..budget] {
+        chosen[i] = true;
+    }
+    chosen
+}
 ```
 
 ## Principles it rests on

@@ -21,7 +21,7 @@ That it assumes one level before and one after: a slow drift or a seasonal cycle
 ## In maths
 
 ```text
-z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k); alarm at the first t with S_t > h
+z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k), S_{−1} = 0;  alarm_t = [S_t > h]: the first alarm is the change
 ```
 
 ## Contract
@@ -66,13 +66,57 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-z_t = \frac{x_t - \mu_0}{\sigma_0}
-S_t = \max(0, S_{t-1} + z_t - k)
+\rEst{z_t} = (\rIn{x_t} - \rIn{\mu_0}) / \sqrt{\rIn{\sigma_0^2}}
+\rEst{S_t} = \max(0, \rEst{S_{t-1}} + \rEst{z_t} - \rPar{k}), \text{ from } \rEst{S_{-1}} = 0, \text{ and } \rOut{a_t} = [\rEst{S_t} > \rPar{h}]
 ```
 
 ```numpy
 z = (series[t] - mean) / np.sqrt(variance)
 s = max(0.0, s + z - slack)
+```
+
+```jax
+def cusum_change_point(
+    series: Float[Array, "time"],
+    mean: Float[Array, ""],
+    variance: Float[Array, ""],
+    *,
+    slack: float,
+    limit: float,
+) -> Bool[Array, "time"]:
+    # z_t = (x_t − μ₀) / σ₀
+    standardised = (series - mean) / jnp.sqrt(variance)
+
+    def accumulate(total, z):
+        # S_t = max(0, S_{t−1} + z_t − k)
+        total = jnp.maximum(0.0, total + z - slack)
+        return total, total
+
+    _, totals = jax.lax.scan(
+        accumulate, jnp.zeros((), dtype=series.dtype), standardised
+    )
+    # a_t = [S_t > h]
+    alarm = totals > limit
+    return alarm
+```
+
+```rust
+fn cusum_change_point(
+    series: ArrayView1<f64>,
+    mean: f64,
+    variance: f64,
+    slack: f64,
+    limit: f64,
+) -> Array1<bool> {
+    let spread = variance.sqrt();
+    let mut total = 0.0;
+    series.mapv(|value| {
+        // S_t = max(0, S_{t−1} + z_t − k), z_t = (x_t − μ₀) / σ₀
+        total = f64::max(0.0, total + (value - mean) / spread - slack);
+        // a_t = [S_t > h]
+        total > limit
+    })
+}
 ```
 
 ## Principles it rests on

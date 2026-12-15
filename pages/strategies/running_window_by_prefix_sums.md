@@ -24,7 +24,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-S_i = Σ_{j ≤ i} x_j,  W_i = S_i − S_{i−w}
+S_i = Σ_{j ≤ i} x_j, S_{−1} = 0;  w_i = (S_{e} − S_{b}) / (e − b), the mean over the frame W(i) = (b, e]: the w rows ending h after row i, cut at both ends, h = ⌊(w − 1)/2⌋ when centred, else 0
 ```
 
 ## Contract
@@ -79,10 +79,55 @@ Searched: xrtoolz and geotoolz, for "cumsum", "rolling" and "window"; cumulative
 ## Other notations
 
 ```tex
-W_i = S_i - S_{i-w}, S_i = \sum_{j \le i} x_j
+\rEst{W(i)} = \{ j : i + \rPar{h} - \rPar{w} < j \leq i + \rPar{h}, \ 0 \leq j < n \}
+\rEst{S_i} = \sum_{j \leq i} \rIn{x_j}, \text{ and } \rEst{S_{-1}} = 0
+\rOut{w_i} = \frac{\rEst{S_{e}} - \rEst{S_{b}}}{e - b}, \text{ with } \rEst{W(i)} = \{ b + 1, \ldots, e \}
 ```
 
 ```numpy
 total = np.concatenate([[0.0], np.cumsum(values)])
-reduced = (total[w:] - total[:-w]) / w
+i = np.arange(values.size)
+end = np.minimum(i + h + 1, values.size)
+start = np.maximum(i + h + 1 - w, 0)
+reduced = (total[end] - total[start]) / (end - start)
+```
+
+```jax
+def running_window_by_prefix_sums(
+    values: Float[Array, "element"], *, window: int, centred: bool = False
+) -> Float[Array, "element"]:
+    # h: how far the frame reaches past the row
+    reach = (window - 1) // 2 if centred else 0
+    # S_i = Σ_{j ≤ i} x_j, with S_{−1} = 0 in front
+    total = jnp.concatenate([jnp.zeros(1, dtype=values.dtype), jnp.cumsum(values)])
+    # W(i) = (b, e], the w rows ending h after row i, cut at both ends
+    row = jnp.arange(values.size)
+    end = jnp.minimum(row + reach + 1, values.size)
+    start = jnp.maximum(row + reach + 1 - window, 0)
+    # w_i = (S_e − S_b) / (e − b): two lookups a row, whatever the frame
+    reduced = (total[end] - total[start]) / (end - start)
+    return reduced
+```
+
+```rust
+fn running_window_by_prefix_sums(
+    values: ArrayView1<f64>,
+    window: usize,
+    centred: bool,
+) -> Array1<f64> {
+    // h: how far the frame reaches past the row
+    let reach = if centred { (window - 1) / 2 } else { 0 };
+    // S_i = Σ_{j ≤ i} x_j, with S_{−1} = 0 in front
+    let mut total = vec![0.0; values.len() + 1];
+    for (i, value) in values.iter().enumerate() {
+        total[i + 1] = total[i] + value;
+    }
+    Array1::from_shape_fn(values.len(), |i| {
+        // W(i) = (b, e], the w rows ending h after row i, cut at both ends
+        let end = (i + reach + 1).min(values.len());
+        let start = (i + reach + 1).saturating_sub(window);
+        // w_i = (S_e − S_b) / (e − b)
+        (total[end] - total[start]) / (end - start) as f64
+    })
+}
 ```

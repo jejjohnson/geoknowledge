@@ -18,7 +18,7 @@ Where the series has gaps, a frame of seven rows is not seven days.
 ## In maths
 
 ```text
-y_i = ⊕_{j ∈ W(i)} x_j, for the frame W(i) around row i
+w_i = ⊕_{j ∈ W(i)} x_j, ⊕ a sum, mean, maximum or minimum, over the frame W(i): the w rows ending h after row i, cut at both ends, h = ⌊(w − 1)/2⌋ when centred, else 0; each frame reduced afresh
 ```
 
 ## Contract
@@ -81,7 +81,8 @@ reduced = np.lib.stride_tricks.sliding_window_view(values, width).mean(axis=-1)
 ```
 
 ```tex
-y_i = \bigoplus_{j \in W(i)} x_j
+\rEst{W(i)} = \{ j : i + \rPar{h} - \rPar{w} < j \leq i + \rPar{h}, \ 0 \leq j < n \}
+\rOut{w_i} = \rPar{\bigoplus}_{j \in \rEst{W(i)}} \rIn{x_j}
 ```
 
 ```pandas
@@ -90,4 +91,60 @@ series.rolling('7D').mean()
 
 ```sql
 SELECT avg(value) OVER (PARTITION BY site ORDER BY t RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW) FROM series
+```
+
+```jax
+def window_aggregate(
+    values: Float[Array, "element"],
+    *,
+    window: int,
+    reduction: str,
+    centred: bool = False,
+) -> Float[Array, "element"]:
+    # h: how far the frame reaches past the row
+    reach = (window - 1) // 2 if centred else 0
+    # ⊕ and the value it starts from, so the rows beyond either end change nothing
+    combine, empty = {
+        "sum": (jax.lax.add, 0.0),
+        "mean": (jax.lax.add, 0.0),
+        "max": (jax.lax.max, -jnp.inf),
+        "min": (jax.lax.min, jnp.inf),
+    }[reduction]
+    # W(i), the w rows ending h after row i
+    padding = [(window - 1 - reach, reach)]
+    # w_i = ⊕_{j ∈ W(i)} x_j, each frame reduced afresh
+    reduced = jax.lax.reduce_window(values, empty, combine, (window,), (1,), padding)
+    if reduction == "mean":
+        # the frame's size, smaller near both ends
+        counts = jax.lax.reduce_window(
+            jnp.ones_like(values), 0.0, jax.lax.add, (window,), (1,), padding
+        )
+        reduced = reduced / counts
+    return reduced
+```
+
+```rust
+fn window_aggregate(
+    values: ArrayView1<f64>,
+    window: usize,
+    reduction: &str,
+    centred: bool,
+) -> Array1<f64> {
+    // h: how far the frame reaches past the row
+    let reach = if centred { (window - 1) / 2 } else { 0 };
+    Array1::from_shape_fn(values.len(), |i| {
+        // W(i), the w rows ending h after row i, cut at both ends
+        let end = (i + reach + 1).min(values.len());
+        let start = (i + reach + 1).saturating_sub(window);
+        let frame = values.slice(s![start..end]);
+        // w_i = ⊕_{j ∈ W(i)} x_j, each frame reduced afresh
+        match reduction {
+            "sum" => frame.sum(),
+            "mean" => frame.mean().unwrap(),
+            "max" => frame.fold(f64::NEG_INFINITY, |a, &b| a.max(b)),
+            "min" => frame.fold(f64::INFINITY, |a, &b| a.min(b)),
+            other => panic!("no reduction called {other}"),
+        }
+    })
+}
 ```

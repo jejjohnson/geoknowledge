@@ -20,12 +20,17 @@
     That the keys must be integers, or map to integers in a way that keeps their order:
     floats, negative numbers and strings each need their own mapping. And that the work
     grows with the number of digits, so wide keys lose the advantage.
-  math: "π = the stable sort on digit 1, then on digit 2, …, then on digit d"
+  math: "π = the stable counting sort on byte 1 of the keys, then on byte 2, …, then on byte d: each pass puts a key after every key with a smaller digit and after the keys before it with the same digit"
   contract:
     inputs:
-      keys: {dims: ["{element}"], units: "1"}
+      keys: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{v}', element: 'v_i', role: input}
     outputs:
-      order: {dims: ["{element}"], units: "1"}
+      order: {dims: ["{element}"], units: "1", dtype: int, symbol: '\gvect{\pi}', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\delta_{m}(v)', index: [m], means: "digit m of a key in base b, from the least significant", role: estimated, shape: '\{0, \ldots, b - 1\}', units: "1"}
+    - {symbol: b, means: "the base: 256, a byte per pass", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: d, means: "the number of digits a key has", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - question: ordered_list
       requirement: ascending_by_key
@@ -53,9 +58,50 @@
   requires: []
   notations:
     tex:
-      - '\pi_j = S_j(\pi_{j-1}), \text{ for } j = 1, \ldots, d'
-      - '\pi = \pi_d'
+      - '\rEst{\delta_{m}(v)} = \lfloor v / \rPar{b}^{m-1} \rfloor \bmod \rPar{b}, \text{ for } m = 1, \ldots, \rPar{d}'
+      - '\rOut{\gvect{\pi}} = \text{the stable sort of } \rIn{\vect{v}} \text{ by } \rEst{\delta_{1}(v)}, \text{ then by } \rEst{\delta_{2}(v)}, \ldots, \text{ then by } \rEst{\delta_{d}(v)}'
     numpy: "np.argsort(keys.astype(np.uint16), kind='stable')"
+    jax: |-
+      def radix_sort(
+          keys: Int[Array, "element"], *, digits: int = 2
+      ) -> Int[Array, "element"]:
+          order = jnp.arange(keys.size)
+          for m in range(digits):
+              # δ_m(v), the byte m of each key in the current order
+              digit = (keys[order] >> (8 * m)) & 255
+              # how many keys hold each digit, and where each digit's run starts
+              counts = jnp.bincount(digit, length=256)
+              starts = jnp.cumsum(counts) - counts
+              # each key's place among those with its digit, keeping their order: stable
+              seen = jnp.cumsum(jax.nn.one_hot(digit, 256, dtype=int), axis=0)
+              within = jnp.take_along_axis(seen, digit[:, None], axis=1)[:, 0] - 1
+              # the counting sort's pass, written into the new order
+              order = jnp.zeros_like(order).at[starts[digit] + within].set(order)
+          return order
+    rust: |-
+      fn radix_sort(keys: ArrayView1<u16>, digits: usize) -> Array1<usize> {
+          let mut order: Vec<usize> = (0..keys.len()).collect();
+          for m in 0..digits {
+              // δ_m(v), the byte m of each key
+              let digit = |i: usize| ((keys[i] >> (8 * m)) & 255) as usize;
+              // where each digit's run starts
+              let mut starts = [0usize; 257];
+              for &i in &order {
+                  starts[digit(i) + 1] += 1;
+              }
+              for d in 0..256 {
+                  starts[d + 1] += starts[d];
+              }
+              // the counting sort's pass: keys placed in turn, so equal digits keep their order
+              let mut next = vec![0; order.len()];
+              for &i in &order {
+                  next[starts[digit(i)]] = i;
+                  starts[digit(i)] += 1;
+              }
+              order = next;
+          }
+          Array1::from(order)
+      }
 
 - id: quickselect
   layer: general
@@ -69,12 +115,18 @@
   hides: >-
     That the pivot is drawn at random, so the linear time is an average and an unlucky run
     is quadratic. And that it leaves the values on either side of the answer in no order.
-  math: "x_(k) = the value with k − 1 values at or below it"
+  math: "x_(k) = the value with k − 1 values below it: pick a pivot at random among the values still in play, count the values below it and at it, and keep the side that holds rank k"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', role: input}
     outputs:
-      kth: {dims: [], units: "{value}"}
+      kth: {dims: [], units: "{value}", symbol: 'x_{(k)}', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: k, means: "the rank wanted, from 1 for the smallest", role: parameter, shape: '\{1, \ldots, n\}', units: "1"}
+    - {symbol: '\rho', means: "the pivot: a value drawn at random from those still in play", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\ell', means: "the number of values below the pivot", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: e, means: "the number of values at or below the pivot", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings: {k: 1}
   satisfies:
     - {question: point_value, requirement: order_statistic}
@@ -86,8 +138,58 @@
   requires: []
   notations:
     tex:
-      - "x_{(k)} = \\min \\{ x : \\vert \\{ i : x_i \\le x \\} \\vert \\ge k \\}"
+      - '\rEst{\ell} = \vert \{ i : \rIn{x_i} < \rEst{\rho} \} \vert, \text{ and } \rEst{e} = \vert \{ i : \rIn{x_i} \leq \rEst{\rho} \} \vert'
+      - '\rOut{x_{(k)}} = \rEst{\rho} \text{ when } \rEst{\ell} < \rPar{k} \leq \rEst{e}; \text{ otherwise keep the values below } \rEst{\rho} \text{ (if } \rPar{k} \leq \rEst{\ell} \text{) or above it, and draw again}'
     numpy: "np.partition(values, k - 1)[k - 1]"
+    jax: |-
+      def quickselect(
+          values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
+      ) -> Float[Array, ""]:
+          # the values still in play lie in (low, high); the answer is one of them
+          start = (-jnp.inf, jnp.inf, jnp.nan, key)
+
+          def unresolved(state):
+              return jnp.isnan(state[2])
+
+          def narrow(state):
+              low, high, _, key = state
+              key, pick = jax.random.split(key)
+              # ρ: a pivot drawn at random from the values in play
+              in_play = (values > low) & (values < high)
+              pivot = jax.random.choice(pick, values, p=in_play / jnp.sum(in_play))
+              # ℓ = |{x_i < ρ}| and e = |{x_i ≤ ρ}|
+              below = jnp.sum(values < pivot)
+              at_or_below = jnp.sum(values <= pivot)
+              # rank k is below ρ, at it, or above it
+              found = jnp.where((below < k) & (k <= at_or_below), pivot, jnp.nan)
+              low = jnp.where(k > at_or_below, pivot, low)
+              high = jnp.where(k <= below, pivot, high)
+              return low, high, found, key
+
+          _, _, kth, _ = jax.lax.while_loop(unresolved, narrow, start)
+          return kth
+    rust: |-
+      fn quickselect(values: ArrayView1<f64>, k: usize, seed: u64) -> f64 {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let mut in_play = values.to_vec();
+          // the rank wanted among the values still in play
+          let mut rank = k;
+          loop {
+              // ρ: a pivot drawn at random from the values in play
+              let pivot = in_play[rng.gen_range(0..in_play.len())];
+              // ℓ = |{x_i < ρ}| and e = |{x_i ≤ ρ}|
+              let below: Vec<f64> = in_play.iter().copied().filter(|&v| v < pivot).collect();
+              let at_or_below = in_play.iter().filter(|&&v| v <= pivot).count();
+              if rank <= below.len() {
+                  in_play = below;
+              } else if rank <= at_or_below {
+                  return pivot;
+              } else {
+                  in_play.retain(|&v| v > pivot);
+                  rank -= at_or_below;
+              }
+          }
+      }
 
 - id: binary_search
   layer: general
@@ -102,8 +204,9 @@
   hides: >-
     That the list is sorted and stays sorted: on unsorted input it returns a position and
     no error. And which end of a run of equal values it lands on.
-  math: "i(q) = min{ i : a_i ≥ q }"
+  math: "p_j = min{ i : a_i ≥ q_j }, n when every value is below q_j: halve the range [lo, hi) ⌈log₂(n + 1)⌉ times"
   contract: position_in_sorted_values
+  sizes: {element: 'n', query: 'm'}
   satisfies:
     - {question: assignment, requirement: insertion_position}
   costs:
@@ -129,8 +232,50 @@
   requires: []
   notations:
     tex:
-      - "i(q) = \\min \\{ i : a_i \\ge q \\}"
+      - '\rOut{p_j} = \min \{ i : \rIn{a_i} \geq \rIn{q_j} \}, \text{ or } n \text{ when there is none}'
     numpy: "np.searchsorted(sorted_values, queries, side='left')"
+    jax: |-
+      def binary_search(
+          sorted_values: Float[Array, "element"], queries: Float[Array, "query"]
+      ) -> Int[Array, "query"]:
+          size = sorted_values.size
+          # [lo, hi) holds the answer; each pass halves it
+          low = jnp.zeros(queries.shape, dtype=int)
+          high = jnp.full(queries.shape, size)
+
+          def halve(_, bounds):
+              low, high = bounds
+              middle = (low + high) // 2
+              # a_mid < q: the first value ≥ q lies above the middle
+              below = sorted_values[jnp.minimum(middle, size - 1)] < queries
+              # a range already down to one place stays put
+              open_range = low < high
+              low = jnp.where(open_range & below, middle + 1, low)
+              high = jnp.where(open_range & ~below, middle, high)
+              return low, high
+
+          passes = int(size).bit_length()
+          # p_j = min{ i : a_i ≥ q_j }
+          position, _ = jax.lax.fori_loop(0, passes, halve, (low, high))
+          return position
+    rust: |-
+      fn binary_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) -> Array1<usize> {
+          queries.mapv(|query| {
+              // [lo, hi) holds the answer; each pass halves it
+              let (mut low, mut high) = (0, sorted_values.len());
+              while low < high {
+                  let middle = (low + high) / 2;
+                  // a_mid < q: the first value ≥ q lies above the middle
+                  if sorted_values[middle] < query {
+                      low = middle + 1
+                  } else {
+                      high = middle
+                  }
+              }
+              // p_j = min{ i : a_i ≥ q_j }
+              low
+          })
+      }
 
 - id: predecessor_search
   layer: general
@@ -147,8 +292,9 @@
     That the list is sorted and stays sorted. That a query before the first value has no
     predecessor, and gets the position −1, which indexes the last value in NumPy unless
     the caller masks it.
-  math: "i(q) = max{ i : a_i ≤ q },  or −1 when a₀ > q"
+  math: "p_j = max{ i : a_i ≤ q_j }, or −1 when a₀ > q_j: the first value above q_j, less one"
   contract: position_in_sorted_values
+  sizes: {element: 'n', query: 'm'}
   satisfies:
     # The position of a query in a sorted record is its latest value at or before.
     - question: assignment
@@ -171,8 +317,50 @@
   requires: []
   notations:
     tex:
-      - "i(q) = \\max \\{ i : a_i \\le q \\}"
+      - '\rOut{p_j} = \max \{ i : \rIn{a_i} \leq \rIn{q_j} \}, \text{ or } -1 \text{ when there is none}'
     numpy: "position = np.searchsorted(sorted_values, queries, side='right') - 1"
+    jax: |-
+      def predecessor_search(
+          sorted_values: Float[Array, "element"], queries: Float[Array, "query"]
+      ) -> Int[Array, "query"]:
+          size = sorted_values.size
+          # [lo, hi) holds the first value above q; each pass halves it
+          low = jnp.zeros(queries.shape, dtype=int)
+          high = jnp.full(queries.shape, size)
+
+          def halve(_, bounds):
+              low, high = bounds
+              middle = (low + high) // 2
+              # a_mid ≤ q: the first value above q lies above the middle
+              at_or_below = sorted_values[jnp.minimum(middle, size - 1)] <= queries
+              # a range already down to one place stays put
+              open_range = low < high
+              low = jnp.where(open_range & at_or_below, middle + 1, low)
+              high = jnp.where(open_range & ~at_or_below, middle, high)
+              return low, high
+
+          passes = int(size).bit_length()
+          above, _ = jax.lax.fori_loop(0, passes, halve, (low, high))
+          # p_j = max{ i : a_i ≤ q_j }, the place before it
+          position = above - 1
+          return position
+    rust: |-
+      fn predecessor_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) -> Array1<isize> {
+          queries.mapv(|query| {
+              // [lo, hi) holds the first value above q; each pass halves it
+              let (mut low, mut high) = (0, sorted_values.len());
+              while low < high {
+                  let middle = (low + high) / 2;
+                  if sorted_values[middle] <= query {
+                      low = middle + 1
+                  } else {
+                      high = middle
+                  }
+              }
+              // p_j = max{ i : a_i ≤ q_j }, the place before it
+              low as isize - 1
+          })
+      }
 
 - id: kd_tree_search
   layer: general
@@ -653,14 +841,20 @@
     ones. The slack and the limit are counted in reference standard deviations. That it
     assumes one level before and one after: a slow drift or a seasonal cycle raises alarms
     with no change behind them.
-  math: "z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k); alarm at the first t with S_t > h"
+  math: "z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k), S_{−1} = 0;  alarm_t = [S_t > h]: the first alarm is the change"
   contract:
     inputs:
-      series: {dims: [time], units: "{value}"}
-      mean: {dims: [], units: "{value}"}
-      variance: {dims: [], units: "{value}2"}
+      series: {dims: [time], units: "{value}", symbol: '\vect{x}', element: 'x_t', index: [t], role: input}
+      mean: {dims: [], units: "{value}", symbol: '\mu_0', role: input}
+      variance: {dims: [], units: "{value}2", symbol: '\sigma_0^2', role: input}
     outputs:
-      alarm: {dims: [time], units: "1"}
+      alarm: {dims: [time], units: "1", dtype: bool, symbol: '\vect{a}', element: 'a_t', index: [t], role: output}
+  sizes: {time: 'T'}
+  where:
+    - {symbol: 'z_t', index: [t], means: "the value standardised by the in-control mean and spread", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: 'S_t', index: [t], means: "the cumulative sum of evidence for a rise, never below zero", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: k, means: "the slack: half the shift to detect, in standard deviations", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: h, means: "the limit the sum must pass to raise the alarm", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings: {slack: 0.5, limit: 5.0}
   satisfies:
     - {question: element_set, requirement: first_crossing}
@@ -672,9 +866,49 @@
   requires: [multiple_comparisons]
   notations:
     tex:
-      - "z_t = \\frac{x_t - \\mu_0}{\\sigma_0}"
-      - "S_t = \\max(0, S_{t-1} + z_t - k)"
+      - '\rEst{z_t} = (\rIn{x_t} - \rIn{\mu_0}) / \sqrt{\rIn{\sigma_0^2}}'
+      - '\rEst{S_t} = \max(0, \rEst{S_{t-1}} + \rEst{z_t} - \rPar{k}), \text{ from } \rEst{S_{-1}} = 0, \text{ and } \rOut{a_t} = [\rEst{S_t} > \rPar{h}]'
     numpy: "z = (series[t] - mean) / np.sqrt(variance); s = max(0.0, s + z - slack)"
+    jax: |-
+      def cusum_change_point(
+          series: Float[Array, "time"],
+          mean: Float[Array, ""],
+          variance: Float[Array, ""],
+          *,
+          slack: float,
+          limit: float,
+      ) -> Bool[Array, "time"]:
+          # z_t = (x_t − μ₀) / σ₀
+          standardised = (series - mean) / jnp.sqrt(variance)
+
+          def accumulate(total, z):
+              # S_t = max(0, S_{t−1} + z_t − k)
+              total = jnp.maximum(0.0, total + z - slack)
+              return total, total
+
+          _, totals = jax.lax.scan(
+              accumulate, jnp.zeros((), dtype=series.dtype), standardised
+          )
+          # a_t = [S_t > h]
+          alarm = totals > limit
+          return alarm
+    rust: |-
+      fn cusum_change_point(
+          series: ArrayView1<f64>,
+          mean: f64,
+          variance: f64,
+          slack: f64,
+          limit: f64,
+      ) -> Array1<bool> {
+          let spread = variance.sqrt();
+          let mut total = 0.0;
+          series.mapv(|value| {
+              // S_t = max(0, S_{t−1} + z_t − k), z_t = (x_t − μ₀) / σ₀
+              total = f64::max(0.0, total + (value - mean) / spread - slack);
+              // a_t = [S_t > h]
+              total > limit
+          })
+      }
   sources:
     - "Page (1954), Biometrika 41, 100–115"
 
@@ -695,9 +929,10 @@
   math: "S_i = Σ_{j ≤ i} x_j"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      running_total: {dims: ["{element}"], units: "{value}"}
+      running_total: {dims: ["{element}"], units: "{value}", symbol: '\vect{S}', element: 'S_i', index: [i], role: output}
+  sizes: {element: 'n'}
   satisfies:
     - {question: point_value, requirement: total_so_far}
   costs:
@@ -708,9 +943,23 @@
   requires: []
   notations:
     tex:
-      - "S_i = \\sum_{j \\le i} x_j"
+      - '\rOut{S_i} = \sum_{j \leq i} \rIn{x_j}, \text{ by the parallel scan: sums of pairs, then of pairs of pairs, in } \lceil \log_2 n \rceil \text{ rounds}'
     numpy: "np.cumsum(values)"
     sql: "SELECT sum(value) OVER (ORDER BY t) FROM series"
+    jax: |-
+      def prefix_sum(values: Float[Array, "element"]) -> Float[Array, "element"]:
+          # S_i = Σ_{j ≤ i} x_j, as a parallel scan of additions
+          running_total = jax.lax.associative_scan(jnp.add, values)
+          return running_total
+    rust: |-
+      fn prefix_sum(values: ArrayView1<f64>) -> Array1<f64> {
+          // S_i = S_{i−1} + x_i
+          let mut total = 0.0;
+          values.mapv(|value| {
+              total += value;
+              total
+          })
+      }
 
 - id: running_statistics
   layer: general
@@ -731,10 +980,14 @@
   math: "μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n;  M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n);  s² = M_n / (n − 1)"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_n', index: [n], role: input}
     outputs:
-      mean: {dims: [], units: "{value}"}
-      variance: {dims: [], units: "{value}2"}
+      mean: {dims: [], units: "{value}", symbol: '\bar{x}', role: output}
+      variance: {dims: [], units: "{value}2", symbol: 's^2', role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\mu_n', index: [n], means: "the mean of the first n values", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'M_n', index: [n], means: "the sum of squared departures from that mean", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
   satisfies:
     - {question: point_value, requirement: mean_and_variance_so_far}
     # One member far from the rest moves the mean, and moves the variance by its square.
@@ -749,9 +1002,42 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\mu_n = \\mu_{n-1} + \\frac{x_n - \\mu_{n-1}}{n}"
-      - "M_n = M_{n-1} + (x_n - \\mu_{n-1})(x_n - \\mu_n)"
+      - '\rEst{\mu_n} = \rEst{\mu_{n-1}} + (\rIn{x_n} - \rEst{\mu_{n-1}}) / n, \text{ and } \rEst{M_n} = \rEst{M_{n-1}} + (\rIn{x_n} - \rEst{\mu_{n-1}})(\rIn{x_n} - \rEst{\mu_n}), \text{ from } \rEst{\mu_0} = \rEst{M_0} = 0'
+      - '\rOut{\bar{x}} = \rEst{\mu_N}, \text{ and } \rOut{s^2} = \rEst{M_N} / (N - 1)'
     numpy: "delta = x - mean; mean += delta / n; m2 += delta * (x - mean)"
+    jax: |-
+      def running_statistics(
+          values: Float[Array, "element"],
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          def add(state, value):
+              count, mean, squares = state
+              count = count + 1
+              # μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n
+              step = value - mean
+              mean = mean + step / count
+              # M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n)
+              squares = squares + step * (value - mean)
+              return (count, mean, squares), None
+
+          zero = jnp.zeros((), dtype=values.dtype)
+          (count, mean, squares), _ = jax.lax.scan(add, (zero, zero, zero), values)
+          # s² = M_N / (N − 1)
+          variance = squares / (count - 1)
+          return mean, variance
+    rust: |-
+      fn running_statistics(values: impl IntoIterator<Item = f64>) -> (f64, f64) {
+          let (mut count, mut mean, mut squares) = (0.0, 0.0, 0.0);
+          for value in values {
+              count += 1.0;
+              // μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n
+              let step = value - mean;
+              mean += step / count;
+              // M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n)
+              squares += step * (value - mean);
+          }
+          // s² = M_N / (N − 1)
+          (mean, squares / (count - 1.0))
+      }
   sources:
     - "Welford (1962), Technometrics 4, 419–420"
 
@@ -773,10 +1059,13 @@
   math: "m = median(x);  s = 1.4826 · median|x − m|;  variance = s²"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', role: input}
     outputs:
-      centre: {dims: [], units: "{value}"}
-      variance: {dims: [], units: "{value}2"}
+      centre: {dims: [], units: "{value}", symbol: 'm', role: output}
+      variance: {dims: [], units: "{value}2", symbol: 's^2', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: s, means: "the spread: the median absolute departure, scaled to a standard deviation for normal data", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}"}
   satisfies:
     - {question: point_value, requirement: usual_level_and_spread}
   costs:
@@ -787,10 +1076,36 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "m = \\op{median}(\\vect{x})"
-      - "s = 1.4826 \\op{median}(\\vert \\vect{x} - m \\vert)"
+      - '\rOut{m} = \op{median}_i \rIn{x_i}'
+      - '\rEst{s} = 1.4826 \op{median}_i \vert \rIn{x_i} - \rOut{m} \vert, \text{ and } \rOut{s^2} = \rEst{s}^2'
     numpy: "centre = np.median(values); variance = (1.4826 * np.median(np.abs(values - centre))) ** 2"
     scipy: "stats.median_abs_deviation(values, scale='normal')"
+    jax: |-
+      def median_and_mad(
+          values: Float[Array, "element"],
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          # m = median(x)
+          centre = jnp.median(values)
+          # s = 1.4826 median|x − m|, 1/Φ⁻¹(3/4) making it σ for normal data
+          spread = 1.4826 * jnp.median(jnp.abs(values - centre))
+          return centre, spread**2
+    rust: |-
+      fn median_and_mad(values: ArrayView1<f64>) -> (f64, f64) {
+          let median = |mut sample: Vec<f64>| {
+              sample.sort_by(|a, b| a.partial_cmp(b).unwrap());
+              let middle = sample.len() / 2;
+              if sample.len() % 2 == 0 {
+                  (sample[middle - 1] + sample[middle]) / 2.0
+              } else {
+                  sample[middle]
+              }
+          };
+          // m = median(x)
+          let centre = median(values.to_vec());
+          // s = 1.4826 median|x − m|, 1/Φ⁻¹(3/4) making it σ for normal data
+          let spread = 1.4826 * median(values.iter().map(|v| (v - centre).abs()).collect());
+          (centre, spread * spread)
+      }
   sources:
     - "Hampel (1974), J. Am. Stat. Assoc. 69, 383–393"
 - id: exponential_smoothing
@@ -810,9 +1125,12 @@
   math: "s_t = α x_t + (1 − α) s_{t−1}"
   contract:
     inputs:
-      series: {dims: [time], units: "{value}"}
+      series: {dims: [time], units: "{value}", symbol: '\vect{x}', element: 'x_t', index: [t], role: input}
     outputs:
-      smoothed: {dims: [time], units: "{value}"}
+      smoothed: {dims: [time], units: "{value}", symbol: '\vect{s}', element: 's_t', index: [t], role: output}
+  sizes: {time: 'T'}
+  where:
+    - {symbol: '\alpha', means: "the weight on the newest value", role: parameter, shape: '(0, 1]', units: "1"}
   settings: {alpha: 0.1}
   satisfies:
     - {question: point_value, requirement: recency_weighted_mean}
@@ -824,8 +1142,31 @@
   requires: []
   notations:
     tex:
-      - "s_t = \\alpha x_t + (1 - \\alpha) s_{t-1}"
+      - '\rOut{s_t} = \rPar{\alpha} \rIn{x_t} + (1 - \rPar{\alpha}) \rOut{s_{t-1}}, \text{ from } \rOut{s_0} = \rIn{x_0}'
     pandas: "series.ewm(alpha=alpha, adjust=False).mean()"
+    jax: |-
+      def exponential_smoothing(
+          series: Float[Array, "time"], *, alpha: float
+      ) -> Float[Array, "time"]:
+          def blend(previous, value):
+              # s_t = α x_t + (1 − α) s_{t−1}
+              current = alpha * value + (1 - alpha) * previous
+              return current, current
+
+          # s_0 = x_0
+          _, rest = jax.lax.scan(blend, series[0], series[1:])
+          smoothed = jnp.concatenate([series[:1], rest])
+          return smoothed
+    rust: |-
+      fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
+          // s_0 = x_0
+          let mut previous = series[0];
+          series.mapv(|value| {
+              // s_t = α x_t + (1 − α) s_{t−1}
+              previous = alpha * value + (1.0 - alpha) * previous;
+              previous
+          })
+      }
 
 - id: conjugate_gradient
   layer: general
@@ -1035,10 +1376,13 @@
   math: "Î = (1 / n) Σ_i f(x_i), with x_i drawn from p;  se = s / √n"
   contract:
     inputs:
-      draws: {dims: [draw], units: "{value}"}
+      draws: {dims: [draw], units: "{value}", symbol: '\vect{f}', element: 'f(\vect{x}_i)', role: input}
     outputs:
-      estimate: {dims: [], units: "{value}"}
-      standard_error: {dims: [], units: "{value}"}
+      estimate: {dims: [], units: "{value}", symbol: '\hat{I}', role: output}
+      standard_error: {dims: [], units: "{value}", symbol: '\op{se}', role: output}
+  sizes: {draw: 'n'}
+  where:
+    - {symbol: s, means: "the standard deviation of the draws, with n − 1", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}"}
   satisfies:
     - {question: distribution, requirement: mean_with_standard_error}
     # A plain average sees a rare event only if enough draws fall in it; ten is a rule
@@ -1054,9 +1398,26 @@
   requires: [sampling_adequacy, error_propagation]
   notations:
     tex:
-      - "\\hat{I} = \\frac{1}{n} \\sum_{i=1}^{n} f(\\vect{x}_i)"
-      - "\\op{se}(\\hat{I}) = \\frac{s}{\\sqrt{n}}"
+      - '\rOut{\hat{I}} = \frac{1}{n} \sum_i \rIn{f(\vect{x}_i)}, \text{ the } \vect{x}_i \text{ drawn from } p'
+      - '\rEst{s}^2 = \frac{1}{n - 1} \sum_i (\rIn{f(\vect{x}_i)} - \rOut{\hat{I}})^2, \text{ and } \rOut{\op{se}} = \rEst{s} / \sqrt{n}'
     numpy: "estimate = draws.mean(); standard_error = draws.std(ddof=1) / np.sqrt(draws.size)"
+    jax: |-
+      def monte_carlo_estimate(
+          draws: Float[Array, "draw"],
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          # Î = (1/n) Σ_i f(x_i)
+          estimate = jnp.mean(draws)
+          # se = s / √n, s with n − 1
+          standard_error = jnp.std(draws, ddof=1) / jnp.sqrt(draws.size)
+          return estimate, standard_error
+    rust: |-
+      fn monte_carlo_estimate(draws: ArrayView1<f64>) -> (f64, f64) {
+          // Î = (1/n) Σ_i f(x_i)
+          let estimate = draws.mean().unwrap();
+          // se = s / √n, s with n − 1
+          let standard_error = draws.std(1.0) / (draws.len() as f64).sqrt();
+          (estimate, standard_error)
+      }
 
 - id: count_distinct_sketch
   layer: general
@@ -1074,8 +1435,15 @@
     That the count is an estimate, good to a few percent set by the memory given. That two
     sketches can be merged, which is why it is used. And that it counts distinct values
     only: it cannot say which, or how often each came.
-  math: "n̂ = α_m m² / Σ_j 2^(−M_j), with M_j the longest run seen in register j of m"
+  math: "n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 32 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count"
   contract: distinct_count_of_values
+  sizes: {element: 'n'}
+  where:
+    - {symbol: h, means: "the hash: a value to 32 bits that look random (MurmurHash3's finaliser)", role: constant, shape: '\mathbb{Z} \to \{0, 1\}^{32}', units: "1"}
+    - {symbol: 'M_j', index: [j], means: "register j: the most leading zeros, plus one, among the hashes it was given", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: m, means: "the number of registers, a power of two", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\alpha_m', means: "the bias correction, 0.7213 / (1 + 1.079 / m)", role: constant, shape: '\mathbb{R}', units: "1"}
+    - {symbol: V, means: "the number of registers still at zero", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings: {registers: 4096}
   satisfies:
     - {question: cardinality, requirement: approximate_count}
@@ -1093,8 +1461,71 @@
   requires: []
   notations:
     tex:
-      - "\\hat{n} = \\alpha_m m^2 \\left( \\sum_{j=1}^{m} 2^{-M_j} \\right)^{-1}"
+      - '\rEst{M_j} = \max_{i : \text{the top } b \text{ bits of } \rCon{h}(\rIn{v_i}) \text{ are } j} \left( 1 + \text{the leading zeros of the other bits} \right), \text{ with } \rPar{m} = 2^b'
+      - '\rOut{n_\text{distinct}} = \rCon{\alpha_m} \rPar{m}^2 / \sum_j 2^{-\rEst{M_j}}, \text{ or } \rPar{m} \log(\rPar{m} / \rEst{V}) \text{ when that is at most } 5 \rPar{m} / 2 \text{ and } \rEst{V} > 0'
     sql: "SELECT approx_count_distinct(id) FROM events"
+    jax: |-
+      def count_distinct_sketch(
+          values: Int[Array, "element"], *, register_bits: int = 12
+      ) -> Int[Array, ""]:
+          registers = 1 << register_bits
+          # h(v): MurmurHash3's finaliser on 32 bits
+          hashed = values.astype(jnp.uint32)
+          hashed = (hashed ^ (hashed >> 16)) * jnp.uint32(0x85EBCA6B)
+          hashed = (hashed ^ (hashed >> 13)) * jnp.uint32(0xC2B2AE35)
+          hashed = hashed ^ (hashed >> 16)
+          # j, the top b bits; the leading zeros of the other 32 − b, plus one
+          slot = hashed >> (32 - register_bits)
+          rest = hashed << register_bits
+          run = jnp.minimum(jax.lax.clz(rest), 32 - register_bits) + 1
+          # M_j, the longest run register j saw
+          longest = jnp.zeros(registers, dtype=run.dtype).at[slot].max(run)
+          # n̂ = α_m m² / Σ_j 2^(−M_j)
+          alpha = 0.7213 / (1 + 1.079 / registers)
+          raw = alpha * registers**2 / jnp.sum(2.0 ** (-longest.astype(float)))
+          # linear counting while many registers are empty
+          empty = jnp.sum(longest == 0)
+          small = registers * jnp.log(registers / jnp.maximum(empty, 1))
+          estimate = jnp.where((raw <= 2.5 * registers) & (empty > 0), small, raw)
+          # n̂, to the nearest whole count
+          distinct = jnp.round(estimate).astype(int)
+          return distinct
+    rust: |-
+      fn count_distinct_sketch(values: ArrayView1<i64>, register_bits: u32) -> u64 {
+          let registers = 1usize << register_bits;
+          let mut longest = vec![0u32; registers];
+          for &value in values {
+              // h(v): MurmurHash3's finaliser on 32 bits
+              let mut hashed = value as u32;
+              hashed = (hashed ^ (hashed >> 16)).wrapping_mul(0x85EB_CA6B);
+              hashed = (hashed ^ (hashed >> 13)).wrapping_mul(0xC2B2_AE35);
+              hashed ^= hashed >> 16;
+              // j, the top b bits; the leading zeros of the other 32 − b, plus one
+              let slot = (hashed >> (32 - register_bits)) as usize;
+              let run = (hashed << register_bits)
+                  .leading_zeros()
+                  .min(32 - register_bits)
+                  + 1;
+              // M_j, the longest run register j saw
+              longest[slot] = longest[slot].max(run);
+          }
+          let m = registers as f64;
+          // n̂ = α_m m² / Σ_j 2^(−M_j)
+          let raw = 0.7213 / (1.0 + 1.079 / m) * m * m
+              / longest
+                  .iter()
+                  .map(|&run| 2f64.powi(-(run as i32)))
+                  .sum::<f64>();
+          // linear counting while many registers are empty
+          let empty = longest.iter().filter(|&&run| run == 0).count() as f64;
+          let estimate = if raw <= 2.5 * m && empty > 0.0 {
+              m * (m / empty).ln()
+          } else {
+              raw
+          };
+          // n̂, to the nearest whole count
+          estimate.round() as u64
+      }
   sources:
     - "Flajolet et al. (2007), Proc. AofA, 137–156"
 
@@ -1115,9 +1546,13 @@
   math: "keep item t with probability k / t, in the place of a kept item drawn at random"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_t', index: [t], role: input}
     outputs:
-      sample: {dims: ["{kept}"], units: "{value}"}
+      sample: {dims: ["{kept}"], units: "{value}", symbol: '\vect{r}', role: output}
+  sizes: {element: 'n', kept: 'k'}
+  where:
+    - {symbol: k, means: "how many items to keep", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: J_t, index: [t], means: "for item t, a place drawn uniformly from 0 to t", role: estimated, shape: '\{0, \ldots, t\}', units: "1"}
   settings: {k: 1000}
   satisfies:
     - {question: element_set, requirement: uniform_sample}
@@ -1129,8 +1564,41 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "P(\\text{item } t \\text{ is kept}) = \\frac{k}{t}"
+      - '\rOut{\vect{r}} = (\rIn{x_0}, \ldots, \rIn{x_{k-1}}) \text{ at first, for } k = \rPar{k}'
+      - '\rEst{J_t} \sim \mathcal{U}\{0, \ldots, t\}, \text{ and } \rOut{\vect{r}}_{J_t} \leftarrow \rIn{x_t} \text{ when } \rEst{J_t} < \rPar{k}, \text{ for each later } t'
     python: "sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)"
+    jax: |-
+      def reservoir_sampling(
+          values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
+      ) -> Float[Array, "kept"]:
+          def offer(sample, item):
+              place, value, draw = item
+              # J_t, uniform on 0 … t
+              slot = jax.random.randint(draw, (), 0, place + 1)
+              # x_t takes place J_t when it falls in the reservoir
+              return jnp.where(jnp.arange(k) == slot, value, sample), None
+
+          later = jnp.arange(k, values.size)
+          draws = jax.random.split(key, later.size)
+          sample, _ = jax.lax.scan(offer, values[:k], (later, values[k:], draws))
+          return sample
+    rust: |-
+      fn reservoir_sampling(values: impl IntoIterator<Item = f64>, k: usize, seed: u64) -> Vec<f64> {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let mut sample = Vec::with_capacity(k);
+          for (place, value) in values.into_iter().enumerate() {
+              if place < k {
+                  sample.push(value);
+              } else {
+                  // J_t, uniform on 0 … t; x_t takes place J_t when it falls in the reservoir
+                  let slot = rng.gen_range(0..=place);
+                  if slot < k {
+                      sample[slot] = value;
+                  }
+              }
+          }
+          sample
+      }
 
 # Choosing what a person labels next.
 - id: uncertainty_sampling
@@ -1147,12 +1615,16 @@
     unsure. That the samples it picks are the hard ones, so the labelled set no longer
     says how often anything happens: rates measured on it are wrong. And that many picks at
     once may all be near-copies of one hard case.
-  math: "pick the k samples with the smallest |s_i − 1/2|"
+  math: "chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of"
   contract:
     inputs:
-      scores: {dims: ["{element}"], units: "1"}
+      scores: {dims: ["{element}"], units: "1", symbol: '\vect{s}', element: 's_i', index: [i], role: input}
     outputs:
-      chosen: {dims: ["{element}"], units: "1"}
+      chosen: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{c}', element: 'c_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: k, means: "the budget: how many samples to label", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'd_i', index: [i], means: "how far score i is from even odds", role: estimated, shape: '[0, 1/2]', units: "1"}
   settings: {budget: 200}
   satisfies:
     - {question: element_set, requirement: most_informative_within_budget}
@@ -1166,8 +1638,31 @@
   requires: [sampling_bias]
   notations:
     tex:
-      - 'S = \op{argmin}_{\vert S \vert = k} \sum_{i \in S} \vert s_i - 1/2 \vert'
-    numpy: "chosen = np.argsort(np.abs(scores - 0.5))[:budget]"
+      - '\rEst{d_i} = \vert \rIn{s_i} - 1/2 \vert'
+      - '\rOut{c_i} = [\rEst{d_i} \text{ is among the } \rPar{k} \text{ smallest}]'
+    numpy: "chosen = np.zeros(scores.size, bool); chosen[np.argsort(np.abs(scores - 0.5))[:budget]] = True"
+    jax: |-
+      def uncertainty_sampling(
+          scores: Float[Array, "element"], *, budget: int
+      ) -> Bool[Array, "element"]:
+          # d_i = |s_i − 1/2|
+          distance = jnp.abs(scores - 0.5)
+          # the k smallest distances, as the k largest of their negatives
+          _, picked = jax.lax.top_k(-distance, budget)
+          chosen = jnp.zeros(scores.shape, dtype=bool).at[picked].set(True)
+          return chosen
+    rust: |-
+      fn uncertainty_sampling(scores: ArrayView1<f64>, budget: usize) -> Array1<bool> {
+          // d_i = |s_i − 1/2|, then the k smallest
+          let mut order: Vec<usize> = (0..scores.len()).collect();
+          let distance = |i: usize| (scores[i] - 0.5).abs();
+          order.sort_by(|&a, &b| distance(a).partial_cmp(&distance(b)).unwrap());
+          let mut chosen = Array1::from_elem(scores.len(), false);
+          for &i in &order[..budget] {
+              chosen[i] = true;
+          }
+          chosen
+      }
   sources:
     - "Settles (2009), Computer Sciences Technical Report 1648, University of Wisconsin–Madison"
 
@@ -1227,8 +1722,11 @@
     Memory that grows with the number of distinct values, which is what a sketch avoids.
     Spread over workers by a hash of the value, each holds and counts its share; the
     shuffle that sends each value to its worker is not costed.
-  math: "|{ v_i : i = 1, …, n }|"
+  math: "|{ v_i : i = 1, …, n }|: sort, then count the places where a value differs from the one before it, and the first"
   contract: distinct_count_of_values
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\vect{u}', means: "the values sorted", role: estimated, shape: '\mathbb{R}^{n}', units: "1"}
   satisfies:
     - {question: cardinality, requirement: approximate_count}
     - {question: cardinality, requirement: exact_count}
@@ -1249,8 +1747,24 @@
   requires: []
   notations:
     tex:
-      - '\vert \{ v_i \} \vert'
+      - '\rOut{n_\text{distinct}} = \vert \{ \rIn{v_i} : i = 1, \ldots, n \} \vert = 1 + \vert \{ i > 1 : \rEst{\vect{u}}_i \neq \rEst{\vect{u}}_{i-1} \} \vert, \text{ with } \rEst{\vect{u}} \text{ the values sorted}'
     numpy: "distinct = len(np.unique(values))"
+    jax: |-
+      def exact_distinct_count(values: Int[Array, "element"]) -> Int[Array, ""]:
+          # u, the values sorted, so that equal values sit together
+          ordered = jnp.sort(values)
+          # 1 + |{i > 1 : u_i ≠ u_{i−1}}|
+          distinct = 1 + jnp.sum(ordered[1:] != ordered[:-1])
+          return distinct
+    rust: |-
+      fn exact_distinct_count(values: ArrayView1<i64>) -> usize {
+          // u, the values sorted, so that equal values sit together
+          let mut ordered = values.to_vec();
+          ordered.sort_unstable();
+          // 1 + |{i > 1 : u_i ≠ u_{i−1}}|
+          ordered.dedup();
+          ordered.len()
+      }
 
 - id: monte_carlo_propagation
   layer: general
@@ -1358,10 +1872,16 @@
     That the reduction has an inverse: a sum minus a sum is a sum, a maximum minus a
     maximum is nothing. With floats, a long running total loses digits, so a window far
     from the start carries the rounding of everything before it.
-  math: "S_i = Σ_{j ≤ i} x_j,  W_i = S_i − S_{i−w}"
+  math: "S_i = Σ_{j ≤ i} x_j, S_{−1} = 0;  w_i = (S_{e} − S_{b}) / (e − b), the mean over the frame W(i) = (b, e]: the w rows ending h after row i, cut at both ends, h = ⌊(w − 1)/2⌋ when centred, else 0"
   steps: [prefix_sum]
   connective: then
   contract: windowed_reduction
+  sizes: {element: 'n'}
+  where:
+    - {symbol: w, means: "the frame, in rows", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: h, means: "how far the frame reaches past the row: half the frame, rounded down, when it is centred; else zero", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'W(i)', index: [i], means: "the frame of row i: the w rows ending h after it, cut at both ends of the series", role: estimated, shape: '\subseteq \{0, \ldots, n - 1\}', units: "1"}
+    - {symbol: 'S_i', index: [i], means: "the running total up to and with value i; zero before the first", role: estimated, shape: '\mathbb{R}', units: "{value}"}
   settings: {frame: "31 days", reduction: mean}
   satisfies:
     - question: point_value
@@ -1387,5 +1907,43 @@
   requires: []
   notations:
     tex:
-      - 'W_i = S_i - S_{i-w}, S_i = \sum_{j \le i} x_j'
-    numpy: "total = np.concatenate([[0.0], np.cumsum(values)]); reduced = (total[w:] - total[:-w]) / w"
+      - '\rEst{W(i)} = \{ j : i + \rPar{h} - \rPar{w} < j \leq i + \rPar{h}, \ 0 \leq j < n \}'
+      - '\rEst{S_i} = \sum_{j \leq i} \rIn{x_j}, \text{ and } \rEst{S_{-1}} = 0'
+      - '\rOut{w_i} = \frac{\rEst{S_{e}} - \rEst{S_{b}}}{e - b}, \text{ with } \rEst{W(i)} = \{ b + 1, \ldots, e \}'
+    numpy: "total = np.concatenate([[0.0], np.cumsum(values)]); i = np.arange(values.size); end = np.minimum(i + h + 1, values.size); start = np.maximum(i + h + 1 - w, 0); reduced = (total[end] - total[start]) / (end - start)"
+    jax: |-
+      def running_window_by_prefix_sums(
+          values: Float[Array, "element"], *, window: int, centred: bool = False
+      ) -> Float[Array, "element"]:
+          # h: how far the frame reaches past the row
+          reach = (window - 1) // 2 if centred else 0
+          # S_i = Σ_{j ≤ i} x_j, with S_{−1} = 0 in front
+          total = jnp.concatenate([jnp.zeros(1, dtype=values.dtype), jnp.cumsum(values)])
+          # W(i) = (b, e], the w rows ending h after row i, cut at both ends
+          row = jnp.arange(values.size)
+          end = jnp.minimum(row + reach + 1, values.size)
+          start = jnp.maximum(row + reach + 1 - window, 0)
+          # w_i = (S_e − S_b) / (e − b): two lookups a row, whatever the frame
+          reduced = (total[end] - total[start]) / (end - start)
+          return reduced
+    rust: |-
+      fn running_window_by_prefix_sums(
+          values: ArrayView1<f64>,
+          window: usize,
+          centred: bool,
+      ) -> Array1<f64> {
+          // h: how far the frame reaches past the row
+          let reach = if centred { (window - 1) / 2 } else { 0 };
+          // S_i = Σ_{j ≤ i} x_j, with S_{−1} = 0 in front
+          let mut total = vec![0.0; values.len() + 1];
+          for (i, value) in values.iter().enumerate() {
+              total[i + 1] = total[i] + value;
+          }
+          Array1::from_shape_fn(values.len(), |i| {
+              // W(i) = (b, e], the w rows ending h after row i, cut at both ends
+              let end = (i + reach + 1).min(values.len());
+              let start = (i + reach + 1).saturating_sub(window);
+              // w_i = (S_e − S_b) / (e − b)
+              (total[end] - total[start]) / (end - start) as f64
+          })
+      }

@@ -10,10 +10,18 @@
     values:
       dims: ['{element}']
       units: '1'
+      dtype: int
+      symbol: '\vect{v}'
+      element: 'v_i'
+      index: [i]
+      role: input
   outputs:
     distinct:
       dims: []
       units: '1'
+      dtype: int
+      symbol: 'n_\text{distinct}'
+      role: output
 
 # distributed_mean, sample_mean
 - id: mean_of_samples
@@ -36,10 +44,18 @@
     values:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
   outputs:
     reduced:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{w}'
+      element: 'w_i'
+      index: [i]
+      role: output
 
 # connected_excess_test, learned_scene_classifier, peak_exceedance_test
 - id: decision_on_a_field
@@ -520,13 +536,26 @@
     sorted_values:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{a}'
+      element: 'a_i'
+      index: [i]
+      role: input
     queries:
       dims: ['{query}']
       units: '{value}'
+      symbol: '\vect{q}'
+      element: 'q_j'
+      index: [j]
+      role: input
   outputs:
     position:
       dims: ['{query}']
       units: '1'
+      dtype: int
+      symbol: '\vect{p}'
+      element: 'p_j'
+      index: [j]
+      role: output
 
 # content_addressed_cache, recompute_on_request
 - id: result_for_a_request
