@@ -23,7 +23,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H = cloud masks of other days laid on observed values
+a_{t,c} = m_{t,c} (1 − m_{t+δ,c});  h⁽ʳ⁾_{t,c} = a_{t,c} [n⁽ʳ⁾_t < s n_obs];  X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾);  ε² = Σ h (x̂ − x)² / Σ h over R repeats
 ```
 
 ## Contract
@@ -34,7 +34,6 @@ The contract `holdout_error_of_a_fill`, shared with [`random_holdout`](random_ho
 | --- | --- | --- | --- |
 | input | `values` | (time, cell) | `{value}` |
 | input | `observed` | (time, cell) | `1` |
-| input | `filled` | (time, cell) | `{value}` |
 | output | `error` | scalar | `{value}` |
 
 Settings: `held_out_share` = `0.03`, `repeats` = `5`.
@@ -91,7 +90,89 @@ The gap fillers (nearest, inverse distance, Laplacian, biharmonic) return no err
 ## Other notations
 
 ```tex
-\varepsilon^2 = \frac{1}{\vert H \vert} \sum_{(t, c) \in H} (\hat{x}_{t,c} - x_{t,c})^2
+\rEst{a_{t,c}} = \rIn{m_{t,c}} (1 - \rIn{m_{t + \delta, c}})
+\rEst{n_\text{obs}} = \sum_{t,c} \rIn{m_{t,c}}
+\rEst{h_{t,c}^{(r)}} = \rEst{a_{t,c}} [\rEst{n_t^{(r)}} < \rPar{s} \rEst{n_\text{obs}}]
+\rEst{\hat{\mat{X}}^{(r)}} = \rExt{g}(\rIn{\mat{X}}, \rIn{\mat{M}} - \rEst{\mat{H}^{(r)}}), \text{ for } r = 1, \ldots, \rPar{R}
+\rOut{\varepsilon}^2 = \frac{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}} (\rEst{\hat{x}_{t,c}^{(r)}} - \rIn{x_{t,c}})^2}{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}}}
+```
+
+```jax
+def cloud_shaped_holdout(
+    values: Float[Array, "time cell"],
+    observed: Bool[Array, "time cell"],
+    *,
+    refill: Callable,
+    shift: int,
+    held_out_share: float = 0.03,
+    repeats: int = 5,
+    key: PRNGKeyArray,
+) -> Float[Array, ""]:
+    # a_{t,c} = m_{t,c} (1 − m_{t+δ,c}): clear today, cloudy δ days later
+    later = jnp.roll(observed, -shift, axis=0)
+    clouds = jnp.logical_and(observed, jnp.logical_not(later))
+    # n_obs = Σ m
+    clear = jnp.sum(observed)
+    per_day = einx.sum("time [cell]", clouds)
+
+    def repeat(subkey):
+        # the days in a random order, and n⁽ʳ⁾_t: the cloud cells of the days before
+        order = jax.random.permutation(subkey, values.shape[0])
+        before = jnp.cumsum(per_day[order]) - per_day[order]
+        # h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs], back in the days' own order
+        chosen = jnp.zeros(values.shape[0], dtype=bool).at[order].set(before < held_out_share * clear)
+        held = jnp.logical_and(clouds, einx.rearrange("time -> time 1", chosen))
+        # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+        kept = jnp.logical_and(observed, jnp.logical_not(held))
+        filled = refill(values, kept)
+        misfit = jnp.where(held, filled - values, 0.0)
+        return jnp.sum(misfit**2), jnp.sum(held)
+
+    squares, counts = jax.lax.map(repeat, jax.random.split(key, repeats))
+    # ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+    error = jnp.sqrt(jnp.sum(squares) / jnp.sum(counts))
+    return error
+```
+
+```rust
+fn cloud_shaped_holdout(
+    values: ArrayView2<f64>,
+    observed: ArrayView2<bool>,
+    refill: impl Fn(ArrayView2<f64>, ArrayView2<bool>) -> Array2<f64>,
+    shift: usize,
+    held_out_share: f64,
+    repeats: usize,
+    seed: u64,
+) -> f64 {
+    let (days, cells) = observed.dim();
+    // a_{t,c} = m_{t,c} (1 − m_{t+δ,c}), the days wrapping round
+    let clouds = Array2::from_shape_fn((days, cells), |(t, c)| observed[[t, c]] && !observed[[(t + shift) % days, c]]);
+    // n_obs = Σ m
+    let clear = observed.iter().filter(|&&on| on).count() as f64;
+    let per_day: Vec<f64> = clouds.rows().into_iter().map(|row| row.iter().filter(|&&on| on).count() as f64).collect();
+    let mut rng = StdRng::seed_from_u64(seed);
+    let (mut squares, mut count) = (0.0, 0.0);
+    for _ in 0..repeats {
+        // the days in a random order; h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs]
+        let mut order: Vec<usize> = (0..days).collect();
+        order.shuffle(&mut rng);
+        let mut chosen = vec![false; days];
+        let mut before = 0.0;
+        for &day in &order {
+            chosen[day] = before < held_out_share * clear;
+            before += per_day[day];
+        }
+        let held = Array2::from_shape_fn((days, cells), |(t, c)| clouds[[t, c]] && chosen[t]);
+        // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+        let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+        let filled = refill(values, kept.view());
+        Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
+            if hidden { squares += (guess - truth).powi(2); count += 1.0; }
+        });
+    }
+    // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+    (squares / count).sqrt()
+}
 ```
 
 ```numpy

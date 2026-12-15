@@ -13,14 +13,14 @@ That the draws without a signal must have the noise of the real fields, its corr
 ## In maths
 
 ```text
-q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_ℰ draws of the noise alone
+q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_draw draws of the noise alone
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `statistics` | (member) | `{statistic}` |
+| input | `statistics` | (draw) | `{statistic}` |
 | output | `quantile` | scalar | `{statistic}` |
 
 ## What it can answer
@@ -45,7 +45,7 @@ The null draws are rotated and shifted copies of the candidate's mask inside the
 ## Other notations
 
 ```tex
-\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_{\mathcal{E}}}
+\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_\text{draw}}
 ```
 
 ```numpy
@@ -54,7 +54,7 @@ np.quantile(null_statistics, 1 - alpha)
 
 ```jax
 def empirical_null_quantile(
-    statistics: Float[Array, "member"], *, false_alarm_rate: float
+    statistics: Float[Array, "draw"], *, false_alarm_rate: float
 ) -> Float[Array, ""]:
     # q = Q_{1−α}{tₑ}, interpolated between order statistics
     quantile = jnp.quantile(statistics, 1 - false_alarm_rate)

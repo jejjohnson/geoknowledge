@@ -24,7 +24,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H drawn at random from the observed values
+h⁽ʳ⁾_{t,c} = m_{t,c} [u⁽ʳ⁾_{t,c} < s];  X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾);  ε² = Σ h (x̂ − x)² / Σ h over R repeats
 ```
 
 ## Contract
@@ -35,7 +35,6 @@ The contract `holdout_error_of_a_fill`, shared with [`cloud_shaped_holdout`](clo
 | --- | --- | --- | --- |
 | input | `values` | (time, cell) | `{value}` |
 | input | `observed` | (time, cell) | `1` |
-| input | `filled` | (time, cell) | `{value}` |
 | output | `error` | scalar | `{value}` |
 
 Settings: `held_out_share` = `0.03`, `repeats` = `5`.
@@ -91,12 +90,68 @@ Searched: The same search as for the cloud-shaped holdout; nothing holds out val
 ## Other notations
 
 ```tex
-H \sim \mathrm{Uniform}(\{(t, c) : m_{t,c} = 1\})
+\rEst{h_{t,c}^{(r)}} = \rIn{m_{t,c}} [\rEst{u_{t,c}^{(r)}} < \rPar{s}]
+\rEst{\hat{\mat{X}}^{(r)}} = \rExt{g}(\rIn{\mat{X}}, \rIn{\mat{M}} - \rEst{\mat{H}^{(r)}}), \text{ for } r = 1, \ldots, \rPar{R}
+\rOut{\varepsilon}^2 = \frac{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}} (\rEst{\hat{x}_{t,c}^{(r)}} - \rIn{x_{t,c}})^2}{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}}}
 ```
 
 ```numpy
 held = observed & (rng.random(observed.shape) < share)
 error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))
+```
+
+```jax
+def random_holdout(
+    values: Float[Array, "time cell"],
+    observed: Bool[Array, "time cell"],
+    *,
+    refill: Callable,
+    held_out_share: float = 0.03,
+    repeats: int = 5,
+    key: PRNGKeyArray,
+) -> Float[Array, ""]:
+    def repeat(subkey):
+        # h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
+        draws = jax.random.uniform(subkey, values.shape)
+        held = jnp.logical_and(observed, draws < held_out_share)
+        # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+        kept = jnp.logical_and(observed, jnp.logical_not(held))
+        filled = refill(values, kept)
+        # Σ h (x̂ − x)² and Σ h, over the hidden cells only
+        misfit = jnp.where(held, filled - values, 0.0)
+        return jnp.sum(misfit**2), jnp.sum(held)
+
+    squares, counts = jax.lax.map(repeat, jax.random.split(key, repeats))
+    # ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+    error = jnp.sqrt(jnp.sum(squares) / jnp.sum(counts))
+    return error
+```
+
+```rust
+fn random_holdout(
+    values: ArrayView2<f64>,
+    observed: ArrayView2<bool>,
+    refill: impl Fn(ArrayView2<f64>, ArrayView2<bool>) -> Array2<f64>,
+    held_out_share: f64,
+    repeats: usize,
+    seed: u64,
+) -> f64 {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let (mut squares, mut count) = (0.0, 0.0);
+    for _ in 0..repeats {
+        // h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
+        let held = observed.mapv(|clear| clear && rng.gen_range(0.0..1.0) < held_out_share);
+        // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+        let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+        let filled = refill(values, kept.view());
+        // Σ h (x̂ − x)² and Σ h
+        Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
+            if hidden { squares += (guess - truth).powi(2); count += 1.0; }
+        });
+    }
+    // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+    (squares / count).sqrt()
+}
 ```
 
 ## Principles it rests on

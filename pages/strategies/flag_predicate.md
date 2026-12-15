@@ -13,7 +13,7 @@ That a flag means what the product's documentation says, which changes between v
 ## In maths
 
 ```text
-S = {i : flag_i = 0}
+𝒮 = {i : fᵢ = g};  y_𝒮 = (yᵢ)_{i ∈ 𝒮}
 ```
 
 ## Contract
@@ -67,7 +67,8 @@ Searched: geotoolz at the commit above. geoops.qa decodes quality bands of image
 ## Other notations
 
 ```tex
-S = \{ i : f_i = 0 \}
+\rEst{\mathcal{S}} = \{ i : \rIn{f_i} = \rPar{g} \}
+\rOut{\vect{y}_\mathcal{S}} = (\rIn{y_i})_{i \in \rEst{\mathcal{S}}}
 ```
 
 ```numpy
@@ -76,4 +77,26 @@ values[flags == 0]
 
 ```sql
 SELECT value FROM track WHERE flag = 0
+```
+
+```jax
+def flag_predicate(
+    values: Float[Array, "obs"], flags: Int[Array, "obs"], *, good: int = 0
+) -> Float[Array, "obs"]:
+    # 𝒮 = {i : fᵢ = g}
+    kept = flags == good
+    # y_𝒮: as many elements as pass, so the size depends on the data and this runs
+    # outside jit
+    selected = values[kept]
+    return selected
+```
+
+```rust
+fn flag_predicate(values: ArrayView1<f64>, flags: ArrayView1<i64>, good: i64) -> Array1<f64> {
+    // y_𝒮 = (yᵢ) for i ∈ 𝒮 = {i : fᵢ = g}
+    Zip::from(&values).and(&flags).fold(Vec::new(), |mut kept, &value, &flag| {
+        if flag == good { kept.push(value); }
+        kept
+    }).into()
+}
 ```

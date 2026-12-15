@@ -931,23 +931,23 @@
     That the draws without a signal must have the noise of the real fields, its
     correlation in space included, and that a quantile far in the tail needs many draws:
     the 0.999 quantile rests on one draw in a thousand.
-  math: "q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_ℰ draws of the noise alone"
+  math: "q = the (1 − α) quantile of tₑ = T(ε⁽ᵉ⁾) over N_draw draws of the noise alone"
   contract:
     inputs:
-      statistics: {dims: [member], units: "{statistic}", symbol: '\vect{t}', element: 't_e', role: input}
+      statistics: {dims: [draw], units: "{statistic}", symbol: '\vect{t}', element: 't_e', role: input}
     outputs:
       quantile: {dims: [], units: "{statistic}", symbol: q, role: output}
   where:
     - {symbol: '\alpha', means: "the false alarm rate", role: parameter, shape: '(0, 1)', units: "1"}
-    - {symbol: 'N_{\mathcal{E}}', means: "the number of draws of noise alone"}
+    - {symbol: 'N_\text{draw}', means: "the number of draws of noise alone"}
     - {symbol: Q, means: "the quantile over the draws, at the level in its subscript"}
   notations:
     tex:
-      - '\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_{\mathcal{E}}}'
+      - '\rOut{q} = Q_{1 - \rPar{\alpha}} \{ \rIn{t_e} \}_{e=1}^{N_\text{draw}}'
     numpy: "np.quantile(null_statistics, 1 - alpha)"
     jax: |-
       def empirical_null_quantile(
-          statistics: Float[Array, "member"], *, false_alarm_rate: float
+          statistics: Float[Array, "draw"], *, false_alarm_rate: float
       ) -> Float[Array, ""]:
           # q = Q_{1−α}{tₑ}, interpolated between order statistics
           quantile = jnp.quantile(statistics, 1 - false_alarm_rate)

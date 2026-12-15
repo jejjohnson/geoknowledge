@@ -16,7 +16,7 @@ A fit by maximum likelihood with its large-sample error, which is poor where few
 ## In maths
 
 ```text
-P(detected | r) = 1 / (1 + exp(−(β₀ + β₁ log r)));  β̂ = argmax_β Σ_i [d_i log P(r_i) + (1 − d_i) log(1 − P(r_i))]
+Pᵢ = σ(β₀ + β₁ log rᵢ);  β = argmax_β Σᵢ [dᵢ log Pᵢ + (1 − dᵢ) log(1 − Pᵢ)], by Newton's method
 ```
 
 ## Contract
@@ -76,11 +76,68 @@ A family of probability-of-detection models (logistic in the rate, log-logistic,
 ## Other notations
 
 ```tex
-P(d = 1 \mid r) = \frac{1}{1 + \exp(-(\beta_0 + \beta_1 \log r))}
+\rEst{P_i} = \sigma(\rOut{\beta_0} + \rOut{\beta_1} \log \rIn{r_i})
+\rOut{\gvect{\beta}} = \op{argmax}_{\gvect{\beta}} \sum_{i=1}^{N} \left[ \rIn{d_i} \log \rEst{P_i} + (1 - \rIn{d_i}) \log (1 - \rEst{P_i}) \right]
 ```
 
 ```statsmodels
 weights = sm.Logit(outcome, sm.add_constant(np.log(predictors))).fit(method='newton', maxiter=I).params
+```
+
+```jax
+def logistic_regression(
+    predictor: Float[Array, "sample"],
+    outcome: Bool[Array, "sample"],
+    *,
+    iterations: int = 50,
+) -> Float[Array, "param"]:
+    # the design: a column of ones and log rᵢ
+    log_predictor = jnp.log(predictor)
+    design = jnp.stack([jnp.ones_like(log_predictor), log_predictor], axis=-1)
+    hits = outcome.astype(log_predictor.dtype)
+
+    def newton(_, weights):
+        # Pᵢ = σ(β₀ + β₁ log rᵢ)
+        probability = jax.nn.sigmoid(einx.dot("sample param, param -> sample", design, weights))
+        # ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ, the gradient of the log likelihood
+        gradient = einx.dot("sample param, sample -> param", design, hits - probability)
+        # −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
+        spread = probability * (1 - probability)
+        weighted = einx.multiply("sample a, sample -> sample a", design, spread)
+        curvature = einx.dot("sample a, sample b -> a b", weighted, design)
+        operator = lx.MatrixLinearOperator(curvature, lx.positive_semidefinite_tag)
+        # β ← β + (−∇²)⁻¹ ∇
+        step = lx.linear_solve(operator, gradient).value
+        return weights + step
+
+    weights = jax.lax.fori_loop(0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype))
+    return weights
+```
+
+```rust
+fn logistic_regression(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, iterations: usize) -> Array1<f64> {
+    let mut weights = Array1::<f64>::zeros(2);
+    for _ in 0..iterations {
+        let mut gradient = Array1::<f64>::zeros(2);
+        let mut curvature = Array2::<f64>::zeros((2, 2));
+        for (&rate, &hit) in predictor.iter().zip(outcome.iter()) {
+            let row = [1.0, rate.ln()];
+            // Pᵢ = σ(β₀ + β₁ log rᵢ)
+            let probability = 1.0 / (1.0 + (-(weights[0] + weights[1] * row[1])).exp());
+            let residual = if hit { 1.0 } else { 0.0 } - probability;
+            for a in 0..2 {
+                // ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ and −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
+                gradient[a] += residual * row[a];
+                for b in 0..2 {
+                    curvature[[a, b]] += probability * (1.0 - probability) * row[a] * row[b];
+                }
+            }
+        }
+        // β ← β + (−∇²)⁻¹ ∇
+        weights = &weights + &curvature.solve(&gradient).unwrap();
+    }
+    weights
+}
 ```
 
 ## Principles it rests on

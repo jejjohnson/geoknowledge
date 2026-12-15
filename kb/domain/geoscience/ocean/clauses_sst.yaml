@@ -31,7 +31,7 @@
   question: {kind: point_value, requirement: error_where_missing}
   bindings:
     cloud_shaped_holdout: &gap_error_binding
-      inputs: {values: sst_images.values, observed: sst_images.observed, filled: sst_filled}
+      inputs: {values: sst_images.values, observed: sst_images.observed}
       outputs: {error: sst_gap_error}
       units: {value: "K"}
       sizes: {R: 5, I: 50, r: 10, T: 31, N: 20000}

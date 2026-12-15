@@ -16,7 +16,7 @@ That every bin has to hold enough outcomes for its share to mean anything, which
 ## In maths
 
 ```text
-P̂_k = Σ_{i ∈ bin k} d_i / n_k
+ℬ_k = [r_min + (k − 1) Δ, r_min + k Δ), Δ = (r_max − r_min) / K, the last bin closed;  β_k = P̂_k = (1 / n_k) Σ_{i : rᵢ ∈ ℬ_k} dᵢ
 ```
 
 ## Contract
@@ -72,13 +72,44 @@ Every model there is a smooth curve; none is a share per bin.
 ## Other notations
 
 ```tex
-\hat{P}_k = \frac{1}{n_k} \sum_{i \in k} d_i
+\rEst{n_k} = \vert \{ i : \rIn{r_i} \in \rEst{\mathcal{B}_k} \} \vert, \text{ for } k = 1, \ldots, \rPar{K}
+\rOut{\beta_k} = \frac{1}{\rEst{n_k}} \sum_{i : \rIn{r_i} \in \rEst{\mathcal{B}_k}} \rIn{d_i}
 ```
 
 ```numpy
 counts = np.histogram(predictor, bins)[0]
 hits = np.histogram(predictor[outcome == 1], bins)[0]
 weights = hits / counts
+```
+
+```jax
+def binned_detection_fraction(
+    predictor: Float[Array, "sample"], outcome: Bool[Array, "sample"], *, bins: int = 10
+) -> Float[Array, "param"]:
+    # n_k, K bins of equal width from the smallest predictor to the largest, as NumPy's
+    counts, _ = jnp.histogram(predictor, bins)
+    # Σ_{i : rᵢ ∈ ℬ_k} dᵢ
+    hits, _ = jnp.histogram(predictor, bins, weights=outcome.astype(predictor.dtype))
+    # β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
+    share = hits / counts
+    return share
+```
+
+```rust
+fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, bins: usize) -> Array1<f64> {
+    let lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
+    let highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+    let width = (highest - lowest) / bins as f64;
+    let (mut counts, mut hits) = (Array1::<f64>::zeros(bins), Array1::<f64>::zeros(bins));
+    for (&rate, &hit) in predictor.iter().zip(outcome.iter()) {
+        // ℬ_k, the last bin closed so that the largest predictor falls in it
+        let bin = (((rate - lowest) / width) as usize).min(bins - 1);
+        counts[bin] += 1.0;
+        if hit { hits[bin] += 1.0; }
+    }
+    // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
+    hits / counts
+}
 ```
 
 ## Principles it rests on

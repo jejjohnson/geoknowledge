@@ -17,7 +17,7 @@ No interval.
 ## In maths
 
 ```text
-Q̄ = (n_detected / n) · (1/n_detected) Σ_{i detected} q_i
+Q̄ = (n_d / N) (1 / n_d) Σ_{i : dᵢ = 1} qᵢ = (1 / N) Σᵢ dᵢ qᵢ
 ```
 
 ## Contract
@@ -71,11 +71,31 @@ Searched: plumax's population package, for "persistence" and "persistency". pers
 ## Other notations
 
 ```tex
-\bar{Q} = \frac{n_d}{n} \frac{1}{n_d} \sum_{i \in d} q_i
+\rEst{n_d} = \sum_{i=1}^{N} \rIn{d_i}
+\rOut{\bar{Q}} = \frac{\rEst{n_d}}{N} \frac{1}{\rEst{n_d}} \sum_{i : \rIn{d_i} = 1} \rIn{q_i}
 ```
 
 ```numpy
 total = detected.mean() * rates[detected == 1].mean()
+```
+
+```jax
+def persistence_weighted_mean(
+    detected: Bool[Array, "sample"], rates: Float[Array, "sample"]
+) -> Float[Array, ""]:
+    # (n_d / N) (1 / n_d) Σ_{dᵢ = 1} qᵢ = (1 / N) Σᵢ dᵢ qᵢ, which is 0 when nothing was
+    # seen; a rate where nothing was seen is left out, whatever it holds
+    seen = jnp.where(detected, rates, 0.0)
+    total = jnp.mean(seen)
+    return total
+```
+
+```rust
+fn persistence_weighted_mean(detected: ArrayView1<bool>, rates: ArrayView1<f64>) -> f64 {
+    // Q̄ = (1 / N) Σᵢ dᵢ qᵢ, a rate where nothing was seen left out
+    let seen: f64 = Zip::from(&detected).and(&rates).fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
+    seen / detected.len() as f64
+}
 ```
 
 ## Principles it rests on

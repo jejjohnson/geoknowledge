@@ -17,7 +17,7 @@ Resampling has to be by scene, not by pixel, because pixels of one scene are not
 ## In maths
 
 ```text
-κ = (p_o − p_e) / (1 − p_e),  p_e = Σ_k p_{1k} p_{2k}
+s⁽ᵇ⁾ = κ⁽ᵇ⁾ = (p_o⁽ᵇ⁾ − p_e⁽ᵇ⁾) / (1 − p_e⁽ᵇ⁾),  p_e⁽ᵇ⁾ = Σ_k p_{1k}⁽ᵇ⁾ p_{2k}⁽ᵇ⁾, over B resamples of the scenes
 ```
 
 ## Contract
@@ -76,11 +76,73 @@ The only kappas are parameters of a multi-output GP kernel in pyrox.
 ## Other notations
 
 ```tex
-\kappa = \frac{p_o - p_e}{1 - p_e}
+\rEst{\mathcal{R}^{(b)}} \sim \text{the scenes drawn with replacement}, \text{ for } b = 1, \ldots, \rPar{B}
+\rEst{p_o^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(1)}} = \rIn{a_i^{(2)}}]
+\rEst{p_{j,k}^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(j)}} = k], \text{ for } k = 0, \ldots, \rPar{C} - 1
+\rEst{p_e^{(b)}} = \sum_{k} \rEst{p_{1,k}^{(b)}} \rEst{p_{2,k}^{(b)}}
+\rOut{s^{(b)}} = \frac{\rEst{p_o^{(b)}} - \rEst{p_e^{(b)}}}{1 - \rEst{p_e^{(b)}}}
 ```
 
 ```sklearn
 agreement = cohen_kappa_score(first.ravel(), second.ravel())
+```
+
+```jax
+def cohens_kappa(
+    first: Int[Array, "*sample"],
+    second: Int[Array, "*sample"],
+    *,
+    classes: int = 2,
+    resamples: int = 1000,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw"]:
+    num_scenes = first.shape[0]
+    # ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement B times
+    picks = jax.random.randint(key, (resamples, num_scenes), 0, num_scenes)
+    labels = jnp.arange(classes)
+
+    def kappa(pick):
+        one = jnp.ravel(first[pick])
+        two = jnp.ravel(second[pick])
+        # p_o = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+        observed = jnp.mean(one == two)
+        # p_{jk} = (1/n) Σ [aᵢ⁽ʲ⁾ = k]
+        share_one = einx.mean("[n] class", einx.equal("n, class -> n class", one, labels))
+        share_two = einx.mean("[n] class", einx.equal("n, class -> n class", two, labels))
+        # p_e = Σ_k p_{1k} p_{2k}
+        chance = einx.dot("class, class ->", share_one, share_two)
+        # κ = (p_o − p_e) / (1 − p_e)
+        return (observed - chance) / (1 - chance)
+
+    draws = jax.vmap(kappa)(picks)
+    return draws
+```
+
+```rust
+fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize, resamples: usize, seed: u64) -> Array1<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let num_scenes = first.shape()[0];
+    Array1::from_shape_fn(resamples, |_| {
+        let (mut same, mut total) = (0.0, 0.0);
+        let (mut share_one, mut share_two) = (vec![0.0; classes], vec![0.0; classes]);
+        // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
+        for _ in 0..num_scenes {
+            let scene = rng.gen_range(0..num_scenes);
+            let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+            for (&x, &y) in a.iter().zip(b.iter()) {
+                same += (x == y) as u8 as f64;
+                share_one[x as usize] += 1.0;
+                share_two[y as usize] += 1.0;
+                total += 1.0;
+            }
+        }
+        // p_o, and p_e = Σ_k p_{1k} p_{2k}
+        let observed = same / total;
+        let chance: f64 = share_one.iter().zip(&share_two).map(|(p, q)| p * q).sum::<f64>() / (total * total);
+        // κ = (p_o − p_e) / (1 − p_e)
+        (observed - chance) / (1.0 - chance)
+    })
+}
 ```
 
 ## Principles it rests on
