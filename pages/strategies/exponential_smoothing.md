@@ -58,9 +58,43 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-s_t = \alpha x_t + (1 - \alpha) s_{t-1}
+\rOut{s_t} = \rPar{\alpha} \rIn{x_t} + (1 - \rPar{\alpha}) \rOut{s_{t-1}}, \text{ from } \rOut{s_0} = \rIn{x_0}
 ```
 
 ```pandas
 series.ewm(alpha=alpha, adjust=False).mean()
+```
+
+```jax
+def exponential_smoothing(
+    series: Float[Array, "time"], *, alpha: float
+) -> Float[Array, "time"]:
+    def blend(previous, value):
+        # s_t = α x_t + (1 − α) s_{t−1}
+        current = alpha * value + (1 - alpha) * previous
+        return current, current
+
+    # nothing to smooth
+    if series.size == 0:
+        return series
+    # s_0 = x_0
+    _, rest = jax.lax.scan(blend, series[0], series[1:])
+    smoothed = jnp.concatenate([series[:1], rest])
+    return smoothed
+```
+
+```rust
+fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
+    // nothing to smooth
+    if series.is_empty() {
+        return series.to_owned();
+    }
+    // s_0 = x_0
+    let mut previous = series[0];
+    series.mapv(|value| {
+        // s_t = α x_t + (1 − α) s_{t−1}
+        previous = alpha * value + (1.0 - alpha) * previous;
+        previous
+    })
+}
 ```

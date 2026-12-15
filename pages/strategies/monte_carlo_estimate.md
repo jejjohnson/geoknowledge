@@ -62,13 +62,34 @@ A step of [`monte_carlo_propagation`](monte_carlo_propagation.md).
 ## Other notations
 
 ```tex
-\hat{I} = \frac{1}{n} \sum_{i=1}^{n} f(\vect{x}_i)
-\op{se}(\hat{I}) = \frac{s}{\sqrt{n}}
+\rOut{\hat{I}} = \frac{1}{n} \sum_i \rIn{f(\vect{x}_i)}, \text{ the } \vect{x}_i \text{ drawn from } p
+\rEst{s}^2 = \frac{1}{n - 1} \sum_i (\rIn{f(\vect{x}_i)} - \rOut{\hat{I}})^2, \text{ and } \rOut{\op{se}} = \rEst{s} / \sqrt{n}
 ```
 
 ```numpy
 estimate = draws.mean()
 standard_error = draws.std(ddof=1) / np.sqrt(draws.size)
+```
+
+```jax
+def monte_carlo_estimate(
+    draws: Float[Array, "draw"],
+) -> tuple[Float[Array, ""], Float[Array, ""]]:
+    # Î = (1/n) Σ_i f(x_i)
+    estimate = jnp.mean(draws)
+    # se = s / √n, s with n − 1
+    standard_error = jnp.std(draws, ddof=1) / jnp.sqrt(draws.size)
+    return estimate, standard_error
+```
+
+```rust
+fn monte_carlo_estimate(draws: ArrayView1<f64>) -> (f64, f64) {
+    // Î = (1/n) Σ_i f(x_i)
+    let estimate = draws.mean().unwrap();
+    // se = s / √n, s with n − 1
+    let standard_error = draws.std(1.0) / (draws.len() as f64).sqrt();
+    (estimate, standard_error)
+}
 ```
 
 ## Principles it rests on

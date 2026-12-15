@@ -18,7 +18,7 @@ And that it leaves the values on either side of the answer in no order.
 ## In maths
 
 ```text
-x_(k) = the value with k − 1 values at or below it
+x_(k) = the value with k − 1 values below it: pick a pivot at random among the values still in play, count the values below it and at it, and keep the side that holds rank k
 ```
 
 ## Contract
@@ -63,9 +63,66 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-x_{(k)} = \min \{ x : \vert \{ i : x_i \le x \} \vert \ge k \}
+\rEst{\ell} = \vert \{ i : \rIn{x_i} < \rEst{\rho} \} \vert, \text{ and } \rEst{e} = \vert \{ i : \rIn{x_i} \leq \rEst{\rho} \} \vert
+\rOut{x_{(k)}} = \rEst{\rho} \text{ when } \rEst{\ell} < \rPar{k} \leq \rEst{e}; \text{ otherwise keep the values below } \rEst{\rho} \text{ (if } \rPar{k} \leq \rEst{\ell} \text{) or above it, and draw again}
 ```
 
 ```numpy
 np.partition(values, k - 1)[k - 1]
+```
+
+```jax
+def quickselect(
+    values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
+) -> Float[Array, ""]:
+    # the values still in play lie in (low, high); the answer is one of them.
+    # Arrays keep their size under jit, so each round masks all n values rather
+    # than shrinking them: O(n log n) expected work here, where the Rust form,
+    # which partitions, is linear on average
+    start = (-jnp.inf, jnp.inf, jnp.nan, key)
+
+    def unresolved(state):
+        return jnp.isnan(state[2])
+
+    def narrow(state):
+        low, high, _, key = state
+        key, pick = jax.random.split(key)
+        # ρ: a pivot drawn at random from the values in play
+        in_play = (values > low) & (values < high)
+        pivot = jax.random.choice(pick, values, p=in_play / jnp.sum(in_play))
+        # ℓ = |{x_i < ρ}| and e = |{x_i ≤ ρ}|
+        below = jnp.sum(values < pivot)
+        at_or_below = jnp.sum(values <= pivot)
+        # rank k is below ρ, at it, or above it
+        found = jnp.where((below < k) & (k <= at_or_below), pivot, jnp.nan)
+        low = jnp.where(k > at_or_below, pivot, low)
+        high = jnp.where(k <= below, pivot, high)
+        return low, high, found, key
+
+    _, _, kth, _ = jax.lax.while_loop(unresolved, narrow, start)
+    return kth
+```
+
+```rust
+fn quickselect(values: ArrayView1<f64>, k: usize, seed: u64) -> f64 {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let mut in_play = values.to_vec();
+    // the rank wanted among the values still in play
+    let mut rank = k;
+    loop {
+        // ρ: a pivot drawn at random from the values in play
+        let pivot = in_play[rng.gen_range(0..in_play.len())];
+        // ℓ = |{x_i < ρ}| and e = |{x_i ≤ ρ}|
+        let below: Vec<f64> = in_play.iter().copied().filter(|&v| v < pivot).collect();
+        let at_or_below = in_play.iter().filter(|&&v| v <= pivot).count();
+        if rank <= below.len() {
+            in_play = below;
+        } else if rank <= at_or_below {
+            return pivot;
+        } else {
+            in_play.retain(|&v| v > pivot);
+            rank -= at_or_below;
+        }
+    }
+}
 ```

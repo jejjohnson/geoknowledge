@@ -82,7 +82,7 @@ It takes any cumulative function by name, along a named dim.
 ## Other notations
 
 ```tex
-S_i = \sum_{j \le i} x_j
+\rOut{S_i} = \sum_{j \leq i} \rIn{x_j}, \text{ by the parallel scan: sums of pairs, then of pairs of pairs, in } \lceil \log_2 n \rceil \text{ rounds}
 ```
 
 ```numpy
@@ -91,4 +91,22 @@ np.cumsum(values)
 
 ```sql
 SELECT sum(value) OVER (ORDER BY t) FROM series
+```
+
+```jax
+def prefix_sum(values: Float[Array, "element"]) -> Float[Array, "element"]:
+    # S_i = Σ_{j ≤ i} x_j, as a parallel scan of additions
+    running_total = jax.lax.associative_scan(jnp.add, values)
+    return running_total
+```
+
+```rust
+fn prefix_sum(values: ArrayView1<f64>) -> Array1<f64> {
+    // S_i = S_{i−1} + x_i
+    let mut total = 0.0;
+    values.mapv(|value| {
+        total += value;
+        total
+    })
+}
 ```

@@ -17,7 +17,7 @@
       outputs: {reduced: sst_running_mean}
       units: {value: "K"}
       dims: {element: [time]}
-      settings: {frame: "31 days", reduction: mean}
+      settings: {frame: "31 days", reduction: mean, centred: true}
       sizes: {n: 10958, w: 31}
     running_window_by_prefix_sums: *running_mean_binding
 

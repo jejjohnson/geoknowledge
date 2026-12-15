@@ -18,7 +18,7 @@ And which end of a run of equal values it lands on.
 ## In maths
 
 ```text
-i(q) = min{ i : a_i ≥ q }
+p_j = min{ i : a_i ≥ q_j }, n when every value is below q_j: halve the range [lo, hi) ⌈log₂(n + 1)⌉ times
 ```
 
 ## Contract
@@ -69,9 +69,58 @@ Searchsorted is called inline in 33 files and is nobody's function.
 ## Other notations
 
 ```tex
-i(q) = \min \{ i : a_i \ge q \}
+\rOut{p_j} = \min \{ i : \rIn{a_i} \geq \rIn{q_j} \}, \text{ or } n \text{ when there is none}
 ```
 
 ```numpy
 np.searchsorted(sorted_values, queries, side='left')
+```
+
+```jax
+def binary_search(
+    sorted_values: Float[Array, "element"], queries: Float[Array, "query"]
+) -> Int[Array, "query"]:
+    size = sorted_values.size
+    # nothing to search: every query goes in at 0
+    if size == 0:
+        return jnp.zeros(queries.shape, dtype=int)
+    # [lo, hi) holds the answer; each pass halves it
+    low = jnp.zeros(queries.shape, dtype=int)
+    high = jnp.full(queries.shape, size)
+
+    def halve(_, bounds):
+        low, high = bounds
+        middle = (low + high) // 2
+        # a_mid < q: the first value ≥ q lies above the middle
+        below = sorted_values[jnp.minimum(middle, size - 1)] < queries
+        # a range already down to one place stays put
+        open_range = low < high
+        low = jnp.where(open_range & below, middle + 1, low)
+        high = jnp.where(open_range & ~below, middle, high)
+        return low, high
+
+    passes = int(size).bit_length()
+    # p_j = min{ i : a_i ≥ q_j }
+    position, _ = jax.lax.fori_loop(0, passes, halve, (low, high))
+    return position
+```
+
+```rust
+fn binary_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) -> Array1<usize> {
+    queries.mapv(|query| {
+        // [lo, hi) holds the answer; each pass halves it
+        let (mut low, mut high) = (0, sorted_values.len());
+        while low < high {
+            let middle = (low + high) / 2;
+            // a_mid < q: the first value ≥ q lies above the middle
+            if sorted_values[middle] < query {
+                low = middle + 1
+            } else {
+                high = middle
+            }
+        }
+        // p_j = min{ i : a_i ≥ q_j }
+        low
+    })
+}
 ```

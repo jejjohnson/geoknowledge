@@ -21,7 +21,7 @@ And that it counts distinct values only: it cannot say which, or how often each 
 ## In maths
 
 ```text
-n̂ = α_m m² / Σ_j 2^(−M_j), with M_j the longest run seen in register j of m
+n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 64 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count
 ```
 
 ## Contract
@@ -79,11 +79,81 @@ An aggregation over patches that returns one count for the whole field.
 ## Other notations
 
 ```tex
-\hat{n} = \alpha_m m^2 \left( \sum_{j=1}^{m} 2^{-M_j} \right)^{-1}
+\rEst{M_j} = \max_{i : \text{the top } b \text{ bits of } \rCon{h}(\rIn{v_i}) \text{ are } j} \left( 1 + \text{the leading zeros of the other bits} \right), \text{ with } \rPar{m} = 2^b
+\rOut{n_\text{distinct}} = \rCon{\alpha_m} \rPar{m}^2 / \sum_j 2^{-\rEst{M_j}}, \text{ or } \rPar{m} \log(\rPar{m} / \rEst{V}) \text{ when that is at most } 5 \rPar{m} / 2 \text{ and } \rEst{V} > 0
 ```
 
 ```sql
 SELECT approx_count_distinct(id) FROM events
+```
+
+```jax
+def count_distinct_sketch(
+    values: Int[Array, "element"], *, register_bits: int = 12
+) -> Int[Array, ""]:
+    # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+    if not jax.config.read("jax_enable_x64"):
+        raise ValueError("count_distinct_sketch needs jax_enable_x64")
+    registers = 1 << register_bits
+    # h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+    hashed = values.astype(jnp.uint64)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+    hashed = hashed ^ (hashed >> 33)
+    # j, the top b bits; the leading zeros of the other 64 − b, plus one
+    slot = hashed >> (64 - register_bits)
+    rest = hashed << register_bits
+    run = jnp.minimum(jax.lax.clz(rest), 64 - register_bits) + 1
+    # M_j, the longest run register j saw
+    longest = jnp.zeros(registers, dtype=run.dtype).at[slot].max(run)
+    # n̂ = α_m m² / Σ_j 2^(−M_j)
+    alpha = 0.7213 / (1 + 1.079 / registers)
+    raw = alpha * registers**2 / jnp.sum(2.0 ** (-longest.astype(float)))
+    # linear counting while many registers are empty
+    empty = jnp.sum(longest == 0)
+    small = registers * jnp.log(registers / jnp.maximum(empty, 1))
+    estimate = jnp.where((raw <= 2.5 * registers) & (empty > 0), small, raw)
+    # n̂, to the nearest whole count
+    distinct = jnp.round(estimate).astype(int)
+    return distinct
+```
+
+```rust
+fn count_distinct_sketch(values: ArrayView1<i64>, register_bits: u32) -> u64 {
+    let registers = 1usize << register_bits;
+    let mut longest = vec![0u32; registers];
+    for &value in values {
+        // h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+        let mut hashed = value as u64;
+        hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xFF51_AFD7_ED55_8CCD);
+        hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+        hashed ^= hashed >> 33;
+        // j, the top b bits; the leading zeros of the other 64 − b, plus one
+        let slot = (hashed >> (64 - register_bits)) as usize;
+        let run = (hashed << register_bits)
+            .leading_zeros()
+            .min(64 - register_bits)
+            + 1;
+        // M_j, the longest run register j saw
+        longest[slot] = longest[slot].max(run);
+    }
+    let m = registers as f64;
+    // n̂ = α_m m² / Σ_j 2^(−M_j)
+    let raw = 0.7213 / (1.0 + 1.079 / m) * m * m
+        / longest
+            .iter()
+            .map(|&run| 2f64.powi(-(run as i32)))
+            .sum::<f64>();
+    // linear counting while many registers are empty
+    let empty = longest.iter().filter(|&&run| run == 0).count() as f64;
+    let estimate = if raw <= 2.5 * m && empty > 0.0 {
+        m * (m / empty).ln()
+    } else {
+        raw
+    };
+    // n̂, to the nearest whole count
+    estimate.round() as u64
+}
 ```
 
 ## Sources

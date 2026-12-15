@@ -79,14 +79,53 @@ It accumulates a mean vector and a covariance matrix, not a scalar mean and vari
 ## Other notations
 
 ```tex
-\mu_n = \mu_{n-1} + \frac{x_n - \mu_{n-1}}{n}
-M_n = M_{n-1} + (x_n - \mu_{n-1})(x_n - \mu_n)
+\rEst{\mu_n} = \rEst{\mu_{n-1}} + (\rIn{x_n} - \rEst{\mu_{n-1}}) / n, \text{ and } \rEst{M_n} = \rEst{M_{n-1}} + (\rIn{x_n} - \rEst{\mu_{n-1}})(\rIn{x_n} - \rEst{\mu_n}), \text{ from } \rEst{\mu_0} = \rEst{M_0} = 0
+\rOut{\bar{x}} = \rEst{\mu_N}, \text{ and } \rOut{s^2} = \rEst{M_N} / (N - 1)
 ```
 
 ```numpy
 delta = x - mean
 mean += delta / n
 m2 += delta * (x - mean)
+```
+
+```jax
+def running_statistics(
+    values: Float[Array, "element"],
+) -> tuple[Float[Array, ""], Float[Array, ""]]:
+    def add(state, value):
+        count, mean, squares = state
+        count = count + 1
+        # μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n
+        step = value - mean
+        mean = mean + step / count
+        # M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n)
+        squares = squares + step * (value - mean)
+        return (count, mean, squares), None
+
+    # the count in integers, so it never stops at a float's last whole number
+    count = jnp.zeros((), dtype=int)
+    zero = jnp.zeros((), dtype=values.dtype)
+    (count, mean, squares), _ = jax.lax.scan(add, (count, zero, zero), values)
+    # s² = M_N / (N − 1)
+    variance = squares / (count - 1)
+    return mean, variance
+```
+
+```rust
+fn running_statistics(values: impl IntoIterator<Item = f64>) -> (f64, f64) {
+    let (mut count, mut mean, mut squares) = (0usize, 0.0, 0.0);
+    for value in values {
+        count += 1;
+        // μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n
+        let step = value - mean;
+        mean += step / count as f64;
+        // M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n)
+        squares += step * (value - mean);
+    }
+    // s² = M_N / (N − 1)
+    (mean, squares / (count - 1) as f64)
+}
 ```
 
 ## Principles it rests on

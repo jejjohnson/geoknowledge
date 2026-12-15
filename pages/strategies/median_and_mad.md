@@ -78,8 +78,8 @@ The median is one of four choices of background mean, and the scaled median devi
 ## Other notations
 
 ```tex
-m = \op{median}(\vect{x})
-s = 1.4826 \op{median}(\vert \vect{x} - m \vert)
+\rOut{m} = \op{median}_i \rIn{x_i}
+\rEst{s} = 1.4826 \op{median}_i \vert \rIn{x_i} - \rOut{m} \vert, \text{ and } \rOut{s^2} = \rEst{s}^2
 ```
 
 ```numpy
@@ -89,6 +89,36 @@ variance = (1.4826 * np.median(np.abs(values - centre))) ** 2
 
 ```scipy
 stats.median_abs_deviation(values, scale='normal')
+```
+
+```jax
+def median_and_mad(
+    values: Float[Array, "element"],
+) -> tuple[Float[Array, ""], Float[Array, ""]]:
+    # m = median(x)
+    centre = jnp.median(values)
+    # s = 1.4826 median|x − m|, 1/Φ⁻¹(3/4) making it σ for normal data
+    spread = 1.4826 * jnp.median(jnp.abs(values - centre))
+    return centre, spread**2
+```
+
+```rust
+fn median_and_mad(values: ArrayView1<f64>) -> (f64, f64) {
+    let median = |mut sample: Vec<f64>| {
+        sample.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let middle = sample.len() / 2;
+        if sample.len() % 2 == 0 {
+            (sample[middle - 1] + sample[middle]) / 2.0
+        } else {
+            sample[middle]
+        }
+    };
+    // m = median(x)
+    let centre = median(values.to_vec());
+    // s = 1.4826 median|x − m|, 1/Φ⁻¹(3/4) making it σ for normal data
+    let spread = 1.4826 * median(values.iter().map(|v| (v - centre).abs()).collect());
+    (centre, spread * spread)
+}
 ```
 
 ## Principles it rests on
