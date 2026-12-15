@@ -17,7 +17,7 @@ How the value is read between two sample members (linear interpolation here), an
 ## In maths
 
 ```text
-q̂ = x_(k) + (h − k)(x_(k+1) − x_(k)),  h = (n − 1) q,  k = ⌊h⌋,  x_(1) ≤ … ≤ x_(n)
+q̂ = x_(k) + (h − k)(x_(k+1) − x_(k)),  h = (n − 1) q,  k = ⌊h⌋, the values sorted x_(0) ≤ … ≤ x_(n−1), counted from 0 (NumPy's default)
 ```
 
 ## Contract
@@ -76,8 +76,8 @@ It has no grouping: a threshold for each day of the year needs a group-by first.
 ## Other notations
 
 ```tex
-\hat{q} = x_{(k)} + (h - k)(x_{(k+1)} - x_{(k)})
-h = (n - 1) q, \text{ with } k = \lfloor h \rfloor
+\rEst{h} = (n - 1) \rPar{q}, \ k = \lfloor \rEst{h} \rfloor, \text{ with } \rEst{x_{(0)}} \leq \ldots \leq \rEst{x_{(n-1)}} \text{ the } \rIn{x_i} \text{ sorted}
+\rOut{\hat{q}} = \rEst{x_{(k)}} + (\rEst{h} - k)(\rEst{x_{(k+1)}} - \rEst{x_{(k)}})
 ```
 
 ```numpy
@@ -86,6 +86,33 @@ np.quantile(values, q)
 
 ```sql
 SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY value) FROM sample
+```
+
+```jax
+def empirical_quantile(values: Float[Array, "sample"], *, q: float) -> Float[Array, ""]:
+    # x_(0) ≤ … ≤ x_(n−1)
+    ordered = jnp.sort(values)
+    # h = (n − 1) q, and k = ⌊h⌋, kept inside the sample
+    place = (values.size - 1) * q
+    below = jnp.minimum(jnp.floor(place).astype(int), values.size - 1)
+    above = jnp.minimum(below + 1, values.size - 1)
+    # q̂ = x_(k) + (h − k)(x_(k+1) − x_(k))
+    quantile = ordered[below] + (place - below) * (ordered[above] - ordered[below])
+    return quantile
+```
+
+```rust
+fn empirical_quantile(values: ArrayView1<f64>, q: f64) -> f64 {
+    // x_(0) ≤ … ≤ x_(n−1)
+    let mut ordered = values.to_vec();
+    ordered.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    // h = (n − 1) q, and k = ⌊h⌋, kept inside the sample
+    let place = (ordered.len() - 1) as f64 * q;
+    let below = (place.floor() as usize).min(ordered.len() - 1);
+    let above = (below + 1).min(ordered.len() - 1);
+    // q̂ = x_(k) + (h − k)(x_(k+1) − x_(k))
+    ordered[below] + (place - below as f64) * (ordered[above] - ordered[below])
+}
 ```
 
 ## Principles it rests on

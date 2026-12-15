@@ -17,7 +17,7 @@ A feature missed on one frame is cut into two tracks.
 ## In maths
 
 ```text
-label_t(k) = argmax_j |R_t(k) ∩ R_{t−1}(j)|, or a new label when every overlap is empty
+label_t(k) = label_{t−1}(argmax_j |R_t(k) ∩ R_{t−1}(j)|), the lower j on a tie, or a new label when every overlap is empty; new labels numbered in order of k, step by step
 ```
 
 ## Contract
@@ -68,11 +68,73 @@ Searched: The source of the libraries under references/, for "track", "eddy", "l
 ## Other notations
 
 ```tex
-\ell_t(k) = \op{argmax}_j \vert R_t(k) \cap R_{t-1}(j) \vert
+\rEst{label_t(k)} = \rEst{label_{t-1}(j^{*})}, \ j^{*} = \mathrm{argmax}_j \vert \rEst{R_t(k)} \cap \rEst{R_{t-1}(j)} \vert, \text{ or a new label when every overlap is empty}
+\rOut{K_{t,i}} = \rEst{label_t(k)} \text{ for every cell } i \text{ with } \rIn{L_{t,i}} = k > 0, \text{ and } 0 \text{ on the background}, \text{ for regions numbered } 1, \ldots, \rPar{k_{\max}}
 ```
 
 ```numpy
 overlap = np.bincount(previous.ravel() * kmax + current.ravel(), minlength=kmax * kmax).reshape(kmax, kmax)
+```
+
+```jax
+def overlap_tracking(labels: Int[Array, "time element"], *, kmax: int) -> Int[Array, "time element"]:
+    regions = kmax + 1
+
+    def step(state, pair):
+        previous_track, next_label = state
+        previous, current = pair
+        # |R_t(k) ∩ R_{t−1}(j)|, every pair at once; the background left out
+        overlap = jnp.bincount(current * regions + previous, length=regions * regions).reshape(regions, regions)
+        overlap = overlap.at[0].set(0).at[:, 0].set(0)
+        best = jnp.argmax(overlap, axis=1)
+        matched = jnp.max(overlap, axis=1) > 0
+        present = jnp.bincount(current, length=regions) > 0
+        # a new label for each present region with no overlap, in order of k
+        fresh = present & ~matched & (jnp.arange(regions) > 0)
+        new = next_label + jnp.cumsum(fresh) - 1
+        track = jnp.where(matched, previous_track[best], jnp.where(fresh, new, 0))
+        return (track, next_label + jnp.sum(fresh)), track[current]
+
+    start = (jnp.zeros(regions, dtype=int), 1)
+    previous = jnp.concatenate([jnp.zeros_like(labels[:1]), labels[:-1]])
+    _, tracks = jax.lax.scan(step, start, (previous, labels))
+    return tracks
+```
+
+```rust
+fn overlap_tracking(labels: ArrayView2<usize>, kmax: usize) -> Array2<usize> {
+    let regions = kmax + 1;
+    let (mut previous_track, mut next_label) = (vec![0usize; regions], 1usize);
+    let mut tracks = Array2::zeros(labels.dim());
+    for t in 0..labels.nrows() {
+        // |R_t(k) ∩ R_{t−1}(j)|, every pair at once; the background left out
+        let mut overlap = vec![vec![0usize; regions]; regions];
+        let mut present = vec![false; regions];
+        for i in 0..labels.ncols() {
+            let k = labels[[t, i]];
+            present[k] = true;
+            if t > 0 && k > 0 && labels[[t - 1, i]] > 0 {
+                overlap[k][labels[[t - 1, i]]] += 1;
+            }
+        }
+        // the best overlap, the lower j on a tie, or a new label in order of k
+        let mut track = vec![0usize; regions];
+        for k in 1..regions {
+            let best = (1..regions).fold(0, |b, j| if overlap[k][j] > overlap[k][b] { j } else { b });
+            if overlap[k][best] > 0 {
+                track[k] = previous_track[best];
+            } else if present[k] {
+                track[k] = next_label;
+                next_label += 1;
+            }
+        }
+        for i in 0..labels.ncols() {
+            tracks[[t, i]] = track[labels[[t, i]]];
+        }
+        previous_track = track;
+    }
+    tracks
+}
 ```
 
 ## Principles it rests on

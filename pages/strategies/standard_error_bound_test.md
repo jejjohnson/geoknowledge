@@ -63,11 +63,32 @@ Integrix returns a standard error with each expectation, and no test helper uses
 ## Other notations
 
 ```tex
-\vert \hat{m} - m \vert \le z \frac{s}{\sqrt{n}}
+\rEst{\hat{m}} = \frac{1}{n} \sum_i \rIn{x_i}, \ \rEst{s}^2 = \frac{1}{n - 1} \sum_i (\rIn{x_i} - \rEst{\hat{m}})^2
+\rOut{p} = [\vert \rEst{\hat{m}} - \rPar{m} \vert \leq \rPar{z} \rEst{s} / \sqrt{n}]
 ```
 
 ```numpy
 passed = abs(draws.mean() - expected) <= 4.0 * draws.std(ddof=1) / np.sqrt(draws.size)
+```
+
+```jax
+def standard_error_bound_test(draws: Float[Array, "draw"], *, expected: float, z: float = 4.0) -> Bool[Array, ""]:
+    # m̂ and s, with n − 1
+    mean = jnp.mean(draws)
+    spread = jnp.std(draws, ddof=1)
+    # pass when |m̂ − m| ≤ z s / √n
+    passed = jnp.abs(mean - expected) <= z * spread / jnp.sqrt(draws.size)
+    return passed
+```
+
+```rust
+fn standard_error_bound_test(draws: ArrayView1<f64>, expected: f64, z: f64) -> bool {
+    // m̂ and s, with n − 1
+    let mean = draws.mean().unwrap();
+    let spread = draws.std(1.0);
+    // pass when |m̂ − m| ≤ z s / √n
+    (mean - expected).abs() <= z * spread / (draws.len() as f64).sqrt()
+}
 ```
 
 ## Principles it rests on

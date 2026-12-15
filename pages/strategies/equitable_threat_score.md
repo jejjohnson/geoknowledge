@@ -75,13 +75,38 @@ Searched: geotoolz (d66f306), filterax (306fc92) and pyrox (ef0ce2b), for "equit
 ## Other notations
 
 ```tex
-\op{ETS} = \frac{a - a_r}{a + b + c - a_r}
-a_r = \frac{(a + b)(a + c)}{n}
+\rEst{a} = \sum_i \rIn{f_i} \rIn{o_i}, \ \rEst{b} = \sum_i \rIn{f_i} (1 - \rIn{o_i}), \ \rEst{c} = \sum_i (1 - \rIn{f_i}) \rIn{o_i}
+\rEst{a_r} = (\rEst{a} + \rEst{b})(\rEst{a} + \rEst{c}) / n, \text{ and } \rOut{s} = \frac{\rEst{a} - \rEst{a_r}}{\rEst{a} + \rEst{b} + \rEst{c} - \rEst{a_r}}
 ```
 
 ```numpy
 a_r = forecast.sum() * observed.sum() / forecast.size
 score = ((forecast & observed).sum() - a_r) / ((forecast | observed).sum() - a_r)
+```
+
+```jax
+def equitable_threat_score(forecast: Bool[Array, "sample"], observed: Bool[Array, "sample"]) -> Float[Array, ""]:
+    # a, the hits, and a + b + c, the cases forecast or observed
+    hits = jnp.sum(forecast & observed)
+    either = jnp.sum(forecast | observed)
+    # a_r = (a + b)(a + c) / n, the hits by chance, in floats so the product cannot overflow
+    chance = jnp.mean(forecast) * jnp.sum(observed)
+    # ETS = (a − a_r) / (a + b + c − a_r)
+    score = (hits - chance) / (either - chance)
+    return score
+```
+
+```rust
+fn equitable_threat_score(forecast: ArrayView1<bool>, observed: ArrayView1<bool>) -> f64 {
+    // a, the hits, and a + b + c, the cases forecast or observed
+    let hits = forecast.iter().zip(observed).filter(|&(&f, &o)| f && o).count() as f64;
+    let either = forecast.iter().zip(observed).filter(|&(&f, &o)| f || o).count() as f64;
+    // a_r = (a + b)(a + c) / n, the hits by chance
+    let count = |v: ArrayView1<bool>| v.iter().filter(|&&x| x).count() as f64;
+    let chance = count(forecast) * count(observed) / forecast.len() as f64;
+    // ETS = (a − a_r) / (a + b + c − a_r)
+    (hits - chance) / (either - chance)
+}
 ```
 
 ## Principles it rests on

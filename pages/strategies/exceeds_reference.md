@@ -60,9 +60,23 @@ A cell with no value is never marked. pyrox-xtreme only counts and summarises ex
 ## Other notations
 
 ```tex
-b_i = [a_i > r]
+\rOut{b_i} = [\rIn{a_i} > \rIn{r}]
 ```
 
 ```numpy
 field > reference
+```
+
+```jax
+def exceeds_reference(field: Float[Array, "element"], reference: Float[Array, ""]) -> Bool[Array, "element"]:
+    # b_i = [a_i > r]
+    above = field > reference
+    return above
+```
+
+```rust
+fn exceeds_reference(field: ArrayView1<f64>, reference: f64) -> Array1<bool> {
+    // b_i = [a_i > r]
+    field.mapv(|value| value > reference)
+}
 ```
