@@ -134,17 +134,18 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
     let variance = values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
     let (mut means, mut variances, mut shares) = ([quartile(0.25), quartile(0.75)], [variance; 2], [0.5; 2]);
     for _ in 0..iterations {
+        // the E step: every cell's responsibilities, from this iteration's parameters
+        let responsibilities: Vec<[f64; 2]> = values.iter().map(|&value| posterior(value, means, variances, shares)).collect();
+        // the M step: π_k, μ_k, σ_k², all from those same responsibilities
         let (mut totals, mut sums, mut squares) = ([0.0; 2], [0.0; 2], [0.0; 2]);
-        for (&value, &weight) in values.iter().zip(weights) {
-            let responsibility = posterior(value, means, variances, shares);
+        for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
             for class in 0..2 {
                 totals[class] += weight * responsibility[class];
                 sums[class] += weight * responsibility[class] * value;
             }
         }
         for class in 0..2 { means[class] = sums[class] / totals[class]; }
-        for (&value, &weight) in values.iter().zip(weights) {
-            let responsibility = posterior(value, means, variances, shares);
+        for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
             for class in 0..2 { squares[class] += weight * responsibility[class] * (value - means[class]).powi(2); }
         }
         for class in 0..2 {
@@ -156,10 +157,13 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
 }
 
 fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2]) -> [f64; 2] {
-    // π_k 𝒩(x; μ_k, σ_k²), normalised over the classes
-    let joint = |k: usize| shares[k] * (-(value - means[k]).powi(2) / (2.0 * variances[k])).exp() / (2.0 * std::f64::consts::PI * variances[k]).sqrt();
-    let (first, second) = (joint(0), joint(1));
-    [first / (first + second), second / (first + second)]
+    // log π_k 𝒩(x; μ_k, σ_k²), normalised over the classes by log-sum-exp, so that a
+    // value far from both means does not underflow both to zero
+    let log_joint = |k: usize| shares[k].ln() - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln() - (value - means[k]).powi(2) / (2.0 * variances[k]);
+    let (first, second) = (log_joint(0), log_joint(1));
+    let largest = first.max(second);
+    let total = largest + ((first - largest).exp() + (second - largest).exp()).ln();
+    [(first - total).exp(), (second - total).exp()]
 }
 ```
 

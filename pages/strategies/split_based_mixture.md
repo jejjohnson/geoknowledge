@@ -85,8 +85,11 @@ def split_based_mixture(
     height, width = values.shape
     rows, cols = height // tile_size, width // tile_size
     whole = values[: rows * tile_size, : cols * tile_size]
-    # the whole tiles, each a vector of its cells
-    tiles = einx.rearrange("(r h) (c w) -> (r c) (h w)", whole, h=tile_size, w=tile_size)
+    # the whole tiles, each a vector of its cells; a field smaller than one tile is one
+    if rows == 0 or cols == 0:
+        tiles = einx.rearrange("y x -> 1 (y x)", values)
+    else:
+        tiles = einx.rearrange("(r h) (c w) -> (r c) (h w)", whole, h=tile_size, w=tile_size)
     # μ_{t,k}, σ²_{t,k}: two classes fitted on each tile alone
     fit_tile = lambda tile: fit_mixture(tile, jnp.ones_like(tile), iterations)
     tile_means, tile_variances, _ = jax.vmap(fit_tile)(tiles)
@@ -148,6 +151,8 @@ fn split_based_mixture(field: &GeoArray<f64>, tile_size: usize, minimum_d: f64, 
             tiles.push(block.iter().copied().collect());
         }
     }
+    // a field smaller than one tile is one
+    if tiles.is_empty() { tiles.push(field.data.iter().copied().collect()); }
     // 𝒯 = {t : D_t ≥ D_min}, D_t = √2 |μ_{t,1} − μ_{t,2}| / √(σ²_{t,1} + σ²_{t,2})
     let mut kept: Vec<bool> = tiles.iter().map(|tile| {
         let (means, variances, _) = fit_mixture(tile, &vec![1.0; tile.len()], iterations);
@@ -174,17 +179,18 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
     let variance = values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
     let (mut means, mut variances, mut shares) = ([quartile(0.25), quartile(0.75)], [variance; 2], [0.5; 2]);
     for _ in 0..iterations {
+        // the E step: every cell's responsibilities, from this iteration's parameters
+        let responsibilities: Vec<[f64; 2]> = values.iter().map(|&value| posterior(value, means, variances, shares)).collect();
+        // the M step: π_k, μ_k, σ_k², all from those same responsibilities
         let (mut totals, mut sums, mut squares) = ([0.0; 2], [0.0; 2], [0.0; 2]);
-        for (&value, &weight) in values.iter().zip(weights) {
-            let responsibility = posterior(value, means, variances, shares);
+        for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
             for class in 0..2 {
                 totals[class] += weight * responsibility[class];
                 sums[class] += weight * responsibility[class] * value;
             }
         }
         for class in 0..2 { means[class] = sums[class] / totals[class]; }
-        for (&value, &weight) in values.iter().zip(weights) {
-            let responsibility = posterior(value, means, variances, shares);
+        for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
             for class in 0..2 { squares[class] += weight * responsibility[class] * (value - means[class]).powi(2); }
         }
         for class in 0..2 {
@@ -196,10 +202,13 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
 }
 
 fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2]) -> [f64; 2] {
-    // π_k 𝒩(x; μ_k, σ_k²), normalised over the classes
-    let joint = |k: usize| shares[k] * (-(value - means[k]).powi(2) / (2.0 * variances[k])).exp() / (2.0 * std::f64::consts::PI * variances[k]).sqrt();
-    let (first, second) = (joint(0), joint(1));
-    [first / (first + second), second / (first + second)]
+    // log π_k 𝒩(x; μ_k, σ_k²), normalised over the classes by log-sum-exp, so that a
+    // value far from both means does not underflow both to zero
+    let log_joint = |k: usize| shares[k].ln() - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln() - (value - means[k]).powi(2) / (2.0 * variances[k]);
+    let (first, second) = (log_joint(0), log_joint(1));
+    let largest = first.max(second);
+    let total = largest + ((first - largest).exp() + (second - largest).exp()).ln();
+    [(first - total).exp(), (second - total).exp()]
 }
 ```
 
