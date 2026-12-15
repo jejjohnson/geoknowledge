@@ -97,8 +97,13 @@ def binned_detection_fraction(
 
 ```rust
 fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, bins: usize) -> Array1<f64> {
-    let lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
-    let highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+    let mut lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
+    let mut highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+    // a constant predictor spans [r − ½, r + ½], as NumPy's histogram makes it
+    if lowest == highest {
+        lowest -= 0.5;
+        highest += 0.5;
+    }
     let width = (highest - lowest) / bins as f64;
     let (mut counts, mut hits) = (Array1::<f64>::zeros(bins), Array1::<f64>::zeros(bins));
     for (&rate, &hit) in predictor.iter().zip(outcome.iter()) {
