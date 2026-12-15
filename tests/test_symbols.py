@@ -155,3 +155,11 @@ def test_the_lexicon_colours_each_role(knowledge_base):
     # a single # would be read by KaTeX as the macro's argument
     for macro in symbols.ROLE_MACROS.values():
         assert f'"\\\\{macro}": "\\\\textcolor{{##' in page
+
+
+def test_a_meaning_is_written_in_words(knowledge_base):
+    def tex_meaning(strategy):
+        strategy["where"][0]["means"] = r"the region \mathcal{R}"
+
+    problems = _problems(knowledge_base, "budget_residual", tex_meaning)
+    assert "budget_residual: say what \\mathcal{R} means in words, not TeX" in problems

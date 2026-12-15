@@ -27,6 +27,7 @@
   --implementation: #44607a;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r-in: #1d6bb5; --r-ext: #7a4cc2; --r-par: #a85d00; --r-con: #5b6672; --r-sta: #0a7a6e; --r-est: #b02e74; --r-out: #2b7a30;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -34,6 +35,7 @@
     --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
     --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
     --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+    --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
   }
 }
 :root[data-theme="dark"] {
@@ -41,6 +43,7 @@
   --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
   --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
   --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+    --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
@@ -132,6 +135,27 @@ details.group .item { background: var(--paper); }
 table.grid.wrap { table-layout: fixed; width: 100%; }
 table.grid.wrap td, table.grid.wrap th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 table.grid.wrap td:first-child, table.grid.wrap th:first-child { width: 22%; }
+/* roles: the colour a symbol takes in the maths, as on the background pages */
+.role { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.role-in { color: var(--r-in); } .role-ext { color: var(--r-ext); } .role-par { color: var(--r-par); }
+.role-con { color: var(--r-con); } .role-sta { color: var(--r-sta); } .role-est { color: var(--r-est); }
+.role-out { color: var(--r-out); }
+.katex [style*="color:#1d6bb5"] { color: var(--r-in) !important; }
+.katex [style*="color:#7a4cc2"] { color: var(--r-ext) !important; }
+.katex [style*="color:#a85d00"] { color: var(--r-par) !important; }
+.katex [style*="color:#5b6672"] { color: var(--r-con) !important; }
+.katex [style*="color:#0a7a6e"] { color: var(--r-sta) !important; }
+.katex [style*="color:#b02e74"] { color: var(--r-est) !important; }
+.katex [style*="color:#2b7a30"] { color: var(--r-out) !important; }
+table.sym { width: 100%; }
+table.sym td, table.sym th { white-space: normal; vertical-align: middle; }
+table.sym td.t { white-space: nowrap; }
+@media (max-width: 560px) {
+  table.sym thead { display: none; }
+  table.sym tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.sym td { border: 0; padding: 0; }
+  table.sym td.n { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -185,6 +209,51 @@ const pill = (text, kind) => `<span class="pill ${kind}">${esc(text)}</span>`;
 // a list keeps its own grouping and filter in each tab and each part of the dictionary
 const view = () => state.tab + "/" + (state.sub[state.tab] || "");
 const words = (text) => esc(String(text).replace(/_/g, " "));
+
+const ROLE = {input: ["rIn", "in", "Input"], external: ["rExt", "ext", "External input"], parameter: ["rPar", "par", "Parameter"], constant: ["rCon", "con", "Constant"], state: ["rSta", "sta", "State"], estimated: ["rEst", "est", "Estimated"], output: ["rOut", "out", "Output"]};
+const CODE_NAMES = {jax: "JAX", rust: "Rust", duckdb: "DuckDB", polars: "Polars", numpy: "NumPy", scipy: "SciPy", sql: "SQL", pandas: "pandas"};
+function inlineMath(tex) {
+  if (typeof katex !== "undefined") {
+    try { return katex.renderToString(tex, {displayMode: false, macros: MACROS, throwOnError: false}); } catch (error) { /* fall through to the source */ }
+  }
+  return `<code>${esc(tex)}</code>`;
+}
+function roleTex(role, tex) { return ROLE[role] ? `\\${ROLE[role][0]}{${tex}}` : tex; }
+function roleChip(role) { return ROLE[role] ? `<span class="role role-${ROLE[role][1]}">${ROLE[role][2]}</span>` : `<span class="soft">·</span>`; }
+
+function viewSymbols(entry) {
+  // the maths with each symbol coloured by its role, and the symbols in a table
+  const s = entry.symbols, tex = (entry.notations || {}).tex || [];
+  let html = `<div class="card"><h3>The maths</h3>${tex.map(math).join("")}`;
+  html += `<table class="grid sym"><thead><tr><th>Role</th><th>Symbol</th><th>Name</th><th>Shape</th><th>Unit</th></tr></thead><tbody>` +
+    s.rows.map((row) => `<tr><td class="t">${roleChip(row.role)}</td><td class="t">${inlineMath(roleTex(row.role, row.symbol))}${row.element ? `, ${inlineMath(roleTex(row.role, row.element))}` : ""}</td>` +
+      `<td class="n">${row.contract ? `<span class="id">${esc(row.name)}</span>` : esc(row.name)}</td>` +
+      `<td class="t">${row.shape ? inlineMath(row.shape) : row.dims.length ? `<code>(${esc(row.dims.join(", "))})</code>` : ""}</td><td class="t">${esc(row.units || "")}</td></tr>`).join("") +
+    `</tbody></table>`;
+  if ((entry.steps || []).length) html += `<p class="soft">The name stands for these steps, joined by ${esc(entry.connective || "then")}: ${entry.steps.map((id) => link(id)).join(", ")}.</p>`;
+  return html + `</div>`;
+}
+
+function viewSignature(entry) {
+  // the contract as the code types it: arrays in jaxtyping, carriers and tables by their own types
+  const s = entry.symbols;
+  const shared = entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((x) => x.named_contract === entry.named_contract && x.id !== entry.id).map((x) => link(x.id)).join(", ")}.</p>` : "";
+  return `<div class="card"><h3>What goes in and comes out</h3>${shared}<table class="grid sym"><thead><tr><th></th><th>Name</th><th>Symbol</th><th>Type</th><th>Units</th></tr></thead><tbody>` +
+    s.contract.map((item) => `<tr><td class="t soft">${item.side === "inputs" ? "in" : "out"}</td><td class="t"><span class="id">${esc(item.name)}</span></td><td class="t">${item.symbol ? inlineMath(roleTex(item.role, item.symbol)) : ""}</td><td class="n"><code>${esc(item.type)}</code></td><td class="t">${esc(item.units)}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+}
+
+function viewCodeTabs(entry) {
+  // the code in tabs: JAX and Rust for arrays, DuckDB and Polars for tables, then the stack's own
+  const tabs = entry.symbols.code.map((key) => [key, CODE_NAMES[key] || words(key)]);
+  if (entry.links.length) tabs.push(["geostack", "In GeoStack"]);
+  if (!tabs.length) return "";
+  const checked = (key) => (entry.checked || []).filter((check) => check.notation === key || check.against === key)
+    .map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("");
+  const panel = ([key], index) => `<div class="stack" data-panel="${index}"${index ? " hidden" : ""}>` +
+    (key === "geostack" ? entry.links.map(codeLink).join("") : `<pre>${esc([].concat(entry.notations[key]).join("\n"))}</pre>${checked(key)}`) + `</div>`;
+  return `<div class="card codetabs"><h3>In code</h3><div class="filters" role="tablist">${tabs.map(([, label], index) => `<button data-code="${index}" aria-pressed="${index === 0}">${esc(label)}</button>`).join("")}</div>${tabs.map(panel).join("")}</div>`;
+}
 
 function math(tex) {
   if (window.katex) {
@@ -316,9 +385,9 @@ function viewStrategy(entry) {
     ((entry.courses || []).length ? `<p class="soft">Taught in: ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "") +
     ((entry.scales || []).length ? `<div class="row"><span class="soft">Lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}</div>` : "") + `</div>`;
   if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;
-  html += viewUsage(entry) + viewNeighbours(entry);
   const tex = (entry.notations || {}).tex || [];
-  if (tex.length || entry.math || (entry.steps || []).length) {
+  if (entry.symbols) html += viewSymbols(entry) + viewSignature(entry);
+  else if (tex.length || entry.math || (entry.steps || []).length) {
     html += `<div class="card"><h3>${(entry.steps || []).length ? `Its steps, joined by ${esc(entry.connective || "then")}` : "The maths"}</h3>`;
     if ((entry.steps || []).length) {
       entry.steps.forEach((id, index) => {
@@ -328,13 +397,17 @@ function viewStrategy(entry) {
     } else html += tex.length ? tex.map(math).join("") : `<pre>${esc(entry.math)}</pre>`;
     html += `</div>`;
   }
-  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((s) => s.named_contract === entry.named_contract && s.id !== entry.id).map((s) => link(s.id)).join(", ")}.</p>` : ""}${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  if (entry.contract && !entry.symbols) html += `<div class="card"><h3>What goes in and comes out</h3>${entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((s) => s.named_contract === entry.named_contract && s.id !== entry.id).map((s) => link(s.id)).join(", ")}.</p>` : ""}${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  html += viewUsage(entry) + viewNeighbours(entry);
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);
   if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">From the encyclopedia: each claim with its source.</p>${about.map(claimRow).join("")}</div>`;
-  html += viewRosettaRow(entry);
-  if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
+  if (entry.symbols) html += viewCodeTabs(entry);
+  else {
+    html += viewRosettaRow(entry);
+    if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
+  }
   if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">The sentences that use it.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
   if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
@@ -785,8 +858,15 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code]");
   if (!target) return;
+  if (target.dataset.code !== undefined) {
+    // a code tab: show its panel, hide the others in the same card
+    const box = target.closest(".codetabs");
+    box.querySelectorAll("[data-code]").forEach((button) => button.setAttribute("aria-pressed", String(button === target)));
+    box.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== target.dataset.code; });
+    return;
+  }
   if (target.dataset.guide) { state.filter["guide"] = target.dataset.guide; render(); return; }
   if (target.dataset.syllabus) { state.filter["syllabus"] = target.dataset.syllabus; render(); window.scrollTo(0, 0); return; }
   if (target.dataset.rosetta) { const [key, value] = target.dataset.rosetta.split(":"); state.filter[`rosetta/${key}`] = value; render(); return; }

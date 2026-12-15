@@ -34,7 +34,7 @@
     outputs:
       amount: {dims: [cell], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
   where:
-    - {symbol: N, means: 'the number of samples, N = N_{\Omega_x}'}
+    - {symbol: N, means: the number of samples, one per cell}
     - {symbol: '\gvect{\mu}_y', means: "the background's mean spectrum", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y}}', units: "{signal}"}
     - {symbol: '\gmat{\Sigma}_y', means: "the background's covariance", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}', units: "{signal}²"}
   settings: {ridge: 0.0, background_passes: 3}

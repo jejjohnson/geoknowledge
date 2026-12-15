@@ -189,6 +189,7 @@ An argument travels as a carrier (`kb/general/carriers.yaml`) only when the meth
 The equations colour every symbol by its role with the site's macros (`\rIn{…}`, `\rOut{…}`, …), and the code is written in JAX and Rust for arrays and in DuckDB and Polars for tables.
 The validator holds the three together (`geokb._src.symbols.check`): every coloured symbol is declared with that role and every declared one is coloured somewhere; the JAX signature takes the inputs in order, typed as the contract types them, and returns the outputs; the Rust signature takes the inputs in order; the DuckDB and Polars forms name every column.
 The first six are `budget_residual`, `matched_filter`, `ime_flux`, `group_by_aggregate`, `gev_return_period` and `gpd_poisson_return_period`; their JAX, Rust, DuckDB and Polars forms were each run once against NumPy and SciPy and agreed to rounding (the Rust matched filter with a stand-in for ndarray-linalg's solve). A NumPy line stays wherever the bench times it, since the measured costs name it.
+The Lexicon draws such a strategy in three cards: the maths with each symbol in its role's colour and a table of the symbols (role, symbol, name, shape, unit), the contract as the code types it, and the code in tabs (JAX, Rust, DuckDB, Polars, then the stack's own code). A meaning in `where` is written in words, so the table reads without TeX.
 
 **Translations are checked, not trusted.**
 Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
