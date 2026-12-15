@@ -21,7 +21,7 @@ A budget that closes can still be wrong in two terms that cancel.
 ## In maths
 
 ```text
-r = dM/dt − (Σ sources − Σ sinks − net outflow)
+r = dM/dt − 1ᵀ q, each term of q signed: a source positive, a sink or an outflow negative
 ```
 
 ## Contract
@@ -61,11 +61,33 @@ r = dM/dt − (Σ sources − Σ sinks − net outflow)
 ## Other notations
 
 ```tex
-r = \frac{\mathrm{d}M}{\mathrm{d}t} - \left( \sum \text{sources} - \sum \text{sinks} - \oint \vect{F} \cdot \mathrm{d}\vect{n} \right)
+\rOut{r} = \rIn{\frac{\mathrm{d}M}{\mathrm{d}t}} - \vect{1}^\top \rIn{\vect{q}}
+\rIn{\vect{q}} = \left( \rIn{\vect{q}_\text{src}}, -\rIn{\vect{q}_\text{snk}}, -\oint_{\partial \mathcal{R}} \rIn{\vect{F}} \cdot \rCon{\hat{\vect{n}}} \mathrm{d}S \right)
 ```
 
 ```numpy
 residual = storage_change - terms.sum()
+```
+
+```jax
+def budget_residual(
+    storage_change: Float[Array, ""],
+    terms: Float[Array, "term"],
+) -> Float[Array, ""]:
+    # 1ᵀ q
+    explained = einx.sum("[term]", terms)
+    # r = dM/dt − 1ᵀ q
+    residual = storage_change - explained
+    return residual
+```
+
+```rust
+fn budget_residual(storage_change: f64, terms: ArrayView1<f64>) -> f64 {
+    // 1ᵀ q
+    let explained = terms.sum();
+    // r = dM/dt − 1ᵀ q
+    storage_change - explained
+}
 ```
 
 ## Principles it rests on

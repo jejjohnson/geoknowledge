@@ -78,6 +78,9 @@ def test_a_checked_translation_shows_on_both_sides(knowledge_base):
 
 def test_the_validator_refuses_a_loose_check(knowledge_base):
     strategy = dict(knowledge_base["matched_filter"])
+    strategy["notations"] = {
+        key: code for key, code in strategy["notations"].items() if key != "jax"
+    }
     strategy["checked"] = [
         {"notation": "jax", "against": "jax", "by": {"repo": "me", "commit": "abc"}}
     ]

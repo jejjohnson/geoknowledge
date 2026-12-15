@@ -835,7 +835,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `build_transport_jacobian` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `analytical_bayesian_inversion` | admitted |  |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `cross_sectional_flux` | undetermined | needs wind_direction_known, which the sentence does not declare |
-| `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | undetermined | needs wind_direction_known, which the sentence does not declare |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `steady_mass_balance` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
 :::
 

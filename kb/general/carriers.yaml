@@ -1,0 +1,27 @@
+# General layer: carriers, the types that carry an array together with what it means.
+# A contract argument names its carrier (`carrier: geoarray`) only when the method needs
+# what the carrier holds beyond the numbers, such as a grid's geometry; a primitive takes
+# plain arrays. `maps` gives the carrier's own dim for each dim of the vocabulary, and
+# `annotation` the type the code writes.
+
+- id: carrier.geoarray
+  layer: general
+  part: carrier
+  annotation: GeoArray
+  library: geotoolz-array
+  module: geoarray
+  summary: >-
+    An array on a georeferenced grid: the values with their affine transform, CRS,
+    fill value and band attributes, so a method can read cell areas and distances.
+  maps: {cell: "y x", pixel: "y x", channel: band, time: time, patch: patch}
+
+- id: carrier.table
+  layer: general
+  part: carrier
+  annotation: Table
+  library: arrow
+  summary: >-
+    A table of named, typed columns sharing one row dim: an Arrow table, read by DuckDB
+    as a relation and by Polars as a DataFrame. A contract argument is a column of one
+    (`table: rows`); the columns of one table are drawn as one type.
+  maps: {}

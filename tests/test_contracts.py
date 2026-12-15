@@ -33,20 +33,17 @@ def test_every_named_contract_is_shared(knowledge_base):
     contracts = [entry["id"] for entry in entries.by_part(knowledge_base, "contract")]
     assert sorted(named) == sorted(contracts)
     assert all(len(strategies) >= 2 for strategies in named.values())
-    # 38 contracts for 86 strategies when they were first named (#40)
-    assert len(contracts) >= 38
+    # 38 contracts for 86 strategies when they were first named (#40); the flux
+    # contract went inline when the mass-enhancement method stopped reading the wind
+    # direction (#88)
+    assert len(contracts) >= 37
 
 
 def test_a_strategy_reads_its_named_contract(knowledge_base):
-    flux = knowledge_base["ime_flux"]
-    assert flux["named_contract"] == "flux_from_column_and_wind"
-    assert flux["contract"] == knowledge_base["cross_sectional_flux"]["contract"]
-    assert set(flux["contract"]["inputs"]) == {
-        "column_mass",
-        "mask",
-        "wind_speed",
-        "wind_direction",
-    }
+    period = knowledge_base["gev_return_period"]
+    assert period["named_contract"] == "return_period_with_a_covariate"
+    assert period["contract"] == knowledge_base["gpd_poisson_return_period"]["contract"]
+    assert set(period["contract"]["inputs"]) == {"parameters", "level", "covariate"}
 
 
 def test_strategies_with_one_named_contract_are_not_told_apart_by_it(knowledge_base):

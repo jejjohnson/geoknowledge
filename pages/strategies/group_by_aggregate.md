@@ -21,7 +21,7 @@ Rolled up a hierarchy, only some measures add: counts and masses do, means and r
 ## In maths
 
 ```text
-y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
+a_g = ⊕_{n ∈ 𝒟_g} y_n, with 𝒟_g the rows whose key k_n is g, for a reduction ⊕ such as a sum
 ```
 
 ## Contract
@@ -78,11 +78,16 @@ It groups items by a key and returns the groups; the reduction of each group is 
 ## Other notations
 
 ```tex
-y_g = \bigoplus_{i : k_i = g} x_i
+\mathcal{D}_g = \{ n \in \mathcal{D} : \rIn{k_n} = g \}, \text{ for } g \in \mathcal{G}
+\rOut{a_g} = \bigoplus_{n \in \mathcal{D}_g} \rIn{y_n}
 ```
 
-```sql
-SELECT key, sum(value) FROM t GROUP BY key
+```duckdb
+SELECT key, sum("values") AS reduced FROM rows GROUP BY key
+```
+
+```polars
+groups = rows.group_by("key").agg(pl.col("values").sum().alias("reduced"))
 ```
 
 ```pandas

@@ -57,13 +57,22 @@
     That the leftover holds every error of every term as well as whatever was not counted,
     so it is small only if all of them are. Terms measured over different times or areas
     do not add. A budget that closes can still be wrong in two terms that cancel.
-  math: "r = dM/dt − (Σ sources − Σ sinks − net outflow)"
+  math: "r = dM/dt − 1ᵀ q, each term of q signed: a source positive, a sink or an outflow negative"
   contract:
     inputs:
-      storage_change: {dims: [], units: "{rate}"}
-      terms: {dims: ["{term}"], units: "{rate}"}
+      storage_change: {dims: [], units: "{rate}", symbol: '\frac{\mathrm{d}M}{\mathrm{d}t}', role: input}
+      terms: {dims: ["{term}"], units: "{rate}", symbol: '\vect{q}', role: input}
     outputs:
-      residual: {dims: [], units: "{rate}"}
+      residual: {dims: [], units: "{rate}", symbol: r, role: output}
+  sizes: {term: 'N_\mathcal{Q}'}
+  where:
+    - {symbol: '\mathcal{R}', means: the region the budget closes over}
+    - {symbol: M, means: the amount stored in the region, shape: '\mathbb{R}', units: "{amount}"}
+    - {symbol: '\vect{q}_\text{src}', means: the sources, each positive, role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{src}}', units: "{rate}"}
+    - {symbol: '\vect{q}_\text{snk}', means: the sinks, each positive, role: input, shape: '\mathbb{R}_{\ge 0}^{N_\text{snk}}', units: "{rate}"}
+    - {symbol: '\vect{F}', means: the flux density through the boundary, role: input, shape: '\mathbb{R}^3', units: "{rate} m-2"}
+    - {symbol: '\hat{\vect{n}}', means: the outward unit normal of the boundary, role: constant, shape: '\mathbb{R}^3', units: "1"}
+    - {symbol: '\vect{1}', means: a vector of ones, so that 1ᵀ q is the sum of the terms, shape: '\mathbb{R}^{N_\mathcal{Q}}', units: "1"}
   satisfies:
     - {question: point_value, requirement: what_the_terms_do_not_explain}
   costs:
@@ -74,8 +83,26 @@
   requires: [error_propagation, units_bookkeeping]
   notations:
     tex:
-      - "r = \\frac{\\mathrm{d}M}{\\mathrm{d}t} - \\left( \\sum \\text{sources} - \\sum \\text{sinks} - \\oint \\vect{F} \\cdot \\mathrm{d}\\vect{n} \\right)"
+      - '\rOut{r} = \rIn{\frac{\mathrm{d}M}{\mathrm{d}t}} - \vect{1}^\top \rIn{\vect{q}}'
+      - '\rIn{\vect{q}} = \left( \rIn{\vect{q}_\text{src}}, -\rIn{\vect{q}_\text{snk}}, -\oint_{\partial \mathcal{R}} \rIn{\vect{F}} \cdot \rCon{\hat{\vect{n}}} \mathrm{d}S \right)'
     numpy: "residual = storage_change - terms.sum()"
+    jax: |-
+      def budget_residual(
+          storage_change: Float[Array, ""],
+          terms: Float[Array, "term"],
+      ) -> Float[Array, ""]:
+          # 1ᵀ q
+          explained = einx.sum("[term]", terms)
+          # r = dM/dt − 1ᵀ q
+          residual = storage_change - explained
+          return residual
+    rust: |-
+      fn budget_residual(storage_change: f64, terms: ArrayView1<f64>) -> f64 {
+          // 1ᵀ q
+          let explained = terms.sum();
+          // r = dM/dt − 1ᵀ q
+          storage_change - explained
+      }
 
 - id: residual_structure_test
   layer: general

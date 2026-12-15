@@ -1,0 +1,370 @@
+"""The symbols of a strategy: what each argument is called in its maths, the role it
+plays, and the types its code gives it.
+
+A strategy whose contract names a ``symbol`` for an argument is *symbolised*. Its
+equations colour every symbol by role with the site's macros (``\\rIn{…}`` for an
+input, ``\\rOut{…}`` for an output, …), its ``where`` list names the symbols the
+contract does not hold, and its ``sizes`` give a size symbol for each dim left to the
+clause. The checks here make the maths, the contract and the code say the same thing.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+
+from geokb._src.entries import Entry, KnowledgeBase
+
+
+# The roles a symbol can play, with the macro that colours it (myst.yml, geostack.css).
+ROLE_MACROS = {
+    "input": "rIn",
+    "external": "rExt",
+    "parameter": "rPar",
+    "constant": "rCon",
+    "state": "rSta",
+    "estimated": "rEst",
+    "output": "rOut",
+}
+MACRO_ROLES = {macro: role for role, macro in ROLE_MACROS.items()}
+# An input of the contract plays one of these roles; an output, one of the last two.
+INPUT_ROLES = ("input", "external", "parameter", "constant", "state")
+OUTPUT_ROLES = ("output", "estimated")
+# The element types of an argument, with jaxtyping's name and Arrow's.
+DTYPES = {
+    "float": ("Float", "Float64"),
+    "int": ("Int", "Int64"),
+    "bool": ("Bool", "Boolean"),
+    "str": (None, "Utf8"),
+    "time": (None, "Datetime"),
+    "any": ("Shaped", "Any"),
+}
+_MACRO = re.compile(r"\\(" + "|".join(MACRO_ROLES) + r")\{")
+
+
+def is_symbolised(strategy: Entry) -> bool:
+    """Whether any argument of a strategy's contract names its symbol.
+
+    Examples:
+        >>> is_symbolised({"contract": {"inputs": {"x": {"symbol": "x"}}}})
+        True
+        >>> is_symbolised({"contract": {"inputs": {"x": {"dims": []}}}})
+        False
+    """
+    return any("symbol" in argument for argument in arguments(strategy).values())
+
+
+def arguments(strategy: Entry) -> dict[str, Entry]:
+    """Every argument of a strategy's contract, inputs first, by name.
+
+    Examples:
+        >>> contract = {"inputs": {"x": {}}, "outputs": {"y": {}}}
+        >>> list(arguments({"contract": contract}))
+        ['x', 'y']
+    """
+    contract = strategy.get("contract")
+    if not isinstance(contract, dict):
+        return {}
+    return {**contract.get("inputs", {}), **contract.get("outputs", {})}
+
+
+def coloured(tex: str) -> list[tuple[str, str]]:
+    """Every symbol a TeX string colours, with its role, in order.
+
+    The macro's argument is read to its matching brace, so a symbol may hold braces of
+    its own.
+
+    Examples:
+        >>> coloured(r"\\rOut{r} = \\rIn{\\frac{\\mathrm{d}M}{\\mathrm{d}t}} - x")
+        [('output', 'r'), ('input', '\\\\frac{\\\\mathrm{d}M}{\\\\mathrm{d}t}')]
+        >>> coloured("y = a x")
+        []
+    """
+    found = []
+    for match in _MACRO.finditer(tex):
+        depth = 1
+        position = match.end()
+        while position < len(tex) and depth:
+            depth += {"{": 1, "}": -1}.get(tex[position], 0)
+            position += 1
+        symbol = tex[match.end() : position - 1]
+        found.append((MACRO_ROLES[match.group(1)], _plain(symbol)))
+    return found
+
+
+def _plain(tex: str) -> str:
+    """A TeX string without its spaces, so two spellings of one symbol compare equal."""
+    return re.sub(r"\s+", "", tex)
+
+
+def declared(strategy: Entry) -> dict[str, str | None]:
+    """Every symbol a strategy declares, with its role: an argument's ``symbol`` and
+    ``element``, and each ``where`` entry (whose role may be left out).
+
+    Examples:
+        >>> strategy = {
+        ...     "contract": {"inputs": {"x": {"symbol": r"\\vect{x}", "role": "input",
+        ...                                   "element": "x_n"}}},
+        ...     "where": [{"symbol": r"\\mathcal{D}", "means": "the rows"}],
+        ... }
+        >>> declared(strategy)
+        {'\\\\vect{x}': 'input', 'x_n': 'input', '\\\\mathcal{D}': None}
+    """
+    symbols: dict[str, str | None] = {}
+    for argument in arguments(strategy).values():
+        for key in ("symbol", "element"):
+            if key in argument:
+                symbols[_plain(argument[key])] = argument.get("role")
+    for entry in strategy.get("where", []):
+        symbols[_plain(entry.get("symbol", ""))] = entry.get("role")
+    return symbols
+
+
+def annotation(knowledge_base: KnowledgeBase, argument: Entry) -> str:
+    """The type an argument has in the code: jaxtyping for an array, the carrier's own
+    form for a carrier, and a table's form for a column of a table.
+
+    Examples:
+        >>> annotation({}, {"dims": ["cell", "channel"]})
+        'Float[Array, "cell channel"]'
+        >>> annotation({}, {"dims": ["{term}"], "dtype": "bool"})
+        'Bool[Array, "term"]'
+        >>> kb = {"carrier.geoarray": {"annotation": "GeoArray",
+        ...                            "maps": {"cell": "y x"}}}
+        >>> annotation(kb, {"dims": ["cell"], "carrier": "geoarray"})
+        'GeoArray["y x"]'
+    """
+    dims = [dim.strip("{}") for dim in argument.get("dims", [])]
+    carrier = argument.get("carrier")
+    if carrier is not None:
+        entry = knowledge_base.get(f"carrier.{carrier}", {})
+        maps = entry.get("maps", {})
+        mapped = [maps.get(dim, dim) for dim in argument.get("dims", [])]
+        return f'{entry.get("annotation", carrier)}["{" ".join(mapped)}"]'
+    jaxtyping = DTYPES.get(argument.get("dtype", "float"), ("Float", None))[0]
+    return f'{jaxtyping or "Shaped"}[Array, "{" ".join(dims)}"]'
+
+
+def tables(strategy: Entry) -> dict[str, list[str]]:
+    """The tables a strategy's contract reads and writes, each with its columns.
+
+    Examples:
+        >>> contract = {"inputs": {"k": {"table": "rows"}, "v": {"table": "rows"}},
+        ...             "outputs": {"a": {"table": "groups"}, "n": {}}}
+        >>> tables({"contract": contract})
+        {'rows': ['k', 'v'], 'groups': ['a']}
+    """
+    found: dict[str, list[str]] = {}
+    for name, argument in arguments(strategy).items():
+        if "table" in argument:
+            found.setdefault(argument["table"], []).append(name)
+    return found
+
+
+def table_annotation(strategy: Entry, table: str) -> str:
+    """A table's type, its row dim then each column with its Arrow type.
+
+    Examples:
+        >>> contract = {"inputs": {
+        ...     "key": {"table": "rows", "dims": ["{element}"], "dtype": "str"},
+        ...     "values": {"table": "rows", "dims": ["{element}"]}}}
+        >>> table_annotation({"contract": contract}, "rows")
+        'Table["element", key: Utf8, values: Float64]'
+    """
+    columns = [
+        (name, argument)
+        for name, argument in arguments(strategy).items()
+        if argument.get("table") == table
+    ]
+    row = " ".join(dim.strip("{}") for dim in columns[0][1].get("dims", []))
+    typed = [f"{name}: {DTYPES[a.get('dtype', 'float')][1]}" for name, a in columns]
+    return f'Table["{row}", {", ".join(typed)}]'
+
+
+def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
+    """Check that a symbolised strategy's maths, contract and code agree.
+
+    Algorithm:
+        1. Every argument names its symbol and its role, an input an input role and an
+           output an output role; a dtype, a dim, a carrier and a table are known.
+        2. Every symbol the equations colour is declared with that role, and every
+           declared symbol with a role is coloured with it somewhere.
+        3. Every ``where`` entry says what its symbol means.
+        4. The code agrees with the contract: a JAX and a Rust form for arrays, whose
+           signatures name the inputs in order and (JAX) type them as the contract
+           does; a DuckDB and a Polars form for tables, naming every column.
+
+    Returns:
+        One line per problem; none for a strategy that names no symbol, unless its
+        equations colour one anyway.
+    """
+    name = strategy["id"]
+    equations = strategy.get("notations", {}).get("tex", [])
+    found = [pair for tex in equations for pair in coloured(tex)]
+    if not is_symbolised(strategy):
+        if found:
+            return [f"{name}: its equations colour symbols its contract does not name"]
+        return []
+    problems = _check_arguments(knowledge_base, strategy)
+    symbols = declared(strategy)
+    for role, symbol in found:
+        if symbol not in symbols:
+            problems.append(f"{name}: colours {symbol} as {role}, declared nowhere")
+        elif symbols[symbol] != role:
+            problems.append(
+                f"{name}: colours {symbol} as {role}, declared as {symbols[symbol]}"
+            )
+    shown = set(found)
+    for argument_name, argument in arguments(strategy).items():
+        forms = {
+            _plain(argument[key]) for key in ("symbol", "element") if key in argument
+        }
+        if not any((argument.get("role"), form) in shown for form in forms):
+            problems.append(f"{name}: {argument_name} is coloured in no equation")
+    for entry in strategy.get("where", []):
+        if not entry.get("symbol") or not entry.get("means"):
+            problems.append(f"{name}: a where entry needs a symbol and what it means")
+        elif entry.get("role") not in (None, *ROLE_MACROS):
+            problems.append(f"{name}: {entry['symbol']} has unknown role")
+        elif (
+            entry.get("role") and (entry["role"], _plain(entry["symbol"])) not in shown
+        ):
+            problems.append(f"{name}: {entry['symbol']} is coloured in no equation")
+        elif not entry.get("role") and not any(
+            _plain(entry["symbol"]) in _plain(tex) for tex in equations
+        ):
+            problems.append(f"{name}: {entry['symbol']} is in no equation")
+    problems += _check_code(knowledge_base, strategy)
+    return problems
+
+
+def _check_arguments(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
+    """Roles, dtypes, dims, carriers and tables of a symbolised contract (step 1)."""
+    name = strategy["id"]
+    problems = []
+    contract = strategy["contract"]
+    sizes = strategy.get("sizes", {})
+    for side, allowed in (("inputs", INPUT_ROLES), ("outputs", OUTPUT_ROLES)):
+        for argument_name, argument in contract.get(side, {}).items():
+            where = f"{name}: {argument_name}"
+            if "symbol" not in argument:
+                problems.append(f"{where} names no symbol")
+            if argument.get("role") not in allowed:
+                problems.append(f"{where}: role must be one of {', '.join(allowed)}")
+            if argument.get("dtype", "float") not in DTYPES:
+                problems.append(f"{where}: unknown dtype {argument['dtype']!r}")
+            problems += _check_dims(knowledge_base, where, argument, sizes)
+    for table, columns in tables(strategy).items():
+        dims = {
+            tuple(arguments(strategy)[column].get("dims", [])) for column in columns
+        }
+        if len(dims) != 1 or len(next(iter(dims))) != 1:
+            problems.append(f"{name}: the columns of {table} share one row dim")
+    return problems
+
+
+def _check_dims(
+    knowledge_base: KnowledgeBase, where: str, argument: Entry, sizes: dict[str, str]
+) -> list[str]:
+    """Each dim is left to the clause with a size symbol, or is a dim of the
+    vocabulary; a carrier is known and holds each dim."""
+    problems = []
+    carrier = argument.get("carrier")
+    maps = knowledge_base.get(f"carrier.{carrier}", {}).get("maps")
+    if carrier is not None and maps is None:
+        problems.append(f"{where}: unknown carrier {carrier!r}")
+    for dim in argument.get("dims", []):
+        if dim.startswith("{"):
+            if dim.strip("{}") not in sizes:
+                problems.append(f"{where}: give {dim} a size symbol in sizes")
+        elif knowledge_base.get(f"dim.{dim}", {}).get("part") != "dim":
+            problems.append(f"{where}: dim {dim!r} is not in the vocabulary")
+        if maps is not None and dim not in maps:
+            problems.append(f"{where}: carrier {carrier} holds no dim {dim!r}")
+    return problems
+
+
+def _check_code(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
+    """The code of a symbolised strategy agrees with its contract (step 4)."""
+    name = strategy["id"]
+    notations = strategy.get("notations", {})
+    contract = strategy["contract"]
+    inputs = list(contract.get("inputs", {}))
+    if tables(strategy):
+        columns = [column for found in tables(strategy).values() for column in found]
+        problems = []
+        for language in ("duckdb", "polars"):
+            code = notations.get(language)
+            if code is None:
+                problems.append(f"{name}: a table method is written in {language}")
+                continue
+            for column in columns:
+                if not re.search(rf"\b{column}\b", code):
+                    problems.append(f"{name}: its {language} form names no {column}")
+        return problems
+    problems = []
+    for language in ("jax", "rust"):
+        if language not in notations:
+            problems.append(f"{name}: an array method is written in {language}")
+    if "jax" in notations:
+        problems += _check_jax(knowledge_base, name, notations["jax"], contract)
+    if "rust" in notations:
+        found = rust_arguments(notations["rust"])
+        if found != inputs:
+            problems.append(f"{name}: its rust form takes {found}, not {inputs}")
+    return problems
+
+
+def _check_jax(
+    knowledge_base: KnowledgeBase, name: str, code: str, contract: Entry
+) -> list[str]:
+    """The first function of a JAX form takes the inputs in order, typed as the
+    contract types them, and returns the outputs."""
+    try:
+        function = next(
+            node
+            for node in ast.walk(ast.parse(code))
+            if isinstance(node, ast.FunctionDef)
+        )
+    except (SyntaxError, StopIteration):
+        return [f"{name}: its jax form defines no function"]
+    problems = []
+    found = [argument.arg for argument in function.args.args]
+    inputs = contract.get("inputs", {})
+    if found != list(inputs):
+        return [f"{name}: its jax form takes {found}, not {list(inputs)}"]
+    for argument in function.args.args:
+        expected = annotation(knowledge_base, inputs[argument.arg])
+        given = _source(argument.annotation)
+        if given != expected:
+            problems.append(f"{name}: jax types {argument.arg} {given}, not {expected}")
+    outputs = [
+        annotation(knowledge_base, a) for a in contract.get("outputs", {}).values()
+    ]
+    expected = outputs[0] if len(outputs) == 1 else f"tuple[{', '.join(outputs)}]"
+    given = _source(function.returns)
+    if given != expected:
+        problems.append(f"{name}: jax returns {given}, not {expected}")
+    return problems
+
+
+def _source(node: ast.expr | None) -> str:
+    """An annotation as one line of source, with double quotes."""
+    return "" if node is None else ast.unparse(node).replace("'", '"')
+
+
+def rust_arguments(code: str) -> list[str]:
+    """The argument names of the first function of a Rust form.
+
+    Examples:
+        >>> rust_arguments("fn r(a: f64, b: ArrayView1<f64>) -> f64 { a - b.sum() }")
+        ['a', 'b']
+        >>> rust_arguments("let x = 1;")
+        []
+    """
+    match = re.search(r"fn\s+\w+\s*(?:<[^>]*>)?\s*\(([^)]*)\)", code)
+    if match is None:
+        return []
+    return [
+        part.split(":")[0].strip() for part in match.group(1).split(",") if ":" in part
+    ]

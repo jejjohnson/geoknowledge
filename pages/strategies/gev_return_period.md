@@ -18,7 +18,7 @@ It reads one set of parameters and gives one answer; its error comes from applyi
 ## In maths
 
 ```text
-T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z − μ) / σ]^(−1/ξ))
+μ_t = μ₀ + μ₁ u_t;  R_t = 1 / (1 − F(y_level; μ_t, σ, ξ)),  F(y) = exp(−[1 + ξ (y − μ_t) / σ]₊^(−1/ξ))
 ```
 
 ## Contract
@@ -64,12 +64,52 @@ With a trend it gives one effective period over a run of blocks, from their aver
 ## Other notations
 
 ```tex
-T(z; u) = \frac{1}{1 - G(z; \mu_0 + \mu_1 u, \sigma, \xi)}
-G(z; \mu, \sigma, \xi) = \exp(-[1 + \xi (z - \mu) / \sigma]^{-1/\xi})
+\rPar{\gvect{\theta}} = (\rPar{\mu_0}, \rPar{\mu_1}, \rPar{\sigma}, \rPar{\xi})
+\rEst{\mu_t} = \rPar{\mu_0} + \rPar{\mu_1} \rExt{u_t}
+F(y; \rEst{\mu_t}, \rPar{\sigma}, \rPar{\xi}) = \exp\left( -\left[ 1 + \rPar{\xi} \frac{y - \rEst{\mu_t}}{\rPar{\sigma}} \right]_+^{-1/\rPar{\xi}} \right)
+\rOut{R_t} = \frac{1}{1 - F(\rExt{y_\text{level}}; \rEst{\mu_t}, \rPar{\sigma}, \rPar{\xi})}
 ```
 
 ```scipy
 1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)
+```
+
+```jax
+def gev_return_period(
+    parameters: Float[Array, "param"],
+    level: Float[Array, ""],
+    covariate: Float[Array, "epoch"],
+) -> Float[Array, "epoch"]:
+    location_intercept, location_slope, scale, shape = parameters
+    # μ_t = μ₀ + μ₁ u_t
+    location = location_intercept + location_slope * covariate
+    # [1 + ξ (y_level − μ_t) / σ]₊
+    reduced = 1.0 + shape * (level - location) / scale
+    positive = jnp.maximum(reduced, 0.0)
+    # [1 + ξ (y_level − μ_t) / σ]₊^(−1/ξ)
+    tail_weight = positive ** (-1.0 / shape)
+    # 1 − F, written as −expm1(−…) so that it stays accurate for long periods
+    exceedance = -jnp.expm1(-tail_weight)
+    # R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
+    period = 1.0 / exceedance
+    return period
+```
+
+```rust
+fn gev_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+    let (location_intercept, location_slope) = (parameters[0], parameters[1]);
+    let (scale, shape) = (parameters[2], parameters[3]);
+    covariate.mapv(|value| {
+        // μ_t = μ₀ + μ₁ u_t
+        let location = location_intercept + location_slope * value;
+        // [1 + ξ (y_level − μ_t) / σ]₊
+        let positive = (1.0 + shape * (level - location) / scale).max(0.0);
+        // 1 − F, written as −expm1(−…) so that it stays accurate for long periods
+        let exceedance = -(-positive.powf(-1.0 / shape)).exp_m1();
+        // R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
+        1.0 / exceedance
+    })
+}
 ```
 
 ## Principles it rests on

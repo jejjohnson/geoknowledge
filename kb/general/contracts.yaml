@@ -518,16 +518,26 @@
     parameters:
       dims: [param]
       units: '{parameter}'
+      symbol: '\gvect{\theta}'
+      role: parameter
     level:
       dims: []
       units: '{value}'
+      symbol: 'y_\text{level}'
+      role: external
     covariate:
       dims: ['{epoch}']
       units: '{covariate}'
+      symbol: '\vect{u}'
+      element: 'u_t'
+      role: external
   outputs:
     period:
       dims: ['{epoch}']
       units: '{time}'
+      symbol: '\vect{R}'
+      element: 'R_t'
+      role: output
 
 # nearest_centroid_tracking, overlap_tracking
 - id: tracks_from_labels

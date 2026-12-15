@@ -63,6 +63,20 @@
     point_cloud: Float[Array, "obs coord"] beside Float[Array, "obs"]
     volume: Float[Array, "time cell"]
 
+- id: rust
+  layer: general
+  part: notation
+  language: Rust with ndarray arrays, compiled ahead of time
+  libraries: [ndarray, ndarray_linalg, nalgebra]
+  scales: [in_memory]
+  summary: The second form of an array method, for code that must run fast without a Python runtime.
+  glossary:
+    quantity: an f64
+    sequence: an Array1<f64>, read as an ArrayView1<f64>
+    grid_field: an Array2<f64> (rows, columns), or an Array1<f64> over the cells
+    point_cloud: an Array2<f64> (points, coordinates) beside an Array1<f64>
+    volume: an Array3<f64> (time, rows, columns)
+
 - id: array_api
   layer: general
   part: notation
@@ -90,6 +104,34 @@
     grid_field: a table of (row, column, value), or of (cell id, value)
     point_cloud: a table of (x, y, value) with a spatial index
     volume: a table of (time, cell id, value)
+
+- id: duckdb
+  layer: general
+  part: notation
+  language: SQL as DuckDB runs it, over tables in memory or in Parquet files
+  libraries: []
+  scales: [in_memory, at_rest]
+  summary: A table method as a query, run in process over Arrow tables or files without loading them first.
+  glossary:
+    quantity: one row of one column
+    sequence: a table ordered by a time column
+    set: a table, one row per record
+    grid_field: a table of (row, column, value), or of (cell id, value)
+    volume: a table of (time, cell id, value)
+
+- id: polars
+  layer: general
+  part: notation
+  language: Python with Polars DataFrames and their lazy expressions
+  libraries: []
+  scales: [in_memory]
+  summary: A table method as a chain of column expressions, the dataframe form of a query.
+  glossary:
+    quantity: a one-row DataFrame, or a Python scalar from it
+    sequence: a DataFrame sorted by a time column
+    set: a DataFrame, one row per record
+    grid_field: a DataFrame of (row, column, value)
+    volume: a DataFrame of (time, cell id, value)
 
 - id: dask
   layer: general

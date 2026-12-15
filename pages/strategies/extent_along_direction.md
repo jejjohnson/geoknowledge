@@ -27,10 +27,6 @@ L = h · (number of rows along the direction that the mask touches)
 
 Nothing on its own: it is a step inside other methods.
 
-## Where it is used
-
-A step of [`ime_flux`](ime_flux.md).
-
 ## In GeoStack
 
 **jejjohnson/plumax** (GeoModels), read.

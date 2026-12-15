@@ -166,13 +166,16 @@ def test_a_sentence_can_name_its_own_error_rule(knowledge_base):
 
 
 def test_the_flux_methods_read_the_wind_as_two_parts(knowledge_base):
-    """The clause is given the wind whole; each method binds its speed and direction."""
+    """The clause is given the wind whole; each method binds the parts it reads: the
+    cross-section places its lines along the direction, the mass enhancement measures
+    its length from the mask's area and reads the speed alone."""
     bindings = knowledge_base["quantify_flux"]["bindings"]
     for strategy in ("ime_flux", "cross_sectional_flux"):
-        inputs = bindings[strategy]["inputs"]
-        assert inputs["wind_speed"] == "wind_estimate.speed"
-        assert inputs["wind_direction"] == "wind_estimate.direction"
-        assert "wind_direction" in knowledge_base[strategy]["contract"]["inputs"]
+        assert bindings[strategy]["inputs"]["wind_speed"] == "wind_estimate.speed"
+    cross = bindings["cross_sectional_flux"]["inputs"]
+    assert cross["wind_direction"] == "wind_estimate.direction"
+    assert "wind_direction" not in bindings["ime_flux"]["inputs"]
+    assert "wind_direction" not in knowledge_base["ime_flux"]["contract"]["inputs"]
 
 
 def test_the_conversion_error_belongs_to_the_factor(knowledge_base):

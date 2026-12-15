@@ -6,11 +6,9 @@ A name for three steps: add up the plume's mass, measure the plume's length, and
 
 **What the names hide**
 
-**`ime_flux`.** That the last step is an inversion, not an integral: it assumes the plume is steady, so the mass in the mask is what the source emitted in the time the wind takes to cross it. That the wind in the formula should be an effective speed for the whole plume; the original method calibrates it against simulations, which also absorbs the mass the mask misses. And how the plume length is defined: the downwind extent here, the square root of the mask's area in the original.
+**`ime_flux`.** That the last step is an inversion, not an integral: it assumes the plume is steady, so the mass in the mask is what the source emitted in the time the wind takes to cross it. That the wind in the formula should be an effective speed for the whole plume; the original method calibrates it against simulations, which also absorbs the mass the mask misses. And how the plume length is defined: the square root of the mask's area here, as in the original; other codes take the largest distance between plume pixels.
 
 **`masked_sum`.** That every cell of the mask counts in full and every cell outside it not at all: a mask that is too tight drops the edges of the field, and one that is too wide adds noise and background.
-
-**`extent_along_direction`.** That the direction has to be known, the wind as a rule, and that a mask with a gap or a stray cell far downwind gets a length set by the gap or the stray cell.
 
 **`steady_mass_balance`.** That the mass and the length must cover the same stretch of plume. A steady plume holds Q / U of mass per metre everywhere along itself, so over the full length of the mask the estimate is the true rate times the fraction of the plume's mass that the mask holds.
 
@@ -22,13 +20,7 @@ $$
 m = A \sum_{i \in \text{mask}} \Omega_i
 $$
 
-**2. `extent_along_direction`** (`integrate`). Length of a mask measured along one direction.
-
-$$
-L = h N_\text{rows}
-$$
-
-**3. `steady_mass_balance`** (`quantify_source`). Rate of a steady source from the mass found per unit length downstream and the speed that carries it away.
+**2. `steady_mass_balance`** (`quantify_source`). Rate of a steady source from the mass found per unit length downstream and the speed that carries it away.
 
 $$
 \lambda = \frac{m}{L}
@@ -42,15 +34,11 @@ $$
 
 **`ime_flux`**, run in plumax: [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L802), [`plume_length`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L371), [`pixel_area`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L115).
 
-How the code differs: The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the downwind extent. The wind speed is expected to be the calibrated effective speed. The default uncertainty is 50 % of the flux, from Varon et al. (2018), which the entry now declares too. The mass sum and the mass balance are inside one operator; only the length is a function of its own.
+How the code differs: The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the square root of the mask's area. The wind speed is expected to be the calibrated effective speed. The default uncertainty is 50 % of the flux, from Varon et al. (2018), which the entry now declares too. The mass sum and the mass balance are inside one operator; only the length is a function of its own.
 
 **`masked_sum`**, read in plumax: [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L802).
 
 How the code differs: The sum is inside IMEEstimate and is returned as ime_kg; it is not a function of its own.
-
-**`extent_along_direction`**, read in plumax: [`plume_length`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L371).
-
-How the code differs: It measures the largest distance between plume pixels, or the skeleton's length, with no direction given. Nothing measures the extent along the wind.
 
 **`steady_mass_balance`**, read in plumax: [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L802), [`CrossSectionalFlux`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L926).
 
