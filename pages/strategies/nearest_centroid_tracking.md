@@ -16,7 +16,7 @@ Features of different size and sign are matched only if a rule says they cannot 
 ## In maths
 
 ```text
-label_t(k) = label_{t−1}(argmin_j ‖c_t(k) − c_{t−1}(j)‖) if that distance < ρ, else a new label
+label_t(k) = label_{t−1}(argmin_j ‖c_t(k) − c_{t−1}(j)‖) if that distance < ρ, else a new label; c_t(k) the centroid of region k's cells; new labels numbered in order of k, step by step
 ```
 
 ## Contract
@@ -67,13 +67,81 @@ Searched: The same search as for overlap tracking, plus "centroid"; nothing link
 ## Other notations
 
 ```tex
-\vect{c}_t(k) = \frac{1}{\vert A_t(k) \vert} \sum_{\vect{s} \in A_t(k)} \vect{s}
-\ell_t(k) = \ell_{t-1}(\op{argmin}_j \Vert \vect{c}_t(k) - \vect{c}_{t-1}(j) \Vert_2)
+\rEst{label_t(k)} = \rEst{label_{t-1}(j^{*})}, \ j^{*} = \mathrm{argmin}_j \Vert \rEst{c_t(k)} - \rEst{c_{t-1}(j)} \Vert, \text{ when that is less than } \rPar{\rho}; \text{ else a new label}
+\rOut{K_{t,i}} = \rEst{label_t(k)} \text{ for every cell } i \text{ with } \rIn{L_{t,i}} = k > 0, \text{ and } 0 \text{ on the background}, \text{ for regions numbered } 1, \ldots, \rPar{k_{\max}}
 ```
 
 ```scipy
 centroids = np.stack([np.bincount(labels, weights=positions[:, axis]) for axis in range(positions.shape[1])], axis=1) / np.bincount(labels)[:, None]
 distance, nearest = cKDTree(previous_centroids).query(centroids, distance_upper_bound=radius)
+```
+
+```jax
+def nearest_centroid_tracking(
+    labels: Int[Array, "time element"], *, positions: Float[Array, "element coord"], radius: float, kmax: int
+) -> Int[Array, "time element"]:
+    regions = kmax + 1
+
+    def centroids(current):
+        # c_t(k), the mean position of each region's cells
+        count = jnp.bincount(current, length=regions)
+        total = jax.vmap(lambda axis: jnp.bincount(current, weights=axis, length=regions), 1, 1)(positions)
+        return total / jnp.maximum(count, 1)[:, None], (count > 0) & (jnp.arange(regions) > 0)
+
+    def step(state, current):
+        previous_track, previous_centre, previous_present, next_label = state
+        centre, present = centroids(current)
+        # ‖c_t(k) − c_{t−1}(j)‖, absent regions out of reach
+        distance = jnp.sqrt(einx.sum("k j [coord]", (centre[:, None] - previous_centre[None]) ** 2))
+        distance = jnp.where(previous_present[None, :], distance, jnp.inf)
+        best = jnp.argmin(distance, axis=1)
+        matched = present & (jnp.min(distance, axis=1) < radius)
+        # a new label for each present region with nothing near, in order of k
+        fresh = present & ~matched
+        new = next_label + jnp.cumsum(fresh) - 1
+        track = jnp.where(matched, previous_track[best], jnp.where(fresh, new, 0))
+        return (track, centre, present, next_label + jnp.sum(fresh)), track[current]
+
+    zeros = jnp.zeros((regions, positions.shape[1]), dtype=positions.dtype)
+    start = (jnp.zeros(regions, dtype=int), zeros, jnp.zeros(regions, dtype=bool), 1)
+    _, tracks = jax.lax.scan(step, start, labels)
+    return tracks
+```
+
+```rust
+fn nearest_centroid_tracking(labels: ArrayView2<usize>, positions: ArrayView2<f64>, radius: f64, kmax: usize) -> Array2<usize> {
+    let regions = kmax + 1;
+    let (mut previous_track, mut previous_centre, mut next_label) = (vec![0usize; regions], vec![None; regions], 1usize);
+    let mut tracks = Array2::zeros(labels.dim());
+    for t in 0..labels.nrows() {
+        // c_t(k), the mean position of each region's cells
+        let mut sums = vec![(0.0, 0.0, 0usize); regions];
+        for i in 0..labels.ncols() {
+            let s = &mut sums[labels[[t, i]]];
+            *s = (s.0 + positions[[i, 0]], s.1 + positions[[i, 1]], s.2 + 1);
+        }
+        let centre: Vec<Option<(f64, f64)>> =
+            sums.iter().enumerate().map(|(k, s)| (k > 0 && s.2 > 0).then(|| (s.0 / s.2 as f64, s.1 / s.2 as f64))).collect();
+        let mut track = vec![0usize; regions];
+        for k in 1..regions {
+            let Some((x, y)) = centre[k] else { continue };
+            // the nearest centroid of the step before, the lower j on a tie
+            let nearest = (1..regions)
+                .filter_map(|j| previous_centre[j].map(|(px, py): (f64, f64)| (((x - px).powi(2) + (y - py).powi(2)).sqrt(), j)))
+                .fold(None, |best: Option<(f64, usize)>, (d, j)| match best { Some((bd, _)) if bd <= d => best, _ => Some((d, j)) });
+            track[k] = match nearest {
+                Some((d, j)) if d < radius => previous_track[j],
+                _ => { next_label += 1; next_label - 1 }
+            };
+        }
+        for i in 0..labels.ncols() {
+            tracks[[t, i]] = track[labels[[t, i]]];
+        }
+        previous_track = track;
+        previous_centre = centre;
+    }
+    tracks
+}
 ```
 
 ## Principles it rests on

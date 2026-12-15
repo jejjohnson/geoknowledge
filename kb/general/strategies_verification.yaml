@@ -19,6 +19,11 @@
     a miss falls: an event forecast one cell away counts as a miss and a false alarm.
   math: "CSI = a / (a + b + c),  a hits, b false alarms, c misses"
   contract: score_of_a_yes_no_forecast
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: a, means: "the hits: forecast and observed", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: b, means: "the false alarms: forecast, not observed", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: c, means: "the misses: observed, not forecast", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - question: point_value
       requirement: event_detection_skill
@@ -31,8 +36,25 @@
   requires: [chance_agreement, double_penalty]
   notations:
     tex:
-      - '\op{CSI} = \frac{a}{a + b + c}'
+      - '\rEst{a} = \sum_i \rIn{f_i} \rIn{o_i}, \ \rEst{b} = \sum_i \rIn{f_i} (1 - \rIn{o_i}), \ \rEst{c} = \sum_i (1 - \rIn{f_i}) \rIn{o_i}'
+      - '\rOut{s} = \frac{\rEst{a}}{\rEst{a} + \rEst{b} + \rEst{c}}'
     numpy: "score = (forecast & observed).sum() / (forecast | observed).sum()"
+    jax: |-
+      def critical_success_index(forecast: Bool[Array, "sample"], observed: Bool[Array, "sample"]) -> Float[Array, ""]:
+          # a, the hits, and a + b + c, the cases forecast or observed
+          hits = jnp.sum(forecast & observed)
+          either = jnp.sum(forecast | observed)
+          # CSI = a / (a + b + c)
+          score = hits / either
+          return score
+    rust: |-
+      fn critical_success_index(forecast: ArrayView1<bool>, observed: ArrayView1<bool>) -> f64 {
+          // a, the hits, and a + b + c, the cases forecast or observed
+          let hits = forecast.iter().zip(observed).filter(|&(&f, &o)| f && o).count();
+          let either = forecast.iter().zip(observed).filter(|&(&f, &o)| f || o).count();
+          // CSI = a / (a + b + c)
+          hits as f64 / either as f64
+      }
   sources:
     - "Schaefer (1990), Weather and Forecasting 5, 570–575"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
@@ -54,6 +76,12 @@
     observed.
   math: "ETS = (a − a_r) / (a + b + c − a_r),  a_r = (a + b)(a + c) / n"
   contract: score_of_a_yes_no_forecast
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: a, means: "the hits: forecast and observed", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: b, means: "the false alarms: forecast, not observed", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: c, means: "the misses: observed, not forecast", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'a_r', means: "the hits a forecast of the same yes count would get by chance", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
   satisfies:
     - {question: point_value, requirement: event_detection_skill}
   costs:
@@ -64,9 +92,30 @@
   requires: [chance_agreement, double_penalty]
   notations:
     tex:
-      - '\op{ETS} = \frac{a - a_r}{a + b + c - a_r}'
-      - 'a_r = \frac{(a + b)(a + c)}{n}'
+      - '\rEst{a} = \sum_i \rIn{f_i} \rIn{o_i}, \ \rEst{b} = \sum_i \rIn{f_i} (1 - \rIn{o_i}), \ \rEst{c} = \sum_i (1 - \rIn{f_i}) \rIn{o_i}'
+      - '\rEst{a_r} = (\rEst{a} + \rEst{b})(\rEst{a} + \rEst{c}) / n, \text{ and } \rOut{s} = \frac{\rEst{a} - \rEst{a_r}}{\rEst{a} + \rEst{b} + \rEst{c} - \rEst{a_r}}'
     numpy: "a_r = forecast.sum() * observed.sum() / forecast.size; score = ((forecast & observed).sum() - a_r) / ((forecast | observed).sum() - a_r)"
+    jax: |-
+      def equitable_threat_score(forecast: Bool[Array, "sample"], observed: Bool[Array, "sample"]) -> Float[Array, ""]:
+          # a, the hits, and a + b + c, the cases forecast or observed
+          hits = jnp.sum(forecast & observed)
+          either = jnp.sum(forecast | observed)
+          # a_r = (a + b)(a + c) / n, the hits by chance
+          chance = jnp.sum(forecast) * jnp.sum(observed) / forecast.size
+          # ETS = (a − a_r) / (a + b + c − a_r)
+          score = (hits - chance) / (either - chance)
+          return score
+    rust: |-
+      fn equitable_threat_score(forecast: ArrayView1<bool>, observed: ArrayView1<bool>) -> f64 {
+          // a, the hits, and a + b + c, the cases forecast or observed
+          let hits = forecast.iter().zip(observed).filter(|&(&f, &o)| f && o).count() as f64;
+          let either = forecast.iter().zip(observed).filter(|&(&f, &o)| f || o).count() as f64;
+          // a_r = (a + b)(a + c) / n, the hits by chance
+          let count = |v: ArrayView1<bool>| v.iter().filter(|&&x| x).count() as f64;
+          let chance = count(forecast) * count(observed) / forecast.len() as f64;
+          // ETS = (a − a_r) / (a + b + c − a_r)
+          (hits - chance) / (either - chance)
+      }
   sources:
     - "Gilbert (1884), American Meteorological Journal 1, 166–172"
 
@@ -86,13 +135,19 @@
     keep it finite in flat regions, which depend on the range of the data. That it was
     built for images seen by an eye, not for a physical field: it has no units, weighs
     every window alike, and needs the gaps filled or masked first.
-  math: "SSIM(x, y) = (2 μ_x μ_y + c₁)(2 σ_xy + c₂) / ((μ_x² + μ_y² + c₁)(σ_x² + σ_y² + c₂))"
+  math: "SSIM(x, y) = (2 μ_x μ_y + c₁)(2 σ_xy + c₂) / ((μ_x² + μ_y² + c₁)(σ_x² + σ_y² + c₂)) in every w × w window wholly inside the map, means and (co)variances of the window with w² − 1, c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range; the score of a day the mean over its windows (as scikit-image)"
   contract:
     inputs:
-      predicted: {dims: [time, cell], units: "{value}"}
-      observed: {dims: [time, cell], units: "{value}"}
+      predicted: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', role: input}
+      observed: {dims: [time, cell], units: "{value}", symbol: '\mat{Y}', role: input}
     outputs:
-      score: {dims: [time], units: "1"}
+      score: {dims: [time], units: "1", symbol: '\vect{s}', element: 's_t', index: [t], role: output}
+  sizes: {time: 'T', cell: 'H W'}
+  where:
+    - {symbol: w, means: "the side of a window", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: R, means: "the range of the observed map: its largest value less its smallest", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}"}
+    - {symbol: '\mu_x', means: "the mean of the predicted map in a window; μ_y the observed's", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\sigma_{xy}', means: "the covariance of the two in a window, with w² − 1; σ_x², σ_y² their variances", role: estimated, shape: '\mathbb{R}', units: "{value}2"}
   settings:
     window: 7
   satisfies:
@@ -105,8 +160,78 @@
   requires: [double_penalty]
   notations:
     tex:
-      - '\op{SSIM}(x, y) = \frac{(2 \mu_x \mu_y + c_1)(2 \sigma_{xy} + c_2)}{(\mu_x^2 + \mu_y^2 + c_1)(\sigma_x^2 + \sigma_y^2 + c_2)}'
+      - '\text{SSIM} = \frac{(2 \rEst{\mu_x} \mu_y + c_1)(2 \rEst{\sigma_{xy}} + c_2)}{(\rEst{\mu_x}^2 + \mu_y^2 + c_1)(\sigma_x^2 + \sigma_y^2 + c_2)}, \ c_1 = (0.01 \rEst{R})^2, \ c_2 = (0.03 \rEst{R})^2, \text{ in each } \rPar{w} \times \rPar{w} \text{ window of } \rIn{\mat{X}} \text{ and } \rIn{\mat{Y}}'
+      - '\rOut{s_t} = \text{the mean SSIM over the windows of day } t'
     numpy: "score = np.array([skimage.metrics.structural_similarity(p, o, win_size=7, data_range=np.ptp(o)) for p, o in zip(predicted, observed)])"
+    jax: |-
+      def structural_similarity_index(
+          predicted: Float[Array, "time cell"], observed: Float[Array, "time cell"], *, shape: tuple[int, int], window: int = 7
+      ) -> Float[Array, "time"]:
+          def day(x, y):
+              x = einx.rearrange("(row column) -> row column", x, row=shape[0])
+              y = einx.rearrange("(row column) -> row column", y, row=shape[0])
+
+              def mean(field):
+                  # the mean of every w × w window wholly inside the map
+                  total = jax.lax.reduce_window(field, 0.0, jax.lax.add, (window, window), (1, 1), "VALID")
+                  return total / window**2
+
+              # μ_x, μ_y, and the (co)variances with w² − 1
+              mu_x, mu_y = mean(x), mean(y)
+              unbiased = window**2 / (window**2 - 1)
+              var_x = unbiased * (mean(x * x) - mu_x**2)
+              var_y = unbiased * (mean(y * y) - mu_y**2)
+              cov = unbiased * (mean(x * y) - mu_x * mu_y)
+              # c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range
+              spread = jnp.max(y) - jnp.min(y)
+              c1, c2 = (0.01 * spread) ** 2, (0.03 * spread) ** 2
+              ssim = (2 * mu_x * mu_y + c1) * (2 * cov + c2) / ((mu_x**2 + mu_y**2 + c1) * (var_x + var_y + c2))
+              # s_t, the mean over the windows
+              return jnp.mean(ssim)
+
+          score = jax.vmap(day)(predicted, observed)
+          return score
+    rust: |-
+      fn structural_similarity_index(
+          predicted: ArrayView2<f64>,
+          observed: ArrayView2<f64>,
+          shape: (usize, usize),
+          window: usize,
+      ) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let area = (window * window) as f64;
+          Array1::from_shape_fn(predicted.nrows(), |t| {
+              let (x, y) = (predicted.row(t), observed.row(t));
+              // c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range
+              let spread = y.fold(f64::NEG_INFINITY, |a, &b| a.max(b)) - y.fold(f64::INFINITY, |a, &b| a.min(b));
+              let (c1, c2) = ((0.01 * spread).powi(2), (0.03 * spread).powi(2));
+              let mut total = 0.0;
+              for r in 0..=rows - window {
+                  for c in 0..=columns - window {
+                      // μ_x, μ_y, and the (co)variances with w² − 1, in the window at (r, c)
+                      let (mut sx, mut sy, mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0, 0.0, 0.0);
+                      for i in r..r + window {
+                          for j in c..c + window {
+                              let (a, b) = (x[i * columns + j], y[i * columns + j]);
+                              sx += a;
+                              sy += b;
+                              sxx += a * a;
+                              syy += b * b;
+                              sxy += a * b;
+                          }
+                      }
+                      let (mx, my) = (sx / area, sy / area);
+                      let unbiased = area / (area - 1.0);
+                      let vx = unbiased * (sxx / area - mx * mx);
+                      let vy = unbiased * (syy / area - my * my);
+                      let cov = unbiased * (sxy / area - mx * my);
+                      total += (2.0 * mx * my + c1) * (2.0 * cov + c2) / ((mx * mx + my * my + c1) * (vx + vy + c2));
+                  }
+              }
+              // s_t, the mean over the windows
+              total / ((rows - window + 1) * (columns - window + 1)) as f64
+          })
+      }
   sources:
     - "Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
@@ -126,13 +251,17 @@
     That it is an average: an ensemble too wide in calm water and too narrow at the fronts
     can score 1. That the reference has errors of its own, which add to the error and make
     an honest ensemble look under-dispersed unless they are added to the spread.
-  math: "SSR = √((E + 1)/E) · √(mean σ²_ens) / √(mean (x̄ − y)²)"
+  math: "SSR = √((E + 1)/E) · √(mean_i s_i²) / √(mean_i (x̄_i − y_i)²), s_i² the members' variance with E − 1, x̄_i their mean"
   contract:
     inputs:
-      members: {dims: ["{element}", member], units: "{value}"}
-      observed: {dims: ["{element}"], units: "{value}"}
+      members: {dims: ["{element}", member], units: "{value}", symbol: '\mat{X}', element: 'x_i^{(e)}', role: input}
+      observed: {dims: ["{element}"], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
     outputs:
-      ratio: {dims: [], units: "1"}
+      ratio: {dims: [], units: "1", symbol: 'SSR', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: '\bar{x}_i', index: [i], means: "the ensemble mean for case i", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 's_i^2', index: [i], means: "the members' variance for case i, with E − 1", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}2"}
   satisfies:
     - {question: point_value, requirement: spread_matches_error}
   costs:
@@ -143,8 +272,31 @@
   requires: [under_dispersion]
   notations:
     tex:
-      - '\op{SSR} = \sqrt{\frac{E + 1}{E}} \frac{\sqrt{\overline{\sigma^2_\text{ens}}}}{\sqrt{\overline{(\bar{x} - y)^2}}}'
+      - '\rEst{\bar{x}_i} = \frac{1}{E} \sum_e \rIn{x_i^{(e)}}, \ \rEst{s_i^2} = \frac{1}{E - 1} \sum_e (\rIn{x_i^{(e)}} - \rEst{\bar{x}_i})^2'
+      - '\rOut{SSR} = \sqrt{\frac{E + 1}{E}} \frac{\sqrt{\frac{1}{n} \sum_i \rEst{s_i^2}}}{\sqrt{\frac{1}{n} \sum_i (\rEst{\bar{x}_i} - \rIn{y_i})^2}}'
     numpy: "ratio = np.sqrt((k + 1) / k) * np.sqrt(members.var(1, ddof=1).mean()) / np.sqrt(((members.mean(1) - observed) ** 2).mean())"
+    jax: |-
+      def spread_skill_ratio(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Float[Array, ""]:
+          size = members.shape[1]
+          # x̄_i and s_i², with E − 1
+          mean = einx.mean("element [member]", members)
+          anomaly = einx.subtract("element member, element -> element member", members, mean)
+          variance = einx.sum("element [member]", anomaly**2) / (size - 1)
+          # SSR = √((E + 1)/E) √(mean s²) / √(mean (x̄ − y)²)
+          spread = jnp.sqrt(jnp.mean(variance))
+          error = jnp.sqrt(jnp.mean((mean - observed) ** 2))
+          ratio = jnp.sqrt((size + 1) / size) * spread / error
+          return ratio
+    rust: |-
+      fn spread_skill_ratio(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> f64 {
+          let size = members.ncols() as f64;
+          // x̄_i and s_i², with E − 1
+          let mean = members.mean_axis(Axis(1)).unwrap();
+          let variance = members.var_axis(Axis(1), 1.0);
+          // SSR = √((E + 1)/E) √(mean s²) / √(mean (x̄ − y)²)
+          let error = (&mean - &observed).mapv(|d| d * d).mean().unwrap();
+          ((size + 1.0) / size).sqrt() * variance.mean().unwrap().sqrt() / error.sqrt()
+      }
   sources:
     - "Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
@@ -165,13 +317,16 @@
     half the cases and too narrow in the other half can be flat. That neighbouring cells
     are not independent cases, so the counts look more certain than they are. That errors
     in the observation widen it into a U.
-  math: "h_r = #{cases where exactly r members lie below y},  r = 0, …, E"
+  math: "h_r = #{cases where exactly r members lie below y}, r = 0, …, E: an observation equal to a member counts as above it"
   contract:
     inputs:
-      members: {dims: ["{element}", member], units: "{value}"}
-      observed: {dims: ["{element}"], units: "{value}"}
+      members: {dims: ["{element}", member], units: "{value}", symbol: '\mat{X}', element: 'x_i^{(e)}', role: input}
+      observed: {dims: ["{element}"], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
     outputs:
-      counts: {dims: [rank], units: "1"}
+      counts: {dims: [rank], units: "1", dtype: int, symbol: '\vect{h}', element: 'h_r', index: [r], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: 'r_i', index: [i], means: "the rank of case i's observation: how many members lie below it", role: estimated, shape: '\{0, \ldots, E\}', units: "1"}
   satisfies:
     - {question: distribution, requirement: rank_of_truth_uniform}
   costs:
@@ -182,7 +337,23 @@
   requires: [under_dispersion]
   notations:
     tex:
-      - 'h_r = \vert \{ n : \#\{ e : x^{(e)}_n < y_n \} = r \} \vert'
+      - '\rEst{r_i} = \vert \{ e : \rIn{x_i^{(e)}} < \rIn{y_i} \} \vert, \text{ and } \rOut{h_r} = \vert \{ i : \rEst{r_i} = r \} \vert'
     numpy: "counts = np.bincount((members < observed[:, None]).sum(1), minlength=k + 1)"
+    jax: |-
+      def rank_histogram(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Int[Array, "rank"]:
+          # r_i, the members below the observation
+          rank = einx.sum("element [member]", einx.less("element member, element -> element member", members, observed))
+          # h_r, the cases of each rank, r = 0 … E
+          counts = jnp.bincount(rank, length=members.shape[1] + 1)
+          return counts
+    rust: |-
+      fn rank_histogram(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> Array1<usize> {
+          let mut counts = Array1::zeros(members.ncols() + 1);
+          for (row, &y) in members.rows().into_iter().zip(observed) {
+              // r_i, the members below the observation
+              counts[row.iter().filter(|&&x| x < y).count()] += 1;
+          }
+          counts
+      }
   sources:
     - "Hamill (2001), Mon. Weather Rev. 129, 550–560"

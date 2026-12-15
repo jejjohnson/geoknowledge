@@ -77,11 +77,32 @@ An operator over two fields, which counts the contingency table of events (cells
 ## Other notations
 
 ```tex
-\op{CSI} = \frac{a}{a + b + c}
+\rEst{a} = \sum_i \rIn{f_i} \rIn{o_i}, \ \rEst{b} = \sum_i \rIn{f_i} (1 - \rIn{o_i}), \ \rEst{c} = \sum_i (1 - \rIn{f_i}) \rIn{o_i}
+\rOut{s} = \frac{\rEst{a}}{\rEst{a} + \rEst{b} + \rEst{c}}
 ```
 
 ```numpy
 score = (forecast & observed).sum() / (forecast | observed).sum()
+```
+
+```jax
+def critical_success_index(forecast: Bool[Array, "sample"], observed: Bool[Array, "sample"]) -> Float[Array, ""]:
+    # a, the hits, and a + b + c, the cases forecast or observed
+    hits = jnp.sum(forecast & observed)
+    either = jnp.sum(forecast | observed)
+    # CSI = a / (a + b + c)
+    score = hits / either
+    return score
+```
+
+```rust
+fn critical_success_index(forecast: ArrayView1<bool>, observed: ArrayView1<bool>) -> f64 {
+    // a, the hits, and a + b + c, the cases forecast or observed
+    let hits = forecast.iter().zip(observed).filter(|&(&f, &o)| f && o).count();
+    let either = forecast.iter().zip(observed).filter(|&(&f, &o)| f || o).count();
+    // CSI = a / (a + b + c)
+    hits as f64 / either as f64
+}
 ```
 
 ## Principles it rests on

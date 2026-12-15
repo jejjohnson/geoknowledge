@@ -16,7 +16,7 @@ Here one unmarked step does; many event definitions join two runs that a gap of 
 ## In maths
 
 ```text
-b'_t = b_t ∧ [the run of consecutive marked steps that holds t has length ≥ L]
+b'_t = b_t ∧ [the run of consecutive marked steps that holds t has length ≥ L]: number the runs by where they start, count each run, and keep the marks of the long ones
 ```
 
 ## Contract
@@ -73,10 +73,42 @@ It has no minimum length; its setting is the gap that separates two runs, which 
 ## Other notations
 
 ```tex
-b^{\prime}_t = b_t \wedge [\vert R(t) \vert \ge L]
-R(t) = \text{the run of marked steps that holds } t
+\rOut{b^{\prime}_t} = \rIn{b_t} \wedge [\rEst{n(t)} \geq \rPar{L}]
 ```
 
 ```numpy
 runs = np.diff(np.flatnonzero(np.diff(np.r_[0, marked, 0])))[::2]
+```
+
+```jax
+def minimum_run_length(marked: Bool[Array, "step"], *, min_length: int) -> Bool[Array, "step"]:
+    # a run starts at a mark whose step before is unmarked; runs numbered as they start
+    starts = marked & ~jnp.concatenate([jnp.zeros(1, dtype=bool), marked[:-1]])
+    run = jnp.cumsum(starts) - 1
+    # n(t), the length of the run that holds t
+    lengths = jax.ops.segment_sum(marked.astype(int), jnp.where(marked, run, marked.size), num_segments=marked.size + 1)
+    # b'_t = b_t ∧ [n(t) ≥ L]
+    kept = marked & (lengths[jnp.where(marked, run, marked.size)] >= min_length)
+    return kept
+```
+
+```rust
+fn minimum_run_length(marked: ArrayView1<bool>, min_length: usize) -> Array1<bool> {
+    let mut kept = Array1::from_elem(marked.len(), false);
+    let mut t = 0;
+    while t < marked.len() {
+        if !marked[t] {
+            t += 1;
+            continue;
+        }
+        // n(t), the length of the run that starts here
+        let end = (t..marked.len()).find(|&s| !marked[s]).unwrap_or(marked.len());
+        // b'_t = b_t ∧ [n(t) ≥ L]
+        if end - t >= min_length {
+            kept.slice_mut(s![t..end]).fill(true);
+        }
+        t = end;
+    }
+    kept
+}
 ```

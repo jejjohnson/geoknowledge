@@ -18,7 +18,7 @@ That the reference has errors of its own, which add to the error and make an hon
 ## In maths
 
 ```text
-SSR = √((E + 1)/E) · √(mean σ²_ens) / √(mean (x̄ − y)²)
+SSR = √((E + 1)/E) · √(mean_i s_i²) / √(mean_i (x̄_i − y_i)²), s_i² the members' variance with E − 1, x̄_i their mean
 ```
 
 ## Contract
@@ -65,11 +65,38 @@ SSR = √((E + 1)/E) · √(mean σ²_ens) / √(mean (x̄ − y)²)
 ## Other notations
 
 ```tex
-\op{SSR} = \sqrt{\frac{E + 1}{E}} \frac{\sqrt{\overline{\sigma^2_\text{ens}}}}{\sqrt{\overline{(\bar{x} - y)^2}}}
+\rEst{\bar{x}_i} = \frac{1}{E} \sum_e \rIn{x_i^{(e)}}, \ \rEst{s_i^2} = \frac{1}{E - 1} \sum_e (\rIn{x_i^{(e)}} - \rEst{\bar{x}_i})^2
+\rOut{SSR} = \sqrt{\frac{E + 1}{E}} \frac{\sqrt{\frac{1}{n} \sum_i \rEst{s_i^2}}}{\sqrt{\frac{1}{n} \sum_i (\rEst{\bar{x}_i} - \rIn{y_i})^2}}
 ```
 
 ```numpy
 ratio = np.sqrt((k + 1) / k) * np.sqrt(members.var(1, ddof=1).mean()) / np.sqrt(((members.mean(1) - observed) ** 2).mean())
+```
+
+```jax
+def spread_skill_ratio(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Float[Array, ""]:
+    size = members.shape[1]
+    # x̄_i and s_i², with E − 1
+    mean = einx.mean("element [member]", members)
+    anomaly = einx.subtract("element member, element -> element member", members, mean)
+    variance = einx.sum("element [member]", anomaly**2) / (size - 1)
+    # SSR = √((E + 1)/E) √(mean s²) / √(mean (x̄ − y)²)
+    spread = jnp.sqrt(jnp.mean(variance))
+    error = jnp.sqrt(jnp.mean((mean - observed) ** 2))
+    ratio = jnp.sqrt((size + 1) / size) * spread / error
+    return ratio
+```
+
+```rust
+fn spread_skill_ratio(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> f64 {
+    let size = members.ncols() as f64;
+    // x̄_i and s_i², with E − 1
+    let mean = members.mean_axis(Axis(1)).unwrap();
+    let variance = members.var_axis(Axis(1), 1.0);
+    // SSR = √((E + 1)/E) √(mean s²) / √(mean (x̄ − y)²)
+    let error = (&mean - &observed).mapv(|d| d * d).mean().unwrap();
+    ((size + 1.0) / size).sqrt() * variance.mean().unwrap().sqrt() / error.sqrt()
+}
 ```
 
 ## Principles it rests on
