@@ -81,6 +81,9 @@ def predecessor_search(
     sorted_values: Float[Array, "element"], queries: Float[Array, "query"]
 ) -> Int[Array, "query"]:
     size = sorted_values.size
+    # nothing to search: no query has a predecessor
+    if size == 0:
+        return jnp.full(queries.shape, -1)
     # [lo, hi) holds the first value above q; each pass halves it
     low = jnp.zeros(queries.shape, dtype=int)
     high = jnp.full(queries.shape, size)

@@ -86,16 +86,16 @@ sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)
 def reservoir_sampling(
     values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
 ) -> Float[Array, "kept"]:
-    def offer(sample, item):
-        place, value, draw = item
-        # J_t, uniform on 0 … t
+    def offer(state, value):
+        sample, place = state
+        # J_t, uniform on 0 … t, from a key folded with t: one key at a time
+        draw = jax.random.fold_in(key, place)
         slot = jax.random.randint(draw, (), 0, place + 1)
         # x_t takes place J_t when it falls in the reservoir
-        return jnp.where(jnp.arange(k) == slot, value, sample), None
+        sample = jnp.where(jnp.arange(k) == slot, value, sample)
+        return (sample, place + 1), None
 
-    later = jnp.arange(k, values.size)
-    draws = jax.random.split(key, later.size)
-    sample, _ = jax.lax.scan(offer, values[:k], (later, values[k:], draws))
+    (sample, _), _ = jax.lax.scan(offer, (values[:k], k), values[k:])
     return sample
 ```
 

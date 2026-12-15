@@ -81,6 +81,9 @@ def binary_search(
     sorted_values: Float[Array, "element"], queries: Float[Array, "query"]
 ) -> Int[Array, "query"]:
     size = sorted_values.size
+    # nothing to search: every query goes in at 0
+    if size == 0:
+        return jnp.zeros(queries.shape, dtype=int)
     # [lo, hi) holds the answer; each pass halves it
     low = jnp.zeros(queries.shape, dtype=int)
     high = jnp.full(queries.shape, size)
