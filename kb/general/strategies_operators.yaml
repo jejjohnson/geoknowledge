@@ -919,7 +919,6 @@
   notations:
     tex:
       - '\rOut{\mat{K}}_{i \cdot} = \left( \frac{\partial \rExt{F}_i(\vect{x}; \rIn{\mat{R}})}{\partial \vect{x}} \right)^\top \Big\vert_{\vect{x} = \rPar{\vect{x}}}, \text{ one adjoint run released from } \rIn{\vect{r}_i}'
-    jax: "jacobian = jax.vmap(lambda i: jax.grad(lambda x: forward(x)[i])(prior))(jnp.arange(n_obs))"
     jax: |-
       def backward_footprint(
           locations: Float[Array, "obs coord"],
