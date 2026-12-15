@@ -154,14 +154,16 @@ fn optimal_interpolation(
     let covariance = Array2::from_shape_fn((count, count), |(i, j)| {
         matern(obs_locations.row(i), obs_locations.row(j)) + if i == j { noise_variance } else { 0.0 }
     });
-    let weights = covariance.solve(&obs_values.to_owned()).unwrap();
+    // factored once, then reused for the weights and every cell's variance
+    let factor = covariance.factorizec(UPLO::Lower).unwrap();
+    let weights = factor.solvec(&obs_values.to_owned()).unwrap();
     let cells = grid_locations.nrows();
     let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
     for c in 0..cells {
         // k_c, then x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y and v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
         let cross = Array1::from_shape_fn(count, |i| matern(grid_locations.row(c), obs_locations.row(i)));
         mean[c] = cross.dot(&weights);
-        variance[c] = prior_variance - cross.dot(&covariance.solve(&cross).unwrap());
+        variance[c] = prior_variance - cross.dot(&factor.solvec(&cross).unwrap());
     }
     (mean, variance)
 }

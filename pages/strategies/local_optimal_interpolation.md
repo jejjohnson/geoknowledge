@@ -158,8 +158,10 @@ fn local_optimal_interpolation(
         let cross = Array1::from_shape_fn(neighbours, |a| matern(location, obs_locations.row(nearest[a])));
         let values = Array1::from_shape_fn(neighbours, |a| obs_values[nearest[a]]);
         // x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
-        mean[c] = cross.dot(&covariance.solve(&values).unwrap());
-        variance[c] = prior_variance - cross.dot(&covariance.solve(&cross).unwrap());
+        // factored once per cell, for the mean and the variance
+        let factor = covariance.factorizec(UPLO::Lower).unwrap();
+        mean[c] = cross.dot(&factor.solvec(&values).unwrap());
+        variance[c] = prior_variance - cross.dot(&factor.solvec(&cross).unwrap());
     }
     (mean, variance)
 }
