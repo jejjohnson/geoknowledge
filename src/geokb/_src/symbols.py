@@ -224,6 +224,10 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
     for entry in strategy.get("where", []):
         if not entry.get("symbol") or not entry.get("means"):
             problems.append(f"{name}: a where entry needs a symbol and what it means")
+        elif "\\" in entry["means"]:
+            problems.append(
+                f"{name}: say what {entry['symbol']} means in words, not TeX"
+            )
         elif entry.get("role") not in (None, *ROLE_MACROS):
             problems.append(f"{name}: {entry['symbol']} has unknown role")
         elif (
@@ -368,3 +372,140 @@ def rust_arguments(code: str) -> list[str]:
     return [
         part.split(":")[0].strip() for part in match.group(1).split(",") if ":" in part
     ]
+
+
+# The order the roles are listed in: what comes in, what is held, what is made.
+ROLE_ORDER = tuple(ROLE_MACROS)
+_SETS = {"float": r"\mathbb{R}", "int": r"\mathbb{Z}", "bool": r"\{0, 1\}"}
+# The order a strategy's code is shown in; any other notation follows.
+CODE_ORDER = ("jax", "rust", "duckdb", "polars", "numpy")
+
+
+def size_symbol(knowledge_base: KnowledgeBase, strategy: Entry, dim: str) -> str:
+    """The size symbol of a dim: from the strategy's ``sizes`` for a dim the clause
+    binds, else from the vocabulary.
+
+    Examples:
+        >>> kb = {"dim.channel": {"size": r"N_{\\mathcal{S}_y}"}}
+        >>> size_symbol(kb, {"sizes": {"term": "Q"}}, "{term}")
+        'Q'
+        >>> size_symbol(kb, {}, "channel")
+        'N_{\\\\mathcal{S}_y}'
+    """
+    if dim.startswith("{"):
+        return strategy.get("sizes", {}).get(dim.strip("{}"), dim.strip("{}"))
+    return knowledge_base.get(f"dim.{dim}", {}).get("size", dim)
+
+
+def shape_tex(
+    knowledge_base: KnowledgeBase, strategy: Entry, argument: Entry
+) -> str | None:
+    """The set an argument lives in, in TeX: its numbers raised to its sizes. None for
+    a key or a time, whose values are not numbers.
+
+    Examples:
+        >>> kb = {"dim.cell": {"size": r"N_{\\Omega_x}"}, "dim.channel": {"size": "C"}}
+        >>> shape_tex(kb, {}, {"dims": ["cell", "channel"]})
+        '\\\\mathbb{R}^{N_{\\\\Omega_x} \\\\times C}'
+        >>> shape_tex(kb, {}, {"dims": [], "dtype": "bool"})
+        '\\\\{0, 1\\\\}'
+        >>> shape_tex(kb, {}, {"dims": ["cell"], "dtype": "any"}) is None
+        True
+    """
+    base = _SETS.get(argument.get("dtype", "float"))
+    if base is None:
+        return None
+    sizes = [size_symbol(knowledge_base, strategy, d) for d in argument.get("dims", [])]
+    return f"{base}^{{{' \\times '.join(sizes)}}}" if sizes else base
+
+
+def describe(knowledge_base: KnowledgeBase, strategy: Entry) -> Entry:
+    """What a page shows of a symbolised strategy: its symbols by role, its contract
+    as the code types it, and its code in order.
+
+    Returns:
+        ``rows``, one per symbol, contract arguments first within a role and symbols
+        with no role last, each with its role, symbol, element, name, shape (TeX, or
+        None) and units; ``contract``, one per argument or table, with its side, name,
+        type, units and symbol; ``code``, the notation keys in the order to show them.
+
+    Examples:
+        >>> strategy = {"contract": {
+        ...     "inputs": {"x": {"dims": [], "units": "m", "symbol": "x",
+        ...                      "role": "input"}},
+        ...     "outputs": {"y": {"dims": [], "units": "m", "symbol": "y",
+        ...                       "role": "output"}}},
+        ...     "where": [{"symbol": "a", "means": "a gain", "role": "parameter"}],
+        ...     "notations": {"tex": [], "numpy": "y = a * x", "jax": "..."}}
+        >>> found = describe({}, strategy)
+        >>> [(row["role"], row["symbol"]) for row in found["rows"]]
+        [('input', 'x'), ('parameter', 'a'), ('output', 'y')]
+        >>> found["contract"][0]["type"], found["code"]
+        ('Float[Array, ""]', ['jax', 'numpy'])
+    """
+    rows = []
+    for name, argument in arguments(strategy).items():
+        rows.append(
+            {
+                "role": argument.get("role", ""),
+                "symbol": argument.get("symbol", ""),
+                "element": argument.get("element", ""),
+                "name": name.replace("_", " "),
+                "shape": shape_tex(knowledge_base, strategy, argument),
+                "dims": [dim.strip("{}") for dim in argument.get("dims", [])],
+                "units": argument.get("units", ""),
+                "contract": True,
+            }
+        )
+    for entry in strategy.get("where", []):
+        rows.append(
+            {
+                "role": entry.get("role", ""),
+                "symbol": entry["symbol"],
+                "element": "",
+                "name": entry["means"],
+                "shape": entry.get("shape"),
+                "dims": [],
+                "units": entry.get("units", ""),
+                "contract": False,
+            }
+        )
+    order = {role: index for index, role in enumerate(ROLE_ORDER)}
+    rows.sort(key=lambda row: (order.get(row["role"], len(order)), not row["contract"]))
+    contract = []
+    shown_tables = set()
+    for side in ("inputs", "outputs"):
+        for name, argument in strategy.get("contract", {}).get(side, {}).items():
+            table = argument.get("table")
+            if table is None:
+                type_ = annotation(knowledge_base, argument)
+                contract.append(
+                    {
+                        "side": side,
+                        "name": name,
+                        "type": type_,
+                        "units": argument.get("units", ""),
+                        "symbol": argument.get("symbol", ""),
+                        "role": argument.get("role", ""),
+                    }
+                )
+            elif table not in shown_tables:
+                shown_tables.add(table)
+                columns = tables(strategy)[table]
+                contract.append(
+                    {
+                        "side": side,
+                        "name": table,
+                        "type": table_annotation(strategy, table),
+                        "units": ", ".join(
+                            f"{c}: {arguments(strategy)[c].get('units', '')}"
+                            for c in columns
+                        ),
+                        "symbol": "",
+                        "role": argument.get("role", ""),
+                    }
+                )
+    keys = [key for key in strategy.get("notations", {}) if key != "tex"]
+    code = [key for key in CODE_ORDER if key in keys]
+    code += [key for key in keys if key not in code]
+    return {"rows": rows, "contract": contract, "code": code}

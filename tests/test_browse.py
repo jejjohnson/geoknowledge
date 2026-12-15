@@ -124,3 +124,33 @@ def test_the_links_are_counted_by_status(knowledge_base):
     # the readings of the sentences once took this name over
     assert sum(record["links"]["status"].values()) == len(links)
     assert set(record["links"]["status"]) <= {"read", "run", "not_found"}
+
+
+def test_a_symbolised_strategy_carries_its_symbols_to_the_page(data):
+    matched = data["entries"]["matched_filter"]["symbols"]
+    roles = [row["role"] for row in matched["rows"]]
+    # what comes in, what is made inside, what comes out; then symbols with no role
+    assert roles == ["input", "external", "estimated", "estimated", "output", ""]
+    assert matched["contract"][0] == {
+        "side": "inputs",
+        "name": "samples",
+        "type": 'Float[Array, "cell channel"]',
+        "units": "{signal}",
+        "symbol": "\\mat{Y}",
+        "role": "input",
+    }
+    assert matched["code"][:2] == ["jax", "rust"]
+    grouped = data["entries"]["group_by_aggregate"]["symbols"]
+    assert [item["name"] for item in grouped["contract"]] == ["rows", "groups"]
+    assert grouped["code"][:2] == ["duckdb", "polars"]
+    assert "symbols" not in data["entries"]["cross_sectional_flux"]
+
+
+def test_the_page_draws_the_roles_and_the_code_tabs():
+    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    assert "function viewSymbols(entry)" in page
+    assert "function viewCodeTabs(entry)" in page
+    # .stack sets display: flex, which would otherwise win over [hidden]
+    assert ".codetabs [data-panel][hidden] { display: none; }" in page
+    # one dark colour for each role, so the maths stays readable on a dark page
+    assert page.count("--r-in: #6cb6ff") == 2

@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, phrasebook, selection
+from geokb._src import atlas, evidence, phrasebook, selection, symbols
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -55,6 +55,11 @@ NOT_GRAMMAR = {
     "principle": ("encyclopedia", "a statement true of the world that explains why"),
     "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
     "contract": ("dictionary", "the inputs and outputs two or more methods share"),
+    "dim": (
+        "dictionary",
+        "a dim a contract may name, with the size symbol it stands for",
+    ),
+    "carrier": ("dictionary", "a type that carries an array with what it means"),
 }
 
 
@@ -549,6 +554,8 @@ def browser_data(
                 [n.other, n.relation, list(n.differs_on)] for n in near[name]
             ]
             record["rosetta"] = _plain(row(knowledge_base, name))
+            if symbols.is_symbolised(entry):
+                record["symbols"] = _plain(symbols.describe(knowledge_base, entry))
         if entry["part"] in CONCORDANCE_PARTS:
             record["used_in"] = [list(line) for line in used_in.get(name, [])]
             record["found_with"] = {

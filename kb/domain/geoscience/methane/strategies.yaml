@@ -35,7 +35,7 @@
     - {symbol: A, means: "the area of one cell, from the grid's affine transform", role: constant, shape: '\mathbb{R}_{> 0}', units: m2}
     - {symbol: '\mathrm{IME}', means: the integrated mass enhancement, role: estimated, shape: '\mathbb{R}', units: kg}
     - {symbol: L, means: "the plume length, the square root of the mask's area", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: m}
-    - {symbol: 'N_\mathcal{M}', means: 'the number of cells in the mask, N_\mathcal{M} = \vert \mathcal{M} \vert'}
+    - {symbol: 'N_\mathcal{M}', means: the number of cells in the mask}
   settings: {length: sqrt_mask_area}
   satisfies:
     - question: point_value
