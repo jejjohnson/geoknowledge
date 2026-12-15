@@ -622,6 +622,8 @@ const GUIDE_ASKS = {answer_kind: "What kind of answer?", requirement: "What must
 function guideNode(node, depth) {
   if (node.admitted) {
     let html = node.admitted.length ? `<div class="row">${node.admitted.map((id) => link(id)).join(" ")}</div>` : `<p class="soft">No method fits.</p>`;
+    const conditions = Object.entries(node.conditions || {});
+    if (conditions.length) html += `<p class="soft">Each fits once what only it needs holds: ${conditions.map(([id, facts]) => `${link(id)} needs ${facts.map(([fact, value]) => `${link(fact, words(fact))} = ${esc(value)}`).join(", ")}`).join("; ")}.</p>`;
     if (node.waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${node.waiting.map((id) => link(id)).join(" ")}</p>`;
     const apart = Object.entries(node.apart || {});
     if (apart.length) html += `<table class="grid"><thead><tr><th>Method</th><th>Needs that the others do not</th><th>Costs</th></tr></thead><tbody>${apart.map(([id, a]) => `<tr><td>${link(id)}</td><td>${a.needs.length ? a.needs.map(words).join(", ") : "nothing more"}</td><td>${Object.entries(a.costs).map(([criterion, [expr, basis]]) => `${esc(words(criterion))} <code>${esc(expr)}</code> <span class="soft">${esc(words(basis))}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
@@ -637,7 +639,7 @@ function guideNode(node, depth) {
 function viewFieldGuide() {
   const G = DATA.field_guide, verbs = Object.keys(G);
   const chosen = verbs.includes(state.filter["guide"]) ? state.filter["guide"] : verbs[0];
-  let html = `<p class="soft">For each verb, a key from what you know about your problem to the methods that fit, asking the questions selection asks in the order it judges them: the kind of answer, what the answer must be, then each fact a remaining method needs. A leaf lists the methods selection admits once a clause binds them, and what still tells them apart: the inputs one needs that the others do not, and what each costs.</p>`;
+  let html = `<p class="soft">For each verb, a key from what you know about your problem to the methods that fit, asking the questions selection asks in the order it judges them: the kind of answer, what the answer must be, then each fact two or more remaining methods need. A fact only one method needs is shown beside it. A leaf lists the methods selection admits once a clause binds them, and what still tells them apart: the inputs one needs that the others do not, and what each costs.</p>`;
   html += `<div class="filters" role="group" aria-label="Verb">${verbs.map((verb) => `<button data-guide="${esc(verb)}" aria-pressed="${verb === chosen}">${esc(words(verb))}</button>`).join("")}</div>`;
   return html + `<div class="card guide">${guideNode(G[chosen], 0)}</div>`;
 }

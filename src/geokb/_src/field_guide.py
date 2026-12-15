@@ -31,12 +31,16 @@ class Leaf:
     """The methods left at the end of a path of the key.
 
     Args:
-        admitted: Methods selection admits once the clause binds them.
+        admitted: Methods selection admits once the clause binds them and their
+            own conditions hold.
         waiting: Methods that wait on a fact the path answered "not known".
+        conditions: For an admitted method, the facts only it reads, which the
+            key does not branch on, with what it needs of each.
     """
 
     admitted: tuple[str, ...]
     waiting: tuple[str, ...] = ()
+    conditions: tuple[tuple[str, tuple[tuple[str, Any], ...]], ...] = ()
 
 
 @dataclasses.dataclass(frozen=True)
@@ -110,47 +114,62 @@ def _verdict(mood: Entry, declared: dict[str, Any]) -> str:
 
 
 def _split(alive: list[tuple[Entry, Entry]], declared: dict[str, Any]) -> str | None:
-    """The fact that splits the methods still in play most evenly, or ``None``.
+    """The shared fact that splits the methods still in play most evenly, or ``None``.
 
-    A fact splits a set in two: the methods whose preconditions read it and those
-    that do not. The most even split goes first; ties go to the name.
+    Only a fact two or more methods in play read is asked: a fact only one reads
+    is shown as that method's condition in the leaf, so the key does not multiply
+    out over facts that tell nothing apart. The most even split goes first; ties go
+    to the name.
     """
     readers: dict[str, int] = {}
     for _, mood in alive:
         for fact in mood.get("preconditions", {}):
             if fact not in declared:
                 readers[fact] = readers.get(fact, 0) + 1
-    if not readers:
+    shared = {fact: count for fact, count in readers.items() if count > 1}
+    if not shared:
         return None
     total = len(alive)
-    return min(readers, key=lambda fact: (abs(2 * readers[fact] - total), fact))
+    return min(shared, key=lambda fact: (abs(2 * shared[fact] - total), fact))
+
+
+def _in_play(mood: Entry, declared: dict[str, Any]) -> bool:
+    """Whether nothing declared so far rules a mood out or leaves it waiting."""
+    for fact, required in mood.get("preconditions", {}).items():
+        if fact not in declared:
+            continue
+        if declared[fact] == "unknown" or not selection.holds(required, declared[fact]):
+            return False
+    return True
 
 
 def _key_of_facts(
     moods: list[tuple[Entry, Entry]], declared: dict[str, Any]
 ) -> Branch | Leaf:
-    """Ask the facts the moods still in play read, until none is left to ask."""
-    # in play: nothing asked so far rules the method out or leaves it waiting
-    alive = [
-        (strategy, mood)
-        for strategy, mood in moods
-        if all(
-            selection.holds(required, declared[fact])
-            for fact, required in mood.get("preconditions", {}).items()
-            if fact in declared and declared[fact] != "unknown"
-        )
-        and not any(
-            declared.get(fact) == "unknown" for fact in mood.get("preconditions", {})
-        )
-    ]
+    """Ask the shared facts the moods still in play read, until none is left."""
+    alive = [(strategy, mood) for strategy, mood in moods if _in_play(mood, declared)]
     fact = _split(alive, declared)
     if fact is None:
-        verdicts = {
-            strategy["id"]: _verdict(mood, declared) for strategy, mood in moods
-        }
-        admitted = tuple(sorted(n for n, v in verdicts.items() if v == "admitted"))
-        waiting = tuple(sorted(n for n, v in verdicts.items() if v == "waiting"))
-        return Leaf(admitted, waiting)
+        conditions = tuple(
+            (
+                strategy["id"],
+                tuple(
+                    (name, required)
+                    for name, required in mood.get("preconditions", {}).items()
+                    if name not in declared
+                ),
+            )
+            for strategy, mood in sorted(alive, key=lambda pair: pair[0]["id"])
+        )
+        dead = [(s, m) for s, m in moods if not _in_play(m, declared)]
+        waiting = tuple(
+            sorted(s["id"] for s, m in dead if _verdict(m, declared) == "waiting")
+        )
+        return Leaf(
+            tuple(name for name, _ in conditions),
+            waiting,
+            tuple((name, facts) for name, facts in conditions if facts),
+        )
     required = [
         mood["preconditions"][fact]
         for _, mood in alive
@@ -172,8 +191,9 @@ def key(knowledge_base: KnowledgeBase, verb: str) -> Branch:
         1. Branch on the question kinds the verb's methods answer.
         2. Under each, branch on the requirements of that kind they satisfy.
         3. Keep the methods whose judged mood answers the pair, then ask the fact
-           their preconditions read that splits them most evenly, once per value
-           a mood needs, a value that meets none, and "not known".
+           two or more of them read that splits them most evenly, once per value
+           a mood needs, a value that meets none, and "not known". A fact only one
+           method reads becomes that method's condition in the leaf.
 
     Args:
         knowledge_base: All entries.
@@ -183,17 +203,20 @@ def key(knowledge_base: KnowledgeBase, verb: str) -> Branch:
         The root branch, which asks the kind of answer.
 
     Examples:
+        >>> def method(name, **facts):
+        ...     mood = {"question": "q", "requirement": "r", "preconditions": facts}
+        ...     return {"id": name, "part": "strategy", "verb": "v",
+        ...             "satisfies": [mood]}
         >>> kb = {"v": {"id": "v", "part": "verb"},
-        ...       "a": {"id": "a", "part": "strategy", "verb": "v", "satisfies": [
-        ...           {"question": "q", "requirement": "r",
-        ...            "preconditions": {"sorted": True}}]},
-        ...       "b": {"id": "b", "part": "strategy", "verb": "v", "satisfies": [
-        ...           {"question": "q", "requirement": "r"}]}}
+        ...       "a": method("a", sorted=True), "b": method("b", sorted=False),
+        ...       "c": method("c", noise="gaussian")}
         >>> facts = key(kb, "v").answers["q"].answers["r"]
-        >>> facts.subject, facts.answers["True"]
-        ('sorted', Leaf(admitted=('a', 'b'), waiting=()))
-        >>> facts.answers["not known"]
-        Leaf(admitted=('b',), waiting=('a',))
+        >>> facts.subject, facts.answers["True"].admitted
+        ('sorted', ('a', 'c'))
+        >>> facts.answers["True"].conditions
+        (('c', (('noise', 'gaussian'),)),)
+        >>> facts.answers["not known"].waiting
+        ('a', 'b')
     """
     methods = selection.candidates(knowledge_base, verb)
     kinds: dict[str, set[str]] = {}
@@ -219,8 +242,8 @@ def paths(node: Branch | Leaf) -> list[tuple[list[tuple[str, str, str]], Leaf]]:
 
     Examples:
         >>> tree = Branch("answer_kind", "v", {"q": Leaf(("a",))})
-        >>> paths(tree)
-        [([('answer_kind', 'v', 'q')], Leaf(admitted=('a',), waiting=()))]
+        >>> [(steps, leaf.admitted) for steps, leaf in paths(tree)]
+        [([('answer_kind', 'v', 'q')], ('a',))]
     """
     if isinstance(node, Leaf):
         return [([], node)]
@@ -271,6 +294,10 @@ def as_record(knowledge_base: KnowledgeBase, node: Branch | Leaf) -> dict[str, A
         return {
             "admitted": list(node.admitted),
             "waiting": list(node.waiting),
+            "conditions": {
+                name: [[fact, str(required)] for fact, required in facts]
+                for name, facts in node.conditions
+            },
             "apart": apart(knowledge_base, node.admitted)
             if len(node.admitted) > 1
             else {},
