@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import evidence, selection
+from geokb._src import atlas, evidence, selection
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -497,7 +497,8 @@ def browser_data(
         noun, verb, property or clause also with its concordance lines,
         ``used_in``, and its collocations, ``found_with``), the ``grammar``,
         the rival pairs nothing tells apart (``unseparated``), the Rosetta
-        Stone's grid (``rosetta``), the ``claims`` and ``progress``.
+        Stone's grid (``rosetta``), the ``atlas`` (across, down and the
+        syllabus of every course), the ``claims`` and ``progress``.
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -555,8 +556,36 @@ def browser_data(
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
         "rosetta": grid(knowledge_base),
+        "atlas": _atlas(knowledge_base, bench),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
+    }
+
+
+def _atlas(
+    knowledge_base: KnowledgeBase, bench: dict[str, Entry] | None
+) -> dict[str, Any]:
+    """The Atlas across, each sentence's grain tree, each course's syllabus, and
+    each compound noun's parts tree."""
+    return {
+        "across": atlas.across(knowledge_base),
+        "grain": {
+            sentence["id"]: atlas.grain(
+                knowledge_base,
+                sentence,
+                atlas.chosen_plan(knowledge_base, sentence, bench),
+            )
+            for sentence in by_part(knowledge_base, "sentence")
+        },
+        "syllabus": {
+            course: atlas.syllabus(knowledge_base, course)
+            for course in atlas.courses(knowledge_base)
+        },
+        "parts": {
+            noun["id"]: atlas.parts_tree(knowledge_base, noun["id"])
+            for noun in by_part(knowledge_base, "noun")
+            if noun.get("parts")
+        },
     }
 
 
