@@ -4,7 +4,9 @@ How a clause fits a method to its nouns repeats across applications: a point met
 lifted over draws becomes an interval, a method applied per group of a key, a method
 lifted over cells, members or patches, a contract's dims filled in. These binding
 idioms are read from the clauses' bindings, and the ``for each`` and ``group by``
-phrases of the parses beside them. Chains of clauses that recur wait on phrases.
+phrases of the parses beside them. Chain idioms are runs of verbs that recur in the
+literature with clauses of their own: the shape a stored phrase (#42) would take,
+listed so its second use is seen when it comes.
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from geokb._src.concordance import accepted_parses
+from geokb._src.concordance import accepted_parses, runs
 from geokb._src.entries import KnowledgeBase, Step, application, by_part, walk
 from geokb._src.selection import DRAW
 
@@ -26,6 +28,8 @@ PATTERNS = {
     "dims_filled": "a contract's dim symbols filled in with the clause's dims",
     "for_each_phrase": "a run of clauses repeated for each item of a sentence",
     "group_by_phrase": "a run of clauses repeated for each group of a sentence",
+    "chain": "a run of verbs that recurs across sentences, each time with clauses of "
+    "its own: the shape a phrase would take",
 }
 
 
@@ -36,9 +40,10 @@ class Idiom:
     Args:
         pattern: One of ``PATTERNS``.
         over: What it lifts, groups or repeats over (``cell``, ``calendar_day``,
-            ``satellite``); empty for ``dims_filled``.
+            ``satellite``); the verbs of a chain, joined by " then "; empty for
+            ``dims_filled``.
         uses: ``(clause, strategy)`` for a binding idiom, ``(sentence, parse)`` for
-            a phrase.
+            a phrase, ``(sentence, "clause, clause")`` for a chain.
         applications: The applications the uses belong to.
         changes_mood: Whether the pattern changes the answer's mood, as lifting a
             point method over ``draw`` turns a best estimate into an interval.
@@ -138,6 +143,62 @@ def idioms(knowledge_base: KnowledgeBase) -> list[Idiom]:
             changes_mood=pattern == "lifted_over_draw",
         )
         for pattern, over in keys
+    ]
+
+
+def chain_idioms(knowledge_base: KnowledgeBase) -> list[Idiom]:
+    """Runs of verbs that recur in two or more sentences, each with its clauses.
+
+    A run is two or three clauses that follow each other inside one phrase of an
+    accepted reading (the Concordance's runs). A run is left out when a longer
+    run holding it recurs in the same sentences.
+
+    Examples:
+        >>> kb = {name: {"id": name, "part": "clause", "verb": verb}
+        ...       for name, verb in [("a", "fit"), ("b", "read"), ("c", "fit"),
+        ...                          ("d", "read")]}
+        >>> kb["s"] = {"id": "s", "part": "sentence", "_file": "domain/g/x/s.yaml",
+        ...            "parses": [{"id": "p", "clauses": ["a", "b"]}]}
+        >>> kb["t"] = {"id": "t", "part": "sentence", "_file": "domain/g/y/t.yaml",
+        ...            "parses": [{"id": "q", "clauses": ["c", "d"]}]}
+        >>> [(i.over, i.uses, i.applications) for i in chain_idioms(kb)]
+        [('fit then read', (('s', 'a, b'), ('t', 'c, d')), ('x', 'y'))]
+    """
+    found: dict[tuple[str, ...], dict[tuple[str, str], str]] = {}
+    for sentence in sorted(by_part(knowledge_base, "sentence"), key=lambda s: s["id"]):
+        for parse in accepted_parses(sentence):
+            for run in runs(parse):
+                verbs = tuple(knowledge_base[clause]["verb"] for clause in run)
+                use = (sentence["id"], ", ".join(run))
+                found.setdefault(verbs, {})[use] = application(sentence) or "general"
+    recurring = {
+        verbs: uses
+        for verbs, uses in found.items()
+        if len({sentence for sentence, _ in uses}) > 1
+    }
+
+    def sentences(verbs: tuple[str, ...]) -> set[str]:
+        return {sentence for sentence, _ in recurring[verbs]}
+
+    kept = [
+        verbs
+        for verbs in recurring
+        if not any(
+            len(longer) > len(verbs)
+            and any(longer[i : i + len(verbs)] == verbs for i in range(len(longer)))
+            and sentences(longer) == sentences(verbs)
+            for longer in recurring
+        )
+    ]
+    kept.sort(key=lambda verbs: (-len(recurring[verbs]), verbs))
+    return [
+        Idiom(
+            pattern="chain",
+            over=" then ".join(verbs),
+            uses=tuple(sorted(recurring[verbs])),
+            applications=tuple(sorted(set(recurring[verbs].values()))),
+        )
+        for verbs in kept
     ]
 
 
