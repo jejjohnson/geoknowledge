@@ -129,6 +129,9 @@ details.group .item { background: var(--paper); }
 .guide summary::-webkit-details-marker { display: none; }
 .guide summary::before { content: "▸ "; color: var(--soft); }
 .guide details[open] > summary::before { content: "▾ "; }
+table.grid.wrap { table-layout: fixed; width: 100%; }
+table.grid.wrap td, table.grid.wrap th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+table.grid.wrap td:first-child, table.grid.wrap th:first-child { width: 22%; }
 </style>
 </head>
 <body>
@@ -145,12 +148,12 @@ details.group .item { background: var(--paper); }
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
 // What each idiom of the Phrasebook means (geokb's phrasebook.PATTERNS).
-const PATTERNS = {lifted_over_draw: "a point method applied to every draw, which answers with an interval", grouped_by: "a method applied to each group of a key, its result scattered back", lifted_over: "a method lifted over a dim it does not know, applied to each slice", dims_filled: "a contract's dim symbols filled in with the clause's dims", for_each_phrase: "a run of clauses repeated for each item of a sentence", group_by_phrase: "a run of clauses repeated for each group of a sentence"};
+const PATTERNS = {lifted_over_draw: "a point method applied to every draw, which answers with an interval", grouped_by: "a method applied to each group of a key, its result scattered back", lifted_over: "a method lifted over a dim it does not know, applied to each slice", dims_filled: "a contract's dim symbols filled in with the clause's dims", for_each_phrase: "a run of clauses repeated for each item of a sentence", group_by_phrase: "a run of clauses repeated for each group of a sentence", chain: "a run of verbs that recurs across sentences, each time with clauses of its own: the shape a phrase would take"};
 // The Thesaurus's relations, in the order a method's neighbours are listed (geokb's thesaurus.RELATIONS).
 const RELATIONS = {minimal_pair: "a minimal pair: one precondition tells them apart", preconditions: "told apart by several preconditions", contract: "told apart by what goes in or comes out", unseparated: "unseparated: only cost can choose", scale: "the same method at another scale", near_rival: "a near rival: the same question, another requirement", alias: "shares a name", shares_principles: "the same verb, resting on the same principles"};
 const RELATION_SHORT = {minimal_pair: "minimal pair", preconditions: "preconditions", contract: "contract", unseparated: "unseparated", scale: "scale", near_rival: "near rival", alias: "alias", shares_principles: "same principles"};
@@ -563,10 +566,25 @@ function subTabs(tab) {
   return [`<div class="filters" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
 }
 
+function viewRivals() {
+  const R = DATA.rivals;
+  let html = `<p class="soft">Rival methods nothing a sentence can state tells apart: the same question and requirement, the same preconditions, the same contract, no quality a sentence budgets (sensitivity, approximation) declared differently, and no declared accuracies that differ, which a sentence's tolerance would decide. Selection keeps both and ranks them by time and memory alone. Each pair is offered what might separate it: properties and qualities that separate other rivals of the same verb and question, words of their own entries that name one, and, when neither finds one, the fields in which they differ, for a person to name the property. Adding one is a change to the knowledge base (the fill-gap skill).</p>`;
+  return html + R.map((pair) => {
+    const s = pair.shares;
+    let card = `<div class="card"><div class="row">${link(pair.first)} ${link(pair.second)}</div>`;
+    card += `<p class="soft">Both ${esc(words(s.verb))}, answering ${esc(words(s.question))} with ${link(s.requirement, words(s.requirement))}, contract ${E[s.contract] ? link(s.contract) : esc(s.contract)}.${pair.costs_differ.length ? ` Their declared ${pair.costs_differ.map(words).join(", ")} differ.` : " Their declared costs are the same."}</p>`;
+    if (pair.similar.length) card += `<p><b>Separates similar pairs:</b> ${pair.similar.map((id) => link(id)).join(" ")}</p>`;
+    if (pair.own_words.length) card += `<p><b>Named in their own entries:</b> ${pair.own_words.map((id) => link(id)).join(" ")}</p>`;
+    const fields = Object.entries(pair.to_name);
+    if (fields.length) card += `<p>${pill("to name", "wait")} Nothing in the vocabulary yet; where the entries differ:</p><table class="grid wrap"><thead><tr><th>Field</th><th>${esc(pair.first)}</th><th>${esc(pair.second)}</th></tr></thead><tbody>${fields.map(([field, value]) => Array.isArray(value) ? `<tr><td>${esc(field)}</td><td>${esc(value[0] || "")}</td><td>${esc(value[1] || "")}</td></tr>` : Object.entries(value).map(([key, [one, two]]) => `<tr><td>${esc(field)}: ${esc(words(key))}</td><td>${esc(String(one))}</td><td>${esc(String(two))}</td></tr>`).join("")).join("")}</tbody></table>`;
+    return card + `</div>`;
+  }).join("");
+}
+
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
   const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rosetta" ? viewRosetta() : viewCode());
+  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
@@ -659,14 +677,14 @@ function viewSyllabus() {
 
 function viewPhrasebook() {
   // binding idioms and phrases, each with its uses and the applications that share it
-  let html = `<p class="soft">Patterns bigger than a method and smaller than a sentence. How a clause fits a method to its nouns repeats across applications; naming the pattern once teaches it once. Chains of clauses that recur become phrases of their own once phrases can be stored.</p>`;
+  let html = `<p class="soft">Patterns bigger than a method and smaller than a sentence. How a clause fits a method to its nouns repeats across applications; naming the pattern once teaches it once. Chains are runs of verbs that recur in several sentences, each time with clauses of their own: a chain written twice is where a stored phrase would come from (#42).</p>`;
   for (const pattern of Object.keys(PATTERNS)) {
     const items = DATA.phrasebook.filter((idiom) => idiom.pattern === pattern);
     if (!items.length) continue;
     html += `<div class="card"><h3>${esc(words(pattern))}</h3><p class="soft">${esc(PATTERNS[pattern])}.</p>` + items.map((idiom) => {
       const isPhrase = pattern.endsWith("_phrase");
-      const use = ([first, second]) => `<div class="row">${link(first)}${isPhrase ? "" : `<span class="soft">binds</span>${link(second)}`}</div>`;
-      return `<details class="group"><summary><span>${idiom.over ? `over <span class="id">${esc(idiom.over)}</span>` : "every contract"}${idiom.changes_mood ? " " + pill("changes the mood", "wait") : ""}</span><b>${idiom.uses.length}</b></summary><div class="stack"><div class="row">${idiom.applications.map((a) => chip(words(a))).join("")}</div>${idiom.uses.slice(0, 60).map(use).join("")}${idiom.uses.length > 60 ? `<p class="soft">and ${idiom.uses.length - 60} more</p>` : ""}</div></details>`;
+      const use = ([first, second]) => `<div class="row">${link(first)}${pattern === "chain" ? `<span class="soft">as</span>${second.split(", ").map((c) => link(c)).join(" ")}` : isPhrase ? "" : `<span class="soft">binds</span>${link(second)}`}</div>`;
+      return `<details class="group"><summary><span>${pattern === "chain" ? `<span class="id">${esc(idiom.over)}</span>` : idiom.over ? `over <span class="id">${esc(idiom.over)}</span>` : "every contract"}${idiom.changes_mood ? " " + pill("changes the mood", "wait") : ""}</span><b>${idiom.uses.length}</b></summary><div class="stack"><div class="row">${idiom.applications.map((a) => chip(words(a))).join("")}</div>${idiom.uses.slice(0, 60).map(use).join("")}${idiom.uses.length > 60 ? `<p class="soft">and ${idiom.uses.length - 60} more</p>` : ""}</div></details>`;
     }).join("") + `</div>`;
   }
   return html;

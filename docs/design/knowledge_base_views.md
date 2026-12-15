@@ -258,6 +258,22 @@ Shared principles are counted within a verb only: 31 strategies of many verbs re
 
 **Tested** (`tests/test_thesaurus.py`): the unseparated pairs are exactly the filed ones; a trade-off's claims are grounded or known to be ungrounded; `sample_mean` and `distributed_mean` are scale neighbours, not unseparated; `cohens_kappa` and `percent_agreement` are a minimal pair on `chance_agreement_negligible`; neighbours are symmetric; rivals share a mood and near rivals do not.
 
+### Unseparated rivals
+
+:::{note} Built 15 December 2026
+`geokb._src.rivals` ([#64](https://github.com/jejjohnson/geoknowledge/issues/64)); in the Lexicon under Dictionary → Unseparated rivals.
+:::
+
+The Thesaurus's unseparated pairs, less those a sentence's budget already tells apart, each with what might separate it. A pair is listed when the two strategies share a mood, its preconditions and their contract, declare no quality a sentence can budget (`sensitivity`, `approximation`) differently, and do not both declare an accuracy that differs (which the sentence's `relative_tolerance` decides). Each pair is offered, in this order:
+
+1. **Separates similar pairs:** the properties that tell other rivals of the same verb and question kind apart (the Thesaurus's minimal pairs and several preconditions), and the quality criteria those strategies declare.
+2. **Named in their own entries:** a property, or a quality or guarantee criterion, whose id or alias appears as words in either entry's summary, `hides` or `math`. Resource criteria (time, memory) are left out, since a budget on them already separates by cost.
+3. **To name:** when neither finds one, the fields in which the two entries differ (`hides`, `math`, `guarantees`, the declared costs), for a person to name the property through `fill-gap`.
+
+On 15 December the view lists six pairs: the cache against recomputing, direct against FFT convolution, GEV against Poisson-GPD return periods, histogram against RBIG total correlation, optimal interpolation against its local version, and least squares against stochastic gradient descent. Only the return periods have no candidate and show their fields to name. Six more of the Thesaurus's unseparated pairs are left out because their declared accuracies differ, among them explicit Euler against Runge–Kutta (error of order h against h⁴) and the two plume fluxes (0.20 against 0.5). Undoing F6 on a copy (no sensitivity, no approximation, no `spectral_gap`) lists the three pairs F6 separated, which is how the view would have found them.
+
+**Tested** (`tests/test_rivals.py`): every pair is unseparated in the Thesaurus; every pair has a candidate or fields to name; a pair filed under `to_separate` is listed exactly when no tolerance separates it; the pairs F6 separated by a quality or a precondition, and Cohen's kappa against percent agreement, are not; the F6 pairs are listed once F6 is undone.
+
 ### Usage Guide
 
 :::{note} Built 15 December 2026
@@ -390,7 +406,7 @@ Every strategy against every notation, with each noun typed as that notation typ
 ### Phrasebook
 
 :::{note} Binding idioms built 15 December 2026
-`geokb._src.phrasebook` ([#49](https://github.com/jejjohnson/geoknowledge/issues/49)); in the Lexicon under Grammar → Phrasebook. Chain idioms wait on phrases (F9).
+`geokb._src.phrasebook` ([#49](https://github.com/jejjohnson/geoknowledge/issues/49)); in the Lexicon under Grammar → Phrasebook. Chain idioms, as recurring runs of verbs, built the same day; stored phrases still wait on F9.
 :::
 
 The patterns bigger than a method and smaller than a sentence, each with the sentences that use it. They come in two shapes, and the foundation already holds one of them.
@@ -399,7 +415,9 @@ The patterns bigger than a method and smaller than a sentence, each with the sen
 
 **Tested** (`tests/test_phrasebook.py`): every binding with `lifted_over`, `grouped` or `dims` falls in exactly one idiom; only lifting over `draw` changes the mood, as selection treats it; every phrase of an accepted reading is listed.
 
-**Chain idioms, after F9.** A run of clauses that recurs, such as retrieve, then convert units, then mask, cannot be named today: every one of the 179 clauses is written on a domain noun, and "a recipe of recipes is a recipe" has never been used. F9 adds a phrase: a general-layer recipe whose slots are noun kinds, which a sentence can use as one of its steps. Three conventions the Gaps table names become grammar in the same change, so the phrases that rely on them can be written down: the draw dim (mark a dim as a sample on the noun), scattering back (name the two ways a grouped result returns), and gathering after "for each".
+**Chain idioms, built as runs of verbs.** `chain_idioms(knowledge_base)` lists every run of two or three verbs, read from the Concordance's runs of clauses inside one phrase of an accepted reading, that recurs in two or more sentences, each time with clauses of its own; a run held by a longer one in the same sentences is left out. On 15 December there are three, none yet shared between applications: fit then summarise the draws (three times in the extremes: the heatwave attribution and both readings of the return period), estimate statistics then mask (twice in the extremes), and map then estimate statistics (twice in the ocean). No run of clauses recurs, so no chain is yet one phrase written twice: the three fit-then-summarise uses differ in family, sample dim, sizes and the summary method, which is why F9 waits ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), status 15 December). Tested: the fit-then-summarise chain is found with its three clause runs; every chain recurs; no chain inside a longer one with the same sentences is kept.
+
+**Stored phrases, after F9.** A run of clauses that recurs, such as retrieve, then convert units, then mask, cannot be named today: every one of the 179 clauses is written on a domain noun, and "a recipe of recipes is a recipe" has never been used. F9 adds a phrase: a general-layer recipe whose slots are noun kinds, which a sentence can use as one of its steps. Three conventions the Gaps table names become grammar in the same change, so the phrases that rely on them can be written down: the draw dim (mark a dim as a sample on the noun), scattering back (name the two ways a grouped result returns), and gathering after "for each".
 
 ```yaml
 # proposed shape of a phrase (F9); names illustrative

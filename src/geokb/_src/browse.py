@@ -26,6 +26,7 @@ from geokb._src.entries import (
 )
 from geokb._src.field_guide import field_guide
 from geokb._src.render import code_lines
+from geokb._src.rivals import as_records, unseparated_rivals
 from geokb._src.rosetta import grid, row
 from geokb._src.thesaurus import thesaurus, unseparated
 from geokb._src.usage import usage_index
@@ -499,7 +500,8 @@ def browser_data(
         row of the Rosetta Stone, ``rosetta``; a
         noun, verb, property or clause also with its concordance lines,
         ``used_in``, and its collocations, ``found_with``), the ``grammar``,
-        the rival pairs nothing tells apart (``unseparated``), the Rosetta
+        the rival pairs nothing tells apart (``unseparated``) and those no quality
+        budget tells apart either, with what might (``rivals``), the Rosetta
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
@@ -560,6 +562,7 @@ def browser_data(
         "entries": records,
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
+        "rivals": as_records(unseparated_rivals(knowledge_base)),
         "rosetta": grid(knowledge_base),
         "atlas": _atlas(knowledge_base, bench),
         "phrasebook": [
@@ -570,7 +573,10 @@ def browser_data(
                 "applications": list(idiom.applications),
                 "changes_mood": idiom.changes_mood,
             }
-            for idiom in phrasebook.idioms(knowledge_base)
+            for idiom in [
+                *phrasebook.idioms(knowledge_base),
+                *phrasebook.chain_idioms(knowledge_base),
+            ]
         ],
         "field_guide": field_guide(knowledge_base),
         "claims": claims(knowledge_base, bench),
