@@ -499,15 +499,13 @@
     That the samples are taken as independent: days of one summer are not, so the record
     is shorter than it looks. That three Gaussianizations are fitted, one for the whole and
     one for each block.
-  math: "I(X; Y) = T(X, Y) − T(X) − T(Y), each total correlation by K steps of rotation-based iterative Gaussianization: each column to standard normal by its ranks, Φ⁻¹((r + ½) / n), then rotated onto the principal axes; a rotation leaves the joint entropy as it was, so the total correlation it removes is the marginal entropy it takes away, Σ_d (H(g_d) − H(z_d)), g the Gaussianized columns and z the rotated ones, each H from a histogram of ⌈√n⌉ equal bins; T the sum over the steps, with no stopping rule: once the data are Gaussian a further step still removes the histograms' noise, so the estimate drifts up with K, and with the axes then near-degenerate two implementations rotate differently and agree only within that noise"
+  math: "I(X; Y) = T(X, Y) − T(X) − T(Y), each total correlation by rbig_total_correlation: steps of marginal Gaussianization by ranks and a rotation onto the principal axes, T = Σ_k (ΔI_k − ΔI₀)₊ with ΔI₀ the reduction one step finds in Gaussian noise of the same size, stopping once P steps in a row add nothing, a constant feature left out; the three estimates draw their own keys"
   contract: mutual_information_of_two_sets
   sizes: {sample: 'N', first_feature: 'D_x', second_feature: 'D_y'}
   where:
-    - {symbol: K, means: "the number of Gaussianization steps", role: parameter, shape: '\mathbb{N}', units: "1"}
-    - {symbol: 'T(\cdot)', means: "the total correlation of a set: the sum of its marginal entropies less its joint entropy", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: nat}
-    - {symbol: '\mat{Z}^{(k)}', index: [k], means: "the data after step k: Gaussianized by ranks, then rotated onto its principal axes", role: estimated, shape: '\mathbb{R}^{N \times D}', units: "1"}
-    - {symbol: 'H(z)', means: "the entropy of one column, from a histogram of ⌈√n⌉ equal bins", role: estimated, shape: '\mathbb{R}', units: nat}
-    - {symbol: '\mat{G}^{(k)}', index: [k], means: "the data at step k after its columns are Gaussianized by their ranks, before the rotation", role: estimated, shape: '\mathbb{R}^{N \times D}', units: "1"}
+    - {symbol: K, means: "the most Gaussianization steps each total correlation takes", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: P, means: "how many steps in a row must add nothing before a total correlation stops", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'T(\cdot)', means: "the total correlation of a set by rbig_total_correlation: the sum of its marginal entropies less its joint entropy", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: nat}
   settings:
     steps: 100
     marginal: histogram
@@ -527,87 +525,210 @@
   requires: [curse_of_dimensionality, information_invariant_under_invertible_maps]
   notations:
     tex:
-      - '\rEst{\mat{G}^{(k)}} = \Phi^{-1}\left( \frac{\op{rank}(\rEst{\mat{Z}^{(k-1)}}) + 1/2}{N} \right) \text{ column by column, and } \rEst{\mat{Z}^{(k)}} = \rEst{\mat{G}^{(k)}} \mat{V}^{(k)} \text{ onto its principal axes, from } \rIn{\mat{X}}, \rIn{\mat{Y}} \text{ or both}'
-      - '\rEst{T(\cdot)} = \sum_{k=1}^{\rPar{K}} \sum_d \left( \rEst{H(z)}|_{\rEst{\mat{G}^{(k)}}_{:, d}} - \rEst{H(z)}|_{\rEst{\mat{Z}^{(k)}}_{:, d}} \right), \text{ and } \rOut{I(X; Y)} = \rEst{T(\cdot)}|_{[X, Y]} - \rEst{T(\cdot)}|_{X} - \rEst{T(\cdot)}|_{Y}'
+      - '\rEst{T(\cdot)} \text{ by rbig\_total\_correlation, at most } \rPar{K} \text{ steps, stopping after } \rPar{P} \text{ that add nothing}'
+      - '\rOut{I(X; Y)} = \rEst{T(\cdot)}|_{[\rIn{\mat{X}}, \rIn{\mat{Y}}]} - \rEst{T(\cdot)}|_{\rIn{\mat{X}}} - \rEst{T(\cdot)}|_{\rIn{\mat{Y}}}'
     numpy: "information = total_correlation(np.hstack([first, second])) - total_correlation(first) - total_correlation(second)"
     jax: |-
       def rbig_mutual_information(
-          first: Float[Array, "sample first_feature"], second: Float[Array, "sample second_feature"], *, steps: int = 100
+          first: Float[Array, "sample first_feature"],
+          second: Float[Array, "sample second_feature"],
+          *,
+          steps: int = 100,
+          patience: int = 10,
+          key: PRNGKeyArray,
       ) -> Float[Array, ""]:
-          size = first.shape[0]
-          bins = int(jnp.ceil(jnp.sqrt(size)))
-
-          def entropy(column):
-              # H(z), from a histogram of ⌈√n⌉ equal bins
-              low, high = jnp.min(column), jnp.max(column)
-              width = (high - low) / bins
-              index = jnp.clip(jnp.floor((column - low) / width).astype(int), 0, bins - 1)
-              p = jnp.bincount(index, length=bins) / size
-              return -jnp.sum(jnp.where(p > 0, p * jnp.log(jnp.where(p > 0, p, 1.0) / width), 0.0))
-
-          def total_correlation(data):
-              def step(z, _):
-                  # each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
-                  ranks = jnp.argsort(jnp.argsort(z, axis=0), axis=0)
-                  gaussian = jax.scipy.special.ndtri((ranks + 0.5) / size)
-                  # onto the principal axes; the marginal entropy it takes away is the total correlation removed
-                  _, axes = jnp.linalg.eigh(einx.dot("n i, n j -> i j", gaussian, gaussian) / size)
-                  rotated = gaussian @ axes
-                  before = jnp.sum(jax.vmap(entropy, in_axes=1)(gaussian))
-                  after = jnp.sum(jax.vmap(entropy, in_axes=1)(rotated))
-                  return rotated, before - after
-
-              _, removed = jax.lax.scan(step, data, None, length=steps)
-              return jnp.sum(removed)
-
-          # I(X; Y) = T(X, Y) − T(X) − T(Y)
+          joint_key, first_key, second_key = jax.random.split(key, 3)
+          # I(X; Y) = T(X, Y) − T(X) − T(Y), each by rbig_total_correlation below
           joint = jnp.concatenate([first, second], axis=1)
-          information = total_correlation(joint) - total_correlation(first) - total_correlation(second)
+          together = rbig_total_correlation(joint, steps=steps, patience=patience, key=joint_key)
+          apart = rbig_total_correlation(first, steps=steps, patience=patience, key=first_key) + rbig_total_correlation(
+              second, steps=steps, patience=patience, key=second_key
+          )
+          information = together - apart
+          return information
+
+
+      def rbig_total_correlation(
+          samples: Float[Array, "sample feature"],
+          *,
+          steps: int = 100,
+          patience: int = 10,
+          floor_draws: int = 10,
+          key: PRNGKeyArray,
+      ) -> Float[Array, ""]:
+          # a constant feature shares nothing and has no marginal to compare, so it is left
+          # out; which features vary depends on the data, so this runs outside jit
+          varying = einx.std("[sample] feature", samples) > 0
+          samples = samples[:, varying]
+          count = samples.shape[0]
+          bins = round(count**0.5)
+
+          tie_key, noise_key = jax.random.split(key)
+          # ties broken at random, one draw per sample and feature, so they make no
+          # dependence between features
+          tie_breaks = jax.random.uniform(tie_key, samples.shape)
+
+          def rank(column, breaks):
+              order = jnp.lexsort((breaks, column))
+              return jnp.argsort(order) + 1
+
+          def gaussianize(values):
+              # Ψ: the standard normal quantile of each feature's rank
+              ranks = jax.vmap(rank, (1, 1), 1)(values, tie_breaks)
+              return jax.scipy.stats.norm.ppf(ranks / (count + 1))
+
+          def divergence(column):
+              # D_KL(p̂ ‖ 𝒩(0, 1)) = ½ log 2π + ½ 𝔼[y²] − Ĥ, Ĥ from a histogram with its width
+              counts, edges = jnp.histogram(column, bins)
+              share = counts / count
+              safe = jnp.where(share > 0, share, 1.0)
+              entropy = -jnp.sum(share * jnp.log(safe)) + jnp.log(edges[1] - edges[0])
+              return 0.5 * jnp.log(2 * jnp.pi) + 0.5 * jnp.mean(column**2) - entropy
+
+          def step(latent):
+              # y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, R⁽ᵏ⁾ the eigenvectors of the covariance
+              covariance = einx.dot("sample a, sample b -> a b", latent, latent) / (count - 1)
+              _, rotation = jnp.linalg.eigh(covariance)
+              rotated = einx.dot("sample a, a b -> sample b", latent, rotation)
+              # ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1)): what
+              # the marginals keep of their own (ties, say) is not removed by the rotation
+              after = jnp.sum(jax.vmap(divergence, 1)(rotated))
+              before = jnp.sum(jax.vmap(divergence, 1)(latent))
+              removed = after - before
+              # and z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾)
+              return removed, gaussianize(rotated)
+
+          # ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
+          # averaged over a few draws since one draw's floor moves the sum
+          def noise_step(subkey):
+              removed, _ = step(gaussianize(jax.random.normal(subkey, samples.shape)))
+              return removed
+
+          floor = jnp.mean(jax.lax.map(noise_step, jax.random.split(noise_key, floor_draws)))
+
+          def keep_going(state):
+              _, _, quiet, taken = state
+              return jnp.logical_and(quiet < patience, taken < steps)
+
+          def advance(state):
+              latent, total, quiet, taken = state
+              removed, latent = step(latent)
+              # T = Σ_k (ΔI_k − ΔI₀)₊, counting the steps in a row that add nothing
+              excess = removed - floor
+              quiet = jnp.where(excess > 0, 0, quiet + 1)
+              return latent, total + jnp.maximum(excess, 0.0), quiet, taken + 1
+
+          start = (gaussianize(samples), jnp.zeros((), samples.dtype), 0, 0)
+          _, information, _, _ = jax.lax.while_loop(keep_going, advance, start)
           return information
     rust: |-
-      fn rbig_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>, steps: usize) -> f64 {
-          let size = first.nrows();
-          let bins = (size as f64).sqrt().ceil() as usize;
-          let normal = Normal::new(0.0, 1.0).unwrap();
-          // H(z), from a histogram of ⌈√n⌉ equal bins
-          let entropy = |column: ArrayView1<f64>| {
-              let low = column.fold(f64::INFINITY, |a, &b| a.min(b));
-              let high = column.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
-              let width = (high - low) / bins as f64;
-              let mut counts = vec![0usize; bins];
-              for &v in column {
-                  counts[(((v - low) / width).floor().max(0.0) as usize).min(bins - 1)] += 1;
-              }
-              counts.iter().filter(|&&c| c > 0).map(|&c| {
-                  let p = c as f64 / size as f64;
-                  -p * (p / width).ln()
-              }).sum::<f64>()
-          };
-          let total_correlation = |data: Array2<f64>| {
-              let mut z = data;
-              let mut removed = 0.0;
-              for _ in 0..steps {
-                  // each column to standard normal by its ranks, Φ⁻¹((r + ½) / n)
-                  let mut gaussian = Array2::zeros(z.dim());
-                  for d in 0..z.ncols() {
-                      let mut order: Vec<usize> = (0..size).collect();
-                      order.sort_by(|&a, &b| z[[a, d]].partial_cmp(&z[[b, d]]).unwrap());
-                      for (rank, &i) in order.iter().enumerate() {
-                          gaussian[[i, d]] = normal.inverse_cdf((rank as f64 + 0.5) / size as f64);
-                      }
-                  }
-                  // onto the principal axes; the marginal entropy it takes away is the total correlation removed
-                  let (_, axes) = (gaussian.t().dot(&gaussian) / size as f64).eigh(UPLO::Lower).unwrap();
-                  z = gaussian.dot(&axes);
-                  let before: f64 = gaussian.columns().into_iter().map(|c| entropy(c)).sum();
-                  let after: f64 = z.columns().into_iter().map(|c| entropy(c)).sum();
-                  removed += before - after;
-              }
-              removed
-          };
-          // I(X; Y) = T(X, Y) − T(X) − T(Y)
+      fn rbig_mutual_information(first: ArrayView2<f64>, second: ArrayView2<f64>, steps: usize, patience: usize, seed: u64) -> f64 {
+          // I(X; Y) = T(X, Y) − T(X) − T(Y), each by rbig_total_correlation below
           let joint = ndarray::concatenate![Axis(1), first, second];
-          total_correlation(joint) - total_correlation(first.to_owned()) - total_correlation(second.to_owned())
+          let together = rbig_total_correlation(joint.view(), steps, patience, 10, seed);
+          let apart = rbig_total_correlation(first, steps, patience, 10, seed + 1) + rbig_total_correlation(second, steps, patience, 10, seed + 2);
+          together - apart
+      }
+
+      fn rbig_total_correlation(
+          samples: ArrayView2<f64>,
+          steps: usize,
+          patience: usize,
+          floor_draws: usize,
+          seed: u64,
+      ) -> f64 {
+          // a constant feature shares nothing and has no marginal to compare: leave it out
+          let varying: Vec<usize> = (0..samples.ncols())
+              .filter(|&d| samples.column(d).std(0.0) > 0.0)
+              .collect();
+          let samples = samples.select(Axis(1), &varying);
+          let (count, features) = samples.dim();
+          let bins = (count as f64).sqrt().round() as usize;
+          let normal = Normal::new(0.0, 1.0).unwrap();
+          // ties broken at random, one draw per sample and feature, so they make no
+          // dependence between features
+          let mut rng = StdRng::seed_from_u64(seed);
+          let tie_breaks = Array2::from_shape_simple_fn((count, features), || rng.gen_range(0.0..1.0));
+          // Ψ: the standard normal quantile of each feature's rank
+          let gaussianize = |values: &Array2<f64>| {
+              let mut out = Array2::<f64>::zeros(values.dim());
+              for d in 0..features {
+                  let mut order: Vec<usize> = (0..count).collect();
+                  order.sort_by(|&a, &b| {
+                      (values[[a, d]], tie_breaks[[a, d]])
+                          .partial_cmp(&(values[[b, d]], tie_breaks[[b, d]]))
+                          .unwrap()
+                  });
+                  for (rank, &n) in order.iter().enumerate() {
+                      out[[n, d]] = normal.inverse_cdf((rank + 1) as f64 / (count + 1) as f64);
+                  }
+              }
+              out
+          };
+          // D_KL(p̂ ‖ 𝒩(0, 1)) = ½ log 2π + ½ 𝔼[y²] − Ĥ, Ĥ from a histogram with its width
+          let divergence = |column: ArrayView1<f64>| {
+              let lowest = column.fold(f64::INFINITY, |m, &v| m.min(v));
+              let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+              let width = (highest - lowest) / bins as f64;
+              let mut counts = vec![0.0; bins];
+              for &value in column {
+                  counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0;
+              }
+              let entropy: f64 = counts
+                  .iter()
+                  .filter(|&&k| k > 0.0)
+                  .map(|&k| {
+                      let p = k / count as f64;
+                      -p * p.ln()
+                  })
+                  .sum::<f64>()
+                  + width.ln();
+              0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap()
+                  - entropy
+          };
+          // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾), and
+          // ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1))
+          let step = |latent: &Array2<f64>| {
+              let covariance = latent.t().dot(latent) / (count as f64 - 1.0);
+              let (_, rotation) = covariance.eigh(UPLO::Lower).unwrap();
+              let rotated = latent.dot(&rotation);
+              // minus what the marginals kept of their own before the rotation (ties, say)
+              let after: f64 = rotated
+                  .columns()
+                  .into_iter()
+                  .map(|column| divergence(column))
+                  .sum();
+              let before: f64 = latent
+                  .columns()
+                  .into_iter()
+                  .map(|column| divergence(column))
+                  .sum();
+              let removed = after - before;
+              (removed, gaussianize(&rotated))
+          };
+          // ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
+          // averaged over a few draws since one draw's floor moves the sum
+          let floor = (0..floor_draws)
+              .map(|_| {
+                  let noise =
+                      Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
+                  step(&gaussianize(&noise)).0
+              })
+              .sum::<f64>()
+              / floor_draws as f64;
+          // T = Σ_k (ΔI_k − ΔI₀)₊, until P steps in a row add nothing
+          let (mut latent, mut total, mut quiet) = (gaussianize(&samples), 0.0, 0);
+          for _ in 0..steps {
+              let (removed, next) = step(&latent);
+              latent = next;
+              let excess = removed - floor;
+              quiet = if excess > 0.0 { 0 } else { quiet + 1 };
+              total += excess.max(0.0);
+              if quiet == patience {
+                  break;
+              }
+          }
+          total
       }
   sources:
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
