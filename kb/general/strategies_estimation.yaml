@@ -1152,12 +1152,23 @@
           patience: int = 10,
           key: PRNGKeyArray,
       ) -> Float[Array, ""]:
+          # a constant feature shares nothing and has no marginal to compare, so it is left
+          # out; which features vary depends on the data, so this runs outside jit
+          varying = einx.std("[sample] feature", samples) > 0
+          samples = samples[:, varying]
           count = samples.shape[0]
           bins = round(count**0.5)
 
+          def average_rank(column):
+              # tied values share the mean of their ranks, so a tie makes no order of its own
+              ordered = jnp.sort(column)
+              below = jnp.searchsorted(ordered, column, side="left")
+              through = jnp.searchsorted(ordered, column, side="right")
+              return (below + through + 1) / 2
+
           def gaussianize(values):
               # Ψ: the standard normal quantile of each feature's rank
-              ranks = jnp.argsort(jnp.argsort(values, axis=0), axis=0) + 1
+              ranks = jax.vmap(average_rank, 1, 1)(values)
               return jax.scipy.stats.norm.ppf(ranks / (count + 1))
 
           def divergence(column):
@@ -1197,6 +1208,9 @@
           return information
     rust: |-
       fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usize, seed: u64) -> f64 {
+          // a constant feature shares nothing and has no marginal to compare: leave it out
+          let varying: Vec<usize> = (0..samples.ncols()).filter(|&d| samples.column(d).std(0.0) > 0.0).collect();
+          let samples = samples.select(Axis(1), &varying);
           let (count, features) = samples.dim();
           let bins = (count as f64).sqrt().round() as usize;
           let normal = Normal::new(0.0, 1.0).unwrap();
@@ -1206,8 +1220,16 @@
               for d in 0..features {
                   let mut order: Vec<usize> = (0..count).collect();
                   order.sort_by(|&a, &b| values[[a, d]].partial_cmp(&values[[b, d]]).unwrap());
-                  for (rank, &n) in order.iter().enumerate() {
-                      out[[n, d]] = normal.inverse_cdf((rank + 1) as f64 / (count + 1) as f64);
+                  // tied values share the mean of their ranks, so a tie makes no order of its own
+                  let mut start = 0;
+                  while start < count {
+                      let mut end = start + 1;
+                      while end < count && values[[order[end], d]] == values[[order[start], d]] { end += 1; }
+                      let rank = (start + end + 1) as f64 / 2.0;
+                      for &n in &order[start..end] {
+                          out[[n, d]] = normal.inverse_cdf(rank / (count + 1) as f64);
+                      }
+                      start = end;
                   }
               }
               out
@@ -1235,7 +1257,7 @@
           let noise = Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
           let (floor, _) = step(&gaussianize(&noise));
           // T = Σ_k (ΔI_k − ΔI₀)₊, until P steps in a row add nothing
-          let (mut latent, mut total, mut quiet) = (gaussianize(&samples.to_owned()), 0.0, 0);
+          let (mut latent, mut total, mut quiet) = (gaussianize(&samples), 0.0, 0);
           for _ in 0..steps {
               let (removed, next) = step(&latent);
               latent = next;
@@ -1402,13 +1424,12 @@
     rust: |-
       fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
           let (count, features) = samples.dim();
-          // the bin of each sample along each feature, B of equal width from min to max
+          // B bins of equal width from min to max, the bounds found once per feature
+          let lowest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v))).collect();
+          let highest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v))).collect();
           let index = Array2::from_shape_fn((count, features), |(n, d)| {
-              let column = samples.column(d);
-              let lowest = column.fold(f64::INFINITY, |m, &v| m.min(v));
-              let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
-              let width = (highest - lowest) / bins as f64;
-              (((samples[[n, d]] - lowest) / width) as usize).min(bins - 1)
+              let width = (highest[d] - lowest[d]) / bins as f64;
+              (((samples[[n, d]] - lowest[d]) / width) as usize).min(bins - 1)
           });
           // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
           let entropy = |counts: &HashMap<usize, f64>| -> f64 {

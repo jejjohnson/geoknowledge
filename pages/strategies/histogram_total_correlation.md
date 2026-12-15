@@ -120,13 +120,12 @@ def histogram_total_correlation(
 ```rust
 fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
     let (count, features) = samples.dim();
-    // the bin of each sample along each feature, B of equal width from min to max
+    // B bins of equal width from min to max, the bounds found once per feature
+    let lowest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v))).collect();
+    let highest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v))).collect();
     let index = Array2::from_shape_fn((count, features), |(n, d)| {
-        let column = samples.column(d);
-        let lowest = column.fold(f64::INFINITY, |m, &v| m.min(v));
-        let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
-        let width = (highest - lowest) / bins as f64;
-        (((samples[[n, d]] - lowest) / width) as usize).min(bins - 1)
+        let width = (highest[d] - lowest[d]) / bins as f64;
+        (((samples[[n, d]] - lowest[d]) / width) as usize).min(bins - 1)
     });
     // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
     let entropy = |counts: &HashMap<usize, f64>| -> f64 {
