@@ -58,11 +58,27 @@ A solver that gives the radiance at the sensor along the two-way solar path, wit
 ## Other notations
 
 ```tex
-T = \exp\left(-\sum_l m_l \tau_l\right)
+\rOut{t(\lambda)} = \exp\left( -\sum_l \rIn{m_l} \rIn{\tau_l(\lambda)} \right)
 ```
 
 ```numpy
 transmittance = np.exp(-(air_mass[:, None] * optical_depth).sum(0))
+```
+
+```jax
+def beer_lambert_transmittance(optical_depth: Float[Array, "layer wavelength"], air_mass: Float[Array, "layer"]) -> Float[Array, "wavelength"]:
+    # Σ_l m_l τ_l(λ), the slant optical depth
+    slant = einx.dot("layer wavelength, layer -> wavelength", optical_depth, air_mass)
+    # t = exp(−Σ_l m_l τ_l)
+    transmittance = jnp.exp(-slant)
+    return transmittance
+```
+
+```rust
+fn beer_lambert_transmittance(optical_depth: ArrayView2<f64>, air_mass: ArrayView1<f64>) -> Array1<f64> {
+    // t = exp(−Σ_l m_l τ_l), the slant optical depth summed over the layers
+    air_mass.dot(&optical_depth).mapv(|slant| (-slant).exp())
+}
 ```
 
 ## Sources

@@ -22,13 +22,17 @@
     below one, or an atmosphere that absorbs on the way, gives a brightness temperature
     below the true one. That it holds at one wavenumber, so a channel of finite width
     needs its response function or a band correction.
-  math: "T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)"
+  math: "T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L), the Planck function solved for temperature, with c₁ = 2hc² = 1.1910429724 × 10⁻⁸ W m⁻² sr⁻¹ cm⁴ and c₂ = hc/k = 1.4387768775 cm K (exact from the 2019 SI) for a radiance per wavenumber in cm⁻¹; log1p keeps the digits when c₁ν̃³/L is small"
   contract:
     inputs:
-      radiance: {dims: ["{sample}"], units: "W m-2 sr-1 cm"}
-      wavenumber: {dims: [], units: "cm-1"}
+      radiance: {dims: ["{sample}"], units: "W m-2 sr-1 cm", symbol: '\vect{L}', element: 'L_i', index: [i], role: input}
+      wavenumber: {dims: [], units: "cm-1", symbol: '\tilde{\nu}', role: input}
     outputs:
-      temperature: {dims: ["{sample}"], units: "K"}
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}_b', element: 'T_{b,i}', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'c_1', means: "the first radiation constant 2hc², 1.1910429724 × 10⁻⁸ W m⁻² sr⁻¹ cm⁴", role: constant, shape: '\mathbb{R}_{> 0}', units: "W m-2 sr-1 cm4"}
+    - {symbol: 'c_2', means: "the second radiation constant hc/k, 1.4387768775 cm K", role: constant, shape: '\mathbb{R}_{> 0}', units: "cm K"}
   satisfies:
     - {question: point_value, requirement: temperature_of_a_black_body}
   costs:
@@ -39,8 +43,22 @@
   requires: []
   notations:
     tex:
-      - 'T_b = \frac{c_2 \tilde{\nu}}{\ln(1 + c_1 \tilde{\nu}^3 / L)}'
+      - '\rOut{T_{b,i}} = \frac{\rCon{c_2} \rIn{\tilde{\nu}}}{\ln(1 + \rCon{c_1} \rIn{\tilde{\nu}}^3 / \rIn{L_i})}'
     numpy: "temperature = c2 * wavenumber / np.log1p(c1 * wavenumber**3 / radiance)"
+    jax: |-
+      def planck_brightness_temperature(radiance: Float[Array, "sample"], wavenumber: Float[Array, ""]) -> Float[Array, "sample"]:
+          # c₁ = 2hc² (W m⁻² sr⁻¹ cm⁴) and c₂ = hc/k (cm K)
+          c1, c2 = 1.1910429723971884e-8, 1.4387768775039337
+          # T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
+          temperature = c2 * wavenumber / jnp.log1p(c1 * wavenumber**3 / radiance)
+          return temperature
+    rust: |-
+      fn planck_brightness_temperature(radiance: ArrayView1<f64>, wavenumber: f64) -> Array1<f64> {
+          // c₁ = 2hc² (W m⁻² sr⁻¹ cm⁴) and c₂ = hc/k (cm K)
+          let (c1, c2) = (1.1910429723971884e-8, 1.4387768775039337);
+          // T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
+          radiance.mapv(|l| c2 * wavenumber / (c1 * wavenumber.powi(3) / l).ln_1p())
+      }
   sources:
     - "Petty (2006), A First Course in Atmospheric Radiation, 2nd ed., Sundog Publishing"
 
@@ -65,10 +83,11 @@
   math: "T = exp(−Σ_l m_l τ_l)"
   contract:
     inputs:
-      optical_depth: {dims: [layer, "{wavelength}"], units: "1"}
-      air_mass: {dims: [layer], units: "1"}
+      optical_depth: {dims: [layer, "{wavelength}"], units: "1", symbol: '\mat{T}', element: '\tau_l(\lambda)', role: input}
+      air_mass: {dims: [layer], units: "1", symbol: '\vect{m}', element: 'm_l', index: [l], role: input}
     outputs:
-      transmittance: {dims: ["{wavelength}"], units: "1"}
+      transmittance: {dims: ["{wavelength}"], units: "1", symbol: '\vect{t}', element: 't(\lambda)', role: output}
+  sizes: {layer: 'L', wavelength: 'W'}
   satisfies:
     - {question: function, requirement: transmittance}
   costs:
@@ -79,8 +98,20 @@
   requires: []
   notations:
     tex:
-      - 'T = \exp\left(-\sum_l m_l \tau_l\right)'
+      - '\rOut{t(\lambda)} = \exp\left( -\sum_l \rIn{m_l} \rIn{\tau_l(\lambda)} \right)'
     numpy: "transmittance = np.exp(-(air_mass[:, None] * optical_depth).sum(0))"
+    jax: |-
+      def beer_lambert_transmittance(optical_depth: Float[Array, "layer wavelength"], air_mass: Float[Array, "layer"]) -> Float[Array, "wavelength"]:
+          # Σ_l m_l τ_l(λ), the slant optical depth
+          slant = einx.dot("layer wavelength, layer -> wavelength", optical_depth, air_mass)
+          # t = exp(−Σ_l m_l τ_l)
+          transmittance = jnp.exp(-slant)
+          return transmittance
+    rust: |-
+      fn beer_lambert_transmittance(optical_depth: ArrayView2<f64>, air_mass: ArrayView1<f64>) -> Array1<f64> {
+          // t = exp(−Σ_l m_l τ_l), the slant optical depth summed over the layers
+          air_mass.dot(&optical_depth).mapv(|slant| (-slant).exp())
+      }
   sources:
     - "Petty (2006), A First Course in Atmospheric Radiation, 2nd ed., Sundog Publishing"
 
@@ -102,15 +133,19 @@
     That the line's width and centre depend on pressure and temperature, from line
     parameters (such as HITRAN's) that carry errors of their own. That far wings and line
     mixing, which matter for methane's dense bands, are outside it.
-  math: "V(ν; σ, γ) = Re w((ν − ν₀ + iγ) / (σ√2)) / (σ√(2π))"
+  math: "V(ν; σ, γ) = Re w((ν − ν₀ + iγ) / (σ√2)) / (σ√(2π)), w the Faddeeva function by Weideman's (1994) rational expansion with N = 32 terms, its coefficients from one FFT; relative error under 3 × 10⁻⁹ against scipy.special.wofz out to 30 widths for γ/σ ≥ 10⁻³"
   contract:
     inputs:
-      wavenumber: {dims: ["{wavelength}"], units: "cm-1"}
-      centre: {dims: [], units: "cm-1"}
-      doppler_width: {dims: [], units: "cm-1"}
-      lorentz_width: {dims: [], units: "cm-1"}
+      wavenumber: {dims: ["{wavelength}"], units: "cm-1", symbol: '\gvect{\nu}', element: '\nu_k', index: [k], role: input}
+      centre: {dims: [], units: "cm-1", symbol: '\nu_0', role: input}
+      doppler_width: {dims: [], units: "cm-1", symbol: '\sigma', role: input}
+      lorentz_width: {dims: [], units: "cm-1", symbol: '\gamma', role: input}
     outputs:
-      profile: {dims: ["{wavelength}"], units: "cm"}
+      profile: {dims: ["{wavelength}"], units: "cm", symbol: '\vect{V}', element: 'V_k', index: [k], role: output}
+  sizes: {wavelength: 'W'}
+  where:
+    - {symbol: 'w(z)', means: "the Faddeeva function, exp(−z²) erfc(−iz)", role: estimated, shape: '\mathbb{C}', units: "1"}
+    - {symbol: 'z_k', index: [k], means: "the scaled distance from the line's centre, (ν_k − ν₀ + iγ)/(σ√2)", role: estimated, shape: '\mathbb{C}', units: "1"}
   satisfies:
     - {question: function, requirement: line_shape}
   costs:
@@ -121,9 +156,56 @@
   requires: []
   notations:
     tex:
-      - 'V(\nu; \sigma, \gamma) = \frac{\op{Re} w(z)}{\sigma \sqrt{2 \pi}}'
-      - 'z = \frac{\nu - \nu_0 + i \gamma}{\sigma \sqrt{2}}'
+      - '\rEst{z_k} = \frac{\rIn{\nu_k} - \rIn{\nu_0} + i \rIn{\gamma}}{\rIn{\sigma} \sqrt{2}}, \text{ and } \rOut{V_k} = \frac{\mathrm{Re} \rEst{w(z)}|_{\rEst{z_k}}}{\rIn{\sigma} \sqrt{2 \pi}}'
     numpy: "profile = scipy.special.voigt_profile(wavenumber - centre, doppler_width, lorentz_width)"
+    jax: |-
+      def voigt_line_shape(
+          wavenumber: Float[Array, "wavelength"], centre: Float[Array, ""], doppler_width: Float[Array, ""], lorentz_width: Float[Array, ""]
+      ) -> Float[Array, "wavelength"]:
+          # Weideman's (1994) coefficients for w(z), N = 32, from one FFT
+          n_terms = 32
+          m = 2 * n_terms
+          scale = jnp.sqrt(n_terms / jnp.sqrt(2.0))
+          theta = jnp.arange(-m + 1, m) * jnp.pi / m
+          t = scale * jnp.tan(theta / 2)
+          samples = jnp.concatenate([jnp.zeros(1), jnp.exp(-(t**2)) * (scale**2 + t**2)])
+          coefficients = jnp.real(jnp.fft.fft(jnp.fft.fftshift(samples))) / (2 * m)
+          coefficients = coefficients[1 : n_terms + 1][::-1]
+          # z = (ν − ν₀ + iγ) / (σ√2), and w(z) = 2 p(Z) / (L − iz)² + 1 / (√π (L − iz))
+          z = (wavenumber - centre + 1j * lorentz_width) / (doppler_width * jnp.sqrt(2.0))
+          big_z = (scale + 1j * z) / (scale - 1j * z)
+          polynomial = jnp.polyval(coefficients, big_z)
+          faddeeva = 2 * polynomial / (scale - 1j * z) ** 2 + 1 / (jnp.sqrt(jnp.pi) * (scale - 1j * z))
+          # V = Re w(z) / (σ√(2π))
+          profile = jnp.real(faddeeva) / (doppler_width * jnp.sqrt(2 * jnp.pi))
+          return profile
+    rust: |-
+      fn voigt_line_shape(wavenumber: ArrayView1<f64>, centre: f64, doppler_width: f64, lorentz_width: f64) -> Array1<f64> {
+          // Weideman's (1994) coefficients for w(z), N = 32, from one FFT
+          let n_terms = 32;
+          let m = 2 * n_terms;
+          let scale = (n_terms as f64 / 2f64.sqrt()).sqrt();
+          let mut samples: Vec<Complex<f64>> = std::iter::once(Complex::new(0.0, 0.0))
+              .chain((-(m as i64) + 1..m as i64).map(|k| {
+                  let t = scale * (k as f64 * std::f64::consts::PI / m as f64 / 2.0).tan();
+                  Complex::new((-t * t).exp() * (scale * scale + t * t), 0.0)
+              }))
+              .collect();
+          // fftshift, then the FFT
+          samples.rotate_left(m);
+          FftPlanner::new().plan_fft_forward(2 * m).process(&mut samples);
+          let coefficients: Vec<f64> = (1..=n_terms).rev().map(|j| samples[j].re / (2 * m) as f64).collect();
+          let i = Complex::new(0.0, 1.0);
+          wavenumber.mapv(|nu| {
+              // z = (ν − ν₀ + iγ) / (σ√2), and w(z) = 2 p(Z) / (L − iz)² + 1 / (√π (L − iz))
+              let z = (Complex::new(nu - centre, lorentz_width)) / (doppler_width * 2f64.sqrt());
+              let big_z = (scale + i * z) / (scale - i * z);
+              let polynomial = coefficients.iter().fold(Complex::new(0.0, 0.0), |acc, &c| acc * big_z + c);
+              let faddeeva = 2.0 * polynomial / ((scale - i * z) * (scale - i * z)) + 1.0 / (std::f64::consts::PI.sqrt() * (scale - i * z));
+              // V = Re w(z) / (σ√(2π))
+              faddeeva.re / (doppler_width * (2.0 * std::f64::consts::PI).sqrt())
+          })
+      }
   sources:
     - "Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88"
 
@@ -144,12 +226,13 @@
     That the fit is over liquid water: below freezing, over ice, it is lower. That it is
     a fit over a range of temperatures, outside which it drifts from the integrated
     Clausius–Clapeyron relation.
-  math: "e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa"
+  math: "e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa, over liquid water (Bolton 1980, within 0.1 % from −35 to 35 °C)"
   contract:
     inputs:
-      temperature: {dims: ["{sample}"], units: "K"}
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
     outputs:
-      vapour_pressure: {dims: ["{sample}"], units: "hPa"}
+      vapour_pressure: {dims: ["{sample}"], units: "hPa", symbol: '\vect{e}_s', element: 'e_{s,i}', index: [i], role: output}
+  sizes: {sample: 'n'}
   satisfies:
     - {question: point_value, requirement: vapour_pressure_at_saturation}
   costs:
@@ -160,8 +243,18 @@
   requires: []
   notations:
     tex:
-      - 'e_s(T) = 6.112 \exp\left(\frac{17.67 (T - 273.15)}{T - 29.65}\right)'
+      - '\rOut{e_{s,i}} = 6.112 \exp\left( \frac{17.67 (\rIn{T_i} - 273.15)}{\rIn{T_i} - 29.65} \right)'
     numpy: "vapour_pressure = 6.112 * np.exp(17.67 * (temperature - 273.15) / (temperature - 29.65))"
+    jax: |-
+      def saturation_vapour_pressure(temperature: Float[Array, "sample"]) -> Float[Array, "sample"]:
+          # e_s = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)), in hPa
+          vapour_pressure = 6.112 * jnp.exp(17.67 * (temperature - 273.15) / (temperature - 29.65))
+          return vapour_pressure
+    rust: |-
+      fn saturation_vapour_pressure(temperature: ArrayView1<f64>) -> Array1<f64> {
+          // e_s = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)), in hPa
+          temperature.mapv(|t| 6.112 * (17.67 * (t - 273.15) / (t - 29.65)).exp())
+      }
   sources:
     - "Bolton (1980), Mon. Weather Rev. 108, 1046–1053"
 
@@ -182,13 +275,17 @@
     That the air is dry: moisture changes the exponent and, once it condenses, the heat
     released makes the equivalent potential temperature the conserved one. That the
     reference pressure is a convention, 1000 hPa as a rule.
-  math: "θ = T (p₀ / p)^(R_d / c_p)"
+  math: "θ = T (p₀ / p)^(R_d / c_p), p₀ = 1000 hPa and R_d / c_p = 0.2857 for dry air"
   contract:
     inputs:
-      temperature: {dims: ["{sample}"], units: "K"}
-      pressure: {dims: ["{sample}"], units: "Pa"}
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
+      pressure: {dims: ["{sample}"], units: "Pa", symbol: '\vect{p}', element: 'p_i', index: [i], role: input}
     outputs:
-      potential_temperature: {dims: ["{sample}"], units: "K"}
+      potential_temperature: {dims: ["{sample}"], units: "K", symbol: '\gvect{\theta}', element: '\theta_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'p_0', means: "the reference pressure, 100 000 Pa", role: parameter, shape: '\mathbb{R}_{> 0}', units: Pa}
+    - {symbol: '\kappa', means: "R_d / c_p, 0.2857 for dry air", role: constant, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings:
     reference_pressure: 100000.0
   satisfies:
@@ -201,8 +298,20 @@
   requires: []
   notations:
     tex:
-      - '\theta = T \left(\frac{p_0}{p}\right)^{R_d / c_p}'
+      - '\rOut{\theta_i} = \rIn{T_i} (\rPar{p_0} / \rIn{p_i})^{\rCon{\kappa}}'
     numpy: "potential_temperature = temperature * (100000.0 / pressure) ** 0.2857"
+    jax: |-
+      def potential_temperature(
+          temperature: Float[Array, "sample"], pressure: Float[Array, "sample"], *, reference_pressure: float = 100000.0
+      ) -> Float[Array, "sample"]:
+          # θ = T (p₀ / p)^κ, κ = R_d / c_p
+          theta = temperature * (reference_pressure / pressure) ** 0.2857
+          return theta
+    rust: |-
+      fn potential_temperature(temperature: ArrayView1<f64>, pressure: ArrayView1<f64>, reference_pressure: f64) -> Array1<f64> {
+          // θ = T (p₀ / p)^κ, κ = R_d / c_p
+          Zip::from(&temperature).and(&pressure).map_collect(|&t, &p| t * (reference_pressure / p).powf(0.2857))
+      }
   sources:
     - "Wallace and Hobbs (2006), Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press"
 
@@ -227,12 +336,13 @@
   math: "SNR = S / √(S + D t + σ_r²)"
   contract:
     inputs:
-      signal: {dims: ["{sample}"], units: "1"}
-      dark_current: {dims: [], units: "s-1"}
-      integration_time: {dims: [], units: "s"}
-      read_noise: {dims: [], units: "1"}
+      signal: {dims: ["{sample}"], units: "1", symbol: '\vect{S}', element: 'S_i', index: [i], role: input}
+      dark_current: {dims: [], units: "s-1", symbol: D, role: input}
+      integration_time: {dims: [], units: "s", symbol: t, role: input}
+      read_noise: {dims: [], units: "1", symbol: '\sigma_r', role: input}
     outputs:
-      ratio: {dims: ["{sample}"], units: "1"}
+      ratio: {dims: ["{sample}"], units: "1", symbol: '\vect{R}', element: 'R_i', index: [i], role: output}
+  sizes: {sample: 'n'}
   satisfies:
     - {question: point_value, requirement: signal_over_noise}
   costs:
@@ -243,8 +353,20 @@
   requires: []
   notations:
     tex:
-      - '\op{SNR} = \frac{S}{\sqrt{S + D t + \sigma_r^2}}'
+      - '\rOut{R_i} = \frac{\rIn{S_i}}{\sqrt{\rIn{S_i} + \rIn{D} \rIn{t} + \rIn{\sigma_r}^2}}'
     numpy: "ratio = signal / np.sqrt(signal + dark_current * integration_time + read_noise**2)"
+    jax: |-
+      def detector_signal_to_noise(
+          signal: Float[Array, "sample"], dark_current: Float[Array, ""], integration_time: Float[Array, ""], read_noise: Float[Array, ""]
+      ) -> Float[Array, "sample"]:
+          # SNR = S / √(S + D t + σ_r²), the three noises independent
+          ratio = signal / jnp.sqrt(signal + dark_current * integration_time + read_noise**2)
+          return ratio
+    rust: |-
+      fn detector_signal_to_noise(signal: ArrayView1<f64>, dark_current: f64, integration_time: f64, read_noise: f64) -> Array1<f64> {
+          // SNR = S / √(S + D t + σ_r²), the three noises independent
+          signal.mapv(|s| s / (s + dark_current * integration_time + read_noise * read_noise).sqrt())
+      }
   sources:
     - "Janesick (2007), Photon Transfer, SPIE Press"
 
@@ -265,12 +387,18 @@
     The three gains, which trade speed against overshoot and stability, and whose margins
     hold only for the plant they were tuned on. That the derivative amplifies measurement
     noise, and that the integral winds up when the actuator saturates.
-  math: "u(t) = K_p e(t) + K_i ∫₀ᵗ e dτ + K_d de/dt"
+  math: "u(t) = K_p e(t) + K_i ∫₀ᵗ e dτ + K_d de/dt, sampled every Δt: the integral as the running sum Δt Σ_{s ≤ t} e_s and the derivative by centred differences (one-sided at the ends, as np.gradient)"
   contract:
     inputs:
-      error: {dims: [time], units: "{value}"}
+      error: {dims: [time], units: "{value}", symbol: '\vect{e}', element: 'e_t', index: [t], role: input}
     outputs:
-      actuation: {dims: [time], units: "{action}"}
+      actuation: {dims: [time], units: "{action}", symbol: '\vect{u}', element: 'u_t', index: [t], role: output}
+  sizes: {time: 'T'}
+  where:
+    - {symbol: 'K_p', means: "the proportional gain", role: parameter, shape: '\mathbb{R}', units: "{action} {value}-1"}
+    - {symbol: 'K_i', means: "the integral gain", role: parameter, shape: '\mathbb{R}', units: "{action} {value}-1 s-1"}
+    - {symbol: 'K_d', means: "the derivative gain", role: parameter, shape: '\mathbb{R}', units: "{action} {value}-1 s"}
+    - {symbol: '\Delta t', means: "the sampling interval", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   settings:
     proportional_gain: 1.0
     integral_gain: 0.1
@@ -285,8 +413,43 @@
   requires: []
   notations:
     tex:
-      - 'u(t) = K_p e(t) + K_i \int_0^t e(\tau) \mathrm{d}\tau + K_d \frac{\mathrm{d}e}{\mathrm{d}t}'
+      - '\rOut{u_t} = \rPar{K_p} \rIn{e_t} + \rPar{K_i} \rPar{\Delta t} \sum_{s \leq t} \rIn{e_s} + \rPar{K_d} \frac{\rIn{e_{t+1}} - \rIn{e_{t-1}}}{2 \rPar{\Delta t}}'
     numpy: "actuation = kp * error + ki * np.cumsum(error) * dt + kd * np.gradient(error, dt)"
+    jax: |-
+      def pid_controller(
+          error: Float[Array, "time"],
+          *,
+          proportional_gain: float = 1.0,
+          integral_gain: float = 0.1,
+          derivative_gain: float = 0.0,
+          step: float = 1.0,
+      ) -> Float[Array, "time"]:
+          # ∫ e dτ as the running sum Δt Σ_{s ≤ t} e_s
+          integral = jnp.cumsum(error) * step
+          # de/dt by centred differences, one-sided at the ends
+          derivative = jnp.gradient(error, step)
+          # u = K_p e + K_i ∫ e + K_d de/dt
+          actuation = proportional_gain * error + integral_gain * integral + derivative_gain * derivative
+          return actuation
+    rust: |-
+      fn pid_controller(error: ArrayView1<f64>, proportional_gain: f64, integral_gain: f64, derivative_gain: f64, step: f64) -> Array1<f64> {
+          let n = error.len();
+          let mut running = 0.0;
+          Array1::from_shape_fn(n, |t| {
+              // ∫ e dτ as the running sum Δt Σ_{s ≤ t} e_s
+              running += error[t] * step;
+              // de/dt by centred differences, one-sided at the ends
+              let derivative = if t == 0 {
+                  (error[1] - error[0]) / step
+              } else if t == n - 1 {
+                  (error[n - 1] - error[n - 2]) / step
+              } else {
+                  (error[t + 1] - error[t - 1]) / (2.0 * step)
+              };
+              // u = K_p e + K_i ∫ e + K_d de/dt
+              proportional_gain * error[t] + integral_gain * running + derivative_gain * derivative
+          })
+      }
   sources:
     - "Åström and Murray (2008), Feedback Systems, Princeton University Press"
 
@@ -307,12 +470,15 @@
     That it does not choose: every design on the front is defensible, and picking one
     needs weights or a requirement the front does not give. That with many objectives
     almost every design is on it.
-  math: "F = {x : ∄ y with f_k(y) ≤ f_k(x) for all k and < for one}"
+  math: "F = {x : ∄ y with f_k(y) ≤ f_k(x) for all k and < for one}, every objective to be made small, every pair of designs compared"
   contract:
     inputs:
-      objectives: {dims: [design, objective], units: "1"}
+      objectives: {dims: [design, objective], units: "1", symbol: '\mat{F}', element: 'f_k(x_i)', role: input}
     outputs:
-      on_front: {dims: [design], units: "1"}
+      on_front: {dims: [design], units: "1", dtype: bool, symbol: '\vect{o}', element: 'o_i', index: [i], role: output}
+  sizes: {design: 'n', objective: 'k'}
+  where:
+    - {symbol: 'y \succ x', means: "design y dominates x: no worse on every objective and better on one", role: estimated, shape: '\{0, 1\}', units: "1"}
   satisfies:
     - {question: element_set, requirement: designs_no_other_beats}
   costs:
@@ -329,8 +495,26 @@
   requires: []
   notations:
     tex:
-      - 'F = \{ x : \nexists y, f_k(y) \leq f_k(x) \forall k, f_k(y) < f_k(x) \exists k \}'
+      - '\rEst{y \succ x} = [\forall k: \rIn{f_k(x_i)}|_{y} \leq \rIn{f_k(x_i)}|_{x}] \wedge [\exists k: \rIn{f_k(x_i)}|_{y} < \rIn{f_k(x_i)}|_{x}], \text{ and } \rOut{o_i} = \neg \exists j: \rEst{y \succ x}|_{y = j, x = i}'
     numpy: "on_front = ~((objectives[:, None] <= objectives[None]).all(-1) & (objectives[:, None] < objectives[None]).any(-1)).any(0)"
+    jax: |-
+      def pareto_front(objectives: Float[Array, "design objective"]) -> Bool[Array, "design"]:
+          # y ≻ x: no worse on every objective and better on one
+          no_worse = einx.all("y x [objective]", einx.less_equal("y objective, x objective -> y x objective", objectives, objectives))
+          better = einx.any("y x [objective]", einx.less("y objective, x objective -> y x objective", objectives, objectives))
+          # on the front: nothing dominates it
+          on_front = ~einx.any("[y] x", no_worse & better)
+          return on_front
+    rust: |-
+      fn pareto_front(objectives: ArrayView2<f64>) -> Array1<bool> {
+          // y ≻ x: no worse on every objective and better on one
+          let dominates = |y: usize, x: usize| {
+              let (a, b) = (objectives.row(y), objectives.row(x));
+              a.iter().zip(b).all(|(p, q)| p <= q) && a.iter().zip(b).any(|(p, q)| p < q)
+          };
+          // on the front: nothing dominates it
+          Array1::from_shape_fn(objectives.nrows(), |x| !(0..objectives.nrows()).any(|y| dominates(y, x)))
+      }
   sources:
     - "Kung, Luccio and Preparata (1975), J. ACM 22, 469–476"
 

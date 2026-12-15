@@ -45,3 +45,12 @@
 - {id: dim.state, layer: core, part: dim, size: 'D_x', summary: The length of a flattened state vector.}
 - {id: dim.latent, layer: core, part: dim, size: 'D_z', summary: The length of a latent vector.}
 - {id: dim.param, layer: core, part: dim, size: 'D_\theta', summary: The length of a parameter vector.}
+- {id: dim.layer, layer: core, part: dim, size: 'L', summary: 'The layers of a column, each between two levels.'}
+- {id: dim.design, layer: core, part: dim, size: 'n', summary: 'Candidate designs, compared on several objectives.'}
+- {id: dim.objective, layer: core, part: dim, size: 'k', summary: 'The objectives a design is scored on, each to be made small.'}
+- {id: dim.dof, layer: core, part: dim, size: 'n', summary: 'The degrees of freedom of a discretised structure.'}
+- {id: dim.mode, layer: core, part: dim, size: 'M', summary: 'Modes of vibration or of a decomposition, in order.'}
+- {id: dim.species, layer: core, part: dim, size: 'S', summary: 'The chemical species of a reaction network.'}
+- {id: dim.reaction, layer: core, part: dim, size: 'R', summary: 'The reactions of a network.'}
+- {id: dim.event, layer: core, part: dim, size: 'E', summary: 'The events of a stochastic simulation, in the order they happen.'}
+- {id: dim.law, layer: core, part: dim, size: 'C', summary: 'Independent conservation laws of a network.'}
