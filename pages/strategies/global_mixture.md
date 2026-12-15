@@ -96,6 +96,11 @@ def fit_mixture(values, weights, iterations, floor=1e-6):
     # start from the retained cells alone: their quartiles and their variance
     retained = jnp.where(weights > 0, values, jnp.nan)
     low, high = jnp.nanquantile(retained, jnp.array([0.25, 0.75]))
+    # equal quartiles would start the two classes alike, and EM keeps them alike:
+    # start them at the smallest and the largest value instead
+    tied = low == high
+    low = jnp.where(tied, jnp.nanmin(retained), low)
+    high = jnp.where(tied, jnp.nanmax(retained), high)
     spread = jnp.nanvar(retained) + floor
     start = (jnp.stack([low, high]), jnp.full(2, spread), jnp.full(2, 0.5))
 
@@ -148,7 +153,11 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
     };
     let mean = sorted.iter().sum::<f64>() / sorted.len() as f64;
     let variance = sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
-    let (mut means, mut variances, mut shares) = ([quartile(0.25), quartile(0.75)], [variance; 2], [0.5; 2]);
+    // equal quartiles would start the two classes alike, and EM keeps them alike:
+    // start them at the smallest and the largest value instead
+    let (mut low, mut high) = (quartile(0.25), quartile(0.75));
+    if low == high { (low, high) = (sorted[0], sorted[sorted.len() - 1]); }
+    let (mut means, mut variances, mut shares) = ([low, high], [variance; 2], [0.5; 2]);
     for _ in 0..iterations {
         // the E step: every cell's responsibilities, from this iteration's parameters
         let responsibilities: Vec<[f64; 2]> = values.iter().map(|&value| posterior(value, means, variances, shares)).collect();
