@@ -15,9 +15,10 @@
   math: "m = max_i x_i"
   contract:
     inputs:
-      values: {dims: ["{sample}"], units: "{value}"}
+      values: {dims: ["{sample}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      maximum: {dims: [], units: "{value}"}
+      maximum: {dims: [], units: "{value}", symbol: m, role: output}
+  sizes: {sample: 'n'}
   satisfies:
     - {question: point_value, requirement: extreme_of_a_sample}
   costs:
@@ -28,9 +29,19 @@
   requires: []
   notations:
     tex:
-      - 'm = \max_i x_i'
+      - '\rOut{m} = \max_i \rIn{x_i}'
     numpy: "values.max()"
     sql: "SELECT max(value) FROM sample"
+    jax: |-
+      def sample_maximum(values: Float[Array, "sample"]) -> Float[Array, ""]:
+          # m = max_i x_i
+          maximum = jnp.max(values)
+          return maximum
+    rust: |-
+      fn sample_maximum(values: ArrayView1<f64>) -> f64 {
+          // m = max_i x_i
+          values.fold(f64::NEG_INFINITY, |a, &b| a.max(b))
+      }
 
 - id: runs_declustering
   layer: general
@@ -44,15 +55,19 @@
   hides: >-
     How long a gap has to be before the next marked step starts a new run. One unmarked
     step here; a longer gap joins neighbouring runs and leaves fewer, more independent peaks.
-  math: "for each run R of consecutive marked steps: keep t* = argmax_{t ∈ R} x_t"
+  math: "for each run R of marked steps: keep t* = argmax_{t ∈ R} x_t (the first on a tie), a run ending where at least s unmarked steps come before the next marked one (s = 1: plain runs of consecutive marked steps); peaks and their positions in the order of the runs"
   contract:
     inputs:
-      marked: {dims: ["{step}"], units: "1"}
-      values: {dims: ["{step}"], units: "{value}"}
-      positions: {dims: ["{step}"], units: "{position}"}
+      marked: {dims: ["{step}"], units: "1", dtype: bool, symbol: '\vect{b}', element: 'b_t', index: [t], role: input}
+      values: {dims: ["{step}"], units: "{value}", symbol: '\vect{x}', element: 'x_t', index: [t], role: input}
+      positions: {dims: ["{step}"], units: "{position}", symbol: '\vect{t}', element: 't_t', index: [t], role: input}
     outputs:
-      peaks: {dims: ["{kept}"], units: "{value}"}
-      positions: {dims: ["{kept}"], units: "{position}"}
+      peaks: {dims: ["{kept}"], units: "{value}", symbol: '\vect{x}^*', element: 'x^*_r', index: [r], role: output}
+      positions: {dims: ["{kept}"], units: "{position}", symbol: '\vect{t}^*', element: 't^*_r', index: [r], role: output}
+  sizes: {step: 'n', kept: 'R'}
+  where:
+    - {symbol: s, means: "the separation: how many unmarked steps end a run", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'R_r', index: [r], means: "run r: the marked steps between two gaps of at least s unmarked ones", role: estimated, shape: '\subseteq \{1, \ldots, n\}', units: "1"}
   settings: {separation: 1}
   satisfies:
     - {question: element_set, requirement: one_per_cluster}
@@ -64,8 +79,51 @@
   requires: [independence_of_extremes]
   notations:
     tex:
-      - 't^\star_R = \op{argmax}_{t \in R} x_t, \text{ for each run } R'
+      - '\rEst{R_r} = \text{the marked steps } (\rIn{b_t} = 1) \text{ between gaps of at least } \rPar{s} \text{ unmarked ones}'
+      - '\rOut{x^*_r} = \max_{t \in \rEst{R_r}} \rIn{x_t}, \text{ and } \rOut{t^*_r} = \rIn{t_t} \text{ at the first } t \in \rEst{R_r} \text{ that reaches it}'
     numpy: "peaks = [values[run].max() for run in runs_of(marked)]"
+    jax: |-
+      def runs_declustering(
+          marked: Bool[Array, "step"], values: Float[Array, "step"], positions: Float[Array, "step"], *, separation: int = 1, capacity: int
+      ) -> tuple[Float[Array, "kept"], Float[Array, "kept"]]:
+          steps = jnp.arange(marked.size)
+          # the last marked step before each step, and so the gap before each marked one
+          last_marked = jax.lax.cummax(jnp.where(marked, steps, -marked.size - separation))
+          previous = jnp.concatenate([jnp.array([-marked.size - separation]), last_marked[:-1]])
+          # R_r: a marked step starts a run when at least s unmarked steps come before it
+          starts = marked & (steps - previous - 1 >= separation)
+          run = jnp.where(marked, jnp.cumsum(starts) - 1, capacity)
+          # x*_r = max over the run, and t*_r at the first step that reaches it
+          peaks = jax.ops.segment_max(jnp.where(marked, values, -jnp.inf), run, num_segments=capacity + 1)[:capacity]
+          reaches = marked & (values == peaks[jnp.minimum(run, capacity - 1)])
+          first = jax.ops.segment_min(jnp.where(reaches, steps, marked.size), run, num_segments=capacity + 1)[:capacity]
+          # runs beyond the count are NaN, up to the capacity
+          found = first < marked.size
+          peaks = jnp.where(found, peaks, jnp.nan)
+          kept_positions = jnp.where(found, positions[jnp.minimum(first, marked.size - 1)], jnp.nan)
+          return peaks, kept_positions
+    rust: |-
+      fn runs_declustering(marked: ArrayView1<bool>, values: ArrayView1<f64>, positions: ArrayView1<f64>, separation: usize) -> (Vec<f64>, Vec<f64>) {
+          let (mut peaks, mut kept) = (Vec::new(), Vec::new());
+          let mut previous: Option<usize> = None;
+          for t in 0..marked.len() {
+              if !marked[t] {
+                  continue;
+              }
+              // a marked step starts a run when at least s unmarked steps come before it
+              let starts = previous.is_none_or(|p| t - p - 1 >= separation);
+              if starts {
+                  peaks.push(values[t]);
+                  kept.push(positions[t]);
+              } else if values[t] > *peaks.last().unwrap() {
+                  // x*_r = max over the run, t*_r at the first step that reaches it
+                  *peaks.last_mut().unwrap() = values[t];
+                  *kept.last_mut().unwrap() = positions[t];
+              }
+              previous = Some(t);
+          }
+          (peaks, kept)
+      }
 
 # --- step of every likelihood method ---
 - id: negative_log_likelihood
@@ -79,17 +137,35 @@
   hides: >-
     The family of distributions, which is chosen before the cost is computed, and that
     summing over the sample treats each member as independent of the rest.
-  math: "𝒥(θ) = − Σ_i log p(x_i; θ)"
+  math: "𝒥(θ) = − Σ_i log p(x_i; θ), the family's log density given as a function of one value and the parameters"
   contract:
     inputs:
-      sample: {dims: ["{sample}"], units: "{value}"}
-      parameters: {dims: ["{unknown}"], units: "{parameter}"}
+      sample: {dims: ["{sample}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
+      parameters: {dims: ["{unknown}"], units: "{parameter}", symbol: '\gvect{\theta}', role: input}
     outputs:
-      cost: {dims: [], units: "1"}
+      cost: {dims: [], units: "1", symbol: '\mathcal{J}', role: output}
+  sizes: {sample: 'n', unknown: 'p'}
+  where:
+    - {symbol: 'p(x; \gvect{\theta})', means: "the family's density at a value, for the parameters", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
   notations:
     tex:
-      - '\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta})'
+      - '\rOut{\mathcal{J}} = -\sum_i \log \rPar{p(x; \gvect{\theta})}|_{x = \rIn{x_i}, \gvect{\theta} = \rIn{\gvect{\theta}}}'
     numpy: "-family.logpdf(sample, *parameters).sum()"
+    jax: |-
+      def negative_log_likelihood(
+          sample: Float[Array, "sample"],
+          parameters: Float[Array, "unknown"],
+          *,
+          log_density: Callable[[Float[Array, ""], Float[Array, "unknown"]], Float[Array, ""]],
+      ) -> Float[Array, ""]:
+          # 𝒥(θ) = − Σ_i log p(x_i; θ)
+          cost = -jnp.sum(jax.vmap(log_density, in_axes=(0, None))(sample, parameters))
+          return cost
+    rust: |-
+      fn negative_log_likelihood(sample: ArrayView1<f64>, parameters: ArrayView1<f64>, log_density: impl Fn(f64, ArrayView1<f64>) -> f64) -> f64 {
+          // 𝒥(θ) = − Σ_i log p(x_i; θ)
+          -sample.iter().map(|&x| log_density(x, parameters)).sum::<f64>()
+      }
 
 - id: resample_with_replacement
   layer: general
@@ -106,14 +182,27 @@
   math: "x*_i = x_{J_i},  J_i uniform on 1 … n,  i = 1 … n"
   contract:
     inputs:
-      sample: {dims: ["{sample}"], units: "{value}"}
+      sample: {dims: ["{sample}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      sample: {dims: ["{sample}"], units: "{value}"}
+      sample: {dims: ["{sample}"], units: "{value}", symbol: '\vect{x}^*', element: 'x^*_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'J_i', index: [i], means: "the member drawn for place i, uniform on 1 … n and independent of the others", role: estimated, shape: '\{1, \ldots, n\}', units: "1"}
   notations:
     tex:
-      - 'x^\star_i = x_{J_i}'
-      - '\mathbb{P}(J_i = j) = \frac{1}{n}, \text{ for } j = 1, \ldots, n'
+      - '\rOut{x^*_i} = \rIn{\vect{x}}_{J_i}, \ \rEst{J_i} \sim \mathcal{U}\{1, \ldots, n\}'
     numpy: "rng.choice(sample, size=sample.size, replace=True)"
+    jax: |-
+      def resample_with_replacement(sample: Float[Array, "sample"], *, key: PRNGKeyArray) -> Float[Array, "sample"]:
+          # J_i uniform on the n members, and x*_i = x_{J_i}
+          chosen = jax.random.randint(key, sample.shape, 0, sample.size)
+          resampled = sample[chosen]
+          return resampled
+    rust: |-
+      fn resample_with_replacement(sample: ArrayView1<f64>, rng: &mut impl Rng) -> Array1<f64> {
+          // J_i uniform on the n members, and x*_i = x_{J_i}
+          Array1::from_shape_fn(sample.len(), |_| sample[rng.gen_range(0..sample.len())])
+      }
 
 - id: maximum_likelihood
   layer: general
@@ -209,16 +298,21 @@
     few runs to draw from. That the form of the model is taken as right, so a curve fitted
     as a line gets a tight interval around the wrong slope. And that the samples must be
     evenly spaced, or a run of neighbours means nothing.
-  math: "β̂ = fit(X, y);  r = y − X β̂;  y*_b = X β̂ + r*_b, with r*_b made of runs of L neighbours of r;  β_b = fit(X, y*_b),  b = 1 … B"
+  math: "β̂ = fit(X, y) by least squares; r = y − X β̂; y*_b = X β̂ + r*_b, with r*_b made of ⌈n/L⌉ runs of L neighbouring residuals starting at uniform places 0 … n − L, laid end to end and cut to n; β_b = fit(X, y*_b), b = 1 … B"
   steps: [ordinary_least_squares, resample_with_replacement]
   connective: for_each
   contract:
     inputs:
-      features: {dims: ["{sample}", feature], units: "{value}"}
-      targets: {dims: ["{sample}"], units: "{signal}"}
+      features: {dims: ["{sample}", feature], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      targets: {dims: ["{sample}"], units: "{signal}", symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
     outputs:
-      weights: {dims: [feature], units: "{signal}"}
-      draws: {dims: [draw, feature], units: "{signal}"}
+      weights: {dims: [feature], units: "{signal}", symbol: '\hat{\gvect{\beta}}', role: output}
+      draws: {dims: [draw, feature], units: "{signal}", symbol: '\mat{B}', element: '\gvect{\beta}_b', index: [b], role: output}
+  sizes: {sample: 'n', feature: 'p', draw: 'B'}
+  where:
+    - {symbol: L, means: "the length of a run of residuals, longer than they remember", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{r}', means: "the residuals of the fit", role: estimated, shape: '\mathbb{R}^{n}', units: "{signal}"}
+    - {symbol: '\vect{r}^*_b', index: [b], means: "the residuals of resample b: ⌈n/L⌉ runs of L neighbours, end to end, cut to n", role: estimated, shape: '\mathbb{R}^{n}', units: "{signal}"}
   settings: {block_length: 24, resamples: 1000}
   satisfies:
     - {question: distribution, requirement: calibrated_interval}
@@ -230,9 +324,59 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\vect{r} = \\vect{y} - \\mat{X} \\hat{\\gvect{\\beta}}"
-      - "\\vect{y}^{(b)} = \\mat{X} \\hat{\\gvect{\\beta}} + \\vect{r}^{(b)}"
+      - '\rOut{\hat{\gvect{\beta}}} = \mathrm{argmin}_{\gvect{\beta}} \Vert \rIn{\vect{y}} - \rIn{\mat{X}} \gvect{\beta} \Vert^2, \text{ and } \rEst{\vect{r}} = \rIn{\vect{y}} - \rIn{\mat{X}} \rOut{\hat{\gvect{\beta}}}'
+      - '\rOut{\gvect{\beta}_b} = \mathrm{argmin}_{\gvect{\beta}} \Vert \rIn{\mat{X}} \rOut{\hat{\gvect{\beta}}} + \rEst{\vect{r}^*_b} - \rIn{\mat{X}} \gvect{\beta} \Vert^2, \text{ the runs of length } \rPar{L}'
     numpy: "starts = rng.integers(0, n - L + 1, size=n // L + 1); resampled = np.concatenate([residual[s:s + L] for s in starts])[:n]; draw = np.linalg.lstsq(features, fitted + resampled, rcond=None)[0]"
+    jax: |-
+      def residual_block_bootstrap(
+          features: Float[Array, "sample feature"], targets: Float[Array, "sample"], *, block_length: int = 24, resamples: int = 1000, key: PRNGKeyArray
+      ) -> tuple[Float[Array, "feature"], Float[Array, "draw feature"]]:
+          size = targets.size
+          # β̂ by least squares, and r = y − X β̂
+          weights = jnp.linalg.lstsq(features, targets)[0]
+          fitted = einx.dot("sample feature, feature -> sample", features, weights)
+          residuals = targets - fitted
+          runs = -(-size // block_length)
+
+          def draw(subkey):
+              # r*_b: ⌈n/L⌉ runs of L neighbours from uniform starts, end to end, cut to n
+              starts = jax.random.randint(subkey, (runs,), 0, size - block_length + 1)
+              chosen = einx.add("run, step -> (run step)", starts, jnp.arange(block_length))[:size]
+              # β_b = fit(X, X β̂ + r*_b)
+              return jnp.linalg.lstsq(features, fitted + residuals[chosen])[0]
+
+          draws = jax.vmap(draw)(jax.random.split(key, resamples))
+          return weights, draws
+    rust: |-
+      fn residual_block_bootstrap(
+          features: ArrayView2<f64>,
+          targets: ArrayView1<f64>,
+          block_length: usize,
+          resamples: usize,
+          rng: &mut impl Rng,
+      ) -> (Array1<f64>, Array2<f64>) {
+          let size = targets.len();
+          // least squares by the normal equations
+          let gram = features.t().dot(&features);
+          let fit = |y: &Array1<f64>| gram.solve(&features.t().dot(y)).unwrap();
+          // β̂, and r = y − X β̂
+          let weights = fit(&targets.to_owned());
+          let fitted = features.dot(&weights);
+          let residuals = &targets - &fitted;
+          let mut draws = Array2::zeros((resamples, features.ncols()));
+          for b in 0..resamples {
+              // r*_b: runs of L neighbours from uniform starts, end to end, cut to n
+              let mut resampled: Vec<f64> = Vec::with_capacity(size + block_length);
+              while resampled.len() < size {
+                  let start = rng.gen_range(0..=size - block_length);
+                  resampled.extend(residuals.slice(s![start..start + block_length]).iter());
+              }
+              resampled.truncate(size);
+              // β_b = fit(X, X β̂ + r*_b)
+              draws.row_mut(b).assign(&fit(&(&fitted + &Array1::from(resampled))));
+          }
+          (weights, draws)
+      }
   sources:
     - "Künsch (1989), Ann. Statist. 17, 1217–1241"
 - id: posterior_sampling
@@ -295,12 +439,17 @@
   hides: >-
     That it has no place for a covariate: every member of the sample is treated as a draw
     from one distribution.
-  math: "solve λ_r(θ) = l_r for r = 1 … p,  l_r = the sample L-moments from the ordered values"
+  math: "solve λ_r(θ) = l_r for r = 1 … p, l_r the unbiased sample L-moments from the ordered values (l₁ = b₀, l₂ = 2b₁ − b₀, l₃ = 6b₂ − 6b₁ + b₀, b_r the probability-weighted moments); a Gaussian has μ = l₁ and σ = l₂ √π; a GEV has Hosking's (1985) approximation k = 7.8590c + 2.9554c², c = 2/(3 + t₃) − ln 2/ln 3, t₃ = l₃/l₂, σ = l₂ k / ((1 − 2^{−k}) Γ(1 + k)), μ = l₁ − σ (1 − Γ(1 + k)) / k, and ξ = −k"
   contract:
     inputs:
-      sample: {dims: ["{sample}"], units: "{value}"}
+      sample: {dims: ["{sample}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      mean: {dims: [param], units: "{parameter}"}
+      mean: {dims: [param], units: "{parameter}", symbol: '\hat{\gvect{\theta}}', role: output}
+  sizes: {sample: 'n', param: 'p'}
+  where:
+    - {symbol: 'b_r', index: [r], means: "the r-th probability-weighted moment of the ordered sample, (1/n) Σ_i x_(i) Π_{j=1}^{r} (i − j)/(n − j)", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'l_r', index: [r], means: "the r-th sample L-moment", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'x_{(i)}', index: [i], means: "the i-th smallest value", role: estimated, shape: '\mathbb{R}', units: "{value}"}
   settings: {family: gaussian}
   satisfies:
     - question: point_value
@@ -314,8 +463,59 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\lambda_r(\gvect{\theta}) = l_r, \text{ for } r = 1, \ldots, p'
+      - '\rEst{b_r} = \frac{1}{n} \sum_i \rEst{x_{(i)}} \prod_{j=1}^{r} \frac{i - j}{n - j}, \text{ the } \rEst{x_{(i)}} \text{ the sorted } \rIn{x_i}; \ \rEst{l_1} = \rEst{b_0}, \ \rEst{l_2} = 2 \rEst{b_1} - \rEst{b_0}, \ \rEst{l_3} = 6 \rEst{b_2} - 6 \rEst{b_1} + \rEst{b_0}'
+      - '\rOut{\hat{\gvect{\theta}}} \text{ with } \lambda_r(\rOut{\hat{\gvect{\theta}}}) = \rEst{l_r}: (\rEst{l_1}, \rEst{l_2} \sqrt{\pi}) \text{ for a Gaussian, Hosking''s approximation for a GEV}'
     numpy: "l1, l2, l3 = sample_l_moments(np.sort(sample))"
+    jax: |-
+      def l_moments_fit(sample: Float[Array, "sample"], *, family: str = "gaussian") -> Float[Array, "param"]:
+          size = sample.size
+          ordered = jnp.sort(sample)
+          rank = jnp.arange(size)
+          # b_r = (1/n) Σ_i x_(i) Π_{j=1}^{r} (i − j)/(n − j), with i counted from 1
+          b0 = jnp.mean(ordered)
+          b1 = jnp.mean(ordered * rank / (size - 1))
+          b2 = jnp.mean(ordered * rank * (rank - 1) / ((size - 1) * (size - 2)))
+          # l₁, l₂, l₃
+          l1, l2, l3 = b0, 2 * b1 - b0, 6 * b2 - 6 * b1 + b0
+          if family == "gaussian":
+              # μ = l₁, σ = l₂ √π
+              return jnp.stack([l1, l2 * jnp.sqrt(jnp.pi)])
+          # GEV, Hosking (1985): k from t₃ = l₃ / l₂
+          c = 2 / (3 + l3 / l2) - jnp.log(2) / jnp.log(3)
+          k = 7.8590 * c + 2.9554 * c**2
+          gamma = jnp.exp(jax.scipy.special.gammaln(1 + k))
+          scale = l2 * k / ((1 - 2 ** (-k)) * gamma)
+          location = l1 - scale * (1 - gamma) / k
+          # ξ = −k, positive for a heavy upper tail
+          return jnp.stack([location, scale, -k])
+    rust: |-
+      fn l_moments_fit(sample: ArrayView1<f64>, family: &str) -> Array1<f64> {
+          let size = sample.len() as f64;
+          let mut ordered = sample.to_vec();
+          ordered.sort_by(|a, b| a.partial_cmp(b).unwrap());
+          // b_r = (1/n) Σ_i x_(i) Π_{j=1}^{r} (i − j)/(n − j), with i counted from 1
+          let (mut b0, mut b1, mut b2) = (0.0, 0.0, 0.0);
+          for (i, &x) in ordered.iter().enumerate() {
+              let rank = i as f64;
+              b0 += x / size;
+              b1 += x * rank / (size - 1.0) / size;
+              b2 += x * rank * (rank - 1.0) / ((size - 1.0) * (size - 2.0)) / size;
+          }
+          // l₁, l₂, l₃
+          let (l1, l2, l3) = (b0, 2.0 * b1 - b0, 6.0 * b2 - 6.0 * b1 + b0);
+          if family == "gaussian" {
+              // μ = l₁, σ = l₂ √π
+              return array![l1, l2 * std::f64::consts::PI.sqrt()];
+          }
+          // GEV, Hosking (1985): k from t₃ = l₃ / l₂
+          let c = 2.0 / (3.0 + l3 / l2) - 2f64.ln() / 3f64.ln();
+          let k = 7.8590 * c + 2.9554 * c * c;
+          let g = statrs::function::gamma::gamma(1.0 + k);
+          let scale = l2 * k / ((1.0 - 2f64.powf(-k)) * g);
+          let location = l1 - scale * (1.0 - g) / k;
+          // ξ = −k, positive for a heavy upper tail
+          array![location, scale, -k]
+      }
 
 # --- reading a fitted distribution ---
 - id: gev_return_period
@@ -513,14 +713,18 @@
     only as good as the linear shift with the covariate. When the level lies beyond the
     upper end of one distribution the ratio is infinite. One set of parameters, one
     answer: its error comes from applying it to every draw.
-  math: "PR = p₁ / p₀,  p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ)"
+  math: "PR = p₁ / p₀, p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ), G the GEV distribution exp(−(1 + ξ (z − μ)/σ)^{−1/ξ}) (exp(−e^{−(z − μ)/σ}) at ξ = 0), the parameters (μ₀, μ₁, σ, ξ) with ξ > 0 a heavy upper tail (scipy's c = −ξ), u₀ the earlier epoch's covariate and u₁ the later; a level past the support has chance 1 below it and 0 above it; 1 − G as −expm1 so small chances keep their digits"
   contract:
     inputs:
-      parameters: {dims: [param], units: "{parameter}"}
-      level: {dims: [], units: "{value}"}
-      covariate: {dims: ["{epoch}"], units: "{covariate}"}
+      parameters: {dims: [param], units: "{parameter}", symbol: '\gvect{\theta}', role: input}
+      level: {dims: [], units: "{value}", symbol: z, role: input}
+      covariate: {dims: ["{epoch}"], units: "{covariate}", symbol: '\vect{u}', element: 'u_k', index: [k], role: input}
     outputs:
-      ratio: {dims: [], units: "1"}
+      ratio: {dims: [], units: "1", symbol: 'PR', role: output}
+  sizes: {param: '4', epoch: '2'}
+  where:
+    - {symbol: 'p_k', index: [k], means: "the chance a year of epoch k exceeds the level", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: 'G(z; \mu, \sigma, \xi)', means: "the GEV distribution function at z", role: estimated, shape: '[0, 1]', units: "1"}
   satisfies:
     - {question: point_value, requirement: best_estimate}
   costs:
@@ -538,7 +742,43 @@
   requires: [extreme_value_limit, counterfactual]
   notations:
     tex:
-      - '\mathrm{PR} = \frac{1 - G(z; \mu_0 + \mu_1 u_1, \sigma, \xi)}{1 - G(z; \mu_0 + \mu_1 u_0, \sigma, \xi)}'
+      - '\rEst{p_k} = 1 - \rEst{G(z; \mu, \sigma, \xi)}|_{z = \rIn{z}, \mu = \mu_0 + \mu_1 \rIn{u_k}}, \text{ with } (\mu_0, \mu_1, \sigma, \xi) = \rIn{\gvect{\theta}} \text{ and } \rEst{G(z; \mu, \sigma, \xi)} = \exp(-(1 + \xi (z - \mu)/\sigma)^{-1/\xi})'
+      - '\rOut{PR} = \rEst{p_1} / \rEst{p_0}'
     scipy: "ratio = stats.genextreme.sf(level, -shape, loc=loc0 + slope * now, scale=scale) / stats.genextreme.sf(level, -shape, loc=loc0 + slope * then, scale=scale)"
+    jax: |-
+      def gev_probability_ratio(parameters: Float[Array, "param"], level: Float[Array, ""], covariate: Float[Array, "epoch"]) -> Float[Array, ""]:
+          location0, slope, scale, shape = parameters
+
+          def exceedance(location):
+              # 1 − G(z; μ, σ, ξ), past the support 1 below it and 0 above it
+              standard = (level - location) / scale
+              inside = 1 + shape * standard
+              safe = jnp.where(inside > 0, inside, 1.0)
+              tail = jnp.where(shape == 0, jnp.exp(-standard), safe ** (-1 / jnp.where(shape == 0, 1.0, shape)))
+              chance = -jnp.expm1(-tail)
+              return jnp.where((shape == 0) | (inside > 0), chance, jnp.where(shape > 0, 1.0, 0.0))
+
+          # p_k at μ = μ₀ + μ₁ u_k, and PR = p₁ / p₀
+          then, now = covariate[0], covariate[1]
+          ratio = exceedance(location0 + slope * now) / exceedance(location0 + slope * then)
+          return ratio
+    rust: |-
+      fn gev_probability_ratio(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> f64 {
+          let (location0, slope, scale, shape) = (parameters[0], parameters[1], parameters[2], parameters[3]);
+          // 1 − G(z; μ, σ, ξ), past the support 1 below it and 0 above it
+          let exceedance = |location: f64| {
+              let standard = (level - location) / scale;
+              if shape == 0.0 {
+                  return -(-(-standard).exp()).exp_m1();
+              }
+              let inside = 1.0 + shape * standard;
+              if inside <= 0.0 {
+                  return if shape > 0.0 { 1.0 } else { 0.0 };
+              }
+              -(-inside.powf(-1.0 / shape)).exp_m1()
+          };
+          // p_k at μ = μ₀ + μ₁ u_k, and PR = p₁ / p₀
+          exceedance(location0 + slope * covariate[1]) / exceedance(location0 + slope * covariate[0])
+      }
   sources:
     - "Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203"

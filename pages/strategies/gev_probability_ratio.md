@@ -17,7 +17,7 @@ One set of parameters, one answer: its error comes from applying it to every dra
 ## In maths
 
 ```text
-PR = p₁ / p₀,  p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ)
+PR = p₁ / p₀, p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ), G the GEV distribution exp(−(1 + ξ (z − μ)/σ)^{−1/ξ}) (exp(−e^{−(z − μ)/σ}) at ξ = 0), the parameters (μ₀, μ₁, σ, ξ) with ξ > 0 a heavy upper tail (scipy's c = −ξ), u₀ the earlier epoch's covariate and u₁ the later; a level past the support has chance 1 below it and 0 above it; 1 − G as −expm1 so small chances keep their digits
 ```
 
 ## Contract
@@ -68,11 +68,51 @@ It gives return periods at given values of the covariate; the probability ratio 
 ## Other notations
 
 ```tex
-\mathrm{PR} = \frac{1 - G(z; \mu_0 + \mu_1 u_1, \sigma, \xi)}{1 - G(z; \mu_0 + \mu_1 u_0, \sigma, \xi)}
+\rEst{p_k} = 1 - \rEst{G(z; \mu, \sigma, \xi)}|_{z = \rIn{z}, \mu = \mu_0 + \mu_1 \rIn{u_k}}, \text{ with } (\mu_0, \mu_1, \sigma, \xi) = \rIn{\gvect{\theta}} \text{ and } \rEst{G(z; \mu, \sigma, \xi)} = \exp(-(1 + \xi (z - \mu)/\sigma)^{-1/\xi})
+\rOut{PR} = \rEst{p_1} / \rEst{p_0}
 ```
 
 ```scipy
 ratio = stats.genextreme.sf(level, -shape, loc=loc0 + slope * now, scale=scale) / stats.genextreme.sf(level, -shape, loc=loc0 + slope * then, scale=scale)
+```
+
+```jax
+def gev_probability_ratio(parameters: Float[Array, "param"], level: Float[Array, ""], covariate: Float[Array, "epoch"]) -> Float[Array, ""]:
+    location0, slope, scale, shape = parameters
+
+    def exceedance(location):
+        # 1 − G(z; μ, σ, ξ), past the support 1 below it and 0 above it
+        standard = (level - location) / scale
+        inside = 1 + shape * standard
+        safe = jnp.where(inside > 0, inside, 1.0)
+        tail = jnp.where(shape == 0, jnp.exp(-standard), safe ** (-1 / jnp.where(shape == 0, 1.0, shape)))
+        chance = -jnp.expm1(-tail)
+        return jnp.where((shape == 0) | (inside > 0), chance, jnp.where(shape > 0, 1.0, 0.0))
+
+    # p_k at μ = μ₀ + μ₁ u_k, and PR = p₁ / p₀
+    then, now = covariate[0], covariate[1]
+    ratio = exceedance(location0 + slope * now) / exceedance(location0 + slope * then)
+    return ratio
+```
+
+```rust
+fn gev_probability_ratio(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> f64 {
+    let (location0, slope, scale, shape) = (parameters[0], parameters[1], parameters[2], parameters[3]);
+    // 1 − G(z; μ, σ, ξ), past the support 1 below it and 0 above it
+    let exceedance = |location: f64| {
+        let standard = (level - location) / scale;
+        if shape == 0.0 {
+            return -(-(-standard).exp()).exp_m1();
+        }
+        let inside = 1.0 + shape * standard;
+        if inside <= 0.0 {
+            return if shape > 0.0 { 1.0 } else { 0.0 };
+        }
+        -(-inside.powf(-1.0 / shape)).exp_m1()
+    };
+    // p_k at μ = μ₀ + μ₁ u_k, and PR = p₁ / p₀
+    exceedance(location0 + slope * covariate[1]) / exceedance(location0 + slope * covariate[0])
+}
 ```
 
 ## Principles it rests on

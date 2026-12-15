@@ -69,7 +69,7 @@ It is the grouping and the maximum in one call: the blocks are a resampling freq
 ## Other notations
 
 ```tex
-m = \max_i x_i
+\rOut{m} = \max_i \rIn{x_i}
 ```
 
 ```numpy
@@ -78,4 +78,18 @@ values.max()
 
 ```sql
 SELECT max(value) FROM sample
+```
+
+```jax
+def sample_maximum(values: Float[Array, "sample"]) -> Float[Array, ""]:
+    # m = max_i x_i
+    maximum = jnp.max(values)
+    return maximum
+```
+
+```rust
+fn sample_maximum(values: ArrayView1<f64>) -> f64 {
+    // m = max_i x_i
+    values.fold(f64::NEG_INFINITY, |a, &b| a.max(b))
+}
 ```

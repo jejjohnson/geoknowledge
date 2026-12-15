@@ -15,7 +15,7 @@ The family of distributions, which is chosen before the cost is computed, and th
 ## In maths
 
 ```text
-𝒥(θ) = − Σ_i log p(x_i; θ)
+𝒥(θ) = − Σ_i log p(x_i; θ), the family's log density given as a function of one value and the parameters
 ```
 
 ## Contract
@@ -47,9 +47,28 @@ Each gives the log-probability of one family, per value; the sum over the sample
 ## Other notations
 
 ```tex
-\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta})
+\rOut{\mathcal{J}} = -\sum_i \log \rPar{p(x; \gvect{\theta})}|_{x = \rIn{x_i}, \gvect{\theta} = \rIn{\gvect{\theta}}}
 ```
 
 ```numpy
 -family.logpdf(sample, *parameters).sum()
+```
+
+```jax
+def negative_log_likelihood(
+    sample: Float[Array, "sample"],
+    parameters: Float[Array, "unknown"],
+    *,
+    log_density: Callable[[Float[Array, ""], Float[Array, "unknown"]], Float[Array, ""]],
+) -> Float[Array, ""]:
+    # 𝒥(θ) = − Σ_i log p(x_i; θ)
+    cost = -jnp.sum(jax.vmap(log_density, in_axes=(0, None))(sample, parameters))
+    return cost
+```
+
+```rust
+fn negative_log_likelihood(sample: ArrayView1<f64>, parameters: ArrayView1<f64>, log_density: impl Fn(f64, ArrayView1<f64>) -> f64) -> f64 {
+    // 𝒥(θ) = − Σ_i log p(x_i; θ)
+    -sample.iter().map(|&x| log_density(x, parameters)).sum::<f64>()
+}
 ```
