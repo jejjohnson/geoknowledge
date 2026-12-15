@@ -19,7 +19,7 @@ That two fits from different seeds differ, and that the fit is an optimisation w
 ## In maths
 
 ```text
-θ = argmin_θ Σᵢ (g_θ(s_{y,i}) − yᵢ)², by Adam;  g_θ(s) = W_L z_L + b_L, z₁ = sin(ω₀ (W₀ s + b₀)), z_{l+1} = sin(W_l z_l + b_l);  x̂_c = g_θ(s_{x,c})
+θ = argmin_θ Σᵢ (g_θ(s_{y,i}) − yᵢ)², by Adam;  g_θ(s) = W_L z_L + b_L, z₀ = s, z_{l+1} = sin(ω₀ (W_l z_l + b_l));  x̂_c = g_θ(s_{x,c})
 ```
 
 ## Contract
@@ -71,7 +71,7 @@ The network alone, with the initialisation of each layer; fitting it to the obse
 
 ```tex
 \rEst{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \sum_{i} (g_{\gvect{\theta}}(\rIn{\vect{s}_{y,i}}) - \rIn{y_i})^2
-g_{\gvect{\theta}}(\vect{s}) = \mat{W}_L \vect{z}_L + \vect{b}_L, \text{ with } \vect{z}_1 = \sin(\rPar{\omega_0} (\mat{W}_0 \vect{s} + \vect{b}_0)) \text{ and } \vect{z}_{l+1} = \sin(\mat{W}_l \vect{z}_l + \vect{b}_l)
+g_{\gvect{\theta}}(\vect{s}) = \mat{W}_L \vect{z}_L + \vect{b}_L, \text{ with } \vect{z}_0 = \vect{s} \text{ and } \vect{z}_{l+1} = \sin(\rPar{\omega_0} (\mat{W}_l \vect{z}_l + \vect{b}_l))
 \rOut{\hat{x}_c} = g_{\rEst{\gvect{\theta}}}(\rIn{\vect{s}_{x,c}})
 ```
 
@@ -99,11 +99,11 @@ def sine_activated_neural_field(
         params.append((weight, bias))
 
     def field(params, locations):
-        # z₁ = sin(ω₀ (W₀ s + b₀)), z_{l+1} = sin(W_l z_l + b_l), g = W_L z_L + b_L
+        # z_{l+1} = sin(ω₀ (W_l z_l + b_l)) from z₀ = s, ω₀ in every sine layer as the
+        # start above assumes; g = W_L z_L + b_L
         hidden = locations
-        for index, (weight, bias) in enumerate(params[:-1]):
-            frequency = first_frequency if index == 0 else 1.0
-            hidden = jnp.sin(frequency * (einx.dot("n a, a b -> n b", hidden, weight) + bias))
+        for weight, bias in params[:-1]:
+            hidden = jnp.sin(first_frequency * (einx.dot("n a, a b -> n b", hidden, weight) + bias))
         weight, bias = params[-1]
         return (einx.dot("n a, a b -> n b", hidden, weight) + bias)[:, 0]
 
