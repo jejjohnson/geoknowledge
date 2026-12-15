@@ -82,6 +82,10 @@ SELECT id FROM shapes WHERE geom && ST_MakeEnvelope(:xmin, :ymin, :xmax, :ymax, 
 ```rust
 fn r_tree_search(boxes: ArrayView2<f64>, query: ArrayView1<f64>, capacity: usize) -> Array1<bool> {
     assert!(capacity >= 2, "a node must hold at least two entries");
+    // no boxes, no tree: nothing meets the query
+    if boxes.nrows() == 0 {
+        return Array1::from_elem(0, false);
+    }
     // boxes meet when each one's least bound is at most the other's greatest, on both axes
     let meets =
         |b: [f64; 4]| b[0] <= query[2] && query[0] <= b[2] && b[1] <= query[3] && query[1] <= b[3];

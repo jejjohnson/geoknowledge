@@ -286,6 +286,10 @@
     rust: |-
       fn r_tree_search(boxes: ArrayView2<f64>, query: ArrayView1<f64>, capacity: usize) -> Array1<bool> {
           assert!(capacity >= 2, "a node must hold at least two entries");
+          // no boxes, no tree: nothing meets the query
+          if boxes.nrows() == 0 {
+              return Array1::from_elem(0, false);
+          }
           // boxes meet when each one's least bound is at most the other's greatest, on both axes
           let meets =
               |b: [f64; 4]| b[0] <= query[2] && query[0] <= b[2] && b[1] <= query[3] && query[1] <= b[3];
@@ -534,7 +538,8 @@
           order.sort_by(|&a, &b| key[a].partial_cmp(&key[b]).unwrap());
           // the run with lo ≤ k ≤ hi, by two binary searches, and only its rows read
           let first = order.partition_point(|&i| key[i] < low);
-          let last = order.partition_point(|&i| key[i] <= high);
+          // an empty run when lo > hi
+          let last = order.partition_point(|&i| key[i] <= high).max(first);
           let mut rows = Array1::from_elem(key.len(), false);
           for &i in &order[first..last] {
               rows[i] = true;

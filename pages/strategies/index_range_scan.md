@@ -101,7 +101,8 @@ fn index_range_scan(key: ArrayView1<f64>, low: f64, high: f64) -> Array1<bool> {
     order.sort_by(|&a, &b| key[a].partial_cmp(&key[b]).unwrap());
     // the run with lo ≤ k ≤ hi, by two binary searches, and only its rows read
     let first = order.partition_point(|&i| key[i] < low);
-    let last = order.partition_point(|&i| key[i] <= high);
+    // an empty run when lo > hi
+    let last = order.partition_point(|&i| key[i] <= high).max(first);
     let mut rows = Array1::from_elem(key.len(), false);
     for &i in &order[first..last] {
         rows[i] = true;
