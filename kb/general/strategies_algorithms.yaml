@@ -1435,11 +1435,11 @@
     That the count is an estimate, good to a few percent set by the memory given. That two
     sketches can be merged, which is why it is used. And that it counts distinct values
     only: it cannot say which, or how often each came.
-  math: "n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 32 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count"
+  math: "n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 64 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count"
   contract: distinct_count_of_values
   sizes: {element: 'n'}
   where:
-    - {symbol: h, means: "the hash: a value to 32 bits that look random (MurmurHash3's finaliser)", role: constant, shape: '\mathbb{Z} \to \{0, 1\}^{32}', units: "1"}
+    - {symbol: h, means: "the hash: all 64 bits of a value to 64 bits that look random (MurmurHash3's 64-bit finaliser)", role: constant, shape: '\mathbb{Z} \to \{0, 1\}^{64}', units: "1"}
     - {symbol: 'M_j', index: [j], means: "register j: the most leading zeros, plus one, among the hashes it was given", role: estimated, shape: '\mathbb{N}', units: "1"}
     - {symbol: m, means: "the number of registers, a power of two", role: parameter, shape: '\mathbb{N}', units: "1"}
     - {symbol: '\alpha_m', means: "the bias correction, 0.7213 / (1 + 1.079 / m)", role: constant, shape: '\mathbb{R}', units: "1"}
@@ -1469,15 +1469,15 @@
           values: Int[Array, "element"], *, register_bits: int = 12
       ) -> Int[Array, ""]:
           registers = 1 << register_bits
-          # h(v): MurmurHash3's finaliser on 32 bits
-          hashed = values.astype(jnp.uint32)
-          hashed = (hashed ^ (hashed >> 16)) * jnp.uint32(0x85EBCA6B)
-          hashed = (hashed ^ (hashed >> 13)) * jnp.uint32(0xC2B2AE35)
-          hashed = hashed ^ (hashed >> 16)
-          # j, the top b bits; the leading zeros of the other 32 − b, plus one
-          slot = hashed >> (32 - register_bits)
+          # h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+          hashed = values.astype(jnp.uint64)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+          hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+          hashed = hashed ^ (hashed >> 33)
+          # j, the top b bits; the leading zeros of the other 64 − b, plus one
+          slot = hashed >> (64 - register_bits)
           rest = hashed << register_bits
-          run = jnp.minimum(jax.lax.clz(rest), 32 - register_bits) + 1
+          run = jnp.minimum(jax.lax.clz(rest), 64 - register_bits) + 1
           # M_j, the longest run register j saw
           longest = jnp.zeros(registers, dtype=run.dtype).at[slot].max(run)
           # n̂ = α_m m² / Σ_j 2^(−M_j)
@@ -1495,16 +1495,16 @@
           let registers = 1usize << register_bits;
           let mut longest = vec![0u32; registers];
           for &value in values {
-              // h(v): MurmurHash3's finaliser on 32 bits
-              let mut hashed = value as u32;
-              hashed = (hashed ^ (hashed >> 16)).wrapping_mul(0x85EB_CA6B);
-              hashed = (hashed ^ (hashed >> 13)).wrapping_mul(0xC2B2_AE35);
-              hashed ^= hashed >> 16;
-              // j, the top b bits; the leading zeros of the other 32 − b, plus one
-              let slot = (hashed >> (32 - register_bits)) as usize;
+              // h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+              let mut hashed = value as u64;
+              hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xFF51_AFD7_ED55_8CCD);
+              hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+              hashed ^= hashed >> 33;
+              // j, the top b bits; the leading zeros of the other 64 − b, plus one
+              let slot = (hashed >> (64 - register_bits)) as usize;
               let run = (hashed << register_bits)
                   .leading_zeros()
-                  .min(32 - register_bits)
+                  .min(64 - register_bits)
                   + 1;
               // M_j, the longest run register j saw
               longest[slot] = longest[slot].max(run);
@@ -1722,7 +1722,7 @@
     Memory that grows with the number of distinct values, which is what a sketch avoids.
     Spread over workers by a hash of the value, each holds and counts its share; the
     shuffle that sends each value to its worker is not costed.
-  math: "|{ v_i : i = 1, …, n }|: sort, then count the places where a value differs from the one before it, and the first"
+  math: "|{ v_i : i = 1, …, n }|: sort, then count the places where a value differs from the one before it, and the first value if there is one"
   contract: distinct_count_of_values
   sizes: {element: 'n'}
   where:
@@ -1747,21 +1747,21 @@
   requires: []
   notations:
     tex:
-      - '\rOut{n_\text{distinct}} = \vert \{ \rIn{v_i} : i = 1, \ldots, n \} \vert = 1 + \vert \{ i > 1 : \rEst{\vect{u}}_i \neq \rEst{\vect{u}}_{i-1} \} \vert, \text{ with } \rEst{\vect{u}} \text{ the values sorted}'
+      - '\rOut{n_\text{distinct}} = \vert \{ \rIn{v_i} : i = 1, \ldots, n \} \vert = [n > 0] + \vert \{ i > 1 : \rEst{\vect{u}}_i \neq \rEst{\vect{u}}_{i-1} \} \vert, \text{ with } \rEst{\vect{u}} \text{ the values sorted}'
     numpy: "distinct = len(np.unique(values))"
     jax: |-
       def exact_distinct_count(values: Int[Array, "element"]) -> Int[Array, ""]:
           # u, the values sorted, so that equal values sit together
           ordered = jnp.sort(values)
-          # 1 + |{i > 1 : u_i ≠ u_{i−1}}|
-          distinct = 1 + jnp.sum(ordered[1:] != ordered[:-1])
+          # [n > 0] + |{i > 1 : u_i ≠ u_{i−1}}|, zero for no values
+          distinct = jnp.sum(ordered[1:] != ordered[:-1]) + (ordered.size > 0)
           return distinct
     rust: |-
       fn exact_distinct_count(values: ArrayView1<i64>) -> usize {
           // u, the values sorted, so that equal values sit together
           let mut ordered = values.to_vec();
           ordered.sort_unstable();
-          // 1 + |{i > 1 : u_i ≠ u_{i−1}}|
+          // [n > 0] + |{i > 1 : u_i ≠ u_{i−1}}|, zero for no values
           ordered.dedup();
           ordered.len()
       }

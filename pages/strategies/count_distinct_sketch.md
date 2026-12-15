@@ -21,7 +21,7 @@ And that it counts distinct values only: it cannot say which, or how often each 
 ## In maths
 
 ```text
-n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 32 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count
+n̂ = α_m m² / Σ_j 2^(−M_j): each value hashed to 64 bits, the top b bits pick register j of m = 2^b and M_j keeps the most leading zeros, plus one, of the rest; linear counting m log(m / V) when n̂ ≤ 5m/2 and V registers are empty; rounded to a whole count
 ```
 
 ## Contract
@@ -92,15 +92,15 @@ def count_distinct_sketch(
     values: Int[Array, "element"], *, register_bits: int = 12
 ) -> Int[Array, ""]:
     registers = 1 << register_bits
-    # h(v): MurmurHash3's finaliser on 32 bits
-    hashed = values.astype(jnp.uint32)
-    hashed = (hashed ^ (hashed >> 16)) * jnp.uint32(0x85EBCA6B)
-    hashed = (hashed ^ (hashed >> 13)) * jnp.uint32(0xC2B2AE35)
-    hashed = hashed ^ (hashed >> 16)
-    # j, the top b bits; the leading zeros of the other 32 − b, plus one
-    slot = hashed >> (32 - register_bits)
+    # h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+    hashed = values.astype(jnp.uint64)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+    hashed = hashed ^ (hashed >> 33)
+    # j, the top b bits; the leading zeros of the other 64 − b, plus one
+    slot = hashed >> (64 - register_bits)
     rest = hashed << register_bits
-    run = jnp.minimum(jax.lax.clz(rest), 32 - register_bits) + 1
+    run = jnp.minimum(jax.lax.clz(rest), 64 - register_bits) + 1
     # M_j, the longest run register j saw
     longest = jnp.zeros(registers, dtype=run.dtype).at[slot].max(run)
     # n̂ = α_m m² / Σ_j 2^(−M_j)
@@ -120,16 +120,16 @@ fn count_distinct_sketch(values: ArrayView1<i64>, register_bits: u32) -> u64 {
     let registers = 1usize << register_bits;
     let mut longest = vec![0u32; registers];
     for &value in values {
-        // h(v): MurmurHash3's finaliser on 32 bits
-        let mut hashed = value as u32;
-        hashed = (hashed ^ (hashed >> 16)).wrapping_mul(0x85EB_CA6B);
-        hashed = (hashed ^ (hashed >> 13)).wrapping_mul(0xC2B2_AE35);
-        hashed ^= hashed >> 16;
-        // j, the top b bits; the leading zeros of the other 32 − b, plus one
-        let slot = (hashed >> (32 - register_bits)) as usize;
+        // h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
+        let mut hashed = value as u64;
+        hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xFF51_AFD7_ED55_8CCD);
+        hashed = (hashed ^ (hashed >> 33)).wrapping_mul(0xC4CE_B9FE_1A85_EC53);
+        hashed ^= hashed >> 33;
+        // j, the top b bits; the leading zeros of the other 64 − b, plus one
+        let slot = (hashed >> (64 - register_bits)) as usize;
         let run = (hashed << register_bits)
             .leading_zeros()
-            .min(32 - register_bits)
+            .min(64 - register_bits)
             + 1;
         // M_j, the longest run register j saw
         longest[slot] = longest[slot].max(run);

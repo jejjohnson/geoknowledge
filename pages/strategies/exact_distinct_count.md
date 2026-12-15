@@ -16,7 +16,7 @@ Spread over workers by a hash of the value, each holds and counts its share; the
 ## In maths
 
 ```text
-|{ v_i : i = 1, …, n }|: sort, then count the places where a value differs from the one before it, and the first
+|{ v_i : i = 1, …, n }|: sort, then count the places where a value differs from the one before it, and the first value if there is one
 ```
 
 ## Contract
@@ -70,7 +70,7 @@ Searched: The source of the libraries under references/, for "distinct", "nuniqu
 ## Other notations
 
 ```tex
-\rOut{n_\text{distinct}} = \vert \{ \rIn{v_i} : i = 1, \ldots, n \} \vert = 1 + \vert \{ i > 1 : \rEst{\vect{u}}_i \neq \rEst{\vect{u}}_{i-1} \} \vert, \text{ with } \rEst{\vect{u}} \text{ the values sorted}
+\rOut{n_\text{distinct}} = \vert \{ \rIn{v_i} : i = 1, \ldots, n \} \vert = [n > 0] + \vert \{ i > 1 : \rEst{\vect{u}}_i \neq \rEst{\vect{u}}_{i-1} \} \vert, \text{ with } \rEst{\vect{u}} \text{ the values sorted}
 ```
 
 ```numpy
@@ -81,8 +81,8 @@ distinct = len(np.unique(values))
 def exact_distinct_count(values: Int[Array, "element"]) -> Int[Array, ""]:
     # u, the values sorted, so that equal values sit together
     ordered = jnp.sort(values)
-    # 1 + |{i > 1 : u_i ≠ u_{i−1}}|
-    distinct = 1 + jnp.sum(ordered[1:] != ordered[:-1])
+    # [n > 0] + |{i > 1 : u_i ≠ u_{i−1}}|, zero for no values
+    distinct = jnp.sum(ordered[1:] != ordered[:-1]) + (ordered.size > 0)
     return distinct
 ```
 
@@ -91,7 +91,7 @@ fn exact_distinct_count(values: ArrayView1<i64>) -> usize {
     // u, the values sorted, so that equal values sit together
     let mut ordered = values.to_vec();
     ordered.sort_unstable();
-    // 1 + |{i > 1 : u_i ≠ u_{i−1}}|
+    // [n > 0] + |{i > 1 : u_i ≠ u_{i−1}}|, zero for no values
     ordered.dedup();
     ordered.len()
 }
