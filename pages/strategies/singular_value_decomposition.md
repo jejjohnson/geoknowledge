@@ -21,7 +21,7 @@ And the cost, cubic in the smaller side.
 ## In maths
 
 ```text
-A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … ≥ 0
+A = U diag(σ) Vᵀ, with UᵀU = I, VᵀV = I and σ₁ ≥ σ₂ ≥ … ≥ 0
 ```
 
 ## Contract
@@ -68,9 +68,27 @@ One dispatches on the structure of the operator; the other gives a truncated fac
 ## Other notations
 
 ```tex
-\mat{A} = \mat{U} \mat{S} \mat{V}^\top
+\rIn{\mat{A}} = \rEst{\mat{U}} \op{diag}(\rOut{\gvect{\sigma}}) \rEst{\mat{V}}^\top, \text{ with } \rEst{\mat{U}}^\top \rEst{\mat{U}} = \rEst{\mat{V}}^\top \rEst{\mat{V}} = \mat{I}
+\rOut{\sigma_1} \ge \rOut{\sigma_2} \ge \ldots \ge \rOut{\sigma_K} \ge 0, \text{ with } K = \min(M, N)
 ```
 
 ```numpy
 left, singular_values, right_transposed = np.linalg.svd(matrix, full_matrices=False)
+```
+
+```jax
+def singular_value_decomposition(
+    matrix: Float[Array, "row column"],
+) -> Float[Array, "mode"]:
+    # A = U diag(σ) Vᵀ, σ in decreasing order; U and V are not kept
+    singular_values = jnp.linalg.svd(matrix, full_matrices=False, compute_uv=False)
+    return singular_values
+```
+
+```rust
+fn singular_value_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
+    // A = U diag(σ) Vᵀ, σ in decreasing order; U and V are not kept
+    let (_, singular_values, _) = matrix.to_owned().svd(false, false).unwrap();
+    singular_values
+}
 ```

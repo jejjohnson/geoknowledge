@@ -18,7 +18,7 @@ And what is done outside the range, where it either refuses or holds the end val
 ## In maths
 
 ```text
-f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x ≤ x_{i+1}
+i = the largest index with xᵢ ≤ q_j;  f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the end values held beyond the ends
 ```
 
 ## Contract
@@ -67,11 +67,49 @@ A scheme object for any number of axes on a regular grid, applied through the in
 ## Other notations
 
 ```tex
-f(x) \approx f_i + (f_{i+1} - f_i) \frac{x - x_i}{x_{i+1} - x_i}
+\rEst{i_j} = \max \{ i : \rIn{x_i} \le \rIn{q_j} \}
+\rOut{\hat{f}_j} = \rIn{f_i} + (\rIn{f_{i+1}} - \rIn{f_i}) \frac{\rIn{q_j} - \rIn{x_i}}{\rIn{x_{i+1}} - \rIn{x_i}}, \text{ with } i = \rEst{i_j}, \text{ and the end values beyond the ends}
 ```
 
 ```numpy
 np.interp(queries, positions, values)
+```
+
+```jax
+def linear_interpolation(
+    positions: Float[Array, "element"],
+    values: Float[Array, "element"],
+    queries: Float[Array, "query"],
+) -> Float[Array, "query"]:
+    # i_j, the interval each query falls in, the ends clamped
+    interval = jnp.clip(jnp.searchsorted(positions, queries) - 1, 0, positions.size - 2)
+    left, right = positions[interval], positions[interval + 1]
+    # f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the share held in [0, 1]
+    share = jnp.clip((queries - left) / (right - left), 0.0, 1.0)
+    estimate = values[interval] + (values[interval + 1] - values[interval]) * share
+    return estimate
+```
+
+```rust
+fn linear_interpolation(
+    positions: ArrayView1<f64>,
+    values: ArrayView1<f64>,
+    queries: ArrayView1<f64>,
+) -> Array1<f64> {
+    let last = positions.len() - 1;
+    queries.mapv(|query| {
+        // i_j, the interval the query falls in, the ends clamped
+        let interval = positions
+            .iter()
+            .take(last)
+            .rposition(|&x| x <= query)
+            .unwrap_or(0);
+        let (left, right) = (positions[interval], positions[interval + 1]);
+        // f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the share held in [0, 1]
+        let share = ((query - left) / (right - left)).clamp(0.0, 1.0);
+        values[interval] + (values[interval + 1] - values[interval]) * share
+    })
+}
 ```
 
 ## Principles it rests on

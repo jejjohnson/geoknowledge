@@ -21,7 +21,7 @@ And the scaling and ordering of the output, which differ between libraries.
 ## In maths
 
 ```text
-X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)
+X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N), k = 0, …, ⌊N/2⌋, in O(N log N)
 ```
 
 ## Contract
@@ -72,12 +72,34 @@ Not the transform itself: it estimates a spectrum through the FFT.
 ## Other notations
 
 ```tex
-X_k = \sum_{n=0}^{N-1} x_n e^{-2 \pi i k n / N}
+\rOut{X_k} = \sum_{n=0}^{N_{\mathcal{T}_x}-1} \rIn{x_n} e^{-2 \pi i k n / N_{\mathcal{T}_x}}, \text{ for } k = 0, \ldots, \lfloor N_{\mathcal{T}_x} / 2 \rfloor
 ```
 
 ```numpy
 coefficients = np.fft.rfft(samples)
 frequency = np.fft.rfftfreq(samples.size, d=step)
+```
+
+```jax
+def fast_fourier_transform(
+    samples: Float[Array, "time"],
+) -> Complex[Array, "frequency"]:
+    # X_k = Σₙ xₙ e^(−2πi k n / N) for k = 0, …, ⌊N/2⌋, the rest their conjugates
+    coefficients = jnp.fft.rfft(samples)
+    return coefficients
+```
+
+```rust
+fn fast_fourier_transform(samples: ArrayView1<f64>) -> Array1<Complex<f64>> {
+    let count = samples.len();
+    let mut buffer: Vec<Complex<f64>> = samples.iter().map(|&x| Complex::new(x, 0.0)).collect();
+    // X_k = Σₙ xₙ e^(−2πi k n / N), in O(N log N)
+    FftPlanner::new()
+        .plan_fft_forward(count)
+        .process(&mut buffer);
+    // k = 0, …, ⌊N/2⌋: the rest are their conjugates
+    Array1::from(buffer[..count / 2 + 1].to_vec())
+}
 ```
 
 ## Principles it rests on

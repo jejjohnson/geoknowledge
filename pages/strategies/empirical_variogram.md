@@ -19,7 +19,7 @@ And that it is half the mean squared difference, a factor of two that goes missi
 ## In maths
 
 ```text
-γ(h) = (1 / 2|N(h)|) Σ_{(i,j) ∈ N(h)} (z_i − z_j)²
+𝒩_k = {(i, j) : i < j, ‖sᵢ − s_j‖ ∈ [kΔ, (k + 1)Δ)}, Δ = h_max / K;  γ_k = (1 / 2|𝒩_k|) Σ_{(i,j) ∈ 𝒩_k} (zᵢ − z_j)², not a number for a lag with no pair
 ```
 
 ## Contract
@@ -74,11 +74,63 @@ And that it is half the mean squared difference, a factor of two that goes missi
 ## Other notations
 
 ```tex
-\gamma(h) = \frac{1}{2 \vert N(h) \vert} \sum_{(i,j) \in N(h)} (z_i - z_j)^2
+\rEst{\Delta} = \rPar{h_\text{max}} / \rPar{K}, \text{ and } \rEst{\mathcal{N}_k} = \{ (i, j) : i < j, \Vert \rIn{\vect{s}_i} - \rIn{\vect{s}_j} \Vert \in [k \rEst{\Delta}, (k + 1) \rEst{\Delta}) \}
+\rOut{\gamma_k} = \frac{1}{2 \vert \rEst{\mathcal{N}_k} \vert} \sum_{(i, j) \in \rEst{\mathcal{N}_k}} (\rIn{z_i} - \rIn{z_j})^2
 ```
 
-```numpy
-semivariance = 0.5 * np.bincount(lag_bin, weights=squared_difference) / np.bincount(lag_bin)
+```jax
+def empirical_variogram(
+    positions: Float[Array, "element coord"],
+    values: Float[Array, "element"],
+    *,
+    max_lag: float,
+    bins: int = 15,
+) -> Float[Array, "lag"]:
+    # every pair i < j once: N(N − 1)/2 of them are held
+    first, second = jnp.triu_indices(values.size, k=1)
+    offset = positions[first] - positions[second]
+    distance = jnp.sqrt(einx.sum("pair [coord]", offset**2))
+    # 𝒩_k: the pairs in [kΔ, (k + 1)Δ), Δ = h_max / K, the rest left out
+    lag = jnp.floor(distance / (max_lag / bins)).astype(int)
+    kept = lag < bins
+    squared = (values[first] - values[second]) ** 2
+    # γ_k = Σ (zᵢ − z_j)² / 2|𝒩_k|
+    sums = jnp.bincount(lag, weights=jnp.where(kept, squared, 0.0), length=bins + 1)[
+        :bins
+    ]
+    counts = jnp.bincount(lag, weights=kept.astype(values.dtype), length=bins + 1)[
+        :bins
+    ]
+    semivariance = sums / (2 * counts)
+    return semivariance
+```
+
+```rust
+fn empirical_variogram(
+    positions: ArrayView2<f64>,
+    values: ArrayView1<f64>,
+    max_lag: f64,
+    bins: usize,
+) -> Array1<f64> {
+    let width = max_lag / bins as f64;
+    let (mut sums, mut counts) = (vec![0.0; bins], vec![0.0; bins]);
+    // every pair i < j once, in its lag bin [kΔ, (k + 1)Δ) when within h_max
+    for i in 0..values.len() {
+        for j in (i + 1)..values.len() {
+            let distance = (&positions.row(i) - &positions.row(j))
+                .mapv(|d| d * d)
+                .sum()
+                .sqrt();
+            let lag = (distance / width) as usize;
+            if lag < bins {
+                sums[lag] += (values[i] - values[j]).powi(2);
+                counts[lag] += 1.0;
+            }
+        }
+    }
+    // γ_k = Σ (zᵢ − z_j)² / 2|𝒩_k|
+    Array1::from_shape_fn(bins, |k| sums[k] / (2.0 * counts[k]))
+}
 ```
 
 ## Principles it rests on

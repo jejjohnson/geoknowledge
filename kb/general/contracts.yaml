@@ -338,16 +338,30 @@
     positions:
       dims: ['{element}']
       units: '{coordinate}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
     values:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{f}'
+      element: 'f_i'
+      index: [i]
+      role: input
     queries:
       dims: ['{query}']
       units: '{coordinate}'
+      symbol: '\vect{q}'
+      element: 'q_j'
+      role: input
   outputs:
     estimate:
       dims: ['{query}']
       units: '{value}'
+      symbol: '\hat{\vect{f}}'
+      element: '\hat{f}_j'
+      role: output
 
 # inverse_distance_weighting, sine_activated_neural_field
 - id: gridded_mean_from_observations
@@ -584,13 +598,23 @@
     features:
       dims: ['{sample}', feature]
       units: '{value}'
+      symbol: '\mat{X}'
+      element: '\vect{x}_n'
+      index: [n]
+      role: input
     targets:
       dims: ['{sample}']
       units: '{signal}'
+      symbol: '\vect{y}'
+      element: 'y_n'
+      index: [n]
+      role: input
   outputs:
     weights:
       dims: [feature]
       units: '{signal}'
+      symbol: '\hat{\gvect{\beta}}'
+      role: output
 
 # cholesky_solve, conjugate_gradient
 - id: solution_of_a_linear_system
@@ -600,10 +624,14 @@
     right_side:
       dims: ['{unknown}']
       units: '{signal}'
+      symbol: '\vect{b}'
+      role: input
   outputs:
     solution:
       dims: ['{unknown}']
       units: '{value}'
+      symbol: '\vect{x}'
+      role: output
 
 # tikhonov_regularisation, truncated_svd_solve
 - id: stable_estimate_from_observations

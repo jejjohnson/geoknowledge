@@ -20,7 +20,7 @@ That the grids are fine enough for the leading error to dominate, and coarse eno
 ## In maths
 
 ```text
-p = log(e(h) / e(h / 2)) / log 2
+p = the slope of log e_g against log h_g by least squares, which for two grids h and h/2 is log₂(e(h) / e(h/2))
 ```
 
 ## Contract
@@ -63,9 +63,30 @@ p = log(e(h) / e(h / 2)) / log 2
 ## Other notations
 
 ```tex
-p = \log_2 \frac{e(h)}{e(h / 2)}
+\rEst{\bar{\ell}_h} = \frac{1}{G} \sum_g \log \rIn{h_g}, \text{ and } \rEst{\bar{\ell}_e} = \frac{1}{G} \sum_g \log \rIn{e_g}
+\rOut{p} = \frac{\sum_g (\log \rIn{h_g} - \rEst{\bar{\ell}_h}) (\log \rIn{e_g} - \rEst{\bar{\ell}_e})}{\sum_g (\log \rIn{h_g} - \rEst{\bar{\ell}_h})^2}
 ```
 
-```numpy
-order = np.log2(errors[:-1] / errors[1:])
+```jax
+def grid_convergence_test(
+    errors: Float[Array, "grid"], spacings: Float[Array, "grid"]
+) -> Float[Array, ""]:
+    # log e_g and log h_g about their means
+    log_spacing = jnp.log(spacings) - jnp.mean(jnp.log(spacings))
+    log_error = jnp.log(errors) - jnp.mean(jnp.log(errors))
+    # p, the least-squares slope of log e against log h
+    order = jnp.sum(log_spacing * log_error) / jnp.sum(log_spacing**2)
+    return order
+```
+
+```rust
+fn grid_convergence_test(errors: ArrayView1<f64>, spacings: ArrayView1<f64>) -> f64 {
+    // log e_g and log h_g about their means
+    let log_spacing = spacings.mapv(f64::ln);
+    let log_error = errors.mapv(f64::ln);
+    let centred_spacing = &log_spacing - log_spacing.mean().unwrap();
+    let centred_error = &log_error - log_error.mean().unwrap();
+    // p, the least-squares slope of log e against log h
+    centred_spacing.dot(&centred_error) / centred_spacing.dot(&centred_spacing)
+}
 ```

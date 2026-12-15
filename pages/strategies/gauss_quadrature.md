@@ -18,7 +18,7 @@ And that it is smooth: a kink or a jump inside the interval brings the accuracy 
 ## In maths
 
 ```text
-∫_{−1}^{1} f(x) dx ≈ Σ_{i=1}^{n} w_i f(x_i), exact for polynomials of degree up to 2n − 1
+I = Σᵢ wᵢ f(ξᵢ) on [−1, 1], ξᵢ the roots of the Legendre polynomial P_n and wᵢ = 2 / ((1 − ξᵢ²) P_n′(ξᵢ)²), exact for polynomials of degree up to 2n − 1
 ```
 
 ## Contract
@@ -68,10 +68,52 @@ A Hermite rule, for expectations under a Gaussian.
 ## Other notations
 
 ```tex
-\int_{-1}^{1} f(x) \mathrm{d}x \approx \sum_{i=1}^{n} w_i f(x_i)
+P_n(\rCon{\xi_i}) = 0, \text{ and } \rCon{w_i} = \frac{2}{(1 - \rCon{\xi_i}^2) P_n^\prime(\rCon{\xi_i})^2}
+\rOut{I} = \sum_{i=1}^{n} \rCon{w_i} \rIn{f(\xi_i)} \approx \int_{-1}^{1} f(x) \mathrm{d}x
 ```
 
 ```numpy
 nodes, weights = np.polynomial.legendre.leggauss(8)
 integral = weights @ f(nodes)
+```
+
+```jax
+def gauss_quadrature(values_at_nodes: Float[Array, "node"]) -> Float[Array, ""]:
+    # ξᵢ and wᵢ of the n-point Gauss–Legendre rule, constants of the rule
+    _, weights = numpy.polynomial.legendre.leggauss(values_at_nodes.size)
+    # I = Σᵢ wᵢ f(ξᵢ)
+    integral = einx.dot("node, node ->", jnp.asarray(weights), values_at_nodes)
+    return integral
+```
+
+```rust
+fn gauss_quadrature(values_at_nodes: ArrayView1<f64>) -> f64 {
+    let n = values_at_nodes.len();
+    (0..n)
+        .map(|i| {
+            // ξᵢ, a root of P_n by Newton's method from Chebyshev's guess, nodes descending
+            let mut node = (std::f64::consts::PI * (i as f64 + 0.75) / (n as f64 + 0.5)).cos();
+            let mut slope = 0.0;
+            for _ in 0..100 {
+                // P_n(ξ) and P_n′(ξ) by the three-term recurrence
+                let (mut previous, mut current) = (1.0, node);
+                for degree in 2..=n {
+                    let k = degree as f64;
+                    let next = ((2.0 * k - 1.0) * node * current - (k - 1.0) * previous) / k;
+                    previous = current;
+                    current = next;
+                }
+                slope = n as f64 * (node * current - previous) / (node * node - 1.0);
+                let shift = current / slope;
+                node -= shift;
+                if shift.abs() < 1e-15 {
+                    break;
+                }
+            }
+            // wᵢ = 2 / ((1 − ξᵢ²) P_n′(ξᵢ)²), with the nodes ascending as the values are
+            let weight = 2.0 / ((1.0 - node * node) * slope * slope);
+            weight * values_at_nodes[n - 1 - i]
+        })
+        .sum()
+}
 ```

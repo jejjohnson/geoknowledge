@@ -21,7 +21,7 @@ And the seed and the order of the batches, which change the answer.
 ## In maths
 
 ```text
-θ_{i+1} = θ_i − η ∇_θ ℒ(θ_i; batch_i)
+ℒ(θ; 𝒟⁽ⁱ⁾) = (1/B) Σ_{n ∈ 𝒟⁽ⁱ⁾} (yₙ − xₙᵀ θ)²;  θ⁽ⁱ⁺¹⁾ = θ⁽ⁱ⁾ − η ∇_θ ℒ(θ⁽ⁱ⁾; 𝒟⁽ⁱ⁾), 𝒟⁽ⁱ⁾ a random batch of B;  β̂ = θ⁽ᴷ⁾
 ```
 
 ## Contract
@@ -72,13 +72,67 @@ It is the training step of one model, the 4D-Var network, with any optax optimis
 ## Other notations
 
 ```tex
-\gvect{\theta}^{(i+1)} = \gvect{\theta}^{(i)} - \eta \nabla_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}^{(i)}; \mathcal{D}^{(i)})
+\rEst{\mathcal{L}}(\gvect{\theta}; \rEst{\mathcal{D}^{(i)}}) = \frac{1}{\rPar{B}} \sum_{n \in \rEst{\mathcal{D}^{(i)}}} (\rIn{y_n} - \rIn{\vect{x}_n}^\top \gvect{\theta})^2
+\rEst{\gvect{\theta}^{(i+1)}} = \rEst{\gvect{\theta}^{(i)}} - \rPar{\eta} \nabla_{\gvect{\theta}} \rEst{\mathcal{L}}(\rEst{\gvect{\theta}^{(i)}}; \rEst{\mathcal{D}^{(i)}})
+\rOut{\hat{\gvect{\beta}}} = \rEst{\gvect{\theta}^{(K)}}, \text{ after } \rPar{K} \text{ steps}
 ```
 
 ```optax
 for each of K steps: grads = jax.grad(loss)(params, X[batch], y[batch])
 updates, opt_state = optimiser.update(grads, opt_state)
 params = optax.apply_updates(params, updates)
+```
+
+```jax
+def stochastic_gradient_descent(
+    features: Float[Array, "sample feature"],
+    targets: Float[Array, "sample"],
+    *,
+    learning_rate: float = 0.001,
+    batch_size: int = 64,
+    steps: int,
+    key: PRNGKeyArray,
+) -> Float[Array, "feature"]:
+    def loss(weights, chosen):
+        # ℒ = (1/B) Σ_{n ∈ 𝒟} (yₙ − xₙᵀ θ)²
+        fitted = einx.dot("batch feature, feature -> batch", features[chosen], weights)
+        return jnp.mean((targets[chosen] - fitted) ** 2)
+
+    def step(weights, subkey):
+        # 𝒟⁽ⁱ⁾: B samples drawn at random, and θ⁽ⁱ⁺¹⁾ = θ⁽ⁱ⁾ − η ∇ℒ
+        chosen = jax.random.randint(subkey, (batch_size,), 0, features.shape[0])
+        return weights - learning_rate * jax.grad(loss)(weights, chosen), None
+
+    start = jnp.zeros(features.shape[1], dtype=features.dtype)
+    # β̂ = θ⁽ᴷ⁾
+    weights, _ = jax.lax.scan(step, start, jax.random.split(key, steps))
+    return weights
+```
+
+```rust
+fn stochastic_gradient_descent(
+    features: ArrayView2<f64>,
+    targets: ArrayView1<f64>,
+    learning_rate: f64,
+    batch_size: usize,
+    steps: usize,
+    seed: u64,
+) -> Array1<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let mut weights = Array1::<f64>::zeros(features.ncols());
+    for _ in 0..steps {
+        // ∇ℒ = −(2/B) Σ_{n ∈ 𝒟} (yₙ − xₙᵀ θ) xₙ over B samples drawn at random
+        let mut gradient = Array1::<f64>::zeros(features.ncols());
+        for _ in 0..batch_size {
+            let n = rng.gen_range(0..features.nrows());
+            let misfit = targets[n] - features.row(n).dot(&weights);
+            gradient = gradient - (2.0 * misfit / batch_size as f64) * &features.row(n);
+        }
+        // θ⁽ⁱ⁺¹⁾ = θ⁽ⁱ⁾ − η ∇ℒ
+        weights = weights - learning_rate * &gradient;
+    }
+    weights
+}
 ```
 
 ## Principles it rests on

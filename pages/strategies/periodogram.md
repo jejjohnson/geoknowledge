@@ -21,7 +21,7 @@ And that gaps and uneven sampling need another method.
 ## In maths
 
 ```text
-P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments
+x⁽ᵏ⁾ the K segments of length L, overlapping by a share o;  P(f_m) = c_m / (K Σ_l w_l²) Σ_k |Σ_l w_l (x_l⁽ᵏ⁾ − x̄⁽ᵏ⁾) e^(−2πi m l / L)|², w a Hann window, c_m = 2 but 1 at 0 and at L/2 (Welch, one-sided, per unit of frequency for a unit sampling rate)
 ```
 
 ## Contract
@@ -80,11 +80,80 @@ power_spectrum is one periodogram of the whole record; cross_spectrum averages o
 ## Other notations
 
 ```tex
-\hat{P}(f) = \frac{1}{K} \sum_{k=1}^{K} \vert \mathfrak{F}[w x^{(k)}](f) \vert^2
+\rOut{P(f_m)} = \frac{\rCon{c_m}}{\rEst{K} \sum_l \rCon{w_l}^2} \sum_{k=1}^{\rEst{K}} \left\vert \sum_{l=0}^{\rPar{L}-1} \rCon{w_l} (\rEst{x_l^{(k)}} - \rEst{\bar{x}^{(k)}}) e^{-2 \pi i m l / \rPar{L}} \right\vert^2
+\rEst{x_l^{(k)}} = \rIn{x_n}, \text{ with } n = (k - 1) \lfloor \rPar{L} (1 - o) \rfloor + l
 ```
 
-```scipy
-frequency, power = signal.welch(series, fs=1.0 / step, nperseg=256)
+```jax
+def periodogram(
+    series: Float[Array, "time"],
+    *,
+    segment_length: int = 256,
+    overlap: float = 0.5,
+) -> Float[Array, "frequency"]:
+    # x⁽ᵏ⁾: K segments of length L, overlapping by a share o
+    hop = int(segment_length * (1 - overlap))
+    count = 1 + (series.size - segment_length) // hop
+    starts = hop * jnp.arange(count)
+    offsets = einx.add(
+        "segment, sample -> segment sample", starts, jnp.arange(segment_length)
+    )
+    segments = series[offsets]
+    # xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾, tapered by the Hann window wₗ = sin²(π l / L)
+    centred = einx.subtract(
+        "segment sample, segment -> segment sample",
+        segments,
+        einx.mean("segment [sample]", segments),
+    )
+    taper = jnp.sin(jnp.pi * jnp.arange(segment_length) / segment_length) ** 2
+    tapered = einx.multiply("segment sample, sample -> segment sample", centred, taper)
+    # |Σₗ wₗ (xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾) e^(−2πi m l / L)|², averaged over the segments
+    spectra = jnp.abs(jnp.fft.rfft(tapered)) ** 2
+    mean_power = einx.mean("[segment] frequency", spectra)
+    # c_m / Σₗ wₗ²: one-sided, so twice the power but at 0 and at L/2
+    doubled = jnp.full(mean_power.shape, 2.0).at[0].set(1.0)
+    doubled = doubled.at[-1].set(jnp.where(segment_length % 2 == 0, 1.0, 2.0))
+    power = doubled * mean_power / jnp.sum(taper**2)
+    return power
+```
+
+```rust
+fn periodogram(series: ArrayView1<f64>, segment_length: usize, overlap: f64) -> Array1<f64> {
+    // x⁽ᵏ⁾: K segments of length L, overlapping by a share o
+    let hop = (segment_length as f64 * (1.0 - overlap)) as usize;
+    let count = 1 + (series.len() - segment_length) / hop;
+    // the Hann window wₗ = sin²(π l / L)
+    let taper: Vec<f64> = (0..segment_length)
+        .map(|l| {
+            (std::f64::consts::PI * l as f64 / segment_length as f64)
+                .sin()
+                .powi(2)
+        })
+        .collect();
+    let fft = FftPlanner::new().plan_fft_forward(segment_length);
+    let bins = segment_length / 2 + 1;
+    let mut power = Array1::<f64>::zeros(bins);
+    for k in 0..count {
+        let segment = series.slice(s![k * hop..k * hop + segment_length]);
+        let mean = segment.mean().unwrap();
+        // wₗ (xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾), transformed, and its squared magnitude added
+        let mut buffer: Vec<Complex<f64>> = segment
+            .iter()
+            .zip(&taper)
+            .map(|(&x, &w)| Complex::new(w * (x - mean), 0.0))
+            .collect();
+        fft.process(&mut buffer);
+        for m in 0..bins {
+            power[m] += buffer[m].norm_sqr() / count as f64;
+        }
+    }
+    // c_m / Σₗ wₗ²: one-sided, so twice the power but at 0 and at L/2
+    let squares: f64 = taper.iter().map(|w| w * w).sum();
+    Array1::from_shape_fn(bins, |m| {
+        let edge = m == 0 || (segment_length % 2 == 0 && m == bins - 1);
+        power[m] * if edge { 1.0 } else { 2.0 } / squares
+    })
+}
 ```
 
 ## Principles it rests on

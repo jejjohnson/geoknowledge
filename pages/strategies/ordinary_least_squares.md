@@ -21,7 +21,7 @@ And that the quoted error of the weights is right only if the model is.
 ## In maths
 
 ```text
-β̂ = argmin_β ‖y − X β‖² = (XᵀX)⁻¹ Xᵀ y
+β̂ = argmin_β ‖y − X β‖², from X = Q R and R β̂ = Qᵀ y, never forming XᵀX
 ```
 
 ## Contract
@@ -72,11 +72,33 @@ It has a ridge term β, zero by default, so one function is this entry and tikho
 ## Other notations
 
 ```tex
-\hat{\gvect{\beta}} = \mathrm{argmin}_{\gvect{\beta}} \Vert \vect{y} - \mat{X} \gvect{\beta} \Vert_2^2
+\rOut{\hat{\gvect{\beta}}} = \op{argmin}_{\gvect{\beta}} \Vert \rIn{\vect{y}} - \rIn{\mat{X}} \gvect{\beta} \Vert_2^2
+\rIn{\mat{X}} = \rEst{\mat{Q}} \rEst{\mat{R}}, \text{ and } \rEst{\mat{R}} \rOut{\hat{\gvect{\beta}}} = \rEst{\mat{Q}}^\top \rIn{\vect{y}}
 ```
 
 ```numpy
 weights, residual, rank, singular_values = np.linalg.lstsq(features, targets, rcond=None)
+```
+
+```jax
+def ordinary_least_squares(
+    features: Float[Array, "sample feature"], targets: Float[Array, "sample"]
+) -> Float[Array, "feature"]:
+    # β̂ = argmin ‖y − X β‖², by QR so XᵀX is never formed
+    design = lx.MatrixLinearOperator(features)
+    weights = lx.linear_solve(design, targets, lx.QR()).value
+    return weights
+```
+
+```rust
+fn ordinary_least_squares(features: ArrayView2<f64>, targets: ArrayView1<f64>) -> Array1<f64> {
+    // β̂ = argmin ‖y − X β‖², by LAPACK's least squares on X itself
+    let fit = features
+        .to_owned()
+        .least_squares(&targets.to_owned())
+        .unwrap();
+    fit.solution
+}
 ```
 
 ## Principles it rests on
