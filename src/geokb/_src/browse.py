@@ -565,7 +565,8 @@ def browser_data(
 def _atlas(
     knowledge_base: KnowledgeBase, bench: dict[str, Entry] | None
 ) -> dict[str, Any]:
-    """The Atlas across, each sentence's grain tree, and each course's syllabus."""
+    """The Atlas across, each sentence's grain tree, each course's syllabus, and
+    each compound noun's parts tree."""
     return {
         "across": atlas.across(knowledge_base),
         "grain": {
@@ -579,6 +580,11 @@ def _atlas(
         "syllabus": {
             course: atlas.syllabus(knowledge_base, course)
             for course in atlas.courses(knowledge_base)
+        },
+        "parts": {
+            noun["id"]: atlas.parts_tree(knowledge_base, noun["id"])
+            for noun in by_part(knowledge_base, "noun")
+            if noun.get("parts")
         },
     }
 

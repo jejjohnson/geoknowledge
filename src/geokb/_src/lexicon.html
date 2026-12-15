@@ -587,13 +587,6 @@ function tree(node) {
   return `<li>${label}${node.children.length ? `<ul class="tree">${node.children.map(tree).join("")}</ul>` : ""}</li>`;
 }
 
-function partsTree(id, seen) {
-  // a noun's parts, and theirs, from the entries
-  const entry = E[id] || {}, parts = entry.parts || {};
-  const inner = seen.includes(id) ? [] : Object.entries(parts).map(([role, name]) => ({...partsTree(name, [...seen, id]), role}));
-  return {id, part: "noun", role: "", children: inner};
-}
-
 function viewAtlas() {
   const A = DATA.atlas, across = A.across;
   const parts = [...new Set(Object.values(across.layers).flatMap((p) => Object.keys(p)))].sort();
@@ -612,8 +605,8 @@ function viewAtlas() {
   const bySentence = grouped(all("sentence"), (entry) => entry.application || "general");
   html += `<div class="card"><h3>Down: sentences</h3><p class="soft">Each sentence's chosen plan, unfolded: the clauses (a "for each" or "group by" phrase kept), the method chosen for each, and its steps.</p>` +
     bySentence.map(([app, items]) => `<details class="group"><summary><span>${esc(words(app))}</span><b>${items.length}</b></summary><div class="stack">${items.map((s) => `<details class="group"><summary><span class="id">${esc(s.id)}</span></summary><ul class="tree">${tree(A.grain[s.id])}</ul></details>`).join("")}</div></details>`).join("") + `</div>`;
-  const compounds = all("noun").filter((n) => n.parts && Object.keys(n.parts).length);
-  html += `<div class="card"><h3>Down: nouns into parts</h3><details class="group"><summary><span>Compound nouns</span><b>${compounds.length}</b></summary><div class="stack">${compounds.map((n) => `<ul class="tree">${tree(partsTree(n.id, []))}</ul>`).join("")}</div></details></div>`;
+  const compounds = Object.values(A.parts);
+  html += `<div class="card"><h3>Down: nouns into parts</h3><details class="group"><summary><span>Compound nouns</span><b>${compounds.length}</b></summary><div class="stack">${compounds.map((node) => `<ul class="tree">${tree(node)}</ul>`).join("")}</div></details></div>`;
   return html;
 }
 
