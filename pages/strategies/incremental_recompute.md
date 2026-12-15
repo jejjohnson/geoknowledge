@@ -18,7 +18,7 @@ A step that reads a file or a setting it did not declare is not rerun when that 
 ## In maths
 
 ```text
-stale = the changed nodes and every node a path leads to from one of them
+stale = the changed nodes and every node a path leads to from one of them, each edge (u, v) a step v that reads u's output; grown one edge at a time until nothing more is reached
 ```
 
 ## Contract
@@ -61,7 +61,7 @@ The repository uses DVC for this, outside the stack.
 ## Other notations
 
 ```tex
-\text{stale} = \{ v : \text{a path joins a changed node to } v \}
+\rOut{s_v} = \rIn{c_v} \vee [\text{a path in } \rIn{E} \text{ leads to } v \text{ from a node } u \text{ with } \rIn{c_u}]
 ```
 
 ```networkx
@@ -70,4 +70,39 @@ stale = nx.descendants(graph, changed) | {changed}
 
 ```dvc
 dvc repro
+```
+
+```jax
+def incremental_recompute(depends_on: Int[Array, "edge end"], changed: Bool[Array, "node"]) -> Bool[Array, "node"]:
+    def spread(state):
+        stale, _ = state
+        # a node is stale when a node it reads is
+        reached = jnp.zeros_like(stale).at[depends_on[:, 1]].max(stale[depends_on[:, 0]])
+        grown = stale | reached
+        return grown, jnp.any(grown != stale)
+
+    # grown one edge at a time until nothing more is reached
+    stale, _ = jax.lax.while_loop(lambda state: state[1], spread, (changed, jnp.array(True)))
+    return stale
+```
+
+```rust
+fn incremental_recompute(depends_on: ArrayView2<usize>, changed: ArrayView1<bool>) -> Array1<bool> {
+    let mut out: Vec<Vec<usize>> = vec![Vec::new(); changed.len()];
+    for edge in depends_on.rows() {
+        out[edge[0]].push(edge[1]);
+    }
+    // the changed nodes, then every node a path leads to from one of them
+    let mut stale = changed.to_owned();
+    let mut queue: VecDeque<usize> = (0..changed.len()).filter(|&v| changed[v]).collect();
+    while let Some(u) = queue.pop_front() {
+        for &v in &out[u] {
+            if !stale[v] {
+                stale[v] = true;
+                queue.push_back(v);
+            }
+        }
+    }
+    stale
+}
 ```

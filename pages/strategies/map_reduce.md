@@ -21,7 +21,7 @@ In one pass, only summaries that can be updated piece by piece qualify; a median
 ## In maths
 
 ```text
-y = ⊕_p f(x_p), with ⊕ associative and commutative
+y = ⊕_p f(x_p), with ⊕ associative and commutative and e its identity, f applied to every piece and the results combined two at a time
 ```
 
 ## Contract
@@ -76,11 +76,38 @@ A step of [`distributed_mean`](distributed_mean.md).
 ## Other notations
 
 ```tex
-y = \bigoplus_p f(x_p)
+\rOut{y} = \rPar{e} \rPar{\oplus} \rPar{f}(\rIn{\vect{x}_1}) \rPar{\oplus} \ldots \rPar{\oplus} \rPar{f}(\rIn{\vect{x}_B}), \text{ in any grouping and any order}
 ```
 
 ```python
 combined = functools.reduce(combine, map(apply, pieces))
+```
+
+```jax
+def map_reduce(
+    pieces: Float[Array, "piece element"],
+    *,
+    apply: Callable[[Float[Array, "element"]], Float[Array, ""]],
+    combine: Callable[[Float[Array, ""], Float[Array, ""]], Float[Array, ""]],
+    identity: float,
+) -> Float[Array, ""]:
+    # f(x_p) for every piece
+    mapped = jax.vmap(apply)(pieces)
+    # y = e ⊕ f(x_1) ⊕ … ⊕ f(x_B), combined two at a time
+    combined = jax.lax.reduce(mapped, jnp.asarray(identity, mapped.dtype), combine, (0,))
+    return combined
+```
+
+```rust
+fn map_reduce(
+    pieces: ArrayView2<f64>,
+    apply: impl Fn(ArrayView1<f64>) -> f64,
+    combine: impl Fn(f64, f64) -> f64,
+    identity: f64,
+) -> f64 {
+    // y = e ⊕ f(x_1) ⊕ … ⊕ f(x_B): f on every piece, combined two at a time
+    pieces.rows().into_iter().map(apply).fold(identity, combine)
+}
 ```
 
 ## Sources

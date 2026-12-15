@@ -18,7 +18,7 @@ And the last patch on each side, which is short.
 ## In maths
 
 ```text
-patch_p = x[i_p − h : i_p + n + h], for a margin of h cells
+patch_p = x[i_p − h : i_p + n + h], the cores of side n tiling the grid from i_p = 0 in steps of n, each with a margin of h cells; the last patch on each side runs past the field and is padded with NaN to full size, so every patch is (n + 2h)²
 ```
 
 ## Contract
@@ -60,9 +60,56 @@ Settings: `size` = `256`, `margin` = `16`.
 ## Other notations
 
 ```tex
-\vect{x}^{(p)} = \vect{x}[i_p - h : i_p + n + h]
+\rOut{\vect{x}^{(p)}} = \rIn{\vect{x}}[\rEst{i_p} - \rPar{h} : \rEst{i_p} + \rPar{n} + \rPar{h}], \text{ on rows and columns alike, with } \rEst{i_p} = 0, \rPar{n}, 2 \rPar{n}, \ldots \text{ and NaN past the field}
 ```
 
 ```numpy
 patches = np.lib.stride_tricks.sliding_window_view(field, (size, size))[::step, ::step]
+```
+
+```jax
+def split_into_patches(
+    field: Float[Array, "cell"], *, shape: tuple[int, int], size: int, margin: int
+) -> Float[Array, "patch patch_cell"]:
+    rows, columns = shape
+    side = size + 2 * margin
+    # the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+    across = (-(-rows // size), -(-columns // size))
+    padded_shape = (across[0] * size + 2 * margin, across[1] * size + 2 * margin)
+    # the rows and columns of each patch, in the field padded by h on every side
+    patch_rows = einx.add("pr, a -> pr a", jnp.arange(across[0]) * size, jnp.arange(side))
+    patch_columns = einx.add("pc, b -> pc b", jnp.arange(across[1]) * size, jnp.arange(side))
+    index = (patch_rows[:, None, :, None], patch_columns[None, :, None, :])
+    # the field padded with NaN, h on every side and out to a whole number of cores
+    grid = einx.rearrange("(row column) -> row column", field, row=rows)
+    padding = ((margin, padded_shape[0] - rows - margin), (margin, padded_shape[1] - columns - margin))
+    padded = jnp.pad(grid, padding, constant_values=jnp.nan)
+    # x[i_p − h : i_p + n + h], every patch at once
+    tiles = padded[index]
+    patches = einx.rearrange("pr pc a b -> (pr pc) (a b)", tiles)
+    return patches
+```
+
+```rust
+fn split_into_patches(field: ArrayView1<f64>, shape: (usize, usize), size: usize, margin: usize) -> Array2<f64> {
+    let (rows, columns) = shape;
+    let side = size + 2 * margin;
+    // the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+    let across = (rows.div_ceil(size), columns.div_ceil(size));
+    let mut patches = Array2::from_elem((across.0 * across.1, side * side), f64::NAN);
+    for pr in 0..across.0 {
+        for pc in 0..across.1 {
+            for a in 0..side {
+                for b in 0..side {
+                    // x[i_p − h : i_p + n + h], NaN past the field
+                    let (i, j) = ((pr * size + a) as i64 - margin as i64, (pc * size + b) as i64 - margin as i64);
+                    if i >= 0 && j >= 0 && (i as usize) < rows && (j as usize) < columns {
+                        patches[[pr * across.1 + pc, a * side + b]] = field[i as usize * columns + j as usize];
+                    }
+                }
+            }
+        }
+    }
+    patches
+}
 ```

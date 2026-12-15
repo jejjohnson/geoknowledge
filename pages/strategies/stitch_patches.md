@@ -18,7 +18,7 @@ The blend means something only if both patches gave nearly the same answer there
 ## In maths
 
 ```text
-y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
+y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i), the patches laid out as split_into_patches cuts them, every patch weighted by the same map w over its (n + 2h)² cells: by default 1 on the core and 0 on the margins, so each cell takes its own core's value; a taper that fades over the margins blends neighbours; cells of weight 0 are left out even where they hold NaN
 ```
 
 ## Contract
@@ -69,10 +69,84 @@ y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
 ## Other notations
 
 ```tex
-y_i = \frac{\sum_p w_p(i) y_p(i)}{\sum_p w_p(i)}
+\rOut{y_i} = \frac{\sum_p \rPar{w_p(i)} \rIn{\vect{y}^{(p)}}(i)}{\sum_p \rPar{w_p(i)}}, \text{ each patch placed at } \rEst{i_p} - \rPar{h} \text{ with cores of side } \rPar{n}
 ```
 
 ```numpy
 total[window] += weight * patch
 norm[window] += weight
+```
+
+```jax
+def stitch_patches(
+    patches: Float[Array, "patch patch_cell"],
+    *,
+    shape: tuple[int, int],
+    size: int,
+    margin: int,
+    weight: Float[Array, "patch_cell"] | None = None,
+) -> Float[Array, "cell"]:
+    rows, columns = shape
+    side = size + 2 * margin
+    # the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+    across = (-(-rows // size), -(-columns // size))
+    padded_shape = (across[0] * size + 2 * margin, across[1] * size + 2 * margin)
+    # the rows and columns of each patch, in the field padded by h on every side
+    patch_rows = einx.add("pr, a -> pr a", jnp.arange(across[0]) * size, jnp.arange(side))
+    patch_columns = einx.add("pc, b -> pc b", jnp.arange(across[1]) * size, jnp.arange(side))
+    index = (patch_rows[:, None, :, None], patch_columns[None, :, None, :])
+    # w: 1 on each patch's core and 0 on its margins, unless the caller gives a taper
+    if weight is None:
+        core = (jnp.arange(side) >= margin) & (jnp.arange(side) < margin + size)
+        weight = einx.logical_and("a, b -> (a b)", core, core).astype(patches.dtype)
+    tiles = einx.rearrange("(pr pc) (a b) -> pr pc a b", patches, pr=across[0], a=side)
+    weights = jnp.broadcast_to(einx.rearrange("(a b) -> a b", weight, a=side), tiles.shape)
+    # Σ_p w_p(i) y_p(i) and Σ_p w_p(i), a cell of weight 0 left out even where it is NaN
+    weighted = jnp.where(weights > 0, weights * tiles, 0.0)
+    total = jnp.zeros(padded_shape, patches.dtype).at[index].add(weighted)
+    norm = jnp.zeros(padded_shape, patches.dtype).at[index].add(weights)
+    # y_i, cropped back to the field
+    blended = total / norm
+    field = einx.rearrange("row column -> (row column)", blended[margin : margin + rows, margin : margin + columns])
+    return field
+```
+
+```rust
+fn stitch_patches(
+    patches: ArrayView2<f64>,
+    shape: (usize, usize),
+    size: usize,
+    margin: usize,
+    weight: Option<ArrayView1<f64>>,
+) -> Array1<f64> {
+    let (rows, columns) = shape;
+    let side = size + 2 * margin;
+    let across = (rows.div_ceil(size), columns.div_ceil(size));
+    // w: 1 on each patch's core and 0 on its margins, unless the caller gives a taper
+    let in_core = |k: usize| k >= margin && k < margin + size;
+    let weight_at = |a: usize, b: usize| match weight {
+        Some(w) => w[a * side + b],
+        None => (in_core(a) && in_core(b)) as u8 as f64,
+    };
+    let mut total = Array1::<f64>::zeros(rows * columns);
+    let mut norm = Array1::<f64>::zeros(rows * columns);
+    for pr in 0..across.0 {
+        for pc in 0..across.1 {
+            for a in 0..side {
+                for b in 0..side {
+                    let (i, j) = ((pr * size + a) as i64 - margin as i64, (pc * size + b) as i64 - margin as i64);
+                    let w = weight_at(a, b);
+                    // Σ_p w_p(i) y_p(i) and Σ_p w_p(i), a cell of weight 0 left out
+                    if w > 0.0 && i >= 0 && j >= 0 && (i as usize) < rows && (j as usize) < columns {
+                        let cell = i as usize * columns + j as usize;
+                        total[cell] += w * patches[[pr * across.1 + pc, a * side + b]];
+                        norm[cell] += w;
+                    }
+                }
+            }
+        }
+    }
+    // y_i
+    total / norm
+}
 ```
