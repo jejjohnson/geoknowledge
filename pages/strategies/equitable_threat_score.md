@@ -89,8 +89,8 @@ def equitable_threat_score(forecast: Bool[Array, "sample"], observed: Bool[Array
     # a, the hits, and a + b + c, the cases forecast or observed
     hits = jnp.sum(forecast & observed)
     either = jnp.sum(forecast | observed)
-    # a_r = (a + b)(a + c) / n, the hits by chance
-    chance = jnp.sum(forecast) * jnp.sum(observed) / forecast.size
+    # a_r = (a + b)(a + c) / n, the hits by chance, in floats so the product cannot overflow
+    chance = jnp.mean(forecast) * jnp.sum(observed)
     # ETS = (a − a_r) / (a + b + c − a_r)
     score = (hits - chance) / (either - chance)
     return score

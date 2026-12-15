@@ -100,8 +100,8 @@
           # a, the hits, and a + b + c, the cases forecast or observed
           hits = jnp.sum(forecast & observed)
           either = jnp.sum(forecast | observed)
-          # a_r = (a + b)(a + c) / n, the hits by chance
-          chance = jnp.sum(forecast) * jnp.sum(observed) / forecast.size
+          # a_r = (a + b)(a + c) / n, the hits by chance, in floats so the product cannot overflow
+          chance = jnp.mean(forecast) * jnp.sum(observed)
           # ETS = (a − a_r) / (a + b + c − a_r)
           score = (hits - chance) / (either - chance)
           return score
@@ -317,7 +317,7 @@
     half the cases and too narrow in the other half can be flat. That neighbouring cells
     are not independent cases, so the counts look more certain than they are. That errors
     in the observation widen it into a U.
-  math: "h_r = #{cases where exactly r members lie below y}, r = 0, …, E: an observation equal to a member counts as above it"
+  math: "h_r = #{cases where exactly r members lie below y}, r = 0, …, E: a member equal to the observation is not below it, so a tie ranks the observation under that member"
   contract:
     inputs:
       members: {dims: ["{element}", member], units: "{value}", symbol: '\mat{X}', element: 'x_i^{(e)}', role: input}

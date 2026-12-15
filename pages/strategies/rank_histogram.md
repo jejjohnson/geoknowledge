@@ -19,7 +19,7 @@ That errors in the observation widen it into a U.
 ## In maths
 
 ```text
-h_r = #{cases where exactly r members lie below y}, r = 0, …, E: an observation equal to a member counts as above it
+h_r = #{cases where exactly r members lie below y}, r = 0, …, E: a member equal to the observation is not below it, so a tie ranks the observation under that member
 ```
 
 ## Contract
