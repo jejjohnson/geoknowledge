@@ -15,7 +15,7 @@ The data it was trained on: a field unlike those, or observations laid out anoth
 ## In maths
 
 ```text
-x̂, v = g_θ(y, locations)
+(x̂, v) = g_θ(y, S_y, S_x), θ fitted beforehand on fields with a known truth
 ```
 
 ## Contract
@@ -67,11 +67,20 @@ Whether they return an uncertainty was not checked.
 ## Other notations
 
 ```tex
-(\hat{\vect{x}}, \vect{v}) = g_{\gvect{\theta}}(\vect{y}, \mat{S})
+(\rOut{\hat{\vect{x}}}, \rOut{\vect{v}}) = g_{\rPar{\gvect{\theta}}}(\rIn{\vect{y}}, \rIn{\mat{S}_y}, \rIn{\mat{S}_x})
 ```
 
-```python
-mean, variance = model(obs_values, obs_locations, grid_locations)
+```jax
+def learned_interpolator(
+    obs_values: Float[Array, "obs"],
+    obs_locations: Float[Array, "obs coord"],
+    grid_locations: Float[Array, "cell coord"],
+    *,
+    network: Callable,
+) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+    # (x̂, v) = g_θ(y, S_y, S_x), the weights θ inside the trained network
+    mean, variance = network(obs_values, obs_locations, grid_locations)
+    return mean, variance
 ```
 
 ## Principles it rests on

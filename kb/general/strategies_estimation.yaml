@@ -72,8 +72,17 @@
     The covariance of the field, whose form and length scale are chosen beforehand, and
     that the solve grows as the cube of the number of observations, which is why a local
     version exists.
-  math: "x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x"
+  math: "K_yy = [k(s_{y,i}, s_{y,j})];  k_c = [k(s_{x,c}, s_{y,i})]_i;  x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y;  v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c, with k Matérn-3/2: the gain form x⋆ = G y, G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹, with H picking the observed locations"
   contract: gridded_mean_and_variance_from_observations
+  sizes: {}
+  where:
+    - {symbol: k, means: "the Matérn covariance of smoothness 3/2 between two locations"}
+    - {symbol: r, means: "the distance between the two locations"}
+    - {symbol: '\ell', means: "the length scale of the covariance", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: '\sigma_x^2', means: "the prior variance of the field, about a mean of zero", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\mat{K}_{yy}', means: "the prior covariance between the observations", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_y}}', units: "{value}2"}
+    - {symbol: '\vect{k}_c', index: [c], means: "the prior covariance between cell c and each observation", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y}}', units: "{value}2"}
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null}
   satisfies:
     # The best linear estimate needs the covariance, not Gaussian errors.
@@ -104,10 +113,70 @@
   requires: [error_propagation, sampling_adequacy, representativeness_error]
   notations:
     tex:
-      - '\vect{x}^\star = \mat{G} \vect{y}'
-      - '\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}'
-      - '\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \mat{G} \mat{H} \gmat{\Sigma}_x'
+      - '\rEst{\mat{K}_{yy}} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j}, \text{ and } \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i}'
+      - '\rOut{\hat{x}_c} = \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_{yy}} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rIn{\vect{y}}'
+      - '\rOut{v_c} = \rPar{\sigma_x^2} - \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_{yy}} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rEst{\vect{k}_c}'
+      - 'k(\vect{s}, \vect{s}^\prime) = \rPar{\sigma_x^2} (1 + \sqrt{3} r / \rPar{\ell}) \exp(-\sqrt{3} r / \rPar{\ell}), \text{ with } r = \Vert \vect{s} - \vect{s}^\prime \Vert'
     numpy: "weights = solve(K_XX + noise * eye(M), K_Xg); mean = weights.T @ y; variance = prior_variance - (K_Xg * weights).sum(axis=0)"
+    jax: |-
+      def optimal_interpolation(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          length_scale: float,
+          prior_variance: float,
+          noise_variance: float,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          def matern(first, second):
+              # k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+              offset = einx.subtract("a coord, b coord -> a b coord", first, second)
+              scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", offset**2)) / length_scale
+              return prior_variance * (1 + scaled) * jnp.exp(-scaled)
+
+          # K_yy + σ_ε² I, and k_c for every cell
+          identity = jnp.eye(obs_values.shape[0], dtype=obs_values.dtype)
+          covariance = matern(obs_locations, obs_locations) + noise_variance * identity
+          operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
+          cross = matern(grid_locations, obs_locations)
+          # x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y
+          weights = lx.linear_solve(operator, obs_values).value
+          mean = einx.dot("cell obs, obs -> cell", cross, weights)
+          # v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
+          solved = jax.vmap(lambda row: lx.linear_solve(operator, row).value)(cross)
+          variance = prior_variance - einx.dot("cell obs, cell obs -> cell", cross, solved)
+          return mean, variance
+    rust: |-
+      fn optimal_interpolation(
+          obs_values: ArrayView1<f64>,
+          obs_locations: ArrayView2<f64>,
+          grid_locations: ArrayView2<f64>,
+          length_scale: f64,
+          prior_variance: f64,
+          noise_variance: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          // k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+          let matern = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+              let scaled = 3f64.sqrt() * (&a - &b).mapv(|v| v * v).sum().sqrt() / length_scale;
+              prior_variance * (1.0 + scaled) * (-scaled).exp()
+          };
+
+          let count = obs_values.len();
+          // K_yy + σ_ε² I
+          let covariance = Array2::from_shape_fn((count, count), |(i, j)| {
+              matern(obs_locations.row(i), obs_locations.row(j)) + if i == j { noise_variance } else { 0.0 }
+          });
+          let weights = covariance.solve(&obs_values.to_owned()).unwrap();
+          let cells = grid_locations.nrows();
+          let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
+          for c in 0..cells {
+              // k_c, then x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y and v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
+              let cross = Array1::from_shape_fn(count, |i| matern(grid_locations.row(c), obs_locations.row(i)));
+              mean[c] = cross.dot(&weights);
+              variance[c] = prior_variance - cross.dot(&covariance.solve(&cross).unwrap());
+          }
+          (mean, variance)
+      }
   sources:
     - "Gandin (1963), Objective Analysis of Meteorological Fields"
     - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582"
@@ -125,10 +194,22 @@
     That a cell's estimate jumps where its set of nearest observations changes, so the
     field is not smooth from one cell to the next, and that the number of neighbours
     trades accuracy against cost.
-  math: "for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observations nearest to g"
+  math: "𝒩_c = the m observations nearest cell c;  x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c;  v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c, each over 𝒩_c alone"
   steps: [nearest_observations, optimal_interpolation]
   connective: for_each
   contract: gridded_mean_and_variance_from_observations
+  sizes: {}
+  where:
+    - {symbol: k, means: "the Matérn covariance of smoothness 3/2 between two locations"}
+    - {symbol: r, means: "the distance between the two locations"}
+    - {symbol: '\ell', means: "the length scale of the covariance", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: '\sigma_x^2', means: "the prior variance of the field, about a mean of zero", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\mathcal{N}_c', index: [c], means: "the m observations nearest cell c", role: estimated, shape: '\subseteq \{1, \ldots, N_{\Omega_y}\}', units: "1"}
+    - {symbol: '\mat{K}_c', index: [c], means: "the prior covariance between the observations near cell c", role: estimated, shape: '\mathbb{R}^{m \times m}', units: "{value}2"}
+    - {symbol: '\vect{k}_c', index: [c], means: "the prior covariance between cell c and each observation near it", role: estimated, shape: '\mathbb{R}^{m}', units: "{value}2"}
+    - {symbol: '\vect{y}_c', index: [c], means: "the observations near cell c", role: estimated, shape: '\mathbb{R}^{m}', units: "{value}"}
+    - {symbol: m, means: "the number of observations each cell uses", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null, neighbours: 200}
   satisfies:
     - question: point_value
@@ -157,10 +238,84 @@
   requires: [error_propagation, sampling_adequacy]
   notations:
     tex:
-      - '\hat{x}_g = \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{y}^{\prime}'
-      - 'X^{\prime} = \text{the } m \text{ observations nearest to } g'
-      - 'v_g = \sigma_x^2 - \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{k}_{X^{\prime} g}'
+      - '\rEst{\mathcal{N}_c} = \text{the } \rPar{m} \text{ observations nearest } \rIn{\vect{s}_{x,c}}'
+      - '\rEst{\mat{K}_c} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j \in \rEst{\mathcal{N}_c}}, \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i \in \rEst{\mathcal{N}_c}}, \rEst{\vect{y}_c} = (\rIn{y_i})_{i \in \rEst{\mathcal{N}_c}}'
+      - '\rOut{\hat{x}_c} = \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_c} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rEst{\vect{y}_c}'
+      - '\rOut{v_c} = \rPar{\sigma_x^2} - \rEst{\vect{k}_c}^\top (\rEst{\mat{K}_c} + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1} \rEst{\vect{k}_c}'
+      - 'k(\vect{s}, \vect{s}^\prime) = \rPar{\sigma_x^2} (1 + \sqrt{3} r / \rPar{\ell}) \exp(-\sqrt{3} r / \rPar{\ell}), \text{ with } r = \Vert \vect{s} - \vect{s}^\prime \Vert'
     scipy: 'nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=m)[1]; for each cell g, with X = nearest[g]: w = solve(K_XX + noise * eye(m), k_Xg); mean[g] = w @ y[X]; variance[g] = prior_variance - w @ k_Xg'
+    jax: |-
+      def local_optimal_interpolation(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          length_scale: float,
+          prior_variance: float,
+          noise_variance: float,
+          neighbours: int = 200,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          def matern(first, second):
+              # k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+              offset = einx.subtract("a coord, b coord -> a b coord", first, second)
+              scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", offset**2)) / length_scale
+              return prior_variance * (1 + scaled) * jnp.exp(-scaled)
+
+          def one_cell(location):
+              # 𝒩_c: the m observations nearest the cell
+              offset = einx.subtract("obs coord, coord -> obs coord", obs_locations, location)
+              distance = einx.sum("obs [coord]", offset**2)
+              _, nearest = jax.lax.top_k(-distance, neighbours)
+              places = obs_locations[nearest]
+              # K_c + σ_ε² I, k_c and y_c over 𝒩_c alone
+              identity = jnp.eye(neighbours, dtype=obs_values.dtype)
+              covariance = matern(places, places) + noise_variance * identity
+              operator = lx.MatrixLinearOperator(covariance, lx.positive_semidefinite_tag)
+              cross = matern(einx.rearrange("coord -> 1 coord", location), places)[0]
+              # x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
+              mean = einx.dot("n, n ->", cross, lx.linear_solve(operator, obs_values[nearest]).value)
+              variance = prior_variance - einx.dot("n, n ->", cross, lx.linear_solve(operator, cross).value)
+              return mean, variance
+
+          mean, variance = jax.vmap(one_cell)(grid_locations)
+          return mean, variance
+    rust: |-
+      fn local_optimal_interpolation(
+          obs_values: ArrayView1<f64>,
+          obs_locations: ArrayView2<f64>,
+          grid_locations: ArrayView2<f64>,
+          length_scale: f64,
+          prior_variance: f64,
+          noise_variance: f64,
+          neighbours: usize,
+      ) -> (Array1<f64>, Array1<f64>) {
+          // k = σ_x² (1 + √3 r / ℓ) exp(−√3 r / ℓ), r = ‖s − s′‖
+          let matern = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+              let scaled = 3f64.sqrt() * (&a - &b).mapv(|v| v * v).sum().sqrt() / length_scale;
+              prior_variance * (1.0 + scaled) * (-scaled).exp()
+          };
+
+          let cells = grid_locations.nrows();
+          let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
+          for c in 0..cells {
+              let location = grid_locations.row(c);
+              // 𝒩_c: the m observations nearest the cell
+              let mut order: Vec<usize> = (0..obs_values.len()).collect();
+              let distance = |i: usize| (&obs_locations.row(i) - &location).mapv(|v| v * v).sum();
+              order.sort_by(|&a, &b| distance(a).partial_cmp(&distance(b)).unwrap());
+              let nearest = &order[..neighbours];
+              // K_c + σ_ε² I, k_c and y_c over 𝒩_c alone
+              let covariance = Array2::from_shape_fn((neighbours, neighbours), |(a, b)| {
+                  matern(obs_locations.row(nearest[a]), obs_locations.row(nearest[b])) + if a == b { noise_variance } else { 0.0 }
+              });
+              let cross = Array1::from_shape_fn(neighbours, |a| matern(location, obs_locations.row(nearest[a])));
+              let values = Array1::from_shape_fn(neighbours, |a| obs_values[nearest[a]]);
+              // x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
+              mean[c] = cross.dot(&covariance.solve(&values).unwrap());
+              variance[c] = prior_variance - cross.dot(&covariance.solve(&cross).unwrap());
+          }
+          (mean, variance)
+      }
   sources:
     - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
   checked:
@@ -186,8 +341,13 @@
     data decides. That it gives no error. And that every estimate lies between the
     smallest and the largest observation, so it cannot show a peak that no observation
     hit.
-  math: "x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)"
+  math: "d_{c,i} = ‖s_{x,c} − s_{y,i}‖;  w_{c,i} = d_{c,i}^(−p);  x̂_c = Σ_i w_{c,i} yᵢ / Σ_i w_{c,i}, or the observation itself at distance zero"
   contract: gridded_mean_from_observations
+  sizes: {}
+  where:
+    - {symbol: 'd_{c,i}', means: "the distance from cell c to observation i", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{length}"}
+    - {symbol: 'w_{c,i}', means: "the weight observation i has at cell c", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: p, means: "the power, how fast a weight falls with distance", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings: {power: 2}
   satisfies:
     - {question: point_value, requirement: weighted_average}
@@ -199,9 +359,52 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\hat{x}_g = \frac{\sum_i w_i y_i}{\sum_i w_i}'
-      - 'w_i = d(g, i)^{-p}'
+      - '\rEst{d_{c,i}} = \Vert \rIn{\vect{s}_{x,c}} - \rIn{\vect{s}_{y,i}} \Vert, \text{ and } \rEst{w_{c,i}} = \rEst{d_{c,i}}^{-\rPar{p}}'
+      - '\rOut{\hat{x}_c} = \frac{\sum_i \rEst{w_{c,i}} \rIn{y_i}}{\sum_i \rEst{w_{c,i}}}, \text{ or } \rIn{y_i} \text{ where } \rEst{d_{c,i}} = 0'
     numpy: 'distance = np.linalg.norm(grid_locations[:, None] - obs_locations[None], axis=-1); weights = distance**-power; mean = weights @ obs_values / weights.sum(axis=1)'
+    jax: |-
+      def inverse_distance_weighting(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          power: float = 2.0,
+      ) -> Float[Array, "cell"]:
+          # d_{c,i} = ‖s_{x,c} − s_{y,i}‖
+          offset = einx.subtract("cell coord, obs coord -> cell obs coord", grid_locations, obs_locations)
+          distance = jnp.sqrt(einx.sum("cell obs [coord]", offset**2))
+          # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight is infinite
+          on_top = distance == 0
+          safe = jnp.where(on_top, 1.0, distance)
+          weights = jnp.where(on_top, 0.0, safe**-power)
+          # x̂_c = Σ w y / Σ w
+          blended = einx.dot("cell obs, obs -> cell", weights, obs_values) / einx.sum("cell [obs]", weights)
+          # a cell on an observation takes its value (the mean, if several sit there)
+          hits = einx.sum("cell [obs]", on_top)
+          exact = einx.dot("cell obs, obs -> cell", on_top, obs_values) / jnp.maximum(hits, 1)
+          mean = jnp.where(hits > 0, exact, blended)
+          return mean
+    rust: |-
+      fn inverse_distance_weighting(
+          obs_values: ArrayView1<f64>,
+          obs_locations: ArrayView2<f64>,
+          grid_locations: ArrayView2<f64>,
+          power: f64,
+      ) -> Array1<f64> {
+          Array1::from_shape_fn(grid_locations.nrows(), |c| {
+              let (mut weighted, mut total, mut exact, mut hits) = (0.0, 0.0, 0.0, 0.0);
+              for (location, &value) in obs_locations.rows().into_iter().zip(obs_values.iter()) {
+                  // d_{c,i} = ‖s_{x,c} − s_{y,i}‖, and w_{c,i} = d^(−p)
+                  let distance = (&grid_locations.row(c) - &location).mapv(|v| v * v).sum().sqrt();
+                  if distance == 0.0 { exact += value; hits += 1.0; continue; }
+                  let weight = distance.powf(-power);
+                  weighted += weight * value;
+                  total += weight;
+              }
+              // x̂_c = Σ w y / Σ w, or the observation itself at distance zero
+              if hits > 0.0 { exact / hits } else { weighted / total }
+          })
+      }
 
 - id: learned_interpolator
   layer: general
@@ -215,8 +418,14 @@
     The data it was trained on: a field unlike those, or observations laid out another
     way, gives an answer with no warning, and its uncertainty is calibrated only on
     fields like the ones it was trained on.
-  math: "x̂, v = g_θ(y, locations)"
+  math: "(x̂, v) = g_θ(y, S_y, S_x), θ fitted beforehand on fields with a known truth"
   contract: gridded_mean_and_variance_from_observations
+  sizes: {}
+  where:
+    - {symbol: g, means: "the trained network: observations and their locations, and the grid, in; a mean and a variance per cell out"}
+    - {symbol: '\gvect{\theta}', means: "the network's weights, fitted beforehand on fields with a known truth", role: parameter, shape: '\mathbb{R}^{D_\theta}', units: "1"}
+  absent:
+    rust: "a trained network: Rust would only call it through an exported runtime, which is not this method's code"
   settings: {}
   satisfies:
     - question: distribution
@@ -230,8 +439,18 @@
   requires: [sampling_adequacy, regression_to_the_mean, training_variability, coupled_hyperparameters]
   notations:
     tex:
-      - '(\hat{\vect{x}}, \vect{v}) = g_{\gvect{\theta}}(\vect{y}, \mat{S})'
-    python: 'mean, variance = model(obs_values, obs_locations, grid_locations)'
+      - '(\rOut{\hat{\vect{x}}}, \rOut{\vect{v}}) = g_{\rPar{\gvect{\theta}}}(\rIn{\vect{y}}, \rIn{\mat{S}_y}, \rIn{\mat{S}_x})'
+    jax: |-
+      def learned_interpolator(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          network: Callable,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          # (x̂, v) = g_θ(y, S_y, S_x), the weights θ inside the trained network
+          mean, variance = network(obs_values, obs_locations, grid_locations)
+          return mean, variance
   sources:
     - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572"
 
@@ -252,7 +471,7 @@
     Four choices: which dynamical model, which prior covariance Σ_x, how long the time
     window is, and which minimiser. "4D" counts three space dimensions and time; for a
     surface field it is two and time. It also returns one best state and no error estimate.
-  math: "x₀⋆ = argmin 𝒥(x₀),  𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − h(x_t)‖²_Σ_ε⁻¹,  x_t = f(x_{t−1})"
+  math: "x_t = f(x_{t−1});  𝒥(x₀) = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})², tᵢ the step and cᵢ the nearest cell of observation i;  x̂ = argmin 𝒥(x₀)"
   steps:
     - model_trajectory
     - observation_operator
@@ -261,6 +480,18 @@
     - descent_update
   connective: until
   contract: gridded_mean_from_observations
+  sizes: {}
+  where:
+    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the prior plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\vect{x}_0', means: "a candidate first state of the window, on the grid", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\vect{x}_t', index: [t], means: "the state after t model steps", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: f, means: "the model: one step forward in time", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: t_i, means: "the model step of observation i, its first coordinate"}
+    - {symbol: c_i, means: "the grid cell nearest observation i, by its other coordinates; the grid's own first coordinate is not read"}
+    - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state, Matérn of smoothness 3/2 over the grid", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+  absent:
+    rust: "the minimiser takes the cost's gradient by automatic differentiation through the model, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {max_iterations: 50}
   satisfies:
     # It returns one best state. An error estimate needs an ensemble or the Hessian,
@@ -276,10 +507,49 @@
   requires: [non_uniqueness, linearisation]
   notations:
     tex:
-      - '\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)'
-      - '\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}'
-      - '\vect{x}_t = f(\vect{x}_{t-1})'
-    scipy: 'analysis = optimize.minimize(cost, background, jac=jax.grad(cost), method="L-BFGS-B").x'
+      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}})'
+      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} \rEst{\vect{x}_0}^\top \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{x}_0} + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\vect{x}_{t_i}}]_{c_i})^2, \text{ with } t_i, c_i \text{ from } \rIn{\vect{s}_{y,i}} \text{ and } \rIn{\mat{S}_x}'
+      - '\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0})'
+    jax: |-
+      def variational_assimilation(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          model_step: Callable,
+          length_scale: float,
+          prior_variance: float,
+          noise_variance: float,
+          max_iterations: int = 50,
+      ) -> Float[Array, "cell"]:
+          # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
+          # nearest cell by the others; the window's length depends on the data, so this
+          # runs outside jit
+          times = obs_locations[:, 0].astype(int)
+          window = int(jnp.max(times)) + 1
+          offset = einx.subtract("obs coord, cell coord -> obs cell coord", obs_locations[:, 1:], grid_locations[:, 1:])
+          nearest = einx.argmin("obs [cell]", einx.sum("obs cell [coord]", offset**2))
+          cells = einx.rearrange("obs 1 -> obs", nearest)
+          # Σ_x: Matérn of smoothness 3/2 over the grid, about a mean of zero
+          gap = einx.subtract("a coord, b coord -> a b coord", grid_locations[:, 1:], grid_locations[:, 1:])
+          scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", gap**2)) / length_scale
+          prior = lx.MatrixLinearOperator(prior_variance * (1 + scaled) * jnp.exp(-scaled), lx.positive_semidefinite_tag)
+
+          def cost(initial, _):
+              # x_t = f(x_{t−1}), the window's states from the first
+              _, trajectory = jax.lax.scan(lambda state, _: (model_step(state), state), initial, None, length=window)
+              # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})²
+              background = 0.5 * einx.dot("cell, cell ->", initial, lx.linear_solve(prior, initial).value)
+              misfit = obs_values - trajectory[times, cells]
+              return background + 0.5 * jnp.sum(misfit**2) / noise_variance
+
+          # x₀⋆ = argmin 𝒥, by BFGS on the gradient autodiff takes through the model, which is
+          # the adjoint's; tight tolerances, so max_iterations decides when it stops
+          start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
+          solver = optx.BFGS(rtol=1e-10, atol=1e-10)
+          found = optx.minimise(cost, solver, start, max_steps=max_iterations, throw=False)
+          analysis = found.value
+          return analysis
   sources:
     - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
 
@@ -299,10 +569,25 @@
     several different states fit the data, or when the errors are not Gaussian. An ensemble
     of assimilations is the alternative there. Getting a variance in every cell needs many
     solves with the curvature, which is what makes it costly.
-  math: "x₀⋆ = argmin 𝒥(x₀);  Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹"
+  math: "x̂ = argmin 𝒥(x₀), as variational_assimilation;  vᵢ ≈ [(∇²𝒥(x̂))⁻¹]ᵢᵢ ≈ Σ_p z_p ⊙ (∇²𝒥)⁻¹ z_p / Σ_p z_p ⊙ z_p, z_p random signs, each solve by conjugate gradients on Hessian–vector products"
   steps: [variational_assimilation, laplace_covariance]
   connective: then
   contract: gridded_mean_and_variance_from_observations
+  sizes: {}
+  where:
+    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the prior plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\vect{x}_0', means: "a candidate first state of the window, on the grid", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\vect{x}_t', index: [t], means: "the state after t model steps", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: f, means: "the model: one step forward in time", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: t_i, means: "the model step of observation i, its first coordinate"}
+    - {symbol: c_i, means: "the grid cell nearest observation i, by its other coordinates; the grid's own first coordinate is not read"}
+    - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state, Matérn of smoothness 3/2 over the grid", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\mat{H}', means: "the Hessian of the cost at the analysis, applied to vectors without being formed", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "1 / {value}2"}
+    - {symbol: '\vect{z}_p', index: [p], means: "probe p: a vector of random signs", role: estimated, shape: '\{-1, 1\}^{N_{\Omega_x}}', units: "1"}
+    - {symbol: P, means: "the number of probes", role: parameter, shape: '\mathbb{N}', units: "1"}
+  absent:
+    rust: "the minimiser and the Hessian–vector products take derivatives by automatic differentiation through the model, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {max_iterations: 50, probes: 30, solver_iterations: 200}
   satisfies:
     - question: distribution
@@ -319,10 +604,67 @@
   requires: [non_uniqueness, linearisation, error_propagation]
   notations:
     tex:
-      - '\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)'
-      - '\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}'
-    jax: 'analysis = optimize.minimize(cost, background, jac=jax.grad(cost)).x; covariance = jnp.linalg.inv(jax.hessian(cost)(analysis))'
+      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}})'
+      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} \rEst{\vect{x}_0}^\top \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{x}_0} + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\vect{x}_{t_i}}]_{c_i})^2, \text{ with } t_i, c_i \text{ from } \rIn{\vect{s}_{y,i}} \text{ and } \rIn{\mat{S}_x}'
+      - '\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0}), \text{ and } \rEst{\mat{H}} = \nabla^2 \rEst{\mathcal{J}}(\rOut{\hat{\vect{x}}})'
+      - '\rOut{\vect{v}} \approx \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\mat{H}}^{-1} \rEst{\vect{z}_p} \oslash \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\vect{z}_p}'
+    jax: |-
+      def variational_assimilation_laplace(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          model_step: Callable,
+          length_scale: float,
+          prior_variance: float,
+          noise_variance: float,
+          max_iterations: int = 50,
+          probes: int = 30,
+          solver_iterations: int = 200,
+          key: PRNGKeyArray,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
+          # nearest cell by the others; the window's length depends on the data, so this
+          # runs outside jit
+          times = obs_locations[:, 0].astype(int)
+          window = int(jnp.max(times)) + 1
+          offset = einx.subtract("obs coord, cell coord -> obs cell coord", obs_locations[:, 1:], grid_locations[:, 1:])
+          nearest = einx.argmin("obs [cell]", einx.sum("obs cell [coord]", offset**2))
+          cells = einx.rearrange("obs 1 -> obs", nearest)
+          # Σ_x: Matérn of smoothness 3/2 over the grid, about a mean of zero
+          gap = einx.subtract("a coord, b coord -> a b coord", grid_locations[:, 1:], grid_locations[:, 1:])
+          scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", gap**2)) / length_scale
+          prior = lx.MatrixLinearOperator(prior_variance * (1 + scaled) * jnp.exp(-scaled), lx.positive_semidefinite_tag)
 
+          def cost(initial, _):
+              # x_t = f(x_{t−1}), the window's states from the first
+              _, trajectory = jax.lax.scan(lambda state, _: (model_step(state), state), initial, None, length=window)
+              # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})²
+              background = 0.5 * einx.dot("cell, cell ->", initial, lx.linear_solve(prior, initial).value)
+              misfit = obs_values - trajectory[times, cells]
+              return background + 0.5 * jnp.sum(misfit**2) / noise_variance
+
+          # x₀⋆ = argmin 𝒥, by BFGS on the gradient autodiff takes through the model, which is
+          # the adjoint's; tight tolerances, so max_iterations decides when it stops
+          start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
+          solver = optx.BFGS(rtol=1e-10, atol=1e-10)
+          found = optx.minimise(cost, solver, start, max_steps=max_iterations, throw=False)
+          analysis = found.value
+
+          # H v = ∇²𝒥(x̂) v, by differentiating the gradient, without forming H
+          gradient = jax.grad(lambda state: cost(state, None))
+
+          def hessian_times(vector):
+              return jax.jvp(gradient, (analysis,), (vector,))[1]
+
+          structure = jax.ShapeDtypeStruct(analysis.shape, analysis.dtype)
+          hessian = lx.FunctionLinearOperator(hessian_times, structure, lx.positive_semidefinite_tag)
+          conjugate = lx.CG(rtol=1e-8, atol=1e-8, max_steps=solver_iterations)
+          # z_p: random signs; v ≈ Σ z ⊙ H⁻¹ z / Σ z ⊙ z
+          signs = jax.random.rademacher(key, (probes, analysis.shape[0]), dtype=analysis.dtype)
+          solved = jax.vmap(lambda probe: lx.linear_solve(hessian, probe, conjugate, throw=False).value)(signs)
+          variance = einx.sum("[probe] cell", signs * solved) / einx.sum("[probe] cell", signs * signs)
+          return analysis, variance
 # A probability of detection is a regression on a yes-or-no outcome.
 - id: logistic_regression
   layer: general

@@ -352,16 +352,29 @@
     obs_values:
       dims: [obs]
       units: '{value}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      role: input
     obs_locations:
       dims: [obs, coord]
       units: '{length}'
+      symbol: '\mat{S}_y'
+      element: '\vect{s}_{y,i}'
+      index: [i]
+      role: input
     grid_locations:
       dims: [cell, coord]
       units: '{length}'
+      symbol: '\mat{S}_x'
+      element: '\vect{s}_{x,c}'
+      role: input
   outputs:
     mean:
       dims: [cell]
       units: '{value}'
+      symbol: '\hat{\vect{x}}'
+      element: '\hat{x}_c'
+      role: output
 
 # learned_interpolator, local_optimal_interpolation, optimal_interpolation, variational_assimilation_laplace
 - id: gridded_mean_and_variance_from_observations
@@ -371,19 +384,35 @@
     obs_values:
       dims: [obs]
       units: '{value}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      role: input
     obs_locations:
       dims: [obs, coord]
       units: '{length}'
+      symbol: '\mat{S}_y'
+      element: '\vect{s}_{y,i}'
+      index: [i]
+      role: input
     grid_locations:
       dims: [cell, coord]
       units: '{length}'
+      symbol: '\mat{S}_x'
+      element: '\vect{s}_{x,c}'
+      role: input
   outputs:
     mean:
       dims: [cell]
       units: '{value}'
+      symbol: '\hat{\vect{x}}'
+      element: '\hat{x}_c'
+      role: output
     variance:
       dims: [cell]
       units: '{value}2'
+      symbol: '\vect{v}'
+      element: 'v_c'
+      role: output
 
 # global_mixture, split_based_mixture
 - id: probability_on_cells

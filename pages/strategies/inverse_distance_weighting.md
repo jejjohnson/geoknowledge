@@ -17,7 +17,7 @@ And that every estimate lies between the smallest and the largest observation, s
 ## In maths
 
 ```text
-x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)
+d_{c,i} = ‖s_{x,c} − s_{y,i}‖;  w_{c,i} = d_{c,i}^(−p);  x̂_c = Σ_i w_{c,i} yᵢ / Σ_i w_{c,i}, or the observation itself at distance zero
 ```
 
 ## Contract
@@ -68,14 +68,61 @@ It uses the k nearest sources within a radius, and delegates the arithmetic to f
 ## Other notations
 
 ```tex
-\hat{x}_g = \frac{\sum_i w_i y_i}{\sum_i w_i}
-w_i = d(g, i)^{-p}
+\rEst{d_{c,i}} = \Vert \rIn{\vect{s}_{x,c}} - \rIn{\vect{s}_{y,i}} \Vert, \text{ and } \rEst{w_{c,i}} = \rEst{d_{c,i}}^{-\rPar{p}}
+\rOut{\hat{x}_c} = \frac{\sum_i \rEst{w_{c,i}} \rIn{y_i}}{\sum_i \rEst{w_{c,i}}}, \text{ or } \rIn{y_i} \text{ where } \rEst{d_{c,i}} = 0
 ```
 
 ```numpy
 distance = np.linalg.norm(grid_locations[:, None] - obs_locations[None], axis=-1)
 weights = distance**-power
 mean = weights @ obs_values / weights.sum(axis=1)
+```
+
+```jax
+def inverse_distance_weighting(
+    obs_values: Float[Array, "obs"],
+    obs_locations: Float[Array, "obs coord"],
+    grid_locations: Float[Array, "cell coord"],
+    *,
+    power: float = 2.0,
+) -> Float[Array, "cell"]:
+    # d_{c,i} = ‖s_{x,c} − s_{y,i}‖
+    offset = einx.subtract("cell coord, obs coord -> cell obs coord", grid_locations, obs_locations)
+    distance = jnp.sqrt(einx.sum("cell obs [coord]", offset**2))
+    # w_{c,i} = d^(−p), with a safe distance where it is zero so no weight is infinite
+    on_top = distance == 0
+    safe = jnp.where(on_top, 1.0, distance)
+    weights = jnp.where(on_top, 0.0, safe**-power)
+    # x̂_c = Σ w y / Σ w
+    blended = einx.dot("cell obs, obs -> cell", weights, obs_values) / einx.sum("cell [obs]", weights)
+    # a cell on an observation takes its value (the mean, if several sit there)
+    hits = einx.sum("cell [obs]", on_top)
+    exact = einx.dot("cell obs, obs -> cell", on_top, obs_values) / jnp.maximum(hits, 1)
+    mean = jnp.where(hits > 0, exact, blended)
+    return mean
+```
+
+```rust
+fn inverse_distance_weighting(
+    obs_values: ArrayView1<f64>,
+    obs_locations: ArrayView2<f64>,
+    grid_locations: ArrayView2<f64>,
+    power: f64,
+) -> Array1<f64> {
+    Array1::from_shape_fn(grid_locations.nrows(), |c| {
+        let (mut weighted, mut total, mut exact, mut hits) = (0.0, 0.0, 0.0, 0.0);
+        for (location, &value) in obs_locations.rows().into_iter().zip(obs_values.iter()) {
+            // d_{c,i} = ‖s_{x,c} − s_{y,i}‖, and w_{c,i} = d^(−p)
+            let distance = (&grid_locations.row(c) - &location).mapv(|v| v * v).sum().sqrt();
+            if distance == 0.0 { exact += value; hits += 1.0; continue; }
+            let weight = distance.powf(-power);
+            weighted += weight * value;
+            total += weight;
+        }
+        // x̂_c = Σ w y / Σ w, or the observation itself at distance zero
+        if hits > 0.0 { exact / hits } else { weighted / total }
+    })
+}
 ```
 
 ## Principles it rests on

@@ -28,7 +28,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-x₀⋆ = argmin 𝒥(x₀);  Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹
+x̂ = argmin 𝒥(x₀), as variational_assimilation;  vᵢ ≈ [(∇²𝒥(x̂))⁻¹]ᵢᵢ ≈ Σ_p z_p ⊙ (∇²𝒥)⁻¹ z_p / Σ_p z_p ⊙ z_p, z_p random signs, each solve by conjugate gradients on Hessian–vector products
 ```
 
 ## Contract
@@ -76,13 +76,69 @@ LaplaceCovariance is the default posterior of StrongFourDVar, so the pairing is 
 ## Other notations
 
 ```tex
-\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)
-\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}
+\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}})
+\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} \rEst{\vect{x}_0}^\top \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{x}_0} + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\vect{x}_{t_i}}]_{c_i})^2, \text{ with } t_i, c_i \text{ from } \rIn{\vect{s}_{y,i}} \text{ and } \rIn{\mat{S}_x}
+\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0}), \text{ and } \rEst{\mat{H}} = \nabla^2 \rEst{\mathcal{J}}(\rOut{\hat{\vect{x}}})
+\rOut{\vect{v}} \approx \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\mat{H}}^{-1} \rEst{\vect{z}_p} \oslash \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\vect{z}_p}
 ```
 
 ```jax
-analysis = optimize.minimize(cost, background, jac=jax.grad(cost)).x
-covariance = jnp.linalg.inv(jax.hessian(cost)(analysis))
+def variational_assimilation_laplace(
+    obs_values: Float[Array, "obs"],
+    obs_locations: Float[Array, "obs coord"],
+    grid_locations: Float[Array, "cell coord"],
+    *,
+    model_step: Callable,
+    length_scale: float,
+    prior_variance: float,
+    noise_variance: float,
+    max_iterations: int = 50,
+    probes: int = 30,
+    solver_iterations: int = 200,
+    key: PRNGKeyArray,
+) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+    # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
+    # nearest cell by the others; the window's length depends on the data, so this
+    # runs outside jit
+    times = obs_locations[:, 0].astype(int)
+    window = int(jnp.max(times)) + 1
+    offset = einx.subtract("obs coord, cell coord -> obs cell coord", obs_locations[:, 1:], grid_locations[:, 1:])
+    nearest = einx.argmin("obs [cell]", einx.sum("obs cell [coord]", offset**2))
+    cells = einx.rearrange("obs 1 -> obs", nearest)
+    # Σ_x: Matérn of smoothness 3/2 over the grid, about a mean of zero
+    gap = einx.subtract("a coord, b coord -> a b coord", grid_locations[:, 1:], grid_locations[:, 1:])
+    scaled = jnp.sqrt(3.0) * jnp.sqrt(einx.sum("a b [coord]", gap**2)) / length_scale
+    prior = lx.MatrixLinearOperator(prior_variance * (1 + scaled) * jnp.exp(-scaled), lx.positive_semidefinite_tag)
+
+    def cost(initial, _):
+        # x_t = f(x_{t−1}), the window's states from the first
+        _, trajectory = jax.lax.scan(lambda state, _: (model_step(state), state), initial, None, length=window)
+        # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})²
+        background = 0.5 * einx.dot("cell, cell ->", initial, lx.linear_solve(prior, initial).value)
+        misfit = obs_values - trajectory[times, cells]
+        return background + 0.5 * jnp.sum(misfit**2) / noise_variance
+
+    # x₀⋆ = argmin 𝒥, by BFGS on the gradient autodiff takes through the model, which is
+    # the adjoint's; tight tolerances, so max_iterations decides when it stops
+    start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
+    solver = optx.BFGS(rtol=1e-10, atol=1e-10)
+    found = optx.minimise(cost, solver, start, max_steps=max_iterations, throw=False)
+    analysis = found.value
+
+    # H v = ∇²𝒥(x̂) v, by differentiating the gradient, without forming H
+    gradient = jax.grad(lambda state: cost(state, None))
+
+    def hessian_times(vector):
+        return jax.jvp(gradient, (analysis,), (vector,))[1]
+
+    structure = jax.ShapeDtypeStruct(analysis.shape, analysis.dtype)
+    hessian = lx.FunctionLinearOperator(hessian_times, structure, lx.positive_semidefinite_tag)
+    conjugate = lx.CG(rtol=1e-8, atol=1e-8, max_steps=solver_iterations)
+    # z_p: random signs; v ≈ Σ z ⊙ H⁻¹ z / Σ z ⊙ z
+    signs = jax.random.rademacher(key, (probes, analysis.shape[0]), dtype=analysis.dtype)
+    solved = jax.vmap(lambda probe: lx.linear_solve(hessian, probe, conjugate, throw=False).value)(signs)
+    variance = einx.sum("[probe] cell", signs * solved) / einx.sum("[probe] cell", signs * signs)
+    return analysis, variance
 ```
 
 ## Principles it rests on
