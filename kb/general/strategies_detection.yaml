@@ -45,6 +45,14 @@
       evidence: geobench/costs/second_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
+    # the smallest source rate found in nine scenes of ten, kg h-1, at the test's own
+    # false-alarm rate, on simulated scenes: read from the bench, never typed
+    sensitivity:
+      expr: "60"
+      basis: read
+      evidence: geobench/empty_and_leaking_scenes_v1.json
+      scenario: empty_and_leaking_scenes_v1
+      reading: {smallest_detected: 0.9}
   # Where the bench exercised it: a detection curve over source rates, read from the file.
   exercised_in:
     - scenario: empty_and_leaking_scenes_v1
@@ -105,6 +113,14 @@
       evidence: geobench/costs/second_batch.json
       notation: scipy
     accuracy: {expr: data_dependent, basis: data_dependent}
+    # the smallest source rate found in nine scenes of ten, kg h-1, at the test's own
+    # false-alarm rate, on simulated scenes: read from the bench, never typed
+    sensitivity:
+      expr: "50"
+      basis: read
+      evidence: geobench/empty_and_leaking_scenes_v1.json
+      scenario: empty_and_leaking_scenes_v1
+      reading: {smallest_detected: 0.9}
   exercised_in:
     - scenario: empty_and_leaking_scenes_v1
       realism: referee

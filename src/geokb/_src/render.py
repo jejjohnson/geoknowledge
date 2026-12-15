@@ -25,7 +25,17 @@ from geokb._src.entries import (
 
 
 # The criteria a strategy page lists, in this order, when the strategy declares them.
-CRITERIA = ("time", "memory", "accuracy", "storage", "io", "latency", "human_effort")
+CRITERIA = (
+    "time",
+    "memory",
+    "accuracy",
+    "storage",
+    "io",
+    "latency",
+    "human_effort",
+    "sensitivity",
+    "approximation",
+)
 
 
 def _sentences(text: str) -> str:
@@ -105,6 +115,9 @@ def _costs(strategy: Entry, bench: dict[str, Entry]) -> str:
                     for symbol, (lowest, highest) in timed.items()
                 )
                 basis += f", timed at {ranges}"
+        elif cost.get("basis") == "read":
+            rule = ", ".join(f"{key} {value}" for key, value in cost["reading"].items())
+            basis = f"read from `{cost['evidence']}` ({rule})"
         elif cost.get("basis") in ("cited", "derived"):
             basis = f"{basis}: {cost.get('source') or cost.get('derivation')}"
         rows.append([criterion, f"`{cost['expr']}`", basis])

@@ -167,3 +167,21 @@ def test_only_committed_metrics_are_copied(tmp_path):
     (metrics / "s.json").write_text(json.dumps({"variants": 2.0}))
     with pytest.raises(EntryError, match="differs from the commit"):
         evidence.copy_metrics(bench, tmp_path / "out")
+
+
+def test_a_read_sensitivity_is_what_the_file_gives(knowledge_base):
+    # the smallest source rate found in nine scenes of ten, recomputed from the copy
+    copies = evidence.load(EVIDENCE)
+    metrics = copies["geobench/empty_and_leaking_scenes_v1.json"]["metrics"]
+    for test in ("connected_excess_test", "peak_exceedance_test"):
+        stated = float(knowledge_base[test]["costs"]["sensitivity"]["expr"])
+        assert stated == evidence.smallest_detected(metrics, test, 0.9)
+
+
+def test_a_typed_read_number_is_reported(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["peak_exceedance_test"]["costs"]["sensitivity"]["expr"] = "40"
+    problems = evidence.check(changed, evidence.load(EVIDENCE))
+    assert problems == [
+        "peak_exceedance_test: read sensitivity: states 40 but the file gives 60.0"
+    ]

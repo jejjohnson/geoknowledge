@@ -52,6 +52,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 | time | `10.8*(K*L*n) + 0.0929*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json`, timed at K from 250 to 500, L from 40 to 80, n from 40000 to 80000, p from 16 to 64 |
 | memory | `K*p + p*n` | derived: the K draws of p parameters, and the n by p data |
 | accuracy | `data_dependent` | data dependent |
+| approximation | `0` | cited: Robert and Casella (2004), Monte Carlo Statistical Methods, 2nd ed.: averages over an ergodic chain converge to the posterior's expectations as the draws grow, so more draws bring it as close as asked |
 
 ## Where it is used
 
