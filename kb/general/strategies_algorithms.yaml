@@ -576,7 +576,12 @@
           )
           # each row's points in order of index, −1 after them, cut to C
           stored = points.shape[0]
-          found = jnp.sort(jnp.where(found < 0, stored, found), axis=-1)[:, :capacity]
+          found = jnp.sort(jnp.where(found < 0, stored, found), axis=-1)
+          # C columns, padded when there are fewer candidate slots than that
+          found = jnp.pad(
+              found, ((0, 0), (0, max(0, capacity - candidates))), constant_values=stored
+          )
+          found = found[:, :capacity]
           neighbours = jnp.where(found == stored, -1, found)
           return neighbours
     rust: |-
