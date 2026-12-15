@@ -66,11 +66,25 @@ It is written for a geostationary view and a cloud-top height, not for a slant v
 ## Other notations
 
 ```tex
-\Delta = h \tan \theta_v
+\rOut{\Delta_c} = \rIn{h_c} \tan \rIn{\theta_{v,c}}, \text{ along the direction to the sensor}
 ```
 
 ```numpy
 shift = height * np.tan(np.deg2rad(view_zenith))
+```
+
+```jax
+def terrain_parallax_correction(height: Float[Array, "cell"], view_zenith: Float[Array, "cell"]) -> Float[Array, "cell"]:
+    # Δ = h tan θ_v
+    shift = height * jnp.tan(jnp.deg2rad(view_zenith))
+    return shift
+```
+
+```rust
+fn terrain_parallax_correction(height: ArrayView1<f64>, view_zenith: ArrayView1<f64>) -> Array1<f64> {
+    // Δ = h tan θ_v
+    Zip::from(&height).and(&view_zenith).map_collect(|&h, &zenith| h * zenith.to_radians().tan())
+}
 ```
 
 ## Principles it rests on

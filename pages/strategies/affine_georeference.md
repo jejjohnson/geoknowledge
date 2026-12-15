@@ -21,7 +21,7 @@ And that six numbers cannot bend: a swath or a rotated-pole grid needs more.
 ## In maths
 
 ```text
-x = a·col + b·row + c;  y = d·col + e·row + f
+x = a·col + b·row + c; y = d·col + e·row + f, with the cell's centre at (col + ½, row + ½) (rasterio's offset='center'), (a, b, c, d, e, f) the raster's transform in GDAL's order
 ```
 
 ## Contract
@@ -74,10 +74,34 @@ Both settle the convention the entry warns about: whole numbers are pixel centre
 ## Other notations
 
 ```tex
-x = a c + b r + x_0
-y = d c + e r + y_0
+\rOut{(x_i, y_i)} = \left( a (c_i + 1/2) + b (r_i + 1/2) + c, \ d (c_i + 1/2) + e (r_i + 1/2) + f \right), \text{ with } \rIn{(r_i, c_i)} \text{ and } \rPar{(a, b, c, d, e, f)}
 ```
 
 ```rasterio
 x, y = rasterio.transform.xy(transform, rows, cols, offset='center')
+```
+
+```jax
+def affine_georeference(
+    rowcol: Int[Array, "element index"], *, transform: tuple[float, float, float, float, float, float]
+) -> Float[Array, "element coord"]:
+    a, b, c, d, e, f = transform
+    # the cell's centre, (row + ½, col + ½)
+    row = rowcol[:, 0] + 0.5
+    col = rowcol[:, 1] + 0.5
+    # x = a·col + b·row + c, y = d·col + e·row + f
+    xy = jnp.stack([a * col + b * row + c, d * col + e * row + f], axis=1)
+    return xy
+```
+
+```rust
+fn affine_georeference(rowcol: ArrayView2<i64>, transform: [f64; 6]) -> Array2<f64> {
+    let [a, b, c, d, e, f] = transform;
+    Array2::from_shape_fn((rowcol.nrows(), 2), |(i, k)| {
+        // the cell's centre, (row + ½, col + ½)
+        let (row, col) = (rowcol[[i, 0]] as f64 + 0.5, rowcol[[i, 1]] as f64 + 0.5);
+        // x = a·col + b·row + c, y = d·col + e·row + f
+        if k == 0 { a * col + b * row + c } else { d * col + e * row + f }
+    })
+}
 ```

@@ -63,11 +63,25 @@ The operator goes the other way, from a height above the geoid to one above the 
 ## Other notations
 
 ```tex
-H = h - N(\lambda, \varphi)
+\rOut{H_i} = \rIn{h_i} - \rIn{N_i}
 ```
 
 ```numpy
 orthometric_height = ellipsoidal_height - geoid_height
+```
+
+```jax
+def geoid_height_correction(ellipsoidal_height: Float[Array, "element"], geoid_height: Float[Array, "element"]) -> Float[Array, "element"]:
+    # H = h − N
+    orthometric_height = ellipsoidal_height - geoid_height
+    return orthometric_height
+```
+
+```rust
+fn geoid_height_correction(ellipsoidal_height: ArrayView1<f64>, geoid_height: ArrayView1<f64>) -> Array1<f64> {
+    // H = h − N
+    &ellipsoidal_height - &geoid_height
+}
 ```
 
 ## Principles it rests on
