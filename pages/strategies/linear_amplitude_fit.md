@@ -25,11 +25,11 @@ Where a sample's signal grows with its own background level, as an absorption do
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `samples` | (cell, channel) | `{signal}` |
+| input | `samples` | (obs, channel) | `{signal}` |
 | input | `target` | (channel) | `{signal} / {amount}` |
 | input | `mean` | (channel) | `{signal}` |
 | input | `covariance` | (channel, channel) | `{signal}2` |
-| output | `amount` | (cell) | `{amount}` |
+| output | `amount` | (obs) | `{amount}` |
 
 Settings: `ridge` = `0.0`.
 

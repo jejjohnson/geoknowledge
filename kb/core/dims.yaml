@@ -1,11 +1,13 @@
 # Core layer: the dims a symbolised contract may name, a closed list. Each dim stands for
 # one size of the maths (eman-style-math, indices.md) and is named the same in jaxtyping,
 # xarray and the code (python-style §3). A dim a clause binds is written in braces
-# instead ({term}) and takes its size symbol from the strategy's `sizes`.
+# instead ({element}) and takes its size symbol from the strategy's `sizes`.
 #
-# The observation domain has two dims: `pixel` for an image (L0 to L2, on the sensor's
-# own grid) and `obs` for scattered points (tracks, buoys, stations). `cell` is the grid
-# the state lives on.
+# These are the names of the maths, where a domain is one flattened index: `obs` for
+# what is observed (Ω_y, the pixels of an image or scattered points alike) and `cell`
+# for the state (Ω_x). How the data is located is the carrier's to say, in its own axis
+# names (kb/general/carriers.yaml): an image on an affine grid is a GeoArray over
+# `y x`, a swath a GeoSwath over `row col`, a point set a GeoPoints over `obs`.
 
 - {id: dim.sample, layer: core, part: dim, size: 'N', summary: Independent data pairs.}
 - {id: dim.test, layer: core, part: dim, size: 'M', summary: Inputs a fitted model is asked about.}
@@ -14,9 +16,8 @@
 - {id: dim.patch, layer: core, part: dim, size: 'N_\text{patch}', summary: Sub-regions of space that may overlap.}
 - {id: dim.tile, layer: core, part: dim, size: 'N_\text{tile}', summary: Pieces of a partition of space.}
 - {id: dim.time, layer: core, part: dim, size: 'N_{\mathcal{T}_x}', summary: Time steps of the model.}
-- {id: dim.cell, layer: core, part: dim, size: 'N_{\Omega_x}', summary: Cells of the grid the state lives on.}
-- {id: dim.pixel, layer: core, part: dim, size: 'N_{\Omega_y}', summary: 'Pixels of an image, on the sensor''s own grid (L0 to L2).'}
-- {id: dim.obs, layer: core, part: dim, size: 'N_{\Omega_y}', summary: Scattered observation points, such as altimeter tracks, buoys or stations.}
+- {id: dim.cell, layer: core, part: dim, size: 'N_{\Omega_x}', summary: 'The state, flattened: the cells of the grid it lives on.'}
+- {id: dim.obs, layer: core, part: dim, size: 'N_{\Omega_y}', summary: 'What is observed, flattened: the pixels of an image, or scattered points such as altimeter tracks, buoys and stations.'}
 - {id: dim.channel, layer: core, part: dim, size: 'N_{\mathcal{S}_y}', summary: Spectral channels.}
 - {id: dim.var, layer: core, part: dim, size: 'N_{\mathcal{V}_x}', summary: Physical variables.}
 - {id: dim.level, layer: core, part: dim, size: 'N_{\mathcal{P}_x}', summary: Vertical levels.}

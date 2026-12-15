@@ -20,12 +20,12 @@ m = g_θ(a)
 
 ## Contract
 
-The contract `mask_on_cells`, shared with [`threshold_mask`](threshold_mask.md).
+The contract `mask_on_a_field`, shared with [`threshold_mask`](threshold_mask.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{amount}` |
-| output | `mask` | (cell) | `1` |
+| input | `field` | ({element}) | `{amount}` |
+| output | `mask` | ({element}) | `1` |
 
 ## What it can answer
 

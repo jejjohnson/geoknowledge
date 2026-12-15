@@ -96,7 +96,10 @@ def test_dims_come_from_the_vocabulary_or_the_sizes(knowledge_base):
 
 def test_every_dim_has_a_size_symbol(knowledge_base):
     dims = entries.by_part(knowledge_base, "dim")
-    assert {"cell", "pixel", "obs", "channel"} <= {dim["id"][4:] for dim in dims}
+    names = {dim["id"][4:] for dim in dims}
+    assert {"cell", "obs", "channel"} <= names
+    # an image or a point set is the carrier's to say, not a dim's
+    assert "pixel" not in names
     assert all(dim.get("size") for dim in dims)
 
 
@@ -104,13 +107,13 @@ def test_the_jax_signature_types_the_contract(knowledge_base):
     def retype(strategy):
         code = strategy["notations"]["jax"]
         strategy["notations"]["jax"] = code.replace(
-            'samples: Float[Array, "cell channel"]', 'samples: Float[Array, "cell"]'
+            'samples: Float[Array, "obs channel"]', 'samples: Float[Array, "obs"]'
         )
 
     problems = _problems(knowledge_base, "matched_filter", retype)
     assert problems == [
-        'matched_filter: jax types samples Float[Array, "cell"], '
-        'not Float[Array, "cell channel"]'
+        'matched_filter: jax types samples Float[Array, "obs"], '
+        'not Float[Array, "obs channel"]'
     ]
 
 
@@ -163,3 +166,15 @@ def test_a_meaning_is_written_in_words(knowledge_base):
 
     problems = _problems(knowledge_base, "budget_residual", tex_meaning)
     assert "budget_residual: say what \\mathcal{R} means in words, not TeX" in problems
+
+
+def test_each_carrier_maps_the_maths_dims_to_its_own_axes(knowledge_base):
+    maps = {
+        carrier["id"][8:]: carrier["maps"]
+        for carrier in entries.by_part(knowledge_base, "carrier")
+    }
+    # observed pixels sit on the grid in a GeoArray and in sensor geometry in a GeoSwath
+    assert maps["geoarray"]["obs"] == "y x" and maps["geoswath"]["obs"] == "row col"
+    assert maps["geopoints"]["obs"] == "obs" and maps["cfield"]["cell"] == "y x"
+    for carrier in entries.by_part(knowledge_base, "carrier"):
+        assert symbols.check_carrier(knowledge_base, carrier) == []

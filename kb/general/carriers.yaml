@@ -1,8 +1,12 @@
-# General layer: carriers, the types that carry an array together with what it means.
-# A contract argument names its carrier (`carrier: geoarray`) only when the method needs
-# what the carrier holds beyond the numbers, such as a grid's geometry; a primitive takes
-# plain arrays. `maps` gives the carrier's own dim for each dim of the vocabulary, and
-# `annotation` the type the code writes.
+# General layer: carriers, the types that carry an array together with where it is.
+# A carrier says how the data is located (an affine grid, a swath of per-pixel
+# coordinates, a set of points, a model grid), in its own axis names; whether the data is
+# observed or the state is the maths' to say (y or x, and the roles). A contract argument
+# names its carrier (`carrier: geoarray`) only when the method reads what the carrier
+# holds beyond the numbers, such as a grid's cell area; a primitive takes plain arrays,
+# whose dims are the maths' flattened ones (kb/core/dims.yaml). `maps` gives the
+# carrier's own axes for each dim of the vocabulary, and `annotation` the type the code
+# writes.
 
 - id: carrier.geoarray
   layer: general
@@ -11,9 +15,43 @@
   library: geotoolz-array
   module: geoarray
   summary: >-
-    An array on a georeferenced grid: the values with their affine transform, CRS,
-    fill value and band attributes, so a method can read cell areas and distances.
-  maps: {cell: "y x", pixel: "y x", channel: band, time: time, patch: patch}
+    An array on an affine grid: the values with their transform, CRS, fill value and band
+    attributes, so a method can read cell areas and distances. An orthorectified image
+    (observed) and a regular L3 or L4 map (the state) both travel in it.
+  maps: {obs: "y x", cell: "y x", channel: band, time: time, patch: patch}
+
+- id: carrier.geoswath
+  layer: general
+  part: carrier
+  annotation: GeoSwath
+  library: geotoolz-array
+  module: geoarray
+  summary: >-
+    Data in sensor geometry: an image with a latitude and a longitude for every pixel
+    instead of an affine grid, as a satellite's L1 and L2 swaths are delivered.
+  maps: {obs: "row col", channel: band, time: time}
+
+- id: carrier.geopoints
+  layer: general
+  part: carrier
+  annotation: GeoPoints
+  library: geotoolz-array
+  module: geoarray
+  summary: >-
+    Scattered observations: a position (and optionally a depth, a time and a valid flag)
+    for each point, as altimeter tracks, Argo floats, buoys and stations are.
+  maps: {obs: obs, var: variable, time: time}
+
+- id: carrier.cfield
+  layer: general
+  part: carrier
+  annotation: CField
+  library: gridax
+  module: gridax
+  summary: >-
+    A field on a model's staggered grid: named dims with the position of each axis on
+    the C-grid (centre or face), so a stencil reads the right neighbours.
+  maps: {cell: "y x", level: z, time: time, member: member}
 
 - id: carrier.table
   layer: general

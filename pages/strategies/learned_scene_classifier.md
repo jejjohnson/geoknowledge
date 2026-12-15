@@ -24,7 +24,7 @@ The contract `decision_on_a_field`, shared with [`connected_excess_test`](connec
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{amount}` |
+| input | `field` | ({element}) | `{amount}` |
 | output | `decision` | scalar | `1` |
 
 Settings: `false_alarm_rate` = `None`.

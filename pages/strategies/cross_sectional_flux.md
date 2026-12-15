@@ -32,8 +32,8 @@ The name stands for these steps, joined by `then`.
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `column_mass` | (cell) | `kg m-2` |
-| input | `mask` | (cell) | `1` |
+| input | `column_mass` | (obs) | `kg m-2` |
+| input | `mask` | (obs) | `1` |
 | input | `wind_speed` | scalar | `m s-1` |
 | input | `wind_direction` | scalar | `degree` |
 | output | `flux` | scalar | `kg s-1` |

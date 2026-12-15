@@ -47,7 +47,7 @@
   part: contract
   inputs:
     field:
-      dims: [cell]
+      dims: ['{element}']
       units: '{amount}'
   outputs:
     decision:
@@ -353,16 +353,16 @@
       units: '1'
 
 # learned_segmentation, threshold_mask
-- id: mask_on_cells
+- id: mask_on_a_field
   layer: general
   part: contract
   inputs:
     field:
-      dims: [cell]
+      dims: ['{element}']
       units: '{amount}'
   outputs:
     mask:
-      dims: [cell]
+      dims: ['{element}']
       units: '1'
 
 # ball_tree_radius_query, grid_index_search

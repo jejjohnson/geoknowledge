@@ -21,8 +21,8 @@ r = y_absorbing / y_reference
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `samples` | (cell, channel) | `{signal}` |
-| output | `index` | (cell) | `1` |
+| input | `samples` | (obs, channel) | `{signal}` |
+| output | `index` | (obs) | `1` |
 
 Settings: `absorbing_channel` = `None`, `reference_channel` = `None`.
 

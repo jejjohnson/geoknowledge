@@ -109,6 +109,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems += _check_requirements(knowledge_base)
     problems += _check_principle_order(knowledge_base)
     problems += _check_notations(knowledge_base)
+    for carrier in by_part(knowledge_base, "carrier"):
+        problems += symbols.check_carrier(knowledge_base, carrier)
     for link in by_part(knowledge_base, "implementation"):
         problems += _check_implementation(knowledge_base, link)
     for clause in by_part(knowledge_base, "clause"):

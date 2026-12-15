@@ -134,7 +134,7 @@ def test_a_symbolised_strategy_carries_its_symbols_to_the_page(data):
     assert matched["contract"][0] == {
         "side": "inputs",
         "name": "samples",
-        "type": 'Float[Array, "cell channel"]',
+        "type": 'Float[Array, "obs channel"]',
         "units": "{signal}",
         "symbol": "\\mat{Y}",
         "role": "input",

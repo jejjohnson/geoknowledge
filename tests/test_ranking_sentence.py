@@ -96,7 +96,8 @@ def test_the_unit_conversion_is_the_one_the_flux_sentence_uses(knowledge_base):
         for clause in ("convert_column_units", "convert_rate_to_annual")
     }
     assert bindings == {
-        "convert_column_units": {"element": ["cell"]},
+        # the column map is observed: its pixels are obs, not the state's cells
+        "convert_column_units": {"element": ["obs"]},
         "convert_rate_to_annual": {"element": ["facility"]},
     }
 
