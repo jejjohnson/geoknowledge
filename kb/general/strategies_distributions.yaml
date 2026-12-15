@@ -272,6 +272,10 @@
       basis: derived
       derivation: "the K draws of p parameters, and the n by p data"
     accuracy: {expr: data_dependent, basis: data_dependent}
+    approximation:
+      expr: "0"
+      basis: cited
+      source: "Robert and Casella (2004), Monte Carlo Statistical Methods, 2nd ed.: averages over an ergodic chain converge to the posterior's expectations as the draws grow, so more draws bring it as close as asked"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:

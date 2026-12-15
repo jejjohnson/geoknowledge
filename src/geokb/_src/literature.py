@@ -20,7 +20,6 @@ from geokb._src.entries import (
     Step,
     application,
     by_part,
-    flatten,
     noun_attribute,
     walk,
 )
@@ -131,14 +130,6 @@ def _parse_flow(
     return "\n".join(rows)
 
 
-def _methods(plan: selection.Plan | None, parse: Entry) -> dict[str, str]:
-    """The method a plan chose for each clause of its parse, keyed by clause id."""
-    if plan is None:
-        return {}
-    names = [name for name, _ in flatten(parse)]
-    return dict(zip(names, plan.strategies, strict=False))
-
-
 def best_plans(
     knowledge_base: KnowledgeBase, sentence: Entry, bench: dict[str, Entry]
 ) -> tuple[dict[str, dict[str, list[selection.Verdict]]], list[selection.Plan]]:
@@ -160,7 +151,7 @@ def parse_figure(
     columns = []
     for parse in accepted:
         own = [plan for plan in plans if plan.parse == parse["id"]]
-        methods = _methods(own[0] if own else None, parse)
+        methods = selection.chosen_methods(own[0] if own else None, parse)
         title = (
             f'<div class="gs-kb-col-title">{_esc(_words(parse["id"]))}</div>'
             if len(accepted) > 1

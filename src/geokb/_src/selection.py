@@ -246,16 +246,17 @@ SUPERSCRIPTS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 def budgeted(knowledge_base: KnowledgeBase) -> list[Entry]:
     """The criteria a sentence may budget besides time, memory and accuracy.
 
-    They are the resource criteria whose budget comes from the sentence: storage,
-    requests, latency and human effort. Each says under ``undeclared`` what a step
-    that declares no cost on it counts: ``zero``, or its own ``time``.
+    They are the criteria whose budget comes from the sentence: the resources
+    storage, requests, latency and human effort, and the qualities sensitivity and
+    approximation. Each says under ``undeclared`` what a step that declares no cost
+    on it counts: ``zero``, or its own ``time``.
 
     Examples:
         >>> from pathlib import Path
         >>> from geokb._src.entries import load
         >>> knowledge_base = load(Path(__file__).parents[3] / "kb")
         >>> [criterion["id"] for criterion in budgeted(knowledge_base)]
-        ['human_effort', 'io', 'latency', 'storage']
+        ['approximation', 'human_effort', 'io', 'latency', 'sensitivity', 'storage']
     """
     found = []
     for criterion in by_part(knowledge_base, "criterion"):
@@ -437,6 +438,22 @@ def select_parse(
         plans.append(plan)
     plans.sort(key=_rank)
     return verdicts, plans
+
+
+def chosen_methods(plan: Plan | None, parse: Entry) -> dict[str, str]:
+    """The method a plan chose for each clause of its parse, keyed by clause id.
+
+    Examples:
+        >>> plan = Plan("p", ("a", "b"), 0.0, 0.0, None, True, "")
+        >>> phrase = {"for_each": "x", "count": "X", "clauses": ["d"]}
+        >>> parse = {"clauses": ["c", phrase]}
+        >>> chosen_methods(plan, parse), chosen_methods(None, parse)
+        ({'c': 'a', 'd': 'b'}, {})
+    """
+    if plan is None:
+        return {}
+    names = [name for name, _ in flatten(parse)]
+    return dict(zip(names, plan.strategies, strict=False))
 
 
 def select_sentence(
@@ -622,8 +639,12 @@ def _judge(
         if cost is None or cost["expr"] == costs.DATA_DEPENDENT:
             resources[criterion["id"]] = None if cost else 0.0
             continue
-        # r = n · lifted · cost
         spent = costs.evaluate(cost["expr"], sizes)
+        # a quality of one step (sensitivity, approximation) does not grow with repeats
+        if criterion.get("for_each") == "unchanged":
+            resources[criterion["id"]] = spent
+            continue
+        # r = n · lifted · cost
         resources[criterion["id"]] = repeats * lifted * spent
     # A request takes the platform's time for one, shared by the workers.
     for criterion in criteria:

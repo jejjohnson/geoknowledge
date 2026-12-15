@@ -36,5 +36,4 @@ ungrounded:
   - singular_value_decomposition.time
   - sort_by_key.time
   - spectral_derivative.time
-  - truncated_svd_solve.time
   - variational_assimilation_laplace.time

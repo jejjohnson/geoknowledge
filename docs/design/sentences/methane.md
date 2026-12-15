@@ -1141,7 +1141,6 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `tikhonov_regularisation`: 0.0115 s, 1.056·10⁷ bytes at most, an error that depends on the data.
-1 more plan is feasible.
 
 **Set aside by the parse:** `prior_knowledge_of_the_sources`.
 
@@ -1149,9 +1148,9 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `regularise` | `recover_source_rates` | `tikhonov_regularisation` | admitted |  |
-| `regularise` | `recover_source_rates` | `truncated_svd_solve` | admitted |  |
 | `regularise` | `recover_source_rates` | `cholesky_solve` | wrong_answer | asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system |
 | `regularise` | `recover_source_rates` | `conjugate_gradient` | wrong_answer | asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `regularise` | `recover_source_rates` | `truncated_svd_solve` | undetermined | needs spectral_gap, which the sentence does not declare |
 :::
 
 (sentence-solar-zenith-of-soundings)=

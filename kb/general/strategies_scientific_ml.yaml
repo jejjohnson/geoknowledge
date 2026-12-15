@@ -119,6 +119,10 @@
       basis: derived
       derivation: "the n observations"
     accuracy: {expr: data_dependent, basis: data_dependent}
+    approximation:
+      expr: "1"
+      basis: cited
+      source: "Blei, Kucukelbir and McAuliffe (2017), Variational inference: a review for statisticians, JASA 112(518), 859–877: the optimum is the member of the chosen family closest to the posterior, not the posterior, unless the family holds it"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness]
   notations:

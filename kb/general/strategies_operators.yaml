@@ -142,7 +142,9 @@
   settings: {rank: 100}
   satisfies:
     - {question: point_value, requirement: least_squares_in_the_kept_directions}
-    - {question: point_value, requirement: stable_least_squares}
+    - question: point_value
+      requirement: stable_least_squares
+      preconditions: {spectral_gap: true}
   costs:
     time: {expr: "10*m*n**2", basis: illustrative}
     memory:

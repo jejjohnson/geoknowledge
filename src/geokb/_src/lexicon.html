@@ -79,6 +79,8 @@ p { margin: 0; }
 table.grid { border-collapse: collapse; font-size: 12.5px; width: 100%; }
 table.grid th, table.grid td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 table.grid th { color: var(--soft); font-weight: 500; }
+ul.tree { margin: 2px 0 2px 4px; padding-left: 16px; border-left: 1px solid var(--line); list-style: none; }
+ul.tree li { margin: 3px 0; }
 .item { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
 .item:hover { border-color: var(--accent); }
 .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 14px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
@@ -141,7 +143,8 @@ const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
-  encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]]};
+  encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]],
+  grammar: [["grammar", "Parts and verbs"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
 // The Thesaurus's relations, in the order a method's neighbours are listed (geokb's thesaurus.RELATIONS).
 const RELATIONS = {minimal_pair: "a minimal pair: one precondition tells them apart", preconditions: "told apart by several preconditions", contract: "told apart by what goes in or comes out", unseparated: "unseparated: only cost can choose", scale: "the same method at another scale", near_rival: "a near rival: the same question, another requirement", alias: "shares a name", shares_principles: "the same verb, resting on the same principles"};
 const RELATION_SHORT = {minimal_pair: "minimal pair", preconditions: "preconditions", contract: "contract", unseparated: "unseparated", scale: "scale", near_rival: "near rival", alias: "alias", shares_principles: "same principles"};
@@ -578,8 +581,53 @@ function viewEncyclopedia() {
     `<span class="soft">${typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : v}`).join("; ")) : esc(claim.value)}</span></button>`);
 }
 
+function tree(node) {
+  // a grain or parts tree as nested lists, each name a link when it is an entry
+  const label = node.part === "phrase" ? `<span class="soft">${esc(node.id)}</span>` : `${node.role ? `<span class="soft">${esc(words(node.role))}:</span> ` : ""}${link(node.id)}${node.part === "strategy" ? " " + chip("method") : ""}`;
+  return `<li>${label}${node.children.length ? `<ul class="tree">${node.children.map(tree).join("")}</ul>` : ""}</li>`;
+}
+
+function viewAtlas() {
+  const A = DATA.atlas, across = A.across;
+  const parts = [...new Set(Object.values(across.layers).flatMap((p) => Object.keys(p)))].sort();
+  let html = `<p class="soft">The knowledge base seen whole. Across: what each layer and application holds, how many applications reach each general method, and how much of it the stack implements. Down: a sentence into its clauses, the method chosen for each, and its steps down to the primitives; a noun into its parts.</p>`;
+  html += `<div class="card"><h3>Across: layers</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${parts.map((p) => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>` +
+    ["core", "general", "domain", "implementation"].filter((l) => across.layers[l]).map((layer) => `<tr><td>${chip(layer, layer)}</td>${parts.map((p) => `<td>${across.layers[layer][p] || '<span class="soft">·</span>'}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+  html += `<h3>Domain, by application</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${["sentence", "clause", "noun", "strategy"].map((p) => `<th>${p}</th>`).join("")}</tr></thead><tbody>` +
+    Object.entries(across.applications).map(([name, counts]) => `<tr><td>${esc(words(name))}</td>${["sentence", "clause", "noun", "strategy"].map((p) => `<td>${counts[p] || '<span class="soft">·</span>'}</td>`).join("")}</tr>`).join("") + `</tbody></table></div></div>`;
+  const reach = Object.entries(across.reach);
+  const shared = reach.filter(([, apps]) => apps.length >= 2).sort((a, b) => b[1].length - a[1].length);
+  const none = reach.filter(([, apps]) => !apps.length);
+  html += `<div class="card"><h3>Across: reuse of general methods</h3><p>${shared.length} of ${reach.length} general methods are reached by sentences of two or more applications; ${none.length} by none.</p>` +
+    `<details class="group"><summary><span>Shared by two or more applications</span><b>${shared.length}</b></summary><div class="stack">${shared.map(([name, apps]) => `<div class="row">${link(name)}${apps.map((a) => chip(words(a))).join("")}</div>`).join("")}</div></details>` +
+    `<details class="group"><summary><span>Reached by no sentence</span><b>${none.length}</b></summary><div class="row" style="flex-wrap:wrap">${none.map(([name]) => link(name)).join(" ")}</div></details>` +
+    `<h3>The stack's coverage</h3><div class="row">${Object.entries(across.coverage.status).map(([s, n]) => chip(`${n} ${words(s)}`)).join("")}</div><div class="row"><span class="soft">by notation</span>${Object.entries(across.coverage.notation).map(([s, n]) => chip(`${n} ${s}`)).join("")}</div></div>`;
+  const bySentence = grouped(all("sentence"), (entry) => entry.application || "general");
+  html += `<div class="card"><h3>Down: sentences</h3><p class="soft">Each sentence's chosen plan, unfolded: the clauses (a "for each" or "group by" phrase kept), the method chosen for each, and its steps.</p>` +
+    bySentence.map(([app, items]) => `<details class="group"><summary><span>${esc(words(app))}</span><b>${items.length}</b></summary><div class="stack">${items.map((s) => `<details class="group"><summary><span class="id">${esc(s.id)}</span></summary><ul class="tree">${tree(A.grain[s.id])}</ul></details>`).join("")}</div></details>`).join("") + `</div>`;
+  const compounds = Object.values(A.parts);
+  html += `<div class="card"><h3>Down: nouns into parts</h3><details class="group"><summary><span>Compound nouns</span><b>${compounds.length}</b></summary><div class="stack">${compounds.map((node) => `<ul class="tree">${tree(node)}</ul>`).join("")}</div></details></div>`;
+  return html;
+}
+
+function viewSyllabus() {
+  const S = DATA.atlas.syllabus, names = Object.keys(S);
+  const chosen = names.includes(state.filter["syllabus"]) ? state.filter["syllabus"] : names[0];
+  let html = `<p class="soft">Each course's words in an order a learner can follow: a step before the method built from it, a principle before the methods and principles that need it, and within a step the course's chapter order. The sentences that use a method are its exercises.</p>`;
+  html += `<div class="filters" role="group" aria-label="Course">${names.map((name) => `<button data-syllabus="${esc(name)}" aria-pressed="${name === chosen}">${esc(words(name))}</button>`).join("")}</div>`;
+  html += S[chosen].map((layer, index) => `<div class="card"><h3>Step ${index + 1}</h3><div class="stack">${layer.map((id) => {
+    const entry = E[id], course = (entry.courses || []).find((c) => c.name === chosen);
+    const exercises = (entry.attested_by || []).length;
+    return `<div class="row">${link(id)}${chip(entry.part)}${course ? `<span class="soft">ch. ${course.chapter}</span>` : ""}${exercises ? chip(`${exercises} exercise${exercises === 1 ? "" : "s"}`) : ""}</div>`;
+  }).join("")}</div></div>`).join("");
+  return html;
+}
+
 function viewGrammar() {
-  let html = `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;
+  const [sub, chosen] = subTabs("grammar");
+  if (chosen === "atlas") return sub + viewAtlas();
+  if (chosen === "syllabus") return sub + viewSyllabus();
+  let html = sub + `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;
   html += `<div class="card"><h3>Parts of speech</h3><dl>${G.parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)}</dd>`).join("")}</dl>` +
     `<h3>Not grammar</h3><p class="soft">Words the dictionary holds that belong to another book.</p><dl>${G.other_parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)} <span class="soft">(${esc(part.book)})</span></dd>`).join("")}</dl></div>`;
   const verb = Object.fromEntries(G.verbs.map((v) => [v.id, v]));
@@ -669,8 +717,9 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus]");
   if (!target) return;
+  if (target.dataset.syllabus) { state.filter["syllabus"] = target.dataset.syllabus; render(); window.scrollTo(0, 0); return; }
   if (target.dataset.rosetta) { const [key, value] = target.dataset.rosetta.split(":"); state.filter[`rosetta/${key}`] = value; render(); return; }
   if (target.dataset.sub) { state.sub[state.tab] = target.dataset.sub; render(); }
   else if (target.dataset.by) { state.by[view()] = target.dataset.by; state.filter[view()] = ""; render(); }
