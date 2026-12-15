@@ -15,16 +15,26 @@ That it is the slope at one state only, so a non-linear model behaves differentl
 ## In maths
 
 ```text
-J = ∂h / ∂x at the current state
+J = ∂h / ∂x at the current state, one forward-mode pass per state element (jax.jacfwd); the Rust form has no automatic differentiation and uses central differences, step ε^⅓ max(1, |x_j|), error of order the step squared
 ```
 
 ## Contract
 
-Not written yet: the entry names the step and nothing more.
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `state` | (cell) | `{value}` |
+| output | `jacobian` | (obs, cell) | `{signal} {value}-1` |
 
 ## What it can answer
 
 Nothing on its own: it is a step inside other methods.
+
+## Costs
+
+| Criterion | Declared | Basis |
+| --- | --- | --- |
+| time | `N*M` | illustrative |
+| memory | `N*M` | illustrative |
 
 ## Where it is used
 
@@ -41,9 +51,39 @@ It returns the tangent-linear as an operator, not a matrix. radtrax builds a mat
 ## Other notations
 
 ```tex
-\mat{J} = \frac{\partial h}{\partial \vect{x}}
+\rOut{J_{kj}} = \frac{\partial \rExt{h}_k}{\partial x_j}(\rIn{\vect{x}})
+```
+
+```numpy
+jacobian = np.stack([(observe(state + h * unit) - observe(state - h * unit)) / (2 * h) for unit in np.eye(state.size)], axis=1)
 ```
 
 ```jax
-jacobian = jax.jacfwd(observe)(state)
+def forward_jacobian(
+    state: Float[Array, "cell"], *, observe: Callable
+) -> Float[Array, "obs cell"]:
+    # J = ∂h/∂x at x, one forward-mode pass per state element
+    jacobian = jax.jacfwd(observe)(state)
+    return jacobian
+```
+
+```rust
+fn forward_jacobian(
+    state: ArrayView1<f64>,
+    observe: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+) -> Array2<f64> {
+    let columns: Vec<Array1<f64>> = (0..state.len())
+        .map(|j| {
+            // step ε^⅓ max(1, |x_j|), which balances truncation against rounding
+            let step = f64::EPSILON.cbrt() * state[j].abs().max(1.0);
+            let (mut ahead, mut behind) = (state.to_owned(), state.to_owned());
+            ahead[j] += step;
+            behind[j] -= step;
+            // J_{:j} ≈ (h(x + δ e_j) − h(x − δ e_j)) / 2δ
+            (observe(ahead.view()) - observe(behind.view())) / (2.0 * step)
+        })
+        .collect();
+    let views: Vec<ArrayView1<f64>> = columns.iter().map(|column| column.view()).collect();
+    ndarray::stack(Axis(1), &views).unwrap()
+}
 ```

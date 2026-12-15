@@ -126,7 +126,7 @@ def test_the_links_are_counted_by_status(knowledge_base):
     assert set(record["links"]["status"]) <= {"read", "run", "not_found"}
 
 
-def test_a_symbolised_strategy_carries_its_symbols_to_the_page(data):
+def test_a_symbolised_strategy_carries_its_symbols_to_the_page(knowledge_base, data):
     matched = data["entries"]["matched_filter"]["symbols"]
     roles = [row["role"] for row in matched["rows"]]
     # what comes in, what is made inside, what comes out; then symbols with no role
@@ -143,7 +143,10 @@ def test_a_symbolised_strategy_carries_its_symbols_to_the_page(data):
     grouped = data["entries"]["group_by_aggregate"]["symbols"]
     assert [item["name"] for item in grouped["contract"]] == ["rows", "groups"]
     assert grouped["code"][:2] == ["duckdb", "polars"]
-    assert "symbols" not in data["entries"]["forward_jacobian"]
+    # every strategy is symbolised now; an entry of another part carries no symbols
+    strategies = {e["id"] for e in entries.by_part(knowledge_base, "strategy")}
+    assert [name for name in strategies if "symbols" not in data["entries"][name]] == []
+    assert "symbols" not in data["entries"]["dim.cell"]
 
 
 def test_the_page_draws_the_roles_and_the_code_tabs():

@@ -15,16 +15,29 @@ That it drops the second derivatives of the model, which is right only near the 
 ## In maths
 
 ```text
-x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
+x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x)), with ŷ = h(x) and J the two steps before it; Σ_ε⁻¹ applied by solves, never formed
 ```
 
 ## Contract
 
-Not written yet: the entry names the step and nothing more.
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `state` | (cell) | `{value}` |
+| input | `predicted` | (obs) | `{signal}` |
+| input | `jacobian` | (obs, cell) | `{signal} {value}-1` |
+| input | `observed` | (obs) | `{signal}` |
+| output | `updated` | (cell) | `{value}` |
 
 ## What it can answer
 
 Nothing on its own: it is a step inside other methods.
+
+## Costs
+
+| Criterion | Declared | Basis |
+| --- | --- | --- |
+| time | `M**2*N + M*N**2 + N**3` | illustrative |
+| memory | `M**2 + M*N + N**2` | illustrative |
 
 ## Where it is used
 
@@ -41,11 +54,58 @@ Each step is solved by conjugate gradients without forming the matrix, and Leven
 ## Other notations
 
 ```tex
-\vect{x} \leftarrow \vect{x} + (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J})^{-1} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y} - h(\vect{x}))
+\rOut{\vect{x}^+} = \rIn{\vect{x}} + (\rIn{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} \rIn{\mat{J}})^{-1} \rIn{\mat{J}}^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} (\rIn{\vect{y}} - \rIn{\hat{\vect{y}}})
 ```
 
 ```numpy
 weighted = jacobian.T @ noise_precision
 step = np.linalg.solve(weighted @ jacobian, weighted @ (observed - observe(state)))
 state = state + step
+```
+
+```jax
+def gauss_newton_update(
+    state: Float[Array, "cell"],
+    predicted: Float[Array, "obs"],
+    jacobian: Float[Array, "obs cell"],
+    observed: Float[Array, "obs"],
+    *,
+    noise_covariance: Float[Array, "obs obs"],
+) -> Float[Array, "cell"]:
+    noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+    # Σ_ε⁻¹ J and Σ_ε⁻¹ (y − ŷ), by solves
+    whitened_jacobian = jax.vmap(lambda column: lx.linear_solve(noise, column).value, in_axes=1, out_axes=1)(jacobian)
+    whitened_misfit = lx.linear_solve(noise, observed - predicted).value
+    # Jᵀ Σ_ε⁻¹ J and Jᵀ Σ_ε⁻¹ (y − ŷ)
+    normal_matrix = einx.dot("obs row, obs col -> row col", jacobian, whitened_jacobian)
+    gradient = einx.dot("obs cell, obs -> cell", jacobian, whitened_misfit)
+    # Δx = (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − ŷ)
+    normal = lx.MatrixLinearOperator(normal_matrix, lx.positive_semidefinite_tag)
+    step = lx.linear_solve(normal, gradient).value
+    # x⁺ = x + Δx
+    updated = state + step
+    return updated
+```
+
+```rust
+fn gauss_newton_update(
+    state: ArrayView1<f64>,
+    predicted: ArrayView1<f64>,
+    jacobian: ArrayView2<f64>,
+    observed: ArrayView1<f64>,
+    noise_covariance: ArrayView2<f64>,
+) -> Array1<f64> {
+    let noise = noise_covariance.to_owned();
+    // Σ_ε⁻¹ J, column by column, and Σ_ε⁻¹ (y − ŷ), by solves
+    let mut whitened_jacobian = Array2::zeros(jacobian.dim());
+    for (j, column) in jacobian.columns().into_iter().enumerate() {
+        whitened_jacobian.column_mut(j).assign(&noise.solve(&column.to_owned()).unwrap());
+    }
+    let whitened_misfit = noise.solve(&(&observed - &predicted)).unwrap();
+    // Jᵀ Σ_ε⁻¹ J and Jᵀ Σ_ε⁻¹ (y − ŷ)
+    let normal_matrix = jacobian.t().dot(&whitened_jacobian);
+    let gradient = jacobian.t().dot(&whitened_misfit);
+    // x⁺ = x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − ŷ)
+    &state + &normal_matrix.solve(&gradient).unwrap()
+}
 ```
