@@ -83,6 +83,9 @@ def union_find(
         return parent.at[jnp.maximum(first, second)].set(jnp.minimum(first, second))
 
     every = jnp.arange(elements)
+    # no pairs: every element is its own group
+    if pairs.shape[0] == 0:
+        return every
     parent = jax.lax.fori_loop(0, pairs.shape[0], join, every)
     root = jax.vmap(lambda element: find(parent, element))(every)
     # groups numbered in order of their least element

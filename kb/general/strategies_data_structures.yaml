@@ -649,6 +649,9 @@
               return parent.at[jnp.maximum(first, second)].set(jnp.minimum(first, second))
 
           every = jnp.arange(elements)
+          # no pairs: every element is its own group
+          if pairs.shape[0] == 0:
+              return every
           parent = jax.lax.fori_loop(0, pairs.shape[0], join, every)
           root = jax.vmap(lambda element: find(parent, element))(every)
           # groups numbered in order of their least element
@@ -1020,16 +1023,10 @@
           return packed
     rust: |-
       fn bit_packed_mask(values: ArrayView1<bool>) -> Vec<u8> {
-          // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros
-          values
-              .as_slice()
-              .unwrap()
-              .chunks(8)
-              .map(|chunk| {
-                  chunk
-                      .iter()
-                      .enumerate()
-                      .fold(0u8, |byte, (b, &bit)| byte | ((bit as u8) << b))
-              })
-              .collect()
+          // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros; any stride will do
+          let mut packed = vec![0u8; values.len().div_ceil(8)];
+          for (i, &bit) in values.iter().enumerate() {
+              packed[i / 8] |= (bit as u8) << (i % 8);
+          }
+          packed
       }

@@ -80,17 +80,11 @@ def bit_packed_mask(values: Bool[Array, "element"]) -> Int[Array, "byte"]:
 
 ```rust
 fn bit_packed_mask(values: ArrayView1<bool>) -> Vec<u8> {
-    // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros
-    values
-        .as_slice()
-        .unwrap()
-        .chunks(8)
-        .map(|chunk| {
-            chunk
-                .iter()
-                .enumerate()
-                .fold(0u8, |byte, (b, &bit)| byte | ((bit as u8) << b))
-        })
-        .collect()
+    // y_j = Σ_b 2^b x_{8j+b}, the last byte padded with zeros; any stride will do
+    let mut packed = vec![0u8; values.len().div_ceil(8)];
+    for (i, &bit) in values.iter().enumerate() {
+        packed[i / 8] |= (bit as u8) << (i % 8);
+    }
+    packed
 }
 ```
