@@ -430,6 +430,8 @@ BASES = {
     "cited": ("source",),
     "derived": ("derivation",),
     "measured": ("form", "source", "evidence", "notation"),
+    # a number read from a bench file by a stated rule, never typed: the copy holds it
+    "read": ("evidence", "reading", "scenario"),
 }
 
 # The criteria a measurement may set without review: what the code costs on a named

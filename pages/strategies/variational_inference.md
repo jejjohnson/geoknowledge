@@ -46,6 +46,7 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 | time | `K*n*F` | derived: K optimisation steps, each the model's log density over the n observations, F operations each |
 | memory | `n` | derived: the n observations |
 | accuracy | `data_dependent` | data dependent |
+| approximation | `1` | cited: Blei, Kucukelbir and McAuliffe (2017), Variational inference: a review for statisticians, JASA 112(518), 859–877: the optimum is the member of the chosen family closest to the posterior, not the posterior, unless the family holds it |
 
 ## Where it is used
 

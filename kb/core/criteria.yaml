@@ -82,3 +82,29 @@
   undeclared: zero
   then: add
   for_each: multiply_by_count
+# How faint a signal a detection method still finds, at its own false-alarm rate: the
+# smallest signal it detects in most scenes, in the units of the clause's signal. Smaller
+# is better, so a sentence budgets the largest it can accept. A step that is not a test
+# declares none and counts zero. It is a quality of one step, not a sum over repeats.
+- id: sensitivity
+  layer: core
+  part: criterion
+  group: quality
+  unit: "{signal}"
+  budget: {from: sentence, key: smallest_detectable}
+  undeclared: zero
+  then: max
+  for_each: unchanged
+# Whether a method stays biased however much compute it is given: 1 when it does (it
+# optimises over a family that need not hold the answer), 0 when it is exact in the
+# limit of compute (more draws or iterations bring it as close as asked). A sentence
+# that needs an answer exact in the limit budgets 0.
+- id: approximation
+  layer: core
+  part: criterion
+  group: guarantees
+  unit: "{biased}"
+  budget: {from: sentence, key: approximation}
+  undeclared: zero
+  then: max
+  for_each: unchanged

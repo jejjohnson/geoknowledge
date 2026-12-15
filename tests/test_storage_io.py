@@ -34,9 +34,16 @@ def _verdicts(knowledge_base, sentence) -> dict[str, selection.Verdict]:
     }
 
 
-def test_the_four_criteria_are_budgeted(knowledge_base):
+def test_the_sentence_budgeted_criteria_are_the_known_six(knowledge_base):
     names = [criterion["id"] for criterion in selection.budgeted(knowledge_base)]
-    assert names == ["human_effort", "io", "latency", "storage"]
+    assert names == [
+        "approximation",
+        "human_effort",
+        "io",
+        "latency",
+        "sensitivity",
+        "storage",
+    ]
 
 
 def test_a_small_mask_is_kept_as_runs(knowledge_base):
