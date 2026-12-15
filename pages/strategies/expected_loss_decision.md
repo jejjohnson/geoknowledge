@@ -18,7 +18,7 @@ And that the probabilities are calibrated.
 ## In maths
 
 ```text
-a* = argmin_a Σ_s L(a, s) p(s | y)
+a* = argmin_a Σ_s L(a, s) p(s | y), case by case, the lower-numbered action on a tie
 ```
 
 ## Contract
@@ -59,9 +59,29 @@ It gives the expected cost of one prediction under an uncertain state; choosing 
 ## Other notations
 
 ```tex
-a^\star = \mathrm{argmin}_a \sum_s L(a, s) p(s \mid \vect{y})
+\rEst{R_i(a)} = \sum_s \rIn{L(a, s)} \rIn{p_i(s)}, \text{ and } \rOut{a^*_i} = \mathrm{argmin}_a \rEst{R_i(a)}
 ```
 
 ```numpy
 action = np.argmin(probability @ loss.T, axis=1)
+```
+
+```jax
+def expected_loss_decision(probability: Float[Array, "element state"], loss: Float[Array, "action state"]) -> Int[Array, "element"]:
+    # R_i(a) = Σ_s L(a, s) p_i(s)
+    risk = einx.dot("element state, action state -> element action", probability, loss)
+    # a*_i = argmin_a R_i(a), the lower-numbered action on a tie
+    action = jnp.argmin(risk, axis=1)
+    return action
+```
+
+```rust
+fn expected_loss_decision(probability: ArrayView2<f64>, loss: ArrayView2<f64>) -> Array1<usize> {
+    // R_i(a) = Σ_s L(a, s) p_i(s)
+    let risk = probability.dot(&loss.t());
+    // a*_i = argmin_a R_i(a), the lower-numbered action on a tie
+    Array1::from_shape_fn(risk.nrows(), |i| {
+        (0..risk.ncols()).fold(0, |best, a| if risk[[i, a]] < risk[[i, best]] { a } else { best })
+    })
+}
 ```

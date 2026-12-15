@@ -21,7 +21,7 @@ And the width is one number for all inputs unless the errors are scaled first.
 ## In maths
 
 ```text
-ŷ ± q, with q the ⌈(n + 1)(1 − α)⌉-th smallest of the held-out |y_i − ŷ_i|
+ŷ ± q, with q the ⌈(n + 1)(1 − α)⌉-th smallest of the held-out |y_i − ŷ_i|, and q = ∞ when that rank passes n (too few held-out cases for the level)
 ```
 
 ## Contract
@@ -79,11 +79,42 @@ Xrops' ensemble_coverage measures coverage and does not set an interval.
 ## Other notations
 
 ```tex
-\hat{y} \pm q_{1 - \alpha}
+\rEst{q} = \vert \rIn{\vect{e}} \vert_{(k)}, \ k = \lceil (n + 1)(1 - \rPar{\alpha}) \rceil, \text{ the } k \text{-th smallest of the } \vert \rIn{e_i} \vert, \text{ or } \infty \text{ when } k > n
+\rOut{l_j} = \rIn{\hat{y}_j} - \rEst{q}, \ \rOut{u_j} = \rIn{\hat{y}_j} + \rEst{q}
 ```
 
 ```numpy
-q = np.quantile(np.abs(calibration_errors), np.ceil((n + 1) * (1 - alpha)) / n, method='higher')
+q = np.quantile(np.abs(calibration_errors), np.ceil((n + 1) * (1 - alpha)) / n, method='inverted_cdf')
+```
+
+```jax
+def split_conformal_interval(
+    predicted: Float[Array, "element"], calibration_errors: Float[Array, "sample"], *, alpha: float = 0.1
+) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+    size = calibration_errors.size
+    # k = ⌈(n + 1)(1 − α)⌉, and q the k-th smallest |e_i|, ∞ when k passes n
+    # (the ceiling in Python numbers, so it stays a static index)
+    level = (size + 1) * (1 - alpha)
+    rank = int(level) + (int(level) < level)
+    ordered = jnp.sort(jnp.abs(calibration_errors))
+    half_width = ordered[rank - 1] if rank <= size else jnp.inf
+    # ŷ ± q
+    lower = predicted - half_width
+    upper = predicted + half_width
+    return lower, upper
+```
+
+```rust
+fn split_conformal_interval(predicted: ArrayView1<f64>, calibration_errors: ArrayView1<f64>, alpha: f64) -> (Array1<f64>, Array1<f64>) {
+    let size = calibration_errors.len();
+    // k = ⌈(n + 1)(1 − α)⌉, and q the k-th smallest |e_i|, ∞ when k passes n
+    let rank = ((size + 1) as f64 * (1.0 - alpha)).ceil() as usize;
+    let mut ordered: Vec<f64> = calibration_errors.iter().map(|e| e.abs()).collect();
+    ordered.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let half_width = if rank <= size { ordered[rank - 1] } else { f64::INFINITY };
+    // ŷ ± q
+    (predicted.mapv(|y| y - half_width), predicted.mapv(|y| y + half_width))
+}
 ```
 
 ## Principles it rests on

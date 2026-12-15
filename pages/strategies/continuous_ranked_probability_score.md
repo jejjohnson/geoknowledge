@@ -21,7 +21,7 @@ For an ensemble, the small-ensemble version must be used or small ensembles are 
 ## In maths
 
 ```text
-CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
+CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|, for an ensemble of k members F the members' empirical distribution: (1/k) Σ_e |x_e − y| − (1/(2k²)) Σ_e Σ_e′ |x_e − x_e′|, case by case
 ```
 
 ## Contract
@@ -68,11 +68,38 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 ## Other notations
 
 ```tex
-\op{CRPS}(F, y) = \mathbb{E} \vert X - y \vert - \frac{1}{2} \mathbb{E} \vert X - X' \vert
+\rOut{c_i} = \frac{1}{k} \sum_e \vert \rIn{x_i^{(e)}} - \rIn{y_i} \vert - \frac{1}{2 k^2} \sum_e \sum_{e'} \vert \rIn{x_i^{(e)}} - x_i^{(e')} \vert
 ```
 
 ```numpy
 score = np.abs(members - observed[:, None]).mean(1) - 0.5 * np.abs(members[:, :, None] - members[:, None, :]).mean((1, 2))
+```
+
+```jax
+def continuous_ranked_probability_score(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Float[Array, "element"]:
+    # E|X − y|
+    skill = einx.mean("element [member]", jnp.abs(einx.subtract("element member, element -> element member", members, observed)))
+    # ½ E|X − X′|, over every pair of members
+    pairs = jnp.abs(einx.subtract("element a, element b -> element a b", members, members))
+    spread = 0.5 * einx.mean("element [a b]", pairs)
+    # CRPS = E|X − y| − ½ E|X − X′|
+    score = skill - spread
+    return score
+```
+
+```rust
+fn continuous_ranked_probability_score(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> Array1<f64> {
+    let size = members.ncols() as f64;
+    Array1::from_shape_fn(members.nrows(), |i| {
+        let row = members.row(i);
+        // E|X − y|
+        let skill = row.iter().map(|x| (x - observed[i]).abs()).sum::<f64>() / size;
+        // ½ E|X − X′|, over every pair of members
+        let pairs: f64 = row.iter().map(|a| row.iter().map(|b| (a - b).abs()).sum::<f64>()).sum();
+        // CRPS = E|X − y| − ½ E|X − X′|
+        skill - 0.5 * pairs / (size * size)
+    })
+}
 ```
 
 ## Sources
