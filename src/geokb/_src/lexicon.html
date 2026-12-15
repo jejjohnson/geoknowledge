@@ -28,6 +28,7 @@
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r-in: #1d6bb5; --r-ext: #7a4cc2; --r-par: #a85d00; --r-con: #5b6672; --r-sta: #0a7a6e; --r-est: #b02e74; --r-out: #2b7a30;
+  --h-key: #8a3ffc; --h-str: #1f7a3a; --h-num: #b0561a; --h-fn: #1d5fa8; --h-type: #0b6e6a; --h-com: #6b777c;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -36,6 +37,7 @@
     --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
     --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
     --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
+    --h-key: #c4a3ff; --h-str: #8fd18f; --h-num: #f2a96b; --h-fn: #7cb8ff; --h-type: #5cc4bd; --h-com: #8b979c;
   }
 }
 :root[data-theme="dark"] {
@@ -44,6 +46,7 @@
   --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
   --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
     --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
+    --h-key: #c4a3ff; --h-str: #8fd18f; --h-num: #f2a96b; --h-fn: #7cb8ff; --h-type: #5cc4bd; --h-com: #8b979c;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
@@ -116,6 +119,13 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); font-size: 13px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
 .math { overflow-x: auto; padding: 4px 0; }
+/* Code: one colour per kind of token, from highlight.js, in the page's own light and dark palettes. */
+.hljs-keyword, .hljs-meta, .hljs-literal { color: var(--h-key); }
+.hljs-string, .hljs-regexp { color: var(--h-str); }
+.hljs-number { color: var(--h-num); }
+.hljs-title, .hljs-title.function_ { color: var(--h-fn); }
+.hljs-type, .hljs-built_in, .hljs-title.class_ { color: var(--h-type); }
+.hljs-comment { color: var(--h-com); font-style: italic; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 500; }
@@ -169,6 +179,8 @@ table.sym td.t { white-space: nowrap; }
 <div class="sticky"><nav id="tabs" aria-label="Views"></nav></div>
 <main id="main"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
 <script>
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
@@ -212,6 +224,17 @@ const view = () => state.tab + "/" + (state.sub[state.tab] || "");
 const words = (text) => esc(String(text).replace(/_/g, " "));
 
 const ROLE = {input: ["rIn", "in", "Input"], external: ["rExt", "ext", "External input"], parameter: ["rPar", "par", "Parameter"], constant: ["rCon", "con", "Constant"], state: ["rSta", "sta", "State"], estimated: ["rEst", "est", "Estimated"], output: ["rOut", "out", "Output"]};
+function codeBlock(key, lines) {
+  // each notation is highlighted in its own language: Python, Rust, SQL or YAML
+  // a library's line (scipy, sql_rollup) takes the language of the notation that lists it
+  const notation = E[key] || all("notation").find((n) => (n.libraries || []).includes(key)) || {};
+  const source = [].concat(lines).join("\n"), named = notation.language || "";
+  const language = /^Rust/.test(named) ? "rust" : /^SQL/.test(named) ? "sql" : /dvc\.yaml/.test(named) ? "yaml" : /Python/.test(named) ? "python" : "";
+  if (window.hljs && language && hljs.getLanguage(language)) {
+    try { return `<pre data-language="${language}">${hljs.highlight(source, {language}).value}</pre>`; } catch (error) { /* fall through to the plain text */ }
+  }
+  return `<pre>${esc(source)}</pre>`;
+}
 const CODE_NAMES = {jax: "JAX", rust: "Rust", duckdb: "DuckDB", polars: "Polars", numpy: "NumPy", scipy: "SciPy", sql: "SQL", pandas: "pandas"};
 function inlineMath(tex) {
   if (typeof katex !== "undefined") {
@@ -252,7 +275,7 @@ function viewCodeTabs(entry) {
   const checked = (key) => (entry.checked || []).filter((check) => check.notation === key || check.against === key)
     .map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("");
   const panel = ([key], index) => `<div class="stack" data-panel="${index}"${index ? " hidden" : ""}>` +
-    (key === "geostack" ? entry.links.map(codeLink).join("") : `<pre>${esc([].concat(entry.notations[key]).join("\n"))}</pre>${checked(key)}`) + `</div>`;
+    (key === "geostack" ? entry.links.map(codeLink).join("") : `${codeBlock(key, entry.notations[key])}${checked(key)}`) + `</div>`;
   return `<div class="card codetabs"><h3>In code</h3><div class="filters" role="tablist">${tabs.map(([, label], index) => `<button data-code="${index}" aria-pressed="${index === 0}">${esc(label)}</button>`).join("")}</div>${tabs.map(panel).join("")}</div>`;
 }
 
@@ -453,7 +476,7 @@ function viewRosettaRow(entry) {
   if (!cells.length) return "";
   const variants = r.scales.length > 1 ? `<div class="row"><span class="soft">One method at several scales:</span>${r.scales.map((item) => `${link(item.strategy)}${item.scales.length ? `<span class="soft">(${esc(item.scales.join(", ").replace(/_/g, " "))})</span>` : ""}`).join(" ")}</div>` : "";
   const block = ([name, cell]) => `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px"><div class="row">${E[name] ? link(name) : `<b>${esc(name)}</b>`}${cell.checked.length ? pill("checked", "good") : ""}${cell.code.length ? chip("stack code") : ""}</div>` +
-    Object.entries(cell.forms).map(([key, lines]) => `${key !== name ? `<span class="soft">${esc(words(key))}</span>` : ""}<pre>${esc([].concat(lines).join("\n"))}</pre>`).join("") +
+    Object.entries(cell.forms).map(([key, lines]) => `${key !== name ? `<span class="soft">${esc(words(key))}</span>` : ""}${codeBlock(key, lines)}`).join("") +
     (Object.keys(cell.typed).length ? `<dl>${Object.entries(cell.typed).map(([noun, type]) => `<dt>${link(noun)}</dt><dd>${esc(type)}</dd>`).join("")}</dl>` : "") +
     (cell.code.length ? `<div class="row"><span class="soft">code:</span>${cell.code.map((id) => `<span class="id">${esc(id)}</span>`).join(" ")}</div>` : "") +
     cell.checked.map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("") + `</div>`;
@@ -675,9 +698,15 @@ function viewEncyclopedia() {
   const intro = sub + `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
   const principles = all("principle");
   const card = principles.length ? `<details class="group"><summary><span>Principles: statements true of the world</span><b>${principles.length}</b></summary><div class="stack">${principles.map(row).join("")}</div></details>` : "";
-  return intro + card + pick + groups(grouped(C, key), (claim) => `<button class="item" data-go="${esc(claim.about)}"><span class="id">${esc(claim.about)}</span>` +
-    `<span class="row">${chip(words(claim.criterion))}${sourcePill(claim.source)}</span>` +
-    `<span class="soft">${typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : v}`).join("; ")) : esc(claim.value)}</span></button>`);
+  // one card per method in each group, its claims listed inside it (time and memory side by side, not two cards)
+  const byMethod = grouped(C, key).map(([name, claims]) => {
+    const methods = {};
+    for (const claim of claims) (methods[claim.about] = methods[claim.about] || []).push(claim);
+    return [name, Object.entries(methods).map(([about, list]) => ({about, claims: list}))];
+  });
+  const value = (claim) => typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : v}`).join("; ")) : esc(claim.value);
+  return intro + card + pick + groups(byMethod, (method) => `<button class="item" data-go="${esc(method.about)}"><span class="id">${esc(method.about)}</span>` +
+    method.claims.map((claim) => `<span class="row">${chip(words(claim.criterion))}${sourcePill(claim.source)}<span class="soft">${value(claim)}</span></span>`).join("") + `</button>`);
 }
 
 function tree(node) {
