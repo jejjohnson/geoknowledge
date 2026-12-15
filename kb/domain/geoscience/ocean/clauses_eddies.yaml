@@ -10,7 +10,7 @@
   given: [eddy_amplitude_threshold]
   output: eddy_cell_mask
   preserves: []
-  question: {kind: assignment, requirement: one_label_per_cell}
+  question: {kind: assignment, requirement: one_label}
   bindings:
     exceeds_reference:
       inputs: {field: sla_daily_maps, reference: eddy_amplitude_threshold}

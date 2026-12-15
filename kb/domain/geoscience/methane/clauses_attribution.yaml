@@ -61,7 +61,7 @@
   given: []
   output: facility_detected_annual
   preserves: []
-  question: {kind: point_value, requirement: physical_units_per_cell}
+  question: {kind: point_value, requirement: physical_units}
   bindings:
     scale_by_constant:
       inputs: {field: facility_detected_rates}
@@ -83,7 +83,7 @@
   given: [facility_register]
   output: facility_excess
   preserves: []
-  question: {kind: point_value, requirement: difference_per_element}
+  question: {kind: point_value, requirement: difference}
   bindings:
     elementwise_difference:
       inputs: {minuend: facility_detected_annual, subtrahend: facility_register.reported}

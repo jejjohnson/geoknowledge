@@ -33,7 +33,7 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `element_set` | `boxes_overlap` | none |
+| `element_set` | `overlaps_the_query` | none |
 
 ## Costs
 
@@ -45,18 +45,18 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 
 ## Where it is used
 
-- `align_2022_with_2003`, clause `align_two_heatwaves`: wrong answer (asked for least_total_difference; it gives boxes_overlap).
-- `argo_floats_near_crossovers`, clause `floats_within_radius_of_crossovers`: wrong answer (asked for within_radius; it gives boxes_overlap).
-- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives boxes_overlap).
-- `drought_at_each_heatwave_onset`, clause `drought_in_force_at_onset`: wrong answer (asked for latest_at_or_before; it gives boxes_overlap).
-- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives boxes_overlap).
-- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives boxes_overlap).
+- `align_2022_with_2003`, clause `align_two_heatwaves`: wrong answer (asked for least_total_difference; it gives overlaps_the_query).
+- `argo_floats_near_crossovers`, clause `floats_within_radius_of_crossovers`: wrong answer (asked for within_radius; it gives overlaps_the_query).
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives overlaps_the_query).
+- `drought_at_each_heatwave_onset`, clause `drought_in_force_at_onset`: wrong answer (asked for latest_at_or_before; it gives overlaps_the_query).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives overlaps_the_query).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: unbound (no binding from the clause's nouns to its contract).
 - `find_scenes_over_site`, clause `keep_scenes_over_site`: admitted. It is in the plan selection chose.
-- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives boxes_overlap).
-- `gauge_hours_for_altimeter_passes`, clause `gauge_hour_at_each_pass`: wrong answer (asked for latest_at_or_before; it gives boxes_overlap).
-- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives boxes_overlap).
-- `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives boxes_overlap).
-- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives boxes_overlap).
+- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives overlaps_the_query).
+- `gauge_hours_for_altimeter_passes`, clause `gauge_hour_at_each_pass`: wrong answer (asked for latest_at_or_before; it gives overlaps_the_query).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives overlaps_the_query).
+- `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives overlaps_the_query).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives overlaps_the_query).
 
 ## In GeoStack
 

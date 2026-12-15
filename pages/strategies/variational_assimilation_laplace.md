@@ -49,7 +49,7 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `distribution` | `calibrated_interval_per_cell` | `forward_model_available` = True, `prior_covariance_declared` = True, `noise` = gaussian |
+| `distribution` | `calibrated_interval` | `forward_model_available` = True, `prior_covariance_declared` = True, `noise` = gaussian |
 
 ## Costs
 

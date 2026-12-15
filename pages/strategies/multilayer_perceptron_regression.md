@@ -52,7 +52,7 @@ Settings: `hidden_layers` = `2`, `width` = `64`.
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives best_estimate).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: admitted. It is in the plan selection chose.
-- `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval_per_query; it gives best_estimate).
+- `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 
 ## In GeoStack
 

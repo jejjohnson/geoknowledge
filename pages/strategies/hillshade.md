@@ -34,7 +34,7 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `illumination_per_cell` | none |
+| `point_value` | `illumination` | none |
 
 ## Costs
 
@@ -46,8 +46,8 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 
 ## Where it is used
 
-- `colour_a_column_for_the_viewer`, clause `colour_the_column`: wrong answer (asked for colour_per_value; it gives illumination_per_cell).
-- `contours_of_the_gulf_stream`, clause `contour_ssh_every_10_cm`: wrong answer (asked for where_the_field_equals_the_level; it gives illumination_per_cell).
+- `colour_a_column_for_the_viewer`, clause `colour_the_column`: wrong answer (asked for colour; it gives illumination).
+- `contours_of_the_gulf_stream`, clause `contour_ssh_every_10_cm`: wrong answer (asked for where_the_field_equals_the_level; it gives illumination).
 - `hillshade_under_the_flood_map`, clause `shade_the_basin`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

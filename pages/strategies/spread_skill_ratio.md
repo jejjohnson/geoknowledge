@@ -46,10 +46,10 @@ SSR = √((E + 1)/E) · √(mean σ²_ens) / √(mean (x̄ − y)²)
 ## Where it is used
 
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error).
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives spread_matches_error).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives spread_matches_error).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives spread_matches_error).
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives spread_matches_error).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives spread_matches_error).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives spread_matches_error).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives spread_matches_error).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives spread_matches_error).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: admitted. It is in the plan selection chose.
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives spread_matches_error).

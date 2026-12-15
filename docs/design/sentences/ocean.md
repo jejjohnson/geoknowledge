@@ -61,7 +61,7 @@ Beside it, as selection reports them:
 | `tai` | `utc_to_tai` | `time_scale_conversion` | admitted |  |
 | `tai` | `utc_to_tai` | `geoid_height_correction` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives height_above_the_geoid |
 | `tai` | `utc_to_tai` | `nondimensionalise` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives dimensionless_groups |
-| `tai` | `utc_to_tai` | `scale_by_constant` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives physical_units_per_cell |
+| `tai` | `utc_to_tai` | `scale_by_constant` | wrong_answer | asked for same_instant_on_a_uniform_scale; it gives physical_units |
 :::
 
 (sentence-argo-floats-near-crossovers)=
@@ -94,9 +94,9 @@ Beside it, as selection reports them:
 | `radius` | `floats_within_radius_of_crossovers` | `nearest_neighbour_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
 | `radius` | `floats_within_radius_of_crossovers` | `overlap_tracking` | wrong_answer | asked for within_radius; it gives same_label_for_the_same_feature |
 | `radius` | `floats_within_radius_of_crossovers` | `predecessor_search` | wrong_answer | asked for within_radius; it gives latest_at_or_before |
-| `radius` | `floats_within_radius_of_crossovers` | `r_tree_search` | wrong_answer | asked for within_radius; it gives boxes_overlap |
+| `radius` | `floats_within_radius_of_crossovers` | `r_tree_search` | wrong_answer | asked for within_radius; it gives overlaps_the_query |
 | `radius` | `floats_within_radius_of_crossovers` | `recompute_on_request` | wrong_answer | asked for within_radius; it gives same_inputs_same_result |
-| `radius` | `floats_within_radius_of_crossovers` | `sort_merge_join` | wrong_answer | asked for within_radius; it gives equal_keys |
+| `radius` | `floats_within_radius_of_crossovers` | `sort_merge_join` | wrong_answer | asked for within_radius; it gives exact_key_match |
 | `radius` | `floats_within_radius_of_crossovers` | `upwind_weighted_match` | wrong_answer | asked for within_radius; it gives one_partner_or_none |
 :::
 
@@ -116,12 +116,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spline` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
-| `spline` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate_per_cell |
-| `spline` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average_per_cell |
-| `spline` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
+| `spline` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
+| `spline` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
-| `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `spline` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
+| `spline` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
 :::
 
@@ -185,8 +185,8 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `contour` | `contour_ssh_every_10_cm` | `marching_squares_contours` | admitted |  |
-| `contour` | `contour_ssh_every_10_cm` | `colour_mapping` | wrong_answer | asked for where_the_field_equals_the_level; it gives colour_per_value |
-| `contour` | `contour_ssh_every_10_cm` | `hillshade` | wrong_answer | asked for where_the_field_equals_the_level; it gives illumination_per_cell |
+| `contour` | `contour_ssh_every_10_cm` | `colour_mapping` | wrong_answer | asked for where_the_field_equals_the_level; it gives colour |
+| `contour` | `contour_ssh_every_10_cm` | `hillshade` | wrong_answer | asked for where_the_field_equals_the_level; it gives illumination |
 :::
 
 (sentence-derive-geostrophic-currents)=
@@ -212,13 +212,13 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `balance_the_slope` | `derive_currents_from_sla` | `f_plane_geostrophy` | admitted |  |
 | `balance_the_slope` | `derive_currents_from_sla` | `blended_beta_plane_geostrophy` | admitted |  |
-| `balance_the_slope` | `derive_currents_from_sla` | `buoyancy_frequency_squared` | wrong_answer | asked for calibrated_interval_per_cell; it gives stratification_per_depth |
-| `balance_the_slope` | `derive_currents_from_sla` | `finite_difference_derivative` | wrong_answer | asked for calibrated_interval_per_cell; it gives second_order_in_the_spacing, derivative_per_cell |
-| `balance_the_slope` | `derive_currents_from_sla` | `finite_time_lyapunov_exponent` | wrong_answer | asked for calibrated_interval_per_cell; it gives stretching_per_location |
-| `balance_the_slope` | `derive_currents_from_sla` | `flux_divergence` | wrong_answer | asked for calibrated_interval_per_cell; it gives conserves_the_total |
-| `balance_the_slope` | `derive_currents_from_sla` | `implicit_differentiation` | wrong_answer | asked for calibrated_interval_per_cell; it gives gradient_through_a_minimiser |
-| `balance_the_slope` | `derive_currents_from_sla` | `spectral_derivative` | wrong_answer | asked for calibrated_interval_per_cell; it gives exact_for_resolved_waves, derivative_per_cell |
-| `balance_the_slope` | `derive_currents_from_sla` | `unrolled_differentiation` | wrong_answer | asked for calibrated_interval_per_cell; it gives gradient_through_a_minimiser |
+| `balance_the_slope` | `derive_currents_from_sla` | `buoyancy_frequency_squared` | wrong_answer | asked for calibrated_interval; it gives stratification |
+| `balance_the_slope` | `derive_currents_from_sla` | `finite_difference_derivative` | wrong_answer | asked for calibrated_interval; it gives second_order_in_the_spacing, derivative |
+| `balance_the_slope` | `derive_currents_from_sla` | `finite_time_lyapunov_exponent` | wrong_answer | asked for calibrated_interval; it gives stretching |
+| `balance_the_slope` | `derive_currents_from_sla` | `flux_divergence` | wrong_answer | asked for calibrated_interval; it gives conserves_the_total |
+| `balance_the_slope` | `derive_currents_from_sla` | `implicit_differentiation` | wrong_answer | asked for calibrated_interval; it gives gradient_through_a_minimiser |
+| `balance_the_slope` | `derive_currents_from_sla` | `spectral_derivative` | wrong_answer | asked for calibrated_interval; it gives exact_for_resolved_waves, derivative |
+| `balance_the_slope` | `derive_currents_from_sla` | `unrolled_differentiation` | wrong_answer | asked for calibrated_interval; it gives gradient_through_a_minimiser |
 :::
 
 (sentence-dimensionless-numbers-of-the-gulf-stream)=
@@ -238,7 +238,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `scales` | `dimensionless_numbers_of_the_stream` | `nondimensionalise` | admitted |  |
 | `scales` | `dimensionless_numbers_of_the_stream` | `geoid_height_correction` | wrong_answer | asked for dimensionless_groups; it gives height_above_the_geoid |
-| `scales` | `dimensionless_numbers_of_the_stream` | `scale_by_constant` | wrong_answer | asked for dimensionless_groups; it gives physical_units_per_cell |
+| `scales` | `dimensionless_numbers_of_the_stream` | `scale_by_constant` | wrong_answer | asked for dimensionless_groups; it gives physical_units |
 | `scales` | `dimensionless_numbers_of_the_stream` | `time_scale_conversion` | wrong_answer | asked for dimensionless_groups; it gives same_instant_on_a_uniform_scale |
 :::
 
@@ -259,8 +259,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `geodesic` | `drifter_to_eddy_geodesics` | `geodesic_distance` | admitted |  |
 | `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
-| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference_per_element |
-| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio_per_element |
+| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
+| `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
 | `geodesic` | `drifter_to_eddy_geodesics` | `structural_similarity_index` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity |
@@ -290,16 +290,16 @@ Beside it, as selection reports them:
 | `psd_score` | `resolve_map_against_held_out_tracks` | `empirical_variogram` | wrong_answer | asked for smallest_resolved_scale; it gives spatial_dependence |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `equitable_threat_score` | wrong_answer | asked for smallest_resolved_scale; it gives event_detection_skill |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `gaussian_mutual_information` | wrong_answer | asked for smallest_resolved_scale; it gives information_between_blocks |
-| `psd_score` | `resolve_map_against_held_out_tracks` | `gaussian_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
-| `psd_score` | `resolve_map_against_held_out_tracks` | `histogram_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `gaussian_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives information_shared_by_features |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `histogram_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives information_shared_by_features |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `median_and_mad` | wrong_answer | asked for smallest_resolved_scale; it gives usual_level_and_spread |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `percent_agreement` | wrong_answer | asked for smallest_resolved_scale; it gives agreement_beyond_chance |
-| `psd_score` | `resolve_map_against_held_out_tracks` | `periodogram` | wrong_answer | asked for smallest_resolved_scale; it gives variance_per_frequency |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `periodogram` | wrong_answer | asked for smallest_resolved_scale; it gives variance |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `persistence_weighted_mean` | wrong_answer | asked for smallest_resolved_scale; it gives best_estimate |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `random_holdout` | wrong_answer | asked for smallest_resolved_scale; it gives error_where_missing |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `rank_histogram` | wrong_answer | asked for smallest_resolved_scale; it gives rank_of_truth_uniform |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `rbig_mutual_information` | wrong_answer | asked for smallest_resolved_scale; it gives information_between_blocks |
-| `psd_score` | `resolve_map_against_held_out_tracks` | `rbig_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives shared_information |
+| `psd_score` | `resolve_map_against_held_out_tracks` | `rbig_total_correlation` | wrong_answer | asked for smallest_resolved_scale; it gives information_shared_by_features |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `running_statistics` | wrong_answer | asked for smallest_resolved_scale; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `sample_mean_covariance` | wrong_answer | asked for smallest_resolved_scale; it gives sample_statistics, invertible_covariance |
 | `psd_score` | `resolve_map_against_held_out_tracks` | `shrinkage_covariance` | wrong_answer | asked for smallest_resolved_scale; it gives invertible_covariance |
@@ -332,16 +332,16 @@ Beside it, as selection reports them:
 | `shrink` | `ensemble_covariance_over_levels` | `empirical_variogram` | wrong_answer | asked for invertible_covariance; it gives spatial_dependence |
 | `shrink` | `ensemble_covariance_over_levels` | `equitable_threat_score` | wrong_answer | asked for invertible_covariance; it gives event_detection_skill |
 | `shrink` | `ensemble_covariance_over_levels` | `gaussian_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
-| `shrink` | `ensemble_covariance_over_levels` | `gaussian_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
-| `shrink` | `ensemble_covariance_over_levels` | `histogram_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `ensemble_covariance_over_levels` | `gaussian_total_correlation` | wrong_answer | asked for invertible_covariance; it gives information_shared_by_features |
+| `shrink` | `ensemble_covariance_over_levels` | `histogram_total_correlation` | wrong_answer | asked for invertible_covariance; it gives information_shared_by_features |
 | `shrink` | `ensemble_covariance_over_levels` | `median_and_mad` | wrong_answer | asked for invertible_covariance; it gives usual_level_and_spread |
 | `shrink` | `ensemble_covariance_over_levels` | `percent_agreement` | wrong_answer | asked for invertible_covariance; it gives agreement_beyond_chance |
-| `shrink` | `ensemble_covariance_over_levels` | `periodogram` | wrong_answer | asked for invertible_covariance; it gives variance_per_frequency |
+| `shrink` | `ensemble_covariance_over_levels` | `periodogram` | wrong_answer | asked for invertible_covariance; it gives variance |
 | `shrink` | `ensemble_covariance_over_levels` | `persistence_weighted_mean` | wrong_answer | asked for invertible_covariance; it gives best_estimate |
 | `shrink` | `ensemble_covariance_over_levels` | `random_holdout` | wrong_answer | asked for invertible_covariance; it gives error_where_missing |
 | `shrink` | `ensemble_covariance_over_levels` | `rank_histogram` | wrong_answer | asked for invertible_covariance; it gives rank_of_truth_uniform |
 | `shrink` | `ensemble_covariance_over_levels` | `rbig_mutual_information` | wrong_answer | asked for invertible_covariance; it gives information_between_blocks |
-| `shrink` | `ensemble_covariance_over_levels` | `rbig_total_correlation` | wrong_answer | asked for invertible_covariance; it gives shared_information |
+| `shrink` | `ensemble_covariance_over_levels` | `rbig_total_correlation` | wrong_answer | asked for invertible_covariance; it gives information_shared_by_features |
 | `shrink` | `ensemble_covariance_over_levels` | `running_statistics` | wrong_answer | asked for invertible_covariance; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `shrink` | `ensemble_covariance_over_levels` | `sample_mean_covariance` | wrong_answer | needs samples_per_feature = {'min': 10}; declared 0.25 |
 | `shrink` | `ensemble_covariance_over_levels` | `split_conformal_interval` | wrong_answer | asked for invertible_covariance; it gives calibrated_interval |
@@ -367,7 +367,7 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `exact_distinct_count` | wrong_answer | asked for one_value_per_group; it gives approximate_count, exact_count |
-| `monthly_means_then_fit` | `average_sea_level_by_month` | `histogram` | wrong_answer | asked for one_value_per_group; it gives count_per_bin |
+| `monthly_means_then_fit` | `average_sea_level_by_month` | `histogram` | wrong_answer | asked for one_value_per_group; it gives exact_count |
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `map_reduce` | wrong_answer | asked for one_value_per_group; it gives same_in_any_order |
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `prefix_sum` | wrong_answer | asked for one_value_per_group; it gives total_so_far |
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `region_summary` | wrong_answer | asked for one_value_per_group; it gives records_with_attributes |
@@ -378,8 +378,8 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `window_aggregate` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `residual_block_bootstrap` | admitted |  |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
-| `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | wrong_answer | asked for calibrated_interval; it gives calibrated_interval_per_query |
-| `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | wrong_answer | asked for calibrated_interval; it gives calibrated_interval_per_query |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | undetermined | needs input_noise_negligible, which the sentence does not declare |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
@@ -407,13 +407,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives smooth_through_every_value |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate_per_cell; it gives weighted_average_per_cell |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate_per_cell; it gives calibrated_interval_per_cell |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives between_neighbours |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `fill_then_hold_out` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate_per_cell; it gives field_with_smooth_derivatives |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
 | `fill_then_hold_out` | `estimate_gap_error` | `cloud_shaped_holdout` | admitted |  |
 | `fill_then_hold_out` | `estimate_gap_error` | `blocked_cross_validation` | wrong_answer | asked for error_where_missing; it gives error_on_unseen_blocks |
 | `fill_then_hold_out` | `estimate_gap_error` | `cohens_kappa` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
@@ -423,16 +423,16 @@ Beside it, as selection reports them:
 | `fill_then_hold_out` | `estimate_gap_error` | `empirical_variogram` | wrong_answer | asked for error_where_missing; it gives spatial_dependence |
 | `fill_then_hold_out` | `estimate_gap_error` | `equitable_threat_score` | wrong_answer | asked for error_where_missing; it gives event_detection_skill |
 | `fill_then_hold_out` | `estimate_gap_error` | `gaussian_mutual_information` | wrong_answer | asked for error_where_missing; it gives information_between_blocks |
-| `fill_then_hold_out` | `estimate_gap_error` | `gaussian_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
-| `fill_then_hold_out` | `estimate_gap_error` | `histogram_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
+| `fill_then_hold_out` | `estimate_gap_error` | `gaussian_total_correlation` | wrong_answer | asked for error_where_missing; it gives information_shared_by_features |
+| `fill_then_hold_out` | `estimate_gap_error` | `histogram_total_correlation` | wrong_answer | asked for error_where_missing; it gives information_shared_by_features |
 | `fill_then_hold_out` | `estimate_gap_error` | `median_and_mad` | wrong_answer | asked for error_where_missing; it gives usual_level_and_spread |
 | `fill_then_hold_out` | `estimate_gap_error` | `percent_agreement` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
-| `fill_then_hold_out` | `estimate_gap_error` | `periodogram` | wrong_answer | asked for error_where_missing; it gives variance_per_frequency |
+| `fill_then_hold_out` | `estimate_gap_error` | `periodogram` | wrong_answer | asked for error_where_missing; it gives variance |
 | `fill_then_hold_out` | `estimate_gap_error` | `persistence_weighted_mean` | wrong_answer | asked for error_where_missing; it gives best_estimate |
 | `fill_then_hold_out` | `estimate_gap_error` | `random_holdout` | wrong_answer | needs missing_at_random = True; declared False |
 | `fill_then_hold_out` | `estimate_gap_error` | `rank_histogram` | wrong_answer | asked for error_where_missing; it gives rank_of_truth_uniform |
 | `fill_then_hold_out` | `estimate_gap_error` | `rbig_mutual_information` | wrong_answer | asked for error_where_missing; it gives information_between_blocks |
-| `fill_then_hold_out` | `estimate_gap_error` | `rbig_total_correlation` | wrong_answer | asked for error_where_missing; it gives shared_information |
+| `fill_then_hold_out` | `estimate_gap_error` | `rbig_total_correlation` | wrong_answer | asked for error_where_missing; it gives information_shared_by_features |
 | `fill_then_hold_out` | `estimate_gap_error` | `running_statistics` | wrong_answer | asked for error_where_missing; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `fill_then_hold_out` | `estimate_gap_error` | `sample_mean_covariance` | wrong_answer | asked for error_where_missing; it gives sample_statistics, invertible_covariance |
 | `fill_then_hold_out` | `estimate_gap_error` | `shrinkage_covariance` | wrong_answer | asked for error_where_missing; it gives invertible_covariance |
@@ -456,37 +456,37 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for between_neighbours; it gives smooth_through_every_value |
-| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `eof_reconstruction` | wrong_answer | asked for between_neighbours; it gives best_estimate_per_cell |
-| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `inverse_distance_weighting` | wrong_answer | asked for between_neighbours; it gives weighted_average_per_cell |
-| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `learned_interpolator` | wrong_answer | asked for between_neighbours; it gives calibrated_interval_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `eof_reconstruction` | wrong_answer | asked for between_neighbours; it gives best_estimate |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `inverse_distance_weighting` | wrong_answer | asked for between_neighbours; it gives weighted_average |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `learned_interpolator` | wrong_answer | asked for between_neighbours; it gives calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `linear_interpolation` | wrong_answer | needs well_sampled = True; declared False |
-| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sine_activated_neural_field` | wrong_answer | asked for between_neighbours; it gives field_with_smooth_derivatives |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `periodogram` | admitted |  |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `blocked_cross_validation` | wrong_answer | asked for variance_per_frequency; it gives error_on_unseen_blocks |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cloud_shaped_holdout` | wrong_answer | asked for variance_per_frequency; it gives error_where_missing |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cohens_kappa` | wrong_answer | asked for variance_per_frequency; it gives agreement_beyond_chance |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `critical_success_index` | wrong_answer | asked for variance_per_frequency; it gives event_detection_skill |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `effective_resolution_from_spectra` | wrong_answer | asked for variance_per_frequency; it gives smallest_resolved_scale |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_quantile` | wrong_answer | asked for variance_per_frequency; it gives quantile_of_a_sample |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_variogram` | wrong_answer | asked for variance_per_frequency; it gives spatial_dependence |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `equitable_threat_score` | wrong_answer | asked for variance_per_frequency; it gives event_detection_skill |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_mutual_information` | wrong_answer | asked for variance_per_frequency; it gives information_between_blocks |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `histogram_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `median_and_mad` | wrong_answer | asked for variance_per_frequency; it gives usual_level_and_spread |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `percent_agreement` | wrong_answer | asked for variance_per_frequency; it gives agreement_beyond_chance |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `persistence_weighted_mean` | wrong_answer | asked for variance_per_frequency; it gives best_estimate |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `random_holdout` | wrong_answer | asked for variance_per_frequency; it gives error_where_missing |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rank_histogram` | wrong_answer | asked for variance_per_frequency; it gives rank_of_truth_uniform |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_mutual_information` | wrong_answer | asked for variance_per_frequency; it gives information_between_blocks |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_total_correlation` | wrong_answer | asked for variance_per_frequency; it gives shared_information |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `running_statistics` | wrong_answer | asked for variance_per_frequency; it gives mean_and_variance_so_far, usual_level_and_spread |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `sample_mean_covariance` | wrong_answer | asked for variance_per_frequency; it gives sample_statistics, invertible_covariance |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `shrinkage_covariance` | wrong_answer | asked for variance_per_frequency; it gives invertible_covariance |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `split_conformal_interval` | wrong_answer | asked for variance_per_frequency; it gives calibrated_interval |
-| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `thinned_marked_point_process` | wrong_answer | asked for variance_per_frequency; it gives best_estimate, calibrated_interval |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `blocked_cross_validation` | wrong_answer | asked for variance; it gives error_on_unseen_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cloud_shaped_holdout` | wrong_answer | asked for variance; it gives error_where_missing |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cohens_kappa` | wrong_answer | asked for variance; it gives agreement_beyond_chance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `critical_success_index` | wrong_answer | asked for variance; it gives event_detection_skill |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `effective_resolution_from_spectra` | wrong_answer | asked for variance; it gives smallest_resolved_scale |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_quantile` | wrong_answer | asked for variance; it gives quantile_of_a_sample |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `empirical_variogram` | wrong_answer | asked for variance; it gives spatial_dependence |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `equitable_threat_score` | wrong_answer | asked for variance; it gives event_detection_skill |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_mutual_information` | wrong_answer | asked for variance; it gives information_between_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `gaussian_total_correlation` | wrong_answer | asked for variance; it gives information_shared_by_features |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `histogram_total_correlation` | wrong_answer | asked for variance; it gives information_shared_by_features |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `median_and_mad` | wrong_answer | asked for variance; it gives usual_level_and_spread |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `percent_agreement` | wrong_answer | asked for variance; it gives agreement_beyond_chance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `persistence_weighted_mean` | wrong_answer | asked for variance; it gives best_estimate |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `random_holdout` | wrong_answer | asked for variance; it gives error_where_missing |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rank_histogram` | wrong_answer | asked for variance; it gives rank_of_truth_uniform |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_mutual_information` | wrong_answer | asked for variance; it gives information_between_blocks |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `rbig_total_correlation` | wrong_answer | asked for variance; it gives information_shared_by_features |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `running_statistics` | wrong_answer | asked for variance; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `sample_mean_covariance` | wrong_answer | asked for variance; it gives sample_statistics, invertible_covariance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `shrinkage_covariance` | wrong_answer | asked for variance; it gives invertible_covariance |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `split_conformal_interval` | wrong_answer | asked for variance; it gives calibrated_interval |
+| `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `thinned_marked_point_process` | wrong_answer | asked for variance; it gives best_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `top_k_selection` | admitted |  |
 | `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `heap_select` | wrong_answer | asked for largest_k; it gives smallest_next |
 | `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `quickselect` | wrong_answer | asked for largest_k; it gives order_statistic |
@@ -495,8 +495,8 @@ Beside it, as selection reports them:
 | `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `ordinary_least_squares` | admitted |  |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
-| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
-| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval_per_query |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -505,7 +505,7 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `exact_distinct_count` | wrong_answer | asked for one_value_per_group; it gives approximate_count, exact_count |
-| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `histogram` | wrong_answer | asked for one_value_per_group; it gives count_per_bin |
+| `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `histogram` | wrong_answer | asked for one_value_per_group; it gives exact_count |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `map_reduce` | wrong_answer | asked for one_value_per_group; it gives same_in_any_order |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `prefix_sum` | wrong_answer | asked for one_value_per_group; it gives total_so_far |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `region_summary` | wrong_answer | asked for one_value_per_group; it gives records_with_attributes |
@@ -595,8 +595,8 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `forecast_sla_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
 | `hindcast_then_score` | `score_against_persistence` | `mse_skill_score` | admitted |  |
 | `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
-| `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference_per_element |
-| `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio_per_element |
+| `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
+| `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
 | `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
@@ -632,9 +632,9 @@ Beside it, as selection reports them:
 | `search` | `gauge_hour_at_each_pass` | `nearest_centroid_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
 | `search` | `gauge_hour_at_each_pass` | `nearest_neighbour_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
 | `search` | `gauge_hour_at_each_pass` | `overlap_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
-| `search` | `gauge_hour_at_each_pass` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives boxes_overlap |
+| `search` | `gauge_hour_at_each_pass` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives overlaps_the_query |
 | `search` | `gauge_hour_at_each_pass` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
-| `search` | `gauge_hour_at_each_pass` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives equal_keys |
+| `search` | `gauge_hour_at_each_pass` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
 | `search` | `gauge_hour_at_each_pass` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
 :::
 
@@ -685,12 +685,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
-| `spline_then_integrate` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate_per_cell |
-| `spline_then_integrate` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average_per_cell |
-| `spline_then_integrate` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
-| `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `spline_then_integrate` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `trapezoid_integration` | admitted |  |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
@@ -714,7 +714,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `subtract` | `subtract_geoid` | `geoid_height_correction` | admitted |  |
 | `subtract` | `subtract_geoid` | `nondimensionalise` | wrong_answer | asked for height_above_the_geoid; it gives dimensionless_groups |
-| `subtract` | `subtract_geoid` | `scale_by_constant` | wrong_answer | asked for height_above_the_geoid; it gives physical_units_per_cell |
+| `subtract` | `subtract_geoid` | `scale_by_constant` | wrong_answer | asked for height_above_the_geoid; it gives physical_units |
 | `subtract` | `subtract_geoid` | `time_scale_conversion` | wrong_answer | asked for height_above_the_geoid; it gives same_instant_on_a_uniform_scale |
 :::
 
@@ -743,16 +743,16 @@ Beside it, as selection reports them:
 | `conformal` | `conformal_interval_per_cell` | `empirical_variogram` | wrong_answer | asked for calibrated_interval; it gives spatial_dependence |
 | `conformal` | `conformal_interval_per_cell` | `equitable_threat_score` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
 | `conformal` | `conformal_interval_per_cell` | `gaussian_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
-| `conformal` | `conformal_interval_per_cell` | `gaussian_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
-| `conformal` | `conformal_interval_per_cell` | `histogram_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `conformal` | `conformal_interval_per_cell` | `gaussian_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
+| `conformal` | `conformal_interval_per_cell` | `histogram_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
 | `conformal` | `conformal_interval_per_cell` | `median_and_mad` | wrong_answer | asked for calibrated_interval; it gives usual_level_and_spread |
 | `conformal` | `conformal_interval_per_cell` | `percent_agreement` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
-| `conformal` | `conformal_interval_per_cell` | `periodogram` | wrong_answer | asked for calibrated_interval; it gives variance_per_frequency |
+| `conformal` | `conformal_interval_per_cell` | `periodogram` | wrong_answer | asked for calibrated_interval; it gives variance |
 | `conformal` | `conformal_interval_per_cell` | `persistence_weighted_mean` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `conformal` | `conformal_interval_per_cell` | `random_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
 | `conformal` | `conformal_interval_per_cell` | `rank_histogram` | wrong_answer | asked for calibrated_interval; it gives rank_of_truth_uniform |
 | `conformal` | `conformal_interval_per_cell` | `rbig_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
-| `conformal` | `conformal_interval_per_cell` | `rbig_total_correlation` | wrong_answer | asked for calibrated_interval; it gives shared_information |
+| `conformal` | `conformal_interval_per_cell` | `rbig_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
 | `conformal` | `conformal_interval_per_cell` | `running_statistics` | wrong_answer | asked for calibrated_interval; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `conformal` | `conformal_interval_per_cell` | `sample_mean_covariance` | wrong_answer | asked for calibrated_interval; it gives sample_statistics, invertible_covariance |
 | `conformal` | `conformal_interval_per_cell` | `shrinkage_covariance` | wrong_answer | asked for calibrated_interval; it gives invertible_covariance |
@@ -824,12 +824,12 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
 | `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 47.4 GB is over the platform |
-| `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives smooth_through_every_value |
-| `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
-| `interpolate` | `map_sla` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval_per_cell; it gives weighted_average_per_cell |
+| `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
+| `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `interpolate` | `map_sla` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
 | `interpolate` | `map_sla` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
-| `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval_per_cell; it gives between_neighbours |
-| `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval_per_cell; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
+| `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
 | `assimilate` | `select_valid_tracks` | `flag_predicate` | admitted |  |
 | `assimilate` | `select_valid_tracks` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
 | `assimilate` | `select_valid_tracks` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
@@ -847,7 +847,7 @@ Beside it, as selection reports them:
 | `assimilate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `assimilate` | `assimilate_sla` | `variational_assimilation_laplace` | infeasible | declared time 116160 s is over the budget on its own |
 | `assimilate` | `assimilate_sla` | `kalman_update` | undetermined | needs linear_regime, which the sentence does not declare |
-| `assimilate` | `assimilate_sla` | `variational_assimilation` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+| `assimilate` | `assimilate_sla` | `variational_assimilation` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 :::
 
 (sentence-mean-of-a-forty-year-sst-archive)=
@@ -875,7 +875,7 @@ Beside it, as selection reports them:
 | `mean` | `mean_of_the_sst_archive` | `count_distinct_sketch` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count |
 | `mean` | `mean_of_the_sst_archive` | `exact_distinct_count` | wrong_answer | asked for mean_of_a_sample; it gives approximate_count, exact_count |
 | `mean` | `mean_of_the_sst_archive` | `group_by_aggregate` | wrong_answer | asked for mean_of_a_sample; it gives one_value_per_group |
-| `mean` | `mean_of_the_sst_archive` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives count_per_bin |
+| `mean` | `mean_of_the_sst_archive` | `histogram` | wrong_answer | asked for mean_of_a_sample; it gives exact_count |
 | `mean` | `mean_of_the_sst_archive` | `map_reduce` | wrong_answer | asked for mean_of_a_sample; it gives same_in_any_order |
 | `mean` | `mean_of_the_sst_archive` | `prefix_sum` | wrong_answer | asked for mean_of_a_sample; it gives total_so_far |
 | `mean` | `mean_of_the_sst_archive` | `region_summary` | wrong_answer | asked for mean_of_a_sample; it gives records_with_attributes |
@@ -986,12 +986,12 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `coordinate_network` | `fit_neural_field_to_sla` | `sine_activated_neural_field` | admitted |  |
 | `coordinate_network` | `fit_neural_field_to_sla` | `cubic_spline_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives smooth_through_every_value |
-| `coordinate_network` | `fit_neural_field_to_sla` | `eof_reconstruction` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_estimate_per_cell |
-| `coordinate_network` | `fit_neural_field_to_sla` | `inverse_distance_weighting` | wrong_answer | asked for field_with_smooth_derivatives; it gives weighted_average_per_cell |
-| `coordinate_network` | `fit_neural_field_to_sla` | `learned_interpolator` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `eof_reconstruction` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_estimate |
+| `coordinate_network` | `fit_neural_field_to_sla` | `inverse_distance_weighting` | wrong_answer | asked for field_with_smooth_derivatives; it gives weighted_average |
+| `coordinate_network` | `fit_neural_field_to_sla` | `learned_interpolator` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `linear_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives between_neighbours |
-| `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
-| `coordinate_network` | `fit_neural_field_to_sla` | `optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell |
+| `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
+| `coordinate_network` | `fit_neural_field_to_sla` | `optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-oscillating-sst-modes)=
@@ -1033,8 +1033,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `learn_then_fill` | `learn_profile_from_surface` | `multilayer_perceptron_regression` | admitted |  |
 | `learn_then_fill` | `learn_profile_from_surface` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
-| `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval_per_query |
-| `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval_per_query |
+| `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -1088,15 +1088,15 @@ Beside it, as selection reports them:
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `empirical_variogram` | wrong_answer | asked for rank_of_truth_uniform; it gives spatial_dependence |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `equitable_threat_score` | wrong_answer | asked for rank_of_truth_uniform; it gives event_detection_skill |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `gaussian_mutual_information` | wrong_answer | asked for rank_of_truth_uniform; it gives information_between_blocks |
-| `rank_histogram` | `rank_ssh_analysis_among_members` | `gaussian_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
-| `rank_histogram` | `rank_ssh_analysis_among_members` | `histogram_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `gaussian_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives information_shared_by_features |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `histogram_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives information_shared_by_features |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `median_and_mad` | wrong_answer | asked for rank_of_truth_uniform; it gives usual_level_and_spread |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `percent_agreement` | wrong_answer | asked for rank_of_truth_uniform; it gives agreement_beyond_chance |
-| `rank_histogram` | `rank_ssh_analysis_among_members` | `periodogram` | wrong_answer | asked for rank_of_truth_uniform; it gives variance_per_frequency |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `periodogram` | wrong_answer | asked for rank_of_truth_uniform; it gives variance |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `persistence_weighted_mean` | wrong_answer | asked for rank_of_truth_uniform; it gives best_estimate |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `random_holdout` | wrong_answer | asked for rank_of_truth_uniform; it gives error_where_missing |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `rbig_mutual_information` | wrong_answer | asked for rank_of_truth_uniform; it gives information_between_blocks |
-| `rank_histogram` | `rank_ssh_analysis_among_members` | `rbig_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives shared_information |
+| `rank_histogram` | `rank_ssh_analysis_among_members` | `rbig_total_correlation` | wrong_answer | asked for rank_of_truth_uniform; it gives information_shared_by_features |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `running_statistics` | wrong_answer | asked for rank_of_truth_uniform; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `sample_mean_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives sample_statistics, invertible_covariance |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `shrinkage_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives invertible_covariance |
@@ -1120,8 +1120,8 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
-| `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference_per_element |
-| `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio_per_element |
+| `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
+| `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
 | `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
@@ -1152,16 +1152,16 @@ Beside it, as selection reports them:
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `empirical_quantile` | wrong_answer | asked for event_detection_skill; it gives quantile_of_a_sample |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `empirical_variogram` | wrong_answer | asked for event_detection_skill; it gives spatial_dependence |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `gaussian_mutual_information` | wrong_answer | asked for event_detection_skill; it gives information_between_blocks |
-| `threat_score_beyond_chance` | `score_heatwave_detection` | `gaussian_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
-| `threat_score_beyond_chance` | `score_heatwave_detection` | `histogram_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `gaussian_total_correlation` | wrong_answer | asked for event_detection_skill; it gives information_shared_by_features |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `histogram_total_correlation` | wrong_answer | asked for event_detection_skill; it gives information_shared_by_features |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `median_and_mad` | wrong_answer | asked for event_detection_skill; it gives usual_level_and_spread |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `percent_agreement` | wrong_answer | asked for event_detection_skill; it gives agreement_beyond_chance |
-| `threat_score_beyond_chance` | `score_heatwave_detection` | `periodogram` | wrong_answer | asked for event_detection_skill; it gives variance_per_frequency |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `periodogram` | wrong_answer | asked for event_detection_skill; it gives variance |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `persistence_weighted_mean` | wrong_answer | asked for event_detection_skill; it gives best_estimate |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `random_holdout` | wrong_answer | asked for event_detection_skill; it gives error_where_missing |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `rank_histogram` | wrong_answer | asked for event_detection_skill; it gives rank_of_truth_uniform |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `rbig_mutual_information` | wrong_answer | asked for event_detection_skill; it gives information_between_blocks |
-| `threat_score_beyond_chance` | `score_heatwave_detection` | `rbig_total_correlation` | wrong_answer | asked for event_detection_skill; it gives shared_information |
+| `threat_score_beyond_chance` | `score_heatwave_detection` | `rbig_total_correlation` | wrong_answer | asked for event_detection_skill; it gives information_shared_by_features |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `running_statistics` | wrong_answer | asked for event_detection_skill; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `sample_mean_covariance` | wrong_answer | asked for event_detection_skill; it gives sample_statistics, invertible_covariance |
 | `threat_score_beyond_chance` | `score_heatwave_detection` | `shrinkage_covariance` | wrong_answer | asked for event_detection_skill; it gives invertible_covariance |
@@ -1205,28 +1205,28 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `gaussianize` | `estimate_shared_information` | `rbig_total_correlation` | admitted |  |
 | `gaussianize` | `estimate_shared_information` | `histogram_total_correlation` | infeasible | declared time 100000000000 s is over the budget on its own |
-| `gaussianize` | `estimate_shared_information` | `blocked_cross_validation` | wrong_answer | asked for shared_information; it gives error_on_unseen_blocks |
-| `gaussianize` | `estimate_shared_information` | `cloud_shaped_holdout` | wrong_answer | asked for shared_information; it gives error_where_missing |
-| `gaussianize` | `estimate_shared_information` | `cohens_kappa` | wrong_answer | asked for shared_information; it gives agreement_beyond_chance |
-| `gaussianize` | `estimate_shared_information` | `critical_success_index` | wrong_answer | asked for shared_information; it gives event_detection_skill |
-| `gaussianize` | `estimate_shared_information` | `effective_resolution_from_spectra` | wrong_answer | asked for shared_information; it gives smallest_resolved_scale |
-| `gaussianize` | `estimate_shared_information` | `empirical_quantile` | wrong_answer | asked for shared_information; it gives quantile_of_a_sample |
-| `gaussianize` | `estimate_shared_information` | `empirical_variogram` | wrong_answer | asked for shared_information; it gives spatial_dependence |
-| `gaussianize` | `estimate_shared_information` | `equitable_threat_score` | wrong_answer | asked for shared_information; it gives event_detection_skill |
-| `gaussianize` | `estimate_shared_information` | `gaussian_mutual_information` | wrong_answer | asked for shared_information; it gives information_between_blocks |
+| `gaussianize` | `estimate_shared_information` | `blocked_cross_validation` | wrong_answer | asked for information_shared_by_features; it gives error_on_unseen_blocks |
+| `gaussianize` | `estimate_shared_information` | `cloud_shaped_holdout` | wrong_answer | asked for information_shared_by_features; it gives error_where_missing |
+| `gaussianize` | `estimate_shared_information` | `cohens_kappa` | wrong_answer | asked for information_shared_by_features; it gives agreement_beyond_chance |
+| `gaussianize` | `estimate_shared_information` | `critical_success_index` | wrong_answer | asked for information_shared_by_features; it gives event_detection_skill |
+| `gaussianize` | `estimate_shared_information` | `effective_resolution_from_spectra` | wrong_answer | asked for information_shared_by_features; it gives smallest_resolved_scale |
+| `gaussianize` | `estimate_shared_information` | `empirical_quantile` | wrong_answer | asked for information_shared_by_features; it gives quantile_of_a_sample |
+| `gaussianize` | `estimate_shared_information` | `empirical_variogram` | wrong_answer | asked for information_shared_by_features; it gives spatial_dependence |
+| `gaussianize` | `estimate_shared_information` | `equitable_threat_score` | wrong_answer | asked for information_shared_by_features; it gives event_detection_skill |
+| `gaussianize` | `estimate_shared_information` | `gaussian_mutual_information` | wrong_answer | asked for information_shared_by_features; it gives information_between_blocks |
 | `gaussianize` | `estimate_shared_information` | `gaussian_total_correlation` | undetermined | needs jointly_gaussian, which the sentence does not declare |
-| `gaussianize` | `estimate_shared_information` | `median_and_mad` | wrong_answer | asked for shared_information; it gives usual_level_and_spread |
-| `gaussianize` | `estimate_shared_information` | `percent_agreement` | wrong_answer | asked for shared_information; it gives agreement_beyond_chance |
-| `gaussianize` | `estimate_shared_information` | `periodogram` | wrong_answer | asked for shared_information; it gives variance_per_frequency |
-| `gaussianize` | `estimate_shared_information` | `persistence_weighted_mean` | wrong_answer | asked for shared_information; it gives best_estimate |
-| `gaussianize` | `estimate_shared_information` | `random_holdout` | wrong_answer | asked for shared_information; it gives error_where_missing |
-| `gaussianize` | `estimate_shared_information` | `rank_histogram` | wrong_answer | asked for shared_information; it gives rank_of_truth_uniform |
-| `gaussianize` | `estimate_shared_information` | `rbig_mutual_information` | wrong_answer | asked for shared_information; it gives information_between_blocks |
-| `gaussianize` | `estimate_shared_information` | `running_statistics` | wrong_answer | asked for shared_information; it gives mean_and_variance_so_far, usual_level_and_spread |
-| `gaussianize` | `estimate_shared_information` | `sample_mean_covariance` | wrong_answer | asked for shared_information; it gives sample_statistics, invertible_covariance |
-| `gaussianize` | `estimate_shared_information` | `shrinkage_covariance` | wrong_answer | asked for shared_information; it gives invertible_covariance |
-| `gaussianize` | `estimate_shared_information` | `split_conformal_interval` | wrong_answer | asked for shared_information; it gives calibrated_interval |
-| `gaussianize` | `estimate_shared_information` | `thinned_marked_point_process` | wrong_answer | asked for shared_information; it gives best_estimate, calibrated_interval |
+| `gaussianize` | `estimate_shared_information` | `median_and_mad` | wrong_answer | asked for information_shared_by_features; it gives usual_level_and_spread |
+| `gaussianize` | `estimate_shared_information` | `percent_agreement` | wrong_answer | asked for information_shared_by_features; it gives agreement_beyond_chance |
+| `gaussianize` | `estimate_shared_information` | `periodogram` | wrong_answer | asked for information_shared_by_features; it gives variance |
+| `gaussianize` | `estimate_shared_information` | `persistence_weighted_mean` | wrong_answer | asked for information_shared_by_features; it gives best_estimate |
+| `gaussianize` | `estimate_shared_information` | `random_holdout` | wrong_answer | asked for information_shared_by_features; it gives error_where_missing |
+| `gaussianize` | `estimate_shared_information` | `rank_histogram` | wrong_answer | asked for information_shared_by_features; it gives rank_of_truth_uniform |
+| `gaussianize` | `estimate_shared_information` | `rbig_mutual_information` | wrong_answer | asked for information_shared_by_features; it gives information_between_blocks |
+| `gaussianize` | `estimate_shared_information` | `running_statistics` | wrong_answer | asked for information_shared_by_features; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `gaussianize` | `estimate_shared_information` | `sample_mean_covariance` | wrong_answer | asked for information_shared_by_features; it gives sample_statistics, invertible_covariance |
+| `gaussianize` | `estimate_shared_information` | `shrinkage_covariance` | wrong_answer | asked for information_shared_by_features; it gives invertible_covariance |
+| `gaussianize` | `estimate_shared_information` | `split_conformal_interval` | wrong_answer | asked for information_shared_by_features; it gives calibrated_interval |
+| `gaussianize` | `estimate_shared_information` | `thinned_marked_point_process` | wrong_answer | asked for information_shared_by_features; it gives best_estimate, calibrated_interval |
 :::
 
 (sentence-sla-variogram-along-track)=
@@ -1253,16 +1253,16 @@ Beside it, as selection reports them:
 | `variogram` | `sla_variogram` | `empirical_quantile` | wrong_answer | asked for spatial_dependence; it gives quantile_of_a_sample |
 | `variogram` | `sla_variogram` | `equitable_threat_score` | wrong_answer | asked for spatial_dependence; it gives event_detection_skill |
 | `variogram` | `sla_variogram` | `gaussian_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
-| `variogram` | `sla_variogram` | `gaussian_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
-| `variogram` | `sla_variogram` | `histogram_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
+| `variogram` | `sla_variogram` | `gaussian_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
+| `variogram` | `sla_variogram` | `histogram_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
 | `variogram` | `sla_variogram` | `median_and_mad` | wrong_answer | asked for spatial_dependence; it gives usual_level_and_spread |
 | `variogram` | `sla_variogram` | `percent_agreement` | wrong_answer | asked for spatial_dependence; it gives agreement_beyond_chance |
-| `variogram` | `sla_variogram` | `periodogram` | wrong_answer | asked for spatial_dependence; it gives variance_per_frequency |
+| `variogram` | `sla_variogram` | `periodogram` | wrong_answer | asked for spatial_dependence; it gives variance |
 | `variogram` | `sla_variogram` | `persistence_weighted_mean` | wrong_answer | asked for spatial_dependence; it gives best_estimate |
 | `variogram` | `sla_variogram` | `random_holdout` | wrong_answer | asked for spatial_dependence; it gives error_where_missing |
 | `variogram` | `sla_variogram` | `rank_histogram` | wrong_answer | asked for spatial_dependence; it gives rank_of_truth_uniform |
 | `variogram` | `sla_variogram` | `rbig_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
-| `variogram` | `sla_variogram` | `rbig_total_correlation` | wrong_answer | asked for spatial_dependence; it gives shared_information |
+| `variogram` | `sla_variogram` | `rbig_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
 | `variogram` | `sla_variogram` | `running_statistics` | wrong_answer | asked for spatial_dependence; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `variogram` | `sla_variogram` | `sample_mean_covariance` | wrong_answer | asked for spatial_dependence; it gives sample_statistics, invertible_covariance |
 | `variogram` | `sla_variogram` | `shrinkage_covariance` | wrong_answer | asked for spatial_dependence; it gives invertible_covariance |
@@ -1318,8 +1318,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `spread_skill_ratio` | admitted |  |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
-| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference_per_element |
-| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio_per_element |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
@@ -1341,13 +1341,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `error_propagated_gaussian_process` | admitted |  |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval_per_query; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `gaussian_process_regression` | wrong_answer | needs input_noise_negligible = True; declared False |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval_per_query; it gives probability_of_an_outcome |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval_per_query; it gives best_estimate |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | wrong_answer | asked for calibrated_interval_per_query; it gives least_squared_misfit, calibrated_interval |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | wrong_answer | asked for calibrated_interval_per_query; it gives calibrated_interval |
-| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval_per_query; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
 (sentence-sst-patterns-of-a-reconstruction)=
@@ -1367,8 +1367,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `structural_similarity` | `compare_sst_patterns` | `structural_similarity_index` | admitted |  |
 | `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
-| `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference_per_element |
-| `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio_per_element |
+| `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
+| `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
 | `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |
@@ -1417,14 +1417,14 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `buoyancy_frequency` | `stratification_of_a_column` | `buoyancy_frequency_squared` | admitted |  |
-| `buoyancy_frequency` | `stratification_of_a_column` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stratification_per_depth; it gives calibrated_interval_per_cell |
-| `buoyancy_frequency` | `stratification_of_a_column` | `f_plane_geostrophy` | wrong_answer | asked for stratification_per_depth; it gives calibrated_interval_per_cell |
-| `buoyancy_frequency` | `stratification_of_a_column` | `finite_difference_derivative` | wrong_answer | asked for stratification_per_depth; it gives second_order_in_the_spacing, derivative_per_cell |
-| `buoyancy_frequency` | `stratification_of_a_column` | `finite_time_lyapunov_exponent` | wrong_answer | asked for stratification_per_depth; it gives stretching_per_location |
-| `buoyancy_frequency` | `stratification_of_a_column` | `flux_divergence` | wrong_answer | asked for stratification_per_depth; it gives conserves_the_total |
-| `buoyancy_frequency` | `stratification_of_a_column` | `implicit_differentiation` | wrong_answer | asked for stratification_per_depth; it gives gradient_through_a_minimiser |
-| `buoyancy_frequency` | `stratification_of_a_column` | `spectral_derivative` | wrong_answer | asked for stratification_per_depth; it gives exact_for_resolved_waves, derivative_per_cell |
-| `buoyancy_frequency` | `stratification_of_a_column` | `unrolled_differentiation` | wrong_answer | asked for stratification_per_depth; it gives gradient_through_a_minimiser |
+| `buoyancy_frequency` | `stratification_of_a_column` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stratification; it gives calibrated_interval |
+| `buoyancy_frequency` | `stratification_of_a_column` | `f_plane_geostrophy` | wrong_answer | asked for stratification; it gives calibrated_interval |
+| `buoyancy_frequency` | `stratification_of_a_column` | `finite_difference_derivative` | wrong_answer | asked for stratification; it gives second_order_in_the_spacing, derivative |
+| `buoyancy_frequency` | `stratification_of_a_column` | `finite_time_lyapunov_exponent` | wrong_answer | asked for stratification; it gives stretching |
+| `buoyancy_frequency` | `stratification_of_a_column` | `flux_divergence` | wrong_answer | asked for stratification; it gives conserves_the_total |
+| `buoyancy_frequency` | `stratification_of_a_column` | `implicit_differentiation` | wrong_answer | asked for stratification; it gives gradient_through_a_minimiser |
+| `buoyancy_frequency` | `stratification_of_a_column` | `spectral_derivative` | wrong_answer | asked for stratification; it gives exact_for_resolved_waves, derivative |
+| `buoyancy_frequency` | `stratification_of_a_column` | `unrolled_differentiation` | wrong_answer | asked for stratification; it gives gradient_through_a_minimiser |
 :::
 
 (sentence-streamfunction-from-vorticity)=
@@ -1464,14 +1464,14 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `ftle` | `stretching_of_surface_currents` | `finite_time_lyapunov_exponent` | admitted |  |
-| `ftle` | `stretching_of_surface_currents` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stretching_per_location; it gives calibrated_interval_per_cell |
-| `ftle` | `stretching_of_surface_currents` | `buoyancy_frequency_squared` | wrong_answer | asked for stretching_per_location; it gives stratification_per_depth |
-| `ftle` | `stretching_of_surface_currents` | `f_plane_geostrophy` | wrong_answer | asked for stretching_per_location; it gives calibrated_interval_per_cell |
-| `ftle` | `stretching_of_surface_currents` | `finite_difference_derivative` | wrong_answer | asked for stretching_per_location; it gives second_order_in_the_spacing, derivative_per_cell |
-| `ftle` | `stretching_of_surface_currents` | `flux_divergence` | wrong_answer | asked for stretching_per_location; it gives conserves_the_total |
-| `ftle` | `stretching_of_surface_currents` | `implicit_differentiation` | wrong_answer | asked for stretching_per_location; it gives gradient_through_a_minimiser |
-| `ftle` | `stretching_of_surface_currents` | `spectral_derivative` | wrong_answer | asked for stretching_per_location; it gives exact_for_resolved_waves, derivative_per_cell |
-| `ftle` | `stretching_of_surface_currents` | `unrolled_differentiation` | wrong_answer | asked for stretching_per_location; it gives gradient_through_a_minimiser |
+| `ftle` | `stretching_of_surface_currents` | `blended_beta_plane_geostrophy` | wrong_answer | asked for stretching; it gives calibrated_interval |
+| `ftle` | `stretching_of_surface_currents` | `buoyancy_frequency_squared` | wrong_answer | asked for stretching; it gives stratification |
+| `ftle` | `stretching_of_surface_currents` | `f_plane_geostrophy` | wrong_answer | asked for stretching; it gives calibrated_interval |
+| `ftle` | `stretching_of_surface_currents` | `finite_difference_derivative` | wrong_answer | asked for stretching; it gives second_order_in_the_spacing, derivative |
+| `ftle` | `stretching_of_surface_currents` | `flux_divergence` | wrong_answer | asked for stretching; it gives conserves_the_total |
+| `ftle` | `stretching_of_surface_currents` | `implicit_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
+| `ftle` | `stretching_of_surface_currents` | `spectral_derivative` | wrong_answer | asked for stretching; it gives exact_for_resolved_waves, derivative |
+| `ftle` | `stretching_of_surface_currents` | `unrolled_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
 :::
 
 (sentence-tracer-gradient-spectrally)=
@@ -1491,13 +1491,13 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `spectral` | `tracer_gradient_on_periodic_channel` | `finite_difference_derivative` | admitted |  |
 | `spectral` | `tracer_gradient_on_periodic_channel` | `spectral_derivative` | admitted |  |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `blended_beta_plane_geostrophy` | wrong_answer | asked for derivative_per_cell; it gives calibrated_interval_per_cell |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `buoyancy_frequency_squared` | wrong_answer | asked for derivative_per_cell; it gives stratification_per_depth |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `f_plane_geostrophy` | wrong_answer | asked for derivative_per_cell; it gives calibrated_interval_per_cell |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `finite_time_lyapunov_exponent` | wrong_answer | asked for derivative_per_cell; it gives stretching_per_location |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `flux_divergence` | wrong_answer | asked for derivative_per_cell; it gives conserves_the_total |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `implicit_differentiation` | wrong_answer | asked for derivative_per_cell; it gives gradient_through_a_minimiser |
-| `spectral` | `tracer_gradient_on_periodic_channel` | `unrolled_differentiation` | wrong_answer | asked for derivative_per_cell; it gives gradient_through_a_minimiser |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `blended_beta_plane_geostrophy` | wrong_answer | asked for derivative; it gives calibrated_interval |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `buoyancy_frequency_squared` | wrong_answer | asked for derivative; it gives stratification |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `f_plane_geostrophy` | wrong_answer | asked for derivative; it gives calibrated_interval |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `finite_time_lyapunov_exponent` | wrong_answer | asked for derivative; it gives stretching |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `flux_divergence` | wrong_answer | asked for derivative; it gives conserves_the_total |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `implicit_differentiation` | wrong_answer | asked for derivative; it gives gradient_through_a_minimiser |
+| `spectral` | `tracer_gradient_on_periodic_channel` | `unrolled_differentiation` | wrong_answer | asked for derivative; it gives gradient_through_a_minimiser |
 :::
 
 (sentence-track-ocean-eddies)=
@@ -1522,14 +1522,14 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `mark_label_link_summarise` | `mark_eddy_cells` | `exceeds_reference` | admitted |  |
-| `mark_label_link_summarise` | `mark_eddy_cells` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `mark_label_link_summarise` | `mark_eddy_cells` | `learned_segmentation` | undetermined | needs trained_model_available, which the sentence does not declare |
-| `mark_label_link_summarise` | `mark_eddy_cells` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `mark_label_link_summarise` | `mark_eddy_cells` | `split_based_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `mark_label_link_summarise` | `mark_eddy_cells` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
 | `mark_label_link_summarise` | `label_eddies_each_day` | `connected_components` | admitted |  |
 | `mark_label_link_summarise` | `label_eddies_each_day` | `breadth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_hops_from_start |
 | `mark_label_link_summarise` | `label_eddies_each_day` | `depth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_discovery |
-| `mark_label_link_summarise` | `label_eddies_each_day` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives least_total_cost |
+| `mark_label_link_summarise` | `label_eddies_each_day` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives cheapest_path_cost |
 | `mark_label_link_summarise` | `label_eddies_each_day` | `distance_transform` | wrong_answer | asked for one_group_per_connected_region; it gives distance_to_nearest |
 | `mark_label_link_summarise` | `label_eddies_each_day` | `incremental_recompute` | wrong_answer | asked for one_group_per_connected_region; it gives downstream_of_a_change |
 | `mark_label_link_summarise` | `link_eddies_in_time` | `overlap_tracking` | admitted |  |
@@ -1546,16 +1546,16 @@ Beside it, as selection reports them:
 | `mark_label_link_summarise` | `link_eddies_in_time` | `kd_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives nearest_stored_point |
 | `mark_label_link_summarise` | `link_eddies_in_time` | `nearest_neighbour_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
 | `mark_label_link_summarise` | `link_eddies_in_time` | `predecessor_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives latest_at_or_before |
-| `mark_label_link_summarise` | `link_eddies_in_time` | `r_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives boxes_overlap |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `r_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives overlaps_the_query |
 | `mark_label_link_summarise` | `link_eddies_in_time` | `recompute_on_request` | wrong_answer | asked for same_label_for_the_same_feature; it gives same_inputs_same_result |
-| `mark_label_link_summarise` | `link_eddies_in_time` | `sort_merge_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives equal_keys |
+| `mark_label_link_summarise` | `link_eddies_in_time` | `sort_merge_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives exact_key_match |
 | `mark_label_link_summarise` | `link_eddies_in_time` | `upwind_weighted_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
 | `mark_label_link_summarise` | `summarise_eddy` | `region_summary` | admitted |  |
 | `mark_label_link_summarise` | `summarise_eddy` | `count_distinct_sketch` | wrong_answer | asked for records_with_attributes; it gives approximate_count |
 | `mark_label_link_summarise` | `summarise_eddy` | `distributed_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
 | `mark_label_link_summarise` | `summarise_eddy` | `exact_distinct_count` | wrong_answer | asked for records_with_attributes; it gives approximate_count, exact_count |
 | `mark_label_link_summarise` | `summarise_eddy` | `group_by_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_group |
-| `mark_label_link_summarise` | `summarise_eddy` | `histogram` | wrong_answer | asked for records_with_attributes; it gives count_per_bin |
+| `mark_label_link_summarise` | `summarise_eddy` | `histogram` | wrong_answer | asked for records_with_attributes; it gives exact_count |
 | `mark_label_link_summarise` | `summarise_eddy` | `map_reduce` | wrong_answer | asked for records_with_attributes; it gives same_in_any_order |
 | `mark_label_link_summarise` | `summarise_eddy` | `prefix_sum` | wrong_answer | asked for records_with_attributes; it gives total_so_far |
 | `mark_label_link_summarise` | `summarise_eddy` | `running_window_by_prefix_sums` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
@@ -1582,13 +1582,13 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `hypergradient` | `hypergradient_of_the_analysis` | `implicit_differentiation` | admitted |  |
 | `hypergradient` | `hypergradient_of_the_analysis` | `unrolled_differentiation` | infeasible | declared memory 40.0 GB is over the platform |
-| `hypergradient` | `hypergradient_of_the_analysis` | `blended_beta_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval_per_cell |
-| `hypergradient` | `hypergradient_of_the_analysis` | `buoyancy_frequency_squared` | wrong_answer | asked for gradient_through_a_minimiser; it gives stratification_per_depth |
-| `hypergradient` | `hypergradient_of_the_analysis` | `f_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval_per_cell |
-| `hypergradient` | `hypergradient_of_the_analysis` | `finite_difference_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives second_order_in_the_spacing, derivative_per_cell |
-| `hypergradient` | `hypergradient_of_the_analysis` | `finite_time_lyapunov_exponent` | wrong_answer | asked for gradient_through_a_minimiser; it gives stretching_per_location |
+| `hypergradient` | `hypergradient_of_the_analysis` | `blended_beta_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval |
+| `hypergradient` | `hypergradient_of_the_analysis` | `buoyancy_frequency_squared` | wrong_answer | asked for gradient_through_a_minimiser; it gives stratification |
+| `hypergradient` | `hypergradient_of_the_analysis` | `f_plane_geostrophy` | wrong_answer | asked for gradient_through_a_minimiser; it gives calibrated_interval |
+| `hypergradient` | `hypergradient_of_the_analysis` | `finite_difference_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives second_order_in_the_spacing, derivative |
+| `hypergradient` | `hypergradient_of_the_analysis` | `finite_time_lyapunov_exponent` | wrong_answer | asked for gradient_through_a_minimiser; it gives stretching |
 | `hypergradient` | `hypergradient_of_the_analysis` | `flux_divergence` | wrong_answer | asked for gradient_through_a_minimiser; it gives conserves_the_total |
-| `hypergradient` | `hypergradient_of_the_analysis` | `spectral_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative_per_cell |
+| `hypergradient` | `hypergradient_of_the_analysis` | `spectral_derivative` | wrong_answer | asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative |
 :::
 
 (sentence-twin-experiment-for-mapping)=
@@ -1633,7 +1633,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `update` | `update_sla_with_todays_tracks` | `kalman_update` | admitted |  |
 | `update` | `update_sla_with_todays_tracks` | `variational_assimilation_laplace` | admitted |  |
-| `update` | `update_sla_with_todays_tracks` | `variational_assimilation` | wrong_answer | asked for calibrated_interval_per_cell; it gives best_estimate_per_cell |
+| `update` | `update_sla_with_todays_tracks` | `variational_assimilation` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 :::
 
 (sentence-validate-a-learned-map-on-unseen-regions)=
@@ -1660,16 +1660,16 @@ Beside it, as selection reports them:
 | `blocked` | `score_mapper_on_unseen_regions` | `empirical_variogram` | wrong_answer | asked for error_on_unseen_blocks; it gives spatial_dependence |
 | `blocked` | `score_mapper_on_unseen_regions` | `equitable_threat_score` | wrong_answer | asked for error_on_unseen_blocks; it gives event_detection_skill |
 | `blocked` | `score_mapper_on_unseen_regions` | `gaussian_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
-| `blocked` | `score_mapper_on_unseen_regions` | `gaussian_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
-| `blocked` | `score_mapper_on_unseen_regions` | `histogram_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
+| `blocked` | `score_mapper_on_unseen_regions` | `gaussian_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
+| `blocked` | `score_mapper_on_unseen_regions` | `histogram_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
 | `blocked` | `score_mapper_on_unseen_regions` | `median_and_mad` | wrong_answer | asked for error_on_unseen_blocks; it gives usual_level_and_spread |
 | `blocked` | `score_mapper_on_unseen_regions` | `percent_agreement` | wrong_answer | asked for error_on_unseen_blocks; it gives agreement_beyond_chance |
-| `blocked` | `score_mapper_on_unseen_regions` | `periodogram` | wrong_answer | asked for error_on_unseen_blocks; it gives variance_per_frequency |
+| `blocked` | `score_mapper_on_unseen_regions` | `periodogram` | wrong_answer | asked for error_on_unseen_blocks; it gives variance |
 | `blocked` | `score_mapper_on_unseen_regions` | `persistence_weighted_mean` | wrong_answer | asked for error_on_unseen_blocks; it gives best_estimate |
 | `blocked` | `score_mapper_on_unseen_regions` | `random_holdout` | wrong_answer | asked for error_on_unseen_blocks; it gives error_where_missing |
 | `blocked` | `score_mapper_on_unseen_regions` | `rank_histogram` | wrong_answer | asked for error_on_unseen_blocks; it gives rank_of_truth_uniform |
 | `blocked` | `score_mapper_on_unseen_regions` | `rbig_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
-| `blocked` | `score_mapper_on_unseen_regions` | `rbig_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives shared_information |
+| `blocked` | `score_mapper_on_unseen_regions` | `rbig_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
 | `blocked` | `score_mapper_on_unseen_regions` | `running_statistics` | wrong_answer | asked for error_on_unseen_blocks; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `blocked` | `score_mapper_on_unseen_regions` | `sample_mean_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives sample_statistics, invertible_covariance |
 | `blocked` | `score_mapper_on_unseen_regions` | `shrinkage_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives invertible_covariance |

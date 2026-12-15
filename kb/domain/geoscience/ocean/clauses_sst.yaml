@@ -9,7 +9,7 @@
   given: []
   output: sst_filled
   preserves: []
-  question: {kind: point_value, requirement: best_estimate_per_cell}
+  question: {kind: point_value, requirement: best_estimate}
   bindings:
     eof_reconstruction:
       inputs: {values: sst_images.values, observed: sst_images.observed}

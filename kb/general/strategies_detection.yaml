@@ -257,7 +257,7 @@
   contract: probability_on_cells
   settings: {tile_size: 512, bimodality_test: ashman_d, minimum_d: 2.0}
   satisfies:
-    - {question: distribution, requirement: probability_per_cell}
+    - {question: distribution, requirement: probability}
   costs:
     time: {expr: "40*N", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -288,7 +288,7 @@
   contract: probability_on_cells
   satisfies:
     - question: distribution
-      requirement: probability_per_cell
+      requirement: probability
       preconditions: {bimodal_histogram: true}
   costs:
     time: {expr: "20*N", basis: illustrative}

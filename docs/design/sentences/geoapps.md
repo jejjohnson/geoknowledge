@@ -90,8 +90,8 @@ The 12 sentences filed under `geoapps`, by id. Each is drawn from its entry, sel
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `colour` | `colour_the_column` | `colour_mapping` | admitted |  |
-| `colour` | `colour_the_column` | `hillshade` | wrong_answer | asked for colour_per_value; it gives illumination_per_cell |
-| `colour` | `colour_the_column` | `marching_squares_contours` | wrong_answer | asked for colour_per_value; it gives where_the_field_equals_the_level |
+| `colour` | `colour_the_column` | `hillshade` | wrong_answer | asked for colour; it gives illumination |
+| `colour` | `colour_the_column` | `marching_squares_contours` | wrong_answer | asked for colour; it gives where_the_field_equals_the_level |
 :::
 
 (sentence-compare-two-detectors)=
@@ -148,16 +148,16 @@ Beside it, as selection reports them:
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `empirical_variogram` | wrong_answer | asked for agreement_beyond_chance; it gives spatial_dependence |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `equitable_threat_score` | wrong_answer | asked for agreement_beyond_chance; it gives event_detection_skill |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `gaussian_mutual_information` | wrong_answer | asked for agreement_beyond_chance; it gives information_between_blocks |
-| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `gaussian_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives shared_information |
-| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `histogram_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives shared_information |
+| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `gaussian_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives information_shared_by_features |
+| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `histogram_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives information_shared_by_features |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `median_and_mad` | wrong_answer | asked for agreement_beyond_chance; it gives usual_level_and_spread |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `percent_agreement` | wrong_answer | needs chance_agreement_negligible = True; declared False |
-| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `periodogram` | wrong_answer | asked for agreement_beyond_chance; it gives variance_per_frequency |
+| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `periodogram` | wrong_answer | asked for agreement_beyond_chance; it gives variance |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `persistence_weighted_mean` | wrong_answer | asked for agreement_beyond_chance; it gives best_estimate |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `random_holdout` | wrong_answer | asked for agreement_beyond_chance; it gives error_where_missing |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `rank_histogram` | wrong_answer | asked for agreement_beyond_chance; it gives rank_of_truth_uniform |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `rbig_mutual_information` | wrong_answer | asked for agreement_beyond_chance; it gives information_between_blocks |
-| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `rbig_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives shared_information |
+| `kappa_with_resampled_scenes` | `score_labeller_agreement` | `rbig_total_correlation` | wrong_answer | asked for agreement_beyond_chance; it gives information_shared_by_features |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `running_statistics` | wrong_answer | asked for agreement_beyond_chance; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `sample_mean_covariance` | wrong_answer | asked for agreement_beyond_chance; it gives sample_statistics, invertible_covariance |
 | `kappa_with_resampled_scenes` | `score_labeller_agreement` | `shrinkage_covariance` | wrong_answer | asked for agreement_beyond_chance; it gives invertible_covariance |
@@ -203,7 +203,7 @@ Beside it, as selection reports them:
 | `stale_then_order` | `find_stale_steps` | `breadth_first_search` | wrong_answer | asked for downstream_of_a_change; it gives by_hops_from_start |
 | `stale_then_order` | `find_stale_steps` | `connected_components` | wrong_answer | asked for downstream_of_a_change; it gives one_group_per_connected_region |
 | `stale_then_order` | `find_stale_steps` | `depth_first_search` | wrong_answer | asked for downstream_of_a_change; it gives by_discovery |
-| `stale_then_order` | `find_stale_steps` | `dijkstra_shortest_path` | wrong_answer | asked for downstream_of_a_change; it gives least_total_cost |
+| `stale_then_order` | `find_stale_steps` | `dijkstra_shortest_path` | wrong_answer | asked for downstream_of_a_change; it gives cheapest_path_cost |
 | `stale_then_order` | `find_stale_steps` | `distance_transform` | wrong_answer | asked for downstream_of_a_change; it gives distance_to_nearest |
 | `stale_then_order` | `order_stale_steps` | `topological_sort` | admitted |  |
 | `stale_then_order` | `order_stale_steps` | `heap_select` | wrong_answer | asked for dependencies_first; it gives smallest_next |
@@ -244,8 +244,8 @@ Beside it, as selection reports them:
 | `cache` | `reuse_stored_results` | `nearest_neighbour_match` | wrong_answer | asked for same_inputs_same_result; it gives one_partner_or_none |
 | `cache` | `reuse_stored_results` | `overlap_tracking` | wrong_answer | asked for same_inputs_same_result; it gives same_label_for_the_same_feature |
 | `cache` | `reuse_stored_results` | `predecessor_search` | wrong_answer | asked for same_inputs_same_result; it gives latest_at_or_before |
-| `cache` | `reuse_stored_results` | `r_tree_search` | wrong_answer | asked for same_inputs_same_result; it gives boxes_overlap |
-| `cache` | `reuse_stored_results` | `sort_merge_join` | wrong_answer | asked for same_inputs_same_result; it gives equal_keys |
+| `cache` | `reuse_stored_results` | `r_tree_search` | wrong_answer | asked for same_inputs_same_result; it gives overlaps_the_query |
+| `cache` | `reuse_stored_results` | `sort_merge_join` | wrong_answer | asked for same_inputs_same_result; it gives exact_key_match |
 | `cache` | `reuse_stored_results` | `upwind_weighted_match` | wrong_answer | asked for same_inputs_same_result; it gives one_partner_or_none |
 :::
 

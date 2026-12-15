@@ -56,11 +56,11 @@
   satisfies:
     # The best linear estimate needs the covariance, not Gaussian errors.
     - question: point_value
-      requirement: best_linear_estimate_per_cell
+      requirement: best_linear_estimate
       preconditions: {prior_covariance_declared: true}
     # Reading the variance as a calibrated interval does need them.
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
@@ -110,10 +110,10 @@
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null, neighbours: 200}
   satisfies:
     - question: point_value
-      requirement: best_linear_estimate_per_cell
+      requirement: best_linear_estimate
       preconditions: {prior_covariance_declared: true}
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
@@ -168,7 +168,7 @@
   contract: gridded_mean_from_observations
   settings: {power: 2}
   satisfies:
-    - {question: point_value, requirement: weighted_average_per_cell}
+    - {question: point_value, requirement: weighted_average}
   costs:
     time: {expr: "N*M", basis: illustrative}
     memory: {expr: "N + M", basis: illustrative}
@@ -198,7 +198,7 @@
   settings: {}
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {trained_model_available: true}
   costs:
     time: {expr: "1e5*N", basis: illustrative}
@@ -244,7 +244,7 @@
     # It returns one best state. An error estimate needs an ensemble or the Hessian,
     # which are separate strategies and are not in the library yet.
     - question: point_value
-      requirement: best_estimate_per_cell
+      requirement: best_estimate
       preconditions: {forward_model_available: true, prior_covariance_declared: true}
   costs:
     time: {expr: "2*K*T*F*N", basis: illustrative}
@@ -284,7 +284,7 @@
   settings: {max_iterations: 50, probes: 30, solver_iterations: 200}
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {forward_model_available: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "2*K*T*F*N + Kp*Kc*2*T*F*N", basis: illustrative}
@@ -657,7 +657,7 @@
   contract: total_correlation_of_features
   settings: {steps: 100, marginal: histogram}
   satisfies:
-    - {question: point_value, requirement: shared_information}
+    - {question: point_value, requirement: information_shared_by_features}
   costs:
     time:
       expr: "K*(20*N*D + N*D**2 + D**3)"
@@ -698,7 +698,7 @@
   settings: {}
   satisfies:
     - question: point_value
-      requirement: shared_information
+      requirement: information_shared_by_features
       preconditions: {jointly_gaussian: true}
   costs:
     time:
@@ -736,7 +736,7 @@
   contract: total_correlation_of_features
   settings: {bins: 10}
   satisfies:
-    - {question: point_value, requirement: shared_information}
+    - {question: point_value, requirement: information_shared_by_features}
   costs:
     time:
       expr: "N*D + B**D"

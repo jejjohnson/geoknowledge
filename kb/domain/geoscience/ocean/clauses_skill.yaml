@@ -89,7 +89,7 @@
   given: [argo_level_depths]
   output: argo_buoyancy_frequency_squared
   preserves: []
-  question: {kind: function, requirement: stratification_per_depth}
+  question: {kind: function, requirement: stratification}
   bindings:
     buoyancy_frequency_squared:
       inputs: {density: argo_density_levels, depth: argo_level_depths}
@@ -130,7 +130,7 @@
   given: [surface_currents_grid]
   output: gulf_stream_ftle
   preserves: []
-  question: {kind: function, requirement: stretching_per_location}
+  question: {kind: function, requirement: stretching}
   bindings:
     finite_time_lyapunov_exponent:
       inputs: {position: drifter_release_positions, velocity: surface_currents_grid}

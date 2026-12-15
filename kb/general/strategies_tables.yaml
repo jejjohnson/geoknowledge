@@ -162,7 +162,7 @@
     outputs:
       difference: {dims: ["{element}"], units: "{value}"}
   satisfies:
-    - {question: point_value, requirement: difference_per_element}
+    - {question: point_value, requirement: difference}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -264,7 +264,7 @@
     outputs:
       ratio: {dims: ["{element}"], units: "{top} / ({bottom})"}
   satisfies:
-    - {question: point_value, requirement: ratio_per_element}
+    - {question: point_value, requirement: ratio}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

@@ -10,7 +10,7 @@ text: >-
 
 question:
   kind: assignment
-  requirement: one_label_per_cell
+  requirement: one_label
   needs: [threshold]
 
 declares:

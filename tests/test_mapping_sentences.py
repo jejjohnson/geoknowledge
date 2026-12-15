@@ -65,7 +65,7 @@ def test_asking_for_errors_rules_out_plain_assimilation(knowledge_base):
 def test_asking_for_a_best_estimate_admits_assimilation(knowledge_base):
     # The same reading, asked a different question: no error bars.
     changed = copy.deepcopy(knowledge_base)
-    asked = {"kind": "point_value", "requirement": "best_estimate_per_cell"}
+    asked = {"kind": "point_value", "requirement": "best_estimate"}
     changed["assimilate_sla"]["question"] = asked
     changed["map_sea_surface_height"]["question"].update(asked)
     sentence = changed["map_sea_surface_height"]

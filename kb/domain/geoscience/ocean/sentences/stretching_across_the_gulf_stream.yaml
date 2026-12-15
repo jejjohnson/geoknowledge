@@ -11,7 +11,7 @@ text: >-
 
 question:
   kind: function
-  requirement: stretching_per_location
+  requirement: stretching
   needs: [surface_currents]
 
 given:

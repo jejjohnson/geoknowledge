@@ -39,9 +39,10 @@ Its settings are a field inside it, and its `rung` says how big it is ([Syntax](
 The kind is one of eleven questions (yes or no, which ones, how much, how much and how sure, and so on).
 The requirement says what counts as a good reply, and the parameters say by how much.
 
-:::{note} Decided 14 Dec 2026, not built yet
-The requirements become a closed list per question kind, as the question kinds are, so that two moods that mean the same thing match.
-A suffix that names the axis an answer is given over (`_per_cell`, `_per_query`) is not part of a requirement, because the binding's dims already say it: `best_estimate_per_cell` merges into `best_estimate`, and `calibrated_interval_per_cell` and `calibrated_interval_per_query` into `calibrated_interval` ([#39](https://github.com/jejjohnson/geoknowledge/issues/39)).
+:::{note} Built 15 Dec 2026 ([#39](https://github.com/jejjohnson/geoknowledge/issues/39))
+Requirements are entries, a closed list per question kind, as the question kinds are: `kb/core/requirements.yaml` holds 170, part `requirement`, each with the `question` it belongs to. The validator checks that every mood, clause and sentence names a requirement of its own question kind, and that every requirement is named somewhere.
+A suffix that names the axis an answer is given over is not part of a requirement, because the binding's dims already say it: `best_estimate_per_cell` merged into `best_estimate`, `calibrated_interval_per_cell` and `_per_query` into `calibrated_interval`, and the other sixteen such suffixes the same way (`derivative_per_cell` into `derivative`, `variance_per_frequency` into `variance`, …). Two pairs of words for one answer merged (`boxes_overlap` into `overlaps_the_query`, `equal_keys` into `exact_key_match`), and three requirements were renamed because their names were taken: `saturation_vapour_pressure` (a strategy), `shared_information` (a noun) and Dijkstra's `least_total_cost`, which is also a requirement of plans.
+No chosen plan changed; eleven verdicts on methods that are now rivals turned from wrong answer to undetermined or unbound.
 :::
 
 ```yaml

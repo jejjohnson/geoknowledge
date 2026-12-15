@@ -9,7 +9,7 @@
   given: []
   output: viewer_column_colours
   preserves: []
-  question: {kind: point_value, requirement: colour_per_value}
+  question: {kind: point_value, requirement: colour}
   bindings:
     colour_mapping:
       inputs: {field: viewer_column_field}

@@ -47,9 +47,9 @@ H = h − N(λ, φ)
 
 - `altimeter_times_on_tai`, clause `utc_to_tai`: wrong answer (asked for same_instant_on_a_uniform_scale; it gives height_above_the_geoid).
 - `dimensionless_numbers_of_the_gulf_stream`, clause `dimensionless_numbers_of_the_stream`: wrong answer (asked for dimensionless_groups; it gives height_above_the_geoid).
-- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).
+- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units; it gives height_above_the_geoid).
 - `heights_above_the_geoid`, clause `subtract_geoid`: admitted. It is in the plan selection chose.
-- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).
+- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units; it gives height_above_the_geoid).
 
 ## In GeoStack
 

@@ -10,7 +10,7 @@
   given: []
   output: geostrophic_current_estimate
   preserves: [frame, grid]
-  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     f_plane_geostrophy: &geostrophy_binding
       inputs: {height: sla_map_estimate.mean, height_variance: sla_map_estimate.variance}

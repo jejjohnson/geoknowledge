@@ -37,7 +37,7 @@ Settings: `reference_density` = `1025.0`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `function` | `stratification_per_depth` | none |
+| `function` | `stratification` | none |
 
 ## Costs
 
@@ -49,12 +49,12 @@ Settings: `reference_density` = `1025.0`.
 
 ## Where it is used
 
-- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives stratification_per_depth).
-- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives stratification_per_depth).
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives stratification).
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval; it gives stratification).
 - `stratification_under_a_float`, clause `stratification_of_a_column`: admitted. It is in the plan selection chose.
-- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching_per_location; it gives stratification_per_depth).
-- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative_per_cell; it gives stratification_per_depth).
-- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives stratification_per_depth).
+- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching; it gives stratification).
+- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative; it gives stratification).
+- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives stratification).
 
 ## In GeoStack
 

@@ -38,7 +38,7 @@ Settings: `observation_error_ppb` = `15.0`, `regularisation_factor` = `1.0`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `distribution` | `calibrated_interval_per_cell` | `linear_regime` = True, `prior_covariance_declared` = True |
+| `distribution` | `calibrated_interval` | `linear_regime` = True, `prior_covariance_declared` = True |
 
 ## Costs
 
@@ -50,7 +50,7 @@ Settings: `observation_error_ppb` = `15.0`, `regularisation_factor` = `1.0`.
 
 ## Where it is used
 
-- `estimate_methane_flux`, clause `quantify_flux`: wrong answer (asked for calibrated_interval; it gives calibrated_interval_per_cell).
+- `estimate_methane_flux`, clause `quantify_flux`: undetermined (needs prior_covariance_declared, which the sentence does not declare).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

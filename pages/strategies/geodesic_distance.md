@@ -47,10 +47,10 @@ s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁
 ## Where it is used
 
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: admitted. It is in the plan selection chose.
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives shortest_path_on_the_ellipsoid).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives shortest_path_on_the_ellipsoid).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives shortest_path_on_the_ellipsoid).
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives shortest_path_on_the_ellipsoid).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives shortest_path_on_the_ellipsoid).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives shortest_path_on_the_ellipsoid).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives shortest_path_on_the_ellipsoid).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives shortest_path_on_the_ellipsoid).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid).
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid).

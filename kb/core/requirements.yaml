@@ -1,0 +1,197 @@
+# Core layer: requirements, what a reply must be to answer a question, as a closed
+# list for each question kind (decision D5 on #39). A mood of a strategy and the
+# question of a clause or a sentence name one; the validator checks it is an entry of
+# the same kind. The axis an answer is given over is not part of a requirement: the
+# binding's dims say it (`calibrated_interval`, never `calibrated_interval_per_cell`).
+
+# assignment
+- {id: density_connected, layer: core, part: requirement, question: assignment}
+- {id: exact_key_match, layer: core, part: requirement, question: assignment}
+- {id: insertion_position, layer: core, part: requirement, question: assignment}
+- {id: latest_at_or_before, layer: core, part: requirement, question: assignment}
+- {id: least_total_difference, layer: core, part: requirement, question: assignment}
+- {id: nearest_centre, layer: core, part: requirement, question: assignment}
+- {id: nearest_stored_point, layer: core, part: requirement, question: assignment}
+- {id: one_group_per_connected_region, layer: core, part: requirement, question: assignment}
+- {id: one_label, layer: core, part: requirement, question: assignment}
+- {id: one_partner_or_none, layer: core, part: requirement, question: assignment}
+- {id: same_group, layer: core, part: requirement, question: assignment}
+- {id: same_inputs_same_result, layer: core, part: requirement, question: assignment}
+- {id: same_label_for_the_same_feature, layer: core, part: requirement, question: assignment}
+
+# boolean
+- {id: beats_reference, layer: core, part: requirement, question: boolean}
+- {id: difference_at_significance, layer: core, part: requirement, question: boolean}
+- {id: false_alarm_rate_at_most, layer: core, part: requirement, question: boolean}
+- {id: no_false_negatives, layer: core, part: requirement, question: boolean}
+- {id: residuals_are_not_noise, layer: core, part: requirement, question: boolean}
+- {id: within_sampling_error, layer: core, part: requirement, question: boolean}
+
+# cardinality
+- {id: approximate_count, layer: core, part: requirement, question: cardinality}
+- {id: exact_count, layer: core, part: requirement, question: cardinality}
+
+# certificate
+- {id: observed_order_matches_the_design, layer: core, part: requirement, question: certificate}
+
+# distribution
+- {id: agreement_beyond_chance, layer: core, part: requirement, question: distribution}
+- {id: approximate_posterior, layer: core, part: requirement, question: distribution}
+- {id: calibrated_interval, layer: core, part: requirement, question: distribution}
+- {id: closest_in_the_family, layer: core, part: requirement, question: distribution}
+- {id: error_on_unseen_blocks, layer: core, part: requirement, question: distribution}
+- {id: mean_with_standard_error, layer: core, part: requirement, question: distribution}
+- {id: minimum_variance_linear_estimate, layer: core, part: requirement, question: distribution}
+- {id: one_draw_of_small_counts, layer: core, part: requirement, question: distribution}
+- {id: one_draw_of_the_path, layer: core, part: requirement, question: distribution}
+- {id: probability, layer: core, part: requirement, question: distribution}
+- {id: rank_of_truth_uniform, layer: core, part: requirement, question: distribution}
+- {id: spread_through_a_function, layer: core, part: requirement, question: distribution}
+- {id: weighted_mean_with_effective_size, layer: core, part: requirement, question: distribution}
+
+# element_set
+- {id: all_that_pass, layer: core, part: requirement, question: element_set}
+- {id: covering_with_margins, layer: core, part: requirement, question: element_set}
+- {id: designs_no_other_beats, layer: core, part: requirement, question: element_set}
+- {id: downstream_of_a_change, layer: core, part: requirement, question: element_set}
+- {id: first_crossing, layer: core, part: requirement, question: element_set}
+- {id: key_in_range, layer: core, part: requirement, question: element_set}
+- {id: may_hold_a_match, layer: core, part: requirement, question: element_set}
+- {id: most_informative_within_budget, layer: core, part: requirement, question: element_set}
+- {id: none_within_radius, layer: core, part: requirement, question: element_set}
+- {id: one_per_cluster, layer: core, part: requirement, question: element_set}
+- {id: one_row_per_key, layer: core, part: requirement, question: element_set}
+- {id: overlaps_the_query, layer: core, part: requirement, question: element_set}
+- {id: pieces_that_hold_the_shape, layer: core, part: requirement, question: element_set}
+- {id: quantities_a_network_conserves, layer: core, part: requirement, question: element_set}
+- {id: records_with_attributes, layer: core, part: requirement, question: element_set}
+- {id: uniform_sample, layer: core, part: requirement, question: element_set}
+- {id: where_the_field_equals_the_level, layer: core, part: requirement, question: element_set}
+- {id: within_radius, layer: core, part: requirement, question: element_set}
+
+# function
+- {id: burden_over_time, layer: core, part: requirement, question: function}
+- {id: line_shape, layer: core, part: requirement, question: function}
+- {id: natural_frequencies_and_shapes, layer: core, part: requirement, question: function}
+- {id: probability_of_an_outcome, layer: core, part: requirement, question: function}
+- {id: spatial_dependence, layer: core, part: requirement, question: function}
+- {id: state_at_lead, layer: core, part: requirement, question: function}
+- {id: stratification, layer: core, part: requirement, question: function}
+- {id: stretching, layer: core, part: requirement, question: function}
+- {id: transmittance, layer: core, part: requirement, question: function}
+- {id: variance, layer: core, part: requirement, question: function}
+
+# meta_answer
+- {id: error_against_a_known_truth, layer: core, part: requirement, question: meta_answer}
+
+# ordered_list
+- {id: ascending_by_key, layer: core, part: requirement, question: ordered_list}
+- {id: by_discovery, layer: core, part: requirement, question: ordered_list}
+- {id: by_hops_from_start, layer: core, part: requirement, question: ordered_list}
+- {id: dependencies_first, layer: core, part: requirement, question: ordered_list}
+- {id: descending_by_key, layer: core, part: requirement, question: ordered_list}
+- {id: largest_k, layer: core, part: requirement, question: ordered_list}
+- {id: smallest_next, layer: core, part: requirement, question: ordered_list}
+
+# plan
+- {id: least_expected_loss, layer: core, part: requirement, question: plan}
+- {id: least_total_cost, layer: core, part: requirement, question: plan}
+
+# point_value
+- {id: actuation_that_holds_a_setpoint, layer: core, part: requirement, question: point_value}
+- {id: area_under_straight_segments, layer: core, part: requirement, question: point_value}
+- {id: best_estimate, layer: core, part: requirement, question: point_value}
+- {id: best_linear_estimate, layer: core, part: requirement, question: point_value}
+- {id: between_neighbours, layer: core, part: requirement, question: point_value}
+- {id: block_mean, layer: core, part: requirement, question: point_value}
+- {id: cheapest_path_cost, layer: core, part: requirement, question: point_value}
+- {id: colour, layer: core, part: requirement, question: point_value}
+- {id: condition_number, layer: core, part: requirement, question: point_value}
+- {id: conserves_the_total, layer: core, part: requirement, question: point_value}
+- {id: depth_of_mixed_layer, layer: core, part: requirement, question: point_value}
+- {id: derivative, layer: core, part: requirement, question: point_value}
+- {id: difference, layer: core, part: requirement, question: point_value}
+- {id: dimensionless_groups, layer: core, part: requirement, question: point_value}
+- {id: distance_to_nearest, layer: core, part: requirement, question: point_value}
+- {id: earth_centred_coordinates, layer: core, part: requirement, question: point_value}
+- {id: error_where_missing, layer: core, part: requirement, question: point_value}
+- {id: event_detection_skill, layer: core, part: requirement, question: point_value}
+- {id: exact_change_of_basis, layer: core, part: requirement, question: point_value}
+- {id: exact_for_polynomials, layer: core, part: requirement, question: point_value}
+- {id: exact_for_resolved_waves, layer: core, part: requirement, question: point_value}
+- {id: exact_product, layer: core, part: requirement, question: point_value}
+- {id: exact_to_rounding, layer: core, part: requirement, question: point_value}
+- {id: extreme_of_a_sample, layer: core, part: requirement, question: point_value}
+- {id: field_with_smooth_derivatives, layer: core, part: requirement, question: point_value}
+- {id: first_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: fourth_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: gradient_through_a_minimiser, layer: core, part: requirement, question: point_value}
+- {id: ground_position, layer: core, part: requirement, question: point_value}
+- {id: height_above_the_geoid, layer: core, part: requirement, question: point_value}
+- {id: illumination, layer: core, part: requirement, question: point_value}
+- {id: information_between_blocks, layer: core, part: requirement, question: point_value}
+- {id: information_shared_by_features, layer: core, part: requirement, question: point_value}
+- {id: integral_of_a_profile, layer: core, part: requirement, question: point_value}
+- {id: invertible_covariance, layer: core, part: requirement, question: point_value}
+- {id: isotopic_signature_of_a_source, layer: core, part: requirement, question: point_value}
+- {id: least_squared_misfit, layer: core, part: requirement, question: point_value}
+- {id: least_squares_in_the_kept_directions, layer: core, part: requirement, question: point_value}
+- {id: linear_response_matrix, layer: core, part: requirement, question: point_value}
+- {id: local_tangent_coordinates, layer: core, part: requirement, question: point_value}
+- {id: lossless_recoding, layer: core, part: requirement, question: point_value}
+- {id: low_loss_on_held_out_data, layer: core, part: requirement, question: point_value}
+- {id: map_coordinates_of_a_cell, layer: core, part: requirement, question: point_value}
+- {id: maximum_throughput, layer: core, part: requirement, question: point_value}
+- {id: mean_and_variance_so_far, layer: core, part: requirement, question: point_value}
+- {id: mean_of_a_sample, layer: core, part: requirement, question: point_value}
+- {id: modes_with_one_frequency_each, layer: core, part: requirement, question: point_value}
+- {id: most_variance_in_fewest_patterns, layer: core, part: requirement, question: point_value}
+- {id: mostly_order_keeping, layer: core, part: requirement, question: point_value}
+- {id: one_value_per_group, layer: core, part: requirement, question: point_value}
+- {id: one_value_per_row, layer: core, part: requirement, question: point_value}
+- {id: order_statistic, layer: core, part: requirement, question: point_value}
+- {id: orthogonal_factors, layer: core, part: requirement, question: point_value}
+- {id: orthonormal_modes, layer: core, part: requirement, question: point_value}
+- {id: path_of_each_parcel, layer: core, part: requirement, question: point_value}
+- {id: pattern_similarity, layer: core, part: requirement, question: point_value}
+- {id: penalised_least_squares, layer: core, part: requirement, question: point_value}
+- {id: physical_units, layer: core, part: requirement, question: point_value}
+- {id: planar_coordinates, layer: core, part: requirement, question: point_value}
+- {id: probability_of_a_rare_event, layer: core, part: requirement, question: point_value}
+- {id: proper_score, layer: core, part: requirement, question: point_value}
+- {id: quantile_of_a_sample, layer: core, part: requirement, question: point_value}
+- {id: rate_constant_at_a_temperature, layer: core, part: requirement, question: point_value}
+- {id: ratio, layer: core, part: requirement, question: point_value}
+- {id: recency_weighted_mean, layer: core, part: requirement, question: point_value}
+- {id: relative_index, layer: core, part: requirement, question: point_value}
+- {id: residual_below_tolerance, layer: core, part: requirement, question: point_value}
+- {id: robust_local_value, layer: core, part: requirement, question: point_value}
+- {id: same_in_any_order, layer: core, part: requirement, question: point_value}
+- {id: same_instant_on_a_uniform_scale, layer: core, part: requirement, question: point_value}
+- {id: same_point_in_the_other_datum, layer: core, part: requirement, question: point_value}
+- {id: same_weights_everywhere, layer: core, part: requirement, question: point_value}
+- {id: sample_statistics, layer: core, part: requirement, question: point_value}
+- {id: saturating_rate_parameters, layer: core, part: requirement, question: point_value}
+- {id: second_order_in_the_spacing, layer: core, part: requirement, question: point_value}
+- {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: share_of_output_variance, layer: core, part: requirement, question: point_value}
+- {id: shortest_path_on_the_ellipsoid, layer: core, part: requirement, question: point_value}
+- {id: signal_over_noise, layer: core, part: requirement, question: point_value}
+- {id: smallest_resolved_scale, layer: core, part: requirement, question: point_value}
+- {id: smooth_through_every_value, layer: core, part: requirement, question: point_value}
+- {id: solves_a_positive_definite_system, layer: core, part: requirement, question: point_value}
+- {id: spread_matches_error, layer: core, part: requirement, question: point_value}
+- {id: stable_at_any_step, layer: core, part: requirement, question: point_value}
+- {id: stable_least_squares, layer: core, part: requirement, question: point_value}
+- {id: state_after_the_steps, layer: core, part: requirement, question: point_value}
+- {id: sum_of_unit_responses, layer: core, part: requirement, question: point_value}
+- {id: sun_angles, layer: core, part: requirement, question: point_value}
+- {id: temperature_brought_to_a_reference_pressure, layer: core, part: requirement, question: point_value}
+- {id: temperature_of_a_black_body, layer: core, part: requirement, question: point_value}
+- {id: total_so_far, layer: core, part: requirement, question: point_value}
+- {id: usual_level_and_spread, layer: core, part: requirement, question: point_value}
+- {id: value_on_the_new_grid, layer: core, part: requirement, question: point_value}
+- {id: vapour_pressure_at_saturation, layer: core, part: requirement, question: point_value}
+- {id: weighted_average, layer: core, part: requirement, question: point_value}
+- {id: weighted_blend, layer: core, part: requirement, question: point_value}
+- {id: what_the_terms_do_not_explain, layer: core, part: requirement, question: point_value}

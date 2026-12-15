@@ -39,9 +39,9 @@ The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 | `warp` | `align_two_heatwaves` | `nearest_neighbour_match` | wrong_answer | asked for least_total_difference; it gives one_partner_or_none |
 | `warp` | `align_two_heatwaves` | `overlap_tracking` | wrong_answer | asked for least_total_difference; it gives same_label_for_the_same_feature |
 | `warp` | `align_two_heatwaves` | `predecessor_search` | wrong_answer | asked for least_total_difference; it gives latest_at_or_before |
-| `warp` | `align_two_heatwaves` | `r_tree_search` | wrong_answer | asked for least_total_difference; it gives boxes_overlap |
+| `warp` | `align_two_heatwaves` | `r_tree_search` | wrong_answer | asked for least_total_difference; it gives overlaps_the_query |
 | `warp` | `align_two_heatwaves` | `recompute_on_request` | wrong_answer | asked for least_total_difference; it gives same_inputs_same_result |
-| `warp` | `align_two_heatwaves` | `sort_merge_join` | wrong_answer | asked for least_total_difference; it gives equal_keys |
+| `warp` | `align_two_heatwaves` | `sort_merge_join` | wrong_answer | asked for least_total_difference; it gives exact_key_match |
 | `warp` | `align_two_heatwaves` | `upwind_weighted_match` | wrong_answer | asked for least_total_difference; it gives one_partner_or_none |
 :::
 
@@ -112,18 +112,18 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `histogram` | `histogram_of_summer_maxima` | `histogram` | admitted |  |
-| `histogram` | `histogram_of_summer_maxima` | `count_distinct_sketch` | wrong_answer | asked for count_per_bin; it gives approximate_count |
-| `histogram` | `histogram_of_summer_maxima` | `distributed_mean` | wrong_answer | asked for count_per_bin; it gives mean_of_a_sample |
-| `histogram` | `histogram_of_summer_maxima` | `exact_distinct_count` | wrong_answer | asked for count_per_bin; it gives approximate_count, exact_count |
-| `histogram` | `histogram_of_summer_maxima` | `group_by_aggregate` | wrong_answer | asked for count_per_bin; it gives one_value_per_group |
-| `histogram` | `histogram_of_summer_maxima` | `map_reduce` | wrong_answer | asked for count_per_bin; it gives same_in_any_order |
-| `histogram` | `histogram_of_summer_maxima` | `prefix_sum` | wrong_answer | asked for count_per_bin; it gives total_so_far |
-| `histogram` | `histogram_of_summer_maxima` | `region_summary` | wrong_answer | asked for count_per_bin; it gives records_with_attributes |
-| `histogram` | `histogram_of_summer_maxima` | `running_window_by_prefix_sums` | wrong_answer | asked for count_per_bin; it gives one_value_per_row |
-| `histogram` | `histogram_of_summer_maxima` | `sample_maximum` | wrong_answer | asked for count_per_bin; it gives extreme_of_a_sample |
-| `histogram` | `histogram_of_summer_maxima` | `sample_mean` | wrong_answer | asked for count_per_bin; it gives mean_of_a_sample |
-| `histogram` | `histogram_of_summer_maxima` | `stitch_patches` | wrong_answer | asked for count_per_bin; it gives weighted_blend |
-| `histogram` | `histogram_of_summer_maxima` | `window_aggregate` | wrong_answer | asked for count_per_bin; it gives one_value_per_row |
+| `histogram` | `histogram_of_summer_maxima` | `count_distinct_sketch` | wrong_answer | asked for exact_count; it gives approximate_count |
+| `histogram` | `histogram_of_summer_maxima` | `distributed_mean` | wrong_answer | asked for exact_count; it gives mean_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `exact_distinct_count` | unbound | no binding from the clause's nouns to its contract |
+| `histogram` | `histogram_of_summer_maxima` | `group_by_aggregate` | wrong_answer | asked for exact_count; it gives one_value_per_group |
+| `histogram` | `histogram_of_summer_maxima` | `map_reduce` | wrong_answer | asked for exact_count; it gives same_in_any_order |
+| `histogram` | `histogram_of_summer_maxima` | `prefix_sum` | wrong_answer | asked for exact_count; it gives total_so_far |
+| `histogram` | `histogram_of_summer_maxima` | `region_summary` | wrong_answer | asked for exact_count; it gives records_with_attributes |
+| `histogram` | `histogram_of_summer_maxima` | `running_window_by_prefix_sums` | wrong_answer | asked for exact_count; it gives one_value_per_row |
+| `histogram` | `histogram_of_summer_maxima` | `sample_maximum` | wrong_answer | asked for exact_count; it gives extreme_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `sample_mean` | wrong_answer | asked for exact_count; it gives mean_of_a_sample |
+| `histogram` | `histogram_of_summer_maxima` | `stitch_patches` | wrong_answer | asked for exact_count; it gives weighted_blend |
+| `histogram` | `histogram_of_summer_maxima` | `window_aggregate` | wrong_answer | asked for exact_count; it gives one_value_per_row |
 :::
 
 (sentence-decide-heat-warnings)=
@@ -180,9 +180,9 @@ Beside it, as selection reports them:
 | `as_of` | `drought_in_force_at_onset` | `nearest_neighbour_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
 | `as_of` | `drought_in_force_at_onset` | `overlap_tracking` | wrong_answer | asked for latest_at_or_before; it gives same_label_for_the_same_feature |
 | `as_of` | `drought_in_force_at_onset` | `predecessor_search` | undetermined | needs sorted_input, which the sentence does not declare |
-| `as_of` | `drought_in_force_at_onset` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives boxes_overlap |
+| `as_of` | `drought_in_force_at_onset` | `r_tree_search` | wrong_answer | asked for latest_at_or_before; it gives overlaps_the_query |
 | `as_of` | `drought_in_force_at_onset` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
-| `as_of` | `drought_in_force_at_onset` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives equal_keys |
+| `as_of` | `drought_in_force_at_onset` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
 | `as_of` | `drought_in_force_at_onset` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
 :::
 
@@ -212,7 +212,7 @@ Beside it, as selection reports them:
 | `block_maxima` | `take_annual_maximum` | `distributed_mean` | wrong_answer | asked for extreme_of_a_sample; it gives mean_of_a_sample |
 | `block_maxima` | `take_annual_maximum` | `exact_distinct_count` | wrong_answer | asked for extreme_of_a_sample; it gives approximate_count, exact_count |
 | `block_maxima` | `take_annual_maximum` | `group_by_aggregate` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_group |
-| `block_maxima` | `take_annual_maximum` | `histogram` | wrong_answer | asked for extreme_of_a_sample; it gives count_per_bin |
+| `block_maxima` | `take_annual_maximum` | `histogram` | wrong_answer | asked for extreme_of_a_sample; it gives exact_count |
 | `block_maxima` | `take_annual_maximum` | `map_reduce` | wrong_answer | asked for extreme_of_a_sample; it gives same_in_any_order |
 | `block_maxima` | `take_annual_maximum` | `prefix_sum` | wrong_answer | asked for extreme_of_a_sample; it gives total_so_far |
 | `block_maxima` | `take_annual_maximum` | `region_summary` | wrong_answer | asked for extreme_of_a_sample; it gives records_with_attributes |
@@ -237,25 +237,25 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `set_high_threshold` | `empirical_variogram` | wrong_answer | asked for quantile_of_a_sample; it gives spatial_dependence |
 | `peaks_over_threshold` | `set_high_threshold` | `equitable_threat_score` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
 | `peaks_over_threshold` | `set_high_threshold` | `gaussian_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
-| `peaks_over_threshold` | `set_high_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
-| `peaks_over_threshold` | `set_high_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `peaks_over_threshold` | `set_high_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
+| `peaks_over_threshold` | `set_high_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
 | `peaks_over_threshold` | `set_high_threshold` | `median_and_mad` | wrong_answer | asked for quantile_of_a_sample; it gives usual_level_and_spread |
 | `peaks_over_threshold` | `set_high_threshold` | `percent_agreement` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
-| `peaks_over_threshold` | `set_high_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance_per_frequency |
+| `peaks_over_threshold` | `set_high_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance |
 | `peaks_over_threshold` | `set_high_threshold` | `persistence_weighted_mean` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate |
 | `peaks_over_threshold` | `set_high_threshold` | `random_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
 | `peaks_over_threshold` | `set_high_threshold` | `rank_histogram` | wrong_answer | asked for quantile_of_a_sample; it gives rank_of_truth_uniform |
 | `peaks_over_threshold` | `set_high_threshold` | `rbig_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
-| `peaks_over_threshold` | `set_high_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `peaks_over_threshold` | `set_high_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
 | `peaks_over_threshold` | `set_high_threshold` | `running_statistics` | wrong_answer | asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `peaks_over_threshold` | `set_high_threshold` | `sample_mean_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance |
 | `peaks_over_threshold` | `set_high_threshold` | `shrinkage_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives invertible_covariance |
 | `peaks_over_threshold` | `set_high_threshold` | `split_conformal_interval` | wrong_answer | asked for quantile_of_a_sample; it gives calibrated_interval |
 | `peaks_over_threshold` | `set_high_threshold` | `thinned_marked_point_process` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate, calibrated_interval |
 | `peaks_over_threshold` | `mark_exceedances` | `exceeds_reference` | admitted |  |
-| `peaks_over_threshold` | `mark_exceedances` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `peaks_over_threshold` | `mark_exceedances` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `peaks_over_threshold` | `mark_exceedances` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
-| `peaks_over_threshold` | `mark_exceedances` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `peaks_over_threshold` | `mark_exceedances` | `split_based_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `peaks_over_threshold` | `mark_exceedances` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `runs_declustering` | admitted |  |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `bloom_filter_membership` | wrong_answer | asked for one_per_cluster; it gives no_false_negatives |
@@ -306,25 +306,25 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `empirical_variogram` | wrong_answer | asked for quantile_of_a_sample; it gives spatial_dependence |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `equitable_threat_score` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `gaussian_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
-| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
-| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `median_and_mad` | wrong_answer | asked for quantile_of_a_sample; it gives usual_level_and_spread |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `percent_agreement` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
-| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance_per_frequency |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `persistence_weighted_mean` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `random_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rank_histogram` | wrong_answer | asked for quantile_of_a_sample; it gives rank_of_truth_uniform |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rbig_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
-| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives shared_information |
+| `threshold_persist_join_summarise` | `estimate_heat_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `running_statistics` | wrong_answer | asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `sample_mean_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `shrinkage_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives invertible_covariance |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `split_conformal_interval` | wrong_answer | asked for quantile_of_a_sample; it gives calibrated_interval |
 | `threshold_persist_join_summarise` | `estimate_heat_threshold` | `thinned_marked_point_process` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate, calibrated_interval |
 | `threshold_persist_join_summarise` | `mark_hot_days` | `exceeds_reference` | admitted |  |
-| `threshold_persist_join_summarise` | `mark_hot_days` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `threshold_persist_join_summarise` | `mark_hot_days` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
-| `threshold_persist_join_summarise` | `mark_hot_days` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold_persist_join_summarise` | `mark_hot_days` | `split_based_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `threshold_persist_join_summarise` | `mark_hot_days` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `minimum_run_length` | admitted |  |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
@@ -344,7 +344,7 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `connected_components` | admitted |  |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `breadth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_hops_from_start |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `depth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_discovery |
-| `threshold_persist_join_summarise` | `join_into_heatwaves` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives least_total_cost |
+| `threshold_persist_join_summarise` | `join_into_heatwaves` | `dijkstra_shortest_path` | wrong_answer | asked for one_group_per_connected_region; it gives cheapest_path_cost |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `distance_transform` | wrong_answer | asked for one_group_per_connected_region; it gives distance_to_nearest |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `incremental_recompute` | wrong_answer | asked for one_group_per_connected_region; it gives downstream_of_a_change |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `region_summary` | admitted |  |
@@ -352,7 +352,7 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `distributed_mean` | wrong_answer | asked for records_with_attributes; it gives mean_of_a_sample |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `exact_distinct_count` | wrong_answer | asked for records_with_attributes; it gives approximate_count, exact_count |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `group_by_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_group |
-| `threshold_persist_join_summarise` | `summarise_heatwave` | `histogram` | wrong_answer | asked for records_with_attributes; it gives count_per_bin |
+| `threshold_persist_join_summarise` | `summarise_heatwave` | `histogram` | wrong_answer | asked for records_with_attributes; it gives exact_count |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `map_reduce` | wrong_answer | asked for records_with_attributes; it gives same_in_any_order |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `prefix_sum` | wrong_answer | asked for records_with_attributes; it gives total_so_far |
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `running_window_by_prefix_sums` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
@@ -403,8 +403,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
-| `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
-| `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval_per_query |
+| `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -525,7 +525,7 @@ Beside it, as selection reports them:
 | `sliding_max` | `rolling_seven_day_max` | `distributed_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
 | `sliding_max` | `rolling_seven_day_max` | `exact_distinct_count` | wrong_answer | asked for one_value_per_row; it gives approximate_count, exact_count |
 | `sliding_max` | `rolling_seven_day_max` | `group_by_aggregate` | wrong_answer | asked for one_value_per_row; it gives one_value_per_group |
-| `sliding_max` | `rolling_seven_day_max` | `histogram` | wrong_answer | asked for one_value_per_row; it gives count_per_bin |
+| `sliding_max` | `rolling_seven_day_max` | `histogram` | wrong_answer | asked for one_value_per_row; it gives exact_count |
 | `sliding_max` | `rolling_seven_day_max` | `map_reduce` | wrong_answer | asked for one_value_per_row; it gives same_in_any_order |
 | `sliding_max` | `rolling_seven_day_max` | `prefix_sum` | wrong_answer | asked for one_value_per_row; it gives total_so_far |
 | `sliding_max` | `rolling_seven_day_max` | `region_summary` | wrong_answer | asked for one_value_per_row; it gives records_with_attributes |
@@ -557,7 +557,7 @@ Beside it, as selection reports them:
 | `sliding_mean` | `running_mean_31_days` | `distributed_mean` | wrong_answer | asked for one_value_per_row; it gives mean_of_a_sample |
 | `sliding_mean` | `running_mean_31_days` | `exact_distinct_count` | wrong_answer | asked for one_value_per_row; it gives approximate_count, exact_count |
 | `sliding_mean` | `running_mean_31_days` | `group_by_aggregate` | wrong_answer | asked for one_value_per_row; it gives one_value_per_group |
-| `sliding_mean` | `running_mean_31_days` | `histogram` | wrong_answer | asked for one_value_per_row; it gives count_per_bin |
+| `sliding_mean` | `running_mean_31_days` | `histogram` | wrong_answer | asked for one_value_per_row; it gives exact_count |
 | `sliding_mean` | `running_mean_31_days` | `map_reduce` | wrong_answer | asked for one_value_per_row; it gives same_in_any_order |
 | `sliding_mean` | `running_mean_31_days` | `prefix_sum` | wrong_answer | asked for one_value_per_row; it gives total_so_far |
 | `sliding_mean` | `running_mean_31_days` | `region_summary` | wrong_answer | asked for one_value_per_row; it gives records_with_attributes |
@@ -616,15 +616,15 @@ Beside it, as selection reports them:
 | `robust` | `typical_maximum_despite_glitches` | `empirical_variogram` | wrong_answer | asked for usual_level_and_spread; it gives spatial_dependence |
 | `robust` | `typical_maximum_despite_glitches` | `equitable_threat_score` | wrong_answer | asked for usual_level_and_spread; it gives event_detection_skill |
 | `robust` | `typical_maximum_despite_glitches` | `gaussian_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
-| `robust` | `typical_maximum_despite_glitches` | `gaussian_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
-| `robust` | `typical_maximum_despite_glitches` | `histogram_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `robust` | `typical_maximum_despite_glitches` | `gaussian_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives information_shared_by_features |
+| `robust` | `typical_maximum_despite_glitches` | `histogram_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives information_shared_by_features |
 | `robust` | `typical_maximum_despite_glitches` | `percent_agreement` | wrong_answer | asked for usual_level_and_spread; it gives agreement_beyond_chance |
-| `robust` | `typical_maximum_despite_glitches` | `periodogram` | wrong_answer | asked for usual_level_and_spread; it gives variance_per_frequency |
+| `robust` | `typical_maximum_despite_glitches` | `periodogram` | wrong_answer | asked for usual_level_and_spread; it gives variance |
 | `robust` | `typical_maximum_despite_glitches` | `persistence_weighted_mean` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate |
 | `robust` | `typical_maximum_despite_glitches` | `random_holdout` | wrong_answer | asked for usual_level_and_spread; it gives error_where_missing |
 | `robust` | `typical_maximum_despite_glitches` | `rank_histogram` | wrong_answer | asked for usual_level_and_spread; it gives rank_of_truth_uniform |
 | `robust` | `typical_maximum_despite_glitches` | `rbig_mutual_information` | wrong_answer | asked for usual_level_and_spread; it gives information_between_blocks |
-| `robust` | `typical_maximum_despite_glitches` | `rbig_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives shared_information |
+| `robust` | `typical_maximum_despite_glitches` | `rbig_total_correlation` | wrong_answer | asked for usual_level_and_spread; it gives information_shared_by_features |
 | `robust` | `typical_maximum_despite_glitches` | `running_statistics` | wrong_answer | needs free_of_outliers = True; declared False |
 | `robust` | `typical_maximum_despite_glitches` | `sample_mean_covariance` | wrong_answer | asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance |
 | `robust` | `typical_maximum_despite_glitches` | `shrinkage_covariance` | wrong_answer | asked for usual_level_and_spread; it gives invertible_covariance |
@@ -679,15 +679,15 @@ Beside it, as selection reports them:
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `empirical_variogram` | wrong_answer | asked for information_between_blocks; it gives spatial_dependence |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `equitable_threat_score` | wrong_answer | asked for information_between_blocks; it gives event_detection_skill |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `gaussian_mutual_information` | wrong_answer | needs jointly_gaussian = True; declared False |
-| `gaussianize_then_measure` | `information_between_land_and_heat` | `gaussian_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
-| `gaussianize_then_measure` | `information_between_land_and_heat` | `histogram_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `gaussian_total_correlation` | wrong_answer | asked for information_between_blocks; it gives information_shared_by_features |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `histogram_total_correlation` | wrong_answer | asked for information_between_blocks; it gives information_shared_by_features |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `median_and_mad` | wrong_answer | asked for information_between_blocks; it gives usual_level_and_spread |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `percent_agreement` | wrong_answer | asked for information_between_blocks; it gives agreement_beyond_chance |
-| `gaussianize_then_measure` | `information_between_land_and_heat` | `periodogram` | wrong_answer | asked for information_between_blocks; it gives variance_per_frequency |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `periodogram` | wrong_answer | asked for information_between_blocks; it gives variance |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `persistence_weighted_mean` | wrong_answer | asked for information_between_blocks; it gives best_estimate |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `random_holdout` | wrong_answer | asked for information_between_blocks; it gives error_where_missing |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `rank_histogram` | wrong_answer | asked for information_between_blocks; it gives rank_of_truth_uniform |
-| `gaussianize_then_measure` | `information_between_land_and_heat` | `rbig_total_correlation` | wrong_answer | asked for information_between_blocks; it gives shared_information |
+| `gaussianize_then_measure` | `information_between_land_and_heat` | `rbig_total_correlation` | wrong_answer | asked for information_between_blocks; it gives information_shared_by_features |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `running_statistics` | wrong_answer | asked for information_between_blocks; it gives mean_and_variance_so_far, usual_level_and_spread |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `sample_mean_covariance` | wrong_answer | asked for information_between_blocks; it gives sample_statistics, invertible_covariance |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `shrinkage_covariance` | wrong_answer | asked for information_between_blocks; it gives invertible_covariance |

@@ -30,7 +30,7 @@
   settings:
     reference_density: 1025.0
   satisfies:
-    - {question: function, requirement: stratification_per_depth}
+    - {question: function, requirement: stratification}
   costs:
     time: {expr: "L", basis: illustrative}
     memory: {expr: "L", basis: illustrative}
@@ -162,7 +162,7 @@
   settings:
     duration_days: 7
   satisfies:
-    - {question: function, requirement: stretching_per_location}
+    - {question: function, requirement: stretching}
   costs:
     time: {expr: "40*T*N", basis: illustrative}
     memory: {expr: "N", basis: illustrative}
