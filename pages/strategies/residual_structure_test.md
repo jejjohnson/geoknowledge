@@ -19,7 +19,7 @@ With many residuals a tiny, harmless pattern is found significant.
 ## In maths
 
 ```text
-ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t²; under independence ρ(k) ≈ N(0, 1/n)
+ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², for lags k = 1 … K; under independence ρ(k) ≈ N(0, 1/n), so the residuals have structure when some |ρ(k)| > z_{1 − α/(2K)} / √n, the level split over the K lags (Bonferroni)
 ```
 
 ## Contract
@@ -61,11 +61,38 @@ Xrops has a private lag-one autocorrelation for wavelet significance.
 ## Other notations
 
 ```tex
-\rho(k) = \frac{\sum_t r_t r_{t+k}}{\sum_t r_t^2}
+\rEst{\rho(k)} = \frac{\sum_t \rIn{r_t} \rIn{r_{t+k}}}{\sum_t \rIn{r_t}^2}, \ k = 1, \ldots, \rPar{K}
+\rOut{s} = \left[ \max_k \vert \rEst{\rho(k)} \vert > z_{1 - \rPar{\alpha} / (2 \rPar{K})} / \sqrt{n} \right]
 ```
 
 ```numpy
 rho = np.correlate(r, r, mode='full')[r.size - 1 :] / (r @ r)
+```
+
+```jax
+def residual_structure_test(residuals: Float[Array, "element"], *, lags: int = 10, level: float = 0.05) -> Bool[Array, ""]:
+    size = residuals.size
+    # ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², k = 1 … K
+    energy = jnp.sum(residuals**2)
+    rho = jnp.stack([jnp.sum(residuals[:-lag] * residuals[lag:]) for lag in range(1, lags + 1)]) / energy
+    # the bound z_{1 − α/(2K)} / √n, the level split over the lags
+    bound = jax.scipy.special.ndtri(1 - level / (2 * lags)) / jnp.sqrt(size)
+    structured = jnp.any(jnp.abs(rho) > bound)
+    return structured
+```
+
+```rust
+fn residual_structure_test(residuals: ArrayView1<f64>, lags: usize, level: f64) -> bool {
+    let size = residuals.len();
+    // the bound z_{1 − α/(2K)} / √n, the level split over the lags
+    let bound = Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - level / (2.0 * lags as f64)) / (size as f64).sqrt();
+    let energy = residuals.dot(&residuals);
+    // ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², k = 1 … K
+    (1..=lags).any(|lag| {
+        let rho = residuals.slice(s![..size - lag]).dot(&residuals.slice(s![lag..])) / energy;
+        rho.abs() > bound
+    })
+}
 ```
 
 ## Principles it rests on

@@ -22,12 +22,17 @@
     The scales chosen for length, time and so on: a poor choice gives ratios that say
     nothing. That the ratios count how many numbers matter, not how they combine; that
     still needs physics or data.
-  math: "n quantities in k independent units give n − k dimensionless groups"
+  math: "n quantities in k independent units give n − k dimensionless groups: with D the exponents of each quantity in each unit and k repeating quantities whose block D_r is square and invertible, each other quantity j gives Π_j = q_j ∏_r q_r^{a_jr}, D_r a_j = −D_j; the quantities as positive magnitudes"
   contract:
     inputs:
-      quantities: {dims: ["{element}"], units: "{value}"}
+      quantities: {dims: ["{element}"], units: "{value}", symbol: '\vect{q}', element: 'q_i', index: [i], role: input}
     outputs:
-      groups: {dims: ["{group}"], units: "1"}
+      groups: {dims: ["{group}"], units: "1", symbol: '\gvect{\Pi}', element: '\Pi_j', index: [j], role: output}
+  sizes: {element: 'n', group: 'n - k'}
+  where:
+    - {symbol: '\mat{D}', means: "the dimension matrix: the power of each base unit (length, time, mass, …) in each quantity", role: parameter, shape: '\mathbb{Q}^{k \times n}', units: "1"}
+    - {symbol: '\mat{D}_r', means: "the columns of D for the k repeating quantities, one per independent unit", role: parameter, shape: '\mathbb{Q}^{k \times k}', units: "1"}
+    - {symbol: '\vect{a}_j', index: [j], means: "the powers of the repeating quantities that make quantity j dimensionless", role: estimated, shape: '\mathbb{Q}^{k}', units: "1"}
   satisfies:
     - {question: point_value, requirement: dimensionless_groups}
   costs:
@@ -38,8 +43,35 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - '\Pi_j = \prod_{i=1}^{n} q_i^{a_{ji}}, \text{ for } j = 1, \ldots, n - k'
+      - '\rPar{\mat{D}_r} \rEst{\vect{a}_j} = -\rPar{\mat{D}}_{:, j}, \text{ for each quantity } j \text{ not repeating}'
+      - '\rOut{\Pi_j} = \rIn{q_j} \exp(\rEst{\vect{a}_j}^\top \ln \rIn{\vect{q}}_r), \text{ with } \rIn{\vect{q}}_r \text{ the repeating quantities}'
     pint: "groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})"
+    jax: |-
+      def nondimensionalise(
+          quantities: Float[Array, "element"], *, dimensions: Float[Array, "unit element"], repeating: tuple[int, ...]
+      ) -> Float[Array, "group"]:
+          others = tuple(j for j in range(quantities.size) if j not in repeating)
+          # D_r a_j = −D_j, for every quantity j that does not repeat
+          powers = jnp.linalg.solve(dimensions[:, repeating], -dimensions[:, others])
+          # ln Π_j = ln q_j + a_jᵀ ln q_r
+          logs = jnp.log(quantities)
+          log_groups = logs[others,] + einx.dot("rep group, rep -> group", powers, logs[repeating,])
+          groups = jnp.exp(log_groups)
+          return groups
+    rust: |-
+      fn nondimensionalise(quantities: ArrayView1<f64>, dimensions: ArrayView2<f64>, repeating: &[usize]) -> Array1<f64> {
+          let units = dimensions.nrows();
+          let block = Array2::from_shape_fn((units, repeating.len()), |(u, r)| dimensions[[u, repeating[r]]]);
+          let others: Vec<usize> = (0..quantities.len()).filter(|j| !repeating.contains(j)).collect();
+          Array1::from_shape_fn(others.len(), |g| {
+              let j = others[g];
+              // D_r a_j = −D_j
+              let powers = block.solve(&dimensions.column(j).mapv(|d| -d)).unwrap();
+              // ln Π_j = ln q_j + a_jᵀ ln q_r
+              let log_group = quantities[j].ln() + repeating.iter().zip(&powers).map(|(&r, &a)| a * quantities[r].ln()).sum::<f64>();
+              log_group.exp()
+          })
+      }
 
 - id: budget_residual
   layer: general
@@ -119,12 +151,17 @@
     That passing means no pattern of the kinds that were tested for. That noise can be
     correlated by nature, so the test needs the noise model the fit assumed. With many
     residuals a tiny, harmless pattern is found significant.
-  math: "ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t²; under independence ρ(k) ≈ N(0, 1/n)"
+  math: "ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², for lags k = 1 … K; under independence ρ(k) ≈ N(0, 1/n), so the residuals have structure when some |ρ(k)| > z_{1 − α/(2K)} / √n, the level split over the K lags (Bonferroni)"
   contract:
     inputs:
-      residuals: {dims: ["{element}"], units: "{value}"}
+      residuals: {dims: ["{element}"], units: "{value}", symbol: '\vect{r}', element: 'r_t', index: [t], role: input}
     outputs:
-      structured: {dims: [], units: "1"}
+      structured: {dims: [], units: "1", dtype: bool, symbol: 's', role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: K, means: "the number of lags tested", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\alpha', means: "the chance of finding structure in residuals that have none", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: '\rho(k)', index: [k], means: "the autocorrelation of the residuals at lag k", role: estimated, shape: '[-1, 1]', units: "1"}
   satisfies:
     - {question: boolean, requirement: residuals_are_not_noise}
   costs:
@@ -135,8 +172,31 @@
   requires: [multiple_comparisons]
   notations:
     tex:
-      - "\\rho(k) = \\frac{\\sum_t r_t r_{t+k}}{\\sum_t r_t^2}"
+      - '\rEst{\rho(k)} = \frac{\sum_t \rIn{r_t} \rIn{r_{t+k}}}{\sum_t \rIn{r_t}^2}, \ k = 1, \ldots, \rPar{K}'
+      - '\rOut{s} = \left[ \max_k \vert \rEst{\rho(k)} \vert > z_{1 - \rPar{\alpha} / (2 \rPar{K})} / \sqrt{n} \right]'
     numpy: "rho = np.correlate(r, r, mode='full')[r.size - 1 :] / (r @ r)"
+    jax: |-
+      def residual_structure_test(residuals: Float[Array, "element"], *, lags: int = 10, level: float = 0.05) -> Bool[Array, ""]:
+          size = residuals.size
+          # ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², k = 1 … K
+          energy = jnp.sum(residuals**2)
+          rho = jnp.stack([jnp.sum(residuals[:-lag] * residuals[lag:]) for lag in range(1, lags + 1)]) / energy
+          # the bound z_{1 − α/(2K)} / √n, the level split over the lags
+          bound = jax.scipy.special.ndtri(1 - level / (2 * lags)) / jnp.sqrt(size)
+          structured = jnp.any(jnp.abs(rho) > bound)
+          return structured
+    rust: |-
+      fn residual_structure_test(residuals: ArrayView1<f64>, lags: usize, level: f64) -> bool {
+          let size = residuals.len();
+          // the bound z_{1 − α/(2K)} / √n, the level split over the lags
+          let bound = Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - level / (2.0 * lags as f64)) / (size as f64).sqrt();
+          let energy = residuals.dot(&residuals);
+          // ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², k = 1 … K
+          (1..=lags).any(|lag| {
+              let rho = residuals.slice(s![..size - lag]).dot(&residuals.slice(s![lag..])) / energy;
+              rho.abs() > bound
+          })
+      }
 
 - id: twin_experiment
   layer: general
@@ -154,12 +214,19 @@
     That the truth and the method often share the same model, an identical twin, which
     hides every error of that model and flatters the method. The noise added is the noise
     assumed, so its form is not tested either.
-  math: "truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x"
+  math: "truth x → y = h(x) + σ ε, ε standard normal → x̂ = method(y); error = x̂ − x"
   contract:
     inputs:
-      truth: {dims: [cell], units: "{value}"}
+      truth: {dims: [cell], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      error: {dims: [cell], units: "{value}"}
+      error: {dims: [cell], units: "{value}", symbol: '\vect{e}', element: 'e_i', index: [i], role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: h, means: "the observation operator: what the instrument would see of the truth", role: parameter, shape: '\mathbb{R}^{N} \to \mathbb{R}^{M}', units: "{value}"}
+    - {symbol: '\sigma', means: "the standard deviation of the noise added to the observations", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{value}"}
+    - {symbol: '\gvect{\varepsilon}', means: "standard normal noise, one draw per observation", role: estimated, shape: '\mathbb{R}^{M}', units: "1"}
+    - {symbol: '\vect{y}', means: "the synthetic observations", role: estimated, shape: '\mathbb{R}^{M}', units: "{value}"}
+    - {symbol: '\hat{\vect{x}}', means: "the method's estimate of the truth from the observations", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
   satisfies:
     - {question: meta_answer, requirement: error_against_a_known_truth}
   costs:
@@ -170,10 +237,37 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\vect{y} = h(\vect{x}) + \gvect{\varepsilon}'
-      - '\hat{\vect{x}} = \op{method}(\vect{y})'
-      - '\vect{e} = \hat{\vect{x}} - \vect{x}'
+      - '\rEst{\vect{y}} = \rPar{h}(\rIn{\vect{x}}) + \rPar{\sigma} \rEst{\gvect{\varepsilon}}, \text{ and } \rEst{\hat{\vect{x}}} = \op{method}(\rEst{\vect{y}})'
+      - '\rOut{e_i} = (\rEst{\hat{\vect{x}}})_i - \rIn{x_i}'
     python: "error = method(observe(truth) + noise) - truth"
+    jax: |-
+      def twin_experiment(
+          truth: Float[Array, "cell"],
+          *,
+          observe: Callable[[Float[Array, "cell"]], Float[Array, "obs"]],
+          method: Callable[[Float[Array, "obs"]], Float[Array, "cell"]],
+          noise: float,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "cell"]:
+          # y = h(x) + σ ε
+          clean = observe(truth)
+          observations = clean + noise * jax.random.normal(key, clean.shape)
+          # x̂ = method(y), and e = x̂ − x
+          error = method(observations) - truth
+          return error
+    rust: |-
+      fn twin_experiment(
+          truth: ArrayView1<f64>,
+          observe: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          method: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          noise: f64,
+          rng: &mut impl Rng,
+      ) -> Array1<f64> {
+          // y = h(x) + σ ε
+          let observations = observe(truth).mapv(|value| value + noise * rng.sample::<f64, _>(StandardNormal));
+          // x̂ = method(y), and e = x̂ − x
+          method(observations.view()) - &truth
+      }
 
 # Currents from sea level: a diagnostic balance, not a model run. Each is a derivative of
 # the height scaled by a balance, so its verb is differentiate and its step the difference.
@@ -195,10 +289,21 @@
     parameter goes to zero at the equator, so the current blows up there. The error of a
     slope is the error of two heights over the spacing, so a smooth map with a small error
     still has noisy currents.
-  math: "u = −(g/f) ∂η/∂y,  v = (g/f) ∂η/∂x,  f = 2Ω sin φ;  σ²_u ≈ (g/f)² 2σ²_η / (2h)²"
+  math: "u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, f = 2Ω sin φ, the slopes by centred differences (one-sided at the edges, as np.gradient); with independent height errors, σ²_u = (g/f)² (σ²_{η,i+1} + σ²_{η,i−1}) / (2h_y)² inside, (σ²_{η,1} + σ²_{η,0}) / h_y² at an edge, and σ²_v likewise along x; the currents blow up on the equator"
   steps: [finite_difference_derivative]
   connective: then
   contract: geostrophic_velocity_from_height
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\phi_c', index: [c], means: "the latitude of cell c", role: parameter, shape: '[-90, 90]', units: degree}
+    - {symbol: 'f_c', index: [c], means: "the Coriolis parameter at cell c, 2Ω sin φ_c", role: estimated, shape: '\mathbb{R}', units: "s-1"}
+    - {symbol: '\Omega', means: "the Earth's rate of rotation, 7.2921 × 10⁻⁵ s⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: 'h_x', means: "the grid spacing along x, between columns", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'h_y', means: "the grid spacing along y, between rows, y growing with the row", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\partial_y \eta_c', index: [c], means: "the slope of the height along y at cell c, by centred differences", role: estimated, shape: '\mathbb{R}', units: "{height} m-1"}
+    - {symbol: '\varsigma^2_{y,c}', index: [c], means: "the variance of the slope along y at cell c, from independent height errors", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{height}2 m-2"}
+    - {symbol: '\varsigma^2_{x,c}', index: [c], means: "the variance of the slope along x at cell c", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{height}2 m-2"}
   settings: {gravity: 9.81}
   satisfies:
     - question: distribution
@@ -231,8 +336,86 @@
   requires: [dynamical_balance, error_propagation]
   notations:
     tex:
-      - 'u = -\frac{g}{f} \frac{\partial \eta}{\partial y}, v = \frac{g}{f} \frac{\partial \eta}{\partial x}'
+      - '\rEst{f_c} = 2 \rCon{\Omega} \sin \rPar{\phi_c}, \text{ and } \rOut{\vect{v}_c} = \frac{\rPar{g}}{\rEst{f_c}} \left( -\rEst{\partial_y \eta_c}, \ \partial_x \rIn{\eta_c} \right), \text{ the slopes by centred differences over } 2 \rPar{h_y} \text{ and } 2 \rPar{h_x}'
+      - '\rEst{\varsigma^2_{y,c}} = \frac{\rIn{\sigma^2_{\eta,c''}} + \rIn{\sigma^2_{\eta,c''''}}}{(2 \rPar{h_y})^2}, \ c'', c'''' \text{ the cells beside } c \text{ along } y \text{ (one-sided, over } \rPar{h_y} \text{, at an edge)}, \text{ and } \rEst{\varsigma^2_{x,c}} \text{ likewise along } x'
+      - '\rOut{\vect{s}_c} = \left( \frac{\rPar{g}}{\rEst{f_c}} \right)^2 \left( \rEst{\varsigma^2_{y,c}}, \ \rEst{\varsigma^2_{x,c}} \right)'
     numpy: "slope_y, slope_x = np.gradient(height, spacing_y, spacing_x); u = -gravity / coriolis * slope_y; v = gravity / coriolis * slope_x"
+    jax: |-
+      def f_plane_geostrophy(
+          height: Float[Array, "cell"],
+          height_variance: Float[Array, "cell"],
+          *,
+          latitude: Float[Array, "cell"],
+          shape: tuple[int, int],
+          spacing: tuple[float, float],
+          gravity: float = 9.81,
+          rotation: float = 7.2921e-5,
+      ) -> tuple[Float[Array, "cell axis"], Float[Array, "cell axis"]]:
+          grid = einx.rearrange("(row column) -> row column", height, row=shape[0])
+          variance = einx.rearrange("(row column) -> row column", height_variance, row=shape[0])
+          # f = 2Ω sin φ, and g / f
+          coriolis = 2 * rotation * jnp.sin(jnp.radians(latitude))
+          scale = einx.rearrange("(row column) -> row column", gravity / coriolis, row=shape[0])
+          # ∂η/∂y and ∂η/∂x: centred, one-sided at the edges
+          slope_y, slope_x = jnp.gradient(grid, spacing[1], spacing[0])
+          # u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x
+          velocity = jnp.stack([-scale * slope_y, scale * slope_x], axis=-1)
+
+          def slope_variance(column_variance, step):
+              # the variance of np.gradient's difference of independent errors, along the first axis
+              inner = (column_variance[2:] + column_variance[:-2]) / (2 * step) ** 2
+              first = (column_variance[1:2] + column_variance[:1]) / step**2
+              last = (column_variance[-1:] + column_variance[-2:-1]) / step**2
+              return jnp.concatenate([first, inner, last])
+
+          # σ²_u = (g/f)² var(∂η/∂y), σ²_v = (g/f)² var(∂η/∂x)
+          variance_y = slope_variance(variance, spacing[1])
+          variance_x = slope_variance(variance.T, spacing[0]).T
+          velocity_variance = jnp.stack([scale**2 * variance_y, scale**2 * variance_x], axis=-1)
+          flat = "row column axis -> (row column) axis"
+          return einx.rearrange(flat, velocity), einx.rearrange(flat, velocity_variance)
+    rust: |-
+      fn f_plane_geostrophy(
+          height: ArrayView1<f64>,
+          height_variance: ArrayView1<f64>,
+          latitude: ArrayView1<f64>,
+          shape: (usize, usize),
+          spacing: (f64, f64),
+          gravity: f64,
+          rotation: f64,
+      ) -> (Array2<f64>, Array2<f64>) {
+          let (rows, columns) = shape;
+          let at = |field: &ArrayView1<f64>, i: usize, j: usize| field[i * columns + j];
+          // a centred difference and its variance along one axis, one-sided at the edges
+          let difference = |count: usize, k: usize, read: &dyn Fn(usize) -> (f64, f64), step: f64| {
+              let (low, high, width) = if k == 0 {
+                  (0, 1, step)
+              } else if k == count - 1 {
+                  (count - 2, count - 1, step)
+              } else {
+                  (k - 1, k + 1, 2.0 * step)
+              };
+              let ((a, va), (b, vb)) = (read(low), read(high));
+              ((b - a) / width, (va + vb) / (width * width))
+          };
+          let mut velocity = Array2::zeros((rows * columns, 2));
+          let mut velocity_variance = Array2::zeros((rows * columns, 2));
+          for i in 0..rows {
+              for j in 0..columns {
+                  let c = i * columns + j;
+                  // f = 2Ω sin φ, and g / f
+                  let scale = gravity / (2.0 * rotation * latitude[c].to_radians().sin());
+                  let (slope_y, var_y) = difference(rows, i, &|k| (at(&height, k, j), at(&height_variance, k, j)), spacing.1);
+                  let (slope_x, var_x) = difference(columns, j, &|k| (at(&height, i, k), at(&height_variance, i, k)), spacing.0);
+                  // u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, and their variances
+                  velocity[[c, 0]] = -scale * slope_y;
+                  velocity[[c, 1]] = scale * slope_x;
+                  velocity_variance[[c, 0]] = scale * scale * var_y;
+                  velocity_variance[[c, 1]] = scale * scale * var_x;
+              }
+          }
+          (velocity, velocity_variance)
+      }
   sources:
     - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326"
 
@@ -250,10 +433,22 @@
     The width of the blend, fitted to drifters in the tropical Pacific and taken to hold
     elsewhere. The second derivative needs a smoother map than the first, so the equatorial
     currents are noisier still. And the wind-driven part is still left out.
-  math: "u = W(φ) u_β + (1 − W(φ)) u_f,  u_β = −(g/β) ∂²η/∂y²,  W(φ) = exp(−(φ/φ₀)²)"
+  math: "u = W(φ) u_β + (1 − W(φ)) u_f, v likewise, with u_f = −(g/f) ∂η/∂y, v_f = (g/f) ∂η/∂x (zero where f = 0), u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y, β = 2Ω cos φ / a, W(φ) = exp(−(φ/φ₀)²); each derivative np.gradient of np.gradient along y; the variances carried exactly from independent height errors, σ²_u = Σ_k (∂u/∂η_k)² σ²_{η,k}, the coefficients read off by applying the currents to 25 combs of period 5 (no cell reads farther than two cells)"
   steps: [finite_difference_derivative]
   connective: then
   contract: geostrophic_velocity_from_height
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\phi_c', index: [c], means: "the latitude of cell c", role: parameter, shape: '[-90, 90]', units: degree}
+    - {symbol: 'f_c', index: [c], means: "the Coriolis parameter at cell c, 2Ω sin φ_c", role: estimated, shape: '\mathbb{R}', units: "s-1"}
+    - {symbol: '\Omega', means: "the Earth's rate of rotation, 7.2921 × 10⁻⁵ s⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: 'h_x', means: "the grid spacing along x, between columns", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'h_y', means: "the grid spacing along y, between rows, y growing with the row", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\beta_c', index: [c], means: "the change of f with northward distance at cell c, 2Ω cos φ_c / a", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "m-1 s-1"}
+    - {symbol: a, means: "the Earth's radius, 6.371 × 10⁶ m", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\phi_0', means: "the width of the blend in latitude", role: parameter, shape: '\mathbb{R}_{> 0}', units: degree}
+    - {symbol: 'W_c', index: [c], means: "the weight on the β-plane currents at cell c, exp(−(φ_c/φ₀)²)", role: estimated, shape: '[0, 1]', units: "1"}
   settings: {gravity: 9.81, blend_width_degrees: 2.2}
   satisfies:
     - {question: distribution, requirement: calibrated_interval}
@@ -278,10 +473,133 @@
   requires: [dynamical_balance, error_propagation]
   notations:
     tex:
-      - 'u = W(\phi) u_\beta + (1 - W(\phi)) u_f'
-      - 'u_\beta = -\frac{g}{\beta} \frac{\partial^2 \eta}{\partial y^2}'
-      - 'u_f = -\frac{g}{f} \frac{\partial \eta}{\partial y}'
+      - '\rEst{f_c} = 2 \rCon{\Omega} \sin \rPar{\phi_c}, \ \rEst{\beta_c} = 2 \rCon{\Omega} \cos \rPar{\phi_c} / \rCon{a}, \ \rEst{W_c} = \exp(-(\rPar{\phi_c} / \rPar{\phi_0})^2)'
+      - '\rOut{\vect{v}_c} = \rEst{W_c} \frac{\rPar{g}}{\rEst{\beta_c}} \left( -\partial_{yy} \rIn{\eta_c}, \ \partial_{xy} \rIn{\eta_c} \right) + (1 - \rEst{W_c}) \frac{\rPar{g}}{\rEst{f_c}} \left( -\partial_y \rIn{\eta_c}, \ \partial_x \rIn{\eta_c} \right), \text{ each derivative a centred difference over } \rPar{h_x} \text{ or } \rPar{h_y}'
+      - '\rOut{\vect{s}_c} = \sum_k \left( \frac{\partial \rOut{\vect{v}_c}}{\partial \rIn{\eta_k}} \right)^{2} \rIn{\sigma^2_{\eta,k}}, \text{ the square taken component by component}'
     numpy: "slope_y, slope_x = np.gradient(eta, dy, dx); u_f = np.divide(-g * slope_y, f, out=np.zeros_like(slope_y), where=f != 0); u_beta = -g / beta * np.gradient(slope_y, dy, axis=0); weight = np.exp(-(latitude / blend_width) ** 2); u = weight * u_beta + (1 - weight) * u_f"
+    jax: |-
+      def blended_beta_plane_geostrophy(
+          height: Float[Array, "cell"],
+          height_variance: Float[Array, "cell"],
+          *,
+          latitude: Float[Array, "cell"],
+          shape: tuple[int, int],
+          spacing: tuple[float, float],
+          gravity: float = 9.81,
+          blend_width: float = 2.2,
+          rotation: float = 7.2921e-5,
+          radius: float = 6.371e6,
+      ) -> tuple[Float[Array, "cell axis"], Float[Array, "cell axis"]]:
+          rows, columns = shape
+          phi = einx.rearrange("(row column) -> row column", jnp.radians(latitude), row=rows)
+          # f = 2Ω sin φ, β = 2Ω cos φ / a, W = exp(−(φ/φ₀)²)
+          coriolis = 2 * rotation * jnp.sin(phi)
+          beta = 2 * rotation * jnp.cos(phi) / radius
+          weight = jnp.exp(-((jnp.degrees(phi) / blend_width) ** 2))
+
+          def currents(eta):
+              # the slopes, and the curvatures as the slopes' slopes along y
+              slope_y, slope_x = jnp.gradient(eta, spacing[1], spacing[0])
+              curvature_y = jnp.gradient(slope_y, spacing[1], axis=0)
+              curvature_xy = jnp.gradient(slope_x, spacing[1], axis=0)
+              # u_f, v_f: zero where f = 0, where the blend gives them no weight
+              on_plane = coriolis != 0
+              safe = jnp.where(on_plane, coriolis, 1.0)
+              u_f = jnp.where(on_plane, -gravity * slope_y / safe, 0.0)
+              v_f = jnp.where(on_plane, gravity * slope_x / safe, 0.0)
+              # u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y
+              u_beta = -gravity / beta * curvature_y
+              v_beta = gravity / beta * curvature_xy
+              # u = W u_β + (1 − W) u_f
+              return jnp.stack([weight * u_beta + (1 - weight) * u_f, weight * v_beta + (1 - weight) * v_f], axis=-1)
+
+          grid = einx.rearrange("(row column) -> row column", height, row=rows)
+          variance = einx.rearrange("(row column) -> row column", height_variance, row=rows)
+          velocity = currents(grid)
+          # σ²_u = Σ_k (∂u/∂η_k)² σ²_k: each comb of period 5 lights one cell of every stencil
+          row, column = jnp.arange(rows)[:, None], jnp.arange(columns)[None, :]
+          velocity_variance = jnp.zeros_like(velocity)
+          for a in range(5):
+              for b in range(5):
+                  comb = ((row - a) % 5 == 0) & ((column - b) % 5 == 0)
+                  coefficient = currents(comb.astype(grid.dtype))
+                  # the lit cell within two of each cell, its index kept in the grid
+                  source_row = jnp.clip(row + (a - row + 2) % 5 - 2, 0, rows - 1)
+                  source_column = jnp.clip(column + (b - column + 2) % 5 - 2, 0, columns - 1)
+                  lit = variance[source_row, source_column]
+                  velocity_variance = velocity_variance + coefficient**2 * lit[..., None]
+          flat = "row column axis -> (row column) axis"
+          return einx.rearrange(flat, velocity), einx.rearrange(flat, velocity_variance)
+    rust: |-
+      fn blended_beta_plane_geostrophy(
+          height: ArrayView1<f64>,
+          height_variance: ArrayView1<f64>,
+          latitude: ArrayView1<f64>,
+          shape: (usize, usize),
+          spacing: (f64, f64),
+          gravity: f64,
+          blend_width: f64,
+          rotation: f64,
+          radius: f64,
+      ) -> (Array2<f64>, Array2<f64>) {
+          let (rows, columns) = shape;
+          // np.gradient along one axis of a grid: centred, one-sided at the edges
+          let gradient = |field: &Array2<f64>, axis: usize, step: f64| {
+              let n = field.shape()[axis];
+              Array2::from_shape_fn(field.dim(), |(i, j)| {
+                  let k = if axis == 0 { i } else { j };
+                  let read = |m: usize| if axis == 0 { field[[m, j]] } else { field[[i, m]] };
+                  if k == 0 {
+                      (read(1) - read(0)) / step
+                  } else if k == n - 1 {
+                      (read(n - 1) - read(n - 2)) / step
+                  } else {
+                      (read(k + 1) - read(k - 1)) / (2.0 * step)
+                  }
+              })
+          };
+          let currents = |eta: &Array2<f64>| {
+              // the slopes, and the curvatures as the slopes' slopes along y
+              let slope_y = gradient(eta, 0, spacing.1);
+              let slope_x = gradient(eta, 1, spacing.0);
+              let curvature_y = gradient(&slope_y, 0, spacing.1);
+              let curvature_xy = gradient(&slope_x, 0, spacing.1);
+              Array3::from_shape_fn((rows, columns, 2), |(i, j, axis)| {
+                  let phi = latitude[i * columns + j].to_radians();
+                  // f = 2Ω sin φ, β = 2Ω cos φ / a, W = exp(−(φ/φ₀)²)
+                  let coriolis = 2.0 * rotation * phi.sin();
+                  let beta = 2.0 * rotation * phi.cos() / radius;
+                  let weight = (-(phi.to_degrees() / blend_width).powi(2)).exp();
+                  // u_f, v_f: zero where f = 0; u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y
+                  let (plane, beta_plane) = if axis == 0 {
+                      (-gravity * slope_y[[i, j]], -gravity / beta * curvature_y[[i, j]])
+                  } else {
+                      (gravity * slope_x[[i, j]], gravity / beta * curvature_xy[[i, j]])
+                  };
+                  let on_plane = if coriolis != 0.0 { plane / coriolis } else { 0.0 };
+                  // u = W u_β + (1 − W) u_f
+                  weight * beta_plane + (1.0 - weight) * on_plane
+              })
+          };
+          let grid = Array2::from_shape_fn(shape, |(i, j)| height[i * columns + j]);
+          let velocity = currents(&grid);
+          // σ²_u = Σ_k (∂u/∂η_k)² σ²_k: each comb of period 5 lights one cell of every stencil
+          let mut velocity_variance = Array3::<f64>::zeros((rows, columns, 2));
+          for a in 0..5 {
+              for b in 0..5 {
+                  let comb = Array2::from_shape_fn(shape, |(i, j)| ((i % 5 == a) && (j % 5 == b)) as u8 as f64);
+                  let coefficient = currents(&comb);
+                  for ((i, j, axis), value) in velocity_variance.indexed_iter_mut() {
+                      // the lit cell within two of each cell, its index kept in the grid
+                      let near = |k: usize, r: usize, n: usize| (k as i64 + ((r as i64 - k as i64 + 2).rem_euclid(5)) - 2).clamp(0, n as i64 - 1) as usize;
+                      let (si, sj) = (near(i, a, rows), near(j, b, columns));
+                      *value += coefficient[[i, j, axis]].powi(2) * height_variance[si * columns + sj];
+                  }
+              }
+          }
+          let flat = |field: Array3<f64>| field.into_shape_with_order((rows * columns, 2)).unwrap();
+          (flat(velocity), flat(velocity_variance))
+      }
   sources:
     - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326"
 
@@ -299,10 +617,18 @@
     That the field's evolution is linear in a few patterns, with the rest as noise, so a
     feature that the patterns do not hold (a new eddy) is not forecast. The number of
     patterns and the lag the operator is fitted at.
-  math: "z_{t+τ} = exp(L τ) z_t,  exp(L τ₀) = C(τ₀) C(0)⁻¹,  z the leading EOF amplitudes"
+  math: "z_{t+τ} = exp(L τ) z_t, exp(L τ₀) = C(τ₀) C(0)⁻¹, z_t = Eᵀ (x_t − x̄) the leading E EOF amplitudes of the record's anomalies; C(τ₀) = Σ_t z_{t+τ₀} z_tᵀ and C(0) = Σ_t z_t z_tᵀ over the same pairs; the forecast x̂ = x̄ + E G^{τ/τ₀} z_T, the lead a whole number of fitting lags"
   steps: [singular_value_decomposition]
   connective: then
   contract: forecast_from_history
+  sizes: {time: 'T', cell: 'N'}
+  where:
+    - {symbol: '\bar{\vect{x}}', means: "the record's mean over time", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\mat{E}', means: "the leading E EOFs: the right singular vectors of the anomalies", role: estimated, shape: '\mathbb{R}^{N \times E}', units: "1"}
+    - {symbol: '\vect{z}_t', index: [t], means: "the amplitudes of the EOFs at time t", role: estimated, shape: '\mathbb{R}^{E}', units: "{value}"}
+    - {symbol: '\mat{G}', means: "the propagator over the fitting lag, C(τ₀) C(0)⁻¹", role: estimated, shape: '\mathbb{R}^{E \times E}', units: "1"}
+    - {symbol: '\tau_0', means: "the lag the propagator is fitted at, in steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\tau', means: "the lead, in steps, a multiple of τ₀", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {modes: 30, fit_lag_days: 1, lead_days: 10}
   satisfies:
     - {question: function, requirement: state_at_lead}
@@ -314,9 +640,54 @@
   requires: [reference_forecast]
   notations:
     tex:
-      - '\vect{z}_{t+\tau} = \exp(\mat{L} \tau) \vect{z}_t'
-      - '\exp(\mat{L} \tau_0) = \mat{C}(\tau_0) \mat{C}(0)^{-1}'
+      - '\rEst{\vect{z}_t} = \rEst{\mat{E}}^\top (\rIn{\vect{x}_t} - \rEst{\bar{\vect{x}}}), \text{ and } \rEst{\mat{G}} = \Big( \sum_t \rEst{\vect{z}_{t+\tau_0}} \rEst{\vect{z}_t}^\top \Big) \Big( \sum_t \rEst{\vect{z}_t} \rEst{\vect{z}_t}^\top \Big)^{-1}'
+      - '\rOut{\hat{\vect{x}}_{T+\tau}} = \rEst{\bar{\vect{x}}} + \rEst{\mat{E}} \rEst{\mat{G}}^{\rPar{\tau} / \rPar{\tau_0}} \rEst{\vect{z}_T}'
     numpy: "propagator = lagged_cov @ np.linalg.inv(cov); forecast = patterns @ np.linalg.matrix_power(propagator, lead) @ amplitudes[-1]"
+    jax: |-
+      def linear_inverse_model(history: Float[Array, "time cell"], *, modes: int, lag: int, lead: int) -> Float[Array, "cell"]:
+          # x̄, and the leading E EOFs of the anomalies
+          mean = einx.mean("[time] cell", history)
+          anomalies = einx.subtract("time cell, cell -> time cell", history, mean)
+          _, _, right = jnp.linalg.svd(anomalies, full_matrices=False)
+          patterns = right[:modes]
+          # z_t = Eᵀ (x_t − x̄)
+          amplitudes = einx.dot("time cell, mode cell -> time mode", anomalies, patterns)
+          # C(τ₀) and C(0) over the same pairs, and G = C(τ₀) C(0)⁻¹ (C(0) symmetric)
+          later, earlier = amplitudes[lag:], amplitudes[:-lag]
+          lagged = einx.dot("time i, time j -> i j", later, earlier)
+          zero = einx.dot("time i, time j -> i j", earlier, earlier)
+          propagator = jnp.linalg.solve(zero, lagged.T).T
+          # x̂ = x̄ + E G^{τ/τ₀} z_T
+          advanced = jnp.linalg.matrix_power(propagator, lead // lag) @ amplitudes[-1]
+          forecast = mean + einx.dot("mode cell, mode -> cell", patterns, advanced)
+          return forecast
+    rust: |-
+      fn linear_inverse_model(history: ArrayView2<f64>, modes: usize, lag: usize, lead: usize) -> Array1<f64> {
+          // x̄, and the leading E EOFs of the anomalies
+          let mean = history.mean_axis(Axis(0)).unwrap();
+          let anomalies = &history - &mean;
+          let (_, _, right) = anomalies.svd(false, true).unwrap();
+          let patterns = right.unwrap().slice(s![..modes, ..]).to_owned();
+          // z_t = Eᵀ (x_t − x̄)
+          let amplitudes = anomalies.dot(&patterns.t());
+          // C(τ₀) and C(0) over the same pairs
+          let steps = amplitudes.nrows();
+          let later = amplitudes.slice(s![lag.., ..]);
+          let earlier = amplitudes.slice(s![..steps - lag, ..]);
+          let lagged = later.t().dot(&earlier);
+          let zero = earlier.t().dot(&earlier);
+          // G = C(τ₀) C(0)⁻¹, a row at a time (C(0) symmetric)
+          let mut propagator = Array2::zeros((modes, modes));
+          for r in 0..modes {
+              propagator.row_mut(r).assign(&zero.solve(&lagged.row(r).to_owned()).unwrap());
+          }
+          // x̂ = x̄ + E G^{τ/τ₀} z_T
+          let mut advanced = amplitudes.row(steps - 1).to_owned();
+          for _ in 0..lead / lag {
+              advanced = propagator.dot(&advanced);
+          }
+          mean + patterns.t().dot(&advanced)
+      }
 
 - id: persistence_forecast
   layer: general
@@ -330,6 +701,7 @@
     field that changes slowly, so any forecast is judged against it.
   math: "x̂_{t+τ} = x_t"
   contract: forecast_from_history
+  sizes: {time: 'T', cell: 'N'}
   costs:
     time: {expr: "N", basis: illustrative}
     memory: {expr: "N", basis: illustrative}
@@ -338,8 +710,18 @@
   requires: [reference_forecast]
   notations:
     tex:
-      - '\hat{\vect{x}}_{t+\tau} = \vect{x}_t'
+      - '\rOut{\hat{\vect{x}}_{T+\tau}} = \rIn{\vect{x}_T}, \text{ the last row of } \rIn{\mat{X}}'
     numpy: "forecast = history[-1]"
+    jax: |-
+      def persistence_forecast(history: Float[Array, "time cell"]) -> Float[Array, "cell"]:
+          # x̂_{T+τ} = x_T
+          forecast = history[-1]
+          return forecast
+    rust: |-
+      fn persistence_forecast(history: ArrayView2<f64>) -> Array1<f64> {
+          // x̂_{T+τ} = x_T
+          history.row(history.nrows() - 1).to_owned()
+      }
 
 - id: mse_skill_score
   layer: general
@@ -354,15 +736,20 @@
     The reference, which decides what skill means: persistence at short leads,
     climatology at long ones. That the cases are the same for both and the verifying
     field the same, which includes its own error.
-  math: "SS = 1 − MSE(forecast) / MSE(reference);  the forecast beats the reference when SS > 0"
+  math: "SS = 1 − MSE(forecast) / MSE(reference), the reference persistence: case h issued at step t_h verifies against the record at t_h + τ and is compared with the record at t_h; the forecast beats the reference when SS > 0"
   steps: [persistence_forecast]
   connective: for_each
   contract:
     inputs:
-      forecasts: {dims: ["{case}", cell], units: "{value}"}
-      record: {dims: [time, cell], units: "{value}"}
+      forecasts: {dims: ["{case}", cell], units: "{value}", symbol: '\hat{\mat{X}}', element: '\hat{\vect{x}}_h', index: [h], role: input}
+      record: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_t', index: [t], role: input}
     outputs:
-      decision: {dims: [], units: "1"}
+      decision: {dims: [], units: "1", dtype: bool, symbol: 'b', role: output}
+  sizes: {case: 'H', time: 'T', cell: 'N'}
+  where:
+    - {symbol: 't_h', index: [h], means: "the step case h was issued at", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\tau', means: "the lead, in steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'SS', means: "the skill score: the fraction of persistence's squared error the forecasts remove", role: estimated, shape: '(-\infty, 1]', units: "1"}
   settings: {reference: persistence, lead_days: 10}
   satisfies:
     - {question: boolean, requirement: beats_reference}
@@ -374,7 +761,32 @@
   requires: [reference_forecast]
   notations:
     tex:
-      - '\mathrm{SS} = 1 - \frac{\mathrm{MSE}_f}{\mathrm{MSE}_r}'
+      - '\rEst{SS} = 1 - \frac{\sum_h \Vert \rIn{\hat{\vect{x}}_h} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}{\sum_h \Vert \rIn{\vect{x}_{t_h}} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}, \text{ the cases issued at } \rPar{t_h} \text{ with lead } \rPar{\tau}'
+      - '\rOut{b} = [\rEst{SS} > 0]'
     numpy: "skill = 1 - np.mean((forecasts - verifying) ** 2) / np.mean((persisted - verifying) ** 2); decision = skill > 0"
+    jax: |-
+      def mse_skill_score(
+          forecasts: Float[Array, "case cell"], record: Float[Array, "time cell"], *, issued: Int[Array, "case"], lead: int
+      ) -> Bool[Array, ""]:
+          # the verifying fields and the persisted ones, case by case
+          verifying = record[issued + lead]
+          persisted = record[issued]
+          # SS = 1 − MSE_f / MSE_r
+          skill = 1 - jnp.mean((forecasts - verifying) ** 2) / jnp.mean((persisted - verifying) ** 2)
+          # b = [SS > 0]
+          decision = skill > 0
+          return decision
+    rust: |-
+      fn mse_skill_score(forecasts: ArrayView2<f64>, record: ArrayView2<f64>, issued: &[usize], lead: usize) -> bool {
+          let (mut forecast_error, mut reference_error) = (0.0, 0.0);
+          for (h, &t) in issued.iter().enumerate() {
+              // the verifying field and the persisted one
+              let verifying = record.row(t + lead);
+              forecast_error += (&forecasts.row(h) - &verifying).mapv(|d| d * d).sum();
+              reference_error += (&record.row(t) - &verifying).mapv(|d| d * d).sum();
+          }
+          // SS = 1 − MSE_f / MSE_r, and b = [SS > 0]
+          1.0 - forecast_error / reference_error > 0.0
+      }
   sources:
     - "Murphy (1988), Mon. Weather Rev. 116(12), 2417–2424"
