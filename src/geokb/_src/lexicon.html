@@ -125,6 +125,9 @@ details.group > .stack { padding: 0 10px 10px; }
 details.group .item { background: var(--paper); }
 .empty { color: var(--soft); padding: 24px 0; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .track i { transition: width .3s; } }
+table.grid.wrap { table-layout: fixed; width: 100%; }
+table.grid.wrap td, table.grid.wrap th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+table.grid.wrap td:first-child, table.grid.wrap th:first-child { width: 22%; }
 </style>
 </head>
 <body>
@@ -141,7 +144,7 @@ details.group .item { background: var(--paper); }
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
@@ -559,10 +562,25 @@ function subTabs(tab) {
   return [`<div class="filters" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
 }
 
+function viewRivals() {
+  const R = DATA.rivals;
+  let html = `<p class="soft">Rival methods nothing a sentence can state tells apart: the same question and requirement, the same preconditions, the same contract, and no quality a sentence budgets (sensitivity, approximation) declared differently. Selection keeps both and ranks them by cost alone. Each pair is offered what might separate it: properties and qualities that separate other rivals of the same verb and question, words of their own entries that name one, and, when neither finds one, the fields in which they differ, for a person to name the property. Adding one is a change to the knowledge base (the fill-gap skill).</p>`;
+  return html + R.map((pair) => {
+    const s = pair.shares;
+    let card = `<div class="card"><div class="row">${link(pair.first)} ${link(pair.second)}</div>`;
+    card += `<p class="soft">Both ${esc(words(s.verb))}, answering ${esc(words(s.question))} with ${link(s.requirement, words(s.requirement))}, contract ${E[s.contract] ? link(s.contract) : esc(s.contract)}.${pair.costs_differ.length ? ` Their declared ${pair.costs_differ.map(words).join(", ")} differ.` : " Their declared costs are the same."}</p>`;
+    if (pair.similar.length) card += `<p><b>Separates similar pairs:</b> ${pair.similar.map((id) => link(id)).join(" ")}</p>`;
+    if (pair.own_words.length) card += `<p><b>Named in their own entries:</b> ${pair.own_words.map((id) => link(id)).join(" ")}</p>`;
+    const fields = Object.entries(pair.to_name);
+    if (fields.length) card += `<p>${pill("to name", "wait")} Nothing in the vocabulary yet; where the entries differ:</p><table class="grid wrap"><thead><tr><th>Field</th><th>${esc(pair.first)}</th><th>${esc(pair.second)}</th></tr></thead><tbody>${fields.map(([field, value]) => Array.isArray(value) ? `<tr><td>${esc(field)}</td><td>${esc(value[0] || "")}</td><td>${esc(value[1] || "")}</td></tr>` : Object.entries(value).map(([key, [one, two]]) => `<tr><td>${esc(field)}: ${esc(words(key))}</td><td>${esc(String(one))}</td><td>${esc(String(two))}</td></tr>`).join("")).join("")}</tbody></table>`;
+    return card + `</div>`;
+  }).join("");
+}
+
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
   const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rosetta" ? viewRosetta() : viewCode());
+  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
