@@ -957,15 +957,28 @@
     A family for the marks (lognormal, say) and a model of how events start and stop,
     which set how weak sources the instrument never sees are filled in. That the detection
     curve is taken as known: its own error is not carried unless it is sampled too.
-  math: "events ~ Poisson process of intensity λ, marks q ~ p(q; θ);  seen with probability P_d(q / U);  E[Q] = λ τ E[q];  (λ, θ) ~ posterior given the seen and the unseen overpasses"
+  math: "Pᵢ = σ(β₀ + β₁ log(qᵢ / Uᵢ));  a seen overpass: π LogN(qᵢ; μ_q, σ_q) Pᵢ;  an unseen one: (1 − π) + π ∫ (1 − P_d(q / Uᵢ)) LogN(q; μ_q, σ_q) dq;  Q⁽ˢ⁾ = π⁽ˢ⁾ exp(μ_q⁽ˢ⁾ + σ_q⁽ˢ⁾² / 2), (π, μ_q, σ_q)⁽ˢ⁾ drawn from the posterior by NUTS"
   contract:
     inputs:
-      detected: {dims: ["{sample}"], units: "1"}
-      rates: {dims: ["{sample}"], units: "{rate}"}
-      speeds: {dims: ["{sample}"], units: "{speed}"}
-      detection_curve: {dims: [param], units: "one per parameter"}
+      detected: {dims: ["{sample}"], units: "1", dtype: bool, symbol: '\vect{d}', element: 'd_i', role: input}
+      rates: {dims: ["{sample}"], units: "{rate}", symbol: '\vect{q}', element: 'q_i', role: input}
+      speeds: {dims: ["{sample}"], units: "{speed}", symbol: '\vect{U}', element: 'U_i', role: external}
+      detection_curve: {dims: [param], units: "one per parameter", symbol: '\gvect{\beta}', element: '\beta_j', index: [j], role: input}
     outputs:
-      total: {dims: [draw], units: "{rate}"}
+      total: {dims: [draw], units: "{rate}", symbol: '\vect{Q}', element: 'Q^{(s)}', role: output}
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\pi', means: "the share of overpasses during which the facility emits"}
+    - {symbol: '\mu_q', means: "the mean of the log of the rate while it emits"}
+    - {symbol: '\sigma_q', means: "the spread of the log of the rate while it emits"}
+    - {symbol: P_i, means: "the probability that overpass i sees the plume, from the detection curve", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: P_d, means: "the detection curve: the probability of seeing a plume of a given rate over wind speed"}
+    - {symbol: '\sigma', means: "the logistic function"}
+    - {symbol: '\pi^{(s)}', means: "posterior draw s of the share of overpasses with emission", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\mu_q^{(s)}', means: "posterior draw s of the mean log rate", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\sigma_q^{(s)}', means: "posterior draw s of the spread of the log rate", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
+  absent:
+    rust: "a probabilistic program sampled by NUTS: no library of the Rust notation (ndarray, nalgebra, statrs, rand) samples one"
   settings: {mark_family: lognormal, sampler: nuts}
   satisfies:
     - {question: point_value, requirement: best_estimate}
@@ -987,10 +1000,57 @@
   requires: [intermittency, detection_bias, sampling_adequacy]
   notations:
     tex:
-      - 'p(d_i = 1 \mid q_i, U_i) = P_d(q_i / U_i)'
-      - '\mathbb{E}[Q] = \lambda \tau \mathbb{E}[q]'
-    numpyro: "numpyro.sample('seen', dist.Bernoulli(on * pod(q / wind)), obs=detected)"
+      - '\rEst{P_i} = \sigma(\rIn{\beta_0} + \rIn{\beta_1} \log(\rIn{q_i} / \rExt{U_i}))'
+      - 'p(\rIn{d_i} = 1, \rIn{q_i}) = \pi \text{LogNormal}(\rIn{q_i}; \mu_q, \sigma_q) \rEst{P_i}'
+      - 'p(\rIn{d_i} = 0) = 1 - \pi + \pi \int (1 - P_d(q / \rExt{U_i})) \text{LogNormal}(q; \mu_q, \sigma_q) \mathrm{d}q'
+      - '(\rEst{\pi^{(s)}}, \rEst{\mu_q^{(s)}}, \rEst{\sigma_q^{(s)}}) \sim p(\pi, \mu_q, \sigma_q \mid \rIn{\vect{d}}, \rIn{\vect{q}}, \rExt{\vect{U}})'
+      - '\rOut{Q^{(s)}} = \rEst{\pi^{(s)}} \exp(\rEst{\mu_q^{(s)}} + (\rEst{\sigma_q^{(s)}})^2 / 2)'
+    jax: |-
+      def thinned_marked_point_process(
+          detected: Bool[Array, "sample"],
+          rates: Float[Array, "sample"],
+          speeds: Float[Array, "sample"],
+          detection_curve: Float[Array, "param"],
+          *,
+          draws: int = 4000,
+          warmup: int = 1000,
+          nodes: int = 24,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw"]:
+          # Gauss–Hermite nodes for the rate an unseen overpass could have had
+          points, weights = numpy.polynomial.hermite.hermgauss(nodes)
 
+          def logit(log_rate, speed):
+              # β₀ + β₁ log(q / U), so that Pᵢ = σ(·)
+              return detection_curve[0] + detection_curve[1] * (log_rate - jnp.log(speed))
+
+          def model():
+              # weak priors: π on [0, 1], and the log of a rate in kg h⁻¹
+              share = numpyro.sample("share", dist.Beta(1.0, 1.0))
+              location = numpyro.sample("location", dist.Normal(4.0, 2.0))
+              spread = numpyro.sample("spread", dist.HalfNormal(1.0))
+              # a seen overpass: π LogN(qᵢ; μ_q, σ_q) Pᵢ, with log Pᵢ kept in the tails
+              safe_rates = jnp.where(detected, rates, 1.0)
+              log_mark = dist.LogNormal(location, spread).log_prob(safe_rates)
+              log_detected = jax.nn.log_sigmoid(logit(jnp.log(safe_rates), speeds))
+              log_seen = jnp.log(share) + log_mark + log_detected
+              # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature on log q
+              log_nodes = location + jnp.sqrt(2.0) * spread * points
+              node_row = einx.rearrange("node -> 1 node", log_nodes)
+              speed_column = einx.rearrange("sample -> sample 1", speeds)
+              log_missed = jax.nn.log_sigmoid(-logit(node_row, speed_column))
+              weighted = einx.add("sample node, node -> sample node", log_missed, jnp.log(weights))
+              log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(jnp.pi)
+              log_unseen = jnp.logaddexp(jnp.log1p(-share), jnp.log(share) + log_share_missed)
+              numpyro.factor("overpasses", jnp.sum(jnp.where(detected, log_seen, log_unseen)))
+              # Q = π exp(μ_q + σ_q² / 2), the mean rate over every overpass
+              numpyro.deterministic("total", share * jnp.exp(location + spread**2 / 2))
+
+          # (π, μ_q, σ_q)⁽ˢ⁾ drawn by NUTS, and Q⁽ˢ⁾ for each
+          sampler = MCMC(NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False)
+          sampler.run(key)
+          total = sampler.get_samples()["total"]
+          return total
 # How large the error of a gap-filling is where the gaps are: hold out values and refill.
 - id: cloud_shaped_holdout
   layer: general
@@ -1416,8 +1476,20 @@
     which set the bias. That the shared information is read as a sum of one-dimensional
     quantities, so it needs enough samples for each variable alone but not for the joint
     space. And a stopping rule, since a step that removes nothing measurable still costs.
-  math: "TC(x) = Σ_d H(x_d) − H(x);  x⁽ᵏ⁺¹⁾ = R⁽ᵏ⁾ Ψ⁽ᵏ⁾(x⁽ᵏ⁾);  TC(x) = Σ_{k≥1} Σ_d J(x_d⁽ᵏ⁾), J the negentropy of one variable after each rotation (Gaussianizing the marginals leaves TC unchanged)"
+  math: "z⁽⁰⁾ = Ψ(x);  y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, R⁽ᵏ⁾ the eigenvectors of the covariance of z⁽ᵏ⁻¹⁾;  ΔI_k = Σ_d [D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1))];  z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾);  T = Σ_k (ΔI_k − ΔI₀)₊, stopping once P steps in a row add nothing, ΔI₀ the same reduction measured on Gaussian noise of the same size"
   contract: total_correlation_of_features
+  sizes: {sample: 'N', feature: 'D'}
+  where:
+    - {symbol: '\Psi', means: "marginal Gaussianization: each feature replaced by the standard normal quantile of its rank, ties broken at random"}
+    - {symbol: '\vect{z}_n^{(k)}', index: [k], means: "sample n after k steps, with Gaussian marginals", role: estimated, shape: '\mathbb{R}^D', units: "1"}
+    - {symbol: '\vect{y}_n^{(k)}', index: [k], means: "sample n rotated at step k", role: estimated, shape: '\mathbb{R}^D', units: "1"}
+    - {symbol: 'y_{n,d}^{(k)}', index: [k], means: "feature d of the rotated sample n", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: 'z_{n,d}^{(k)}', index: [k], means: "feature d of sample n after k steps", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mat{R}^{(k)}', index: [k], means: "the rotation of step k: the eigenvectors of the covariance of the samples", role: estimated, shape: '\mathbb{R}^{D \times D}', units: "1"}
+    - {symbol: '\Delta I_k', index: [k], means: "the total correlation step k removes: how much further from standard normal its rotated features are than the features were before, by histograms of round(sqrt N) bins", role: estimated, shape: '\mathbb{R}', units: nat}
+    - {symbol: '\Delta I_0', means: "the same quantity for one step on Gaussian noise of the same size, which has none to remove, averaged over a few draws: the noise floor of the estimate", role: estimated, shape: '\mathbb{R}', units: nat}
+    - {symbol: K, means: "the most steps taken", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: P, means: "how many steps in a row must add nothing before it stops", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {steps: 100, marginal: histogram}
   satisfies:
     - {question: point_value, requirement: information_shared_by_features}
@@ -1435,10 +1507,149 @@
   requires: [curse_of_dimensionality, sampling_adequacy]
   notations:
     tex:
-      - 'T(\vect{x}) = \sum_{d} H(x_{d}) - H(\vect{x})'
-      - '\vect{x}^{(k+1)} = \mat{R}^{(k)} \Psi^{(k)}(\vect{x}^{(k)})'
-      - 'T(\vect{x}) = \sum_{k \geq 1} \sum_{d} J(x_{d}^{(k)})'
-    numpy: "tc = 0.0; z = norm.ppf(rankdata(x, axis=0) / (len(x) + 1)); for _ in range(K): z = z @ np.linalg.eigh(np.cov(z, rowvar=False))[1]; tc += marginal_negentropy(z).sum(); z = norm.ppf(rankdata(z, axis=0) / (len(z) + 1))"
+      - '\rEst{\vect{z}_n^{(0)}} = \Psi(\rIn{\vect{x}_n})'
+      - '\rEst{\vect{y}_n^{(k)}} = \rEst{\mat{R}^{(k)}}^\top \rEst{\vect{z}_n^{(k-1)}}, \text{ and } \rEst{\vect{z}_n^{(k)}} = \Psi(\rEst{\vect{y}_n^{(k)}}), \text{ for } k = 1, \ldots, \rPar{K}'
+      - '\rEst{\Delta I_k} = \sum_{d=1}^{D} \left[ D_\text{KL}(\hat{p}(\rEst{y_{n,d}^{(k)}}) \Vert \mathcal{N}(0, 1)) - D_\text{KL}(\hat{p}(\rEst{z_{n,d}^{(k-1)}}) \Vert \mathcal{N}(0, 1)) \right]'
+      - '\rOut{T} = \sum_{k} (\rEst{\Delta I_k} - \rEst{\Delta I_0})_+, \text{ until } \rPar{P} \text{ steps in a row add nothing}'
+    jax: |-
+      def rbig_total_correlation(
+          samples: Float[Array, "sample feature"],
+          *,
+          steps: int = 100,
+          patience: int = 10,
+          floor_draws: int = 10,
+          key: PRNGKeyArray,
+      ) -> Float[Array, ""]:
+          # a constant feature shares nothing and has no marginal to compare, so it is left
+          # out; which features vary depends on the data, so this runs outside jit
+          varying = einx.std("[sample] feature", samples) > 0
+          samples = samples[:, varying]
+          count = samples.shape[0]
+          bins = round(count**0.5)
+
+          tie_key, noise_key = jax.random.split(key)
+          # ties broken at random, one draw per sample and feature, so they make no
+          # dependence between features
+          tie_breaks = jax.random.uniform(tie_key, samples.shape)
+
+          def rank(column, breaks):
+              order = jnp.lexsort((breaks, column))
+              return jnp.argsort(order) + 1
+
+          def gaussianize(values):
+              # Ψ: the standard normal quantile of each feature's rank
+              ranks = jax.vmap(rank, (1, 1), 1)(values, tie_breaks)
+              return jax.scipy.stats.norm.ppf(ranks / (count + 1))
+
+          def divergence(column):
+              # D_KL(p̂ ‖ 𝒩(0, 1)) = ½ log 2π + ½ 𝔼[y²] − Ĥ, Ĥ from a histogram with its width
+              counts, edges = jnp.histogram(column, bins)
+              share = counts / count
+              safe = jnp.where(share > 0, share, 1.0)
+              entropy = -jnp.sum(share * jnp.log(safe)) + jnp.log(edges[1] - edges[0])
+              return 0.5 * jnp.log(2 * jnp.pi) + 0.5 * jnp.mean(column**2) - entropy
+
+          def step(latent):
+              # y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, R⁽ᵏ⁾ the eigenvectors of the covariance
+              covariance = einx.dot("sample a, sample b -> a b", latent, latent) / (count - 1)
+              _, rotation = jnp.linalg.eigh(covariance)
+              rotated = einx.dot("sample a, a b -> sample b", latent, rotation)
+              # ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1)): what
+              # the marginals keep of their own (ties, say) is not removed by the rotation
+              after = jnp.sum(jax.vmap(divergence, 1)(rotated))
+              before = jnp.sum(jax.vmap(divergence, 1)(latent))
+              removed = after - before
+              # and z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾)
+              return removed, gaussianize(rotated)
+
+          # ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
+          # averaged over a few draws since one draw's floor moves the sum
+          def noise_step(subkey):
+              removed, _ = step(gaussianize(jax.random.normal(subkey, samples.shape)))
+              return removed
+
+          floor = jnp.mean(jax.lax.map(noise_step, jax.random.split(noise_key, floor_draws)))
+
+          def keep_going(state):
+              _, _, quiet, taken = state
+              return jnp.logical_and(quiet < patience, taken < steps)
+
+          def advance(state):
+              latent, total, quiet, taken = state
+              removed, latent = step(latent)
+              # T = Σ_k (ΔI_k − ΔI₀)₊, counting the steps in a row that add nothing
+              excess = removed - floor
+              quiet = jnp.where(excess > 0, 0, quiet + 1)
+              return latent, total + jnp.maximum(excess, 0.0), quiet, taken + 1
+
+          start = (gaussianize(samples), jnp.zeros((), samples.dtype), 0, 0)
+          _, information, _, _ = jax.lax.while_loop(keep_going, advance, start)
+          return information
+    rust: |-
+      fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usize, floor_draws: usize, seed: u64) -> f64 {
+          // a constant feature shares nothing and has no marginal to compare: leave it out
+          let varying: Vec<usize> = (0..samples.ncols()).filter(|&d| samples.column(d).std(0.0) > 0.0).collect();
+          let samples = samples.select(Axis(1), &varying);
+          let (count, features) = samples.dim();
+          let bins = (count as f64).sqrt().round() as usize;
+          let normal = Normal::new(0.0, 1.0).unwrap();
+          // ties broken at random, one draw per sample and feature, so they make no
+          // dependence between features
+          let mut rng = StdRng::seed_from_u64(seed);
+          let tie_breaks = Array2::from_shape_simple_fn((count, features), || rng.gen_range(0.0..1.0));
+          // Ψ: the standard normal quantile of each feature's rank
+          let gaussianize = |values: &Array2<f64>| {
+              let mut out = Array2::<f64>::zeros(values.dim());
+              for d in 0..features {
+                  let mut order: Vec<usize> = (0..count).collect();
+                  order.sort_by(|&a, &b| {
+                      (values[[a, d]], tie_breaks[[a, d]]).partial_cmp(&(values[[b, d]], tie_breaks[[b, d]])).unwrap()
+                  });
+                  for (rank, &n) in order.iter().enumerate() {
+                      out[[n, d]] = normal.inverse_cdf((rank + 1) as f64 / (count + 1) as f64);
+                  }
+              }
+              out
+          };
+          // D_KL(p̂ ‖ 𝒩(0, 1)) = ½ log 2π + ½ 𝔼[y²] − Ĥ, Ĥ from a histogram with its width
+          let divergence = |column: ArrayView1<f64>| {
+              let lowest = column.fold(f64::INFINITY, |m, &v| m.min(v));
+              let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+              let width = (highest - lowest) / bins as f64;
+              let mut counts = vec![0.0; bins];
+              for &value in column { counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0; }
+              let entropy: f64 = counts.iter().filter(|&&k| k > 0.0).map(|&k| { let p = k / count as f64; -p * p.ln() }).sum::<f64>() + width.ln();
+              0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap() - entropy
+          };
+          // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1)), z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾)
+          let step = |latent: &Array2<f64>| {
+              let covariance = latent.t().dot(latent) / (count as f64 - 1.0);
+              let (_, rotation) = covariance.eigh(UPLO::Lower).unwrap();
+              let rotated = latent.dot(&rotation);
+              // minus what the marginals kept of their own before the rotation (ties, say)
+              let after: f64 = rotated.columns().into_iter().map(|column| divergence(column)).sum();
+              let before: f64 = latent.columns().into_iter().map(|column| divergence(column)).sum();
+              let removed = after - before;
+              (removed, gaussianize(&rotated))
+          };
+          // ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
+          // averaged over a few draws since one draw's floor moves the sum
+          let floor = (0..floor_draws).map(|_| {
+              let noise = Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
+              step(&gaussianize(&noise)).0
+          }).sum::<f64>() / floor_draws as f64;
+          // T = Σ_k (ΔI_k − ΔI₀)₊, until P steps in a row add nothing
+          let (mut latent, mut total, mut quiet) = (gaussianize(&samples), 0.0, 0);
+          for _ in 0..steps {
+              let (removed, next) = step(&latent);
+              latent = next;
+              let excess = removed - floor;
+              quiet = if excess > 0.0 { 0 } else { quiet + 1 };
+              total += excess.max(0.0);
+              if quiet == patience { break; }
+          }
+          total
+      }
   sources:
     - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks"
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
@@ -1456,8 +1667,13 @@
     That a Gaussian sees only linear dependence: variables tied by a curve, or dependent
     only in their tails, look independent. It is exact when the variables are jointly
     Gaussian and a lower bound on nothing otherwise.
-  math: "TC = ½ (Σ_d log Σ_dd − log det Σ)"
+  math: "Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ;  T = ½ (Σ_d log Σ_dd − log det Σ)"
   contract: total_correlation_of_features
+  sizes: {sample: 'N', feature: 'D'}
+  where:
+    - {symbol: '\bar{\vect{x}}', means: "the mean of the samples", role: estimated, shape: '\mathbb{R}^D', units: "{value}"}
+    - {symbol: '\gmat{\Sigma}', means: "the covariance of the samples", role: estimated, shape: '\mathbb{R}^{D \times D}', units: "{value}2"}
+    - {symbol: '\Sigma_{dd}', means: "the variance of feature d", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
   settings: {}
   satisfies:
     - question: point_value
@@ -1477,8 +1693,39 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - 'T = \frac{1}{2} \left( \sum_{d} \log \Sigma_{dd} - \log \det \gmat{\Sigma} \right)'
+      - '\rEst{\gmat{\Sigma}} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{x}_n} - \rEst{\bar{\vect{x}}})(\rIn{\vect{x}_n} - \rEst{\bar{\vect{x}}})^\top'
+      - '\rOut{T} = \frac{1}{2} \left( \sum_{d=1}^{D} \log \rEst{\Sigma_{dd}} - \log \det \rEst{\gmat{\Sigma}} \right)'
     numpy: "tc = -0.5 * np.linalg.slogdet(np.corrcoef(x, rowvar=False))[1]"
+    jax: |-
+      def gaussian_total_correlation(samples: Float[Array, "sample feature"]) -> Float[Array, ""]:
+          count = samples.shape[0]
+          # x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
+          mean = einx.mean("[sample] feature", samples)
+          centred = einx.subtract("sample feature, feature -> sample feature", samples, mean)
+          covariance = einx.dot("sample a, sample b -> a b", centred, centred) / (count - 1)
+          # Σ_d log Σ_dd
+          log_variances = jnp.sum(jnp.log(jnp.diagonal(covariance)))
+          # log det Σ = 2 Σ_d log L_dd, with Σ = L Lᵀ
+          factor = jnp.linalg.cholesky(covariance)
+          log_determinant = 2 * jnp.sum(jnp.log(jnp.diagonal(factor)))
+          # T = ½ (Σ_d log Σ_dd − log det Σ)
+          information = 0.5 * (log_variances - log_determinant)
+          return information
+    rust: |-
+      fn gaussian_total_correlation(samples: ArrayView2<f64>) -> f64 {
+          let count = samples.nrows() as f64;
+          // x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
+          let mean = samples.mean_axis(Axis(0)).unwrap();
+          let centred = &samples - &mean;
+          let covariance = centred.t().dot(&centred) / (count - 1.0);
+          // Σ_d log Σ_dd
+          let log_variances: f64 = covariance.diag().mapv(f64::ln).sum();
+          // log det Σ = 2 Σ_d log L_dd, with Σ = L Lᵀ
+          let factor = covariance.cholesky(UPLO::Lower).unwrap();
+          let log_determinant = 2.0 * factor.diag().mapv(f64::ln).sum();
+          // T = ½ (Σ_d log Σ_dd − log det Σ)
+          0.5 * (log_variances - log_determinant)
+      }
   sources:
     - "Cover and Thomas (2006), Elements of Information Theory, 2nd ed., Wiley (the entropy of a Gaussian)"
 
@@ -1495,8 +1742,16 @@
     The bins: B per variable make B^D cells in D dimensions, so past a few variables almost
     every cell is empty and the joint entropy is the log of the sample size, whatever the
     data. The bias of the plug-in estimate, which grows with the number of cells.
-  math: "Ĥ = −Σ_c p̂_c log p̂_c;  TC = Σ_d Ĥ(x_d) − Ĥ(x), with p̂_c the share of samples in cell c"
+  math: "𝒞_c: Bᴰ cells of equal width per feature;  p̂_c = |{n : xₙ ∈ 𝒞_c}| / N;  Ĥ = −Σ_c p̂_c log p̂_c;  Ĥ_d the same on feature d alone;  T = Σ_d Ĥ_d − Ĥ"
   contract: total_correlation_of_features
+  sizes: {sample: 'N', feature: 'D'}
+  where:
+    - {symbol: '\mathcal{C}_c', means: "cell c of the grid that cuts each feature into B bins of equal width, from its smallest sample to its largest", role: estimated, shape: '\subset \mathbb{R}^D', units: "{value}"}
+    - {symbol: '\hat{p}_c', means: "the share of the samples in cell c", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\hat{p}_{d,j}', index: [d], means: "the share of the samples whose feature d falls in bin j", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\hat{H}', means: "the entropy of the joint histogram", role: estimated, shape: '\mathbb{R}', units: nat}
+    - {symbol: '\hat{H}_d', index: [d], means: "the entropy of the histogram of feature d", role: estimated, shape: '\mathbb{R}', units: nat}
+    - {symbol: B, means: "the number of bins per feature", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {bins: 10}
   satisfies:
     - {question: point_value, requirement: information_shared_by_features}
@@ -1514,6 +1769,66 @@
   requires: [curse_of_dimensionality]
   notations:
     tex:
-      - '\hat{H} = - \sum_{c} \hat{p}_{c} \log \hat{p}_{c}'
-      - 'T = \sum_{d} \hat{H}(x_{d}) - \hat{H}(\vect{x})'
+      - '\rEst{\hat{p}_c} = \frac{1}{N} \vert \{ n : \rIn{\vect{x}_n} \in \rEst{\mathcal{C}_c} \} \vert, \text{ with } \rPar{B} \text{ bins per feature}'
+      - '\rEst{\hat{H}} = - \sum_{c} \rEst{\hat{p}_c} \log \rEst{\hat{p}_c}'
+      - '\rEst{\hat{H}_d} = - \sum_{j} \rEst{\hat{p}_{d,j}} \log \rEst{\hat{p}_{d,j}}'
+      - '\rOut{T} = \sum_{d=1}^{D} \rEst{\hat{H}_d} - \rEst{\hat{H}}'
     numpy: "counts = np.histogramdd(x, bins=B)[0]; p = counts[counts > 0] / len(x); h_joint = -np.sum(p * np.log(p))"
+    jax: |-
+      def histogram_total_correlation(
+          samples: Float[Array, "sample feature"], *, bins: int = 10
+      ) -> Float[Array, ""]:
+          count, features = samples.shape
+          # the bin of each sample along each feature, B of equal width from min to max
+          lowest = einx.min("[sample] feature", samples)
+          highest = einx.max("[sample] feature", samples)
+          width = (highest - lowest) / bins
+          offset = einx.subtract("sample feature, feature -> sample feature", samples, lowest)
+          scaled = einx.divide("sample feature, feature -> sample feature", offset, width)
+          # the largest sample goes in the last bin, as NumPy's histogram puts it
+          index = jnp.clip(jnp.floor(scaled).astype(int), 0, bins - 1)
+
+          def entropy(counts):
+              # Ĥ = −Σ p̂ log p̂, empty bins adding nothing
+              share = counts / count
+              safe = jnp.where(share > 0, share, 1.0)
+              return -jnp.sum(share * jnp.log(safe))
+
+          # Ĥ_d, from each feature's own histogram
+          marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(index)
+          # Ĥ, from the Bᴰ cells of the joint histogram: B to the D counts are held
+          strides = bins ** jnp.arange(features)
+          cell = einx.dot("sample feature, feature -> sample", index, strides)
+          joint = entropy(jnp.bincount(cell, length=bins**features))
+          # T = Σ_d Ĥ_d − Ĥ
+          information = jnp.sum(marginal) - joint
+          return information
+    rust: |-
+      fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
+          let (count, features) = samples.dim();
+          // B bins of equal width from min to max, the bounds found once per feature
+          let lowest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v))).collect();
+          let highest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v))).collect();
+          let index = Array2::from_shape_fn((count, features), |(n, d)| {
+              let width = (highest[d] - lowest[d]) / bins as f64;
+              (((samples[[n, d]] - lowest[d]) / width) as usize).min(bins - 1)
+          });
+          // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
+          let entropy = |counts: &HashMap<usize, f64>| -> f64 {
+              counts.values().map(|&k| { let share = k / count as f64; -share * share.ln() }).sum()
+          };
+          // Ĥ_d, from each feature's own histogram
+          let marginal: f64 = (0..features).map(|d| {
+              let mut counts = HashMap::new();
+              for &bin in index.column(d) { *counts.entry(bin).or_insert(0.0) += 1.0; }
+              entropy(&counts)
+          }).sum();
+          // Ĥ, from the cells of the joint histogram
+          let mut joint = HashMap::new();
+          for row in index.rows() {
+              let cell = row.iter().rev().fold(0, |code, &bin| code * bins + bin);
+              *joint.entry(cell).or_insert(0.0) += 1.0;
+          }
+          // T = Σ_d Ĥ_d − Ĥ
+          marginal - entropy(&joint)
+      }

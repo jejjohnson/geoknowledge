@@ -16,7 +16,7 @@ That the detection curve is taken as known: its own error is not carried unless 
 ## In maths
 
 ```text
-events ~ Poisson process of intensity λ, marks q ~ p(q; θ);  seen with probability P_d(q / U);  E[Q] = λ τ E[q];  (λ, θ) ~ posterior given the seen and the unseen overpasses
+Pᵢ = σ(β₀ + β₁ log(qᵢ / Uᵢ));  a seen overpass: π LogN(qᵢ; μ_q, σ_q) Pᵢ;  an unseen one: (1 − π) + π ∫ (1 − P_d(q / Uᵢ)) LogN(q; μ_q, σ_q) dq;  Q⁽ˢ⁾ = π⁽ˢ⁾ exp(μ_q⁽ˢ⁾ + σ_q⁽ˢ⁾² / 2), (π, μ_q, σ_q)⁽ˢ⁾ drawn from the posterior by NUTS
 ```
 
 ## Contract
@@ -88,12 +88,59 @@ The Poisson process is pyrox-xtreme's.
 ## Other notations
 
 ```tex
-p(d_i = 1 \mid q_i, U_i) = P_d(q_i / U_i)
-\mathbb{E}[Q] = \lambda \tau \mathbb{E}[q]
+\rEst{P_i} = \sigma(\rIn{\beta_0} + \rIn{\beta_1} \log(\rIn{q_i} / \rExt{U_i}))
+p(\rIn{d_i} = 1, \rIn{q_i}) = \pi \text{LogNormal}(\rIn{q_i}; \mu_q, \sigma_q) \rEst{P_i}
+p(\rIn{d_i} = 0) = 1 - \pi + \pi \int (1 - P_d(q / \rExt{U_i})) \text{LogNormal}(q; \mu_q, \sigma_q) \mathrm{d}q
+(\rEst{\pi^{(s)}}, \rEst{\mu_q^{(s)}}, \rEst{\sigma_q^{(s)}}) \sim p(\pi, \mu_q, \sigma_q \mid \rIn{\vect{d}}, \rIn{\vect{q}}, \rExt{\vect{U}})
+\rOut{Q^{(s)}} = \rEst{\pi^{(s)}} \exp(\rEst{\mu_q^{(s)}} + (\rEst{\sigma_q^{(s)}})^2 / 2)
 ```
 
-```numpyro
-numpyro.sample('seen', dist.Bernoulli(on * pod(q / wind)), obs=detected)
+```jax
+def thinned_marked_point_process(
+    detected: Bool[Array, "sample"],
+    rates: Float[Array, "sample"],
+    speeds: Float[Array, "sample"],
+    detection_curve: Float[Array, "param"],
+    *,
+    draws: int = 4000,
+    warmup: int = 1000,
+    nodes: int = 24,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw"]:
+    # Gauss–Hermite nodes for the rate an unseen overpass could have had
+    points, weights = numpy.polynomial.hermite.hermgauss(nodes)
+
+    def logit(log_rate, speed):
+        # β₀ + β₁ log(q / U), so that Pᵢ = σ(·)
+        return detection_curve[0] + detection_curve[1] * (log_rate - jnp.log(speed))
+
+    def model():
+        # weak priors: π on [0, 1], and the log of a rate in kg h⁻¹
+        share = numpyro.sample("share", dist.Beta(1.0, 1.0))
+        location = numpyro.sample("location", dist.Normal(4.0, 2.0))
+        spread = numpyro.sample("spread", dist.HalfNormal(1.0))
+        # a seen overpass: π LogN(qᵢ; μ_q, σ_q) Pᵢ, with log Pᵢ kept in the tails
+        safe_rates = jnp.where(detected, rates, 1.0)
+        log_mark = dist.LogNormal(location, spread).log_prob(safe_rates)
+        log_detected = jax.nn.log_sigmoid(logit(jnp.log(safe_rates), speeds))
+        log_seen = jnp.log(share) + log_mark + log_detected
+        # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature on log q
+        log_nodes = location + jnp.sqrt(2.0) * spread * points
+        node_row = einx.rearrange("node -> 1 node", log_nodes)
+        speed_column = einx.rearrange("sample -> sample 1", speeds)
+        log_missed = jax.nn.log_sigmoid(-logit(node_row, speed_column))
+        weighted = einx.add("sample node, node -> sample node", log_missed, jnp.log(weights))
+        log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(jnp.pi)
+        log_unseen = jnp.logaddexp(jnp.log1p(-share), jnp.log(share) + log_share_missed)
+        numpyro.factor("overpasses", jnp.sum(jnp.where(detected, log_seen, log_unseen)))
+        # Q = π exp(μ_q + σ_q² / 2), the mean rate over every overpass
+        numpyro.deterministic("total", share * jnp.exp(location + spread**2 / 2))
+
+    # (π, μ_q, σ_q)⁽ˢ⁾ drawn by NUTS, and Q⁽ˢ⁾ for each
+    sampler = MCMC(NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False)
+    sampler.run(key)
+    total = sampler.get_samples()["total"]
+    return total
 ```
 
 ## Principles it rests on

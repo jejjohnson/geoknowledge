@@ -155,15 +155,20 @@ def family(symbol: str, index: list[str]) -> re.Pattern[str]:
         False
         >>> bool(family(r"\\sigma_k^2", ["k"]).fullmatch(r"\\sigma_1^2"))
         True
+
+        An iteration's superscript is an index too:
+
+        >>> bool(family(r"\\vect{z}^{(k)}", ["k"]).fullmatch(r"\\vect{z}^{(k-1)}"))
+        True
     """
     plain = _plain(symbol)
     letters = "".join(re.escape(letter) for letter in index)
-    # an index letter stands alone after _, { or , and before }, , ^ or the end
-    pieces = re.split(rf"(?<=[_{{,])([{letters}])(?=[}},^]|$)", plain)
+    # an index letter stands alone after _, {, , or ( and before }, ,, ^, ) or the end
+    pieces = re.split(rf"(?<=[_{{,(])([{letters}])(?=[}},^)]|$)", plain)
     pattern = ""
     for position, piece in enumerate(pieces):
         if position % 2:
-            pattern += r"(?:[^{},\s]+|\{[^{}]*\}|\\[a-zA-Z]+)"
+            pattern += r"(?:[^{},()\s]+|\{[^{}]*\}|\\[a-zA-Z]+)"
         else:
             pattern += re.escape(piece)
     return re.compile(pattern)

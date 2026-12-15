@@ -229,10 +229,15 @@
     samples:
       dims: ['{sample}', '{feature}']
       units: '1'
+      symbol: '\mat{X}'
+      element: '\vect{x}_n'
+      role: input
   outputs:
     information:
       dims: []
       units: nat
+      symbol: T
+      role: output
 
 # sample_mean_covariance, shrinkage_covariance
 - id: mean_and_covariance_of_samples
