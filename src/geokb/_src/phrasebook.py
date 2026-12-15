@@ -12,6 +12,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
+from geokb._src.concordance import accepted_parses
 from geokb._src.entries import KnowledgeBase, Step, application, by_part, walk
 from geokb._src.selection import DRAW
 
@@ -117,9 +118,7 @@ def idioms(knowledge_base: KnowledgeBase) -> list[Idiom]:
             record["uses"].append((clause["id"], strategy))
             record["applications"].add(application(clause) or "general")
     for sentence in sorted(by_part(knowledge_base, "sentence"), key=lambda s: s["id"]):
-        for parse in sentence["parses"]:
-            if parse.get("status") == "rejected":
-                continue
+        for parse in accepted_parses(sentence):
             for phrase in _phrases(walk(parse)):
                 key = (f"{phrase.phrase}_phrase", str(phrase.over))
                 record = found.setdefault(key, {"uses": [], "applications": set()})
