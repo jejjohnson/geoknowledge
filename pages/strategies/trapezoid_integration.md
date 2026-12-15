@@ -18,7 +18,7 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 ## In maths
 
 ```text
-∫ f dx ≈ Σ_i ½ (f_i + f_{i+1}) (x_{i+1} − x_i)
+I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
 ```
 
 ## Contract
@@ -61,11 +61,30 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 ## Other notations
 
 ```tex
-\int f \mathrm{d}x \approx \sum_i \frac{1}{2} (f_i + f_{i+1}) (x_{i+1} - x_i)
+\rOut{I} = \sum_{i=1}^{N-1} \frac{1}{2} (\rIn{f_i} + \rIn{f_{i+1}}) (\rIn{x_{i+1}} - \rIn{x_i})
 ```
 
 ```numpy
 integral = np.trapezoid(values, positions)
+```
+
+```jax
+def trapezoid_integration(
+    positions: Float[Array, "element"], values: Float[Array, "element"]
+) -> Float[Array, ""]:
+    # I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
+    means = 0.5 * (values[:-1] + values[1:])
+    integral = jnp.sum(means * jnp.diff(positions))
+    return integral
+```
+
+```rust
+fn trapezoid_integration(positions: ArrayView1<f64>, values: ArrayView1<f64>) -> f64 {
+    // I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
+    (0..positions.len() - 1)
+        .map(|i| 0.5 * (values[i] + values[i + 1]) * (positions[i + 1] - positions[i]))
+        .sum()
+}
 ```
 
 ## Principles it rests on

@@ -252,3 +252,12 @@ def test_an_element_of_several_axes_is_variadic(knowledge_base):
         "connected_components: above: many applies only to a dim the clause binds"
         in problems
     )
+
+
+def test_a_complex_output_is_typed_as_complex(knowledge_base):
+    transform = knowledge_base["fast_fourier_transform"]
+    coefficients = transform["contract"]["outputs"]["coefficients"]
+    assert symbols.annotation(knowledge_base, coefficients) == (
+        'Complex[Array, "frequency"]'
+    )
+    assert symbols.check(knowledge_base, transform) == []

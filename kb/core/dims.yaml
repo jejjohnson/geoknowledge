@@ -25,6 +25,7 @@
 - {id: dim.obs, layer: core, part: dim, size: 'N_{\Omega_y}', summary: 'What is observed, flattened: the pixels of an image, or scattered points such as altimeter tracks, buoys and stations.'}
 - {id: dim.channel, layer: core, part: dim, size: 'N_{\mathcal{S}_y}', summary: Spectral channels.}
 - {id: dim.var, layer: core, part: dim, size: 'N_{\mathcal{V}_x}', summary: Physical variables.}
+- {id: dim.feature, layer: core, part: dim, size: 'D', summary: 'The columns of a design matrix: what a regression or a classifier reads for each sample.'}
 - {id: dim.level, layer: core, part: dim, size: 'N_{\mathcal{P}_x}', summary: Vertical levels.}
 - {id: dim.coord, layer: core, part: dim, size: 'D_s', summary: The axes of a point's coordinates.}
 - {id: dim.inducing, layer: core, part: dim, size: 'N_{\mathcal{I}}', summary: Inducing points of a sparse model.}

@@ -22,8 +22,13 @@
     That the matrix is positive definite in floating point too: a covariance that is
     nearly singular fails here, and the usual cure, a small number added to the diagonal,
     changes the problem. The factor is the cost; every further right-hand side is cheap.
-  math: "A = L Lᵀ;  L z = b;  Lᵀ x = z"
+  math: "A = L Lᵀ;  L z = b;  Lᵀ x = z, each by substitution"
   contract: solution_of_a_linear_system
+  sizes: {unknown: 'D'}
+  where:
+    - {symbol: '\mat{A}', means: "the matrix of the system, symmetric and positive definite", role: parameter, shape: '\mathbb{R}^{D \times D}', units: "{signal} / {value}"}
+    - {symbol: '\mat{L}', means: "the lower-triangular Cholesky factor of A", role: estimated, shape: '\mathbb{R}^{D \times D}', units: "1"}
+    - {symbol: '\vect{z}', means: "the solution of the first, lower-triangular system", role: estimated, shape: '\mathbb{R}^{D}', units: "1"}
   satisfies:
     - {question: point_value, requirement: exact_to_rounding}
     - question: point_value
@@ -55,10 +60,43 @@
   notations:
     numpy: "solution = scipy.linalg.cho_solve(scipy.linalg.cho_factor(matrix), right_side)"
     tex:
-      - "\\mat{A} = \\mat{L} \\mat{L}^\\top"
-      - "\\mat{L} \\vect{z} = \\vect{b}"
-      - "\\mat{L}^\\top \\vect{x} = \\vect{z}"
+      - '\rPar{\mat{A}} = \rEst{\mat{L}} \rEst{\mat{L}}^\top'
+      - '\rEst{\mat{L}} \rEst{\vect{z}} = \rIn{\vect{b}}'
+      - '\rEst{\mat{L}}^\top \rOut{\vect{x}} = \rEst{\vect{z}}'
     lineax: "lx.linear_solve(lx.MatrixLinearOperator(matrix, lx.positive_semidefinite_tag), b, solver=lx.Cholesky()).value"
+    jax: |-
+      def cholesky_solve(
+          right_side: Float[Array, "unknown"], *, matrix: Float[Array, "unknown unknown"]
+      ) -> Float[Array, "unknown"]:
+          # A = L Lᵀ
+          factor = jnp.linalg.cholesky(matrix)
+          # L z = b, by forward substitution
+          lower = lx.MatrixLinearOperator(factor, lx.lower_triangular_tag)
+          forward = lx.linear_solve(lower, right_side, lx.Triangular()).value
+          # Lᵀ x = z, by back substitution
+          transposed = einx.rearrange("a b -> b a", factor)
+          upper = lx.MatrixLinearOperator(transposed, lx.upper_triangular_tag)
+          solution = lx.linear_solve(upper, forward, lx.Triangular()).value
+          return solution
+    rust: |-
+      fn cholesky_solve(right_side: ArrayView1<f64>, matrix: ArrayView2<f64>) -> Array1<f64> {
+          let size = right_side.len();
+          // A = L Lᵀ
+          let factor = matrix.to_owned().cholesky(UPLO::Lower).unwrap();
+          // L z = b, by forward substitution
+          let mut forward = Array1::<f64>::zeros(size);
+          for i in 0..size {
+              let known: f64 = (0..i).map(|k| factor[[i, k]] * forward[k]).sum();
+              forward[i] = (right_side[i] - known) / factor[[i, i]];
+          }
+          // Lᵀ x = z, by back substitution
+          let mut solution = Array1::<f64>::zeros(size);
+          for i in (0..size).rev() {
+              let known: f64 = ((i + 1)..size).map(|k| factor[[k, i]] * solution[k]).sum();
+              solution[i] = (forward[i] - known) / factor[[i, i]];
+          }
+          solution
+      }
 
 - id: singular_value_decomposition
   layer: general
@@ -79,12 +117,17 @@
     the reason to compute it. That the signs of the vectors are arbitrary, and so are the
     vectors themselves when two stretches are equal. And the cost, cubic in the smaller
     side.
-  math: "A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … ≥ 0"
+  math: "A = U diag(σ) Vᵀ, with UᵀU = I, VᵀV = I and σ₁ ≥ σ₂ ≥ … ≥ 0"
   contract:
     inputs:
-      matrix: {dims: ["{row}", "{column}"], units: "{value}"}
+      matrix: {dims: ["{row}", "{column}"], units: "{value}", symbol: '\mat{A}', role: input}
     outputs:
-      singular_values: {dims: ["{mode}"], units: "{value}"}
+      singular_values: {dims: ["{mode}"], units: "{value}", symbol: '\gvect{\sigma}', element: '\sigma_k', index: [k], role: output}
+  sizes: {row: 'M', column: 'N', mode: 'K'}
+  where:
+    - {symbol: '\mat{U}', means: "the left singular vectors, orthonormal columns", role: estimated, shape: '\mathbb{R}^{M \times K}', units: "1"}
+    - {symbol: '\mat{V}', means: "the right singular vectors, orthonormal columns", role: estimated, shape: '\mathbb{R}^{N \times K}', units: "1"}
+    - {symbol: K, means: "the smaller of the matrix's two sizes"}
   satisfies:
     - {question: point_value, requirement: orthogonal_factors}
     - {question: point_value, requirement: condition_number}
@@ -106,8 +149,22 @@
   requires: []
   notations:
     tex:
-      - "\\mat{A} = \\mat{U} \\mat{S} \\mat{V}^\\top"
+      - '\rIn{\mat{A}} = \rEst{\mat{U}} \op{diag}(\rOut{\gvect{\sigma}}) \rEst{\mat{V}}^\top, \text{ with } \rEst{\mat{U}}^\top \rEst{\mat{U}} = \rEst{\mat{V}}^\top \rEst{\mat{V}} = \mat{I}'
+      - '\rOut{\sigma_1} \ge \rOut{\sigma_2} \ge \ldots \ge \rOut{\sigma_K} \ge 0, \text{ with } K = \min(M, N)'
     numpy: "left, singular_values, right_transposed = np.linalg.svd(matrix, full_matrices=False)"
+    jax: |-
+      def singular_value_decomposition(
+          matrix: Float[Array, "row column"],
+      ) -> Float[Array, "mode"]:
+          # A = U diag(σ) Vᵀ, σ in decreasing order; U and V are not kept
+          singular_values = jnp.linalg.svd(matrix, full_matrices=False, compute_uv=False)
+          return singular_values
+    rust: |-
+      fn singular_value_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
+          // A = U diag(σ) Vᵀ, σ in decreasing order; U and V are not kept
+          let (_, singular_values, _) = matrix.to_owned().svd(false, false).unwrap();
+          singular_values
+      }
 
 - id: eigen_decomposition
   layer: general
@@ -124,12 +181,15 @@
     That the matrix is symmetric; without that the values can be complex and the vectors
     not perpendicular, and a different routine is needed. That vectors belonging to equal
     values are not unique. And the sign of each vector, which is arbitrary.
-  math: "A v_k = λ_k v_k, with the v_k orthonormal"
+  math: "A v_k = λ_k v_k, with the v_k orthonormal and λ₁ ≤ λ₂ ≤ …, for a symmetric A"
   contract:
     inputs:
-      matrix: {dims: ["{row}", "{column}"], units: "{value}"}
+      matrix: {dims: ["{row}", "{column}"], units: "{value}", symbol: '\mat{A}', role: input}
     outputs:
-      eigenvalues: {dims: ["{mode}"], units: "{value}"}
+      eigenvalues: {dims: ["{mode}"], units: "{value}", symbol: '\gvect{\lambda}', element: '\lambda_k', index: [k], role: output}
+  sizes: {row: 'N', column: 'N', mode: 'N'}
+  where:
+    - {symbol: '\vect{v}_k', index: [k], means: "eigenvector k, of unit length and orthogonal to the others", role: estimated, shape: '\mathbb{R}^{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: orthonormal_modes}
     # For a symmetric positive definite matrix the eigenvalues are the singular values.
@@ -161,8 +221,20 @@
   requires: []
   notations:
     tex:
-      - "\\mat{A} \\vect{v}_k = \\lambda_k \\vect{v}_k"
+      - '\rIn{\mat{A}} \rEst{\vect{v}_k} = \rOut{\lambda_k} \rEst{\vect{v}_k}, \text{ with } \rEst{\vect{v}_j}^\top \rEst{\vect{v}_k} = [j = k]'
+      - '\rOut{\lambda_1} \le \rOut{\lambda_2} \le \ldots \le \rOut{\lambda_N}'
     numpy: "eigenvalues, eigenvectors = np.linalg.eigh(matrix)"
+    jax: |-
+      def eigen_decomposition(matrix: Float[Array, "row column"]) -> Float[Array, "mode"]:
+          # A v_k = λ_k v_k for a symmetric A, λ in increasing order; the v_k are not kept
+          eigenvalues = jnp.linalg.eigvalsh(matrix)
+          return eigenvalues
+    rust: |-
+      fn eigen_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
+          // A v_k = λ_k v_k for a symmetric A, λ in increasing order; the v_k are not kept
+          let (eigenvalues, _) = matrix.to_owned().eigh(UPLO::Lower).unwrap();
+          eigenvalues
+      }
 
 - id: ordinary_least_squares
   layer: general
@@ -182,8 +254,12 @@
     That every observation is trusted equally and the errors are independent; one outlier,
     or errors that grow with the signal, pull the fit. That the inputs are taken as exact.
     And that the quoted error of the weights is right only if the model is.
-  math: "β̂ = argmin_β ‖y − X β‖² = (XᵀX)⁻¹ Xᵀ y"
+  math: "β̂ = argmin_β ‖y − X β‖², from X = Q R and R β̂ = Qᵀ y, never forming XᵀX"
   contract: weights_from_features
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\mat{Q}', means: "orthonormal columns spanning those of X", role: estimated, shape: '\mathbb{R}^{N \times D}', units: "1"}
+    - {symbol: '\mat{R}', means: "the upper-triangular factor, X = Q R", role: estimated, shape: '\mathbb{R}^{D \times D}', units: "{value}"}
   satisfies:
     - {question: point_value, requirement: least_squared_misfit}
     # The textbook error of the weights, s² (XᵀX)⁻¹, counts every sample as new information.
@@ -204,8 +280,26 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\hat{\\gvect{\\beta}} = \\mathrm{argmin}_{\\gvect{\\beta}} \\Vert \\vect{y} - \\mat{X} \\gvect{\\beta} \\Vert_2^2"
+      - '\rOut{\hat{\gvect{\beta}}} = \op{argmin}_{\gvect{\beta}} \Vert \rIn{\vect{y}} - \rIn{\mat{X}} \gvect{\beta} \Vert_2^2'
+      - '\rIn{\mat{X}} = \rEst{\mat{Q}} \rEst{\mat{R}}, \text{ and } \rEst{\mat{R}} \rOut{\hat{\gvect{\beta}}} = \rEst{\mat{Q}}^\top \rIn{\vect{y}}'
     numpy: "weights, residual, rank, singular_values = np.linalg.lstsq(features, targets, rcond=None)"
+    jax: |-
+      def ordinary_least_squares(
+          features: Float[Array, "sample feature"], targets: Float[Array, "sample"]
+      ) -> Float[Array, "feature"]:
+          # β̂ = argmin ‖y − X β‖², by QR so XᵀX is never formed
+          design = lx.MatrixLinearOperator(features)
+          weights = lx.linear_solve(design, targets, lx.QR()).value
+          return weights
+    rust: |-
+      fn ordinary_least_squares(features: ArrayView2<f64>, targets: ArrayView1<f64>) -> Array1<f64> {
+          // β̂ = argmin ‖y − X β‖², by LAPACK's least squares on X itself
+          let fit = features
+              .to_owned()
+              .least_squares(&targets.to_owned())
+              .unwrap();
+          fit.solution
+      }
 
 - id: cubic_spline_interpolation
   layer: general
@@ -223,8 +317,13 @@
     That it overshoots near a jump, and can go negative between positive values. The
     conditions at the two ends, which change the curve near them. And that it passes
     through every value, noise included.
-  math: "s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_i) = f_i"
+  math: "hᵢ = x_{i+1} − xᵢ;  h_{i−1} M_{i−1} + 2 (h_{i−1} + hᵢ) Mᵢ + hᵢ M_{i+1} = 6 ((f_{i+1} − fᵢ)/hᵢ − (fᵢ − f_{i−1})/h_{i−1}), M at the ends 0 (natural);  s(q) = M_i (x_{i+1} − q)³/6hᵢ + M_{i+1} (q − xᵢ)³/6hᵢ + (fᵢ/hᵢ − Mᵢ hᵢ/6)(x_{i+1} − q) + (f_{i+1}/hᵢ − M_{i+1} hᵢ/6)(q − xᵢ)"
   contract: values_at_query_positions
+  sizes: {element: 'N', query: 'M'}
+  where:
+    - {symbol: h_i, index: [i], means: "the width of interval i", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: M_i, index: [i], means: "the second derivative of the spline at x_i, zero at both ends (a natural spline)", role: estimated, shape: '\mathbb{R}', units: "{value} / {coordinate}2"}
+    - {symbol: i_j, means: "the interval query j falls in, the end intervals carried on beyond the ends", role: estimated, shape: '\{1, \ldots, N - 1\}', units: "1"}
   satisfies:
     - {question: point_value, requirement: smooth_through_every_value}
   costs:
@@ -235,10 +334,86 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - 's(x) = a_i + b_i (x - x_i) + c_i (x - x_i)^2 + d_i (x - x_i)^3, \text{ for } x \in [x_i, x_{i+1}]'
-      - 's(x_i) = f_i, \text{ with } s, s^{\prime}, s^{\prime\prime} \text{ continuous}'
-    scipy: "estimate = interpolate.CubicSpline(positions, values)(queries)"
-
+      - '\rEst{h_{i-1}} \rEst{M_{i-1}} + 2 (\rEst{h_{i-1}} + \rEst{h_i}) \rEst{M_i} + \rEst{h_i} \rEst{M_{i+1}} = 6 \left( \frac{\rIn{f_{i+1}} - \rIn{f_i}}{\rEst{h_i}} - \frac{\rIn{f_i} - \rIn{f_{i-1}}}{\rEst{h_{i-1}}} \right), \text{ with } \rEst{h_i} = \rIn{x_{i+1}} - \rIn{x_i} \text{ and } \rEst{M_1} = \rEst{M_N} = 0'
+      - '\rOut{\hat{f}_j} = \rEst{M_i} \frac{(\rIn{x_{i+1}} - \rIn{q_j})^3}{6 \rEst{h_i}} + \rEst{M_{i+1}} \frac{(\rIn{q_j} - \rIn{x_i})^3}{6 \rEst{h_i}} + \left( \frac{\rIn{f_i}}{\rEst{h_i}} - \frac{\rEst{M_i} \rEst{h_i}}{6} \right) (\rIn{x_{i+1}} - \rIn{q_j}) + \left( \frac{\rIn{f_{i+1}}}{\rEst{h_i}} - \frac{\rEst{M_{i+1}} \rEst{h_i}}{6} \right) (\rIn{q_j} - \rIn{x_i})'
+      - 'i = \rEst{i_j}'
+    jax: |-
+      def cubic_spline_interpolation(
+          positions: Float[Array, "element"],
+          values: Float[Array, "element"],
+          queries: Float[Array, "query"],
+      ) -> Float[Array, "query"]:
+          # hᵢ = x_{i+1} − xᵢ, and the slopes of the chords
+          widths = jnp.diff(positions)
+          slopes = jnp.diff(values) / widths
+          # the tridiagonal system for the inner Mᵢ, with M at both ends 0 (natural)
+          diagonal = 2 * (widths[:-1] + widths[1:])
+          off = widths[1:-1]
+          operator = lx.TridiagonalLinearOperator(diagonal, off, off)
+          jumps = 6 * jnp.diff(slopes)
+          inner = lx.linear_solve(operator, jumps, lx.Tridiagonal()).value
+          second = jnp.concatenate([jnp.zeros(1), inner, jnp.zeros(1)])
+          # i_j, the interval of each query, the end intervals carried on beyond the ends
+          interval = jnp.clip(jnp.searchsorted(positions, queries) - 1, 0, positions.size - 2)
+          width = widths[interval]
+          after = positions[interval + 1] - queries
+          before = queries - positions[interval]
+          # s(q) from the two Mᵢ and the two fᵢ of its interval
+          curve = second[interval] * after**3 + second[interval + 1] * before**3
+          left = (values[interval] / width - second[interval] * width / 6) * after
+          right = (values[interval + 1] / width - second[interval + 1] * width / 6) * before
+          estimate = curve / (6 * width) + left + right
+          return estimate
+    rust: |-
+      fn cubic_spline_interpolation(
+          positions: ArrayView1<f64>,
+          values: ArrayView1<f64>,
+          queries: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          let count = positions.len();
+          // hᵢ = x_{i+1} − xᵢ, and the slopes of the chords
+          let widths: Vec<f64> = (0..count - 1)
+              .map(|i| positions[i + 1] - positions[i])
+              .collect();
+          let slopes: Vec<f64> = (0..count - 1)
+              .map(|i| (values[i + 1] - values[i]) / widths[i])
+              .collect();
+          // the tridiagonal system for the inner Mᵢ by the Thomas algorithm, M at the ends 0
+          let inner = count - 2;
+          let mut diagonal: Vec<f64> = (0..inner)
+              .map(|i| 2.0 * (widths[i] + widths[i + 1]))
+              .collect();
+          let mut rhs: Vec<f64> = (0..inner)
+              .map(|i| 6.0 * (slopes[i + 1] - slopes[i]))
+              .collect();
+          for i in 1..inner {
+              let factor = widths[i] / diagonal[i - 1];
+              diagonal[i] -= factor * widths[i];
+              rhs[i] -= factor * rhs[i - 1];
+          }
+          let mut second = vec![0.0; count];
+          for i in (0..inner).rev() {
+              let next = if i + 1 < inner {
+                  widths[i + 1] * second[i + 2]
+              } else {
+                  0.0
+              };
+              second[i + 1] = (rhs[i] - next) / diagonal[i];
+          }
+          queries.mapv(|query| {
+              // i_j, the interval of the query, the end intervals carried on beyond the ends
+              let i = positions
+                  .iter()
+                  .take(count - 1)
+                  .rposition(|&x| x <= query)
+                  .unwrap_or(0);
+              let (width, after, before) = (widths[i], positions[i + 1] - query, query - positions[i]);
+              // s(q) from the two Mᵢ and the two fᵢ of its interval
+              (second[i] * after.powi(3) + second[i + 1] * before.powi(3)) / (6.0 * width)
+                  + (values[i] / width - second[i] * width / 6.0) * after
+                  + (values[i + 1] / width - second[i + 1] * width / 6.0) * before
+          })
+      }
 - id: trapezoid_integration
   layer: general
   part: strategy
@@ -255,13 +430,14 @@
     That the samples are close enough for straight lines: the error falls with the square
     of the spacing, and a peak between samples is missed whole. On unevenly spaced samples
     the spacings must be given, or a spacing of one is assumed.
-  math: "∫ f dx ≈ Σ_i ½ (f_i + f_{i+1}) (x_{i+1} − x_i)"
+  math: "I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)"
   contract:
     inputs:
-      positions: {dims: ["{element}"], units: "{length}"}
-      values: {dims: ["{element}"], units: "{density}"}
+      positions: {dims: ["{element}"], units: "{length}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
+      values: {dims: ["{element}"], units: "{density}", symbol: '\vect{f}', element: 'f_i', index: [i], role: input}
     outputs:
-      integral: {dims: [], units: "{total}"}
+      integral: {dims: [], units: "{total}", symbol: I, role: output}
+  sizes: {element: 'N'}
   satisfies:
     - {question: point_value, requirement: area_under_straight_segments}
     - {question: point_value, requirement: integral_of_a_profile}
@@ -273,8 +449,23 @@
   requires: [sampling_adequacy, units_bookkeeping]
   notations:
     tex:
-      - "\\int f \\mathrm{d}x \\approx \\sum_i \\frac{1}{2} (f_i + f_{i+1}) (x_{i+1} - x_i)"
+      - '\rOut{I} = \sum_{i=1}^{N-1} \frac{1}{2} (\rIn{f_i} + \rIn{f_{i+1}}) (\rIn{x_{i+1}} - \rIn{x_i})'
     numpy: "integral = np.trapezoid(values, positions)"
+    jax: |-
+      def trapezoid_integration(
+          positions: Float[Array, "element"], values: Float[Array, "element"]
+      ) -> Float[Array, ""]:
+          # I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
+          means = 0.5 * (values[:-1] + values[1:])
+          integral = jnp.sum(means * jnp.diff(positions))
+          return integral
+    rust: |-
+      fn trapezoid_integration(positions: ArrayView1<f64>, values: ArrayView1<f64>) -> f64 {
+          // I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
+          (0..positions.len() - 1)
+              .map(|i| 0.5 * (values[i] + values[i + 1]) * (positions[i + 1] - positions[i]))
+              .sum()
+      }
 
 - id: gauss_quadrature
   layer: general
@@ -291,12 +482,17 @@
     That the function can be evaluated where the rule asks, which sampled data cannot. And
     that it is smooth: a kink or a jump inside the interval brings the accuracy down to
     that of the simplest rule.
-  math: "∫_{−1}^{1} f(x) dx ≈ Σ_{i=1}^{n} w_i f(x_i), exact for polynomials of degree up to 2n − 1"
+  math: "I = Σᵢ wᵢ f(ξᵢ) on [−1, 1], ξᵢ the roots of the Legendre polynomial P_n and wᵢ = 2 / ((1 − ξᵢ²) P_n′(ξᵢ)²), exact for polynomials of degree up to 2n − 1"
   contract:
     inputs:
-      values_at_nodes: {dims: ["{node}"], units: "{density}"}
+      values_at_nodes: {dims: ["{node}"], units: "{density}", symbol: '\vect{f}', element: 'f(\xi_i)', index: [i], role: input}
     outputs:
-      integral: {dims: [], units: "{total}"}
+      integral: {dims: [], units: "{total}", symbol: I, role: output}
+  sizes: {node: 'n'}
+  where:
+    - {symbol: '\xi_i', index: [i], means: "node i: a root of the Legendre polynomial of degree n, where the caller evaluated the function", role: constant, shape: '[-1, 1]', units: "1"}
+    - {symbol: w_i, index: [i], means: "the weight of node i", role: constant, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: P_n, means: "the Legendre polynomial of degree n"}
   settings: {nodes: 8}
   satisfies:
     - {question: point_value, requirement: exact_for_polynomials}
@@ -311,8 +507,46 @@
   requires: []
   notations:
     tex:
-      - "\\int_{-1}^{1} f(x) \\mathrm{d}x \\approx \\sum_{i=1}^{n} w_i f(x_i)"
+      - 'P_n(\rCon{\xi_i}) = 0, \text{ and } \rCon{w_i} = \frac{2}{(1 - \rCon{\xi_i}^2) P_n^\prime(\rCon{\xi_i})^2}'
+      - '\rOut{I} = \sum_{i=1}^{n} \rCon{w_i} \rIn{f(\xi_i)} \approx \int_{-1}^{1} f(x) \mathrm{d}x'
     numpy: "nodes, weights = np.polynomial.legendre.leggauss(8); integral = weights @ f(nodes)"
+    jax: |-
+      def gauss_quadrature(values_at_nodes: Float[Array, "node"]) -> Float[Array, ""]:
+          # ξᵢ and wᵢ of the n-point Gauss–Legendre rule, constants of the rule
+          _, weights = numpy.polynomial.legendre.leggauss(values_at_nodes.size)
+          # I = Σᵢ wᵢ f(ξᵢ)
+          integral = einx.dot("node, node ->", jnp.asarray(weights), values_at_nodes)
+          return integral
+    rust: |-
+      fn gauss_quadrature(values_at_nodes: ArrayView1<f64>) -> f64 {
+          let n = values_at_nodes.len();
+          (0..n)
+              .map(|i| {
+                  // ξᵢ, a root of P_n by Newton's method from Chebyshev's guess, nodes descending
+                  let mut node = (std::f64::consts::PI * (i as f64 + 0.75) / (n as f64 + 0.5)).cos();
+                  let mut slope = 0.0;
+                  for _ in 0..100 {
+                      // P_n(ξ) and P_n′(ξ) by the three-term recurrence
+                      let (mut previous, mut current) = (1.0, node);
+                      for degree in 2..=n {
+                          let k = degree as f64;
+                          let next = ((2.0 * k - 1.0) * node * current - (k - 1.0) * previous) / k;
+                          previous = current;
+                          current = next;
+                      }
+                      slope = n as f64 * (node * current - previous) / (node * node - 1.0);
+                      let shift = current / slope;
+                      node -= shift;
+                      if shift.abs() < 1e-15 {
+                          break;
+                      }
+                  }
+                  // wᵢ = 2 / ((1 − ξᵢ²) P_n′(ξᵢ)²), with the nodes ascending as the values are
+                  let weight = 2.0 / ((1.0 - node * node) * slope * slope);
+                  weight * values_at_nodes[n - 1 - i]
+              })
+              .sum()
+      }
 
 - id: fast_fourier_transform
   layer: general
@@ -332,12 +566,13 @@
     That it treats the record as one period of something that repeats: a mismatch between
     the two ends leaks into every frequency. That samples are evenly spaced and none is
     missing. And the scaling and ordering of the output, which differ between libraries.
-  math: "X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)"
+  math: "X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N), k = 0, …, ⌊N/2⌋, in O(N log N)"
   contract:
     inputs:
-      samples: {dims: [time], units: "{value}"}
+      samples: {dims: [time], units: "{value}", symbol: '\vect{x}', element: 'x_n', role: input}
     outputs:
-      coefficients: {dims: ["{frequency}"], units: "{value}"}
+      coefficients: {dims: ["{frequency}"], units: "{value}", dtype: complex, symbol: '\vect{X}', element: 'X_k', role: output}
+  sizes: {frequency: '\lfloor N_{\mathcal{T}_x} / 2 \rfloor + 1'}
   satisfies:
     - {question: point_value, requirement: exact_change_of_basis}
   costs:
@@ -348,8 +583,26 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "X_k = \\sum_{n=0}^{N-1} x_n e^{-2 \\pi i k n / N}"
+      - '\rOut{X_k} = \sum_{n=0}^{N_{\mathcal{T}_x}-1} \rIn{x_n} e^{-2 \pi i k n / N_{\mathcal{T}_x}}, \text{ for } k = 0, \ldots, \lfloor N_{\mathcal{T}_x} / 2 \rfloor'
     numpy: "coefficients = np.fft.rfft(samples); frequency = np.fft.rfftfreq(samples.size, d=step)"
+    jax: |-
+      def fast_fourier_transform(
+          samples: Float[Array, "time"],
+      ) -> Complex[Array, "frequency"]:
+          # X_k = Σₙ xₙ e^(−2πi k n / N) for k = 0, …, ⌊N/2⌋, the rest their conjugates
+          coefficients = jnp.fft.rfft(samples)
+          return coefficients
+    rust: |-
+      fn fast_fourier_transform(samples: ArrayView1<f64>) -> Array1<Complex<f64>> {
+          let count = samples.len();
+          let mut buffer: Vec<Complex<f64>> = samples.iter().map(|&x| Complex::new(x, 0.0)).collect();
+          // X_k = Σₙ xₙ e^(−2πi k n / N), in O(N log N)
+          FftPlanner::new()
+              .plan_fft_forward(count)
+              .process(&mut buffer);
+          // k = 0, …, ⌊N/2⌋: the rest are their conjugates
+          Array1::from(buffer[..count / 2 + 1].to_vec())
+      }
 
 - id: empirical_variogram
   layer: general
@@ -368,13 +621,19 @@
     as unlikeness that never levels off. The bins of distance, and the few pairs in the
     far ones. And that it is half the mean squared difference, a factor of two that goes
     missing.
-  math: "γ(h) = (1 / 2|N(h)|) Σ_{(i,j) ∈ N(h)} (z_i − z_j)²"
+  math: "𝒩_k = {(i, j) : i < j, ‖sᵢ − s_j‖ ∈ [kΔ, (k + 1)Δ)}, Δ = h_max / K;  γ_k = (1 / 2|𝒩_k|) Σ_{(i,j) ∈ 𝒩_k} (zᵢ − z_j)², not a number for a lag with no pair"
   contract:
     inputs:
-      positions: {dims: ["{element}", coord], units: "{length}"}
-      values: {dims: ["{element}"], units: "{value}"}
+      positions: {dims: ["{element}", coord], units: "{length}", symbol: '\mat{S}', element: '\vect{s}_i', index: [i], role: input}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{z}', element: 'z_i', index: [i], role: input}
     outputs:
-      semivariance: {dims: ["{lag}"], units: "{value}2"}
+      semivariance: {dims: ["{lag}"], units: "{value}2", symbol: '\gvect{\gamma}', element: '\gamma_k', role: output}
+  sizes: {element: 'N', lag: 'K'}
+  where:
+    - {symbol: '\mathcal{N}_k', index: [k], means: "the pairs whose distance falls in lag bin k", role: estimated, shape: '\subseteq \{1, \ldots, N\}^2', units: "1"}
+    - {symbol: '\Delta', means: "the width of a lag bin", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: 'h_\text{max}', means: "the largest distance kept", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: K, means: "the number of lag bins", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: function, requirement: spatial_dependence}
   costs:
@@ -385,8 +644,59 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\gamma(h) = \\frac{1}{2 \\vert N(h) \\vert} \\sum_{(i,j) \\in N(h)} (z_i - z_j)^2"
-    numpy: "semivariance = 0.5 * np.bincount(lag_bin, weights=squared_difference) / np.bincount(lag_bin)"
+      - '\rEst{\Delta} = \rPar{h_\text{max}} / \rPar{K}, \text{ and } \rEst{\mathcal{N}_k} = \{ (i, j) : i < j, \Vert \rIn{\vect{s}_i} - \rIn{\vect{s}_j} \Vert \in [k \rEst{\Delta}, (k + 1) \rEst{\Delta}) \}'
+      - '\rOut{\gamma_k} = \frac{1}{2 \vert \rEst{\mathcal{N}_k} \vert} \sum_{(i, j) \in \rEst{\mathcal{N}_k}} (\rIn{z_i} - \rIn{z_j})^2'
+    jax: |-
+      def empirical_variogram(
+          positions: Float[Array, "element coord"],
+          values: Float[Array, "element"],
+          *,
+          max_lag: float,
+          bins: int = 15,
+      ) -> Float[Array, "lag"]:
+          # every pair i < j once: N(N − 1)/2 of them are held
+          first, second = jnp.triu_indices(values.size, k=1)
+          offset = positions[first] - positions[second]
+          distance = jnp.sqrt(einx.sum("pair [coord]", offset**2))
+          # 𝒩_k: the pairs in [kΔ, (k + 1)Δ), Δ = h_max / K, the rest left out
+          lag = jnp.floor(distance / (max_lag / bins)).astype(int)
+          kept = lag < bins
+          squared = (values[first] - values[second]) ** 2
+          # γ_k = Σ (zᵢ − z_j)² / 2|𝒩_k|
+          sums = jnp.bincount(lag, weights=jnp.where(kept, squared, 0.0), length=bins + 1)[
+              :bins
+          ]
+          counts = jnp.bincount(lag, weights=kept.astype(values.dtype), length=bins + 1)[
+              :bins
+          ]
+          semivariance = sums / (2 * counts)
+          return semivariance
+    rust: |-
+      fn empirical_variogram(
+          positions: ArrayView2<f64>,
+          values: ArrayView1<f64>,
+          max_lag: f64,
+          bins: usize,
+      ) -> Array1<f64> {
+          let width = max_lag / bins as f64;
+          let (mut sums, mut counts) = (vec![0.0; bins], vec![0.0; bins]);
+          // every pair i < j once, in its lag bin [kΔ, (k + 1)Δ) when within h_max
+          for i in 0..values.len() {
+              for j in (i + 1)..values.len() {
+                  let distance = (&positions.row(i) - &positions.row(j))
+                      .mapv(|d| d * d)
+                      .sum()
+                      .sqrt();
+                  let lag = (distance / width) as usize;
+                  if lag < bins {
+                      sums[lag] += (values[i] - values[j]).powi(2);
+                      counts[lag] += 1.0;
+                  }
+              }
+          }
+          // γ_k = Σ (zᵢ − z_j)² / 2|𝒩_k|
+          Array1::from_shape_fn(bins, |k| sums[k] / (2.0 * counts[k]))
+      }
   sources:
     - "Matheron (1963), Economic Geology 58, 1246–1266"
 
@@ -563,12 +873,20 @@
     The segment length, which trades frequency resolution against noise: one long segment
     has an error as large as the estimate itself. The taper, which trades leakage against
     resolution. And that gaps and uneven sampling need another method.
-  math: "P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments"
+  math: "x⁽ᵏ⁾ the K segments of length L, overlapping by a share o;  P(f_m) = c_m / (K Σ_l w_l²) Σ_k |Σ_l w_l (x_l⁽ᵏ⁾ − x̄⁽ᵏ⁾) e^(−2πi m l / L)|², w a Hann window, c_m = 2 but 1 at 0 and at L/2 (Welch, one-sided, per unit of frequency for a unit sampling rate)"
   contract:
     inputs:
-      series: {dims: [time], units: "{value}"}
+      series: {dims: [time], units: "{value}", symbol: '\vect{x}', element: 'x_n', role: input}
     outputs:
-      power: {dims: ["{frequency}"], units: "{value}2"}
+      power: {dims: ["{frequency}"], units: "{value}2", symbol: '\vect{P}', element: 'P(f_m)', role: output}
+  sizes: {frequency: 'L / 2 + 1'}
+  where:
+    - {symbol: 'x_l^{(k)}', index: [k], means: "sample l of segment k", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\bar{x}^{(k)}', index: [k], means: "the mean of segment k, taken off before the transform", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: w_l, means: "the Hann taper, sin squared of pi l over L", role: constant, shape: '[0, 1]', units: "1"}
+    - {symbol: c_m, means: "2 for the one-sided spectrum, 1 at frequency 0 and at the Nyquist frequency", role: constant, shape: '\{1, 2\}', units: "1"}
+    - {symbol: L, means: "the length of a segment", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: K, means: "the number of segments that fit with the overlap", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings: {segment_length: 256, overlap: 0.5}
   satisfies:
     - {question: function, requirement: variance}
@@ -580,8 +898,76 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\hat{P}(f) = \\frac{1}{K} \\sum_{k=1}^{K} \\vert \\mathfrak{F}[w x^{(k)}](f) \\vert^2"
-    scipy: "frequency, power = signal.welch(series, fs=1.0 / step, nperseg=256)"
+      - '\rOut{P(f_m)} = \frac{\rCon{c_m}}{\rEst{K} \sum_l \rCon{w_l}^2} \sum_{k=1}^{\rEst{K}} \left\vert \sum_{l=0}^{\rPar{L}-1} \rCon{w_l} (\rEst{x_l^{(k)}} - \rEst{\bar{x}^{(k)}}) e^{-2 \pi i m l / \rPar{L}} \right\vert^2'
+      - '\rEst{x_l^{(k)}} = \rIn{x_n}, \text{ with } n = (k - 1) \lfloor \rPar{L} (1 - o) \rfloor + l'
+    jax: |-
+      def periodogram(
+          series: Float[Array, "time"],
+          *,
+          segment_length: int = 256,
+          overlap: float = 0.5,
+      ) -> Float[Array, "frequency"]:
+          # x⁽ᵏ⁾: K segments of length L, overlapping by a share o
+          hop = int(segment_length * (1 - overlap))
+          count = 1 + (series.size - segment_length) // hop
+          starts = hop * jnp.arange(count)
+          offsets = einx.add(
+              "segment, sample -> segment sample", starts, jnp.arange(segment_length)
+          )
+          segments = series[offsets]
+          # xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾, tapered by the Hann window wₗ = sin²(π l / L)
+          centred = einx.subtract(
+              "segment sample, segment -> segment sample",
+              segments,
+              einx.mean("segment [sample]", segments),
+          )
+          taper = jnp.sin(jnp.pi * jnp.arange(segment_length) / segment_length) ** 2
+          tapered = einx.multiply("segment sample, sample -> segment sample", centred, taper)
+          # |Σₗ wₗ (xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾) e^(−2πi m l / L)|², averaged over the segments
+          spectra = jnp.abs(jnp.fft.rfft(tapered)) ** 2
+          mean_power = einx.mean("[segment] frequency", spectra)
+          # c_m / Σₗ wₗ²: one-sided, so twice the power but at 0 and at L/2
+          doubled = jnp.full(mean_power.shape, 2.0).at[0].set(1.0)
+          doubled = doubled.at[-1].set(jnp.where(segment_length % 2 == 0, 1.0, 2.0))
+          power = doubled * mean_power / jnp.sum(taper**2)
+          return power
+    rust: |-
+      fn periodogram(series: ArrayView1<f64>, segment_length: usize, overlap: f64) -> Array1<f64> {
+          // x⁽ᵏ⁾: K segments of length L, overlapping by a share o
+          let hop = (segment_length as f64 * (1.0 - overlap)) as usize;
+          let count = 1 + (series.len() - segment_length) / hop;
+          // the Hann window wₗ = sin²(π l / L)
+          let taper: Vec<f64> = (0..segment_length)
+              .map(|l| {
+                  (std::f64::consts::PI * l as f64 / segment_length as f64)
+                      .sin()
+                      .powi(2)
+              })
+              .collect();
+          let fft = FftPlanner::new().plan_fft_forward(segment_length);
+          let bins = segment_length / 2 + 1;
+          let mut power = Array1::<f64>::zeros(bins);
+          for k in 0..count {
+              let segment = series.slice(s![k * hop..k * hop + segment_length]);
+              let mean = segment.mean().unwrap();
+              // wₗ (xₗ⁽ᵏ⁾ − x̄⁽ᵏ⁾), transformed, and its squared magnitude added
+              let mut buffer: Vec<Complex<f64>> = segment
+                  .iter()
+                  .zip(&taper)
+                  .map(|(&x, &w)| Complex::new(w * (x - mean), 0.0))
+                  .collect();
+              fft.process(&mut buffer);
+              for m in 0..bins {
+                  power[m] += buffer[m].norm_sqr() / count as f64;
+              }
+          }
+          // c_m / Σₗ wₗ²: one-sided, so twice the power but at 0 and at L/2
+          let squares: f64 = taper.iter().map(|w| w * w).sum();
+          Array1::from_shape_fn(bins, |m| {
+              let edge = m == 0 || (segment_length % 2 == 0 && m == bins - 1);
+              power[m] * if edge { 1.0 } else { 2.0 } / squares
+          })
+      }
   sources:
     - "Welch (1967), IEEE Trans. Audio Electroacoust. 15, 70–73"
 
@@ -858,13 +1244,17 @@
     That the exact answer is known, which it is only for made-up problems; the test checks
     the code, not the model. That the grids are fine enough for the leading error to
     dominate, and coarse enough for rounding not to.
-  math: "p = log(e(h) / e(h / 2)) / log 2"
+  math: "p = the slope of log e_g against log h_g by least squares, which for two grids h and h/2 is log₂(e(h) / e(h/2))"
   contract:
     inputs:
-      errors: {dims: ["{grid}"], units: "{value}"}
-      spacings: {dims: ["{grid}"], units: "{length}"}
+      errors: {dims: ["{grid}"], units: "{value}", symbol: '\vect{e}', element: 'e_g', role: input}
+      spacings: {dims: ["{grid}"], units: "{length}", symbol: '\vect{h}', element: 'h_g', role: input}
     outputs:
-      order: {dims: [], units: "1"}
+      order: {dims: [], units: "1", symbol: p, role: output}
+  sizes: {grid: 'G'}
+  where:
+    - {symbol: '\bar{\ell}_h', means: "the mean of the log spacings", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\bar{\ell}_e', means: "the mean of the log errors", role: estimated, shape: '\mathbb{R}', units: "1"}
   satisfies:
     - {question: certificate, requirement: observed_order_matches_the_design}
   costs:
@@ -875,9 +1265,28 @@
   requires: []
   notations:
     tex:
-      - "p = \\log_2 \\frac{e(h)}{e(h / 2)}"
-    numpy: "order = np.log2(errors[:-1] / errors[1:])"
-
+      - '\rEst{\bar{\ell}_h} = \frac{1}{G} \sum_g \log \rIn{h_g}, \text{ and } \rEst{\bar{\ell}_e} = \frac{1}{G} \sum_g \log \rIn{e_g}'
+      - '\rOut{p} = \frac{\sum_g (\log \rIn{h_g} - \rEst{\bar{\ell}_h}) (\log \rIn{e_g} - \rEst{\bar{\ell}_e})}{\sum_g (\log \rIn{h_g} - \rEst{\bar{\ell}_h})^2}'
+    jax: |-
+      def grid_convergence_test(
+          errors: Float[Array, "grid"], spacings: Float[Array, "grid"]
+      ) -> Float[Array, ""]:
+          # log e_g and log h_g about their means
+          log_spacing = jnp.log(spacings) - jnp.mean(jnp.log(spacings))
+          log_error = jnp.log(errors) - jnp.mean(jnp.log(errors))
+          # p, the least-squares slope of log e against log h
+          order = jnp.sum(log_spacing * log_error) / jnp.sum(log_spacing**2)
+          return order
+    rust: |-
+      fn grid_convergence_test(errors: ArrayView1<f64>, spacings: ArrayView1<f64>) -> f64 {
+          // log e_g and log h_g about their means
+          let log_spacing = spacings.mapv(f64::ln);
+          let log_error = errors.mapv(f64::ln);
+          let centred_spacing = &log_spacing - log_spacing.mean().unwrap();
+          let centred_error = &log_error - log_error.mean().unwrap();
+          // p, the least-squares slope of log e against log h
+          centred_spacing.dot(&centred_error) / centred_spacing.dot(&centred_spacing)
+      }
 - id: kalman_update
   layer: general
   part: strategy

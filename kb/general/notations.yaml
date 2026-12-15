@@ -67,7 +67,7 @@
   layer: general
   part: notation
   language: Rust with ndarray arrays, compiled ahead of time
-  libraries: [ndarray, ndarray_linalg, nalgebra, statrs, rand]
+  libraries: [ndarray, ndarray_linalg, nalgebra, statrs, rand, rustfft]
   scales: [in_memory]
   summary: The second form of an array method, for code that must run fast without a Python runtime.
   glossary:

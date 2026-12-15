@@ -18,7 +18,7 @@ The factor is the cost; every further right-hand side is cheap.
 ## In maths
 
 ```text
-A = L Lᵀ;  L z = b;  Lᵀ x = z
+A = L Lᵀ;  L z = b;  Lᵀ x = z, each by substitution
 ```
 
 ## Contract
@@ -64,11 +64,48 @@ solution = scipy.linalg.cho_solve(scipy.linalg.cho_factor(matrix), right_side)
 ```
 
 ```tex
-\mat{A} = \mat{L} \mat{L}^\top
-\mat{L} \vect{z} = \vect{b}
-\mat{L}^\top \vect{x} = \vect{z}
+\rPar{\mat{A}} = \rEst{\mat{L}} \rEst{\mat{L}}^\top
+\rEst{\mat{L}} \rEst{\vect{z}} = \rIn{\vect{b}}
+\rEst{\mat{L}}^\top \rOut{\vect{x}} = \rEst{\vect{z}}
 ```
 
 ```lineax
 lx.linear_solve(lx.MatrixLinearOperator(matrix, lx.positive_semidefinite_tag), b, solver=lx.Cholesky()).value
+```
+
+```jax
+def cholesky_solve(
+    right_side: Float[Array, "unknown"], *, matrix: Float[Array, "unknown unknown"]
+) -> Float[Array, "unknown"]:
+    # A = L Lᵀ
+    factor = jnp.linalg.cholesky(matrix)
+    # L z = b, by forward substitution
+    lower = lx.MatrixLinearOperator(factor, lx.lower_triangular_tag)
+    forward = lx.linear_solve(lower, right_side, lx.Triangular()).value
+    # Lᵀ x = z, by back substitution
+    transposed = einx.rearrange("a b -> b a", factor)
+    upper = lx.MatrixLinearOperator(transposed, lx.upper_triangular_tag)
+    solution = lx.linear_solve(upper, forward, lx.Triangular()).value
+    return solution
+```
+
+```rust
+fn cholesky_solve(right_side: ArrayView1<f64>, matrix: ArrayView2<f64>) -> Array1<f64> {
+    let size = right_side.len();
+    // A = L Lᵀ
+    let factor = matrix.to_owned().cholesky(UPLO::Lower).unwrap();
+    // L z = b, by forward substitution
+    let mut forward = Array1::<f64>::zeros(size);
+    for i in 0..size {
+        let known: f64 = (0..i).map(|k| factor[[i, k]] * forward[k]).sum();
+        forward[i] = (right_side[i] - known) / factor[[i, i]];
+    }
+    // Lᵀ x = z, by back substitution
+    let mut solution = Array1::<f64>::zeros(size);
+    for i in (0..size).rev() {
+        let known: f64 = ((i + 1)..size).map(|k| factor[[k, i]] * solution[k]).sum();
+        solution[i] = (forward[i] - known) / factor[[i, i]];
+    }
+    solution
+}
 ```

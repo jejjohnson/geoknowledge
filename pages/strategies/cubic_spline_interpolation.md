@@ -19,7 +19,7 @@ And that it passes through every value, noise included.
 ## In maths
 
 ```text
-s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_i) = f_i
+hᵢ = x_{i+1} − xᵢ;  h_{i−1} M_{i−1} + 2 (h_{i−1} + hᵢ) Mᵢ + hᵢ M_{i+1} = 6 ((f_{i+1} − fᵢ)/hᵢ − (fᵢ − f_{i−1})/h_{i−1}), M at the ends 0 (natural);  s(q) = M_i (x_{i+1} − q)³/6hᵢ + M_{i+1} (q − xᵢ)³/6hᵢ + (fᵢ/hᵢ − Mᵢ hᵢ/6)(x_{i+1} − q) + (f_{i+1}/hᵢ − M_{i+1} hᵢ/6)(q − xᵢ)
 ```
 
 ## Contract
@@ -69,12 +69,90 @@ Scheme objects on a regular grid: a local cubic and a B-spline with a prefilter,
 ## Other notations
 
 ```tex
-s(x) = a_i + b_i (x - x_i) + c_i (x - x_i)^2 + d_i (x - x_i)^3, \text{ for } x \in [x_i, x_{i+1}]
-s(x_i) = f_i, \text{ with } s, s^{\prime}, s^{\prime\prime} \text{ continuous}
+\rEst{h_{i-1}} \rEst{M_{i-1}} + 2 (\rEst{h_{i-1}} + \rEst{h_i}) \rEst{M_i} + \rEst{h_i} \rEst{M_{i+1}} = 6 \left( \frac{\rIn{f_{i+1}} - \rIn{f_i}}{\rEst{h_i}} - \frac{\rIn{f_i} - \rIn{f_{i-1}}}{\rEst{h_{i-1}}} \right), \text{ with } \rEst{h_i} = \rIn{x_{i+1}} - \rIn{x_i} \text{ and } \rEst{M_1} = \rEst{M_N} = 0
+\rOut{\hat{f}_j} = \rEst{M_i} \frac{(\rIn{x_{i+1}} - \rIn{q_j})^3}{6 \rEst{h_i}} + \rEst{M_{i+1}} \frac{(\rIn{q_j} - \rIn{x_i})^3}{6 \rEst{h_i}} + \left( \frac{\rIn{f_i}}{\rEst{h_i}} - \frac{\rEst{M_i} \rEst{h_i}}{6} \right) (\rIn{x_{i+1}} - \rIn{q_j}) + \left( \frac{\rIn{f_{i+1}}}{\rEst{h_i}} - \frac{\rEst{M_{i+1}} \rEst{h_i}}{6} \right) (\rIn{q_j} - \rIn{x_i})
+i = \rEst{i_j}
 ```
 
-```scipy
-estimate = interpolate.CubicSpline(positions, values)(queries)
+```jax
+def cubic_spline_interpolation(
+    positions: Float[Array, "element"],
+    values: Float[Array, "element"],
+    queries: Float[Array, "query"],
+) -> Float[Array, "query"]:
+    # hᵢ = x_{i+1} − xᵢ, and the slopes of the chords
+    widths = jnp.diff(positions)
+    slopes = jnp.diff(values) / widths
+    # the tridiagonal system for the inner Mᵢ, with M at both ends 0 (natural)
+    diagonal = 2 * (widths[:-1] + widths[1:])
+    off = widths[1:-1]
+    operator = lx.TridiagonalLinearOperator(diagonal, off, off)
+    jumps = 6 * jnp.diff(slopes)
+    inner = lx.linear_solve(operator, jumps, lx.Tridiagonal()).value
+    second = jnp.concatenate([jnp.zeros(1), inner, jnp.zeros(1)])
+    # i_j, the interval of each query, the end intervals carried on beyond the ends
+    interval = jnp.clip(jnp.searchsorted(positions, queries) - 1, 0, positions.size - 2)
+    width = widths[interval]
+    after = positions[interval + 1] - queries
+    before = queries - positions[interval]
+    # s(q) from the two Mᵢ and the two fᵢ of its interval
+    curve = second[interval] * after**3 + second[interval + 1] * before**3
+    left = (values[interval] / width - second[interval] * width / 6) * after
+    right = (values[interval + 1] / width - second[interval + 1] * width / 6) * before
+    estimate = curve / (6 * width) + left + right
+    return estimate
+```
+
+```rust
+fn cubic_spline_interpolation(
+    positions: ArrayView1<f64>,
+    values: ArrayView1<f64>,
+    queries: ArrayView1<f64>,
+) -> Array1<f64> {
+    let count = positions.len();
+    // hᵢ = x_{i+1} − xᵢ, and the slopes of the chords
+    let widths: Vec<f64> = (0..count - 1)
+        .map(|i| positions[i + 1] - positions[i])
+        .collect();
+    let slopes: Vec<f64> = (0..count - 1)
+        .map(|i| (values[i + 1] - values[i]) / widths[i])
+        .collect();
+    // the tridiagonal system for the inner Mᵢ by the Thomas algorithm, M at the ends 0
+    let inner = count - 2;
+    let mut diagonal: Vec<f64> = (0..inner)
+        .map(|i| 2.0 * (widths[i] + widths[i + 1]))
+        .collect();
+    let mut rhs: Vec<f64> = (0..inner)
+        .map(|i| 6.0 * (slopes[i + 1] - slopes[i]))
+        .collect();
+    for i in 1..inner {
+        let factor = widths[i] / diagonal[i - 1];
+        diagonal[i] -= factor * widths[i];
+        rhs[i] -= factor * rhs[i - 1];
+    }
+    let mut second = vec![0.0; count];
+    for i in (0..inner).rev() {
+        let next = if i + 1 < inner {
+            widths[i + 1] * second[i + 2]
+        } else {
+            0.0
+        };
+        second[i + 1] = (rhs[i] - next) / diagonal[i];
+    }
+    queries.mapv(|query| {
+        // i_j, the interval of the query, the end intervals carried on beyond the ends
+        let i = positions
+            .iter()
+            .take(count - 1)
+            .rposition(|&x| x <= query)
+            .unwrap_or(0);
+        let (width, after, before) = (widths[i], positions[i + 1] - query, query - positions[i]);
+        // s(q) from the two Mᵢ and the two fᵢ of its interval
+        (second[i] * after.powi(3) + second[i + 1] * before.powi(3)) / (6.0 * width)
+            + (values[i] / width - second[i] * width / 6.0) * after
+            + (values[i + 1] / width - second[i + 1] * width / 6.0) * before
+    })
+}
 ```
 
 ## Principles it rests on

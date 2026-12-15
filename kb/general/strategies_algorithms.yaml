@@ -843,8 +843,16 @@
     That the matrix is symmetric and positive definite; without that it can fail quietly.
     That the number of steps grows with the square root of the condition number, so the
     preconditioner is usually the real method. And the rule for stopping.
-  math: "A x = b;  x_{k+1} = x_k + α_k p_k, with the p_k conjugate with respect to A"
+  math: "r₀ = b − A x₀, p₀ = r₀;  α_k = r_kᵀ r_k / p_kᵀ A p_k;  x_{k+1} = x_k + α_k p_k;  r_{k+1} = r_k − α_k A p_k;  p_{k+1} = r_{k+1} + (r_{k+1}ᵀ r_{k+1} / r_kᵀ r_k) p_k, until ‖r_k‖ ≤ ε ‖b‖"
   contract: solution_of_a_linear_system
+  sizes: {unknown: 'D'}
+  where:
+    - {symbol: '\mat{A}', means: "the matrix of the system, symmetric and positive definite, given as its product with a vector", role: parameter, shape: '\mathbb{R}^{D \times D}', units: "{signal} / {value}"}
+    - {symbol: '\vect{x}_k', index: [k], means: "the solution after k steps, from x_0 = 0", role: estimated, shape: '\mathbb{R}^{D}', units: "{value}"}
+    - {symbol: '\vect{r}_k', index: [k], means: "the residual b minus A x_k", role: estimated, shape: '\mathbb{R}^{D}', units: "{signal}"}
+    - {symbol: '\vect{p}_k', index: [k], means: "the search direction of step k, conjugate to the earlier ones with respect to A", role: estimated, shape: '\mathbb{R}^{D}', units: "{signal}"}
+    - {symbol: '\alpha_k', index: [k], means: "the step length along p_k", role: estimated, shape: '\mathbb{R}', units: "{value} / {signal}"}
+    - {symbol: '\varepsilon', means: "the relative tolerance on the residual", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
   settings: {rtol: 1e-06}
   satisfies:
     - {question: point_value, requirement: residual_below_tolerance}
@@ -864,9 +872,79 @@
   requires: []
   notations:
     tex:
-      - "\\mat{A} \\vect{x} = \\vect{b}"
-      - "\\vect{x}_{k+1} = \\vect{x}_k + \\alpha_k \\vect{p}_k"
+      - '\rEst{\vect{r}_0} = \rIn{\vect{b}}, \text{ and } \rEst{\vect{p}_0} = \rEst{\vect{r}_0}, \text{ from } \rEst{\vect{x}_0} = \vect{0}'
+      - '\rEst{\alpha_k} = \frac{\rEst{\vect{r}_k}^\top \rEst{\vect{r}_k}}{\rEst{\vect{p}_k}^\top \rPar{\mat{A}} \rEst{\vect{p}_k}}'
+      - '\rEst{\vect{x}_{k+1}} = \rEst{\vect{x}_k} + \rEst{\alpha_k} \rEst{\vect{p}_k}, \text{ and } \rEst{\vect{r}_{k+1}} = \rEst{\vect{r}_k} - \rEst{\alpha_k} \rPar{\mat{A}} \rEst{\vect{p}_k}'
+      - '\rEst{\vect{p}_{k+1}} = \rEst{\vect{r}_{k+1}} + \frac{\rEst{\vect{r}_{k+1}}^\top \rEst{\vect{r}_{k+1}}}{\rEst{\vect{r}_k}^\top \rEst{\vect{r}_k}} \rEst{\vect{p}_k}'
+      - '\rOut{\vect{x}} = \rEst{\vect{x}_k} \text{ at the first } k \text{ with } \Vert \rEst{\vect{r}_k} \Vert \le \rPar{\varepsilon} \Vert \rIn{\vect{b}} \Vert'
     lineax: "lx.linear_solve(operator, b, solver=lx.CG(rtol=1e-6, atol=1e-6)).value"
+    jax: |-
+      def conjugate_gradient(
+          right_side: Float[Array, "unknown"],
+          *,
+          operator: Callable,
+          rtol: float = 1e-6,
+          max_steps: int = 1000,
+      ) -> Float[Array, "unknown"]:
+          target = rtol * jnp.linalg.norm(right_side)
+
+          def keep_going(carry):
+              _, residual, _, taken = carry
+              return jnp.logical_and(jnp.linalg.norm(residual) > target, taken < max_steps)
+
+          def step(carry):
+              solution, residual, direction, taken = carry
+              # α_k = r_kᵀ r_k / p_kᵀ A p_k
+              pushed = operator(direction)
+              length = jnp.vdot(residual, residual) / jnp.vdot(direction, pushed)
+              # x_{k+1} = x_k + α_k p_k, and r_{k+1} = r_k − α_k A p_k
+              solution = solution + length * direction
+              updated = residual - length * pushed
+              # p_{k+1} = r_{k+1} + (r_{k+1}ᵀ r_{k+1} / r_kᵀ r_k) p_k
+              ratio = jnp.vdot(updated, updated) / jnp.vdot(residual, residual)
+              return solution, updated, updated + ratio * direction, taken + 1
+
+          # x₀ = 0, so r₀ = p₀ = b
+          start = (jnp.zeros_like(right_side), right_side, right_side, 0)
+          solution, residual, _, _ = jax.lax.while_loop(keep_going, step, start)
+          # a solve that did not reach the tolerance is not returned as if it did
+          solution = eqx.error_if(
+              solution, jnp.linalg.norm(residual) > target, "CG did not converge"
+          )
+          return solution
+    rust: |-
+      fn conjugate_gradient(
+          right_side: ArrayView1<f64>,
+          operator: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          rtol: f64,
+          max_steps: usize,
+      ) -> Array1<f64> {
+          let target = rtol * right_side.dot(&right_side).sqrt();
+          // x₀ = 0, so r₀ = p₀ = b
+          let mut solution = Array1::<f64>::zeros(right_side.len());
+          let mut residual = right_side.to_owned();
+          let mut direction = residual.clone();
+          for _ in 0..max_steps {
+              if residual.dot(&residual).sqrt() <= target {
+                  return solution;
+              }
+              // α_k = r_kᵀ r_k / p_kᵀ A p_k
+              let pushed = operator(direction.view());
+              let length = residual.dot(&residual) / direction.dot(&pushed);
+              // x_{k+1} = x_k + α_k p_k, and r_{k+1} = r_k − α_k A p_k
+              solution = solution + length * &direction;
+              let updated = &residual - &(length * &pushed);
+              // p_{k+1} = r_{k+1} + (r_{k+1}ᵀ r_{k+1} / r_kᵀ r_k) p_k
+              let ratio = updated.dot(&updated) / residual.dot(&residual);
+              direction = &updated + &(ratio * &direction);
+              residual = updated;
+          }
+          assert!(
+              residual.dot(&residual).sqrt() <= target,
+              "CG did not converge"
+          );
+          solution
+      }
   sources:
     - "Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436"
 
@@ -885,8 +963,11 @@
     That nothing happens between two samples that a straight line misses: a peak between
     them is cut off. And what is done outside the range, where it either refuses or holds
     the end value.
-  math: "f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x ≤ x_{i+1}"
+  math: "i = the largest index with xᵢ ≤ q_j;  f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the end values held beyond the ends"
   contract: values_at_query_positions
+  sizes: {element: 'N', query: 'M'}
+  where:
+    - {symbol: i_j, means: "the interval query j falls in: the largest index with x_i at most q_j", role: estimated, shape: '\{1, \ldots, N - 1\}', units: "1"}
   satisfies:
     # A straight line across a gap longer than the variation flattens it.
     - question: point_value
@@ -900,8 +981,42 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "f(x) \\approx f_i + (f_{i+1} - f_i) \\frac{x - x_i}{x_{i+1} - x_i}"
+      - '\rEst{i_j} = \max \{ i : \rIn{x_i} \le \rIn{q_j} \}'
+      - '\rOut{\hat{f}_j} = \rIn{f_i} + (\rIn{f_{i+1}} - \rIn{f_i}) \frac{\rIn{q_j} - \rIn{x_i}}{\rIn{x_{i+1}} - \rIn{x_i}}, \text{ with } i = \rEst{i_j}, \text{ and the end values beyond the ends}'
     numpy: "np.interp(queries, positions, values)"
+    jax: |-
+      def linear_interpolation(
+          positions: Float[Array, "element"],
+          values: Float[Array, "element"],
+          queries: Float[Array, "query"],
+      ) -> Float[Array, "query"]:
+          # i_j, the interval each query falls in, the ends clamped
+          interval = jnp.clip(jnp.searchsorted(positions, queries) - 1, 0, positions.size - 2)
+          left, right = positions[interval], positions[interval + 1]
+          # f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the share held in [0, 1]
+          share = jnp.clip((queries - left) / (right - left), 0.0, 1.0)
+          estimate = values[interval] + (values[interval + 1] - values[interval]) * share
+          return estimate
+    rust: |-
+      fn linear_interpolation(
+          positions: ArrayView1<f64>,
+          values: ArrayView1<f64>,
+          queries: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          let last = positions.len() - 1;
+          queries.mapv(|query| {
+              // i_j, the interval the query falls in, the ends clamped
+              let interval = positions
+                  .iter()
+                  .take(last)
+                  .rposition(|&x| x <= query)
+                  .unwrap_or(0);
+              let (left, right) = (positions[interval], positions[interval + 1]);
+              // f̂_j = fᵢ + (f_{i+1} − fᵢ)(q_j − xᵢ) / (x_{i+1} − xᵢ), the share held in [0, 1]
+              let share = ((query - left) / (right - left)).clamp(0.0, 1.0);
+              values[interval] + (values[interval + 1] - values[interval]) * share
+          })
+      }
 
 - id: monte_carlo_estimate
   layer: general

@@ -35,6 +35,7 @@ DTYPES = {
     "float": ("Float", "Float64"),
     "int": ("Int", "Int64"),
     "bool": ("Bool", "Boolean"),
+    "complex": ("Complex", None),
     "str": (None, "Utf8"),
     "time": (None, "Datetime"),
     "any": ("Shaped", "Any"),

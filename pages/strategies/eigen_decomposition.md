@@ -19,7 +19,7 @@ And the sign of each vector, which is arbitrary.
 ## In maths
 
 ```text
-A v_k = λ_k v_k, with the v_k orthonormal
+A v_k = λ_k v_k, with the v_k orthonormal and λ₁ ≤ λ₂ ≤ …, for a symmetric A
 ```
 
 ## Contract
@@ -60,9 +60,25 @@ A v_k = λ_k v_k, with the v_k orthonormal
 ## Other notations
 
 ```tex
-\mat{A} \vect{v}_k = \lambda_k \vect{v}_k
+\rIn{\mat{A}} \rEst{\vect{v}_k} = \rOut{\lambda_k} \rEst{\vect{v}_k}, \text{ with } \rEst{\vect{v}_j}^\top \rEst{\vect{v}_k} = [j = k]
+\rOut{\lambda_1} \le \rOut{\lambda_2} \le \ldots \le \rOut{\lambda_N}
 ```
 
 ```numpy
 eigenvalues, eigenvectors = np.linalg.eigh(matrix)
+```
+
+```jax
+def eigen_decomposition(matrix: Float[Array, "row column"]) -> Float[Array, "mode"]:
+    # A v_k = λ_k v_k for a symmetric A, λ in increasing order; the v_k are not kept
+    eigenvalues = jnp.linalg.eigvalsh(matrix)
+    return eigenvalues
+```
+
+```rust
+fn eigen_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
+    // A v_k = λ_k v_k for a symmetric A, λ in increasing order; the v_k are not kept
+    let (eigenvalues, _) = matrix.to_owned().eigh(UPLO::Lower).unwrap();
+    eigenvalues
+}
 ```
