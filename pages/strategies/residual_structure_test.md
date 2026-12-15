@@ -19,7 +19,7 @@ With many residuals a tiny, harmless pattern is found significant.
 ## In maths
 
 ```text
-ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², for lags k = 1 … K; under independence ρ(k) ≈ N(0, 1/n), so the residuals have structure when some |ρ(k)| > z_{1 − α/(2K)} / √n, the level split over the K lags (Bonferroni)
+ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², for lags k = 1 … K (K capped at n − 1); under independence ρ(k) ≈ N(0, 1/n), so the residuals have structure when some |ρ(k)| > z_{1 − α/(2K)} / √n, the level split over the K lags (Bonferroni)
 ```
 
 ## Contract
@@ -72,6 +72,8 @@ rho = np.correlate(r, r, mode='full')[r.size - 1 :] / (r @ r)
 ```jax
 def residual_structure_test(residuals: Float[Array, "element"], *, lags: int = 10, level: float = 0.05) -> Bool[Array, ""]:
     size = residuals.size
+    # K capped at n − 1, the longest lag a record holds
+    lags = min(lags, size - 1)
     # ρ(k) = Σ_t r_t r_{t+k} / Σ_t r_t², k = 1 … K
     energy = jnp.sum(residuals**2)
     rho = jnp.stack([jnp.sum(residuals[:-lag] * residuals[lag:]) for lag in range(1, lags + 1)]) / energy
@@ -84,6 +86,8 @@ def residual_structure_test(residuals: Float[Array, "element"], *, lags: int = 1
 ```rust
 fn residual_structure_test(residuals: ArrayView1<f64>, lags: usize, level: f64) -> bool {
     let size = residuals.len();
+    // K capped at n − 1, the longest lag a record holds
+    let lags = lags.min(size - 1);
     // the bound z_{1 − α/(2K)} / √n, the level split over the lags
     let bound = Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - level / (2.0 * lags as f64)) / (size as f64).sqrt();
     let energy = residuals.dot(&residuals);
