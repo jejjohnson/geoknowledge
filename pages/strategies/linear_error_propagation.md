@@ -64,12 +64,37 @@ It builds the covariance from an ensemble of footprints applied to one source ve
 ## Other notations
 
 ```tex
-\gmat{\Sigma}_y \approx \mat{J} \gmat{\Sigma}_x \mat{J}^\top
+\rEst{\mat{J}} = \frac{\partial \rExt{f}}{\partial \vect{x}} (\rPar{\gvect{\mu}_x})
+\rOut{\gmat{\Sigma}_y} \approx \rEst{\mat{J}} \rIn{\gmat{\Sigma}_x} \rEst{\mat{J}}^\top
 ```
 
 ```jax
-jacobian = jax.jacfwd(function)(mean)
-output_covariance = jacobian @ input_covariance @ jacobian.T
+def linear_error_propagation(
+    input_covariance: Float[Array, "input input"],
+    *,
+    function: Callable,
+    mean: Float[Array, "input"],
+) -> Float[Array, "output output"]:
+    # J = ∂f/∂x at the mean of the inputs
+    jacobian = jax.jacfwd(function)(mean)
+    # Σ_y ≈ J Σ_x Jᵀ
+    output_covariance = einx.dot(
+        "a i, i j, b j -> a b", jacobian, input_covariance, jacobian
+    )
+    return output_covariance
+```
+
+```rust
+fn linear_error_propagation(
+    input_covariance: ArrayView2<f64>,
+    jacobian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+    mean: ArrayView1<f64>,
+) -> Array2<f64> {
+    // J = ∂f/∂x at the mean of the inputs, from the caller's derivative of f
+    let derivative = jacobian(mean);
+    // Σ_y ≈ J Σ_x Jᵀ
+    derivative.dot(&input_covariance).dot(&derivative.t())
+}
 ```
 
 ## Principles it rests on

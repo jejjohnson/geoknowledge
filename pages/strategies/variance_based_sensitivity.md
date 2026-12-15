@@ -21,7 +21,7 @@ And the cost: thousands of model runs per input, which is why it is usually done
 ## In maths
 
 ```text
-S_i = Var(E[y | x_i]) / Var(y)
+Sᵢ = Var(E[y | xᵢ]) / Var(y), from the draws as they are: the draws cut into B = round(√n) groups of equal count by their xᵢ, and Var(E[y | xᵢ]) the spread of the groups' mean outputs
 ```
 
 ## Contract
@@ -62,11 +62,65 @@ Integrix has Sobol' sequences for integration, and kernellib a sensitivity from 
 ## Other notations
 
 ```tex
-S_i = \frac{\mathbb{V}[\mathbb{E}[y \mid x_i]]}{\mathbb{V}[y]}
+\rEst{\mathcal{G}_{i,b}} = \{ k : \rIn{x_i^{(k)}} \text{ ranks in the } b\text{th of } \rEst{B} \text{ equal shares} \}
+\rOut{S_i} = \frac{\sum_{b} \frac{\vert \rEst{\mathcal{G}_{i,b}} \vert}{n} (\rEst{\bar{y}_{i,b}} - \rEst{\bar{y}})^2}{\frac{1}{n} \sum_k (\rIn{y^{(k)}} - \rEst{\bar{y}})^2}
 ```
 
 ```salib
 index = sobol.analyze(problem, outputs)['S1']
+```
+
+```jax
+def variance_based_sensitivity(
+    outputs: Float[Array, "draw"], input_draws: Float[Array, "draw input"]
+) -> Float[Array, "input"]:
+    count = outputs.size
+    groups = round(count**0.5)
+    centred = outputs - jnp.mean(outputs)
+
+    def first_order(column):
+        # 𝒢_{i,b}: the draws cut into B groups of equal count by their xᵢ
+        rank = jnp.argsort(jnp.argsort(column))
+        group = rank * groups // count
+        # Σ_b (|𝒢_b| / n)(ȳ_b − ȳ)², the spread of the groups' mean outputs
+        sums = jnp.bincount(group, weights=centred, length=groups)
+        sizes = jnp.bincount(group, length=groups)
+        return jnp.sum(sums**2 / sizes) / count
+
+    # Sᵢ = Var(E[y | xᵢ]) / Var(y)
+    index = jax.vmap(first_order, 1)(input_draws) / jnp.mean(centred**2)
+    return index
+```
+
+```rust
+fn variance_based_sensitivity(
+    outputs: ArrayView1<f64>,
+    input_draws: ArrayView2<f64>,
+) -> Array1<f64> {
+    let count = outputs.len();
+    let groups = (count as f64).sqrt().round() as usize;
+    let mean = outputs.mean().unwrap();
+    let variance = outputs.mapv(|y| (y - mean).powi(2)).mean().unwrap();
+    Array1::from_shape_fn(input_draws.ncols(), |i| {
+        // 𝒢_{i,b}: the draws cut into B groups of equal count by their xᵢ
+        let mut order: Vec<usize> = (0..count).collect();
+        order.sort_by(|&a, &b| {
+            input_draws[[a, i]]
+                .partial_cmp(&input_draws[[b, i]])
+                .unwrap()
+        });
+        let (mut sums, mut sizes) = (vec![0.0; groups], vec![0.0; groups]);
+        for (rank, &k) in order.iter().enumerate() {
+            let group = rank * groups / count;
+            sums[group] += outputs[k] - mean;
+            sizes[group] += 1.0;
+        }
+        // Sᵢ = Σ_b (|𝒢_b| / n)(ȳ_b − ȳ)² / Var(y)
+        let spread: f64 =
+            sums.iter().zip(&sizes).map(|(s, n)| s * s / n).sum::<f64>() / count as f64;
+        spread / variance
+    })
+}
 ```
 
 ## Principles it rests on

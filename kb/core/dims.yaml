@@ -22,6 +22,8 @@
 - {id: dim.tile, layer: core, part: dim, size: 'N_\text{tile}', summary: Pieces of a partition of space.}
 - {id: dim.time, layer: core, part: dim, size: 'N_{\mathcal{T}_x}', summary: Time steps of the model.}
 - {id: dim.cell, layer: core, part: dim, size: 'N_{\Omega_x}', summary: 'The state, flattened: the cells of the grid it lives on.'}
+- {id: dim.face, layer: core, part: dim, size: 'N_\text{face}', summary: 'The faces between cells, where fluxes and staggered velocities live: one more than the cells along an axis.'}
+- {id: dim.particle, layer: core, part: dim, size: 'N_\text{p}', summary: 'Particles or floats followed through a flow.'}
 - {id: dim.obs, layer: core, part: dim, size: 'N_{\Omega_y}', summary: 'What is observed, flattened: the pixels of an image, or scattered points such as altimeter tracks, buoys and stations.'}
 - {id: dim.channel, layer: core, part: dim, size: 'N_{\mathcal{S}_y}', summary: Spectral channels.}
 - {id: dim.var, layer: core, part: dim, size: 'N_{\mathcal{V}_x}', summary: Physical variables.}

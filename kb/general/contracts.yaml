@@ -574,10 +574,14 @@
     input_covariance:
       dims: ['{input}', '{input}']
       units: '{value}2'
+      symbol: '\gmat{\Sigma}_x'
+      role: input
   outputs:
     output_covariance:
       dims: ['{output}', '{output}']
       units: '{signal}2'
+      symbol: '\gmat{\Sigma}_y'
+      role: output
 
 # binned_detection_fraction, logistic_regression
 - id: weights_from_outcomes

@@ -21,7 +21,7 @@ And the faces on the boundary.
 ## In maths
 
 ```text
-∂c_i/∂t = −(1 / V_i) Σ_{faces f of i} F_f A_f
+∂cᵢ/∂t = −(1/Vᵢ) Σ_f F_f A_f; along one axis, F_{i+½} = u_{i+½}⁺ cᵢ + u_{i+½}⁻ c_{i+1} (first-order upwind, zero beyond the walls) and ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h; a field of more axes adds one such term per axis
 ```
 
 ## Contract
@@ -69,9 +69,45 @@ Run in the operators course, chapter 2, at gridax 0.3.4, an earlier revision tha
 ## Other notations
 
 ```tex
-\frac{\partial c_i}{\partial t} = -\frac{1}{V_i} \sum_{f \in \partial i} F_f A_f
+\rEst{F_{i+1/2}} = \max(\rExt{u_{i+1/2}}, 0) \rIn{c_i} + \min(\rExt{u_{i+1/2}}, 0) \rIn{c_{i+1}}, \text{ with } c = 0 \text{ beyond the walls}
+\rOut{\dot{c}_i} = -\frac{\rEst{F_{i+1/2}} - \rEst{F_{i-1/2}}}{\rPar{h}}
 ```
 
 ```gridax
 tendency = gridax.advect(field, u, v, grid, scheme=Upwind(1), bc=boundary)
+```
+
+```jax
+def flux_divergence(
+    field: Float[Array, "cell"], velocity: Float[Array, "face"], *, spacing: float
+) -> Float[Array, "cell"]:
+    # c beyond the two walls is zero: what flows in from outside carries nothing
+    padded = jnp.pad(field, 1)
+    left, right = padded[:-1], padded[1:]
+    # F_{i+½} = u⁺ cᵢ + u⁻ c_{i+1}, from the cell upwind of each face
+    flux = jnp.maximum(velocity, 0.0) * left + jnp.minimum(velocity, 0.0) * right
+    # ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h
+    tendency = -jnp.diff(flux) / spacing
+    return tendency
+```
+
+```rust
+fn flux_divergence(field: ArrayView1<f64>, velocity: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+    let cells = field.len();
+    // F_{i+½} = u⁺ cᵢ + u⁻ c_{i+1}, c beyond the walls zero
+    let value = |i: isize| {
+        if i < 0 || i >= cells as isize {
+            0.0
+        } else {
+            field[i as usize]
+        }
+    };
+    let flux: Vec<f64> = (0..=cells)
+        .map(|f| {
+            velocity[f].max(0.0) * value(f as isize - 1) + velocity[f].min(0.0) * value(f as isize)
+        })
+        .collect();
+    // ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h
+    Array1::from_shape_fn(cells, |i| -(flux[i + 1] - flux[i]) / spacing)
+}
 ```

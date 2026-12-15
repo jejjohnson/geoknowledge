@@ -26,7 +26,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-x⁽ᵏ⁾ ~ p(x),  y⁽ᵏ⁾ = f(x⁽ᵏ⁾),  Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ
+x⁽ᵏ⁾ = μ_x + L z⁽ᵏ⁾, Σ_x = L Lᵀ, z⁽ᵏ⁾ ~ 𝒩(0, I);  y⁽ᵏ⁾ = f(x⁽ᵏ⁾);  Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ
 ```
 
 ## Contract
@@ -72,12 +72,65 @@ An expectation from draws already made; drawing the inputs and pushing each thro
 ## Other notations
 
 ```tex
-y^{(k)} = f(\vect{x}^{(k)}), \vect{x}^{(k)} \sim p(\vect{x})
+\rEst{\vect{x}^{(k)}} \sim \mathcal{N}(\rPar{\gvect{\mu}_x}, \rIn{\gmat{\Sigma}_x}), \text{ and } \rEst{\vect{y}^{(k)}} = \rExt{f}(\rEst{\vect{x}^{(k)}}), \text{ for } k = 1, \ldots, \rPar{K}
+\rOut{\gmat{\Sigma}_y} \approx \frac{1}{\rPar{K} - 1} \sum_{k} (\rEst{\vect{y}^{(k)}} - \rEst{\bar{\vect{y}}})(\rEst{\vect{y}^{(k)}} - \rEst{\bar{\vect{y}}})^\top
 ```
 
-```numpy
-draws = rng.normal(mean, np.sqrt(variance), size=draws_n)
-spread = np.var(function(draws))
+```jax
+def monte_carlo_propagation(
+    input_covariance: Float[Array, "input input"],
+    *,
+    function: Callable,
+    mean: Float[Array, "input"],
+    draws: int = 10000,
+    key: PRNGKeyArray,
+) -> Float[Array, "output output"]:
+    # x⁽ᵏ⁾ = μ_x + L z⁽ᵏ⁾ with Σ_x = L Lᵀ and z⁽ᵏ⁾ standard normal
+    factor = jnp.linalg.cholesky(input_covariance)
+    standard = jax.random.normal(key, (draws, mean.size), dtype=mean.dtype)
+    inputs = mean + einx.dot("draw j, i j -> draw i", standard, factor)
+    # y⁽ᵏ⁾ = f(x⁽ᵏ⁾)
+    outputs = jax.vmap(function)(inputs)
+    # Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ
+    centred = outputs - einx.mean("[draw] output", outputs)
+    output_covariance = einx.dot("draw a, draw b -> a b", centred, centred) / (
+        draws - 1
+    )
+    return output_covariance
+```
+
+```rust
+fn monte_carlo_propagation(
+    input_covariance: ArrayView2<f64>,
+    function: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    mean: ArrayView1<f64>,
+    draws: usize,
+    seed: u64,
+) -> Array2<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    // x⁽ᵏ⁾ = μ_x + L z⁽ᵏ⁾ with Σ_x = L Lᵀ, and y⁽ᵏ⁾ = f(x⁽ᵏ⁾)
+    let factor = input_covariance.to_owned().cholesky(UPLO::Lower).unwrap();
+    let outputs: Vec<Array1<f64>> = (0..draws)
+        .map(|_| {
+            let standard: Array1<f64> =
+                Array1::from_shape_simple_fn(mean.len(), || StandardNormal.sample(&mut rng));
+            function((&mean + &factor.dot(&standard)).view())
+        })
+        .collect();
+    // Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ
+    let size = outputs[0].len();
+    let average = outputs
+        .iter()
+        .fold(Array1::<f64>::zeros(size), |sum, y| sum + y)
+        / draws as f64;
+    Array2::from_shape_fn((size, size), |(a, b)| {
+        outputs
+            .iter()
+            .map(|y| (y[a] - average[a]) * (y[b] - average[b]))
+            .sum::<f64>()
+            / (draws - 1) as f64
+    })
+}
 ```
 
 ## Principles it rests on

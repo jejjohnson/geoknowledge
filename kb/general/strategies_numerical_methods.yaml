@@ -790,13 +790,17 @@
     That the total is kept to rounding whatever the scheme. How the value at a face is
     found from the cells around it, which sets the order and whether the field stays
     positive: no linear rule does both beyond first order. And the faces on the boundary.
-  math: "∂c_i/∂t = −(1 / V_i) Σ_{faces f of i} F_f A_f"
+  math: "∂cᵢ/∂t = −(1/Vᵢ) Σ_f F_f A_f; along one axis, F_{i+½} = u_{i+½}⁺ cᵢ + u_{i+½}⁻ c_{i+1} (first-order upwind, zero beyond the walls) and ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h; a field of more axes adds one such term per axis"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
-      velocity: {dims: [face], units: "m s-1"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{c}', element: 'c_i', index: [i], role: input}
+      velocity: {dims: [face], units: "m s-1", symbol: '\vect{u}', element: 'u_{i+1/2}', index: [i], role: external}
     outputs:
-      tendency: {dims: [cell], units: "{value} s-1"}
+      tendency: {dims: [cell], units: "{value} s-1", symbol: '\dot{\vect{c}}', element: '\dot{c}_i', role: output}
+  where:
+    - {symbol: 'F_{i+1/2}', index: [i], means: "the flux through the face between cells i and i + 1, taken from the cell upwind of it", role: estimated, shape: '\mathbb{R}', units: "{value} m s-1"}
+    - {symbol: 'F_{i-1/2}', index: [i], means: "the flux through the face between cells i - 1 and i, the same rule one face back", role: estimated, shape: '\mathbb{R}', units: "{value} m s-1"}
+    - {symbol: h, means: "the width of a cell", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
   satisfies:
     - {question: point_value, requirement: conserves_the_total}
   costs:
@@ -807,8 +811,40 @@
   requires: []
   notations:
     tex:
-      - "\\frac{\\partial c_i}{\\partial t} = -\\frac{1}{V_i} \\sum_{f \\in \\partial i} F_f A_f"
+      - '\rEst{F_{i+1/2}} = \max(\rExt{u_{i+1/2}}, 0) \rIn{c_i} + \min(\rExt{u_{i+1/2}}, 0) \rIn{c_{i+1}}, \text{ with } c = 0 \text{ beyond the walls}'
+      - '\rOut{\dot{c}_i} = -\frac{\rEst{F_{i+1/2}} - \rEst{F_{i-1/2}}}{\rPar{h}}'
     gridax: "tendency = gridax.advect(field, u, v, grid, scheme=Upwind(1), bc=boundary)"
+    jax: |-
+      def flux_divergence(
+          field: Float[Array, "cell"], velocity: Float[Array, "face"], *, spacing: float
+      ) -> Float[Array, "cell"]:
+          # c beyond the two walls is zero: what flows in from outside carries nothing
+          padded = jnp.pad(field, 1)
+          left, right = padded[:-1], padded[1:]
+          # F_{i+½} = u⁺ cᵢ + u⁻ c_{i+1}, from the cell upwind of each face
+          flux = jnp.maximum(velocity, 0.0) * left + jnp.minimum(velocity, 0.0) * right
+          # ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h
+          tendency = -jnp.diff(flux) / spacing
+          return tendency
+    rust: |-
+      fn flux_divergence(field: ArrayView1<f64>, velocity: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
+          let cells = field.len();
+          // F_{i+½} = u⁺ cᵢ + u⁻ c_{i+1}, c beyond the walls zero
+          let value = |i: isize| {
+              if i < 0 || i >= cells as isize {
+                  0.0
+              } else {
+                  field[i as usize]
+              }
+          };
+          let flux: Vec<f64> = (0..=cells)
+              .map(|f| {
+                  velocity[f].max(0.0) * value(f as isize - 1) + velocity[f].min(0.0) * value(f as isize)
+              })
+              .collect();
+          // ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h
+          Array1::from_shape_fn(cells, |i| -(flux[i + 1] - flux[i]) / spacing)
+      }
 
 - id: spectral_derivative
   layer: general
@@ -907,13 +943,18 @@
     The velocity between grid points and between stored times, which has to be
     interpolated and decides the paths. That errors grow along a path and are never
     corrected. And what happens to a parcel that reaches land or the edge.
-  math: "dx_p/dt = u(x_p, t)"
+  math: "x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path holds T positions from the release"
   contract:
     inputs:
-      position: {dims: [particle, coord], units: "m"}
-      velocity: {dims: [cell, coord], units: "m s-1"}
+      position: {dims: [particle, coord], units: "m", symbol: '\mat{X}_0', element: '\vect{x}_p', role: input}
+      velocity: {dims: [cell, coord], units: "m s-1", symbol: '\mat{U}', role: external}
     outputs:
-      path: {dims: [time, particle, coord], units: "m"}
+      path: {dims: [time, particle, coord], units: "m", symbol: '\mathcal{X}', element: '\vect{x}_p^{(t)}', index: [t], role: output}
+  where:
+    - {symbol: '\vect{u}(\vect{s})', means: "the velocity at a point, bilinear between the four nearest grid nodes, held at the edge beyond the grid", role: estimated, shape: '\mathbb{R}^2', units: m s-1}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: h, means: "the spacing of the grid, its first node at the origin", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: T, means: "the number of positions in each path, the release included", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: path_of_each_parcel}
   costs:
@@ -924,9 +965,77 @@
   requires: []
   notations:
     tex:
-      - "\\frac{\\mathrm{d}\\vect{x}_p}{\\mathrm{d}t} = \\vect{u}(\\vect{x}_p, t)"
-    numpy: "position = position + step * interpolate(velocity, position)"
+      - '\rEst{\vect{u}(\vect{s})} = \text{the bilinear interpolant of } \rExt{\mat{U}} \text{, its nodes } \rPar{h} \text{ apart, at } \vect{s}'
+      - '\rOut{\vect{x}_p^{(t+1)}} = \rOut{\vect{x}_p^{(t)}} + \rPar{\Delta t} \rEst{\vect{u}(\vect{s})} \vert_{\vect{s} = \rOut{\vect{x}_p^{(t)}}}, \text{ from } \rOut{\vect{x}_p^{(0)}} = \rIn{\vect{x}_p}, \text{ for } t < \rPar{T} - 1'
+    jax: |-
+      def particle_advection(
+          position: Float[Array, "particle coord"],
+          velocity: Float[Array, "cell coord"],
+          *,
+          shape: tuple[int, int],
+          spacing: float,
+          step: float,
+          steps: int,
+      ) -> Float[Array, "time particle coord"]:
+          # the velocity as two grids, rows then columns, its components (y, x)
+          grids = einx.rearrange(
+              "(row column) coord -> coord row column", velocity, row=shape[0]
+          )
 
+          def velocity_at(points):
+              # u(s): bilinear between the four nearest nodes, held at the edge beyond the grid
+              index = einx.rearrange("particle coord -> coord particle", points / spacing)
+
+              def component(grid):
+                  return jax.scipy.ndimage.map_coordinates(
+                      grid, list(index), order=1, mode="nearest"
+                  )
+
+              return einx.rearrange(
+                  "coord particle -> particle coord", jax.vmap(component)(grids)
+              )
+
+          def advance(points, _):
+              # x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)})
+              return points + step * velocity_at(points), points
+
+          _, path = jax.lax.scan(advance, position, None, length=steps)
+          return path
+    rust: |-
+      fn particle_advection(
+          position: ArrayView2<f64>,
+          velocity: ArrayView2<f64>,
+          shape: (usize, usize),
+          spacing: f64,
+          step: f64,
+          steps: usize,
+      ) -> Array3<f64> {
+          let (rows, columns) = shape;
+          // u(s): bilinear between the four nearest nodes, held at the edge beyond the grid
+          let velocity_at = |y: f64, x: f64, coord: usize| {
+              let r = (y / spacing).clamp(0.0, (rows - 1) as f64);
+              let c = (x / spacing).clamp(0.0, (columns - 1) as f64);
+              let (r0, c0) = (
+                  (r.floor() as usize).min(rows - 2),
+                  (c.floor() as usize).min(columns - 2),
+              );
+              let (fr, fc) = (r - r0 as f64, c - c0 as f64);
+              let node = |i: usize, j: usize| velocity[[i * columns + j, coord]];
+              (1.0 - fr) * ((1.0 - fc) * node(r0, c0) + fc * node(r0, c0 + 1))
+                  + fr * ((1.0 - fc) * node(r0 + 1, c0) + fc * node(r0 + 1, c0 + 1))
+          };
+          let mut path = Array3::<f64>::zeros((steps, position.nrows(), 2));
+          let mut points = position.to_owned();
+          for t in 0..steps {
+              path.index_axis_mut(Axis(0), t).assign(&points);
+              // x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)})
+              let moved = Array2::from_shape_fn(points.dim(), |(p, coord)| {
+                  points[[p, coord]] + step * velocity_at(points[[p, 0]], points[[p, 1]], coord)
+              });
+              points = moved;
+          }
+          path
+      }
 - id: periodogram
   layer: general
   part: strategy
@@ -1264,13 +1373,18 @@
     That it has no step limit from the wind, which is why it is used. That it does not
     conserve the total: each interpolation loses or adds a little. And the interpolation,
     which smooths at each step, so many small steps blur more than a few large ones.
-  math: "c(x_i, t + Δt) = c(x_i − Δt u, t)"
+  math: "sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b} β₃(r* − r_a) β₃(q* − q_b) c_{ab}, the cubic B-spline whose coefficients c_{ab} interpolate the field, mirrored at the edges"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
-      velocity: {dims: [cell, coord], units: "m s-1"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{c}', element: 'c_i', role: input}
+      velocity: {dims: [cell, coord], units: "m s-1", symbol: '\mat{U}', element: '\vect{u}_i', role: external}
     outputs:
-      next_field: {dims: [cell], units: "{value}"}
+      next_field: {dims: [cell], units: "{value}", symbol: '\vect{c}^{+}', element: 'c_i^{+}', role: output}
+  where:
+    - {symbol: '\vect{s}_i', means: "the centre of cell i", role: constant, shape: '\mathbb{R}^2', units: m}
+    - {symbol: '\vect{s}_i^{*}', means: "the departure point of cell i: where the fluid now at its centre was a step ago, held inside the grid", role: estimated, shape: '\mathbb{R}^2', units: m}
+    - {symbol: S, means: "the cubic B-spline through the field's values, its coefficients found by the recursive prefilter with mirrored edges", role: estimated, shape: '\mathbb{R}^2 \to \mathbb{R}', units: "{value}"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   satisfies:
     - {question: point_value, requirement: stable_at_any_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -1295,8 +1409,166 @@
   requires: []
   notations:
     tex:
-      - "c(\\vect{x}_i, t + \\Delta t) = c(\\vect{x}_i - \\Delta t \\vect{u}, t)"
+      - '\rEst{\vect{s}_i^{*}} = \rCon{\vect{s}_i} - \rPar{\Delta t} \rExt{\vect{u}_i}, \text{ held inside the grid}'
+      - '\rOut{c_i^{+}} = \rEst{S}(\rEst{\vect{s}_i^{*}}), \text{ with } \rEst{S}(\rCon{\vect{s}_i}) = \rIn{c_i} \text{ at every centre}'
     scipy: "next_field = ndimage.map_coordinates(field, departure_points, order=3, mode='nearest')"
+    jax: |-
+      def semi_lagrangian_advection(
+          field: Float[Array, "cell"],
+          velocity: Float[Array, "cell coord"],
+          *,
+          shape: tuple[int, int],
+          spacing: float,
+          step: float,
+      ) -> Float[Array, "cell"]:
+          pole = jnp.sqrt(3.0) - 2
+
+          def prefilter(line):
+              # the cubic B-spline's coefficients by its recursive filter, mirrored ends:
+              # c⁺ₖ = sₖ + z c⁺ₖ₋₁ forwards, then c⁻ₖ = z (c⁻ₖ₊₁ − c⁺ₖ) backwards
+              # c⁺₀ = (s₀ + z^{N−1} s_{N−1} + Σ_{0<k<N−1} (zᵏ + z^{2N−2−k}) sₖ) / (1 − z^{2N−2}),
+              # the causal sum over the line mirrored about both ends
+              size = line.size
+              k = jnp.arange(size)
+              inner = (k > 0) & (k < size - 1)
+              weights = pole**k + jnp.where(inner, pole ** (2 * size - 2 - k), 0.0)
+              start = jnp.sum(weights * line) / (1 - pole ** (2 * size - 2))
+              _, forward = jax.lax.scan(
+                  lambda p, s: (s + pole * p, s + pole * p), start, line[1:]
+              )
+              forward = jnp.concatenate([start[None], forward])
+              end = pole / (pole**2 - 1) * (forward[-1] + pole * forward[-2])
+              _, backward = jax.lax.scan(
+                  lambda n, c: (pole * (n - c), pole * (n - c)),
+                  end,
+                  forward[:-1],
+                  reverse=True,
+              )
+              return 6 * jnp.concatenate([backward, end[None]])
+
+          def basis(t):
+              # β₃ at the four nodes around a point, t its offset from the second
+              return (
+                  jnp.stack(
+                      [
+                          (1 - t) ** 3,
+                          3 * t**3 - 6 * t**2 + 4,
+                          -3 * t**3 + 3 * t**2 + 3 * t + 1,
+                          t**3,
+                      ],
+                      axis=-1,
+                  )
+                  / 6
+              )
+
+          rows, columns = shape
+          grid = einx.rearrange("(row column) -> row column", field, row=rows)
+          coefficients = jax.vmap(prefilter, 1, 1)(jax.vmap(prefilter)(grid))
+          # sᵢ* = sᵢ − Δt uᵢ, in grid units and held inside the grid
+          centres = jnp.stack(jnp.unravel_index(jnp.arange(field.size), shape), axis=-1)
+          departure = centres - step * velocity / spacing
+          r = jnp.clip(departure[:, 0], 0, rows - 1)
+          q = jnp.clip(departure[:, 1], 0, columns - 1)
+          r0, q0 = jnp.floor(r).astype(int), jnp.floor(q).astype(int)
+          weights_r, weights_q = basis(r - r0), basis(q - q0)
+
+          def mirror(index, size):
+              index = jnp.abs(index)
+              return jnp.where(index > size - 1, 2 * (size - 1) - index, index)
+
+          # c⁺ᵢ = Σ_{a,b} β₃ β₃ c_{ab} over the 4 × 4 nodes around sᵢ*
+          next_field = jnp.zeros_like(field)
+          for a in range(4):
+              for b in range(4):
+                  node = coefficients[mirror(r0 - 1 + a, rows), mirror(q0 - 1 + b, columns)]
+                  next_field = next_field + weights_r[:, a] * weights_q[:, b] * node
+          return next_field
+    rust: |-
+      fn semi_lagrangian_advection(
+          field: ArrayView1<f64>,
+          velocity: ArrayView2<f64>,
+          shape: (usize, usize),
+          spacing: f64,
+          step: f64,
+      ) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let pole = 3f64.sqrt() - 2.0;
+          // the cubic B-spline's coefficients by its recursive filter, mirrored ends
+          let prefilter = |line: &mut [f64]| {
+              let n = line.len();
+              let mut forward = vec![0.0; n];
+              // c⁺₀: the causal sum over the line mirrored about both ends
+              let mirrored = |k: usize| {
+                  if k > 0 && k < n - 1 {
+                      pole.powi((2 * n - 2 - k) as i32)
+                  } else {
+                      0.0
+                  }
+              };
+              forward[0] = line
+                  .iter()
+                  .enumerate()
+                  .map(|(k, s)| (pole.powi(k as i32) + mirrored(k)) * s)
+                  .sum::<f64>()
+                  / (1.0 - pole.powi((2 * n - 2) as i32));
+              for k in 1..n {
+                  forward[k] = line[k] + pole * forward[k - 1];
+              }
+              line[n - 1] = pole / (pole * pole - 1.0) * (forward[n - 1] + pole * forward[n - 2]);
+              for k in (0..n - 1).rev() {
+                  line[k] = pole * (line[k + 1] - forward[k]);
+              }
+              line.iter_mut().for_each(|c| *c *= 6.0);
+          };
+          let mut coefficients = Array2::from_shape_fn(shape, |(i, j)| field[i * columns + j]);
+          for mut row in coefficients.rows_mut() {
+              prefilter(row.as_slice_mut().unwrap());
+          }
+          for j in 0..columns {
+              let mut column: Vec<f64> = coefficients.column(j).to_vec();
+              prefilter(&mut column);
+              coefficients.column_mut(j).assign(&Array1::from(column));
+          }
+          // β₃ at the four nodes around a point, t its offset from the second
+          let basis = |t: f64| {
+              [
+                  (1.0 - t).powi(3),
+                  3.0 * t.powi(3) - 6.0 * t * t + 4.0,
+                  -3.0 * t.powi(3) + 3.0 * t * t + 3.0 * t + 1.0,
+                  t.powi(3),
+              ]
+              .map(|w| w / 6.0)
+          };
+          let mirror = |index: isize, size: usize| {
+              let index = index.unsigned_abs();
+              if index > size - 1 {
+                  2 * (size - 1) - index
+              } else {
+                  index
+              }
+          };
+          Array1::from_shape_fn(field.len(), |i| {
+              // sᵢ* = sᵢ − Δt uᵢ, in grid units and held inside the grid
+              let r = ((i / columns) as f64 - step * velocity[[i, 0]] / spacing)
+                  .clamp(0.0, (rows - 1) as f64);
+              let q = ((i % columns) as f64 - step * velocity[[i, 1]] / spacing)
+                  .clamp(0.0, (columns - 1) as f64);
+              let (r0, q0) = (r.floor() as isize, q.floor() as isize);
+              let (wr, wq) = (basis(r - r0 as f64), basis(q - q0 as f64));
+              // c⁺ᵢ = Σ_{a,b} β₃ β₃ c_{ab} over the 4 × 4 nodes around sᵢ*
+              let mut value = 0.0;
+              for a in 0..4 {
+                  for b in 0..4 {
+                      let node = coefficients[[
+                          mirror(r0 - 1 + a as isize, rows),
+                          mirror(q0 - 1 + b as isize, columns),
+                      ]];
+                      value += wr[a] * wq[b] * node;
+                  }
+              }
+              value
+          })
+      }
 
 - id: euler_maruyama_step
   layer: general
@@ -1563,14 +1835,19 @@
     That forecast and observation errors are Gaussian, unbiased and unrelated to each
     other, and that both covariances are known; they rarely are, and the weight is only as
     good as they are. The observation operator is taken as linear.
-  math: "G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ = (I − G H) Σ_x"
+  math: "G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, H picking the observed cells;  μ⁺ = μ + G (y − H μ);  v = diag((I − G H) P)"
   contract:
     inputs:
-      forecast_mean: {dims: [cell], units: "{value}"}
-      observed: {dims: [obs], units: "{signal}"}
+      forecast_mean: {dims: [cell], units: "{value}", symbol: '\gvect{\mu}_x', role: input}
+      observed: {dims: [obs], units: "{signal}", symbol: '\vect{y}', role: input}
     outputs:
-      analysis_mean: {dims: [cell], units: "{value}"}
-      analysis_variance: {dims: [cell], units: "{value}2"}
+      analysis_mean: {dims: [cell], units: "{value}", symbol: '\gvect{\mu}_{x \mid y}', role: output}
+      analysis_variance: {dims: [cell], units: "{value}2", symbol: '\vect{v}', role: output}
+  where:
+    - {symbol: '\gmat{\Sigma}_x', means: "the forecast covariance, dense", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
+    - {symbol: '\mat{H}', means: "the observation operator: it picks the cell each observation falls in", role: parameter, shape: '\{0, 1\}^{N_{\Omega_y} \times N_{\Omega_x}}', units: "1"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{signal}2"}
+    - {symbol: '\mat{G}', means: "the gain", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_y}}', units: "{value} / {signal}"}
   satisfies:
     - {question: distribution, requirement: minimum_variance_linear_estimate}
     - question: distribution
@@ -1590,10 +1867,62 @@
   requires: [error_propagation]
   notations:
     tex:
-      - "\\mat{G} = \\gmat{\\Sigma}_x \\mat{H}^\\top (\\mat{H} \\gmat{\\Sigma}_x \\mat{H}^\\top + \\gmat{\\Sigma}_\\varepsilon)^{-1}"
-      - "\\gvect{\\mu}_{x \\mid y} = \\gvect{\\mu}_x + \\mat{G} (\\vect{y} - \\mat{H} \\gvect{\\mu}_x)"
-      - "\\gmat{\\Sigma}_{x \\mid y} = (\\mat{I} - \\mat{G} \\mat{H}) \\gmat{\\Sigma}_x"
+      - '\rEst{\mat{G}} = \rPar{\gmat{\Sigma}_x} \rPar{\mat{H}}^\top (\rPar{\mat{H}} \rPar{\gmat{\Sigma}_x} \rPar{\mat{H}}^\top + \rPar{\sigma_\varepsilon^2} \mat{I})^{-1}'
+      - '\rOut{\gvect{\mu}_{x \mid y}} = \rIn{\gvect{\mu}_x} + \rEst{\mat{G}} (\rIn{\vect{y}} - \rPar{\mat{H}} \rIn{\gvect{\mu}_x})'
+      - '\rOut{\vect{v}} = \op{diag}((\mat{I} - \rEst{\mat{G}} \rPar{\mat{H}}) \rPar{\gmat{\Sigma}_x})'
     numpy: "cross = P[:, obs_index]; gain = np.linalg.solve(cross[obs_index] + R, cross.T).T; analysis = forecast + gain @ (observed - forecast[obs_index])"
+    jax: |-
+      def kalman_update(
+          forecast_mean: Float[Array, "cell"],
+          observed: Float[Array, "obs"],
+          *,
+          forecast_covariance: Float[Array, "cell cell"],
+          observed_cells: Int[Array, "obs"],
+          noise_variance: float,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          # P Hᵀ and H P Hᵀ + σ_ε² I: H picks the observed cells, so no H is formed
+          cross = forecast_covariance[:, observed_cells]
+          identity = jnp.eye(observed.size, dtype=observed.dtype)
+          innovation = cross[observed_cells] + noise_variance * identity
+          operator = lx.MatrixLinearOperator(innovation, lx.positive_semidefinite_tag)
+          # G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, one solve per cell's row of P Hᵀ
+          gain = jax.vmap(lambda row: lx.linear_solve(operator, row).value)(cross)
+          # μ⁺ = μ + G (y − H μ)
+          residual = observed - forecast_mean[observed_cells]
+          analysis_mean = forecast_mean + einx.dot("cell obs, obs -> cell", gain, residual)
+          # v = diag(P) − diag(G H P), and diag(G H P)_i = Σ_j G_ij (P Hᵀ)_ij
+          analysis_variance = jnp.diagonal(forecast_covariance) - einx.sum(
+              "cell [obs]", gain * cross
+          )
+          return analysis_mean, analysis_variance
+    rust: |-
+      fn kalman_update(
+          forecast_mean: ArrayView1<f64>,
+          observed: ArrayView1<f64>,
+          forecast_covariance: ArrayView2<f64>,
+          observed_cells: &[usize],
+          noise_variance: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          let (cells, count) = (forecast_mean.len(), observed.len());
+          // P Hᵀ and H P Hᵀ + σ_ε² I: H picks the observed cells, so no H is formed
+          let cross = Array2::from_shape_fn((cells, count), |(i, j)| {
+              forecast_covariance[[i, observed_cells[j]]]
+          });
+          let innovation = Array2::from_shape_fn((count, count), |(a, b)| {
+              cross[[observed_cells[a], b]] + if a == b { noise_variance } else { 0.0 }
+          });
+          let factor = innovation.factorizec(UPLO::Lower).unwrap();
+          // y − H μ, and μ⁺ = μ + G (y − H μ) with G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹
+          let residual = Array1::from_shape_fn(count, |j| observed[j] - forecast_mean[observed_cells[j]]);
+          let weights = factor.solvec(&residual).unwrap();
+          let analysis_mean = &forecast_mean + &cross.dot(&weights);
+          // v_i = P_ii − (P Hᵀ)_i (H P Hᵀ + σ_ε² I)⁻¹ (P Hᵀ)_iᵀ
+          let analysis_variance = Array1::from_shape_fn(cells, |i| {
+              let row = cross.row(i).to_owned();
+              forecast_covariance[[i, i]] - row.dot(&factor.solvec(&row).unwrap())
+          });
+          (analysis_mean, analysis_variance)
+      }
   sources:
     - "Kalman (1960), J. Basic Eng. 82, 35–45"
 
@@ -1618,6 +1947,11 @@
     errors need the whole covariance, not the variances alone.
   math: "Σ_y ≈ J Σ_x Jᵀ, with J the Jacobian of the function at the inputs' mean"
   contract: propagated_covariance
+  sizes: {input: 'n', output: 'm'}
+  where:
+    - {symbol: f, means: "the function the uncertainty is carried through", role: external, shape: '\mathbb{R}^{n} \to \mathbb{R}^{m}', units: "{signal}"}
+    - {symbol: '\gvect{\mu}_x', means: "the mean of the inputs", role: parameter, shape: '\mathbb{R}^{n}', units: "{value}"}
+    - {symbol: '\mat{J}', means: "the Jacobian of f at the mean of the inputs", role: estimated, shape: '\mathbb{R}^{m \times n}', units: "{signal} / {value}"}
   satisfies:
     - question: distribution
       requirement: spread_through_a_function
@@ -1630,9 +1964,33 @@
   requires: [linearisation, error_propagation]
   notations:
     tex:
-      - "\\gmat{\\Sigma}_y \\approx \\mat{J} \\gmat{\\Sigma}_x \\mat{J}^\\top"
-    jax: "jacobian = jax.jacfwd(function)(mean); output_covariance = jacobian @ input_covariance @ jacobian.T"
-
+      - '\rEst{\mat{J}} = \frac{\partial \rExt{f}}{\partial \vect{x}} (\rPar{\gvect{\mu}_x})'
+      - '\rOut{\gmat{\Sigma}_y} \approx \rEst{\mat{J}} \rIn{\gmat{\Sigma}_x} \rEst{\mat{J}}^\top'
+    jax: |-
+      def linear_error_propagation(
+          input_covariance: Float[Array, "input input"],
+          *,
+          function: Callable,
+          mean: Float[Array, "input"],
+      ) -> Float[Array, "output output"]:
+          # J = ∂f/∂x at the mean of the inputs
+          jacobian = jax.jacfwd(function)(mean)
+          # Σ_y ≈ J Σ_x Jᵀ
+          output_covariance = einx.dot(
+              "a i, i j, b j -> a b", jacobian, input_covariance, jacobian
+          )
+          return output_covariance
+    rust: |-
+      fn linear_error_propagation(
+          input_covariance: ArrayView2<f64>,
+          jacobian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+          mean: ArrayView1<f64>,
+      ) -> Array2<f64> {
+          // J = ∂f/∂x at the mean of the inputs, from the caller's derivative of f
+          let derivative = jacobian(mean);
+          // Σ_y ≈ J Σ_x Jᵀ
+          derivative.dot(&input_covariance).dot(&derivative.t())
+      }
 - id: variance_based_sensitivity
   layer: general
   part: strategy
@@ -1650,13 +2008,19 @@
     The ranges and distributions given to the inputs, which the answer depends on
     entirely. That the inputs are independent. And the cost: thousands of model runs per
     input, which is why it is usually done on an emulator.
-  math: "S_i = Var(E[y | x_i]) / Var(y)"
+  math: "Sᵢ = Var(E[y | xᵢ]) / Var(y), from the draws as they are: the draws cut into B = round(√n) groups of equal count by their xᵢ, and Var(E[y | xᵢ]) the spread of the groups' mean outputs"
   contract:
     inputs:
-      outputs: {dims: [draw], units: "{value}"}
-      input_draws: {dims: [draw, "{input}"], units: "1"}
+      outputs: {dims: [draw], units: "{value}", symbol: '\vect{y}', element: 'y^{(k)}', role: input}
+      input_draws: {dims: [draw, "{input}"], units: "1", symbol: '\mat{X}', element: 'x_i^{(k)}', role: input}
     outputs:
-      index: {dims: ["{input}"], units: "1"}
+      index: {dims: ["{input}"], units: "1", symbol: '\vect{S}', element: 'S_i', role: output}
+  sizes: {input: 'p'}
+  where:
+    - {symbol: '\mathcal{G}_{i,b}', index: [b], means: "group b of the draws, by their input i: the draws between two quantiles of it", role: estimated, shape: '\subseteq \{1, \ldots, n\}', units: "1"}
+    - {symbol: '\bar{y}_{i,b}', index: [b], means: "the mean output of group b", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\bar{y}', means: "the mean of all the outputs", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: B, means: "the number of groups, the rounded square root of the number of draws", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: share_of_output_variance}
   costs:
@@ -1667,7 +2031,57 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "S_i = \\frac{\\mathbb{V}[\\mathbb{E}[y \\mid x_i]]}{\\mathbb{V}[y]}"
+      - '\rEst{\mathcal{G}_{i,b}} = \{ k : \rIn{x_i^{(k)}} \text{ ranks in the } b\text{th of } \rEst{B} \text{ equal shares} \}'
+      - '\rOut{S_i} = \frac{\sum_{b} \frac{\vert \rEst{\mathcal{G}_{i,b}} \vert}{n} (\rEst{\bar{y}_{i,b}} - \rEst{\bar{y}})^2}{\frac{1}{n} \sum_k (\rIn{y^{(k)}} - \rEst{\bar{y}})^2}'
     salib: "index = sobol.analyze(problem, outputs)['S1']"
+    jax: |-
+      def variance_based_sensitivity(
+          outputs: Float[Array, "draw"], input_draws: Float[Array, "draw input"]
+      ) -> Float[Array, "input"]:
+          count = outputs.size
+          groups = round(count**0.5)
+          centred = outputs - jnp.mean(outputs)
+
+          def first_order(column):
+              # 𝒢_{i,b}: the draws cut into B groups of equal count by their xᵢ
+              rank = jnp.argsort(jnp.argsort(column))
+              group = rank * groups // count
+              # Σ_b (|𝒢_b| / n)(ȳ_b − ȳ)², the spread of the groups' mean outputs
+              sums = jnp.bincount(group, weights=centred, length=groups)
+              sizes = jnp.bincount(group, length=groups)
+              return jnp.sum(sums**2 / sizes) / count
+
+          # Sᵢ = Var(E[y | xᵢ]) / Var(y)
+          index = jax.vmap(first_order, 1)(input_draws) / jnp.mean(centred**2)
+          return index
+    rust: |-
+      fn variance_based_sensitivity(
+          outputs: ArrayView1<f64>,
+          input_draws: ArrayView2<f64>,
+      ) -> Array1<f64> {
+          let count = outputs.len();
+          let groups = (count as f64).sqrt().round() as usize;
+          let mean = outputs.mean().unwrap();
+          let variance = outputs.mapv(|y| (y - mean).powi(2)).mean().unwrap();
+          Array1::from_shape_fn(input_draws.ncols(), |i| {
+              // 𝒢_{i,b}: the draws cut into B groups of equal count by their xᵢ
+              let mut order: Vec<usize> = (0..count).collect();
+              order.sort_by(|&a, &b| {
+                  input_draws[[a, i]]
+                      .partial_cmp(&input_draws[[b, i]])
+                      .unwrap()
+              });
+              let (mut sums, mut sizes) = (vec![0.0; groups], vec![0.0; groups]);
+              for (rank, &k) in order.iter().enumerate() {
+                  let group = rank * groups / count;
+                  sums[group] += outputs[k] - mean;
+                  sizes[group] += 1.0;
+              }
+              // Sᵢ = Σ_b (|𝒢_b| / n)(ȳ_b − ȳ)² / Var(y)
+              let spread: f64 =
+                  sums.iter().zip(&sizes).map(|(s, n)| s * s / n).sum::<f64>() / count as f64;
+              spread / variance
+          })
+      }
   sources:
     - "Sobol' (2001), Math. Comput. Simul. 55, 271–280"

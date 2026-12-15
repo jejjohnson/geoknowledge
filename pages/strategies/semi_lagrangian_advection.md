@@ -19,7 +19,7 @@ And the interpolation, which smooths at each step, so many small steps blur more
 ## In maths
 
 ```text
-c(x_i, t + Δt) = c(x_i − Δt u, t)
+sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b} β₃(r* − r_a) β₃(q* − q_b) c_{ab}, the cubic B-spline whose coefficients c_{ab} interpolate the field, mirrored at the edges
 ```
 
 ## Contract
@@ -65,9 +65,171 @@ c(x_i, t + Δt) = c(x_i − Δt u, t)
 ## Other notations
 
 ```tex
-c(\vect{x}_i, t + \Delta t) = c(\vect{x}_i - \Delta t \vect{u}, t)
+\rEst{\vect{s}_i^{*}} = \rCon{\vect{s}_i} - \rPar{\Delta t} \rExt{\vect{u}_i}, \text{ held inside the grid}
+\rOut{c_i^{+}} = \rEst{S}(\rEst{\vect{s}_i^{*}}), \text{ with } \rEst{S}(\rCon{\vect{s}_i}) = \rIn{c_i} \text{ at every centre}
 ```
 
 ```scipy
 next_field = ndimage.map_coordinates(field, departure_points, order=3, mode='nearest')
+```
+
+```jax
+def semi_lagrangian_advection(
+    field: Float[Array, "cell"],
+    velocity: Float[Array, "cell coord"],
+    *,
+    shape: tuple[int, int],
+    spacing: float,
+    step: float,
+) -> Float[Array, "cell"]:
+    pole = jnp.sqrt(3.0) - 2
+
+    def prefilter(line):
+        # the cubic B-spline's coefficients by its recursive filter, mirrored ends:
+        # c⁺ₖ = sₖ + z c⁺ₖ₋₁ forwards, then c⁻ₖ = z (c⁻ₖ₊₁ − c⁺ₖ) backwards
+        # c⁺₀ = (s₀ + z^{N−1} s_{N−1} + Σ_{0<k<N−1} (zᵏ + z^{2N−2−k}) sₖ) / (1 − z^{2N−2}),
+        # the causal sum over the line mirrored about both ends
+        size = line.size
+        k = jnp.arange(size)
+        inner = (k > 0) & (k < size - 1)
+        weights = pole**k + jnp.where(inner, pole ** (2 * size - 2 - k), 0.0)
+        start = jnp.sum(weights * line) / (1 - pole ** (2 * size - 2))
+        _, forward = jax.lax.scan(
+            lambda p, s: (s + pole * p, s + pole * p), start, line[1:]
+        )
+        forward = jnp.concatenate([start[None], forward])
+        end = pole / (pole**2 - 1) * (forward[-1] + pole * forward[-2])
+        _, backward = jax.lax.scan(
+            lambda n, c: (pole * (n - c), pole * (n - c)),
+            end,
+            forward[:-1],
+            reverse=True,
+        )
+        return 6 * jnp.concatenate([backward, end[None]])
+
+    def basis(t):
+        # β₃ at the four nodes around a point, t its offset from the second
+        return (
+            jnp.stack(
+                [
+                    (1 - t) ** 3,
+                    3 * t**3 - 6 * t**2 + 4,
+                    -3 * t**3 + 3 * t**2 + 3 * t + 1,
+                    t**3,
+                ],
+                axis=-1,
+            )
+            / 6
+        )
+
+    rows, columns = shape
+    grid = einx.rearrange("(row column) -> row column", field, row=rows)
+    coefficients = jax.vmap(prefilter, 1, 1)(jax.vmap(prefilter)(grid))
+    # sᵢ* = sᵢ − Δt uᵢ, in grid units and held inside the grid
+    centres = jnp.stack(jnp.unravel_index(jnp.arange(field.size), shape), axis=-1)
+    departure = centres - step * velocity / spacing
+    r = jnp.clip(departure[:, 0], 0, rows - 1)
+    q = jnp.clip(departure[:, 1], 0, columns - 1)
+    r0, q0 = jnp.floor(r).astype(int), jnp.floor(q).astype(int)
+    weights_r, weights_q = basis(r - r0), basis(q - q0)
+
+    def mirror(index, size):
+        index = jnp.abs(index)
+        return jnp.where(index > size - 1, 2 * (size - 1) - index, index)
+
+    # c⁺ᵢ = Σ_{a,b} β₃ β₃ c_{ab} over the 4 × 4 nodes around sᵢ*
+    next_field = jnp.zeros_like(field)
+    for a in range(4):
+        for b in range(4):
+            node = coefficients[mirror(r0 - 1 + a, rows), mirror(q0 - 1 + b, columns)]
+            next_field = next_field + weights_r[:, a] * weights_q[:, b] * node
+    return next_field
+```
+
+```rust
+fn semi_lagrangian_advection(
+    field: ArrayView1<f64>,
+    velocity: ArrayView2<f64>,
+    shape: (usize, usize),
+    spacing: f64,
+    step: f64,
+) -> Array1<f64> {
+    let (rows, columns) = shape;
+    let pole = 3f64.sqrt() - 2.0;
+    // the cubic B-spline's coefficients by its recursive filter, mirrored ends
+    let prefilter = |line: &mut [f64]| {
+        let n = line.len();
+        let mut forward = vec![0.0; n];
+        // c⁺₀: the causal sum over the line mirrored about both ends
+        let mirrored = |k: usize| {
+            if k > 0 && k < n - 1 {
+                pole.powi((2 * n - 2 - k) as i32)
+            } else {
+                0.0
+            }
+        };
+        forward[0] = line
+            .iter()
+            .enumerate()
+            .map(|(k, s)| (pole.powi(k as i32) + mirrored(k)) * s)
+            .sum::<f64>()
+            / (1.0 - pole.powi((2 * n - 2) as i32));
+        for k in 1..n {
+            forward[k] = line[k] + pole * forward[k - 1];
+        }
+        line[n - 1] = pole / (pole * pole - 1.0) * (forward[n - 1] + pole * forward[n - 2]);
+        for k in (0..n - 1).rev() {
+            line[k] = pole * (line[k + 1] - forward[k]);
+        }
+        line.iter_mut().for_each(|c| *c *= 6.0);
+    };
+    let mut coefficients = Array2::from_shape_fn(shape, |(i, j)| field[i * columns + j]);
+    for mut row in coefficients.rows_mut() {
+        prefilter(row.as_slice_mut().unwrap());
+    }
+    for j in 0..columns {
+        let mut column: Vec<f64> = coefficients.column(j).to_vec();
+        prefilter(&mut column);
+        coefficients.column_mut(j).assign(&Array1::from(column));
+    }
+    // β₃ at the four nodes around a point, t its offset from the second
+    let basis = |t: f64| {
+        [
+            (1.0 - t).powi(3),
+            3.0 * t.powi(3) - 6.0 * t * t + 4.0,
+            -3.0 * t.powi(3) + 3.0 * t * t + 3.0 * t + 1.0,
+            t.powi(3),
+        ]
+        .map(|w| w / 6.0)
+    };
+    let mirror = |index: isize, size: usize| {
+        let index = index.unsigned_abs();
+        if index > size - 1 {
+            2 * (size - 1) - index
+        } else {
+            index
+        }
+    };
+    Array1::from_shape_fn(field.len(), |i| {
+        // sᵢ* = sᵢ − Δt uᵢ, in grid units and held inside the grid
+        let r = ((i / columns) as f64 - step * velocity[[i, 0]] / spacing)
+            .clamp(0.0, (rows - 1) as f64);
+        let q = ((i % columns) as f64 - step * velocity[[i, 1]] / spacing)
+            .clamp(0.0, (columns - 1) as f64);
+        let (r0, q0) = (r.floor() as isize, q.floor() as isize);
+        let (wr, wq) = (basis(r - r0 as f64), basis(q - q0 as f64));
+        // c⁺ᵢ = Σ_{a,b} β₃ β₃ c_{ab} over the 4 × 4 nodes around sᵢ*
+        let mut value = 0.0;
+        for a in 0..4 {
+            for b in 0..4 {
+                let node = coefficients[[
+                    mirror(r0 - 1 + a as isize, rows),
+                    mirror(q0 - 1 + b as isize, columns),
+                ]];
+                value += wr[a] * wq[b] * node;
+            }
+        }
+        value
+    })
+}
 ```
