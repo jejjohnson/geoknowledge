@@ -21,7 +21,7 @@ And the levels, which decide what the map seems to say.
 ## In maths
 
 ```text
-{ s : f(s) = c }, with f linear along each cell edge: each square of four neighbouring values gives zero, one or two segments by which corners lie above c, the two saddles joining the low corners (as skimage.measure.find_contours, fully_connected='low'); segments of no length dropped, and the rest chained end to end into lines, with (row, column) scaled by the spacing; where a grid value equals c exactly, lines meeting there may be chained otherwise than skimage chains them, the segments the same
+{ s : f(s) = c }, with f linear along each cell edge: each square of four neighbouring values gives zero, one or two segments by which corners lie above c, the two saddles joining the low corners (as skimage.measure.find_contours, fully_connected='low'); squares with a NaN corner and segments of no length dropped, and the rest chained end to end into lines, with (row, column) scaled by the spacing; where a grid value equals c exactly, lines meeting there may be chained otherwise than skimage chains them, the segments the same
 ```
 
 ## Contract
@@ -79,6 +79,10 @@ fn marching_squares_contours(field: ArrayView1<f64>, shape: (usize, usize), leve
     for i in 0..rows - 1 {
         for j in 0..columns - 1 {
             let (ul, ur, ll, lr) = (f(i, j), f(i, j + 1), f(i + 1, j), f(i + 1, j + 1));
+            // a square with a missing corner draws nothing
+            if ul.is_nan() || ur.is_nan() || ll.is_nan() || lr.is_nan() {
+                continue;
+            }
             let case = (ul > level) as u8 | ((ur > level) as u8) << 1 | ((ll > level) as u8) << 2 | ((lr > level) as u8) << 3;
             let (r, c) = (i as f64, j as f64);
             // the crossings on the four edges, as (row, column)
