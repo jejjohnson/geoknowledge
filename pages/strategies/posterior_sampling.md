@@ -25,7 +25,7 @@ The name stands for these steps, joined by `until`.
 ## In maths
 
 ```text
-θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i),  k = 1 … K
+θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i), k = 1 … K, by Hamiltonian Monte Carlo: L leapfrog steps of size ε with an identity mass, a Metropolis test on the energy, K/4 draws discarded as warm-up, no adaptation of ε (numpyro tunes it during warm-up)
 ```
 
 ## Contract
@@ -75,11 +75,58 @@ The library gives the two families as NumPyro distributions; the model that ties
 ## Other notations
 
 ```tex
-\gvect{\theta}^{(k)} \sim p(\gvect{\theta} \mid \vect{x}) \propto p(\gvect{\theta}) \prod_i p(x_i; \gvect{\theta}, u_i)
+\rEst{U(\gvect{\theta})} = -\log \rPar{p(\gvect{\theta})} + \rEst{\mathcal{J}(\gvect{\theta})}, \text{ with } \rEst{\mathcal{J}(\gvect{\theta})} \text{ from } \rIn{x_i}, \rIn{u_i} \text{ and } \rPar{p(x; \gvect{\theta}, u)}
+\rOut{\gvect{\theta}^{(k)}} \text{: } \rPar{L} \text{ leapfrog steps of size } \rPar{\varepsilon} \text{ on } \rEst{U(\gvect{\theta})} + \frac{1}{2} \Vert \vect{r} \Vert^2 \text{ from a fresh momentum } \vect{r}, \text{ kept with chance } \min(1, e^{-\Delta H})
 ```
 
 ```numpyro
 MCMC(HMC(model, num_steps=L, trajectory_length=None), num_warmup=K // 4, num_samples=K).run(key, sample, covariate)
+```
+
+```jax
+def posterior_sampling(
+    sample: Float[Array, "sample"],
+    covariate: Float[Array, "sample"],
+    *,
+    log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+    initial: Float[Array, "param"],
+    log_prior: Callable[[Float[Array, "param"]], Float[Array, ""]],
+    draws: int = 4000,
+    leapfrog_steps: int = 20,
+    step_size: float = 0.01,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw param"]:
+    # U(θ) = −log p(θ) − Σ_i log p(x_i; θ, u_i)
+    def potential(theta):
+        likelihood = jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+        return -log_prior(theta) - likelihood
+
+    force = jax.grad(potential)
+
+    def transition(theta, subkey):
+        momentum_key, accept_key = jax.random.split(subkey)
+        momentum = jax.random.normal(momentum_key, theta.shape)
+
+        # L leapfrog steps of size ε
+        def leapfrog(state, _):
+            position, moment = state
+            moment = moment - 0.5 * step_size * force(position)
+            position = position + step_size * moment
+            moment = moment - 0.5 * step_size * force(position)
+            return (position, moment), None
+
+        (proposal, moment), _ = jax.lax.scan(leapfrog, (theta, momentum), None, length=leapfrog_steps)
+        # the Metropolis test on H = U + ½ ‖r‖²
+        before = potential(theta) + 0.5 * jnp.sum(momentum**2)
+        after = potential(proposal) + 0.5 * jnp.sum(moment**2)
+        accept = jnp.log(jax.random.uniform(accept_key)) < before - after
+        theta = jnp.where(accept, proposal, theta)
+        return theta, theta
+
+    # K/4 warm-up draws discarded, then K kept
+    warmup = draws // 4
+    _, chain = jax.lax.scan(transition, initial, jax.random.split(key, warmup + draws))
+    return chain[warmup:]
 ```
 
 ## Principles it rests on

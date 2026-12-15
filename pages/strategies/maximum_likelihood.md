@@ -29,7 +29,7 @@ The name stands for these steps, joined by `until`.
 ## In maths
 
 ```text
-θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹;  θ_k ~ 𝒩(θ̂, Σ_θ)
+θ̂ = argmin_θ 𝒥(θ), 𝒥(θ) = − Σ_i log p(x_i; θ, u_i), by L-BFGS until the gradient has fallen by a tolerance; Σ_θ ≈ (∇²𝒥(θ̂))⁻¹, the Hessian by automatic differentiation and inverted through its Cholesky factor; θ_k ~ 𝒩(θ̂, Σ_θ), k = 1 … K
 ```
 
 ## Contract
@@ -80,14 +80,60 @@ It returns no draws; it was not checked whether it returns a covariance to draw 
 ## Other notations
 
 ```tex
-\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \mathcal{J}(\gvect{\theta})
-\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta}, u_i)
-\gmat{\Sigma}_\theta \approx (\nabla^2 \mathcal{J}(\hat{\gvect{\theta}}))^{-1}
-\gvect{\theta}^{(k)} \sim \mathcal{N}(\hat{\gvect{\theta}}, \gmat{\Sigma}_\theta)
+\rEst{\hat{\gvect{\theta}}} = \mathrm{argmin}_{\gvect{\theta}} \rEst{\mathcal{J}(\gvect{\theta})}, \ \rEst{\mathcal{J}(\gvect{\theta})} = -\sum_i \log \rPar{p(x; \gvect{\theta}, u)}|_{\rIn{x_i}, \rIn{u_i}}
+\rEst{\gmat{\Sigma}_\theta} = (\nabla^2 \rEst{\mathcal{J}(\gvect{\theta})}|_{\rEst{\hat{\gvect{\theta}}}})^{-1}, \text{ and } \rOut{\gvect{\theta}^{(k)}} \sim \mathcal{N}(\rEst{\hat{\gvect{\theta}}}, \rEst{\gmat{\Sigma}_\theta})
 ```
 
 ```scipy
 optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))
+```
+
+```jax
+def maximum_likelihood(
+    sample: Float[Array, "sample"],
+    covariate: Float[Array, "sample"],
+    *,
+    log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+    initial: Float[Array, "param"],
+    draws: int = 1000,
+    tolerance: float = 1e-8,
+    max_iterations: int = 500,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw param"]:
+    def fit(sample, covariate):
+        # 𝒥(θ) = − Σ_i log p(x_i; θ, u_i)
+        def cost(theta):
+            return -jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+
+        # θ̂ = argmin 𝒥, by L-BFGS until the gradient has fallen by the tolerance
+        optimiser = optax.lbfgs()
+        value_and_gradient = optax.value_and_grad_from_state(cost)
+        first_norm = jnp.linalg.norm(jax.grad(cost)(initial))
+
+        def keep_going(carry):
+            _, _, norm, taken = carry
+            return jnp.logical_and(norm > tolerance * first_norm, taken < max_iterations)
+
+        def iterate(carry):
+            theta, state, _, taken = carry
+            value, gradient = value_and_gradient(theta, state=state)
+            updates, state = optimiser.update(gradient, state, theta, value=value, grad=gradient, value_fn=cost)
+            theta = optax.apply_updates(theta, updates)
+            _, gradient = value_and_gradient(theta, state=state)
+            return theta, state, jnp.linalg.norm(gradient), taken + 1
+
+        start = (initial, optimiser.init(initial), first_norm, 0)
+        estimate, _, _, _ = jax.lax.while_loop(keep_going, iterate, start)
+        return estimate, cost
+
+    estimate, cost = fit(sample, covariate)
+    # Σ_θ = (∇²𝒥(θ̂))⁻¹, through the Cholesky factor of the Hessian
+    factor = jnp.linalg.cholesky(jax.hessian(cost)(estimate))
+    # θ_k = θ̂ + L⁻ᵀ z_k, z_k standard normal, so that cov θ_k = (L Lᵀ)⁻¹
+    noise = jax.random.normal(key, (draws, estimate.size))
+    offsets = jax.scipy.linalg.solve_triangular(factor.T, noise.T, lower=False).T
+    parameter_draws = estimate + offsets
+    return parameter_draws
 ```
 
 ## Principles it rests on

@@ -21,7 +21,7 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 ## In maths
 
 ```text
-ν* = argmax_ν E_{q(z; ν)}[log p(y, z) − log q(z; ν)]
+ν* = argmax_ν E_{q(θ; ν)}[log p(x, θ) − log q(θ; ν)], q a Gaussian with independent parts (ν its means and log standard deviations), the expectation by M reparameterised draws at each of K Adam steps; then θ_k ~ q(θ; ν*)
 ```
 
 ## Contract
@@ -75,11 +75,54 @@ It evaluates the objective; the optimisation over the family is NumPyro's or the
 ## Other notations
 
 ```tex
-\gvect{\nu}^\star = \mathrm{argmax}_{\gvect{\nu}} \mathbb{E}_{q(\vect{z}; \gvect{\nu})} [ \log p(\vect{y}, \vect{z}) - \log q(\vect{z}; \gvect{\nu}) ]
+\rEst{\gvect{\nu}} = \mathrm{argmax}_{\gvect{\nu}} \mathbb{E}_{\rEst{q(\gvect{\theta}; \gvect{\nu})}} [ \log \rPar{p(\gvect{\theta})} - \rEst{\mathcal{J}(\gvect{\theta})} - \log \rEst{q(\gvect{\theta}; \gvect{\nu})} ], \text{ by } \rPar{K} \text{ Adam steps on } \rPar{M} \text{ draws}
+\rOut{\gvect{\theta}^{(k)}} \sim \rEst{q(\gvect{\theta}; \gvect{\nu})}, \text{ with } \rEst{\mathcal{J}(\gvect{\theta})} \text{ from } \rIn{x_i}, \rIn{u_i} \text{ and } \rPar{p(x; \gvect{\theta}, u)}
 ```
 
 ```numpyro
 svi_result = SVI(model, AutoNormal(model), optax_to_numpyro(optimiser), Trace_ELBO()).run(key, steps, observed)
+```
+
+```jax
+def variational_inference(
+    sample: Float[Array, "sample"],
+    covariate: Float[Array, "sample"],
+    *,
+    log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+    initial: Float[Array, "param"],
+    log_prior: Callable[[Float[Array, "param"]], Float[Array, ""]],
+    draws: int = 4000,
+    steps: int = 20000,
+    mc_draws: int = 8,
+    learning_rate: float = 1e-3,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw param"]:
+    # log p(x, θ) = log p(θ) + Σ_i log p(x_i; θ, u_i)
+    def log_joint(theta):
+        return log_prior(theta) + jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+
+    def negative_elbo(nu, subkey):
+        mean, log_scale = nu
+        # θ = m + exp(s) ε, reparameterised so the gradient passes through the draws
+        theta = mean + jnp.exp(log_scale) * jax.random.normal(subkey, (mc_draws, mean.size))
+        # −E_q[log p(x, θ) − log q(θ; ν)], with E_q[−log q] = Σ s + const
+        return -jnp.mean(jax.vmap(log_joint)(theta)) - jnp.sum(log_scale)
+
+    optimiser = optax.adam(learning_rate)
+
+    def update(carry, subkey):
+        nu, state = carry
+        changes, state = optimiser.update(jax.grad(negative_elbo)(nu, subkey), state)
+        return (optax.apply_updates(nu, changes), state), None
+
+    # ν* by K Adam steps, from q centred on the start with unit spread
+    step_key, draw_key = jax.random.split(key)
+    nu = (initial, jnp.zeros_like(initial))
+    (nu, _), _ = jax.lax.scan(update, (nu, optimiser.init(nu)), jax.random.split(step_key, steps))
+    # θ_k ~ q(θ; ν*)
+    mean, log_scale = nu
+    parameter_draws = mean + jnp.exp(log_scale) * jax.random.normal(draw_key, (draws, mean.size))
+    return parameter_draws
 ```
 
 ## Principles it rests on
