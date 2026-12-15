@@ -15,7 +15,7 @@ The two covariances, of the prior and of the observations, which weigh one again
 ## In maths
 
 ```text
-𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − ŷ_t‖²_Σ_ε⁻¹
+𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ), with y and ŷ the observations of every time, stacked
 ```
 
 ## Contract
@@ -55,11 +55,55 @@ The functions in costs.py are mean-square costs in the style of 4DVarNet, weight
 ## Other notations
 
 ```tex
-\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - \hat{\vect{y}}_t \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}
+\rOut{\mathcal{J}} = \frac{1}{2} (\rIn{\vect{x}_0} - \rCon{\gvect{\mu}_x})^\top \rPar{\gmat{\Sigma}_x}^{-1} (\rIn{\vect{x}_0} - \rCon{\gvect{\mu}_x}) + \frac{1}{2} (\rIn{\vect{y}} - \rIn{\hat{\vect{y}}})^\top \rPar{\gmat{\Sigma}_\varepsilon}^{-1} (\rIn{\vect{y}} - \rIn{\hat{\vect{y}}})
 ```
 
 ```numpy
 prior = initial_state - prior_mean
 misfit = observed - predicted
 cost = 0.5 * prior @ prior_precision @ prior + 0.5 * misfit @ noise_precision @ misfit
+```
+
+```jax
+def weighted_misfit_cost(
+    initial_state: Float[Array, "cell"],
+    predicted: Float[Array, "obs"],
+    observed: Float[Array, "obs"],
+    *,
+    prior_mean: Float[Array, "cell"],
+    prior_covariance: Float[Array, "cell cell"],
+    noise_covariance: Float[Array, "obs obs"],
+) -> Float[Array, ""]:
+    prior = lx.MatrixLinearOperator(prior_covariance, lx.positive_semidefinite_tag)
+    noise = lx.MatrixLinearOperator(noise_covariance, lx.positive_semidefinite_tag)
+    # x₀ − μ_x and y − ŷ
+    departure = initial_state - prior_mean
+    misfit = observed - predicted
+    # ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
+    background = 0.5 * einx.dot("cell, cell ->", departure, lx.linear_solve(prior, departure).value)
+    # ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
+    observation = 0.5 * einx.dot("obs, obs ->", misfit, lx.linear_solve(noise, misfit).value)
+    # 𝒥, the two together
+    cost = background + observation
+    return cost
+```
+
+```rust
+fn weighted_misfit_cost(
+    initial_state: ArrayView1<f64>,
+    predicted: ArrayView1<f64>,
+    observed: ArrayView1<f64>,
+    prior_mean: ArrayView1<f64>,
+    prior_covariance: ArrayView2<f64>,
+    noise_covariance: ArrayView2<f64>,
+) -> f64 {
+    // x₀ − μ_x and y − ŷ
+    let departure = &initial_state - &prior_mean;
+    let misfit = &observed - &predicted;
+    // ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
+    let background = 0.5 * departure.dot(&prior_covariance.to_owned().solve(&departure).unwrap());
+    // ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
+    let observation = 0.5 * misfit.dot(&noise_covariance.to_owned().solve(&misfit).unwrap());
+    background + observation
+}
 ```

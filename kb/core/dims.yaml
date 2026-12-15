@@ -23,6 +23,7 @@
 - {id: dim.level, layer: core, part: dim, size: 'N_{\mathcal{P}_x}', summary: Vertical levels.}
 - {id: dim.coord, layer: core, part: dim, size: 'D_s', summary: The axes of a point's coordinates.}
 - {id: dim.inducing, layer: core, part: dim, size: 'N_{\mathcal{I}}', summary: Inducing points of a sparse model.}
+- {id: dim.neighbour, layer: core, part: dim, size: 'N_\text{nb}', summary: The nearest points of a set to one location.}
 - {id: dim.state, layer: core, part: dim, size: 'D_x', summary: The length of a flattened state vector.}
 - {id: dim.latent, layer: core, part: dim, size: 'D_z', summary: The length of a latent vector.}
 - {id: dim.param, layer: core, part: dim, size: 'D_\theta', summary: The length of a parameter vector.}

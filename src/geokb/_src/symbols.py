@@ -193,8 +193,18 @@ def annotation(knowledge_base: KnowledgeBase, argument: Entry) -> str:
         ...                            "maps": {"cell": "y x"}}}
         >>> annotation(kb, {"dims": ["cell"], "carrier": "geoarray"})
         'GeoArray["y x"]'
+
+        An element the clause names may stand for several axes (a cell on a day):
+
+        >>> annotation({}, {"dims": ["{element}"], "many": True})
+        'Float[Array, "*element"]'
     """
-    dims = [dim.strip("{}") for dim in argument.get("dims", [])]
+    # a dim the clause binds to several axes is variadic in jaxtyping
+    variadic = "*" if argument.get("many") else ""
+    dims = [
+        variadic + dim.strip("{}") if dim.startswith("{") else dim
+        for dim in argument.get("dims", [])
+    ]
     carrier = argument.get("carrier")
     if carrier is not None:
         entry = knowledge_base.get(f"carrier.{carrier}", {})
@@ -255,7 +265,8 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
         2. Every symbol the equations colour is declared with that role, and every
            declared symbol with a role is coloured with it somewhere.
         3. Every ``where`` entry says what its symbol means. One with an ``index``
-           stands for a family: ``\\mu_k`` with ``index: [k]`` is also ``\\mu_1``.
+           stands for a family: ``\\mu_k`` with ``index: [k]`` is also ``\\mu_1``;
+           so does an argument's ``element`` with an ``index``.
         4. The code agrees with the contract: a JAX and a Rust form for arrays, whose
            signatures name the inputs in order and (JAX) type them as the contract
            does, with any settings after them (keyword-only in JAX); a DuckDB and a
@@ -279,6 +290,12 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
         _plain(entry["symbol"]): family(entry["symbol"], entry["index"])
         for entry in strategy.get("where", [])
         if entry.get("index") and entry.get("symbol")
+    }
+    # an argument's element may stand for a family too (x_t of a trajectory is x_0)
+    families |= {
+        _plain(argument["element"]): family(argument["element"], argument["index"])
+        for _, _, argument in sided(strategy)
+        if argument.get("index") and argument.get("element")
     }
     shown = set()
     for role, symbol in found:
@@ -375,7 +392,10 @@ def _check_dims(
     maps = knowledge_base.get(f"carrier.{carrier}", {}).get("maps")
     if carrier is not None and maps is None:
         problems.append(f"{where}: unknown carrier {carrier!r}")
-    for dim in argument.get("dims", []):
+    dims = argument.get("dims", [])
+    if argument.get("many") and not any(dim.startswith("{") for dim in dims):
+        problems.append(f"{where}: many applies only to a dim the clause binds")
+    for dim in dims:
         if dim.startswith("{"):
             if dim.strip("{}") not in sizes:
                 problems.append(f"{where}: give {dim} a size symbol in sizes")

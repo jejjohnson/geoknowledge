@@ -15,7 +15,7 @@ That it is exact only for a Gaussian, and good only when the sample is large: wi
 ## In maths
 
 ```text
-Σ ≈ (∇²𝒥)⁻¹ at the minimum;  for a least-squares misfit, (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹ with J = ∂ŷ / ∂x₀
+H = ∇²𝒥(x⋆);  Σ_x|y ≈ H⁻¹;  vᵢ = [Σ_x|y]ᵢᵢ
 ```
 
 ## Contract
@@ -52,12 +52,36 @@ It returns the covariance as a lazy operator applied by conjugate gradients, not
 ## Other notations
 
 ```tex
-\gmat{\Sigma}_{x \mid y} \approx (\nabla^2 \mathcal{J}(\vect{x}_0^\star))^{-1}
-\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}
-\mat{J} = \frac{\partial \hat{\vect{y}}}{\partial \vect{x}_0}
+\rEst{\mat{H}} = \nabla^2 \rExt{\mathcal{J}}(\rIn{\vect{x}^\star})
+\rEst{\gmat{\Sigma}_{x \mid y}} \approx \rEst{\mat{H}}^{-1}
+\rOut{v_i} = [\rEst{\gmat{\Sigma}_{x \mid y}}]_{ii}
 ```
 
 ```jax
-hessian = jax.hessian(cost)(analysis)
-covariance = jnp.linalg.inv(hessian)
+def laplace_covariance(
+    analysis: Float[Array, "unknown"], *, cost: Callable
+) -> Float[Array, "unknown"]:
+    # H = ∇²𝒥(x⋆)
+    hessian = jax.hessian(cost)(analysis)
+    operator = lx.MatrixLinearOperator(hessian, lx.positive_semidefinite_tag)
+    identity = jnp.eye(analysis.size, dtype=analysis.dtype)
+    # Σ_x|y ≈ H⁻¹, one column at a time: H Σ = I
+    covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(identity)
+    # vᵢ = [Σ_x|y]ᵢᵢ
+    variance = jnp.diagonal(covariance)
+    return variance
+```
+
+```rust
+fn laplace_covariance(analysis: ArrayView1<f64>, hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>) -> Array1<f64> {
+    // H = ∇²𝒥(x⋆)
+    let curvature = hessian(analysis);
+    let size = analysis.len();
+    // vᵢ = [H⁻¹]ᵢᵢ, from H z = eᵢ for each unit vector eᵢ
+    Array1::from_shape_fn(size, |i| {
+        let mut unit = Array1::<f64>::zeros(size);
+        unit[i] = 1.0;
+        curvature.solve(&unit).unwrap()[i]
+    })
+}
 ```

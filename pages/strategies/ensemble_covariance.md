@@ -15,7 +15,7 @@ That E members give a covariance of rank E − 1 at most, so cells far apart see
 ## In maths
 
 ```text
-Σ_x|y ≈ (1 / (E − 1)) Σ_e (x⁽ᵉ⁾ − x̄)(x⁽ᵉ⁾ − x̄)ᵀ
+vᵢ = (1 / (N_𝓔 − 1)) Σ_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²: the diagonal of the ensemble covariance
 ```
 
 ## Contract
@@ -44,9 +44,29 @@ Nothing on its own: it is a step inside other methods.
 ## Other notations
 
 ```tex
-\gmat{\Sigma}_{x \mid y} \approx \frac{1}{E - 1} \sum_{e=1}^{E} (\vect{x}^{(e)} - \bar{\vect{x}})(\vect{x}^{(e)} - \bar{\vect{x}})^\top
+\rEst{\bar{x}_i} = \frac{1}{N_\mathcal{E}} \sum_{e=1}^{N_\mathcal{E}} \rIn{x^{(e)}_i}
+\rOut{v_i} = \frac{1}{N_\mathcal{E} - 1} \sum_{e=1}^{N_\mathcal{E}} (\rIn{x^{(e)}_i} - \rEst{\bar{x}_i})^2
 ```
 
 ```numpy
 variance = analyses.var(axis=0, ddof=1)
+```
+
+```jax
+def ensemble_covariance(analyses: Float[Array, "member cell"]) -> Float[Array, "cell"]:
+    num_members = analyses.shape[0]
+    # x̄ᵢ = (1/N_𝓔) ∑_e xᵢ⁽ᵉ⁾
+    mean = einx.mean("[member] cell", analyses)
+    # xᵢ⁽ᵉ⁾ − x̄ᵢ
+    anomaly = einx.subtract("member cell, cell -> member cell", analyses, mean)
+    # vᵢ = (1/(N_𝓔 − 1)) ∑_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²
+    variance = einx.sum("[member] cell", anomaly**2) / (num_members - 1)
+    return variance
+```
+
+```rust
+fn ensemble_covariance(analyses: ArrayView2<f64>) -> Array1<f64> {
+    // vᵢ = (1/(N_𝓔 − 1)) ∑_e (xᵢ⁽ᵉ⁾ − x̄ᵢ)²
+    analyses.var_axis(Axis(0), 1.0)
+}
 ```

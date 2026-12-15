@@ -6,7 +6,7 @@ Verb: `select`, a kind of `filtering`.
 Rung: primitive.
 Layer: general.
 
-The m points of a set that lie closest to a given location.
+The few points of a set that lie closest to a given location.
 
 ## What the name hides
 
@@ -16,7 +16,7 @@ On longitude and latitude a distance in degrees is not a distance on the Earth, 
 ## In maths
 
 ```text
-X' = the m points x_j of X with the smallest ‖x_j − g‖
+𝒦 = the N_nb indices j whose points sⱼ are nearest the target s₀
 ```
 
 ## Contract
@@ -47,9 +47,32 @@ The entry asks for the neighbours of another location, a grid cell, among the ob
 ## Other notations
 
 ```tex
-X^{\prime} = \op{argmin}_{S \subset X, \vert S \vert = m} \sum_{\vect{x}_j \in S} \Vert \vect{x}_j - \vect{g} \Vert
+\rOut{\mathcal{K}} = \op{argmin}_{K \subseteq \{1, \ldots, N_{\Omega_y}\}, \vert K \vert = N_\text{nb}} \sum_{j \in K} \Vert \rIn{\vect{s}_j} - \rIn{\vect{s}_0} \Vert_2
 ```
 
 ```scipy
-KDTree(locations).query(target, k=m)[1]
+KDTree(locations).query(target, k=count)[1]
+```
+
+```jax
+def nearest_observations(
+    locations: Float[Array, "obs coord"], target: Float[Array, "coord"], *, count: int
+) -> Int[Array, "neighbour"]:
+    # ‖sⱼ − s₀‖ for every point
+    offset = einx.subtract("obs coord, coord -> obs coord", locations, target)
+    distance = jnp.sqrt(einx.sum("obs [coord]", offset**2))
+    # 𝒦: the N_nb smallest distances, nearest first
+    _, indices = jax.lax.top_k(-distance, count)
+    return indices
+```
+
+```rust
+fn nearest_observations(locations: ArrayView2<f64>, target: ArrayView1<f64>, count: usize) -> Array1<i64> {
+    // ‖sⱼ − s₀‖ for every point
+    let distance: Vec<f64> = locations.rows().into_iter().map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt()).collect();
+    // 𝒦: the N_nb smallest distances, nearest first
+    let mut order: Vec<usize> = (0..distance.len()).collect();
+    order.sort_by(|&a, &b| distance[a].partial_cmp(&distance[b]).unwrap());
+    order.into_iter().take(count).map(|j| j as i64).collect()
+}
 ```

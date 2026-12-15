@@ -17,17 +17,17 @@ A name for three steps: add up the plume's mass, measure the plume's length, and
 **1. `masked_sum`** (`integrate`). Total of a field over the cells of a mask, times the cell area.
 
 $$
-m = A \sum_{i \in \text{mask}} \Omega_i
+\rOut{m} = \rCon{A} \sum_{n \in \rIn{\mathcal{M}}} \rIn{a_n}
 $$
 
 **2. `steady_mass_balance`** (`quantify_source`). Rate of a steady source from the mass found per unit length downstream and the speed that carries it away.
 
 $$
-\lambda = \frac{m}{L}
+\rEst{\lambda} = \frac{\rIn{m}}{\rIn{L}}
 $$
 
 $$
-Q = U \lambda
+\rOut{Q} = \rExt{U} \rEst{\lambda}
 $$
 
 **Where the stack implements it**

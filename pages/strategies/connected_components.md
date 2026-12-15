@@ -16,7 +16,7 @@ On a grid over time, a neighbour may be the same cell on the next day.
 ## In maths
 
 ```text
-labels = components of the graph whose nodes are marked elements and whose edges join neighbours
+ℓᵢ = ℓⱼ ⟺ a path of marked neighbours joins i and j
 ```
 
 ## Contract
@@ -63,9 +63,72 @@ It takes a two-dimensional mask only, so it cannot join cells from one day to th
 ## Other notations
 
 ```tex
-\ell_i = \ell_j \iff \text{a path of marked neighbours joins } i \text{ and } j
+\rOut{\ell_i} = \rOut{\ell_j} \iff \rIn{b_i} = \rIn{b_j} = 1 \text{ and a path of marked neighbours joins } i \text{ and } j
+\rOut{\ell_i} = 0 \iff \rIn{b_i} = 0
 ```
 
 ```scipy
 labels, count = ndimage.label(above)
+```
+
+```jax
+def connected_components(above: Bool[Array, "*element"]) -> Int[Array, "*element"]:
+    # number the marked elements 1, 2, …; the others 0
+    numbers = jnp.arange(1, above.size + 1).reshape(above.shape)
+    start = jnp.where(above, numbers, 0)
+
+    def spread(state):
+        labels, _ = state
+        # each marked element takes the largest label among itself and its face neighbours
+        merged = jnp.where(above, face_max(labels), 0)
+        return merged, jnp.any(merged != labels)
+
+    # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until nothing changes
+    labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
+    return labels
+
+
+def face_max(values):
+    """The largest of each element and its two neighbours along every axis."""
+    result = values
+    for axis in range(values.ndim):
+        size = values.shape[axis]
+        widths = [(1, 1) if other == axis else (0, 0) for other in range(values.ndim)]
+        padded = jnp.pad(values, widths)
+        before = jax.lax.slice_in_dim(padded, 0, size, axis=axis)
+        after = jax.lax.slice_in_dim(padded, 2, size + 2, axis=axis)
+        result = jnp.maximum(result, jnp.maximum(before, after))
+    return result
+```
+
+```rust
+fn connected_components(above: ArrayViewD<bool>) -> ArrayD<i64> {
+    let shape = above.shape().to_vec();
+    let mut labels = ArrayD::<i64>::zeros(IxDyn(&shape));
+    let mut next = 0;
+    // ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: a flood fill from each
+    // marked element not yet labelled, through the neighbours along every axis
+    for (start, &marked) in above.indexed_iter() {
+        let start = start.slice().to_vec();
+        if !marked || labels[IxDyn(&start)] != 0 { continue; }
+        next += 1;
+        labels[IxDyn(&start)] = next;
+        let mut queue = VecDeque::from([start]);
+        while let Some(index) = queue.pop_front() {
+            for axis in 0..shape.len() {
+                for step in [-1i64, 1] {
+                    let position = index[axis] as i64 + step;
+                    if position < 0 || position >= shape[axis] as i64 { continue; }
+                    let mut neighbour = index.clone();
+                    neighbour[axis] = position as usize;
+                    if above[IxDyn(&neighbour)] && labels[IxDyn(&neighbour)] == 0 {
+                        labels[IxDyn(&neighbour)] = next;
+                        queue.push_back(neighbour);
+                    }
+                }
+            }
+        }
+    }
+    labels
+}
 ```

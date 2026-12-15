@@ -13,14 +13,14 @@ That the direction has to be known, the wind as a rule, and that a mask with a g
 ## In maths
 
 ```text
-L = h · (number of rows along the direction that the mask touches)
+L = h · N_rows, N_rows the rows of the grid that the mask touches
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `mask` | (cell) | `1` |
+| input | `mask` | ({element}) | `1` |
 | output | `length` | scalar | `{length}` |
 
 ## What it can answer
@@ -39,9 +39,33 @@ Nothing measures the extent along the wind.
 ## Other notations
 
 ```tex
-L = h N_\text{rows}
+\rEst{N_\text{rows}} = \vert \{ \text{rows holding a cell of } \rIn{\mathcal{M}} \} \vert
+\rOut{L} = \rCon{h} \rEst{N_\text{rows}}
 ```
 
 ```numpy
 cell_size * mask.any(axis=1).sum()
+```
+
+```jax
+def extent_along_direction(mask: GeoArray["y x"]) -> Float[Array, ""]:
+    _, b, _, _, e, _ = mask.transform
+    # h, the height of one row
+    row_height = jnp.hypot(b, e)
+    # N_rows, the rows with a cell of the mask
+    touched = einx.any("y [x]", jnp.asarray(mask.data))
+    rows = jnp.sum(touched)
+    # L = h N_rows
+    length = row_height * rows
+    return length
+```
+
+```rust
+fn extent_along_direction(mask: &GeoArray<bool>) -> f64 {
+    let [_, b, _, _, e, _] = mask.transform;
+    // N_rows, the rows with a cell of the mask
+    let rows = mask.data.rows().into_iter().filter(|row| row.iter().any(|&kept| kept)).count();
+    // L = h N_rows, h the height of one row
+    b.hypot(e) * rows as f64
+}
 ```

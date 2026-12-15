@@ -223,3 +223,32 @@ def test_a_family_of_symbols_is_declared_once(knowledge_base):
     assert "split_based_mixture: colours \\mu_{t,1} as estimated, declared nowhere" in (
         problems
     )
+
+
+def test_an_argument_element_may_stand_for_a_family(knowledge_base):
+    adjoint = knowledge_base["adjoint_gradient"]
+    assert adjoint["contract"]["inputs"]["trajectory"]["index"] == ["t"]
+    assert symbols.check(knowledge_base, adjoint) == []
+
+    def no_index(strategy):
+        strategy["contract"]["inputs"]["trajectory"].pop("index")
+
+    problems = _problems(knowledge_base, "adjoint_gradient", no_index)
+    missing = "adjoint_gradient: colours \\vect{x}_0 as input, declared nowhere"
+    assert missing in problems
+
+
+def test_an_element_of_several_axes_is_variadic(knowledge_base):
+    components = knowledge_base["connected_components"]
+    above = components["contract"]["inputs"]["above"]
+    assert symbols.annotation(knowledge_base, above) == 'Bool[Array, "*element"]'
+    assert symbols.check(knowledge_base, components) == []
+
+    def many_on_a_fixed_dim(strategy):
+        strategy["contract"]["inputs"]["above"]["dims"] = ["cell"]
+
+    problems = _problems(knowledge_base, "connected_components", many_on_a_fixed_dim)
+    assert (
+        "connected_components: above: many applies only to a dim the clause binds"
+        in problems
+    )

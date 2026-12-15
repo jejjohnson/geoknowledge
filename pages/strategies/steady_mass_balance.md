@@ -61,12 +61,32 @@ The knowledge base says the two methods share this step; the code does not share
 ## Other notations
 
 ```tex
-\lambda = \frac{m}{L}
-Q = U \lambda
+\rEst{\lambda} = \frac{\rIn{m}}{\rIn{L}}
+\rOut{Q} = \rExt{U} \rEst{\lambda}
 ```
 
 ```numpy
 speed * mass / length
+```
+
+```jax
+def steady_mass_balance(
+    mass: Float[Array, ""], length: Float[Array, ""], speed: Float[Array, ""]
+) -> Float[Array, ""]:
+    # λ = m / L
+    line_density = mass / length
+    # Q = U λ
+    rate = speed * line_density
+    return rate
+```
+
+```rust
+fn steady_mass_balance(mass: f64, length: f64, speed: f64) -> f64 {
+    // λ = m / L
+    let line_density = mass / length;
+    // Q = U λ
+    speed * line_density
+}
 ```
 
 ## Principles it rests on

@@ -16,7 +16,7 @@ A misfit then counts those as errors of the state.
 ## In maths
 
 ```text
-ŷ_t = h(x_t)
+ŷ = h(x)
 ```
 
 ## Contract
@@ -50,9 +50,25 @@ A step of [`iterative_least_squares`](iterative_least_squares.md), [`variational
 ## Other notations
 
 ```tex
-\hat{\vect{y}}_t = h(\vect{x}_t)
+\rOut{\hat{\vect{y}}} = \rExt{h}(\rIn{\vect{x}})
 ```
 
 ```numpy
 predicted = obs_operator @ state
+```
+
+```jax
+def observation_operator(
+    state: Float[Array, "cell"], *, observe: Callable
+) -> Float[Array, "obs"]:
+    # ŷ = h(x)
+    predicted = observe(state)
+    return predicted
+```
+
+```rust
+fn observation_operator(state: ArrayView1<f64>, observe: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+    // ŷ = h(x)
+    observe(state)
+}
 ```

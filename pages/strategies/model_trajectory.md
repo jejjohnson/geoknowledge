@@ -18,7 +18,7 @@ And the boundary decides the budget: a domain that wraps around keeps what shoul
 ## In maths
 
 ```text
-x_t = f(x_{t−1}),  t = 1, …, T
+x_t = f(x_{t−1}) for t = 1, …, T − 1;  X = (x₀, x₁, …, x_{T−1})
 ```
 
 ## Contract
@@ -60,9 +60,33 @@ It steps any model that offers step(state, dt), with optional checkpointing to b
 ## Other notations
 
 ```tex
-\vect{x}_t = f(\vect{x}_{t-1})
+\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}}), \text{ for } t = 1, \ldots, \rPar{T} - 1
+\rOut{\mat{X}} = (\rIn{\vect{x}_0}, \rEst{\vect{x}_1}, \ldots, \rEst{\vect{x}_{T-1}})
 ```
 
 ```jax
-trajectory = jax.lax.scan(lambda state, _: (step(state), state), initial_state, length=n)[1]
+def model_trajectory(
+    initial_state: Float[Array, "cell"], *, step: Callable, steps: int
+) -> Float[Array, "time cell"]:
+    def advance(state, _):
+        # x_t = f(x_{t−1})
+        following = step(state)
+        return following, state
+
+    # X = (x₀, x₁, …, x_{T−1}): each state before its step
+    _, trajectory = jax.lax.scan(advance, initial_state, None, length=steps)
+    return trajectory
+```
+
+```rust
+fn model_trajectory(initial_state: ArrayView1<f64>, step: impl Fn(ArrayView1<f64>) -> Array1<f64>, steps: usize) -> Array2<f64> {
+    let mut trajectory = Array2::<f64>::zeros((steps, initial_state.len()));
+    let mut state = initial_state.to_owned();
+    // X = (x₀, x₁, …, x_{T−1}), with x_t = f(x_{t−1})
+    for t in 0..steps {
+        trajectory.row_mut(t).assign(&state);
+        state = step(state.view());
+    }
+    trajectory
+}
 ```
