@@ -68,13 +68,16 @@
     The tolerance: without one, a reading is paired with a value from any time before,
     however stale. And that it looks backwards only, so pairing a to b is not pairing b to
     a.
-  math: "j(i) = argmax_j { t_j : t_j ≤ t_i }"
+  math: "j(i) = argmax_j { s_j : s_j ≤ t_i }, the last of equal times, or −1 when none is within the tolerance τ: the right times sorted once, each left time found by binary search"
   contract:
     inputs:
-      left_time: {dims: ["{left}"], units: "{time}"}
-      right_time: {dims: ["{right}"], units: "{time}"}
+      left_time: {dims: ["{left}"], units: "{time}", symbol: '\vect{t}', element: 't_i', index: [i], role: input}
+      right_time: {dims: ["{right}"], units: "{time}", symbol: '\vect{s}', element: 's_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{left}"], units: "1"}
+      partner: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'j(i)', index: [i], role: output}
+  sizes: {left: 'nl', right: 'nr'}
+  where:
+    - {symbol: '\tau', means: "the tolerance: how stale a partner may be", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{time}"}
   settings: {tolerance: "30min"}
   satisfies:
     - {question: assignment, requirement: latest_at_or_before}
@@ -102,9 +105,48 @@
   notations:
     numpy: "times = np.r_[right_time, left_time]; from_left = np.r_[np.zeros(right_time.size, bool), np.ones(left_time.size, bool)]; order = np.argsort(times, kind='stable'); seen = np.cumsum(~from_left[order]) - 1; partner = np.empty(left_time.size, int); partner[order[from_left[order]] - right_time.size] = seen[from_left[order]]"
     tex:
-      - "j(i) = \\mathrm{argmax}_j \\{ t_j : t_j \\le t_i \\}"
+      - '\rOut{j(i)} = \mathrm{argmax}_j \{ \rIn{s_j} : \rIn{s_j} \leq \rIn{t_i} \}, \text{ the last of equal times, or } -1 \text{ when } \rIn{t_i} - \rIn{s_j} > \rPar{\tau} \text{ or there is none}'
     pandas: "pd.merge_asof(left, right, on='time', tolerance=pd.Timedelta('30min'))"
     sql: "SELECT * FROM a ASOF JOIN b ON a.site = b.site AND a.t >= b.t"
+    jax: |-
+      def as_of_join(
+          left_time: Float[Array, "left"],
+          right_time: Float[Array, "right"],
+          *,
+          tolerance: float,
+      ) -> Int[Array, "left"]:
+          # no right rows: nothing has a partner
+          if right_time.size == 0:
+              return jnp.full(left_time.shape, -1)
+          # the right times sorted once; equal times keep their order
+          order = jnp.argsort(right_time, stable=True)
+          sorted_times = right_time[order]
+          # the last s_j ≤ t_i, by binary search
+          place = jnp.searchsorted(sorted_times, left_time, side="right") - 1
+          found = order[jnp.maximum(place, 0)]
+          # j(i), or −1 when there is none or it is staler than τ
+          fresh = (place >= 0) & (left_time - right_time[found] <= tolerance)
+          partner = jnp.where(fresh, found, -1)
+          return partner
+    rust: |-
+      fn as_of_join(
+          left_time: ArrayView1<f64>,
+          right_time: ArrayView1<f64>,
+          tolerance: f64,
+      ) -> Array1<isize> {
+          // the right times sorted once; equal times keep their order
+          let mut order: Vec<usize> = (0..right_time.len()).collect();
+          order.sort_by(|&a, &b| right_time[a].partial_cmp(&right_time[b]).unwrap());
+          left_time.mapv(|time| {
+              // the last s_j ≤ t_i, by binary search
+              let place = order.partition_point(|&j| right_time[j] <= time);
+              // j(i), or −1 when there is none or it is staler than τ
+              match place.checked_sub(1).map(|p| order[p]) {
+                  Some(j) if time - right_time[j] <= tolerance => j as isize,
+                  _ => -1,
+              }
+          })
+      }
 
 - id: sort_merge_join
   layer: general
@@ -121,13 +163,14 @@
     That it pays when the inputs are already sorted or the result must be; otherwise the
     two sorts are the cost. Unlike a hash join it also serves ranges, which is how as-of
     and interval joins are built.
-  math: "A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass"
+  math: "A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass; partner_i is the first right row (in sorted order, equal keys in their order) with the left row's key, or −1"
   contract:
     inputs:
-      left_key: {dims: ["{left}"], units: "1"}
-      right_key: {dims: ["{right}"], units: "1"}
+      left_key: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{a}', element: 'a_i', index: [i], role: input}
+      right_key: {dims: ["{right}"], units: "1", dtype: int, symbol: '\vect{b}', element: 'b_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{left}"], units: "1"}
+      partner: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'j(i)', index: [i], role: output}
+  sizes: {left: 'nl', right: 'nr'}
   satisfies:
     - {question: assignment, requirement: exact_key_match}
   costs:
@@ -138,9 +181,65 @@
   requires: []
   notations:
     tex:
-      - "A \\bowtie B = \\{ (a, b) : a.k = b.k \\}"
+      - '\rOut{j(i)} = \text{the first } j \text{ in sorted order with } \rIn{b_j} = \rIn{a_i}, \text{ or } -1, \text{ both lists walked once, the lower key stepping on}'
     pandas: "pd.merge_ordered(a, b, on='key', how='inner')"
     sql: "SELECT * FROM a JOIN b ON a.key = b.key ORDER BY a.key"
+    jax: |-
+      def sort_merge_join(
+          left_key: Int[Array, "left"], right_key: Int[Array, "right"]
+      ) -> Int[Array, "left"]:
+          # no right rows: nothing has a partner
+          if right_key.size == 0:
+              return jnp.full(left_key.shape, -1)
+          # both sorted; equal keys keep their order
+          left_order = jnp.argsort(left_key, stable=True)
+          right_order = jnp.argsort(right_key, stable=True)
+          a, b = left_key[left_order], right_key[right_order]
+
+          def unfinished(state):
+              i, j, _ = state
+              return i < a.size
+
+          def step(state):
+              i, j, partner = state
+              right_left = j < b.size
+              here = b[jnp.minimum(j, b.size - 1)]
+              # the lower key steps on; a match pairs the left row and moves only the left list
+              match = right_left & (here == a[i])
+              partner = partner.at[left_order[i]].set(
+                  jnp.where(match, right_order[jnp.minimum(j, b.size - 1)], -1)
+              )
+              right_behind = right_left & (here < a[i])
+              return (
+                  jnp.where(right_behind, i, i + 1),
+                  jnp.where(right_behind, j + 1, j),
+                  partner,
+              )
+
+          _, _, partner = jax.lax.while_loop(
+              unfinished, step, (0, 0, jnp.full(left_key.shape, -1))
+          )
+          return partner
+    rust: |-
+      fn sort_merge_join(left_key: ArrayView1<i64>, right_key: ArrayView1<i64>) -> Array1<isize> {
+          // both sorted; equal keys keep their order
+          let mut left_order: Vec<usize> = (0..left_key.len()).collect();
+          left_order.sort_by_key(|&i| left_key[i]);
+          let mut right_order: Vec<usize> = (0..right_key.len()).collect();
+          right_order.sort_by_key(|&j| right_key[j]);
+          let mut partner = Array1::from_elem(left_key.len(), -1isize);
+          // both walked once: the lower key steps on, a match pairs the left row
+          let mut j = 0;
+          for &i in &left_order {
+              while j < right_order.len() && right_key[right_order[j]] < left_key[i] {
+                  j += 1;
+              }
+              if j < right_order.len() && right_key[right_order[j]] == left_key[i] {
+                  partner[i] = right_order[j] as isize;
+              }
+          }
+          partner
+      }
 
 - id: r_tree_search
   layer: general
@@ -157,13 +256,19 @@
     That it returns candidates by box, and the exact test on the shapes comes after; a
     long diagonal shape has a box that matches nearly everything. Boxes in longitude and
     latitude break at the antimeridian and at the poles.
-  math: "{ i : box_i ∩ box_q ≠ ∅ }"
+  math: "{ i : box_i ∩ box_q ≠ ∅ }: the boxes packed into an R-tree (sort-tile-recursive: sorted by x into strips, each strip by y, M boxes a node, and so on up), and a node entered only when its bounding box meets the query; the answer as a flag per stored box"
   contract:
     inputs:
-      boxes: {dims: ["{stored}", bound], units: "{length}"}
-      query: {dims: [bound], units: "{length}"}
+      boxes: {dims: ["{stored}", bound], units: "{length}", symbol: '\mat{B}', element: '\vect{b}_i', index: [i], role: input}
+      query: {dims: [bound], units: "{length}", symbol: '\vect{q}', role: input}
     outputs:
-      candidates: {dims: ["{hit}"], units: "1"}
+      candidates: {dims: ["{stored}"], units: "1", dtype: bool, symbol: '\vect{f}', element: 'f_i', index: [i], role: output}
+  sizes: {stored: 'n'}
+  where:
+    - {symbol: M, means: "the most entries a node holds", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{e}_\nu', index: [nu], means: "the bounding box of node ν: the least box holding all of its entries", role: estimated, shape: '\mathbb{R}^{4}', units: "{length}"}
+  absent:
+    jax: "a tree walked node by node is pointer chasing that JAX's fixed shapes do not hold; the array form of one query is the overlap test on every box, which is no tree"
   satisfies:
     - {question: element_set, requirement: overlaps_the_query}
   costs:
@@ -174,9 +279,94 @@
   requires: []
   notations:
     tex:
-      - "\\{ i : \\text{box}_i \\cap \\text{box}_q \\ne \\emptyset \\}"
+      - '\rOut{f_i} = [\rIn{\vect{b}_i} \cap \rIn{\vect{q}} \neq \emptyset], \text{ boxes meeting when each one''s least bound is at most the other''s greatest, on both axes}'
+      - '\text{node } \nu \text{ is entered only when } \rEst{\vect{e}_\nu} \cap \rIn{\vect{q}} \neq \emptyset, \text{ each holding at most } \rPar{M} \text{ entries}'
     shapely: "candidates = shapely.STRtree(geometries).query(box)"
     sql: "SELECT id FROM shapes WHERE geom && ST_MakeEnvelope(:xmin, :ymin, :xmax, :ymax, 4326)"
+    rust: |-
+      fn r_tree_search(boxes: ArrayView2<f64>, query: ArrayView1<f64>, capacity: usize) -> Array1<bool> {
+          assert!(capacity >= 2, "a node must hold at least two entries");
+          // boxes meet when each one's least bound is at most the other's greatest, on both axes
+          let meets =
+              |b: [f64; 4]| b[0] <= query[2] && query[0] <= b[2] && b[1] <= query[3] && query[1] <= b[3];
+          let bound = |members: &[[f64; 4]]| {
+              members.iter().fold(
+                  [
+                      f64::INFINITY,
+                      f64::INFINITY,
+                      f64::NEG_INFINITY,
+                      f64::NEG_INFINITY,
+                  ],
+                  |e, b| {
+                      [
+                          e[0].min(b[0]),
+                          e[1].min(b[1]),
+                          e[2].max(b[2]),
+                          e[3].max(b[3]),
+                      ]
+                  },
+              )
+          };
+          // one level packed sort-tile-recursive: by x into strips, each strip by y, M a node
+          let pack = |entries: Vec<([f64; 4], usize)>| -> Vec<Vec<([f64; 4], usize)>> {
+              let nodes = entries.len().div_ceil(capacity);
+              let strips = (nodes as f64).sqrt().ceil() as usize;
+              let mut entries = entries;
+              let centre = |b: &[f64; 4], axis: usize| b[axis] + b[axis + 2];
+              entries.sort_by(|a, b| centre(&a.0, 0).partial_cmp(&centre(&b.0, 0)).unwrap());
+              entries
+                  .chunks(strips * capacity)
+                  .flat_map(|strip| {
+                      let mut strip = strip.to_vec();
+                      strip.sort_by(|a, b| centre(&a.0, 1).partial_cmp(&centre(&b.0, 1)).unwrap());
+                      strip
+                          .chunks(capacity)
+                          .map(|node| node.to_vec())
+                          .collect::<Vec<_>>()
+                  })
+                  .collect()
+          };
+          // the levels, leaves first; an entry is a box with a box index (leaves) or a node index
+          let mut levels: Vec<Vec<Vec<([f64; 4], usize)>>> = Vec::new();
+          let mut entries: Vec<([f64; 4], usize)> = (0..boxes.nrows())
+              .map(|i| {
+                  (
+                      [boxes[[i, 0]], boxes[[i, 1]], boxes[[i, 2]], boxes[[i, 3]]],
+                      i,
+                  )
+              })
+              .collect();
+          loop {
+              let nodes = pack(entries);
+              entries = nodes
+                  .iter()
+                  .enumerate()
+                  .map(|(k, node)| (bound(&node.iter().map(|e| e.0).collect::<Vec<_>>()), k))
+                  .collect();
+              let done = nodes.len() <= 1;
+              levels.push(nodes);
+              if done {
+                  break;
+              }
+          }
+          // down from the root, entering only the nodes whose bounding box meets the query
+          let mut candidates = Array1::from_elem(boxes.nrows(), false);
+          let mut stack: Vec<(usize, usize)> = (0..levels.last().unwrap().len())
+              .map(|k| (levels.len() - 1, k))
+              .collect();
+          while let Some((level, k)) = stack.pop() {
+              for &(b, child) in &levels[level][k] {
+                  if meets(b) {
+                      if level == 0 {
+                          candidates[child] = true
+                      } else {
+                          stack.push((level - 1, child))
+                      }
+                  }
+              }
+          }
+          candidates
+      }
 
 - id: window_aggregate
   layer: general
@@ -300,12 +490,16 @@
     That it helps only when few rows match; past a few percent of the table, reading
     everything is faster and the planner will do that. An index on two columns serves the
     first alone, not the second. And every index is paid for at every write.
-  math: "{ r : lo ≤ r.k ≤ hi }"
+  math: "{ r : lo ≤ r.k ≤ hi }: the keys sorted once (the index), the first and last places of the range found by binary search, and the rows between them read; the answer as a flag per row"
   contract:
     inputs:
-      key: {dims: ["{element}"], units: "{value}"}
+      key: {dims: ["{element}"], units: "{value}", symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
     outputs:
-      rows: {dims: ["{hit}"], units: "1"}
+      rows: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{f}', element: 'f_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  where:
+    - {symbol: lo, means: "the low end of the range", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: hi, means: "the high end of the range", role: parameter, shape: '\mathbb{R}', units: "{value}"}
   satisfies:
     - question: element_set
       requirement: key_in_range
@@ -318,8 +512,35 @@
   requires: []
   notations:
     tex:
-      - "\\{ r : \\text{lo} \\le r.k \\le \\text{hi} \\}"
+      - '\rOut{f_i} = [\rPar{lo} \leq \rIn{k_i} \leq \rPar{hi}], \text{ found as the run between two binary searches of the sorted keys}'
     sql: "SELECT * FROM obs WHERE t BETWEEN :start AND :stop"
+    jax: |-
+      def index_range_scan(
+          key: Float[Array, "element"], *, low: float, high: float
+      ) -> Bool[Array, "element"]:
+          # the index: the keys sorted once, and each row's place in it
+          order = jnp.argsort(key)
+          place = jnp.zeros_like(order).at[order].set(jnp.arange(key.size))
+          # the run of places with lo ≤ k ≤ hi, by two binary searches
+          first = jnp.searchsorted(key[order], low, side="left")
+          last = jnp.searchsorted(key[order], high, side="right")
+          # f_i: the rows in the run
+          rows = (place >= first) & (place < last)
+          return rows
+    rust: |-
+      fn index_range_scan(key: ArrayView1<f64>, low: f64, high: f64) -> Array1<bool> {
+          // the index: the keys sorted once
+          let mut order: Vec<usize> = (0..key.len()).collect();
+          order.sort_by(|&a, &b| key[a].partial_cmp(&key[b]).unwrap());
+          // the run with lo ≤ k ≤ hi, by two binary searches, and only its rows read
+          let first = order.partition_point(|&i| key[i] < low);
+          let last = order.partition_point(|&i| key[i] <= high);
+          let mut rows = Array1::from_elem(key.len(), false);
+          for &i in &order[first..last] {
+              rows[i] = true;
+          }
+          rows
+      }
 
 - id: pruned_scan
   layer: general
@@ -336,16 +557,22 @@
     That it is only as good as the order the table was written in. If the rows were
     written in order of the key, a narrow range meets a few pieces; if not, every piece
     spans the whole range of keys and all of them are read, with no warning.
-  math: "P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i ≤ b}"
+  math: "P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i ≤ b}: only the pieces whose recorded range meets [a, b] are read, and their rows tested; the answer as a flag per row"
   steps: [range_pruning]
   connective: then
   contract:
     inputs:
-      key: {dims: ["{element}"], units: "{value}"}
-      piece_min: {dims: ["{piece}"], units: "{value}"}
-      piece_max: {dims: ["{piece}"], units: "{value}"}
+      key: {dims: ["{element}"], units: "{value}", symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
+      piece_min: {dims: ["{piece}"], units: "{value}", symbol: '\vect{l}', element: 'l_p', index: [p], role: input}
+      piece_max: {dims: ["{piece}"], units: "{value}", symbol: '\vect{u}', element: 'u_p', index: [p], role: input}
     outputs:
-      rows: {dims: ["{hit}"], units: "1"}
+      rows: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{f}', element: 'f_i', index: [i], role: output}
+  sizes: {element: 'n', piece: 'P'}
+  where:
+    - {symbol: a, means: "the low end of the range", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: b, means: "the high end of the range", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'p(i)', index: [i], means: "the piece row i is stored in", role: parameter, shape: '\{0, \ldots, P - 1\}', units: "1"}
+    - {symbol: 'P_{\text{read}}', means: "the pieces read: those whose recorded range meets [a, b]", role: estimated, shape: '\subseteq \{0, \ldots, P - 1\}', units: "1"}
   satisfies:
     - {question: element_set, requirement: key_in_range}
   costs:
@@ -357,9 +584,43 @@
   requires: []
   notations:
     tex:
-      - "P = \\{ p : [a, b] \\cap [\\min_p, \\max_p] \\ne \\emptyset \\}"
+      - '\rEst{P_{\text{read}}} = \{ p : \rIn{l_p} \leq \rPar{b} \text{ and } \rIn{u_p} \geq \rPar{a} \}'
+      - '\rOut{f_i} = [\rPar{p(i)} \in \rEst{P_{\text{read}}} \text{ and } \rPar{a} \leq \rIn{k_i} \leq \rPar{b}]'
     python: 'rows = pq.read_table(path, filters=[("time", ">=", first), ("time", "<=", last)])'
     sql: "SELECT * FROM read_parquet('scenes/*.parquet') WHERE time BETWEEN $first AND $last"
+    jax: |-
+      def pruned_scan(
+          key: Float[Array, "element"],
+          piece_min: Float[Array, "piece"],
+          piece_max: Float[Array, "piece"],
+          *,
+          piece_of: Int[Array, "element"],
+          low: float,
+          high: float,
+      ) -> Bool[Array, "element"]:
+          # P_read: the pieces whose recorded range meets [a, b]
+          read = (piece_min <= high) & (piece_max >= low)
+          # f_i: a row of a piece read, with a ≤ k_i ≤ b
+          rows = read[piece_of] & (key >= low) & (key <= high)
+          return rows
+    rust: |-
+      fn pruned_scan(
+          key: ArrayView1<f64>,
+          piece_min: ArrayView1<f64>,
+          piece_max: ArrayView1<f64>,
+          piece_of: &[usize],
+          low: f64,
+          high: f64,
+      ) -> Array1<bool> {
+          // P_read: the pieces whose recorded range meets [a, b]; the rest are never opened
+          let read: Vec<bool> = (0..piece_min.len())
+              .map(|p| piece_min[p] <= high && piece_max[p] >= low)
+              .collect();
+          // f_i: a row of a piece read, with a ≤ k_i ≤ b
+          Array1::from_shape_fn(key.len(), |i| {
+              read[piece_of[i]] && key[i] >= low && key[i] <= high
+          })
+      }
 - id: deduplicate_by_key
   layer: general
   part: strategy
@@ -373,13 +634,14 @@
     Which one is kept, the first, the last or the best by some column. Rows equal on the
     key can differ elsewhere, so dropping is a decision about which to believe. Keys that
     differ by rounding or spelling are not repeats to it.
-  math: "for each key g, keep argmax_{i : k_i = g} t_i"
+  math: "for each key g, keep argmax_{i : k_i = g} t_i, the last of equal times; the rows sorted by key, then time, then position, and the last of each key's run kept; the kept rows in order of key"
   contract:
     inputs:
-      key: {dims: ["{element}"], units: "1"}
-      updated: {dims: ["{element}"], units: "{time}"}
+      key: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
+      updated: {dims: ["{element}"], units: "{time}", symbol: '\vect{t}', element: 't_i', index: [i], role: input}
     outputs:
-      kept: {dims: ["{group}"], units: "1"}
+      kept: {dims: ["{group}"], units: "1", dtype: int, symbol: '\vect{r}', element: 'r_g', index: [g], role: output}
+  sizes: {element: 'n', group: 'G'}
   satisfies:
     - {question: element_set, requirement: one_row_per_key}
   costs:
@@ -390,6 +652,36 @@
   requires: []
   notations:
     tex:
-      - "i(g) = \\mathrm{argmax}_{i : k_i = g} t_i"
+      - '\rOut{r_g} = \mathrm{argmax}_{i : \rIn{k_i} = g} \rIn{t_i}, \text{ the last row of equal times, for each key } g \text{ in order}'
     sql: "SELECT DISTINCT ON (key) * FROM t ORDER BY key, updated DESC"
     pandas: "t.sort_values('updated').drop_duplicates('key', keep='last')"
+    jax: |-
+      def deduplicate_by_key(
+          key: Int[Array, "element"], updated: Float[Array, "element"], *, groups: int
+      ) -> Int[Array, "group"]:
+          # the rows sorted by key, then time, then position
+          order = jnp.lexsort((jnp.arange(key.size), updated, key))
+          sorted_keys = key[order]
+          # the last row of each key's run
+          last = jnp.concatenate(
+              [sorted_keys[1:] != sorted_keys[:-1], jnp.ones(1, dtype=bool)]
+          )
+          # G keys, as the caller says; under jit the count must be known
+          last = eqx.error_if(
+              last, jnp.sum(last) != groups, "the number of distinct keys is not groups"
+          )
+          kept = order[jnp.nonzero(last, size=groups)[0]]
+          return kept
+    rust: |-
+      fn deduplicate_by_key(key: ArrayView1<i64>, updated: ArrayView1<f64>) -> Vec<usize> {
+          // for each key, the row of the latest time, the last of equal times
+          let mut latest: BTreeMap<i64, usize> = BTreeMap::new();
+          for i in 0..key.len() {
+              let best = latest.entry(key[i]).or_insert(i);
+              if updated[i] >= updated[*best] {
+                  *best = i;
+              }
+          }
+          // the kept rows in order of key
+          latest.into_values().collect()
+      }

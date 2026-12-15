@@ -21,7 +21,7 @@ And every index is paid for at every write.
 ## In maths
 
 ```text
-{ r : lo ≤ r.k ≤ hi }
+{ r : lo ≤ r.k ≤ hi }: the keys sorted once (the index), the first and last places of the range found by binary search, and the rows between them read; the answer as a flag per row
 ```
 
 ## Contract
@@ -29,7 +29,7 @@ And every index is paid for at every write.
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `key` | ({element}) | `{value}` |
-| output | `rows` | ({hit}) | `1` |
+| output | `rows` | ({element}) | `1` |
 
 ## What it can answer
 
@@ -72,9 +72,40 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\{ r : \text{lo} \le r.k \le \text{hi} \}
+\rOut{f_i} = [\rPar{lo} \leq \rIn{k_i} \leq \rPar{hi}], \text{ found as the run between two binary searches of the sorted keys}
 ```
 
 ```sql
 SELECT * FROM obs WHERE t BETWEEN :start AND :stop
+```
+
+```jax
+def index_range_scan(
+    key: Float[Array, "element"], *, low: float, high: float
+) -> Bool[Array, "element"]:
+    # the index: the keys sorted once, and each row's place in it
+    order = jnp.argsort(key)
+    place = jnp.zeros_like(order).at[order].set(jnp.arange(key.size))
+    # the run of places with lo ≤ k ≤ hi, by two binary searches
+    first = jnp.searchsorted(key[order], low, side="left")
+    last = jnp.searchsorted(key[order], high, side="right")
+    # f_i: the rows in the run
+    rows = (place >= first) & (place < last)
+    return rows
+```
+
+```rust
+fn index_range_scan(key: ArrayView1<f64>, low: f64, high: f64) -> Array1<bool> {
+    // the index: the keys sorted once
+    let mut order: Vec<usize> = (0..key.len()).collect();
+    order.sort_by(|&a, &b| key[a].partial_cmp(&key[b]).unwrap());
+    // the run with lo ≤ k ≤ hi, by two binary searches, and only its rows read
+    let first = order.partition_point(|&i| key[i] < low);
+    let last = order.partition_point(|&i| key[i] <= high);
+    let mut rows = Array1::from_elem(key.len(), false);
+    for &i in &order[first..last] {
+        rows[i] = true;
+    }
+    rows
+}
 ```

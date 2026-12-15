@@ -19,7 +19,7 @@ Keys that differ by rounding or spelling are not repeats to it.
 ## In maths
 
 ```text
-for each key g, keep argmax_{i : k_i = g} t_i
+for each key g, keep argmax_{i : k_i = g} t_i, the last of equal times; the rows sorted by key, then time, then position, and the last of each key's run kept; the kept rows in order of key
 ```
 
 ## Contract
@@ -74,7 +74,7 @@ It keeps the first occurrence of each key, in the order given; choosing the late
 ## Other notations
 
 ```tex
-i(g) = \mathrm{argmax}_{i : k_i = g} t_i
+\rOut{r_g} = \mathrm{argmax}_{i : \rIn{k_i} = g} \rIn{t_i}, \text{ the last row of equal times, for each key } g \text{ in order}
 ```
 
 ```sql
@@ -83,4 +83,38 @@ SELECT DISTINCT ON (key) * FROM t ORDER BY key, updated DESC
 
 ```pandas
 t.sort_values('updated').drop_duplicates('key', keep='last')
+```
+
+```jax
+def deduplicate_by_key(
+    key: Int[Array, "element"], updated: Float[Array, "element"], *, groups: int
+) -> Int[Array, "group"]:
+    # the rows sorted by key, then time, then position
+    order = jnp.lexsort((jnp.arange(key.size), updated, key))
+    sorted_keys = key[order]
+    # the last row of each key's run
+    last = jnp.concatenate(
+        [sorted_keys[1:] != sorted_keys[:-1], jnp.ones(1, dtype=bool)]
+    )
+    # G keys, as the caller says; under jit the count must be known
+    last = eqx.error_if(
+        last, jnp.sum(last) != groups, "the number of distinct keys is not groups"
+    )
+    kept = order[jnp.nonzero(last, size=groups)[0]]
+    return kept
+```
+
+```rust
+fn deduplicate_by_key(key: ArrayView1<i64>, updated: ArrayView1<f64>) -> Vec<usize> {
+    // for each key, the row of the latest time, the last of equal times
+    let mut latest: BTreeMap<i64, usize> = BTreeMap::new();
+    for i in 0..key.len() {
+        let best = latest.entry(key[i]).or_insert(i);
+        if updated[i] >= updated[*best] {
+            *best = i;
+        }
+    }
+    // the kept rows in order of key
+    latest.into_values().collect()
+}
 ```

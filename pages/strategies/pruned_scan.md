@@ -26,7 +26,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i ≤ b}
+P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i ≤ b}: only the pieces whose recorded range meets [a, b] are read, and their rows tested; the answer as a flag per row
 ```
 
 ## Contract
@@ -36,7 +36,7 @@ P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i �
 | input | `key` | ({element}) | `{value}` |
 | input | `piece_min` | ({piece}) | `{value}` |
 | input | `piece_max` | ({piece}) | `{value}` |
-| output | `rows` | ({hit}) | `1` |
+| output | `rows` | ({element}) | `1` |
 
 ## What it can answer
 
@@ -79,7 +79,8 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-P = \{ p : [a, b] \cap [\min_p, \max_p] \ne \emptyset \}
+\rEst{P_{\text{read}}} = \{ p : \rIn{l_p} \leq \rPar{b} \text{ and } \rIn{u_p} \geq \rPar{a} \}
+\rOut{f_i} = [\rPar{p(i)} \in \rEst{P_{\text{read}}} \text{ and } \rPar{a} \leq \rIn{k_i} \leq \rPar{b}]
 ```
 
 ```python
@@ -88,4 +89,41 @@ rows = pq.read_table(path, filters=[("time", ">=", first), ("time", "<=", last)]
 
 ```sql
 SELECT * FROM read_parquet('scenes/*.parquet') WHERE time BETWEEN $first AND $last
+```
+
+```jax
+def pruned_scan(
+    key: Float[Array, "element"],
+    piece_min: Float[Array, "piece"],
+    piece_max: Float[Array, "piece"],
+    *,
+    piece_of: Int[Array, "element"],
+    low: float,
+    high: float,
+) -> Bool[Array, "element"]:
+    # P_read: the pieces whose recorded range meets [a, b]
+    read = (piece_min <= high) & (piece_max >= low)
+    # f_i: a row of a piece read, with a ≤ k_i ≤ b
+    rows = read[piece_of] & (key >= low) & (key <= high)
+    return rows
+```
+
+```rust
+fn pruned_scan(
+    key: ArrayView1<f64>,
+    piece_min: ArrayView1<f64>,
+    piece_max: ArrayView1<f64>,
+    piece_of: &[usize],
+    low: f64,
+    high: f64,
+) -> Array1<bool> {
+    // P_read: the pieces whose recorded range meets [a, b]; the rest are never opened
+    let read: Vec<bool> = (0..piece_min.len())
+        .map(|p| piece_min[p] <= high && piece_max[p] >= low)
+        .collect();
+    // f_i: a row of a piece read, with a ≤ k_i ≤ b
+    Array1::from_shape_fn(key.len(), |i| {
+        read[piece_of[i]] && key[i] >= low && key[i] <= high
+    })
+}
 ```

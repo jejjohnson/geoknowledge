@@ -18,7 +18,7 @@ Unlike a hash join it also serves ranges, which is how as-of and interval joins 
 ## In maths
 
 ```text
-A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass
+A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass; partner_i is the first right row (in sorted order, equal keys in their order) with the left row's key, or −1
 ```
 
 ## Contract
@@ -66,7 +66,7 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-A \bowtie B = \{ (a, b) : a.k = b.k \}
+\rOut{j(i)} = \text{the first } j \text{ in sorted order with } \rIn{b_j} = \rIn{a_i}, \text{ or } -1, \text{ both lists walked once, the lower key stepping on}
 ```
 
 ```pandas
@@ -75,4 +75,64 @@ pd.merge_ordered(a, b, on='key', how='inner')
 
 ```sql
 SELECT * FROM a JOIN b ON a.key = b.key ORDER BY a.key
+```
+
+```jax
+def sort_merge_join(
+    left_key: Int[Array, "left"], right_key: Int[Array, "right"]
+) -> Int[Array, "left"]:
+    # no right rows: nothing has a partner
+    if right_key.size == 0:
+        return jnp.full(left_key.shape, -1)
+    # both sorted; equal keys keep their order
+    left_order = jnp.argsort(left_key, stable=True)
+    right_order = jnp.argsort(right_key, stable=True)
+    a, b = left_key[left_order], right_key[right_order]
+
+    def unfinished(state):
+        i, j, _ = state
+        return i < a.size
+
+    def step(state):
+        i, j, partner = state
+        right_left = j < b.size
+        here = b[jnp.minimum(j, b.size - 1)]
+        # the lower key steps on; a match pairs the left row and moves only the left list
+        match = right_left & (here == a[i])
+        partner = partner.at[left_order[i]].set(
+            jnp.where(match, right_order[jnp.minimum(j, b.size - 1)], -1)
+        )
+        right_behind = right_left & (here < a[i])
+        return (
+            jnp.where(right_behind, i, i + 1),
+            jnp.where(right_behind, j + 1, j),
+            partner,
+        )
+
+    _, _, partner = jax.lax.while_loop(
+        unfinished, step, (0, 0, jnp.full(left_key.shape, -1))
+    )
+    return partner
+```
+
+```rust
+fn sort_merge_join(left_key: ArrayView1<i64>, right_key: ArrayView1<i64>) -> Array1<isize> {
+    // both sorted; equal keys keep their order
+    let mut left_order: Vec<usize> = (0..left_key.len()).collect();
+    left_order.sort_by_key(|&i| left_key[i]);
+    let mut right_order: Vec<usize> = (0..right_key.len()).collect();
+    right_order.sort_by_key(|&j| right_key[j]);
+    let mut partner = Array1::from_elem(left_key.len(), -1isize);
+    // both walked once: the lower key steps on, a match pairs the left row
+    let mut j = 0;
+    for &i in &left_order {
+        while j < right_order.len() && right_key[right_order[j]] < left_key[i] {
+            j += 1;
+        }
+        if j < right_order.len() && right_key[right_order[j]] == left_key[i] {
+            partner[i] = right_order[j] as isize;
+        }
+    }
+    partner
+}
 ```
