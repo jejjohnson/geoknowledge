@@ -22,12 +22,18 @@
     the eye draws edges where the data has none. A scale with two arms needs its centre on
     a value that means something. And about one man in twelve does not tell red from
     green.
-  math: "colour_i = ramp((x_i − x_min) / (x_max − x_min)), clipped to [0, 1]"
+  math: "colour_i = ramp_k, k = ⌊K t_i⌋ clipped to 0 … K − 1, t_i = (x_i − x_min) / (x_max − x_min) (0 when the limits are equal); a NaN gets the colour (0, 0, 0, 0) (as matplotlib's ListedColormap)"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      colour: {dims: [cell, channel], units: "1"}
+      colour: {dims: [cell, channel], units: "1", symbol: '\mat{C}', element: '\vect{c}_i', index: [i], role: output}
+  sizes: {cell: 'P'}
+  where:
+    - {symbol: 'x_{\min}', means: "the value given the first colour of the ramp", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'x_{\max}', means: "the value given the last colour", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\mat{R}', means: "the ramp: K colours, red, green, blue and opacity, in order", role: parameter, shape: '[0, 1]^{K \times 4}', units: "1"}
+    - {symbol: 't_i', index: [i], means: "value i scaled to [0, 1] between the limits", role: estimated, shape: '\mathbb{R}', units: "1"}
   settings: {ramp: "viridis"}
   satisfies:
     - {question: point_value, requirement: colour}
@@ -39,8 +45,38 @@
   requires: []
   notations:
     tex:
-      - "u_i = \\frac{x_i - x_\\text{min}}{x_\\text{max} - x_\\text{min}}"
+      - '\rEst{t_i} = \frac{\rIn{x_i} - \rPar{x_{\min}}}{\rPar{x_{\max}} - \rPar{x_{\min}}}, \text{ and } \rOut{\vect{c}_i} = \text{row } \min(\max(\lfloor K \rEst{t_i} \rfloor, 0), K - 1) \text{ of } \rPar{\mat{R}}'
     matplotlib: "colour = plt.get_cmap('viridis')(Normalize(vmin, vmax)(field))"
+    jax: |-
+      def colour_mapping(
+          field: Float[Array, "cell"], *, ramp: Float[Array, "entry channel"], vmin: float, vmax: float
+      ) -> Float[Array, "cell channel"]:
+          # t_i = (x_i − x_min) / (x_max − x_min), 0 when the limits are equal
+          span = vmax - vmin
+          scaled = jnp.where(span > 0, (field - vmin) / jnp.where(span > 0, span, 1.0), 0.0)
+          # k = ⌊K t⌋, clipped into the ramp
+          entries = ramp.shape[0]
+          index = jnp.clip(jnp.floor(scaled * entries), 0, entries - 1).astype(int)
+          # the ramp's colour; a NaN gets (0, 0, 0, 0)
+          colour = jnp.where(jnp.isnan(field)[:, None], 0.0, ramp[index])
+          return colour
+    rust: |-
+      fn colour_mapping(field: ArrayView1<f64>, ramp: ArrayView2<f64>, vmin: f64, vmax: f64) -> Array2<f64> {
+          let entries = ramp.nrows();
+          let mut colour = Array2::zeros((field.len(), ramp.ncols()));
+          for (i, &x) in field.iter().enumerate() {
+              // a NaN gets (0, 0, 0, 0)
+              if x.is_nan() {
+                  continue;
+              }
+              // t_i = (x_i − x_min) / (x_max − x_min), 0 when the limits are equal
+              let scaled = if vmax > vmin { (x - vmin) / (vmax - vmin) } else { 0.0 };
+              // k = ⌊K t⌋, clipped into the ramp
+              let index = (scaled * entries as f64).floor().clamp(0.0, (entries - 1) as f64) as usize;
+              colour.row_mut(i).assign(&ramp.row(index));
+          }
+          colour
+      }
 
 - id: marching_squares_contours
   layer: general
@@ -58,12 +94,18 @@
     That the crossing is placed by a straight line between two cell values, so the line is
     no finer than the grid. Cells whose corners alternate have two valid drawings. And the
     levels, which decide what the map seems to say.
-  math: "{ s : f(s) = c }, with f linear along each cell edge"
+  math: "{ s : f(s) = c }, with f linear along each cell edge: each square of four neighbouring values gives zero, one or two segments by which corners lie above c, the two saddles joining the low corners (as skimage.measure.find_contours, fully_connected='low'); squares with a NaN corner and segments of no length dropped, and the rest chained end to end into lines, with (row, column) scaled by the spacing; where a grid value equals c exactly, lines meeting there may be chained otherwise than skimage chains them, the segments the same"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{f}', element: 'f_{i,j}', role: input}
     outputs:
-      lines: {dims: ["{vertex}", coord], units: "{length}"}
+      lines: {dims: ["{vertex}", coord], units: "{length}", symbol: '\mathcal{C}', element: '\vect{s}_v', index: [v], role: output}
+  sizes: {cell: 'P', vertex: 'V'}
+  where:
+    - {symbol: c, means: "the level the lines follow", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\theta(a, b)', means: "where c falls between two corner values a and b, as a fraction of the edge: (c − a) / (b − a), 0 when they are equal", role: estimated, shape: '\mathbb{R}', units: "1"}
+  absent:
+    jax: "the number of lines and of the vertices on each depends on the data, which a traced program cannot return; the array form of the question is the mask f > c itself, and skimage or the Rust form draws the lines"
   settings: {level: 0.0}
   satisfies:
     - {question: element_set, requirement: where_the_field_equals_the_level}
@@ -75,8 +117,84 @@
   requires: []
   notations:
     tex:
-      - "\\{ \\vect{s} : f(\\vect{s}) = c \\}"
+      - '\rEst{\theta(a, b)} = \frac{\rPar{c} - a}{b - a}: \text{ the crossing on each edge of a square of } \rIn{f_{i,j}}, \text{ joined by which corners lie above } \rPar{c}'
+      - '\rOut{\mathcal{C}} = \text{the segments chained end to end, each vertex } \rOut{\vect{s}_v} \text{ a crossing}'
     skimage: "lines = measure.find_contours(field, level)"
+    rust: |-
+      fn marching_squares_contours(field: ArrayView1<f64>, shape: (usize, usize), level: f64, spacing: (f64, f64)) -> Vec<Array2<f64>> {
+          let (rows, columns) = shape;
+          let f = |i: usize, j: usize| field[i * columns + j];
+          // θ(a, b) = (c − a) / (b − a), 0 when they are equal
+          let fraction = |a: f64, b: f64| if a == b { 0.0 } else { (level - a) / (b - a) };
+          let mut segments: Vec<([f64; 2], [f64; 2])> = Vec::new();
+          for i in 0..rows - 1 {
+              for j in 0..columns - 1 {
+                  let (ul, ur, ll, lr) = (f(i, j), f(i, j + 1), f(i + 1, j), f(i + 1, j + 1));
+                  // a square with a missing corner draws nothing
+                  if ul.is_nan() || ur.is_nan() || ll.is_nan() || lr.is_nan() {
+                      continue;
+                  }
+                  let case = (ul > level) as u8 | ((ur > level) as u8) << 1 | ((ll > level) as u8) << 2 | ((lr > level) as u8) << 3;
+                  let (r, c) = (i as f64, j as f64);
+                  // the crossings on the four edges, as (row, column)
+                  let top = [r, c + fraction(ul, ur)];
+                  let bottom = [r + 1.0, c + fraction(ll, lr)];
+                  let left = [r + fraction(ul, ll), c];
+                  let right = [r + fraction(ur, lr), c + 1.0];
+                  // which corners lie above c picks the segments; the saddles join the low corners
+                  let pairs: &[([f64; 2], [f64; 2])] = match case {
+                      1 => &[(top, left)],
+                      2 => &[(right, top)],
+                      3 => &[(right, left)],
+                      4 => &[(left, bottom)],
+                      5 => &[(top, bottom)],
+                      6 => &[(right, top), (left, bottom)],
+                      7 => &[(right, bottom)],
+                      8 => &[(bottom, right)],
+                      9 => &[(top, left), (bottom, right)],
+                      10 => &[(bottom, top)],
+                      11 => &[(bottom, left)],
+                      12 => &[(left, right)],
+                      13 => &[(top, right)],
+                      14 => &[(left, top)],
+                      _ => &[],
+                  };
+                  // a segment of no length (the level met at a corner) is dropped
+                  segments.extend(pairs.iter().filter(|(a, b)| a != b));
+              }
+          }
+          // chain the segments end to end: each start meets at most one end
+          let key = |p: [f64; 2]| (p[0].to_bits(), p[1].to_bits());
+          let starts: HashMap<_, usize> = segments.iter().enumerate().map(|(k, s)| (key(s.0), k)).collect();
+          let ends: HashSet<_> = segments.iter().map(|s| key(s.1)).collect();
+          let mut used = vec![false; segments.len()];
+          let mut lines = Vec::new();
+          // open lines first, from a start that no segment ends at; then the closed loops
+          let order: Vec<usize> = (0..segments.len())
+              .filter(|&k| !ends.contains(&key(segments[k].0)))
+              .chain(0..segments.len())
+              .collect();
+          for first in order {
+              if used[first] {
+                  continue;
+              }
+              let mut vertices = vec![segments[first].0];
+              let mut k = first;
+              while !used[k] {
+                  used[k] = true;
+                  vertices.push(segments[k].1);
+                  match starts.get(&key(segments[k].1)) {
+                      Some(&next) => k = next,
+                      None => break,
+                  }
+              }
+              // (row, column) scaled by the spacing
+              lines.push(Array2::from_shape_fn((vertices.len(), 2), |(v, a)| {
+                  vertices[v][a] * if a == 0 { spacing.0 } else { spacing.1 }
+              }));
+          }
+          lines
+      }
 
 - id: hillshade
   layer: general
@@ -92,12 +210,17 @@
     The direction of the light, by convention from the upper left, which is where no sun
     stands in the northern hemisphere; lit from below, valleys read as ridges. And the
     vertical exaggeration, which is rarely stated.
-  math: "shade = cos θ_s cos β + sin θ_s sin β cos(φ_s − α), for slope β and aspect α"
+  math: "I_i = n_i · ℓ, n_i = (−∂z/∂x, −∂z/∂y, 1) / |·| from centred differences (one-sided at the edges), y growing up the rows with the first row the top, ℓ = (cos a cos h, sin a cos h, sin h) with a = 90° − azimuth and h the altitude; shade_i = (I_i − min I) / (max I − min I), the stretch skipped when the range is under 10⁻⁶ and clipped to [0, 1] (as matplotlib's LightSource.hillshade)"
   contract:
     inputs:
-      elevation: {dims: [cell], units: "m"}
+      elevation: {dims: [cell], units: "m", symbol: '\vect{z}', element: 'z_{i,j}', role: input}
     outputs:
-      shade: {dims: [cell], units: "1"}
+      shade: {dims: [cell], units: "1", symbol: '\vect{S}', element: 'S_{i,j}', role: output}
+  sizes: {cell: 'P'}
+  where:
+    - {symbol: '\gvect{\ell}', means: "the direction the light comes from: (cos a cos h, sin a cos h, sin h), a = 90° − azimuth, h the altitude", role: parameter, shape: '\mathbb{R}^{3}', units: "1"}
+    - {symbol: '\vect{n}_{i,j}', means: "the unit normal of the terrain at cell (i, j)", role: estimated, shape: '\mathbb{R}^{3}', units: "1"}
+    - {symbol: 'I_{i,j}', means: "the light on cell (i, j) before the stretch", role: estimated, shape: '[-1, 1]', units: "1"}
   settings: {azimuth: 315.0, altitude: 45.0}
   satisfies:
     - {question: point_value, requirement: illumination}
@@ -109,8 +232,67 @@
   requires: []
   notations:
     tex:
-      - "I = \\cos \\theta_s \\cos \\beta + \\sin \\theta_s \\sin \\beta \\cos(\\phi_s - \\alpha)"
+      - '\rEst{\vect{n}_{i,j}} \propto (-\partial_x \rIn{z_{i,j}}, -\partial_y \rIn{z_{i,j}}, 1), \text{ and } \rEst{I_{i,j}} = \rEst{\vect{n}_{i,j}} \cdot \rPar{\gvect{\ell}}'
+      - '\rOut{S_{i,j}} = \frac{\rEst{I_{i,j}} - \min_{i,j} \rEst{I_{i,j}}}{\max_{i,j} \rEst{I_{i,j}} - \min_{i,j} \rEst{I_{i,j}}}'
     matplotlib: "shade = LightSource(azdeg=315, altdeg=45).hillshade(elevation, vert_exag=1, dx=cell, dy=cell)"
+    jax: |-
+      def hillshade(
+          elevation: Float[Array, "cell"], *, shape: tuple[int, int], spacing: tuple[float, float], azimuth: float = 315.0, altitude: float = 45.0
+      ) -> Float[Array, "cell"]:
+          surface = einx.rearrange("(row column) -> row column", elevation, row=shape[0])
+          # ∂z/∂x along the columns, ∂z/∂y up the rows (the first row the top): centred, one-sided at the edges
+          slope_y, slope_x = jnp.gradient(surface, -spacing[1], spacing[0])
+          # n ∝ (−∂z/∂x, −∂z/∂y, 1)
+          length = jnp.sqrt(slope_x**2 + slope_y**2 + 1.0)
+          # ℓ = (cos a cos h, sin a cos h, sin h), a = 90° − azimuth
+          a, h = jnp.radians(90.0 - azimuth), jnp.radians(altitude)
+          light = jnp.array([jnp.cos(a) * jnp.cos(h), jnp.sin(a) * jnp.cos(h), jnp.sin(h)])
+          # I = n · ℓ
+          intensity = (-slope_x * light[0] - slope_y * light[1] + light[2]) / length
+          # the stretch to [0, 1], skipped on a flat range
+          low, high = jnp.min(intensity), jnp.max(intensity)
+          stretched = jnp.where(high - low > 1e-6, (intensity - low) / jnp.where(high - low > 1e-6, high - low, 1.0), intensity)
+          shade = einx.rearrange("row column -> (row column)", jnp.clip(stretched, 0.0, 1.0))
+          return shade
+    rust: |-
+      fn hillshade(
+          elevation: ArrayView1<f64>,
+          shape: (usize, usize),
+          spacing: (f64, f64),
+          azimuth: f64,
+          altitude: f64,
+      ) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let z = |i: usize, j: usize| elevation[i * columns + j];
+          // centred differences, one-sided at the edges
+          let derivative = |n: usize, k: usize, at: &dyn Fn(usize) -> f64, h: f64| {
+              if k == 0 {
+                  (at(1) - at(0)) / h
+              } else if k == n - 1 {
+                  (at(n - 1) - at(n - 2)) / h
+              } else {
+                  (at(k + 1) - at(k - 1)) / (2.0 * h)
+              }
+          };
+          // ℓ = (cos a cos h, sin a cos h, sin h), a = 90° − azimuth
+          let (a, h) = ((90.0 - azimuth).to_radians(), altitude.to_radians());
+          let light = [a.cos() * h.cos(), a.sin() * h.cos(), h.sin()];
+          // I = n · ℓ, n ∝ (−∂z/∂x, −∂z/∂y, 1)
+          let intensity = Array1::from_shape_fn(rows * columns, |c| {
+              let (i, j) = (c / columns, c % columns);
+              let slope_x = derivative(columns, j, &|k| z(i, k), spacing.0);
+              // the first row the top, so y grows up the rows
+              let slope_y = -derivative(rows, i, &|k| z(k, j), spacing.1);
+              (-slope_x * light[0] - slope_y * light[1] + light[2]) / (slope_x * slope_x + slope_y * slope_y + 1.0).sqrt()
+          });
+          // the stretch to [0, 1], skipped on a flat range
+          let low = intensity.fold(f64::INFINITY, |m, &v| m.min(v));
+          let high = intensity.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+          intensity.mapv(|v| {
+              let s = if high - low > 1e-6 { (v - low) / (high - low) } else { v };
+              s.clamp(0.0, 1.0)
+          })
+      }
 
 - id: histogram
   layer: general
@@ -126,12 +308,15 @@
     The bins: their width and where they start change the shape, and can make or hide a
     second peak. A tail of rare values disappears on a linear count axis. And counts in
     bins of unequal width must be divided by the width to be compared.
-  math: "c_b = |{ i : e_b ≤ x_i < e_{b+1} }|"
+  math: "c_b = |{ i : e_b ≤ x_i < e_{b+1} }|, the last bin closed on the right; B equal bins from min x to max x, or from min x − ½ to max x + ½ when every value is the same (as np.histogram)"
   contract:
     inputs:
-      values: {dims: ["{element}"], units: "{value}"}
+      values: {dims: ["{element}"], units: "{value}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
     outputs:
-      counts: {dims: ["{bin}"], units: "1"}
+      counts: {dims: ["{bin}"], units: "1", dtype: int, symbol: '\vect{c}', element: 'c_b', index: [b], role: output}
+  sizes: {element: 'n', bin: 'B'}
+  where:
+    - {symbol: 'e_b', index: [b], means: "edge b of the bins, B + 1 of them equally spaced", role: estimated, shape: '\mathbb{R}', units: "{value}"}
   settings: {bins: 50}
   satisfies:
     - {question: cardinality, requirement: exact_count}
@@ -143,6 +328,36 @@
   requires: []
   notations:
     tex:
-      - "c_b = \\vert \\{ i : e_b \\le x_i < e_{b+1} \\} \\vert"
+      - '\rEst{e_b} = \min_i \rIn{x_i} + \frac{b}{B} (\max_i \rIn{x_i} - \min_i \rIn{x_i}), \ b = 0, \ldots, B'
+      - '\rOut{c_b} = \vert \{ i : \rEst{e_b} \leq \rIn{x_i} < \rEst{e_{b+1}} \} \vert, \text{ the last bin closed}'
     numpy: "counts, edges = np.histogram(values, bins=50)"
     sql: "SELECT width_bucket(value, 0, 100, 50) AS bin, count(*) FROM t GROUP BY bin"
+    jax: |-
+      def histogram(values: Float[Array, "element"], *, bins: int = 50) -> Int[Array, "bin"]:
+          # e_b: B + 1 equal edges over the range, widened by ½ when it is a point
+          low, high = jnp.min(values), jnp.max(values)
+          flat = low == high
+          edges = jnp.linspace(jnp.where(flat, low - 0.5, low), jnp.where(flat, high + 0.5, high), bins + 1)
+          # the bin with e_b ≤ x < e_{b+1}, the last one closed
+          index = jnp.clip(jnp.searchsorted(edges, values, side="right") - 1, 0, bins - 1)
+          # c_b
+          counts = jnp.bincount(index, length=bins)
+          return counts
+    rust: |-
+      fn histogram(values: ArrayView1<f64>, bins: usize) -> Array1<usize> {
+          // e_b: B + 1 equal edges over the range, widened by ½ when it is a point
+          let mut low = values.fold(f64::INFINITY, |m, &v| m.min(v));
+          let mut high = values.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+          if low == high {
+              (low, high) = (low - 0.5, high + 0.5);
+          }
+          let step = (high - low) / bins as f64;
+          let edges: Vec<f64> = (0..=bins).map(|b| if b == bins { high } else { low + b as f64 * step }).collect();
+          // c_b: the bin with e_b ≤ x < e_{b+1}, the last one closed
+          let mut counts = Array1::zeros(bins);
+          for &x in values {
+              let index = edges.partition_point(|&e| e <= x).saturating_sub(1).min(bins - 1);
+              counts[index] += 1;
+          }
+          counts
+      }

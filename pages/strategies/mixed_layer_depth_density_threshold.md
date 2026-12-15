@@ -18,7 +18,7 @@ That it needs salinity as well as temperature, and that a column mixed to its bo
 ## In maths
 
 ```text
-MLD = min{z > z_ref : ρ(z) − ρ(z_ref) ≥ Δρ},  z_ref = 10 m, Δρ = 0.03 kg m⁻³
+MLD = min{d > d_ref : ρ(d) − ρ(d_ref) ≥ Δρ}, d_ref = 10 m, Δρ = 0.03 kg m⁻³; ρ(d_ref) read linearly between the levels, and the crossing placed linearly between the level that passes and the one above it (or d_ref); a column that never passes gives its deepest level
 ```
 
 ## Contract
@@ -72,7 +72,8 @@ Settings: `reference_depth` = `10.0`, `threshold` = `0.03`.
 ## Other notations
 
 ```tex
-\op{MLD} = \min \{ z > z_\text{ref} : \rho(z) - \rho(z_\text{ref}) \geq \Delta \rho \}
+\rEst{l^{*}} = \min \{ l : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rIn{\rho_l} \geq \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho} \}, \text{ with } \rEst{\rho_{\text{ref}}} \text{ read linearly from } \rIn{\gvect{\rho}} \text{ at } \rPar{d_{\text{ref}}}
+\rOut{h_{\text{ML}}} = \text{the depth between level } \rEst{l^{*}} \text{ and the point above it where the density is } \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho}, \text{ read linearly}
 ```
 
 ```numpy
@@ -82,6 +83,64 @@ values = np.concatenate([[reference], density[depth > 10]])
 crossed = values >= reference + 0.03
 k = np.argmax(crossed)
 mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1]) if crossed.any() else levels[-1]
+```
+
+```jax
+def mixed_layer_depth_density_threshold(
+    density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.03
+) -> Float[Array, ""]:
+    # ρ_ref = ρ(d_ref), read linearly; the target ρ_ref + Δρ
+    reference = jnp.interp(reference_depth, depth, density)
+    target = reference + threshold
+    below = depth > reference_depth
+    # the point above each level: the level before, or d_ref for the first one below
+    above_below = jnp.concatenate([jnp.zeros(1, dtype=bool), below[:-1]])
+    upper_depth = jnp.where(above_below, jnp.roll(depth, 1), reference_depth)
+    upper_density = jnp.where(above_below, jnp.roll(density, 1), reference)
+    # l*, the first level below d_ref that passes
+    crossed = below & (density >= target)
+    first = jnp.argmax(crossed)
+    # h_ML, placed linearly between level l* and the point above it
+    fraction = (target - upper_density[first]) / (density[first] - upper_density[first])
+    crossing = upper_depth[first] + fraction * (depth[first] - upper_depth[first])
+    # a column that never passes: its deepest level
+    deepest = jnp.max(jnp.where(below, depth, reference_depth))
+    mixed_layer_depth = jnp.where(jnp.any(crossed), crossing, deepest)
+    return mixed_layer_depth
+```
+
+```rust
+fn mixed_layer_depth_density_threshold(
+    density: ArrayView1<f64>,
+    depth: ArrayView1<f64>,
+    reference_depth: f64,
+    threshold: f64,
+) -> f64 {
+    // ρ_ref = ρ(d_ref), read linearly (held at the end values outside the profile)
+    let n = depth.len();
+    let reference = if reference_depth <= depth[0] {
+        density[0]
+    } else if reference_depth >= depth[n - 1] {
+        density[n - 1]
+    } else {
+        let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+        let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+        density[k - 1] + t * (density[k] - density[k - 1])
+    };
+    let target = reference + threshold;
+    // walk down from d_ref, the point above starting at the reference
+    let (mut upper_depth, mut upper_density) = (reference_depth, reference);
+    for l in (0..n).filter(|&l| depth[l] > reference_depth) {
+        if density[l] >= target {
+            // h_ML, placed linearly between level l* and the point above it
+            let fraction = (target - upper_density) / (density[l] - upper_density);
+            return upper_depth + fraction * (depth[l] - upper_depth);
+        }
+        (upper_depth, upper_density) = (depth[l], density[l]);
+    }
+    // a column that never passes: its deepest level
+    upper_depth
+}
 ```
 
 ## Principles it rests on
