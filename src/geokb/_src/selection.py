@@ -543,7 +543,13 @@ def _over_budget(
     return ""
 
 
-def _holds(required: Any, declared: Any) -> bool:
+def holds(required: Any, declared: Any) -> bool:
+    """Whether a declared value meets what a precondition requires.
+
+    Examples:
+        >>> holds(True, True), holds({"min": 10}, 12), holds({"min": 10}, 3)
+        (True, True, False)
+    """
     if isinstance(required, dict) and "min" in required:
         return declared >= required["min"]
     return declared == required
@@ -604,7 +610,7 @@ def _judge(
             return Verdict(
                 clause["id"], name, "undetermined", reason, undeclared=key, cause=cause
             )
-        if not _holds(required, value):
+        if not holds(required, value):
             reason = f"needs {key} = {required}; declared {value}"
             cause = ("precondition", key)
             return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
