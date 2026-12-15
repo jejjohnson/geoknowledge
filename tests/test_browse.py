@@ -150,5 +150,7 @@ def test_the_page_draws_the_roles_and_the_code_tabs():
     page = browse.TEMPLATE.read_text(encoding="utf-8")
     assert "function viewSymbols(entry)" in page
     assert "function viewCodeTabs(entry)" in page
+    # .stack sets display: flex, which would otherwise win over [hidden]
+    assert ".codetabs [data-panel][hidden] { display: none; }" in page
     # one dark colour for each role, so the maths stays readable on a dark page
     assert page.count("--r-in: #6cb6ff") == 2
