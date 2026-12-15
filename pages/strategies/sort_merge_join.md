@@ -81,8 +81,8 @@ SELECT * FROM a JOIN b ON a.key = b.key ORDER BY a.key
 def sort_merge_join(
     left_key: Int[Array, "left"], right_key: Int[Array, "right"]
 ) -> Int[Array, "left"]:
-    # no right rows: nothing has a partner
-    if right_key.size == 0:
+    # no rows on either side: nothing has a partner
+    if left_key.size == 0 or right_key.size == 0:
         return jnp.full(left_key.shape, -1)
     # both sorted; equal keys keep their order
     left_order = jnp.argsort(left_key, stable=True)

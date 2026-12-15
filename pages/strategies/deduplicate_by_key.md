@@ -89,6 +89,9 @@ t.sort_values('updated').drop_duplicates('key', keep='last')
 def deduplicate_by_key(
     key: Int[Array, "element"], updated: Float[Array, "element"], *, groups: int
 ) -> Int[Array, "group"]:
+    # no rows, no keys
+    if key.size == 0:
+        return jnp.zeros(0, dtype=int)
     # the rows sorted by key, then time, then position
     order = jnp.lexsort((jnp.arange(key.size), updated, key))
     sorted_keys = key[order]
