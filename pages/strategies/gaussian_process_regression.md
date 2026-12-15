@@ -19,7 +19,7 @@ That exact training is cubic in the number of samples.
 ## In maths
 
 ```text
-μ_* = K_*X (K_XX + σ² I)⁻¹ y,  σ²_* = k_** − K_*X (K_XX + σ² I)⁻¹ K_X*
+μ_* = K_*X (K_XX + σ² I)⁻¹ y, σ²_* = k_** − K_*X (K_XX + σ² I)⁻¹ K_X*, with the squared-exponential kernel k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²)) (so k_** = s²) and the solves by one Cholesky factor; σ²_* the variance of the function, without the targets' noise
 ```
 
 ## Contract
@@ -70,12 +70,74 @@ The prior holds the kernel, the training inputs and the solver; conditioning on 
 ## Other notations
 
 ```tex
-\mu_* = \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \vect{y}
-\sigma^2_* = k_{**} - \mat{K}_{*X} (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} \mat{K}_{X*}
+\rEst{\gvect{\alpha}} = (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rIn{\vect{y}}, \text{ and } \rOut{\gvect{\mu}_*} = \rEst{\mat{K}_{*X}} \rEst{\gvect{\alpha}}, \text{ with } \rEst{k(\vect{x}, \vect{x}^{\prime})} = \rPar{s^2} \exp(-\Vert \vect{x} - \vect{x}^{\prime} \Vert^2 / (2 \rPar{\ell}^2)) \text{ between } \rIn{\mat{X}} \text{ and } \rIn{\mat{X}_*}
+\rOut{\gvect{\sigma}^2_*} = \rPar{s^2} - \op{diag}(\rEst{\mat{K}_{*X}} (\rEst{\mat{K}_{XX}} + \rPar{\sigma^2} \mat{I})^{-1} \rEst{\mat{K}_{*X}}^\top)
 ```
 
 ```numpy
 mean = cross @ np.linalg.solve(gram + noise * np.eye(len(targets)), targets)
+```
+
+```jax
+def gaussian_process_regression(
+    features: Float[Array, "sample feature"],
+    targets: Float[Array, "sample"],
+    queries: Float[Array, "query feature"],
+    *,
+    lengthscale: float,
+    amplitude: float,
+    noise: float,
+) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+    # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+    def kernel(left, right):
+        distance = einx.sum("i j [d]", einx.subtract("i d, j d -> i j d", left, right) ** 2)
+        return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+    # K_XX + σ² I, factored once
+    gram = kernel(features, features) + noise * jnp.eye(targets.size)
+    factor = jax.scipy.linalg.cho_factor(gram, lower=True)
+    # α = (K_XX + σ² I)⁻¹ y, and μ_* = K_*X α
+    cross = kernel(queries, features)
+    weights = jax.scipy.linalg.cho_solve(factor, targets)
+    mean = cross @ weights
+    # σ²_* = s² − diag(K_*X (K_XX + σ² I)⁻¹ K_X*)
+    reduction = einx.sum("m [n]", cross * jax.scipy.linalg.cho_solve(factor, cross.T).T)
+    variance = amplitude - reduction
+    return mean, variance
+```
+
+```rust
+fn gaussian_process_regression(
+    features: ArrayView2<f64>,
+    targets: ArrayView1<f64>,
+    queries: ArrayView2<f64>,
+    lengthscale: f64,
+    amplitude: f64,
+    noise: f64,
+) -> (Array1<f64>, Array1<f64>) {
+    // k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²))
+    let kernel = |a: ArrayView1<f64>, b: ArrayView1<f64>| {
+        amplitude * (-(&a - &b).mapv(|d| d * d).sum() / (2.0 * lengthscale * lengthscale)).exp()
+    };
+    let n = targets.len();
+    // K_XX + σ² I, factored once
+    let gram = Array2::from_shape_fn((n, n), |(i, j)| {
+        kernel(features.row(i), features.row(j)) + if i == j { noise } else { 0.0 }
+    });
+    let factor = gram.factorizec(UPLO::Lower).unwrap();
+    // α = (K_XX + σ² I)⁻¹ y
+    let weights = factor.solvec(&targets.to_owned()).unwrap();
+    let queries_count = queries.nrows();
+    let mut mean = Array1::zeros(queries_count);
+    let mut variance = Array1::zeros(queries_count);
+    for m in 0..queries_count {
+        let cross = Array1::from_shape_fn(n, |j| kernel(queries.row(m), features.row(j)));
+        // μ_* = K_*X α, and σ²_* = s² − K_*X (K_XX + σ² I)⁻¹ K_X*
+        mean[m] = cross.dot(&weights);
+        variance[m] = amplitude - cross.dot(&factor.solvec(&cross).unwrap());
+    }
+    (mean, variance)
+}
 ```
 
 ## Principles it rests on

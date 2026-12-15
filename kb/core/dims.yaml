@@ -15,6 +15,9 @@
 
 - {id: dim.sample, layer: core, part: dim, size: 'N', summary: Independent data pairs.}
 - {id: dim.test, layer: core, part: dim, size: 'M', summary: Inputs a fitted model is asked about.}
+- {id: dim.query, layer: core, part: dim, size: 'M', summary: 'The points a fitted model or an index is asked about, beside the samples it was built from.'}
+- {id: dim.segment, layer: core, part: dim, size: 'S', summary: 'Pieces of a record cut to one length, as the segments of an altimeter track.'}
+- {id: dim.along, layer: core, part: dim, size: 'L', summary: 'The evenly spaced points along one segment.'}
 - {id: dim.member, layer: core, part: dim, size: 'N_{\mathcal{E}}', summary: 'Ensemble members: runs of one model from perturbed starts or parameters.'}
 - {id: dim.rank, layer: core, part: dim, size: 'N_{\mathcal{E}} + 1', summary: 'The places an observation can take among the sorted members of an ensemble: below them all, between two, or above them all.'}
 - {id: dim.draw, layer: core, part: dim, size: 'N_\text{draw}', summary: 'Draws from a distribution (a posterior, a bootstrap, a null), whose spread says how sure an answer is: a point method lifted over them answers with an interval.'}

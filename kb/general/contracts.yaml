@@ -275,13 +275,23 @@
     first:
       dims: ['{sample}', '{first_feature}']
       units: '1'
+      symbol: '\mat{X}'
+      element: '\vect{x}_n'
+      index: [n]
+      role: input
     second:
       dims: ['{sample}', '{second_feature}']
       units: '1'
+      symbol: '\mat{Y}'
+      element: '\vect{y}_n'
+      index: [n]
+      role: input
   outputs:
     information:
       dims: []
       units: nat
+      symbol: 'I(X; Y)'
+      role: output
 
 # gaussian_total_correlation, histogram_total_correlation, rbig_total_correlation
 - id: total_correlation_of_features
