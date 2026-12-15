@@ -30,7 +30,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-β̂ = fit(X, y);  r = y − X β̂;  y*_b = X β̂ + r*_b, with r*_b made of runs of L neighbours of r;  β_b = fit(X, y*_b),  b = 1 … B
+β̂ = fit(X, y) by least squares; r = y − X β̂; y*_b = X β̂ + r*_b, with r*_b made of ⌈n/L⌉ runs of L neighbouring residuals starting at uniform places 0 … n − L, laid end to end and cut to n; β_b = fit(X, y*_b), b = 1 … B
 ```
 
 ## Contract
@@ -77,14 +77,68 @@ The only hit is the start-up of a multistep integrator in integrix, which is ano
 ## Other notations
 
 ```tex
-\vect{r} = \vect{y} - \mat{X} \hat{\gvect{\beta}}
-\vect{y}^{(b)} = \mat{X} \hat{\gvect{\beta}} + \vect{r}^{(b)}
+\rOut{\hat{\gvect{\beta}}} = \mathrm{argmin}_{\gvect{\beta}} \Vert \rIn{\vect{y}} - \rIn{\mat{X}} \gvect{\beta} \Vert^2, \text{ and } \rEst{\vect{r}} = \rIn{\vect{y}} - \rIn{\mat{X}} \rOut{\hat{\gvect{\beta}}}
+\rOut{\gvect{\beta}_b} = \mathrm{argmin}_{\gvect{\beta}} \Vert \rIn{\mat{X}} \rOut{\hat{\gvect{\beta}}} + \rEst{\vect{r}^*_b} - \rIn{\mat{X}} \gvect{\beta} \Vert^2, \text{ the runs of length } \rPar{L}
 ```
 
 ```numpy
 starts = rng.integers(0, n - L + 1, size=n // L + 1)
 resampled = np.concatenate([residual[s:s + L] for s in starts])[:n]
 draw = np.linalg.lstsq(features, fitted + resampled, rcond=None)[0]
+```
+
+```jax
+def residual_block_bootstrap(
+    features: Float[Array, "sample feature"], targets: Float[Array, "sample"], *, block_length: int = 24, resamples: int = 1000, key: PRNGKeyArray
+) -> tuple[Float[Array, "feature"], Float[Array, "draw feature"]]:
+    size = targets.size
+    # β̂ by least squares, and r = y − X β̂
+    weights = jnp.linalg.lstsq(features, targets)[0]
+    fitted = einx.dot("sample feature, feature -> sample", features, weights)
+    residuals = targets - fitted
+    runs = -(-size // block_length)
+
+    def draw(subkey):
+        # r*_b: ⌈n/L⌉ runs of L neighbours from uniform starts, end to end, cut to n
+        starts = jax.random.randint(subkey, (runs,), 0, size - block_length + 1)
+        chosen = einx.add("run, step -> (run step)", starts, jnp.arange(block_length))[:size]
+        # β_b = fit(X, X β̂ + r*_b)
+        return jnp.linalg.lstsq(features, fitted + residuals[chosen])[0]
+
+    draws = jax.vmap(draw)(jax.random.split(key, resamples))
+    return weights, draws
+```
+
+```rust
+fn residual_block_bootstrap(
+    features: ArrayView2<f64>,
+    targets: ArrayView1<f64>,
+    block_length: usize,
+    resamples: usize,
+    rng: &mut impl Rng,
+) -> (Array1<f64>, Array2<f64>) {
+    let size = targets.len();
+    // least squares by the normal equations
+    let gram = features.t().dot(&features);
+    let fit = |y: &Array1<f64>| gram.solve(&features.t().dot(y)).unwrap();
+    // β̂, and r = y − X β̂
+    let weights = fit(&targets.to_owned());
+    let fitted = features.dot(&weights);
+    let residuals = &targets - &fitted;
+    let mut draws = Array2::zeros((resamples, features.ncols()));
+    for b in 0..resamples {
+        // r*_b: runs of L neighbours from uniform starts, end to end, cut to n
+        let mut resampled: Vec<f64> = Vec::with_capacity(size + block_length);
+        while resampled.len() < size {
+            let start = rng.gen_range(0..=size - block_length);
+            resampled.extend(residuals.slice(s![start..start + block_length]).iter());
+        }
+        resampled.truncate(size);
+        // β_b = fit(X, X β̂ + r*_b)
+        draws.row_mut(b).assign(&fit(&(&fitted + &Array1::from(resampled))));
+    }
+    (weights, draws)
+}
 ```
 
 ## Principles it rests on

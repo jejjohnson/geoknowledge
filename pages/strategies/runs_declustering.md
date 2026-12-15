@@ -18,7 +18,7 @@ One unmarked step here; a longer gap joins neighbouring runs and leaves fewer, m
 ## In maths
 
 ```text
-for each run R of consecutive marked steps: keep t* = argmax_{t ∈ R} x_t
+for each run R of marked steps: keep t* = argmax_{t ∈ R} x_t (the first on a tie), a run ending where at least s unmarked steps come before the next marked one (s = 1: plain runs of consecutive marked steps); peaks and their positions in the order of the runs
 ```
 
 ## Contract
@@ -77,11 +77,58 @@ It returns an array as long as the input with the peak of each run at the run's 
 ## Other notations
 
 ```tex
-t^\star_R = \op{argmax}_{t \in R} x_t, \text{ for each run } R
+\rEst{R_r} = \text{the marked steps } (\rIn{b_t} = 1) \text{ between gaps of at least } \rPar{s} \text{ unmarked ones}
+\rOut{x^*_r} = \max_{t \in \rEst{R_r}} \rIn{x_t}, \text{ and } \rOut{t^*_r} = \rIn{t_t} \text{ at the first } t \in \rEst{R_r} \text{ that reaches it}
 ```
 
 ```numpy
 peaks = [values[run].max() for run in runs_of(marked)]
+```
+
+```jax
+def runs_declustering(
+    marked: Bool[Array, "step"], values: Float[Array, "step"], positions: Float[Array, "step"], *, separation: int = 1, capacity: int
+) -> tuple[Float[Array, "kept"], Float[Array, "kept"]]:
+    steps = jnp.arange(marked.size)
+    # the last marked step before each step, and so the gap before each marked one
+    last_marked = jax.lax.cummax(jnp.where(marked, steps, -marked.size - separation))
+    previous = jnp.concatenate([jnp.array([-marked.size - separation]), last_marked[:-1]])
+    # R_r: a marked step starts a run when at least s unmarked steps come before it
+    starts = marked & (steps - previous - 1 >= separation)
+    run = jnp.where(marked, jnp.cumsum(starts) - 1, capacity)
+    # x*_r = max over the run, and t*_r at the first step that reaches it
+    peaks = jax.ops.segment_max(jnp.where(marked, values, -jnp.inf), run, num_segments=capacity + 1)[:capacity]
+    reaches = marked & (values == peaks[jnp.minimum(run, capacity - 1)])
+    first = jax.ops.segment_min(jnp.where(reaches, steps, marked.size), run, num_segments=capacity + 1)[:capacity]
+    # runs beyond the count are NaN, up to the capacity
+    found = first < marked.size
+    peaks = jnp.where(found, peaks, jnp.nan)
+    kept_positions = jnp.where(found, positions[jnp.minimum(first, marked.size - 1)], jnp.nan)
+    return peaks, kept_positions
+```
+
+```rust
+fn runs_declustering(marked: ArrayView1<bool>, values: ArrayView1<f64>, positions: ArrayView1<f64>, separation: usize) -> (Vec<f64>, Vec<f64>) {
+    let (mut peaks, mut kept) = (Vec::new(), Vec::new());
+    let mut previous: Option<usize> = None;
+    for t in 0..marked.len() {
+        if !marked[t] {
+            continue;
+        }
+        // a marked step starts a run when at least s unmarked steps come before it
+        let starts = previous.is_none_or(|p| t - p - 1 >= separation);
+        if starts {
+            peaks.push(values[t]);
+            kept.push(positions[t]);
+        } else if values[t] > *peaks.last().unwrap() {
+            // x*_r = max over the run, t*_r at the first step that reaches it
+            *peaks.last_mut().unwrap() = values[t];
+            *kept.last_mut().unwrap() = positions[t];
+        }
+        previous = Some(t);
+    }
+    (peaks, kept)
+}
 ```
 
 ## Principles it rests on

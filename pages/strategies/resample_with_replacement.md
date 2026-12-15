@@ -41,10 +41,24 @@ Searched: The same search as for the bootstrap interval: the capability indexes 
 ## Other notations
 
 ```tex
-x^\star_i = x_{J_i}
-\mathbb{P}(J_i = j) = \frac{1}{n}, \text{ for } j = 1, \ldots, n
+\rOut{x^*_i} = \rIn{\vect{x}}_{J_i}, \ \rEst{J_i} \sim \mathcal{U}\{1, \ldots, n\}
 ```
 
 ```numpy
 rng.choice(sample, size=sample.size, replace=True)
+```
+
+```jax
+def resample_with_replacement(sample: Float[Array, "sample"], *, key: PRNGKeyArray) -> Float[Array, "sample"]:
+    # J_i uniform on the n members, and x*_i = x_{J_i}
+    chosen = jax.random.randint(key, sample.shape, 0, sample.size)
+    resampled = sample[chosen]
+    return resampled
+```
+
+```rust
+fn resample_with_replacement(sample: ArrayView1<f64>, rng: &mut impl Rng) -> Array1<f64> {
+    // J_i uniform on the n members, and x*_i = x_{J_i}
+    Array1::from_shape_fn(sample.len(), |_| sample[rng.gen_range(0..sample.len())])
+}
 ```
