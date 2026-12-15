@@ -264,15 +264,15 @@ Shared principles are counted within a verb only: 31 strategies of many verbs re
 `geokb._src.rivals` ([#64](https://github.com/jejjohnson/geoknowledge/issues/64)); in the Lexicon under Dictionary → Unseparated rivals.
 :::
 
-The Thesaurus's unseparated pairs, less those a quality budget already tells apart, each with what might separate it. A pair is listed when the two strategies share a mood, its preconditions and their contract, and declare no quality a sentence can budget (`sensitivity`, `approximation`) differently. Each pair is offered, in this order:
+The Thesaurus's unseparated pairs, less those a sentence's budget already tells apart, each with what might separate it. A pair is listed when the two strategies share a mood, its preconditions and their contract, declare no quality a sentence can budget (`sensitivity`, `approximation`) differently, and do not both declare an accuracy that differs (which the sentence's `relative_tolerance` decides). Each pair is offered, in this order:
 
 1. **Separates similar pairs:** the properties that tell other rivals of the same verb and question kind apart (the Thesaurus's minimal pairs and several preconditions), and the quality criteria those strategies declare.
 2. **Named in their own entries:** a property, or a quality or guarantee criterion, whose id or alias appears as words in either entry's summary, `hides` or `math`. Resource criteria (time, memory) are left out, since a budget on them already separates by cost.
 3. **To name:** when neither finds one, the fields in which the two entries differ (`hides`, `math`, `guarantees`, the declared costs), for a person to name the property through `fill-gap`.
 
-On 15 December the view lists twelve pairs; three have no candidate and show their fields to name: GEV against Poisson-GPD return periods (whose declared costs are the same), Bloom filter against exact membership, and the sketched against the exact distinct count (where the costs differ, and what a person would trade is an error rate). Undoing F6 on a copy (no sensitivity, no approximation, no `spectral_gap`) lists the three pairs F6 separated, which is how the view would have found them.
+On 15 December the view lists six pairs: the cache against recomputing, direct against FFT convolution, GEV against Poisson-GPD return periods, histogram against RBIG total correlation, optimal interpolation against its local version, and least squares against stochastic gradient descent. Only the return periods have no candidate and show their fields to name. Six more of the Thesaurus's unseparated pairs are left out because their declared accuracies differ, among them explicit Euler against Runge–Kutta (error of order h against h⁴) and the two plume fluxes (0.20 against 0.5). Undoing F6 on a copy (no sensitivity, no approximation, no `spectral_gap`) lists the three pairs F6 separated, which is how the view would have found them.
 
-**Tested** (`tests/test_rivals.py`): every pair is unseparated in the Thesaurus; every pair has a candidate or fields to name; every pair filed under `to_separate` is listed; the pairs F6 separated by a quality or a precondition, and Cohen's kappa against percent agreement, are not; the F6 pairs are listed once F6 is undone.
+**Tested** (`tests/test_rivals.py`): every pair is unseparated in the Thesaurus; every pair has a candidate or fields to name; a pair filed under `to_separate` is listed exactly when no tolerance separates it; the pairs F6 separated by a quality or a precondition, and Cohen's kappa against percent agreement, are not; the F6 pairs are listed once F6 is undone.
 
 ### Usage Guide
 

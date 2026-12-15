@@ -2,8 +2,8 @@
 
 Two strategies are unseparated rivals when they answer the same question with the
 same requirement, the same preconditions and the same contract (the Thesaurus's
-``unseparated``), and no quality a sentence can budget (sensitivity, approximation)
-is declared differently on them. For each pair the view offers what could separate
+``unseparated``), and no quality a sentence can budget (sensitivity, approximation,
+and accuracy through the sentence's tolerance) is declared differently on them. For each pair the view offers what could separate
 it: properties that separate other rivals of the same verb and question kind, words
 of the two entries that name a property or a criterion, and, when neither finds
 one, the fields in which the entries differ, for a person to name the property.
@@ -16,6 +16,7 @@ import re
 from typing import Any
 
 from geokb._src import selection
+from geokb._src.costs import DATA_DEPENDENT
 from geokb._src.entries import Entry, KnowledgeBase, by_part
 from geokb._src.thesaurus import thesaurus, unseparated
 
@@ -72,6 +73,25 @@ def _expr(strategy: Entry, criterion: str) -> str | None:
     """A strategy's declared expression for a criterion, or ``None``."""
     cost = strategy.get("costs", {}).get(criterion)
     return None if cost is None else str(cost.get("expr"))
+
+
+def tolerance_separates(first: Entry, second: Entry) -> bool:
+    """Whether a sentence's accuracy budget can tell two strategies apart.
+
+    Selection checks a declared accuracy against the sentence's
+    ``relative_tolerance`` on its own, outside ``budgeted``; two accuracies that
+    are both declared as numbers or expressions, and differ, are separated by it.
+
+    Examples:
+        >>> a = {"costs": {"accuracy": {"expr": "0.0082"}}}
+        >>> b = {"costs": {"accuracy": {"expr": "0.0"}}}
+        >>> c = {"costs": {"accuracy": {"expr": "data_dependent"}}}
+        >>> tolerance_separates(a, b), tolerance_separates(a, c)
+        (True, False)
+    """
+    one, two = _expr(first, "accuracy"), _expr(second, "accuracy")
+    declared = DATA_DEPENDENT not in (one, two) and None not in (one, two)
+    return declared and one != two
 
 
 def costs_differ(first: Entry, second: Entry) -> tuple[str, ...]:
@@ -219,7 +239,8 @@ def unseparated_rivals(knowledge_base: KnowledgeBase) -> list[Rivals]:
         1. Start from the Thesaurus's unseparated pairs: the same mood, the same
            preconditions, the same contract.
         2. Drop a pair whose declared qualities a sentence can budget differ
-           (sensitivity, approximation): a budget already tells it apart.
+           (sensitivity, approximation), or whose declared accuracies differ
+           (the sentence's tolerance): a budget already tells it apart.
         3. Offer properties from similar pairs and from the entries' own words;
            when neither offers one, list the fields in which the entries differ.
 
@@ -232,6 +253,8 @@ def unseparated_rivals(knowledge_base: KnowledgeBase) -> list[Rivals]:
     for first, second in unseparated(knowledge_base):
         one, two = knowledge_base[first], knowledge_base[second]
         if any(_expr(one, q) != _expr(two, q) for q in qualities):
+            continue
+        if tolerance_separates(one, two):
             continue
         mood = _shared_mood(one, two) or ("", "")
         shares = {

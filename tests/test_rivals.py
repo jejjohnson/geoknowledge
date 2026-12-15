@@ -38,10 +38,16 @@ def test_every_pair_has_a_candidate_or_fields_to_name(found):
         assert pair.similar or pair.own_words or pair.to_name, pair
 
 
-def test_the_pairs_to_separate_are_all_listed(found):
-    # the filed pairs that need a property or a quality are what the view is for
+def test_a_filed_pair_is_listed_unless_a_tolerance_separates_it(knowledge_base, found):
+    # the filed pairs that need a property or a quality are what the view is for;
+    # where their declared accuracies differ, a sentence's tolerance already decides
     filed = yaml.safe_load(RIVALS.read_text())
-    assert {tuple(sorted(pair)) for pair in filed["to_separate"]} <= _pairs(found)
+    for first, second in (tuple(sorted(pair)) for pair in filed["to_separate"]):
+        told = rivals.tolerance_separates(knowledge_base[first], knowledge_base[second])
+        assert ((first, second) in _pairs(found)) is not told, (first, second)
+    # first order against fourth: the tolerance picks Runge-Kutta for a small error
+    assert ("explicit_euler_step", "runge_kutta_step") not in _pairs(found)
+    assert ("gev_return_period", "gpd_poisson_return_period") in _pairs(found)
 
 
 def test_a_pair_a_quality_budget_separates_is_not_listed(found):
