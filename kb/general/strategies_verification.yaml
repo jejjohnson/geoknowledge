@@ -18,12 +18,7 @@
     rewards it, so it is a fair score only when the events are rare. That it ignores where
     a miss falls: an event forecast one cell away counts as a miss and a false alarm.
   math: "CSI = a / (a + b + c),  a hits, b false alarms, c misses"
-  contract:
-    inputs:
-      forecast: {dims: ["{sample}"], units: "1"}
-      observed: {dims: ["{sample}"], units: "1"}
-    outputs:
-      score: {dims: [], units: "1"}
+  contract: score_of_a_yes_no_forecast
   satisfies:
     - question: point_value
       requirement: event_detection_skill
@@ -58,12 +53,7 @@
     away as a miss and a false alarm. That it is undefined when no event is forecast or
     observed.
   math: "ETS = (a − a_r) / (a + b + c − a_r),  a_r = (a + b)(a + c) / n"
-  contract:
-    inputs:
-      forecast: {dims: ["{sample}"], units: "1"}
-      observed: {dims: ["{sample}"], units: "1"}
-    outputs:
-      score: {dims: [], units: "1"}
+  contract: score_of_a_yes_no_forecast
   satisfies:
     - {question: point_value, requirement: event_detection_skill}
   costs:

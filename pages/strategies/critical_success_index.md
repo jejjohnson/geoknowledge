@@ -23,6 +23,8 @@ CSI = a / (a + b + c),  a hits, b false alarms, c misses
 
 ## Contract
 
+The contract `score_of_a_yes_no_forecast`, shared with [`equitable_threat_score`](equitable_threat_score.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `forecast` | ({sample}) | `1` |

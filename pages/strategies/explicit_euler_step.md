@@ -25,6 +25,8 @@ x_{t+1} = x_t + Δt f(x_t)
 
 ## Contract
 
+The contract `one_step_of_a_state`, shared with [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`runge_kutta_step`](runge_kutta_step.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `state` | ({element}) | `{value}` |

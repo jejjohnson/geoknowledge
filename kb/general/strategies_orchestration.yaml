@@ -166,11 +166,7 @@
     stale result comes back as if fresh, with no error. Put a timestamp in, and nothing is
     ever reused.
   math: "result = store[h(inputs, code, settings)] when present; otherwise compute it and store it"
-  contract:
-    inputs:
-      request: {dims: ["{query}"], units: "1"}
-    outputs:
-      stored_result: {dims: ["{query}"], units: "1"}
+  contract: result_for_a_request
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
   # m requests, each a lookup in the store; b bytes kept for each stored result.
@@ -214,11 +210,7 @@
     for the same thing get different answers. A cache hides the same fault the other
     way round, by returning the first answer for ever.
   math: "result = step(inputs) for every request"
-  contract:
-    inputs:
-      request: {dims: ["{query}"], units: "1"}
-    outputs:
-      stored_result: {dims: ["{query}"], units: "1"}
+  contract: result_for_a_request
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
   costs:
@@ -290,11 +282,7 @@
   math: "x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p"
   steps: [map_reduce]
   connective: for_each
-  contract:
-    inputs:
-      values: {dims: ["{sample}"], units: "{value}"}
-    outputs:
-      mean: {dims: [], units: "{value}"}
+  contract: mean_of_samples
   satisfies:
     - {question: point_value, requirement: mean_of_a_sample}
   costs:

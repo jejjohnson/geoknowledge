@@ -26,6 +26,8 @@ n̂ = α_m m² / Σ_j 2^(−M_j), with M_j the longest run seen in register j of
 
 ## Contract
 
+The contract `distinct_count_of_values`, shared with [`exact_distinct_count`](exact_distinct_count.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({element}) | `1` |

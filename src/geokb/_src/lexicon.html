@@ -148,7 +148,9 @@ const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclop
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
-  grammar: [["grammar", "Parts and verbs"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
+  grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
+// What each idiom of the Phrasebook means (geokb's phrasebook.PATTERNS).
+const PATTERNS = {lifted_over_draw: "a point method applied to every draw, which answers with an interval", grouped_by: "a method applied to each group of a key, its result scattered back", lifted_over: "a method lifted over a dim it does not know, applied to each slice", dims_filled: "a contract's dim symbols filled in with the clause's dims", for_each_phrase: "a run of clauses repeated for each item of a sentence", group_by_phrase: "a run of clauses repeated for each group of a sentence"};
 // The Thesaurus's relations, in the order a method's neighbours are listed (geokb's thesaurus.RELATIONS).
 const RELATIONS = {minimal_pair: "a minimal pair: one precondition tells them apart", preconditions: "told apart by several preconditions", contract: "told apart by what goes in or comes out", unseparated: "unseparated: only cost can choose", scale: "the same method at another scale", near_rival: "a near rival: the same question, another requirement", alias: "shares a name", shares_principles: "the same verb, resting on the same principles"};
 const RELATION_SHORT = {minimal_pair: "minimal pair", preconditions: "preconditions", contract: "contract", unseparated: "unseparated", scale: "scale", near_rival: "near rival", alias: "alias", shares_principles: "same principles"};
@@ -323,7 +325,7 @@ function viewStrategy(entry) {
     } else html += tex.length ? tex.map(math).join("") : `<pre>${esc(entry.math)}</pre>`;
     html += `</div>`;
   }
-  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((s) => s.named_contract === entry.named_contract && s.id !== entry.id).map((s) => link(s.id)).join(", ")}.</p>` : ""}${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);
@@ -653,8 +655,24 @@ function viewSyllabus() {
   return html;
 }
 
+function viewPhrasebook() {
+  // binding idioms and phrases, each with its uses and the applications that share it
+  let html = `<p class="soft">Patterns bigger than a method and smaller than a sentence. How a clause fits a method to its nouns repeats across applications; naming the pattern once teaches it once. Chains of clauses that recur become phrases of their own once phrases can be stored.</p>`;
+  for (const pattern of Object.keys(PATTERNS)) {
+    const items = DATA.phrasebook.filter((idiom) => idiom.pattern === pattern);
+    if (!items.length) continue;
+    html += `<div class="card"><h3>${esc(words(pattern))}</h3><p class="soft">${esc(PATTERNS[pattern])}.</p>` + items.map((idiom) => {
+      const isPhrase = pattern.endsWith("_phrase");
+      const use = ([first, second]) => `<div class="row">${link(first)}${isPhrase ? "" : `<span class="soft">binds</span>${link(second)}`}</div>`;
+      return `<details class="group"><summary><span>${idiom.over ? `over <span class="id">${esc(idiom.over)}</span>` : "every contract"}${idiom.changes_mood ? " " + pill("changes the mood", "wait") : ""}</span><b>${idiom.uses.length}</b></summary><div class="stack"><div class="row">${idiom.applications.map((a) => chip(words(a))).join("")}</div>${idiom.uses.slice(0, 60).map(use).join("")}${idiom.uses.length > 60 ? `<p class="soft">and ${idiom.uses.length - 60} more</p>` : ""}</div></details>`;
+    }).join("") + `</div>`;
+  }
+  return html;
+}
+
 function viewGrammar() {
   const [sub, chosen] = subTabs("grammar");
+  if (chosen === "phrasebook") return sub + viewPhrasebook();
   if (chosen === "atlas") return sub + viewAtlas();
   if (chosen === "syllabus") return sub + viewSyllabus();
   let html = sub + `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;

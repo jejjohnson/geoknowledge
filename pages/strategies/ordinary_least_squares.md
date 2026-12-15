@@ -26,6 +26,8 @@ And that the quoted error of the weights is right only if the model is.
 
 ## Contract
 
+The contract `weights_from_features`, shared with [`stochastic_gradient_descent`](stochastic_gradient_descent.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `features` | ({sample}, feature) | `{value}` |

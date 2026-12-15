@@ -26,6 +26,8 @@ And the seed and the order of the batches, which change the answer.
 
 ## Contract
 
+The contract `weights_from_features`, shared with [`ordinary_least_squares`](ordinary_least_squares.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `features` | ({sample}, feature) | `{value}` |

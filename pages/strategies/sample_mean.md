@@ -25,6 +25,8 @@ x̄ = (1 / n) Σ_i x_i
 
 ## Contract
 
+The contract `mean_of_samples`, shared with [`distributed_mean`](distributed_mean.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({sample}) | `{value}` |

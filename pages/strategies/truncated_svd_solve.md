@@ -24,6 +24,8 @@ x̂ = Σ_{i ≤ k} (u_iᵀ y / σ_i) v_i
 
 ## Contract
 
+The contract `stable_estimate_from_observations`, shared with [`tikhonov_regularisation`](tikhonov_regularisation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `observed` | (obs) | `{signal}` |

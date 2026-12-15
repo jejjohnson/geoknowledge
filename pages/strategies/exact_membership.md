@@ -21,6 +21,8 @@ present(q) = [q ∈ K]
 
 ## Contract
 
+The contract `membership_of_queries`, shared with [`bloom_filter_membership`](bloom_filter_membership.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `queries` | ({query}) | `1` |

@@ -22,6 +22,8 @@ b = #{new right, old wrong}, c = #{new wrong, old right};  χ² = (|b − c| −
 
 ## Contract
 
+The contract `test_on_paired_outcomes`, shared with [`two_proportion_z_test`](two_proportion_z_test.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first_correct` | ({sample}) | `1` |

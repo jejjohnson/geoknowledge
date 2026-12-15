@@ -24,6 +24,8 @@ y_i = Σ_j k_j x_{i−j}
 
 ## Contract
 
+The contract `smoothing_by_a_kernel`, shared with [`fft_convolution`](fft_convolution.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | ({element}) | `{value}` |

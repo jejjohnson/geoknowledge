@@ -32,6 +32,8 @@ The name stands for these steps, joined by `for_each`.
 
 ## Contract
 
+The contract `parameter_draws_with_a_covariate`, shared with [`maximum_likelihood`](maximum_likelihood.md), [`posterior_sampling`](posterior_sampling.md), [`variational_inference`](variational_inference.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |

@@ -24,6 +24,8 @@ And that noise is amplified by one over the spacing.
 
 ## Contract
 
+The contract `derivative_of_a_field`, shared with [`spectral_derivative`](spectral_derivative.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{value}` |

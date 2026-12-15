@@ -25,6 +25,8 @@ And that inputs with related errors need the whole covariance, not the variances
 
 ## Contract
 
+The contract `propagated_covariance`, shared with [`monte_carlo_propagation`](monte_carlo_propagation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `input_covariance` | ({input}, {input}) | `{value}2` |

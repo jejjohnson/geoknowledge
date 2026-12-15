@@ -22,12 +22,7 @@
     swath is not a convolution. What happens at the edges, where the neighbourhood runs
     out. And whether the kernel is flipped, which separates it from a correlation.
   math: "y_i = Σ_j k_j x_{i−j}"
-  contract:
-    inputs:
-      field: {dims: ["{element}"], units: "{value}"}
-      kernel: {dims: ["{tap}"], units: "1"}
-    outputs:
-      smoothed: {dims: ["{element}"], units: "{value}"}
+  contract: smoothing_by_a_kernel
   satisfies:
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
@@ -143,11 +138,7 @@
     what is thrown away is the fine detail: a sharp source comes back smeared. And that
     the part set to zero is an assumption, not a measurement.
   math: "x̂ = Σ_{i ≤ k} (u_iᵀ y / σ_i) v_i"
-  contract:
-    inputs:
-      observed: {dims: [obs], units: "{signal}"}
-    outputs:
-      estimate: {dims: ["{unknown}"], units: "{value}"}
+  contract: stable_estimate_from_observations
   settings: {rank: 100}
   satisfies:
     - {question: point_value, requirement: least_squares_in_the_kept_directions}
@@ -190,11 +181,7 @@
     in disguise: a Gaussian one centred on zero, with the same width for every unknown.
     And that the answer is biased towards zero everywhere, most where the data say least.
   math: "x̂ = argmin_x ‖y − A x‖² + λ² ‖x‖² = (AᵀA + λ² I)⁻¹ Aᵀ y"
-  contract:
-    inputs:
-      observed: {dims: [obs], units: "{signal}"}
-    outputs:
-      estimate: {dims: ["{unknown}"], units: "{value}"}
+  contract: stable_estimate_from_observations
   settings: {penalty: 1.0}
   satisfies:
     - {question: point_value, requirement: penalised_least_squares}
@@ -282,11 +269,7 @@
     methane over weeks it is. The forward model's own transport error, which stays in
     every column.
   math: "K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ"
-  contract:
-    inputs:
-      locations: {dims: [obs, coord], units: "{length}"}
-    outputs:
-      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  contract: jacobian_at_observation_locations
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -379,12 +362,7 @@
     wide kernels and loses for a few taps. And that the samples are evenly spaced.
   math: "k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)"
   steps: [fast_fourier_transform]
-  contract:
-    inputs:
-      field: {dims: ["{element}"], units: "{value}"}
-      kernel: {dims: ["{tap}"], units: "1"}
-    outputs:
-      smoothed: {dims: ["{element}"], units: "{value}"}
+  contract: smoothing_by_a_kernel
   satisfies:
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
@@ -435,11 +413,7 @@
     more half-step per step and removes that order of error. And which process goes first,
     which shifts the answer.
   math: "x_{t+1} = e^(Δt B) e^(Δt A) x_t"
-  contract:
-    inputs:
-      state: {dims: [cell], units: "{value}"}
-    outputs:
-      next_state: {dims: [cell], units: "{value}"}
+  contract: one_step_on_cells
   satisfies:
     - {question: point_value, requirement: first_order_in_the_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -489,11 +463,7 @@
     row.
   math: "K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i"
   steps: [adjoint_gradient]
-  contract:
-    inputs:
-      locations: {dims: [obs, coord], units: "{length}"}
-    outputs:
-      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  contract: jacobian_at_observation_locations
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -537,11 +507,7 @@
     trained per site in the published case, so a new site or a satellite sounding may need
     training again.
   math: "K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model"
-  contract:
-    inputs:
-      locations: {dims: [obs, coord], units: "{length}"}
-    outputs:
-      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  contract: jacobian_at_observation_locations
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -583,12 +549,7 @@
     covariance close in a squared error, not to make its inverse good. And that it biases
     the largest variances down and the smallest up.
   math: "Σ̂ = (1 − λ) S + λ (tr S / p) I"
-  contract:
-    inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "{signal}"}
-    outputs:
-      mean: {dims: ["{feature}"], units: "{signal}"}
-      covariance: {dims: ["{feature}", "{feature}"], units: "{signal}2"}
+  contract: mean_and_covariance_of_samples
   satisfies:
     - {question: point_value, requirement: invertible_covariance}
   costs:
@@ -667,11 +628,7 @@
     than them is left to the pointwise layers. And an error that is a property of the
     training, known only from held-out runs.
   math: "v_{l+1}(s) = σ(W v_l(s) + 𝓕⁻¹(R_l · 𝓕v_l)(s)),  x_{t+Δ} ≈ Q v_L"
-  contract:
-    inputs:
-      state: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      next_state: {dims: ["{element}"], units: "{value}"}
+  contract: one_step_of_a_state
   settings: {modes: 16, width: 32, layers: 4}
   satisfies:
     - question: point_value
@@ -710,11 +667,7 @@
     be invertible at the minimum. And which minimum, when there are several.
   math: "dL/dν = ∂_ν L − (∂²_zν 𝒥)ᵀ (∂²_zz 𝒥)⁻¹ ∂_z L at ẑ(ν) = argmin_z 𝒥(z; ν)"
   steps: [conjugate_gradient]
-  contract:
-    inputs:
-      hyperparameters: {dims: ["{param}"], units: "1"}
-    outputs:
-      gradient: {dims: ["{param}"], units: "{loss}"}
+  contract: gradient_of_hyperparameters
   satisfies:
     - question: point_value
       requirement: gradient_through_a_minimiser
@@ -753,11 +706,7 @@
     iterations trades for time or bias. That it differentiates what the solver did, not the
     minimum: exact for a solver stopped early, and noisy where the iterations wandered.
   math: "dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)"
-  contract:
-    inputs:
-      hyperparameters: {dims: ["{param}"], units: "1"}
-    outputs:
-      gradient: {dims: ["{param}"], units: "{loss}"}
+  contract: gradient_of_hyperparameters
   satisfies:
     - {question: point_value, requirement: gradient_through_a_minimiser}
   costs:

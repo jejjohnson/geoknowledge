@@ -23,6 +23,8 @@ T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z �
 
 ## Contract
 
+The contract `return_period_with_a_covariate`, shared with [`gpd_poisson_return_period`](gpd_poisson_return_period.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `parameters` | (param) | `{parameter}` |

@@ -25,6 +25,8 @@ dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)
 
 ## Contract
 
+The contract `gradient_of_hyperparameters`, shared with [`implicit_differentiation`](implicit_differentiation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `hyperparameters` | ({param}) | `1` |

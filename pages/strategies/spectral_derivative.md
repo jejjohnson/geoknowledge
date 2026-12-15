@@ -23,6 +23,8 @@ For such fields the error falls faster than any power of the spacing, which no s
 
 ## Contract
 
+The contract `derivative_of_a_field`, shared with [`finite_difference_derivative`](finite_difference_derivative.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{value}` |
