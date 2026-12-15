@@ -319,6 +319,15 @@ Every noun, verb and property has the "used in" list strategies already had, wit
 
 ### Field Guide
 
+:::{note} Built 15 December 2026
+`geokb._src.field_guide` ([#46](https://github.com/jejjohnson/geoknowledge/issues/46)); in the Lexicon under Encyclopedia → Field guide, one key per verb some method answers for.
+
+- **The questions.** Steps 1 to 3 are branches: the kind of answer, the requirement, then each fact two or more remaining methods' preconditions read, the most even split first. A fact is offered as each value a mood needs, a value that meets none (`something else`, or below the lowest minimum), and `not known`. A fact only one method reads is not asked: it is shown in the leaf as that method's condition. Branching on every fact multiplied out over facts that tell nothing apart (54 744 paths for the core verb `estimation` alone); branching on shared facts gives 444 paths over all 43 keys.
+- **The leaves.** A leaf lists the methods selection admits once a clause binds them and their own conditions hold, each condition, and the methods that would wait on a fact answered `not known`; the facts are judged by selection's own `first_failed_fact`, in each mood's order, and the candidates are selection's own `candidates`.
+- **Steps 4 and 5, as a table.** Where a leaf holds more than one method, it shows the inputs each method's contract needs that the others' do not, and each one's declared time, sensitivity and approximation with their basis. The size at which two costs cross is not computed: that waits on cost symbols being checked against the bindings (F11).
+- **Tested** (`tests/test_field_guide.py`): on every path of every verb's key, the leaf's methods are exactly what `select_clause` leaves `unbound` on a clause with that question and a sentence declaring the path's facts and the leaf's conditions, and with the path's facts alone every waiting method and every method with a condition is `undetermined`; every method of a verb is reachable; percent agreement's `chance_agreement_negligible` is its condition, not a branch; the keys stay under 2000 paths; the two plume tests' leaf shows their sensitivities.
+:::
+
 For each verb, a key that walks a reader from what they know about their problem to the methods that fit, asking the questions selection would ask, in the order selection asks them.
 
 **How the key is built.** Selection already judges in a fixed order (wrong answer, undetermined, unbound, infeasible), so the key branches in that order. Each branch is a question in the words `check` uses, and each leaf is a set of strategies with a link to their Usage Guide.

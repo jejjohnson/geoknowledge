@@ -125,6 +125,10 @@ details.group > .stack { padding: 0 10px 10px; }
 details.group .item { background: var(--paper); }
 .empty { color: var(--soft); padding: 24px 0; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .track i { transition: width .3s; } }
+.guide summary { cursor: pointer; list-style: none; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::before { content: "▸ "; color: var(--soft); }
+.guide details[open] > summary::before { content: "▾ "; }
 table.grid.wrap { table-layout: fixed; width: 100%; }
 table.grid.wrap td, table.grid.wrap th { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 table.grid.wrap td:first-child, table.grid.wrap th:first-child { width: 22%; }
@@ -146,7 +150,7 @@ const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
-  encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]],
+  encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
 // What each idiom of the Phrasebook means (geokb's phrasebook.PATTERNS).
 const PATTERNS = {lifted_over_draw: "a point method applied to every draw, which answers with an interval", grouped_by: "a method applied to each group of a key, its result scattered back", lifted_over: "a method lifted over a dim it does not know, applied to each slice", dims_filled: "a contract's dim symbols filled in with the clause's dims", for_each_phrase: "a run of clauses repeated for each item of a sentence", group_by_phrase: "a run of clauses repeated for each group of a sentence", chain: "a run of verbs that recurs across sentences, each time with clauses of its own: the shape a phrase would take"};
@@ -592,6 +596,7 @@ const CLAIM_GROUPS = {
 function viewEncyclopedia() {
   const [sub, chosen] = subTabs("encyclopedia");
   if (chosen === "usage") return sub + viewUsageGuide();
+  if (chosen === "guide") return sub + viewFieldGuide();
   const [pick, key] = groupBy(CLAIM_GROUPS);
   const intro = sub + `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
   const principles = all("principle");
@@ -628,6 +633,33 @@ function viewAtlas() {
   const compounds = Object.values(A.parts);
   html += `<div class="card"><h3>Down: nouns into parts</h3><details class="group"><summary><span>Compound nouns</span><b>${compounds.length}</b></summary><div class="stack">${compounds.map((node) => `<ul class="tree">${tree(node)}</ul>`).join("")}</div></details></div>`;
   return html;
+}
+
+// The Field Guide's questions (geokb's field_guide.ASKS).
+const GUIDE_ASKS = {answer_kind: "What kind of answer?", requirement: "What must the answer be?", property: "What do you know about your data?"};
+function guideNode(node, depth) {
+  if (node.admitted) {
+    let html = node.admitted.length ? `<div class="row">${node.admitted.map((id) => link(id)).join(" ")}</div>` : `<p class="soft">No method fits.</p>`;
+    const conditions = Object.entries(node.conditions || {});
+    if (conditions.length) html += `<p class="soft">Each fits once what only it needs holds: ${conditions.map(([id, facts]) => `${link(id)} needs ${facts.map(([fact, value]) => `${link(fact, words(fact))} = ${esc(value)}`).join(", ")}`).join("; ")}.</p>`;
+    if (node.waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${node.waiting.map((id) => link(id)).join(" ")}</p>`;
+    const apart = Object.entries(node.apart || {});
+    if (apart.length) html += `<table class="grid"><thead><tr><th>Method</th><th>Needs that the others do not</th><th>Costs</th></tr></thead><tbody>${apart.map(([id, a]) => `<tr><td>${link(id)}</td><td>${a.needs.length ? a.needs.map(words).join(", ") : "nothing more"}</td><td>${Object.entries(a.costs).map(([criterion, [expr, basis]]) => `${esc(words(criterion))} <code>${esc(expr)}</code> <span class="soft">${esc(words(basis))}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
+    return html;
+  }
+  const subject = node.asks === "property" ? ` ${link(node.subject, words(node.subject))}` : "";
+  const answers = Object.entries(node.answers).map(([answer, below]) => {
+    const label = esc(node.asks === "property" ? answer : words(answer));
+    return `<li><details${depth < 1 ? " open" : ""}><summary>${label}</summary>${guideNode(below, depth + 1)}</details></li>`;
+  }).join("");
+  return `<div class="stack"><b>${esc(GUIDE_ASKS[node.asks])}</b>${subject}<ul class="tree">${answers}</ul></div>`;
+}
+function viewFieldGuide() {
+  const G = DATA.field_guide, verbs = Object.keys(G);
+  const chosen = verbs.includes(state.filter["guide"]) ? state.filter["guide"] : verbs[0];
+  let html = `<p class="soft">For each verb, a key from what you know about your problem to the methods that fit, asking the questions selection asks in the order it judges them: the kind of answer, what the answer must be, then each fact two or more remaining methods need. A fact only one method needs is shown beside it. A leaf lists the methods selection admits once a clause binds them, and what still tells them apart: the inputs one needs that the others do not, and what each costs.</p>`;
+  html += `<div class="filters" role="group" aria-label="Verb">${verbs.map((verb) => `<button data-guide="${esc(verb)}" aria-pressed="${verb === chosen}">${esc(words(verb))}</button>`).join("")}</div>`;
+  return html + `<div class="card guide">${guideNode(G[chosen], 0)}</div>`;
 }
 
 function viewSyllabus() {
@@ -753,8 +785,9 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide]");
   if (!target) return;
+  if (target.dataset.guide) { state.filter["guide"] = target.dataset.guide; render(); return; }
   if (target.dataset.syllabus) { state.filter["syllabus"] = target.dataset.syllabus; render(); window.scrollTo(0, 0); return; }
   if (target.dataset.rosetta) { const [key, value] = target.dataset.rosetta.split(":"); state.filter[`rosetta/${key}`] = value; render(); return; }
   if (target.dataset.sub) { state.sub[state.tab] = target.dataset.sub; render(); }

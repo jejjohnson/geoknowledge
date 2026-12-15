@@ -272,6 +272,30 @@ INTERVAL = ("distribution", "calibrated_interval")
 BEST_ESTIMATE = ("point_value", "best_estimate")
 
 
+def candidates(knowledge_base: KnowledgeBase, verb: str) -> list[Entry]:
+    """The strategies a clause of this verb is judged against.
+
+    A strategy is a candidate when it answers something (a step with no
+    ``satisfies`` cannot answer a clause on its own), is not a seed, and has the
+    clause's verb, the same narrower verb or a core verb that covers it.
+
+    Examples:
+        >>> kb = {"v": {"id": "v", "part": "verb"},
+        ...       "s": {"id": "s", "part": "strategy", "verb": "v",
+        ...             "satisfies": [{"question": "q", "requirement": "r"}]},
+        ...       "t": {"id": "t", "part": "strategy", "verb": "v"}}
+        >>> [s["id"] for s in candidates(kb, "v")]
+        ['s']
+    """
+    return [
+        strategy
+        for strategy in by_part(knowledge_base, "strategy")
+        if strategy.get("satisfies")
+        and strategy.get("status") != SEED
+        and verb_matches(knowledge_base, verb, strategy["verb"])
+    ]
+
+
 def select_clause(
     knowledge_base: KnowledgeBase,
     sentence: Entry,
@@ -305,14 +329,10 @@ def select_clause(
     """
     platform = knowledge_base[sentence["platform"]]
     criteria = budgeted(knowledge_base)
-    verdicts = []
-    for strategy in by_part(knowledge_base, "strategy"):
-        # A step with no `satisfies` cannot answer a clause on its own.
-        answers = bool(strategy.get("satisfies")) and strategy.get("status") != SEED
-        if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
-            verdicts.append(
-                _judge(strategy, clause, sentence, platform, repeat, criteria)
-            )
+    verdicts = [
+        _judge(strategy, clause, sentence, platform, repeat, criteria)
+        for strategy in candidates(knowledge_base, clause["verb"])
+    ]
     order = {"admitted": 0}
     verdicts.sort(
         key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf, v.strategy)
@@ -543,10 +563,46 @@ def _over_budget(
     return ""
 
 
-def _holds(required: Any, declared: Any) -> bool:
+def holds(required: Any, declared: Any) -> bool:
+    """Whether a declared value meets what a precondition requires.
+
+    Examples:
+        >>> holds(True, True), holds({"min": 10}, 12), holds({"min": 10}, 3)
+        (True, True, False)
+    """
     if isinstance(required, dict) and "min" in required:
         return declared >= required["min"]
     return declared == required
+
+
+def first_failed_fact(
+    mood: Entry, declared: dict[str, Any]
+) -> tuple[str, str, Any, Any] | None:
+    """The first fact of a mood a sentence leaves unknown or does not meet.
+
+    The facts are judged in the mood's order: the first one not declared (or
+    declared ``unknown``) is ``undeclared``, the first one not met is
+    ``precondition``. ``None`` when every fact holds.
+
+    Returns:
+        ``(status, fact, required, declared value)``, or ``None``.
+
+    Examples:
+        >>> mood = {"preconditions": {"a": True, "b": {"min": 3}}}
+        >>> first_failed_fact(mood, {"a": True, "b": 1})
+        ('precondition', 'b', {'min': 3}, 1)
+        >>> first_failed_fact(mood, {"b": 1})
+        ('undeclared', 'a', True, 'unknown')
+        >>> first_failed_fact(mood, {"a": True, "b": 5}) is None
+        True
+    """
+    for key, required in mood.get("preconditions", {}).items():
+        value = declared.get(key, "unknown")
+        if value == "unknown":
+            return "undeclared", key, required, value
+        if not holds(required, value):
+            return "precondition", key, required, value
+    return None
 
 
 def answering_moods(strategy: Entry, clause: Entry) -> list[Entry]:
@@ -595,19 +651,18 @@ def _judge(
         reason = f"asked for {asked['requirement']}; it gives {offered}"
         cause = ("mood", asked["requirement"])
         return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
-    declared = sentence.get("declares", {})
-    for key, required in moods[0].get("preconditions", {}).items():
-        value = declared.get(key, "unknown")
-        if value == "unknown":
+    failed = first_failed_fact(moods[0], sentence.get("declares", {}))
+    if failed is not None:
+        status, key, required, value = failed
+        if status == "undeclared":
             reason = f"needs {key}, which the sentence does not declare"
             cause = ("undeclared", key)
             return Verdict(
                 clause["id"], name, "undetermined", reason, undeclared=key, cause=cause
             )
-        if not _holds(required, value):
-            reason = f"needs {key} = {required}; declared {value}"
-            cause = ("precondition", key)
-            return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
+        reason = f"needs {key} = {required}; declared {value}"
+        cause = ("precondition", key)
+        return Verdict(clause["id"], name, "wrong_answer", reason, cause=cause)
     if binding is None:
         reason = "no binding from the clause's nouns to its contract"
         cause = ("binding", clause["id"])

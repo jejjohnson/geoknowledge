@@ -24,6 +24,7 @@ from geokb._src.entries import (
     core_verb,
     flatten,
 )
+from geokb._src.field_guide import field_guide
 from geokb._src.render import code_lines
 from geokb._src.rivals import as_records, unseparated_rivals
 from geokb._src.rosetta import grid, row
@@ -503,7 +504,8 @@ def browser_data(
         budget tells apart either, with what might (``rivals``), the Rosetta
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
-        phrase with its uses), the ``claims`` and ``progress``.
+        phrase with its uses), the Field Guide's key for every verb
+        (``field_guide``), the ``claims`` and ``progress``.
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -576,6 +578,7 @@ def browser_data(
                 *phrasebook.chain_idioms(knowledge_base),
             ]
         ],
+        "field_guide": field_guide(knowledge_base),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
     }
