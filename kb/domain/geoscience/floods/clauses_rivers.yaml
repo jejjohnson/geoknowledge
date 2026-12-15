@@ -10,7 +10,7 @@
   given: [flood_drop_threshold]
   output: flooded_cell_mask
   preserves: [frame, grid]
-  question: {kind: assignment, requirement: one_label_per_cell}
+  question: {kind: assignment, requirement: one_label}
   # Each cell on its own, as the clause asks: the plume mask (threshold_mask) keeps only
   # the largest region and grows it, which drops the smaller flooded regions.
   bindings:

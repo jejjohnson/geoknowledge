@@ -46,7 +46,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `stitch_mask_patches` | `distributed_mean` | wrong_answer | asked for weighted_blend; it gives mean_of_a_sample |
 | `patches` | `stitch_mask_patches` | `exact_distinct_count` | wrong_answer | asked for weighted_blend; it gives approximate_count, exact_count |
 | `patches` | `stitch_mask_patches` | `group_by_aggregate` | wrong_answer | asked for weighted_blend; it gives one_value_per_group |
-| `patches` | `stitch_mask_patches` | `histogram` | wrong_answer | asked for weighted_blend; it gives count_per_bin |
+| `patches` | `stitch_mask_patches` | `histogram` | wrong_answer | asked for weighted_blend; it gives exact_count |
 | `patches` | `stitch_mask_patches` | `map_reduce` | wrong_answer | asked for weighted_blend; it gives same_in_any_order |
 | `patches` | `stitch_mask_patches` | `prefix_sum` | wrong_answer | asked for weighted_blend; it gives total_so_far |
 | `patches` | `stitch_mask_patches` | `region_summary` | wrong_answer | asked for weighted_blend; it gives records_with_attributes |
@@ -79,7 +79,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `stitch_despeckled_patches` | `distributed_mean` | wrong_answer | asked for weighted_blend; it gives mean_of_a_sample |
 | `patches` | `stitch_despeckled_patches` | `exact_distinct_count` | wrong_answer | asked for weighted_blend; it gives approximate_count, exact_count |
 | `patches` | `stitch_despeckled_patches` | `group_by_aggregate` | wrong_answer | asked for weighted_blend; it gives one_value_per_group |
-| `patches` | `stitch_despeckled_patches` | `histogram` | wrong_answer | asked for weighted_blend; it gives count_per_bin |
+| `patches` | `stitch_despeckled_patches` | `histogram` | wrong_answer | asked for weighted_blend; it gives exact_count |
 | `patches` | `stitch_despeckled_patches` | `map_reduce` | wrong_answer | asked for weighted_blend; it gives same_in_any_order |
 | `patches` | `stitch_despeckled_patches` | `prefix_sum` | wrong_answer | asked for weighted_blend; it gives total_so_far |
 | `patches` | `stitch_despeckled_patches` | `region_summary` | wrong_answer | asked for weighted_blend; it gives records_with_attributes |
@@ -124,9 +124,9 @@ Beside it, as selection reports them:
 | `follow` | `link_flooded_areas` | `nearest_neighbour_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
 | `follow` | `link_flooded_areas` | `overlap_tracking` | wrong_answer | needs well_sampled = True; declared False |
 | `follow` | `link_flooded_areas` | `predecessor_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives latest_at_or_before |
-| `follow` | `link_flooded_areas` | `r_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives boxes_overlap |
+| `follow` | `link_flooded_areas` | `r_tree_search` | wrong_answer | asked for same_label_for_the_same_feature; it gives overlaps_the_query |
 | `follow` | `link_flooded_areas` | `recompute_on_request` | wrong_answer | asked for same_label_for_the_same_feature; it gives same_inputs_same_result |
-| `follow` | `link_flooded_areas` | `sort_merge_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives equal_keys |
+| `follow` | `link_flooded_areas` | `sort_merge_join` | wrong_answer | asked for same_label_for_the_same_feature; it gives exact_key_match |
 | `follow` | `link_flooded_areas` | `upwind_weighted_match` | wrong_answer | asked for same_label_for_the_same_feature; it gives one_partner_or_none |
 :::
 
@@ -146,8 +146,8 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `shade` | `shade_the_basin` | `hillshade` | admitted |  |
-| `shade` | `shade_the_basin` | `colour_mapping` | wrong_answer | asked for illumination_per_cell; it gives colour_per_value |
-| `shade` | `shade_the_basin` | `marching_squares_contours` | wrong_answer | asked for illumination_per_cell; it gives where_the_field_equals_the_level |
+| `shade` | `shade_the_basin` | `colour_mapping` | wrong_answer | asked for illumination; it gives colour |
+| `shade` | `shade_the_basin` | `marching_squares_contours` | wrong_answer | asked for illumination; it gives where_the_field_equals_the_level |
 :::
 
 (sentence-how-far-from-the-flood)=
@@ -169,7 +169,7 @@ Beside it, as selection reports them:
 | `distance` | `distance_to_nearest_water` | `breadth_first_search` | wrong_answer | asked for distance_to_nearest; it gives by_hops_from_start |
 | `distance` | `distance_to_nearest_water` | `connected_components` | wrong_answer | asked for distance_to_nearest; it gives one_group_per_connected_region |
 | `distance` | `distance_to_nearest_water` | `depth_first_search` | wrong_answer | asked for distance_to_nearest; it gives by_discovery |
-| `distance` | `distance_to_nearest_water` | `dijkstra_shortest_path` | wrong_answer | asked for distance_to_nearest; it gives least_total_cost |
+| `distance` | `distance_to_nearest_water` | `dijkstra_shortest_path` | wrong_answer | asked for distance_to_nearest; it gives cheapest_path_cost |
 | `distance` | `distance_to_nearest_water` | `incremental_recompute` | wrong_answer | asked for distance_to_nearest; it gives downstream_of_a_change |
 :::
 
@@ -215,17 +215,17 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `change_then_mixture` | `difference_backscatter` | `elementwise_difference` | admitted |  |
-| `change_then_mixture` | `difference_backscatter` | `continuous_ranked_probability_score` | wrong_answer | asked for difference_per_element; it gives proper_score |
-| `change_then_mixture` | `difference_backscatter` | `elementwise_ratio` | wrong_answer | asked for difference_per_element; it gives ratio_per_element |
-| `change_then_mixture` | `difference_backscatter` | `geodesic_distance` | wrong_answer | asked for difference_per_element; it gives shortest_path_on_the_ellipsoid |
-| `change_then_mixture` | `difference_backscatter` | `mse_skill_score` | wrong_answer | asked for difference_per_element; it gives beats_reference |
-| `change_then_mixture` | `difference_backscatter` | `spread_skill_ratio` | wrong_answer | asked for difference_per_element; it gives spread_matches_error |
-| `change_then_mixture` | `difference_backscatter` | `structural_similarity_index` | wrong_answer | asked for difference_per_element; it gives pattern_similarity |
+| `change_then_mixture` | `difference_backscatter` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
+| `change_then_mixture` | `difference_backscatter` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `change_then_mixture` | `difference_backscatter` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
+| `change_then_mixture` | `difference_backscatter` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
+| `change_then_mixture` | `difference_backscatter` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |
+| `change_then_mixture` | `difference_backscatter` | `structural_similarity_index` | wrong_answer | asked for difference; it gives pattern_similarity |
 | `change_then_mixture` | `classify_flooded_cells` | `split_based_mixture` | admitted |  |
-| `change_then_mixture` | `classify_flooded_cells` | `exceeds_reference` | wrong_answer | asked for probability_per_cell; it gives one_label_per_cell |
+| `change_then_mixture` | `classify_flooded_cells` | `exceeds_reference` | wrong_answer | asked for probability; it gives one_label |
 | `change_then_mixture` | `classify_flooded_cells` | `global_mixture` | wrong_answer | needs bimodal_histogram = True; declared False |
-| `change_then_mixture` | `classify_flooded_cells` | `learned_segmentation` | wrong_answer | asked for probability_per_cell; it gives one_label_per_cell |
-| `change_then_mixture` | `classify_flooded_cells` | `threshold_mask` | wrong_answer | asked for probability_per_cell; it gives one_label_per_cell |
+| `change_then_mixture` | `classify_flooded_cells` | `learned_segmentation` | wrong_answer | asked for probability; it gives one_label |
+| `change_then_mixture` | `classify_flooded_cells` | `threshold_mask` | wrong_answer | asked for probability; it gives one_label |
 :::
 
 (sentence-mask-a-flood-with-a-threshold)=
@@ -244,9 +244,9 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `threshold` | `mask_flooded_cells` | `exceeds_reference` | admitted |  |
-| `threshold` | `mask_flooded_cells` | `global_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold` | `mask_flooded_cells` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `threshold` | `mask_flooded_cells` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
-| `threshold` | `mask_flooded_cells` | `split_based_mixture` | wrong_answer | asked for one_label_per_cell; it gives probability_per_cell |
+| `threshold` | `mask_flooded_cells` | `split_based_mixture` | wrong_answer | asked for one_label; it gives probability |
 | `threshold` | `mask_flooded_cells` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
 :::
 
@@ -268,7 +268,7 @@ Beside it, as selection reports them:
 | `downstream` | `list_reaches_below_the_dam` | `breadth_first_search` | admitted |  |
 | `downstream` | `list_reaches_below_the_dam` | `connected_components` | wrong_answer | asked for by_hops_from_start; it gives one_group_per_connected_region |
 | `downstream` | `list_reaches_below_the_dam` | `depth_first_search` | wrong_answer | asked for by_hops_from_start; it gives by_discovery |
-| `downstream` | `list_reaches_below_the_dam` | `dijkstra_shortest_path` | wrong_answer | asked for by_hops_from_start; it gives least_total_cost |
+| `downstream` | `list_reaches_below_the_dam` | `dijkstra_shortest_path` | wrong_answer | asked for by_hops_from_start; it gives cheapest_path_cost |
 | `downstream` | `list_reaches_below_the_dam` | `distance_transform` | wrong_answer | asked for by_hops_from_start; it gives distance_to_nearest |
 | `downstream` | `list_reaches_below_the_dam` | `incremental_recompute` | wrong_answer | asked for by_hops_from_start; it gives downstream_of_a_change |
 :::

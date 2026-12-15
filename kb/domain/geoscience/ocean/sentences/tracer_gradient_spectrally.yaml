@@ -10,7 +10,7 @@ text: >-
 
 question:
   kind: point_value
-  requirement: derivative_per_cell
+  requirement: derivative
   needs: [shortest_wave]
 
 declares:

@@ -11,7 +11,7 @@
   given: []
   output: iasi_sst_estimate
   preserves: []
-  question: {kind: distribution, requirement: calibrated_interval_per_query}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     error_propagated_gaussian_process:
       inputs:

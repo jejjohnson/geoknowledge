@@ -146,7 +146,7 @@
   given: []
   output: basin_hillshade
   preserves: [frame, grid]
-  question: {kind: point_value, requirement: illumination_per_cell}
+  question: {kind: point_value, requirement: illumination}
   bindings:
     hillshade:
       inputs: {elevation: basin_elevation}

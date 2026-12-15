@@ -9,7 +9,7 @@
   given: []
   output: backscatter_change
   preserves: [frame, grid]
-  question: {kind: point_value, requirement: difference_per_element}
+  question: {kind: point_value, requirement: difference}
   bindings:
     elementwise_difference:
       inputs: {minuend: sar_scene_pair.after, subtrahend: sar_scene_pair.before}
@@ -28,7 +28,7 @@
   given: []
   output: flood_probability
   preserves: [frame, grid]
-  question: {kind: distribution, requirement: probability_per_cell}
+  question: {kind: distribution, requirement: probability}
   bindings:
     split_based_mixture: &flood_binding
       inputs: {field: backscatter_change}

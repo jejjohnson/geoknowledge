@@ -70,7 +70,7 @@
     outputs:
       transmittance: {dims: ["{wavelength}"], units: "1"}
   satisfies:
-    - {question: function, requirement: transmittance_per_wavelength}
+    - {question: function, requirement: transmittance}
   costs:
     time: {expr: "L*W", basis: illustrative}
     memory: {expr: "L*W", basis: illustrative}
@@ -112,7 +112,7 @@
     outputs:
       profile: {dims: ["{wavelength}"], units: "cm"}
   satisfies:
-    - {question: function, requirement: line_shape_per_wavenumber}
+    - {question: function, requirement: line_shape}
   costs:
     time: {expr: "40*W", basis: illustrative}
     memory: {expr: "W", basis: illustrative}
@@ -151,7 +151,7 @@
     outputs:
       vapour_pressure: {dims: ["{sample}"], units: "hPa"}
   satisfies:
-    - {question: point_value, requirement: saturation_vapour_pressure}
+    - {question: point_value, requirement: vapour_pressure_at_saturation}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

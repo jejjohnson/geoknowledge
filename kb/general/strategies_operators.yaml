@@ -251,7 +251,7 @@
       filled: {dims: [time, cell], units: "{value}"}
   settings: {max_modes: 20, tolerance: 0.001}
   satisfies:
-    - {question: point_value, requirement: best_estimate_per_cell}
+    - {question: point_value, requirement: best_estimate}
   costs:
     time: {expr: "I*r*T*N", basis: illustrative}
     memory: {expr: "2*T*N", basis: illustrative}
@@ -341,7 +341,7 @@
   settings: {observation_error_ppb: 15.0, regularisation_factor: 1.0}
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {linear_regime: true, prior_covariance_declared: true}
   costs:
     time: {expr: "M*E**2 + E**3", basis: illustrative}

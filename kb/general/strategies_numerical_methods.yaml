@@ -429,7 +429,7 @@
       derivative: {dims: [cell], units: "{value} / {length}"}
   satisfies:
     - {question: point_value, requirement: second_order_in_the_spacing}
-    - {question: point_value, requirement: derivative_per_cell}
+    - {question: point_value, requirement: derivative}
   costs:
     time:
       expr: "1.1*P"
@@ -515,7 +515,7 @@
   satisfies:
     - {question: point_value, requirement: exact_for_resolved_waves}
     - question: point_value
-      requirement: derivative_per_cell
+      requirement: derivative
       preconditions: {periodic_domain: true}
   costs:
     time: {expr: "40*P", basis: illustrative}
@@ -594,7 +594,7 @@
       power: {dims: ["{frequency}"], units: "{value}2"}
   settings: {segment_length: 256, overlap: 0.5}
   satisfies:
-    - {question: function, requirement: variance_per_frequency}
+    - {question: function, requirement: variance}
   costs:
     time: {expr: "40*T", basis: illustrative}
     memory: {expr: "2*T", basis: illustrative}
@@ -946,7 +946,7 @@
   satisfies:
     - {question: distribution, requirement: minimum_variance_linear_estimate}
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {linear_regime: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}

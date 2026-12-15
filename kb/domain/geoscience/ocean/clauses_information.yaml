@@ -9,7 +9,7 @@
   given: []
   output: shared_information
   preserves: []
-  question: {kind: point_value, requirement: shared_information}
+  question: {kind: point_value, requirement: information_shared_by_features}
   bindings:
     rbig_total_correlation:
       inputs: {samples: mooring_record_of_variables}

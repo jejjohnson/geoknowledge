@@ -29,7 +29,7 @@
   given: [regional_grid]
   output: xch4_map_estimate
   preserves: []
-  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     optimal_interpolation: &map_binding
       inputs:

@@ -121,7 +121,7 @@
     outputs:
       partner: {dims: ["{left}"], units: "1"}
   satisfies:
-    - {question: assignment, requirement: equal_keys}
+    - {question: assignment, requirement: exact_key_match}
   costs:
     time: {expr: "20*nl + 20*nr", basis: illustrative}
     memory: {expr: "nl + nr", basis: illustrative}
@@ -157,7 +157,7 @@
     outputs:
       candidates: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {question: element_set, requirement: boxes_overlap}
+    - {question: element_set, requirement: overlaps_the_query}
   costs:
     time: {expr: "20*n + 40*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}

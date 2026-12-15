@@ -10,7 +10,7 @@ text: >-
 
 question:
   kind: distribution
-  requirement: calibrated_interval_per_cell
+  requirement: calibrated_interval
   needs: [measurement_noise, prior_covariance]
 
 declares:

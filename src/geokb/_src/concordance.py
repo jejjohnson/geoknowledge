@@ -23,6 +23,7 @@ ROLES = {
     "requires": "required by",
     "step": "step of",
     "answers": "answered by",
+    "requirement": "required of",
     "input": "input of",
     "output": "output of",
     "given": "given to",

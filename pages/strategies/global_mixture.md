@@ -30,7 +30,7 @@ p(flood | x) = π₁ 𝒩(x; μ₁, σ₁²) / Σ_k π_k 𝒩(x; μ_k, σ_k²), 
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `distribution` | `probability_per_cell` | `bimodal_histogram` = True |
+| `distribution` | `probability` | `bimodal_histogram` = True |
 
 ## Costs
 
@@ -42,12 +42,12 @@ p(flood | x) = π₁ 𝒩(x; μ₁, σ₁²) / Σ_k π_k 𝒩(x; μ_k, σ_k²), 
 
 ## Where it is used
 
-- `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
-- `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
-- `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
+- `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (asked for one_label; it gives probability).
+- `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label; it gives probability).
+- `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label; it gives probability).
 - `map_flood_extent`, clause `classify_flooded_cells`: wrong answer (needs bimodal_histogram = True; declared False).
-- `mask_a_flood_with_a_threshold`, clause `mask_flooded_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
-- `track_ocean_eddies`, clause `mark_eddy_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
+- `mask_a_flood_with_a_threshold`, clause `mask_flooded_cells`: wrong answer (asked for one_label; it gives probability).
+- `track_ocean_eddies`, clause `mark_eddy_cells`: wrong answer (asked for one_label; it gives probability).
 
 ## In GeoStack
 

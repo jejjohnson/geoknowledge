@@ -50,11 +50,11 @@ Settings: `layers` = `5`, `width` = `256`, `first_frequency` = `30.0`.
 ## Where it is used
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives field_with_smooth_derivatives).
-- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives field_with_smooth_derivatives).
+- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives field_with_smooth_derivatives).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives field_with_smooth_derivatives).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives field_with_smooth_derivatives).
-- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives field_with_smooth_derivatives).
-- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives field_with_smooth_derivatives).
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

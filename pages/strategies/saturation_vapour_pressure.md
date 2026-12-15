@@ -36,7 +36,7 @@ e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `saturation_vapour_pressure` | none |
+| `point_value` | `vapour_pressure_at_saturation` | none |
 
 ## Costs
 

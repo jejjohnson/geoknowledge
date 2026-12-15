@@ -47,7 +47,7 @@ Spread over workers by a hash of the value, each holds and counts its share; the
 - `clean_a_basin_flood_mask`, clause `stitch_mask_patches`: wrong answer (asked for weighted_blend; it gives approximate_count, exact_count).
 - `count_scenes_across_missions`, clause `count_distinct_scenes`: infeasible (declared memory 972.0 GB is over the platform). On `cluster_32_nodes` it is in the plan selection chose.
 - `count_sources_seen`, clause `count_distinct_sources`: infeasible (declared memory 388.8 GB is over the platform). On `cluster_32_nodes` it is in the plan selection chose.
-- `count_summer_maxima_by_bin`, clause `histogram_of_summer_maxima`: wrong answer (asked for count_per_bin; it gives approximate_count, exact_count).
+- `count_summer_maxima_by_bin`, clause `histogram_of_summer_maxima`: unbound (no binding from the clause's nouns to its contract).
 - `despeckle_a_basin_mosaic`, clause `stitch_despeckled_patches`: wrong answer (asked for weighted_blend; it gives approximate_count, exact_count).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives approximate_count, exact_count).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives approximate_count, exact_count).

@@ -37,7 +37,7 @@ T = exp(−Σ_l m_l τ_l)
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `function` | `transmittance_per_wavelength` | none |
+| `function` | `transmittance` | none |
 
 ## Costs
 

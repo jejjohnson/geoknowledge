@@ -31,7 +31,7 @@
     kernel: squared_exponential
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_query
+      requirement: calibrated_interval
       preconditions: {input_noise_negligible: true}
   costs:
     time:
@@ -84,7 +84,7 @@
     order: 1
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_query
+      requirement: calibrated_interval
       preconditions: {input_noise_covariance_known: true, locally_linear_at_noise_scale: true}
   costs:
     time:

@@ -30,7 +30,7 @@
       colour: {dims: [cell, channel], units: "1"}
   settings: {ramp: "viridis"}
   satisfies:
-    - {question: point_value, requirement: colour_per_value}
+    - {question: point_value, requirement: colour}
   costs:
     time: {expr: "10*P", basis: illustrative}
     memory: {expr: "4*P", basis: illustrative}
@@ -100,7 +100,7 @@
       shade: {dims: [cell], units: "1"}
   settings: {azimuth: 315.0, altitude: 45.0}
   satisfies:
-    - {question: point_value, requirement: illumination_per_cell}
+    - {question: point_value, requirement: illumination}
   costs:
     time: {expr: "12*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
@@ -134,7 +134,7 @@
       counts: {dims: ["{bin}"], units: "1"}
   settings: {bins: 50}
   satisfies:
-    - {question: cardinality, requirement: count_per_bin}
+    - {question: cardinality, requirement: exact_count}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

@@ -67,10 +67,13 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
         "cross_sectional_flux": "admitted",
+        # a grid of emissions gives a calibrated interval too, once the cell is
+        # left to the binding's dims (#39); the sentence declares no prior
+        # covariance, so it waits on that, and has no binding here either
+        "analytical_bayesian_inversion": "undetermined",
         # words of later sentences, offered for the same verbs and ruled out by
-        # the answer they give: a grid of emissions, a probability per cell (the
-        # factorisation that was offered here now has the narrower verb decompose)
-        "analytical_bayesian_inversion": "wrong_answer",
+        # the answer they give: a probability per cell (the factorisation that was
+        # offered here now has the narrower verb decompose)
         "split_based_mixture": "wrong_answer",
         "global_mixture": "wrong_answer",
         # the geoid's subtraction, offered for the same narrower verb

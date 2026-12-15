@@ -30,7 +30,7 @@
   given: [xch4_soundings, prior_inventory]
   output: posterior_emission_estimate
   preserves: []
-  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     analytical_bayesian_inversion:
       inputs:

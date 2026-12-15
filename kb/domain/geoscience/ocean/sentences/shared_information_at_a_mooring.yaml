@@ -11,7 +11,7 @@ text: >-
 
 question:
   kind: point_value
-  requirement: shared_information
+  requirement: information_shared_by_features
   needs: [every_variable_together]
 
 # Whether the variables are jointly Gaussian is what the request leaves open.

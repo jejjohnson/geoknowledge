@@ -49,10 +49,10 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 ## Where it is used
 
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives proper_score).
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives proper_score).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives proper_score).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives proper_score).
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives proper_score).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives proper_score).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives proper_score).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives proper_score).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: admitted. It is in the plan selection chose.
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives proper_score).
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives proper_score).

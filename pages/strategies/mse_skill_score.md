@@ -54,10 +54,10 @@ Settings: `reference` = `persistence`, `lead_days` = `10`.
 ## Where it is used
 
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives beats_reference).
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives beats_reference).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives beats_reference).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: admitted. It is in the plan selection chose.
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives beats_reference).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives beats_reference).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives beats_reference).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives beats_reference).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives beats_reference).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives beats_reference).
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives beats_reference).

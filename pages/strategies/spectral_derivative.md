@@ -33,7 +33,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_for_resolved_waves` | none |
-| `point_value` | `derivative_per_cell` | `periodic_domain` = True |
+| `point_value` | `derivative` | `periodic_domain` = True |
 
 ## Costs
 
@@ -45,12 +45,12 @@ For such fields the error falls faster than any power of the spacing, which no s
 
 ## Where it is used
 
-- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives exact_for_resolved_waves, derivative_per_cell).
-- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives exact_for_resolved_waves, derivative_per_cell).
-- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification_per_depth; it gives exact_for_resolved_waves, derivative_per_cell).
-- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching_per_location; it gives exact_for_resolved_waves, derivative_per_cell).
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives exact_for_resolved_waves, derivative).
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval; it gives exact_for_resolved_waves, derivative).
+- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification; it gives exact_for_resolved_waves, derivative).
+- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching; it gives exact_for_resolved_waves, derivative).
 - `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: admitted. It is in the plan selection chose.
-- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative_per_cell).
+- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative).
 
 ## In GeoStack
 

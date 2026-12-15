@@ -8,7 +8,7 @@ text: >-
 
 question:
   kind: cardinality
-  requirement: count_per_bin
+  requirement: exact_count
   needs: [bins]
 
 given:

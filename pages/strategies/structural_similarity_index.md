@@ -48,10 +48,10 @@ Settings: `window` = `7`.
 ## Where it is used
 
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity).
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives pattern_similarity).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives pattern_similarity).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives pattern_similarity).
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives pattern_similarity).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives pattern_similarity).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives pattern_similarity).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives pattern_similarity).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives pattern_similarity).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives pattern_similarity).
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: admitted. It is in the plan selection chose.

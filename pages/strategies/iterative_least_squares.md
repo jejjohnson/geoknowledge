@@ -42,7 +42,7 @@ Settings: `max_iterations` = `10`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `physical_units_per_cell` | `forward_model_available` = True |
+| `point_value` | `physical_units` | `forward_model_available` = True |
 | `distribution` | `calibrated_interval` | `forward_model_available` = True, `noise` = gaussian |
 
 ## Costs

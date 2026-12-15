@@ -40,6 +40,7 @@ PARTS = (
     "notation",
     "scenario",
     "implementation",
+    "requirement",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -97,6 +98,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
+    problems += _check_requirements(knowledge_base)
     problems += _check_principle_order(knowledge_base)
     problems += _check_notations(knowledge_base)
     for link in by_part(knowledge_base, "implementation"):
@@ -258,6 +260,7 @@ ROLES = (
     "requires",
     "step",
     "answers",
+    "requirement",
     "input",
     "output",
     "given",
@@ -281,14 +284,15 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     Returns:
         Pairs of id and role, in the order of ``ROLES`` within each kind of entry:
         ``verb`` (the verb of a clause or a strategy, or the one a verb narrows),
-        ``kind`` (``is`` or ``kind`` of a noun), ``part`` (a part of a compound
-        noun), ``requires``, ``step``, ``answers`` (the question kind of a mood or a
-        clause), ``input``, ``output`` and ``given`` of a clause, ``binding`` (a
-        strategy a clause binds), ``group_by``, ``strategy`` (of an implementation
-        link), ``clause`` (of a sentence's parse), ``supplies`` (a noun a sentence
-        gives), ``sentence`` (of a scenario), ``scale_of``, ``notation`` (the one an
-        implementation link's code is in), ``declares`` (a property a sentence
-        states) and ``asks`` (an entry a near miss asks about).
+        ``kind`` (``is`` or ``kind`` of a noun), ``part`` (a part of a compound noun),
+        ``requires``, ``step``, ``answers`` (the question kind of a mood or a clause),
+        ``requirement`` (of a mood, a clause or a sentence), ``input``, ``output`` and
+        ``given`` of a clause, ``binding`` (a strategy a clause binds), ``group_by``,
+        ``strategy`` (of an implementation link), ``clause`` (of a sentence's parse),
+        ``supplies`` (a noun a sentence gives), ``sentence`` (of a scenario),
+        ``scale_of``, ``notation`` (the one an implementation link's code is in),
+        ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
+        asks about).
 
     Examples:
         >>> clause = {"part": "clause", "verb": "map", "input": "a", "output": "b",
@@ -308,9 +312,13 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     found += [(name, "requires") for name in entry.get("requires", [])]
     found += [(name, "step") for name in entry.get("steps", [])]
     found += [(mood["question"], "answers") for mood in entry.get("satisfies", [])]
+    found += [
+        (mood.get("requirement"), "requirement") for mood in entry.get("satisfies", [])
+    ]
     if entry.get("part") == "clause":
         found += [(entry["input"], "input"), (entry["output"], "output")]
         found.append((entry["question"]["kind"], "answers"))
+        found.append((entry["question"].get("requirement"), "requirement"))
         found += [(name, "given") for name in entry.get("given", [])]
         found += [(name, "binding") for name in entry.get("bindings", {})]
         grouped = [b.get("grouped", {}) for b in entry.get("bindings", {}).values()]
@@ -323,6 +331,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry["strategy"], "strategy"))
         found.append((entry.get("notation"), "notation"))
     if entry.get("part") == "sentence":
+        found.append((entry.get("question", {}).get("requirement"), "requirement"))
         found += [
             (name, "clause") for parse in entry["parses"] for name, _ in flatten(parse)
         ]
@@ -363,6 +372,45 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
         if own is not None and other is not None and own != other:
             problems.append(
                 f"{entry['id']} ({own}) builds on {name}, which belongs to {other}"
+            )
+    return problems
+
+
+def _check_requirements(knowledge_base: KnowledgeBase) -> list[str]:
+    """Every requirement named is a requirement of the question kind it answers.
+
+    A mood, a clause and a sentence each pair a question kind with a requirement;
+    the requirement must be an entry of that kind (the closed list of D5), and
+    every requirement entry is named somewhere.
+    """
+    problems = []
+    named: set[str] = set()
+    asked: list[tuple[str, str, str]] = []
+    for strategy in by_part(knowledge_base, "strategy"):
+        for mood in strategy.get("satisfies", []):
+            asked.append((strategy["id"], mood["question"], mood["requirement"]))
+    holders = by_part(knowledge_base, "clause") + by_part(knowledge_base, "sentence")
+    for entry in holders:
+        question = entry.get("question", {})
+        if question.get("requirement"):
+            asked.append((entry["id"], question["kind"], question["requirement"]))
+    for holder, kind, requirement in asked:
+        named.add(requirement)
+        found = knowledge_base.get(requirement, {})
+        if found.get("part") != "requirement":
+            problems.append(f"{holder}: {requirement!r} is not a requirement")
+        elif found.get("question") != kind:
+            problems.append(
+                f"{holder}: {requirement} is a requirement of {found.get('question')}, "
+                f"not {kind}"
+            )
+    for requirement in by_part(knowledge_base, "requirement"):
+        kind = knowledge_base.get(requirement.get("question") or "", {})
+        if kind.get("part") != "question":
+            problems.append(f"{requirement['id']}: names no question kind")
+        if requirement["id"] not in named:
+            problems.append(
+                f"{requirement['id']}: no mood, clause or sentence names it"
             )
     return problems
 
