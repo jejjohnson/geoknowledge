@@ -1,12 +1,13 @@
 """Unseparated rivals: the pairs nothing a sentence states tells apart, and what might.
 
-Two strategies are unseparated rivals when they answer the same question with the
-same requirement, the same preconditions and the same contract (the Thesaurus's
-``unseparated``), and no quality a sentence can budget (sensitivity, approximation,
-and accuracy through the sentence's tolerance) is declared differently on them. For each pair the view offers what could separate
-it: properties that separate other rivals of the same verb and question kind, words
-of the two entries that name a property or a criterion, and, when neither finds
-one, the fields in which the entries differ, for a person to name the property.
+Two strategies are unseparated rivals when they answer the same question with the same
+requirement, the same preconditions and the same contract (the Thesaurus's
+``unseparated``), and no quality a sentence can budget (sensitivity, approximation, and
+accuracy through the sentence's tolerance) is declared differently on them. For each
+pair the view offers what could separate it: properties that separate other rivals of
+the same verb and question kind, words of the two entries that name a property or a
+criterion, and, when neither finds one, the fields in which the entries differ, for a
+person to name the property.
 """
 
 from __future__ import annotations
