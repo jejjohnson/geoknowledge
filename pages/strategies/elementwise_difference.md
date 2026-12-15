@@ -28,7 +28,7 @@ d_i = a_i − b_i
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `difference_per_element` | none |
+| `point_value` | `difference` | none |
 
 ## Costs
 
@@ -40,14 +40,14 @@ d_i = a_i − b_i
 
 ## Where it is used
 
-- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives difference_per_element).
-- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives difference_per_element).
-- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives difference_per_element).
+- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives difference).
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives difference).
+- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives difference).
 - `map_flood_extent`, clause `difference_backscatter`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: admitted. It is in the plan selection chose.
-- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives difference_per_element).
-- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives difference_per_element).
-- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives difference_per_element).
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives difference).
+- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives difference).
+- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives difference).
 
 ## In GeoStack
 

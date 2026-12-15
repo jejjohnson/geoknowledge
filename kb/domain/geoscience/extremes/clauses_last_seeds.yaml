@@ -66,7 +66,7 @@
   given: []
   output: summer_maximum_counts
   preserves: []
-  question: {kind: cardinality, requirement: count_per_bin}
+  question: {kind: cardinality, requirement: exact_count}
   bindings:
     histogram:
       inputs: {values: summer_maxima_all_stations}

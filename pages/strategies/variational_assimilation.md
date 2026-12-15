@@ -50,7 +50,7 @@ Settings: `max_iterations` = `50`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `best_estimate_per_cell` | `forward_model_available` = True, `prior_covariance_declared` = True |
+| `point_value` | `best_estimate` | `forward_model_available` = True, `prior_covariance_declared` = True |
 
 ## Costs
 
@@ -64,8 +64,8 @@ Settings: `max_iterations` = `50`.
 
 A step of [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
 
-- `map_sea_surface_height`, clause `assimilate_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
-- `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
+- `map_sea_surface_height`, clause `assimilate_sla`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 
 ## In GeoStack
 

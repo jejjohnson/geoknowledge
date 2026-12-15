@@ -33,7 +33,7 @@ d(v) = min over paths from s to v of Σ_e w_e
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `least_total_cost` | none |
+| `point_value` | `cheapest_path_cost` | none |
 
 ## Costs
 
@@ -45,12 +45,12 @@ d(v) = min over paths from s to v of Σ_e w_e
 
 ## Where it is used
 
-- `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives least_total_cost).
-- `how_far_from_the_flood`, clause `distance_to_nearest_water`: wrong answer (asked for distance_to_nearest; it gives least_total_cost).
-- `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives least_total_cost).
-- `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: wrong answer (asked for by_hops_from_start; it gives least_total_cost).
-- `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives least_total_cost).
-- `track_ocean_eddies`, clause `label_eddies_each_day`: wrong answer (asked for one_group_per_connected_region; it gives least_total_cost).
+- `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives cheapest_path_cost).
+- `how_far_from_the_flood`, clause `distance_to_nearest_water`: wrong answer (asked for distance_to_nearest; it gives cheapest_path_cost).
+- `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives cheapest_path_cost).
+- `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: wrong answer (asked for by_hops_from_start; it gives cheapest_path_cost).
+- `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives cheapest_path_cost).
+- `track_ocean_eddies`, clause `label_eddies_each_day`: wrong answer (asked for one_group_per_connected_region; it gives cheapest_path_cost).
 
 ## In GeoStack
 

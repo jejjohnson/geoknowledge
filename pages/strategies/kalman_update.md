@@ -37,7 +37,7 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `minimum_variance_linear_estimate` | none |
-| `distribution` | `calibrated_interval_per_cell` | `linear_regime` = True, `prior_covariance_declared` = True, `noise` = gaussian |
+| `distribution` | `calibrated_interval` | `linear_regime` = True, `prior_covariance_declared` = True, `noise` = gaussian |
 
 ## Costs
 

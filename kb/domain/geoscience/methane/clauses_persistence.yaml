@@ -10,7 +10,7 @@
   given: []
   output: rate_over_wind
   preserves: []
-  question: {kind: point_value, requirement: ratio_per_element}
+  question: {kind: point_value, requirement: ratio}
   bindings:
     elementwise_ratio:
       inputs: {numerator: known_source_overpasses.rates, denominator: known_source_overpasses.wind}

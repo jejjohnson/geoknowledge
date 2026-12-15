@@ -29,7 +29,7 @@ The 5 sentences filed under `catalogue`, by id. Each is drawn from its entry, se
 | `count` | `count_distinct_scenes` | `exact_distinct_count` | infeasible | declared memory 972.0 GB is over the platform |
 | `count` | `count_distinct_scenes` | `distributed_mean` | wrong_answer | asked for approximate_count; it gives mean_of_a_sample |
 | `count` | `count_distinct_scenes` | `group_by_aggregate` | wrong_answer | asked for approximate_count; it gives one_value_per_group |
-| `count` | `count_distinct_scenes` | `histogram` | wrong_answer | asked for approximate_count; it gives count_per_bin |
+| `count` | `count_distinct_scenes` | `histogram` | wrong_answer | asked for approximate_count; it gives exact_count |
 | `count` | `count_distinct_scenes` | `map_reduce` | wrong_answer | asked for approximate_count; it gives same_in_any_order |
 | `count` | `count_distinct_scenes` | `prefix_sum` | wrong_answer | asked for approximate_count; it gives total_so_far |
 | `count` | `count_distinct_scenes` | `region_summary` | wrong_answer | asked for approximate_count; it gives records_with_attributes |
@@ -113,23 +113,23 @@ Beside it, as selection reports them:
 | `month_then_site_then_order` | `keep_scenes_in_month` | `runs_declustering` | wrong_answer | asked for key_in_range; it gives one_per_cluster |
 | `month_then_site_then_order` | `keep_scenes_in_month` | `uncertainty_sampling` | wrong_answer | asked for key_in_range; it gives most_informative_within_budget |
 | `month_then_site_then_order` | `keep_scenes_over_site` | `r_tree_search` | admitted |  |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `as_of_join` | wrong_answer | asked for boxes_overlap; it gives latest_at_or_before |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `ball_tree_radius_query` | wrong_answer | asked for boxes_overlap; it gives within_radius |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `binary_search` | wrong_answer | asked for boxes_overlap; it gives insertion_position |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `containment_join` | wrong_answer | asked for boxes_overlap; it gives one_partner_or_none |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `content_addressed_cache` | wrong_answer | asked for boxes_overlap; it gives same_inputs_same_result |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `dynamic_time_warping` | wrong_answer | asked for boxes_overlap; it gives least_total_difference |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `grid_index_search` | wrong_answer | asked for boxes_overlap; it gives within_radius |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `hash_lookup` | wrong_answer | asked for boxes_overlap; it gives exact_key_match |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `interval_tree_query` | wrong_answer | asked for boxes_overlap; it gives overlaps_the_query |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `kd_tree_search` | wrong_answer | asked for boxes_overlap; it gives nearest_stored_point |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `nearest_centroid_tracking` | wrong_answer | asked for boxes_overlap; it gives same_label_for_the_same_feature |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `nearest_neighbour_match` | wrong_answer | asked for boxes_overlap; it gives one_partner_or_none |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `overlap_tracking` | wrong_answer | asked for boxes_overlap; it gives same_label_for_the_same_feature |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `predecessor_search` | wrong_answer | asked for boxes_overlap; it gives latest_at_or_before |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `recompute_on_request` | wrong_answer | asked for boxes_overlap; it gives same_inputs_same_result |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `sort_merge_join` | wrong_answer | asked for boxes_overlap; it gives equal_keys |
-| `month_then_site_then_order` | `keep_scenes_over_site` | `upwind_weighted_match` | wrong_answer | asked for boxes_overlap; it gives one_partner_or_none |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `as_of_join` | wrong_answer | asked for overlaps_the_query; it gives latest_at_or_before |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `ball_tree_radius_query` | wrong_answer | asked for overlaps_the_query; it gives within_radius |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `binary_search` | wrong_answer | asked for overlaps_the_query; it gives insertion_position |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `containment_join` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `content_addressed_cache` | wrong_answer | asked for overlaps_the_query; it gives same_inputs_same_result |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `dynamic_time_warping` | wrong_answer | asked for overlaps_the_query; it gives least_total_difference |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `grid_index_search` | wrong_answer | asked for overlaps_the_query; it gives within_radius |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `hash_lookup` | wrong_answer | asked for overlaps_the_query; it gives exact_key_match |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `interval_tree_query` | unbound | no binding from the clause's nouns to its contract |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `kd_tree_search` | wrong_answer | asked for overlaps_the_query; it gives nearest_stored_point |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `nearest_centroid_tracking` | wrong_answer | asked for overlaps_the_query; it gives same_label_for_the_same_feature |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `nearest_neighbour_match` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `overlap_tracking` | wrong_answer | asked for overlaps_the_query; it gives same_label_for_the_same_feature |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `predecessor_search` | wrong_answer | asked for overlaps_the_query; it gives latest_at_or_before |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `recompute_on_request` | wrong_answer | asked for overlaps_the_query; it gives same_inputs_same_result |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `sort_merge_join` | wrong_answer | asked for overlaps_the_query; it gives exact_key_match |
+| `month_then_site_then_order` | `keep_scenes_over_site` | `upwind_weighted_match` | wrong_answer | asked for overlaps_the_query; it gives one_partner_or_none |
 | `month_then_site_then_order` | `order_scenes_newest_first` | `sort_by_key` | admitted |  |
 | `month_then_site_then_order` | `order_scenes_newest_first` | `heap_select` | wrong_answer | asked for descending_by_key; it gives smallest_next |
 | `month_then_site_then_order` | `order_scenes_newest_first` | `quickselect` | wrong_answer | asked for descending_by_key; it gives order_statistic |

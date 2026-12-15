@@ -10,7 +10,7 @@ text: >-
 
 question:
   kind: distribution
-  requirement: probability_per_cell
+  requirement: probability
   needs: [scene_before]
 
 declares:

@@ -158,7 +158,7 @@ Eleven changes cover every view, and each closes a row the design already has op
 | Change | What it adds | Unlocks | Design row it closes | Kind |
 | --- | --- | --- | --- | --- |
 | F1 | near misses stored on their sentence | Usage Guide | Intake; Selection's rule that a rejected reading keeps failing | small |
-| F2 | requirements as a closed list, like verbs | Thesaurus, Field Guide | Gaps: requirements | decision, then a review of 149 strings |
+| F2 | requirements as a closed list, like verbs (built 15 Dec 2026: 170 entries, [#39](https://github.com/jejjohnson/geoknowledge/issues/39)) | Thesaurus, Field Guide | Gaps: requirements | decision, then a review of 149 strings |
 | F3 | `references()` returns each id with its role; parses are walked as trees, not flattened | Concordance and collocations, Atlas | Rules against bloat 11 (attestation) | small |
 | F4 | a cause on every verdict: the missing mood, the failed precondition, the unbound slot or the budget | Usage Guide, Field Guide | Gaps: wrong answers by the dozen | small; `Verdict.undeclared` already does it for one kind |
 | F5 | a named contract several strategies point to (built 15 Dec 2026, [#40](https://github.com/jejjohnson/geoknowledge/issues/40)) | Thesaurus | Gaps: shared contracts; bindings repeated between applications | medium |
@@ -254,7 +254,7 @@ Shared principles are counted within a verb only: 31 strategies of many verbs re
 
 `distributed_mean` and `sample_mean`, the ninth trade-off in the first reading, are linked by `scale_of` since F10 and are neighbours by scale.
 
-**Near rivals depend on the requirements gap.** Requirements are free text, so two moods that mean the same thing do not count as rivals; each near rival a reader spots is a candidate for the closed list of requirements (F2, [#39](https://github.com/jejjohnson/geoknowledge/issues/39)).
+**Near rivals and the requirements.** Requirements are a closed list per question kind since F2 ([#39](https://github.com/jejjohnson/geoknowledge/issues/39)), so two moods that mean the same thing are rivals once their words are one; a near rival a reader still spots is a candidate for the next merge.
 
 **Tested** (`tests/test_thesaurus.py`): the unseparated pairs are exactly the filed ones; a trade-off's claims are grounded or known to be ungrounded; `sample_mean` and `distributed_mean` are scale neighbours, not unseparated; `cohens_kappa` and `percent_agreement` are a minimal pair on `chance_agreement_negligible`; neighbours are symmetric; rivals share a mood and near rivals do not.
 

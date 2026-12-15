@@ -46,6 +46,7 @@ PARTS = {
     "clause": "one verb with its nouns: what it acts on and what it produces",
     "connective": "how clauses join: one after another, or once per element",
     "question": "the kind of reply a sentence asks for: yes or no, how many, how much",
+    "requirement": "what the reply must be, from a closed list for each question kind",
 }
 # The other parts are not grammar; each belongs with the book named here.
 NOT_GRAMMAR = {

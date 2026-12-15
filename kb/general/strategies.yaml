@@ -36,7 +36,7 @@
   settings: {ridge: 0.0, background_passes: 3}
   satisfies:
     - question: point_value
-      requirement: physical_units_per_cell
+      requirement: physical_units
       preconditions: {linear_regime: true, background_fraction: {min: 0.5}}
     - question: distribution
       requirement: calibrated_interval
@@ -141,7 +141,7 @@
   settings: {ridge: 0.0}
   satisfies:
     - question: point_value
-      requirement: physical_units_per_cell
+      requirement: physical_units
       preconditions: {linear_regime: true}
     - question: distribution
       requirement: calibrated_interval
@@ -176,7 +176,7 @@
       index: {dims: [cell], units: "1"}
   settings: {absorbing_channel: null, reference_channel: null}
   satisfies:
-    - {question: point_value, requirement: relative_index_per_cell}
+    - {question: point_value, requirement: relative_index}
   costs:
     time: {expr: "P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
@@ -214,7 +214,7 @@
   settings: {max_iterations: 10}
   satisfies:
     - question: point_value
-      requirement: physical_units_per_cell
+      requirement: physical_units
       preconditions: {forward_model_available: true}
     - question: distribution
       requirement: calibrated_interval
@@ -252,7 +252,7 @@
   contract: mask_on_cells
   settings: {k: 2.0, dilate: 3}
   satisfies:
-    - {question: assignment, requirement: one_label_per_cell}
+    - {question: assignment, requirement: one_label}
   costs:
     time: {expr: "20*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -282,7 +282,7 @@
   settings: {}
   satisfies:
     - question: assignment
-      requirement: one_label_per_cell
+      requirement: one_label
       preconditions: {trained_model_available: true}
   costs:
     time: {expr: "1e4*P", basis: illustrative}
@@ -315,7 +315,7 @@
       field: {dims: ["{element}"], units: "{to}"}
   settings: {factor: null}
   satisfies:
-    - {question: point_value, requirement: physical_units_per_cell}
+    - {question: point_value, requirement: physical_units}
   costs:
     time: {expr: "P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}

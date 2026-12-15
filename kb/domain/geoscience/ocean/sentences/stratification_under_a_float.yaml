@@ -10,7 +10,7 @@ text: >-
 
 question:
   kind: function
-  requirement: stratification_per_depth
+  requirement: stratification
   needs: [level_depths]
 
 given:

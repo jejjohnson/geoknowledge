@@ -37,7 +37,7 @@ Settings: `power` = `2`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `weighted_average_per_cell` | none |
+| `point_value` | `weighted_average` | none |
 
 ## Costs
 
@@ -49,13 +49,13 @@ Settings: `power` = `2`.
 
 ## Where it is used
 
-- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives weighted_average_per_cell).
-- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives weighted_average_per_cell).
-- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives weighted_average_per_cell).
-- `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives weighted_average_per_cell).
-- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
-- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
-- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives weighted_average_per_cell).
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives weighted_average).
+- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives weighted_average).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives weighted_average).
+- `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives weighted_average).
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives weighted_average).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives weighted_average).
+- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives weighted_average).
 
 ## In GeoStack
 

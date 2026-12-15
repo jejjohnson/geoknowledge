@@ -39,7 +39,7 @@ V(ν; σ, γ) = Re w((ν − ν₀ + iγ) / (σ√2)) / (σ√(2π))
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `function` | `line_shape_per_wavenumber` | none |
+| `function` | `line_shape` | none |
 
 ## Costs
 
