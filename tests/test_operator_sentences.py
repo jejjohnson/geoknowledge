@@ -203,13 +203,27 @@ def test_modes_of_most_variance_and_modes_of_one_frequency(knowledge_base):
     assert sst["principal_components"] == "wrong_answer"
 
 
-def test_both_regularisations_are_admitted_and_the_penalty_is_cheaper(knowledge_base):
+def test_the_penalty_is_admitted_and_the_truncation_waits_for_a_gap(knowledge_base):
     sentence = knowledge_base["recover_rates_from_pixels"]
     found = _verdicts(knowledge_base, sentence, "recover_source_rates")
-    # m n² + n³ / 3 against the full decomposition, 10 m n²
+    # the sentence does not say whether the singular values fall off a cliff
     assert found["tikhonov_regularisation"] == "admitted"
-    assert found["truncated_svd_solve"] == "admitted"
+    assert found["truncated_svd_solve"] == "undetermined"
     assert found["cholesky_solve"] == "wrong_answer"
+
+
+@pytest.mark.parametrize(
+    ("gap", "truncation"), [(True, "admitted"), (False, "wrong_answer")]
+)
+def test_a_spectral_gap_separates_the_truncation_from_the_penalty(
+    knowledge_base, gap, truncation
+):
+    # Σ = diag(σ₁ ≥ … ≥ σₙ): cutting at k keeps the signal only when σ_k ≫ σ_k+1
+    sentence = copy.deepcopy(knowledge_base["recover_rates_from_pixels"])
+    sentence["declares"] = {"spectral_gap": gap}
+    found = _verdicts(knowledge_base, sentence, "recover_source_rates")
+    assert found["truncated_svd_solve"] == truncation
+    assert found["tikhonov_regularisation"] == "admitted"
 
 
 def test_the_footprint_clause_serves_both_tower_sentences(knowledge_base):

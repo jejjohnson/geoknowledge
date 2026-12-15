@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import pytest
 import yaml
 
 from geokb._src import entries, thesaurus
+from tests.helpers import clause_verdicts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,3 +89,35 @@ def test_rivals_share_a_mood_and_near_rivals_do_not(knowledge_base):
                 assert shared, (name, neighbour.other)
             if neighbour.relation == "near_rival":
                 assert not shared, (name, neighbour.other)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "clause", "budget", "kept", "dropped"),
+    [
+        (
+            "detect_methane_plume",
+            "detect_plume",
+            {"smallest_detectable": 55},
+            "connected_excess_test",
+            "peak_exceedance_test",
+        ),
+        (
+            "fit_many_stations_together",
+            "fit_hierarchical_gev",
+            {"approximation": 0},
+            "posterior_sampling",
+            "variational_inference",
+        ),
+    ],
+)
+def test_a_quality_budget_separates_a_trade_off(
+    knowledge_base, sentence, clause, budget, kept, dropped
+):
+    # without the budget both are admitted; with it, only one is
+    found = clause_verdicts(knowledge_base, knowledge_base[sentence], clause)
+    assert found[kept] == found[dropped] == "admitted"
+    budgeted = copy.deepcopy(knowledge_base[sentence])
+    budgeted["budgets"] = {**budgeted.get("budgets", {}), **budget}
+    found = clause_verdicts(knowledge_base, budgeted, clause)
+    assert found[kept] == "admitted"
+    assert found[dropped] == "infeasible"

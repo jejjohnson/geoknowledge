@@ -233,10 +233,10 @@ For each strategy, its neighbours by kind of likeness and what tells them apart;
 
 | Relation | Defined as | Neighbour pairs |
 | --- | --- | --- |
-| Minimal pair | rivals whose preconditions differ in one property | 42 |
+| Minimal pair | rivals whose preconditions differ in one property | 43 |
 | Several preconditions | rivals whose preconditions differ in more than one | 22 |
 | Told apart by contract | rivals with the same preconditions whose inputs or outputs differ, so selection's `unbound` verdict separates them | 12 |
-| Unseparated | rivals with the same preconditions and the same contract: only cost can choose | 15 |
+| Unseparated | rivals with the same preconditions and the same contract: only cost can choose | 14 |
 | Same method, other scale | `scale_of` (F10): `sample_mean` and `distributed_mean`, never counted as unseparated | 1 |
 | Near rival | the same verb and question kind, no requirement in common | 517 |
 | Alias | a name one strategy uses for itself or as an alias, used by another too | 1 |
@@ -244,14 +244,13 @@ For each strategy, its neighbours by kind of likeness and what tells them apart;
 
 Shared principles are counted within a verb only: 31 strategies of many verbs rest on `sampling_adequacy` alone, and listing them all as neighbours would say nothing.
 
-**The 15 unseparated pairs**, filed in `tests/unseparated_rivals.yaml`:
+**The 14 unseparated pairs**, filed in `tests/unseparated_rivals.yaml`:
 
 | List | Pairs | What resolves it |
 | --- | --- | --- |
-| `trade_offs` (8) | Bloom filter and exact membership; Cholesky and conjugate gradients; content-addressed cache and recompute; direct and FFT convolution; sketched and exact distinct count; histogram and RBIG total correlation; optimal interpolation and its local version; least squares and stochastic gradient descent | nothing: the pair stays, and a test checks that each side's claims are grounded or on the ungrounded list |
-| `to_separate`, quality (4) | explicit Euler and Runge-Kutta; Lie-Trotter and operator splitting; posterior sampling and variational inference; Tikhonov and truncated SVD | a quality criterion (order, stability, approximation), F6 ([#41](https://github.com/jejjohnson/geoknowledge/issues/41)) |
+| `trade_offs` (10) | Bloom filter and exact membership; Cholesky and conjugate gradients; content-addressed cache and recompute; direct and FFT convolution; sketched and exact distinct count; histogram and RBIG total correlation; optimal interpolation and its local version; least squares and stochastic gradient descent; connected-excess and peak-exceedance detection tests; posterior sampling and variational inference | nothing: the pair stays, and a test checks that each side's claims are grounded or on the ungrounded list. The last two are told apart once a sentence budgets `sensitivity` or `approximation` (F6), which no stored sentence does yet |
+| `to_separate`, quality (2) | explicit Euler and Runge-Kutta; Lie-Trotter and operator splitting | a quality criterion for order or stability, which F6 left open |
 | `to_separate`, property (2) | IME flux and cross-sectional flux; GEV and GPD-Poisson return periods | a property that bites, declared by the sentences that need it |
-| `to_separate`, sensitivity (1) | connected-excess and peak-exceedance detection tests | a sensitivity budget, F6 |
 
 `distributed_mean` and `sample_mean`, the ninth trade-off in the first reading, are linked by `scale_of` since F10 and are neighbours by scale.
 

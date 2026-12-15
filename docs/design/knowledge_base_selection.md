@@ -66,19 +66,21 @@ The list is closed, like the eleven verbs: a new criterion is a deliberate decis
 | Quality | Accuracy | error bound or approximation order | SSH error below 2 cm | propagates; needs an error model | unchanged |
 | Quality | Stability | sensitivity to conditioning and precision | stable in float32 | the weakest step | unchanged |
 | Quality | Robustness | behaviour with gaps, outliers and missing values | tolerates 30% cloud cover | the weakest step | unchanged |
+| Quality | Sensitivity | the smallest signal a detection test finds in nine scenes of ten, at its own false-alarm rate | finds 55 kg/h sources | the weakest step | unchanged |
+| Guarantees | Approximation | 1 when a method stays biased however much compute it is given, 0 when it is exact in the limit | exact in the limit of draws | any biased step makes the chain biased | unchanged |
 | Guarantees | Reproducibility | deterministic or not | bit-for-bit reruns | every step must be | every run must be |
 | Guarantees | Differentiability | gradients available or not | gradients for training | every step must be | every run must be |
 | Guarantees | Splittability | the dimensions it can be split along, such as tiles, time or ensemble members, or whether it streams | runs larger than memory | the intersection of the steps' splits | sets how "for each" can run in parallel |
 | Derived | Money | — | under €200 a month | computed from time, storage and I/O at the platform's prices | computed |
 | Derived | Energy | — | a carbon budget | computed from time on the platform's hardware | computed |
 
-:::{note} Decided 14 Dec 2026, not built yet
-Two quality criteria join the list, declared on strategies and budgeted by sentences:
+:::{note} Built 15 Dec 2026 ([#41](https://github.com/jejjohnson/geoknowledge/issues/41))
+Two criteria joined the list, declared on strategies and budgeted by sentences:
 
-- **`sensitivity`**, the smallest effect a method detects, which separates the connected-excess and peak-exceedance plume tests; its values are read from geobench's detection-curve metrics in `evidence/geobench/`, never typed.
-- **`approximation`**, whether a method's error vanishes as it is given more compute, which separates posterior sampling (exact in the limit) from variational inference (biased however much is spent).
+- **`sensitivity`** (budget key `smallest_detectable`), which separates the connected-excess test (50 kg/h) from the peak-exceedance test (60 kg/h). Its values have the basis `read`: a rule (`smallest_detected: 0.9`, the smallest source rate found in nine scenes of ten) applied to geobench's detection curve in `evidence/geobench/empty_and_leaking_scenes_v1.json`. `geokb evidence` recomputes them from the file and reports a typed number that disagrees.
+- **`approximation`** (budget key `approximation`), cited: posterior sampling 0 (exact in the limit of draws), variational inference 1 (the closest member of its family, biased however long it runs).
 
-Tikhonov regularisation against the truncated SVD is not separated by `approximation`, since both are biased by design; it is separated by a property the sentence declares, `spectral_gap`: whether the singular spectrum has a gap where truncation can cut ([#41](https://github.com/jejjohnson/geoknowledge/issues/41)).
+Neither grows with repeats: a quality of one step is not multiplied by the count of a "for each". Tikhonov regularisation against the truncated SVD is separated instead by `spectral_gap`, a property the truncated SVD needs and a sentence declares: whether the singular values fall off where truncation can cut. No stored sentence budgets either criterion or declares the gap yet, so the stored plans changed only where the truncated SVD now waits for that declaration.
 :::
 
 Money and energy are never declared by a strategy, because they depend on where it runs.
@@ -161,6 +163,7 @@ compose: {accuracy: add}
 ```
 
 Storage, requests, latency and human effort add over the chain, $r = \sum_i r_i$, and are checked only against the budgets a sentence states (`storage_bytes`, `requests`, `latency_seconds`, `human_effort_hours`).
+Sensitivity and approximation take the largest step, $r = \max_i r_i$, and are checked against `smallest_detectable` and `approximation`.
 A step that declares no cost on one of them counts zero, except for latency, where it counts its own run time: a step that does not wait is ready when it has run.
 A request also takes time, the platform's `seconds_per_request` shared by the workers, so the same lookups are cheap on a local disk and dear on object storage.
 A step whose cost depends on the data cannot be checked, and never rules a plan out.

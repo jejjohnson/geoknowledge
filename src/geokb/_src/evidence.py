@@ -254,6 +254,38 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
     return "every variant as expected"
 
 
+def smallest_detected(
+    metrics: dict[str, float], strategy: str, at_least: float
+) -> float | None:
+    """The smallest source rate a detection test finds in at least a share of scenes.
+
+    Args:
+        metrics: The metrics of one file.
+        strategy: The test the bench measured.
+        at_least: The share of scenes, between 0 and 1.
+
+    Returns:
+        The smallest measured rate whose detection rate reaches ``at_least``, or
+        ``None`` when the file measured none that does.
+
+    Examples:
+        >>> metrics = {"measure.t.detection_rate.40": 0.46,
+        ...            "measure.t.detection_rate.50": 0.89,
+        ...            "measure.t.detection_rate.60": 1.0}
+        >>> smallest_detected(metrics, "t", 0.9), smallest_detected(metrics, "t", 0.4)
+        (60.0, 40.0)
+        >>> smallest_detected(metrics, "u", 0.9) is None
+        True
+    """
+    key = f"measure.{strategy}.detection_rate."
+    rates = sorted(
+        float(name[len(key) :])
+        for name, value in metrics.items()
+        if name.startswith(key) and value >= at_least
+    )
+    return rates[0] if rates else None
+
+
 def reading(
     pointer: Entry, strategy: str, copies: dict[str, Entry]
 ) -> dict[str, object] | None:
@@ -640,6 +672,30 @@ def measured_costs(knowledge_base: KnowledgeBase) -> list[tuple[Entry, str, Entr
     ]
 
 
+def _check_read(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
+    """A read cost is the number its rule takes from its file, never a typed one."""
+    problems = []
+    for strategy in by_part(knowledge_base, "strategy"):
+        for criterion, cost in strategy.get("costs", {}).items():
+            if cost.get("basis") != "read":
+                continue
+            name = f"{strategy['id']}: read {criterion}"
+            copy = copies.get(cost["evidence"])
+            if copy is None:
+                problems.append(f"{name}: no evidence file {cost['evidence']}")
+                continue
+            share = cost["reading"].get("smallest_detected")
+            if share is None:
+                problems.append(f"{name}: no rule this tool knows in {cost['reading']}")
+                continue
+            value = smallest_detected(copy["metrics"], strategy["id"], share)
+            if value is None or float(cost["expr"]) != value:
+                problems.append(
+                    f"{name}: states {cost['expr']} but the file gives {value}"
+                )
+    return problems
+
+
 def _check_measured(
     knowledge_base: KnowledgeBase, copies: dict[str, Entry]
 ) -> list[str]:
@@ -740,4 +796,5 @@ def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
             problems.append(
                 f"{name}: {target} holds no measurement of {pointer['plan'][-1]}"
             )
-    return problems + _check_measured(knowledge_base, copies)
+    measured = _check_measured(knowledge_base, copies)
+    return problems + measured + _check_read(knowledge_base, copies)

@@ -41,6 +41,7 @@ Settings: `false_alarm_rate` = `None`.
 | time | `18.9*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
 | memory | `3*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
 | accuracy | `data_dependent` | data dependent |
+| sensitivity | `60` | read from `geobench/empty_and_leaking_scenes_v1.json` (smallest_detected 0.9) |
 
 ## Where the bench exercised it
 
