@@ -21,8 +21,11 @@
     That the weights do not change with place: an instrument whose blur varies across the
     swath is not a convolution. What happens at the edges, where the neighbourhood runs
     out. And whether the kernel is flipped, which separates it from a correlation.
-  math: "y_i = Σ_j k_j x_{i−j}"
+  math: "y_i = Σ_j k_j x_{i+c−j}, c = ⌊(w − 1)/2⌋, x zero beyond both ends: the middle N of the full sum, as np.convolve's 'same'"
   contract: smoothing_by_a_kernel
+  sizes: {element: 'N', tap: 'w'}
+  where:
+    - {symbol: c, means: "where the output starts in the full sum: half the kernel, rounded down", shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
@@ -44,8 +47,34 @@
   notations:
     numpy: "smoothed = np.convolve(field, kernel, mode='same')"
     tex:
-      - "y_i = \\sum_j k_j x_{i-j}"
-    scipy: "smoothed = ndimage.convolve(field, kernel, mode='nearest')"
+      - '\rOut{y_i} = \sum_{j} \rExt{k_j} \rIn{x_{m}}, \text{ with } m = i + c - j, \ c = \lfloor (w - 1) / 2 \rfloor, \text{ and } x \text{ zero beyond both ends}'
+    scipy: "smoothed = ndimage.convolve(field, kernel, mode='constant')"
+    jax: |-
+      def convolution(
+          field: Float[Array, "element"], kernel: Float[Array, "tap"]
+      ) -> Float[Array, "element"]:
+          # y_i = Σ_j k_j x_{i+c−j}, zero beyond both ends, the middle N of the full sum
+          smoothed = jnp.convolve(field, kernel, mode="same")
+          return smoothed
+    rust: |-
+      fn convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f64> {
+          let (size, taps) = (field.len() as isize, kernel.len() as isize);
+          // c = ⌊(w − 1)/2⌋, where the output starts in the full sum
+          let start = (taps - 1) / 2;
+          Array1::from_shape_fn(field.len(), |i| {
+              // y_i = Σ_j k_j x_{i+c−j}, zero beyond both ends
+              (0..taps)
+                  .map(|j| {
+                      let m = i as isize + start - j;
+                      if m < 0 || m >= size {
+                          0.0
+                      } else {
+                          kernel[j as usize] * field[m as usize]
+                      }
+                  })
+                  .sum()
+          })
+      }
 
 - id: green_function_superposition
   layer: general
@@ -65,9 +94,14 @@
   math: "y(x_i) = Σ_j G(x_i, s_j) q_j"
   contract:
     inputs:
-      sources: {dims: ["{source}"], units: "{rate}"}
+      sources: {dims: ["{source}"], units: "{rate}", symbol: '\vect{q}', element: 'q_j', index: [j], role: input}
     outputs:
-      response: {dims: [obs], units: "{signal}"}
+      response: {dims: [obs], units: "{signal}", symbol: '\vect{y}', element: 'y_i', index: [i], role: output}
+  sizes: {source: 'N'}
+  where:
+    - {symbol: G, means: "the Green's function: the response at a receptor to a unit source at a location", role: external, shape: '\mathbb{R}^{D_s} \times \mathbb{R}^{D_s} \to \mathbb{R}', units: "{signal} / ({rate})"}
+    - {symbol: '\vect{x}_i', index: [i], means: "the location of receptor i", role: parameter, shape: '\mathbb{R}^{D_s}', units: m}
+    - {symbol: '\vect{s}_j', index: [j], means: "the location of source j", role: parameter, shape: '\mathbb{R}^{D_s}', units: m}
   satisfies:
     - question: point_value
       requirement: sum_of_unit_responses
@@ -80,8 +114,41 @@
   requires: [linearisation]
   notations:
     tex:
-      - "y(\\vect{x}_i) = \\sum_j G(\\vect{x}_i, \\vect{s}_j) q_j"
+      - '\rOut{y_i} = \sum_j \rExt{G}(\rPar{\vect{x}_i}, \rPar{\vect{s}_j}) \rIn{q_j}'
     integrix: "response = green_operator(kernel, rule, receptors)(rates)"
+    jax: |-
+      def green_function_superposition(
+          sources: Float[Array, "source"],
+          *,
+          green: Callable,
+          receptors: Float[Array, "obs coord"],
+          source_locations: Float[Array, "source coord"],
+      ) -> Float[Array, "obs"]:
+          def row(receptor):
+              # G(x_i, s_j) for every source j
+              return jax.vmap(lambda source: green(receptor, source))(source_locations)
+
+          kernel = jax.vmap(row)(receptors)
+          # y(x_i) = Σ_j G(x_i, s_j) q_j
+          response = einx.dot("obs source, source -> obs", kernel, sources)
+          return response
+    rust: |-
+      fn green_function_superposition(
+          sources: ArrayView1<f64>,
+          green: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> f64,
+          receptors: ArrayView2<f64>,
+          source_locations: ArrayView2<f64>,
+      ) -> Array1<f64> {
+          Array1::from_shape_fn(receptors.nrows(), |i| {
+              // y(x_i) = Σ_j G(x_i, s_j) q_j
+              source_locations
+                  .rows()
+                  .into_iter()
+                  .zip(sources.iter())
+                  .map(|(location, rate)| green(receptors.row(i), location) * rate)
+                  .sum()
+          })
+      }
 
 - id: principal_components
   layer: general
@@ -101,13 +168,20 @@
     is safe to interpret. That they hold variance, which need not be what matters. And
     that neighbouring patterns with similar variance mix freely from one sample of data to
     the next.
-  math: "X − x̄ = U S Vᵀ; the patterns are the rows of Vᵀ and the amplitudes the columns of U S"
+  math: "X − x̄ = U S Vᵀ;  the patterns are the first r rows of Vᵀ and the amplitudes the first r columns of U S, each pattern signed so its largest loading is positive"
   contract:
     inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "{value}"}
+      samples: {dims: ["{sample}", "{feature}"], units: "{value}", symbol: '\mat{X}', role: input}
     outputs:
-      patterns: {dims: ["{mode}", "{feature}"], units: "1"}
-      amplitudes: {dims: ["{sample}", "{mode}"], units: "{value}"}
+      patterns: {dims: ["{mode}", "{feature}"], units: "1", symbol: '\mat{E}', role: output}
+      amplitudes: {dims: ["{sample}", "{mode}"], units: "{value}", symbol: '\mat{A}', role: output}
+  sizes: {sample: 'n', feature: 'p', mode: 'r'}
+  where:
+    - {symbol: '\bar{\vect{x}}', means: "the mean of the samples, feature by feature", role: estimated, shape: '\mathbb{R}^{p}', units: "{value}"}
+    - {symbol: '\mat{U}', means: "the left singular vectors of the centred samples", role: estimated, shape: '\mathbb{R}^{n \times p}', units: "1"}
+    - {symbol: '\mat{S}', means: "the singular values, on a diagonal, largest first", role: estimated, shape: '\mathbb{R}^{p \times p}', units: "{value}"}
+    - {symbol: '\mat{V}', means: "the right singular vectors: the patterns, as columns", role: estimated, shape: '\mathbb{R}^{p \times p}', units: "1"}
+    - {symbol: r, means: "the number of patterns kept", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {modes: 10}
   satisfies:
     - {question: point_value, requirement: most_variance_in_fewest_patterns}
@@ -119,8 +193,55 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\mat{X} - \\bar{\\vect{x}} = \\mat{U} \\mat{S} \\mat{V}^\\top"
+      - '\rIn{\mat{X}} - \rEst{\bar{\vect{x}}} = \rEst{\mat{U}} \rEst{\mat{S}} \rEst{\mat{V}}^\top'
+      - '\rOut{\mat{E}} = \text{the first } \rPar{r} \text{ rows of } \rEst{\mat{V}}^\top, \text{ and } \rOut{\mat{A}} = \text{the first } \rPar{r} \text{ columns of } \rEst{\mat{U}} \rEst{\mat{S}}, \text{ each pair signed so the pattern''s largest loading is positive}'
     numpy: "left, stretch, patterns = np.linalg.svd(samples - samples.mean(axis=0), full_matrices=False)"
+    jax: |-
+      def principal_components(
+          samples: Float[Array, "sample feature"], *, components: int
+      ) -> tuple[Float[Array, "mode feature"], Float[Array, "sample mode"]]:
+          # X − x̄
+          centred = samples - einx.mean("[sample] feature", samples)
+          # X − x̄ = U S Vᵀ
+          left, stretch, right = jnp.linalg.svd(centred, full_matrices=False)
+          right = right[:components]
+          # a sign per pattern, so its largest loading is positive
+          signs = jax.vmap(lambda row: jnp.sign(row[jnp.argmax(jnp.abs(row))]))(right)
+          patterns = einx.multiply("mode feature, mode -> mode feature", right, signs)
+          # the amplitudes, the first r columns of U S with the same signs
+          scale = stretch[:components] * signs
+          amplitudes = einx.multiply(
+              "sample mode, mode -> sample mode", left[:, :components], scale
+          )
+          return patterns, amplitudes
+    rust: |-
+      fn principal_components(samples: ArrayView2<f64>, components: usize) -> (Array2<f64>, Array2<f64>) {
+          // X − x̄
+          let centred = &samples - &samples.mean_axis(Axis(0)).unwrap();
+          // X − x̄ = U S Vᵀ
+          let (left, stretch, right) = centred.svd(true, true).unwrap();
+          let (left, right) = (left.unwrap(), right.unwrap());
+          // a sign per pattern, so its largest loading is positive
+          let signs: Vec<f64> = (0..components)
+              .map(|m| {
+                  let row = right.row(m);
+                  let largest =
+                      row.iter().copied().fold(
+                          0.0,
+                          |best: f64, v| if v.abs() > best.abs() { v } else { best },
+                      );
+                  largest.signum()
+              })
+              .collect();
+          let patterns = Array2::from_shape_fn((components, samples.ncols()), |(m, f)| {
+              right[[m, f]] * signs[m]
+          });
+          // the amplitudes, the first r columns of U S with the same signs
+          let amplitudes = Array2::from_shape_fn((samples.nrows(), components), |(n, m)| {
+              left[[n, m]] * stretch[m] * signs[m]
+          });
+          (patterns, amplitudes)
+      }
 
 - id: truncated_svd_solve
   layer: general
@@ -139,6 +260,13 @@
     the part set to zero is an assumption, not a measurement.
   math: "x̂ = Σ_{i ≤ k} (u_iᵀ y / σ_i) v_i"
   contract: stable_estimate_from_observations
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: '\mat{A}', means: "the linear forward model, unknowns to observations", role: parameter, shape: '\mathbb{R}^{N_{\Omega_y} \times E}', units: "{signal} / {value}"}
+    - {symbol: '\sigma_i', index: [i], means: "singular value i of the forward model, largest first", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{signal} / {value}"}
+    - {symbol: '\vect{u}_i', index: [i], means: "left singular vector i: a pattern of observations", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y}}', units: "1"}
+    - {symbol: '\vect{v}_i', index: [i], means: "right singular vector i: the pattern of unknowns it comes from", role: estimated, shape: '\mathbb{R}^{E}', units: "1"}
+    - {symbol: k, means: "how many singular values are kept", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {rank: 100}
   satisfies:
     - {question: point_value, requirement: least_squares_in_the_kept_directions}
@@ -159,8 +287,35 @@
   requires: [non_uniqueness]
   notations:
     tex:
-      - "\\hat{\\vect{x}} = \\sum_{i=1}^{k} \\frac{\\vect{u}_i^\\top \\vect{y}}{\\sigma_i} \\vect{v}_i"
+      - '\rPar{\mat{A}} = \sum_i \rEst{\sigma_i} \rEst{\vect{u}_i} \rEst{\vect{v}_i}^\top'
+      - '\rOut{\hat{\vect{x}}} = \sum_{i=1}^{\rPar{k}} \frac{\rEst{\vect{u}_i}^\top \rIn{\vect{y}}}{\rEst{\sigma_i}} \rEst{\vect{v}_i}'
     numpy: "left, stretch, patterns = np.linalg.svd(A, full_matrices=False); estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]"
+    jax: |-
+      def truncated_svd_solve(
+          observed: Float[Array, "obs"], *, matrix: Float[Array, "obs unknown"], rank: int
+      ) -> Float[Array, "unknown"]:
+          # A = U S Vᵀ
+          left, stretch, right = jnp.linalg.svd(matrix, full_matrices=False)
+          # uᵢᵀ y / σᵢ for the first k
+          projected = einx.dot("obs k, obs -> k", left[:, :rank], observed)
+          coefficients = projected / stretch[:rank]
+          # x̂ = Σ_{i ≤ k} (uᵢᵀ y / σᵢ) vᵢ
+          estimate = einx.dot("k unknown, k -> unknown", right[:rank], coefficients)
+          return estimate
+    rust: |-
+      fn truncated_svd_solve(
+          observed: ArrayView1<f64>,
+          matrix: ArrayView2<f64>,
+          rank: usize,
+      ) -> Array1<f64> {
+          // A = U S Vᵀ
+          let (left, stretch, right) = matrix.to_owned().svd(true, true).unwrap();
+          let (left, right) = (left.unwrap(), right.unwrap());
+          // x̂ = Σ_{i ≤ k} (uᵢᵀ y / σᵢ) vᵢ
+          (0..rank).fold(Array1::<f64>::zeros(matrix.ncols()), |estimate, i| {
+              estimate + &right.row(i) * (left.column(i).dot(&observed) / stretch[i])
+          })
+      }
   sources:
     - "Hansen (2010), Discrete Inverse Problems, SIAM"
 
@@ -182,6 +337,10 @@
     And that the answer is biased towards zero everywhere, most where the data say least.
   math: "x̂ = argmin_x ‖y − A x‖² + λ² ‖x‖² = (AᵀA + λ² I)⁻¹ Aᵀ y"
   contract: stable_estimate_from_observations
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: '\mat{A}', means: "the linear forward model, unknowns to observations", role: parameter, shape: '\mathbb{R}^{N_{\Omega_y} \times E}', units: "{signal} / {value}"}
+    - {symbol: '\lambda', means: "the weight on the size of the estimate", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{signal} / {value}"}
   settings: {penalty: 1.0}
   satisfies:
     - {question: point_value, requirement: penalised_least_squares}
@@ -207,8 +366,38 @@
   requires: [non_uniqueness]
   notations:
     tex:
-      - "\\hat{\\vect{x}} = \\mathrm{argmin}_{\\vect{x}} \\Vert \\vect{y} - \\mat{A} \\vect{x} \\Vert_2^2 + \\lambda^2 \\Vert \\vect{x} \\Vert_2^2"
+      - '\rOut{\hat{\vect{x}}} = \mathrm{argmin}_{\vect{x}} \Vert \rIn{\vect{y}} - \rPar{\mat{A}} \vect{x} \Vert_2^2 + \rPar{\lambda}^2 \Vert \vect{x} \Vert_2^2 = (\rPar{\mat{A}}^\top \rPar{\mat{A}} + \rPar{\lambda}^2 \mat{I})^{-1} \rPar{\mat{A}}^\top \rIn{\vect{y}}'
     numpy: "estimate = np.linalg.solve(A.T @ A + penalty**2 * np.eye(A.shape[1]), A.T @ observed)"
+    jax: |-
+      def tikhonov_regularisation(
+          observed: Float[Array, "obs"],
+          *,
+          matrix: Float[Array, "obs unknown"],
+          penalty: float,
+      ) -> Float[Array, "unknown"]:
+          # Aᵀ A + λ² I, the normal matrix with the penalty on its diagonal
+          identity = jnp.eye(matrix.shape[1], dtype=matrix.dtype)
+          normal = einx.dot("obs a, obs b -> a b", matrix, matrix) + penalty**2 * identity
+          operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+          # x̂ = (Aᵀ A + λ² I)⁻¹ Aᵀ y
+          right_side = einx.dot("obs unknown, obs -> unknown", matrix, observed)
+          estimate = lx.linear_solve(operator, right_side).value
+          return estimate
+    rust: |-
+      fn tikhonov_regularisation(
+          observed: ArrayView1<f64>,
+          matrix: ArrayView2<f64>,
+          penalty: f64,
+      ) -> Array1<f64> {
+          // Aᵀ A + λ² I, the normal matrix with the penalty on its diagonal
+          let normal = matrix.t().dot(&matrix) + Array2::<f64>::eye(matrix.ncols()) * penalty.powi(2);
+          // x̂ = (Aᵀ A + λ² I)⁻¹ Aᵀ y
+          normal
+              .factorizec(UPLO::Lower)
+              .unwrap()
+              .solvec(&matrix.t().dot(&observed))
+              .unwrap()
+      }
 
 # Filling gaps in a stack of images from the patterns the observed part repeats.
 - id: eof_reconstruction
@@ -227,15 +416,20 @@
     carries are smoothed away. The number of patterns, chosen by cross-validation, which
     is only as good as the held-out values are like the gaps. A stack with gaps that last
     the whole record at some cells has nothing to fill them from.
-  math: "X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ,  U_r S_r V_rᵀ the rank-r SVD of X⁽ᵏ⁾"
+  math: "X⁽⁰⁾ = M ⊙ X, the gaps at zero (the values are anomalies);  X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ, U_r S_r V_rᵀ the rank-r SVD of X⁽ᵏ⁾, for K iterations"
   steps: [singular_value_decomposition]
   connective: until
   contract:
     inputs:
-      values: {dims: [time, cell], units: "{value}"}
-      observed: {dims: [time, cell], units: "1"}
+      values: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', role: input}
+      observed: {dims: [time, cell], units: "1", symbol: '\mat{M}', dtype: bool, role: input}
     outputs:
-      filled: {dims: [time, cell], units: "{value}"}
+      filled: {dims: [time, cell], units: "{value}", symbol: '\hat{\mat{X}}', role: output}
+  where:
+    - {symbol: '\mat{X}^{(k)}', index: [k], means: "the field after k passes, the observed values kept and the gaps refilled", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\mat{U}_r \mat{S}_r \mat{V}_r^\top', means: "the best rank-r approximation of the current field, from its SVD", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: r, means: "the number of patterns kept", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: K, means: "the number of passes", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {max_modes: 20, tolerance: 0.001}
   satisfies:
     - {question: point_value, requirement: best_estimate}
@@ -247,8 +441,62 @@
   requires: [missing_not_at_random, sampling_adequacy]
   notations:
     tex:
-      - '\mat{X}^{(k+1)} = \mat{M} \odot \mat{X} + (1 - \mat{M}) \odot \mat{U}_r \mat{S}_r \mat{V}_r^\top'
+      - '\rEst{\mat{X}^{(0)}} = \rIn{\mat{M}} \odot \rIn{\mat{X}}, \text{ the gaps at zero}'
+      - '\rEst{\mat{U}_r \mat{S}_r \mat{V}_r^\top} = \text{the rank-} \rPar{r} \text{ SVD of } \rEst{\mat{X}^{(k)}}'
+      - '\rEst{\mat{X}^{(k+1)}} = \rIn{\mat{M}} \odot \rIn{\mat{X}} + (1 - \rIn{\mat{M}}) \odot \rEst{\mat{U}_r \mat{S}_r \mat{V}_r^\top}, \text{ and } \rOut{\hat{\mat{X}}} = \rEst{\mat{X}^{(K)}} \text{ for } K = \rPar{K}'
     numpy: "u, s, vt = np.linalg.svd(filled, full_matrices=False); filled = np.where(observed, values, (u[:, :r] * s[:r]) @ vt[:r])"
+    jax: |-
+      def eof_reconstruction(
+          values: Float[Array, "time cell"],
+          observed: Bool[Array, "time cell"],
+          *,
+          rank: int,
+          iterations: int,
+      ) -> Float[Array, "time cell"]:
+          # X⁽⁰⁾ = M ⊙ X: the gaps start at zero, the mean of anomalies
+          start = jnp.where(observed, values, 0.0)
+
+          def refill(_, current):
+              # U_r S_r V_rᵀ, the rank-r SVD of X⁽ᵏ⁾
+              left, stretch, right = jnp.linalg.svd(current, full_matrices=False)
+              scaled = einx.multiply("time r, r -> time r", left[:, :rank], stretch[:rank])
+              truncated = einx.dot("time r, r cell -> time cell", scaled, right[:rank])
+              # X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ
+              return jnp.where(observed, values, truncated)
+
+          filled = jax.lax.fori_loop(0, iterations, refill, start)
+          return filled
+    rust: |-
+      fn eof_reconstruction(
+          values: ArrayView2<f64>,
+          observed: ArrayView2<bool>,
+          rank: usize,
+          iterations: usize,
+      ) -> Array2<f64> {
+          // X⁽⁰⁾ = M ⊙ X: the gaps start at zero, the mean of anomalies
+          let mut filled =
+              Array2::from_shape_fn(
+                  values.dim(),
+                  |at| if observed[at] { values[at] } else { 0.0 },
+              );
+          for _ in 0..iterations {
+              // U_r S_r V_rᵀ, the rank-r SVD of X⁽ᵏ⁾
+              let (left, stretch, right) = filled.svd(true, true).unwrap();
+              let (left, right) = (left.unwrap(), right.unwrap());
+              let scaled =
+                  Array2::from_shape_fn((values.nrows(), rank), |(t, r)| left[[t, r]] * stretch[r]);
+              let truncated = scaled.dot(&right.slice(s![..rank, ..]));
+              // X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ
+              filled = Array2::from_shape_fn(values.dim(), |at| {
+                  if observed[at] {
+                      values[at]
+                  } else {
+                      truncated[at]
+                  }
+              });
+          }
+          filled
+      }
   sources:
     - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
 
@@ -268,8 +516,13 @@
     the response is linear, so one perturbation per unknown is the whole Jacobian; for
     methane over weeks it is. The forward model's own transport error, which stays in
     every column.
-  math: "K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ"
+  math: "K_ij ≈ (F(x + δ e_j)_i − F(x)_i) / δ, F the forward model at the receptors R: one forward run per unknown, and one at x"
   contract: jacobian_at_observation_locations
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: F, means: "the forward model: the state to the values it gives at the receptors", role: external, shape: '\mathbb{R}^{E} \to \mathbb{R}^{N_{\Omega_y}}', units: "{signal}"}
+    - {symbol: '\vect{x}', means: "the state the Jacobian is taken at", role: parameter, shape: '\mathbb{R}^{E}', units: "{rate}"}
+    - {symbol: '\delta', means: "the size of each perturbation", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -289,8 +542,47 @@
   requires: [linearisation]
   notations:
     tex:
-      - 'K_{ij} = \frac{\partial y_i}{\partial x_j} \approx \frac{F(\vect{x} + \delta \vect{e}_j)_i - F(\vect{x})_i}{\delta}'
+      - '\rOut{\mat{K}}_{ij} \approx \frac{\rExt{F}(\rPar{\vect{x}} + \rPar{\delta} \vect{e}_j; \rIn{\mat{R}})_i - \rExt{F}(\rPar{\vect{x}}; \rIn{\mat{R}})_i}{\rPar{\delta}}'
     numpy: "jacobian = np.stack([(forward(prior + delta * unit[j]) - forward(prior)) / delta for j in range(n_state)], axis=1)"
+    jax: |-
+      def perturbation_jacobian(
+          locations: Float[Array, "obs coord"],
+          *,
+          forward: Callable,
+          state: Float[Array, "unknown"],
+          delta: float,
+      ) -> Float[Array, "obs unknown"]:
+          # F(x) at the receptors, once
+          base = forward(state, locations)
+
+          def column(unit):
+              # K_{·j} ≈ (F(x + δ e_j) − F(x)) / δ
+              return (forward(state + delta * unit, locations) - base) / delta
+
+          identity = jnp.eye(state.size, dtype=state.dtype)
+          columns = jax.vmap(column)(identity)
+          jacobian = einx.rearrange("unknown obs -> obs unknown", columns)
+          return jacobian
+    rust: |-
+      fn perturbation_jacobian(
+          locations: ArrayView2<f64>,
+          forward: impl Fn(ArrayView1<f64>, ArrayView2<f64>) -> Array1<f64>,
+          state: ArrayView1<f64>,
+          delta: f64,
+      ) -> Array2<f64> {
+          // F(x) at the receptors, once
+          let base = forward(state, locations);
+          let mut jacobian = Array2::<f64>::zeros((base.len(), state.len()));
+          for j in 0..state.len() {
+              // K_{·j} ≈ (F(x + δ e_j) − F(x)) / δ
+              let mut moved = state.to_owned();
+              moved[j] += delta;
+              jacobian
+                  .column_mut(j)
+                  .assign(&((forward(moved.view(), locations) - &base) / delta));
+          }
+          jacobian
+      }
   sources:
     - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
 
@@ -310,17 +602,23 @@
     a common fix scales the observation term by a factor chosen by eye. The trace of the
     averaging kernel counts the independent pieces of information, and every unknown not
     among them is the prior again.
-  math: "x̂ = x_A + G (y − K x_A),  G = S_A Kᵀ (K S_A Kᵀ + S_O)⁻¹;  Ŝ = (Kᵀ S_O⁻¹ K + S_A⁻¹)⁻¹;  A = I − Ŝ S_A⁻¹;  DOFS = tr A"
+  math: "Ŝ = (Kᵀ S_O⁻¹ K + S_A⁻¹)⁻¹;  x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A), the same as x_A + G (y − K x_A) with G = S_A Kᵀ (K S_A Kᵀ + S_O)⁻¹;  A = I − Ŝ S_A⁻¹;  DOFS = tr A; S_A and S_O diagonal"
   contract:
     inputs:
-      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
-      observations: {dims: [obs], units: "{signal}"}
-      prior_mean: {dims: ["{unknown}"], units: "{rate}"}
-      prior_variance: {dims: ["{unknown}"], units: "{rate}2"}
+      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})", symbol: '\mat{K}', role: external}
+      observations: {dims: [obs], units: "{signal}", symbol: '\vect{y}', role: input}
+      prior_mean: {dims: ["{unknown}"], units: "{rate}", symbol: '\vect{x}_A', role: input}
+      prior_variance: {dims: ["{unknown}"], units: "{rate}2", symbol: '\vect{s}_A', role: input}
     outputs:
-      posterior_mean: {dims: ["{unknown}"], units: "{rate}"}
-      posterior_variance: {dims: ["{unknown}"], units: "{rate}2"}
-      averaging_kernel: {dims: ["{unknown}", "{unknown}"], units: "1"}
+      posterior_mean: {dims: ["{unknown}"], units: "{rate}", symbol: '\hat{\vect{x}}', role: output}
+      posterior_variance: {dims: ["{unknown}"], units: "{rate}2", symbol: '\hat{\vect{s}}', role: output}
+      averaging_kernel: {dims: ["{unknown}", "{unknown}"], units: "1", symbol: '\mat{A}', role: output}
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: '\vect{s}_O', means: "the variance of each observation's error", role: parameter, shape: '\mathbb{R}_{> 0}^{N_{\Omega_y}}', units: "{signal}2"}
+    - {symbol: '\mat{S}_A', means: "the prior covariance, diagonal", role: estimated, shape: '\mathbb{R}^{E \times E}', units: "{rate}2"}
+    - {symbol: '\mat{S}_O', means: "the observation error covariance, diagonal", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_y}}', units: "{signal}2"}
+    - {symbol: '\hat{\mat{S}}', means: "the posterior covariance", role: estimated, shape: '\mathbb{R}^{E \times E}', units: "{rate}2"}
   settings: {observation_error_ppb: 15.0, regularisation_factor: 1.0}
   satisfies:
     - question: distribution
@@ -334,10 +632,76 @@
   requires: [information_content, non_uniqueness, error_propagation]
   notations:
     tex:
-      - '\hat{\vect{x}} = \vect{x}_A + \mat{G} (\vect{y} - \mat{K} \vect{x}_A)'
-      - '\hat{\mat{S}} = (\mat{K}^\top \mat{S}_O^{-1} \mat{K} + \mat{S}_A^{-1})^{-1}'
-      - '\mat{A} = \mat{I} - \hat{\mat{S}} \mat{S}_A^{-1}'
+      - '\rEst{\mat{S}_A} = \op{diag}(\rIn{\vect{s}_A}), \text{ and } \rEst{\mat{S}_O} = \op{diag}(\rPar{\vect{s}_O})'
+      - '\rEst{\hat{\mat{S}}} = (\rExt{\mat{K}}^\top \rEst{\mat{S}_O}^{-1} \rExt{\mat{K}} + \rEst{\mat{S}_A}^{-1})^{-1}'
+      - '\rOut{\hat{\vect{x}}} = \rIn{\vect{x}_A} + \rEst{\hat{\mat{S}}} \rExt{\mat{K}}^\top \rEst{\mat{S}_O}^{-1} (\rIn{\vect{y}} - \rExt{\mat{K}} \rIn{\vect{x}_A})'
+      - '\rOut{\hat{\vect{s}}} = \op{diag}(\rEst{\hat{\mat{S}}}), \text{ and } \rOut{\mat{A}} = \mat{I} - \rEst{\hat{\mat{S}}} \rEst{\mat{S}_A}^{-1}'
     numpy: "posterior_cov = np.linalg.inv(jac.T @ (jac / obs_var[:, None]) + np.diag(1 / prior_var)); kernel = np.eye(n) - posterior_cov / prior_var"
+    jax: |-
+      def analytical_bayesian_inversion(
+          jacobian: Float[Array, "obs unknown"],
+          observations: Float[Array, "obs"],
+          prior_mean: Float[Array, "unknown"],
+          prior_variance: Float[Array, "unknown"],
+          *,
+          noise_variance: Float[Array, "obs"],
+      ) -> tuple[
+          Float[Array, "unknown"], Float[Array, "unknown"], Float[Array, "unknown unknown"]
+      ]:
+          # Kᵀ S_O⁻¹, each observation's row weighted by its precision
+          weighted = einx.divide("obs unknown, obs -> obs unknown", jacobian, noise_variance)
+          # Ŝ⁻¹ = Kᵀ S_O⁻¹ K + S_A⁻¹
+          precision = einx.dot("obs a, obs b -> a b", weighted, jacobian)
+          precision = precision + jnp.diag(1 / prior_variance)
+          operator = lx.MatrixLinearOperator(precision, lx.positive_semidefinite_tag)
+          # Ŝ, one solve per column of the identity
+          identity = jnp.eye(prior_mean.size, dtype=prior_mean.dtype)
+          covariance = jax.vmap(lambda column: lx.linear_solve(operator, column).value)(
+              identity
+          )
+          # x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A)
+          predicted = einx.dot("obs unknown, unknown -> obs", jacobian, prior_mean)
+          pulled = einx.dot("obs unknown, obs -> unknown", weighted, observations - predicted)
+          posterior_mean = prior_mean + einx.dot("a b, b -> a", covariance, pulled)
+          # A = I − Ŝ S_A⁻¹
+          averaging_kernel = identity - einx.divide(
+              "a b, b -> a b", covariance, prior_variance
+          )
+          return posterior_mean, jnp.diagonal(covariance), averaging_kernel
+    rust: |-
+      fn analytical_bayesian_inversion(
+          jacobian: ArrayView2<f64>,
+          observations: ArrayView1<f64>,
+          prior_mean: ArrayView1<f64>,
+          prior_variance: ArrayView1<f64>,
+          noise_variance: ArrayView1<f64>,
+      ) -> (Array1<f64>, Array1<f64>, Array2<f64>) {
+          let unknowns = prior_mean.len();
+          // Kᵀ S_O⁻¹, and Ŝ⁻¹ = Kᵀ S_O⁻¹ K + S_A⁻¹
+          let weighted = &jacobian / &noise_variance.insert_axis(Axis(1));
+          let precision =
+              weighted.t().dot(&jacobian) + Array2::from_diag(&prior_variance.mapv(|v| 1.0 / v));
+          let factor = precision.factorizec(UPLO::Lower).unwrap();
+          // Ŝ, one solve per column of the identity
+          let mut covariance = Array2::<f64>::zeros((unknowns, unknowns));
+          for j in 0..unknowns {
+              let unit = Array1::from_shape_fn(unknowns, |i| if i == j { 1.0 } else { 0.0 });
+              covariance
+                  .column_mut(j)
+                  .assign(&factor.solvec(&unit).unwrap());
+          }
+          // x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A)
+          let residual = &observations - &jacobian.dot(&prior_mean);
+          let posterior_mean = &prior_mean + &covariance.dot(&weighted.t().dot(&residual));
+          // A = I − Ŝ S_A⁻¹
+          let averaging_kernel =
+              Array2::<f64>::eye(unknowns) - &covariance / &prior_variance.insert_axis(Axis(0));
+          (
+              posterior_mean,
+              covariance.diag().to_owned(),
+              averaging_kernel,
+          )
+      }
   sources:
     - "Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396"
     - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
@@ -360,9 +724,14 @@
     That the transform treats the record as periodic, so without padding the two ends wrap
     onto each other. That its cost does not depend on the width of the kernel: it wins for
     wide kernels and loses for a few taps. And that the samples are evenly spaced.
-  math: "k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)"
+  math: "k ⋆ x = 𝔉⁻¹(𝔉k · 𝔉x), both padded to N + w − 1 so nothing wraps round; the middle N, from c = ⌊(w − 1)/2⌋, as the direct sum's 'same'"
   steps: [fast_fourier_transform]
   contract: smoothing_by_a_kernel
+  sizes: {element: 'N', tap: 'w'}
+  where:
+    - {symbol: c, means: "where the output starts in the full sum: half the kernel, rounded down", shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{f}', means: "the full convolution, N + w − 1 long", role: estimated, shape: '\mathbb{R}^{N + w - 1}', units: "{value}"}
+    - {symbol: 'f_m', index: [m], means: "element m of the full convolution", role: estimated, shape: '\mathbb{R}', units: "{value}"}
   satisfies:
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
@@ -390,8 +759,50 @@
   notations:
     numpy: "length = scipy.fft.next_fast_len(field.size + kernel.size - 1, real=True); full = np.fft.irfft(np.fft.rfft(field, length) * np.fft.rfft(kernel, length), length); smoothed = full[(kernel.size - 1) // 2:][:field.size]"
     tex:
-      - 'k \star x = \mathcal{F}^{-1}(\mathcal{F} k \cdot \mathcal{F} x)'
+      - '\rEst{\vect{f}} = \mathfrak{F}^{-1}(\mathfrak{F} \rExt{\vect{k}} \cdot \mathfrak{F} \rIn{\vect{x}}), \text{ both padded to } N + w - 1'
+      - '\rOut{y_i} = \rEst{f_m}, \text{ with } m = i + c, \ c = \lfloor (w - 1) / 2 \rfloor'
     scipy: "smoothed = signal.fftconvolve(field, kernel, mode='same')"
+    jax: |-
+      def fft_convolution(
+          field: Float[Array, "element"], kernel: Float[Array, "tap"]
+      ) -> Float[Array, "element"]:
+          # padded to N + w − 1 so nothing wraps round
+          length = field.size + kernel.size - 1
+          # f = 𝔉⁻¹(𝔉k · 𝔉x)
+          spectrum = jnp.fft.rfft(field, length) * jnp.fft.rfft(kernel, length)
+          full = jnp.fft.irfft(spectrum, length)
+          # y_i = f_{i+c}, the middle N
+          start = (kernel.size - 1) // 2
+          smoothed = full[start : start + field.size]
+          return smoothed
+    rust: |-
+      fn fft_convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f64> {
+          // padded to N + w − 1 so nothing wraps round
+          let length = field.len() + kernel.len() - 1;
+          let mut planner = FftPlanner::<f64>::new();
+          let (forward, inverse) = (
+              planner.plan_fft_forward(length),
+              planner.plan_fft_inverse(length),
+          );
+          let padded = |values: ArrayView1<f64>| {
+              let mut buffer = vec![Complex::new(0.0, 0.0); length];
+              for (slot, value) in buffer.iter_mut().zip(values.iter()) {
+                  *slot = Complex::new(*value, 0.0);
+              }
+              forward.process(&mut buffer);
+              buffer
+          };
+          // f = 𝔉⁻¹(𝔉k · 𝔉x)
+          let mut full: Vec<Complex<f64>> = padded(field)
+              .iter()
+              .zip(padded(kernel))
+              .map(|(a, b)| a * b)
+              .collect();
+          inverse.process(&mut full);
+          // y_i = f_{i+c}, the middle N, with the inverse transform's 1/(N + w − 1)
+          let start = (kernel.len() - 1) / 2;
+          Array1::from_shape_fn(field.len(), |i| full[start + i].re / length as f64)
+      }
   sources:
     - "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301"
 
@@ -481,9 +892,13 @@
     exists: an adjoint is as much code as the model, while a particle model runs backwards
     by reversing time. And that the response is linear, so one run per row is the whole
     row.
-  math: "K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i"
+  math: "K_{i·} = (∂F_i/∂x)ᵀ at x, F the forward model at the receptors R: one backward (adjoint) run from receptor i gives row i"
   steps: [adjoint_gradient]
   contract: jacobian_at_observation_locations
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: F, means: "the forward model: the state to the values it gives at the receptors", role: external, shape: '\mathbb{R}^{E} \to \mathbb{R}^{N_{\Omega_y}}', units: "{signal}"}
+    - {symbol: '\vect{x}', means: "the state the Jacobian is taken at", role: parameter, shape: '\mathbb{R}^{E}', units: "{rate}"}
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -503,8 +918,30 @@
   requires: [linearisation]
   notations:
     tex:
-      - '\mat{K}_{i \cdot} = \left( \frac{\partial F_i}{\partial \vect{x}} \right)^\top'
-    jax: "jacobian = jax.vmap(lambda i: jax.grad(lambda x: forward(x)[i])(prior))(jnp.arange(n_obs))"
+      - '\rOut{\mat{K}}_{i \cdot} = \left( \frac{\partial \rExt{F}_i(\vect{x}; \rIn{\mat{R}})}{\partial \vect{x}} \right)^\top \Big\vert_{\vect{x} = \rPar{\vect{x}}}, \text{ one adjoint run released from } \rIn{\vect{r}_i}'
+    jax: |-
+      def backward_footprint(
+          locations: Float[Array, "obs coord"],
+          *,
+          forward: Callable,
+          state: Float[Array, "unknown"],
+      ) -> Float[Array, "obs unknown"]:
+          # K_{i·} = (∂F_i/∂x)ᵀ: reverse mode runs back once from each receptor
+          jacobian = jax.jacrev(lambda point: forward(point, locations))(state)
+          return jacobian
+    rust: |-
+      fn backward_footprint(
+          locations: ArrayView2<f64>,
+          adjoint: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          unknowns: usize,
+      ) -> Array2<f64> {
+          let mut jacobian = Array2::<f64>::zeros((locations.nrows(), unknowns));
+          // K_{i·} = (∂F_i/∂x)ᵀ: one run of the adjoint model, released from receptor i
+          for (i, receptor) in locations.rows().into_iter().enumerate() {
+              jacobian.row_mut(i).assign(&adjoint(receptor));
+          }
+          jacobian
+      }
   sources:
     - "Lin et al. (2003), J. Geophys. Res. 108(D16), 4493"
 
@@ -528,6 +965,10 @@
     training again.
   math: "K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model"
   contract: jacobian_at_observation_locations
+  sizes: {unknown: 'E'}
+  where:
+    - {symbol: 'g_{\gvect{\theta}}', means: "the emulator, fitted to rows of the Jacobian that the transport model gave", role: external, shape: '\mathbb{R}^{D_u} \times \mathbb{R}^{2} \to \mathbb{R}^{E}', units: "{signal} / ({rate})"}
+    - {symbol: '\vect{u}', means: "the meteorology the rows are conditioned on", role: parameter, shape: '\mathbb{R}^{D_u}', units: "1"}
   satisfies:
     - question: point_value
       requirement: linear_response_matrix
@@ -546,8 +987,32 @@
   requires: [linearisation, sampling_adequacy]
   notations:
     tex:
-      - '\mat{K}_{i \cdot} \approx g_{\gvect{\theta}}(\vect{u}_i, \vect{r}_i)'
+      - '\rOut{\mat{K}}_{i \cdot} \approx \rExt{g_{\gvect{\theta}}}(\rPar{\vect{u}}, \rIn{\vect{r}_i})'
     plumax: "jacobian = emulated_footprint(emulator, met_context, receptors)"
+    jax: |-
+      def footprint_emulator(
+          locations: Float[Array, "obs coord"],
+          *,
+          emulator: Callable,
+          context: Float[Array, "feature"],
+      ) -> Float[Array, "obs unknown"]:
+          # K_{i·} ≈ g_θ(u, r_i): the fitted emulator, once per receptor
+          jacobian = jax.vmap(lambda receptor: emulator(context, receptor))(locations)
+          return jacobian
+    rust: |-
+      fn footprint_emulator(
+          locations: ArrayView2<f64>,
+          emulator: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+          context: ArrayView1<f64>,
+      ) -> Array2<f64> {
+          // K_{i·} ≈ g_θ(u, r_i): the fitted emulator, once per receptor
+          let rows: Vec<Array1<f64>> = locations
+              .rows()
+              .into_iter()
+              .map(|receptor| emulator(context, receptor))
+              .collect();
+          Array2::from_shape_fn((rows.len(), rows[0].len()), |(i, j)| rows[i][j])
+      }
   sources:
     - "Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009"
 
@@ -685,15 +1150,28 @@
     switches is smeared over many modes. That snapshots are evenly spaced in time. And the
     rank of the truncation before the fit, which decides which modes appear and how noisy
     their frequencies are.
-  math: "X₂ ≈ A X₁,  A = U_r Ã U_rᵀ,  Ã W = W Λ,  modes Φ = X₂ V_r S_r⁻¹ W"
+  math: "X₂ ≈ A X₁, the snapshots before and after one step as columns;  X₁ ≈ U_r S_r V_rᵀ;  Ã = U_rᵀ X₂ V_r S_r⁻¹,  Ã W = W Λ;  modes Φ = X₂ V_r S_r⁻¹ W;  ω = log λ / Δt, growth Re ω and frequency Im ω / 2π"
   steps: [singular_value_decomposition]
   contract:
     inputs:
-      snapshots: {dims: [time, "{feature}"], units: "{value}"}
+      snapshots: {dims: [time, "{feature}"], units: "{value}", symbol: '\mat{X}', role: input}
     outputs:
-      modes: {dims: ["{mode}", "{feature}"], units: "1"}
-      frequencies: {dims: ["{mode}"], units: "{frequency}"}
-      growth_rates: {dims: ["{mode}"], units: "{frequency}"}
+      modes: {dims: ["{mode}", "{feature}"], units: "1", symbol: '\gmat{\Phi}', dtype: complex, role: output}
+      frequencies: {dims: ["{mode}"], units: "{frequency}", symbol: '\vect{f}', role: output}
+      growth_rates: {dims: ["{mode}"], units: "{frequency}", symbol: '\vect{g}', role: output}
+  sizes: {feature: 'N', mode: 'r'}
+  where:
+    - {symbol: '\mat{X}_1', means: "the snapshots but the last, as columns", role: estimated, shape: '\mathbb{R}^{N \times (T - 1)}', units: "{value}"}
+    - {symbol: '\mat{X}_2', means: "the snapshots but the first, as columns: each one step after its partner in X₁", role: estimated, shape: '\mathbb{R}^{N \times (T - 1)}', units: "{value}"}
+    - {symbol: '\mat{U}_r', means: "the first r left singular vectors of X₁", role: estimated, shape: '\mathbb{R}^{N \times r}', units: "1"}
+    - {symbol: '\mat{S}_r', means: "the first r singular values of X₁, on a diagonal", role: estimated, shape: '\mathbb{R}^{r \times r}', units: "{value}"}
+    - {symbol: '\mat{V}_r', means: "the first r right singular vectors of X₁", role: estimated, shape: '\mathbb{R}^{(T - 1) \times r}', units: "1"}
+    - {symbol: '\tilde{\mat{A}}', means: "the one-step operator projected onto the r patterns", role: estimated, shape: '\mathbb{R}^{r \times r}', units: "1"}
+    - {symbol: '\mat{W}', means: "the eigenvectors of the projected operator", role: estimated, shape: '\mathbb{C}^{r \times r}', units: "1"}
+    - {symbol: '\gmat{\Lambda}', means: "its eigenvalues, on a diagonal: each mode's factor over one step", role: estimated, shape: '\mathbb{C}^{r \times r}', units: "1"}
+    - {symbol: '\gvect{\omega}', means: "the continuous-time rates, the logarithms of the eigenvalues over the step", role: estimated, shape: '\mathbb{C}^{r}', units: "{frequency}"}
+    - {symbol: r, means: "the number of modes kept", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\Delta t', means: "the time between snapshots", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
   settings: {rank: 20}
   satisfies:
     - {question: point_value, requirement: modes_with_one_frequency_each}
@@ -705,9 +1183,67 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\mat{X}_2 \approx \mat{A} \mat{X}_1'
-      - '\tilde{\mat{A}} = \mat{U}_r^\top \mat{X}_2 \mat{V}_r \mat{S}_r^{-1}'
+      - '\rEst{\mat{X}_1}, \rEst{\mat{X}_2} = \text{the snapshots } \rIn{\mat{X}} \text{ before and after one step, as columns}'
+      - '\rEst{\mat{X}_1} \approx \rEst{\mat{U}_r} \rEst{\mat{S}_r} \rEst{\mat{V}_r}^\top, \text{ truncated to } \rPar{r}'
+      - '\rEst{\tilde{\mat{A}}} = \rEst{\mat{U}_r}^\top \rEst{\mat{X}_2} \rEst{\mat{V}_r} \rEst{\mat{S}_r}^{-1}, \text{ and } \rEst{\tilde{\mat{A}}} \rEst{\mat{W}} = \rEst{\mat{W}} \rEst{\gmat{\Lambda}}'
+      - '\rOut{\gmat{\Phi}} = (\rEst{\mat{X}_2} \rEst{\mat{V}_r} \rEst{\mat{S}_r}^{-1} \rEst{\mat{W}})^\top'
+      - '\rEst{\gvect{\omega}} = \log \op{diag}(\rEst{\gmat{\Lambda}}) / \rPar{\Delta t}, \ \rOut{\vect{f}} = \op{Im} \rEst{\gvect{\omega}} / 2 \pi, \ \rOut{\vect{g}} = \op{Re} \rEst{\gvect{\omega}}'
     numpy: "u, s, vt = np.linalg.svd(x1, full_matrices=False); a_tilde = u[:, :r].T @ x2 @ vt[:r].T / s[:r]; rates, w = np.linalg.eig(a_tilde)"
+    jax: |-
+      def dynamic_mode_decomposition(
+          snapshots: Float[Array, "time feature"], *, rank: int, step: float
+      ) -> tuple[Complex[Array, "mode feature"], Float[Array, "mode"], Float[Array, "mode"]]:
+          # X₁, X₂: the snapshots before and after one step, as columns
+          before = einx.rearrange("time feature -> feature time", snapshots[:-1])
+          after = einx.rearrange("time feature -> feature time", snapshots[1:])
+          # X₁ ≈ U_r S_r V_rᵀ
+          left, stretch, right = jnp.linalg.svd(before, full_matrices=False)
+          left, stretch, right = left[:, :rank], stretch[:rank], right[:rank]
+          # V_r S_r⁻¹
+          scaled = einx.divide("mode time, mode -> time mode", right, stretch)
+          # Ã = U_rᵀ X₂ V_r S_r⁻¹, and Ã W = W Λ
+          basis = einx.dot("feature time, time mode -> feature mode", after, scaled)
+          projected = einx.dot("feature a, feature b -> a b", left, basis)
+          eigenvalues, vectors = jnp.linalg.eig(projected)
+          # Φ = X₂ V_r S_r⁻¹ W, one mode per row
+          modes = einx.dot(
+              "feature a, a mode -> mode feature", basis.astype(vectors.dtype), vectors
+          )
+          # ω = log λ / Δt: growth Re ω, frequency Im ω / 2π
+          rates = jnp.log(eigenvalues) / step
+          return modes, jnp.imag(rates) / (2 * jnp.pi), jnp.real(rates)
+    rust: |-
+      fn dynamic_mode_decomposition(
+          snapshots: ArrayView2<f64>,
+          rank: usize,
+          step: f64,
+      ) -> (Array2<c64>, Array1<f64>, Array1<f64>) {
+          let times = snapshots.nrows();
+          // X₁, X₂: the snapshots before and after one step, as columns
+          let before = snapshots.slice(s![..times - 1, ..]).t().to_owned();
+          let after = snapshots.slice(s![1.., ..]).t().to_owned();
+          // X₁ ≈ U_r S_r V_rᵀ
+          let (left, stretch, right) = before.svd(true, true).unwrap();
+          let left = left.unwrap().slice_move(s![.., ..rank]);
+          let right = right.unwrap();
+          // V_r S_r⁻¹
+          let scaled = Array2::from_shape_fn((times - 1, rank), |(t, r)| right[[r, t]] / stretch[r]);
+          // Ã = U_rᵀ X₂ V_r S_r⁻¹, and Ã W = W Λ
+          let basis = after.dot(&scaled);
+          let (eigenvalues, vectors) = left.t().dot(&basis).eig().unwrap();
+          // Φ = X₂ V_r S_r⁻¹ W, one mode per row
+          let modes = basis
+              .mapv(|v| c64::new(v, 0.0))
+              .dot(&vectors)
+              .reversed_axes();
+          // ω = log λ / Δt: growth Re ω, frequency Im ω / 2π
+          let rates = eigenvalues.mapv(|lambda| lambda.ln() / step);
+          (
+              modes,
+              rates.mapv(|w| w.im / (2.0 * std::f64::consts::PI)),
+              rates.mapv(|w| w.re),
+          )
+      }
   sources:
     - "Schmid (2010), J. Fluid Mech. 656, 5–28"
 
@@ -804,9 +1340,16 @@
     That the minimiser has converged: stopped early, the gradient vanishes nowhere and
     the answer is biased however exact the solve. A solve with the inner Hessian, which must
     be invertible at the minimum. And which minimum, when there are several.
-  math: "dL/dν = ∂_ν L − (∂²_zν 𝒥)ᵀ (∂²_zz 𝒥)⁻¹ ∂_z L at ẑ(ν) = argmin_z 𝒥(z; ν)"
+  math: "ẑ(ν) = argmin_z 𝒥(z; ν);  w = (∂²_zz 𝒥)⁻¹ ∂_z ℒ at ẑ;  dℒ/dν = ∂_ν ℒ − (∂²_zν 𝒥)ᵀ w"
   steps: [conjugate_gradient]
   contract: gradient_of_hyperparameters
+  sizes: {param: 'D_\nu'}
+  where:
+    - {symbol: '\mathcal{J}', means: "the inner cost, minimised over z for given hyperparameters", role: external, shape: '\mathbb{R}^{N} \times \mathbb{R}^{D_\nu} \to \mathbb{R}', units: "1"}
+    - {symbol: '\mathcal{L}', means: "the outer loss, of the solution and the hyperparameters", role: external, shape: '\mathbb{R}^{N} \times \mathbb{R}^{D_\nu} \to \mathbb{R}', units: "{loss}"}
+    - {symbol: '\mathring{\vect{z}}', means: "where the inner problem starts", role: parameter, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\hat{\vect{z}}', means: "the inner problem's solution", role: estimated, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\vect{w}', means: "the outer gradient carried through the inverse Hessian of the inner cost", role: estimated, shape: '\mathbb{R}^{N}', units: "{loss}"}
   satisfies:
     - question: point_value
       requirement: gradient_through_a_minimiser
@@ -823,8 +1366,59 @@
   requires: [linearisation]
   notations:
     tex:
-      - '\frac{dL}{d\gvect{\nu}} = \partial_{\gvect{\nu}} L - (\partial^2_{\vect{z}\gvect{\nu}} \mathcal{J})^\top (\partial^2_{\vect{z}\vect{z}} \mathcal{J})^{-1} \partial_{\vect{z}} L'
+      - '\rEst{\hat{\vect{z}}} = \mathrm{argmin}_{\vect{z}} \rExt{\mathcal{J}}(\vect{z}; \rIn{\gvect{\nu}}), \text{ from } \rPar{\mathring{\vect{z}}}'
+      - '\rEst{\vect{w}} = (\partial^2_{\vect{z}\vect{z}} \rExt{\mathcal{J}})^{-1} \partial_{\vect{z}} \rExt{\mathcal{L}}, \text{ at } \rEst{\hat{\vect{z}}}'
+      - '\rOut{\nabla_{\gvect{\nu}} \mathcal{L}} = \partial_{\gvect{\nu}} \rExt{\mathcal{L}} - (\partial^2_{\vect{z}\gvect{\nu}} \rExt{\mathcal{J}})^\top \rEst{\vect{w}}'
     argminax: "solution = hypergradient(outer, inner, solver, z0, nu)"
+    jax: |-
+      def implicit_differentiation(
+          hyperparameters: Float[Array, "param"],
+          *,
+          inner: Callable,
+          outer: Callable,
+          initial: Float[Array, "state"],
+      ) -> Float[Array, "param"]:
+          # ẑ(ν) = argmin_z 𝒥(z; ν), held fixed: only the implicit function theorem differentiates it
+          solver = optx.BFGS(rtol=1e-10, atol=1e-10)
+          solution = optx.minimise(inner, solver, initial, args=hyperparameters)
+          optimum = jax.lax.stop_gradient(solution.value)
+          # ∂_z 𝒥, whose Jacobian in z at ẑ is the Hessian ∂²_zz 𝒥
+          inner_gradient = jax.grad(inner)
+          hessian = lx.JacobianLinearOperator(
+              inner_gradient, optimum, hyperparameters, tags=lx.symmetric_tag
+          )
+          # w = (∂²_zz 𝒥)⁻¹ ∂_z ℒ
+          outer_gradient = jax.grad(outer)(optimum, hyperparameters)
+          carried = lx.linear_solve(hessian, outer_gradient).value
+          # (∂²_zν 𝒥)ᵀ w, as the gradient in ν of ⟨∂_z 𝒥, w⟩
+          mixed = jax.grad(lambda nu: jnp.vdot(inner_gradient(optimum, nu), carried))(
+              hyperparameters
+          )
+          # dℒ/dν = ∂_ν ℒ − (∂²_zν 𝒥)ᵀ w
+          gradient = jax.grad(outer, argnums=1)(optimum, hyperparameters) - mixed
+          return gradient
+    rust: |-
+      fn implicit_differentiation(
+          hyperparameters: ArrayView1<f64>,
+          solve_inner: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          inner_hessian: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array2<f64>,
+          inner_mixed: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array2<f64>,
+          outer_gradients: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> (Array1<f64>, Array1<f64>),
+      ) -> Array1<f64> {
+          // ẑ(ν) = argmin_z 𝒥(z; ν), by the caller's solver
+          let optimum = solve_inner(hyperparameters);
+          // ∂_z ℒ and ∂_ν ℒ at ẑ
+          let (by_state, by_parameter) = outer_gradients(optimum.view(), hyperparameters);
+          // w = (∂²_zz 𝒥)⁻¹ ∂_z ℒ
+          let carried = inner_hessian(optimum.view(), hyperparameters)
+              .solve(&by_state)
+              .unwrap();
+          // dℒ/dν = ∂_ν ℒ − (∂²_zν 𝒥)ᵀ w, with ∂²_zν 𝒥 of shape (state, parameter)
+          by_parameter
+              - inner_mixed(optimum.view(), hyperparameters)
+                  .t()
+                  .dot(&carried)
+      }
   sources:
     - "Blondel et al. (2022), Efficient and modular implicit differentiation, NeurIPS"
 
@@ -844,8 +1438,16 @@
     Memory for every iterate, which is what checkpointing or keeping only the last few
     iterations trades for time or bias. That it differentiates what the solver did, not the
     minimum: exact for a solver stopped early, and noisy where the iterations wandered.
-  math: "dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)"
+  math: "z_{k+1} = Φ(z_k; ν) for k < K;  λ_K = ∂_z ℒ(z_K; ν),  λ_k = (∂Φ/∂z_k)ᵀ λ_{k+1};  dℒ/dν = ∂_ν ℒ + Σ_k (∂Φ/∂ν at z_k)ᵀ λ_{k+1}: reverse mode back through every iterate"
   contract: gradient_of_hyperparameters
+  sizes: {param: 'D_\nu'}
+  where:
+    - {symbol: '\mathcal{L}', means: "the outer loss, of the solution and the hyperparameters", role: external, shape: '\mathbb{R}^{N} \times \mathbb{R}^{D_\nu} \to \mathbb{R}', units: "{loss}"}
+    - {symbol: '\mathring{\vect{z}}', means: "where the inner problem starts", role: parameter, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\Phi', means: "one iteration of the inner solver", role: external, shape: '\mathbb{R}^{N} \times \mathbb{R}^{D_\nu} \to \mathbb{R}^{N}', units: "1"}
+    - {symbol: '\vect{z}_k', index: [k], means: "the iterate after k iterations", role: estimated, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\gvect{\lambda}_k', index: [k], means: "the gradient of the loss with respect to iterate k: the adjoint carried back", role: estimated, shape: '\mathbb{R}^{N}', units: "{loss}"}
+    - {symbol: K, means: "the number of iterations unrolled", role: parameter, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: gradient_through_a_minimiser}
   costs:
@@ -863,5 +1465,54 @@
   requires: []
   notations:
     tex:
-      - '\frac{d\vect{z}_K}{d\gvect{\nu}} = \sum_{k} \Big( \prod_{j > k} \frac{\partial \Phi}{\partial \vect{z}_j} \Big) \frac{\partial \Phi}{\partial \gvect{\nu}}'
+      - '\rEst{\vect{z}_{k+1}} = \rExt{\Phi}(\rEst{\vect{z}_k}; \rIn{\gvect{\nu}}), \text{ from } \rEst{\vect{z}_0} = \rPar{\mathring{\vect{z}}}, \text{ for } k < \rPar{K}'
+      - '\rEst{\gvect{\lambda}_K} = \partial_{\vect{z}} \rExt{\mathcal{L}}(\rEst{\vect{z}_K}; \rIn{\gvect{\nu}}), \text{ and } \rEst{\gvect{\lambda}_k} = \left( \frac{\partial \rExt{\Phi}}{\partial \vect{z}} \right)^\top \rEst{\gvect{\lambda}_{k+1}} \text{ at } \rEst{\vect{z}_k}'
+      - '\rOut{\nabla_{\gvect{\nu}} \mathcal{L}} = \partial_{\gvect{\nu}} \rExt{\mathcal{L}} + \sum_{k} \left( \frac{\partial \rExt{\Phi}}{\partial \gvect{\nu}} \right)^\top \rEst{\gvect{\lambda}_{k+1}}'
     optimistix: "solution = optx.minimise(cost, solver, z0, args=nu, adjoint=optx.RecursiveCheckpointAdjoint())"
+    jax: |-
+      def unrolled_differentiation(
+          hyperparameters: Float[Array, "param"],
+          *,
+          update: Callable,
+          outer: Callable,
+          initial: Float[Array, "state"],
+          iterations: int,
+      ) -> Float[Array, "param"]:
+          def final_loss(nu):
+              # z_{k+1} = Φ(z_k; ν), K times
+              def advance(state, _):
+                  return update(state, nu), None
+
+              last, _ = jax.lax.scan(advance, initial, None, length=iterations)
+              # ℒ(z_K; ν)
+              return outer(last, nu)
+
+          # dℒ/dν, reverse mode back through every iterate
+          gradient = jax.grad(final_loss)(hyperparameters)
+          return gradient
+    rust: |-
+      fn unrolled_differentiation(
+          hyperparameters: ArrayView1<f64>,
+          update: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+          update_jacobians: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> (Array2<f64>, Array2<f64>),
+          outer_gradients: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> (Array1<f64>, Array1<f64>),
+          initial: ArrayView1<f64>,
+          iterations: usize,
+      ) -> Array1<f64> {
+          // z_{k+1} = Φ(z_k; ν), every iterate kept for the way back
+          let mut states = vec![initial.to_owned()];
+          for k in 0..iterations {
+              let next = update(states[k].view(), hyperparameters);
+              states.push(next);
+          }
+          // λ_K = ∂_z ℒ(z_K; ν), and ∂_ν ℒ
+          let (mut adjoint, mut gradient) = outer_gradients(states[iterations].view(), hyperparameters);
+          for k in (0..iterations).rev() {
+              // ∂Φ/∂z and ∂Φ/∂ν at z_k
+              let (by_state, by_parameter) = update_jacobians(states[k].view(), hyperparameters);
+              // dℒ/dν += (∂Φ/∂ν)ᵀ λ_{k+1}, then λ_k = (∂Φ/∂z)ᵀ λ_{k+1}
+              gradient = gradient + by_parameter.t().dot(&adjoint);
+              adjoint = by_state.t().dot(&adjoint);
+          }
+          gradient
+      }

@@ -65,12 +65,43 @@ It gives the truncated factors only; applying them as an inverse is left to the 
 ## Other notations
 
 ```tex
-\hat{\vect{x}} = \sum_{i=1}^{k} \frac{\vect{u}_i^\top \vect{y}}{\sigma_i} \vect{v}_i
+\rPar{\mat{A}} = \sum_i \rEst{\sigma_i} \rEst{\vect{u}_i} \rEst{\vect{v}_i}^\top
+\rOut{\hat{\vect{x}}} = \sum_{i=1}^{\rPar{k}} \frac{\rEst{\vect{u}_i}^\top \rIn{\vect{y}}}{\rEst{\sigma_i}} \rEst{\vect{v}_i}
 ```
 
 ```numpy
 left, stretch, patterns = np.linalg.svd(A, full_matrices=False)
 estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]
+```
+
+```jax
+def truncated_svd_solve(
+    observed: Float[Array, "obs"], *, matrix: Float[Array, "obs unknown"], rank: int
+) -> Float[Array, "unknown"]:
+    # A = U S Vᵀ
+    left, stretch, right = jnp.linalg.svd(matrix, full_matrices=False)
+    # uᵢᵀ y / σᵢ for the first k
+    projected = einx.dot("obs k, obs -> k", left[:, :rank], observed)
+    coefficients = projected / stretch[:rank]
+    # x̂ = Σ_{i ≤ k} (uᵢᵀ y / σᵢ) vᵢ
+    estimate = einx.dot("k unknown, k -> unknown", right[:rank], coefficients)
+    return estimate
+```
+
+```rust
+fn truncated_svd_solve(
+    observed: ArrayView1<f64>,
+    matrix: ArrayView2<f64>,
+    rank: usize,
+) -> Array1<f64> {
+    // A = U S Vᵀ
+    let (left, stretch, right) = matrix.to_owned().svd(true, true).unwrap();
+    let (left, right) = (left.unwrap(), right.unwrap());
+    // x̂ = Σ_{i ≤ k} (uᵢᵀ y / σᵢ) vᵢ
+    (0..rank).fold(Array1::<f64>::zeros(matrix.ncols()), |estimate, i| {
+        estimate + &right.row(i) * (left.column(i).dot(&observed) / stretch[i])
+    })
+}
 ```
 
 ## Principles it rests on

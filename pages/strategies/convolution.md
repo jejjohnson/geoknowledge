@@ -19,7 +19,7 @@ And whether the kernel is flipped, which separates it from a correlation.
 ## In maths
 
 ```text
-y_i = Σ_j k_j x_{i−j}
+y_i = Σ_j k_j x_{i+c−j}, c = ⌊(w − 1)/2⌋, x zero beyond both ends: the middle N of the full sum, as np.convolve's 'same'
 ```
 
 ## Contract
@@ -72,9 +72,39 @@ smoothed = np.convolve(field, kernel, mode='same')
 ```
 
 ```tex
-y_i = \sum_j k_j x_{i-j}
+\rOut{y_i} = \sum_{j} \rExt{k_j} \rIn{x_{m}}, \text{ with } m = i + c - j, \ c = \lfloor (w - 1) / 2 \rfloor, \text{ and } x \text{ zero beyond both ends}
 ```
 
 ```scipy
-smoothed = ndimage.convolve(field, kernel, mode='nearest')
+smoothed = ndimage.convolve(field, kernel, mode='constant')
+```
+
+```jax
+def convolution(
+    field: Float[Array, "element"], kernel: Float[Array, "tap"]
+) -> Float[Array, "element"]:
+    # y_i = Σ_j k_j x_{i+c−j}, zero beyond both ends, the middle N of the full sum
+    smoothed = jnp.convolve(field, kernel, mode="same")
+    return smoothed
+```
+
+```rust
+fn convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f64> {
+    let (size, taps) = (field.len() as isize, kernel.len() as isize);
+    // c = ⌊(w − 1)/2⌋, where the output starts in the full sum
+    let start = (taps - 1) / 2;
+    Array1::from_shape_fn(field.len(), |i| {
+        // y_i = Σ_j k_j x_{i+c−j}, zero beyond both ends
+        (0..taps)
+            .map(|j| {
+                let m = i as isize + start - j;
+                if m < 0 || m >= size {
+                    0.0
+                } else {
+                    kernel[j as usize] * field[m as usize]
+                }
+            })
+            .sum()
+    })
+}
 ```

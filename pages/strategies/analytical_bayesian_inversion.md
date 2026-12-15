@@ -17,7 +17,7 @@ The trace of the averaging kernel counts the independent pieces of information, 
 ## In maths
 
 ```text
-x̂ = x_A + G (y − K x_A),  G = S_A Kᵀ (K S_A Kᵀ + S_O)⁻¹;  Ŝ = (Kᵀ S_O⁻¹ K + S_A⁻¹)⁻¹;  A = I − Ŝ S_A⁻¹;  DOFS = tr A
+Ŝ = (Kᵀ S_O⁻¹ K + S_A⁻¹)⁻¹;  x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A), the same as x_A + G (y − K x_A) with G = S_A Kᵀ (K S_A Kᵀ + S_O)⁻¹;  A = I − Ŝ S_A⁻¹;  DOFS = tr A; S_A and S_O diagonal
 ```
 
 ## Contract
@@ -67,14 +67,84 @@ The averaging kernel and its trace are the same quantities.
 ## Other notations
 
 ```tex
-\hat{\vect{x}} = \vect{x}_A + \mat{G} (\vect{y} - \mat{K} \vect{x}_A)
-\hat{\mat{S}} = (\mat{K}^\top \mat{S}_O^{-1} \mat{K} + \mat{S}_A^{-1})^{-1}
-\mat{A} = \mat{I} - \hat{\mat{S}} \mat{S}_A^{-1}
+\rEst{\mat{S}_A} = \op{diag}(\rIn{\vect{s}_A}), \text{ and } \rEst{\mat{S}_O} = \op{diag}(\rPar{\vect{s}_O})
+\rEst{\hat{\mat{S}}} = (\rExt{\mat{K}}^\top \rEst{\mat{S}_O}^{-1} \rExt{\mat{K}} + \rEst{\mat{S}_A}^{-1})^{-1}
+\rOut{\hat{\vect{x}}} = \rIn{\vect{x}_A} + \rEst{\hat{\mat{S}}} \rExt{\mat{K}}^\top \rEst{\mat{S}_O}^{-1} (\rIn{\vect{y}} - \rExt{\mat{K}} \rIn{\vect{x}_A})
+\rOut{\hat{\vect{s}}} = \op{diag}(\rEst{\hat{\mat{S}}}), \text{ and } \rOut{\mat{A}} = \mat{I} - \rEst{\hat{\mat{S}}} \rEst{\mat{S}_A}^{-1}
 ```
 
 ```numpy
 posterior_cov = np.linalg.inv(jac.T @ (jac / obs_var[:, None]) + np.diag(1 / prior_var))
 kernel = np.eye(n) - posterior_cov / prior_var
+```
+
+```jax
+def analytical_bayesian_inversion(
+    jacobian: Float[Array, "obs unknown"],
+    observations: Float[Array, "obs"],
+    prior_mean: Float[Array, "unknown"],
+    prior_variance: Float[Array, "unknown"],
+    *,
+    noise_variance: Float[Array, "obs"],
+) -> tuple[
+    Float[Array, "unknown"], Float[Array, "unknown"], Float[Array, "unknown unknown"]
+]:
+    # Kᵀ S_O⁻¹, each observation's row weighted by its precision
+    weighted = einx.divide("obs unknown, obs -> obs unknown", jacobian, noise_variance)
+    # Ŝ⁻¹ = Kᵀ S_O⁻¹ K + S_A⁻¹
+    precision = einx.dot("obs a, obs b -> a b", weighted, jacobian)
+    precision = precision + jnp.diag(1 / prior_variance)
+    operator = lx.MatrixLinearOperator(precision, lx.positive_semidefinite_tag)
+    # Ŝ, one solve per column of the identity
+    identity = jnp.eye(prior_mean.size, dtype=prior_mean.dtype)
+    covariance = jax.vmap(lambda column: lx.linear_solve(operator, column).value)(
+        identity
+    )
+    # x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A)
+    predicted = einx.dot("obs unknown, unknown -> obs", jacobian, prior_mean)
+    pulled = einx.dot("obs unknown, obs -> unknown", weighted, observations - predicted)
+    posterior_mean = prior_mean + einx.dot("a b, b -> a", covariance, pulled)
+    # A = I − Ŝ S_A⁻¹
+    averaging_kernel = identity - einx.divide(
+        "a b, b -> a b", covariance, prior_variance
+    )
+    return posterior_mean, jnp.diagonal(covariance), averaging_kernel
+```
+
+```rust
+fn analytical_bayesian_inversion(
+    jacobian: ArrayView2<f64>,
+    observations: ArrayView1<f64>,
+    prior_mean: ArrayView1<f64>,
+    prior_variance: ArrayView1<f64>,
+    noise_variance: ArrayView1<f64>,
+) -> (Array1<f64>, Array1<f64>, Array2<f64>) {
+    let unknowns = prior_mean.len();
+    // Kᵀ S_O⁻¹, and Ŝ⁻¹ = Kᵀ S_O⁻¹ K + S_A⁻¹
+    let weighted = &jacobian / &noise_variance.insert_axis(Axis(1));
+    let precision =
+        weighted.t().dot(&jacobian) + Array2::from_diag(&prior_variance.mapv(|v| 1.0 / v));
+    let factor = precision.factorizec(UPLO::Lower).unwrap();
+    // Ŝ, one solve per column of the identity
+    let mut covariance = Array2::<f64>::zeros((unknowns, unknowns));
+    for j in 0..unknowns {
+        let unit = Array1::from_shape_fn(unknowns, |i| if i == j { 1.0 } else { 0.0 });
+        covariance
+            .column_mut(j)
+            .assign(&factor.solvec(&unit).unwrap());
+    }
+    // x̂ = x_A + Ŝ Kᵀ S_O⁻¹ (y − K x_A)
+    let residual = &observations - &jacobian.dot(&prior_mean);
+    let posterior_mean = &prior_mean + &covariance.dot(&weighted.t().dot(&residual));
+    // A = I − Ŝ S_A⁻¹
+    let averaging_kernel =
+        Array2::<f64>::eye(unknowns) - &covariance / &prior_variance.insert_axis(Axis(0));
+    (
+        posterior_mean,
+        covariance.diag().to_owned(),
+        averaging_kernel,
+    )
+}
 ```
 
 ## Principles it rests on

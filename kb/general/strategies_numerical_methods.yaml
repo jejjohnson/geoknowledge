@@ -2007,7 +2007,8 @@
   hides: >-
     The ranges and distributions given to the inputs, which the answer depends on
     entirely. That the inputs are independent. And the cost: thousands of model runs per
-    input, which is why it is usually done on an emulator.
+    input, which is why it is usually done on an emulator. From given draws the estimate
+    is biased up, by about the number of groups over the number of draws.
   math: "Sᵢ = Var(E[y | xᵢ]) / Var(y), from the draws as they are: the draws cut into B = round(√n) groups of equal count by their xᵢ, and Var(E[y | xᵢ]) the spread of the groups' mean outputs"
   contract:
     inputs:

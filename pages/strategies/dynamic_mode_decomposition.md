@@ -29,7 +29,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-X₂ ≈ A X₁,  A = U_r Ã U_rᵀ,  Ã W = W Λ,  modes Φ = X₂ V_r S_r⁻¹ W
+X₂ ≈ A X₁, the snapshots before and after one step as columns;  X₁ ≈ U_r S_r V_rᵀ;  Ã = U_rᵀ X₂ V_r S_r⁻¹,  Ã W = W Λ;  modes Φ = X₂ V_r S_r⁻¹ W;  ω = log λ / Δt, growth Re ω and frequency Im ω / 2π
 ```
 
 ## Contract
@@ -73,14 +73,76 @@ Searched: The source of the libraries under references/, for "dmd", "dynamic_mod
 ## Other notations
 
 ```tex
-\mat{X}_2 \approx \mat{A} \mat{X}_1
-\tilde{\mat{A}} = \mat{U}_r^\top \mat{X}_2 \mat{V}_r \mat{S}_r^{-1}
+\rEst{\mat{X}_1}, \rEst{\mat{X}_2} = \text{the snapshots } \rIn{\mat{X}} \text{ before and after one step, as columns}
+\rEst{\mat{X}_1} \approx \rEst{\mat{U}_r} \rEst{\mat{S}_r} \rEst{\mat{V}_r}^\top, \text{ truncated to } \rPar{r}
+\rEst{\tilde{\mat{A}}} = \rEst{\mat{U}_r}^\top \rEst{\mat{X}_2} \rEst{\mat{V}_r} \rEst{\mat{S}_r}^{-1}, \text{ and } \rEst{\tilde{\mat{A}}} \rEst{\mat{W}} = \rEst{\mat{W}} \rEst{\gmat{\Lambda}}
+\rOut{\gmat{\Phi}} = (\rEst{\mat{X}_2} \rEst{\mat{V}_r} \rEst{\mat{S}_r}^{-1} \rEst{\mat{W}})^\top
+\rEst{\gvect{\omega}} = \log \op{diag}(\rEst{\gmat{\Lambda}}) / \rPar{\Delta t}, \ \rOut{\vect{f}} = \op{Im} \rEst{\gvect{\omega}} / 2 \pi, \ \rOut{\vect{g}} = \op{Re} \rEst{\gvect{\omega}}
 ```
 
 ```numpy
 u, s, vt = np.linalg.svd(x1, full_matrices=False)
 a_tilde = u[:, :r].T @ x2 @ vt[:r].T / s[:r]
 rates, w = np.linalg.eig(a_tilde)
+```
+
+```jax
+def dynamic_mode_decomposition(
+    snapshots: Float[Array, "time feature"], *, rank: int, step: float
+) -> tuple[Complex[Array, "mode feature"], Float[Array, "mode"], Float[Array, "mode"]]:
+    # X₁, X₂: the snapshots before and after one step, as columns
+    before = einx.rearrange("time feature -> feature time", snapshots[:-1])
+    after = einx.rearrange("time feature -> feature time", snapshots[1:])
+    # X₁ ≈ U_r S_r V_rᵀ
+    left, stretch, right = jnp.linalg.svd(before, full_matrices=False)
+    left, stretch, right = left[:, :rank], stretch[:rank], right[:rank]
+    # V_r S_r⁻¹
+    scaled = einx.divide("mode time, mode -> time mode", right, stretch)
+    # Ã = U_rᵀ X₂ V_r S_r⁻¹, and Ã W = W Λ
+    basis = einx.dot("feature time, time mode -> feature mode", after, scaled)
+    projected = einx.dot("feature a, feature b -> a b", left, basis)
+    eigenvalues, vectors = jnp.linalg.eig(projected)
+    # Φ = X₂ V_r S_r⁻¹ W, one mode per row
+    modes = einx.dot(
+        "feature a, a mode -> mode feature", basis.astype(vectors.dtype), vectors
+    )
+    # ω = log λ / Δt: growth Re ω, frequency Im ω / 2π
+    rates = jnp.log(eigenvalues) / step
+    return modes, jnp.imag(rates) / (2 * jnp.pi), jnp.real(rates)
+```
+
+```rust
+fn dynamic_mode_decomposition(
+    snapshots: ArrayView2<f64>,
+    rank: usize,
+    step: f64,
+) -> (Array2<c64>, Array1<f64>, Array1<f64>) {
+    let times = snapshots.nrows();
+    // X₁, X₂: the snapshots before and after one step, as columns
+    let before = snapshots.slice(s![..times - 1, ..]).t().to_owned();
+    let after = snapshots.slice(s![1.., ..]).t().to_owned();
+    // X₁ ≈ U_r S_r V_rᵀ
+    let (left, stretch, right) = before.svd(true, true).unwrap();
+    let left = left.unwrap().slice_move(s![.., ..rank]);
+    let right = right.unwrap();
+    // V_r S_r⁻¹
+    let scaled = Array2::from_shape_fn((times - 1, rank), |(t, r)| right[[r, t]] / stretch[r]);
+    // Ã = U_rᵀ X₂ V_r S_r⁻¹, and Ã W = W Λ
+    let basis = after.dot(&scaled);
+    let (eigenvalues, vectors) = left.t().dot(&basis).eig().unwrap();
+    // Φ = X₂ V_r S_r⁻¹ W, one mode per row
+    let modes = basis
+        .mapv(|v| c64::new(v, 0.0))
+        .dot(&vectors)
+        .reversed_axes();
+    // ω = log λ / Δt: growth Re ω, frequency Im ω / 2π
+    let rates = eigenvalues.mapv(|lambda| lambda.ln() / step);
+    (
+        modes,
+        rates.mapv(|w| w.im / (2.0 * std::f64::consts::PI)),
+        rates.mapv(|w| w.re),
+    )
+}
 ```
 
 ## Principles it rests on

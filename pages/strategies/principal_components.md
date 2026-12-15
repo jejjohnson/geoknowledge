@@ -21,7 +21,7 @@ And that neighbouring patterns with similar variance mix freely from one sample 
 ## In maths
 
 ```text
-X − x̄ = U S Vᵀ; the patterns are the rows of Vᵀ and the amplitudes the columns of U S
+X − x̄ = U S Vᵀ;  the patterns are the first r rows of Vᵀ and the amplitudes the first r columns of U S, each pattern signed so its largest loading is positive
 ```
 
 ## Contract
@@ -68,11 +68,62 @@ Settings: `modes` = `10`.
 ## Other notations
 
 ```tex
-\mat{X} - \bar{\vect{x}} = \mat{U} \mat{S} \mat{V}^\top
+\rIn{\mat{X}} - \rEst{\bar{\vect{x}}} = \rEst{\mat{U}} \rEst{\mat{S}} \rEst{\mat{V}}^\top
+\rOut{\mat{E}} = \text{the first } \rPar{r} \text{ rows of } \rEst{\mat{V}}^\top, \text{ and } \rOut{\mat{A}} = \text{the first } \rPar{r} \text{ columns of } \rEst{\mat{U}} \rEst{\mat{S}}, \text{ each pair signed so the pattern's largest loading is positive}
 ```
 
 ```numpy
 left, stretch, patterns = np.linalg.svd(samples - samples.mean(axis=0), full_matrices=False)
+```
+
+```jax
+def principal_components(
+    samples: Float[Array, "sample feature"], *, components: int
+) -> tuple[Float[Array, "mode feature"], Float[Array, "sample mode"]]:
+    # X − x̄
+    centred = samples - einx.mean("[sample] feature", samples)
+    # X − x̄ = U S Vᵀ
+    left, stretch, right = jnp.linalg.svd(centred, full_matrices=False)
+    right = right[:components]
+    # a sign per pattern, so its largest loading is positive
+    signs = jax.vmap(lambda row: jnp.sign(row[jnp.argmax(jnp.abs(row))]))(right)
+    patterns = einx.multiply("mode feature, mode -> mode feature", right, signs)
+    # the amplitudes, the first r columns of U S with the same signs
+    scale = stretch[:components] * signs
+    amplitudes = einx.multiply(
+        "sample mode, mode -> sample mode", left[:, :components], scale
+    )
+    return patterns, amplitudes
+```
+
+```rust
+fn principal_components(samples: ArrayView2<f64>, components: usize) -> (Array2<f64>, Array2<f64>) {
+    // X − x̄
+    let centred = &samples - &samples.mean_axis(Axis(0)).unwrap();
+    // X − x̄ = U S Vᵀ
+    let (left, stretch, right) = centred.svd(true, true).unwrap();
+    let (left, right) = (left.unwrap(), right.unwrap());
+    // a sign per pattern, so its largest loading is positive
+    let signs: Vec<f64> = (0..components)
+        .map(|m| {
+            let row = right.row(m);
+            let largest =
+                row.iter().copied().fold(
+                    0.0,
+                    |best: f64, v| if v.abs() > best.abs() { v } else { best },
+                );
+            largest.signum()
+        })
+        .collect();
+    let patterns = Array2::from_shape_fn((components, samples.ncols()), |(m, f)| {
+        right[[m, f]] * signs[m]
+    });
+    // the amplitudes, the first r columns of U S with the same signs
+    let amplitudes = Array2::from_shape_fn((samples.nrows(), components), |(n, m)| {
+        left[[n, m]] * stretch[m] * signs[m]
+    });
+    (patterns, amplitudes)
+}
 ```
 
 ## Principles it rests on

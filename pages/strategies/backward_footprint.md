@@ -29,7 +29,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
+K_{i·} = (∂F_i/∂x)ᵀ at x, F the forward model at the receptors R: one backward (adjoint) run from receptor i gives row i
 ```
 
 ## Contract
@@ -77,11 +77,34 @@ One receptor's surface footprint by releasing particles backwards in a boundary 
 ## Other notations
 
 ```tex
-\mat{K}_{i \cdot} = \left( \frac{\partial F_i}{\partial \vect{x}} \right)^\top
+\rOut{\mat{K}}_{i \cdot} = \left( \frac{\partial \rExt{F}_i(\vect{x}; \rIn{\mat{R}})}{\partial \vect{x}} \right)^\top \Big\vert_{\vect{x} = \rPar{\vect{x}}}, \text{ one adjoint run released from } \rIn{\vect{r}_i}
 ```
 
 ```jax
-jacobian = jax.vmap(lambda i: jax.grad(lambda x: forward(x)[i])(prior))(jnp.arange(n_obs))
+def backward_footprint(
+    locations: Float[Array, "obs coord"],
+    *,
+    forward: Callable,
+    state: Float[Array, "unknown"],
+) -> Float[Array, "obs unknown"]:
+    # K_{i·} = (∂F_i/∂x)ᵀ: reverse mode runs back once from each receptor
+    jacobian = jax.jacrev(lambda point: forward(point, locations))(state)
+    return jacobian
+```
+
+```rust
+fn backward_footprint(
+    locations: ArrayView2<f64>,
+    adjoint: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    unknowns: usize,
+) -> Array2<f64> {
+    let mut jacobian = Array2::<f64>::zeros((locations.nrows(), unknowns));
+    // K_{i·} = (∂F_i/∂x)ᵀ: one run of the adjoint model, released from receptor i
+    for (i, receptor) in locations.rows().into_iter().enumerate() {
+        jacobian.row_mut(i).assign(&adjoint(receptor));
+    }
+    jacobian
+}
 ```
 
 ## Principles it rests on
