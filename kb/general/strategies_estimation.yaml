@@ -271,6 +271,11 @@
               scaled = jnp.sqrt(3.0) * distance / length_scale
               return prior_variance * (1 + scaled) * jnp.exp(-scaled)
 
+          # at most the observations there are; none is an error, not an empty answer
+          if neighbours < 1 or obs_values.shape[0] < 1:
+              raise ValueError("local optimal interpolation needs neighbours and observations")
+          neighbours = min(neighbours, obs_values.shape[0])
+
           def one_cell(location):
               # 𝒩_c: the m observations nearest the cell
               offset = einx.subtract("obs coord, coord -> obs coord", obs_locations, location)
@@ -287,7 +292,8 @@
               variance = prior_variance - einx.dot("n, n ->", cross, lx.linear_solve(operator, cross).value)
               return mean, variance
 
-          mean, variance = jax.vmap(one_cell)(grid_locations)
+          # one cell at a time, so memory holds one m-by-m covariance, not one per cell
+          mean, variance = jax.lax.map(one_cell, grid_locations)
           return mean, variance
     rust: |-
       fn local_optimal_interpolation(
@@ -305,6 +311,9 @@
               prior_variance * (1.0 + scaled) * (-scaled).exp()
           };
 
+          // at most the observations there are; none is an error, not an empty answer
+          assert!(neighbours >= 1 && !obs_values.is_empty(), "local optimal interpolation needs neighbours and observations");
+          let neighbours = neighbours.min(obs_values.len());
           let cells = grid_locations.nrows();
           let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
           for c in 0..cells {
@@ -487,7 +496,7 @@
     Four choices: which dynamical model, which prior covariance Σ_x, how long the time
     window is, and which minimiser. "4D" counts three space dimensions and time; for a
     surface field it is two and time. It also returns one best state and no error estimate.
-  math: "x_t = f(x_{t−1});  𝒥(x₀) = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})², tᵢ the step and cᵢ the nearest cell of observation i;  x̂ = argmin 𝒥(x₀)"
+  math: "x_t = f(x_{t−1});  cᵢ the nearest cell of observation i;  𝒥(x₀) = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})²;  x̂ = argmin 𝒥(x₀), by L-BFGS"
   steps:
     - model_trajectory
     - observation_operator
@@ -495,15 +504,23 @@
     - adjoint_gradient
     - descent_update
   connective: until
-  contract: gridded_mean_from_observations
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}", symbol: '\vect{y}', element: 'y_i', role: input}
+      obs_steps: {dims: [obs], units: "1", dtype: int, symbol: '\vect{t}', element: 't_i', role: input}
+      obs_locations: {dims: [obs, coord], units: "{length}", symbol: '\mat{S}_y', element: '\vect{s}_{y,i}', role: input}
+      grid_locations: {dims: [cell, coord], units: "{length}", symbol: '\mat{S}_x', element: '\vect{s}_{x,c}', role: input}
+      background: {dims: [cell], units: "{value}", symbol: '\gvect{\mu}_x', role: input}
+    outputs:
+      mean: {dims: [cell], units: "{value}", symbol: '\hat{\vect{x}}', element: '\hat{x}_c', role: output}
   sizes: {}
   where:
-    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the prior plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the background plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
     - {symbol: '\vect{x}_0', means: "a candidate first state of the window, on the grid", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
     - {symbol: '\vect{x}_t', index: [t], means: "the state after t model steps", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\mat{X}', means: "the window's states, one row per model step", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
     - {symbol: f, means: "the model: one step forward in time", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
-    - {symbol: t_i, means: "the model step of observation i, its first coordinate"}
-    - {symbol: c_i, means: "the grid cell nearest observation i, by its other coordinates; the grid's own first coordinate is not read"}
+    - {symbol: c_i, means: "the grid cell nearest observation i", role: estimated, shape: '\{1, \ldots, N_{\Omega_x}\}', units: "1"}
     - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state, given as its inverse applied to a vector (a diffusion operator, say), so no dense matrix is held", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
     - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
   absent:
@@ -523,63 +540,78 @@
   requires: [non_uniqueness, linearisation]
   notations:
     tex:
-      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}})'
-      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} \rEst{\vect{x}_0}^\top \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{x}_0} + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\vect{x}_{t_i}}]_{c_i})^2, \text{ with } t_i, c_i \text{ from } \rIn{\vect{s}_{y,i}} \text{ and } \rIn{\mat{S}_x}'
+      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}}), \text{ and } \rEst{\mat{X}} = (\rEst{\vect{x}_0}, \rEst{\vect{x}_1}, \ldots)'
+      - '\rEst{c_i} = \op{argmin}_{c} \Vert \rIn{\vect{s}_{y,i}} - \rIn{\vect{s}_{x,c}} \Vert'
+      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} (\rEst{\vect{x}_0} - \rIn{\gvect{\mu}_x})^\top \rPar{\gmat{\Sigma}_x}^{-1} (\rEst{\vect{x}_0} - \rIn{\gvect{\mu}_x}) + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\mat{X}}]_{\rIn{t_i}, \rEst{c_i}})^2'
       - '\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0})'
     jax: |-
       def variational_assimilation(
           obs_values: Float[Array, "obs"],
+          obs_steps: Int[Array, "obs"],
           obs_locations: Float[Array, "obs coord"],
           grid_locations: Float[Array, "cell coord"],
+          background: Float[Array, "cell"],
           *,
           model_step: Callable,
           prior_precision: Callable,
           noise_variance: float,
           max_iterations: int = 50,
+          tolerance: float = 1e-6,
       ) -> Float[Array, "cell"]:
-          # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
-          # nearest cell by the others, one observation at a time so no observation-by-cell
+          # cᵢ, the nearest cell of each observation, one at a time so no observation-by-cell
           # array is held; the window's length depends on the data, so this runs outside jit
-          times = obs_locations[:, 0].astype(int)
-          window = int(jnp.max(times)) + 1
-          places = grid_locations[:, 1:]
+          window = int(jnp.max(obs_steps)) + 1
 
           def nearest_cell(location):
-              offset = einx.subtract("cell coord, coord -> cell coord", places, location[1:])
+              offset = einx.subtract("cell coord, coord -> cell coord", grid_locations, location)
               return jnp.argmin(einx.sum("cell [coord]", offset**2))
 
           cells = jax.lax.map(nearest_cell, obs_locations)
 
-          def objective(initial):
-              # x_t = f(x_{t−1}), the window's states from the first
+          def predicted(initial):
+              # x_t = f(x_{t−1}), and [X]_{tᵢ, cᵢ}: what the observations would have read
               def advance(state, _):
                   return model_step(state), state
 
               _, trajectory = jax.lax.scan(advance, initial, None, length=window)
-              # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})², with Σ_x⁻¹ applied to a
-              # vector by the caller's operator, so no dense covariance is held
-              background = 0.5 * einx.dot("cell, cell ->", initial, prior_precision(initial))
-              misfit = obs_values - trajectory[times, cells]
-              return background + 0.5 * jnp.sum(misfit**2) / noise_variance
+              return trajectory[obs_steps, cells]
 
-          # x₀⋆ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which
-          # is the adjoint's; it keeps a few pairs of vectors, not a dense Hessian
+          def objective(initial):
+              # 𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [X]_{tᵢ, cᵢ})², with
+              # Σ_x⁻¹ applied to a vector by the caller's operator, so no dense matrix is held
+              departure = initial - background
+              prior_term = 0.5 * einx.dot("cell, cell ->", departure, prior_precision(departure))
+              misfit = obs_values - predicted(initial)
+              return prior_term + 0.5 * jnp.sum(misfit**2) / noise_variance
+
+          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which is
+          # the adjoint's; it keeps a few pairs of vectors, not a dense Hessian, and stops when
+          # the gradient has fallen by the tolerance
           optimiser = optax.lbfgs()
           value_and_gradient = optax.value_and_grad_from_state(objective)
+          first_norm = jnp.linalg.norm(jax.grad(objective)(background))
 
-          def iterate(carry, _):
-              state, opt_state = carry
+          def keep_going(carry):
+              _, _, norm, taken = carry
+              return jnp.logical_and(norm > tolerance * first_norm, taken < max_iterations)
+
+          def iterate(carry):
+              state, opt_state, _, taken = carry
               value, gradient = value_and_gradient(state, state=opt_state)
               updates, opt_state = optimiser.update(
                   gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
               )
-              return (optax.apply_updates(state, updates), opt_state), None
+              state = optax.apply_updates(state, updates)
+              return state, opt_state, jnp.linalg.norm(jax.grad(objective)(state)), taken + 1
 
-          start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
-          carry = (start, optimiser.init(start))
-          (analysis, _), _ = jax.lax.scan(iterate, carry, None, length=max_iterations)
-
+          start = (background, optimiser.init(background), first_norm, 0)
+          analysis, _, norm, _ = jax.lax.while_loop(keep_going, iterate, start)
+          # an unconverged analysis is not returned as if it were one
+          analysis = eqx.error_if(
+              analysis, norm > tolerance * first_norm, "the minimiser did not converge"
+          )
           return analysis
+
   sources:
     - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
 
@@ -599,22 +631,34 @@
     several different states fit the data, or when the errors are not Gaussian. An ensemble
     of assimilations is the alternative there. Getting a variance in every cell needs many
     solves with the curvature, which is what makes it costly.
-  math: "x̂ = argmin 𝒥(x₀), as variational_assimilation;  vᵢ ≈ [(∇²𝒥(x̂))⁻¹]ᵢᵢ ≈ Σ_p z_p ⊙ (∇²𝒥)⁻¹ z_p / Σ_p z_p ⊙ z_p, z_p random signs, each solve by conjugate gradients on Hessian–vector products"
+  math: "x̂ = argmin 𝒥(x₀), as variational_assimilation;  H = Σ_x⁻¹ + J_hᵀ J_h / σ_ε² at x̂;  ξ_p = Σ_x⁻¹ u_p + J_hᵀ b_p / σ_ε ~ 𝒩(0, H), u_p ~ 𝒩(0, Σ_x), b_p ~ 𝒩(0, I);  v = (1/P) Σ_p (H⁻¹ ξ_p)², each solve by conjugate gradients"
   steps: [variational_assimilation, laplace_covariance]
   connective: then
-  contract: gridded_mean_and_variance_from_observations
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}", symbol: '\vect{y}', element: 'y_i', role: input}
+      obs_steps: {dims: [obs], units: "1", dtype: int, symbol: '\vect{t}', element: 't_i', role: input}
+      obs_locations: {dims: [obs, coord], units: "{length}", symbol: '\mat{S}_y', element: '\vect{s}_{y,i}', role: input}
+      grid_locations: {dims: [cell, coord], units: "{length}", symbol: '\mat{S}_x', element: '\vect{s}_{x,c}', role: input}
+      background: {dims: [cell], units: "{value}", symbol: '\gvect{\mu}_x', role: input}
+    outputs:
+      mean: {dims: [cell], units: "{value}", symbol: '\hat{\vect{x}}', element: '\hat{x}_c', role: output}
+      variance: {dims: [cell], units: "{value}2", symbol: '\vect{v}', element: 'v_c', role: output}
   sizes: {}
   where:
-    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the prior plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mathcal{J}', means: "the cost of a first state: its distance from the background plus the misfit to every observation", role: estimated, shape: '\mathbb{R}', units: "1"}
     - {symbol: '\vect{x}_0', means: "a candidate first state of the window, on the grid", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
     - {symbol: '\vect{x}_t', index: [t], means: "the state after t model steps", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\mat{X}', means: "the window's states, one row per model step", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
     - {symbol: f, means: "the model: one step forward in time", role: external, shape: '\mathbb{R}^{N_{\Omega_x}} \to \mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
-    - {symbol: t_i, means: "the model step of observation i, its first coordinate"}
-    - {symbol: c_i, means: "the grid cell nearest observation i, by its other coordinates; the grid's own first coordinate is not read"}
+    - {symbol: c_i, means: "the grid cell nearest observation i", role: estimated, shape: '\{1, \ldots, N_{\Omega_x}\}', units: "1"}
     - {symbol: '\gmat{\Sigma}_x', means: "the prior covariance of the first state, given as its inverse applied to a vector (a diffusion operator, say), so no dense matrix is held", role: parameter, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}2"}
     - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
-    - {symbol: '\mat{H}', means: "the Hessian of the cost at the analysis, applied to vectors without being formed", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "1 / {value}2"}
-    - {symbol: '\vect{z}_p', index: [p], means: "probe p: a vector of random signs", role: estimated, shape: '\{-1, 1\}^{N_{\Omega_x}}', units: "1"}
+    - {symbol: '\mat{J}_h', means: "the Jacobian of the predicted observations in the first state, at the analysis", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_x}}', units: "1"}
+    - {symbol: '\mat{H}', means: "the Gauss-Newton Hessian of the cost at the analysis, applied to vectors without being formed", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "1 / {value}2"}
+    - {symbol: '\gvect{\xi}_p', index: [p], means: "probe p: a draw from the normal with covariance H, made from a prior draw and a noise draw", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "1 / {value}"}
+    - {symbol: '\vect{u}_p', index: [p], means: "a draw from the prior, with covariance Sigma_x", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\vect{b}_p', index: [p], means: "a draw from the standard normal, one value per observation", role: estimated, shape: '\mathbb{R}^{N_{\Omega_y}}', units: "1"}
     - {symbol: P, means: "the number of probes", role: parameter, shape: '\mathbb{N}', units: "1"}
   absent:
     rust: "the minimiser and the Hessian–vector products take derivatives by automatic differentiation through the model, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
@@ -634,82 +678,108 @@
   requires: [non_uniqueness, linearisation, error_propagation]
   notations:
     tex:
-      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}})'
-      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} \rEst{\vect{x}_0}^\top \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{x}_0} + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\vect{x}_{t_i}}]_{c_i})^2, \text{ with } t_i, c_i \text{ from } \rIn{\vect{s}_{y,i}} \text{ and } \rIn{\mat{S}_x}'
-      - '\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0}), \text{ and } \rEst{\mat{H}} = \nabla^2 \rEst{\mathcal{J}}(\rOut{\hat{\vect{x}}})'
-      - '\rOut{\vect{v}} \approx \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\mat{H}}^{-1} \rEst{\vect{z}_p} \oslash \sum_{p=1}^{\rPar{P}} \rEst{\vect{z}_p} \odot \rEst{\vect{z}_p}'
+      - '\rEst{\vect{x}_t} = \rExt{f}(\rEst{\vect{x}_{t-1}}), \text{ and } \rEst{\mat{X}} = (\rEst{\vect{x}_0}, \rEst{\vect{x}_1}, \ldots)'
+      - '\rEst{c_i} = \op{argmin}_{c} \Vert \rIn{\vect{s}_{y,i}} - \rIn{\vect{s}_{x,c}} \Vert'
+      - '\rEst{\mathcal{J}}(\rEst{\vect{x}_0}) = \frac{1}{2} (\rEst{\vect{x}_0} - \rIn{\gvect{\mu}_x})^\top \rPar{\gmat{\Sigma}_x}^{-1} (\rEst{\vect{x}_0} - \rIn{\gvect{\mu}_x}) + \frac{1}{2 \rPar{\sigma_\varepsilon^2}} \sum_i (\rIn{y_i} - [\rEst{\mat{X}}]_{\rIn{t_i}, \rEst{c_i}})^2'
+      - '\rOut{\hat{\vect{x}}} = \op{argmin}_{\rEst{\vect{x}_0}} \rEst{\mathcal{J}}(\rEst{\vect{x}_0})'
+      - '\rEst{\mat{H}} = \rPar{\gmat{\Sigma}_x}^{-1} + \rEst{\mat{J}_h}^\top \rEst{\mat{J}_h} / \rPar{\sigma_\varepsilon^2}, \text{ at } \rOut{\hat{\vect{x}}}'
+      - '\rEst{\gvect{\xi}_p} = \rPar{\gmat{\Sigma}_x}^{-1} \rEst{\vect{u}_p} + \rEst{\mat{J}_h}^\top \rEst{\vect{b}_p} / \sqrt{\rPar{\sigma_\varepsilon^2}}, \text{ with } \rEst{\vect{u}_p} \sim \mathcal{N}(\vect{0}, \rPar{\gmat{\Sigma}_x}) \text{ and } \rEst{\vect{b}_p} \sim \mathcal{N}(\vect{0}, \mat{I})'
+      - '\rOut{\vect{v}} = \frac{1}{\rPar{P}} \sum_{p=1}^{\rPar{P}} (\rEst{\mat{H}}^{-1} \rEst{\gvect{\xi}_p})^{\odot 2}'
     jax: |-
       def variational_assimilation_laplace(
           obs_values: Float[Array, "obs"],
+          obs_steps: Int[Array, "obs"],
           obs_locations: Float[Array, "obs coord"],
           grid_locations: Float[Array, "cell coord"],
+          background: Float[Array, "cell"],
           *,
           model_step: Callable,
           prior_precision: Callable,
           noise_variance: float,
           max_iterations: int = 50,
+          tolerance: float = 1e-6,
+          prior_sample: Callable,
           probes: int = 30,
           solver_iterations: int = 200,
           key: PRNGKeyArray,
       ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
-          # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
-          # nearest cell by the others, one observation at a time so no observation-by-cell
+          # cᵢ, the nearest cell of each observation, one at a time so no observation-by-cell
           # array is held; the window's length depends on the data, so this runs outside jit
-          times = obs_locations[:, 0].astype(int)
-          window = int(jnp.max(times)) + 1
-          places = grid_locations[:, 1:]
+          window = int(jnp.max(obs_steps)) + 1
 
           def nearest_cell(location):
-              offset = einx.subtract("cell coord, coord -> cell coord", places, location[1:])
+              offset = einx.subtract("cell coord, coord -> cell coord", grid_locations, location)
               return jnp.argmin(einx.sum("cell [coord]", offset**2))
 
           cells = jax.lax.map(nearest_cell, obs_locations)
 
-          def objective(initial):
-              # x_t = f(x_{t−1}), the window's states from the first
+          def predicted(initial):
+              # x_t = f(x_{t−1}), and [X]_{tᵢ, cᵢ}: what the observations would have read
               def advance(state, _):
                   return model_step(state), state
 
               _, trajectory = jax.lax.scan(advance, initial, None, length=window)
-              # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})², with Σ_x⁻¹ applied to a
-              # vector by the caller's operator, so no dense covariance is held
-              background = 0.5 * einx.dot("cell, cell ->", initial, prior_precision(initial))
-              misfit = obs_values - trajectory[times, cells]
-              return background + 0.5 * jnp.sum(misfit**2) / noise_variance
+              return trajectory[obs_steps, cells]
 
-          # x₀⋆ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which
-          # is the adjoint's; it keeps a few pairs of vectors, not a dense Hessian
+          def objective(initial):
+              # 𝒥 = ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x) + (1 / 2σ_ε²) Σᵢ (yᵢ − [X]_{tᵢ, cᵢ})², with
+              # Σ_x⁻¹ applied to a vector by the caller's operator, so no dense matrix is held
+              departure = initial - background
+              prior_term = 0.5 * einx.dot("cell, cell ->", departure, prior_precision(departure))
+              misfit = obs_values - predicted(initial)
+              return prior_term + 0.5 * jnp.sum(misfit**2) / noise_variance
+
+          # x̂ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which is
+          # the adjoint's; it keeps a few pairs of vectors, not a dense Hessian, and stops when
+          # the gradient has fallen by the tolerance
           optimiser = optax.lbfgs()
           value_and_gradient = optax.value_and_grad_from_state(objective)
+          first_norm = jnp.linalg.norm(jax.grad(objective)(background))
 
-          def iterate(carry, _):
-              state, opt_state = carry
+          def keep_going(carry):
+              _, _, norm, taken = carry
+              return jnp.logical_and(norm > tolerance * first_norm, taken < max_iterations)
+
+          def iterate(carry):
+              state, opt_state, _, taken = carry
               value, gradient = value_and_gradient(state, state=opt_state)
               updates, opt_state = optimiser.update(
                   gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
               )
-              return (optax.apply_updates(state, updates), opt_state), None
+              state = optax.apply_updates(state, updates)
+              return state, opt_state, jnp.linalg.norm(jax.grad(objective)(state)), taken + 1
 
-          start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
-          carry = (start, optimiser.init(start))
-          (analysis, _), _ = jax.lax.scan(iterate, carry, None, length=max_iterations)
+          start = (background, optimiser.init(background), first_norm, 0)
+          analysis, _, norm, _ = jax.lax.while_loop(keep_going, iterate, start)
+          # an unconverged analysis is not returned as if it were one
+          analysis = eqx.error_if(
+              analysis, norm > tolerance * first_norm, "the minimiser did not converge"
+          )
 
+          # H = Σ_x⁻¹ + J_hᵀ J_h / σ_ε², applied to vectors through the linearised model
+          _, linearised = jax.linearize(predicted, analysis)
+          transposed = jax.linear_transpose(linearised, analysis)
 
-          # H v = ∇²𝒥(x̂) v, by differentiating the gradient, without forming H
-          gradient = jax.grad(objective)
-
-          def hessian_times(vector):
-              return jax.jvp(gradient, (analysis,), (vector,))[1]
+          def gauss_newton(vector):
+              return prior_precision(vector) + transposed(linearised(vector))[0] / noise_variance
 
           structure = jax.ShapeDtypeStruct(analysis.shape, analysis.dtype)
-          hessian = lx.FunctionLinearOperator(hessian_times, structure, lx.positive_semidefinite_tag)
+          hessian = lx.FunctionLinearOperator(gauss_newton, structure, lx.positive_semidefinite_tag)
           conjugate = lx.CG(rtol=1e-8, atol=1e-8, max_steps=solver_iterations)
-          # z_p: random signs; v ≈ Σ z ⊙ H⁻¹ z / Σ z ⊙ z
-          signs = jax.random.rademacher(key, (probes, analysis.shape[0]), dtype=analysis.dtype)
-          solved = jax.vmap(lambda probe: lx.linear_solve(hessian, probe, conjugate, throw=False).value)(signs)
-          variance = einx.sum("[probe] cell", signs * solved) / einx.sum("[probe] cell", signs * signs)
+
+          def probe(subkey):
+              prior_key, noise_key = jax.random.split(subkey)
+              # ξ = Σ_x⁻¹ u + J_hᵀ b / σ_ε, a draw with covariance H
+              draw = prior_sample(prior_key)
+              noise = jax.random.normal(noise_key, obs_values.shape, dtype=obs_values.dtype)
+              mixed = prior_precision(draw) + transposed(noise)[0] / jnp.sqrt(noise_variance)
+              # H⁻¹ ξ, a draw with covariance H⁻¹; a solve that does not converge raises
+              return lx.linear_solve(hessian, mixed, conjugate).value
+
+          draws = jax.lax.map(probe, jax.random.split(key, probes))
+          # v = (1/P) Σ_p (H⁻¹ ξ_p)², the mean square of the draws, never negative
+          variance = einx.mean("[probe] cell", draws**2)
           return analysis, variance
-# A probability of detection is a regression on a yes-or-no outcome.
 - id: logistic_regression
   layer: general
   part: strategy

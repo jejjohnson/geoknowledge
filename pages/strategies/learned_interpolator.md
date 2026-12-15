@@ -20,7 +20,7 @@ The data it was trained on: a field unlike those, or observations laid out anoth
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`local_optimal_interpolation`](local_optimal_interpolation.md), [`optimal_interpolation`](optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`local_optimal_interpolation`](local_optimal_interpolation.md), [`optimal_interpolation`](optimal_interpolation.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |

@@ -19,12 +19,12 @@ That two fits from different seeds differ, and that the fit is an optimisation w
 ## In maths
 
 ```text
-θ = argmin_θ Σᵢ (g_θ(s_{y,i}) − yᵢ)², by Adam;  g_θ(s) = W_L z_L + b_L, z₀ = s, z_{l+1} = sin(ω₀ (W_l z_l + b_l));  x̂_c = g_θ(s_{x,c})
+θ = argmin_θ Σᵢ (g_θ(s_{y,i}) − yᵢ)², by Adam on batches of B observations;  g_θ(s) = W_L z_L + b_L, z₀ = s, z_{l+1} = sin(ω₀ (W_l z_l + b_l));  x̂_c = g_θ(s_{x,c})
 ```
 
 ## Contract
 
-The contract `gridded_mean_from_observations`, shared with [`inverse_distance_weighting`](inverse_distance_weighting.md), [`variational_assimilation`](variational_assimilation.md).
+The contract `gridded_mean_from_observations`, shared with [`inverse_distance_weighting`](inverse_distance_weighting.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ def sine_activated_neural_field(
     width: int = 256,
     first_frequency: float = 30.0,
     steps: int,
+    batch_size: int = 4096,
     learning_rate: float = 1e-4,
     key: PRNGKeyArray,
 ) -> Float[Array, "cell"]:
@@ -107,20 +108,25 @@ def sine_activated_neural_field(
         weight, bias = params[-1]
         return (einx.dot("n a, a b -> n b", hidden, weight) + bias)[:, 0]
 
-    def loss(params):
-        # Σᵢ (g_θ(s_{y,i}) − yᵢ)², as a mean
-        return jnp.mean((field(params, obs_locations) - obs_values) ** 2)
+    def loss(params, chosen):
+        # Σᵢ (g_θ(s_{y,i}) − yᵢ)², as a mean over a batch of the observations
+        return jnp.mean((field(params, obs_locations[chosen]) - obs_values[chosen]) ** 2)
 
     # θ = argmin, by Adam
     optimiser = optax.adam(learning_rate)
 
-    def update(carry, _):
+    batch = min(batch_size, obs_values.shape[0])
+
+    def update(carry, subkey):
         params, state = carry
-        gradient = jax.grad(loss)(params)
+        # B of the N observations, drawn afresh at every step
+        chosen = jax.random.choice(subkey, obs_values.shape[0], (batch,), replace=False)
+        gradient = jax.grad(loss)(params, chosen)
         changes, state = optimiser.update(gradient, state)
         return (optax.apply_updates(params, changes), state), None
 
-    (params, _), _ = jax.lax.scan(update, (params, optimiser.init(params)), None, length=steps)
+    keys = jax.random.split(key, steps)
+    (params, _), _ = jax.lax.scan(update, (params, optimiser.init(params)), keys)
     # x̂_c = g_θ(s_{x,c})
     mean = field(params, grid_locations)
     return mean

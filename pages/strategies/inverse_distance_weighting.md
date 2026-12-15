@@ -22,7 +22,7 @@ d_{c,i} = ‖s_{x,c} − s_{y,i}‖;  w_{c,i} = d_{c,i}^(−p);  x̂_c = Σ_i w_
 
 ## Contract
 
-The contract `gridded_mean_from_observations`, shared with [`sine_activated_neural_field`](sine_activated_neural_field.md), [`variational_assimilation`](variational_assimilation.md).
+The contract `gridded_mean_from_observations`, shared with [`sine_activated_neural_field`](sine_activated_neural_field.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |

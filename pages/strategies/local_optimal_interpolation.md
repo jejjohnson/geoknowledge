@@ -29,7 +29,7 @@ The name stands for these steps, joined by `for_each`.
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`optimal_interpolation`](optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`optimal_interpolation`](optimal_interpolation.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -110,6 +110,11 @@ def local_optimal_interpolation(
         scaled = jnp.sqrt(3.0) * distance / length_scale
         return prior_variance * (1 + scaled) * jnp.exp(-scaled)
 
+    # at most the observations there are; none is an error, not an empty answer
+    if neighbours < 1 or obs_values.shape[0] < 1:
+        raise ValueError("local optimal interpolation needs neighbours and observations")
+    neighbours = min(neighbours, obs_values.shape[0])
+
     def one_cell(location):
         # 𝒩_c: the m observations nearest the cell
         offset = einx.subtract("obs coord, coord -> obs coord", obs_locations, location)
@@ -126,7 +131,8 @@ def local_optimal_interpolation(
         variance = prior_variance - einx.dot("n, n ->", cross, lx.linear_solve(operator, cross).value)
         return mean, variance
 
-    mean, variance = jax.vmap(one_cell)(grid_locations)
+    # one cell at a time, so memory holds one m-by-m covariance, not one per cell
+    mean, variance = jax.lax.map(one_cell, grid_locations)
     return mean, variance
 ```
 
@@ -146,6 +152,9 @@ fn local_optimal_interpolation(
         prior_variance * (1.0 + scaled) * (-scaled).exp()
     };
 
+    // at most the observations there are; none is an error, not an empty answer
+    assert!(neighbours >= 1 && !obs_values.is_empty(), "local optimal interpolation needs neighbours and observations");
+    let neighbours = neighbours.min(obs_values.len());
     let cells = grid_locations.nrows();
     let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
     for c in 0..cells {

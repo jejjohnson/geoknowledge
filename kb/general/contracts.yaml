@@ -349,7 +349,7 @@
       dims: ['{query}']
       units: '{value}'
 
-# inverse_distance_weighting, sine_activated_neural_field, variational_assimilation
+# inverse_distance_weighting, sine_activated_neural_field
 - id: gridded_mean_from_observations
   layer: general
   part: contract
@@ -381,7 +381,7 @@
       element: '\hat{x}_c'
       role: output
 
-# learned_interpolator, local_optimal_interpolation, optimal_interpolation, variational_assimilation_laplace
+# learned_interpolator, local_optimal_interpolation, optimal_interpolation
 - id: gridded_mean_and_variance_from_observations
   layer: general
   part: contract
