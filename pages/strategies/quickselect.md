@@ -75,7 +75,10 @@ np.partition(values, k - 1)[k - 1]
 def quickselect(
     values: Float[Array, "element"], *, k: int, key: PRNGKeyArray
 ) -> Float[Array, ""]:
-    # the values still in play lie in (low, high); the answer is one of them
+    # the values still in play lie in (low, high); the answer is one of them.
+    # Arrays keep their size under jit, so each round masks all n values rather
+    # than shrinking them: O(n log n) expected work here, where the Rust form,
+    # which partitions, is linear on average
     start = (-jnp.inf, jnp.inf, jnp.nan, key)
 
     def unresolved(state):
