@@ -22,7 +22,7 @@ That the reference pressure is a convention, 1000 hPa as a rule.
 ## In maths
 
 ```text
-θ = T (p₀ / p)^(R_d / c_p)
+θ = T (p₀ / p)^(R_d / c_p), p₀ = 1000 hPa and R_d / c_p = 0.2857 for dry air
 ```
 
 ## Contract
@@ -57,11 +57,27 @@ Settings: `reference_pressure` = `100000.0`.
 ## Other notations
 
 ```tex
-\theta = T \left(\frac{p_0}{p}\right)^{R_d / c_p}
+\rOut{\theta_i} = \rIn{T_i} (\rPar{p_0} / \rIn{p_i})^{\rCon{\kappa}}
 ```
 
 ```numpy
 potential_temperature = temperature * (100000.0 / pressure) ** 0.2857
+```
+
+```jax
+def potential_temperature(
+    temperature: Float[Array, "sample"], pressure: Float[Array, "sample"], *, reference_pressure: float = 100000.0
+) -> Float[Array, "sample"]:
+    # θ = T (p₀ / p)^κ, κ = R_d / c_p
+    theta = temperature * (reference_pressure / pressure) ** 0.2857
+    return theta
+```
+
+```rust
+fn potential_temperature(temperature: ArrayView1<f64>, pressure: ArrayView1<f64>, reference_pressure: f64) -> Array1<f64> {
+    // θ = T (p₀ / p)^κ, κ = R_d / c_p
+    Zip::from(&temperature).and(&pressure).map_collect(|&t, &p| t * (reference_pressure / p).powf(0.2857))
+}
 ```
 
 ## Sources

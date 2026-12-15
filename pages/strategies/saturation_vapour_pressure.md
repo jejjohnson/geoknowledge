@@ -22,7 +22,7 @@ That it is a fit over a range of temperatures, outside which it drifts from the 
 ## In maths
 
 ```text
-e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa
+e_s(T) = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)) hPa, over liquid water (Bolton 1980, within 0.1 % from −35 to 35 °C)
 ```
 
 ## Contract
@@ -54,11 +54,25 @@ Searched: geophysix (fd978d0) and geotoolz (d66f306), for "saturation", "vapour"
 ## Other notations
 
 ```tex
-e_s(T) = 6.112 \exp\left(\frac{17.67 (T - 273.15)}{T - 29.65}\right)
+\rOut{e_{s,i}} = 6.112 \exp\left( \frac{17.67 (\rIn{T_i} - 273.15)}{\rIn{T_i} - 29.65} \right)
 ```
 
 ```numpy
 vapour_pressure = 6.112 * np.exp(17.67 * (temperature - 273.15) / (temperature - 29.65))
+```
+
+```jax
+def saturation_vapour_pressure(temperature: Float[Array, "sample"]) -> Float[Array, "sample"]:
+    # e_s = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)), in hPa
+    vapour_pressure = 6.112 * jnp.exp(17.67 * (temperature - 273.15) / (temperature - 29.65))
+    return vapour_pressure
+```
+
+```rust
+fn saturation_vapour_pressure(temperature: ArrayView1<f64>) -> Array1<f64> {
+    // e_s = 6.112 exp(17.67 (T − 273.15) / (T − 29.65)), in hPa
+    temperature.mapv(|t| 6.112 * (17.67 * (t - 273.15) / (t - 29.65)).exp())
+}
 ```
 
 ## Sources

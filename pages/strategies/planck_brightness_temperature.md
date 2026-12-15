@@ -22,7 +22,7 @@ That it holds at one wavenumber, so a channel of finite width needs its response
 ## In maths
 
 ```text
-T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
+T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L), the Planck function solved for temperature, with c₁ = 2hc² = 1.1910429724 × 10⁻⁸ W m⁻² sr⁻¹ cm⁴ and c₂ = hc/k = 1.4387768775 cm K (exact from the 2019 SI) for a radiance per wavenumber in cm⁻¹; log1p keeps the digits when c₁ν̃³/L is small
 ```
 
 ## Contract
@@ -55,11 +55,29 @@ T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
 ## Other notations
 
 ```tex
-T_b = \frac{c_2 \tilde{\nu}}{\ln(1 + c_1 \tilde{\nu}^3 / L)}
+\rOut{T_{b,i}} = \frac{\rCon{c_2} \rIn{\tilde{\nu}}}{\ln(1 + \rCon{c_1} \rIn{\tilde{\nu}}^3 / \rIn{L_i})}
 ```
 
 ```numpy
 temperature = c2 * wavenumber / np.log1p(c1 * wavenumber**3 / radiance)
+```
+
+```jax
+def planck_brightness_temperature(radiance: Float[Array, "sample"], wavenumber: Float[Array, ""]) -> Float[Array, "sample"]:
+    # c₁ = 2hc² (W m⁻² sr⁻¹ cm⁴) and c₂ = hc/k (cm K)
+    c1, c2 = 1.1910429723971884e-8, 1.4387768775039337
+    # T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
+    temperature = c2 * wavenumber / jnp.log1p(c1 * wavenumber**3 / radiance)
+    return temperature
+```
+
+```rust
+fn planck_brightness_temperature(radiance: ArrayView1<f64>, wavenumber: f64) -> Array1<f64> {
+    // c₁ = 2hc² (W m⁻² sr⁻¹ cm⁴) and c₂ = hc/k (cm K)
+    let (c1, c2) = (1.1910429723971884e-8, 1.4387768775039337);
+    // T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L)
+    radiance.mapv(|l| c2 * wavenumber / (c1 * wavenumber.powi(3) / l).ln_1p())
+}
 ```
 
 ## Sources

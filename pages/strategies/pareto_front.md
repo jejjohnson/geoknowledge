@@ -22,7 +22,7 @@ That with many objectives almost every design is on it.
 ## In maths
 
 ```text
-F = {x : ∄ y with f_k(y) ≤ f_k(x) for all k and < for one}
+F = {x : ∄ y with f_k(y) ≤ f_k(x) for all k and < for one}, every objective to be made small, every pair of designs compared
 ```
 
 ## Contract
@@ -55,11 +55,33 @@ The matches are the generalised Pareto distribution of extremes (integrix's Pare
 ## Other notations
 
 ```tex
-F = \{ x : \nexists y, f_k(y) \leq f_k(x) \forall k, f_k(y) < f_k(x) \exists k \}
+\rEst{y \succ x} = [\forall k: \rIn{f_k(x_i)}|_{y} \leq \rIn{f_k(x_i)}|_{x}] \wedge [\exists k: \rIn{f_k(x_i)}|_{y} < \rIn{f_k(x_i)}|_{x}], \text{ and } \rOut{o_i} = \neg \exists j: \rEst{y \succ x}|_{y = j, x = i}
 ```
 
 ```numpy
 on_front = ~((objectives[:, None] <= objectives[None]).all(-1) & (objectives[:, None] < objectives[None]).any(-1)).any(0)
+```
+
+```jax
+def pareto_front(objectives: Float[Array, "design objective"]) -> Bool[Array, "design"]:
+    # y ≻ x: no worse on every objective and better on one
+    no_worse = einx.all("y x [objective]", einx.less_equal("y objective, x objective -> y x objective", objectives, objectives))
+    better = einx.any("y x [objective]", einx.less("y objective, x objective -> y x objective", objectives, objectives))
+    # on the front: nothing dominates it
+    on_front = ~einx.any("[y] x", no_worse & better)
+    return on_front
+```
+
+```rust
+fn pareto_front(objectives: ArrayView2<f64>) -> Array1<bool> {
+    // y ≻ x: no worse on every objective and better on one
+    let dominates = |y: usize, x: usize| {
+        let (a, b) = (objectives.row(y), objectives.row(x));
+        a.iter().zip(b).all(|(p, q)| p <= q) && a.iter().zip(b).any(|(p, q)| p < q)
+    };
+    // on the front: nothing dominates it
+    Array1::from_shape_fn(objectives.nrows(), |x| !(0..objectives.nrows()).any(|y| dominates(y, x)))
+}
 ```
 
 ## Sources

@@ -57,11 +57,27 @@ Searched: radtrax (8c49ff1) and radiomax (aed318f), for "snr", "signal_to_noise"
 ## Other notations
 
 ```tex
-\op{SNR} = \frac{S}{\sqrt{S + D t + \sigma_r^2}}
+\rOut{R_i} = \frac{\rIn{S_i}}{\sqrt{\rIn{S_i} + \rIn{D} \rIn{t} + \rIn{\sigma_r}^2}}
 ```
 
 ```numpy
 ratio = signal / np.sqrt(signal + dark_current * integration_time + read_noise**2)
+```
+
+```jax
+def detector_signal_to_noise(
+    signal: Float[Array, "sample"], dark_current: Float[Array, ""], integration_time: Float[Array, ""], read_noise: Float[Array, ""]
+) -> Float[Array, "sample"]:
+    # SNR = S / √(S + D t + σ_r²), the three noises independent
+    ratio = signal / jnp.sqrt(signal + dark_current * integration_time + read_noise**2)
+    return ratio
+```
+
+```rust
+fn detector_signal_to_noise(signal: ArrayView1<f64>, dark_current: f64, integration_time: f64, read_noise: f64) -> Array1<f64> {
+    // SNR = S / √(S + D t + σ_r²), the three noises independent
+    signal.mapv(|s| s / (s + dark_current * integration_time + read_noise * read_noise).sqrt())
+}
 ```
 
 ## Sources
