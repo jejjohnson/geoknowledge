@@ -374,25 +374,26 @@ def syllabus(knowledge_base: KnowledgeBase, scope: str | None = None) -> list[li
 
 ### Rosetta Stone
 
-Every strategy against every notation and scale, with each noun typed as that notation types it. The design's Languages section already describes it (one meaning, many forms; notation follows scale; translations are checked, not trusted); the foundation lacks the notation itself as something an entry can point at.
+:::{note} Built 15 December 2026
+`geokb._src.rosetta` ([#48](https://github.com/jejjohnson/geoknowledge/issues/48)); in the Lexicon under Dictionary → Rosetta Stone, and as "In every notation" on every method's page. Notations are entries since F8 ([#38](https://github.com/jejjohnson/geoknowledge/pull/38)); `checked` is new with it.
+:::
 
-**What the foundation gives.** `notations` on all 214 strategies, `scales` on 120 (`in_memory` 113, `at_rest` 15, `distributed` 7), the stack's code through 240 implementation links, and two translations checked by the bench (the methane chain through radtrax and plumax, the sea level mapping through kernellib and gaussx).
+Every strategy against every notation, with each noun typed as that notation types it, the stack's code under its notation, and the translations that were run against each other marked.
 
-**What it lacks (F8).**
+**What it reads.** The eight notations (`tex`, `python`, `numpy`, `jax`, `array_api`, `sql`, `dask`, `dvc`), each with its language, libraries, scales and glossary; a strategy's `notations` keys, each naming a notation or one of its libraries (`notation_of`); `notation` on implementation links; `scales` and `scale_of`; and `checked`.
 
-| Missing | Today | Proposed |
+**Checked translations.** A `checked` record on a strategy names the notation it is written in, the notation it was run against, the bench's test at a full commit, and the tolerance the test holds. Five are recorded, from geobench's two backend comparisons at `ad58345`:
+
+| Strategy | Test | Tolerance |
 | --- | --- | --- |
-| What a notation is | 32 free keys that mix languages (`numpy`, `jax`, `sql`, `tex`), libraries (`lineax`, `optax`, `numpyro`, `plumax`, `scipy`, `xarray`) and dialects (`sql_rollup`) | a notation entry: its language, the libraries it may use, and the scale it serves; a strategy's keys must name one |
-| How a noun is typed in it | nowhere; the open question proposes a glossary per notation | a glossary on the notation entry, one line per noun kind: a field as `Float[Array, "cell"]` in JAX, a table as rows in SQL, a scene as a 2-D `mdspan` in C++ |
-| Which notation linked code is in | implementation links have repo, commit, symbols, status and `differs`, no notation | `notation` on each link, so plumax's function sits in the JAX column |
-| Which translations agree | two, in geobench's tests, invisible to the knowledge base | `checked` on a notation of a strategy: against which other notation, by which test or bench file, at what tolerance |
-| One method at two scales | `distributed_mean` and `sample_mean` are two entries | one entry with both scales (F10), each with its notation |
+| `matched_filter` | the column radtrax retrieves against the NumPy filter | noise within 0.1 %, each column within 0.1 % of the noise plus 0.1 % |
+| `scale_by_constant` | plumax's conversion against the clause's factor | within 0.1 % |
+| `ime_flux`, `cross_sectional_flux` | plumax against NumPy on the baseline | relative flux error within 0.10 absolute |
+| `local_optimal_interpolation` | the bench's kernellib and gaussx assembly against NumPy | mean within 1e-9, variance within 1e-12 |
 
-Grouping the 32 keys is a decision for review: one reading gives about six notations (TeX; NumPy with SciPy and the other array libraries; JAX with lineax, Optax and the stack's libraries; SQL with its rollup dialect; Dask for distributed; DVC for orchestration).
+**The view.** `grid(knowledge_base)` gives, per verb, each strategy's row of notations, a strategy at another scale folded into the row of the one it points at, so `sample_mean` and `distributed_mean` share a row. `row(knowledge_base, name)` gives one method in each notation side by side: its forms, its nouns typed from each glossary (the nouns of the clauses that bind it, each resolved to its core kind), the linked code, and the checked records. The Lexicon's grid filters by a notation a method has and one it lacks ("has a NumPy form and no JAX form").
 
-**The view.** A grid of strategies by notation, grouped by verb, that filters ("has a NumPy form and no JAX form") and opens to one strategy written in each notation side by side, its nouns typed from the glossaries, checked translations marked, and the linked code under its column. Scale is a second axis, so an in-memory lookup and its at-rest join sit in one row.
-
-**Done when** every `notations` key names a notation entry, every implementation link names its notation, the glossaries cover the noun kinds the sentences use, and the Lexicon has the grid.
+**Tested** (`tests/test_rosetta.py`): every cell comes from a key or a link; a filter finds what a notation lacks; one method at two scales shares a row; a checked translation shows on both its notations; the validator refuses a loose record; each record's test exists at its commit, when a geobench checkout is at hand (`GEOBENCH`, or a sibling directory).
 
 ### Phrasebook
 

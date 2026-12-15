@@ -823,6 +823,42 @@ def _check_notations(knowledge_base: KnowledgeBase) -> list[str]:
             if key is not None and key not in named:
                 message = f"its {criterion} cost's notation {key!r} names no notation"
                 problems.append(f"{strategy['id']}: {message}")
+        problems += _check_checked(knowledge_base, strategy, named)
+    return problems
+
+
+#: the repository a checked translation's test may live in, and a commit's form
+CHECKED_REPOS = ("jejjohnson/geobench",)
+_COMMIT = re.compile(r"[0-9a-f]{40}")
+
+
+def _check_checked(
+    knowledge_base: KnowledgeBase, strategy: Entry, named: dict[str, str]
+) -> list[str]:
+    """A checked translation names two notations, the first one the strategy is
+    written in, a test at a full commit of the bench, and the tolerance it held."""
+    name = strategy["id"]
+    written = {named.get(key, key) for key in strategy.get("notations", {})}
+    problems = []
+    for record in strategy.get("checked", []):
+        sides = (record.get("notation"), record.get("against"))
+        for side in sides:
+            if knowledge_base.get(side or "", {}).get("part") != "notation":
+                problems.append(f"{name}: checked against {side!r}, not a notation")
+        if sides[0] == sides[1]:
+            problems.append(f"{name}: a checked translation needs two notations")
+        if sides[0] not in written:
+            problems.append(f"{name}: checked in {sides[0]!r}, a notation it lacks")
+        by = record.get("by", {})
+        if by.get("repo") not in CHECKED_REPOS:
+            problems.append(f"{name}: checked by {by.get('repo')!r}, not the bench")
+        if not _COMMIT.fullmatch(str(by.get("commit", ""))):
+            problems.append(f"{name}: a checked translation names a full commit")
+        test = str(by.get("test", ""))
+        if not (test.startswith("tests/") and "::" in test):
+            problems.append(f"{name}: checked by {test!r}, not a test of the bench")
+        if not record.get("tolerance"):
+            problems.append(f"{name}: a checked translation says its tolerance")
     return problems
 
 

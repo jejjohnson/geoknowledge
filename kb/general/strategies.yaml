@@ -69,6 +69,16 @@
     - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"
 
 # The two steps "matched filter" stands for.
+  checked:
+    - notation: numpy
+      against: jax
+      by:
+        repo: jejjohnson/geobench
+        commit: ad58345d0e1f6cf21fe2260899d75d39223398a6
+        test: tests/kb/test_methane_geostack.py::test_radtrax_retrieves_the_column_the_numpy_filter_does
+      tolerance: >-
+        the noise level within 0.1 % and each column within 0.1 % of the noise plus 0.1 %, on one simulated scene of 4,000 pixels; radtrax divides the covariance by N and NumPy by N − 1, so they agree to a small share of the noise, not exactly
+
 - id: sample_mean_covariance
   layer: general
   part: strategy
@@ -331,3 +341,12 @@
     tex:
       - 'b = c a'
     numpy: "factor * a"
+  checked:
+    - notation: numpy
+      against: jax
+      by:
+        repo: jejjohnson/geobench
+        commit: ad58345d0e1f6cf21fe2260899d75d39223398a6
+        test: tests/kb/test_methane_geostack.py::test_plumax_converts_with_the_clause_factor
+      tolerance: >-
+        plumax's conversion and the clause's factor within 0.1 %
