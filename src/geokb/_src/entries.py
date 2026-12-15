@@ -16,6 +16,10 @@ from geokb._src.errors import EntryError
 Entry = dict[str, Any]
 KnowledgeBase = dict[str, Entry]
 
+# libyaml's parser reads the entries several times faster; a PyYAML built without
+# it has only the Python one.
+_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 LAYERS = ("core", "general", "domain", "implementation")
 # The status of a strategy that a course teaches and no clause has bound.
 SEED = "seed"
@@ -38,7 +42,7 @@ def load(root: Path) -> KnowledgeBase:
     """
     knowledge_base: KnowledgeBase = {}
     for path in sorted(root.rglob("*.yaml")):
-        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+        document = yaml.load(path.read_text(encoding="utf-8"), Loader=_LOADER)
         entries = document if isinstance(document, list) else [document]
         for entry in entries:
             if "id" not in entry:

@@ -64,6 +64,8 @@ filterwarnings = ["error", "ignore::DeprecationWarning"]
 xfail_strict = true
 
 [tool.coverage.run]
+# Python 3.12's sys.monitoring: the same lines, at a fraction of the tracer's cost
+core = "sysmon"
 source = ["src/geokb"]
 omit = ["tests/*"]
 

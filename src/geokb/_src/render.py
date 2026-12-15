@@ -24,6 +24,13 @@ from geokb._src.entries import (
 )
 
 
+# The verdicts per parse and clause and the ranked plans, as ``select_sentence``
+# returns them; then those of every sentence by id, for each platform by name.
+SentenceSelection = tuple[
+    dict[str, dict[str, list[selection.Verdict]]], list[selection.Plan]
+]
+Selections = dict[str, dict[str, SentenceSelection]]
+
 # The criteria a strategy page lists, in this order, when the strategy declares them.
 CRITERIA = (
     "time",
@@ -169,11 +176,25 @@ def _exercised(strategy: Entry, bench: dict[str, Entry]) -> list[str]:
     return lines
 
 
-def _uses(knowledge_base: KnowledgeBase, name: str) -> list[str]:
+def _select_every_sentence(knowledge_base: KnowledgeBase) -> Selections:
+    """What selection decides for each sentence, on every platform it is asked on.
+
+    A page reads all of it, so pages written together share one.
+    """
+    return {
+        sentence["id"]: selection.select_on_platforms(knowledge_base, sentence)
+        for sentence in by_part(knowledge_base, "sentence")
+    }
+
+
+def _uses(
+    knowledge_base: KnowledgeBase, name: str, selections: Selections
+) -> list[str]:
     """One line per sentence that can reach the strategy, with selection's decision."""
     lines = []
     for sentence in by_part(knowledge_base, "sentence"):
-        verdicts, plans = selection.select_sentence(knowledge_base, sentence)
+        found_on = selections[sentence["id"]]
+        verdicts, plans = found_on[sentence["platform"]]
         feasible = [plan for plan in plans if plan.feasible]
         best = feasible[0] if feasible else None
         for parse in sentence["parses"]:
@@ -202,17 +223,18 @@ def _uses(knowledge_base: KnowledgeBase, name: str) -> list[str]:
                     line += " A feasible plan uses it, but a faster one was chosen."
                 elif with_it:
                     line += f" No plan with it is feasible: {with_it[0].reason}."
-                line += _elsewhere(knowledge_base, sentence, name)
+                line += _elsewhere(found_on, sentence, name)
                 lines.append(line)
     return lines
 
 
-def _elsewhere(knowledge_base: KnowledgeBase, sentence: Entry, name: str) -> str:
+def _elsewhere(
+    found_on: dict[str, SentenceSelection], sentence: Entry, name: str
+) -> str:
     """A clause naming the other platforms a sentence is asked on where the
     strategy's place in the chosen plan changes."""
-    found = selection.select_on_platforms(knowledge_base, sentence)
     chosen = {}
-    for platform, (_, plans) in found.items():
+    for platform, (_, plans) in found_on.items():
         feasible = [plan for plan in plans if plan.feasible]
         chosen[platform] = bool(feasible) and name in feasible[0].strategies
     own = chosen.pop(sentence["platform"])
@@ -256,7 +278,10 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
 
 
 def strategy_page(
-    knowledge_base: KnowledgeBase, name: str, bench: dict[str, Entry] | None = None
+    knowledge_base: KnowledgeBase,
+    name: str,
+    bench: dict[str, Entry] | None = None,
+    selections: Selections | None = None,
 ) -> str:
     """Markdown page of one strategy.
 
@@ -265,6 +290,8 @@ def strategy_page(
         name: Id of the strategy.
         bench: The mirror of the bench's metrics, from ``evidence.load``; what a
             pointer's file holds is shown only when its copy is here.
+        selections: What selection decides for every sentence, when the caller
+            writes several pages; worked out here when missing.
 
     Returns:
         The page, ending in a newline.
@@ -361,7 +388,9 @@ def strategy_page(
         for other in by_part(knowledge_base, "strategy")
         if name in other.get("steps", [])
     ]
-    uses = _uses(knowledge_base, name)
+    if selections is None:
+        selections = _select_every_sentence(knowledge_base)
+    uses = _uses(knowledge_base, name, selections)
     if inside or uses:
         parts += ["## Where it is used", ""]
     if inside:
@@ -535,9 +564,10 @@ def pages(
 ) -> dict[str, str]:
     """Every page by file name: one per strategy, and the index as ``README.md``."""
     out = {"README.md": index_page(knowledge_base)}
+    selections = _select_every_sentence(knowledge_base)
     for strategy in by_part(knowledge_base, "strategy"):
         name = strategy["id"]
-        out[f"{name}.md"] = strategy_page(knowledge_base, name, bench)
+        out[f"{name}.md"] = strategy_page(knowledge_base, name, bench, selections)
     return out
 
 
