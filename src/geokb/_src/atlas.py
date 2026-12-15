@@ -20,7 +20,6 @@ from geokb._src.entries import (
     Step,
     application,
     by_part,
-    flatten,
     walk,
 )
 from geokb._src.reuse import reached
@@ -135,8 +134,7 @@ def grain(
     parse = parse or (accepted[0] if accepted else None)
     if parse is None:
         return {"id": sentence["id"], "part": "sentence", "children": []}
-    order = [name for name, _ in flatten(parse)]
-    chosen = dict(zip(order, plan.strategies, strict=False)) if plan else {}
+    chosen = selection.chosen_methods(plan, parse)
 
     def node(step: Step) -> dict[str, Any]:
         if step.clause is None:
@@ -209,8 +207,9 @@ def order_edges(
     edges = set()
     for name in members:
         entry = knowledge_base[name]
+        # a self-edge is kept, so the sort refuses a method that is its own step
         for before in [*entry.get("steps", []), *entry.get("requires", [])]:
-            if before in members and before != name:
+            if before in members:
                 edges.add((before, name))
     return edges
 

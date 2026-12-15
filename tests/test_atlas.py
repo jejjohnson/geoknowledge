@@ -52,6 +52,12 @@ def test_a_cycle_is_refused():
         atlas.syllabus(kb)
 
 
+def test_a_method_that_is_its_own_step_is_refused():
+    kb = {"a": {"id": "a", "part": "strategy", "steps": ["a"]}}
+    with pytest.raises(ValueError, match="cycle"):
+        atlas.syllabus(kb)
+
+
 def test_the_grain_tree_reaches_every_strategy_of_the_chosen_plan(
     knowledge_base, bench
 ):

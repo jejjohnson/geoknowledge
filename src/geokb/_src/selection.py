@@ -439,6 +439,22 @@ def select_parse(
     return verdicts, plans
 
 
+def chosen_methods(plan: Plan | None, parse: Entry) -> dict[str, str]:
+    """The method a plan chose for each clause of its parse, keyed by clause id.
+
+    Examples:
+        >>> plan = Plan("p", ("a", "b"), 0.0, 0.0, None, True, "")
+        >>> phrase = {"for_each": "x", "count": "X", "clauses": ["d"]}
+        >>> parse = {"clauses": ["c", phrase]}
+        >>> chosen_methods(plan, parse), chosen_methods(None, parse)
+        ({'c': 'a', 'd': 'b'}, {})
+    """
+    if plan is None:
+        return {}
+    names = [name for name, _ in flatten(parse)]
+    return dict(zip(names, plan.strategies, strict=False))
+
+
 def select_sentence(
     knowledge_base: KnowledgeBase,
     sentence: Entry,
