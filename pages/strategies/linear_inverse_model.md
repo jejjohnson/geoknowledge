@@ -24,7 +24,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-z_{t+τ} = exp(L τ) z_t,  exp(L τ₀) = C(τ₀) C(0)⁻¹,  z the leading EOF amplitudes
+z_{t+τ} = exp(L τ) z_t, exp(L τ₀) = C(τ₀) C(0)⁻¹, z_t = Eᵀ (x_t − x̄) the leading E EOF amplitudes of the record's anomalies; C(τ₀) = Σ_t z_{t+τ₀} z_tᵀ and C(0) = Σ_t z_t z_tᵀ over the same pairs; the forecast x̂ = x̄ + E G^{τ/τ₀} z_T, the lead a whole number of fitting lags
 ```
 
 ## Contract
@@ -71,13 +71,62 @@ Searched: xrops, vardax and filterax, for "linear_inverse", "propagator" and "la
 ## Other notations
 
 ```tex
-\vect{z}_{t+\tau} = \exp(\mat{L} \tau) \vect{z}_t
-\exp(\mat{L} \tau_0) = \mat{C}(\tau_0) \mat{C}(0)^{-1}
+\rEst{\vect{z}_t} = \rEst{\mat{E}}^\top (\rIn{\vect{x}_t} - \rEst{\bar{\vect{x}}}), \text{ and } \rEst{\mat{G}} = \Big( \sum_t \rEst{\vect{z}_{t+\tau_0}} \rEst{\vect{z}_t}^\top \Big) \Big( \sum_t \rEst{\vect{z}_t} \rEst{\vect{z}_t}^\top \Big)^{-1}
+\rOut{\hat{\vect{x}}_{T+\tau}} = \rEst{\bar{\vect{x}}} + \rEst{\mat{E}} \rEst{\mat{G}}^{\rPar{\tau} / \rPar{\tau_0}} \rEst{\vect{z}_T}
 ```
 
 ```numpy
 propagator = lagged_cov @ np.linalg.inv(cov)
 forecast = patterns @ np.linalg.matrix_power(propagator, lead) @ amplitudes[-1]
+```
+
+```jax
+def linear_inverse_model(history: Float[Array, "time cell"], *, modes: int, lag: int, lead: int) -> Float[Array, "cell"]:
+    # x̄, and the leading E EOFs of the anomalies
+    mean = einx.mean("[time] cell", history)
+    anomalies = einx.subtract("time cell, cell -> time cell", history, mean)
+    _, _, right = jnp.linalg.svd(anomalies, full_matrices=False)
+    patterns = right[:modes]
+    # z_t = Eᵀ (x_t − x̄)
+    amplitudes = einx.dot("time cell, mode cell -> time mode", anomalies, patterns)
+    # C(τ₀) and C(0) over the same pairs, and G = C(τ₀) C(0)⁻¹ (C(0) symmetric)
+    later, earlier = amplitudes[lag:], amplitudes[:-lag]
+    lagged = einx.dot("time i, time j -> i j", later, earlier)
+    zero = einx.dot("time i, time j -> i j", earlier, earlier)
+    propagator = jnp.linalg.solve(zero, lagged.T).T
+    # x̂ = x̄ + E G^{τ/τ₀} z_T
+    advanced = jnp.linalg.matrix_power(propagator, lead // lag) @ amplitudes[-1]
+    forecast = mean + einx.dot("mode cell, mode -> cell", patterns, advanced)
+    return forecast
+```
+
+```rust
+fn linear_inverse_model(history: ArrayView2<f64>, modes: usize, lag: usize, lead: usize) -> Array1<f64> {
+    // x̄, and the leading E EOFs of the anomalies
+    let mean = history.mean_axis(Axis(0)).unwrap();
+    let anomalies = &history - &mean;
+    let (_, _, right) = anomalies.svd(false, true).unwrap();
+    let patterns = right.unwrap().slice(s![..modes, ..]).to_owned();
+    // z_t = Eᵀ (x_t − x̄)
+    let amplitudes = anomalies.dot(&patterns.t());
+    // C(τ₀) and C(0) over the same pairs
+    let steps = amplitudes.nrows();
+    let later = amplitudes.slice(s![lag.., ..]);
+    let earlier = amplitudes.slice(s![..steps - lag, ..]);
+    let lagged = later.t().dot(&earlier);
+    let zero = earlier.t().dot(&earlier);
+    // G = C(τ₀) C(0)⁻¹, a row at a time (C(0) symmetric)
+    let mut propagator = Array2::zeros((modes, modes));
+    for r in 0..modes {
+        propagator.row_mut(r).assign(&zero.solve(&lagged.row(r).to_owned()).unwrap());
+    }
+    // x̂ = x̄ + E G^{τ/τ₀} z_T
+    let mut advanced = amplitudes.row(steps - 1).to_owned();
+    for _ in 0..lead / lag {
+        advanced = propagator.dot(&advanced);
+    }
+    mean + patterns.t().dot(&advanced)
+}
 ```
 
 ## Principles it rests on

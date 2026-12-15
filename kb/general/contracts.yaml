@@ -118,16 +118,32 @@
     height:
       dims: [cell]
       units: '{height}'
+      symbol: '\gvect{\eta}'
+      element: '\eta_c'
+      index: [c]
+      role: input
     height_variance:
       dims: [cell]
       units: '{height}2'
+      symbol: '\gvect{\sigma}^2_\eta'
+      element: '\sigma^2_{\eta,c}'
+      index: [c]
+      role: input
   outputs:
     velocity:
       dims: [cell, axis]
       units: '{speed}'
+      symbol: '\mat{V}'
+      element: '\vect{v}_c'
+      index: [c]
+      role: output
     velocity_variance:
       dims: [cell, axis]
       units: '{speed}2'
+      symbol: '\mat{S}'
+      element: '\vect{s}_c'
+      index: [c]
+      role: output
 
 # finite_difference_derivative, spectral_derivative
 - id: derivative_of_a_field
@@ -389,10 +405,16 @@
     history:
       dims: [time, cell]
       units: '{value}'
+      symbol: '\mat{X}'
+      element: '\vect{x}_t'
+      index: [t]
+      role: input
   outputs:
     forecast:
       dims: [cell]
       units: '{value}'
+      symbol: '\hat{\vect{x}}_{T+\tau}'
+      role: output
 
 # cubic_spline_interpolation, linear_interpolation
 - id: values_at_query_positions

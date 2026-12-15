@@ -27,7 +27,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-u = −(g/f) ∂η/∂y,  v = (g/f) ∂η/∂x,  f = 2Ω sin φ;  σ²_u ≈ (g/f)² 2σ²_η / (2h)²
+u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, f = 2Ω sin φ, the slopes by centred differences (one-sided at the edges, as np.gradient); with independent height errors, σ²_u = (g/f)² (σ²_{η,i+1} + σ²_{η,i−1}) / (2h_y)² inside, (σ²_{η,1} + σ²_{η,0}) / h_y² at an edge, and σ²_v likewise along x; the currents blow up on the equator
 ```
 
 ## Contract
@@ -86,13 +86,95 @@ The Coriolis parameter is used wherever it is given, so nothing stops the divisi
 ## Other notations
 
 ```tex
-u = -\frac{g}{f} \frac{\partial \eta}{\partial y}, v = \frac{g}{f} \frac{\partial \eta}{\partial x}
+\rEst{f_c} = 2 \rCon{\Omega} \sin \rPar{\phi_c}, \text{ and } \rOut{\vect{v}_c} = \frac{\rPar{g}}{\rEst{f_c}} \left( -\rEst{\partial_y \eta_c}, \ \partial_x \rIn{\eta_c} \right), \text{ the slopes by centred differences over } 2 \rPar{h_y} \text{ and } 2 \rPar{h_x}
+\rEst{\varsigma^2_{y,c}} = \frac{\rIn{\sigma^2_{\eta,c'}} + \rIn{\sigma^2_{\eta,c''}}}{(2 \rPar{h_y})^2}, \ c', c'' \text{ the cells beside } c \text{ along } y \text{ (one-sided, over } \rPar{h_y} \text{, at an edge)}, \text{ and } \rEst{\varsigma^2_{x,c}} \text{ likewise along } x
+\rOut{\vect{s}_c} = \left( \frac{\rPar{g}}{\rEst{f_c}} \right)^2 \left( \rEst{\varsigma^2_{y,c}}, \ \rEst{\varsigma^2_{x,c}} \right)
 ```
 
 ```numpy
 slope_y, slope_x = np.gradient(height, spacing_y, spacing_x)
 u = -gravity / coriolis * slope_y
 v = gravity / coriolis * slope_x
+```
+
+```jax
+def f_plane_geostrophy(
+    height: Float[Array, "cell"],
+    height_variance: Float[Array, "cell"],
+    *,
+    latitude: Float[Array, "cell"],
+    shape: tuple[int, int],
+    spacing: tuple[float, float],
+    gravity: float = 9.81,
+    rotation: float = 7.2921e-5,
+) -> tuple[Float[Array, "cell axis"], Float[Array, "cell axis"]]:
+    grid = einx.rearrange("(row column) -> row column", height, row=shape[0])
+    variance = einx.rearrange("(row column) -> row column", height_variance, row=shape[0])
+    # f = 2Ω sin φ, and g / f
+    coriolis = 2 * rotation * jnp.sin(jnp.radians(latitude))
+    scale = einx.rearrange("(row column) -> row column", gravity / coriolis, row=shape[0])
+    # ∂η/∂y and ∂η/∂x: centred, one-sided at the edges
+    slope_y, slope_x = jnp.gradient(grid, spacing[1], spacing[0])
+    # u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x
+    velocity = jnp.stack([-scale * slope_y, scale * slope_x], axis=-1)
+
+    def slope_variance(column_variance, step):
+        # the variance of np.gradient's difference of independent errors, along the first axis
+        inner = (column_variance[2:] + column_variance[:-2]) / (2 * step) ** 2
+        first = (column_variance[1:2] + column_variance[:1]) / step**2
+        last = (column_variance[-1:] + column_variance[-2:-1]) / step**2
+        return jnp.concatenate([first, inner, last])
+
+    # σ²_u = (g/f)² var(∂η/∂y), σ²_v = (g/f)² var(∂η/∂x)
+    variance_y = slope_variance(variance, spacing[1])
+    variance_x = slope_variance(variance.T, spacing[0]).T
+    velocity_variance = jnp.stack([scale**2 * variance_y, scale**2 * variance_x], axis=-1)
+    flat = "row column axis -> (row column) axis"
+    return einx.rearrange(flat, velocity), einx.rearrange(flat, velocity_variance)
+```
+
+```rust
+fn f_plane_geostrophy(
+    height: ArrayView1<f64>,
+    height_variance: ArrayView1<f64>,
+    latitude: ArrayView1<f64>,
+    shape: (usize, usize),
+    spacing: (f64, f64),
+    gravity: f64,
+    rotation: f64,
+) -> (Array2<f64>, Array2<f64>) {
+    let (rows, columns) = shape;
+    let at = |field: &ArrayView1<f64>, i: usize, j: usize| field[i * columns + j];
+    // a centred difference and its variance along one axis, one-sided at the edges
+    let difference = |count: usize, k: usize, read: &dyn Fn(usize) -> (f64, f64), step: f64| {
+        let (low, high, width) = if k == 0 {
+            (0, 1, step)
+        } else if k == count - 1 {
+            (count - 2, count - 1, step)
+        } else {
+            (k - 1, k + 1, 2.0 * step)
+        };
+        let ((a, va), (b, vb)) = (read(low), read(high));
+        ((b - a) / width, (va + vb) / (width * width))
+    };
+    let mut velocity = Array2::zeros((rows * columns, 2));
+    let mut velocity_variance = Array2::zeros((rows * columns, 2));
+    for i in 0..rows {
+        for j in 0..columns {
+            let c = i * columns + j;
+            // f = 2Ω sin φ, and g / f
+            let scale = gravity / (2.0 * rotation * latitude[c].to_radians().sin());
+            let (slope_y, var_y) = difference(rows, i, &|k| (at(&height, k, j), at(&height_variance, k, j)), spacing.1);
+            let (slope_x, var_x) = difference(columns, j, &|k| (at(&height, i, k), at(&height_variance, i, k)), spacing.0);
+            // u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, and their variances
+            velocity[[c, 0]] = -scale * slope_y;
+            velocity[[c, 1]] = scale * slope_x;
+            velocity_variance[[c, 0]] = scale * scale * var_y;
+            velocity_variance[[c, 1]] = scale * scale * var_x;
+        }
+    }
+    (velocity, velocity_variance)
+}
 ```
 
 ## Principles it rests on

@@ -20,7 +20,7 @@ That the ratios count how many numbers matter, not how they combine; that still 
 ## In maths
 
 ```text
-n quantities in k independent units give n − k dimensionless groups
+n quantities in k independent units give n − k dimensionless groups: with D the exponents of each quantity in each unit and k repeating quantities whose block D_r is square and invertible, each other quantity j gives Π_j = q_j ∏_r q_r^{a_jr}, D_r a_j = −D_j; the quantities as positive magnitudes
 ```
 
 ## Contract
@@ -60,11 +60,42 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\Pi_j = \prod_{i=1}^{n} q_i^{a_{ji}}, \text{ for } j = 1, \ldots, n - k
+\rPar{\mat{D}_r} \rEst{\vect{a}_j} = -\rPar{\mat{D}}_{:, j}, \text{ for each quantity } j \text{ not repeating}
+\rOut{\Pi_j} = \rIn{q_j} \exp(\rEst{\vect{a}_j}^\top \ln \rIn{\vect{q}}_r), \text{ with } \rIn{\vect{q}}_r \text{ the repeating quantities}
 ```
 
 ```pint
 groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})
+```
+
+```jax
+def nondimensionalise(
+    quantities: Float[Array, "element"], *, dimensions: Float[Array, "unit element"], repeating: tuple[int, ...]
+) -> Float[Array, "group"]:
+    others = tuple(j for j in range(quantities.size) if j not in repeating)
+    # D_r a_j = −D_j, for every quantity j that does not repeat
+    powers = jnp.linalg.solve(dimensions[:, repeating], -dimensions[:, others])
+    # ln Π_j = ln q_j + a_jᵀ ln q_r
+    logs = jnp.log(quantities)
+    log_groups = logs[others,] + einx.dot("rep group, rep -> group", powers, logs[repeating,])
+    groups = jnp.exp(log_groups)
+    return groups
+```
+
+```rust
+fn nondimensionalise(quantities: ArrayView1<f64>, dimensions: ArrayView2<f64>, repeating: &[usize]) -> Array1<f64> {
+    let units = dimensions.nrows();
+    let block = Array2::from_shape_fn((units, repeating.len()), |(u, r)| dimensions[[u, repeating[r]]]);
+    let others: Vec<usize> = (0..quantities.len()).filter(|j| !repeating.contains(j)).collect();
+    Array1::from_shape_fn(others.len(), |g| {
+        let j = others[g];
+        // D_r a_j = −D_j
+        let powers = block.solve(&dimensions.column(j).mapv(|d| -d)).unwrap();
+        // ln Π_j = ln q_j + a_jᵀ ln q_r
+        let log_group = quantities[j].ln() + repeating.iter().zip(&powers).map(|(&r, &a)| a * quantities[r].ln()).sum::<f64>();
+        log_group.exp()
+    })
+}
 ```
 
 ## Principles it rests on
