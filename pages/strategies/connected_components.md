@@ -79,11 +79,13 @@ def connected_components(above: Bool[Array, "*element"]) -> Int[Array, "*element
 
     def spread(state):
         labels, _ = state
-        # each marked element takes the largest label among itself and its face neighbours
+        # each marked element takes the largest label among itself and its
+        # face neighbours
         merged = jnp.where(above, face_max(labels), 0)
         return merged, jnp.any(merged != labels)
 
-    # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until nothing changes
+    # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until
+    # nothing changes
     labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
     return labels
 
@@ -110,7 +112,9 @@ fn connected_components(above: ArrayViewD<bool>) -> ArrayD<i64> {
     // marked element not yet labelled, through the neighbours along every axis
     for (start, &marked) in above.indexed_iter() {
         let start = start.slice().to_vec();
-        if !marked || labels[IxDyn(&start)] != 0 { continue; }
+        if !marked || labels[IxDyn(&start)] != 0 {
+            continue;
+        }
         next += 1;
         labels[IxDyn(&start)] = next;
         let mut queue = VecDeque::from([start]);
@@ -118,7 +122,9 @@ fn connected_components(above: ArrayViewD<bool>) -> ArrayD<i64> {
             for axis in 0..shape.len() {
                 for step in [-1i64, 1] {
                     let position = index[axis] as i64 + step;
-                    if position < 0 || position >= shape[axis] as i64 { continue; }
+                    if position < 0 || position >= shape[axis] as i64 {
+                        continue;
+                    }
                     let mut neighbour = index.clone();
                     neighbour[axis] = position as usize;
                     if above[IxDyn(&neighbour)] && labels[IxDyn(&neighbour)] == 0 {

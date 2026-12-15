@@ -77,7 +77,11 @@ def descent_update(
 ```
 
 ```rust
-fn descent_update(initial_state: ArrayView1<f64>, gradient: ArrayView1<f64>, precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+fn descent_update(
+    initial_state: ArrayView1<f64>,
+    gradient: ArrayView1<f64>,
+    precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+) -> Array1<f64> {
     // x₀⁺ = x₀ − P ∇𝒥
     &initial_state - &precondition(gradient)
 }

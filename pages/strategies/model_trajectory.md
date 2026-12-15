@@ -79,7 +79,11 @@ def model_trajectory(
 ```
 
 ```rust
-fn model_trajectory(initial_state: ArrayView1<f64>, step: impl Fn(ArrayView1<f64>) -> Array1<f64>, steps: usize) -> Array2<f64> {
+fn model_trajectory(
+    initial_state: ArrayView1<f64>,
+    step: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    steps: usize,
+) -> Array2<f64> {
     let mut trajectory = Array2::<f64>::zeros((steps, initial_state.len()));
     let mut state = initial_state.to_owned();
     // X = (x₀, x₁, …, x_{T−1}), with x_t = f(x_{t−1})

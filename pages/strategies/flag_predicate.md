@@ -94,9 +94,14 @@ def flag_predicate(
 ```rust
 fn flag_predicate(values: ArrayView1<f64>, flags: ArrayView1<i64>, good: i64) -> Array1<f64> {
     // y_𝒮 = (yᵢ) for i ∈ 𝒮 = {i : fᵢ = g}
-    Zip::from(&values).and(&flags).fold(Vec::new(), |mut kept, &value, &flag| {
-        if flag == good { kept.push(value); }
-        kept
-    }).into()
+    Zip::from(&values)
+        .and(&flags)
+        .fold(Vec::new(), |mut kept, &value, &flag| {
+            if flag == good {
+                kept.push(value);
+            }
+            kept
+        })
+        .into()
 }
 ```

@@ -114,7 +114,10 @@ fn adjoint_gradient(
     noise_covariance: ArrayView2<f64>,
 ) -> Array1<f64> {
     // w = Σ_ε⁻¹ r
-    let weighted = noise_covariance.to_owned().solve(&residual.to_owned()).unwrap();
+    let weighted = noise_covariance
+        .to_owned()
+        .solve(&residual.to_owned())
+        .unwrap();
     let num_times = trajectory.nrows();
     let per_time = residual.len() / num_times;
     // λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ, from the last time back to the first;

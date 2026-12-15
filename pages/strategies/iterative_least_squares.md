@@ -107,7 +107,9 @@ def iterative_least_squares(
             normal = einx.dot("channel row, channel col -> row col", jacobian, whitened)
             gradient = einx.dot("channel state, channel -> state", whitened, residual)
             # x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
-            normal_operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+            normal_operator = lx.MatrixLinearOperator(
+                normal, lx.positive_semidefinite_tag
+            )
             increment = lx.linear_solve(normal_operator, gradient).value
             return state + increment, None
 
@@ -138,7 +140,9 @@ fn iterative_least_squares(
             // Σ_ε⁻¹ J, one column at a time
             let mut whitened = Array2::<f64>::zeros(jac.raw_dim());
             for (j, column) in jac.columns().into_iter().enumerate() {
-                whitened.column_mut(j).assign(&noise.solve(&column.to_owned()).unwrap());
+                whitened
+                    .column_mut(j)
+                    .assign(&noise.solve(&column.to_owned()).unwrap());
             }
             // y − h(x)
             let residual = &observation - &forward(state.view());

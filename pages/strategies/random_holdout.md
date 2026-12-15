@@ -142,12 +142,20 @@ fn random_holdout(
         // h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
         let held = observed.mapv(|clear| clear && rng.gen_range(0.0..1.0) < held_out_share);
         // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
-        let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+        let kept = Zip::from(&observed)
+            .and(&held)
+            .map_collect(|&clear, &hidden| clear && !hidden);
         let filled = refill(values, kept.view());
         // Σ h (x̂ − x)² and Σ h
-        Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
-            if hidden { squares += (guess - truth).powi(2); count += 1.0; }
-        });
+        Zip::from(&held)
+            .and(&filled)
+            .and(&values)
+            .for_each(|&hidden, &guess, &truth| {
+                if hidden {
+                    squares += (guess - truth).powi(2);
+                    count += 1.0;
+                }
+            });
     }
     // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
     (squares / count).sqrt()

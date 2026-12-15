@@ -94,9 +94,7 @@
           # J_hᵀ Σ_y⁻¹ J_h
           normalisation = einx.dot("channel, channel ->", target, filter_direction)
           # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
-          projection = einx.dot(
-              "obs channel, channel -> obs", residual, filter_direction
-          )
+          projection = einx.dot("obs channel, channel -> obs", residual, filter_direction)
           # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
           amount = projection / normalisation
           return amount
@@ -257,7 +255,12 @@
           amount = projection / normalisation
           return amount
     rust: |-
-      fn linear_amplitude_fit(samples: ArrayView2<f64>, target: ArrayView1<f64>, mean: ArrayView1<f64>, covariance: ArrayView2<f64>) -> Array1<f64> {
+      fn linear_amplitude_fit(
+          samples: ArrayView2<f64>,
+          target: ArrayView1<f64>,
+          mean: ArrayView1<f64>,
+          covariance: ArrayView2<f64>,
+      ) -> Array1<f64> {
           // Σ_y w = J_h
           let filter_direction = covariance.to_owned().solve(&target.to_owned()).unwrap();
           // yₙ − μ_y
@@ -391,7 +394,9 @@
                   normal = einx.dot("channel row, channel col -> row col", jacobian, whitened)
                   gradient = einx.dot("channel state, channel -> state", whitened, residual)
                   # x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))
-                  normal_operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+                  normal_operator = lx.MatrixLinearOperator(
+                      normal, lx.positive_semidefinite_tag
+                  )
                   increment = lx.linear_solve(normal_operator, gradient).value
                   return state + increment, None
 
@@ -420,7 +425,9 @@
                   // Σ_ε⁻¹ J, one column at a time
                   let mut whitened = Array2::<f64>::zeros(jac.raw_dim());
                   for (j, column) in jac.columns().into_iter().enumerate() {
-                      whitened.column_mut(j).assign(&noise.solve(&column.to_owned()).unwrap());
+                      whitened
+                          .column_mut(j)
+                          .assign(&noise.solve(&column.to_owned()).unwrap());
                   }
                   // y − h(x)
                   let residual = &observation - &forward(state.view());
@@ -511,7 +518,9 @@
       def connected_labels(excess):
           """Label each group of touching cells with the largest cell number in it."""
           height, width = excess.shape
-          numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+          numbers = einx.rearrange(
+              "(y x) -> y x", jnp.arange(1, height * width + 1), y=height
+          )
           start = jnp.where(excess, numbers, 0)
 
           def spread(state):
@@ -535,21 +544,36 @@
           for _ in 0..dilate {
               mask = grow(&mask);
           }
-          GeoArray { data: mask, transform: field.transform }
+          GeoArray {
+              data: mask,
+              transform: field.transform,
+          }
       }
 
       fn median(mut values: Vec<f64>) -> f64 {
           values.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let middle = values.len() / 2;
-          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+          if values.len() % 2 == 0 {
+              (values[middle - 1] + values[middle]) / 2.0
+          } else {
+              values[middle]
+          }
       }
 
       fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
           let mut found = Vec::new();
-          if row > 0 { found.push((row - 1, col)); }
-          if row + 1 < shape.0 { found.push((row + 1, col)); }
-          if col > 0 { found.push((row, col - 1)); }
-          if col + 1 < shape.1 { found.push((row, col + 1)); }
+          if row > 0 {
+              found.push((row - 1, col));
+          }
+          if row + 1 < shape.0 {
+              found.push((row + 1, col));
+          }
+          if col > 0 {
+              found.push((row, col - 1));
+          }
+          if col + 1 < shape.1 {
+              found.push((row, col + 1));
+          }
           found
       }
 
@@ -557,18 +581,30 @@
           let shape = excess.dim();
           let mut group = Array2::<usize>::zeros(shape);
           let (mut count, mut best, mut best_size) = (0, 0, 0);
-          for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
-              if group[start] != 0 { continue; }
+          for start in excess
+              .indexed_iter()
+              .filter(|&(_, &on)| on)
+              .map(|(index, _)| index)
+          {
+              if group[start] != 0 {
+                  continue;
+              }
               count += 1;
               let (mut size, mut queue) = (0, VecDeque::from([start]));
               group[start] = count;
               while let Some((row, col)) = queue.pop_front() {
                   size += 1;
                   for next in faces(row, col, shape) {
-                      if excess[next] && group[next] == 0 { group[next] = count; queue.push_back(next); }
+                      if excess[next] && group[next] == 0 {
+                          group[next] = count;
+                          queue.push_back(next);
+                      }
                   }
               }
-              if size > best_size { best = count; best_size = size; }
+              if size > best_size {
+                  best = count;
+                  best_size = size;
+              }
           }
           group.mapv(|label| label != 0 && label == best)
       }

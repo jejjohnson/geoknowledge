@@ -66,14 +66,19 @@ def laplace_covariance(
     operator = lx.MatrixLinearOperator(hessian, lx.positive_semidefinite_tag)
     identity = jnp.eye(analysis.size, dtype=analysis.dtype)
     # Σ_x|y ≈ H⁻¹, one column at a time: H Σ = I
-    covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(identity)
+    covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(
+        identity
+    )
     # vᵢ = [Σ_x|y]ᵢᵢ
     variance = jnp.diagonal(covariance)
     return variance
 ```
 
 ```rust
-fn laplace_covariance(analysis: ArrayView1<f64>, hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>) -> Array1<f64> {
+fn laplace_covariance(
+    analysis: ArrayView1<f64>,
+    hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+) -> Array1<f64> {
     // H = ∇²𝒥(x⋆)
     let curvature = hessian(analysis);
     let size = analysis.len();

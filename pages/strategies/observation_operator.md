@@ -67,7 +67,10 @@ def observation_operator(
 ```
 
 ```rust
-fn observation_operator(state: ArrayView1<f64>, observe: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+fn observation_operator(
+    state: ArrayView1<f64>,
+    observe: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+) -> Array1<f64> {
     // ŷ = h(x)
     observe(state)
 }

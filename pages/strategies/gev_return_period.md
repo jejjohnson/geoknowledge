@@ -102,7 +102,11 @@ def gev_return_period(
 ```
 
 ```rust
-fn gev_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+fn gev_return_period(
+    parameters: ArrayView1<f64>,
+    level: f64,
+    covariate: ArrayView1<f64>,
+) -> Array1<f64> {
     let (location_intercept, location_slope) = (parameters[0], parameters[1]);
     let (scale, shape) = (parameters[2], parameters[3]);
     covariate.mapv(|value| {

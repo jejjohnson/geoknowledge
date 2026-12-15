@@ -163,9 +163,17 @@ def rbig_total_correlation(
 ```
 
 ```rust
-fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usize, floor_draws: usize, seed: u64) -> f64 {
+fn rbig_total_correlation(
+    samples: ArrayView2<f64>,
+    steps: usize,
+    patience: usize,
+    floor_draws: usize,
+    seed: u64,
+) -> f64 {
     // a constant feature shares nothing and has no marginal to compare: leave it out
-    let varying: Vec<usize> = (0..samples.ncols()).filter(|&d| samples.column(d).std(0.0) > 0.0).collect();
+    let varying: Vec<usize> = (0..samples.ncols())
+        .filter(|&d| samples.column(d).std(0.0) > 0.0)
+        .collect();
     let samples = samples.select(Axis(1), &varying);
     let (count, features) = samples.dim();
     let bins = (count as f64).sqrt().round() as usize;
@@ -180,7 +188,9 @@ fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usiz
         for d in 0..features {
             let mut order: Vec<usize> = (0..count).collect();
             order.sort_by(|&a, &b| {
-                (values[[a, d]], tie_breaks[[a, d]]).partial_cmp(&(values[[b, d]], tie_breaks[[b, d]])).unwrap()
+                (values[[a, d]], tie_breaks[[a, d]])
+                    .partial_cmp(&(values[[b, d]], tie_breaks[[b, d]]))
+                    .unwrap()
             });
             for (rank, &n) in order.iter().enumerate() {
                 out[[n, d]] = normal.inverse_cdf((rank + 1) as f64 / (count + 1) as f64);
@@ -194,27 +204,51 @@ fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usiz
         let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
         let width = (highest - lowest) / bins as f64;
         let mut counts = vec![0.0; bins];
-        for &value in column { counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0; }
-        let entropy: f64 = counts.iter().filter(|&&k| k > 0.0).map(|&k| { let p = k / count as f64; -p * p.ln() }).sum::<f64>() + width.ln();
-        0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap() - entropy
+        for &value in column {
+            counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0;
+        }
+        let entropy: f64 = counts
+            .iter()
+            .filter(|&&k| k > 0.0)
+            .map(|&k| {
+                let p = k / count as f64;
+                -p * p.ln()
+            })
+            .sum::<f64>()
+            + width.ln();
+        0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap()
+            - entropy
     };
-    // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1)), z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾)
+    // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾), and
+    // ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1))
     let step = |latent: &Array2<f64>| {
         let covariance = latent.t().dot(latent) / (count as f64 - 1.0);
         let (_, rotation) = covariance.eigh(UPLO::Lower).unwrap();
         let rotated = latent.dot(&rotation);
         // minus what the marginals kept of their own before the rotation (ties, say)
-        let after: f64 = rotated.columns().into_iter().map(|column| divergence(column)).sum();
-        let before: f64 = latent.columns().into_iter().map(|column| divergence(column)).sum();
+        let after: f64 = rotated
+            .columns()
+            .into_iter()
+            .map(|column| divergence(column))
+            .sum();
+        let before: f64 = latent
+            .columns()
+            .into_iter()
+            .map(|column| divergence(column))
+            .sum();
         let removed = after - before;
         (removed, gaussianize(&rotated))
     };
     // ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
     // averaged over a few draws since one draw's floor moves the sum
-    let floor = (0..floor_draws).map(|_| {
-        let noise = Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
-        step(&gaussianize(&noise)).0
-    }).sum::<f64>() / floor_draws as f64;
+    let floor = (0..floor_draws)
+        .map(|_| {
+            let noise =
+                Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
+            step(&gaussianize(&noise)).0
+        })
+        .sum::<f64>()
+        / floor_draws as f64;
     // T = Σ_k (ΔI_k − ΔI₀)₊, until P steps in a row add nothing
     let (mut latent, mut total, mut quiet) = (gaussianize(&samples), 0.0, 0);
     for _ in 0..steps {
@@ -223,7 +257,9 @@ fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usiz
         let excess = removed - floor;
         quiet = if excess > 0.0 { 0 } else { quiet + 1 };
         total += excess.max(0.0);
-        if quiet == patience { break; }
+        if quiet == patience {
+            break;
+        }
     }
     total
 }

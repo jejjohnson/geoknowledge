@@ -99,7 +99,12 @@ def linear_amplitude_fit(
 ```
 
 ```rust
-fn linear_amplitude_fit(samples: ArrayView2<f64>, target: ArrayView1<f64>, mean: ArrayView1<f64>, covariance: ArrayView2<f64>) -> Array1<f64> {
+fn linear_amplitude_fit(
+    samples: ArrayView2<f64>,
+    target: ArrayView1<f64>,
+    mean: ArrayView1<f64>,
+    covariance: ArrayView2<f64>,
+) -> Array1<f64> {
     // Σ_y w = J_h
     let filter_direction = covariance.to_owned().solve(&target.to_owned()).unwrap();
     // yₙ − μ_y

@@ -89,7 +89,12 @@ def transect_integrals(
 ```
 
 ```rust
-fn transect_integrals(field: &GeoArray<f64>, mask: &GeoArray<bool>, direction: f64, transects: usize) -> Array1<f64> {
+fn transect_integrals(
+    field: &GeoArray<f64>,
+    mask: &GeoArray<bool>,
+    direction: f64,
+    transects: usize,
+) -> Array1<f64> {
     let [a, b, c, d, e, f] = field.transform;
     // A = |a e − b d|, and h the side of a square cell
     let cell_area = (a * e - b * d).abs();
@@ -101,19 +106,31 @@ fn transect_integrals(field: &GeoArray<f64>, mask: &GeoArray<bool>, direction: f
         (a * x + b * y + c) * heading.sin() + (d * x + e * y + f) * heading.cos()
     });
     // ζ_k, spread evenly over the mask's extent along the direction
-    let kept: Vec<f64> = Zip::from(&along).and(&mask.data).fold(Vec::new(), |mut found, &position, &on| {
-        if on { found.push(position); }
-        found
-    });
+    let kept: Vec<f64> =
+        Zip::from(&along)
+            .and(&mask.data)
+            .fold(Vec::new(), |mut found, &position, &on| {
+                if on {
+                    found.push(position);
+                }
+                found
+            });
     let first = kept.iter().cloned().fold(f64::INFINITY, f64::min);
     let last = kept.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
     Array1::from_shape_fn(transects, |k| {
         let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
         // λ_k = (A / h) ∑ aₙ over the mask's cells with −h/2 ≤ ξₙ − ζ_k < h/2
-        let total = Zip::from(&field.data).and(&mask.data).and(&along).fold(0.0, |sum, &value, &on, &place| {
-            let offset = place - position;
-            if on && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 { sum + value } else { sum }
-        });
+        let total = Zip::from(&field.data).and(&mask.data).and(&along).fold(
+            0.0,
+            |sum, &value, &on, &place| {
+                let offset = place - position;
+                if on && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 {
+                    sum + value
+                } else {
+                    sum
+                }
+            },
+        );
         cell_area / cell_size * total
     })
 }

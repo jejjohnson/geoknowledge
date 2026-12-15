@@ -120,7 +120,11 @@ def cloud_shaped_holdout(
         order = jax.random.permutation(subkey, values.shape[0])
         before = jnp.cumsum(per_day[order]) - per_day[order]
         # h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs], back in the days' own order
-        chosen = jnp.zeros(values.shape[0], dtype=bool).at[order].set(before < held_out_share * clear)
+        chosen = (
+            jnp.zeros(values.shape[0], dtype=bool)
+            .at[order]
+            .set(before < held_out_share * clear)
+        )
         held = jnp.logical_and(clouds, einx.rearrange("time -> time 1", chosen))
         # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
         kept = jnp.logical_and(observed, jnp.logical_not(held))
@@ -146,10 +150,16 @@ fn cloud_shaped_holdout(
 ) -> f64 {
     let (days, cells) = observed.dim();
     // a_{t,c} = m_{t,c} (1 − m_{t+δ,c}), the days wrapping round
-    let clouds = Array2::from_shape_fn((days, cells), |(t, c)| observed[[t, c]] && !observed[[(t + shift) % days, c]]);
+    let clouds = Array2::from_shape_fn((days, cells), |(t, c)| {
+        observed[[t, c]] && !observed[[(t + shift) % days, c]]
+    });
     // n_obs = Σ m
     let clear = observed.iter().filter(|&&on| on).count() as f64;
-    let per_day: Vec<f64> = clouds.rows().into_iter().map(|row| row.iter().filter(|&&on| on).count() as f64).collect();
+    let per_day: Vec<f64> = clouds
+        .rows()
+        .into_iter()
+        .map(|row| row.iter().filter(|&&on| on).count() as f64)
+        .collect();
     let mut rng = StdRng::seed_from_u64(seed);
     let (mut squares, mut count) = (0.0, 0.0);
     for _ in 0..repeats {
@@ -164,11 +174,19 @@ fn cloud_shaped_holdout(
         }
         let held = Array2::from_shape_fn((days, cells), |(t, c)| clouds[[t, c]] && chosen[t]);
         // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
-        let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+        let kept = Zip::from(&observed)
+            .and(&held)
+            .map_collect(|&clear, &hidden| clear && !hidden);
         let filled = refill(values, kept.view());
-        Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
-            if hidden { squares += (guess - truth).powi(2); count += 1.0; }
-        });
+        Zip::from(&held)
+            .and(&filled)
+            .and(&values)
+            .for_each(|&hidden, &guess, &truth| {
+                if hidden {
+                    squares += (guess - truth).powi(2);
+                    count += 1.0;
+                }
+            });
     }
     // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
     (squares / count).sqrt()

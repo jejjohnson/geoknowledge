@@ -42,7 +42,11 @@
           // A = |a e − b d|
           let cell_area = (a * e - b * d).abs();
           // m = A ∑_{n ∈ ℳ} aₙ
-          let inside: f64 = Zip::from(&field.data).and(&mask.data).fold(0.0, |total, &value, &kept| if kept { total + value } else { total });
+          let inside: f64 =
+              Zip::from(&field.data).and(&mask.data).fold(
+                  0.0,
+                  |total, &value, &kept| if kept { total + value } else { total },
+              );
           cell_area * inside
       }
 
@@ -85,7 +89,12 @@
       fn extent_along_direction(mask: &GeoArray<bool>) -> f64 {
           let [_, b, _, _, e, _] = mask.transform;
           // N_rows, the rows with a cell of the mask
-          let rows = mask.data.rows().into_iter().filter(|row| row.iter().any(|&kept| kept)).count();
+          let rows = mask
+              .data
+              .rows()
+              .into_iter()
+              .filter(|row| row.iter().any(|&kept| kept))
+              .count();
           // L = h N_rows, h the height of one row
           b.hypot(e) * rows as f64
       }
@@ -157,7 +166,12 @@
           line_density = cell_area / cell_size * line_total
           return line_density
     rust: |-
-      fn transect_integrals(field: &GeoArray<f64>, mask: &GeoArray<bool>, direction: f64, transects: usize) -> Array1<f64> {
+      fn transect_integrals(
+          field: &GeoArray<f64>,
+          mask: &GeoArray<bool>,
+          direction: f64,
+          transects: usize,
+      ) -> Array1<f64> {
           let [a, b, c, d, e, f] = field.transform;
           // A = |a e − b d|, and h the side of a square cell
           let cell_area = (a * e - b * d).abs();
@@ -169,19 +183,31 @@
               (a * x + b * y + c) * heading.sin() + (d * x + e * y + f) * heading.cos()
           });
           // ζ_k, spread evenly over the mask's extent along the direction
-          let kept: Vec<f64> = Zip::from(&along).and(&mask.data).fold(Vec::new(), |mut found, &position, &on| {
-              if on { found.push(position); }
-              found
-          });
+          let kept: Vec<f64> =
+              Zip::from(&along)
+                  .and(&mask.data)
+                  .fold(Vec::new(), |mut found, &position, &on| {
+                      if on {
+                          found.push(position);
+                      }
+                      found
+                  });
           let first = kept.iter().cloned().fold(f64::INFINITY, f64::min);
           let last = kept.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
           Array1::from_shape_fn(transects, |k| {
               let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
               // λ_k = (A / h) ∑ aₙ over the mask's cells with −h/2 ≤ ξₙ − ζ_k < h/2
-              let total = Zip::from(&field.data).and(&mask.data).and(&along).fold(0.0, |sum, &value, &on, &place| {
-                  let offset = place - position;
-                  if on && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 { sum + value } else { sum }
-              });
+              let total = Zip::from(&field.data).and(&mask.data).and(&along).fold(
+                  0.0,
+                  |sum, &value, &on, &place| {
+                      let offset = place - position;
+                      if on && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 {
+                          sum + value
+                      } else {
+                          sum
+                      }
+                  },
+              );
               cell_area / cell_size * total
           })
       }
@@ -293,7 +319,11 @@
           _, trajectory = jax.lax.scan(advance, initial_state, None, length=steps)
           return trajectory
     rust: |-
-      fn model_trajectory(initial_state: ArrayView1<f64>, step: impl Fn(ArrayView1<f64>) -> Array1<f64>, steps: usize) -> Array2<f64> {
+      fn model_trajectory(
+          initial_state: ArrayView1<f64>,
+          step: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          steps: usize,
+      ) -> Array2<f64> {
           let mut trajectory = Array2::<f64>::zeros((steps, initial_state.len()));
           let mut state = initial_state.to_owned();
           // X = (x₀, x₁, …, x_{T−1}), with x_t = f(x_{t−1})
@@ -337,7 +367,10 @@
           predicted = observe(state)
           return predicted
     rust: |-
-      fn observation_operator(state: ArrayView1<f64>, observe: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+      fn observation_operator(
+          state: ArrayView1<f64>,
+          observe: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+      ) -> Array1<f64> {
           // ŷ = h(x)
           observe(state)
       }
@@ -388,9 +421,13 @@
           departure = initial_state - prior_mean
           misfit = observed - predicted
           # ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
-          background = 0.5 * einx.dot("cell, cell ->", departure, lx.linear_solve(prior, departure).value)
+          background = 0.5 * einx.dot(
+              "cell, cell ->", departure, lx.linear_solve(prior, departure).value
+          )
           # ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
-          observation = 0.5 * einx.dot("obs, obs ->", misfit, lx.linear_solve(noise, misfit).value)
+          observation = 0.5 * einx.dot(
+              "obs, obs ->", misfit, lx.linear_solve(noise, misfit).value
+          )
           # 𝒥, the two together
           cost = background + observation
           return cost
@@ -505,7 +542,10 @@
           noise_covariance: ArrayView2<f64>,
       ) -> Array1<f64> {
           // w = Σ_ε⁻¹ r
-          let weighted = noise_covariance.to_owned().solve(&residual.to_owned()).unwrap();
+          let weighted = noise_covariance
+              .to_owned()
+              .solve(&residual.to_owned())
+              .unwrap();
           let num_times = trajectory.nrows();
           let per_time = residual.len() / num_times;
           // λₜ = J_{f,t+1}ᵀ λ_{t+1} + J_{h,t}ᵀ wₜ, from the last time back to the first;
@@ -572,7 +612,11 @@
           updated = initial_state - direction
           return updated
     rust: |-
-      fn descent_update(initial_state: ArrayView1<f64>, gradient: ArrayView1<f64>, precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>) -> Array1<f64> {
+      fn descent_update(
+          initial_state: ArrayView1<f64>,
+          gradient: ArrayView1<f64>,
+          precondition: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+      ) -> Array1<f64> {
           // x₀⁺ = x₀ − P ∇𝒥
           &initial_state - &precondition(gradient)
       }
@@ -618,12 +662,17 @@
           operator = lx.MatrixLinearOperator(hessian, lx.positive_semidefinite_tag)
           identity = jnp.eye(analysis.size, dtype=analysis.dtype)
           # Σ_x|y ≈ H⁻¹, one column at a time: H Σ = I
-          covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(identity)
+          covariance = jax.vmap(lambda unit: lx.linear_solve(operator, unit).value, 1, 1)(
+              identity
+          )
           # vᵢ = [Σ_x|y]ᵢᵢ
           variance = jnp.diagonal(covariance)
           return variance
     rust: |-
-      fn laplace_covariance(analysis: ArrayView1<f64>, hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>) -> Array1<f64> {
+      fn laplace_covariance(
+          analysis: ArrayView1<f64>,
+          hessian: impl Fn(ArrayView1<f64>) -> Array2<f64>,
+      ) -> Array1<f64> {
           // H = ∇²𝒥(x⋆)
           let curvature = hessian(analysis);
           let size = analysis.len();
@@ -726,7 +775,11 @@
       fn median(mut values: Vec<f64>) -> f64 {
           values.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let middle = values.len() / 2;
-          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+          if values.len() % 2 == 0 {
+              (values[middle - 1] + values[middle]) / 2.0
+          } else {
+              values[middle]
+          }
       }
 
 - id: connected_components
@@ -771,11 +824,13 @@
 
           def spread(state):
               labels, _ = state
-              # each marked element takes the largest label among itself and its face neighbours
+              # each marked element takes the largest label among itself and its
+              # face neighbours
               merged = jnp.where(above, face_max(labels), 0)
               return merged, jnp.any(merged != labels)
 
-          # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until nothing changes
+          # ℓᵢ = ℓⱼ when a path of marked neighbours joins i and j: spread until
+          # nothing changes
           labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
           return labels
 
@@ -800,7 +855,9 @@
           // marked element not yet labelled, through the neighbours along every axis
           for (start, &marked) in above.indexed_iter() {
               let start = start.slice().to_vec();
-              if !marked || labels[IxDyn(&start)] != 0 { continue; }
+              if !marked || labels[IxDyn(&start)] != 0 {
+                  continue;
+              }
               next += 1;
               labels[IxDyn(&start)] = next;
               let mut queue = VecDeque::from([start]);
@@ -808,7 +865,9 @@
                   for axis in 0..shape.len() {
                       for step in [-1i64, 1] {
                           let position = index[axis] as i64 + step;
-                          if position < 0 || position >= shape[axis] as i64 { continue; }
+                          if position < 0 || position >= shape[axis] as i64 {
+                              continue;
+                          }
                           let mut neighbour = index.clone();
                           neighbour[axis] = position as usize;
                           if above[IxDyn(&neighbour)] && labels[IxDyn(&neighbour)] == 0 {
@@ -857,7 +916,9 @@
       def binary_dilation(mask: GeoArray["y x"], *, iterations: int) -> GeoArray["y x"]:
           grown = jnp.asarray(mask.data)
           # ℳ_{s+1} = ℳ_s ∪ 𝒩(ℳ_s), r times
-          grown = jax.lax.fori_loop(0, iterations, lambda _, current: face_max(current), grown)
+          grown = jax.lax.fori_loop(
+              0, iterations, lambda _, current: face_max(current), grown
+          )
           return geoops.carrier.wrap_like(mask, grown)
 
 
@@ -881,7 +942,10 @@
                       || (col + 1 < shape.1 && grown[(row, col + 1)])
               });
           }
-          GeoArray { data: grown, transform: mask.transform }
+          GeoArray {
+              data: grown,
+              transform: mask.transform,
+          }
       }
 - id: forward_jacobian
   layer: general
@@ -998,9 +1062,17 @@
           _, indices = jax.lax.top_k(-distance, count)
           return indices
     rust: |-
-      fn nearest_observations(locations: ArrayView2<f64>, target: ArrayView1<f64>, count: usize) -> Array1<i64> {
+      fn nearest_observations(
+          locations: ArrayView2<f64>,
+          target: ArrayView1<f64>,
+          count: usize,
+      ) -> Array1<i64> {
           // ‖sⱼ − s₀‖ for every point
-          let distance: Vec<f64> = locations.rows().into_iter().map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt()).collect();
+          let distance: Vec<f64> = locations
+              .rows()
+              .into_iter()
+              .map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt())
+              .collect();
           // 𝒦: the N_nb smallest distances, nearest first
           let mut order: Vec<usize> = (0..distance.len()).collect();
           order.sort_by(|&a, &b| distance[a].partial_cmp(&distance[b]).unwrap());

@@ -93,7 +93,9 @@ def persistence_weighted_mean(
 ```rust
 fn persistence_weighted_mean(detected: ArrayView1<bool>, rates: ArrayView1<f64>) -> f64 {
     // Q̄ = (1 / N) Σᵢ dᵢ qᵢ, a rate where nothing was seen left out
-    let seen: f64 = Zip::from(&detected).and(&rates).fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
+    let seen: f64 = Zip::from(&detected)
+        .and(&rates)
+        .fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
     seen / detected.len() as f64
 }
 ```

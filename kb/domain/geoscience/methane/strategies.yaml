@@ -99,9 +99,13 @@
           // A = |a e − b d|
           let cell_area = (a * e - b * d).abs();
           // ∑_{n ∈ ℳ} ΔΩₙ
-          let summed_mass: f64 = Zip::from(&column_mass.data)
-              .and(&mask.data)
-              .fold(0.0, |total, &mass, &inside| if inside { total + mass } else { total });
+          let summed_mass: f64 =
+              Zip::from(&column_mass.data)
+                  .and(&mask.data)
+                  .fold(
+                      0.0,
+                      |total, &mass, &inside| if inside { total + mass } else { total },
+                  );
           // IME = A ∑_{n ∈ ℳ} ΔΩₙ
           let integrated_mass = cell_area * summed_mass;
           // N_ℳ = |ℳ|
@@ -233,7 +237,13 @@
           flux = wind_speed * jnp.mean(line_density)
           return flux
     rust: |-
-      fn cross_sectional_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind_speed: f64, wind_direction: f64, transects: usize) -> f64 {
+      fn cross_sectional_flux(
+          column_mass: &GeoArray<f64>,
+          mask: &GeoArray<bool>,
+          wind_speed: f64,
+          wind_direction: f64,
+          transects: usize,
+      ) -> f64 {
           let [a, b, c, d, e, f] = column_mass.transform;
           // A = |a e − b d|, and h the side of a square cell
           let cell_area = (a * e - b * d).abs();
@@ -247,7 +257,10 @@
           // the plume's extent along the wind
           let (mut first, mut last) = (f64::INFINITY, f64::NEG_INFINITY);
           Zip::from(&along).and(&mask.data).for_each(|&xi, &inside| {
-              if inside { first = first.min(xi); last = last.max(xi); }
+              if inside {
+                  first = first.min(xi);
+                  last = last.max(xi);
+              }
           });
           let mut total = 0.0;
           for k in 0..transects {
@@ -255,10 +268,15 @@
               let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
               // λ_k = (A / h) ∑ ΔΩₙ over the plume cells with −h/2 ≤ ξₙ − ζ_k < h/2
               let mut line_mass = 0.0;
-              Zip::from(&along).and(&mask.data).and(&column_mass.data).for_each(|&xi, &inside, &mass| {
-                  let offset = xi - position;
-                  if inside && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 { line_mass += mass; }
-              });
+              Zip::from(&along)
+                  .and(&mask.data)
+                  .and(&column_mass.data)
+                  .for_each(|&xi, &inside, &mass| {
+                      let offset = xi - position;
+                      if inside && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 {
+                          line_mass += mass;
+                      }
+                  });
               total += cell_area / cell_size * line_mass;
           }
           // Q = (U_eff / K) ∑_k λ_k
