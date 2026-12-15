@@ -18,20 +18,31 @@
     the mass in the mask is what the source emitted in the time the wind takes to cross it.
     That the wind in the formula should be an effective speed for the whole plume; the
     original method calibrates it against simulations, which also absorbs the mass the mask
-    misses. And how the plume length is defined: the downwind extent here, the square root
-    of the mask's area in the original.
-  math: "IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L"
-  steps: [masked_sum, extent_along_direction, steady_mass_balance]
+    misses. And how the plume length is defined: the square root of the mask's area here,
+    as in the original; other codes take the largest distance between plume pixels.
+  math: "IME = A Σ_{n ∈ ℳ} ΔΩₙ;  L = √(N_ℳ A);  Q = U_eff IME / L"
+  steps: [masked_sum, steady_mass_balance]
   connective: then
-  contract: flux_from_column_and_wind
-  settings: {length: downwind_extent}
+  # The method reads the grid's cell area, so the field and the mask travel as GeoArrays.
+  contract:
+    inputs:
+      column_mass: {dims: [cell], units: kg m-2, carrier: geoarray, symbol: '\Delta\gvect{\Omega}', element: '\Delta\Omega_n', role: input}
+      mask: {dims: [cell], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
+      wind_speed: {dims: [], units: m s-1, symbol: 'U_\text{eff}', role: external}
+    outputs:
+      flux: {dims: [], units: kg s-1, symbol: Q, role: output}
+  where:
+    - {symbol: A, means: "the area of one cell, from the grid's affine transform", role: constant, shape: '\mathbb{R}_{> 0}', units: m2}
+    - {symbol: '\mathrm{IME}', means: the integrated mass enhancement, role: estimated, shape: '\mathbb{R}', units: kg}
+    - {symbol: L, means: "the plume length, the square root of the mask's area", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: m}
+    - {symbol: 'N_\mathcal{M}', means: 'the number of cells in the mask, N_\mathcal{M} = \vert \mathcal{M} \vert'}
+  settings: {length: sqrt_mask_area}
   satisfies:
     - question: point_value
       requirement: best_estimate
-      preconditions: {wind_direction_known: true}
     - question: distribution
       requirement: calibrated_interval
-      preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
+      preconditions: {wind_uncertainty_declared: true}
   costs:
     time: {expr: "4*P", basis: illustrative}
     memory:
@@ -56,8 +67,50 @@
   requires: [sampling_adequacy, error_propagation, units_bookkeeping]
   notations:
     tex:
-      - '\op{IME} = A \sum_{i \in \text{mask}} \Omega_i'
-      - 'Q = \frac{U \op{IME}}{L}'
+      - '\rEst{\mathrm{IME}} = \rCon{A} \sum_{n \in \rIn{\mathcal{M}}} \rIn{\Delta\Omega_n}'
+      - '\rEst{L} = \sqrt{N_\mathcal{M} \rCon{A}}'
+      - '\rOut{Q} = \frac{\rExt{U_\text{eff}} \rEst{\mathrm{IME}}}{\rEst{L}}'
+    jax: |-
+      def ime_flux(
+          column_mass: GeoArray["y x"],
+          mask: GeoArray["y x"],
+          wind_speed: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          transform = geoops.carrier.affine_of(column_mass)
+          # A = |a e − b d|
+          cell_area = abs(transform.determinant)
+          in_plume = jnp.asarray(mask.data)
+          mass = jnp.asarray(column_mass.data)
+          plume_mass = jnp.where(in_plume, mass, 0.0)
+          # ∑_{n ∈ ℳ} ΔΩₙ
+          summed_mass = einx.sum("[y x]", plume_mass)
+          # IME = A ∑_{n ∈ ℳ} ΔΩₙ
+          integrated_mass = cell_area * summed_mass
+          # N_ℳ = |ℳ|
+          plume_cells = einx.sum("[y x]", in_plume)
+          # L = √(N_ℳ A)
+          plume_length = jnp.sqrt(plume_cells * cell_area)
+          # Q = U_eff IME / L
+          flux = wind_speed * integrated_mass / plume_length
+          return flux
+    rust: |-
+      fn ime_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind_speed: f64) -> f64 {
+          let [a, b, _, d, e, _] = column_mass.transform;
+          // A = |a e − b d|
+          let cell_area = (a * e - b * d).abs();
+          // ∑_{n ∈ ℳ} ΔΩₙ
+          let summed_mass: f64 = Zip::from(&column_mass.data)
+              .and(&mask.data)
+              .fold(0.0, |total, &mass, &inside| if inside { total + mass } else { total });
+          // IME = A ∑_{n ∈ ℳ} ΔΩₙ
+          let integrated_mass = cell_area * summed_mass;
+          // N_ℳ = |ℳ|
+          let plume_cells = mask.data.iter().filter(|&&inside| inside).count() as f64;
+          // L = √(N_ℳ A)
+          let plume_length = (plume_cells * cell_area).sqrt();
+          // Q = U_eff IME / L
+          wind_speed * integrated_mass / plume_length
+      }
     numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
   sources:
     - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"
@@ -87,7 +140,14 @@
   math: "λ_k = ∫ Ω(x_k, y) dy;  Q = U · mean_k λ_k"
   steps: [transect_integrals, steady_mass_balance]
   connective: then
-  contract: flux_from_column_and_wind
+  contract:
+    inputs:
+      column_mass: {dims: [cell], units: kg m-2}
+      mask: {dims: [cell], units: "1"}
+      wind_speed: {dims: [], units: m s-1}
+      wind_direction: {dims: [], units: degree}
+    outputs:
+      flux: {dims: [], units: kg s-1}
   settings: {transects: 10}
   satisfies:
     - question: point_value

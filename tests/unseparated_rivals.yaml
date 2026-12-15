@@ -26,5 +26,4 @@ to_separate:
   - [explicit_euler_step, runge_kutta_step]
   - [lie_trotter_step, operator_splitting_step]
   # a property not yet written, declared by the sentences that need it
-  - [cross_sectional_flux, ime_flux]
   - [gev_return_period, gpd_poisson_return_period]

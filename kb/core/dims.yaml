@@ -1,0 +1,27 @@
+# Core layer: the dims a symbolised contract may name, a closed list. Each dim stands for
+# one size of the maths (eman-style-math, indices.md) and is named the same in jaxtyping,
+# xarray and the code (python-style §3). A dim a clause binds is written in braces
+# instead ({term}) and takes its size symbol from the strategy's `sizes`.
+#
+# The observation domain has two dims: `pixel` for an image (L0 to L2, on the sensor's
+# own grid) and `obs` for scattered points (tracks, buoys, stations). `cell` is the grid
+# the state lives on.
+
+- {id: dim.sample, layer: core, part: dim, size: 'N', summary: Independent data pairs.}
+- {id: dim.test, layer: core, part: dim, size: 'M', summary: Inputs a fitted model is asked about.}
+- {id: dim.member, layer: core, part: dim, size: 'N_{\mathcal{E}}', summary: Ensemble members or Monte Carlo draws.}
+- {id: dim.batch, layer: core, part: dim, size: 'N_\text{batch}', summary: The samples of one optimiser iteration.}
+- {id: dim.patch, layer: core, part: dim, size: 'N_\text{patch}', summary: Sub-regions of space that may overlap.}
+- {id: dim.tile, layer: core, part: dim, size: 'N_\text{tile}', summary: Pieces of a partition of space.}
+- {id: dim.time, layer: core, part: dim, size: 'N_{\mathcal{T}_x}', summary: Time steps of the model.}
+- {id: dim.cell, layer: core, part: dim, size: 'N_{\Omega_x}', summary: Cells of the grid the state lives on.}
+- {id: dim.pixel, layer: core, part: dim, size: 'N_{\Omega_y}', summary: 'Pixels of an image, on the sensor''s own grid (L0 to L2).'}
+- {id: dim.obs, layer: core, part: dim, size: 'N_{\Omega_y}', summary: Scattered observation points, such as altimeter tracks, buoys or stations.}
+- {id: dim.channel, layer: core, part: dim, size: 'N_{\mathcal{S}_y}', summary: Spectral channels.}
+- {id: dim.var, layer: core, part: dim, size: 'N_{\mathcal{V}_x}', summary: Physical variables.}
+- {id: dim.level, layer: core, part: dim, size: 'N_{\mathcal{P}_x}', summary: Vertical levels.}
+- {id: dim.coord, layer: core, part: dim, size: 'D_s', summary: The axes of a point's coordinates.}
+- {id: dim.inducing, layer: core, part: dim, size: 'N_{\mathcal{I}}', summary: Inducing points of a sparse model.}
+- {id: dim.state, layer: core, part: dim, size: 'D_x', summary: The length of a flattened state vector.}
+- {id: dim.latent, layer: core, part: dim, size: 'D_z', summary: The length of a latent vector.}
+- {id: dim.param, layer: core, part: dim, size: 'D_\theta', summary: The length of a parameter vector.}

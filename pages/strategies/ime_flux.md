@@ -14,7 +14,7 @@ A name for three steps: add up the plume's mass, measure the plume's length, and
 
 That the last step is an inversion, not an integral: it assumes the plume is steady, so the mass in the mask is what the source emitted in the time the wind takes to cross it.
 That the wind in the formula should be an effective speed for the whole plume; the original method calibrates it against simulations, which also absorbs the mass the mask misses.
-And how the plume length is defined: the downwind extent here, the square root of the mask's area in the original.
+And how the plume length is defined: the square root of the mask's area here, as in the original; other codes take the largest distance between plume pixels.
 
 ## Steps
 
@@ -23,35 +23,31 @@ The name stands for these steps, joined by `then`.
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
 | 1 | [`masked_sum`](masked_sum.md) | `integrate` | Total of a field over the cells of a mask, times the cell area. |
-| 2 | [`extent_along_direction`](extent_along_direction.md) | `integrate` | Length of a mask measured along one direction. |
-| 3 | [`steady_mass_balance`](steady_mass_balance.md) | `quantify_source` | Rate of a steady source from the mass found per unit length downstream and the speed that carries it away. |
+| 2 | [`steady_mass_balance`](steady_mass_balance.md) | `quantify_source` | Rate of a steady source from the mass found per unit length downstream and the speed that carries it away. |
 
 ## In maths
 
 ```text
-IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L
+IME = A Σ_{n ∈ ℳ} ΔΩₙ;  L = √(N_ℳ A);  Q = U_eff IME / L
 ```
 
 ## Contract
-
-The contract `flux_from_column_and_wind`, shared with [`cross_sectional_flux`](cross_sectional_flux.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `column_mass` | (cell) | `kg m-2` |
 | input | `mask` | (cell) | `1` |
 | input | `wind_speed` | scalar | `m s-1` |
-| input | `wind_direction` | scalar | `degree` |
 | output | `flux` | scalar | `kg s-1` |
 
-Settings: `length` = `downwind_extent`.
+Settings: `length` = `sqrt_mask_area`.
 
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `best_estimate` | `wind_direction_known` = True |
-| `distribution` | `calibrated_interval` | `wind_direction_known` = True, `wind_uncertainty_declared` = True |
+| `point_value` | `best_estimate` | none |
+| `distribution` | `calibrated_interval` | `wind_uncertainty_declared` = True |
 
 ## Costs
 
@@ -72,7 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 ## Where it is used
 
 - `estimate_methane_flux`, clause `quantify_flux`: admitted. No plan with it is feasible: error 0.52 over 0.25.
-- `invert_basin_emissions`, clause `invert_emissions_analytically`: undetermined (needs wind_direction_known, which the sentence does not declare).
+- `invert_basin_emissions`, clause `invert_emissions_analytically`: undetermined (needs wind_uncertainty_declared, which the sentence does not declare).
 
 ## In GeoStack
 
@@ -84,7 +80,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 Run by the bench on `permian_point_source_v1` (referee rung), calling IMEEstimate; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
-The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the downwind extent.
+The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the square root of the mask's area.
 The wind speed is expected to be the calibrated effective speed.
 The default uncertainty is 50 % of the flux, from Varon et al. (2018), which the entry now declares too.
 The mass sum and the mass balance are inside one operator; only the length is a function of its own.
@@ -92,8 +88,54 @@ The mass sum and the mass balance are inside one operator; only the length is a 
 ## Other notations
 
 ```tex
-\op{IME} = A \sum_{i \in \text{mask}} \Omega_i
-Q = \frac{U \op{IME}}{L}
+\rEst{\mathrm{IME}} = \rCon{A} \sum_{n \in \rIn{\mathcal{M}}} \rIn{\Delta\Omega_n}
+\rEst{L} = \sqrt{N_\mathcal{M} \rCon{A}}
+\rOut{Q} = \frac{\rExt{U_\text{eff}} \rEst{\mathrm{IME}}}{\rEst{L}}
+```
+
+```jax
+def ime_flux(
+    column_mass: GeoArray["y x"],
+    mask: GeoArray["y x"],
+    wind_speed: Float[Array, ""],
+) -> Float[Array, ""]:
+    transform = geoops.carrier.affine_of(column_mass)
+    # A = |a e − b d|
+    cell_area = abs(transform.determinant)
+    in_plume = jnp.asarray(mask.data)
+    mass = jnp.asarray(column_mass.data)
+    plume_mass = jnp.where(in_plume, mass, 0.0)
+    # ∑_{n ∈ ℳ} ΔΩₙ
+    summed_mass = einx.sum("[y x]", plume_mass)
+    # IME = A ∑_{n ∈ ℳ} ΔΩₙ
+    integrated_mass = cell_area * summed_mass
+    # N_ℳ = |ℳ|
+    plume_cells = einx.sum("[y x]", in_plume)
+    # L = √(N_ℳ A)
+    plume_length = jnp.sqrt(plume_cells * cell_area)
+    # Q = U_eff IME / L
+    flux = wind_speed * integrated_mass / plume_length
+    return flux
+```
+
+```rust
+fn ime_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind_speed: f64) -> f64 {
+    let [a, b, _, d, e, _] = column_mass.transform;
+    // A = |a e − b d|
+    let cell_area = (a * e - b * d).abs();
+    // ∑_{n ∈ ℳ} ΔΩₙ
+    let summed_mass: f64 = Zip::from(&column_mass.data)
+        .and(&mask.data)
+        .fold(0.0, |total, &mass, &inside| if inside { total + mass } else { total });
+    // IME = A ∑_{n ∈ ℳ} ΔΩₙ
+    let integrated_mass = cell_area * summed_mass;
+    // N_ℳ = |ℳ|
+    let plume_cells = mask.data.iter().filter(|&&inside| inside).count() as f64;
+    // L = √(N_ℳ A)
+    let plume_length = (plume_cells * cell_area).sqrt();
+    // Q = U_eff IME / L
+    wind_speed * integrated_mass / plume_length
+}
 ```
 
 ```numpy

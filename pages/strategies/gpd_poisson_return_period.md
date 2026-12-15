@@ -17,7 +17,7 @@ The threshold, which is a fixed entry of the parameters here and is a choice: to
 ## In maths
 
 ```text
-T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u)
+ρ_t = exp(β₀ + β₁ u_t);  R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ)),  [a]₊ = max(a, 0)
 ```
 
 ## Contract
@@ -64,12 +64,58 @@ Nothing joins them or moves the rate with a covariate.
 ## Other notations
 
 ```tex
-T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}
-\lambda(u) = \exp(\beta_0 + \beta_1 u)
+\rPar{\gvect{\theta}} = (\rPar{y_\text{thr}}, \rPar{\sigma}, \rPar{\xi}, \rPar{\beta_0}, \rPar{\beta_1})
+\rEst{\rho_t} = \exp(\rPar{\beta_0} + \rPar{\beta_1} \rExt{u_t})
+\rOut{R_t} = \frac{1}{\rEst{\rho_t} \left[ 1 + \rPar{\xi} \frac{\rExt{y_\text{level}} - \rPar{y_\text{thr}}}{\rPar{\sigma}} \right]_+^{-1/\rPar{\xi}}}
 ```
 
 ```scipy
 1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))
+```
+
+```jax
+def gpd_poisson_return_period(
+    parameters: Float[Array, "param"],
+    level: Float[Array, ""],
+    covariate: Float[Array, "epoch"],
+) -> Float[Array, "epoch"]:
+    threshold, scale, shape, rate_intercept, rate_slope = parameters
+    # ρ_t = exp(β₀ + β₁ u_t)
+    rate = jnp.exp(rate_intercept + rate_slope * covariate)
+    # (y_level − y_thr) / σ, at least 0: every peak exceeds a level below the threshold
+    excess = jnp.maximum((level - threshold) / scale, 0.0)
+    # ξ (y_level − y_thr) / σ
+    scaled = shape * excess
+    # inside the support, 1 + ξ (y_level − y_thr) / σ > 0; above the upper end
+    # (ξ < 0) no peak exceeds the level
+    inside = scaled > -1.0
+    safe = jnp.where(inside, scaled, 0.0)
+    # [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ), through log1p: accurate for ξ near 0
+    survival_inside = jnp.exp(-jnp.log1p(safe) / shape)
+    excess_survival = jnp.where(inside, survival_inside, 0.0)
+    # R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ))
+    period = 1.0 / (rate * excess_survival)
+    return period
+```
+
+```rust
+fn gpd_poisson_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+    let (threshold, scale, shape) = (parameters[0], parameters[1], parameters[2]);
+    let (rate_intercept, rate_slope) = (parameters[3], parameters[4]);
+    // (y_level − y_thr) / σ, at least 0: every peak exceeds a level below the threshold
+    let excess = ((level - threshold) / scale).max(0.0);
+    // ξ (y_level − y_thr) / σ
+    let scaled = shape * excess;
+    // [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ), through ln_1p: accurate for ξ near 0;
+    // above the upper end (ξ < 0) no peak exceeds the level
+    let excess_survival = if scaled > -1.0 { (-scaled.ln_1p() / shape).exp() } else { 0.0 };
+    covariate.mapv(|value| {
+        // ρ_t = exp(β₀ + β₁ u_t)
+        let rate = (rate_intercept + rate_slope * value).exp();
+        // R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ))
+        1.0 / (rate * excess_survival)
+    })
+}
 ```
 
 ## Principles it rests on

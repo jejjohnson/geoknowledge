@@ -182,7 +182,7 @@
     - {path: src/plumax/geo/_src/plume_array.py, name: pixel_area, line: 115}
   differs: >-
     The plume length is the largest distance between plume pixels, or the length of the
-    plume's skeleton, not the downwind extent. The wind speed is expected to be the calibrated
+    plume's skeleton, not the square root of the mask's area. The wind speed is expected to be the calibrated
     effective speed. The default uncertainty is 50 % of the flux, from Varon et al. (2018),
     which the entry now declares too. The mass sum and the mass balance are inside one operator;
     only the length is a function of its own.

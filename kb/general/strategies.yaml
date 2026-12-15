@@ -24,15 +24,19 @@
     subtracted from every estimate. Signal left in the covariance costs nothing if it is
     unrelated to the background, and a fixed fraction of every estimate, weak or strong,
     if the signal sits over one kind of background more than another.
-  math: "μ_y, Σ_y = mean and covariance of the samples;  α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
+  math: "μ_y, Σ_y = mean and covariance of the samples;  α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)"
   steps: [sample_mean_covariance, linear_amplitude_fit]
   connective: given
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
-      target: {dims: [channel], units: "{signal} / {amount}"}
+      samples: {dims: [cell, channel], units: "{signal}", symbol: '\mat{Y}', element: '\vect{y}_n', role: input}
+      target: {dims: [channel], units: "{signal} / {amount}", symbol: '\mat{J}_h', role: external}
     outputs:
-      amount: {dims: [cell], units: "{amount}"}
+      amount: {dims: [cell], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
+  where:
+    - {symbol: N, means: 'the number of samples, N = N_{\Omega_x}'}
+    - {symbol: '\gvect{\mu}_y', means: "the background's mean spectrum", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y}}', units: "{signal}"}
+    - {symbol: '\gmat{\Sigma}_y', means: "the background's covariance", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}', units: "{signal}²"}
   settings: {ridge: 0.0, background_passes: 3}
   satisfies:
     - question: point_value
@@ -62,9 +66,56 @@
   notations:
     numpy: "mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False); w = solve(Sigma, t); alpha = (y - mu) @ w / (t @ w)"
     tex:
-      - '\gvect{\mu}_y = \frac{1}{P} \sum_p \vect{y}_p'
-      - '\gmat{\Sigma}_y = \frac{1}{P - 1} \sum_p (\vect{y}_p - \gvect{\mu}_y) (\vect{y}_p - \gvect{\mu}_y)^\top'
-      - '\hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}'
+      - '\rEst{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}'
+      - '\rEst{\gmat{\Sigma}_y} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y}) (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})^\top'
+      - '\rOut{\hat{\alpha}_n} = \frac{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})}{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} \rExt{\mat{J}_h}}'
+    jax: |-
+      def matched_filter(
+          samples: Float[Array, "cell channel"],
+          target: Float[Array, "channel"],
+      ) -> Float[Array, "cell"]:
+          num_samples = samples.shape[0]
+          # μ_y = (1/N) ∑ₙ yₙ
+          background_mean = einx.mean("[cell] channel", samples)
+          # yₙ − μ_y
+          residual = einx.subtract(
+              "cell channel, channel -> cell channel", samples, background_mean
+          )
+          # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+          scatter = einx.dot("cell row, cell col -> row col", residual, residual)
+          # Σ_y = scatter / (N − 1)
+          background_covariance = scatter / (num_samples - 1)
+          operator = lx.MatrixLinearOperator(
+              background_covariance, lx.positive_semidefinite_tag
+          )
+          # w = Σ_y⁻¹ J_h
+          solution = lx.linear_solve(operator, target)
+          filter_direction = solution.value
+          # J_hᵀ Σ_y⁻¹ J_h
+          normalisation = einx.dot("channel, channel ->", target, filter_direction)
+          # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
+          projection = einx.dot(
+              "cell channel, channel -> cell", residual, filter_direction
+          )
+          # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
+          amount = projection / normalisation
+          return amount
+    rust: |-
+      fn matched_filter(samples: ArrayView2<f64>, target: ArrayView1<f64>) -> Array1<f64> {
+          let num_samples = samples.nrows() as f64;
+          // μ_y = (1/N) ∑ₙ yₙ
+          let background_mean = samples.mean_axis(Axis(0)).unwrap();
+          // yₙ − μ_y
+          let residual = &samples - &background_mean;
+          // Σ_y = (1/(N − 1)) ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+          let background_covariance = residual.t().dot(&residual) / (num_samples - 1.0);
+          // w = Σ_y⁻¹ J_h
+          let filter_direction = background_covariance.solve(&target.to_owned()).unwrap();
+          // J_hᵀ Σ_y⁻¹ J_h
+          let normalisation = target.dot(&filter_direction);
+          // α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
+          residual.dot(&filter_direction) / normalisation
+      }
   sources:
     - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"
 

@@ -522,6 +522,7 @@ The plume is a steady Gaussian column plume in a uniform wind, with no turbulenc
 The numbers say how this operator behaves; they do not say how well it describes a real plume.
 The condition numbers and the count of patterns seen depend on the pixel size, the widths of the plume and the noise, and the 60 m at which the collapse starts is this scene's pixel size.
 The mass-enhancement estimate uses the knowledge base's notation, with the downwind extent of the mask as its length, and a mask drawn from the noise-free plume; plumax's `IMEEstimate` was not run here.
+The base has since (15 December 2026) taken the square root of the mask's area as the length, as the original method does; the numbers here were not built again.
 
 Not built from the card: spectra and normal modes, self-adjoint and positive operators, Noether's link from symmetry to conservation, and the machine-learning reading of the chapter.
 Of the exercises, only the answer to the first was run.

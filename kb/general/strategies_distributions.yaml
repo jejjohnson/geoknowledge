@@ -330,8 +330,16 @@
   hides: >-
     That with a trend the answer is a different number for every block. It reads one set
     of parameters and gives one answer; its error comes from applying it to every draw.
-  math: "T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z − μ) / σ]^(−1/ξ))"
+  math: "μ_t = μ₀ + μ₁ u_t;  R_t = 1 / (1 − F(y_level; μ_t, σ, ξ)),  F(y) = exp(−[1 + ξ (y − μ_t) / σ]₊^(−1/ξ))"
   contract: return_period_with_a_covariate
+  sizes: {epoch: 'N_\mathcal{T}'}
+  where:
+    - {symbol: '\mu_0', means: the location at a covariate of zero, role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\mu_1', means: the change of the location per unit of the covariate, role: parameter, shape: '\mathbb{R}', units: "{value} / {covariate}"}
+    - {symbol: '\sigma', means: the scale, role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}"}
+    - {symbol: '\xi', means: "the shape (Coles' sign; ξ ≠ 0)", role: parameter, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mu_t', means: the location at epoch t, role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: F, means: 'the GEV distribution function, with [a]₊ = max(a, 0)'}
   satisfies:
     - {question: point_value, requirement: best_estimate}
   costs:
@@ -342,9 +350,61 @@
   requires: [extreme_value_limit]
   notations:
     tex:
-      - 'T(z; u) = \frac{1}{1 - G(z; \mu_0 + \mu_1 u, \sigma, \xi)}'
-      - 'G(z; \mu, \sigma, \xi) = \exp(-[1 + \xi (z - \mu) / \sigma]^{-1/\xi})'
+      - '\rPar{\gvect{\theta}} = (\rPar{\mu_0}, \rPar{\mu_1}, \rPar{\sigma}, \rPar{\xi})'
+      - '\rEst{\mu_t} = \rPar{\mu_0} + \rPar{\mu_1} \rExt{u_t}'
+      - 'F(y; \rEst{\mu_t}, \rPar{\sigma}, \rPar{\xi}) = \exp\left( -\left[ 1 + \rPar{\xi} \frac{y - \rEst{\mu_t}}{\rPar{\sigma}} \right]_+^{-1/\rPar{\xi}} \right)'
+      - '\rOut{R_t} = \frac{1}{1 - F(\rExt{y_\text{level}}; \rEst{\mu_t}, \rPar{\sigma}, \rPar{\xi})}'
     scipy: "1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)"
+    jax: |-
+      def gev_return_period(
+          parameters: Float[Array, "param"],
+          level: Float[Array, ""],
+          covariate: Float[Array, "epoch"],
+      ) -> Float[Array, "epoch"]:
+          location_intercept, location_slope, scale, shape = parameters
+          # μ_t = μ₀ + μ₁ u_t
+          location = location_intercept + location_slope * covariate
+          # ξ (y_level − μ_t) / σ
+          scaled = shape * (level - location) / scale
+          # inside the support, 1 + ξ (y_level − μ_t) / σ > 0
+          inside = scaled > -1.0
+          safe = jnp.where(inside, scaled, 0.0)
+          # [1 + ξ (y_level − μ_t) / σ]^(−1/ξ), through log1p: accurate for ξ near 0
+          tail_inside = jnp.exp(-jnp.log1p(safe) / shape)
+          # outside it, every maximum exceeds a level below the lower end (ξ > 0)
+          # and none exceeds one above the upper end (ξ < 0)
+          tail_outside = jnp.where(shape > 0, jnp.inf, 0.0)
+          tail_weight = jnp.where(inside, tail_inside, tail_outside)
+          # 1 − F, written as −expm1(−…) so that it stays accurate for long periods
+          exceedance = -jnp.expm1(-tail_weight)
+          # R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
+          period = 1.0 / exceedance
+          return period
+    rust: |-
+      fn gev_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+          let (location_intercept, location_slope) = (parameters[0], parameters[1]);
+          let (scale, shape) = (parameters[2], parameters[3]);
+          covariate.mapv(|value| {
+              // μ_t = μ₀ + μ₁ u_t
+              let location = location_intercept + location_slope * value;
+              // ξ (y_level − μ_t) / σ
+              let scaled = shape * (level - location) / scale;
+              // [1 + ξ (y_level − μ_t) / σ]₊^(−1/ξ), through ln_1p: accurate for ξ near 0;
+              // outside the support, every maximum exceeds a level below the lower end
+              // (ξ > 0) and none exceeds one above the upper end (ξ < 0)
+              let tail_weight = if scaled > -1.0 {
+                  (-scaled.ln_1p() / shape).exp()
+              } else if shape > 0.0 {
+                  f64::INFINITY
+              } else {
+                  0.0
+              };
+              // 1 − F, written as −expm1(−…) so that it stays accurate for long periods
+              let exceedance = -(-tail_weight).exp_m1();
+              // R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
+              1.0 / exceedance
+          })
+      }
 
 - id: gpd_poisson_return_period
   layer: general
@@ -358,8 +418,16 @@
   hides: >-
     The threshold, which is a fixed entry of the parameters here and is a choice: too low
     and the family does not hold, too high and few peaks are left.
-  math: "T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u)"
+  math: "ρ_t = exp(β₀ + β₁ u_t);  R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ)),  [a]₊ = max(a, 0)"
   contract: return_period_with_a_covariate
+  sizes: {epoch: 'N_\mathcal{T}'}
+  where:
+    - {symbol: 'y_\text{thr}', means: the threshold the peaks are taken over, role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: '\sigma', means: the scale of the excess over the threshold, role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}"}
+    - {symbol: '\xi', means: "the shape (Coles' sign; ξ ≠ 0)", role: parameter, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\beta_0', means: the log rate of peaks at a covariate of zero, role: parameter, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\beta_1', means: the change of the log rate per unit of the covariate, role: parameter, shape: '\mathbb{R}', units: "1 / {covariate}"}
+    - {symbol: '\rho_t', means: the rate of peaks over the threshold at epoch t, role: estimated, shape: '\mathbb{R}_{> 0}', units: "1 / {time}"}
   satisfies:
     - {question: point_value, requirement: best_estimate}
   costs:
@@ -370,9 +438,51 @@
   requires: [extreme_value_limit, independence_of_extremes]
   notations:
     tex:
-      - 'T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}'
-      - '\lambda(u) = \exp(\beta_0 + \beta_1 u)'
+      - '\rPar{\gvect{\theta}} = (\rPar{y_\text{thr}}, \rPar{\sigma}, \rPar{\xi}, \rPar{\beta_0}, \rPar{\beta_1})'
+      - '\rEst{\rho_t} = \exp(\rPar{\beta_0} + \rPar{\beta_1} \rExt{u_t})'
+      - '\rOut{R_t} = \frac{1}{\rEst{\rho_t} \left[ 1 + \rPar{\xi} \frac{\rExt{y_\text{level}} - \rPar{y_\text{thr}}}{\rPar{\sigma}} \right]_+^{-1/\rPar{\xi}}}'
     scipy: "1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))"
+    jax: |-
+      def gpd_poisson_return_period(
+          parameters: Float[Array, "param"],
+          level: Float[Array, ""],
+          covariate: Float[Array, "epoch"],
+      ) -> Float[Array, "epoch"]:
+          threshold, scale, shape, rate_intercept, rate_slope = parameters
+          # ρ_t = exp(β₀ + β₁ u_t)
+          rate = jnp.exp(rate_intercept + rate_slope * covariate)
+          # (y_level − y_thr) / σ, at least 0: every peak exceeds a level below the threshold
+          excess = jnp.maximum((level - threshold) / scale, 0.0)
+          # ξ (y_level − y_thr) / σ
+          scaled = shape * excess
+          # inside the support, 1 + ξ (y_level − y_thr) / σ > 0; above the upper end
+          # (ξ < 0) no peak exceeds the level
+          inside = scaled > -1.0
+          safe = jnp.where(inside, scaled, 0.0)
+          # [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ), through log1p: accurate for ξ near 0
+          survival_inside = jnp.exp(-jnp.log1p(safe) / shape)
+          excess_survival = jnp.where(inside, survival_inside, 0.0)
+          # R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ))
+          period = 1.0 / (rate * excess_survival)
+          return period
+    rust: |-
+      fn gpd_poisson_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+          let (threshold, scale, shape) = (parameters[0], parameters[1], parameters[2]);
+          let (rate_intercept, rate_slope) = (parameters[3], parameters[4]);
+          // (y_level − y_thr) / σ, at least 0: every peak exceeds a level below the threshold
+          let excess = ((level - threshold) / scale).max(0.0);
+          // ξ (y_level − y_thr) / σ
+          let scaled = shape * excess;
+          // [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ), through ln_1p: accurate for ξ near 0;
+          // above the upper end (ξ < 0) no peak exceeds the level
+          let excess_survival = if scaled > -1.0 { (-scaled.ln_1p() / shape).exp() } else { 0.0 };
+          covariate.mapv(|value| {
+              // ρ_t = exp(β₀ + β₁ u_t)
+              let rate = (rate_intercept + rate_slope * value).exp();
+              // R_t = 1 / (ρ_t [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ))
+              1.0 / (rate * excess_survival)
+          })
+      }
 
 # How much more likely an event became: the same fitted distribution, read at two values
 # of its covariate.

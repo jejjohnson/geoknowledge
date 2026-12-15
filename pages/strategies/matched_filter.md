@@ -27,7 +27,7 @@ The name stands for these steps, joined by `given`.
 ## In maths
 
 ```text
-μ_y, Σ_y = mean and covariance of the samples;  α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)
+μ_y, Σ_y = mean and covariance of the samples;  α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
 ```
 
 ## Contract
@@ -83,9 +83,60 @@ alpha = (y - mu) @ w / (t @ w)
 ```
 
 ```tex
-\gvect{\mu}_y = \frac{1}{P} \sum_p \vect{y}_p
-\gmat{\Sigma}_y = \frac{1}{P - 1} \sum_p (\vect{y}_p - \gvect{\mu}_y) (\vect{y}_p - \gvect{\mu}_y)^\top
-\hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
+\rEst{\gvect{\mu}_y} = \frac{1}{N} \sum_{n=1}^{N} \rIn{\vect{y}_n}
+\rEst{\gmat{\Sigma}_y} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y}) (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})^\top
+\rOut{\hat{\alpha}_n} = \frac{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})}{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} \rExt{\mat{J}_h}}
+```
+
+```jax
+def matched_filter(
+    samples: Float[Array, "cell channel"],
+    target: Float[Array, "channel"],
+) -> Float[Array, "cell"]:
+    num_samples = samples.shape[0]
+    # μ_y = (1/N) ∑ₙ yₙ
+    background_mean = einx.mean("[cell] channel", samples)
+    # yₙ − μ_y
+    residual = einx.subtract(
+        "cell channel, channel -> cell channel", samples, background_mean
+    )
+    # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+    scatter = einx.dot("cell row, cell col -> row col", residual, residual)
+    # Σ_y = scatter / (N − 1)
+    background_covariance = scatter / (num_samples - 1)
+    operator = lx.MatrixLinearOperator(
+        background_covariance, lx.positive_semidefinite_tag
+    )
+    # w = Σ_y⁻¹ J_h
+    solution = lx.linear_solve(operator, target)
+    filter_direction = solution.value
+    # J_hᵀ Σ_y⁻¹ J_h
+    normalisation = einx.dot("channel, channel ->", target, filter_direction)
+    # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
+    projection = einx.dot(
+        "cell channel, channel -> cell", residual, filter_direction
+    )
+    # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
+    amount = projection / normalisation
+    return amount
+```
+
+```rust
+fn matched_filter(samples: ArrayView2<f64>, target: ArrayView1<f64>) -> Array1<f64> {
+    let num_samples = samples.nrows() as f64;
+    // μ_y = (1/N) ∑ₙ yₙ
+    let background_mean = samples.mean_axis(Axis(0)).unwrap();
+    // yₙ − μ_y
+    let residual = &samples - &background_mean;
+    // Σ_y = (1/(N − 1)) ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
+    let background_covariance = residual.t().dot(&residual) / (num_samples - 1.0);
+    // w = Σ_y⁻¹ J_h
+    let filter_direction = background_covariance.solve(&target.to_owned()).unwrap();
+    // J_hᵀ Σ_y⁻¹ J_h
+    let normalisation = target.dot(&filter_direction);
+    // α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
+    residual.dot(&filter_direction) / normalisation
+}
 ```
 
 ## Principles it rests on

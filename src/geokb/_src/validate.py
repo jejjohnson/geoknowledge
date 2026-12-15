@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any
 
-from geokb._src import costs
+from geokb._src import costs, symbols
 from geokb._src.entries import (
     LAYERS,
     SEED,
@@ -43,6 +43,8 @@ PARTS = (
     "implementation",
     "requirement",
     "contract",
+    "dim",
+    "carrier",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -88,6 +90,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            same method at other scales; principles require principles, with no cycle.
         7. Every budget a sentence states is a criterion's, and every criterion a
            sentence may budget says what a step that declares no cost on it counts.
+        8. A strategy whose contract names its symbols colours them by role in its
+           equations, and its code agrees with its contract (``symbols.check``).
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -100,6 +104,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
+        problems += symbols.check(knowledge_base, strategy)
     problems += _check_contracts(knowledge_base)
     problems += _check_requirements(knowledge_base)
     problems += _check_principle_order(knowledge_base)

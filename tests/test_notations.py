@@ -20,7 +20,7 @@ def knowledge_base() -> entries.KnowledgeBase:
     return entries.load(ROOT)
 
 
-def test_the_thirty_two_keys_group_into_eight_notations(knowledge_base):
+def test_the_keys_group_into_eleven_notations(knowledge_base):
     notations = entries.by_part(knowledge_base, "notation")
     assert {entry["id"] for entry in notations} == {
         "tex",
@@ -31,6 +31,10 @@ def test_the_thirty_two_keys_group_into_eight_notations(knowledge_base):
         "sql",
         "dask",
         "dvc",
+        # arrays in Rust, tables in DuckDB and Polars, beside JAX
+        "rust",
+        "duckdb",
+        "polars",
     }
     named = validate.notation_of(knowledge_base)
     keys = {
@@ -38,7 +42,7 @@ def test_the_thirty_two_keys_group_into_eight_notations(knowledge_base):
         for strategy in entries.by_part(knowledge_base, "strategy")
         for key in strategy.get("notations", {})
     }
-    assert len(keys) == 32
+    assert len(keys) == 35
     assert keys <= set(named)
     assert named["scipy"] == "numpy" and named["lineax"] == "jax"
 

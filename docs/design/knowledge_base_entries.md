@@ -18,11 +18,11 @@ This page is the format, the notations a strategy is written in, the links that 
 
 Every word is one entry, stored once as YAML under `kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
-Fifteen parts exist: verb, question, requirement, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario and implementation.
+Seventeen parts exist: verb, question, requirement, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario, implementation, dim and carrier.
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
 :::{note} Built 15 Dec 2026 ([#40](https://github.com/jejjohnson/geoknowledge/issues/40))
-A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 245 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application. The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
+A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 245 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application (that one went inline again when the mass-enhancement method stopped reading the wind direction, so 37 are named today). The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
 :::
 
 A strategy, as stored (shortened):
@@ -39,26 +39,31 @@ summary: >-
   mass per length into a source rate with the wind speed.
 hides: >-
   That the last step is an inversion, not an integral ...
-math: "IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L"
-steps: [masked_sum, extent_along_direction, steady_mass_balance]
+math: "IME = A Σ_{n ∈ ℳ} ΔΩₙ;  L = √(N_ℳ A);  Q = U_eff IME / L"
+steps: [masked_sum, steady_mass_balance]
 connective: then
 
 contract:                      # on arrays; units may hold free symbols
-  inputs:
-    column_mass: {dims: [cell], units: "kg m-2"}
-    mask:        {dims: [cell], units: "1"}
-    wind_speed:  {dims: [],     units: "m s-1"}
+  inputs:                      # each with its symbol and the role it plays
+    column_mass: {dims: [cell], units: "kg m-2", carrier: geoarray,
+                  symbol: '\Delta\gvect{\Omega}', element: '\Delta\Omega_n', role: input}
+    mask:        {dims: [cell], units: "1", dtype: bool, carrier: geoarray,
+                  symbol: '\mathcal{M}', role: input}
+    wind_speed:  {dims: [], units: "m s-1", symbol: 'U_\text{eff}', role: external}
   outputs:
-    flux:        {dims: [],     units: "kg s-1"}
-settings: {length: downwind_extent}
+    flux:        {dims: [], units: "kg s-1", symbol: Q, role: output}
+where:                         # the symbols the contract does not hold
+  - {symbol: A, means: "the area of one cell, from the grid's affine transform", role: constant}
+  - {symbol: '\mathrm{IME}', means: the integrated mass enhancement, role: estimated}
+  - {symbol: L, means: "the plume length, the square root of the mask's area", role: estimated}
+settings: {length: sqrt_mask_area}
 
 satisfies:                     # moods it can answer, each with what it needs
   - question: point_value
     requirement: best_estimate
-    preconditions: {wind_direction_known: true}
   - question: distribution
     requirement: calibrated_interval
-    preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
+    preconditions: {wind_uncertainty_declared: true}
 
 costs:                         # expressions in the sentence's size symbols
   time:     {expr: "4*P", basis: illustrative}
@@ -175,6 +180,15 @@ The pattern runs the other way too.
 
 **Notation follows scale.**
 In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or TypeScript.
+
+**Symbols, roles and code agree.**
+A strategy may name, for each argument of its contract, the `symbol` its maths writes it with, the `role` it plays (input, external input, parameter, constant, state, estimated or output, the roles of the background pages), its `dtype` (float unless it says `int`, `bool`, `str`, `time` or `any`) and, for a stacked argument, the `element` its equations index ($\mat{Y}$ and $\vect{y}_n$).
+Its `where` list names the symbols the contract does not hold, with what each means, its shape and its units; its `sizes` give a size symbol for each dim the clause binds (`{term}` has $N_\mathcal{Q}$).
+The other dims come from a closed vocabulary (`kb/core/dims.yaml`): `pixel` for an image on the sensor's grid (L0 to L2), `obs` for scattered points (tracks, buoys, stations), `cell` for the grid the state lives on, and the rest of python-style's dims, each with its size symbol.
+An argument travels as a carrier (`kb/general/carriers.yaml`) only when the method reads what the carrier holds beyond the numbers, as the mass enhancement reads the cell area from a GeoArray; a column of a table says which table (`table: rows`), and the columns of one table are typed as one, `Table["element", key: Any, values: Float64]`.
+The equations colour every symbol by its role with the site's macros (`\rIn{…}`, `\rOut{…}`, …), and the code is written in JAX and Rust for arrays and in DuckDB and Polars for tables.
+The validator holds the three together (`geokb._src.symbols.check`): every coloured symbol is declared with that role and every declared one is coloured somewhere; the JAX signature takes the inputs in order, typed as the contract types them, and returns the outputs; the Rust signature takes the inputs in order; the DuckDB and Polars forms name every column.
+The first six are `budget_residual`, `matched_filter`, `ime_flux`, `group_by_aggregate`, `gev_return_period` and `gpd_poisson_return_period`; their JAX, Rust, DuckDB and Polars forms were each run once against NumPy and SciPy and agreed to rounding (the Rust matched filter with a stand-in for ndarray-linalg's solve). A NumPy line stays wherever the bench times it, since the measured costs name it.
 
 **Translations are checked, not trusted.**
 Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
