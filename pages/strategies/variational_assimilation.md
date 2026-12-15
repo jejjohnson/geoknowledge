@@ -93,42 +93,52 @@ def variational_assimilation(
     grid_locations: Float[Array, "cell coord"],
     *,
     model_step: Callable,
-    length_scale: float,
-    prior_variance: float,
+    prior_precision: Callable,
     noise_variance: float,
     max_iterations: int = 50,
 ) -> Float[Array, "cell"]:
     # tᵢ, the model step of each observation (its first coordinate), and cᵢ, the
-    # nearest cell by the others; the window's length depends on the data, so this
-    # runs outside jit
+    # nearest cell by the others, one observation at a time so no observation-by-cell
+    # array is held; the window's length depends on the data, so this runs outside jit
     times = obs_locations[:, 0].astype(int)
     window = int(jnp.max(times)) + 1
-    offset = einx.subtract("obs coord, cell coord -> obs cell coord", obs_locations[:, 1:], grid_locations[:, 1:])
-    nearest = einx.argmin("obs [cell]", einx.sum("obs cell [coord]", offset**2))
-    cells = einx.rearrange("obs 1 -> obs", nearest)
-    # Σ_x: Matérn of smoothness 3/2 over the grid, about a mean of zero
-    gap = einx.subtract("a coord, b coord -> a b coord", grid_locations[:, 1:], grid_locations[:, 1:])
-    squared = einx.sum("a b [coord]", gap**2)
-    # r, with a safe square root at r = 0 so the gradient stays finite there
-    apart = squared > 0
-    distance = jnp.where(apart, jnp.sqrt(jnp.where(apart, squared, 1.0)), 0.0)
-    scaled = jnp.sqrt(3.0) * distance / length_scale
-    prior = lx.MatrixLinearOperator(prior_variance * (1 + scaled) * jnp.exp(-scaled), lx.positive_semidefinite_tag)
+    places = grid_locations[:, 1:]
 
-    def cost(initial, _):
+    def nearest_cell(location):
+        offset = einx.subtract("cell coord, coord -> cell coord", places, location[1:])
+        return jnp.argmin(einx.sum("cell [coord]", offset**2))
+
+    cells = jax.lax.map(nearest_cell, obs_locations)
+
+    def objective(initial):
         # x_t = f(x_{t−1}), the window's states from the first
-        _, trajectory = jax.lax.scan(lambda state, _: (model_step(state), state), initial, None, length=window)
-        # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})²
-        background = 0.5 * einx.dot("cell, cell ->", initial, lx.linear_solve(prior, initial).value)
+        def advance(state, _):
+            return model_step(state), state
+
+        _, trajectory = jax.lax.scan(advance, initial, None, length=window)
+        # 𝒥 = ½ x₀ᵀ Σ_x⁻¹ x₀ + (1 / 2σ_ε²) Σᵢ (yᵢ − [x_{tᵢ}]_{cᵢ})², with Σ_x⁻¹ applied to a
+        # vector by the caller's operator, so no dense covariance is held
+        background = 0.5 * einx.dot("cell, cell ->", initial, prior_precision(initial))
         misfit = obs_values - trajectory[times, cells]
         return background + 0.5 * jnp.sum(misfit**2) / noise_variance
 
-    # x₀⋆ = argmin 𝒥, by BFGS on the gradient autodiff takes through the model, which is
-    # the adjoint's; tight tolerances, so max_iterations decides when it stops
+    # x₀⋆ = argmin 𝒥, by L-BFGS on the gradient autodiff takes through the model, which
+    # is the adjoint's; it keeps a few pairs of vectors, not a dense Hessian
+    optimiser = optax.lbfgs()
+    value_and_gradient = optax.value_and_grad_from_state(objective)
+
+    def iterate(carry, _):
+        state, opt_state = carry
+        value, gradient = value_and_gradient(state, state=opt_state)
+        updates, opt_state = optimiser.update(
+            gradient, opt_state, state, value=value, grad=gradient, value_fn=objective
+        )
+        return (optax.apply_updates(state, updates), opt_state), None
+
     start = jnp.zeros(grid_locations.shape[0], dtype=obs_values.dtype)
-    solver = optx.BFGS(rtol=1e-10, atol=1e-10)
-    found = optx.minimise(cost, solver, start, max_steps=max_iterations, throw=False)
-    analysis = found.value
+    carry = (start, optimiser.init(start))
+    (analysis, _), _ = jax.lax.scan(iterate, carry, None, length=max_iterations)
+
     return analysis
 ```
 
