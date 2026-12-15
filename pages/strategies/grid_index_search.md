@@ -90,6 +90,9 @@ def grid_index_search(
     capacity: int,
     candidates: int,
 ) -> Int[Array, "query candidate"]:
+    # the 3 × 3 cells are a plane's: two coordinates only
+    if points.shape[1] != 2:
+        raise ValueError("grid_index_search works on two coordinates")
     # cell(x) = ⌊x / r⌋, shifted so the cells round every point are numbered too
     cell = jnp.floor(points / radius).astype(int)
     lowest = einx.min("[stored] coord", cell) - 1
@@ -142,6 +145,11 @@ fn grid_index_search(
     radius: f64,
     capacity: usize,
 ) -> Array2<isize> {
+    // the 3 × 3 cells are a plane's: two coordinates only
+    assert!(
+        points.ncols() == 2,
+        "grid_index_search works on two coordinates"
+    );
     // cell(x) = ⌊x / r⌋, and the points of each cell
     let cell = |x: f64, y: f64| ((x / radius).floor() as i64, (y / radius).floor() as i64);
     let mut cells: HashMap<(i64, i64), Vec<usize>> = HashMap::new();

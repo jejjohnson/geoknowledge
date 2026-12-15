@@ -95,7 +95,12 @@ def k_means(
         # the squared distance to the nearest of the c centres chosen so far
         chosen = jnp.where(jnp.arange(k) < c, squared_gaps(centres), jnp.inf)
         nearest = einx.min("element [centre]", chosen)
-        pick = jax.random.choice(keys[c], points.shape[0], p=nearest / jnp.sum(nearest))
+        # when every point already sits on a centre, any point will do
+        total = jnp.sum(nearest)
+        chance = jnp.where(
+            total > 0, nearest / jnp.where(total > 0, total, 1.0), 1.0 / nearest.size
+        )
+        pick = jax.random.choice(keys[c], points.shape[0], p=chance)
         return centres.at[c].set(points[pick])
 
     centres = jax.lax.fori_loop(1, k, choose, centres)
@@ -137,14 +142,20 @@ fn k_means(points: ArrayView2<f64>, k: usize, iterations: usize, seed: u64) -> A
                     .fold(f64::INFINITY, f64::min)
             })
             .collect();
-        let mut draw = rng.gen_range(0.0..nearest.iter().sum::<f64>());
-        let pick = nearest
-            .iter()
-            .position(|&w| {
-                draw -= w;
-                draw < 0.0
-            })
-            .unwrap_or(n - 1);
+        // when every point already sits on a centre, any point will do
+        let total: f64 = nearest.iter().sum();
+        let pick = if total > 0.0 {
+            let mut draw = rng.gen_range(0.0..total);
+            nearest
+                .iter()
+                .position(|&w| {
+                    draw -= w;
+                    draw < 0.0
+                })
+                .unwrap_or(n - 1)
+        } else {
+            rng.gen_range(0..n)
+        };
         centres.row_mut(c).assign(&points.row(pick));
     }
     let nearest_centre = |centres: &Array2<f64>, i: usize| {

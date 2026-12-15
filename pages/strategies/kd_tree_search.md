@@ -87,7 +87,8 @@ fn kd_tree_search(points: ArrayView2<f64>, queries: ArrayView2<f64>) -> Array1<u
         if members.len() <= 1 {
             return;
         }
-        let axis = depth % 2;
+        // the split axis cycles through every coordinate
+        let axis = depth % points.ncols();
         let middle = members.len() / 2;
         members.select_nth_unstable_by(middle, |&a, &b| {
             points[[a, axis]].partial_cmp(&points[[b, axis]]).unwrap()
@@ -106,12 +107,11 @@ fn kd_tree_search(points: ArrayView2<f64>, queries: ArrayView2<f64>) -> Array1<u
         if members.is_empty() {
             return;
         }
-        let axis = depth % 2;
+        let axis = depth % points.ncols();
         let middle = members.len() / 2;
         let split = members[middle];
-        let gap = ((points[[split, 0]] - query[0]).powi(2)
-            + (points[[split, 1]] - query[1]).powi(2))
-        .sqrt();
+        // ‖q − p_split‖ over every coordinate
+        let gap = (&points.row(split) - &query).mapv(|d| d * d).sum().sqrt();
         if gap < best.0 || (gap == best.0 && split < best.1) {
             *best = (gap, split);
         }
