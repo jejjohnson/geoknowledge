@@ -1,6 +1,6 @@
 ---
 title: "Browsing views"
-subtitle: "Knowledge base · proposal · 13 December 2026"
+subtitle: "Knowledge base · design · built 15 December 2026"
 short_title: "Views"
 label: "design-knowledge-base-views"
 description: "Seven views computed from the four books (Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus): a review of the proposal and the design to build them."
@@ -8,6 +8,10 @@ date: "2026-12-13"
 ---
 
 This page reviews seven derived views proposed by Gemini, and designs how to build them. Each view's section says so when it is built, and from then on describes the view as it is.
+
+:::{note} Built 15 December 2026
+All seven views are in the Lexicon, with an eighth beside the Thesaurus: the Thesaurus and the unseparated rivals and the Rosetta Stone under Dictionary, the Usage Guide and the Field Guide under Encyclopedia, the Phrasebook, the Atlas and the Syllabus under Grammar, and the Concordance under Literature ([#50](https://github.com/jejjohnson/geoknowledge/issues/50)). The foundation changes they waited on are built too: closed requirements (F2), named contracts (F5), and sensitivity and approximation as criteria (F6). One stays open by its own decision: stored phrases (F9, [#42](https://github.com/jejjohnson/geoknowledge/issues/42)) wait on a chain of clauses written twice, and the Phrasebook's chain idioms are where that second use will show. The review below is kept as it was written; the sections after it describe what was built.
+:::
 
 The four books (Grammar, Dictionary, Literature, Encyclopedia) hold what is authored.
 The views below are computed from them, never authored, so they add no second source of truth.

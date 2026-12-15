@@ -62,6 +62,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 - [Selection](#design-knowledge-base-selection): constraints, verdicts per clause, plans for the chain.
 - [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts.
 - [Intake](#design-intake): from a request in loose words to a sentence.
+- [Browsing views](#design-knowledge-base-views): the Thesaurus and unseparated rivals, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus, computed from the entries.
 - [The sentences](#design-knowledge-base-sentences): every sentence, written from the entries, with its parse drawn, its plan and its verdicts.
 - [Seven sentences, worked](#design-knowledge-base-worked): the first seven told in full, as the design was built on them.
 
@@ -69,7 +70,6 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 - [From a plan to a run](#design-knowledge-base-planning): pushing a selection down, fusing clauses into passes, reductions as folds.
 - [Which model for intake](#design-knowledge-base-intake-models): which intake steps a cheap model can do, and a harness to measure it.
-- [Browsing views](#design-knowledge-base-views): Thesaurus, Field Guide, Concordance, Usage Guide, Rosetta Stone, Phrasebook, Atlas and Syllabus.
 
 **Papers read.**
 

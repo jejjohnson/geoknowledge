@@ -87,9 +87,10 @@ Each box of the figure has a page of its own:
 - [Selection](#design-knowledge-base-selection): where constraints live, verdicts per clause, plans for the chain, decomposition (1, 2 and 3).
 - [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts, and how bench results reach the entries (8).
 - [Intake](#design-intake): from a request in loose words to a sentence the knowledge base can select a plan for (1 and 5).
+- [Browsing views](#design-knowledge-base-views): eight views computed from the four books, from the Thesaurus to the Field Guide, each tested against selection or the entries.
 
 What exists, the gaps, the next steps, the open questions and every decision by date are on the [roadmap](#design-knowledge-base-roadmap).
-Three proposals have pages of their own and nothing built yet: [planning](#design-knowledge-base-planning), [intake models](#design-knowledge-base-intake-models) and [browsing views](#design-knowledge-base-views).
+Two proposals have pages of their own and nothing built yet: [planning](#design-knowledge-base-planning) and [intake models](#design-knowledge-base-intake-models).
 
 (kb-four-books)=
 ## Four books
