@@ -61,11 +61,23 @@ There is no fitted scene-level plume detector.
 ## Other notations
 
 ```tex
-d = [g_{\gvect{\theta}}(\vect{a}) > \tau]
+\rOut{d} = [g_{\rPar{\gvect{\theta}}}(\rIn{\vect{a}}) > \rPar{\tau}]
 ```
 
 ```python
 decision = model(field) > threshold
+```
+
+```jax
+def learned_scene_classifier(
+    field: GeoArray["y x"], *, network: Callable, threshold: float
+) -> Bool[Array, ""]:
+    values = jnp.asarray(field.data)
+    # g_θ(a), one score for the field
+    score = network(values)
+    # d = [g_θ(a) > τ]
+    decision = score > threshold
+    return decision
 ```
 
 ## Principles it rests on

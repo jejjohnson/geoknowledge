@@ -16,7 +16,7 @@ Scored on the same samples, the two shares are correlated, and the test's varian
 ## In maths
 
 ```text
-p̂ = (x₁ + x₂)/(n₁ + n₂);  z = (p̂₁ − p̂₂) / √(p̂ (1 − p̂) (1/n₁ + 1/n₂));  reject when |z| > z(1 − α/2)
+p̂ᵢ = (1/N) Σₙ c⁽ⁱ⁾ₙ;  p̂ = (p̂₁ + p̂₂)/2;  z = (p̂₁ − p̂₂) / √(p̂ (1 − p̂) 2/N);  d = [|z| > Φ⁻¹(1 − α/2)]
 ```
 
 ## Contract
@@ -70,11 +70,56 @@ Searched: The source of the libraries under references/, for "proportion" and "z
 ## Other notations
 
 ```tex
-z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p} (1 - \hat{p}) (1/n_1 + 1/n_2)}}
+\rEst{\hat{p}_1} = \frac{1}{N} \sum_{n=1}^{N} \rIn{c^{(1)}_n}
+\rEst{\hat{p}_2} = \frac{1}{N} \sum_{n=1}^{N} \rIn{c^{(2)}_n}
+\rEst{\hat{p}} = \frac{\rEst{\hat{p}_1} + \rEst{\hat{p}_2}}{2}
+\rEst{z} = \frac{\rEst{\hat{p}_1} - \rEst{\hat{p}_2}}{\sqrt{\rEst{\hat{p}} (1 - \rEst{\hat{p}}) (2 / N)}}
+\rOut{d} = [\vert \rEst{z} \vert > \Phi^{-1}(1 - \rPar{\alpha} / 2)]
 ```
 
 ```statsmodels
 z, p_value = proportions_ztest([first_correct.sum(), second_correct.sum()], [n, n])
+```
+
+```jax
+def two_proportion_z_test(
+    first_correct: Bool[Array, "sample"],
+    second_correct: Bool[Array, "sample"],
+    *,
+    significance: float = 0.05,
+) -> Bool[Array, ""]:
+    num_samples = first_correct.size
+    # p̂ᵢ = (1/N) ∑ₙ c⁽ⁱ⁾ₙ
+    first_share = jnp.mean(first_correct)
+    second_share = jnp.mean(second_correct)
+    # p̂ = (p̂₁ + p̂₂) / 2, the two groups being the same size
+    pooled = (first_share + second_share) / 2
+    # √(p̂ (1 − p̂) 2/N); zero when both are always right or always wrong
+    standard_error = jnp.sqrt(pooled * (1 - pooled) * 2 / num_samples)
+    safe_error = jnp.where(standard_error > 0, standard_error, 1.0)
+    # z = (p̂₁ − p̂₂) / √(p̂ (1 − p̂) 2/N)
+    statistic = (first_share - second_share) / safe_error
+    # d = [|z| > Φ⁻¹(1 − α/2)]
+    critical = jax.scipy.special.ndtri(1 - significance / 2)
+    decision = (standard_error > 0) & (jnp.abs(statistic) > critical)
+    return decision
+```
+
+```rust
+fn two_proportion_z_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+    let num_samples = first_correct.len() as f64;
+    // p̂ᵢ = (1/N) ∑ₙ c⁽ⁱ⁾ₙ
+    let first_share = first_correct.iter().filter(|&&right| right).count() as f64 / num_samples;
+    let second_share = second_correct.iter().filter(|&&right| right).count() as f64 / num_samples;
+    // p̂ = (p̂₁ + p̂₂) / 2, the two groups being the same size
+    let pooled = (first_share + second_share) / 2.0;
+    // √(p̂ (1 − p̂) 2/N); zero when both are always right or always wrong
+    let standard_error = (pooled * (1.0 - pooled) * 2.0 / num_samples).sqrt();
+    if standard_error == 0.0 { return false; }
+    // d = [|z| > Φ⁻¹(1 − α/2)]
+    let statistic = (first_share - second_share) / standard_error;
+    statistic.abs() > Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - significance / 2.0)
+}
 ```
 
 ## Principles it rests on

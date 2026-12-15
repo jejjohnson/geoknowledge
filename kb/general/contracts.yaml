@@ -49,10 +49,17 @@
     field:
       dims: ['{element}']
       units: '{amount}'
+      carrier: geoarray
+      symbol: '\vect{a}'
+      element: 'a_n'
+      role: input
   outputs:
     decision:
       dims: []
       units: '1'
+      dtype: bool
+      symbol: d
+      role: output
 
 # mcnemar_test, two_proportion_z_test
 - id: test_on_paired_outcomes
@@ -62,13 +69,24 @@
     first_correct:
       dims: ['{sample}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{c}^{(1)}'
+      element: 'c^{(1)}_n'
+      role: input
     second_correct:
       dims: ['{sample}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{c}^{(2)}'
+      element: 'c^{(2)}_n'
+      role: input
   outputs:
     decision:
       dims: []
       units: '1'
+      dtype: bool
+      symbol: d
+      role: output
 
 # blended_beta_plane_geostrophy, f_plane_geostrophy
 - id: geostrophic_velocity_from_height
@@ -354,10 +372,18 @@
     field:
       dims: [cell]
       units: '{value}'
+      carrier: geoarray
+      symbol: '\vect{x}'
+      element: 'x_n'
+      role: input
   outputs:
     probability:
       dims: [cell]
       units: '1'
+      carrier: geoarray
+      symbol: '\vect{p}'
+      element: 'p_n'
+      role: output
 
 # learned_segmentation, threshold_mask
 - id: mask_on_a_field
