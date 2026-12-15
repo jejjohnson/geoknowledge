@@ -21,12 +21,17 @@
     The margin, which must be at least as wide as the reach of whatever is applied to a
     patch; too narrow and seams appear in the result with no error. And the last patch on
     each side, which is short.
-  math: "patch_p = x[i_p − h : i_p + n + h], for a margin of h cells"
+  math: "patch_p = x[i_p − h : i_p + n + h], the cores of side n tiling the grid from i_p = 0 in steps of n, each with a margin of h cells; the last patch on each side runs past the field and is padded with NaN to full size, so every patch is (n + 2h)²"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{x}', role: input}
     outputs:
-      patches: {dims: [patch, "{patch_cell}"], units: "{value}"}
+      patches: {dims: [patch, "{patch_cell}"], units: "{value}", symbol: '\mat{X}', element: '\vect{x}^{(p)}', index: [p], role: output}
+  sizes: {cell: 'P', patch_cell: '(n + 2h)^2'}
+  where:
+    - {symbol: n, means: "the side of a patch's core; the cores tile the field", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: h, means: "the margin: the cells of its neighbours each patch carries on every side", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'i_p', index: [p], means: "the first row (and likewise column) of patch p's core, a multiple of n", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings: {size: 256, margin: 16}
   satisfies:
     - {question: element_set, requirement: covering_with_margins}
@@ -38,8 +43,51 @@
   requires: []
   notations:
     tex:
-      - '\vect{x}^{(p)} = \vect{x}[i_p - h : i_p + n + h]'
+      - '\rOut{\vect{x}^{(p)}} = \rIn{\vect{x}}[\rEst{i_p} - \rPar{h} : \rEst{i_p} + \rPar{n} + \rPar{h}], \text{ on rows and columns alike, with } \rEst{i_p} = 0, \rPar{n}, 2 \rPar{n}, \ldots \text{ and NaN past the field}'
     numpy: "patches = np.lib.stride_tricks.sliding_window_view(field, (size, size))[::step, ::step]"
+    jax: |-
+      def split_into_patches(
+          field: Float[Array, "cell"], *, shape: tuple[int, int], size: int, margin: int
+      ) -> Float[Array, "patch patch_cell"]:
+          rows, columns = shape
+          side = size + 2 * margin
+          # the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+          across = (-(-rows // size), -(-columns // size))
+          padded_shape = (across[0] * size + 2 * margin, across[1] * size + 2 * margin)
+          # the rows and columns of each patch, in the field padded by h on every side
+          patch_rows = einx.add("pr, a -> pr a", jnp.arange(across[0]) * size, jnp.arange(side))
+          patch_columns = einx.add("pc, b -> pc b", jnp.arange(across[1]) * size, jnp.arange(side))
+          index = (patch_rows[:, None, :, None], patch_columns[None, :, None, :])
+          # the field padded with NaN, h on every side and out to a whole number of cores
+          grid = einx.rearrange("(row column) -> row column", field, row=rows)
+          padding = ((margin, padded_shape[0] - rows - margin), (margin, padded_shape[1] - columns - margin))
+          padded = jnp.pad(grid, padding, constant_values=jnp.nan)
+          # x[i_p − h : i_p + n + h], every patch at once
+          tiles = padded[index]
+          patches = einx.rearrange("pr pc a b -> (pr pc) (a b)", tiles)
+          return patches
+    rust: |-
+      fn split_into_patches(field: ArrayView1<f64>, shape: (usize, usize), size: usize, margin: usize) -> Array2<f64> {
+          let (rows, columns) = shape;
+          let side = size + 2 * margin;
+          // the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+          let across = (rows.div_ceil(size), columns.div_ceil(size));
+          let mut patches = Array2::from_elem((across.0 * across.1, side * side), f64::NAN);
+          for pr in 0..across.0 {
+              for pc in 0..across.1 {
+                  for a in 0..side {
+                      for b in 0..side {
+                          // x[i_p − h : i_p + n + h], NaN past the field
+                          let (i, j) = ((pr * size + a) as i64 - margin as i64, (pc * size + b) as i64 - margin as i64);
+                          if i >= 0 && j >= 0 && (i as usize) < rows && (j as usize) < columns {
+                              patches[[pr * across.1 + pc, a * side + b]] = field[i as usize * columns + j as usize];
+                          }
+                      }
+                  }
+              }
+          }
+          patches
+      }
 
 - id: stitch_patches
   layer: general
@@ -54,12 +102,18 @@
     The weights in the overlap: a hard cut gives seams, a plain average gives stripes at
     the edge of each margin, and a taper needs margins wide enough to fade in. The blend
     means something only if both patches gave nearly the same answer there.
-  math: "y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)"
+  math: "y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i), the patches laid out as split_into_patches cuts them, every patch weighted by the same map w over its (n + 2h)² cells: by default 1 on the core and 0 on the margins, so each cell takes its own core's value; a taper that fades over the margins blends neighbours; cells of weight 0 are left out even where they hold NaN"
   contract:
     inputs:
-      patches: {dims: [patch, "{patch_cell}"], units: "{value}"}
+      patches: {dims: [patch, "{patch_cell}"], units: "{value}", symbol: '\mat{Y}', element: '\vect{y}^{(p)}', index: [p], role: input}
     outputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: [cell], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: output}
+  sizes: {cell: 'P', patch_cell: '(n + 2h)^2'}
+  where:
+    - {symbol: n, means: "the side of a patch's core; the cores tile the field", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: h, means: "the margin: the cells of its neighbours each patch carries on every side", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'i_p', index: [p], means: "the first row (and likewise column) of patch p's core, a multiple of n", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'w_p(i)', means: "the weight patch p gives cell i: the weight map at i's place in the patch, 0 where the patch does not reach", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "1"}
   satisfies:
     - {question: point_value, requirement: weighted_blend}
   costs:
@@ -70,8 +124,78 @@
   requires: []
   notations:
     tex:
-      - "y_i = \\frac{\\sum_p w_p(i) y_p(i)}{\\sum_p w_p(i)}"
+      - '\rOut{y_i} = \frac{\sum_p \rPar{w_p(i)} \rIn{\vect{y}^{(p)}}(i)}{\sum_p \rPar{w_p(i)}}, \text{ each patch placed at } \rEst{i_p} - \rPar{h} \text{ with cores of side } \rPar{n}'
     numpy: "total[window] += weight * patch; norm[window] += weight"
+    jax: |-
+      def stitch_patches(
+          patches: Float[Array, "patch patch_cell"],
+          *,
+          shape: tuple[int, int],
+          size: int,
+          margin: int,
+          weight: Float[Array, "patch_cell"] | None = None,
+      ) -> Float[Array, "cell"]:
+          rows, columns = shape
+          side = size + 2 * margin
+          # the cores tile the field: ⌈H/n⌉ by ⌈W/n⌉ patches starting at i_p = 0, n, 2n, …
+          across = (-(-rows // size), -(-columns // size))
+          padded_shape = (across[0] * size + 2 * margin, across[1] * size + 2 * margin)
+          # the rows and columns of each patch, in the field padded by h on every side
+          patch_rows = einx.add("pr, a -> pr a", jnp.arange(across[0]) * size, jnp.arange(side))
+          patch_columns = einx.add("pc, b -> pc b", jnp.arange(across[1]) * size, jnp.arange(side))
+          index = (patch_rows[:, None, :, None], patch_columns[None, :, None, :])
+          # w: 1 on each patch's core and 0 on its margins, unless the caller gives a taper
+          if weight is None:
+              core = (jnp.arange(side) >= margin) & (jnp.arange(side) < margin + size)
+              weight = einx.logical_and("a, b -> (a b)", core, core).astype(patches.dtype)
+          tiles = einx.rearrange("(pr pc) (a b) -> pr pc a b", patches, pr=across[0], a=side)
+          weights = jnp.broadcast_to(einx.rearrange("(a b) -> a b", weight, a=side), tiles.shape)
+          # Σ_p w_p(i) y_p(i) and Σ_p w_p(i), a cell of weight 0 left out even where it is NaN
+          weighted = jnp.where(weights > 0, weights * tiles, 0.0)
+          total = jnp.zeros(padded_shape, patches.dtype).at[index].add(weighted)
+          norm = jnp.zeros(padded_shape, patches.dtype).at[index].add(weights)
+          # y_i, cropped back to the field
+          blended = total / norm
+          field = einx.rearrange("row column -> (row column)", blended[margin : margin + rows, margin : margin + columns])
+          return field
+    rust: |-
+      fn stitch_patches(
+          patches: ArrayView2<f64>,
+          shape: (usize, usize),
+          size: usize,
+          margin: usize,
+          weight: Option<ArrayView1<f64>>,
+      ) -> Array1<f64> {
+          let (rows, columns) = shape;
+          let side = size + 2 * margin;
+          let across = (rows.div_ceil(size), columns.div_ceil(size));
+          // w: 1 on each patch's core and 0 on its margins, unless the caller gives a taper
+          let in_core = |k: usize| k >= margin && k < margin + size;
+          let weight_at = |a: usize, b: usize| match weight {
+              Some(w) => w[a * side + b],
+              None => (in_core(a) && in_core(b)) as u8 as f64,
+          };
+          let mut total = Array1::<f64>::zeros(rows * columns);
+          let mut norm = Array1::<f64>::zeros(rows * columns);
+          for pr in 0..across.0 {
+              for pc in 0..across.1 {
+                  for a in 0..side {
+                      for b in 0..side {
+                          let (i, j) = ((pr * size + a) as i64 - margin as i64, (pc * size + b) as i64 - margin as i64);
+                          let w = weight_at(a, b);
+                          // Σ_p w_p(i) y_p(i) and Σ_p w_p(i), a cell of weight 0 left out
+                          if w > 0.0 && i >= 0 && j >= 0 && (i as usize) < rows && (j as usize) < columns {
+                              let cell = i as usize * columns + j as usize;
+                              total[cell] += w * patches[[pr * across.1 + pc, a * side + b]];
+                              norm[cell] += w;
+                          }
+                      }
+                  }
+              }
+          }
+          // y_i
+          total / norm
+      }
 
 - id: map_reduce
   layer: general
@@ -93,12 +217,17 @@
     that one oversized key sends most of the work to one worker. In one pass, only
     summaries that can be updated piece by piece qualify; a median or a quantile needs a
     sketch, and then gives an estimate.
-  math: "y = ⊕_p f(x_p), with ⊕ associative and commutative"
+  math: "y = ⊕_p f(x_p), with ⊕ associative and commutative and e its identity, f applied to every piece and the results combined two at a time"
   contract:
     inputs:
-      pieces: {dims: ["{piece}", "{element}"], units: "{value}"}
+      pieces: {dims: ["{piece}", "{element}"], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_p', index: [p], role: input}
     outputs:
-      combined: {dims: [], units: "{value}"}
+      combined: {dims: [], units: "{value}", symbol: 'y', role: output}
+  sizes: {piece: 'B', element: 'n / B'}
+  where:
+    - {symbol: f, means: "the function applied to each piece, to one value", role: parameter, shape: '\mathbb{R}^{n / B} \to \mathbb{R}', units: "{value}"}
+    - {symbol: '\oplus', means: "the combining step, associative and commutative, as a sum or a maximum", role: parameter, shape: '\mathbb{R} \times \mathbb{R} \to \mathbb{R}', units: "{value}"}
+    - {symbol: e, means: "the identity of ⊕: 0 for a sum, −∞ for a maximum", role: parameter, shape: '\mathbb{R}', units: "{value}"}
   satisfies:
     - {question: point_value, requirement: same_in_any_order}
   costs:
@@ -110,8 +239,31 @@
   requires: []
   notations:
     tex:
-      - "y = \\bigoplus_p f(x_p)"
+      - '\rOut{y} = \rPar{e} \rPar{\oplus} \rPar{f}(\rIn{\vect{x}_1}) \rPar{\oplus} \ldots \rPar{\oplus} \rPar{f}(\rIn{\vect{x}_B}), \text{ in any grouping and any order}'
     python: "combined = functools.reduce(combine, map(apply, pieces))"
+    jax: |-
+      def map_reduce(
+          pieces: Float[Array, "piece element"],
+          *,
+          apply: Callable[[Float[Array, "element"]], Float[Array, ""]],
+          combine: Callable[[Float[Array, ""], Float[Array, ""]], Float[Array, ""]],
+          identity: float,
+      ) -> Float[Array, ""]:
+          # f(x_p) for every piece
+          mapped = jax.vmap(apply)(pieces)
+          # y = e ⊕ f(x_1) ⊕ … ⊕ f(x_B), combined two at a time
+          combined = jax.lax.reduce(mapped, jnp.asarray(identity, mapped.dtype), combine, (0,))
+          return combined
+    rust: |-
+      fn map_reduce(
+          pieces: ArrayView2<f64>,
+          apply: impl Fn(ArrayView1<f64>) -> f64,
+          combine: impl Fn(f64, f64) -> f64,
+          identity: f64,
+      ) -> f64 {
+          // y = e ⊕ f(x_1) ⊕ … ⊕ f(x_B): f on every piece, combined two at a time
+          pieces.rows().into_iter().map(apply).fold(identity, combine)
+      }
   sources:
     - "Dean and Ghemawat (2008), Commun. ACM 51, 107–113"
 
@@ -130,12 +282,15 @@
     That there is usually more than one valid order, and which comes out is an accident of
     storage unless ties are broken on purpose. And that an order exists only when nothing
     depends on itself: a cycle is an error to report, not to resolve.
-  math: "an order π with π(u) < π(v) for every edge u → v"
+  math: "an order π with π(u) < π(v) for every edge u → v, by Kahn's method: take a node with no edge left into it, drop its edges out, repeat; ties broken on purpose by taking the lowest-numbered ready node; a cycle leaves no node ready and is an error"
   contract:
     inputs:
-      depends_on: {dims: ["{edge}", end], units: "1"}
+      depends_on: {dims: ["{edge}", end], units: "1", dtype: int, symbol: 'E', element: '(u, v)', role: input}
     outputs:
-      order: {dims: ["{node}"], units: "1"}
+      order: {dims: ["{node}"], units: "1", dtype: int, symbol: '\gvect{\pi}', element: '\pi_k', index: [k], role: output}
+  sizes: {edge: 'M', node: 'N'}
+  where:
+    - {symbol: 'd_v', index: [v], means: "the edges still left into node v", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: ordered_list, requirement: dependencies_first}
   costs:
@@ -146,8 +301,56 @@
   requires: []
   notations:
     tex:
-      - "\\pi(u) < \\pi(v) \\text{ for every edge } u \\to v"
+      - '\rOut{\pi_k} = \min \{ v \text{ not yet placed} : \rEst{d_v} = 0 \}, \text{ then } \rEst{d_w} \leftarrow \rEst{d_w} - 1 \text{ for every edge } (\rOut{\pi_k}, w) \in \rIn{E}'
     python: "order = list(graphlib.TopologicalSorter(depends_on).static_order())"
+    jax: |-
+      def topological_sort(depends_on: Int[Array, "edge end"], *, nodes: int) -> Int[Array, "node"]:
+          # d_v, the edges into each node
+          indegree = jnp.zeros(nodes, dtype=int).at[depends_on[:, 1]].add(1)
+
+          def step(state, _):
+              indegree, placed = state
+              # the lowest-numbered node with no edge left into it
+              ready = (indegree == 0) & ~placed
+              node = jnp.argmax(ready)
+              # a cycle leaves no node ready
+              node = eqx.error_if(node, ~jnp.any(ready), "the dependencies hold a cycle")
+              # its edges out no longer hold anything back
+              leaving = (depends_on[:, 0] == node).astype(int)
+              indegree = indegree.at[depends_on[:, 1]].add(-leaving)
+              return (indegree, placed.at[node].set(True)), node
+
+          _, order = jax.lax.scan(step, (indegree, jnp.zeros(nodes, dtype=bool)), None, length=nodes)
+          return order
+    rust: |-
+      fn topological_sort(depends_on: ArrayView2<usize>, nodes: usize) -> Result<Vec<usize>, String> {
+          // d_v, the edges into each node, and the edges out of each
+          let mut indegree = vec![0usize; nodes];
+          let mut out: Vec<Vec<usize>> = vec![Vec::new(); nodes];
+          for edge in depends_on.rows() {
+              indegree[edge[1]] += 1;
+              out[edge[0]].push(edge[1]);
+          }
+          // the ready nodes, lowest-numbered first
+          let mut ready: BinaryHeap<std::cmp::Reverse<usize>> =
+              (0..nodes).filter(|&v| indegree[v] == 0).map(std::cmp::Reverse).collect();
+          let mut order = Vec::with_capacity(nodes);
+          while let Some(std::cmp::Reverse(node)) = ready.pop() {
+              order.push(node);
+              // its edges out no longer hold anything back
+              for &w in &out[node] {
+                  indegree[w] -= 1;
+                  if indegree[w] == 0 {
+                      ready.push(std::cmp::Reverse(w));
+                  }
+              }
+          }
+          // a cycle leaves nodes never ready
+          if order.len() < nodes {
+              return Err("the dependencies hold a cycle".to_string());
+          }
+          Ok(order)
+      }
 
 - id: content_addressed_cache
   layer: general
@@ -165,8 +368,15 @@
     What goes into the hash. Leave out the code version, a setting or a random seed, and a
     stale result comes back as if fresh, with no error. Put a timestamp in, and nothing is
     ever reused.
-  math: "result = store[h(inputs, code, settings)] when present; otherwise compute it and store it"
+  math: "result = store[h(inputs, code, settings)] when present; otherwise compute it and store it, h SHA-256 over the input's bytes, the code's version and the settings, each length-prefixed so that no two triples run together"
   contract: result_for_a_request
+  sizes: {query: 'm'}
+  where:
+    - {symbol: 'k_j', index: [j], means: "the key of request j: SHA-256 of its inputs, the code's version and the settings", role: estimated, shape: '\{0, 1\}^{256}', units: "1"}
+    - {symbol: '\op{store}', means: "the results kept between requests, by key", role: state, shape: '\text{map}', units: "1"}
+    - {symbol: '\op{step}', means: "the computation a request asks for", role: parameter, shape: '\text{function}', units: "1"}
+  absent:
+    jax: "a store kept between calls, and a hash over bytes, are side effects of the host, which a traced program does not hold; the cache wraps the JAX program, outside it"
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
   # m requests, each a lookup in the store; b bytes kept for each stored result.
@@ -189,9 +399,34 @@
   requires: []
   notations:
     tex:
-      - 'k = H(\text{inputs}, \text{code}, \text{settings})'
-      - 'r = \op{store}[k] \text{ if } k \in \op{store}, \text{ else } \op{compute}()'
+      - '\rEst{k_j} = \op{SHA256}(\rIn{q_j}, \text{code}, \text{settings})'
+      - '\rOut{r_j} = \rSta{\op{store}}[\rEst{k_j}] \text{ if } \rEst{k_j} \in \rSta{\op{store}}, \text{ else } \rSta{\op{store}}[\rEst{k_j}] \leftarrow \rPar{\op{step}}(\rIn{q_j})'
     python: "key = hashlib.sha256(repr((inputs, code_version, settings)).encode()).hexdigest()"
+    rust: |-
+      fn content_addressed_cache(
+          request: ArrayView1<f64>,
+          code: &str,
+          settings: &str,
+          store: &mut HashMap<[u8; 32], f64>,
+          step: impl Fn(f64) -> f64,
+      ) -> Array1<f64> {
+          let results: Vec<f64> = request
+              .iter()
+              .map(|&input| {
+                  // k = SHA-256 of the input, the code's version and the settings, each length-prefixed
+                  let mut hasher = Sha256::new();
+                  hasher.update(input.to_le_bytes());
+                  for part in [code, settings] {
+                      hasher.update((part.len() as u64).to_le_bytes());
+                      hasher.update(part.as_bytes());
+                  }
+                  let key: [u8; 32] = hasher.finalize().into();
+                  // r = store[k] when present; otherwise compute it and store it
+                  *store.entry(key).or_insert_with(|| step(input))
+              })
+              .collect();
+          Array1::from(results)
+      }
 
 # Storage and I/O (11 Dec 2026): the cache's rival. It keeps nothing and asks the store
 # for nothing; it pays in arithmetic instead, c for each request.
@@ -211,6 +446,9 @@
     way round, by returning the first answer for ever.
   math: "result = step(inputs) for every request"
   contract: result_for_a_request
+  sizes: {query: 'm'}
+  where:
+    - {symbol: '\op{step}', means: "the computation a request asks for", role: parameter, shape: '\text{function}', units: "1"}
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
   costs:
@@ -227,8 +465,18 @@
   requires: []
   notations:
     tex:
-      - 'r_q = \op{step}(\vect{x}_q)'
+      - '\rOut{r_j} = \rPar{\op{step}}(\rIn{q_j}), \text{ for every request } j, \text{ nothing kept}'
     python: "result = step(inputs)"
+    jax: |-
+      def recompute_on_request(request: Float[Array, "query"], *, step: Callable[[Float[Array, ""]], Float[Array, ""]]) -> Float[Array, "query"]:
+          # r_j = step(q_j), for every request
+          stored_result = jax.vmap(step)(request)
+          return stored_result
+    rust: |-
+      fn recompute_on_request(request: ArrayView1<f64>, step: impl Fn(f64) -> f64) -> Array1<f64> {
+          // r_j = step(q_j), for every request
+          request.mapv(step)
+      }
 
 - id: incremental_recompute
   layer: general
@@ -244,13 +492,14 @@
   hides: >-
     That every dependency is declared. A step that reads a file or a setting it did not
     declare is not rerun when that changes, and its old output is kept as current.
-  math: "stale = the changed nodes and every node a path leads to from one of them"
+  math: "stale = the changed nodes and every node a path leads to from one of them, each edge (u, v) a step v that reads u's output; grown one edge at a time until nothing more is reached"
   contract:
     inputs:
-      depends_on: {dims: ["{edge}", end], units: "1"}
-      changed: {dims: ["{node}"], units: "1"}
+      depends_on: {dims: ["{edge}", end], units: "1", dtype: int, symbol: 'E', element: '(u, v)', role: input}
+      changed: {dims: ["{node}"], units: "1", dtype: bool, symbol: '\vect{c}', element: 'c_v', index: [v], role: input}
     outputs:
-      stale: {dims: ["{node}"], units: "1"}
+      stale: {dims: ["{node}"], units: "1", dtype: bool, symbol: '\vect{s}', element: 's_v', index: [v], role: output}
+  sizes: {edge: 'M', node: 'N'}
   satisfies:
     - {question: element_set, requirement: downstream_of_a_change}
   costs:
@@ -261,9 +510,40 @@
   requires: []
   notations:
     tex:
-      - "\\text{stale} = \\{ v : \\text{a path joins a changed node to } v \\}"
+      - '\rOut{s_v} = \rIn{c_v} \vee [\text{a path in } \rIn{E} \text{ leads to } v \text{ from a node } u \text{ with } \rIn{c_u}]'
     networkx: "stale = nx.descendants(graph, changed) | {changed}"
     dvc: "dvc repro"
+    jax: |-
+      def incremental_recompute(depends_on: Int[Array, "edge end"], changed: Bool[Array, "node"]) -> Bool[Array, "node"]:
+          def spread(state):
+              stale, _ = state
+              # a node is stale when a node it reads is
+              reached = jnp.zeros_like(stale).at[depends_on[:, 1]].max(stale[depends_on[:, 0]])
+              grown = stale | reached
+              return grown, jnp.any(grown != stale)
+
+          # grown one edge at a time until nothing more is reached
+          stale, _ = jax.lax.while_loop(lambda state: state[1], spread, (changed, jnp.array(True)))
+          return stale
+    rust: |-
+      fn incremental_recompute(depends_on: ArrayView2<usize>, changed: ArrayView1<bool>) -> Array1<bool> {
+          let mut out: Vec<Vec<usize>> = vec![Vec::new(); changed.len()];
+          for edge in depends_on.rows() {
+              out[edge[0]].push(edge[1]);
+          }
+          // the changed nodes, then every node a path leads to from one of them
+          let mut stale = changed.to_owned();
+          let mut queue: VecDeque<usize> = (0..changed.len()).filter(|&v| changed[v]).collect();
+          while let Some(u) = queue.pop_front() {
+              for &v in &out[u] {
+                  if !stale[v] {
+                      stale[v] = true;
+                      queue.push_back(v);
+                  }
+              }
+          }
+          stale
+      }
 
 - id: distributed_mean
   layer: general

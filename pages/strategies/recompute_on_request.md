@@ -70,9 +70,23 @@ Running again is calling the step itself, the operator a Cache would wrap; nothi
 ## Other notations
 
 ```tex
-r_q = \op{step}(\vect{x}_q)
+\rOut{r_j} = \rPar{\op{step}}(\rIn{q_j}), \text{ for every request } j, \text{ nothing kept}
 ```
 
 ```python
 result = step(inputs)
+```
+
+```jax
+def recompute_on_request(request: Float[Array, "query"], *, step: Callable[[Float[Array, ""]], Float[Array, ""]]) -> Float[Array, "query"]:
+    # r_j = step(q_j), for every request
+    stored_result = jax.vmap(step)(request)
+    return stored_result
+```
+
+```rust
+fn recompute_on_request(request: ArrayView1<f64>, step: impl Fn(f64) -> f64) -> Array1<f64> {
+    // r_j = step(q_j), for every request
+    request.mapv(step)
+}
 ```

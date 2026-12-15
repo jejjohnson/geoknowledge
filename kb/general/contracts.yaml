@@ -635,10 +635,18 @@
     request:
       dims: ['{query}']
       units: '1'
+      symbol: '\vect{q}'
+      element: 'q_j'
+      index: [j]
+      role: input
   outputs:
     stored_result:
       dims: ['{query}']
       units: '1'
+      symbol: '\vect{r}'
+      element: 'r_j'
+      index: [j]
+      role: output
 
 # backward_footprint, footprint_emulator, perturbation_jacobian
 - id: jacobian_at_observation_locations

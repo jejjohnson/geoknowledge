@@ -21,7 +21,7 @@ Put a timestamp in, and nothing is ever reused.
 ## In maths
 
 ```text
-result = store[h(inputs, code, settings)] when present; otherwise compute it and store it
+result = store[h(inputs, code, settings)] when present; otherwise compute it and store it, h SHA-256 over the input's bytes, the code's version and the settings, each length-prefixed so that no two triples run together
 ```
 
 ## Contract
@@ -73,10 +73,37 @@ The contract `result_for_a_request`, shared with [`recompute_on_request`](recomp
 ## Other notations
 
 ```tex
-k = H(\text{inputs}, \text{code}, \text{settings})
-r = \op{store}[k] \text{ if } k \in \op{store}, \text{ else } \op{compute}()
+\rEst{k_j} = \op{SHA256}(\rIn{q_j}, \text{code}, \text{settings})
+\rOut{r_j} = \rSta{\op{store}}[\rEst{k_j}] \text{ if } \rEst{k_j} \in \rSta{\op{store}}, \text{ else } \rSta{\op{store}}[\rEst{k_j}] \leftarrow \rPar{\op{step}}(\rIn{q_j})
 ```
 
 ```python
 key = hashlib.sha256(repr((inputs, code_version, settings)).encode()).hexdigest()
+```
+
+```rust
+fn content_addressed_cache(
+    request: ArrayView1<f64>,
+    code: &str,
+    settings: &str,
+    store: &mut HashMap<[u8; 32], f64>,
+    step: impl Fn(f64) -> f64,
+) -> Array1<f64> {
+    let results: Vec<f64> = request
+        .iter()
+        .map(|&input| {
+            // k = SHA-256 of the input, the code's version and the settings, each length-prefixed
+            let mut hasher = Sha256::new();
+            hasher.update(input.to_le_bytes());
+            for part in [code, settings] {
+                hasher.update((part.len() as u64).to_le_bytes());
+                hasher.update(part.as_bytes());
+            }
+            let key: [u8; 32] = hasher.finalize().into();
+            // r = store[k] when present; otherwise compute it and store it
+            *store.entry(key).or_insert_with(|| step(input))
+        })
+        .collect();
+    Array1::from(results)
+}
 ```
