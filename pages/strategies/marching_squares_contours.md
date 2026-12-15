@@ -21,7 +21,7 @@ And the levels, which decide what the map seems to say.
 ## In maths
 
 ```text
-{ s : f(s) = c }, with f linear along each cell edge
+{ s : f(s) = c }, with f linear along each cell edge: each square of four neighbouring values gives zero, one or two segments by which corners lie above c, the two saddles joining the low corners (as skimage.measure.find_contours, fully_connected='low'); segments of no length dropped, and the rest chained end to end into lines, with (row, column) scaled by the spacing; where a grid value equals c exactly, lines meeting there may be chained otherwise than skimage chains them, the segments the same
 ```
 
 ## Contract
@@ -61,9 +61,83 @@ Settings: `level` = `0.0`.
 ## Other notations
 
 ```tex
-\{ \vect{s} : f(\vect{s}) = c \}
+\rEst{\theta(a, b)} = \frac{\rPar{c} - a}{b - a}: \text{ the crossing on each edge of a square of } \rIn{f_{i,j}}, \text{ joined by which corners lie above } \rPar{c}
+\rOut{\mathcal{C}} = \text{the segments chained end to end, each vertex } \rOut{\vect{s}_v} \text{ a crossing}
 ```
 
 ```skimage
 lines = measure.find_contours(field, level)
+```
+
+```rust
+fn marching_squares_contours(field: ArrayView1<f64>, shape: (usize, usize), level: f64, spacing: (f64, f64)) -> Vec<Array2<f64>> {
+    let (rows, columns) = shape;
+    let f = |i: usize, j: usize| field[i * columns + j];
+    // θ(a, b) = (c − a) / (b − a), 0 when they are equal
+    let fraction = |a: f64, b: f64| if a == b { 0.0 } else { (level - a) / (b - a) };
+    let mut segments: Vec<([f64; 2], [f64; 2])> = Vec::new();
+    for i in 0..rows - 1 {
+        for j in 0..columns - 1 {
+            let (ul, ur, ll, lr) = (f(i, j), f(i, j + 1), f(i + 1, j), f(i + 1, j + 1));
+            let case = (ul > level) as u8 | ((ur > level) as u8) << 1 | ((ll > level) as u8) << 2 | ((lr > level) as u8) << 3;
+            let (r, c) = (i as f64, j as f64);
+            // the crossings on the four edges, as (row, column)
+            let top = [r, c + fraction(ul, ur)];
+            let bottom = [r + 1.0, c + fraction(ll, lr)];
+            let left = [r + fraction(ul, ll), c];
+            let right = [r + fraction(ur, lr), c + 1.0];
+            // which corners lie above c picks the segments; the saddles join the low corners
+            let pairs: &[([f64; 2], [f64; 2])] = match case {
+                1 => &[(top, left)],
+                2 => &[(right, top)],
+                3 => &[(right, left)],
+                4 => &[(left, bottom)],
+                5 => &[(top, bottom)],
+                6 => &[(right, top), (left, bottom)],
+                7 => &[(right, bottom)],
+                8 => &[(bottom, right)],
+                9 => &[(top, left), (bottom, right)],
+                10 => &[(bottom, top)],
+                11 => &[(bottom, left)],
+                12 => &[(left, right)],
+                13 => &[(top, right)],
+                14 => &[(left, top)],
+                _ => &[],
+            };
+            // a segment of no length (the level met at a corner) is dropped
+            segments.extend(pairs.iter().filter(|(a, b)| a != b));
+        }
+    }
+    // chain the segments end to end: each start meets at most one end
+    let key = |p: [f64; 2]| (p[0].to_bits(), p[1].to_bits());
+    let starts: HashMap<_, usize> = segments.iter().enumerate().map(|(k, s)| (key(s.0), k)).collect();
+    let ends: HashSet<_> = segments.iter().map(|s| key(s.1)).collect();
+    let mut used = vec![false; segments.len()];
+    let mut lines = Vec::new();
+    // open lines first, from a start that no segment ends at; then the closed loops
+    let order: Vec<usize> = (0..segments.len())
+        .filter(|&k| !ends.contains(&key(segments[k].0)))
+        .chain(0..segments.len())
+        .collect();
+    for first in order {
+        if used[first] {
+            continue;
+        }
+        let mut vertices = vec![segments[first].0];
+        let mut k = first;
+        while !used[k] {
+            used[k] = true;
+            vertices.push(segments[k].1);
+            match starts.get(&key(segments[k].1)) {
+                Some(&next) => k = next,
+                None => break,
+            }
+        }
+        // (row, column) scaled by the spacing
+        lines.push(Array2::from_shape_fn((vertices.len(), 2), |(v, a)| {
+            vertices[v][a] * if a == 0 { spacing.0 } else { spacing.1 }
+        }));
+    }
+    lines
+}
 ```

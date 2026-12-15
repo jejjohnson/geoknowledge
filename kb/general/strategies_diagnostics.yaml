@@ -20,13 +20,18 @@
     That a derivative across uneven levels amplifies the noise of each level, so a profile
     that looks smooth can give an N² that changes sign from level to level. That the
     density must be potential density, or compression with depth is read as stratification.
-  math: "N²(z) = −(g / ρ₀) ∂ρ/∂z,  z upward"
+  math: "N²(z) = −(g / ρ₀) ∂ρ/∂z, z upward; with depth d = −z, N² = (g / ρ₀) ∂ρ/∂d, the derivative second order between uneven levels and first order at the two ends (as np.gradient)"
   contract:
     inputs:
-      density: {dims: [level], units: "kg m-3"}
-      depth: {dims: [level], units: "m"}
+      density: {dims: [level], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
     outputs:
-      frequency_squared: {dims: [level], units: "s-2"}
+      frequency_squared: {dims: [level], units: "s-2", symbol: '\vect{N}^2', element: 'N^2_l', index: [l], role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity, 9.81 m s⁻²", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\rho_0', means: "the reference density", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: 'h_l', index: [l], means: "the spacing below level l, d_{l+1} − d_l", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
   settings:
     reference_density: 1025.0
   satisfies:
@@ -39,8 +44,51 @@
   requires: [differencing_amplifies_noise]
   notations:
     tex:
-      - 'N^2(z) = -\frac{g}{\rho_0} \frac{\partial \rho}{\partial z}'
+      - '\rOut{N^2_l} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rEst{h_{l-1}}^2 \rIn{\rho_{l+1}} - \rEst{h_l}^2 \rIn{\rho_{l-1}} + (\rEst{h_l}^2 - \rEst{h_{l-1}}^2) \rIn{\rho_l}}{\rEst{h_{l-1}} \rEst{h_l} (\rEst{h_{l-1}} + \rEst{h_l})}, \text{ with } \rEst{h_l} = \rIn{d_{l+1}} - \rIn{d_l}'
+      - '\rOut{N^2_1} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rIn{\rho_2} - \rIn{\rho_1}}{\rEst{h_1}} \text{ and likewise at the deepest level}'
     numpy: "frequency_squared = 9.81 / 1025.0 * np.gradient(density, depth)"
+    jax: |-
+      def buoyancy_frequency_squared(
+          density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_density: float = 1025.0, gravity: float = 9.81
+      ) -> Float[Array, "level"]:
+          # h_l = d_{l+1} − d_l, the spacings
+          spacing = depth[1:] - depth[:-1]
+          above, below = spacing[:-1], spacing[1:]
+          # ∂ρ/∂d inside: second order between uneven levels
+          inner = (above**2 * density[2:] - below**2 * density[:-2] + (below**2 - above**2) * density[1:-1]) / (
+              above * below * (above + below)
+          )
+          # ∂ρ/∂d at the two ends: first order
+          first = (density[1] - density[0]) / spacing[0]
+          last = (density[-1] - density[-2]) / spacing[-1]
+          gradient = jnp.concatenate([first[None], inner, last[None]])
+          # N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+          frequency_squared = gravity / reference_density * gradient
+          return frequency_squared
+    rust: |-
+      fn buoyancy_frequency_squared(
+          density: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_density: f64,
+          gravity: f64,
+      ) -> Array1<f64> {
+          let n = density.len();
+          Array1::from_shape_fn(n, |l| {
+              // ∂ρ/∂d: first order at the two ends, second order between uneven levels
+              let gradient = if l == 0 {
+                  (density[1] - density[0]) / (depth[1] - depth[0])
+              } else if l == n - 1 {
+                  (density[n - 1] - density[n - 2]) / (depth[n - 1] - depth[n - 2])
+              } else {
+                  let (above, below) = (depth[l] - depth[l - 1], depth[l + 1] - depth[l]);
+                  (above * above * density[l + 1] - below * below * density[l - 1]
+                      + (below * below - above * above) * density[l])
+                      / (above * below * (above + below))
+              };
+              // N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+              gravity / reference_density * gradient
+          })
+      }
   sources:
     - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
@@ -59,13 +107,19 @@
     The threshold and the reference depth, which are conventions: a smaller threshold
     gives a shallower layer. That it needs salinity as well as temperature, and that a
     column mixed to its bottom has no answer but its deepest level.
-  math: "MLD = min{z > z_ref : ρ(z) − ρ(z_ref) ≥ Δρ},  z_ref = 10 m, Δρ = 0.03 kg m⁻³"
+  math: "MLD = min{d > d_ref : ρ(d) − ρ(d_ref) ≥ Δρ}, d_ref = 10 m, Δρ = 0.03 kg m⁻³; ρ(d_ref) read linearly between the levels, and the crossing placed linearly between the level that passes and the one above it (or d_ref); a column that never passes gives its deepest level"
   contract:
     inputs:
-      density: {dims: [level], units: "kg m-3"}
-      depth: {dims: [level], units: "m"}
+      density: {dims: [level], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
     outputs:
-      mixed_layer_depth: {dims: [], units: "m"}
+      mixed_layer_depth: {dims: [], units: "m", symbol: 'h_{\text{ML}}', role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: 'd_{\text{ref}}', means: "the reference depth, below the skin of the surface", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: m}
+    - {symbol: '\Delta\rho', means: "the density step that ends the mixed layer", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: '\rho_{\text{ref}}', means: "the density at the reference depth, read linearly between the levels", role: estimated, shape: '\mathbb{R}', units: "kg m-3"}
+    - {symbol: 'l^{*}', means: "the first level below d_ref whose density passes ρ_ref + Δρ", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings:
     reference_depth: 10.0
     threshold: 0.03
@@ -87,8 +141,63 @@
   requires: [differencing_amplifies_noise]
   notations:
     tex:
-      - '\op{MLD} = \min \{ z > z_\text{ref} : \rho(z) - \rho(z_\text{ref}) \geq \Delta \rho \}'
+      - '\rEst{l^{*}} = \min \{ l : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rIn{\rho_l} \geq \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho} \}, \text{ with } \rEst{\rho_{\text{ref}}} \text{ read linearly from } \rIn{\gvect{\rho}} \text{ at } \rPar{d_{\text{ref}}}'
+      - '\rOut{h_{\text{ML}}} = \text{the depth between level } \rEst{l^{*}} \text{ and the point above it where the density is } \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho}, \text{ read linearly}'
     numpy: "reference = np.interp(10.0, depth, density); levels = np.concatenate([[10.0], depth[depth > 10]]); values = np.concatenate([[reference], density[depth > 10]]); crossed = values >= reference + 0.03; k = np.argmax(crossed); mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1]) if crossed.any() else levels[-1]"
+    jax: |-
+      def mixed_layer_depth_density_threshold(
+          density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.03
+      ) -> Float[Array, ""]:
+          # ρ_ref = ρ(d_ref), read linearly; the target ρ_ref + Δρ
+          reference = jnp.interp(reference_depth, depth, density)
+          target = reference + threshold
+          below = depth > reference_depth
+          # the point above each level: the level before, or d_ref for the first one below
+          above_below = jnp.concatenate([jnp.zeros(1, dtype=bool), below[:-1]])
+          upper_depth = jnp.where(above_below, jnp.roll(depth, 1), reference_depth)
+          upper_density = jnp.where(above_below, jnp.roll(density, 1), reference)
+          # l*, the first level below d_ref that passes
+          crossed = below & (density >= target)
+          first = jnp.argmax(crossed)
+          # h_ML, placed linearly between level l* and the point above it
+          fraction = (target - upper_density[first]) / (density[first] - upper_density[first])
+          crossing = upper_depth[first] + fraction * (depth[first] - upper_depth[first])
+          # a column that never passes: its deepest level
+          deepest = jnp.max(jnp.where(below, depth, reference_depth))
+          mixed_layer_depth = jnp.where(jnp.any(crossed), crossing, deepest)
+          return mixed_layer_depth
+    rust: |-
+      fn mixed_layer_depth_density_threshold(
+          density: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_depth: f64,
+          threshold: f64,
+      ) -> f64 {
+          // ρ_ref = ρ(d_ref), read linearly (held at the end values outside the profile)
+          let n = depth.len();
+          let reference = if reference_depth <= depth[0] {
+              density[0]
+          } else if reference_depth >= depth[n - 1] {
+              density[n - 1]
+          } else {
+              let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+              let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+              density[k - 1] + t * (density[k] - density[k - 1])
+          };
+          let target = reference + threshold;
+          // walk down from d_ref, the point above starting at the reference
+          let (mut upper_depth, mut upper_density) = (reference_depth, reference);
+          for l in (0..n).filter(|&l| depth[l] > reference_depth) {
+              if density[l] >= target {
+                  // h_ML, placed linearly between level l* and the point above it
+                  let fraction = (target - upper_density) / (density[l] - upper_density);
+                  return upper_depth + fraction * (depth[l] - upper_depth);
+              }
+              (upper_depth, upper_density) = (depth[l], density[l]);
+          }
+          // a column that never passes: its deepest level
+          upper_depth
+      }
   sources:
     - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
 
@@ -106,13 +215,18 @@
     That temperature alone misses salinity: where fresh water sits on top (a barrier
     layer), the density layer is shallower than the isothermal one, and this depth is too
     deep. That the threshold is a convention, as for density.
-  math: "MLD_T = min{z > z_ref : T(z_ref) − T(z) ≥ ΔT},  z_ref = 10 m, ΔT = 0.2 K"
+  math: "MLD_T = min{d_l > d_ref : T(d_ref) − T_l ≥ ΔT}, d_ref = 10 m, ΔT = 0.2 K; T(d_ref) read linearly between the levels; the depth of the first level that passes, not placed between levels; a column that never passes gives its deepest level"
   contract:
     inputs:
-      temperature: {dims: [level], units: "K"}
-      depth: {dims: [level], units: "m"}
+      temperature: {dims: [level], units: "K", symbol: '\vect{T}', element: 'T_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
     outputs:
-      mixed_layer_depth: {dims: [], units: "m"}
+      mixed_layer_depth: {dims: [], units: "m", symbol: 'h_{\text{ML}}', role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: 'd_{\text{ref}}', means: "the reference depth, below the skin of the surface", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: m}
+    - {symbol: '\Delta T', means: "the cooling that ends the mixed layer", role: parameter, shape: '\mathbb{R}_{> 0}', units: K}
+    - {symbol: 'T_{\text{ref}}', means: "the temperature at the reference depth, read linearly between the levels", role: estimated, shape: '\mathbb{R}', units: K}
   settings:
     reference_depth: 10.0
     threshold: 0.2
@@ -132,8 +246,46 @@
   requires: []
   notations:
     tex:
-      - '\op{MLD}_T = \min \{ z > z_\text{ref} : T(z_\text{ref}) - T(z) \geq \Delta T \}'
+      - '\rOut{h_{\text{ML}}} = \min \{ \rIn{d_l} : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rEst{T_{\text{ref}}} - \rIn{T_l} \geq \rPar{\Delta T} \}, \text{ with } \rEst{T_{\text{ref}}} \text{ read linearly from } \rIn{\vect{T}} \text{ at } \rPar{d_{\text{ref}}}, \text{ or } \max_l \rIn{d_l}'
     numpy: "reference = np.interp(10.0, depth, temperature); deeper = depth[(depth > 10) & (reference - temperature >= 0.2)]; mixed_layer_depth = deeper.min() if deeper.size else depth.max()"
+    jax: |-
+      def mixed_layer_depth_temperature_threshold(
+          temperature: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.2
+      ) -> Float[Array, ""]:
+          # T_ref = T(d_ref), read linearly
+          reference = jnp.interp(reference_depth, depth, temperature)
+          # the levels below d_ref that have cooled by ΔT or more
+          passed = (depth > reference_depth) & (reference - temperature >= threshold)
+          # h_ML, the shallowest of them, or the deepest level
+          shallowest = jnp.min(jnp.where(passed, depth, jnp.inf))
+          mixed_layer_depth = jnp.where(jnp.any(passed), shallowest, jnp.max(depth))
+          return mixed_layer_depth
+    rust: |-
+      fn mixed_layer_depth_temperature_threshold(
+          temperature: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_depth: f64,
+          threshold: f64,
+      ) -> f64 {
+          // T_ref = T(d_ref), read linearly (held at the end values outside the profile)
+          let n = depth.len();
+          let reference = if reference_depth <= depth[0] {
+              temperature[0]
+          } else if reference_depth >= depth[n - 1] {
+              temperature[n - 1]
+          } else {
+              let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+              let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+              temperature[k - 1] + t * (temperature[k] - temperature[k - 1])
+          };
+          // h_ML, the shallowest level below d_ref cooled by ΔT, or the deepest level
+          let deepest = depth.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+          (0..n)
+              .filter(|&l| depth[l] > reference_depth && reference - temperature[l] >= threshold)
+              .map(|l| depth[l])
+              .fold(None, |best: Option<f64>, d| Some(best.map_or(d, |b| b.min(d))))
+              .unwrap_or(deepest)
+      }
   sources:
     - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
 
@@ -152,13 +304,20 @@
     The duration, which sets which structures show; forward in time the ridges repel and
     backward they attract. That it differentiates the flow map, so the noise of a learned
     velocity field and the jumps of a linear read between cells show in the ridges.
-  math: "Λ(x₀) = (1 / |T|) ln √λ_max(∇Φᵀ ∇Φ)"
+  math: "Λ(x₀) = (1 / |τ|) ln √λ_max(∇Φᵀ ∇Φ), Φ the flow map over τ: each particle carried by T steps of fourth-order Runge–Kutta through the steady gridded velocity, read bilinearly (linearly past the grid's edge), and ∇Φ carried with it by the same steps"
   contract:
     inputs:
-      position: {dims: [particle, coord], units: "m"}
-      velocity: {dims: [cell, coord], units: "m s-1"}
+      position: {dims: [particle, coord], units: "m", symbol: '\mat{X}_0', element: '\vect{x}_{0,p}', index: [p], role: input}
+      velocity: {dims: [cell, coord], units: "m s-1", symbol: '\mat{U}', element: '\vect{u}_c', index: [c], role: input}
     outputs:
-      exponent: {dims: [particle], units: "s-1"}
+      exponent: {dims: [particle], units: "s-1", symbol: '\gvect{\Lambda}', element: '\Lambda_p', index: [p], role: output}
+  sizes: {particle: 'N', cell: 'H W'}
+  where:
+    - {symbol: '\tau', means: "the time the particles are carried, negative for backward", role: parameter, shape: '\mathbb{R}', units: s}
+    - {symbol: T, means: "the number of Runge–Kutta steps over τ", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\vect{u}(\vect{x})', means: "the velocity at a point, read bilinearly between the four cells round it", role: estimated, shape: '\mathbb{R}^{2}', units: "m s-1"}
+    - {symbol: '\Phi(\vect{x}_{0,p})', index: [p], means: "where particle p is after τ", role: estimated, shape: '\mathbb{R}^{2}', units: m}
+    - {symbol: '\nabla\Phi_p', index: [p], means: "the Jacobian of the flow map at particle p's release point", role: estimated, shape: '\mathbb{R}^{2 \times 2}', units: "1"}
   settings:
     duration_days: 7
   satisfies:
@@ -171,8 +330,129 @@
   requires: [differencing_amplifies_noise]
   notations:
     tex:
-      - '\Lambda(\vect{x}_0) = \frac{1}{\vert T \vert} \ln \sqrt{\lambda_\text{max}(\nabla \Phi^\top \nabla \Phi)}'
+      - '\rEst{\Phi(\vect{x}_{0,p})} = \text{the end of } \frac{\mathrm{d}\vect{x}}{\mathrm{d}t} = \rEst{\vect{u}(\vect{x})}, \ \vect{x}(0) = \rIn{\vect{x}_{0,p}}, \text{ by } \rPar{T} \text{ steps of size } \rPar{\tau} / \rPar{T}, \text{ with } \rEst{\vect{u}(\vect{x})} \text{ read bilinearly from } \rIn{\vect{u}_c}'
+      - '\rOut{\Lambda_p} = \frac{1}{\vert \rPar{\tau} \vert} \ln \sqrt{\lambda_{\max}(\rEst{\nabla\Phi_p}^\top \rEst{\nabla\Phi_p})}'
     numpy: "exponent = np.log(np.sqrt(np.linalg.eigvalsh(np.einsum('nji,njk->nik', jacobian, jacobian))[:, -1])) / abs(duration)"
+    jax: |-
+      def finite_time_lyapunov_exponent(
+          position: Float[Array, "particle coord"],
+          velocity: Float[Array, "cell coord"],
+          *,
+          origin: tuple[float, float],
+          spacing: tuple[float, float],
+          shape: tuple[int, int],
+          duration: float,
+          steps: int,
+      ) -> Float[Array, "particle"]:
+          rows, columns = shape
+          grid = einx.rearrange("(row column) coord -> row column coord", velocity, row=rows)
+
+          def read(point):
+              # u(x), bilinear between the four cells round x (linear past the edge)
+              column = (point[0] - origin[0]) / spacing[0]
+              row = (point[1] - origin[1]) / spacing[1]
+              j = jnp.clip(jnp.floor(column).astype(int), 0, columns - 2)
+              i = jnp.clip(jnp.floor(row).astype(int), 0, rows - 2)
+              s, t = column - j, row - i
+              return (1 - t) * ((1 - s) * grid[i, j] + s * grid[i, j + 1]) + t * ((1 - s) * grid[i + 1, j] + s * grid[i + 1, j + 1])
+
+          def flow_map(start):
+              step = duration / steps
+
+              def rk4(point, _):
+                  k1 = read(point)
+                  k2 = read(point + step / 2 * k1)
+                  k3 = read(point + step / 2 * k2)
+                  k4 = read(point + step * k3)
+                  return point + step / 6 * (k1 + 2 * k2 + 2 * k3 + k4), None
+
+              end, _ = jax.lax.scan(rk4, start, None, length=steps)
+              return end
+
+          # ∇Φ at each release point, by forward differentiation through the steps
+          jacobian = jax.vmap(jax.jacfwd(flow_map))(position)
+          # λ_max(∇Φᵀ ∇Φ)
+          stretching = einx.dot("particle i j, particle i k -> particle j k", jacobian, jacobian)
+          largest = jnp.linalg.eigvalsh(stretching)[:, -1]
+          # Λ = ln √λ_max / |τ|
+          exponent = jnp.log(jnp.sqrt(largest)) / jnp.abs(duration)
+          return exponent
+    rust: |-
+      fn finite_time_lyapunov_exponent(
+          position: ArrayView2<f64>,
+          velocity: ArrayView2<f64>,
+          origin: (f64, f64),
+          spacing: (f64, f64),
+          shape: (usize, usize),
+          duration: f64,
+          steps: usize,
+      ) -> Array1<f64> {
+          let (rows, columns) = shape;
+          // u(x) and ∇u(x), bilinear between the four cells round x (linear past the edge)
+          let read = |x: f64, y: f64| -> ([f64; 2], [[f64; 2]; 2]) {
+              let column = (x - origin.0) / spacing.0;
+              let row = (y - origin.1) / spacing.1;
+              let j = (column.floor() as i64).clamp(0, columns as i64 - 2) as usize;
+              let i = (row.floor() as i64).clamp(0, rows as i64 - 2) as usize;
+              let (s, t) = (column - j as f64, row - i as f64);
+              let mut u = [0.0; 2];
+              let mut grad = [[0.0; 2]; 2];
+              for a in 0..2 {
+                  let (c00, c01) = (velocity[[i * columns + j, a]], velocity[[i * columns + j + 1, a]]);
+                  let (c10, c11) = (velocity[[(i + 1) * columns + j, a]], velocity[[(i + 1) * columns + j + 1, a]]);
+                  u[a] = (1.0 - t) * ((1.0 - s) * c00 + s * c01) + t * ((1.0 - s) * c10 + s * c11);
+                  grad[a][0] = ((1.0 - t) * (c01 - c00) + t * (c11 - c10)) / spacing.0;
+                  grad[a][1] = ((1.0 - s) * (c10 - c00) + s * (c11 - c01)) / spacing.1;
+              }
+              (u, grad)
+          };
+          // one stage: dx/dt = u(x), dJ/dt = ∇u(x) J
+          let rate = |x: [f64; 2], jac: [[f64; 2]; 2]| {
+              let (u, g) = read(x[0], x[1]);
+              let mut dj = [[0.0; 2]; 2];
+              for a in 0..2 {
+                  for b in 0..2 {
+                      dj[a][b] = g[a][0] * jac[0][b] + g[a][1] * jac[1][b];
+                  }
+              }
+              (u, dj)
+          };
+          let step = duration / steps as f64;
+          Array1::from_shape_fn(position.nrows(), |p| {
+              // Φ and ∇Φ carried together by the same fourth-order Runge–Kutta steps
+              let mut x = [position[[p, 0]], position[[p, 1]]];
+              let mut jac = [[1.0, 0.0], [0.0, 1.0]];
+              let shift = |x: [f64; 2], j: [[f64; 2]; 2], k: ([f64; 2], [[f64; 2]; 2]), h: f64| {
+                  let mut jn = j;
+                  for a in 0..2 {
+                      for b in 0..2 {
+                          jn[a][b] += h * k.1[a][b];
+                      }
+                  }
+                  ([x[0] + h * k.0[0], x[1] + h * k.0[1]], jn)
+              };
+              for _ in 0..steps {
+                  let k1 = rate(x, jac);
+                  let (x2, j2) = shift(x, jac, k1, step / 2.0);
+                  let k2 = rate(x2, j2);
+                  let (x3, j3) = shift(x, jac, k2, step / 2.0);
+                  let k3 = rate(x3, j3);
+                  let (x4, j4) = shift(x, jac, k3, step);
+                  let k4 = rate(x4, j4);
+                  for a in 0..2 {
+                      x[a] += step / 6.0 * (k1.0[a] + 2.0 * k2.0[a] + 2.0 * k3.0[a] + k4.0[a]);
+                      for b in 0..2 {
+                          jac[a][b] += step / 6.0 * (k1.1[a][b] + 2.0 * k2.1[a][b] + 2.0 * k3.1[a][b] + k4.1[a][b]);
+                      }
+                  }
+              }
+              // λ_max(∇Φᵀ ∇Φ), the larger root of a 2 × 2 symmetric matrix
+              let c = |a: usize, b: usize| jac[0][a] * jac[0][b] + jac[1][a] * jac[1][b];
+              let (m, d) = ((c(0, 0) + c(1, 1)) / 2.0, ((c(0, 0) - c(1, 1)) / 2.0).hypot(c(0, 1)));
+              // Λ = ln √λ_max / |τ|
+              (m + d).sqrt().ln() / duration.abs()
+          })
+      }
   sources:
     - "Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"

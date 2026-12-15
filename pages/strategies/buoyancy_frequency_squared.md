@@ -20,7 +20,7 @@ That the density must be potential density, or compression with depth is read as
 ## In maths
 
 ```text
-N²(z) = −(g / ρ₀) ∂ρ/∂z,  z upward
+N²(z) = −(g / ρ₀) ∂ρ/∂z, z upward; with depth d = −z, N² = (g / ρ₀) ∂ρ/∂d, the derivative second order between uneven levels and first order at the two ends (as np.gradient)
 ```
 
 ## Contract
@@ -67,11 +67,58 @@ The derivative is exact for a quadratic at an inner level, however uneven the le
 ## Other notations
 
 ```tex
-N^2(z) = -\frac{g}{\rho_0} \frac{\partial \rho}{\partial z}
+\rOut{N^2_l} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rEst{h_{l-1}}^2 \rIn{\rho_{l+1}} - \rEst{h_l}^2 \rIn{\rho_{l-1}} + (\rEst{h_l}^2 - \rEst{h_{l-1}}^2) \rIn{\rho_l}}{\rEst{h_{l-1}} \rEst{h_l} (\rEst{h_{l-1}} + \rEst{h_l})}, \text{ with } \rEst{h_l} = \rIn{d_{l+1}} - \rIn{d_l}
+\rOut{N^2_1} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rIn{\rho_2} - \rIn{\rho_1}}{\rEst{h_1}} \text{ and likewise at the deepest level}
 ```
 
 ```numpy
 frequency_squared = 9.81 / 1025.0 * np.gradient(density, depth)
+```
+
+```jax
+def buoyancy_frequency_squared(
+    density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_density: float = 1025.0, gravity: float = 9.81
+) -> Float[Array, "level"]:
+    # h_l = d_{l+1} − d_l, the spacings
+    spacing = depth[1:] - depth[:-1]
+    above, below = spacing[:-1], spacing[1:]
+    # ∂ρ/∂d inside: second order between uneven levels
+    inner = (above**2 * density[2:] - below**2 * density[:-2] + (below**2 - above**2) * density[1:-1]) / (
+        above * below * (above + below)
+    )
+    # ∂ρ/∂d at the two ends: first order
+    first = (density[1] - density[0]) / spacing[0]
+    last = (density[-1] - density[-2]) / spacing[-1]
+    gradient = jnp.concatenate([first[None], inner, last[None]])
+    # N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+    frequency_squared = gravity / reference_density * gradient
+    return frequency_squared
+```
+
+```rust
+fn buoyancy_frequency_squared(
+    density: ArrayView1<f64>,
+    depth: ArrayView1<f64>,
+    reference_density: f64,
+    gravity: f64,
+) -> Array1<f64> {
+    let n = density.len();
+    Array1::from_shape_fn(n, |l| {
+        // ∂ρ/∂d: first order at the two ends, second order between uneven levels
+        let gradient = if l == 0 {
+            (density[1] - density[0]) / (depth[1] - depth[0])
+        } else if l == n - 1 {
+            (density[n - 1] - density[n - 2]) / (depth[n - 1] - depth[n - 2])
+        } else {
+            let (above, below) = (depth[l] - depth[l - 1], depth[l + 1] - depth[l]);
+            (above * above * density[l + 1] - below * below * density[l - 1]
+                + (below * below - above * above) * density[l])
+                / (above * below * (above + below))
+        };
+        // N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+        gravity / reference_density * gradient
+    })
+}
 ```
 
 ## Principles it rests on

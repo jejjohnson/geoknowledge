@@ -18,7 +18,7 @@ That the threshold is a convention, as for density.
 ## In maths
 
 ```text
-MLD_T = min{z > z_ref : T(z_ref) − T(z) ≥ ΔT},  z_ref = 10 m, ΔT = 0.2 K
+MLD_T = min{d_l > d_ref : T(d_ref) − T_l ≥ ΔT}, d_ref = 10 m, ΔT = 0.2 K; T(d_ref) read linearly between the levels; the depth of the first level that passes, not placed between levels; a column that never passes gives its deepest level
 ```
 
 ## Contract
@@ -72,13 +72,55 @@ Searched: geotoolz (d66f306) and geophysix (fd978d0), for "mixed_layer", "isothe
 ## Other notations
 
 ```tex
-\op{MLD}_T = \min \{ z > z_\text{ref} : T(z_\text{ref}) - T(z) \geq \Delta T \}
+\rOut{h_{\text{ML}}} = \min \{ \rIn{d_l} : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rEst{T_{\text{ref}}} - \rIn{T_l} \geq \rPar{\Delta T} \}, \text{ with } \rEst{T_{\text{ref}}} \text{ read linearly from } \rIn{\vect{T}} \text{ at } \rPar{d_{\text{ref}}}, \text{ or } \max_l \rIn{d_l}
 ```
 
 ```numpy
 reference = np.interp(10.0, depth, temperature)
 deeper = depth[(depth > 10) & (reference - temperature >= 0.2)]
 mixed_layer_depth = deeper.min() if deeper.size else depth.max()
+```
+
+```jax
+def mixed_layer_depth_temperature_threshold(
+    temperature: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.2
+) -> Float[Array, ""]:
+    # T_ref = T(d_ref), read linearly
+    reference = jnp.interp(reference_depth, depth, temperature)
+    # the levels below d_ref that have cooled by ΔT or more
+    passed = (depth > reference_depth) & (reference - temperature >= threshold)
+    # h_ML, the shallowest of them, or the deepest level
+    shallowest = jnp.min(jnp.where(passed, depth, jnp.inf))
+    mixed_layer_depth = jnp.where(jnp.any(passed), shallowest, jnp.max(depth))
+    return mixed_layer_depth
+```
+
+```rust
+fn mixed_layer_depth_temperature_threshold(
+    temperature: ArrayView1<f64>,
+    depth: ArrayView1<f64>,
+    reference_depth: f64,
+    threshold: f64,
+) -> f64 {
+    // T_ref = T(d_ref), read linearly (held at the end values outside the profile)
+    let n = depth.len();
+    let reference = if reference_depth <= depth[0] {
+        temperature[0]
+    } else if reference_depth >= depth[n - 1] {
+        temperature[n - 1]
+    } else {
+        let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+        let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+        temperature[k - 1] + t * (temperature[k] - temperature[k - 1])
+    };
+    // h_ML, the shallowest level below d_ref cooled by ΔT, or the deepest level
+    let deepest = depth.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+    (0..n)
+        .filter(|&l| depth[l] > reference_depth && reference - temperature[l] >= threshold)
+        .map(|l| depth[l])
+        .fold(None, |best: Option<f64>, d| Some(best.map_or(d, |b| b.min(d))))
+        .unwrap_or(deepest)
+}
 ```
 
 ## Sources
