@@ -35,7 +35,7 @@ Settings: `duration_days` = `7`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `function` | `stretching_per_location` | none |
+| `function` | `stretching` | none |
 
 ## Costs
 
@@ -47,12 +47,12 @@ Settings: `duration_days` = `7`.
 
 ## Where it is used
 
-- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives stretching_per_location).
-- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives stretching_per_location).
-- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification_per_depth; it gives stretching_per_location).
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives stretching).
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval; it gives stretching).
+- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification; it gives stretching).
 - `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: admitted. It is in the plan selection chose.
-- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative_per_cell; it gives stretching_per_location).
-- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives stretching_per_location).
+- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative; it gives stretching).
+- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives stretching).
 
 ## In GeoStack
 

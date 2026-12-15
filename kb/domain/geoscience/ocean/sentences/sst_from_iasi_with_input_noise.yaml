@@ -11,7 +11,7 @@ text: >-
 
 question:
   kind: distribution
-  requirement: calibrated_interval_per_query
+  requirement: calibrated_interval
   needs: [input_noise_covariance]
 
 declares:

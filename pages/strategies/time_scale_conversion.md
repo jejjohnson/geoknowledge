@@ -46,9 +46,9 @@ TAI = UTC + ΔAT(date);  GPS = TAI − 19 s
 
 - `altimeter_times_on_tai`, clause `utc_to_tai`: admitted. It is in the plan selection chose.
 - `dimensionless_numbers_of_the_gulf_stream`, clause `dimensionless_numbers_of_the_stream`: wrong answer (asked for dimensionless_groups; it gives same_instant_on_a_uniform_scale).
-- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives same_instant_on_a_uniform_scale).
+- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units; it gives same_instant_on_a_uniform_scale).
 - `heights_above_the_geoid`, clause `subtract_geoid`: wrong answer (asked for height_above_the_geoid; it gives same_instant_on_a_uniform_scale).
-- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives same_instant_on_a_uniform_scale).
+- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units; it gives same_instant_on_a_uniform_scale).
 
 ## In GeoStack
 

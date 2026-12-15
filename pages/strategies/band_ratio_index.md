@@ -30,7 +30,7 @@ Settings: `absorbing_channel` = `None`, `reference_channel` = `None`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `relative_index_per_cell` | none |
+| `point_value` | `relative_index` | none |
 
 ## Costs
 
@@ -42,8 +42,8 @@ Settings: `absorbing_channel` = `None`, `reference_channel` = `None`.
 
 ## Where it is used
 
-- `detect_methane_plume`, clause `retrieve_column`: wrong answer (asked for physical_units_per_cell; it gives relative_index_per_cell).
-- `estimate_methane_flux`, clause `retrieve_column`: wrong answer (asked for physical_units_per_cell; it gives relative_index_per_cell).
+- `detect_methane_plume`, clause `retrieve_column`: wrong answer (asked for physical_units; it gives relative_index).
+- `estimate_methane_flux`, clause `retrieve_column`: wrong answer (asked for physical_units; it gives relative_index).
 
 ## In GeoStack
 

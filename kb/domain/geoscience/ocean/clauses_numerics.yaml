@@ -78,7 +78,7 @@
   given: []
   output: qg_tracer_gradient_x
   preserves: [frame, grid]
-  question: {kind: point_value, requirement: derivative_per_cell}
+  question: {kind: point_value, requirement: derivative}
   bindings:
     finite_difference_derivative:
       inputs: {field: qg_tracer_field}
@@ -201,7 +201,7 @@
   given: [sla_forecast_for_today, regional_grid]
   output: sla_map_estimate
   preserves: []
-  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     kalman_update:
       inputs: {forecast_mean: sla_forecast_for_today, observed: along_track_sla.values}

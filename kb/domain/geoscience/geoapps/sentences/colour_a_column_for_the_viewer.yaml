@@ -9,7 +9,7 @@ text: >-
 
 question:
   kind: point_value
-  requirement: colour_per_value
+  requirement: colour
   needs: [colour_scale]
 
 given:

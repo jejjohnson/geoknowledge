@@ -49,10 +49,10 @@ The contract `gradient_of_hyperparameters`, shared with [`implicit_differentiati
 ## Where it is used
 
 - `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives gradient_through_a_minimiser).
-- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives gradient_through_a_minimiser).
-- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification_per_depth; it gives gradient_through_a_minimiser).
-- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching_per_location; it gives gradient_through_a_minimiser).
-- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative_per_cell; it gives gradient_through_a_minimiser).
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval; it gives gradient_through_a_minimiser).
+- `stratification_under_a_float`, clause `stratification_of_a_column`: wrong answer (asked for stratification; it gives gradient_through_a_minimiser).
+- `stretching_across_the_gulf_stream`, clause `stretching_of_surface_currents`: wrong answer (asked for stretching; it gives gradient_through_a_minimiser).
+- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: wrong answer (asked for derivative; it gives gradient_through_a_minimiser).
 - `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: infeasible (declared memory 40.0 GB is over the platform).
 
 ## In GeoStack

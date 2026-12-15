@@ -53,7 +53,7 @@
     outputs:
       above: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {question: assignment, requirement: one_label_per_cell}
+    - {question: assignment, requirement: one_label}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

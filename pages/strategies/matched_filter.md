@@ -44,7 +44,7 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `physical_units_per_cell` | `linear_regime` = True, `background_fraction` = {'min': 0.5} |
+| `point_value` | `physical_units` | `linear_regime` = True, `background_fraction` = {'min': 0.5} |
 | `distribution` | `calibrated_interval` | `linear_regime` = True, `background_fraction` = {'min': 0.5}, `noise` = gaussian |
 
 ## Costs

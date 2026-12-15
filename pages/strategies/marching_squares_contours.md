@@ -49,9 +49,9 @@ Settings: `level` = `0.0`.
 
 ## Where it is used
 
-- `colour_a_column_for_the_viewer`, clause `colour_the_column`: wrong answer (asked for colour_per_value; it gives where_the_field_equals_the_level).
+- `colour_a_column_for_the_viewer`, clause `colour_the_column`: wrong answer (asked for colour; it gives where_the_field_equals_the_level).
 - `contours_of_the_gulf_stream`, clause `contour_ssh_every_10_cm`: admitted. It is in the plan selection chose.
-- `hillshade_under_the_flood_map`, clause `shade_the_basin`: wrong answer (asked for illumination_per_cell; it gives where_the_field_equals_the_level).
+- `hillshade_under_the_flood_map`, clause `shade_the_basin`: wrong answer (asked for illumination; it gives where_the_field_equals_the_level).
 
 ## In GeoStack
 

@@ -42,7 +42,7 @@ Settings: `max_modes` = `20`, `tolerance` = `0.001`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `best_estimate_per_cell` | none |
+| `point_value` | `best_estimate` | none |
 
 ## Costs
 
@@ -56,13 +56,13 @@ Settings: `max_modes` = `20`, `tolerance` = `0.001`.
 
 A step of [`cloud_shaped_holdout`](cloud_shaped_holdout.md), [`random_holdout`](random_holdout.md).
 
-- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate_per_cell).
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
-- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate_per_cell).
-- `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate_per_cell).
-- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
-- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
-- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_estimate_per_cell).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate).
+- `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate).
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_estimate).
 
 ## In GeoStack
 

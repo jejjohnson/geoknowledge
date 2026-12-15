@@ -175,7 +175,7 @@
   settings: {gravity: 9.81}
   satisfies:
     - question: distribution
-      requirement: calibrated_interval_per_cell
+      requirement: calibrated_interval
       preconditions: {away_from_equator: true}
   costs:
     time:
@@ -229,7 +229,7 @@
   contract: geostrophic_velocity_from_height
   settings: {gravity: 9.81, blend_width_degrees: 2.2}
   satisfies:
-    - {question: distribution, requirement: calibrated_interval_per_cell}
+    - {question: distribution, requirement: calibrated_interval}
   costs:
     time: {expr: "40*N", basis: illustrative}
     memory:

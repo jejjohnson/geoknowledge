@@ -18,7 +18,7 @@ This page is the format, the notations a strategy is written in, the links that 
 
 Every word is one entry, stored once as YAML under `kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
-Fourteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario and implementation.
+Fifteen parts exist: verb, question, requirement, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario and implementation.
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
 :::{note} Built 15 Dec 2026 ([#40](https://github.com/jejjohnson/geoknowledge/issues/40))

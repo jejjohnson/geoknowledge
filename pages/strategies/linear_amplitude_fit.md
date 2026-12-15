@@ -37,7 +37,7 @@ Settings: `ridge` = `0.0`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `physical_units_per_cell` | `linear_regime` = True |
+| `point_value` | `physical_units` | `linear_regime` = True |
 | `distribution` | `calibrated_interval` | `linear_regime` = True, `noise` = gaussian |
 
 ## Costs

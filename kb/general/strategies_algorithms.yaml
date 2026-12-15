@@ -441,7 +441,7 @@
     outputs:
       least_cost: {dims: ["{node}"], units: "{cost}"}
   satisfies:
-    - {question: point_value, requirement: least_total_cost}
+    - {question: point_value, requirement: cheapest_path_cost}
   costs:
     time: {expr: "20*M + 20*N", basis: illustrative}
     memory: {expr: "3*N", basis: illustrative}

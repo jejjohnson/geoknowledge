@@ -42,7 +42,7 @@
   given: [site_box]
   output: scene_catalogue
   preserves: []
-  question: {kind: element_set, requirement: boxes_overlap}
+  question: {kind: element_set, requirement: overlaps_the_query}
   bindings:
     r_tree_search:
       inputs: {boxes: scene_catalogue.boxes, query: site_box}

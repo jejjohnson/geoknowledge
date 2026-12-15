@@ -30,7 +30,7 @@ r_i = a_i / b_i
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `ratio_per_element` | none |
+| `point_value` | `ratio` | none |
 
 ## Costs
 
@@ -42,14 +42,14 @@ r_i = a_i / b_i
 
 ## Where it is used
 
-- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives ratio_per_element).
+- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives ratio).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: admitted. It is in the plan selection chose.
-- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives ratio_per_element).
-- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives ratio_per_element).
-- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives ratio_per_element).
-- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives ratio_per_element).
-- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives ratio_per_element).
-- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives ratio_per_element).
+- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives ratio).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives ratio).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives ratio).
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives ratio).
+- `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives ratio).
+- `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives ratio).
 
 ## In GeoStack
 
