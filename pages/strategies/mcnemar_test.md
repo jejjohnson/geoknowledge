@@ -17,7 +17,7 @@ And that with fewer than about 25 disagreements the chi-square form is poor and 
 ## In maths
 
 ```text
-b = #{new right, old wrong}, c = #{new wrong, old right};  χ² = (|b − c| − 1)² / (b + c);  reject when χ² > χ²₁(1 − α)
+n₁₀ = #{first right, second wrong},  n₀₁ = #{first wrong, second right};  χ² = (|n₁₀ − n₀₁| − 1)² / (n₁₀ + n₀₁);  d = [χ² > χ²₁(1 − α)]
 ```
 
 ## Contract
@@ -71,11 +71,53 @@ Searched: The source of the libraries under references/, for "mcnemar", "paired"
 ## Other notations
 
 ```tex
-\chi^2 = \frac{(\vert b - c \vert - 1)^2}{b + c}
+\rEst{n_{10}} = \sum_{n=1}^{N} \rIn{c^{(1)}_n} (1 - \rIn{c^{(2)}_n})
+\rEst{n_{01}} = \sum_{n=1}^{N} (1 - \rIn{c^{(1)}_n}) \rIn{c^{(2)}_n}
+\rEst{\chi^2} = \frac{(\vert \rEst{n_{10}} - \rEst{n_{01}} \vert - 1)^2}{\rEst{n_{10}} + \rEst{n_{01}}}
+\rOut{d} = [\rEst{\chi^2} > \chi^2_1(1 - \rPar{\alpha})]
 ```
 
 ```statsmodels
 result = mcnemar(np.array([[both_right, b], [c, both_wrong]]), exact=False, correction=True)
+```
+
+```jax
+def mcnemar_test(
+    first_correct: Bool[Array, "sample"],
+    second_correct: Bool[Array, "sample"],
+    *,
+    significance: float = 0.05,
+) -> Bool[Array, ""]:
+    # n₁₀ = ∑ₙ c⁽¹⁾ₙ (1 − c⁽²⁾ₙ), and n₀₁ the other way round
+    first_only = jnp.sum(first_correct & ~second_correct)
+    second_only = jnp.sum(~first_correct & second_correct)
+    disagreements = first_only + second_only
+    # χ² = (|n₁₀ − n₀₁| − 1)² / (n₁₀ + n₀₁); no disagreement is no evidence
+    corrected = (jnp.abs(first_only - second_only) - 1.0) ** 2
+    statistic = corrected / jnp.maximum(disagreements, 1)
+    # χ²₁(1 − α) = Φ⁻¹(1 − α/2)², one degree of freedom
+    critical = jax.scipy.special.ndtri(1 - significance / 2) ** 2
+    # d = [χ² > χ²₁(1 − α)]
+    decision = (disagreements > 0) & (statistic > critical)
+    return decision
+```
+
+```rust
+fn mcnemar_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+    // n₁₀ = ∑ₙ c⁽¹⁾ₙ (1 − c⁽²⁾ₙ), and n₀₁ the other way round
+    let pairs = first_correct.iter().zip(second_correct.iter());
+    let (mut first_only, mut second_only) = (0.0_f64, 0.0_f64);
+    for (&first, &second) in pairs {
+        if first && !second { first_only += 1.0; }
+        if !first && second { second_only += 1.0; }
+    }
+    // no disagreement is no evidence
+    if first_only + second_only == 0.0 { return false; }
+    // χ² = (|n₁₀ − n₀₁| − 1)² / (n₁₀ + n₀₁)
+    let statistic = ((first_only - second_only).abs() - 1.0).powi(2) / (first_only + second_only);
+    // d = [χ² > χ²₁(1 − α)]
+    statistic > ChiSquared::new(1.0).unwrap().inverse_cdf(1.0 - significance)
+}
 ```
 
 ## Principles it rests on

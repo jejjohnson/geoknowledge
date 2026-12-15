@@ -26,7 +26,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-d = [max_g |g| > n*],  g the connected groups of {i : a_i > median(a) + k σ},  n* = the (1 − α) quantile of max_g |g| over S fields of noise
+ℰ = {n : aₙ > median(a) + k σ};  d = [max_g |g| > n*],  g the groups of ℰ that touch;  n* = the (1 − α) quantile of max_g |g| over S fields of noise
 ```
 
 ## Contract
@@ -87,13 +87,128 @@ The steps exist apart (geoops threshold_mask and label_components, plumax null_p
 ## Other notations
 
 ```tex
-d = [\max_g \vert g \vert > n^\star]
-n^\star = Q_{1 - \alpha} \{ \max_g \vert g \vert \text{ on noise field } s \}_{s=1}^{S}
+\rEst{\sigma} = 1.4826 \op{median}(\vert \rIn{\vect{a}} - \op{median}(\rIn{\vect{a}}) \vert)
+\mathcal{E} = \{ n : \rIn{a_n} > \op{median}(\rIn{\vect{a}}) + \rPar{k} \rEst{\sigma} \}
+\rEst{n^\star} = Q_{1 - \rPar{\alpha}} \{ \max_g \vert g \vert \text{ on noise field } s \}_{s=1}^{\rPar{S}}
+\rOut{d} = [\max_{g \subseteq \mathcal{E}} \vert g \vert > \rEst{n^\star}]
 ```
 
 ```scipy
 labels, n = ndimage.label(a > median + k * sigma)
 np.bincount(labels.ravel())[1:].max() > n_star
+```
+
+```jax
+def connected_excess_test(
+    field: GeoArray["y x"],
+    *,
+    false_alarm_rate: float,
+    k: float = 2.0,
+    simulations: int = 200,
+    key: PRNGKeyArray,
+) -> Bool[Array, ""]:
+    values = jnp.asarray(field.data)
+    # S fields of white noise of the field's shape; the test is in spreads, so unit noise
+    keys = jax.random.split(key, simulations)
+    noise = jax.vmap(lambda one: jax.random.normal(one, values.shape))(keys)
+    # max_g |g| on each field of noise
+    null_sizes = jax.vmap(lambda sample: largest_group_size(sample, k))(noise)
+    # n* = Q_{1−α} of those sizes
+    limit = jnp.quantile(null_sizes, 1 - false_alarm_rate)
+    # d = [max_g |g| > n*]
+    decision = largest_group_size(values, k) > limit
+    return decision
+
+
+def largest_group_size(values, k):
+    """The size of the largest group of cells above median + k σ that touch."""
+    centre = jnp.median(values)
+    spread = 1.4826 * jnp.median(jnp.abs(values - centre))
+    excess = values > centre + k * spread
+    labels = einx.rearrange("y x -> (y x)", connected_labels(excess))
+    counts = jnp.bincount(labels, length=labels.size + 1)
+    return jnp.max(counts.at[0].set(0))
+
+
+def face_max(values):
+    """The largest of each cell and its four face neighbours, zero beyond the edge."""
+    padded = jnp.pad(values, 1)
+    vertical = jnp.maximum(padded[:-2, 1:-1], padded[2:, 1:-1])
+    horizontal = jnp.maximum(padded[1:-1, :-2], padded[1:-1, 2:])
+    return jnp.maximum(values, jnp.maximum(vertical, horizontal))
+
+
+def connected_labels(excess):
+    """Label each group of touching cells with the largest cell number in it."""
+    height, width = excess.shape
+    numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+    start = jnp.where(excess, numbers, 0)
+
+    def spread(state):
+        labels, _ = state
+        merged = jnp.where(excess, face_max(labels), 0)
+        return merged, jnp.any(merged != labels)
+
+    labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
+    return labels
+```
+
+```rust
+fn connected_excess_test(field: &GeoArray<f64>, false_alarm_rate: f64, k: f64, simulations: usize, seed: u64) -> bool {
+    let mut rng = StdRng::seed_from_u64(seed);
+    // max_g |g| on S fields of white noise of the field's shape
+    let mut null_sizes: Vec<f64> = (0..simulations)
+        .map(|_| {
+            let noise = Array2::from_shape_fn(field.data.raw_dim(), |_| StandardNormal.sample(&mut rng));
+            largest_group_size(&noise, k) as f64
+        })
+        .collect();
+    // n* = Q_{1−α} of those sizes, interpolated as NumPy's default quantile is
+    null_sizes.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let position = (1.0 - false_alarm_rate) * (simulations - 1) as f64;
+    let (below, fraction) = (position.floor() as usize, position.fract());
+    let above = (below + 1).min(simulations - 1);
+    let limit = null_sizes[below] + fraction * (null_sizes[above] - null_sizes[below]);
+    // d = [max_g |g| > n*]
+    largest_group_size(&field.data, k) as f64 > limit
+}
+
+fn largest_group_size(values: &Array2<f64>, k: f64) -> usize {
+    let centre = median(values.iter().copied().collect());
+    let spread = 1.4826 * median(values.iter().map(|v| (v - centre).abs()).collect());
+    let excess = values.mapv(|v| v > centre + k * spread);
+    let shape = excess.dim();
+    let mut seen = Array2::from_elem(shape, false);
+    let mut best = 0;
+    for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
+        if seen[start] { continue; }
+        seen[start] = true;
+        let (mut size, mut queue) = (0, VecDeque::from([start]));
+        while let Some((row, col)) = queue.pop_front() {
+            size += 1;
+            for next in faces(row, col, shape) {
+                if excess[next] && !seen[next] { seen[next] = true; queue.push_back(next); }
+            }
+        }
+        best = best.max(size);
+    }
+    best
+}
+
+fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
+    let mut found = Vec::new();
+    if row > 0 { found.push((row - 1, col)); }
+    if row + 1 < shape.0 { found.push((row + 1, col)); }
+    if col > 0 { found.push((row, col - 1)); }
+    if col + 1 < shape.1 { found.push((row, col + 1)); }
+    found
+}
+
+fn median(mut values: Vec<f64>) -> f64 {
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let middle = values.len() / 2;
+    if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+}
 ```
 
 ## Principles it rests on

@@ -142,6 +142,44 @@ def declared(strategy: Entry) -> dict[str, str | None]:
     return symbols
 
 
+def family(symbol: str, index: list[str]) -> re.Pattern[str]:
+    """A pattern for every member of a family of symbols: the symbol with each index
+    letter of its subscripts replaced by any other index (``\\mu_k`` matches
+    ``\\mu_1`` and ``\\mu_{k^\\star}``).
+
+    Examples:
+        >>> pattern = family(r"\\mu_{t,k}", ["k"])
+        >>> bool(pattern.fullmatch(r"\\mu_{t,2}"))
+        True
+        >>> bool(pattern.fullmatch(r"\\mu_{s,2}"))
+        False
+        >>> bool(family(r"\\sigma_k^2", ["k"]).fullmatch(r"\\sigma_1^2"))
+        True
+    """
+    plain = _plain(symbol)
+    letters = "".join(re.escape(letter) for letter in index)
+    # an index letter stands alone after _, { or , and before }, , ^ or the end
+    pieces = re.split(rf"(?<=[_{{,])([{letters}])(?=[}},^]|$)", plain)
+    pattern = ""
+    for position, piece in enumerate(pieces):
+        if position % 2:
+            pattern += r"(?:[^{},\s]+|\{[^{}]*\}|\\[a-zA-Z]+)"
+        else:
+            pattern += re.escape(piece)
+    return re.compile(pattern)
+
+
+def _known(
+    symbols: dict[str, str | None], families: dict[str, re.Pattern[str]], symbol: str
+) -> str | None:
+    """The declared form a coloured symbol is, itself or a member of a family."""
+    if symbol in symbols:
+        return symbol
+    # the most specific family first: \\mu_{t,k} before \\mu_k
+    matches = [form for form, pattern in families.items() if pattern.fullmatch(symbol)]
+    return max(matches, key=len, default=None)
+
+
 def annotation(knowledge_base: KnowledgeBase, argument: Entry) -> str:
     """The type an argument has in the code: jaxtyping for an array, the carrier's own
     form for a carrier, and a table's form for a column of a table.
@@ -216,7 +254,8 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
            output an output role; a dtype, a dim, a carrier and a table are known.
         2. Every symbol the equations colour is declared with that role, and every
            declared symbol with a role is coloured with it somewhere.
-        3. Every ``where`` entry says what its symbol means.
+        3. Every ``where`` entry says what its symbol means. One with an ``index``
+           stands for a family: ``\\mu_k`` with ``index: [k]`` is also ``\\mu_1``.
         4. The code agrees with the contract: a JAX and a Rust form for arrays, whose
            signatures name the inputs in order and (JAX) type them as the contract
            does, with any settings after them (keyword-only in JAX); a DuckDB and a
@@ -236,14 +275,22 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
         return []
     problems = _check_arguments(knowledge_base, strategy)
     symbols = declared(strategy)
+    families = {
+        _plain(entry["symbol"]): family(entry["symbol"], entry["index"])
+        for entry in strategy.get("where", [])
+        if entry.get("index") and entry.get("symbol")
+    }
+    shown = set()
     for role, symbol in found:
-        if symbol not in symbols:
+        form = _known(symbols, families, symbol)
+        if form is None:
             problems.append(f"{name}: colours {symbol} as {role}, declared nowhere")
-        elif symbols[symbol] != role:
+        elif symbols[form] != role:
             problems.append(
-                f"{name}: colours {symbol} as {role}, declared as {symbols[symbol]}"
+                f"{name}: colours {symbol} as {role}, declared as {symbols[form]}"
             )
-    shown = set(found)
+        else:
+            shown.add((role, form))
     for _, argument_name, argument in sided(strategy):
         forms = {
             _plain(argument[key]) for key in ("symbol", "element") if key in argument
@@ -264,7 +311,12 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
         ):
             problems.append(f"{name}: {entry['symbol']} is coloured in no equation")
         elif not entry.get("role") and not any(
-            _plain(entry["symbol"]) in _plain(tex) for tex in equations
+            _plain(entry["symbol"]) in _plain(tex)
+            or (
+                entry.get("index")
+                and families[_plain(entry["symbol"])].search(_plain(tex))
+            )
+            for tex in equations
         ):
             problems.append(f"{name}: {entry['symbol']} is in no equation")
     problems += _check_code(knowledge_base, strategy)

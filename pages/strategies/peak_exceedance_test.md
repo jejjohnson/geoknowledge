@@ -16,7 +16,7 @@ And that it treats the cells as independent, which a retrieved field is only rou
 ## In maths
 
 ```text
-d = [max_i a_i / σ > z],  z = Φ⁻¹((1 − α)^(1/N)),  σ = 1.4826 · median(|a − median(a)|)
+σ = 1.4826 · median(|a − median(a)|);  z = Φ⁻¹((1 − α)^(1/N));  d = [(maxₙ aₙ − median(a)) / σ > z]
 ```
 
 ## Contract
@@ -82,13 +82,52 @@ The entry's test is that threshold at the rate 1 − (1 − α)^(1/N), applied t
 ## Other notations
 
 ```tex
-d = [\max_i a_i / \sigma > z]
-z = \Phi^{-1}((1 - \alpha)^{1/N})
-\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)
+\rEst{\sigma} = 1.4826 \op{median}(\vert \rIn{\vect{a}} - \op{median}(\rIn{\vect{a}}) \vert)
+\rEst{z} = \Phi^{-1}((1 - \rPar{\alpha})^{1/N})
+\rOut{d} = [(\max_n \rIn{a_n} - \op{median}(\rIn{\vect{a}})) / \rEst{\sigma} > \rEst{z}]
 ```
 
 ```numpy
 (a.max() - np.median(a)) / sigma > norm.ppf((1 - alpha) ** (1 / a.size))
+```
+
+```jax
+def peak_exceedance_test(
+    field: GeoArray["y x"], *, false_alarm_rate: float
+) -> Bool[Array, ""]:
+    values = jnp.asarray(field.data)
+    centre = jnp.median(values)
+    # σ = 1.4826 median(|a − median(a)|)
+    spread = 1.4826 * jnp.median(jnp.abs(values - centre))
+    # 1 − (1 − α)^(1/N), through log1p and expm1 so that it keeps its digits
+    tail = -jnp.expm1(jnp.log1p(-false_alarm_rate) / values.size)
+    # z = Φ⁻¹((1 − α)^(1/N)) = −Φ⁻¹(1 − (1 − α)^(1/N))
+    threshold = -jax.scipy.special.ndtri(tail)
+    # d = [(maxₙ aₙ − median(a)) / σ > z]
+    decision = (jnp.max(values) - centre) / spread > threshold
+    return decision
+```
+
+```rust
+fn peak_exceedance_test(field: &GeoArray<f64>, false_alarm_rate: f64) -> bool {
+    let values: Vec<f64> = field.data.iter().copied().collect();
+    let centre = median(values.clone());
+    // σ = 1.4826 median(|a − median(a)|)
+    let spread = 1.4826 * median(values.iter().map(|v| (v - centre).abs()).collect());
+    // 1 − (1 − α)^(1/N), through ln_1p and exp_m1 so that it keeps its digits
+    let tail = -((-false_alarm_rate).ln_1p() / values.len() as f64).exp_m1();
+    // z = Φ⁻¹((1 − α)^(1/N)) = −Φ⁻¹(1 − (1 − α)^(1/N))
+    let threshold = -Normal::new(0.0, 1.0).unwrap().inverse_cdf(tail);
+    // d = [(maxₙ aₙ − median(a)) / σ > z]
+    let peak = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    (peak - centre) / spread > threshold
+}
+
+fn median(mut values: Vec<f64>) -> f64 {
+    values.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let middle = values.len() / 2;
+    if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+}
 ```
 
 ## Principles it rests on

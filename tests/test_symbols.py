@@ -207,3 +207,19 @@ def test_an_input_and_an_output_may_share_a_name(knowledge_base):
     scale = knowledge_base["scale_by_constant"]
     roles = [row["role"] for row in symbols.describe(knowledge_base, scale)["rows"]]
     assert roles[:2] == ["input", "parameter"] and "output" in roles
+
+
+def test_a_family_of_symbols_is_declared_once(knowledge_base):
+    mixture = knowledge_base["split_based_mixture"]
+    families = {entry["symbol"] for entry in mixture["where"] if entry.get("index")}
+    assert {"\\mu_k", "\\mu_{t,k}"} <= families
+    assert symbols.check(knowledge_base, mixture) == []
+
+    def no_family(strategy):
+        for entry in strategy["where"]:
+            entry.pop("index", None)
+
+    problems = _problems(knowledge_base, "split_based_mixture", no_family)
+    assert "split_based_mixture: colours \\mu_{t,1} as estimated, declared nowhere" in (
+        problems
+    )
