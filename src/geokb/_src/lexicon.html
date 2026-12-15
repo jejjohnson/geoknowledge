@@ -136,9 +136,12 @@ details.group .item { background: var(--paper); }
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"]]};
+// The Thesaurus's relations, in the order a method's neighbours are listed (geokb's thesaurus.RELATIONS).
+const RELATIONS = {minimal_pair: "a minimal pair: one precondition tells them apart", preconditions: "told apart by several preconditions", contract: "told apart by what goes in or comes out", unseparated: "unseparated: only cost can choose", scale: "the same method at another scale", near_rival: "a near rival: the same question, another requirement", alias: "shares a name", shares_principles: "the same verb, resting on the same principles"};
+const RELATION_SHORT = {minimal_pair: "minimal pair", preconditions: "preconditions", contract: "contract", unseparated: "unseparated", scale: "scale", near_rival: "near rival", alias: "alias", shares_principles: "same principles"};
 // What each kind of "why not" cause means (geokb's usage.CAUSES).
 const CAUSES = {mood: "gives another answer than the one asked", precondition: "a declared fact rules it out", undeclared: "a fact it needs was not declared", binding: "the clause does not bind it", budget: "over a budget on its own", other: "other"};
 // How a concordance line reads each role (geokb's concordance.ROLES).
@@ -298,7 +301,7 @@ function viewStrategy(entry) {
     ((entry.courses || []).length ? `<p class="soft">Taught in: ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "") +
     ((entry.scales || []).length ? `<div class="row"><span class="soft">Lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}</div>` : "") + `</div>`;
   if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;
-  html += viewUsage(entry);
+  html += viewUsage(entry) + viewNeighbours(entry);
   const tex = (entry.notations || {}).tex || [];
   if (tex.length || entry.math || (entry.steps || []).length) {
     html += `<div class="card"><h3>${(entry.steps || []).length ? `Its steps, joined by ${esc(entry.connective || "then")}` : "The maths"}</h3>`;
@@ -334,7 +337,7 @@ function codeLink(item) {
 }
 
 function viewGeneric(entry) {
-  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage"]);
+  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours"]);
   const keys = Object.keys(entry).filter((key) => !skip.has(key));
   let html = entry.text ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
   if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
@@ -352,6 +355,35 @@ function viewEntry(entry) {
     html += `<div class="card"><h3>Used by</h3>${Object.entries(groups).map(([part, ids]) => `<div class="stack"><span class="soft">${esc(part)}</span><div class="row">${ids.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   }
   return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
+}
+
+function viewNeighbours(entry) {
+  // the Thesaurus: the methods like this one, by relation, and what tells them apart
+  const found = entry.neighbours || [];
+  if (!found.length) return "";
+  const byRelation = {};
+  for (const item of found) (byRelation[item[1]] = byRelation[item[1]] || []).push(item);
+  const label = (relation) => relation === "shares_principles" ? "shares" : relation === "near_rival" ? "answers" : relation === "alias" ? "name" : "differs on";
+  const line = ([other, relation, differs]) => `<div class="row">${link(other)}${differs.length ? `<span class="soft">${label(relation)}</span>${differs.map((name) => E[name] ? link(name) : `<span class="id soft">${esc(name)}</span>`).join(" ")}` : ""}</div>`;
+  return `<div class="card"><h3>Neighbours</h3><p class="soft">The Thesaurus: methods like this one, how, and what tells them apart. Rivals give the same answer to the same question; a precondition or the contract is what selection can tell them apart by.</p>` +
+    Object.keys(RELATIONS).filter((relation) => byRelation[relation]).map((relation) => `<details class="group"${relation !== "near_rival" && relation !== "shares_principles" ? " open" : ""}><summary><span>${esc(RELATIONS[relation])}</span><b>${byRelation[relation].length}</b></summary><div class="stack">${byRelation[relation].map(line).join("")}</div></details>`).join("") + `</div>`;
+}
+
+const THESAURUS_GROUPS = {
+  verb: ["Verb", (entry) => entry.core_verb],
+  relation: ["Closest neighbour", (entry) => (entry.neighbours || []).length ? RELATION_SHORT[entry.neighbours[0][1]] : "no neighbour yet"],
+};
+
+function viewThesaurus() {
+  const intro = `<p class="soft">Every method's neighbours, by kind of likeness: rivals that one precondition tells apart (minimal pairs), several, or the contract; rivals nothing tells apart; the same method at another scale; near rivals that answer the same question with another requirement; and methods of the same verb resting on the same principles.</p>`;
+  const pairs = DATA.unseparated || [];
+  const card = pairs.length ? `<details class="group"><summary><span>Unseparated rivals: only cost can choose</span><b>${pairs.length}</b></summary><div class="stack">${pairs.map(([a, b]) => `<div class="row">${link(a)}<span class="soft">and</span>${link(b)}</div>`).join("")}<p class="soft">Each is either a trade-off that stays, with its claims grounded, or a pair to separate by writing what tells them apart; the list only shrinks.</p></div></details>` : "";
+  const [pick, key] = groupBy(THESAURUS_GROUPS);
+  return intro + card + pick + groups(grouped(all("strategy"), key), (entry) => {
+    const counts = {};
+    for (const [, relation] of entry.neighbours || []) counts[relation] = (counts[relation] || 0) + 1;
+    return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span><span class="row">${Object.keys(RELATIONS).filter((r) => counts[r]).map((r) => chip(`${counts[r]} ${RELATION_SHORT[r]}`)).join("")}</span></button>`;
+  });
 }
 
 function viewUsage(entry) {
@@ -483,7 +515,7 @@ function subTabs(tab) {
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
   const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : viewCode());
+  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : viewCode());
 }
 
 const CLAIM_GROUPS = {

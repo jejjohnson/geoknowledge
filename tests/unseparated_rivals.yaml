@@ -1,0 +1,30 @@
+# Rivals that nothing selection reads tells apart: the same verb, question kind and
+# requirement, the same preconditions and the same contract (geokb's
+# thesaurus.unseparated). tests/test_thesaurus.py fails on a pair that is not filed here
+# and on a filed pair that is no longer unseparated.
+#
+# trade_offs: pairs that stay, since only cost or accuracy should choose between them;
+# each side's claims must be grounded or listed in tests/ungrounded_claims.yaml.
+trade_offs:
+  - [bloom_filter_membership, exact_membership]
+  - [cholesky_solve, conjugate_gradient]
+  - [content_addressed_cache, recompute_on_request]
+  - [convolution, fft_convolution]
+  - [count_distinct_sketch, exact_distinct_count]
+  - [histogram_total_correlation, rbig_total_correlation]
+  - [local_optimal_interpolation, optimal_interpolation]
+  - [ordinary_least_squares, stochastic_gradient_descent]
+# to_separate: pairs that differ in something the entries do not say yet. This list
+# only shrinks: write what tells a pair apart (a quality criterion, a property, a
+# sensitivity budget), then delete its line.
+to_separate:
+  # quality nobody states: order, stability or approximation (F6, #41)
+  - [explicit_euler_step, runge_kutta_step]
+  - [lie_trotter_step, operator_splitting_step]
+  - [posterior_sampling, variational_inference]
+  - [tikhonov_regularisation, truncated_svd_solve]
+  # a property not yet written, declared by the sentences that need it
+  - [cross_sectional_flux, ime_flux]
+  - [gev_return_period, gpd_poisson_return_period]
+  # a sensitivity no sentence can budget yet (F6, #41)
+  - [connected_excess_test, peak_exceedance_test]

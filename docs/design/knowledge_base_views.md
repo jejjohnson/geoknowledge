@@ -223,63 +223,41 @@ near_misses:
 
 ### Thesaurus
 
-For each strategy, list its neighbours by kind of likeness and name what tells them apart; the pairs nothing tells apart become a list that only shrinks, like `tests/ungrounded_claims.yaml`.
+:::{note} Built 15 December 2026
+`geokb._src.thesaurus` ([#43](https://github.com/jejjohnson/geoknowledge/issues/43)); in the Lexicon under Dictionary → Thesaurus, and as "Neighbours" on every method's page. The unseparated pairs are filed in `tests/unseparated_rivals.yaml`.
+:::
 
-**Relations, strongest first.** No single score: each neighbour carries the relation that matched and what differs.
+For each strategy, its neighbours by kind of likeness and what tells them apart; the pairs nothing tells apart are a list that only shrinks, like `tests/ungrounded_claims.yaml`.
 
-| Relation | Defined as | Count today |
+**Relations.** No single score: each neighbour carries the closest relation it has and what differs. Two strategies are rivals when they share a mood (the same verb, question kind and requirement); rivals that share several moods are judged by the closest.
+
+| Relation | Defined as | Neighbour pairs |
 | --- | --- | --- |
-| Minimal pair | rivals (same verb, question kind and requirement) whose preconditions differ in one property | 43 mood pairs |
-| Told apart by contract | rivals with the same preconditions whose inputs or outputs differ, so selection's `unbound` verdict separates them | 12 method pairs |
-| Unseparated | rivals with the same preconditions and the same contract: only cost can choose | 16 method pairs |
-| Near rival | same verb and question kind, a different requirement | 34 of 62 verb and question groups use more than one requirement |
-| Alias | another name for the same entry (rule 3) | 112 strategies carry aliases |
-| Shares principles | the same entries in `requires` | 109 strategies list principles |
+| Minimal pair | rivals whose preconditions differ in one property | 42 |
+| Several preconditions | rivals whose preconditions differ in more than one | 22 |
+| Told apart by contract | rivals with the same preconditions whose inputs or outputs differ, so selection's `unbound` verdict separates them | 12 |
+| Unseparated | rivals with the same preconditions and the same contract: only cost can choose | 15 |
+| Same method, other scale | `scale_of` (F10): `sample_mean` and `distributed_mean`, never counted as unseparated | 1 |
+| Near rival | the same verb and question kind, no requirement in common | 517 |
+| Alias | a name one strategy uses for itself or as an alias, used by another too | 1 |
+| Shares principles | the same verb and the same set of principles in `requires` | 32 |
 
-The review tab's 31 unseparated pairs count one per shared mood; as pairs of methods they are 28, of which 12 the contract already tells apart.
+Shared principles are counted within a verb only: 31 strategies of many verbs rest on `sampling_adequacy` alone, and listing them all as neighbours would say nothing.
 
-**The 16 that nothing tells apart**, each landing on a row of the design (my first reading; each needs a look):
+**The 15 unseparated pairs**, filed in `tests/unseparated_rivals.yaml`:
 
-| Class | Pairs | Examples | Design row | What resolves it |
-| --- | --- | --- | --- | --- |
-| Cost or accuracy trade-off | 9 (7 with an ungrounded claim) | direct and FFT convolution; Cholesky and conjugate gradients; exact and sketched distinct count; optimal interpolation and its local version | Gaps: ungrounded claims that decide | ground both sides' claims; the pair stays, marked as a trade-off |
-| Quality nobody states | 4 | explicit Euler and Runge-Kutta; Lie-Trotter and operator splitting; posterior sampling and variational inference; Tikhonov and truncated SVD | Gaps: quality criteria nobody states | declare order, stability or approximation quality where the pair differs |
-| Property not yet written | 2 | IME flux and cross-sectional flux; GEV and GPD-Poisson return periods | Rules against bloat 8; Continuous improvement | a property that bites, declared by the sentences that need it |
-| Sensitivity | 1 | connected-excess and peak-exceedance detection tests | Open question: how a sentence asks for a sensitivity; Selection: what it still cannot do | a sensitivity budget |
+| List | Pairs | What resolves it |
+| --- | --- | --- |
+| `trade_offs` (8) | Bloom filter and exact membership; Cholesky and conjugate gradients; content-addressed cache and recompute; direct and FFT convolution; sketched and exact distinct count; histogram and RBIG total correlation; optimal interpolation and its local version; least squares and stochastic gradient descent | nothing: the pair stays, and a test checks that each side's claims are grounded or on the ungrounded list |
+| `to_separate`, quality (4) | explicit Euler and Runge-Kutta; Lie-Trotter and operator splitting; posterior sampling and variational inference; Tikhonov and truncated SVD | a quality criterion (order, stability, approximation), F6 ([#41](https://github.com/jejjohnson/geoknowledge/issues/41)) |
+| `to_separate`, property (2) | IME flux and cross-sectional flux; GEV and GPD-Poisson return periods | a property that bites, declared by the sentences that need it |
+| `to_separate`, sensitivity (1) | connected-excess and peak-exceedance detection tests | a sensitivity budget, F6 |
 
-One of the nine is also a rule 7 finding: `distributed_mean` and `sample_mean` should be one entry with a scale adverb.
+`distributed_mean` and `sample_mean`, the ninth trade-off in the first reading, are linked by `scale_of` since F10 and are neighbours by scale.
 
-**Near rivals depend on the requirements gap.** There are 149 distinct requirement strings across 234 moods, written as free text, so two moods that mean the same thing do not count as rivals. The Thesaurus shows near rivals so a reader can spot them, and each one it shows is a candidate for the closed list of requirements the Gaps table proposes.
+**Near rivals depend on the requirements gap.** Requirements are free text, so two moods that mean the same thing do not count as rivals; each near rival a reader spots is a candidate for the closed list of requirements (F2, [#39](https://github.com/jejjohnson/geoknowledge/issues/39)).
 
-```python
-# proposed: geokb/_src/thesaurus.py
-
-@dataclasses.dataclass(frozen=True)
-class Neighbour:
-    """Another strategy like this one, how, and what tells them apart."""
-
-    other: str
-    # minimal_pair | contract | unseparated | near_rival | alias | shares_principles
-    relation: str
-    # the property, input or requirement that differs; empty when nothing does
-    differs_on: tuple[str, ...]
-
-
-def neighbours(knowledge_base: KnowledgeBase, strategy: str) -> list[Neighbour]:
-    """Every neighbour of a strategy, strongest relation first, then by id."""
-
-
-def unseparated(knowledge_base: KnowledgeBase) -> list[tuple[str, str]]:
-    """Pairs of rivals with the same preconditions and the same contract."""
-```
-
-**Needs.**
-
-- `geokb/_src/thesaurus.py` with the two functions above, and their doctests.
-- `tests/unseparated_rivals.yaml` in two lists: `trade_offs` (pairs that stay, whose claims must be grounded or in `ungrounded_claims.yaml`) and `to_separate` (the other seven, a list that only shrinks). A test fails on a new pair and on one that is no longer unseparated.
-- `browse.py` adds each strategy's neighbours to its record, and a Thesaurus tab groups rivals by verb with their badges.
-
-**Done when** every strategy page in the Lexicon shows its neighbours, the 16 pairs are filed in the two lists, and the suite passes.
+**Tested** (`tests/test_thesaurus.py`): the unseparated pairs are exactly the filed ones; a trade-off's claims are grounded or known to be ungrounded; `sample_mean` and `distributed_mean` are scale neighbours, not unseparated; `cohens_kappa` and `percent_agreement` are a minimal pair on `chance_agreement_negligible`; neighbours are symmetric; rivals share a mood and near rivals do not.
 
 ### Usage Guide
 
