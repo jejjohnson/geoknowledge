@@ -105,7 +105,8 @@ def threshold_mask(
     # largest(ℰ): the label the most cells hold (0 marks no group)
     counts = jnp.bincount(flat_labels, length=flat_labels.size + 1)
     counts = counts.at[0].set(0)
-    largest = labels == jnp.argmax(counts)
+    # no group when nothing is in excess: then the mask is empty
+    largest = jnp.logical_and(labels == jnp.argmax(counts), labels > 0)
     # m = dilate_r(largest(ℰ)), one cell through each face at a time
     mask = jax.lax.fori_loop(0, dilate, lambda _, grown: face_max(grown), largest)
     return geoops.carrier.wrap_like(field, mask)

@@ -25,7 +25,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-ξₙ = sₙ · ê_φ;  λ_k = (A / h) Σ ΔΩₙ over the plume cells within h/2 of ζ_k;  Q = (U_eff / K) Σ_k λ_k
+ξₙ = sₙ · ê_φ;  λ_k = (A / h) Σ ΔΩₙ over the plume cells with −h/2 ≤ ξₙ − ζ_k < h/2;  Q = (U_eff / K) Σ_k λ_k
 ```
 
 ## Contract
@@ -86,7 +86,7 @@ It returns one flux per transect, and leaves the mean to the caller: a flat prof
 ```tex
 \rEst{\hat{\vect{e}}_\phi} = (\sin \rExt{\phi}, \cos \rExt{\phi})
 \rEst{\xi_n} = \rCon{\vect{s}_n} \cdot \rEst{\hat{\vect{e}}_\phi}
-\rEst{\lambda_k} = \frac{\rCon{A}}{\rCon{h}} \sum_{n \in \rIn{\mathcal{M}} : \vert \rEst{\xi_n} - \rEst{\zeta_k} \vert < \rCon{h} / 2} \rIn{\Delta\Omega_n}
+\rEst{\lambda_k} = \frac{\rCon{A}}{\rCon{h}} \sum_{n \in \rIn{\mathcal{M}} : -\rCon{h} / 2 \le \rEst{\xi_n} - \rEst{\zeta_k} < \rCon{h} / 2} \rIn{\Delta\Omega_n}
 \rOut{Q} = \frac{\rExt{U_\text{eff}}}{\rPar{K}} \sum_{k=1}^{\rPar{K}} \rEst{\lambda_k}
 ```
 
@@ -123,9 +123,11 @@ def cross_sectional_flux(
     last = jnp.max(jnp.where(in_plume, along, -jnp.inf))
     steps = (jnp.arange(transects) + 0.5) / transects
     positions = first + (last - first) * steps
-    # the plume cells within h/2 of each transect
+    # the plume cells in the band −h/2 ≤ ξₙ − ζ_k < h/2, half open so that a
+    # transect on the line between two rows takes one of them
     offset = einx.subtract("y x, transect -> transect y x", along, positions)
-    on_line = jnp.logical_and(jnp.abs(offset) < cell_size / 2, in_plume)
+    in_band = jnp.logical_and(offset >= -cell_size / 2, offset < cell_size / 2)
+    on_line = jnp.logical_and(in_band, in_plume)
     # λ_k = (A / h) ∑ ΔΩₙ over those cells
     line_mass = einx.sum("transect [y x]", jnp.where(on_line, mass, 0.0))
     line_density = cell_area / cell_size * line_mass
@@ -155,10 +157,11 @@ fn cross_sectional_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind
     for k in 0..transects {
         // ζ_k, spread evenly over that extent
         let position = first + (last - first) * (k as f64 + 0.5) / transects as f64;
-        // λ_k = (A / h) ∑ ΔΩₙ over the plume cells within h/2 of ζ_k
+        // λ_k = (A / h) ∑ ΔΩₙ over the plume cells with −h/2 ≤ ξₙ − ζ_k < h/2
         let mut line_mass = 0.0;
         Zip::from(&along).and(&mask.data).and(&column_mass.data).for_each(|&xi, &inside, &mass| {
-            if inside && (xi - position).abs() < cell_size / 2.0 { line_mass += mass; }
+            let offset = xi - position;
+            if inside && offset >= -cell_size / 2.0 && offset < cell_size / 2.0 { line_mass += mass; }
         });
         total += cell_area / cell_size * line_mass;
     }
