@@ -20,7 +20,7 @@ And that elements of equal priority come out in no promised order unless a count
 ## In maths
 
 ```text
-pop returns min_i k_i; push and pop each move one element along one path of the tree
+a binary heap of the items, each parent's priority at most its children's, built from the bottom up by sifting each parent down; the root is the item of least priority, and pop and push each move one item along one path of the tree
 ```
 
 ## Contract
@@ -64,10 +64,71 @@ Heapq is called inline in geoops' labels.
 ## Other notations
 
 ```tex
-\op{pop}() = \min_i k_i
-\text{cost of a push or a pop} = O(\log n)
+\rIn{k_{H_t}} \leq \rIn{k_{H_u}} \text{ for each child } u = 2t + 1, 2t + 2 \text{ of every place } t \text{ of } \rEst{H_t}
+\rOut{i^{*}} = \rEst{H_0} = \mathrm{argmin}_i \rIn{k_i}
 ```
 
 ```python
 priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))
+```
+
+```jax
+def heap_select(priority: Float[Array, "element"]) -> Int[Array, ""]:
+    size = priority.size
+
+    def sift(start, heap):
+        # move the item at start down until neither child has a smaller priority
+        def step(state):
+            node, heap, _ = state
+
+            def key(place):
+                return jnp.where(
+                    place < size, priority[heap[jnp.minimum(place, size - 1)]], jnp.inf
+                )
+
+            smallest = jnp.where(key(2 * node + 1) < key(node), 2 * node + 1, node)
+            smallest = jnp.where(
+                key(2 * node + 2) < key(smallest), 2 * node + 2, smallest
+            )
+            moved = smallest != node
+            swapped = heap.at[node].set(heap[smallest]).at[smallest].set(heap[node])
+            return smallest, jnp.where(moved, swapped, heap), moved
+
+        _, heap, _ = jax.lax.while_loop(
+            lambda state: state[2], step, (start, heap, True)
+        )
+        return heap
+
+    # H: built from the bottom up, each parent sifted down
+    heap = jax.lax.fori_loop(
+        0, size // 2, lambda k, heap: sift(size // 2 - 1 - k, heap), jnp.arange(size)
+    )
+    # i* = H_0, the item of least priority
+    return heap[0]
+```
+
+```rust
+fn heap_select(priority: ArrayView1<f64>) -> usize {
+    let size = priority.len();
+    let mut heap: Vec<usize> = (0..size).collect();
+    // H: built from the bottom up, each parent sifted down
+    for start in (0..size / 2).rev() {
+        let mut node = start;
+        loop {
+            let mut smallest = node;
+            for child in [2 * node + 1, 2 * node + 2] {
+                if child < size && priority[heap[child]] < priority[heap[smallest]] {
+                    smallest = child;
+                }
+            }
+            if smallest == node {
+                break;
+            }
+            heap.swap(node, smallest);
+            node = smallest;
+        }
+    }
+    // i* = H_0, the item of least priority
+    heap[0]
+}
 ```

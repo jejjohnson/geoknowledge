@@ -21,7 +21,7 @@ And that a filter on anything but the layout's own columns, or on a function of 
 ## In maths
 
 ```text
-read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
+read_p = [extent(p) ∩ R ≠ ∅] = [min_p ≤ R_max and max_p ≥ R_min]: a piece is read only when the range its statistics record meets the range asked for
 ```
 
 ## Contract
@@ -30,7 +30,7 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 | --- | --- | --- | --- |
 | input | `piece_min` | ({piece}) | `{value}` |
 | input | `piece_max` | ({piece}) | `{value}` |
-| output | `read` | ({hit}) | `1` |
+| output | `read` | ({piece}) | `1` |
 
 ## What it can answer
 
@@ -78,7 +78,7 @@ It reads the window of a raster that a bounding box covers. georeader is spaceml
 ## Other notations
 
 ```tex
-\{ p : \text{extent}(p) \cap R \ne \emptyset \}
+\rOut{d_p} = [\rIn{l_p} \leq \rPar{R_{\max}} \text{ and } \rIn{u_p} \geq \rPar{R_{\min}}]
 ```
 
 ```xarray
@@ -87,4 +87,31 @@ region = xr.open_zarr(store)[name].sel(time=slice(start, stop)).load()
 
 ```sql
 SELECT * FROM read_parquet('obs/*/*.parquet', hive_partitioning = true) WHERE year = 2024
+```
+
+```jax
+def range_pruning(
+    piece_min: Float[Array, "piece"],
+    piece_max: Float[Array, "piece"],
+    *,
+    low: float,
+    high: float,
+) -> Bool[Array, "piece"]:
+    # d_p = [l_p ≤ R_max and u_p ≥ R_min]: the pieces whose recorded range meets the one asked for
+    read = (piece_min <= high) & (piece_max >= low)
+    return read
+```
+
+```rust
+fn range_pruning(
+    piece_min: ArrayView1<f64>,
+    piece_max: ArrayView1<f64>,
+    low: f64,
+    high: f64,
+) -> Array1<bool> {
+    // d_p = [l_p ≤ R_max and u_p ≥ R_min]: the pieces whose recorded range meets the one asked for
+    Array1::from_shape_fn(piece_min.len(), |p| {
+        piece_min[p] <= high && piece_max[p] >= low
+    })
+}
 ```

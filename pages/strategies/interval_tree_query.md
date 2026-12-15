@@ -18,7 +18,7 @@ And that the saving comes from the answer being small: a query that overlaps mos
 ## In maths
 
 ```text
-{ i : a_i ≤ q_hi and b_i ≥ q_lo }
+overlapping_{j,i} = [a_i ≤ q_j ≤ b_i]: a centred tree, each node holding the intervals across its centre (sorted by start and by end) and the rest split left and right of it; a query reads the node's intervals from the side it lies on until one misses, then goes down that side
 ```
 
 ## Contract
@@ -67,9 +67,83 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\{ i : a_i \le q_\text{hi} \text{ and } b_i \ge q_\text{lo} \}
+\rOut{O_{j,i}} = [\rIn{a_i} \leq \rIn{q_j} \leq \rIn{b_i}]
+\text{node } \nu \text{ holds the intervals with } \rIn{a_i} \leq \rEst{c_\nu} \leq \rIn{b_i}; \text{ for } \rIn{q_j} < \rEst{c_\nu} \text{ it reads them by start, else by end, then goes down that side}
 ```
 
 ```pandas
 pd.IntervalIndex.from_arrays(start, end, closed='both').overlaps(pd.Interval(lo, hi, closed='both'))
+```
+
+```rust
+fn interval_tree_query(
+    start: ArrayView1<f64>,
+    end: ArrayView1<f64>,
+    queries: ArrayView1<f64>,
+) -> Array2<bool> {
+    struct Node {
+        centre: f64,
+        // the intervals across the centre, by start and by end (latest first)
+        by_start: Vec<usize>,
+        by_end: Vec<usize>,
+        left: Option<Box<Node>>,
+        right: Option<Box<Node>>,
+    }
+    fn build(
+        members: Vec<usize>,
+        start: ArrayView1<f64>,
+        end: ArrayView1<f64>,
+    ) -> Option<Box<Node>> {
+        if members.is_empty() {
+            return None;
+        }
+        // c, the median of the intervals' ends
+        let mut ends: Vec<f64> = members.iter().flat_map(|&i| [start[i], end[i]]).collect();
+        ends.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let centre = ends[ends.len() / 2];
+        let (mut across, mut left, mut right) = (Vec::new(), Vec::new(), Vec::new());
+        for i in members {
+            if end[i] < centre {
+                left.push(i)
+            } else if start[i] > centre {
+                right.push(i)
+            } else {
+                across.push(i)
+            }
+        }
+        let mut by_start = across.clone();
+        by_start.sort_by(|&a, &b| start[a].partial_cmp(&start[b]).unwrap());
+        let mut by_end = across;
+        by_end.sort_by(|&a, &b| end[b].partial_cmp(&end[a]).unwrap());
+        Some(Box::new(Node {
+            centre,
+            by_start,
+            by_end,
+            left: build(left, start, end),
+            right: build(right, start, end),
+        }))
+    }
+    let root = build((0..start.len()).collect(), start, end);
+    let mut overlapping = Array2::from_elem((queries.len(), start.len()), false);
+    for (j, &query) in queries.iter().enumerate() {
+        let mut node = root.as_deref();
+        while let Some(here) = node {
+            // read the node's intervals from the query's side until one misses, then go down it
+            if query < here.centre {
+                here.by_start
+                    .iter()
+                    .take_while(|&&i| start[i] <= query)
+                    .for_each(|&i| overlapping[[j, i]] = true);
+                node = here.left.as_deref();
+            } else {
+                here.by_end
+                    .iter()
+                    .take_while(|&&i| end[i] >= query)
+                    .for_each(|&i| overlapping[[j, i]] = true);
+                node = here.right.as_deref();
+            }
+        }
+    }
+    overlapping
+}
 ```

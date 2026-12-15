@@ -67,11 +67,35 @@ It reduces blocks once, by a given factor and with a named reduction; it does no
 ## Other notations
 
 ```tex
-c^{(\ell+1)}_{i,j} = \frac{1}{4} \sum_{a, b \in \{0, 1\}} c^{(\ell)}_{2i+a, 2j+b}
+\rOut{c^{(\ell+1)}_{i,j}} = \frac{1}{4} (\rIn{c^{(\ell)}_{2i,2j}} + \rIn{c^{(\ell)}_{2i+1,2j}} + \rIn{c^{(\ell)}_{2i,2j+1}} + \rIn{c^{(\ell)}_{2i+1,2j+1}}), \text{ on the } \lfloor \rPar{H} / 2 \rfloor \times \lfloor \rPar{W} / 2 \rfloor \text{ grid}
 ```
 
 ```xarray
 coarse = field.coarsen(x=2, y=2, boundary='trim').mean()
+```
+
+```jax
+def pyramid_downsample(
+    field: Float[Array, "cell"], *, shape: tuple[int, int]
+) -> Float[Array, "coarse_cell"]:
+    rows, columns = shape[0] // 2 * 2, shape[1] // 2 * 2
+    grid = einx.rearrange("(row column) -> row column", field, row=shape[0])
+    # c^(ℓ+1)_{i,j}, the mean of each 2 × 2 block; a last odd row or column dropped
+    coarse = einx.mean("(row [2]) (column [2]) -> row column", grid[:rows, :columns])
+    return einx.rearrange("row column -> (row column)", coarse)
+```
+
+```rust
+fn pyramid_downsample(field: ArrayView1<f64>, shape: (usize, usize)) -> Array1<f64> {
+    let (rows, columns) = (shape.0 / 2, shape.1 / 2);
+    let at = |r: usize, c: usize| field[r * shape.1 + c];
+    // c^(ℓ+1)_{i,j}, the mean of each 2 × 2 block; a last odd row or column dropped
+    Array1::from_shape_fn(rows * columns, |k| {
+        let (i, j) = (k / columns, k % columns);
+        (at(2 * i, 2 * j) + at(2 * i + 1, 2 * j) + at(2 * i, 2 * j + 1) + at(2 * i + 1, 2 * j + 1))
+            / 4.0
+    })
+}
 ```
 
 ## Principles it rests on

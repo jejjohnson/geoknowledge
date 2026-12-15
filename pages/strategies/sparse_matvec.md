@@ -62,9 +62,43 @@ Sparse arrays are used inline in gridax's multigrid and xrops' regridding, and n
 ## Other notations
 
 ```tex
-y_i = \sum_{j \in \text{nz}(i)} A_{ij} x_j
+\rOut{y_i} = \sum_{j \in \rEst{nz(i)}} \rPar{\mat{A}}_{ij} \rIn{x_j}
 ```
 
 ```scipy
 product = matrix @ vector  # matrix: sparse.csr_array
+```
+
+```jax
+def sparse_matvec(
+    vector: Float[Array, "column"],
+    *,
+    indptr: Int[Array, "row_and_one"],
+    indices: Int[Array, "stored"],
+    data: Float[Array, "stored"],
+) -> Float[Array, "row"]:
+    rows = indptr.size - 1
+    # the row of every stored value
+    row_of = jnp.repeat(
+        jnp.arange(rows), jnp.diff(indptr), total_repeat_length=data.size
+    )
+    # y_i = Σ_{j ∈ nz(i)} A_ij x_j
+    product = jax.ops.segment_sum(data * vector[indices], row_of, num_segments=rows)
+    return product
+```
+
+```rust
+fn sparse_matvec(
+    vector: ArrayView1<f64>,
+    indptr: &[usize],
+    indices: &[usize],
+    data: &[f64],
+) -> Array1<f64> {
+    // y_i = Σ_{j ∈ nz(i)} A_ij x_j, row i's stored values between indptr_i and indptr_{i+1}
+    Array1::from_shape_fn(indptr.len() - 1, |i| {
+        (indptr[i]..indptr[i + 1])
+            .map(|k| data[k] * vector[indices[k]])
+            .sum()
+    })
+}
 ```

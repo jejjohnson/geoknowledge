@@ -18,7 +18,7 @@ And that reaching the n-th element now means adding up runs.
 ## In maths
 
 ```text
-x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
+x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …): a run starts where a value differs from the one before it; in JAX the runs come first, then runs of length 0 up to the length of the input
 ```
 
 ## Contract
@@ -61,11 +61,43 @@ A private helper that measures runs along a mask; it is not exported.
 ## Other notations
 
 ```tex
-x_t = v_r \text{ for } N_{r-1} < t \le N_r
-N_r = \sum_{s=1}^{r} n_s
+\rEst{s_r} = \text{the } r\text{th place } i \text{ with } i = 0 \text{ or } \rIn{x_i} \neq \rIn{x_{i-1}}
+\rOut{v_r} = \rIn{x_{s_r}}, \text{ and } \rOut{n_r} = \rEst{s_{r+1}} - \rEst{s_r}, \text{ with } s_R = N
 ```
 
 ```numpy
 starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]])
 lengths = np.diff(np.r_[starts, values.size])
+```
+
+```jax
+def run_length_encoding(
+    values: Float[Array, "element"],
+) -> tuple[Float[Array, "run"], Int[Array, "run"]]:
+    size = values.size
+    # s_r: the first place, and every place whose value differs from the one before
+    starts_here = jnp.concatenate([jnp.ones(1, dtype=bool), values[1:] != values[:-1]])
+    # at most N runs; the room past the last one holds the end, N
+    starts = jnp.nonzero(starts_here, size=size, fill_value=size)[0]
+    # n_r = s_{r+1} − s_r, 0 past the last run
+    run_length = jnp.diff(jnp.concatenate([starts, jnp.full(1, size)]))
+    # v_r = x_{s_r}
+    run_value = jnp.where(run_length > 0, values[jnp.minimum(starts, size - 1)], 0)
+    return run_value, run_length
+```
+
+```rust
+fn run_length_encoding(values: ArrayView1<f64>) -> (Vec<f64>, Vec<usize>) {
+    let (mut run_value, mut run_length) = (Vec::new(), Vec::<usize>::new());
+    for &value in values {
+        // a run continues while the value repeats, and starts where it changes
+        if run_value.last() == Some(&value) {
+            *run_length.last_mut().unwrap() += 1;
+        } else {
+            run_value.push(value);
+            run_length.push(1);
+        }
+    }
+    (run_value, run_length)
+}
 ```

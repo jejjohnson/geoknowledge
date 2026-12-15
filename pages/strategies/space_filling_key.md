@@ -21,7 +21,7 @@ And nearness in the key is nearness in the grid's coordinates, not on the Earth.
 ## In maths
 
 ```text
-key = the bits of the cell indices i_x and i_y, interleaved
+i_x = ⌊(x − x₀)/Δ⌋ and i_y = ⌊(y − y₀)/Δ⌋, held in 0 … 2^B − 1; key = Σ_b bit_b(i_x) 2^(2b) + bit_b(i_y) 2^(2b+1): the bits of the cell indices interleaved (a Morton key), so nearby cells mostly get nearby keys
 ```
 
 ## Contract
@@ -62,9 +62,59 @@ Functax has a HEALPix grid, which is a grid and not a key.
 ## Other notations
 
 ```tex
-\op{key} = \sum_{b=0}^{B-1} (2^{2b} i_{x,b} + 2^{2b+1} i_{y,b})
+\rEst{\vect{c}_i} = \lfloor (\rIn{\vect{x}_i} - \rPar{\vect{x}_0}) / \rPar{\Delta} \rfloor, \text{ held in } 0, \ldots, 2^{\rPar{B}} - 1
+\rOut{z_i} = \sum_{b < \rPar{B}} \text{bit}_b(\rEst{\vect{c}_i}_x) 2^{2b} + \text{bit}_b(\rEst{\vect{c}_i}_y) 2^{2b+1}
 ```
 
 ```numpy
 key = sum(((ix >> b) & 1) << (2 * b) | ((iy >> b) & 1) << (2 * b + 1) for b in range(16))
+```
+
+```jax
+def space_filling_key(
+    position: Float[Array, "element coord"],
+    *,
+    origin: Float[Array, "coord"],
+    cell: float,
+    bits: int = 16,
+) -> Int[Array, "element"]:
+    # c_i = ⌊(x_i − x₀)/Δ⌋, held in 0 … 2^B − 1
+    index = jnp.clip(jnp.floor((position - origin) / cell), 0, 2**bits - 1).astype(
+        jnp.uint32
+    )
+    key = jnp.zeros(position.shape[0], dtype=jnp.uint32)
+    for b in range(bits):
+        # bit b of i_x to place 2b, of i_y to place 2b + 1
+        key = (
+            key
+            | (((index[:, 0] >> b) & 1) << (2 * b))
+            | (((index[:, 1] >> b) & 1) << (2 * b + 1))
+        )
+    return key
+```
+
+```rust
+fn space_filling_key(
+    position: ArrayView2<f64>,
+    origin: [f64; 2],
+    cell: f64,
+    bits: u32,
+) -> Array1<u32> {
+    // c_i = ⌊(x_i − x₀)/Δ⌋, held in 0 … 2^B − 1
+    let index = |value: f64, start: f64| {
+        ((value - start) / cell)
+            .floor()
+            .clamp(0.0, ((1u32 << bits) - 1) as f64) as u32
+    };
+    Array1::from_shape_fn(position.nrows(), |i| {
+        let (x, y) = (
+            index(position[[i, 0]], origin[0]),
+            index(position[[i, 1]], origin[1]),
+        );
+        // bit b of i_x to place 2b, of i_y to place 2b + 1
+        (0..bits).fold(0u32, |key, b| {
+            key | (((x >> b) & 1) << (2 * b)) | (((y >> b) & 1) << (2 * b + 1))
+        })
+    })
+}
 ```

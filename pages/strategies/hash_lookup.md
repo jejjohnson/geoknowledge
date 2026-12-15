@@ -22,7 +22,7 @@ As a join it matches on equality only, a missing key matches nothing, and the ta
 ## In maths
 
 ```text
-slot(k) = h(k) mod m
+slot(k) = h(k) mod m, m the smallest power of two at least twice the keys; each key stored at its slot or, if taken, the next free one (linear probing); a query walks from its slot until its key or an empty slot. partner_j is the row of q_j, −1 when absent, the first row for a repeated key
 ```
 
 ## Contract
@@ -71,8 +71,8 @@ Pipekit's Merge is a union of mappings, not a join.
 ## Other notations
 
 ```tex
-i = h(k) \bmod m
-A \bowtie B = \{ (a, b) : a.k = b.k \}
+\text{slot}(x) = \rCon{h}(x) \bmod \rEst{m}, \text{ then the next slot along until a free one (to store) or the key or a free one (to find)}
+\rOut{r_j} = \text{the first } i \text{ with } \rIn{k_i} = \rIn{q_j}, \text{ or } -1
 ```
 
 ```python
@@ -85,4 +85,59 @@ SELECT * FROM a JOIN b USING (key)
 
 ```pandas
 a.merge(b, on='key', how='inner')
+```
+
+```jax
+def hash_lookup(
+    keys: Int[Array, "element"], queries: Int[Array, "query"]
+) -> Int[Array, "query"]:
+    # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+    if not jax.config.read("jax_enable_x64"):
+        raise ValueError("hash_lookup needs jax_enable_x64")
+    # no keys stored: no query has a row
+    if keys.size == 0:
+        return jnp.full(queries.shape, -1)
+    # m, the smallest power of two at least twice the keys
+    slots = 1 << (2 * keys.size - 1).bit_length()
+
+    def slot(value):
+        # slot(x) = h(x) mod m
+        return (finalise(value) & jnp.uint64(slots - 1)).astype(int)
+
+    def walk(table, value, start):
+        # step along while the slot holds another key
+        def other(place):
+            return (table[place] >= 0) & (keys[table[place]] != value)
+
+        return jax.lax.while_loop(other, lambda place: (place + 1) % slots, start)
+
+    def insert(row, table):
+        place = walk(table, keys[row], slot(keys[row]))
+        # a repeated key keeps its first row
+        return table.at[place].set(jnp.where(table[place] >= 0, table[place], row))
+
+    table = jax.lax.fori_loop(0, keys.size, insert, jnp.full(slots, -1))
+    # r_j: the row in q_j's slot, −1 when the walk ends at a free one
+    partner = jax.vmap(lambda query: table[walk(table, query, slot(query))])(queries)
+    return partner
+
+
+def finalise(values):
+    # h(x): MurmurHash3's 64-bit finaliser
+    hashed = values.astype(jnp.uint64)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xFF51AFD7ED558CCD)
+    hashed = (hashed ^ (hashed >> 33)) * jnp.uint64(0xC4CEB9FE1A85EC53)
+    return hashed ^ (hashed >> 33)
+```
+
+```rust
+fn hash_lookup(keys: ArrayView1<i64>, queries: ArrayView1<i64>) -> Array1<isize> {
+    // the keys in a hash table, a repeated key keeping its first row
+    let mut table: HashMap<i64, usize> = HashMap::with_capacity(keys.len());
+    for (row, &key) in keys.iter().enumerate() {
+        table.entry(key).or_insert(row);
+    }
+    // r_j, −1 when q_j is absent
+    queries.mapv(|query| table.get(&query).map_or(-1, |&row| row as isize))
+}
 ```

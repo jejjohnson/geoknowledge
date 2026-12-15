@@ -298,10 +298,20 @@
     queries:
       dims: ['{query}']
       units: '1'
+      dtype: int
+      symbol: '\vect{q}'
+      element: 'q_j'
+      index: [j]
+      role: input
   outputs:
     maybe_present:
       dims: ['{query}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{p}'
+      element: 'p_j'
+      index: [j]
+      role: output
 
 # bootstrap_interval, maximum_likelihood, posterior_sampling, variational_inference
 - id: parameter_draws_with_a_covariate
