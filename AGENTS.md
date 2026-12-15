@@ -68,7 +68,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 - One entry per YAML file under `kb/`, in the layer and application it belongs to; every reference names an entry that exists, and every stored parse of a sentence joins (`pixi run kb-validate`).
 - Every strategy has an implementation link to GeoStack code at a fixed commit, or a recorded search that found none.
 - Evidence is copied, never typed: `evidence/geobench/` holds the bench's metrics files with their commit, and every `exercised_in` pointer names a copy that holds what it claims.
-- Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked in CI), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the literature pages (`knowledge_base_sentences.md` and `docs/design/sentences/`, `pixi run kb-sentences`, checked by `tests/test_literature.py`), the Lexicon (written by the docs build, not committed).
+- Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked by `tests/test_render.py`), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the literature pages (`knowledge_base_sentences.md` and `docs/design/sentences/`, `pixi run kb-sentences`, checked by `tests/test_literature.py`), the Lexicon (written by the docs build, not committed).
 
 ### 2. The package
 
@@ -91,7 +91,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | Check | Enforces |
 |---|---|
 | `pixi run kb-validate` (CI) | references, layers, applications, bindings and the joins of every stored parse |
-| `pixi run kb-render` + `git diff --exit-code -- pages` (CI) | the strategy pages are current |
+| `tests/test_render.py` | the strategy pages and the course fragments are current |
 | `tests/` (CI, `pixi run test`) | the hundred and forty-three sentences, selection, reuse, rendering, evidence, the fragments the courses include, the Lexicon's data; doctests in `src/geokb` |
 | `tests/test_capabilities.py` | `docs/api/capabilities.md` is current |
 | `tests/test_review_guidelines.py` | Copilot's review instructions carry the current "Review guidelines" of this file |
@@ -142,7 +142,7 @@ pixi run -e docs docs-build           # myst build --html into _build/html (run 
 pixi run -e docs docs-serve           # myst start (live preview)
 ```
 
-The suite takes about three minutes (the sentences load and select the whole knowledge base); `pixi run test-fast tests/test_<name>.py` runs one file.
+The suite takes about a minute; `pixi run test-fast tests/test_<name>.py` runs one file.
 `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any other warning into a failure, and `xfail_strict = true`.
 
 ### Before every commit
@@ -247,7 +247,7 @@ The same in every repository of the stack; the plugin's reviewers hold the full 
 
 ### Known traps
 
-- The strategy pages, the course fragments and the literature pages are generated: a hand edit passes review and fails CI (`kb-render` then `git diff`), `tests/test_render.py` or `tests/test_literature.py`.
+- The strategy pages, the course fragments and the literature pages are generated: a hand edit passes review and fails CI (`tests/test_render.py` or `tests/test_literature.py`).
 - The Lexicon page is written by the docs build and is not committed; a page that links to it builds only after `pixi run kb-lexicon`.
 
 ### Do not flag

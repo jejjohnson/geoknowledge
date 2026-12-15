@@ -15,7 +15,7 @@ pixi run kb-render && git diff --exit-code -- pages   # the strategy pages are c
 pixi run check          # lint (entire repo), format check, ty, the tests with coverage and doctests
 ```
 
-These are the commands CI runs (`ci.yml`, `lint.yml`, `typecheck.yml`), on Ubuntu and macOS for the tests. `pixi run test-fast` skips coverage for quick iterations; the whole suite takes about three minutes.
+CI runs the first and the last (`ci.yml`, `lint.yml`, `typecheck.yml`), on Ubuntu and macOS for the tests; there `tests/test_render.py` checks the strategy pages. `pixi run test-fast` skips coverage for quick iterations; the whole suite takes about a minute.
 
 ## When an entry a course page includes changed
 

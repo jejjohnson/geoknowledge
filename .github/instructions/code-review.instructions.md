@@ -49,7 +49,7 @@ The same in every repository of the stack; the plugin's reviewers hold the full 
 
 ### Known traps
 
-- The strategy pages, the course fragments and the literature pages are generated: a hand edit passes review and fails CI (`kb-render` then `git diff`), `tests/test_render.py` or `tests/test_literature.py`.
+- The strategy pages, the course fragments and the literature pages are generated: a hand edit passes review and fails CI (`tests/test_render.py` or `tests/test_literature.py`).
 - The Lexicon page is written by the docs build and is not committed; a page that links to it builds only after `pixi run kb-lexicon`.
 
 ### Do not flag

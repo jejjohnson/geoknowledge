@@ -18,9 +18,13 @@ def knowledge_base() -> entries.KnowledgeBase:
     return entries.load(REPOSITORY / "kb")
 
 
-def test_every_strategy_has_a_page(knowledge_base):
+@pytest.fixture(scope="module")
+def pages(knowledge_base) -> dict[str, str]:
+    return render.pages(knowledge_base, BENCH)
+
+
+def test_every_strategy_has_a_page(knowledge_base, pages):
     strategies = entries.by_part(knowledge_base, "strategy")
-    pages = render.pages(knowledge_base)
     assert len(pages) == len(strategies) + 1
 
 
@@ -55,10 +59,10 @@ def test_only_strategies_have_pages(knowledge_base):
         render.strategy_page(knowledge_base, "quantify_flux")
 
 
-def test_pages_on_disk_are_up_to_date(knowledge_base):
+def test_pages_on_disk_are_up_to_date(pages):
     # Fails when an entry changed and `python -m geokb render` was not run.
     directory = REPOSITORY / "pages" / "strategies"
-    for file_name, text in render.pages(knowledge_base, BENCH).items():
+    for file_name, text in pages.items():
         assert (directory / file_name).read_text(encoding="utf-8") == text, file_name
 
 
