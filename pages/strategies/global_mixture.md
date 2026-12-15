@@ -87,10 +87,17 @@ def global_mixture(
     return geoops.carrier.wrap_like(field, grid)
 
 
-def fit_mixture(values, weights, iterations):
-    """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on weighted cells."""
-    low, high = jnp.quantile(values, jnp.array([0.25, 0.75]))
-    start = (jnp.stack([low, high]), jnp.full(2, jnp.var(values)), jnp.full(2, 0.5))
+def fit_mixture(values, weights, iterations, floor=1e-6):
+    """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on weighted cells.
+
+    The variances get a floor, as scikit-learn's reg_covar, so that a class of equal
+    values does not collapse to a variance of zero.
+    """
+    # start from the retained cells alone: their quartiles and their variance
+    retained = jnp.where(weights > 0, values, jnp.nan)
+    low, high = jnp.nanquantile(retained, jnp.array([0.25, 0.75]))
+    spread = jnp.nanvar(retained) + floor
+    start = (jnp.stack([low, high]), jnp.full(2, spread), jnp.full(2, 0.5))
 
     def step(_, state):
         responsibility = posterior(values, *state)
@@ -99,7 +106,8 @@ def fit_mixture(values, weights, iterations):
         totals = einx.sum("[cell] class", weighted)
         means = einx.dot("cell, cell class -> class", values, weighted) / totals
         deviation = einx.subtract("cell, class -> cell class", values, means)
-        variances = einx.dot("cell class, cell class -> class", weighted, deviation**2) / totals
+        scatter = einx.dot("cell class, cell class -> class", weighted, deviation**2)
+        variances = scatter / totals + floor
         shares = totals / jnp.sum(totals)
         return means, variances, shares
 
@@ -127,11 +135,19 @@ fn global_mixture(field: &GeoArray<f64>, iterations: usize) -> GeoArray<f64> {
 
 
 fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2], [f64; 2], [f64; 2]) {
-    let mut sorted = values.to_vec();
+    // a floor on the variances, as scikit-learn's reg_covar, so that a class of equal
+    // values does not collapse to a variance of zero
+    let floor = 1e-6;
+    // start from the retained cells alone: their quartiles and their variance
+    let mut sorted: Vec<f64> = values.iter().zip(weights).filter(|&(_, &w)| w > 0.0).map(|(&v, _)| v).collect();
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
-    let quartile = |q: f64| sorted[((sorted.len() - 1) as f64 * q).round() as usize];
-    let mean = values.iter().sum::<f64>() / values.len() as f64;
-    let variance = values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
+    let quartile = |q: f64| {
+        let position = (sorted.len() - 1) as f64 * q;
+        let (below, fraction) = (position.floor() as usize, position.fract());
+        sorted[below] + fraction * (sorted[(below + 1).min(sorted.len() - 1)] - sorted[below])
+    };
+    let mean = sorted.iter().sum::<f64>() / sorted.len() as f64;
+    let variance = sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
     let (mut means, mut variances, mut shares) = ([quartile(0.25), quartile(0.75)], [variance; 2], [0.5; 2]);
     for _ in 0..iterations {
         // the E step: every cell's responsibilities, from this iteration's parameters
@@ -149,7 +165,7 @@ fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2],
             for class in 0..2 { squares[class] += weight * responsibility[class] * (value - means[class]).powi(2); }
         }
         for class in 0..2 {
-            variances[class] = squares[class] / totals[class];
+            variances[class] = squares[class] / totals[class] + floor;
             shares[class] = totals[class] / (totals[0] + totals[1]);
         }
     }
