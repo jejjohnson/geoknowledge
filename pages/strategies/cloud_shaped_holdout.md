@@ -28,6 +28,8 @@ The name stands for these steps, joined by `for_each`.
 
 ## Contract
 
+The contract `holdout_error_of_a_fill`, shared with [`random_holdout`](random_holdout.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | (time, cell) | `{value}` |

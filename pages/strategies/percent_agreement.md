@@ -21,6 +21,8 @@ p_o = (1/n) Σ_i [a_i = b_i]
 
 ## Contract
 
+The contract `agreement_of_two_labellings`, shared with [`cohens_kappa`](cohens_kappa.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first` | ({sample}) | `1` |

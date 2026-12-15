@@ -23,11 +23,7 @@
     nearly singular fails here, and the usual cure, a small number added to the diagonal,
     changes the problem. The factor is the cost; every further right-hand side is cheap.
   math: "A = L Lᵀ;  L z = b;  Lᵀ x = z"
-  contract:
-    inputs:
-      right_side: {dims: ["{unknown}"], units: "{signal}"}
-    outputs:
-      solution: {dims: ["{unknown}"], units: "{value}"}
+  contract: solution_of_a_linear_system
   satisfies:
     - {question: point_value, requirement: exact_to_rounding}
     - question: point_value
@@ -187,12 +183,7 @@
     or errors that grow with the signal, pull the fit. That the inputs are taken as exact.
     And that the quoted error of the weights is right only if the model is.
   math: "β̂ = argmin_β ‖y − X β‖² = (XᵀX)⁻¹ Xᵀ y"
-  contract:
-    inputs:
-      features: {dims: ["{sample}", feature], units: "{value}"}
-      targets: {dims: ["{sample}"], units: "{signal}"}
-    outputs:
-      weights: {dims: [feature], units: "{signal}"}
+  contract: weights_from_features
   satisfies:
     - {question: point_value, requirement: least_squared_misfit}
     # The textbook error of the weights, s² (XᵀX)⁻¹, counts every sample as new information.
@@ -233,13 +224,7 @@
     conditions at the two ends, which change the curve near them. And that it passes
     through every value, noise included.
   math: "s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_i) = f_i"
-  contract:
-    inputs:
-      positions: {dims: ["{element}"], units: "{coordinate}"}
-      values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{coordinate}"}
-    outputs:
-      estimate: {dims: ["{query}"], units: "{value}"}
+  contract: values_at_query_positions
   satisfies:
     - {question: point_value, requirement: smooth_through_every_value}
   costs:
@@ -422,11 +407,7 @@
     of their own; centred ones err with its square and ripple at sharp edges. What is done
     at the boundary. And that noise is amplified by one over the spacing.
   math: "∂f/∂x ≈ (f_{i+1} − f_{i−1}) / 2h"
-  contract:
-    inputs:
-      field: {dims: [cell], units: "{value}"}
-    outputs:
-      derivative: {dims: [cell], units: "{value} / {length}"}
+  contract: derivative_of_a_field
   satisfies:
     - {question: point_value, requirement: second_order_in_the_spacing}
     - {question: point_value, requirement: derivative}
@@ -507,11 +488,7 @@
     across the whole grid. For such fields the error falls faster than any power of the
     spacing, which no stencil does.
   math: "∂f/∂x = F⁻¹[ i k F[f] ]"
-  contract:
-    inputs:
-      field: {dims: [cell], units: "{value}"}
-    outputs:
-      derivative: {dims: [cell], units: "{value} / {length}"}
+  contract: derivative_of_a_field
   satisfies:
     - {question: point_value, requirement: exact_for_resolved_waves}
     - question: point_value
@@ -624,11 +601,7 @@
     without bound, and nothing else warns. And that the error is proportional to the step,
     so halving the step only halves it.
   math: "x_{t+1} = x_t + Δt f(x_t)"
-  contract:
-    inputs:
-      state: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      next_state: {dims: ["{element}"], units: "{value}"}
+  contract: one_step_of_a_state
   satisfies:
     - {question: point_value, requirement: first_order_in_the_step}
     - question: point_value
@@ -673,11 +646,7 @@
     scheme's, at four times the cost per step. And that it conserves nothing by itself:
     energy or mass drift unless the scheme in space keeps them.
   math: "x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)"
-  contract:
-    inputs:
-      state: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      next_state: {dims: ["{element}"], units: "{value}"}
+  contract: one_step_of_a_state
   satisfies:
     - {question: point_value, requirement: fourth_order_in_the_step}
     - question: point_value
@@ -722,11 +691,7 @@
     by how much they fail to commute, and it stays even when each sub-step is exact. The
     order matters, and a symmetric order is one order of accuracy better.
   math: "x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t"
-  contract:
-    inputs:
-      state: {dims: [cell], units: "{value}"}
-    outputs:
-      next_state: {dims: [cell], units: "{value}"}
+  contract: one_step_on_cells
   satisfies:
     - {question: point_value, requirement: second_order_in_the_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -853,11 +818,7 @@
     explicit limit damps fast motions that were really there. The solve, linear or not, is
     the cost and usually the method.
   math: "x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_t"
-  contract:
-    inputs:
-      state: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      next_state: {dims: ["{element}"], units: "{value}"}
+  contract: one_step_of_a_state
   satisfies:
     - {question: point_value, requirement: stable_at_any_step}
     - {question: point_value, requirement: state_after_the_steps}
@@ -989,11 +950,7 @@
     curves, the output's spread and even its mean are wrong. And that inputs with related
     errors need the whole covariance, not the variances alone.
   math: "Σ_y ≈ J Σ_x Jᵀ, with J the Jacobian of the function at the inputs' mean"
-  contract:
-    inputs:
-      input_covariance: {dims: ["{input}", "{input}"], units: "{value}2"}
-    outputs:
-      output_covariance: {dims: ["{output}", "{output}"], units: "{signal}2"}
+  contract: propagated_covariance
   satisfies:
     - question: distribution
       requirement: spread_through_a_function

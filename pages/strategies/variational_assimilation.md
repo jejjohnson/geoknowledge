@@ -35,6 +35,8 @@ x₀⋆ = argmin 𝒥(x₀),  𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + 
 
 ## Contract
 
+The contract `gridded_mean_from_observations`, shared with [`inverse_distance_weighting`](inverse_distance_weighting.md), [`sine_activated_neural_field`](sine_activated_neural_field.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

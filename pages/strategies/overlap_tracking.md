@@ -22,6 +22,8 @@ label_t(k) = argmax_j |R_t(k) ∩ R_{t−1}(j)|, or a new label when every overl
 
 ## Contract
 
+The contract `tracks_from_labels`, shared with [`nearest_centroid_tracking`](nearest_centroid_tracking.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `labels` | (time, {element}) | `1` |

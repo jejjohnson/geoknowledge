@@ -30,6 +30,8 @@ u = W(φ) u_β + (1 − W(φ)) u_f,  u_β = −(g/β) ∂²η/∂y²,  W(φ) = e
 
 ## Contract
 
+The contract `geostrophic_velocity_from_height`, shared with [`f_plane_geostrophy`](f_plane_geostrophy.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `height` | (cell) | `{height}` |

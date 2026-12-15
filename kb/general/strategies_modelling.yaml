@@ -171,13 +171,7 @@
   math: "u = −(g/f) ∂η/∂y,  v = (g/f) ∂η/∂x,  f = 2Ω sin φ;  σ²_u ≈ (g/f)² 2σ²_η / (2h)²"
   steps: [finite_difference_derivative]
   connective: then
-  contract:
-    inputs:
-      height: {dims: [cell], units: "{height}"}
-      height_variance: {dims: [cell], units: "{height}2"}
-    outputs:
-      velocity: {dims: [cell, axis], units: "{speed}"}
-      velocity_variance: {dims: [cell, axis], units: "{speed}2"}
+  contract: geostrophic_velocity_from_height
   settings: {gravity: 9.81}
   satisfies:
     - question: distribution
@@ -232,13 +226,7 @@
   math: "u = W(φ) u_β + (1 − W(φ)) u_f,  u_β = −(g/β) ∂²η/∂y²,  W(φ) = exp(−(φ/φ₀)²)"
   steps: [finite_difference_derivative]
   connective: then
-  contract:
-    inputs:
-      height: {dims: [cell], units: "{height}"}
-      height_variance: {dims: [cell], units: "{height}2"}
-    outputs:
-      velocity: {dims: [cell, axis], units: "{speed}"}
-      velocity_variance: {dims: [cell, axis], units: "{speed}2"}
+  contract: geostrophic_velocity_from_height
   settings: {gravity: 9.81, blend_width_degrees: 2.2}
   satisfies:
     - {question: distribution, requirement: calibrated_interval}
@@ -287,11 +275,7 @@
   math: "z_{t+τ} = exp(L τ) z_t,  exp(L τ₀) = C(τ₀) C(0)⁻¹,  z the leading EOF amplitudes"
   steps: [singular_value_decomposition]
   connective: then
-  contract:
-    inputs:
-      history: {dims: [time, cell], units: "{value}"}
-    outputs:
-      forecast: {dims: [cell], units: "{value}"}
+  contract: forecast_from_history
   settings: {modes: 30, fit_lag_days: 1, lead_days: 10}
   satisfies:
     - {question: function, requirement: state_at_lead}
@@ -318,11 +302,7 @@
     Nothing, which is its use: it costs nothing and is hard to beat at short leads for a
     field that changes slowly, so any forecast is judged against it.
   math: "x̂_{t+τ} = x_t"
-  contract:
-    inputs:
-      history: {dims: [time, cell], units: "{value}"}
-    outputs:
-      forecast: {dims: [cell], units: "{value}"}
+  contract: forecast_from_history
   costs:
     time: {expr: "N", basis: illustrative}
     memory: {expr: "N", basis: illustrative}

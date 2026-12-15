@@ -26,6 +26,8 @@ x_{t+1} = e^(Δt B) e^(Δt A) x_t
 
 ## Contract
 
+The contract `one_step_on_cells`, shared with [`operator_splitting_step`](operator_splitting_step.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `state` | (cell) | `{value}` |

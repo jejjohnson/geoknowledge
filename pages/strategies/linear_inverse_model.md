@@ -29,6 +29,8 @@ z_{t+τ} = exp(L τ) z_t,  exp(L τ₀) = C(τ₀) C(0)⁻¹,  z the leading EOF
 
 ## Contract
 
+The contract `forecast_from_history`, shared with [`persistence_forecast`](persistence_forecast.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `history` | (time, cell) | `{value}` |

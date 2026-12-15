@@ -21,6 +21,8 @@ P̂_k = Σ_{i ∈ bin k} d_i / n_k
 
 ## Contract
 
+The contract `weights_from_outcomes`, shared with [`logistic_regression`](logistic_regression.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `predictor` | ({sample}) | `{predictor}` |

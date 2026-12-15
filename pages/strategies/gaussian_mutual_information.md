@@ -22,6 +22,8 @@ I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|)
 
 ## Contract
 
+The contract `mutual_information_of_two_sets`, shared with [`rbig_mutual_information`](rbig_mutual_information.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first` | ({sample}, {first_feature}) | `1` |

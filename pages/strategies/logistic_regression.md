@@ -21,6 +21,8 @@ P(detected | r) = 1 / (1 + exp(−(β₀ + β₁ log r)));  β̂ = argmax_β Σ_
 
 ## Contract
 
+The contract `weights_from_outcomes`, shared with [`binned_detection_fraction`](binned_detection_fraction.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `predictor` | ({sample}) | `{predictor}` |

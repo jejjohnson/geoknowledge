@@ -22,6 +22,8 @@ x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)
 
 ## Contract
 
+The contract `gridded_mean_from_observations`, shared with [`sine_activated_neural_field`](sine_activated_neural_field.md), [`variational_assimilation`](variational_assimilation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

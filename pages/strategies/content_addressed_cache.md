@@ -26,6 +26,8 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 
 ## Contract
 
+The contract `result_for_a_request`, shared with [`recompute_on_request`](recompute_on_request.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `request` | ({query}) | `1` |

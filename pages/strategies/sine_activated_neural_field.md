@@ -24,6 +24,8 @@ x̂(s, t) = g_θ(s, t),  θ = argmin Σ_n (g_θ(s_n, t_n) − y_n)²,  g of sine
 
 ## Contract
 
+The contract `gridded_mean_from_observations`, shared with [`inverse_distance_weighting`](inverse_distance_weighting.md), [`variational_assimilation`](variational_assimilation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

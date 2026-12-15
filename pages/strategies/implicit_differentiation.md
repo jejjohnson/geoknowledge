@@ -34,6 +34,8 @@ dL/dν = ∂_ν L − (∂²_zν 𝒥)ᵀ (∂²_zz 𝒥)⁻¹ ∂_z L at ẑ(ν
 
 ## Contract
 
+The contract `gradient_of_hyperparameters`, shared with [`unrolled_differentiation`](unrolled_differentiation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `hyperparameters` | ({param}) | `1` |

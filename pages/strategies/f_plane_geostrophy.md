@@ -32,6 +32,8 @@ u = −(g/f) ∂η/∂y,  v = (g/f) ∂η/∂x,  f = 2Ω sin φ;  σ²_u ≈ (g/
 
 ## Contract
 
+The contract `geostrophic_velocity_from_height`, shared with [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `height` | (cell) | `{height}` |

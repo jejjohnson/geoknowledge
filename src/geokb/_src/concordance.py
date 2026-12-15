@@ -35,6 +35,7 @@ ROLES = {
     "sentence": "sentence of",
     "scale_of": "has the scale variant",
     "notation": "notation of",
+    "contract": "contract of",
     "declares": "declared by",
     "asks": "asked about by",
     "precondition": "needed by a precondition of",

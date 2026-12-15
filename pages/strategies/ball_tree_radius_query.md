@@ -21,6 +21,8 @@ N(q) = { i : ‖x_i − q‖ ≤ r },  visiting a node only if its region lies w
 
 ## Contract
 
+The contract `neighbours_of_query_points`, shared with [`grid_index_search`](grid_index_search.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `points` | ({stored}, coord) | `{length}` |

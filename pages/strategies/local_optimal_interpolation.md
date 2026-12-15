@@ -29,6 +29,8 @@ for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observatio
 
 ## Contract
 
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`optimal_interpolation`](optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

@@ -23,6 +23,8 @@ result = step(inputs) for every request
 
 ## Contract
 
+The contract `result_for_a_request`, shared with [`content_addressed_cache`](content_addressed_cache.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `request` | ({query}) | `1` |

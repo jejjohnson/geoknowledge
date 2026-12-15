@@ -23,12 +23,7 @@
     the result generalises. That each step follows a noisy slope, so the loss never
     settles. And the seed and the order of the batches, which change the answer.
   math: "θ_{i+1} = θ_i − η ∇_θ ℒ(θ_i; batch_i)"
-  contract:
-    inputs:
-      features: {dims: ["{sample}", feature], units: "{value}"}
-      targets: {dims: ["{sample}"], units: "{signal}"}
-    outputs:
-      weights: {dims: [feature], units: "{signal}"}
+  contract: weights_from_features
   settings: {learning_rate: 0.001, batch_size: 64}
   satisfies:
     - {question: point_value, requirement: low_loss_on_held_out_data}
@@ -110,12 +105,7 @@
     fit too narrow rather than too wide. And that the optimiser reaching a plateau says
     nothing about how good the approximation is.
   math: "ν* = argmax_ν E_{q(z; ν)}[log p(y, z) − log q(z; ν)]"
-  contract:
-    inputs:
-      sample: {dims: ["{sample}"], units: "{value}"}
-      covariate: {dims: ["{sample}"], units: "{covariate}"}
-    outputs:
-      draws: {dims: [draw, param], units: "{parameter}"}
+  contract: parameter_draws_with_a_covariate
   satisfies:
     - {question: distribution, requirement: closest_in_the_family}
     - {question: distribution, requirement: approximate_posterior}

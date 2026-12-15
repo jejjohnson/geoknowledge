@@ -126,11 +126,7 @@
     Who is in the sample. The average of what was seen is the average of what happened
     only if being seen did not depend on the value.
   math: "x̄ = (1 / n) Σ_i x_i"
-  contract:
-    inputs:
-      values: {dims: ["{sample}"], units: "{value}"}
-    outputs:
-      mean: {dims: [], units: "{value}"}
+  contract: mean_of_samples
   satisfies:
     - {question: point_value, requirement: mean_of_a_sample}
   costs:

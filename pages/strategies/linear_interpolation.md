@@ -23,6 +23,8 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 
 ## Contract
 
+The contract `values_at_query_positions`, shared with [`cubic_spline_interpolation`](cubic_spline_interpolation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `positions` | ({element}) | `{coordinate}` |

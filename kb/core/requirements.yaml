@@ -2,7 +2,7 @@
 # list for each question kind (decision D5 on #39). A mood of a strategy and the
 # question of a clause or a sentence name one; the validator checks it is an entry of
 # the same kind. The axis an answer is given over is not part of a requirement: the
-# binding's dims say it (calibrated_interval, not calibrated_interval_per_cell).
+# binding's dims say it (calibrated_interval, not calibrated_interval).
 
 # assignment
 - {id: density_connected, layer: core, part: requirement, question: assignment}

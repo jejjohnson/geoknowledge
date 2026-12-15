@@ -149,11 +149,7 @@
     What happens when two features merge or one splits: the larger keeps the label and the
     other ends or starts. A feature missed on one frame is cut into two tracks.
   math: "label_t(k) = argmax_j |R_t(k) ∩ R_{t−1}(j)|, or a new label when every overlap is empty"
-  contract:
-    inputs:
-      labels: {dims: [time, "{element}"], units: "1"}
-    outputs:
-      tracks: {dims: [time, "{element}"], units: "1"}
+  contract: tracks_from_labels
   settings: {max_gap_steps: 0}
   satisfies:
     - question: assignment
@@ -193,11 +189,7 @@
     room. Features of different size and sign are matched only if a rule says they cannot
     be.
   math: "label_t(k) = label_{t−1}(argmin_j ‖c_t(k) − c_{t−1}(j)‖) if that distance < ρ, else a new label"
-  contract:
-    inputs:
-      labels: {dims: [time, "{element}"], units: "1"}
-    outputs:
-      tracks: {dims: [time, "{element}"], units: "1"}
+  contract: tracks_from_labels
   settings: {search_radius_km: 150.0, same_sign_only: true}
   satisfies:
     - {question: assignment, requirement: same_label_for_the_same_feature}

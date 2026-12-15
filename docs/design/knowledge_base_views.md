@@ -161,7 +161,7 @@ Eleven changes cover every view, and each closes a row the design already has op
 | F2 | requirements as a closed list, like verbs (built 15 Dec 2026: 170 entries, [#39](https://github.com/jejjohnson/geoknowledge/issues/39)) | Thesaurus, Field Guide | Gaps: requirements | decision, then a review of 149 strings |
 | F3 | `references()` returns each id with its role; parses are walked as trees, not flattened | Concordance and collocations, Atlas | Rules against bloat 11 (attestation) | small |
 | F4 | a cause on every verdict: the missing mood, the failed precondition, the unbound slot or the budget | Usage Guide, Field Guide | Gaps: wrong answers by the dozen | small; `Verdict.undeclared` already does it for one kind |
-| F5 | a named contract several strategies point to | Thesaurus | Gaps: shared contracts; bindings repeated between applications | medium |
+| F5 | a named contract several strategies point to (built 15 Dec 2026, [#40](https://github.com/jejjohnson/geoknowledge/issues/40)) | Thesaurus | Gaps: shared contracts; bindings repeated between applications | medium |
 | F6 | sensitivity and quality (order, stability, approximation) as criteria a strategy declares and a sentence budgets | Field Guide, Thesaurus | Open question: sensitivity; Gaps: quality criteria nobody states | decision |
 | F7 | `requires` on principles | Syllabus | Views: Course page | small schema |
 | F8 | a notation as an entry (language, library, the scale it serves), a glossary of bindings per notation, `notation` on implementation links, checked translations recorded | Rosetta Stone | Open question: where bindings live; Languages: translations are checked, not trusted; Gaps: a notation that changes the cost | decision, then medium |
@@ -380,9 +380,15 @@ Every strategy against every notation, with each noun typed as that notation typ
 
 ### Phrasebook
 
+:::{note} Binding idioms built 15 December 2026
+`geokb._src.phrasebook` ([#49](https://github.com/jejjohnson/geoknowledge/issues/49)); in the Lexicon under Grammar → Phrasebook. Chain idioms wait on phrases (F9).
+:::
+
 The patterns bigger than a method and smaller than a sentence, each with the sentences that use it. They come in two shapes, and the foundation already holds one of them.
 
-**Binding idioms, today.** How a clause fits a method to its nouns is written in its bindings, so these patterns can be listed now from the 262 bindings: a point method lifted over `draw`, which turns a best estimate into an interval (the design's fourth rule of lifting); a method applied per group of a calendar key (`grouped`); a method lifted over cells, members or patches (`lifted_over`); a contract's dim symbols filled in (`dims`). Each pattern is shown with the clauses and applications that use it and the mood it changes.
+**Binding idioms, built.** How a clause fits a method to its nouns is written in its bindings, so `idioms(knowledge_base)` reads these patterns from the 277 bindings: a point method lifted over `draw`, which turns a best estimate into an interval (selection's rule for lifting, marked as changing the mood; 3 uses); a method applied per group of a key (`grouped`, 7); a method lifted over cells, members, patches or another dim (`lifted_over`, 8); a contract's dim symbols filled in (`dims`, 203). A binding that lifts and groups at once is filed under the first of these that holds, so each falls in exactly one idiom. Beside them, the `for each` and `group by` phrases of the accepted parses (11 uses over 9 kinds of item). Each idiom is shown with the clauses or sentences that use it and the applications they belong to.
+
+**Tested** (`tests/test_phrasebook.py`): every binding with `lifted_over`, `grouped` or `dims` falls in exactly one idiom; only lifting over `draw` changes the mood, as selection treats it; every phrase of an accepted reading is listed.
 
 **Chain idioms, after F9.** A run of clauses that recurs, such as retrieve, then convert units, then mask, cannot be named today: every one of the 179 clauses is written on a domain noun, and "a recipe of recipes is a recipe" has never been used. F9 adds a phrase: a general-layer recipe whose slots are noun kinds, which a sentence can use as one of its steps. Three conventions the Gaps table names become grammar in the same change, so the phrases that rely on them can be written down: the draw dim (mark a dim as a sample on the noun), scattering back (name the two ways a grouped result returns), and gathering after "for each".
 

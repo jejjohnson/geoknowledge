@@ -29,6 +29,8 @@ The name stands for these steps, joined by `for_each`.
 
 ## Contract
 
+The contract `holdout_error_of_a_fill`, shared with [`cloud_shaped_holdout`](cloud_shaped_holdout.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | (time, cell) | `{value}` |

@@ -184,11 +184,7 @@
     whether the current row is among them. Where the series has gaps, a frame of seven
     rows is not seven days.
   math: "y_i = ⊕_{j ∈ W(i)} x_j, for the frame W(i) around row i"
-  contract:
-    inputs:
-      values: {dims: ["{element}"], units: "{value}"}
-    outputs:
-      reduced: {dims: ["{element}"], units: "{value}"}
+  contract: windowed_reduction
   settings: {frame: "7 days"}
   satisfies:
     - {question: point_value, requirement: one_value_per_row}

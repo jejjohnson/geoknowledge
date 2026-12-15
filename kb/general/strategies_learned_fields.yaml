@@ -125,13 +125,7 @@
     fits from different seeds differ, and that the fit is an optimisation with its own
     stopping rule.
   math: "x̂(s, t) = g_θ(s, t),  θ = argmin Σ_n (g_θ(s_n, t_n) − y_n)²,  g of sine layers"
-  contract:
-    inputs:
-      obs_values: {dims: [obs], units: "{value}"}
-      obs_locations: {dims: [obs, coord], units: "{length}"}
-      grid_locations: {dims: [cell, coord], units: "{length}"}
-    outputs:
-      mean: {dims: [cell], units: "{value}"}
+  contract: gridded_mean_from_observations
   settings:
     layers: 5
     width: 256
@@ -220,12 +214,7 @@
     is shorter than it looks. That three Gaussianizations are fitted, one for the whole and
     one for each block.
   math: "I(X; Y) = T(X, Y) − T(X) − T(Y)"
-  contract:
-    inputs:
-      first: {dims: ["{sample}", "{first_feature}"], units: "1"}
-      second: {dims: ["{sample}", "{second_feature}"], units: "1"}
-    outputs:
-      information: {dims: [], units: nat}
+  contract: mutual_information_of_two_sets
   settings:
     steps: 100
     marginal: histogram
@@ -266,12 +255,7 @@
     That every dependence is taken as linear, so a dependence that bends or saturates, as
     soil moisture's on temperature in a drought does, counts for less than it is.
   math: "I(X; Y) = ½ ln(|Σ_x| |Σ_y| / |Σ_xy,joint|)"
-  contract:
-    inputs:
-      first: {dims: ["{sample}", "{first_feature}"], units: "1"}
-      second: {dims: ["{sample}", "{second_feature}"], units: "1"}
-    outputs:
-      information: {dims: [], units: nat}
+  contract: mutual_information_of_two_sets
   satisfies:
     - question: point_value
       requirement: information_between_blocks

@@ -34,6 +34,8 @@ IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L
 
 ## Contract
 
+The contract `flux_from_column_and_wind`, shared with [`cross_sectional_flux`](cross_sectional_flux.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `column_mass` | (cell) | `kg m-2` |

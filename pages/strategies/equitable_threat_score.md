@@ -24,6 +24,8 @@ ETS = (a − a_r) / (a + b + c − a_r),  a_r = (a + b)(a + c) / n
 
 ## Contract
 
+The contract `score_of_a_yes_no_forecast`, shared with [`critical_success_index`](critical_success_index.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `forecast` | ({sample}) | `1` |

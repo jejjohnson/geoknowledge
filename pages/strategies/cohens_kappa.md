@@ -22,6 +22,8 @@ Resampling has to be by scene, not by pixel, because pixels of one scene are not
 
 ## Contract
 
+The contract `agreement_of_two_labellings`, shared with [`percent_agreement`](percent_agreement.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first` | ({sample}) | `1` |
