@@ -13,7 +13,7 @@ import dataclasses
 from typing import Any
 
 from geokb._src import selection
-from geokb._src.entries import SEED, Entry, KnowledgeBase, by_part, verb_matches
+from geokb._src.entries import Entry, KnowledgeBase, by_part
 
 
 #: the answer a reader gives when they do not know a fact
@@ -55,26 +55,6 @@ class Branch:
     subject: str
     answers: dict[str, Branch | Leaf]
     values: dict[str, Any] = dataclasses.field(default_factory=dict)
-
-
-def candidates(knowledge_base: KnowledgeBase, verb: str) -> list[Entry]:
-    """The methods a clause of this verb is judged against, as selection takes them.
-
-    Examples:
-        >>> kb = {"v": {"id": "v", "part": "verb"},
-        ...       "s": {"id": "s", "part": "strategy", "verb": "v",
-        ...             "satisfies": [{"question": "q", "requirement": "r"}]},
-        ...       "t": {"id": "t", "part": "strategy", "verb": "v"}}
-        >>> [s["id"] for s in candidates(kb, "v")]
-        ['s']
-    """
-    return [
-        strategy
-        for strategy in by_part(knowledge_base, "strategy")
-        if strategy.get("satisfies")
-        and strategy.get("status") != SEED
-        and verb_matches(knowledge_base, verb, strategy["verb"])
-    ]
 
 
 def _judged_mood(strategy: Entry, kind: str, requirement: str) -> Entry | None:
@@ -215,7 +195,7 @@ def key(knowledge_base: KnowledgeBase, verb: str) -> Branch:
         >>> facts.answers["not known"]
         Leaf(admitted=('b',), waiting=('a',))
     """
-    methods = candidates(knowledge_base, verb)
+    methods = selection.candidates(knowledge_base, verb)
     kinds: dict[str, set[str]] = {}
     for strategy in methods:
         for mood in strategy["satisfies"]:
@@ -311,5 +291,5 @@ def field_guide(knowledge_base: KnowledgeBase) -> dict[str, dict[str, Any]]:
     return {
         verb["id"]: as_record(knowledge_base, key(knowledge_base, verb["id"]))
         for verb in by_part(knowledge_base, "verb")
-        if candidates(knowledge_base, verb["id"])
+        if selection.candidates(knowledge_base, verb["id"])
     }

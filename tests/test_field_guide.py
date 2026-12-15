@@ -23,7 +23,7 @@ def keys(knowledge_base):
     return {
         verb["id"]: field_guide.key(knowledge_base, verb["id"])
         for verb in entries.by_part(knowledge_base, "verb")
-        if field_guide.candidates(knowledge_base, verb["id"])
+        if selection.candidates(knowledge_base, verb["id"])
     }
 
 
@@ -71,7 +71,7 @@ def test_every_method_of_a_verb_is_reachable(knowledge_base, keys):
             name for _, leaf in field_guide.paths(root) for name in leaf.admitted
         }
         expected = {
-            strategy["id"] for strategy in field_guide.candidates(knowledge_base, verb)
+            strategy["id"] for strategy in selection.candidates(knowledge_base, verb)
         }
         assert reached == expected, verb
 

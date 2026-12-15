@@ -272,6 +272,30 @@ INTERVAL = ("distribution", "calibrated_interval")
 BEST_ESTIMATE = ("point_value", "best_estimate")
 
 
+def candidates(knowledge_base: KnowledgeBase, verb: str) -> list[Entry]:
+    """The strategies a clause of this verb is judged against.
+
+    A strategy is a candidate when it answers something (a step with no
+    ``satisfies`` cannot answer a clause on its own), is not a seed, and has the
+    clause's verb, the same narrower verb or a core verb that covers it.
+
+    Examples:
+        >>> kb = {"v": {"id": "v", "part": "verb"},
+        ...       "s": {"id": "s", "part": "strategy", "verb": "v",
+        ...             "satisfies": [{"question": "q", "requirement": "r"}]},
+        ...       "t": {"id": "t", "part": "strategy", "verb": "v"}}
+        >>> [s["id"] for s in candidates(kb, "v")]
+        ['s']
+    """
+    return [
+        strategy
+        for strategy in by_part(knowledge_base, "strategy")
+        if strategy.get("satisfies")
+        and strategy.get("status") != SEED
+        and verb_matches(knowledge_base, verb, strategy["verb"])
+    ]
+
+
 def select_clause(
     knowledge_base: KnowledgeBase,
     sentence: Entry,
@@ -305,14 +329,10 @@ def select_clause(
     """
     platform = knowledge_base[sentence["platform"]]
     criteria = budgeted(knowledge_base)
-    verdicts = []
-    for strategy in by_part(knowledge_base, "strategy"):
-        # A step with no `satisfies` cannot answer a clause on its own.
-        answers = bool(strategy.get("satisfies")) and strategy.get("status") != SEED
-        if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
-            verdicts.append(
-                _judge(strategy, clause, sentence, platform, repeat, criteria)
-            )
+    verdicts = [
+        _judge(strategy, clause, sentence, platform, repeat, criteria)
+        for strategy in candidates(knowledge_base, clause["verb"])
+    ]
     order = {"admitted": 0}
     verdicts.sort(
         key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf, v.strategy)
