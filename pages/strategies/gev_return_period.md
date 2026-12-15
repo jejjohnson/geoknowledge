@@ -83,11 +83,17 @@ def gev_return_period(
     location_intercept, location_slope, scale, shape = parameters
     # μ_t = μ₀ + μ₁ u_t
     location = location_intercept + location_slope * covariate
-    # [1 + ξ (y_level − μ_t) / σ]₊
-    reduced = 1.0 + shape * (level - location) / scale
-    positive = jnp.maximum(reduced, 0.0)
-    # [1 + ξ (y_level − μ_t) / σ]₊^(−1/ξ)
-    tail_weight = positive ** (-1.0 / shape)
+    # ξ (y_level − μ_t) / σ
+    scaled = shape * (level - location) / scale
+    # inside the support, 1 + ξ (y_level − μ_t) / σ > 0
+    inside = scaled > -1.0
+    safe = jnp.where(inside, scaled, 0.0)
+    # [1 + ξ (y_level − μ_t) / σ]^(−1/ξ), through log1p: accurate for ξ near 0
+    tail_inside = jnp.exp(-jnp.log1p(safe) / shape)
+    # outside it, every maximum exceeds a level below the lower end (ξ > 0)
+    # and none exceeds one above the upper end (ξ < 0)
+    tail_outside = jnp.where(shape > 0, jnp.inf, 0.0)
+    tail_weight = jnp.where(inside, tail_inside, tail_outside)
     # 1 − F, written as −expm1(−…) so that it stays accurate for long periods
     exceedance = -jnp.expm1(-tail_weight)
     # R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
@@ -102,10 +108,20 @@ fn gev_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayVi
     covariate.mapv(|value| {
         // μ_t = μ₀ + μ₁ u_t
         let location = location_intercept + location_slope * value;
-        // [1 + ξ (y_level − μ_t) / σ]₊
-        let positive = (1.0 + shape * (level - location) / scale).max(0.0);
+        // ξ (y_level − μ_t) / σ
+        let scaled = shape * (level - location) / scale;
+        // [1 + ξ (y_level − μ_t) / σ]₊^(−1/ξ), through ln_1p: accurate for ξ near 0;
+        // outside the support, every maximum exceeds a level below the lower end
+        // (ξ > 0) and none exceeds one above the upper end (ξ < 0)
+        let tail_weight = if scaled > -1.0 {
+            (-scaled.ln_1p() / shape).exp()
+        } else if shape > 0.0 {
+            f64::INFINITY
+        } else {
+            0.0
+        };
         // 1 − F, written as −expm1(−…) so that it stays accurate for long periods
-        let exceedance = -(-positive.powf(-1.0 / shape)).exp_m1();
+        let exceedance = -(-tail_weight).exp_m1();
         // R_t = 1 / (1 − F(y_level; μ_t, σ, ξ))
         1.0 / exceedance
     })
