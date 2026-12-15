@@ -141,16 +141,23 @@
     values:
       dims: [time, cell]
       units: '{value}'
+      symbol: '\mat{X}'
+      element: 'x_{t,c}'
+      role: input
     observed:
       dims: [time, cell]
       units: '1'
-    filled:
-      dims: [time, cell]
-      units: '{value}'
+      dtype: bool
+      symbol: '\mat{M}'
+      element: 'm_{t,c}'
+      index: [t]
+      role: input
   outputs:
     error:
       dims: []
       units: '{value}'
+      symbol: '\varepsilon'
+      role: output
 
 # cohens_kappa, percent_agreement
 - id: agreement_of_two_labellings
@@ -160,13 +167,27 @@
     first:
       dims: ['{sample}']
       units: '1'
+      dtype: int
+      many: true
+      symbol: '\vect{a}^{(1)}'
+      element: 'a_i^{(1)}'
+      role: input
     second:
       dims: ['{sample}']
       units: '1'
+      dtype: int
+      many: true
+      symbol: '\vect{a}^{(2)}'
+      element: 'a_i^{(2)}'
+      role: input
   outputs:
     agreement:
       dims: [draw]
       units: '1'
+      symbol: '\vect{s}'
+      element: 's^{(b)}'
+      index: [b]
+      role: output
 
 # critical_success_index, equitable_threat_score
 - id: score_of_a_yes_no_forecast
@@ -502,13 +523,24 @@
     predictor:
       dims: ['{sample}']
       units: '{predictor}'
+      symbol: '\vect{r}'
+      element: 'r_i'
+      role: input
     outcome:
       dims: ['{sample}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{d}'
+      element: 'd_i'
+      role: input
   outputs:
     weights:
       dims: [param]
       units: one per parameter
+      symbol: '\gvect{\beta}'
+      element: '\beta_j'
+      index: [j]
+      role: output
 
 # ordinary_least_squares, stochastic_gradient_descent
 - id: weights_from_features

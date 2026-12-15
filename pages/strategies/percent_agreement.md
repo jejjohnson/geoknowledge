@@ -16,7 +16,7 @@ It is agreement beyond chance only when no label dominates.
 ## In maths
 
 ```text
-p_o = (1/n) Σ_i [a_i = b_i]
+s⁽ᵇ⁾ = p_o⁽ᵇ⁾ = (1/n) Σ_{i ∈ ℛ⁽ᵇ⁾} [aᵢ⁽¹⁾ = aᵢ⁽²⁾], over B resamples of the scenes
 ```
 
 ## Contract
@@ -74,11 +74,51 @@ Searched: The same search as for Cohen's kappa; no agreement between two raters 
 ## Other notations
 
 ```tex
-p_o = \frac{1}{n} \sum_i [a_i = b_i]
+\rEst{\mathcal{R}^{(b)}} \sim \text{the scenes drawn with replacement}, \text{ for } b = 1, \ldots, \rPar{B}
+\rOut{s^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(1)}} = \rIn{a_i^{(2)}}]
 ```
 
 ```numpy
 agreement = np.mean(first == second)
+```
+
+```jax
+def percent_agreement(
+    first: Int[Array, "*sample"],
+    second: Int[Array, "*sample"],
+    *,
+    resamples: int = 1000,
+    key: PRNGKeyArray,
+) -> Float[Array, "draw"]:
+    num_scenes = first.shape[0]
+    # ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement B times
+    picks = jax.random.randint(key, (resamples, num_scenes), 0, num_scenes)
+
+    def agreement(pick):
+        # p_o⁽ᵇ⁾ = (1/n) Σ_{i ∈ ℛ⁽ᵇ⁾} [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+        return jnp.mean(first[pick] == second[pick])
+
+    draws = jax.vmap(agreement)(picks)
+    return draws
+```
+
+```rust
+fn percent_agreement(first: ArrayViewD<i64>, second: ArrayViewD<i64>, resamples: usize, seed: u64) -> Array1<f64> {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let num_scenes = first.shape()[0];
+    Array1::from_shape_fn(resamples, |_| {
+        // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
+        let (mut same, mut total) = (0usize, 0usize);
+        for _ in 0..num_scenes {
+            let scene = rng.gen_range(0..num_scenes);
+            let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+            // p_o⁽ᵇ⁾ = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+            same += Zip::from(&a).and(&b).fold(0, |count, x, y| count + (x == y) as usize);
+            total += a.len();
+        }
+        same as f64 / total as f64
+    })
+}
 ```
 
 ## Principles it rests on

@@ -14,13 +14,16 @@
     That a flag means what the product's documentation says, which changes between
     versions, and that keeping only the good values biases what is left when bad values
     are more frequent in some conditions, over water or at high angles.
-  math: "S = {i : flag_i = 0}"
+  math: "𝒮 = {i : fᵢ = g};  y_𝒮 = (yᵢ)_{i ∈ 𝒮}"
   contract:
     inputs:
-      values: {dims: [obs], units: "{value}"}
-      flags: {dims: [obs], units: "1"}
+      values: {dims: [obs], units: "{value}", symbol: '\vect{y}', element: 'y_i', role: input}
+      flags: {dims: [obs], units: "1", dtype: int, symbol: '\vect{f}', element: 'f_i', role: input}
     outputs:
-      values: {dims: [obs], units: "{value}"}
+      values: {dims: [obs], units: "{value}", symbol: '\vect{y}_\mathcal{S}', role: output}
+  where:
+    - {symbol: '\mathcal{S}', means: "the elements whose flag says good", role: estimated, shape: '\subseteq \{1, \ldots, N_{\Omega_y}\}', units: "1"}
+    - {symbol: g, means: "the flag value that means good", role: parameter, shape: '\mathbb{Z}', units: "1"}
   settings: {good: 0}
   satisfies:
     - {question: element_set, requirement: all_that_pass}
@@ -32,9 +35,28 @@
   requires: []
   notations:
     tex:
-      - 'S = \{ i : f_i = 0 \}'
+      - '\rEst{\mathcal{S}} = \{ i : \rIn{f_i} = \rPar{g} \}'
+      - '\rOut{\vect{y}_\mathcal{S}} = (\rIn{y_i})_{i \in \rEst{\mathcal{S}}}'
     numpy: "values[flags == 0]"
     sql: "SELECT value FROM track WHERE flag = 0"
+    jax: |-
+      def flag_predicate(
+          values: Float[Array, "obs"], flags: Int[Array, "obs"], *, good: int = 0
+      ) -> Float[Array, "obs"]:
+          # 𝒮 = {i : fᵢ = g}
+          kept = flags == good
+          # y_𝒮: as many elements as pass, so the size depends on the data and this runs
+          # outside jit
+          selected = values[kept]
+          return selected
+    rust: |-
+      fn flag_predicate(values: ArrayView1<f64>, flags: ArrayView1<i64>, good: i64) -> Array1<f64> {
+          // y_𝒮 = (yᵢ) for i ∈ 𝒮 = {i : fᵢ = g}
+          Zip::from(&values).and(&flags).fold(Vec::new(), |mut kept, &value, &flag| {
+              if flag == good { kept.push(value); }
+              kept
+          }).into()
+      }
 
 - id: optimal_interpolation
   layer: general
@@ -316,8 +338,14 @@
     that the fit on the predictor alone assumes every other condition that matters has
     been folded into it. A fit by maximum likelihood with its large-sample error, which is
     poor where few outcomes sit, at the two ends of the curve.
-  math: "P(detected | r) = 1 / (1 + exp(−(β₀ + β₁ log r)));  β̂ = argmax_β Σ_i [d_i log P(r_i) + (1 − d_i) log(1 − P(r_i))]"
+  math: "Pᵢ = σ(β₀ + β₁ log rᵢ);  β = argmax_β Σᵢ [dᵢ log Pᵢ + (1 − dᵢ) log(1 − Pᵢ)], by Newton's method"
   contract: weights_from_outcomes
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\gvect{\beta}', means: "the intercept and the slope of the curve, on the log of the predictor", role: output, shape: '\mathbb{R}^2', units: "1"}
+    - {symbol: '\beta_j', index: [j], means: "one of the two weights", role: output, shape: '\mathbb{R}', units: "1"}
+    - {symbol: P_i, means: "the probability of the outcome at element i", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\sigma', means: "the logistic function, one over one plus the exponential of minus its argument"}
   settings: {link: logistic, transform: log}
   satisfies:
     - {question: function, requirement: probability_of_an_outcome}
@@ -348,8 +376,61 @@
   requires: [dimensionless_scaling, sampling_adequacy]
   notations:
     tex:
-      - 'P(d = 1 \mid r) = \frac{1}{1 + \exp(-(\beta_0 + \beta_1 \log r))}'
+      - '\rEst{P_i} = \sigma(\rOut{\beta_0} + \rOut{\beta_1} \log \rIn{r_i})'
+      - '\rOut{\gvect{\beta}} = \op{argmax}_{\gvect{\beta}} \sum_{i=1}^{N} \left[ \rIn{d_i} \log \rEst{P_i} + (1 - \rIn{d_i}) \log (1 - \rEst{P_i}) \right]'
     statsmodels: "weights = sm.Logit(outcome, sm.add_constant(np.log(predictors))).fit(method='newton', maxiter=I).params"
+    jax: |-
+      def logistic_regression(
+          predictor: Float[Array, "sample"],
+          outcome: Bool[Array, "sample"],
+          *,
+          iterations: int = 50,
+      ) -> Float[Array, "param"]:
+          # the design: a column of ones and log rᵢ
+          log_predictor = jnp.log(predictor)
+          design = jnp.stack([jnp.ones_like(log_predictor), log_predictor], axis=-1)
+          hits = outcome.astype(log_predictor.dtype)
+
+          def newton(_, weights):
+              # Pᵢ = σ(β₀ + β₁ log rᵢ)
+              probability = jax.nn.sigmoid(einx.dot("sample param, param -> sample", design, weights))
+              # ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ, the gradient of the log likelihood
+              gradient = einx.dot("sample param, sample -> param", design, hits - probability)
+              # −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
+              spread = probability * (1 - probability)
+              weighted = einx.multiply("sample a, sample -> sample a", design, spread)
+              curvature = einx.dot("sample a, sample b -> a b", weighted, design)
+              operator = lx.MatrixLinearOperator(curvature, lx.positive_semidefinite_tag)
+              # β ← β + (−∇²)⁻¹ ∇
+              step = lx.linear_solve(operator, gradient).value
+              return weights + step
+
+          weights = jax.lax.fori_loop(0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype))
+          return weights
+    rust: |-
+      fn logistic_regression(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, iterations: usize) -> Array1<f64> {
+          let mut weights = Array1::<f64>::zeros(2);
+          for _ in 0..iterations {
+              let mut gradient = Array1::<f64>::zeros(2);
+              let mut curvature = Array2::<f64>::zeros((2, 2));
+              for (&rate, &hit) in predictor.iter().zip(outcome.iter()) {
+                  let row = [1.0, rate.ln()];
+                  // Pᵢ = σ(β₀ + β₁ log rᵢ)
+                  let probability = 1.0 / (1.0 + (-(weights[0] + weights[1] * row[1])).exp());
+                  let residual = if hit { 1.0 } else { 0.0 } - probability;
+                  for a in 0..2 {
+                      // ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ and −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
+                      gradient[a] += residual * row[a];
+                      for b in 0..2 {
+                          curvature[[a, b]] += probability * (1.0 - probability) * row[a] * row[b];
+                      }
+                  }
+              }
+              // β ← β + (−∇²)⁻¹ ∇
+              weights = &weights + &curvature.solve(&gradient).unwrap();
+          }
+          weights
+      }
   sources:
     - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases"
 
@@ -366,8 +447,13 @@
     The bins, which trade a smooth curve for a noisy one. That every bin has to hold
     enough outcomes for its share to mean anything, which a year of overpasses rarely
     gives at the low and high ends.
-  math: "P̂_k = Σ_{i ∈ bin k} d_i / n_k"
+  math: "ℬ_k = [r_min + (k − 1) Δ, r_min + k Δ), Δ = (r_max − r_min) / K, the last bin closed;  β_k = P̂_k = (1 / n_k) Σ_{i : rᵢ ∈ ℬ_k} dᵢ"
   contract: weights_from_outcomes
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\mathcal{B}_k', index: [k], means: "bin k: K bins of equal width from the smallest predictor to the largest", role: estimated, shape: '\subset \mathbb{R}', units: "{predictor}"}
+    - {symbol: n_k, index: [k], means: "the number of elements in bin k", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: K, means: "the number of bins", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {bins: 10}
   satisfies:
     - question: function
@@ -400,8 +486,40 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\hat{P}_k = \frac{1}{n_k} \sum_{i \in k} d_i'
+      - '\rEst{n_k} = \vert \{ i : \rIn{r_i} \in \rEst{\mathcal{B}_k} \} \vert, \text{ for } k = 1, \ldots, \rPar{K}'
+      - '\rOut{\beta_k} = \frac{1}{\rEst{n_k}} \sum_{i : \rIn{r_i} \in \rEst{\mathcal{B}_k}} \rIn{d_i}'
     numpy: "counts = np.histogram(predictor, bins)[0]; hits = np.histogram(predictor[outcome == 1], bins)[0]; weights = hits / counts"
+    jax: |-
+      def binned_detection_fraction(
+          predictor: Float[Array, "sample"], outcome: Bool[Array, "sample"], *, bins: int = 10
+      ) -> Float[Array, "param"]:
+          # n_k, K bins of equal width from the smallest predictor to the largest, as NumPy's
+          counts, _ = jnp.histogram(predictor, bins)
+          # Σ_{i : rᵢ ∈ ℬ_k} dᵢ
+          hits, _ = jnp.histogram(predictor, bins, weights=outcome.astype(predictor.dtype))
+          # β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
+          share = hits / counts
+          return share
+    rust: |-
+      fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, bins: usize) -> Array1<f64> {
+          let mut lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
+          let mut highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+          // a constant predictor spans [r − ½, r + ½], as NumPy's histogram makes it
+          if lowest == highest {
+              lowest -= 0.5;
+              highest += 0.5;
+          }
+          let width = (highest - lowest) / bins as f64;
+          let (mut counts, mut hits) = (Array1::<f64>::zeros(bins), Array1::<f64>::zeros(bins));
+          for (&rate, &hit) in predictor.iter().zip(outcome.iter()) {
+              // ℬ_k, the last bin closed so that the largest predictor falls in it
+              let bin = (((rate - lowest) / width) as usize).min(bins - 1);
+              counts[bin] += 1.0;
+              if hit { hits[bin] += 1.0; }
+          }
+          // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
+          hits / counts
+      }
 
 # What a year of overpasses says about a source that is not always on.
 - id: persistence_weighted_mean
@@ -418,13 +536,16 @@
     and below what the instrument sees. So the share of time on is too low for weak
     sources, and the mean of the rates seen too high, and the two errors do not cancel.
     No interval.
-  math: "Q̄ = (n_detected / n) · (1/n_detected) Σ_{i detected} q_i"
+  math: "Q̄ = (n_d / N) (1 / n_d) Σ_{i : dᵢ = 1} qᵢ = (1 / N) Σᵢ dᵢ qᵢ"
   contract:
     inputs:
-      detected: {dims: ["{sample}"], units: "1"}
-      rates: {dims: ["{sample}"], units: "{rate}"}
+      detected: {dims: ["{sample}"], units: "1", dtype: bool, symbol: '\vect{d}', element: 'd_i', role: input}
+      rates: {dims: ["{sample}"], units: "{rate}", symbol: '\vect{q}', element: 'q_i', role: input}
     outputs:
-      total: {dims: [], units: "{rate}"}
+      total: {dims: [], units: "{rate}", symbol: '\bar{Q}', role: output}
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: n_d, means: "the number of elements with a detection", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - {question: point_value, requirement: best_estimate}
   costs:
@@ -435,8 +556,24 @@
   requires: [intermittency, detection_bias]
   notations:
     tex:
-      - '\bar{Q} = \frac{n_d}{n} \frac{1}{n_d} \sum_{i \in d} q_i'
+      - '\rEst{n_d} = \sum_{i=1}^{N} \rIn{d_i}'
+      - '\rOut{\bar{Q}} = \frac{\rEst{n_d}}{N} \frac{1}{\rEst{n_d}} \sum_{i : \rIn{d_i} = 1} \rIn{q_i}'
     numpy: "total = detected.mean() * rates[detected == 1].mean()"
+    jax: |-
+      def persistence_weighted_mean(
+          detected: Bool[Array, "sample"], rates: Float[Array, "sample"]
+      ) -> Float[Array, ""]:
+          # (n_d / N) (1 / n_d) Σ_{dᵢ = 1} qᵢ = (1 / N) Σᵢ dᵢ qᵢ, which is 0 when nothing was
+          # seen; a rate where nothing was seen is left out, whatever it holds
+          seen = jnp.where(detected, rates, 0.0)
+          total = jnp.mean(seen)
+          return total
+    rust: |-
+      fn persistence_weighted_mean(detected: ArrayView1<bool>, rates: ArrayView1<f64>) -> f64 {
+          // Q̄ = (1 / N) Σᵢ dᵢ qᵢ, a rate where nothing was seen left out
+          let seen: f64 = Zip::from(&detected).and(&rates).fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
+          seen / detected.len() as f64
+      }
   sources:
     - "Cusworth et al. (2022), PNAS 119(38), e2202338119: persistence from repeated overpasses"
 
@@ -502,10 +639,22 @@
     That gaps laid on clear days are like gaps on cloudy days in where they fall, but not
     in what lies under them: weather under a cloud differs from weather under a clear
     sky, so even this error is a lower bound.
-  math: "ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H = cloud masks of other days laid on observed values"
+  math: "a_{t,c} = m_{t,c} (1 − m_{t+δ,c});  h⁽ʳ⁾_{t,c} = a_{t,c} [n⁽ʳ⁾_t < s n_obs];  X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾);  ε² = Σ h (x̂ − x)² / Σ h over R repeats"
   steps: [eof_reconstruction]
   connective: for_each
   contract: holdout_error_of_a_fill
+  where:
+    - {symbol: '\mat{H}^{(r)}', means: "the held-out cells of repeat r, one where a clear cell is hidden", role: estimated, shape: '\{0, 1\}^{T \times N_{\Omega_x}}', units: "1"}
+    - {symbol: 'h_{t,c}^{(r)}', means: "whether repeat r hides the value of day t in cell c", role: estimated, shape: '\{0, 1\}', units: "1"}
+    - {symbol: '\hat{\mat{X}}^{(r)}', means: "the field filled again with the held-out cells hidden", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\hat{x}_{t,c}^{(r)}', means: "the refilled value of day t in cell c", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: g, means: "the fill: a field and the cells to trust in, a field with every cell out", role: external, shape: '\mathbb{R}^{T \times N_{\Omega_x}} \times \{0, 1\}^{T \times N_{\Omega_x}} \to \mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: s, means: "the share of the clear cells to hide", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: R, means: "the number of repeats", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'a_{t,c}', means: "a cloud shape: clear on day t, cloudy delta days later (the days wrap round)", role: estimated, shape: '\{0, 1\}', units: "1"}
+    - {symbol: '\delta', means: "how many days later the cloud shapes are taken from", shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'n_t^{(r)}', means: "the cloud-shape cells of the days that come before day t in the order of repeat r, the days in a random order", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'n_\text{obs}', means: "the number of clear cells", role: estimated, shape: '\mathbb{N}', units: "1"}
   settings: {held_out_share: 0.03, repeats: 5}
   satisfies:
     - {question: point_value, requirement: error_where_missing}
@@ -524,7 +673,85 @@
   requires: [missing_not_at_random]
   notations:
     tex:
-      - '\varepsilon^2 = \frac{1}{\vert H \vert} \sum_{(t, c) \in H} (\hat{x}_{t,c} - x_{t,c})^2'
+      - '\rEst{a_{t,c}} = \rIn{m_{t,c}} (1 - \rIn{m_{t + \delta, c}})'
+      - '\rEst{n_\text{obs}} = \sum_{t,c} \rIn{m_{t,c}}'
+      - '\rEst{h_{t,c}^{(r)}} = \rEst{a_{t,c}} [\rEst{n_t^{(r)}} < \rPar{s} \rEst{n_\text{obs}}]'
+      - '\rEst{\hat{\mat{X}}^{(r)}} = \rExt{g}(\rIn{\mat{X}}, \rIn{\mat{M}} - \rEst{\mat{H}^{(r)}}), \text{ for } r = 1, \ldots, \rPar{R}'
+      - '\rOut{\varepsilon}^2 = \frac{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}} (\rEst{\hat{x}_{t,c}^{(r)}} - \rIn{x_{t,c}})^2}{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}}}'
+    jax: |-
+      def cloud_shaped_holdout(
+          values: Float[Array, "time cell"],
+          observed: Bool[Array, "time cell"],
+          *,
+          refill: Callable,
+          shift: int,
+          held_out_share: float = 0.03,
+          repeats: int = 5,
+          key: PRNGKeyArray,
+      ) -> Float[Array, ""]:
+          # a_{t,c} = m_{t,c} (1 − m_{t+δ,c}): clear today, cloudy δ days later
+          later = jnp.roll(observed, -shift, axis=0)
+          clouds = jnp.logical_and(observed, jnp.logical_not(later))
+          # n_obs = Σ m
+          clear = jnp.sum(observed)
+          per_day = einx.sum("time [cell]", clouds)
+
+          def repeat(subkey):
+              # the days in a random order, and n⁽ʳ⁾_t: the cloud cells of the days before
+              order = jax.random.permutation(subkey, values.shape[0])
+              before = jnp.cumsum(per_day[order]) - per_day[order]
+              # h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs], back in the days' own order
+              chosen = jnp.zeros(values.shape[0], dtype=bool).at[order].set(before < held_out_share * clear)
+              held = jnp.logical_and(clouds, einx.rearrange("time -> time 1", chosen))
+              # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+              kept = jnp.logical_and(observed, jnp.logical_not(held))
+              filled = refill(values, kept)
+              misfit = jnp.where(held, filled - values, 0.0)
+              return jnp.sum(misfit**2), jnp.sum(held)
+
+          squares, counts = jax.lax.map(repeat, jax.random.split(key, repeats))
+          # ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+          error = jnp.sqrt(jnp.sum(squares) / jnp.sum(counts))
+          return error
+    rust: |-
+      fn cloud_shaped_holdout(
+          values: ArrayView2<f64>,
+          observed: ArrayView2<bool>,
+          refill: impl Fn(ArrayView2<f64>, ArrayView2<bool>) -> Array2<f64>,
+          shift: usize,
+          held_out_share: f64,
+          repeats: usize,
+          seed: u64,
+      ) -> f64 {
+          let (days, cells) = observed.dim();
+          // a_{t,c} = m_{t,c} (1 − m_{t+δ,c}), the days wrapping round
+          let clouds = Array2::from_shape_fn((days, cells), |(t, c)| observed[[t, c]] && !observed[[(t + shift) % days, c]]);
+          // n_obs = Σ m
+          let clear = observed.iter().filter(|&&on| on).count() as f64;
+          let per_day: Vec<f64> = clouds.rows().into_iter().map(|row| row.iter().filter(|&&on| on).count() as f64).collect();
+          let mut rng = StdRng::seed_from_u64(seed);
+          let (mut squares, mut count) = (0.0, 0.0);
+          for _ in 0..repeats {
+              // the days in a random order; h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs]
+              let mut order: Vec<usize> = (0..days).collect();
+              order.shuffle(&mut rng);
+              let mut chosen = vec![false; days];
+              let mut before = 0.0;
+              for &day in &order {
+                  chosen[day] = before < held_out_share * clear;
+                  before += per_day[day];
+              }
+              let held = Array2::from_shape_fn((days, cells), |(t, c)| clouds[[t, c]] && chosen[t]);
+              // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+              let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+              let filled = refill(values, kept.view());
+              Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
+                  if hidden { squares += (guess - truth).powi(2); count += 1.0; }
+              });
+          }
+          // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+          (squares / count).sqrt()
+      }
     # Other days' clouds, laid on the observed cells day by day in a random order until
     # the share is held (geobench found the single shifted mask held what it happened
     # to cover, whatever the share).
@@ -545,10 +772,19 @@
     That a value is as likely to be missing as any other, so scattered held-out pixels,
     each with observed neighbours, stand for whole cloud fields with none. Where gaps come
     in large shapes the error it gives is far too small.
-  math: "ε² = (1/|H|) Σ_{(t,c) ∈ H} (x̂_{t,c} − x_{t,c})²,  H drawn at random from the observed values"
+  math: "h⁽ʳ⁾_{t,c} = m_{t,c} [u⁽ʳ⁾_{t,c} < s];  X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾);  ε² = Σ h (x̂ − x)² / Σ h over R repeats"
   steps: [eof_reconstruction]
   connective: for_each
   contract: holdout_error_of_a_fill
+  where:
+    - {symbol: '\mat{H}^{(r)}', means: "the held-out cells of repeat r, one where a clear cell is hidden", role: estimated, shape: '\{0, 1\}^{T \times N_{\Omega_x}}', units: "1"}
+    - {symbol: 'h_{t,c}^{(r)}', means: "whether repeat r hides the value of day t in cell c", role: estimated, shape: '\{0, 1\}', units: "1"}
+    - {symbol: '\hat{\mat{X}}^{(r)}', means: "the field filled again with the held-out cells hidden", role: estimated, shape: '\mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: '\hat{x}_{t,c}^{(r)}', means: "the refilled value of day t in cell c", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: g, means: "the fill: a field and the cells to trust in, a field with every cell out", role: external, shape: '\mathbb{R}^{T \times N_{\Omega_x}} \times \{0, 1\}^{T \times N_{\Omega_x}} \to \mathbb{R}^{T \times N_{\Omega_x}}', units: "{value}"}
+    - {symbol: s, means: "the share of the clear cells to hide", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: R, means: "the number of repeats", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'u_{t,c}^{(r)}', means: "a draw from the uniform distribution on zero to one", role: estimated, shape: '[0, 1]', units: "1"}
   settings: {held_out_share: 0.03, repeats: 5}
   satisfies:
     - question: point_value
@@ -569,8 +805,60 @@
   requires: [missing_not_at_random]
   notations:
     tex:
-      - 'H \sim \mathrm{Uniform}(\{(t, c) : m_{t,c} = 1\})'
+      - '\rEst{h_{t,c}^{(r)}} = \rIn{m_{t,c}} [\rEst{u_{t,c}^{(r)}} < \rPar{s}]'
+      - '\rEst{\hat{\mat{X}}^{(r)}} = \rExt{g}(\rIn{\mat{X}}, \rIn{\mat{M}} - \rEst{\mat{H}^{(r)}}), \text{ for } r = 1, \ldots, \rPar{R}'
+      - '\rOut{\varepsilon}^2 = \frac{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}} (\rEst{\hat{x}_{t,c}^{(r)}} - \rIn{x_{t,c}})^2}{\sum_{r,t,c} \rEst{h_{t,c}^{(r)}}}'
     numpy: "held = observed & (rng.random(observed.shape) < share); error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))"
+    jax: |-
+      def random_holdout(
+          values: Float[Array, "time cell"],
+          observed: Bool[Array, "time cell"],
+          *,
+          refill: Callable,
+          held_out_share: float = 0.03,
+          repeats: int = 5,
+          key: PRNGKeyArray,
+      ) -> Float[Array, ""]:
+          def repeat(subkey):
+              # h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
+              draws = jax.random.uniform(subkey, values.shape)
+              held = jnp.logical_and(observed, draws < held_out_share)
+              # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+              kept = jnp.logical_and(observed, jnp.logical_not(held))
+              filled = refill(values, kept)
+              # Σ h (x̂ − x)² and Σ h, over the hidden cells only
+              misfit = jnp.where(held, filled - values, 0.0)
+              return jnp.sum(misfit**2), jnp.sum(held)
+
+          squares, counts = jax.lax.map(repeat, jax.random.split(key, repeats))
+          # ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+          error = jnp.sqrt(jnp.sum(squares) / jnp.sum(counts))
+          return error
+    rust: |-
+      fn random_holdout(
+          values: ArrayView2<f64>,
+          observed: ArrayView2<bool>,
+          refill: impl Fn(ArrayView2<f64>, ArrayView2<bool>) -> Array2<f64>,
+          held_out_share: f64,
+          repeats: usize,
+          seed: u64,
+      ) -> f64 {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let (mut squares, mut count) = (0.0, 0.0);
+          for _ in 0..repeats {
+              // h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
+              let held = observed.mapv(|clear| clear && rng.gen_range(0.0..1.0) < held_out_share);
+              // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
+              let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+              let filled = refill(values, kept.view());
+              // Σ h (x̂ − x)² and Σ h
+              Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
+                  if hidden { squares += (guess - truth).powi(2); count += 1.0; }
+              });
+          }
+          // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
+          (squares / count).sqrt()
+      }
 
 # Agreement between two raters.
 - id: cohens_kappa
@@ -588,8 +876,18 @@
     two masks that differ by one pixel on every edge score as poorly as two that miss
     a plume. Resampling has to be by scene, not by pixel, because pixels of one scene
     are not independent.
-  math: "κ = (p_o − p_e) / (1 − p_e),  p_e = Σ_k p_{1k} p_{2k}"
+  math: "s⁽ᵇ⁾ = κ⁽ᵇ⁾ = (p_o⁽ᵇ⁾ − p_e⁽ᵇ⁾) / (1 − p_e⁽ᵇ⁾),  p_e⁽ᵇ⁾ = Σ_k p_{1k}⁽ᵇ⁾ p_{2k}⁽ᵇ⁾, over B resamples of the scenes"
   contract: agreement_of_two_labellings
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\mathcal{R}^{(b)}', means: "the elements of resample b: the scenes along the first axis drawn with replacement, every element of each", role: estimated, shape: '\subseteq \{1, \ldots, N\}', units: "1"}
+    - {symbol: n, means: "the number of elements in a resample", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: B, means: "the number of resamples", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'p_o^{(b)}', means: "the share of elements of resample b on which the two labellings agree", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: 'p_e^{(b)}', means: "the agreement two independent labellings with these class shares would reach by chance", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: 'a_i^{(j)}', index: [j], means: "the label labelling j gives element i", role: input, shape: '\mathbb{Z}', units: "1"}
+    - {symbol: 'p_{j,k}^{(b)}', index: [j], means: "the share of resample b that labelling j puts in class k", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: C, means: "the number of classes, labelled 0 to C minus 1", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {resample_by: scene, resamples: 1000}
   satisfies:
     - {question: distribution, requirement: agreement_beyond_chance}
@@ -601,8 +899,66 @@
   requires: [chance_agreement, sampling_adequacy]
   notations:
     tex:
-      - '\kappa = \frac{p_o - p_e}{1 - p_e}'
+      - '\rEst{\mathcal{R}^{(b)}} \sim \text{the scenes drawn with replacement}, \text{ for } b = 1, \ldots, \rPar{B}'
+      - '\rEst{p_o^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(1)}} = \rIn{a_i^{(2)}}]'
+      - '\rEst{p_{j,k}^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(j)}} = k], \text{ for } k = 0, \ldots, \rPar{C} - 1'
+      - '\rEst{p_e^{(b)}} = \sum_{k} \rEst{p_{1,k}^{(b)}} \rEst{p_{2,k}^{(b)}}'
+      - '\rOut{s^{(b)}} = \frac{\rEst{p_o^{(b)}} - \rEst{p_e^{(b)}}}{1 - \rEst{p_e^{(b)}}}'
     sklearn: "agreement = cohen_kappa_score(first.ravel(), second.ravel())"
+    jax: |-
+      def cohens_kappa(
+          first: Int[Array, "*sample"],
+          second: Int[Array, "*sample"],
+          *,
+          classes: int = 2,
+          resamples: int = 1000,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw"]:
+          num_scenes = first.shape[0]
+          # ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement B times
+          picks = jax.random.randint(key, (resamples, num_scenes), 0, num_scenes)
+          labels = jnp.arange(classes)
+
+          def kappa(pick):
+              one = jnp.ravel(first[pick])
+              two = jnp.ravel(second[pick])
+              # p_o = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+              observed = jnp.mean(one == two)
+              # p_{jk} = (1/n) Σ [aᵢ⁽ʲ⁾ = k]
+              share_one = einx.mean("[n] class", einx.equal("n, class -> n class", one, labels))
+              share_two = einx.mean("[n] class", einx.equal("n, class -> n class", two, labels))
+              # p_e = Σ_k p_{1k} p_{2k}
+              chance = einx.dot("class, class ->", share_one, share_two)
+              # κ = (p_o − p_e) / (1 − p_e)
+              return (observed - chance) / (1 - chance)
+
+          draws = jax.vmap(kappa)(picks)
+          return draws
+    rust: |-
+      fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize, resamples: usize, seed: u64) -> Array1<f64> {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let num_scenes = first.shape()[0];
+          Array1::from_shape_fn(resamples, |_| {
+              let (mut same, mut total) = (0.0, 0.0);
+              let (mut share_one, mut share_two) = (vec![0.0; classes], vec![0.0; classes]);
+              // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
+              for _ in 0..num_scenes {
+                  let scene = rng.gen_range(0..num_scenes);
+                  let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+                  for (&x, &y) in a.iter().zip(b.iter()) {
+                      same += (x == y) as u8 as f64;
+                      share_one[x as usize] += 1.0;
+                      share_two[y as usize] += 1.0;
+                      total += 1.0;
+                  }
+              }
+              // p_o, and p_e = Σ_k p_{1k} p_{2k}
+              let observed = same / total;
+              let chance: f64 = share_one.iter().zip(&share_two).map(|(p, q)| p * q).sum::<f64>() / (total * total);
+              // κ = (p_o − p_e) / (1 − p_e)
+              (observed - chance) / (1.0 - chance)
+          })
+      }
   sources:
     - "Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46"
 
@@ -617,8 +973,13 @@
     Chance: two raters who both mark almost everything as background agree on almost
     everything without looking. It is agreement beyond chance only when no label
     dominates.
-  math: "p_o = (1/n) Σ_i [a_i = b_i]"
+  math: "s⁽ᵇ⁾ = p_o⁽ᵇ⁾ = (1/n) Σ_{i ∈ ℛ⁽ᵇ⁾} [aᵢ⁽¹⁾ = aᵢ⁽²⁾], over B resamples of the scenes"
   contract: agreement_of_two_labellings
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\mathcal{R}^{(b)}', means: "the elements of resample b: the scenes along the first axis drawn with replacement, every element of each", role: estimated, shape: '\subseteq \{1, \ldots, N\}', units: "1"}
+    - {symbol: n, means: "the number of elements in a resample", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: B, means: "the number of resamples", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {resample_by: scene, resamples: 1000}
   satisfies:
     - question: distribution
@@ -632,8 +993,44 @@
   requires: [chance_agreement]
   notations:
     tex:
-      - 'p_o = \frac{1}{n} \sum_i [a_i = b_i]'
+      - '\rEst{\mathcal{R}^{(b)}} \sim \text{the scenes drawn with replacement}, \text{ for } b = 1, \ldots, \rPar{B}'
+      - '\rOut{s^{(b)}} = \frac{1}{\rEst{n}} \sum_{i \in \rEst{\mathcal{R}^{(b)}}} [\rIn{a_i^{(1)}} = \rIn{a_i^{(2)}}]'
     numpy: "agreement = np.mean(first == second)"
+    jax: |-
+      def percent_agreement(
+          first: Int[Array, "*sample"],
+          second: Int[Array, "*sample"],
+          *,
+          resamples: int = 1000,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw"]:
+          num_scenes = first.shape[0]
+          # ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement B times
+          picks = jax.random.randint(key, (resamples, num_scenes), 0, num_scenes)
+
+          def agreement(pick):
+              # p_o⁽ᵇ⁾ = (1/n) Σ_{i ∈ ℛ⁽ᵇ⁾} [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+              return jnp.mean(first[pick] == second[pick])
+
+          draws = jax.vmap(agreement)(picks)
+          return draws
+    rust: |-
+      fn percent_agreement(first: ArrayViewD<i64>, second: ArrayViewD<i64>, resamples: usize, seed: u64) -> Array1<f64> {
+          let mut rng = StdRng::seed_from_u64(seed);
+          let num_scenes = first.shape()[0];
+          Array1::from_shape_fn(resamples, |_| {
+              // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
+              let (mut same, mut total) = (0usize, 0usize);
+              for _ in 0..num_scenes {
+                  let scene = rng.gen_range(0..num_scenes);
+                  let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+                  // p_o⁽ᵇ⁾ = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
+                  same += Zip::from(&a).and(&b).fold(0, |count, x, y| count + (x == y) as usize);
+                  total += a.len();
+              }
+              same as f64 / total as f64
+          })
+      }
 
 # How much a set of variables share (their total correlation), three ways: the joint
 # space binned, one Gaussian fitted, or the variables Gaussianized one dimension at a
