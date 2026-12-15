@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any
 
-from geokb._src import selection
+from geokb._src import concordance, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -129,7 +129,7 @@ def grain(
         >>> phrase["id"], phrase["children"][0]["children"][0]["children"][0]["id"]
         ('for each year', 'b')
     """
-    accepted = [p for p in sentence["parses"] if p.get("status") == "accepted"]
+    accepted = concordance.accepted_parses(sentence)
     parse = next((p for p in accepted if plan and p["id"] == plan.parse), None)
     parse = parse or (accepted[0] if accepted else None)
     if parse is None:
