@@ -20,6 +20,8 @@ d = [g_θ(a) > τ],  τ set on fields without a signal
 
 ## Contract
 
+The contract `decision_on_a_field`, shared with [`connected_excess_test`](connected_excess_test.md), [`peak_exceedance_test`](peak_exceedance_test.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{amount}` |

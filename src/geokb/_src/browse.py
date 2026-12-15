@@ -51,6 +51,7 @@ NOT_GRAMMAR = {
     "criterion": ("encyclopedia", "what a method is judged on: time, memory, accuracy"),
     "principle": ("encyclopedia", "a statement true of the world that explains why"),
     "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
+    "contract": ("dictionary", "the inputs and outputs two or more methods share"),
 }
 
 

@@ -23,6 +23,8 @@ candidates(q) = the points in the cells within r of cell(q)
 
 ## Contract
 
+The contract `neighbours_of_query_points`, shared with [`ball_tree_radius_query`](ball_tree_radius_query.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `points` | ({stored}, coord) | `{length}` |

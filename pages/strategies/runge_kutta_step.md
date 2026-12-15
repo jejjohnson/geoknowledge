@@ -25,6 +25,8 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 
 ## Contract
 
+The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `state` | ({element}) | `{value}` |

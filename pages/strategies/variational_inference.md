@@ -26,6 +26,8 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 
 ## Contract
 
+The contract `parameter_draws_with_a_covariate`, shared with [`bootstrap_interval`](bootstrap_interval.md), [`maximum_likelihood`](maximum_likelihood.md), [`posterior_sampling`](posterior_sampling.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |

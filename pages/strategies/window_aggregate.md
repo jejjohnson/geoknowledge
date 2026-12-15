@@ -23,6 +23,8 @@ y_i = ⊕_{j ∈ W(i)} x_j, for the frame W(i) around row i
 
 ## Contract
 
+The contract `windowed_reduction`, shared with [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({element}) | `{value}` |

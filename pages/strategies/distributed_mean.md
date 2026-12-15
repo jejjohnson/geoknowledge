@@ -33,6 +33,8 @@ x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p
 
 ## Contract
 
+The contract `mean_of_samples`, shared with [`sample_mean`](sample_mean.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({sample}) | `{value}` |

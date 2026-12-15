@@ -20,6 +20,8 @@ m = g_θ(a)
 
 ## Contract
 
+The contract `mask_on_cells`, shared with [`threshold_mask`](threshold_mask.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{amount}` |

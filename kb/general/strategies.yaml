@@ -92,12 +92,7 @@
     well, and that a few samples holding the signal itself, a plume, bias the background
     they are meant to describe.
   math: "μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ"
-  contract:
-    inputs:
-      samples: {dims: ["{sample}", "{feature}"], units: "{signal}"}
-    outputs:
-      mean: {dims: ["{feature}"], units: "{signal}"}
-      covariance: {dims: ["{feature}", "{feature}"], units: "{signal}2"}
+  contract: mean_and_covariance_of_samples
   settings: {}
   satisfies:
     - question: point_value
@@ -254,11 +249,7 @@
   math: "m = dilate_n(largest_component(a > median(a) + k σ))"
   steps: [threshold_above_background, connected_components, binary_dilation]
   connective: then
-  contract:
-    inputs:
-      field: {dims: [cell], units: "{amount}"}
-    outputs:
-      mask: {dims: [cell], units: "1"}
+  contract: mask_on_cells
   settings: {k: 2.0, dilate: 3}
   satisfies:
     - {question: assignment, requirement: one_label_per_cell}
@@ -287,11 +278,7 @@
     plume ends, and the neighbourhood it sees, which sets the smallest and the largest
     object it can find.
   math: "m = g_θ(a)"
-  contract:
-    inputs:
-      field: {dims: [cell], units: "{amount}"}
-    outputs:
-      mask: {dims: [cell], units: "1"}
+  contract: mask_on_cells
   settings: {}
   satisfies:
     - question: assignment

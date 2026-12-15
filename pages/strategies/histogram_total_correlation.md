@@ -21,6 +21,8 @@ The bias of the plug-in estimate, which grows with the number of cells.
 
 ## Contract
 
+The contract `total_correlation_of_features`, shared with [`gaussian_total_correlation`](gaussian_total_correlation.md), [`rbig_total_correlation`](rbig_total_correlation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `samples` | ({sample}, {feature}) | `1` |

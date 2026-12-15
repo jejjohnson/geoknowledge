@@ -26,6 +26,8 @@ And that it biases the largest variances down and the smallest up.
 
 ## Contract
 
+The contract `mean_and_covariance_of_samples`, shared with [`sample_mean_covariance`](sample_mean_covariance.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `samples` | ({sample}, {feature}) | `{signal}` |

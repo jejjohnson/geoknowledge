@@ -21,6 +21,8 @@ p̂ = (x₁ + x₂)/(n₁ + n₂);  z = (p̂₁ − p̂₂) / √(p̂ (1 − p̂
 
 ## Contract
 
+The contract `test_on_paired_outcomes`, shared with [`mcnemar_test`](mcnemar_test.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first_correct` | ({sample}) | `1` |

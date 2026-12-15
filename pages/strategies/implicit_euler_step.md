@@ -25,6 +25,8 @@ x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_
 
 ## Contract
 
+The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`runge_kutta_step`](runge_kutta_step.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `state` | ({element}) | `{value}` |

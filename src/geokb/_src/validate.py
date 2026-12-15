@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import dataclasses
 import itertools
+import json
 import re
 from typing import Any
 
@@ -40,6 +41,7 @@ PARTS = (
     "notation",
     "scenario",
     "implementation",
+    "contract",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -97,6 +99,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
+    problems += _check_contracts(knowledge_base)
     problems += _check_principle_order(knowledge_base)
     problems += _check_notations(knowledge_base)
     for link in by_part(knowledge_base, "implementation"):
@@ -269,6 +272,7 @@ ROLES = (
     "sentence",
     "scale_of",
     "notation",
+    "contract",
     "declares",
     "asks",
 )
@@ -287,7 +291,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         strategy a clause binds), ``group_by``, ``strategy`` (of an implementation
         link), ``clause`` (of a sentence's parse), ``supplies`` (a noun a sentence
         gives), ``sentence`` (of a scenario), ``scale_of``, ``notation`` (the one an
-        implementation link's code is in), ``declares`` (a property a sentence
+        implementation link's code is in), ``contract`` (the named contract of a
+        strategy), ``declares`` (a property a sentence
         states) and ``asks`` (an entry a near miss asks about).
 
     Examples:
@@ -336,6 +341,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     if entry.get("part") == "scenario":
         found.append((entry["sentence"], "sentence"))
     found.append((entry.get("scale_of"), "scale_of"))
+    found.append((entry.get("named_contract"), "contract"))
     return [(name, role) for name, role in found if name is not None]
 
 
@@ -365,6 +371,51 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
                 f"{entry['id']} ({own}) builds on {name}, which belongs to {other}"
             )
     return problems
+
+
+def _check_contracts(knowledge_base: KnowledgeBase) -> list[str]:
+    """A contract is named once two or more strategies share it, and only then.
+
+    A named contract has inputs and outputs and at least two strategies that name
+    it; no two strategies write the same contract inline, and none writes inline a
+    contract that is already named.
+    """
+    problems = []
+    named: dict[str, list[str]] = {
+        entry["id"]: [] for entry in by_part(knowledge_base, "contract")
+    }
+    inline: dict[str, list[str]] = {}
+    for strategy in by_part(knowledge_base, "strategy"):
+        if strategy.get("named_contract"):
+            named[strategy["named_contract"]].append(strategy["id"])
+            continue
+        if strategy.get("contract"):
+            key = _contract_key(strategy["contract"])
+            inline.setdefault(key, []).append(strategy["id"])
+    for contract in by_part(knowledge_base, "contract"):
+        name = contract["id"]
+        if not isinstance(contract.get("inputs"), dict) or not isinstance(
+            contract.get("outputs"), dict
+        ):
+            problems.append(f"{name}: a contract needs inputs and outputs")
+            continue
+        if len(named[name]) < 2:
+            problems.append(
+                f"{name}: a contract is named only when two strategies share it"
+            )
+        twins = inline.get(_contract_key(contract), [])
+        if twins:
+            problems.append(f"{name}: {', '.join(twins)} write it inline; name it")
+    for strategies in inline.values():
+        if len(strategies) > 1:
+            problems.append(f"{', '.join(strategies)}: share a contract; name it once")
+    return problems
+
+
+def _contract_key(contract: Entry) -> str:
+    """The inputs and outputs of a contract, as a key two equal contracts share."""
+    sides = {side: contract.get(side, {}) for side in ("inputs", "outputs")}
+    return json.dumps(sides, sort_keys=True)
 
 
 def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:

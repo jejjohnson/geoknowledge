@@ -31,6 +31,8 @@ d = [max_g |g| > n*],  g the connected groups of {i : a_i > median(a) + k σ},  
 
 ## Contract
 
+The contract `decision_on_a_field`, shared with [`learned_scene_classifier`](learned_scene_classifier.md), [`peak_exceedance_test`](peak_exceedance_test.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | (cell) | `{amount}` |

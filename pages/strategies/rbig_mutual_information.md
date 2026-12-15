@@ -24,6 +24,8 @@ I(X; Y) = T(X, Y) − T(X) − T(Y)
 
 ## Contract
 
+The contract `mutual_information_of_two_sets`, shared with [`gaussian_mutual_information`](gaussian_mutual_information.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `first` | ({sample}, {first_feature}) | `1` |

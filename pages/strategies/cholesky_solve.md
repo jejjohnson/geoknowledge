@@ -23,6 +23,8 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 
 ## Contract
 
+The contract `solution_of_a_linear_system`, shared with [`conjugate_gradient`](conjugate_gradient.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `right_side` | ({unknown}) | `{signal}` |

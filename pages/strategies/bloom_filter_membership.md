@@ -24,6 +24,8 @@ p ≈ (1 − e^(−k n / m))^k, for n values, m bits and k hashes
 
 ## Contract
 
+The contract `membership_of_queries`, shared with [`exact_membership`](exact_membership.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `queries` | ({query}) | `1` |

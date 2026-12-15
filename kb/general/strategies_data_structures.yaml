@@ -97,11 +97,7 @@
     the size it was planned for. That nothing can be removed. And that it answers
     membership only: the value is not stored.
   math: "p ≈ (1 − e^(−k n / m))^k, for n values, m bits and k hashes"
-  contract:
-    inputs:
-      queries: {dims: ["{query}"], units: "1"}
-    outputs:
-      maybe_present: {dims: ["{query}"], units: "1"}
+  contract: membership_of_queries
   settings: {bits_per_value: 10, hashes: 7}
   satisfies:
     - {question: boolean, requirement: no_false_negatives}
@@ -417,11 +413,7 @@
     positives. Spread over workers by a hash of the key, each holds its share and answers
     the queries that hash to it; sending them there is not costed.
   math: "present(q) = [q ∈ K]"
-  contract:
-    inputs:
-      queries: {dims: ["{query}"], units: "1"}
-    outputs:
-      maybe_present: {dims: ["{query}"], units: "1"}
+  contract: membership_of_queries
   satisfies:
     - {question: boolean, requirement: no_false_negatives}
   costs:

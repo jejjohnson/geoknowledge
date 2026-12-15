@@ -314,6 +314,14 @@ def strategy_page(
     if strategy.get("math"):
         parts += ["## In maths", "", "```text", strategy["math"], "```", ""]
     parts += ["## Contract", ""]
+    if strategy.get("named_contract"):
+        shared = strategy["named_contract"]
+        others = sorted(
+            _link(other["id"])
+            for other in by_part(knowledge_base, "strategy")
+            if other.get("named_contract") == shared and other["id"] != name
+        )
+        parts += [f"The contract `{shared}`, shared with {', '.join(others)}.", ""]
     if strategy.get("contract"):
         parts += [_contract(strategy), ""]
     else:

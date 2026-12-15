@@ -23,14 +23,7 @@
   math: "IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L"
   steps: [masked_sum, extent_along_direction, steady_mass_balance]
   connective: then
-  contract:
-    inputs:
-      column_mass: {dims: [cell], units: "kg m-2"}
-      mask: {dims: [cell], units: "1"}
-      wind_speed: {dims: [], units: "m s-1"}
-      wind_direction: {dims: [], units: "degree"}
-    outputs:
-      flux: {dims: [], units: "kg s-1"}
+  contract: flux_from_column_and_wind
   settings: {length: downwind_extent}
   satisfies:
     - question: point_value
@@ -94,14 +87,7 @@
   math: "λ_k = ∫ Ω(x_k, y) dy;  Q = U · mean_k λ_k"
   steps: [transect_integrals, steady_mass_balance]
   connective: then
-  contract:
-    inputs:
-      column_mass: {dims: [cell], units: "kg m-2"}
-      mask: {dims: [cell], units: "1"}
-      wind_speed: {dims: [], units: "m s-1"}
-      wind_direction: {dims: [], units: "degree"}
-    outputs:
-      flux: {dims: [], units: "kg s-1"}
+  contract: flux_from_column_and_wind
   settings: {transects: 10}
   satisfies:
     - question: point_value

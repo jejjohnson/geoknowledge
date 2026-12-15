@@ -20,6 +20,8 @@ x̂, v = g_θ(y, locations)
 
 ## Contract
 
+The contract `gridded_mean_and_variance_from_observations`, shared with [`local_optimal_interpolation`](local_optimal_interpolation.md), [`optimal_interpolation`](optimal_interpolation.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `obs_values` | (obs) | `{value}` |

@@ -31,6 +31,8 @@ x⁽ᵏ⁾ ~ p(x),  y⁽ᵏ⁾ = f(x⁽ᵏ⁾),  Σ_y ≈ (1/(K−1)) Σ_k (y⁽
 
 ## Contract
 
+The contract `propagated_covariance`, shared with [`linear_error_propagation`](linear_error_propagation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `input_covariance` | ({input}, {input}) | `{value}2` |

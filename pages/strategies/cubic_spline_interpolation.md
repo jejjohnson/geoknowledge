@@ -24,6 +24,8 @@ s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_
 
 ## Contract
 
+The contract `values_at_query_positions`, shared with [`linear_interpolation`](linear_interpolation.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `positions` | ({element}) | `{coordinate}` |

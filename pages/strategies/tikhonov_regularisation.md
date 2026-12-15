@@ -26,6 +26,8 @@ x̂ = argmin_x ‖y − A x‖² + λ² ‖x‖² = (AᵀA + λ² I)⁻¹ Aᵀ y
 
 ## Contract
 
+The contract `stable_estimate_from_observations`, shared with [`truncated_svd_solve`](truncated_svd_solve.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `observed` | (obs) | `{signal}` |

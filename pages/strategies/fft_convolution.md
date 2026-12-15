@@ -34,6 +34,8 @@ k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
 
 ## Contract
 
+The contract `smoothing_by_a_kernel`, shared with [`convolution`](convolution.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `field` | ({element}) | `{value}` |

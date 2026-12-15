@@ -22,6 +22,8 @@ T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ +
 
 ## Contract
 
+The contract `return_period_with_a_covariate`, shared with [`gev_return_period`](gev_return_period.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `parameters` | (param) | `{parameter}` |

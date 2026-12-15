@@ -20,6 +20,8 @@ That the covariance of p channels needs many more than p samples to be estimated
 
 ## Contract
 
+The contract `mean_and_covariance_of_samples`, shared with [`shrinkage_covariance`](shrinkage_covariance.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `samples` | ({sample}, {feature}) | `{signal}` |
