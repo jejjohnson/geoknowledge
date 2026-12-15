@@ -24,7 +24,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-SS = 1 − MSE(forecast) / MSE(reference);  the forecast beats the reference when SS > 0
+SS = 1 − MSE(forecast) / MSE(reference), the reference persistence: case h issued at step t_h verifies against the record at t_h + τ and is compared with the record at t_h; the forecast beats the reference when SS > 0
 ```
 
 ## Contract
@@ -73,12 +73,41 @@ RMSE diagnostics of a prediction against one reference field (the truth); there 
 ## Other notations
 
 ```tex
-\mathrm{SS} = 1 - \frac{\mathrm{MSE}_f}{\mathrm{MSE}_r}
+\rEst{SS} = 1 - \frac{\sum_h \Vert \rIn{\hat{\vect{x}}_h} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}{\sum_h \Vert \rIn{\vect{x}_{t_h}} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}, \text{ the cases issued at } \rPar{t_h} \text{ with lead } \rPar{\tau}
+\rOut{b} = [\rEst{SS} > 0]
 ```
 
 ```numpy
 skill = 1 - np.mean((forecasts - verifying) ** 2) / np.mean((persisted - verifying) ** 2)
 decision = skill > 0
+```
+
+```jax
+def mse_skill_score(
+    forecasts: Float[Array, "case cell"], record: Float[Array, "time cell"], *, issued: Int[Array, "case"], lead: int
+) -> Bool[Array, ""]:
+    # the verifying fields and the persisted ones, case by case
+    verifying = record[issued + lead]
+    persisted = record[issued]
+    # SS = 1 − MSE_f / MSE_r
+    skill = 1 - jnp.mean((forecasts - verifying) ** 2) / jnp.mean((persisted - verifying) ** 2)
+    # b = [SS > 0]
+    decision = skill > 0
+    return decision
+```
+
+```rust
+fn mse_skill_score(forecasts: ArrayView2<f64>, record: ArrayView2<f64>, issued: &[usize], lead: usize) -> bool {
+    let (mut forecast_error, mut reference_error) = (0.0, 0.0);
+    for (h, &t) in issued.iter().enumerate() {
+        // the verifying field and the persisted one
+        let verifying = record.row(t + lead);
+        forecast_error += (&forecasts.row(h) - &verifying).mapv(|d| d * d).sum();
+        reference_error += (&record.row(t) - &verifying).mapv(|d| d * d).sum();
+    }
+    // SS = 1 − MSE_f / MSE_r, and b = [SS > 0]
+    1.0 - forecast_error / reference_error > 0.0
+}
 ```
 
 ## Principles it rests on

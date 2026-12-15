@@ -51,11 +51,25 @@ Searched: The same search as for the linear inverse model, plus "persistence"; g
 ## Other notations
 
 ```tex
-\hat{\vect{x}}_{t+\tau} = \vect{x}_t
+\rOut{\hat{\vect{x}}_{T+\tau}} = \rIn{\vect{x}_T}, \text{ the last row of } \rIn{\mat{X}}
 ```
 
 ```numpy
 forecast = history[-1]
+```
+
+```jax
+def persistence_forecast(history: Float[Array, "time cell"]) -> Float[Array, "cell"]:
+    # x̂_{T+τ} = x_T
+    forecast = history[-1]
+    return forecast
+```
+
+```rust
+fn persistence_forecast(history: ArrayView2<f64>) -> Array1<f64> {
+    // x̂_{T+τ} = x_T
+    history.row(history.nrows() - 1).to_owned()
+}
 ```
 
 ## Principles it rests on

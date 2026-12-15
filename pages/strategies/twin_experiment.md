@@ -20,7 +20,7 @@ The noise added is the noise assumed, so its form is not tested either.
 ## In maths
 
 ```text
-truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
+truth x → y = h(x) + σ ε, ε standard normal → x̂ = method(y); error = x̂ − x
 ```
 
 ## Contract
@@ -58,13 +58,44 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 ## Other notations
 
 ```tex
-\vect{y} = h(\vect{x}) + \gvect{\varepsilon}
-\hat{\vect{x}} = \op{method}(\vect{y})
-\vect{e} = \hat{\vect{x}} - \vect{x}
+\rEst{\vect{y}} = \rPar{h}(\rIn{\vect{x}}) + \rPar{\sigma} \rEst{\gvect{\varepsilon}}, \text{ and } \rEst{\hat{\vect{x}}} = \op{method}(\rEst{\vect{y}})
+\rOut{e_i} = (\rEst{\hat{\vect{x}}})_i - \rIn{x_i}
 ```
 
 ```python
 error = method(observe(truth) + noise) - truth
+```
+
+```jax
+def twin_experiment(
+    truth: Float[Array, "cell"],
+    *,
+    observe: Callable[[Float[Array, "cell"]], Float[Array, "obs"]],
+    method: Callable[[Float[Array, "obs"]], Float[Array, "cell"]],
+    noise: float,
+    key: PRNGKeyArray,
+) -> Float[Array, "cell"]:
+    # y = h(x) + σ ε
+    clean = observe(truth)
+    observations = clean + noise * jax.random.normal(key, clean.shape)
+    # x̂ = method(y), and e = x̂ − x
+    error = method(observations) - truth
+    return error
+```
+
+```rust
+fn twin_experiment(
+    truth: ArrayView1<f64>,
+    observe: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    method: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    noise: f64,
+    rng: &mut impl Rng,
+) -> Array1<f64> {
+    // y = h(x) + σ ε
+    let observations = observe(truth).mapv(|value| value + noise * rng.sample::<f64, _>(StandardNormal));
+    // x̂ = method(y), and e = x̂ − x
+    method(observations.view()) - &truth
+}
 ```
 
 ## Principles it rests on
