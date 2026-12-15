@@ -18,10 +18,13 @@
   connective: for_each
   contract:
     inputs:
-      left: {dims: ["{left}", coord], units: "{length}"}
-      right: {dims: ["{right}", coord], units: "{length}"}
+      left: {dims: ["{left}", coord], units: "{length}", symbol: '\mat{A}', element: '\vect{a}_i', index: [i], role: input}
+      right: {dims: ["{right}", coord], units: "{length}", symbol: '\mat{B}', element: '\vect{b}_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{left}"], units: "1"}
+      partner: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'j(i)', index: [i], role: output}
+  sizes: {left: 'n', right: 'm'}
+  where:
+    - {symbol: 'd_{\max}', means: "the farthest a partner may be", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
   settings: {max_distance: 500.0}
   satisfies:
     - question: assignment
@@ -35,10 +38,40 @@
   requires: [non_uniqueness]
   notations:
     tex:
-      - 'j(i) = \op{argmin}_j \Vert \vect{a}_i - \vect{b}_j \Vert'
-      - 'j(i) = \text{none if } \min_j \Vert \vect{a}_i - \vect{b}_j \Vert > d_\text{max}'
+      - '\rOut{j(i)} = \mathrm{argmin}_j \Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert, \text{ or } -1 \text{ when that is more than } \rPar{d_{\max}}'
     scipy: "distance, partner = spatial.cKDTree(right).query(left, distance_upper_bound=500.0)"
     sql: "SELECT DISTINCT ON (a.id) a.id, b.id FROM a JOIN b ON ST_DWithin(a.geom, b.geom, 500) ORDER BY a.id, ST_Distance(a.geom, b.geom)"
+    jax: |-
+      def nearest_neighbour_match(
+          left: Float[Array, "left coord"],
+          right: Float[Array, "right coord"],
+          *,
+          max_distance: float,
+      ) -> Int[Array, "left"]:
+          # no candidates: nothing has a partner
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
+          # ‖a_i − b_j‖ for every pair
+          distance = jnp.sqrt(einx.sum("i j [coord]", (left[:, None] - right[None]) ** 2))
+          # j(i) = argmin_j, or −1 beyond d_max
+          nearest = jnp.argmin(distance, axis=-1)
+          partner = jnp.where(einx.min("i [j]", distance) <= max_distance, nearest, -1)
+          return partner
+    rust: |-
+      fn nearest_neighbour_match(
+          left: ArrayView2<f64>,
+          right: ArrayView2<f64>,
+          max_distance: f64,
+      ) -> Array1<isize> {
+          Array1::from_shape_fn(left.nrows(), |i| {
+              // j(i) = argmin_j ‖a_i − b_j‖, or −1 beyond d_max
+              let gap = |j: usize| (&left.row(i) - &right.row(j)).mapv(|d| d * d).sum().sqrt();
+              match (0..right.nrows()).min_by(|&a, &b| gap(a).partial_cmp(&gap(b)).unwrap()) {
+                  Some(j) if gap(j) <= max_distance => j as isize,
+                  _ => -1,
+              }
+          })
+      }
 
 - id: containment_join
   layer: general
@@ -54,13 +87,16 @@
     That a point on an edge, or inside two outlines that overlap, has no single partner,
     and that the points and the outlines must be in the same coordinate reference
     system.
-  math: "j(i) = the j with a_i ∈ B_j, or none"
+  math: "j(i) = the first j with a_i inside polygon B_j, or −1: a point is inside when a ray from it crosses the polygon's edges an odd number of times (even–odd rule); the polygons' vertices padded with NaN to one length"
   contract:
     inputs:
-      left: {dims: ["{left}", coord], units: "{length}"}
-      right: {dims: ["{right}"], units: "{length}"}
+      left: {dims: ["{left}", coord], units: "{length}", symbol: '\mat{A}', element: '\vect{a}_i', index: [i], role: input}
+      right: {dims: ["{right}", vertex, coord], units: "{length}", symbol: '\mathcal{B}', element: 'B_j', index: [j], role: input}
     outputs:
-      partner: {dims: ["{left}"], units: "1"}
+      partner: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'j(i)', index: [i], role: output}
+  sizes: {left: 'n', right: 'm', vertex: 'V'}
+  where:
+    - {symbol: 'c_{ij}', means: "how many edges of polygon j a ray from point i, going right, crosses", role: estimated, shape: '\mathbb{N}', units: "1"}
   satisfies:
     - question: assignment
       requirement: one_partner_or_none
@@ -73,8 +109,64 @@
   requires: []
   notations:
     tex:
-      - 'j(i) = \text{the } j \text{ with } \vect{a}_i \in B_j, \text{ or none}'
+      - '\rEst{c_{ij}} = \vert \{ \text{edges of } \rIn{B_j} \text{ crossed by the ray from } \rIn{\vect{a}_i} \text{ going right} \} \vert'
+      - '\rOut{j(i)} = \text{the first } j \text{ with } \rEst{c_{ij}} \text{ odd, or } -1'
     sql: "SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)"
+    jax: |-
+      def containment_join(
+          left: Float[Array, "left coord"], right: Float[Array, "right vertex coord"]
+      ) -> Int[Array, "left"]:
+          # no polygons: no point is inside one
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
+          # each polygon's edges, vertex v to v + 1 and the last back to the first; NaN padding makes no edge
+          start = right
+          end = jnp.roll(right, -1, axis=1)
+          count = jnp.sum(~jnp.isnan(right[..., 0]), axis=1)
+          closing = jnp.arange(right.shape[1])[None, :] == count[:, None] - 1
+          end = jnp.where(closing[..., None], right[:, :1], end)
+
+          def crossings(point):
+              # an edge is crossed when it spans the point's y and meets the ray right of the point
+              y0, y1 = start[..., 1], end[..., 1]
+              spans = (y0 > point[1]) != (y1 > point[1])
+              at_x = start[..., 0] + (point[1] - y0) * (
+                  end[..., 0] - start[..., 0]
+              ) / jnp.where(spans, y1 - y0, 1.0)
+              crossed = spans & (point[0] < at_x)
+              # c_ij, edges crossed by the ray from a_i
+              return jnp.sum(crossed, axis=1)
+
+          inside = jax.vmap(crossings)(left) % 2 == 1
+          # j(i): the first polygon holding the point, or −1
+          partner = jnp.where(jnp.any(inside, axis=1), jnp.argmax(inside, axis=1), -1)
+          return partner
+    rust: |-
+      fn containment_join(left: ArrayView2<f64>, right: ArrayView3<f64>) -> Array1<isize> {
+          let inside = |i: usize, j: usize| {
+              // the polygon's vertices, NaN padding left out
+              let vertices: Vec<(f64, f64)> = (0..right.dim().1)
+                  .map(|v| (right[[j, v, 0]], right[[j, v, 1]]))
+                  .filter(|(x, _)| !x.is_nan())
+                  .collect();
+              let (px, py) = (left[[i, 0]], left[[i, 1]]);
+              // c_ij, edges crossed by the ray going right; inside when odd
+              let mut odd = false;
+              for v in 0..vertices.len() {
+                  let ((x0, y0), (x1, y1)) = (vertices[v], vertices[(v + 1) % vertices.len()]);
+                  if (y0 > py) != (y1 > py) && px < x0 + (py - y0) * (x1 - x0) / (y1 - y0) {
+                      odd = !odd;
+                  }
+              }
+              odd
+          };
+          // j(i): the first polygon holding the point, or −1
+          Array1::from_shape_fn(left.nrows(), |i| {
+              (0..right.dim().0)
+                  .find(|&j| inside(i, j))
+                  .map_or(-1, |j| j as isize)
+          })
+      }
 
 - id: upwind_weighted_match
   layer: general
@@ -87,16 +179,22 @@
   hides: >-
     The score: how fast it falls with distance and with the angle off the direction, and
     that a direction with a large error makes the score flat and the match a guess.
-  math: "j(i) = argmax_j w(‖a_i − b_j‖) · v(∠(a_i − b_j, u_i)),  over the b_j within d_max"
+  math: "j(i) = argmax_j w(‖a_i − b_j‖) v(θ_ij) over the K nearest b_j within d_max, with w(d) = 1 − d / d_max and v(θ) = (1 + cos θ) / 2, θ_ij the angle between a_i − b_j (from the candidate to the element) and the direction of travel u_i; −1 when none is within d_max"
   steps: [nearest_observations]
   connective: for_each
   contract:
     inputs:
-      left: {dims: ["{left}", coord], units: "{length}"}
-      right: {dims: ["{right}", coord], units: "{length}"}
-      direction: {dims: ["{left}"], units: "degree"}
+      left: {dims: ["{left}", coord], units: "{length}", symbol: '\mat{A}', element: '\vect{a}_i', index: [i], role: input}
+      right: {dims: ["{right}", coord], units: "{length}", symbol: '\mat{B}', element: '\vect{b}_j', index: [j], role: input}
+      direction: {dims: ["{left}"], units: "degree", symbol: '\gvect{\phi}', element: '\phi_i', index: [i], role: input}
     outputs:
-      partner: {dims: ["{left}"], units: "1"}
+      partner: {dims: ["{left}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'j(i)', index: [i], role: output}
+  sizes: {left: 'n', right: 'm'}
+  where:
+    - {symbol: '\vect{u}_i', index: [i], means: "the direction of travel at element i, (sin φ_i, cos φ_i) for φ_i in degrees clockwise from north", role: estimated, shape: '\mathbb{R}^{2}', units: "1"}
+    - {symbol: '\theta_{ij}', means: "the angle between a_i − b_j and the direction of travel u_i", role: estimated, shape: '[0, \pi]', units: rad}
+    - {symbol: 'd_{\max}', means: "the farthest a partner may be", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: K, means: "how many of the nearest candidates are scored", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {max_distance: 2000.0, candidates: 10}
   satisfies:
     - question: assignment
@@ -110,8 +208,80 @@
   requires: [non_uniqueness, error_propagation]
   notations:
     tex:
-      - 'j(i) = \op{argmax}_{j : \Vert \vect{a}_i - \vect{b}_j \Vert \le d_\text{max}} w(\Vert \vect{a}_i - \vect{b}_j \Vert) v(\angle(\vect{a}_i - \vect{b}_j, \vect{u}_i))'
+      - '\rEst{\vect{u}_i} = (\sin \rIn{\phi_i}, \cos \rIn{\phi_i}), \text{ and } \cos \rEst{\theta_{ij}} = \frac{(\rIn{\vect{a}_i} - \rIn{\vect{b}_j}) \cdot \rEst{\vect{u}_i}}{\Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert}'
+      - '\rOut{j(i)} = \mathrm{argmax}_j \left( 1 - \frac{\Vert \rIn{\vect{a}_i} - \rIn{\vect{b}_j} \Vert}{\rPar{d_{\max}}} \right) \frac{1 + \cos \rEst{\theta_{ij}}}{2}, \text{ over the } \rPar{K} \text{ nearest within } \rPar{d_{\max}}; -1 \text{ if none}'
     numpy: "partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]"
+    jax: |-
+      def upwind_weighted_match(
+          left: Float[Array, "left coord"],
+          right: Float[Array, "right coord"],
+          direction: Float[Array, "left"],
+          *,
+          max_distance: float,
+          candidates: int,
+      ) -> Int[Array, "left"]:
+          # no candidates: nothing has a partner
+          if right.shape[0] == 0:
+              return jnp.full(left.shape[0], -1)
+          # u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
+          angle = jnp.deg2rad(direction)
+          travel = jnp.stack([jnp.sin(angle), jnp.cos(angle)], axis=-1)
+          # a_i − b_j, from each candidate to the element
+          offset = left[:, None] - right[None]
+          distance = jnp.sqrt(einx.sum("i j [coord]", offset**2))
+          # cos θ_ij, taken as 1 where the two points coincide
+          along = einx.dot("i j coord, i coord -> i j", offset, travel)
+          cosine = jnp.where(
+              distance > 0, along / jnp.where(distance > 0, distance, 1.0), 1.0
+          )
+          # w(d) v(θ) = (1 − d / d_max)(1 + cos θ)/2
+          score = (1 - distance / max_distance) * (1 + cosine) / 2
+          # only the K nearest within d_max are scored
+          kept = min(candidates, right.shape[0])
+          _, nearest = jax.lax.top_k(-distance, kept)
+          near_score = jnp.take_along_axis(score, nearest, axis=-1)
+          near_distance = jnp.take_along_axis(distance, nearest, axis=-1)
+          near_score = jnp.where(near_distance <= max_distance, near_score, -jnp.inf)
+          best = jnp.argmax(near_score, axis=-1)
+          chosen = jnp.take_along_axis(nearest, best[:, None], axis=-1)[:, 0]
+          partner = jnp.where(jnp.isfinite(jnp.max(near_score, axis=-1)), chosen, -1)
+          return partner
+    rust: |-
+      fn upwind_weighted_match(
+          left: ArrayView2<f64>,
+          right: ArrayView2<f64>,
+          direction: ArrayView1<f64>,
+          max_distance: f64,
+          candidates: usize,
+      ) -> Array1<isize> {
+          Array1::from_shape_fn(left.nrows(), |i| {
+              // u_i = (sin φ_i, cos φ_i), φ_i clockwise from north
+              let angle = direction[i].to_radians();
+              let travel = [angle.sin(), angle.cos()];
+              let gap = |j: usize| (&left.row(i) - &right.row(j)).mapv(|d| d * d).sum().sqrt();
+              // only the K nearest within d_max are scored
+              let mut near: Vec<usize> = (0..right.nrows()).collect();
+              near.sort_by(|&a, &b| gap(a).partial_cmp(&gap(b)).unwrap().then(a.cmp(&b)));
+              near.truncate(candidates);
+              near.retain(|&j| gap(j) <= max_distance);
+              // w(d) v(θ) = (1 − d / d_max)(1 + cos θ)/2, cos θ = 1 where the points coincide
+              let score = |j: usize| {
+                  let d = gap(j);
+                  let along = (left[[i, 0]] - right[[j, 0]]) * travel[0]
+                      + (left[[i, 1]] - right[[j, 1]]) * travel[1];
+                  let cosine = if d > 0.0 { along / d } else { 1.0 };
+                  (1.0 - d / max_distance) * (1.0 + cosine) / 2.0
+              };
+              // the best score, the first of equal ones
+              near.iter()
+                  .copied()
+                  .fold(None, |best: Option<usize>, j| match best {
+                      Some(b) if score(b) >= score(j) => Some(b),
+                      _ => Some(j),
+                  })
+                  .map_or(-1, |j| j as isize)
+          })
+      }
 
 - id: sample_mean
   layer: general
@@ -127,6 +297,7 @@
     only if being seen did not depend on the value.
   math: "x̄ = (1 / n) Σ_i x_i"
   contract: mean_of_samples
+  sizes: {sample: 'n'}
   satisfies:
     - {question: point_value, requirement: mean_of_a_sample}
   costs:
@@ -143,9 +314,19 @@
   requires: [sampling_adequacy, detection_limit]
   notations:
     tex:
-      - '\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i'
+      - '\rOut{\bar{x}} = \frac{1}{n} \sum_i \rIn{x_i}'
     numpy: "values.mean()"
     sql: "SELECT avg(value) FROM sample"
+    jax: |-
+      def sample_mean(values: Float[Array, "sample"]) -> Float[Array, ""]:
+          # x̄ = (1/n) Σ_i x_i
+          mean = jnp.mean(values)
+          return mean
+    rust: |-
+      fn sample_mean(values: ArrayView1<f64>) -> f64 {
+          // x̄ = (1/n) Σ_i x_i
+          values.sum() / values.len() as f64
+      }
 
 - id: elementwise_difference
   layer: general
@@ -157,10 +338,11 @@
   math: "d_i = a_i − b_i"
   contract:
     inputs:
-      minuend: {dims: ["{element}"], units: "{value}"}
-      subtrahend: {dims: ["{element}"], units: "{value}"}
+      minuend: {dims: ["{element}"], units: "{value}", symbol: '\vect{a}', element: 'a_i', index: [i], role: input}
+      subtrahend: {dims: ["{element}"], units: "{value}", symbol: '\vect{b}', element: 'b_i', index: [i], role: input}
     outputs:
-      difference: {dims: ["{element}"], units: "{value}"}
+      difference: {dims: ["{element}"], units: "{value}", symbol: '\vect{d}', element: 'd_i', index: [i], role: output}
+  sizes: {element: 'n'}
   satisfies:
     - {question: point_value, requirement: difference}
   costs:
@@ -171,8 +353,20 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - 'd_i = a_i - b_i'
+      - '\rOut{d_i} = \rIn{a_i} - \rIn{b_i}'
     numpy: "minuend - subtrahend"
+    jax: |-
+      def elementwise_difference(
+          minuend: Float[Array, "element"], subtrahend: Float[Array, "element"]
+      ) -> Float[Array, "element"]:
+          # d_i = a_i − b_i
+          difference = minuend - subtrahend
+          return difference
+    rust: |-
+      fn elementwise_difference(minuend: ArrayView1<f64>, subtrahend: ArrayView1<f64>) -> Array1<f64> {
+          // d_i = a_i − b_i
+          &minuend - &subtrahend
+      }
 
 - id: sort_by_key
   layer: general
@@ -183,12 +377,13 @@
     - {name: algorithms, chapter: 4, family: ordering_and_selection}
   summary: Put the elements of a collection in order of a value each one carries, largest first.
   hides: What happens to ties, and that an order says nothing about how far apart two neighbours are.
-  math: "π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n)"
+  math: "π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n), equal keys keeping their order (a stable sort)"
   contract:
     inputs:
-      keys: {dims: ["{element}"], units: "{value}"}
+      keys: {dims: ["{element}"], units: "{value}", symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
     outputs:
-      order: {dims: ["{element}"], units: "1"}
+      order: {dims: ["{element}"], units: "1", dtype: int, symbol: '\gvect{\pi}', element: '\pi(r)', index: [r], role: output}
+  sizes: {element: 'n'}
   satisfies:
     - {question: ordered_list, requirement: descending_by_key}
     - {question: ordered_list, requirement: ascending_by_key}
@@ -209,9 +404,21 @@
   requires: []
   notations:
     tex:
-      - 'k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1'
+      - '\rIn{k_{\pi(1)}} \geq \rIn{k_{\pi(2)}} \geq \ldots \geq \rIn{k_{\pi(n)}}, \text{ and } \rOut{\pi(r)} < \rOut{\pi(r+1)} \text{ when their keys are equal}'
     numpy: "np.argsort(-keys, kind='stable')"
     sql: "SELECT id FROM t ORDER BY key DESC"
+    jax: |-
+      def sort_by_key(keys: Float[Array, "element"]) -> Int[Array, "element"]:
+          # π, largest key first; a stable sort keeps equal keys in their order
+          order = jnp.argsort(-keys, stable=True)
+          return order
+    rust: |-
+      fn sort_by_key(keys: ArrayView1<f64>) -> Vec<usize> {
+          // π, largest key first; a stable sort keeps equal keys in their order
+          let mut order: Vec<usize> = (0..keys.len()).collect();
+          order.sort_by(|&a, &b| keys[b].partial_cmp(&keys[a]).unwrap());
+          order
+      }
 
 - id: top_k_selection
   layer: general
@@ -224,12 +431,15 @@
   hides: >-
     That ties at the k-th place are broken by an order nobody chose, and that the k kept
     say nothing about how far they stand above the next one.
-  math: "the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …"
+  math: "the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …, equal keys in their order: found without sorting the rest"
   contract:
     inputs:
-      keys: {dims: ["{element}"], units: "{value}"}
+      keys: {dims: ["{element}"], units: "{value}", symbol: '\vect{k}', element: 'k_i', index: [i], role: input}
     outputs:
-      order: {dims: ["{kept}"], units: "1"}
+      order: {dims: ["{kept}"], units: "1", dtype: int, symbol: '\gvect{\pi}', element: '\pi(r)', index: [r], role: output}
+  sizes: {element: 'n', kept: 'm'}
+  where:
+    - {symbol: m, means: "how many to keep", role: parameter, shape: '\mathbb{N}', units: "1"}
   settings: {k: 10}
   satisfies:
     - {question: ordered_list, requirement: largest_k}
@@ -241,10 +451,29 @@
   requires: []
   notations:
     tex:
-      - 'k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1'
-      - '\text{keep } \pi(1), \ldots, \pi(k)'
+      - '\rOut{\pi(1)}, \ldots, \rOut{\pi(m)} \text{ with } \rIn{k_{\pi(1)}} \geq \ldots \geq \rIn{k_{\pi(m)}} \geq \text{every other key, for } m = \rPar{m}'
     numpy: "np.argpartition(-keys, k)[:k]"
     sql: "SELECT id FROM t ORDER BY key DESC LIMIT 10"
+    jax: |-
+      def top_k_selection(keys: Float[Array, "element"], *, k: int) -> Int[Array, "kept"]:
+          # the m largest keys, largest first, equal keys in their order
+          _, order = jax.lax.top_k(keys, min(k, keys.size))
+          return order
+    rust: |-
+      fn top_k_selection(keys: ArrayView1<f64>, k: usize) -> Vec<usize> {
+          let k = k.min(keys.len());
+          // largest first, equal keys in their order
+          let rank = |&a: &usize, &b: &usize| keys[b].partial_cmp(&keys[a]).unwrap().then(a.cmp(&b));
+          let mut order: Vec<usize> = (0..keys.len()).collect();
+          if k == 0 {
+              return Vec::new();
+          }
+          // the m largest found without sorting the rest, then the m sorted
+          order.select_nth_unstable_by(k - 1, rank);
+          order.truncate(k);
+          order.sort_by(rank);
+          order
+      }
 
 - id: elementwise_ratio
   layer: general
@@ -259,10 +488,11 @@
   math: "r_i = a_i / b_i"
   contract:
     inputs:
-      numerator: {dims: ["{element}"], units: "{top}"}
-      denominator: {dims: ["{element}"], units: "{bottom}"}
+      numerator: {dims: ["{element}"], units: "{top}", symbol: '\vect{a}', element: 'a_i', index: [i], role: input}
+      denominator: {dims: ["{element}"], units: "{bottom}", symbol: '\vect{b}', element: 'b_i', index: [i], role: input}
     outputs:
-      ratio: {dims: ["{element}"], units: "{top} / ({bottom})"}
+      ratio: {dims: ["{element}"], units: "{top} / ({bottom})", symbol: '\vect{r}', element: 'r_i', index: [i], role: output}
+  sizes: {element: 'n'}
   satisfies:
     - {question: point_value, requirement: ratio}
   costs:
@@ -273,5 +503,17 @@
   requires: [dimensionless_scaling, units_bookkeeping]
   notations:
     tex:
-      - 'r_i = a_i / b_i'
+      - '\rOut{r_i} = \rIn{a_i} / \rIn{b_i}'
     numpy: "ratio = numerator / denominator"
+    jax: |-
+      def elementwise_ratio(
+          numerator: Float[Array, "element"], denominator: Float[Array, "element"]
+      ) -> Float[Array, "element"]:
+          # r_i = a_i / b_i
+          ratio = numerator / denominator
+          return ratio
+    rust: |-
+      fn elementwise_ratio(numerator: ArrayView1<f64>, denominator: ArrayView1<f64>) -> Array1<f64> {
+          // r_i = a_i / b_i
+          &numerator / &denominator
+      }

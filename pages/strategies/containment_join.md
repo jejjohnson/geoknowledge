@@ -17,7 +17,7 @@ That a point on an edge, or inside two outlines that overlap, has no single part
 ## In maths
 
 ```text
-j(i) = the j with a_i ∈ B_j, or none
+j(i) = the first j with a_i inside polygon B_j, or −1: a point is inside when a ray from it crosses the polygon's edges an odd number of times (even–odd rule); the polygons' vertices padded with NaN to one length
 ```
 
 ## Contract
@@ -25,7 +25,7 @@ j(i) = the j with a_i ∈ B_j, or none
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `left` | ({left}, coord) | `{length}` |
-| input | `right` | ({right}) | `{length}` |
+| input | `right` | ({right}, vertex, coord) | `{length}` |
 | output | `partner` | ({left}) | `1` |
 
 ## What it can answer
@@ -65,9 +65,69 @@ Searched: The four capability indexes of the stack (docs/api/capabilities*.md) f
 ## Other notations
 
 ```tex
-j(i) = \text{the } j \text{ with } \vect{a}_i \in B_j, \text{ or none}
+\rEst{c_{ij}} = \vert \{ \text{edges of } \rIn{B_j} \text{ crossed by the ray from } \rIn{\vect{a}_i} \text{ going right} \} \vert
+\rOut{j(i)} = \text{the first } j \text{ with } \rEst{c_{ij}} \text{ odd, or } -1
 ```
 
 ```sql
 SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)
+```
+
+```jax
+def containment_join(
+    left: Float[Array, "left coord"], right: Float[Array, "right vertex coord"]
+) -> Int[Array, "left"]:
+    # no polygons: no point is inside one
+    if right.shape[0] == 0:
+        return jnp.full(left.shape[0], -1)
+    # each polygon's edges, vertex v to v + 1 and the last back to the first; NaN padding makes no edge
+    start = right
+    end = jnp.roll(right, -1, axis=1)
+    count = jnp.sum(~jnp.isnan(right[..., 0]), axis=1)
+    closing = jnp.arange(right.shape[1])[None, :] == count[:, None] - 1
+    end = jnp.where(closing[..., None], right[:, :1], end)
+
+    def crossings(point):
+        # an edge is crossed when it spans the point's y and meets the ray right of the point
+        y0, y1 = start[..., 1], end[..., 1]
+        spans = (y0 > point[1]) != (y1 > point[1])
+        at_x = start[..., 0] + (point[1] - y0) * (
+            end[..., 0] - start[..., 0]
+        ) / jnp.where(spans, y1 - y0, 1.0)
+        crossed = spans & (point[0] < at_x)
+        # c_ij, edges crossed by the ray from a_i
+        return jnp.sum(crossed, axis=1)
+
+    inside = jax.vmap(crossings)(left) % 2 == 1
+    # j(i): the first polygon holding the point, or −1
+    partner = jnp.where(jnp.any(inside, axis=1), jnp.argmax(inside, axis=1), -1)
+    return partner
+```
+
+```rust
+fn containment_join(left: ArrayView2<f64>, right: ArrayView3<f64>) -> Array1<isize> {
+    let inside = |i: usize, j: usize| {
+        // the polygon's vertices, NaN padding left out
+        let vertices: Vec<(f64, f64)> = (0..right.dim().1)
+            .map(|v| (right[[j, v, 0]], right[[j, v, 1]]))
+            .filter(|(x, _)| !x.is_nan())
+            .collect();
+        let (px, py) = (left[[i, 0]], left[[i, 1]]);
+        // c_ij, edges crossed by the ray going right; inside when odd
+        let mut odd = false;
+        for v in 0..vertices.len() {
+            let ((x0, y0), (x1, y1)) = (vertices[v], vertices[(v + 1) % vertices.len()]);
+            if (y0 > py) != (y1 > py) && px < x0 + (py - y0) * (x1 - x0) / (y1 - y0) {
+                odd = !odd;
+            }
+        }
+        odd
+    };
+    // j(i): the first polygon holding the point, or −1
+    Array1::from_shape_fn(left.nrows(), |i| {
+        (0..right.dim().0)
+            .find(|&j| inside(i, j))
+            .map_or(-1, |j| j as isize)
+    })
+}
 ```

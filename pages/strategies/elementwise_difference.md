@@ -57,11 +57,27 @@ Searched: Not searched for as a function: it is the subtraction of two arrays, w
 ## Other notations
 
 ```tex
-d_i = a_i - b_i
+\rOut{d_i} = \rIn{a_i} - \rIn{b_i}
 ```
 
 ```numpy
 minuend - subtrahend
+```
+
+```jax
+def elementwise_difference(
+    minuend: Float[Array, "element"], subtrahend: Float[Array, "element"]
+) -> Float[Array, "element"]:
+    # d_i = a_i − b_i
+    difference = minuend - subtrahend
+    return difference
+```
+
+```rust
+fn elementwise_difference(minuend: ArrayView1<f64>, subtrahend: ArrayView1<f64>) -> Array1<f64> {
+    // d_i = a_i − b_i
+    &minuend - &subtrahend
+}
 ```
 
 ## Principles it rests on

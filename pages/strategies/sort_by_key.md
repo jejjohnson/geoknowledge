@@ -15,7 +15,7 @@ What happens to ties, and that an order says nothing about how far apart two nei
 ## In maths
 
 ```text
-π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n)
+π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n), equal keys keeping their order (a stable sort)
 ```
 
 ## Contract
@@ -62,7 +62,7 @@ It sorts a list of items by a key read from each item, ascending unless asked, a
 ## Other notations
 
 ```tex
-k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1
+\rIn{k_{\pi(1)}} \geq \rIn{k_{\pi(2)}} \geq \ldots \geq \rIn{k_{\pi(n)}}, \text{ and } \rOut{\pi(r)} < \rOut{\pi(r+1)} \text{ when their keys are equal}
 ```
 
 ```numpy
@@ -71,4 +71,20 @@ np.argsort(-keys, kind='stable')
 
 ```sql
 SELECT id FROM t ORDER BY key DESC
+```
+
+```jax
+def sort_by_key(keys: Float[Array, "element"]) -> Int[Array, "element"]:
+    # π, largest key first; a stable sort keeps equal keys in their order
+    order = jnp.argsort(-keys, stable=True)
+    return order
+```
+
+```rust
+fn sort_by_key(keys: ArrayView1<f64>) -> Vec<usize> {
+    // π, largest key first; a stable sort keeps equal keys in their order
+    let mut order: Vec<usize> = (0..keys.len()).collect();
+    order.sort_by(|&a, &b| keys[b].partial_cmp(&keys[a]).unwrap());
+    order
+}
 ```

@@ -15,7 +15,7 @@ That ties at the k-th place are broken by an order nobody chose, and that the k 
 ## In maths
 
 ```text
-the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …
+the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …, equal keys in their order: found without sorting the rest
 ```
 
 ## Contract
@@ -64,8 +64,7 @@ It is a full sort followed by taking the first k, on a list of items; there is n
 ## Other notations
 
 ```tex
-k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1
-\text{keep } \pi(1), \ldots, \pi(k)
+\rOut{\pi(1)}, \ldots, \rOut{\pi(m)} \text{ with } \rIn{k_{\pi(1)}} \geq \ldots \geq \rIn{k_{\pi(m)}} \geq \text{every other key, for } m = \rPar{m}
 ```
 
 ```numpy
@@ -74,4 +73,28 @@ np.argpartition(-keys, k)[:k]
 
 ```sql
 SELECT id FROM t ORDER BY key DESC LIMIT 10
+```
+
+```jax
+def top_k_selection(keys: Float[Array, "element"], *, k: int) -> Int[Array, "kept"]:
+    # the m largest keys, largest first, equal keys in their order
+    _, order = jax.lax.top_k(keys, min(k, keys.size))
+    return order
+```
+
+```rust
+fn top_k_selection(keys: ArrayView1<f64>, k: usize) -> Vec<usize> {
+    let k = k.min(keys.len());
+    // largest first, equal keys in their order
+    let rank = |&a: &usize, &b: &usize| keys[b].partial_cmp(&keys[a]).unwrap().then(a.cmp(&b));
+    let mut order: Vec<usize> = (0..keys.len()).collect();
+    if k == 0 {
+        return Vec::new();
+    }
+    // the m largest found without sorting the rest, then the m sorted
+    order.select_nth_unstable_by(k - 1, rank);
+    order.truncate(k);
+    order.sort_by(rank);
+    order
+}
 ```

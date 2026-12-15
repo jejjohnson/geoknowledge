@@ -31,10 +31,16 @@
     values:
       dims: ['{sample}']
       units: '{value}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
   outputs:
     mean:
       dims: []
       units: '{value}'
+      symbol: '\bar{x}'
+      role: output
 
 # running_window_by_prefix_sums, window_aggregate
 - id: windowed_reduction

@@ -85,9 +85,41 @@ A general map over pieces and a fold of their results; the sum and the count tha
 ## Other notations
 
 ```tex
-\bar{x} = \frac{\sum_p S_p}{\sum_p n_p}
+\rEst{S_p} = \sum_{i \in \text{piece } p} \rIn{x_i}, \text{ and } \rEst{n_p} = \vert \text{piece } p \vert, \text{ pieces of } \rPar{B}
+\rOut{\bar{x}} = \frac{\sum_p \rEst{S_p}}{\sum_p \rEst{n_p}}
 ```
 
 ```dask
 mean = da.from_array(values, chunks=B).sum().compute() / values.size
+```
+
+```jax
+def distributed_mean(values: Float[Array, "sample"], *, piece: int) -> Float[Array, ""]:
+    # the pieces, the last padded with zeros that count for nothing
+    padding = -values.size % piece
+    pieces = einx.rearrange("(p b) -> p b", jnp.pad(values, (0, padding)), b=piece)
+    counted = einx.rearrange(
+        "(p b) -> p b", jnp.arange(values.size + padding) < values.size, b=piece
+    )
+    # S_p and n_p, each worked out where its piece lives
+    sums = einx.sum("p [b]", pieces)
+    counts = einx.sum("p [b]", counted)
+    # x̄ = Σ_p S_p / Σ_p n_p
+    mean = jnp.sum(sums) / jnp.sum(counts)
+    return mean
+```
+
+```rust
+fn distributed_mean(values: ArrayView1<f64>, piece: usize) -> f64 {
+    // S_p and n_p, each worked out where its piece lives
+    let parts: Vec<(f64, usize)> = values
+        .axis_chunks_iter(Axis(0), piece)
+        .map(|chunk| (chunk.sum(), chunk.len()))
+        .collect();
+    // x̄ = Σ_p S_p / Σ_p n_p
+    let (total, count) = parts
+        .iter()
+        .fold((0.0, 0), |(s, n), &(sp, np)| (s + sp, n + np));
+    total / count as f64
+}
 ```
