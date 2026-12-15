@@ -10,6 +10,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 6" # weekly, the only run on macOS
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -47,7 +49,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: prefix-dev/setup-pixi@v0.11.3
@@ -70,3 +72,36 @@ jobs:
         with:
           files: ./coverage.xml
           fail_ci_if_error: false
+
+  failure-issue:
+    # A failed run on main files an issue, and the next one that passes closes it.
+    needs: [test]
+    if: always() && contains(fromJSON('["push", "schedule"]'), github.event_name) && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      FAILED: ${{ contains(needs.*.result, 'failure') }}
+      PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'skipped') }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      COMMIT: ${{ github.sha }}
+      # the weekly run has its own issue, so that a push, which leaves macOS out,
+      # never closes it
+      TITLE: ${{ github.event_name == 'schedule' && 'The weekly tests fail' || 'The tests fail on main' }}
+    steps:
+      - name: File, update or close the issue
+        run: |
+          issue=$(gh issue list --label ci-failure --state open --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ "$FAILED" = "true" ]; then
+            if [ -n "$issue" ]; then
+              gh issue comment "$issue" --body "Still failing at $COMMIT: $RUN"
+            else
+              gh label create ci-failure --force --color b60205 --description "A CI run on main failed"
+              gh issue create --label ci-failure --title "$TITLE" \
+                --body "The run at $COMMIT failed: $RUN. This issue closes when a run on main passes."
+            fi
+          elif [ "$PASSED" = "true" ] && [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "Every job passed at $COMMIT: $RUN"
+          fi
