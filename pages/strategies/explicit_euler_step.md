@@ -67,9 +67,29 @@ The contract `one_step_of_a_state`, shared with [`fourier_neural_operator`](four
 ## Other notations
 
 ```tex
-\vect{x}_{t+1} = \vect{x}_t + \Delta t f(\vect{x}_t)
+\rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t} + \rPar{\Delta t} \rExt{f}(\rIn{\vect{x}_t})
 ```
 
 ```numpy
 next_state = state + step * tendency(state)
+```
+
+```jax
+def explicit_euler_step(
+    state: Float[Array, "element"], *, tendency: Callable, step: float
+) -> Float[Array, "element"]:
+    # x_{t+1} = x_t + Δt f(x_t)
+    next_state = state + step * tendency(state)
+    return next_state
+```
+
+```rust
+fn explicit_euler_step(
+    state: ArrayView1<f64>,
+    tendency: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    step: f64,
+) -> Array1<f64> {
+    // x_{t+1} = x_t + Δt f(x_t)
+    &state + &(step * &tendency(state))
+}
 ```

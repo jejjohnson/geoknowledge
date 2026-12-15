@@ -67,9 +67,41 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 ## Other notations
 
 ```tex
-\vect{x}_{t+1} = \vect{x}_t + \frac{\Delta t}{6} (\vect{k}_1 + 2 \vect{k}_2 + 2 \vect{k}_3 + \vect{k}_4)
+\rEst{\vect{k}_1} = \rExt{f}(\rIn{\vect{x}_t}), \text{ and } \rEst{\vect{k}_2} = \rExt{f}(\rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{2} \rEst{\vect{k}_1})
+\rEst{\vect{k}_3} = \rExt{f}(\rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{2} \rEst{\vect{k}_2}), \text{ and } \rEst{\vect{k}_4} = \rExt{f}(\rIn{\vect{x}_t} + \rPar{\Delta t} \rEst{\vect{k}_3})
+\rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t} + \frac{\rPar{\Delta t}}{6} (\rEst{\vect{k}_1} + 2 \rEst{\vect{k}_2} + 2 \rEst{\vect{k}_3} + \rEst{\vect{k}_4})
 ```
 
 ```numpy
 next_state = state + step / 6.0 * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+```
+
+```jax
+def runge_kutta_step(
+    state: Float[Array, "element"], *, tendency: Callable, step: float
+) -> Float[Array, "element"]:
+    # k₁ = f(x_t), k₂ = f(x_t + Δt k₁ / 2), k₃ = f(x_t + Δt k₂ / 2), k₄ = f(x_t + Δt k₃)
+    first = tendency(state)
+    second = tendency(state + 0.5 * step * first)
+    third = tendency(state + 0.5 * step * second)
+    fourth = tendency(state + step * third)
+    # x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
+    next_state = state + step / 6 * (first + 2 * second + 2 * third + fourth)
+    return next_state
+```
+
+```rust
+fn runge_kutta_step(
+    state: ArrayView1<f64>,
+    tendency: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    step: f64,
+) -> Array1<f64> {
+    // k₁ = f(x_t), k₂ = f(x_t + Δt k₁ / 2), k₃ = f(x_t + Δt k₂ / 2), k₄ = f(x_t + Δt k₃)
+    let first = tendency(state);
+    let second = tendency((&state + &(0.5 * step * &first)).view());
+    let third = tendency((&state + &(0.5 * step * &second)).view());
+    let fourth = tendency((&state + &(step * &third)).view());
+    // x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
+    &state + &(step / 6.0 * (first + 2.0 * second + 2.0 * third + fourth))
+}
 ```

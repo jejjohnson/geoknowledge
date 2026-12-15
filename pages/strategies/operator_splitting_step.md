@@ -20,7 +20,7 @@ The order matters, and a symmetric order is one order of accuracy better.
 ## In maths
 
 ```text
-x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
+x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t (Strang), which for linear parts is e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 ```
 
 ## Contract
@@ -69,9 +69,30 @@ It splits fast from slow terms and sub-steps the fast ones, which is one kind of
 ## Other notations
 
 ```tex
-\vect{x}_{t+1} = e^{\Delta t \mat{A} / 2} e^{\Delta t \mat{B}} e^{\Delta t \mat{A} / 2} \vect{x}_t
+\rOut{\vect{x}_{t+1}} = \rExt{\Phi_A}^{\rPar{\Delta t} / 2} \circ \rExt{\Phi_B}^{\rPar{\Delta t}} \circ \rExt{\Phi_A}^{\rPar{\Delta t} / 2} (\rIn{\vect{x}_t})
 ```
 
-```python
-state = step_a(step_b(step_a(state, step / 2), step), step / 2)
+```jax
+def operator_splitting_step(
+    state: Float[Array, "cell"], *, step_a: Callable, step_b: Callable, step: float
+) -> Float[Array, "cell"]:
+    # x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t
+    half = step_a(state, step / 2)
+    full = step_b(half, step)
+    next_state = step_a(full, step / 2)
+    return next_state
+```
+
+```rust
+fn operator_splitting_step(
+    state: ArrayView1<f64>,
+    step_a: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+    step_b: impl Fn(ArrayView1<f64>, f64) -> Array1<f64>,
+    step: f64,
+) -> Array1<f64> {
+    // x_{t+1} = Φ_A(Δt/2) ∘ Φ_B(Δt) ∘ Φ_A(Δt/2) x_t
+    let half = step_a(state, step / 2.0);
+    let full = step_b(half.view(), step);
+    step_a(full.view(), step / 2.0)
+}
 ```

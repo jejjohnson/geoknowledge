@@ -20,7 +20,7 @@ The solve, linear or not, is the cost and usually the method.
 ## In maths
 
 ```text
-x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_t
+(I − Δt L) x_{t+1} = x_t for a linear tendency f = L, solved by BiCGStab from products with L alone
 ```
 
 ## Contract
@@ -69,9 +69,72 @@ It is an implicit–explicit pair of second order, which treats only the stiff t
 ## Other notations
 
 ```tex
-(\mat{I} - \Delta t \mat{L}) \vect{x}_{t+1} = \vect{x}_t
+(\mat{I} - \rPar{\Delta t} \rExt{\mat{L}}) \rOut{\vect{x}_{t+1}} = \rIn{\vect{x}_t}
 ```
 
-```lineax
-next_state = lx.linear_solve(identity - step * operator, state).value
+```jax
+def implicit_euler_step(
+    state: Float[Array, "element"],
+    *,
+    operator: Callable,
+    step: float,
+    rtol: float = 1e-10,
+    max_steps: int = 1000,
+) -> Float[Array, "element"]:
+    # (I − Δt L) v, from products with L alone
+    def system(vector):
+        return vector - step * operator(vector)
+
+    structure = jax.ShapeDtypeStruct(state.shape, state.dtype)
+    matrix = lx.FunctionLinearOperator(system, structure)
+    # (I − Δt L) x_{t+1} = x_t, by BiCGStab, which needs no symmetry; it raises if it fails
+    solver = lx.BiCGStab(rtol=rtol, atol=rtol, max_steps=max_steps)
+    next_state = lx.linear_solve(matrix, state, solver).value
+    return next_state
+```
+
+```rust
+fn implicit_euler_step(
+    state: ArrayView1<f64>,
+    operator: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+    step: f64,
+    rtol: f64,
+    max_steps: usize,
+) -> Array1<f64> {
+    // (I − Δt L) v, from products with L alone
+    let system = |v: ArrayView1<f64>| &v - &(step * &operator(v));
+    // (I − Δt L) x_{t+1} = x_t by BiCGStab, from x_t as the first guess
+    let mut solution = state.to_owned();
+    let mut residual = &state - &system(solution.view());
+    let shadow = residual.clone();
+    let (mut rho, mut alpha, mut omega) = (1.0, 1.0, 1.0);
+    let mut direction = Array1::<f64>::zeros(state.len());
+    let mut pushed = Array1::<f64>::zeros(state.len());
+    let target = rtol * state.dot(&state).sqrt();
+    for _ in 0..max_steps {
+        if residual.dot(&residual).sqrt() <= target {
+            return solution;
+        }
+        let next_rho = shadow.dot(&residual);
+        let beta = (next_rho / rho) * (alpha / omega);
+        rho = next_rho;
+        direction = &residual + &(beta * &(&direction - &(omega * &pushed)));
+        pushed = system(direction.view());
+        alpha = rho / shadow.dot(&pushed);
+        let half = &residual - &(alpha * &pushed);
+        // converged at the half step: the second half would divide zero by zero
+        if half.dot(&half).sqrt() <= target {
+            return solution + alpha * &direction;
+        }
+        let turned = system(half.view());
+        omega = turned.dot(&half) / turned.dot(&turned);
+        solution = solution + alpha * &direction + omega * &half;
+        residual = &half - &(omega * &turned);
+    }
+    assert!(
+        residual.dot(&residual).sqrt() <= target,
+        "BiCGStab did not converge"
+    );
+    solution
+}
 ```
