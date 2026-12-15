@@ -16,6 +16,7 @@
 - {id: dim.sample, layer: core, part: dim, size: 'N', summary: Independent data pairs.}
 - {id: dim.test, layer: core, part: dim, size: 'M', summary: Inputs a fitted model is asked about.}
 - {id: dim.member, layer: core, part: dim, size: 'N_{\mathcal{E}}', summary: 'Ensemble members: runs of one model from perturbed starts or parameters.'}
+- {id: dim.rank, layer: core, part: dim, size: 'N_{\mathcal{E}} + 1', summary: 'The places an observation can take among the sorted members of an ensemble: below them all, between two, or above them all.'}
 - {id: dim.draw, layer: core, part: dim, size: 'N_\text{draw}', summary: 'Draws from a distribution (a posterior, a bootstrap, a null), whose spread says how sure an answer is: a point method lifted over them answers with an interval.'}
 - {id: dim.batch, layer: core, part: dim, size: 'N_\text{batch}', summary: The samples of one optimiser iteration.}
 - {id: dim.patch, layer: core, part: dim, size: 'N_\text{patch}', summary: Sub-regions of space that may overlap.}

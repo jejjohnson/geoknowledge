@@ -19,7 +19,7 @@ That errors in the observation widen it into a U.
 ## In maths
 
 ```text
-h_r = #{cases where exactly r members lie below y},  r = 0, …, E
+h_r = #{cases where exactly r members lie below y}, r = 0, …, E: a member equal to the observation is not below it, so a tie ranks the observation under that member
 ```
 
 ## Contract
@@ -79,11 +79,31 @@ An observation equal to members is shared over the ranks around them, so the cou
 ## Other notations
 
 ```tex
-h_r = \vert \{ n : \#\{ e : x^{(e)}_n < y_n \} = r \} \vert
+\rEst{r_i} = \vert \{ e : \rIn{x_i^{(e)}} < \rIn{y_i} \} \vert, \text{ and } \rOut{h_r} = \vert \{ i : \rEst{r_i} = r \} \vert
 ```
 
 ```numpy
 counts = np.bincount((members < observed[:, None]).sum(1), minlength=k + 1)
+```
+
+```jax
+def rank_histogram(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Int[Array, "rank"]:
+    # r_i, the members below the observation
+    rank = einx.sum("element [member]", einx.less("element member, element -> element member", members, observed))
+    # h_r, the cases of each rank, r = 0 … E
+    counts = jnp.bincount(rank, length=members.shape[1] + 1)
+    return counts
+```
+
+```rust
+fn rank_histogram(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> Array1<usize> {
+    let mut counts = Array1::zeros(members.ncols() + 1);
+    for (row, &y) in members.rows().into_iter().zip(observed) {
+        // r_i, the members below the observation
+        counts[row.iter().filter(|&&x| x < y).count()] += 1;
+    }
+    counts
+}
 ```
 
 ## Principles it rests on

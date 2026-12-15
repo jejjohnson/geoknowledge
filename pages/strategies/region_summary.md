@@ -75,14 +75,40 @@ It has no time dim, so it gives no start or duration.
 ## Other notations
 
 ```tex
-t_0 = \min_i t_i
-n_t = \max_i t_i - t_0 + 1
-n_c = \vert \{ c_i \} \vert
-a_\text{max} = \max_i a_i
+\rOut{t_0} = \min_i \rPar{t_i}, \text{ and } \rOut{n_t} = \max_i \rPar{t_i} - \rOut{t_0} + 1
+\rOut{n_c} = \vert \{ \rPar{c_i} \} \vert, \text{ and } \rOut{a_{\max}} = \max_i \rIn{a_i}
 ```
 
 ```scipy
 ndimage.labeled_comprehension(values, labels, index, np.max, float, np.nan)
+```
+
+```jax
+def region_summary(
+    values: Float[Array, "member"], *, steps_of: Int[Array, "member"], cells_of: Int[Array, "member"]
+) -> tuple[Int[Array, ""], Int[Array, ""], Int[Array, ""], Float[Array, ""]]:
+    # t₀ = min_i t_i, and n_t = max_i t_i − t₀ + 1
+    first_step = jnp.min(steps_of)
+    steps = jnp.max(steps_of) - first_step + 1
+    # n_c, the distinct cells: sorted, then counted where they change
+    ordered = jnp.sort(cells_of)
+    extent = 1 + jnp.sum(ordered[1:] != ordered[:-1])
+    # a_max = max_i a_i
+    peak = jnp.max(values)
+    return first_step, steps, extent, peak
+```
+
+```rust
+fn region_summary(values: ArrayView1<f64>, steps_of: &[i64], cells_of: &[i64]) -> (i64, i64, usize, f64) {
+    // t₀ = min_i t_i, and n_t = max_i t_i − t₀ + 1
+    let first_step = *steps_of.iter().min().unwrap();
+    let steps = steps_of.iter().max().unwrap() - first_step + 1;
+    // n_c, the distinct cells
+    let extent = cells_of.iter().collect::<HashSet<_>>().len();
+    // a_max = max_i a_i
+    let peak = values.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+    (first_step, steps, extent, peak)
+}
 ```
 
 ## Principles it rests on

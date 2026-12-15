@@ -18,7 +18,7 @@ That it was built for images seen by an eye, not for a physical field: it has no
 ## In maths
 
 ```text
-SSIM(x, y) = (2 μ_x μ_y + c₁)(2 σ_xy + c₂) / ((μ_x² + μ_y² + c₁)(σ_x² + σ_y² + c₂))
+SSIM(x, y) = (2 μ_x μ_y + c₁)(2 σ_xy + c₂) / ((μ_x² + μ_y² + c₁)(σ_x² + σ_y² + c₂)) in every w × w window wholly inside the map, means and (co)variances of the window with w² − 1, c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range; the score of a day the mean over its windows (as scikit-image)
 ```
 
 ## Contract
@@ -67,11 +67,85 @@ Calls scikit-image's structural_similarity on each slice over the named image di
 ## Other notations
 
 ```tex
-\op{SSIM}(x, y) = \frac{(2 \mu_x \mu_y + c_1)(2 \sigma_{xy} + c_2)}{(\mu_x^2 + \mu_y^2 + c_1)(\sigma_x^2 + \sigma_y^2 + c_2)}
+\text{SSIM} = \frac{(2 \rEst{\mu_x} \mu_y + c_1)(2 \rEst{\sigma_{xy}} + c_2)}{(\rEst{\mu_x}^2 + \mu_y^2 + c_1)(\sigma_x^2 + \sigma_y^2 + c_2)}, \ c_1 = (0.01 \rEst{R})^2, \ c_2 = (0.03 \rEst{R})^2, \text{ in each } \rPar{w} \times \rPar{w} \text{ window of } \rIn{\mat{X}} \text{ and } \rIn{\mat{Y}}
+\rOut{s_t} = \text{the mean SSIM over the windows of day } t
 ```
 
 ```numpy
 score = np.array([skimage.metrics.structural_similarity(p, o, win_size=7, data_range=np.ptp(o)) for p, o in zip(predicted, observed)])
+```
+
+```jax
+def structural_similarity_index(
+    predicted: Float[Array, "time cell"], observed: Float[Array, "time cell"], *, shape: tuple[int, int], window: int = 7
+) -> Float[Array, "time"]:
+    def day(x, y):
+        x = einx.rearrange("(row column) -> row column", x, row=shape[0])
+        y = einx.rearrange("(row column) -> row column", y, row=shape[0])
+
+        def mean(field):
+            # the mean of every w × w window wholly inside the map
+            total = jax.lax.reduce_window(field, 0.0, jax.lax.add, (window, window), (1, 1), "VALID")
+            return total / window**2
+
+        # μ_x, μ_y, and the (co)variances with w² − 1
+        mu_x, mu_y = mean(x), mean(y)
+        unbiased = window**2 / (window**2 - 1)
+        var_x = unbiased * (mean(x * x) - mu_x**2)
+        var_y = unbiased * (mean(y * y) - mu_y**2)
+        cov = unbiased * (mean(x * y) - mu_x * mu_y)
+        # c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range
+        spread = jnp.max(y) - jnp.min(y)
+        c1, c2 = (0.01 * spread) ** 2, (0.03 * spread) ** 2
+        ssim = (2 * mu_x * mu_y + c1) * (2 * cov + c2) / ((mu_x**2 + mu_y**2 + c1) * (var_x + var_y + c2))
+        # s_t, the mean over the windows
+        return jnp.mean(ssim)
+
+    score = jax.vmap(day)(predicted, observed)
+    return score
+```
+
+```rust
+fn structural_similarity_index(
+    predicted: ArrayView2<f64>,
+    observed: ArrayView2<f64>,
+    shape: (usize, usize),
+    window: usize,
+) -> Array1<f64> {
+    let (rows, columns) = shape;
+    let area = (window * window) as f64;
+    Array1::from_shape_fn(predicted.nrows(), |t| {
+        let (x, y) = (predicted.row(t), observed.row(t));
+        // c₁ = (0.01 R)², c₂ = (0.03 R)², R the observed map's range
+        let spread = y.fold(f64::NEG_INFINITY, |a, &b| a.max(b)) - y.fold(f64::INFINITY, |a, &b| a.min(b));
+        let (c1, c2) = ((0.01 * spread).powi(2), (0.03 * spread).powi(2));
+        let mut total = 0.0;
+        for r in 0..=rows - window {
+            for c in 0..=columns - window {
+                // μ_x, μ_y, and the (co)variances with w² − 1, in the window at (r, c)
+                let (mut sx, mut sy, mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0, 0.0, 0.0);
+                for i in r..r + window {
+                    for j in c..c + window {
+                        let (a, b) = (x[i * columns + j], y[i * columns + j]);
+                        sx += a;
+                        sy += b;
+                        sxx += a * a;
+                        syy += b * b;
+                        sxy += a * b;
+                    }
+                }
+                let (mx, my) = (sx / area, sy / area);
+                let unbiased = area / (area - 1.0);
+                let vx = unbiased * (sxx / area - mx * mx);
+                let vy = unbiased * (syy / area - my * my);
+                let cov = unbiased * (sxy / area - mx * my);
+                total += (2.0 * mx * my + c1) * (2.0 * cov + c2) / ((mx * mx + my * my + c1) * (vx + vy + c2));
+            }
+        }
+        // s_t, the mean over the windows
+        total / ((rows - window + 1) * (columns - window + 1)) as f64
+    })
+}
 ```
 
 ## Principles it rests on

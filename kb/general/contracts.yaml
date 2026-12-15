@@ -231,13 +231,25 @@
     forecast:
       dims: ['{sample}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{f}'
+      element: 'f_i'
+      index: [i]
+      role: input
     observed:
       dims: ['{sample}']
       units: '1'
+      dtype: bool
+      symbol: '\vect{o}'
+      element: 'o_i'
+      index: [i]
+      role: input
   outputs:
     score:
       dims: []
       units: '1'
+      symbol: s
+      role: output
 
 # gaussian_mutual_information, rbig_mutual_information
 - id: mutual_information_of_two_sets
@@ -784,10 +796,18 @@
     labels:
       dims: [time, '{element}']
       units: '1'
+      dtype: int
+      symbol: '\mat{L}'
+      element: 'L_{t,i}'
+      role: input
   outputs:
     tracks:
       dims: [time, '{element}']
       units: '1'
+      dtype: int
+      symbol: '\mat{K}'
+      element: 'K_{t,i}'
+      role: output
 
 # breadth_first_search, depth_first_search
 - id: order_of_a_traversal
