@@ -83,7 +83,8 @@ def test_a_fragment_shows_what_every_step_hides_and_where_it_is_coded(knowledge_
     assert "**1. `sample_mean_covariance`** (`estimate_statistics`)." in fragment
     assert "**`linear_amplitude_fit`**, run in radtrax: [`apply_image`]" in fragment
     # each equation is its own display block, in the site's macros
-    assert "$$\n\\rIn{\\gmat{\\Sigma}_y} \\rEst{\\vect{w}} = \\rExt{\\mat{J}_h}\n$$" in fragment
+    equation = "\\rIn{\\gmat{\\Sigma}_y} \\rEst{\\vect{w}} = \\rExt{\\mat{J}_h}"
+    assert f"$$\n{equation}\n$$" in fragment
     assert "\\quad" not in fragment
 
 
