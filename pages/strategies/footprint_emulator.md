@@ -70,11 +70,39 @@ The network takes a met context and the receptor's horizontal position, and is t
 ## Other notations
 
 ```tex
-\mat{K}_{i \cdot} \approx g_{\gvect{\theta}}(\vect{u}_i, \vect{r}_i)
+\rOut{\mat{K}}_{i \cdot} \approx \rExt{g_{\gvect{\theta}}}(\rPar{\vect{u}}, \rIn{\vect{r}_i})
 ```
 
 ```plumax
 jacobian = emulated_footprint(emulator, met_context, receptors)
+```
+
+```jax
+def footprint_emulator(
+    locations: Float[Array, "obs coord"],
+    *,
+    emulator: Callable,
+    context: Float[Array, "feature"],
+) -> Float[Array, "obs unknown"]:
+    # K_{i·} ≈ g_θ(u, r_i): the fitted emulator, once per receptor
+    jacobian = jax.vmap(lambda receptor: emulator(context, receptor))(locations)
+    return jacobian
+```
+
+```rust
+fn footprint_emulator(
+    locations: ArrayView2<f64>,
+    emulator: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+    context: ArrayView1<f64>,
+) -> Array2<f64> {
+    // K_{i·} ≈ g_θ(u, r_i): the fitted emulator, once per receptor
+    let rows: Vec<Array1<f64>> = locations
+        .rows()
+        .into_iter()
+        .map(|receptor| emulator(context, receptor))
+        .collect();
+    Array2::from_shape_fn((rows.len(), rows[0].len()), |(i, j)| rows[i][j])
+}
 ```
 
 ## Principles it rests on

@@ -136,10 +136,14 @@
     hyperparameters:
       dims: ['{param}']
       units: '1'
+      symbol: '\gvect{\nu}'
+      role: input
   outputs:
     gradient:
       dims: ['{param}']
       units: '{loss}'
+      symbol: '\nabla_{\gvect{\nu}} \mathcal{L}'
+      role: output
 
 # cloud_shaped_holdout, random_holdout
 - id: holdout_error_of_a_fill
@@ -545,10 +549,16 @@
     locations:
       dims: [obs, coord]
       units: '{length}'
+      symbol: '\mat{R}'
+      element: '\vect{r}_i'
+      index: [i]
+      role: input
   outputs:
     jacobian:
       dims: [obs, '{unknown}']
       units: '{signal} / ({rate})'
+      symbol: '\mat{K}'
+      role: output
 
 # convolution, fft_convolution
 - id: smoothing_by_a_kernel
@@ -558,13 +568,25 @@
     field:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
     kernel:
       dims: ['{tap}']
       units: '1'
+      symbol: '\vect{k}'
+      element: 'k_j'
+      index: [j]
+      role: external
   outputs:
     smoothed:
       dims: ['{element}']
       units: '{value}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      index: [i]
+      role: output
 
 # linear_error_propagation, monte_carlo_propagation
 - id: propagated_covariance
@@ -661,10 +683,14 @@
     observed:
       dims: [obs]
       units: '{signal}'
+      symbol: '\vect{y}'
+      role: input
   outputs:
     estimate:
       dims: ['{unknown}']
       units: '{value}'
+      symbol: '\hat{\vect{x}}'
+      role: output
 
 # gev_return_period, gpd_poisson_return_period
 - id: return_period_with_a_covariate

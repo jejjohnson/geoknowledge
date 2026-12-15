@@ -20,7 +20,7 @@ That it differentiates what the solver did, not the minimum: exact for a solver 
 ## In maths
 
 ```text
-dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)
+z_{k+1} = Φ(z_k; ν) for k < K;  λ_K = ∂_z ℒ(z_K; ν),  λ_k = (∂Φ/∂z_k)ᵀ λ_{k+1};  dℒ/dν = ∂_ν ℒ + Σ_k (∂Φ/∂ν at z_k)ᵀ λ_{k+1}: reverse mode back through every iterate
 ```
 
 ## Contract
@@ -66,9 +66,62 @@ Differentiates the last k iterate updates only, in O(k) memory; with k the numbe
 ## Other notations
 
 ```tex
-\frac{d\vect{z}_K}{d\gvect{\nu}} = \sum_{k} \Big( \prod_{j > k} \frac{\partial \Phi}{\partial \vect{z}_j} \Big) \frac{\partial \Phi}{\partial \gvect{\nu}}
+\rEst{\vect{z}_{k+1}} = \rExt{\Phi}(\rEst{\vect{z}_k}; \rIn{\gvect{\nu}}), \text{ from } \rEst{\vect{z}_0} = \rPar{\mathring{\vect{z}}}, \text{ for } k < \rPar{K}
+\rEst{\gvect{\lambda}_K} = \partial_{\vect{z}} \rExt{\mathcal{L}}(\rEst{\vect{z}_K}; \rIn{\gvect{\nu}}), \text{ and } \rEst{\gvect{\lambda}_k} = \left( \frac{\partial \rExt{\Phi}}{\partial \vect{z}} \right)^\top \rEst{\gvect{\lambda}_{k+1}} \text{ at } \rEst{\vect{z}_k}
+\rOut{\nabla_{\gvect{\nu}} \mathcal{L}} = \partial_{\gvect{\nu}} \rExt{\mathcal{L}} + \sum_{k} \left( \frac{\partial \rExt{\Phi}}{\partial \gvect{\nu}} \right)^\top \rEst{\gvect{\lambda}_{k+1}}
 ```
 
 ```optimistix
 solution = optx.minimise(cost, solver, z0, args=nu, adjoint=optx.RecursiveCheckpointAdjoint())
+```
+
+```jax
+def unrolled_differentiation(
+    hyperparameters: Float[Array, "param"],
+    *,
+    update: Callable,
+    outer: Callable,
+    initial: Float[Array, "state"],
+    iterations: int,
+) -> Float[Array, "param"]:
+    def final_loss(nu):
+        # z_{k+1} = Φ(z_k; ν), K times
+        def advance(state, _):
+            return update(state, nu), None
+
+        last, _ = jax.lax.scan(advance, initial, None, length=iterations)
+        # ℒ(z_K; ν)
+        return outer(last, nu)
+
+    # dℒ/dν, reverse mode back through every iterate
+    gradient = jax.grad(final_loss)(hyperparameters)
+    return gradient
+```
+
+```rust
+fn unrolled_differentiation(
+    hyperparameters: ArrayView1<f64>,
+    update: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> Array1<f64>,
+    update_jacobians: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> (Array2<f64>, Array2<f64>),
+    outer_gradients: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> (Array1<f64>, Array1<f64>),
+    initial: ArrayView1<f64>,
+    iterations: usize,
+) -> Array1<f64> {
+    // z_{k+1} = Φ(z_k; ν), every iterate kept for the way back
+    let mut states = vec![initial.to_owned()];
+    for k in 0..iterations {
+        let next = update(states[k].view(), hyperparameters);
+        states.push(next);
+    }
+    // λ_K = ∂_z ℒ(z_K; ν), and ∂_ν ℒ
+    let (mut adjoint, mut gradient) = outer_gradients(states[iterations].view(), hyperparameters);
+    for k in (0..iterations).rev() {
+        // ∂Φ/∂z and ∂Φ/∂ν at z_k
+        let (by_state, by_parameter) = update_jacobians(states[k].view(), hyperparameters);
+        // dℒ/dν += (∂Φ/∂ν)ᵀ λ_{k+1}, then λ_k = (∂Φ/∂z)ᵀ λ_{k+1}
+        gradient = gradient + by_parameter.t().dot(&adjoint);
+        adjoint = by_state.t().dot(&adjoint);
+    }
+    gradient
+}
 ```

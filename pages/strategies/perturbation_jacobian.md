@@ -17,7 +17,7 @@ The forward model's own transport error, which stays in every column.
 ## In maths
 
 ```text
-K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ
+K_ij ≈ (F(x + δ e_j)_i − F(x)_i) / δ, F the forward model at the receptors R: one forward run per unknown, and one at x
 ```
 
 ## Contract
@@ -62,11 +62,54 @@ Searched: plumax and radtrax, for "jacobian". plumax's coupled fit takes the Jac
 ## Other notations
 
 ```tex
-K_{ij} = \frac{\partial y_i}{\partial x_j} \approx \frac{F(\vect{x} + \delta \vect{e}_j)_i - F(\vect{x})_i}{\delta}
+\rOut{\mat{K}}_{ij} \approx \frac{\rExt{F}(\rPar{\vect{x}} + \rPar{\delta} \vect{e}_j; \rIn{\mat{R}})_i - \rExt{F}(\rPar{\vect{x}}; \rIn{\mat{R}})_i}{\rPar{\delta}}
 ```
 
 ```numpy
 jacobian = np.stack([(forward(prior + delta * unit[j]) - forward(prior)) / delta for j in range(n_state)], axis=1)
+```
+
+```jax
+def perturbation_jacobian(
+    locations: Float[Array, "obs coord"],
+    *,
+    forward: Callable,
+    state: Float[Array, "unknown"],
+    delta: float,
+) -> Float[Array, "obs unknown"]:
+    # F(x) at the receptors, once
+    base = forward(state, locations)
+
+    def column(unit):
+        # K_{·j} ≈ (F(x + δ e_j) − F(x)) / δ
+        return (forward(state + delta * unit, locations) - base) / delta
+
+    identity = jnp.eye(state.size, dtype=state.dtype)
+    columns = jax.vmap(column)(identity)
+    jacobian = einx.rearrange("unknown obs -> obs unknown", columns)
+    return jacobian
+```
+
+```rust
+fn perturbation_jacobian(
+    locations: ArrayView2<f64>,
+    forward: impl Fn(ArrayView1<f64>, ArrayView2<f64>) -> Array1<f64>,
+    state: ArrayView1<f64>,
+    delta: f64,
+) -> Array2<f64> {
+    // F(x) at the receptors, once
+    let base = forward(state, locations);
+    let mut jacobian = Array2::<f64>::zeros((base.len(), state.len()));
+    for j in 0..state.len() {
+        // K_{·j} ≈ (F(x + δ e_j) − F(x)) / δ
+        let mut moved = state.to_owned();
+        moved[j] += delta;
+        jacobian
+            .column_mut(j)
+            .assign(&((forward(moved.view(), locations) - &base) / delta));
+    }
+    jacobian
+}
 ```
 
 ## Principles it rests on

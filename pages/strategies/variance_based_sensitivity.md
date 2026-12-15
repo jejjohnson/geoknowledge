@@ -17,6 +17,7 @@ Say what share of an output's variance each uncertain input accounts for, alone 
 The ranges and distributions given to the inputs, which the answer depends on entirely.
 That the inputs are independent.
 And the cost: thousands of model runs per input, which is why it is usually done on an emulator.
+From given draws the estimate is biased up, by about the number of groups over the number of draws.
 
 ## In maths
 

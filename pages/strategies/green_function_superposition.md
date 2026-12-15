@@ -70,11 +70,48 @@ Run in the operators course, chapter 0, at integrix 0.0.17 and plumax 0.7.1, ear
 ## Other notations
 
 ```tex
-y(\vect{x}_i) = \sum_j G(\vect{x}_i, \vect{s}_j) q_j
+\rOut{y_i} = \sum_j \rExt{G}(\rPar{\vect{x}_i}, \rPar{\vect{s}_j}) \rIn{q_j}
 ```
 
 ```integrix
 response = green_operator(kernel, rule, receptors)(rates)
+```
+
+```jax
+def green_function_superposition(
+    sources: Float[Array, "source"],
+    *,
+    green: Callable,
+    receptors: Float[Array, "obs coord"],
+    source_locations: Float[Array, "source coord"],
+) -> Float[Array, "obs"]:
+    def row(receptor):
+        # G(x_i, s_j) for every source j
+        return jax.vmap(lambda source: green(receptor, source))(source_locations)
+
+    kernel = jax.vmap(row)(receptors)
+    # y(x_i) = Σ_j G(x_i, s_j) q_j
+    response = einx.dot("obs source, source -> obs", kernel, sources)
+    return response
+```
+
+```rust
+fn green_function_superposition(
+    sources: ArrayView1<f64>,
+    green: impl Fn(ArrayView1<f64>, ArrayView1<f64>) -> f64,
+    receptors: ArrayView2<f64>,
+    source_locations: ArrayView2<f64>,
+) -> Array1<f64> {
+    Array1::from_shape_fn(receptors.nrows(), |i| {
+        // y(x_i) = Σ_j G(x_i, s_j) q_j
+        source_locations
+            .rows()
+            .into_iter()
+            .zip(sources.iter())
+            .map(|(location, rate)| green(receptors.row(i), location) * rate)
+            .sum()
+    })
+}
 ```
 
 ## Principles it rests on

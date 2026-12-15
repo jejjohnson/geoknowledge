@@ -29,7 +29,7 @@ The name stands for these steps, joined by `then`.
 ## In maths
 
 ```text
-k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
+k ⋆ x = 𝔉⁻¹(𝔉k · 𝔉x), both padded to N + w − 1 so nothing wraps round; the middle N, from c = ⌊(w − 1)/2⌋, as the direct sum's 'same'
 ```
 
 ## Contract
@@ -90,11 +90,57 @@ smoothed = full[(kernel.size - 1) // 2:][:field.size]
 ```
 
 ```tex
-k \star x = \mathcal{F}^{-1}(\mathcal{F} k \cdot \mathcal{F} x)
+\rEst{\vect{f}} = \mathfrak{F}^{-1}(\mathfrak{F} \rExt{\vect{k}} \cdot \mathfrak{F} \rIn{\vect{x}}), \text{ both padded to } N + w - 1
+\rOut{y_i} = \rEst{f_m}, \text{ with } m = i + c, \ c = \lfloor (w - 1) / 2 \rfloor
 ```
 
 ```scipy
 smoothed = signal.fftconvolve(field, kernel, mode='same')
+```
+
+```jax
+def fft_convolution(
+    field: Float[Array, "element"], kernel: Float[Array, "tap"]
+) -> Float[Array, "element"]:
+    # padded to N + w − 1 so nothing wraps round
+    length = field.size + kernel.size - 1
+    # f = 𝔉⁻¹(𝔉k · 𝔉x)
+    spectrum = jnp.fft.rfft(field, length) * jnp.fft.rfft(kernel, length)
+    full = jnp.fft.irfft(spectrum, length)
+    # y_i = f_{i+c}, the middle N
+    start = (kernel.size - 1) // 2
+    smoothed = full[start : start + field.size]
+    return smoothed
+```
+
+```rust
+fn fft_convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f64> {
+    // padded to N + w − 1 so nothing wraps round
+    let length = field.len() + kernel.len() - 1;
+    let mut planner = FftPlanner::<f64>::new();
+    let (forward, inverse) = (
+        planner.plan_fft_forward(length),
+        planner.plan_fft_inverse(length),
+    );
+    let padded = |values: ArrayView1<f64>| {
+        let mut buffer = vec![Complex::new(0.0, 0.0); length];
+        for (slot, value) in buffer.iter_mut().zip(values.iter()) {
+            *slot = Complex::new(*value, 0.0);
+        }
+        forward.process(&mut buffer);
+        buffer
+    };
+    // f = 𝔉⁻¹(𝔉k · 𝔉x)
+    let mut full: Vec<Complex<f64>> = padded(field)
+        .iter()
+        .zip(padded(kernel))
+        .map(|(a, b)| a * b)
+        .collect();
+    inverse.process(&mut full);
+    // y_i = f_{i+c}, the middle N, with the inverse transform's 1/(N + w − 1)
+    let start = (kernel.len() - 1) / 2;
+    Array1::from_shape_fn(field.len(), |i| full[start + i].re / length as f64)
+}
 ```
 
 ## Principles it rests on

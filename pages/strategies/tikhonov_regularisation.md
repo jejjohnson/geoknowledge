@@ -67,11 +67,45 @@ Settings: `penalty` = `1.0`.
 ## Other notations
 
 ```tex
-\hat{\vect{x}} = \mathrm{argmin}_{\vect{x}} \Vert \vect{y} - \mat{A} \vect{x} \Vert_2^2 + \lambda^2 \Vert \vect{x} \Vert_2^2
+\rOut{\hat{\vect{x}}} = \mathrm{argmin}_{\vect{x}} \Vert \rIn{\vect{y}} - \rPar{\mat{A}} \vect{x} \Vert_2^2 + \rPar{\lambda}^2 \Vert \vect{x} \Vert_2^2 = (\rPar{\mat{A}}^\top \rPar{\mat{A}} + \rPar{\lambda}^2 \mat{I})^{-1} \rPar{\mat{A}}^\top \rIn{\vect{y}}
 ```
 
 ```numpy
 estimate = np.linalg.solve(A.T @ A + penalty**2 * np.eye(A.shape[1]), A.T @ observed)
+```
+
+```jax
+def tikhonov_regularisation(
+    observed: Float[Array, "obs"],
+    *,
+    matrix: Float[Array, "obs unknown"],
+    penalty: float,
+) -> Float[Array, "unknown"]:
+    # Aᵀ A + λ² I, the normal matrix with the penalty on its diagonal
+    identity = jnp.eye(matrix.shape[1], dtype=matrix.dtype)
+    normal = einx.dot("obs a, obs b -> a b", matrix, matrix) + penalty**2 * identity
+    operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+    # x̂ = (Aᵀ A + λ² I)⁻¹ Aᵀ y
+    right_side = einx.dot("obs unknown, obs -> unknown", matrix, observed)
+    estimate = lx.linear_solve(operator, right_side).value
+    return estimate
+```
+
+```rust
+fn tikhonov_regularisation(
+    observed: ArrayView1<f64>,
+    matrix: ArrayView2<f64>,
+    penalty: f64,
+) -> Array1<f64> {
+    // Aᵀ A + λ² I, the normal matrix with the penalty on its diagonal
+    let normal = matrix.t().dot(&matrix) + Array2::<f64>::eye(matrix.ncols()) * penalty.powi(2);
+    // x̂ = (Aᵀ A + λ² I)⁻¹ Aᵀ y
+    normal
+        .factorizec(UPLO::Lower)
+        .unwrap()
+        .solvec(&matrix.t().dot(&observed))
+        .unwrap()
+}
 ```
 
 ## Principles it rests on

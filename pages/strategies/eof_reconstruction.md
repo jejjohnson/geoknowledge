@@ -25,7 +25,7 @@ The name stands for these steps, joined by `until`.
 ## In maths
 
 ```text
-X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ,  U_r S_r V_rᵀ the rank-r SVD of X⁽ᵏ⁾
+X⁽⁰⁾ = M ⊙ X, the gaps at zero (the values are anomalies);  X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ, U_r S_r V_rᵀ the rank-r SVD of X⁽ᵏ⁾, for K iterations
 ```
 
 ## Contract
@@ -76,12 +76,70 @@ A decomposition and a reconstruction of a field, which are the steps of DINEOF, 
 ## Other notations
 
 ```tex
-\mat{X}^{(k+1)} = \mat{M} \odot \mat{X} + (1 - \mat{M}) \odot \mat{U}_r \mat{S}_r \mat{V}_r^\top
+\rEst{\mat{X}^{(0)}} = \rIn{\mat{M}} \odot \rIn{\mat{X}}, \text{ the gaps at zero}
+\rEst{\mat{U}_r \mat{S}_r \mat{V}_r^\top} = \text{the rank-} \rPar{r} \text{ SVD of } \rEst{\mat{X}^{(k)}}
+\rEst{\mat{X}^{(k+1)}} = \rIn{\mat{M}} \odot \rIn{\mat{X}} + (1 - \rIn{\mat{M}}) \odot \rEst{\mat{U}_r \mat{S}_r \mat{V}_r^\top}, \text{ and } \rOut{\hat{\mat{X}}} = \rEst{\mat{X}^{(K)}} \text{ for } K = \rPar{K}
 ```
 
 ```numpy
 u, s, vt = np.linalg.svd(filled, full_matrices=False)
 filled = np.where(observed, values, (u[:, :r] * s[:r]) @ vt[:r])
+```
+
+```jax
+def eof_reconstruction(
+    values: Float[Array, "time cell"],
+    observed: Bool[Array, "time cell"],
+    *,
+    rank: int,
+    iterations: int,
+) -> Float[Array, "time cell"]:
+    # X⁽⁰⁾ = M ⊙ X: the gaps start at zero, the mean of anomalies
+    start = jnp.where(observed, values, 0.0)
+
+    def refill(_, current):
+        # U_r S_r V_rᵀ, the rank-r SVD of X⁽ᵏ⁾
+        left, stretch, right = jnp.linalg.svd(current, full_matrices=False)
+        scaled = einx.multiply("time r, r -> time r", left[:, :rank], stretch[:rank])
+        truncated = einx.dot("time r, r cell -> time cell", scaled, right[:rank])
+        # X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ
+        return jnp.where(observed, values, truncated)
+
+    filled = jax.lax.fori_loop(0, iterations, refill, start)
+    return filled
+```
+
+```rust
+fn eof_reconstruction(
+    values: ArrayView2<f64>,
+    observed: ArrayView2<bool>,
+    rank: usize,
+    iterations: usize,
+) -> Array2<f64> {
+    // X⁽⁰⁾ = M ⊙ X: the gaps start at zero, the mean of anomalies
+    let mut filled =
+        Array2::from_shape_fn(
+            values.dim(),
+            |at| if observed[at] { values[at] } else { 0.0 },
+        );
+    for _ in 0..iterations {
+        // U_r S_r V_rᵀ, the rank-r SVD of X⁽ᵏ⁾
+        let (left, stretch, right) = filled.svd(true, true).unwrap();
+        let (left, right) = (left.unwrap(), right.unwrap());
+        let scaled =
+            Array2::from_shape_fn((values.nrows(), rank), |(t, r)| left[[t, r]] * stretch[r]);
+        let truncated = scaled.dot(&right.slice(s![..rank, ..]));
+        // X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ
+        filled = Array2::from_shape_fn(values.dim(), |at| {
+            if observed[at] {
+                values[at]
+            } else {
+                truncated[at]
+            }
+        });
+    }
+    filled
+}
 ```
 
 ## Principles it rests on

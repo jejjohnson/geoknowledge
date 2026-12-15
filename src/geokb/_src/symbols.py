@@ -513,7 +513,12 @@ def rust_arguments(code: str) -> list[str]:
 
 # The order the roles are listed in: what comes in, what is held, what is made.
 ROLE_ORDER = tuple(ROLE_MACROS)
-_SETS = {"float": r"\mathbb{R}", "int": r"\mathbb{Z}", "bool": r"\{0, 1\}"}
+_SETS = {
+    "float": r"\mathbb{R}",
+    "int": r"\mathbb{Z}",
+    "complex": r"\mathbb{C}",
+    "bool": r"\{0, 1\}",
+}
 # The order a strategy's code is shown in; any other notation follows.
 CODE_ORDER = ("jax", "rust", "duckdb", "polars", "numpy")
 
@@ -546,6 +551,8 @@ def shape_tex(
         '\\\\mathbb{R}^{N_{\\\\Omega_x} \\\\times C}'
         >>> shape_tex(kb, {}, {"dims": [], "dtype": "bool"})
         '\\\\{0, 1\\\\}'
+        >>> shape_tex(kb, {}, {"dims": ["cell"], "dtype": "complex"})
+        '\\\\mathbb{C}^{N_{\\\\Omega_x}}'
         >>> shape_tex(kb, {}, {"dims": ["cell"], "dtype": "any"}) is None
         True
     """
