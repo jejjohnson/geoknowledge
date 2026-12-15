@@ -365,13 +365,25 @@
     sample:
       dims: ['{sample}']
       units: '{value}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
     covariate:
       dims: ['{sample}']
       units: '{covariate}'
+      symbol: '\vect{u}'
+      element: 'u_i'
+      index: [i]
+      role: input
   outputs:
     draws:
       dims: [draw, param]
       units: '{parameter}'
+      symbol: '\gmat{\Theta}'
+      element: '\gvect{\theta}^{(k)}'
+      index: [k]
+      role: output
 
 # explicit_euler_step, fourier_neural_operator, implicit_euler_step, runge_kutta_step
 - id: one_step_of_a_state

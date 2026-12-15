@@ -131,10 +131,18 @@
     settings. That the error is a large-sample formula: the draws it returns come from
     the Gaussian its curvature gives. And that for a heavy-tailed family the likelihood
     can have no maximum at all.
-  math: "θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹;  θ_k ~ 𝒩(θ̂, Σ_θ)"
+  math: "θ̂ = argmin_θ 𝒥(θ), 𝒥(θ) = − Σ_i log p(x_i; θ, u_i), by L-BFGS until the gradient has fallen by a tolerance; Σ_θ ≈ (∇²𝒥(θ̂))⁻¹, the Hessian by automatic differentiation and inverted through its Cholesky factor; θ_k ~ 𝒩(θ̂, Σ_θ), k = 1 … K"
   steps: [negative_log_likelihood, descent_update, laplace_covariance]
   connective: until
   contract: parameter_draws_with_a_covariate
+  sizes: {sample: 'n', param: 'p', draw: 'K'}
+  where:
+    - {symbol: 'p(x; \gvect{\theta}, u)', means: "the family's density at a value, with its parameters depending on the covariate as the trend says; the family and trend are the settings, given to the forms as one log density", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
+    - {symbol: '\mathcal{J}(\gvect{\theta})', means: "the negative log-likelihood of the sample, −Σ_i log p(x_i; θ, u_i)", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\hat{\gvect{\theta}}', means: "the parameters that minimise 𝒥", role: estimated, shape: '\mathbb{R}^{p}', units: "{parameter}"}
+    - {symbol: '\gmat{\Sigma}_\theta', means: "the Laplace covariance: the inverse of 𝒥's Hessian at θ̂", role: estimated, shape: '\mathbb{R}^{p \times p}', units: "{parameter}2"}
+  absent:
+    rust: "the fit needs the gradient of an arbitrary log density by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {family: gaussian, trend: none}
   satisfies:
     - {question: point_value, requirement: best_estimate}
@@ -150,11 +158,55 @@
   requires: [sampling_adequacy, error_propagation]
   notations:
     tex:
-      - '\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \mathcal{J}(\gvect{\theta})'
-      - '\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta}, u_i)'
-      - '\gmat{\Sigma}_\theta \approx (\nabla^2 \mathcal{J}(\hat{\gvect{\theta}}))^{-1}'
-      - '\gvect{\theta}^{(k)} \sim \mathcal{N}(\hat{\gvect{\theta}}, \gmat{\Sigma}_\theta)'
+      - '\rEst{\hat{\gvect{\theta}}} = \mathrm{argmin}_{\gvect{\theta}} \rEst{\mathcal{J}(\gvect{\theta})}, \ \rEst{\mathcal{J}(\gvect{\theta})} = -\sum_i \log \rPar{p(x; \gvect{\theta}, u)}|_{\rIn{x_i}, \rIn{u_i}}'
+      - '\rEst{\gmat{\Sigma}_\theta} = (\nabla^2 \rEst{\mathcal{J}(\gvect{\theta})}|_{\rEst{\hat{\gvect{\theta}}}})^{-1}, \text{ and } \rOut{\gvect{\theta}^{(k)}} \sim \mathcal{N}(\rEst{\hat{\gvect{\theta}}}, \rEst{\gmat{\Sigma}_\theta})'
     scipy: "optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))"
+    jax: |-
+      def maximum_likelihood(
+          sample: Float[Array, "sample"],
+          covariate: Float[Array, "sample"],
+          *,
+          log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+          initial: Float[Array, "param"],
+          draws: int = 1000,
+          tolerance: float = 1e-8,
+          max_iterations: int = 500,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw param"]:
+          def fit(sample, covariate):
+              # 𝒥(θ) = − Σ_i log p(x_i; θ, u_i)
+              def cost(theta):
+                  return -jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+
+              # θ̂ = argmin 𝒥, by L-BFGS until the gradient has fallen by the tolerance
+              optimiser = optax.lbfgs()
+              value_and_gradient = optax.value_and_grad_from_state(cost)
+              first_norm = jnp.linalg.norm(jax.grad(cost)(initial))
+
+              def keep_going(carry):
+                  _, _, norm, taken = carry
+                  return jnp.logical_and(norm > tolerance * first_norm, taken < max_iterations)
+
+              def iterate(carry):
+                  theta, state, _, taken = carry
+                  value, gradient = value_and_gradient(theta, state=state)
+                  updates, state = optimiser.update(gradient, state, theta, value=value, grad=gradient, value_fn=cost)
+                  theta = optax.apply_updates(theta, updates)
+                  _, gradient = value_and_gradient(theta, state=state)
+                  return theta, state, jnp.linalg.norm(gradient), taken + 1
+
+              start = (initial, optimiser.init(initial), first_norm, 0)
+              estimate, _, _, _ = jax.lax.while_loop(keep_going, iterate, start)
+              return estimate, cost
+
+          estimate, cost = fit(sample, covariate)
+          # Σ_θ = (∇²𝒥(θ̂))⁻¹, through the Cholesky factor of the Hessian
+          factor = jnp.linalg.cholesky(jax.hessian(cost)(estimate))
+          # θ_k = θ̂ + L⁻ᵀ z_k, z_k standard normal, so that cov θ_k = (L Lᵀ)⁻¹
+          noise = jax.random.normal(key, (draws, estimate.size))
+          offsets = jax.scipy.linalg.solve_triangular(factor.T, noise.T, lower=False).T
+          parameter_draws = estimate + offsets
+          return parameter_draws
 
 - id: bootstrap_interval
   layer: general
@@ -170,10 +222,18 @@
   hides: >-
     That drawing members at random treats them as interchangeable. A sample with a trend
     is not, and needs its residuals resampled instead.
-  math: "θ_b = fit(x*_b),  b = 1 … B"
+  math: "θ_b = fit(x*_b, u*_b), b = 1 … B: each resample draws n (value, covariate) pairs with replacement, and fit is maximum_likelihood's minimisation of 𝒥 by L-BFGS from the same start"
   steps: [resample_with_replacement, maximum_likelihood]
   connective: for_each
   contract: parameter_draws_with_a_covariate
+  sizes: {sample: 'n', param: 'p', draw: 'B'}
+  where:
+    - {symbol: 'p(x; \gvect{\theta}, u)', means: "the family's density at a value, with its parameters depending on the covariate as the trend says; the family and trend are the settings, given to the forms as one log density", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
+    - {symbol: '\mathcal{J}(\gvect{\theta})', means: "the negative log-likelihood of the sample, −Σ_i log p(x_i; θ, u_i)", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: 'J_{b,i}', means: "the pair drawn for place i of resample b, uniform on 1 … n", role: estimated, shape: '\{1, \ldots, n\}', units: "1"}
+    - {symbol: B, means: "the number of resamples", role: parameter, shape: '\mathbb{N}', units: "1"}
+  absent:
+    rust: "the fit needs the gradient of an arbitrary log density by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {family: gaussian, trend: none, resamples: 1000}
   satisfies:
     - question: distribution
@@ -187,8 +247,54 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\gvect{\theta}^{(b)} = \op{fit}(\vect{x}^{\star(b)}), \text{ for } b = 1, \ldots, B'
+      - '\rOut{\gvect{\theta}^{(b)}} = \mathrm{argmin}_{\gvect{\theta}} \rEst{\mathcal{J}(\gvect{\theta})}|_{(\rIn{\vect{x}}, \rIn{\vect{u}})_{\rEst{J_{b,i}}}}, \ b = 1, \ldots, \rPar{B}, \text{ each pair } (\rIn{x_i}, \rIn{u_i}) \text{ drawn with } \rPar{p(x; \gvect{\theta}, u)}'
     scipy: "stats.bootstrap((sample,), fit, n_resamples=1000)"
+    jax: |-
+      def bootstrap_interval(
+          sample: Float[Array, "sample"],
+          covariate: Float[Array, "sample"],
+          *,
+          log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+          initial: Float[Array, "param"],
+          resamples: int = 1000,
+          tolerance: float = 1e-8,
+          max_iterations: int = 500,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw param"]:
+          def fit(sample, covariate):
+              # 𝒥(θ) = − Σ_i log p(x_i; θ, u_i)
+              def cost(theta):
+                  return -jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+
+              # θ̂ = argmin 𝒥, by L-BFGS until the gradient has fallen by the tolerance
+              optimiser = optax.lbfgs()
+              value_and_gradient = optax.value_and_grad_from_state(cost)
+              first_norm = jnp.linalg.norm(jax.grad(cost)(initial))
+
+              def keep_going(carry):
+                  _, _, norm, taken = carry
+                  return jnp.logical_and(norm > tolerance * first_norm, taken < max_iterations)
+
+              def iterate(carry):
+                  theta, state, _, taken = carry
+                  value, gradient = value_and_gradient(theta, state=state)
+                  updates, state = optimiser.update(gradient, state, theta, value=value, grad=gradient, value_fn=cost)
+                  theta = optax.apply_updates(theta, updates)
+                  _, gradient = value_and_gradient(theta, state=state)
+                  return theta, state, jnp.linalg.norm(gradient), taken + 1
+
+              start = (initial, optimiser.init(initial), first_norm, 0)
+              estimate, _, _, _ = jax.lax.while_loop(keep_going, iterate, start)
+              return estimate, cost
+
+          def refit(subkey):
+              # (x*, u*): n pairs drawn with replacement, then θ_b = fit(x*, u*)
+              chosen = jax.random.randint(subkey, sample.shape, 0, sample.size)
+              estimate, _ = fit(sample[chosen], covariate[chosen])
+              return estimate
+
+          parameter_draws = jax.vmap(refit)(jax.random.split(key, resamples))
+          return parameter_draws
 
 - id: residual_block_bootstrap
   layer: general
@@ -250,10 +356,20 @@
   hides: >-
     The priors, which matter most when the sample is small, the sampler and its tuning,
     and whether the chains have converged.
-  math: "θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i),  k = 1 … K"
+  math: "θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i), k = 1 … K, by Hamiltonian Monte Carlo: L leapfrog steps of size ε with an identity mass, a Metropolis test on the energy, K/4 draws discarded as warm-up, no adaptation of ε (numpyro tunes it during warm-up)"
   steps: [negative_log_likelihood]
   connective: until
   contract: parameter_draws_with_a_covariate
+  sizes: {sample: 'n', param: 'p', draw: 'K'}
+  where:
+    - {symbol: 'p(x; \gvect{\theta}, u)', means: "the family's density at a value, with its parameters depending on the covariate as the trend says; the family and trend are the settings, given to the forms as one log density", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
+    - {symbol: '\mathcal{J}(\gvect{\theta})', means: "the negative log-likelihood of the sample, −Σ_i log p(x_i; θ, u_i)", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: 'p(\gvect{\theta})', means: "the prior density of the parameters", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{parameter}-1"}
+    - {symbol: 'U(\gvect{\theta})', means: "the potential energy, −log p(θ) + 𝒥(θ)", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\varepsilon', means: "the leapfrog step size", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{parameter}"}
+    - {symbol: L, means: "the leapfrog steps per draw", role: parameter, shape: '\mathbb{N}', units: "1"}
+  absent:
+    rust: "the fit needs the gradient of an arbitrary log density by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {family: gaussian, trend: none, draws: 4000}
   satisfies:
     - {question: distribution, requirement: calibrated_interval}
@@ -280,8 +396,53 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\gvect{\theta}^{(k)} \sim p(\gvect{\theta} \mid \vect{x}) \propto p(\gvect{\theta}) \prod_i p(x_i; \gvect{\theta}, u_i)'
+      - '\rEst{U(\gvect{\theta})} = -\log \rPar{p(\gvect{\theta})} + \rEst{\mathcal{J}(\gvect{\theta})}, \text{ with } \rEst{\mathcal{J}(\gvect{\theta})} \text{ from } \rIn{x_i}, \rIn{u_i} \text{ and } \rPar{p(x; \gvect{\theta}, u)}'
+      - '\rOut{\gvect{\theta}^{(k)}} \text{: } \rPar{L} \text{ leapfrog steps of size } \rPar{\varepsilon} \text{ on } \rEst{U(\gvect{\theta})} + \frac{1}{2} \Vert \vect{r} \Vert^2 \text{ from a fresh momentum } \vect{r}, \text{ kept with chance } \min(1, e^{-\Delta H})'
     numpyro: "MCMC(HMC(model, num_steps=L, trajectory_length=None), num_warmup=K // 4, num_samples=K).run(key, sample, covariate)"
+    jax: |-
+      def posterior_sampling(
+          sample: Float[Array, "sample"],
+          covariate: Float[Array, "sample"],
+          *,
+          log_density: Callable[[Float[Array, ""], Float[Array, ""], Float[Array, "param"]], Float[Array, ""]],
+          initial: Float[Array, "param"],
+          log_prior: Callable[[Float[Array, "param"]], Float[Array, ""]],
+          draws: int = 4000,
+          leapfrog_steps: int = 20,
+          step_size: float = 0.01,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw param"]:
+          # U(θ) = −log p(θ) − Σ_i log p(x_i; θ, u_i)
+          def potential(theta):
+              likelihood = jnp.sum(jax.vmap(log_density, in_axes=(0, 0, None))(sample, covariate, theta))
+              return -log_prior(theta) - likelihood
+
+          force = jax.grad(potential)
+
+          def transition(theta, subkey):
+              momentum_key, accept_key = jax.random.split(subkey)
+              momentum = jax.random.normal(momentum_key, theta.shape)
+
+              # L leapfrog steps of size ε
+              def leapfrog(state, _):
+                  position, moment = state
+                  moment = moment - 0.5 * step_size * force(position)
+                  position = position + step_size * moment
+                  moment = moment - 0.5 * step_size * force(position)
+                  return (position, moment), None
+
+              (proposal, moment), _ = jax.lax.scan(leapfrog, (theta, momentum), None, length=leapfrog_steps)
+              # the Metropolis test on H = U + ½ ‖r‖²
+              before = potential(theta) + 0.5 * jnp.sum(momentum**2)
+              after = potential(proposal) + 0.5 * jnp.sum(moment**2)
+              accept = jnp.log(jax.random.uniform(accept_key)) < before - after
+              theta = jnp.where(accept, proposal, theta)
+              return theta, theta
+
+          # K/4 warm-up draws discarded, then K kept
+          warmup = draws // 4
+          _, chain = jax.lax.scan(transition, initial, jax.random.split(key, warmup + draws))
+          return chain[warmup:]
 
 - id: l_moments_fit
   layer: general
