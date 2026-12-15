@@ -15,7 +15,7 @@ The radius, which has to cover how far apart two records of the same thing can b
 ## In maths
 
 ```text
-keep i when min_j ‖x_i − y_j‖ > ρ
+keep i when min_j ‖x_i − y_j‖ > ρ, every left point against every right one; with no right points every left point is kept
 ```
 
 ## Contract
@@ -71,12 +71,40 @@ The attribution code pairs plumes with their nearest facility; nothing keeps the
 ## Other notations
 
 ```tex
-\min_j \Vert \vect{x}_i - \vect{y}_j \Vert_2 > \rho
+\rOut{k_i} = [\min_j \Vert \rIn{\vect{x}_i} - \rIn{\vect{y}_j} \Vert > \rPar{\rho}]
 ```
 
 ```scipy
 distance, _ = cKDTree(right).query(left)
 kept = distance > radius
+```
+
+```jax
+def distance_anti_join(left: Float[Array, "left coord"], right: Float[Array, "right coord"], *, radius: float) -> Bool[Array, "left"]:
+    # with no right points every left point is kept
+    if right.shape[0] == 0:
+        return jnp.ones(left.shape[0], dtype=bool)
+    # min_j ‖x_i − y_j‖², every pair
+    offsets = einx.subtract("i coord, j coord -> i j coord", left, right)
+    nearest = jnp.min(einx.sum("i j [coord]", offsets**2), axis=1)
+    # k_i = [min_j ‖x_i − y_j‖ > ρ]
+    kept = nearest > radius**2
+    return kept
+```
+
+```rust
+fn distance_anti_join(left: ArrayView2<f64>, right: ArrayView2<f64>, radius: f64) -> Array1<bool> {
+    Array1::from_shape_fn(left.nrows(), |i| {
+        // min_j ‖x_i − y_j‖², every pair; with no right points it is ∞
+        let nearest = right
+            .rows()
+            .into_iter()
+            .map(|y| (&left.row(i) - &y).mapv(|d| d * d).sum())
+            .fold(f64::INFINITY, f64::min);
+        // k_i = [min_j ‖x_i − y_j‖ > ρ]
+        nearest > radius * radius
+    })
+}
 ```
 
 ## Principles it rests on

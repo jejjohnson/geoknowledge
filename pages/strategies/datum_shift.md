@@ -21,7 +21,7 @@ And the sign convention of the rotations, of which two are in use.
 ## In maths
 
 ```text
-x′ = t + (1 + s) R x, with R the rotation by the three small angles
+x′ = t + (1 + s) R x, R = I + [ω]× the rotation by the three small angles (rx, ry, rz) in the position-vector convention (EPSG method 1033; the coordinate-frame convention, 1032, flips the angles' signs), s in parts per million and the angles in arcseconds
 ```
 
 ## Contract
@@ -64,9 +64,37 @@ Geoops' datum module is the vertical datum only.
 ## Other notations
 
 ```tex
-\vect{x}' = \vect{t} + (1 + s) \mat{R} \vect{x}
+\rOut{\vect{x}^{\prime}_i} = \rPar{\vect{t}} + (1 + 10^{-6} \rPar{s}) \rPar{\mat{R}} \rIn{\vect{x}_i}, \ \rPar{\mat{R}} = \begin{pmatrix} 1 & -r_z & r_y \\ r_z & 1 & -r_x \\ -r_y & r_x & 1 \end{pmatrix}
 ```
 
 ```pyproj
 Transformer.from_crs('EPSG:4258', 'EPSG:4326', always_xy=True).transform(lon, lat)
+```
+
+```jax
+def datum_shift(
+    position: Float[Array, "element axis"],
+    *,
+    translation: tuple[float, float, float],
+    scale_ppm: float,
+    rotation_arcsec: tuple[float, float, float],
+) -> Float[Array, "element axis"]:
+    # R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+    rx, ry, rz = (jnp.deg2rad(angle / 3600.0) for angle in rotation_arcsec)
+    rotation = jnp.array([[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]])
+    # x′ = t + (1 + s) R x
+    rotated = einx.dot("element a, b a -> element b", position, rotation)
+    shifted = jnp.asarray(translation) + (1 + scale_ppm * 1e-6) * rotated
+    return shifted
+```
+
+```rust
+fn datum_shift(position: ArrayView2<f64>, translation: [f64; 3], scale_ppm: f64, rotation_arcsec: [f64; 3]) -> Array2<f64> {
+    // R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+    let [rx, ry, rz] = rotation_arcsec.map(|angle| (angle / 3600.0).to_radians());
+    let rotation = array![[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]];
+    // x′ = t + (1 + s) R x
+    let rotated = position.dot(&rotation.t()) * (1.0 + scale_ppm * 1e-6);
+    rotated + &Array1::from(translation.to_vec())
+}
 ```

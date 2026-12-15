@@ -24,10 +24,11 @@
   math: "H = h − N(λ, φ)"
   contract:
     inputs:
-      ellipsoidal_height: {dims: ["{element}"], units: "m"}
-      geoid_height: {dims: ["{element}"], units: "m"}
+      ellipsoidal_height: {dims: ["{element}"], units: "m", symbol: '\vect{h}', element: 'h_i', index: [i], role: input}
+      geoid_height: {dims: ["{element}"], units: "m", symbol: '\vect{N}', element: 'N_i', index: [i], role: input}
     outputs:
-      orthometric_height: {dims: ["{element}"], units: "m"}
+      orthometric_height: {dims: ["{element}"], units: "m", symbol: '\vect{H}', element: 'H_i', index: [i], role: output}
+  sizes: {element: 'n'}
   satisfies:
     - {question: point_value, requirement: height_above_the_geoid}
   costs:
@@ -38,8 +39,18 @@
   requires: [units_bookkeeping]
   notations:
     tex:
-      - "H = h - N(\\lambda, \\varphi)"
+      - '\rOut{H_i} = \rIn{h_i} - \rIn{N_i}'
     numpy: "orthometric_height = ellipsoidal_height - geoid_height"
+    jax: |-
+      def geoid_height_correction(ellipsoidal_height: Float[Array, "element"], geoid_height: Float[Array, "element"]) -> Float[Array, "element"]:
+          # H = h − N
+          orthometric_height = ellipsoidal_height - geoid_height
+          return orthometric_height
+    rust: |-
+      fn geoid_height_correction(ellipsoidal_height: ArrayView1<f64>, geoid_height: ArrayView1<f64>) -> Array1<f64> {
+          // H = h − N
+          &ellipsoidal_height - &geoid_height
+      }
 
 - id: datum_shift
   layer: general
@@ -58,12 +69,17 @@
     corrections do better. That plates move, so a datum fixed to a plate and a global one
     drift apart by centimetres a year, and the date of the coordinates matters. And the
     sign convention of the rotations, of which two are in use.
-  math: "x′ = t + (1 + s) R x, with R the rotation by the three small angles"
+  math: "x′ = t + (1 + s) R x, R = I + [ω]× the rotation by the three small angles (rx, ry, rz) in the position-vector convention (EPSG method 1033; the coordinate-frame convention, 1032, flips the angles' signs), s in parts per million and the angles in arcseconds"
   contract:
     inputs:
-      position: {dims: ["{element}", axis], units: "m"}
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
     outputs:
-      shifted: {dims: ["{element}", axis], units: "m"}
+      shifted: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}^{\prime}', element: '\vect{x}^{\prime}_i', index: [i], role: output}
+  sizes: {element: 'n', axis: '3'}
+  where:
+    - {symbol: '\vect{t}', means: "the translation of the origin", role: parameter, shape: '\mathbb{R}^{3}', units: m}
+    - {symbol: s, means: "the change of scale, in parts per million", role: parameter, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mat{R}', means: "the small rotation, I + [ω]×, ω = (rx, ry, rz) in radians", role: parameter, shape: '\mathbb{R}^{3 \times 3}', units: "1"}
   satisfies:
     - {question: point_value, requirement: same_point_in_the_other_datum}
   costs:
@@ -74,8 +90,32 @@
   requires: []
   notations:
     tex:
-      - "\\vect{x}' = \\vect{t} + (1 + s) \\mat{R} \\vect{x}"
+      - '\rOut{\vect{x}^{\prime}_i} = \rPar{\vect{t}} + (1 + 10^{-6} \rPar{s}) \rPar{\mat{R}} \rIn{\vect{x}_i}, \ \rPar{\mat{R}} = \begin{pmatrix} 1 & -r_z & r_y \\ r_z & 1 & -r_x \\ -r_y & r_x & 1 \end{pmatrix}'
     pyproj: "Transformer.from_crs('EPSG:4258', 'EPSG:4326', always_xy=True).transform(lon, lat)"
+    jax: |-
+      def datum_shift(
+          position: Float[Array, "element axis"],
+          *,
+          translation: tuple[float, float, float],
+          scale_ppm: float,
+          rotation_arcsec: tuple[float, float, float],
+      ) -> Float[Array, "element axis"]:
+          # R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+          rx, ry, rz = (jnp.deg2rad(angle / 3600.0) for angle in rotation_arcsec)
+          rotation = jnp.array([[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]])
+          # x′ = t + (1 + s) R x
+          rotated = einx.dot("element a, b a -> element b", position, rotation)
+          shifted = jnp.asarray(translation) + (1 + scale_ppm * 1e-6) * rotated
+          return shifted
+    rust: |-
+      fn datum_shift(position: ArrayView2<f64>, translation: [f64; 3], scale_ppm: f64, rotation_arcsec: [f64; 3]) -> Array2<f64> {
+          // R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+          let [rx, ry, rz] = rotation_arcsec.map(|angle| (angle / 3600.0).to_radians());
+          let rotation = array![[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]];
+          // x′ = t + (1 + s) R x
+          let rotated = position.dot(&rotation.t()) * (1.0 + scale_ppm * 1e-6);
+          rotated + &Array1::from(translation.to_vec())
+      }
 
 - id: map_projection
   layer: general
@@ -164,13 +204,18 @@
   hides: >-
     Which ellipsoid the latitude and height refer to. And that the height is above the
     ellipsoid: a height above sea level put in here is wrong by the geoid's height.
-  math: "x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) sin φ;  N = a / √(1 − e² sin² φ)"
+  math: "x = (N + h) cos φ cos λ; y = (N + h) cos φ sin λ; z = (N (1 − e²) + h) sin φ; N = a / √(1 − e² sin² φ), on WGS84 by default"
   contract:
     inputs:
-      lonlat: {dims: ["{element}", coord], units: "degree"}
-      height: {dims: ["{element}"], units: "m"}
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
+      height: {dims: ["{element}"], units: "m", symbol: '\vect{h}', element: 'h_i', index: [i], role: input}
     outputs:
-      position: {dims: ["{element}", axis], units: "m"}
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: output}
+  sizes: {element: 'n', coord: '2', axis: '3'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'e^2', means: "the squared eccentricity, f (2 − f), f = 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: 'N_i', index: [i], means: "the prime vertical radius of curvature at point i, a / √(1 − e² sin² φ_i)", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
   satisfies:
     - {question: point_value, requirement: earth_centred_coordinates}
   costs:
@@ -181,11 +226,40 @@
   requires: []
   notations:
     tex:
-      - "x = (N + h) \\cos \\varphi \\cos \\lambda"
-      - "y = (N + h) \\cos \\varphi \\sin \\lambda"
-      - "z = (N (1 - e^2) + h) \\sin \\varphi"
-      - "N = \\frac{a}{\\sqrt{1 - e^2 \\sin^2 \\varphi}}"
+      - '\rEst{N_i} = \rCon{a} / \sqrt{1 - \rCon{e^2} \sin^2 \phi_i}, \text{ with } (\lambda_i, \phi_i) = \rIn{(\lambda_i, \phi_i)}'
+      - '\rOut{\vect{x}_i} = \left( (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \cos \lambda_i, \ (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \sin \lambda_i, \ (\rEst{N_i} (1 - \rCon{e^2}) + \rIn{h_i}) \sin \phi_i \right)'
     pyproj: "x, y, z = Transformer.from_crs('EPSG:4979', 'EPSG:4978', always_xy=True).transform(lon, lat, height)"
+    jax: |-
+      def geodetic_to_ecef(
+          lonlat: Float[Array, "element coord"], height: Float[Array, "element"], *, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element axis"]:
+          # e² = f (2 − f)
+          eccentricity_squared = flattening * (2 - flattening)
+          lon, lat = jnp.deg2rad(lonlat[:, 0]), jnp.deg2rad(lonlat[:, 1])
+          # N = a / √(1 − e² sin² φ)
+          radius = semi_major / jnp.sqrt(1 - eccentricity_squared * jnp.sin(lat) ** 2)
+          # x, y, z
+          x = (radius + height) * jnp.cos(lat) * jnp.cos(lon)
+          y = (radius + height) * jnp.cos(lat) * jnp.sin(lon)
+          z = (radius * (1 - eccentricity_squared) + height) * jnp.sin(lat)
+          position = jnp.stack([x, y, z], axis=1)
+          return position
+    rust: |-
+      fn geodetic_to_ecef(lonlat: ArrayView2<f64>, height: ArrayView1<f64>, semi_major: f64, flattening: f64) -> Array2<f64> {
+          // e² = f (2 − f)
+          let eccentricity_squared = flattening * (2.0 - flattening);
+          let mut position = Array2::zeros((height.len(), 3));
+          for i in 0..height.len() {
+              let (lon, lat) = (lonlat[[i, 0]].to_radians(), lonlat[[i, 1]].to_radians());
+              // N = a / √(1 − e² sin² φ)
+              let radius = semi_major / (1.0 - eccentricity_squared * lat.sin().powi(2)).sqrt();
+              // x, y, z
+              position[[i, 0]] = (radius + height[i]) * lat.cos() * lon.cos();
+              position[[i, 1]] = (radius + height[i]) * lat.cos() * lon.sin();
+              position[[i, 2]] = (radius * (1.0 - eccentricity_squared) + height[i]) * lat.sin();
+          }
+          position
+      }
 
 - id: ecef_to_enu
   layer: general
@@ -202,13 +276,20 @@
     That the frame is flat and the Earth is not: ten kilometres from the origin, up is
     already eight metres off the ground. And that east and north at the origin are not
     east and north elsewhere.
-  math: "e = R(λ₀, φ₀) (x − x₀), with R the rotation that takes the Earth's axes to east, north and up at the origin"
+  math: "e = R(λ₀, φ₀) (x − x₀), R's rows east (−sin λ₀, cos λ₀, 0), north (−sin φ₀ cos λ₀, −sin φ₀ sin λ₀, cos φ₀) and up (cos φ₀ cos λ₀, cos φ₀ sin λ₀, sin φ₀), the origin's geodetic latitude φ₀ found from x₀ by Bowring's iteration on WGS84"
   contract:
     inputs:
-      position: {dims: ["{element}", axis], units: "m"}
-      origin: {dims: [axis], units: "m"}
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      origin: {dims: [axis], units: "m", symbol: '\vect{x}_0', role: input}
     outputs:
-      enu: {dims: ["{element}", axis], units: "m"}
+      enu: {dims: ["{element}", axis], units: "m", symbol: '\mat{E}', element: '\vect{e}_i', index: [i], role: output}
+  sizes: {element: 'n', axis: '3'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'e^2', means: "the squared eccentricity, f (2 − f), f = 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: '\lambda_0', means: "the origin's longitude, atan2(y₀, x₀)", role: estimated, shape: '(-\pi, \pi]', units: rad}
+    - {symbol: '\phi_0', means: "the origin's geodetic latitude, from x₀ by iteration", role: estimated, shape: '[-\pi/2, \pi/2]', units: rad}
+    - {symbol: '\mat{R}', means: "the rotation whose rows are east, north and up at the origin", role: estimated, shape: '\mathbb{R}^{3 \times 3}', units: "1"}
   satisfies:
     - {question: point_value, requirement: local_tangent_coordinates}
   costs:
@@ -219,8 +300,54 @@
   requires: []
   notations:
     tex:
-      - "\\vect{e} = \\mat{R}(\\lambda_0, \\varphi_0) (\\vect{x} - \\vect{x}_0)"
+      - '\rEst{\lambda_0} = \mathrm{atan2}(y_0, x_0), \ \rEst{\phi_0} \text{ from } \rIn{\vect{x}_0} \text{ on the ellipsoid } (\rCon{a}, \rCon{e^2}), \text{ and } \rEst{\mat{R}} \text{ the rows east, north, up at } (\rEst{\lambda_0}, \rEst{\phi_0})'
+      - '\rOut{\vect{e}_i} = \rEst{\mat{R}} (\rIn{\vect{x}_i} - \rIn{\vect{x}_0})'
     numpy: "enu = (position - origin) @ rotation.T"
+    jax: |-
+      def ecef_to_enu(
+          position: Float[Array, "element axis"], origin: Float[Array, "axis"], *, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element axis"]:
+          eccentricity_squared = flattening * (2 - flattening)
+          x0, y0, z0 = origin
+          # λ₀ = atan2(y₀, x₀); φ₀ by iteration, N from the latitude so far
+          lon = jnp.arctan2(y0, x0)
+          distance = jnp.hypot(x0, y0)
+          lat = jnp.arctan2(z0, distance * (1 - eccentricity_squared))
+          for _ in range(5):
+              radius = semi_major / jnp.sqrt(1 - eccentricity_squared * jnp.sin(lat) ** 2)
+              lat = jnp.arctan2(z0 + eccentricity_squared * radius * jnp.sin(lat), distance)
+          # R: east, north and up at the origin
+          rotation = jnp.array(
+              [
+                  [-jnp.sin(lon), jnp.cos(lon), 0.0],
+                  [-jnp.sin(lat) * jnp.cos(lon), -jnp.sin(lat) * jnp.sin(lon), jnp.cos(lat)],
+                  [jnp.cos(lat) * jnp.cos(lon), jnp.cos(lat) * jnp.sin(lon), jnp.sin(lat)],
+              ]
+          )
+          # e = R (x − x₀)
+          enu = einx.dot("element a, b a -> element b", position - origin, rotation)
+          return enu
+    rust: |-
+      fn ecef_to_enu(position: ArrayView2<f64>, origin: ArrayView1<f64>, semi_major: f64, flattening: f64) -> Array2<f64> {
+          let eccentricity_squared = flattening * (2.0 - flattening);
+          let (x0, y0, z0) = (origin[0], origin[1], origin[2]);
+          // λ₀ = atan2(y₀, x₀); φ₀ by iteration, N from the latitude so far
+          let lon = y0.atan2(x0);
+          let distance = x0.hypot(y0);
+          let mut lat = z0.atan2(distance * (1.0 - eccentricity_squared));
+          for _ in 0..5 {
+              let radius = semi_major / (1.0 - eccentricity_squared * lat.sin().powi(2)).sqrt();
+              lat = (z0 + eccentricity_squared * radius * lat.sin()).atan2(distance);
+          }
+          // R: east, north and up at the origin
+          let rotation = array![
+              [-lon.sin(), lon.cos(), 0.0],
+              [-lat.sin() * lon.cos(), -lat.sin() * lon.sin(), lat.cos()],
+              [lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin()]
+          ];
+          // e = R (x − x₀)
+          (&position - &origin).dot(&rotation.t())
+      }
 
 - id: affine_georeference
   layer: general
@@ -239,12 +366,15 @@
     that survives every check but an overlay. That rows usually count downwards, so one of
     the numbers is negative. And that six numbers cannot bend: a swath or a rotated-pole
     grid needs more.
-  math: "x = a·col + b·row + c;  y = d·col + e·row + f"
+  math: "x = a·col + b·row + c; y = d·col + e·row + f, with the cell's centre at (col + ½, row + ½) (rasterio's offset='center'), (a, b, c, d, e, f) the raster's transform in GDAL's order"
   contract:
     inputs:
-      rowcol: {dims: ["{element}", index], units: "1"}
+      rowcol: {dims: ["{element}", index], units: "1", dtype: int, symbol: '\mat{P}', element: '(r_i, c_i)', index: [i], role: input}
     outputs:
-      xy: {dims: ["{element}", coord], units: "m"}
+      xy: {dims: ["{element}", coord], units: "m", symbol: '\mat{X}', element: '(x_i, y_i)', index: [i], role: output}
+  sizes: {element: 'n', index: '2', coord: '2'}
+  where:
+    - {symbol: '(a, b, c, d, e, f)', means: "the raster's affine transform: x = a·col + b·row + c, y = d·col + e·row + f", role: parameter, shape: '\mathbb{R}^{6}', units: m}
   satisfies:
     - {question: point_value, requirement: map_coordinates_of_a_cell}
   costs:
@@ -255,9 +385,29 @@
   requires: []
   notations:
     tex:
-      - "x = a c + b r + x_0"
-      - "y = d c + e r + y_0"
+      - '\rOut{(x_i, y_i)} = \left( a (c_i + 1/2) + b (r_i + 1/2) + c, \ d (c_i + 1/2) + e (r_i + 1/2) + f \right), \text{ with } \rIn{(r_i, c_i)} \text{ and } \rPar{(a, b, c, d, e, f)}'
     rasterio: "x, y = rasterio.transform.xy(transform, rows, cols, offset='center')"
+    jax: |-
+      def affine_georeference(
+          rowcol: Int[Array, "element index"], *, transform: tuple[float, float, float, float, float, float]
+      ) -> Float[Array, "element coord"]:
+          a, b, c, d, e, f = transform
+          # the cell's centre, (row + ½, col + ½)
+          row = rowcol[:, 0] + 0.5
+          col = rowcol[:, 1] + 0.5
+          # x = a·col + b·row + c, y = d·col + e·row + f
+          xy = jnp.stack([a * col + b * row + c, d * col + e * row + f], axis=1)
+          return xy
+    rust: |-
+      fn affine_georeference(rowcol: ArrayView2<i64>, transform: [f64; 6]) -> Array2<f64> {
+          let [a, b, c, d, e, f] = transform;
+          Array2::from_shape_fn((rowcol.nrows(), 2), |(i, k)| {
+              // the cell's centre, (row + ½, col + ½)
+              let (row, col) = (rowcol[[i, 0]] as f64 + 0.5, rowcol[[i, 1]] as f64 + 0.5);
+              // x = a·col + b·row + c, y = d·col + e·row + f
+              if k == 0 { a * col + b * row + c } else { d * col + e * row + f }
+          })
+      }
 
 - id: terrain_parallax_correction
   layer: general
@@ -278,10 +428,11 @@
   math: "Δ = h tan θ_v, along the direction to the sensor"
   contract:
     inputs:
-      height: {dims: [cell], units: "m"}
-      view_zenith: {dims: [cell], units: "degree"}
+      height: {dims: [cell], units: "m", symbol: '\vect{h}', element: 'h_c', index: [c], role: input}
+      view_zenith: {dims: [cell], units: "degree", symbol: '\gvect{\theta}_v', element: '\theta_{v,c}', index: [c], role: input}
     outputs:
-      shift: {dims: [cell], units: "m"}
+      shift: {dims: [cell], units: "m", symbol: '\gvect{\Delta}', element: '\Delta_c', index: [c], role: output}
+  sizes: {cell: 'P'}
   satisfies:
     - {question: point_value, requirement: ground_position}
   costs:
@@ -292,8 +443,18 @@
   requires: [error_propagation]
   notations:
     tex:
-      - "\\Delta = h \\tan \\theta_v"
+      - '\rOut{\Delta_c} = \rIn{h_c} \tan \rIn{\theta_{v,c}}, \text{ along the direction to the sensor}'
     numpy: "shift = height * np.tan(np.deg2rad(view_zenith))"
+    jax: |-
+      def terrain_parallax_correction(height: Float[Array, "cell"], view_zenith: Float[Array, "cell"]) -> Float[Array, "cell"]:
+          # Δ = h tan θ_v
+          shift = height * jnp.tan(jnp.deg2rad(view_zenith))
+          return shift
+    rust: |-
+      fn terrain_parallax_correction(height: ArrayView1<f64>, view_zenith: ArrayView1<f64>) -> Array1<f64> {
+          // Δ = h tan θ_v
+          Zip::from(&height).and(&view_zenith).map_collect(|&h, &zenith| h * zenith.to_radians().tan())
+      }
 
 - id: reproject_resample
   layer: general
@@ -414,13 +575,16 @@
     The radius, which has to cover how far apart two records of the same thing can be
     placed, and so the coarsest placing error of the instruments; too small and a known
     source looks new, too large and a new source near a known one is missed.
-  math: "keep i when min_j ‖x_i − y_j‖ > ρ"
+  math: "keep i when min_j ‖x_i − y_j‖ > ρ, every left point against every right one; with no right points every left point is kept"
   contract:
     inputs:
-      left: {dims: ["{left}", coord], units: "{length}"}
-      right: {dims: ["{right}", coord], units: "{length}"}
+      left: {dims: ["{left}", coord], units: "{length}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      right: {dims: ["{right}", coord], units: "{length}", symbol: '\mat{Y}', element: '\vect{y}_j', index: [j], role: input}
     outputs:
-      kept: {dims: ["{left}"], units: "1"}
+      kept: {dims: ["{left}"], units: "1", dtype: bool, symbol: '\vect{k}', element: 'k_i', index: [i], role: output}
+  sizes: {left: 'n', right: 'm', coord: 'D_s'}
+  where:
+    - {symbol: '\rho', means: "the radius: a left point this close to a right one is dropped", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{length}"}
   settings: {radius_m: 500.0}
   satisfies:
     - {question: element_set, requirement: none_within_radius}
@@ -433,5 +597,29 @@
   requires: [localisation_error]
   notations:
     tex:
-      - '\min_j \Vert \vect{x}_i - \vect{y}_j \Vert_2 > \rho'
+      - '\rOut{k_i} = [\min_j \Vert \rIn{\vect{x}_i} - \rIn{\vect{y}_j} \Vert > \rPar{\rho}]'
     scipy: "distance, _ = cKDTree(right).query(left); kept = distance > radius"
+    jax: |-
+      def distance_anti_join(left: Float[Array, "left coord"], right: Float[Array, "right coord"], *, radius: float) -> Bool[Array, "left"]:
+          # with no right points every left point is kept
+          if right.shape[0] == 0:
+              return jnp.ones(left.shape[0], dtype=bool)
+          # min_j ‖x_i − y_j‖², every pair
+          offsets = einx.subtract("i coord, j coord -> i j coord", left, right)
+          nearest = jnp.min(einx.sum("i j [coord]", offsets**2), axis=1)
+          # k_i = [min_j ‖x_i − y_j‖ > ρ]
+          kept = nearest > radius**2
+          return kept
+    rust: |-
+      fn distance_anti_join(left: ArrayView2<f64>, right: ArrayView2<f64>, radius: f64) -> Array1<bool> {
+          Array1::from_shape_fn(left.nrows(), |i| {
+              // min_j ‖x_i − y_j‖², every pair; with no right points it is ∞
+              let nearest = right
+                  .rows()
+                  .into_iter()
+                  .map(|y| (&left.row(i) - &y).mapv(|d| d * d).sum())
+                  .fold(f64::INFINITY, f64::min);
+              // k_i = [min_j ‖x_i − y_j‖ > ρ]
+              nearest > radius * radius
+          })
+      }

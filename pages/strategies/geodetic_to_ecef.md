@@ -18,7 +18,7 @@ And that the height is above the ellipsoid: a height above sea level put in here
 ## In maths
 
 ```text
-x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) sin φ;  N = a / √(1 − e² sin² φ)
+x = (N + h) cos φ cos λ; y = (N + h) cos φ sin λ; z = (N (1 − e²) + h) sin φ; N = a / √(1 − e² sin² φ), on WGS84 by default
 ```
 
 ## Contract
@@ -64,12 +64,45 @@ x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) 
 ## Other notations
 
 ```tex
-x = (N + h) \cos \varphi \cos \lambda
-y = (N + h) \cos \varphi \sin \lambda
-z = (N (1 - e^2) + h) \sin \varphi
-N = \frac{a}{\sqrt{1 - e^2 \sin^2 \varphi}}
+\rEst{N_i} = \rCon{a} / \sqrt{1 - \rCon{e^2} \sin^2 \phi_i}, \text{ with } (\lambda_i, \phi_i) = \rIn{(\lambda_i, \phi_i)}
+\rOut{\vect{x}_i} = \left( (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \cos \lambda_i, \ (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \sin \lambda_i, \ (\rEst{N_i} (1 - \rCon{e^2}) + \rIn{h_i}) \sin \phi_i \right)
 ```
 
 ```pyproj
 x, y, z = Transformer.from_crs('EPSG:4979', 'EPSG:4978', always_xy=True).transform(lon, lat, height)
+```
+
+```jax
+def geodetic_to_ecef(
+    lonlat: Float[Array, "element coord"], height: Float[Array, "element"], *, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+) -> Float[Array, "element axis"]:
+    # e² = f (2 − f)
+    eccentricity_squared = flattening * (2 - flattening)
+    lon, lat = jnp.deg2rad(lonlat[:, 0]), jnp.deg2rad(lonlat[:, 1])
+    # N = a / √(1 − e² sin² φ)
+    radius = semi_major / jnp.sqrt(1 - eccentricity_squared * jnp.sin(lat) ** 2)
+    # x, y, z
+    x = (radius + height) * jnp.cos(lat) * jnp.cos(lon)
+    y = (radius + height) * jnp.cos(lat) * jnp.sin(lon)
+    z = (radius * (1 - eccentricity_squared) + height) * jnp.sin(lat)
+    position = jnp.stack([x, y, z], axis=1)
+    return position
+```
+
+```rust
+fn geodetic_to_ecef(lonlat: ArrayView2<f64>, height: ArrayView1<f64>, semi_major: f64, flattening: f64) -> Array2<f64> {
+    // e² = f (2 − f)
+    let eccentricity_squared = flattening * (2.0 - flattening);
+    let mut position = Array2::zeros((height.len(), 3));
+    for i in 0..height.len() {
+        let (lon, lat) = (lonlat[[i, 0]].to_radians(), lonlat[[i, 1]].to_radians());
+        // N = a / √(1 − e² sin² φ)
+        let radius = semi_major / (1.0 - eccentricity_squared * lat.sin().powi(2)).sqrt();
+        // x, y, z
+        position[[i, 0]] = (radius + height[i]) * lat.cos() * lon.cos();
+        position[[i, 1]] = (radius + height[i]) * lat.cos() * lon.sin();
+        position[[i, 2]] = (radius * (1.0 - eccentricity_squared) + height[i]) * lat.sin();
+    }
+    position
+}
 ```
