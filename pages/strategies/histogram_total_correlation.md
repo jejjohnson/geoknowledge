@@ -16,7 +16,7 @@ The bias of the plug-in estimate, which grows with the number of cells.
 ## In maths
 
 ```text
-Ĥ = −Σ_c p̂_c log p̂_c;  TC = Σ_d Ĥ(x_d) − Ĥ(x), with p̂_c the share of samples in cell c
+𝒞_c: Bᴰ cells of equal width per feature;  p̂_c = |{n : xₙ ∈ 𝒞_c}| / N;  Ĥ = −Σ_c p̂_c log p̂_c;  Ĥ_d the same on feature d alone;  T = Σ_d Ĥ_d − Ĥ
 ```
 
 ## Contract
@@ -74,14 +74,79 @@ No GeoStack library bins the joint space.
 ## Other notations
 
 ```tex
-\hat{H} = - \sum_{c} \hat{p}_{c} \log \hat{p}_{c}
-T = \sum_{d} \hat{H}(x_{d}) - \hat{H}(\vect{x})
+\rEst{\hat{p}_c} = \frac{1}{N} \vert \{ n : \rIn{\vect{x}_n} \in \rEst{\mathcal{C}_c} \} \vert, \text{ with } \rPar{B} \text{ bins per feature}
+\rEst{\hat{H}} = - \sum_{c} \rEst{\hat{p}_c} \log \rEst{\hat{p}_c}
+\rEst{\hat{H}_d} = - \sum_{j} \rEst{\hat{p}_{d,j}} \log \rEst{\hat{p}_{d,j}}
+\rOut{T} = \sum_{d=1}^{D} \rEst{\hat{H}_d} - \rEst{\hat{H}}
 ```
 
 ```numpy
 counts = np.histogramdd(x, bins=B)[0]
 p = counts[counts > 0] / len(x)
 h_joint = -np.sum(p * np.log(p))
+```
+
+```jax
+def histogram_total_correlation(
+    samples: Float[Array, "sample feature"], *, bins: int = 10
+) -> Float[Array, ""]:
+    count, features = samples.shape
+    # the bin of each sample along each feature, B of equal width from min to max
+    lowest = einx.min("[sample] feature", samples)
+    highest = einx.max("[sample] feature", samples)
+    width = (highest - lowest) / bins
+    offset = einx.subtract("sample feature, feature -> sample feature", samples, lowest)
+    scaled = einx.divide("sample feature, feature -> sample feature", offset, width)
+    # the largest sample goes in the last bin, as NumPy's histogram puts it
+    index = jnp.clip(jnp.floor(scaled).astype(int), 0, bins - 1)
+
+    def entropy(counts):
+        # Ĥ = −Σ p̂ log p̂, empty bins adding nothing
+        share = counts / count
+        safe = jnp.where(share > 0, share, 1.0)
+        return -jnp.sum(share * jnp.log(safe))
+
+    # Ĥ_d, from each feature's own histogram
+    marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(index)
+    # Ĥ, from the Bᴰ cells of the joint histogram: B to the D counts are held
+    strides = bins ** jnp.arange(features)
+    cell = einx.dot("sample feature, feature -> sample", index, strides)
+    joint = entropy(jnp.bincount(cell, length=bins**features))
+    # T = Σ_d Ĥ_d − Ĥ
+    information = jnp.sum(marginal) - joint
+    return information
+```
+
+```rust
+fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
+    let (count, features) = samples.dim();
+    // the bin of each sample along each feature, B of equal width from min to max
+    let index = Array2::from_shape_fn((count, features), |(n, d)| {
+        let column = samples.column(d);
+        let lowest = column.fold(f64::INFINITY, |m, &v| m.min(v));
+        let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
+        let width = (highest - lowest) / bins as f64;
+        (((samples[[n, d]] - lowest) / width) as usize).min(bins - 1)
+    });
+    // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
+    let entropy = |counts: &HashMap<usize, f64>| -> f64 {
+        counts.values().map(|&k| { let share = k / count as f64; -share * share.ln() }).sum()
+    };
+    // Ĥ_d, from each feature's own histogram
+    let marginal: f64 = (0..features).map(|d| {
+        let mut counts = HashMap::new();
+        for &bin in index.column(d) { *counts.entry(bin).or_insert(0.0) += 1.0; }
+        entropy(&counts)
+    }).sum();
+    // Ĥ, from the cells of the joint histogram
+    let mut joint = HashMap::new();
+    for row in index.rows() {
+        let cell = row.iter().rev().fold(0, |code, &bin| code * bins + bin);
+        *joint.entry(cell).or_insert(0.0) += 1.0;
+    }
+    // T = Σ_d Ĥ_d − Ĥ
+    marginal - entropy(&joint)
+}
 ```
 
 ## Principles it rests on

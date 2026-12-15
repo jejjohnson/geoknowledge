@@ -16,7 +16,7 @@ It is exact when the variables are jointly Gaussian and a lower bound on nothing
 ## In maths
 
 ```text
-TC = ½ (Σ_d log Σ_dd − log det Σ)
+Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ;  T = ½ (Σ_d log Σ_dd − log det Σ)
 ```
 
 ## Contract
@@ -74,11 +74,46 @@ Takes the covariance, dense or a lineax operator, not the samples; the diagonal 
 ## Other notations
 
 ```tex
-T = \frac{1}{2} \left( \sum_{d} \log \Sigma_{dd} - \log \det \gmat{\Sigma} \right)
+\rEst{\gmat{\Sigma}} = \frac{1}{N - 1} \sum_{n=1}^{N} (\rIn{\vect{x}_n} - \rEst{\bar{\vect{x}}})(\rIn{\vect{x}_n} - \rEst{\bar{\vect{x}}})^\top
+\rOut{T} = \frac{1}{2} \left( \sum_{d=1}^{D} \log \rEst{\Sigma_{dd}} - \log \det \rEst{\gmat{\Sigma}} \right)
 ```
 
 ```numpy
 tc = -0.5 * np.linalg.slogdet(np.corrcoef(x, rowvar=False))[1]
+```
+
+```jax
+def gaussian_total_correlation(samples: Float[Array, "sample feature"]) -> Float[Array, ""]:
+    count = samples.shape[0]
+    # x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
+    mean = einx.mean("[sample] feature", samples)
+    centred = einx.subtract("sample feature, feature -> sample feature", samples, mean)
+    covariance = einx.dot("sample a, sample b -> a b", centred, centred) / (count - 1)
+    # Σ_d log Σ_dd
+    log_variances = jnp.sum(jnp.log(jnp.diagonal(covariance)))
+    # log det Σ = 2 Σ_d log L_dd, with Σ = L Lᵀ
+    factor = jnp.linalg.cholesky(covariance)
+    log_determinant = 2 * jnp.sum(jnp.log(jnp.diagonal(factor)))
+    # T = ½ (Σ_d log Σ_dd − log det Σ)
+    information = 0.5 * (log_variances - log_determinant)
+    return information
+```
+
+```rust
+fn gaussian_total_correlation(samples: ArrayView2<f64>) -> f64 {
+    let count = samples.nrows() as f64;
+    // x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
+    let mean = samples.mean_axis(Axis(0)).unwrap();
+    let centred = &samples - &mean;
+    let covariance = centred.t().dot(&centred) / (count - 1.0);
+    // Σ_d log Σ_dd
+    let log_variances: f64 = covariance.diag().mapv(f64::ln).sum();
+    // log det Σ = 2 Σ_d log L_dd, with Σ = L Lᵀ
+    let factor = covariance.cholesky(UPLO::Lower).unwrap();
+    let log_determinant = 2.0 * factor.diag().mapv(f64::ln).sum();
+    // T = ½ (Σ_d log Σ_dd − log det Σ)
+    0.5 * (log_variances - log_determinant)
+}
 ```
 
 ## Principles it rests on
