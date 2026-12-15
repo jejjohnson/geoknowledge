@@ -18,7 +18,7 @@ And that it looks backwards only, so pairing a to b is not pairing b to a.
 ## In maths
 
 ```text
-j(i) = argmax_j { t_j : t_j ≤ t_i }
+j(i) = argmax_j { s_j : s_j ≤ t_i }, the last of equal times, or −1 when none is within the tolerance τ: the right times sorted once, each left time found by binary search
 ```
 
 ## Contract
@@ -80,7 +80,7 @@ partner[order[from_left[order]] - right_time.size] = seen[from_left[order]]
 ```
 
 ```tex
-j(i) = \mathrm{argmax}_j \{ t_j : t_j \le t_i \}
+\rOut{j(i)} = \mathrm{argmax}_j \{ \rIn{s_j} : \rIn{s_j} \leq \rIn{t_i} \}, \text{ the last of equal times, or } -1 \text{ when } \rIn{t_i} - \rIn{s_j} > \rPar{\tau} \text{ or there is none}
 ```
 
 ```pandas
@@ -89,4 +89,47 @@ pd.merge_asof(left, right, on='time', tolerance=pd.Timedelta('30min'))
 
 ```sql
 SELECT * FROM a ASOF JOIN b ON a.site = b.site AND a.t >= b.t
+```
+
+```jax
+def as_of_join(
+    left_time: Float[Array, "left"],
+    right_time: Float[Array, "right"],
+    *,
+    tolerance: float,
+) -> Int[Array, "left"]:
+    # no right rows: nothing has a partner
+    if right_time.size == 0:
+        return jnp.full(left_time.shape, -1)
+    # the right times sorted once; equal times keep their order
+    order = jnp.argsort(right_time, stable=True)
+    sorted_times = right_time[order]
+    # the last s_j ≤ t_i, by binary search
+    place = jnp.searchsorted(sorted_times, left_time, side="right") - 1
+    found = order[jnp.maximum(place, 0)]
+    # j(i), or −1 when there is none or it is staler than τ
+    fresh = (place >= 0) & (left_time - right_time[found] <= tolerance)
+    partner = jnp.where(fresh, found, -1)
+    return partner
+```
+
+```rust
+fn as_of_join(
+    left_time: ArrayView1<f64>,
+    right_time: ArrayView1<f64>,
+    tolerance: f64,
+) -> Array1<isize> {
+    // the right times sorted once; equal times keep their order
+    let mut order: Vec<usize> = (0..right_time.len()).collect();
+    order.sort_by(|&a, &b| right_time[a].partial_cmp(&right_time[b]).unwrap());
+    left_time.mapv(|time| {
+        // the last s_j ≤ t_i, by binary search
+        let place = order.partition_point(|&j| right_time[j] <= time);
+        // j(i), or −1 when there is none or it is staler than τ
+        match place.checked_sub(1).map(|p| order[p]) {
+            Some(j) if time - right_time[j] <= tolerance => j as isize,
+            _ => -1,
+        }
+    })
+}
 ```

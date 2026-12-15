@@ -31,6 +31,7 @@
 - {id: dim.feature, layer: core, part: dim, size: 'D', summary: 'The columns of a design matrix: what a regression or a classifier reads for each sample.'}
 - {id: dim.level, layer: core, part: dim, size: 'N_{\mathcal{P}_x}', summary: Vertical levels.}
 - {id: dim.coord, layer: core, part: dim, size: 'D_s', summary: The axes of a point's coordinates.}
+- {id: dim.bound, layer: core, part: dim, size: '4', summary: 'The four bounds of a box: its least x and y, then its greatest.'}
 - {id: dim.vertex, layer: core, part: dim, size: 'V', summary: 'The corners of a polygon, in order round it.'}
 - {id: dim.end, layer: core, part: dim, size: '2', summary: 'The two ends of an edge: where it starts, then where it ends.'}
 - {id: dim.inducing, layer: core, part: dim, size: 'N_{\mathcal{I}}', summary: Inducing points of a sparse model.}
