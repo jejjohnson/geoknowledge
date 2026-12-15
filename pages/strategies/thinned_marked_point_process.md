@@ -124,20 +124,27 @@ def thinned_marked_point_process(
         log_mark = dist.LogNormal(location, spread).log_prob(safe_rates)
         log_detected = jax.nn.log_sigmoid(logit(jnp.log(safe_rates), speeds))
         log_seen = jnp.log(share) + log_mark + log_detected
-        # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature on log q
+        # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature
+        # on log q
         log_nodes = location + jnp.sqrt(2.0) * spread * points
         node_row = einx.rearrange("node -> 1 node", log_nodes)
         speed_column = einx.rearrange("sample -> sample 1", speeds)
         log_missed = jax.nn.log_sigmoid(-logit(node_row, speed_column))
-        weighted = einx.add("sample node, node -> sample node", log_missed, jnp.log(weights))
-        log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(jnp.pi)
+        weighted = einx.add(
+            "sample node, node -> sample node", log_missed, jnp.log(weights)
+        )
+        log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(
+            jnp.pi
+        )
         log_unseen = jnp.logaddexp(jnp.log1p(-share), jnp.log(share) + log_share_missed)
         numpyro.factor("overpasses", jnp.sum(jnp.where(detected, log_seen, log_unseen)))
         # Q = π exp(μ_q + σ_q² / 2), the mean rate over every overpass
         numpyro.deterministic("total", share * jnp.exp(location + spread**2 / 2))
 
     # (π, μ_q, σ_q)⁽ˢ⁾ drawn by NUTS, and Q⁽ˢ⁾ for each
-    sampler = MCMC(NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False)
+    sampler = MCMC(
+        NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False
+    )
     sampler.run(key)
     total = sampler.get_samples()["total"]
     return total

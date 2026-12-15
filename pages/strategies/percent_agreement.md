@@ -103,7 +103,12 @@ def percent_agreement(
 ```
 
 ```rust
-fn percent_agreement(first: ArrayViewD<i64>, second: ArrayViewD<i64>, resamples: usize, seed: u64) -> Array1<f64> {
+fn percent_agreement(
+    first: ArrayViewD<i64>,
+    second: ArrayViewD<i64>,
+    resamples: usize,
+    seed: u64,
+) -> Array1<f64> {
     let mut rng = StdRng::seed_from_u64(seed);
     let num_scenes = first.shape()[0];
     Array1::from_shape_fn(resamples, |_| {
@@ -111,9 +116,14 @@ fn percent_agreement(first: ArrayViewD<i64>, second: ArrayViewD<i64>, resamples:
         let (mut same, mut total) = (0usize, 0usize);
         for _ in 0..num_scenes {
             let scene = rng.gen_range(0..num_scenes);
-            let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+            let (a, b) = (
+                first.index_axis(Axis(0), scene),
+                second.index_axis(Axis(0), scene),
+            );
             // p_o⁽ᵇ⁾ = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
-            same += Zip::from(&a).and(&b).fold(0, |count, x, y| count + (x == y) as usize);
+            same += Zip::from(&a)
+                .and(&b)
+                .fold(0, |count, x, y| count + (x == y) as usize);
             total += a.len();
         }
         same as f64 / total as f64

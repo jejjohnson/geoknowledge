@@ -622,16 +622,27 @@
           let mean_variance = sample_covariance.diag().sum() / num_features as f64;
           let identity = Array2::<f64>::eye(num_features);
           // d² = ‖S − s̄² I‖²_F
-          let target_distance = (&sample_covariance - &(&identity * mean_variance)).mapv(|v| v * v).sum();
+          let target_distance = (&sample_covariance - &(&identity * mean_variance))
+              .mapv(|v| v * v)
+              .sum();
           // ∑ₙ ‖ỹₙ ỹₙᵀ − S‖²_F = ∑ₙ ‖ỹₙ‖⁴ − N ‖S‖²_F
-          let fourth: f64 = centred.rows().into_iter().map(|row| row.dot(&row).powi(2)).sum();
+          let fourth: f64 = centred
+              .rows()
+              .into_iter()
+              .map(|row| row.dot(&row).powi(2))
+              .sum();
           let spread = fourth - num_samples * sample_covariance.mapv(|v| v * v).sum();
           // b̄² = spread / N²
           let sampling_distance = spread / (num_samples * num_samples);
           // λ = min(b̄², d²) / d², and 0 when S is already the scaled identity
-          let shrinkage = if target_distance > 0.0 { sampling_distance.min(target_distance) / target_distance } else { 0.0 };
+          let shrinkage = if target_distance > 0.0 {
+              sampling_distance.min(target_distance) / target_distance
+          } else {
+              0.0
+          };
           // Σ_y = (1 − λ) S + λ s̄² I
-          let covariance = &sample_covariance * (1.0 - shrinkage) + &identity * (shrinkage * mean_variance);
+          let covariance =
+              &sample_covariance * (1.0 - shrinkage) + &identity * (shrinkage * mean_variance);
           (mean, covariance)
       }
   sources:

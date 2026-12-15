@@ -103,20 +103,33 @@ def mcnemar_test(
 ```
 
 ```rust
-fn mcnemar_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+fn mcnemar_test(
+    first_correct: ArrayView1<bool>,
+    second_correct: ArrayView1<bool>,
+    significance: f64,
+) -> bool {
     // n₁₀ = ∑ₙ c⁽¹⁾ₙ (1 − c⁽²⁾ₙ), and n₀₁ the other way round
     let pairs = first_correct.iter().zip(second_correct.iter());
     let (mut first_only, mut second_only) = (0.0_f64, 0.0_f64);
     for (&first, &second) in pairs {
-        if first && !second { first_only += 1.0; }
-        if !first && second { second_only += 1.0; }
+        if first && !second {
+            first_only += 1.0;
+        }
+        if !first && second {
+            second_only += 1.0;
+        }
     }
     // no disagreement is no evidence
-    if first_only + second_only == 0.0 { return false; }
+    if first_only + second_only == 0.0 {
+        return false;
+    }
     // χ² = (|n₁₀ − n₀₁| − 1)² / (n₁₀ + n₀₁)
     let statistic = ((first_only - second_only).abs() - 1.0).powi(2) / (first_only + second_only);
     // d = [χ² > χ²₁(1 − α)]
-    statistic > ChiSquared::new(1.0).unwrap().inverse_cdf(1.0 - significance)
+    statistic
+        > ChiSquared::new(1.0)
+            .unwrap()
+            .inverse_cdf(1.0 - significance)
 }
 ```
 

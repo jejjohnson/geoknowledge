@@ -57,7 +57,9 @@ mask = ndimage.binary_dilation(mask, iterations=n)
 def binary_dilation(mask: GeoArray["y x"], *, iterations: int) -> GeoArray["y x"]:
     grown = jnp.asarray(mask.data)
     # ℳ_{s+1} = ℳ_s ∪ 𝒩(ℳ_s), r times
-    grown = jax.lax.fori_loop(0, iterations, lambda _, current: face_max(current), grown)
+    grown = jax.lax.fori_loop(
+        0, iterations, lambda _, current: face_max(current), grown
+    )
     return geoops.carrier.wrap_like(mask, grown)
 
 
@@ -83,6 +85,9 @@ fn binary_dilation(mask: &GeoArray<bool>, iterations: usize) -> GeoArray<bool> {
                 || (col + 1 < shape.1 && grown[(row, col + 1)])
         });
     }
-    GeoArray { data: grown, transform: mask.transform }
+    GeoArray {
+        data: grown,
+        transform: mask.transform,
+    }
 }
 ```

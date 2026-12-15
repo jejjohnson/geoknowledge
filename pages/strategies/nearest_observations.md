@@ -67,9 +67,17 @@ def nearest_observations(
 ```
 
 ```rust
-fn nearest_observations(locations: ArrayView2<f64>, target: ArrayView1<f64>, count: usize) -> Array1<i64> {
+fn nearest_observations(
+    locations: ArrayView2<f64>,
+    target: ArrayView1<f64>,
+    count: usize,
+) -> Array1<i64> {
     // ‖sⱼ − s₀‖ for every point
-    let distance: Vec<f64> = locations.rows().into_iter().map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt()).collect();
+    let distance: Vec<f64> = locations
+        .rows()
+        .into_iter()
+        .map(|row| (&row - &target).mapv(|d| d * d).sum().sqrt())
+        .collect();
     // 𝒦: the N_nb smallest distances, nearest first
     let mut order: Vec<usize> = (0..distance.len()).collect();
     order.sort_by(|&a, &b| distance[a].partial_cmp(&distance[b]).unwrap());

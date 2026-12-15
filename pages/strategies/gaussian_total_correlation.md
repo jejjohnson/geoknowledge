@@ -83,7 +83,9 @@ tc = -0.5 * np.linalg.slogdet(np.corrcoef(x, rowvar=False))[1]
 ```
 
 ```jax
-def gaussian_total_correlation(samples: Float[Array, "sample feature"]) -> Float[Array, ""]:
+def gaussian_total_correlation(
+    samples: Float[Array, "sample feature"],
+) -> Float[Array, ""]:
     count = samples.shape[0]
     # x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
     mean = einx.mean("[sample] feature", samples)

@@ -159,7 +159,10 @@ fn local_optimal_interpolation(
     };
 
     // at most the observations there are; none is an error, not an empty answer
-    assert!(neighbours >= 1 && !obs_values.is_empty(), "local optimal interpolation needs neighbours and observations");
+    assert!(
+        neighbours >= 1 && !obs_values.is_empty(),
+        "local optimal interpolation needs neighbours and observations"
+    );
     let neighbours = neighbours.min(obs_values.len());
     let cells = grid_locations.nrows();
     let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
@@ -172,9 +175,12 @@ fn local_optimal_interpolation(
         let nearest = &order[..neighbours];
         // K_c + σ_ε² I, k_c and y_c over 𝒩_c alone
         let covariance = Array2::from_shape_fn((neighbours, neighbours), |(a, b)| {
-            matern(obs_locations.row(nearest[a]), obs_locations.row(nearest[b])) + if a == b { noise_variance } else { 0.0 }
+            matern(obs_locations.row(nearest[a]), obs_locations.row(nearest[b]))
+                + if a == b { noise_variance } else { 0.0 }
         });
-        let cross = Array1::from_shape_fn(neighbours, |a| matern(location, obs_locations.row(nearest[a])));
+        let cross = Array1::from_shape_fn(neighbours, |a| {
+            matern(location, obs_locations.row(nearest[a]))
+        });
         let values = Array1::from_shape_fn(neighbours, |a| obs_values[nearest[a]]);
         // x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
         // factored once per cell, for the mean and the variance

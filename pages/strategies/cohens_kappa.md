@@ -107,8 +107,12 @@ def cohens_kappa(
         # p_o = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
         observed = jnp.mean(one == two)
         # p_{jk} = (1/n) Σ [aᵢ⁽ʲ⁾ = k]
-        share_one = einx.mean("[n] class", einx.equal("n, class -> n class", one, labels))
-        share_two = einx.mean("[n] class", einx.equal("n, class -> n class", two, labels))
+        share_one = einx.mean(
+            "[n] class", einx.equal("n, class -> n class", one, labels)
+        )
+        share_two = einx.mean(
+            "[n] class", einx.equal("n, class -> n class", two, labels)
+        )
         # p_e = Σ_k p_{1k} p_{2k}
         chance = einx.dot("class, class ->", share_one, share_two)
         # κ = (p_o − p_e) / (1 − p_e)
@@ -119,7 +123,13 @@ def cohens_kappa(
 ```
 
 ```rust
-fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize, resamples: usize, seed: u64) -> Array1<f64> {
+fn cohens_kappa(
+    first: ArrayViewD<i64>,
+    second: ArrayViewD<i64>,
+    classes: usize,
+    resamples: usize,
+    seed: u64,
+) -> Array1<f64> {
     let mut rng = StdRng::seed_from_u64(seed);
     let num_scenes = first.shape()[0];
     Array1::from_shape_fn(resamples, |_| {
@@ -128,7 +138,10 @@ fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize,
         // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
         for _ in 0..num_scenes {
             let scene = rng.gen_range(0..num_scenes);
-            let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+            let (a, b) = (
+                first.index_axis(Axis(0), scene),
+                second.index_axis(Axis(0), scene),
+            );
             for (&x, &y) in a.iter().zip(b.iter()) {
                 same += (x == y) as u8 as f64;
                 share_one[x as usize] += 1.0;
@@ -138,7 +151,12 @@ fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize,
         }
         // p_o, and p_e = Σ_k p_{1k} p_{2k}
         let observed = same / total;
-        let chance: f64 = share_one.iter().zip(&share_two).map(|(p, q)| p * q).sum::<f64>() / (total * total);
+        let chance: f64 = share_one
+            .iter()
+            .zip(&share_two)
+            .map(|(p, q)| p * q)
+            .sum::<f64>()
+            / (total * total);
         // κ = (p_o − p_e) / (1 − p_e)
         (observed - chance) / (1.0 - chance)
     })

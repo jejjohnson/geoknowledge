@@ -52,10 +52,15 @@
     rust: |-
       fn flag_predicate(values: ArrayView1<f64>, flags: ArrayView1<i64>, good: i64) -> Array1<f64> {
           // y_𝒮 = (yᵢ) for i ∈ 𝒮 = {i : fᵢ = g}
-          Zip::from(&values).and(&flags).fold(Vec::new(), |mut kept, &value, &flag| {
-              if flag == good { kept.push(value); }
-              kept
-          }).into()
+          Zip::from(&values)
+              .and(&flags)
+              .fold(Vec::new(), |mut kept, &value, &flag| {
+                  if flag == good {
+                      kept.push(value);
+                  }
+                  kept
+              })
+              .into()
       }
 
 - id: optimal_interpolation
@@ -168,7 +173,8 @@
           let count = obs_values.len();
           // K_yy + σ_ε² I
           let covariance = Array2::from_shape_fn((count, count), |(i, j)| {
-              matern(obs_locations.row(i), obs_locations.row(j)) + if i == j { noise_variance } else { 0.0 }
+              matern(obs_locations.row(i), obs_locations.row(j))
+                  + if i == j { noise_variance } else { 0.0 }
           });
           // factored once, then reused for the weights and every cell's variance
           let factor = covariance.factorizec(UPLO::Lower).unwrap();
@@ -177,7 +183,9 @@
           let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
           for c in 0..cells {
               // k_c, then x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y and v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c
-              let cross = Array1::from_shape_fn(count, |i| matern(grid_locations.row(c), obs_locations.row(i)));
+              let cross = Array1::from_shape_fn(count, |i| {
+                  matern(grid_locations.row(c), obs_locations.row(i))
+              });
               mean[c] = cross.dot(&weights);
               variance[c] = prior_variance - cross.dot(&factor.solvec(&cross).unwrap());
           }
@@ -318,7 +326,10 @@
           };
 
           // at most the observations there are; none is an error, not an empty answer
-          assert!(neighbours >= 1 && !obs_values.is_empty(), "local optimal interpolation needs neighbours and observations");
+          assert!(
+              neighbours >= 1 && !obs_values.is_empty(),
+              "local optimal interpolation needs neighbours and observations"
+          );
           let neighbours = neighbours.min(obs_values.len());
           let cells = grid_locations.nrows();
           let (mut mean, mut variance) = (Array1::<f64>::zeros(cells), Array1::<f64>::zeros(cells));
@@ -331,9 +342,12 @@
               let nearest = &order[..neighbours];
               // K_c + σ_ε² I, k_c and y_c over 𝒩_c alone
               let covariance = Array2::from_shape_fn((neighbours, neighbours), |(a, b)| {
-                  matern(obs_locations.row(nearest[a]), obs_locations.row(nearest[b])) + if a == b { noise_variance } else { 0.0 }
+                  matern(obs_locations.row(nearest[a]), obs_locations.row(nearest[b]))
+                      + if a == b { noise_variance } else { 0.0 }
               });
-              let cross = Array1::from_shape_fn(neighbours, |a| matern(location, obs_locations.row(nearest[a])));
+              let cross = Array1::from_shape_fn(neighbours, |a| {
+                  matern(location, obs_locations.row(nearest[a]))
+              });
               let values = Array1::from_shape_fn(neighbours, |a| obs_values[nearest[a]]);
               // x̂_c = k_cᵀ (K_c + σ_ε² I)⁻¹ y_c and v_c = σ_x² − k_cᵀ (K_c + σ_ε² I)⁻¹ k_c
               // factored once per cell, for the mean and the variance
@@ -428,14 +442,25 @@
               let (mut weighted, mut total, mut exact, mut hits) = (0.0, 0.0, 0.0, 0.0);
               for (location, &value) in obs_locations.rows().into_iter().zip(obs_values.iter()) {
                   // d_{c,i} = ‖s_{x,c} − s_{y,i}‖, and w_{c,i} = d^(−p)
-                  let distance = (&grid_locations.row(c) - &location).mapv(|v| v * v).sum().sqrt();
-                  if distance == 0.0 { exact += value; hits += 1.0; continue; }
+                  let distance = (&grid_locations.row(c) - &location)
+                      .mapv(|v| v * v)
+                      .sum()
+                      .sqrt();
+                  if distance == 0.0 {
+                      exact += value;
+                      hits += 1.0;
+                      continue;
+                  }
                   let weight = distance.powf(-power);
                   weighted += weight * value;
                   total += weight;
               }
               // x̂_c = Σ w y / Σ w, or the observation itself at distance zero
-              if hits > 0.0 { exact / hits } else { weighted / total }
+              if hits > 0.0 {
+                  exact / hits
+              } else {
+                  weighted / total
+              }
           })
       }
 
@@ -873,7 +898,9 @@
 
           def newton(_, weights):
               # Pᵢ = σ(β₀ + β₁ log rᵢ)
-              probability = jax.nn.sigmoid(einx.dot("sample param, param -> sample", design, weights))
+              probability = jax.nn.sigmoid(
+                  einx.dot("sample param, param -> sample", design, weights)
+              )
               # ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ, the gradient of the log likelihood
               gradient = einx.dot("sample param, sample -> param", design, hits - probability)
               # −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
@@ -885,10 +912,16 @@
               step = lx.linear_solve(operator, gradient).value
               return weights + step
 
-          weights = jax.lax.fori_loop(0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype))
+          weights = jax.lax.fori_loop(
+              0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype)
+          )
           return weights
     rust: |-
-      fn logistic_regression(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, iterations: usize) -> Array1<f64> {
+      fn logistic_regression(
+          predictor: ArrayView1<f64>,
+          outcome: ArrayView1<bool>,
+          iterations: usize,
+      ) -> Array1<f64> {
           let mut weights = Array1::<f64>::zeros(2);
           for _ in 0..iterations {
               let mut gradient = Array1::<f64>::zeros(2);
@@ -981,7 +1014,11 @@
           share = hits / counts
           return share
     rust: |-
-      fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, bins: usize) -> Array1<f64> {
+      fn binned_detection_fraction(
+          predictor: ArrayView1<f64>,
+          outcome: ArrayView1<bool>,
+          bins: usize,
+      ) -> Array1<f64> {
           let mut lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
           let mut highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
           // a constant predictor spans [r − ½, r + ½], as NumPy's histogram makes it
@@ -995,7 +1032,9 @@
               // ℬ_k, the last bin closed so that the largest predictor falls in it
               let bin = (((rate - lowest) / width) as usize).min(bins - 1);
               counts[bin] += 1.0;
-              if hit { hits[bin] += 1.0; }
+              if hit {
+                  hits[bin] += 1.0;
+              }
           }
           // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
           hits / counts
@@ -1051,7 +1090,9 @@
     rust: |-
       fn persistence_weighted_mean(detected: ArrayView1<bool>, rates: ArrayView1<f64>) -> f64 {
           // Q̄ = (1 / N) Σᵢ dᵢ qᵢ, a rate where nothing was seen left out
-          let seen: f64 = Zip::from(&detected).and(&rates).fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
+          let seen: f64 = Zip::from(&detected)
+              .and(&rates)
+              .fold(0.0, |sum, &hit, &rate| if hit { sum + rate } else { sum });
           seen / detected.len() as f64
       }
   sources:
@@ -1148,20 +1189,27 @@
               log_mark = dist.LogNormal(location, spread).log_prob(safe_rates)
               log_detected = jax.nn.log_sigmoid(logit(jnp.log(safe_rates), speeds))
               log_seen = jnp.log(share) + log_mark + log_detected
-              # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature on log q
+              # an unseen one: 1 − π + π ∫ (1 − P_d(q / Uᵢ)) LogN(q) dq, by quadrature
+              # on log q
               log_nodes = location + jnp.sqrt(2.0) * spread * points
               node_row = einx.rearrange("node -> 1 node", log_nodes)
               speed_column = einx.rearrange("sample -> sample 1", speeds)
               log_missed = jax.nn.log_sigmoid(-logit(node_row, speed_column))
-              weighted = einx.add("sample node, node -> sample node", log_missed, jnp.log(weights))
-              log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(jnp.pi)
+              weighted = einx.add(
+                  "sample node, node -> sample node", log_missed, jnp.log(weights)
+              )
+              log_share_missed = einx.logsumexp("sample [node]", weighted) - 0.5 * jnp.log(
+                  jnp.pi
+              )
               log_unseen = jnp.logaddexp(jnp.log1p(-share), jnp.log(share) + log_share_missed)
               numpyro.factor("overpasses", jnp.sum(jnp.where(detected, log_seen, log_unseen)))
               # Q = π exp(μ_q + σ_q² / 2), the mean rate over every overpass
               numpyro.deterministic("total", share * jnp.exp(location + spread**2 / 2))
 
           # (π, μ_q, σ_q)⁽ˢ⁾ drawn by NUTS, and Q⁽ˢ⁾ for each
-          sampler = MCMC(NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False)
+          sampler = MCMC(
+              NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False
+          )
           sampler.run(key)
           total = sampler.get_samples()["total"]
           return total
@@ -1241,7 +1289,11 @@
               order = jax.random.permutation(subkey, values.shape[0])
               before = jnp.cumsum(per_day[order]) - per_day[order]
               # h⁽ʳ⁾ = a [n⁽ʳ⁾_t < s n_obs], back in the days' own order
-              chosen = jnp.zeros(values.shape[0], dtype=bool).at[order].set(before < held_out_share * clear)
+              chosen = (
+                  jnp.zeros(values.shape[0], dtype=bool)
+                  .at[order]
+                  .set(before < held_out_share * clear)
+              )
               held = jnp.logical_and(clouds, einx.rearrange("time -> time 1", chosen))
               # X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
               kept = jnp.logical_and(observed, jnp.logical_not(held))
@@ -1265,10 +1317,16 @@
       ) -> f64 {
           let (days, cells) = observed.dim();
           // a_{t,c} = m_{t,c} (1 − m_{t+δ,c}), the days wrapping round
-          let clouds = Array2::from_shape_fn((days, cells), |(t, c)| observed[[t, c]] && !observed[[(t + shift) % days, c]]);
+          let clouds = Array2::from_shape_fn((days, cells), |(t, c)| {
+              observed[[t, c]] && !observed[[(t + shift) % days, c]]
+          });
           // n_obs = Σ m
           let clear = observed.iter().filter(|&&on| on).count() as f64;
-          let per_day: Vec<f64> = clouds.rows().into_iter().map(|row| row.iter().filter(|&&on| on).count() as f64).collect();
+          let per_day: Vec<f64> = clouds
+              .rows()
+              .into_iter()
+              .map(|row| row.iter().filter(|&&on| on).count() as f64)
+              .collect();
           let mut rng = StdRng::seed_from_u64(seed);
           let (mut squares, mut count) = (0.0, 0.0);
           for _ in 0..repeats {
@@ -1283,11 +1341,19 @@
               }
               let held = Array2::from_shape_fn((days, cells), |(t, c)| clouds[[t, c]] && chosen[t]);
               // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
-              let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+              let kept = Zip::from(&observed)
+                  .and(&held)
+                  .map_collect(|&clear, &hidden| clear && !hidden);
               let filled = refill(values, kept.view());
-              Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
-                  if hidden { squares += (guess - truth).powi(2); count += 1.0; }
-              });
+              Zip::from(&held)
+                  .and(&filled)
+                  .and(&values)
+                  .for_each(|&hidden, &guess, &truth| {
+                      if hidden {
+                          squares += (guess - truth).powi(2);
+                          count += 1.0;
+                      }
+                  });
           }
           // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
           (squares / count).sqrt()
@@ -1389,12 +1455,20 @@
               // h⁽ʳ⁾ = m [u⁽ʳ⁾ < s]
               let held = observed.mapv(|clear| clear && rng.gen_range(0.0..1.0) < held_out_share);
               // X̂⁽ʳ⁾ = g(X, M − H⁽ʳ⁾)
-              let kept = Zip::from(&observed).and(&held).map_collect(|&clear, &hidden| clear && !hidden);
+              let kept = Zip::from(&observed)
+                  .and(&held)
+                  .map_collect(|&clear, &hidden| clear && !hidden);
               let filled = refill(values, kept.view());
               // Σ h (x̂ − x)² and Σ h
-              Zip::from(&held).and(&filled).and(&values).for_each(|&hidden, &guess, &truth| {
-                  if hidden { squares += (guess - truth).powi(2); count += 1.0; }
-              });
+              Zip::from(&held)
+                  .and(&filled)
+                  .and(&values)
+                  .for_each(|&hidden, &guess, &truth| {
+                      if hidden {
+                          squares += (guess - truth).powi(2);
+                          count += 1.0;
+                      }
+                  });
           }
           // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
           (squares / count).sqrt()
@@ -1465,8 +1539,12 @@
               # p_o = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
               observed = jnp.mean(one == two)
               # p_{jk} = (1/n) Σ [aᵢ⁽ʲ⁾ = k]
-              share_one = einx.mean("[n] class", einx.equal("n, class -> n class", one, labels))
-              share_two = einx.mean("[n] class", einx.equal("n, class -> n class", two, labels))
+              share_one = einx.mean(
+                  "[n] class", einx.equal("n, class -> n class", one, labels)
+              )
+              share_two = einx.mean(
+                  "[n] class", einx.equal("n, class -> n class", two, labels)
+              )
               # p_e = Σ_k p_{1k} p_{2k}
               chance = einx.dot("class, class ->", share_one, share_two)
               # κ = (p_o − p_e) / (1 − p_e)
@@ -1475,7 +1553,13 @@
           draws = jax.vmap(kappa)(picks)
           return draws
     rust: |-
-      fn cohens_kappa(first: ArrayViewD<i64>, second: ArrayViewD<i64>, classes: usize, resamples: usize, seed: u64) -> Array1<f64> {
+      fn cohens_kappa(
+          first: ArrayViewD<i64>,
+          second: ArrayViewD<i64>,
+          classes: usize,
+          resamples: usize,
+          seed: u64,
+      ) -> Array1<f64> {
           let mut rng = StdRng::seed_from_u64(seed);
           let num_scenes = first.shape()[0];
           Array1::from_shape_fn(resamples, |_| {
@@ -1484,7 +1568,10 @@
               // ℛ⁽ᵇ⁾: the scenes, along the first axis, drawn with replacement
               for _ in 0..num_scenes {
                   let scene = rng.gen_range(0..num_scenes);
-                  let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+                  let (a, b) = (
+                      first.index_axis(Axis(0), scene),
+                      second.index_axis(Axis(0), scene),
+                  );
                   for (&x, &y) in a.iter().zip(b.iter()) {
                       same += (x == y) as u8 as f64;
                       share_one[x as usize] += 1.0;
@@ -1494,7 +1581,12 @@
               }
               // p_o, and p_e = Σ_k p_{1k} p_{2k}
               let observed = same / total;
-              let chance: f64 = share_one.iter().zip(&share_two).map(|(p, q)| p * q).sum::<f64>() / (total * total);
+              let chance: f64 = share_one
+                  .iter()
+                  .zip(&share_two)
+                  .map(|(p, q)| p * q)
+                  .sum::<f64>()
+                  / (total * total);
               // κ = (p_o − p_e) / (1 − p_e)
               (observed - chance) / (1.0 - chance)
           })
@@ -1555,7 +1647,12 @@
           draws = jax.vmap(agreement)(picks)
           return draws
     rust: |-
-      fn percent_agreement(first: ArrayViewD<i64>, second: ArrayViewD<i64>, resamples: usize, seed: u64) -> Array1<f64> {
+      fn percent_agreement(
+          first: ArrayViewD<i64>,
+          second: ArrayViewD<i64>,
+          resamples: usize,
+          seed: u64,
+      ) -> Array1<f64> {
           let mut rng = StdRng::seed_from_u64(seed);
           let num_scenes = first.shape()[0];
           Array1::from_shape_fn(resamples, |_| {
@@ -1563,9 +1660,14 @@
               let (mut same, mut total) = (0usize, 0usize);
               for _ in 0..num_scenes {
                   let scene = rng.gen_range(0..num_scenes);
-                  let (a, b) = (first.index_axis(Axis(0), scene), second.index_axis(Axis(0), scene));
+                  let (a, b) = (
+                      first.index_axis(Axis(0), scene),
+                      second.index_axis(Axis(0), scene),
+                  );
                   // p_o⁽ᵇ⁾ = (1/n) Σ [aᵢ⁽¹⁾ = aᵢ⁽²⁾]
-                  same += Zip::from(&a).and(&b).fold(0, |count, x, y| count + (x == y) as usize);
+                  same += Zip::from(&a)
+                      .and(&b)
+                      .fold(0, |count, x, y| count + (x == y) as usize);
                   total += a.len();
               }
               same as f64 / total as f64
@@ -1700,9 +1802,17 @@
           _, information, _, _ = jax.lax.while_loop(keep_going, advance, start)
           return information
     rust: |-
-      fn rbig_total_correlation(samples: ArrayView2<f64>, steps: usize, patience: usize, floor_draws: usize, seed: u64) -> f64 {
+      fn rbig_total_correlation(
+          samples: ArrayView2<f64>,
+          steps: usize,
+          patience: usize,
+          floor_draws: usize,
+          seed: u64,
+      ) -> f64 {
           // a constant feature shares nothing and has no marginal to compare: leave it out
-          let varying: Vec<usize> = (0..samples.ncols()).filter(|&d| samples.column(d).std(0.0) > 0.0).collect();
+          let varying: Vec<usize> = (0..samples.ncols())
+              .filter(|&d| samples.column(d).std(0.0) > 0.0)
+              .collect();
           let samples = samples.select(Axis(1), &varying);
           let (count, features) = samples.dim();
           let bins = (count as f64).sqrt().round() as usize;
@@ -1717,7 +1827,9 @@
               for d in 0..features {
                   let mut order: Vec<usize> = (0..count).collect();
                   order.sort_by(|&a, &b| {
-                      (values[[a, d]], tie_breaks[[a, d]]).partial_cmp(&(values[[b, d]], tie_breaks[[b, d]])).unwrap()
+                      (values[[a, d]], tie_breaks[[a, d]])
+                          .partial_cmp(&(values[[b, d]], tie_breaks[[b, d]]))
+                          .unwrap()
                   });
                   for (rank, &n) in order.iter().enumerate() {
                       out[[n, d]] = normal.inverse_cdf((rank + 1) as f64 / (count + 1) as f64);
@@ -1731,27 +1843,51 @@
               let highest = column.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
               let width = (highest - lowest) / bins as f64;
               let mut counts = vec![0.0; bins];
-              for &value in column { counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0; }
-              let entropy: f64 = counts.iter().filter(|&&k| k > 0.0).map(|&k| { let p = k / count as f64; -p * p.ln() }).sum::<f64>() + width.ln();
-              0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap() - entropy
+              for &value in column {
+                  counts[(((value - lowest) / width) as usize).min(bins - 1)] += 1.0;
+              }
+              let entropy: f64 = counts
+                  .iter()
+                  .filter(|&&k| k > 0.0)
+                  .map(|&k| {
+                      let p = k / count as f64;
+                      -p * p.ln()
+                  })
+                  .sum::<f64>()
+                  + width.ln();
+              0.5 * (2.0 * std::f64::consts::PI).ln() + 0.5 * column.mapv(|v| v * v).mean().unwrap()
+                  - entropy
           };
-          // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1)), z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾)
+          // y⁽ᵏ⁾ = R⁽ᵏ⁾ᵀ z⁽ᵏ⁻¹⁾, z⁽ᵏ⁾ = Ψ(y⁽ᵏ⁾), and
+          // ΔI_k = Σ_d D_KL(p̂(y_d⁽ᵏ⁾) ‖ 𝒩(0, 1)) − Σ_d D_KL(p̂(z_d⁽ᵏ⁻¹⁾) ‖ 𝒩(0, 1))
           let step = |latent: &Array2<f64>| {
               let covariance = latent.t().dot(latent) / (count as f64 - 1.0);
               let (_, rotation) = covariance.eigh(UPLO::Lower).unwrap();
               let rotated = latent.dot(&rotation);
               // minus what the marginals kept of their own before the rotation (ties, say)
-              let after: f64 = rotated.columns().into_iter().map(|column| divergence(column)).sum();
-              let before: f64 = latent.columns().into_iter().map(|column| divergence(column)).sum();
+              let after: f64 = rotated
+                  .columns()
+                  .into_iter()
+                  .map(|column| divergence(column))
+                  .sum();
+              let before: f64 = latent
+                  .columns()
+                  .into_iter()
+                  .map(|column| divergence(column))
+                  .sum();
               let removed = after - before;
               (removed, gaussianize(&rotated))
           };
           // ΔI₀: one step on Gaussian noise of the same size, the estimate's noise floor,
           // averaged over a few draws since one draw's floor moves the sum
-          let floor = (0..floor_draws).map(|_| {
-              let noise = Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
-              step(&gaussianize(&noise)).0
-          }).sum::<f64>() / floor_draws as f64;
+          let floor = (0..floor_draws)
+              .map(|_| {
+                  let noise =
+                      Array2::from_shape_simple_fn((count, features), || StandardNormal.sample(&mut rng));
+                  step(&gaussianize(&noise)).0
+              })
+              .sum::<f64>()
+              / floor_draws as f64;
           // T = Σ_k (ΔI_k − ΔI₀)₊, until P steps in a row add nothing
           let (mut latent, mut total, mut quiet) = (gaussianize(&samples), 0.0, 0);
           for _ in 0..steps {
@@ -1760,7 +1896,9 @@
               let excess = removed - floor;
               quiet = if excess > 0.0 { 0 } else { quiet + 1 };
               total += excess.max(0.0);
-              if quiet == patience { break; }
+              if quiet == patience {
+                  break;
+              }
           }
           total
       }
@@ -1811,7 +1949,9 @@
       - '\rOut{T} = \frac{1}{2} \left( \sum_{d=1}^{D} \log \rEst{\Sigma_{dd}} - \log \det \rEst{\gmat{\Sigma}} \right)'
     numpy: "tc = -0.5 * np.linalg.slogdet(np.corrcoef(x, rowvar=False))[1]"
     jax: |-
-      def gaussian_total_correlation(samples: Float[Array, "sample feature"]) -> Float[Array, ""]:
+      def gaussian_total_correlation(
+          samples: Float[Array, "sample feature"],
+      ) -> Float[Array, ""]:
           count = samples.shape[0]
           # x̄, and Σ = (1 / (N − 1)) Σₙ (xₙ − x̄)(xₙ − x̄)ᵀ
           mean = einx.mean("[sample] feature", samples)
@@ -1909,7 +2049,9 @@
               return -jnp.sum(share * jnp.log(safe))
 
           # Ĥ_d, from each feature's own histogram
-          marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(index)
+          marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(
+              index
+          )
           # Ĥ, from the Bᴰ cells of the joint histogram: B to the D counts are held
           strides = bins ** jnp.arange(features)
           cell = einx.dot("sample feature, feature -> sample", index, strides)
@@ -1921,22 +2063,40 @@
       fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
           let (count, features) = samples.dim();
           // B bins of equal width from min to max, the bounds found once per feature
-          let lowest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v))).collect();
-          let highest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v))).collect();
+          let lowest: Vec<f64> = samples
+              .columns()
+              .into_iter()
+              .map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v)))
+              .collect();
+          let highest: Vec<f64> = samples
+              .columns()
+              .into_iter()
+              .map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v)))
+              .collect();
           let index = Array2::from_shape_fn((count, features), |(n, d)| {
               let width = (highest[d] - lowest[d]) / bins as f64;
               (((samples[[n, d]] - lowest[d]) / width) as usize).min(bins - 1)
           });
           // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
           let entropy = |counts: &HashMap<usize, f64>| -> f64 {
-              counts.values().map(|&k| { let share = k / count as f64; -share * share.ln() }).sum()
+              counts
+                  .values()
+                  .map(|&k| {
+                      let share = k / count as f64;
+                      -share * share.ln()
+                  })
+                  .sum()
           };
           // Ĥ_d, from each feature's own histogram
-          let marginal: f64 = (0..features).map(|d| {
-              let mut counts = HashMap::new();
-              for &bin in index.column(d) { *counts.entry(bin).or_insert(0.0) += 1.0; }
-              entropy(&counts)
-          }).sum();
+          let marginal: f64 = (0..features)
+              .map(|d| {
+                  let mut counts = HashMap::new();
+                  for &bin in index.column(d) {
+                      *counts.entry(bin).or_insert(0.0) += 1.0;
+                  }
+                  entropy(&counts)
+              })
+              .sum();
           // Ĥ, from the cells of the joint histogram
           let mut joint = HashMap::new();
           for row in index.rows() {

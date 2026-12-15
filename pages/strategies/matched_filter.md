@@ -113,9 +113,7 @@ def matched_filter(
     # J_hᵀ Σ_y⁻¹ J_h
     normalisation = einx.dot("channel, channel ->", target, filter_direction)
     # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
-    projection = einx.dot(
-        "obs channel, channel -> obs", residual, filter_direction
-    )
+    projection = einx.dot("obs channel, channel -> obs", residual, filter_direction)
     # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
     amount = projection / normalisation
     return amount

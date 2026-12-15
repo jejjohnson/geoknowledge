@@ -64,7 +64,12 @@ def extent_along_direction(mask: GeoArray["y x"]) -> Float[Array, ""]:
 fn extent_along_direction(mask: &GeoArray<bool>) -> f64 {
     let [_, b, _, _, e, _] = mask.transform;
     // N_rows, the rows with a cell of the mask
-    let rows = mask.data.rows().into_iter().filter(|row| row.iter().any(|&kept| kept)).count();
+    let rows = mask
+        .data
+        .rows()
+        .into_iter()
+        .filter(|row| row.iter().any(|&kept| kept))
+        .count();
     // L = h N_rows, h the height of one row
     b.hypot(e) * rows as f64
 }

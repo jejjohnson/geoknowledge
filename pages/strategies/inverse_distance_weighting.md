@@ -119,14 +119,25 @@ fn inverse_distance_weighting(
         let (mut weighted, mut total, mut exact, mut hits) = (0.0, 0.0, 0.0, 0.0);
         for (location, &value) in obs_locations.rows().into_iter().zip(obs_values.iter()) {
             // d_{c,i} = ‖s_{x,c} − s_{y,i}‖, and w_{c,i} = d^(−p)
-            let distance = (&grid_locations.row(c) - &location).mapv(|v| v * v).sum().sqrt();
-            if distance == 0.0 { exact += value; hits += 1.0; continue; }
+            let distance = (&grid_locations.row(c) - &location)
+                .mapv(|v| v * v)
+                .sum()
+                .sqrt();
+            if distance == 0.0 {
+                exact += value;
+                hits += 1.0;
+                continue;
+            }
             let weight = distance.powf(-power);
             weighted += weight * value;
             total += weight;
         }
         // x̂_c = Σ w y / Σ w, or the observation itself at distance zero
-        if hits > 0.0 { exact / hits } else { weighted / total }
+        if hits > 0.0 {
+            exact / hits
+        } else {
+            weighted / total
+        }
     })
 }
 ```

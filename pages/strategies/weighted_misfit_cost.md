@@ -80,9 +80,13 @@ def weighted_misfit_cost(
     departure = initial_state - prior_mean
     misfit = observed - predicted
     # ½ (x₀ − μ_x)ᵀ Σ_x⁻¹ (x₀ − μ_x)
-    background = 0.5 * einx.dot("cell, cell ->", departure, lx.linear_solve(prior, departure).value)
+    background = 0.5 * einx.dot(
+        "cell, cell ->", departure, lx.linear_solve(prior, departure).value
+    )
     # ½ (y − ŷ)ᵀ Σ_ε⁻¹ (y − ŷ)
-    observation = 0.5 * einx.dot("obs, obs ->", misfit, lx.linear_solve(noise, misfit).value)
+    observation = 0.5 * einx.dot(
+        "obs, obs ->", misfit, lx.linear_solve(noise, misfit).value
+    )
     # 𝒥, the two together
     cost = background + observation
     return cost

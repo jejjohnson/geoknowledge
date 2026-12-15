@@ -107,7 +107,9 @@ def histogram_total_correlation(
         return -jnp.sum(share * jnp.log(safe))
 
     # Ĥ_d, from each feature's own histogram
-    marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(index)
+    marginal = jax.vmap(lambda column: entropy(jnp.bincount(column, length=bins)), 1)(
+        index
+    )
     # Ĥ, from the Bᴰ cells of the joint histogram: B to the D counts are held
     strides = bins ** jnp.arange(features)
     cell = einx.dot("sample feature, feature -> sample", index, strides)
@@ -121,22 +123,40 @@ def histogram_total_correlation(
 fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
     let (count, features) = samples.dim();
     // B bins of equal width from min to max, the bounds found once per feature
-    let lowest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v))).collect();
-    let highest: Vec<f64> = samples.columns().into_iter().map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v))).collect();
+    let lowest: Vec<f64> = samples
+        .columns()
+        .into_iter()
+        .map(|c| c.fold(f64::INFINITY, |m, &v| m.min(v)))
+        .collect();
+    let highest: Vec<f64> = samples
+        .columns()
+        .into_iter()
+        .map(|c| c.fold(f64::NEG_INFINITY, |m, &v| m.max(v)))
+        .collect();
     let index = Array2::from_shape_fn((count, features), |(n, d)| {
         let width = (highest[d] - lowest[d]) / bins as f64;
         (((samples[[n, d]] - lowest[d]) / width) as usize).min(bins - 1)
     });
     // Ĥ = −Σ p̂ log p̂ over the cells a sample fell in
     let entropy = |counts: &HashMap<usize, f64>| -> f64 {
-        counts.values().map(|&k| { let share = k / count as f64; -share * share.ln() }).sum()
+        counts
+            .values()
+            .map(|&k| {
+                let share = k / count as f64;
+                -share * share.ln()
+            })
+            .sum()
     };
     // Ĥ_d, from each feature's own histogram
-    let marginal: f64 = (0..features).map(|d| {
-        let mut counts = HashMap::new();
-        for &bin in index.column(d) { *counts.entry(bin).or_insert(0.0) += 1.0; }
-        entropy(&counts)
-    }).sum();
+    let marginal: f64 = (0..features)
+        .map(|d| {
+            let mut counts = HashMap::new();
+            for &bin in index.column(d) {
+                *counts.entry(bin).or_insert(0.0) += 1.0;
+            }
+            entropy(&counts)
+        })
+        .sum();
     // Ĥ, from the cells of the joint histogram
     let mut joint = HashMap::new();
     for row in index.rows() {

@@ -99,7 +99,11 @@ def gpd_poisson_return_period(
 ```
 
 ```rust
-fn gpd_poisson_return_period(parameters: ArrayView1<f64>, level: f64, covariate: ArrayView1<f64>) -> Array1<f64> {
+fn gpd_poisson_return_period(
+    parameters: ArrayView1<f64>,
+    level: f64,
+    covariate: ArrayView1<f64>,
+) -> Array1<f64> {
     let (threshold, scale, shape) = (parameters[0], parameters[1], parameters[2]);
     let (rate_intercept, rate_slope) = (parameters[3], parameters[4]);
     // (y_level − y_thr) / σ, at least 0: every peak exceeds a level below the threshold
@@ -108,7 +112,11 @@ fn gpd_poisson_return_period(parameters: ArrayView1<f64>, level: f64, covariate:
     let scaled = shape * excess;
     // [1 + ξ (y_level − y_thr) / σ]₊^(−1/ξ), through ln_1p: accurate for ξ near 0;
     // above the upper end (ξ < 0) no peak exceeds the level
-    let excess_survival = if scaled > -1.0 { (-scaled.ln_1p() / shape).exp() } else { 0.0 };
+    let excess_survival = if scaled > -1.0 {
+        (-scaled.ln_1p() / shape).exp()
+    } else {
+        0.0
+    };
     covariate.mapv(|value| {
         // ρ_t = exp(β₀ + β₁ u_t)
         let rate = (rate_intercept + rate_slope * value).exp();

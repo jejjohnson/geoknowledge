@@ -98,7 +98,9 @@ def logistic_regression(
 
     def newton(_, weights):
         # Pᵢ = σ(β₀ + β₁ log rᵢ)
-        probability = jax.nn.sigmoid(einx.dot("sample param, param -> sample", design, weights))
+        probability = jax.nn.sigmoid(
+            einx.dot("sample param, param -> sample", design, weights)
+        )
         # ∇ = Σᵢ (dᵢ − Pᵢ) xᵢ, the gradient of the log likelihood
         gradient = einx.dot("sample param, sample -> param", design, hits - probability)
         # −∇² = Σᵢ Pᵢ (1 − Pᵢ) xᵢ xᵢᵀ
@@ -110,12 +112,18 @@ def logistic_regression(
         step = lx.linear_solve(operator, gradient).value
         return weights + step
 
-    weights = jax.lax.fori_loop(0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype))
+    weights = jax.lax.fori_loop(
+        0, iterations, newton, jnp.zeros(2, dtype=log_predictor.dtype)
+    )
     return weights
 ```
 
 ```rust
-fn logistic_regression(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, iterations: usize) -> Array1<f64> {
+fn logistic_regression(
+    predictor: ArrayView1<f64>,
+    outcome: ArrayView1<bool>,
+    iterations: usize,
+) -> Array1<f64> {
     let mut weights = Array1::<f64>::zeros(2);
     for _ in 0..iterations {
         let mut gradient = Array1::<f64>::zeros(2);

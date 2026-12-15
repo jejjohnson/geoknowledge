@@ -124,9 +124,13 @@ fn ime_flux(column_mass: &GeoArray<f64>, mask: &GeoArray<bool>, wind_speed: f64)
     // A = |a e − b d|
     let cell_area = (a * e - b * d).abs();
     // ∑_{n ∈ ℳ} ΔΩₙ
-    let summed_mass: f64 = Zip::from(&column_mass.data)
-        .and(&mask.data)
-        .fold(0.0, |total, &mass, &inside| if inside { total + mass } else { total });
+    let summed_mass: f64 =
+        Zip::from(&column_mass.data)
+            .and(&mask.data)
+            .fold(
+                0.0,
+                |total, &mass, &inside| if inside { total + mass } else { total },
+            );
     // IME = A ∑_{n ∈ ℳ} ΔΩₙ
     let integrated_mass = cell_area * summed_mass;
     // N_ℳ = |ℳ|

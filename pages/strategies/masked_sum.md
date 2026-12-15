@@ -71,7 +71,11 @@ fn masked_sum(field: &GeoArray<f64>, mask: &GeoArray<bool>) -> f64 {
     // A = |a e − b d|
     let cell_area = (a * e - b * d).abs();
     // m = A ∑_{n ∈ ℳ} aₙ
-    let inside: f64 = Zip::from(&field.data).and(&mask.data).fold(0.0, |total, &value, &kept| if kept { total + value } else { total });
+    let inside: f64 =
+        Zip::from(&field.data).and(&mask.data).fold(
+            0.0,
+            |total, &value, &kept| if kept { total + value } else { total },
+        );
     cell_area * inside
 }
 ```

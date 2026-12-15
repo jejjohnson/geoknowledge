@@ -96,7 +96,11 @@ def binned_detection_fraction(
 ```
 
 ```rust
-fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<bool>, bins: usize) -> Array1<f64> {
+fn binned_detection_fraction(
+    predictor: ArrayView1<f64>,
+    outcome: ArrayView1<bool>,
+    bins: usize,
+) -> Array1<f64> {
     let mut lowest = predictor.fold(f64::INFINITY, |m, &v| m.min(v));
     let mut highest = predictor.fold(f64::NEG_INFINITY, |m, &v| m.max(v));
     // a constant predictor spans [r − ½, r + ½], as NumPy's histogram makes it
@@ -110,7 +114,9 @@ fn binned_detection_fraction(predictor: ArrayView1<f64>, outcome: ArrayView1<boo
         // ℬ_k, the last bin closed so that the largest predictor falls in it
         let bin = (((rate - lowest) / width) as usize).min(bins - 1);
         counts[bin] += 1.0;
-        if hit { hits[bin] += 1.0; }
+        if hit {
+            hits[bin] += 1.0;
+        }
     }
     // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
     hits / counts

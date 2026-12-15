@@ -108,7 +108,8 @@ def connected_excess_test(
     key: PRNGKeyArray,
 ) -> Bool[Array, ""]:
     values = jnp.asarray(field.data)
-    # S fields of white noise of the field's shape; the test is in spreads, so unit noise
+    # S fields of white noise of the field's shape; the test is in spreads, so
+    # unit noise
     keys = jax.random.split(key, simulations)
     noise = jax.vmap(lambda one: jax.random.normal(one, values.shape))(keys)
     # max_g |g| on each field of noise
@@ -141,7 +142,9 @@ def face_max(values):
 def connected_labels(excess):
     """Label each group of touching cells with the largest cell number in it."""
     height, width = excess.shape
-    numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+    numbers = einx.rearrange(
+        "(y x) -> y x", jnp.arange(1, height * width + 1), y=height
+    )
     start = jnp.where(excess, numbers, 0)
 
     def spread(state):
@@ -154,12 +157,19 @@ def connected_labels(excess):
 ```
 
 ```rust
-fn connected_excess_test(field: &GeoArray<f64>, false_alarm_rate: f64, k: f64, simulations: usize, seed: u64) -> bool {
+fn connected_excess_test(
+    field: &GeoArray<f64>,
+    false_alarm_rate: f64,
+    k: f64,
+    simulations: usize,
+    seed: u64,
+) -> bool {
     let mut rng = StdRng::seed_from_u64(seed);
     // max_g |g| on S fields of white noise of the field's shape
     let mut null_sizes: Vec<f64> = (0..simulations)
         .map(|_| {
-            let noise = Array2::from_shape_fn(field.data.raw_dim(), |_| StandardNormal.sample(&mut rng));
+            let noise =
+                Array2::from_shape_fn(field.data.raw_dim(), |_| StandardNormal.sample(&mut rng));
             largest_group_size(&noise, k) as f64
         })
         .collect();
@@ -180,14 +190,23 @@ fn largest_group_size(values: &Array2<f64>, k: f64) -> usize {
     let shape = excess.dim();
     let mut seen = Array2::from_elem(shape, false);
     let mut best = 0;
-    for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
-        if seen[start] { continue; }
+    for start in excess
+        .indexed_iter()
+        .filter(|&(_, &on)| on)
+        .map(|(index, _)| index)
+    {
+        if seen[start] {
+            continue;
+        }
         seen[start] = true;
         let (mut size, mut queue) = (0, VecDeque::from([start]));
         while let Some((row, col)) = queue.pop_front() {
             size += 1;
             for next in faces(row, col, shape) {
-                if excess[next] && !seen[next] { seen[next] = true; queue.push_back(next); }
+                if excess[next] && !seen[next] {
+                    seen[next] = true;
+                    queue.push_back(next);
+                }
             }
         }
         best = best.max(size);
@@ -197,17 +216,29 @@ fn largest_group_size(values: &Array2<f64>, k: f64) -> usize {
 
 fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
-    if row > 0 { found.push((row - 1, col)); }
-    if row + 1 < shape.0 { found.push((row + 1, col)); }
-    if col > 0 { found.push((row, col - 1)); }
-    if col + 1 < shape.1 { found.push((row, col + 1)); }
+    if row > 0 {
+        found.push((row - 1, col));
+    }
+    if row + 1 < shape.0 {
+        found.push((row + 1, col));
+    }
+    if col > 0 {
+        found.push((row, col - 1));
+    }
+    if col + 1 < shape.1 {
+        found.push((row, col + 1));
+    }
     found
 }
 
 fn median(mut values: Vec<f64>) -> f64 {
     values.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let middle = values.len() / 2;
-    if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+    if values.len() % 2 == 0 {
+        (values[middle - 1] + values[middle]) / 2.0
+    } else {
+        values[middle]
+    }
 }
 ```
 

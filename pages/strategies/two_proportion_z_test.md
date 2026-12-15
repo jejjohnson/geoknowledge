@@ -106,7 +106,11 @@ def two_proportion_z_test(
 ```
 
 ```rust
-fn two_proportion_z_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+fn two_proportion_z_test(
+    first_correct: ArrayView1<bool>,
+    second_correct: ArrayView1<bool>,
+    significance: f64,
+) -> bool {
     let num_samples = first_correct.len() as f64;
     // p̂ᵢ = (1/N) ∑ₙ c⁽ⁱ⁾ₙ
     let first_share = first_correct.iter().filter(|&&right| right).count() as f64 / num_samples;
@@ -115,10 +119,15 @@ fn two_proportion_z_test(first_correct: ArrayView1<bool>, second_correct: ArrayV
     let pooled = (first_share + second_share) / 2.0;
     // √(p̂ (1 − p̂) 2/N); zero when both are always right or always wrong
     let standard_error = (pooled * (1.0 - pooled) * 2.0 / num_samples).sqrt();
-    if standard_error == 0.0 { return false; }
+    if standard_error == 0.0 {
+        return false;
+    }
     // d = [|z| > Φ⁻¹(1 − α/2)]
     let statistic = (first_share - second_share) / standard_error;
-    statistic.abs() > Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - significance / 2.0)
+    statistic.abs()
+        > Normal::new(0.0, 1.0)
+            .unwrap()
+            .inverse_cdf(1.0 - significance / 2.0)
 }
 ```
 

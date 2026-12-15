@@ -103,7 +103,11 @@
       fn median(mut values: Vec<f64>) -> f64 {
           values.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let middle = values.len() / 2;
-          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+          if values.len() % 2 == 0 {
+              (values[middle - 1] + values[middle]) / 2.0
+          } else {
+              values[middle]
+          }
       }
 
 - id: connected_excess_test
@@ -189,7 +193,8 @@
           key: PRNGKeyArray,
       ) -> Bool[Array, ""]:
           values = jnp.asarray(field.data)
-          # S fields of white noise of the field's shape; the test is in spreads, so unit noise
+          # S fields of white noise of the field's shape; the test is in spreads, so
+          # unit noise
           keys = jax.random.split(key, simulations)
           noise = jax.vmap(lambda one: jax.random.normal(one, values.shape))(keys)
           # max_g |g| on each field of noise
@@ -222,7 +227,9 @@
       def connected_labels(excess):
           """Label each group of touching cells with the largest cell number in it."""
           height, width = excess.shape
-          numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+          numbers = einx.rearrange(
+              "(y x) -> y x", jnp.arange(1, height * width + 1), y=height
+          )
           start = jnp.where(excess, numbers, 0)
 
           def spread(state):
@@ -233,12 +240,19 @@
           labels, _ = jax.lax.while_loop(lambda state: state[1], spread, (start, True))
           return labels
     rust: |-
-      fn connected_excess_test(field: &GeoArray<f64>, false_alarm_rate: f64, k: f64, simulations: usize, seed: u64) -> bool {
+      fn connected_excess_test(
+          field: &GeoArray<f64>,
+          false_alarm_rate: f64,
+          k: f64,
+          simulations: usize,
+          seed: u64,
+      ) -> bool {
           let mut rng = StdRng::seed_from_u64(seed);
           // max_g |g| on S fields of white noise of the field's shape
           let mut null_sizes: Vec<f64> = (0..simulations)
               .map(|_| {
-                  let noise = Array2::from_shape_fn(field.data.raw_dim(), |_| StandardNormal.sample(&mut rng));
+                  let noise =
+                      Array2::from_shape_fn(field.data.raw_dim(), |_| StandardNormal.sample(&mut rng));
                   largest_group_size(&noise, k) as f64
               })
               .collect();
@@ -259,14 +273,23 @@
           let shape = excess.dim();
           let mut seen = Array2::from_elem(shape, false);
           let mut best = 0;
-          for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
-              if seen[start] { continue; }
+          for start in excess
+              .indexed_iter()
+              .filter(|&(_, &on)| on)
+              .map(|(index, _)| index)
+          {
+              if seen[start] {
+                  continue;
+              }
               seen[start] = true;
               let (mut size, mut queue) = (0, VecDeque::from([start]));
               while let Some((row, col)) = queue.pop_front() {
                   size += 1;
                   for next in faces(row, col, shape) {
-                      if excess[next] && !seen[next] { seen[next] = true; queue.push_back(next); }
+                      if excess[next] && !seen[next] {
+                          seen[next] = true;
+                          queue.push_back(next);
+                      }
                   }
               }
               best = best.max(size);
@@ -276,17 +299,29 @@
 
       fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
           let mut found = Vec::new();
-          if row > 0 { found.push((row - 1, col)); }
-          if row + 1 < shape.0 { found.push((row + 1, col)); }
-          if col > 0 { found.push((row, col - 1)); }
-          if col + 1 < shape.1 { found.push((row, col + 1)); }
+          if row > 0 {
+              found.push((row - 1, col));
+          }
+          if row + 1 < shape.0 {
+              found.push((row + 1, col));
+          }
+          if col > 0 {
+              found.push((row, col - 1));
+          }
+          if col + 1 < shape.1 {
+              found.push((row, col + 1));
+          }
           found
       }
 
       fn median(mut values: Vec<f64>) -> f64 {
           values.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let middle = values.len() / 2;
-          if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+          if values.len() % 2 == 0 {
+              (values[middle - 1] + values[middle]) / 2.0
+          } else {
+              values[middle]
+          }
       }
 
 - id: learned_scene_classifier
@@ -405,20 +440,33 @@
           decision = (disagreements > 0) & (statistic > critical)
           return decision
     rust: |-
-      fn mcnemar_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+      fn mcnemar_test(
+          first_correct: ArrayView1<bool>,
+          second_correct: ArrayView1<bool>,
+          significance: f64,
+      ) -> bool {
           // n₁₀ = ∑ₙ c⁽¹⁾ₙ (1 − c⁽²⁾ₙ), and n₀₁ the other way round
           let pairs = first_correct.iter().zip(second_correct.iter());
           let (mut first_only, mut second_only) = (0.0_f64, 0.0_f64);
           for (&first, &second) in pairs {
-              if first && !second { first_only += 1.0; }
-              if !first && second { second_only += 1.0; }
+              if first && !second {
+                  first_only += 1.0;
+              }
+              if !first && second {
+                  second_only += 1.0;
+              }
           }
           // no disagreement is no evidence
-          if first_only + second_only == 0.0 { return false; }
+          if first_only + second_only == 0.0 {
+              return false;
+          }
           // χ² = (|n₁₀ − n₀₁| − 1)² / (n₁₀ + n₀₁)
           let statistic = ((first_only - second_only).abs() - 1.0).powi(2) / (first_only + second_only);
           // d = [χ² > χ²₁(1 − α)]
-          statistic > ChiSquared::new(1.0).unwrap().inverse_cdf(1.0 - significance)
+          statistic
+              > ChiSquared::new(1.0)
+                  .unwrap()
+                  .inverse_cdf(1.0 - significance)
       }
   sources:
     - "Dietterich (1998), Neural Comput. 10(7), 1895–1923"
@@ -495,7 +543,11 @@
           decision = (standard_error > 0) & (jnp.abs(statistic) > critical)
           return decision
     rust: |-
-      fn two_proportion_z_test(first_correct: ArrayView1<bool>, second_correct: ArrayView1<bool>, significance: f64) -> bool {
+      fn two_proportion_z_test(
+          first_correct: ArrayView1<bool>,
+          second_correct: ArrayView1<bool>,
+          significance: f64,
+      ) -> bool {
           let num_samples = first_correct.len() as f64;
           // p̂ᵢ = (1/N) ∑ₙ c⁽ⁱ⁾ₙ
           let first_share = first_correct.iter().filter(|&&right| right).count() as f64 / num_samples;
@@ -504,10 +556,15 @@
           let pooled = (first_share + second_share) / 2.0;
           // √(p̂ (1 − p̂) 2/N); zero when both are always right or always wrong
           let standard_error = (pooled * (1.0 - pooled) * 2.0 / num_samples).sqrt();
-          if standard_error == 0.0 { return false; }
+          if standard_error == 0.0 {
+              return false;
+          }
           // d = [|z| > Φ⁻¹(1 − α/2)]
           let statistic = (first_share - second_share) / standard_error;
-          statistic.abs() > Normal::new(0.0, 1.0).unwrap().inverse_cdf(1.0 - significance / 2.0)
+          statistic.abs()
+              > Normal::new(0.0, 1.0)
+                  .unwrap()
+                  .inverse_cdf(1.0 - significance / 2.0)
       }
 
 # Two classes in one histogram: water and land in the change of radar backscatter.
@@ -570,13 +627,17 @@
           if rows == 0 or cols == 0:
               tiles = einx.rearrange("y x -> 1 (y x)", values)
           else:
-              tiles = einx.rearrange("(r h) (c w) -> (r c) (h w)", whole, h=tile_size, w=tile_size)
+              tiles = einx.rearrange(
+                  "(r h) (c w) -> (r c) (h w)", whole, h=tile_size, w=tile_size
+              )
           # μ_{t,k}, σ²_{t,k}: two classes fitted on each tile alone
           fit_tile = lambda tile: fit_mixture(tile, jnp.ones_like(tile), iterations)
           tile_means, tile_variances, _ = jax.vmap(fit_tile)(tiles)
           # D_t = √2 |μ_{t,1} − μ_{t,2}| / √(σ²_{t,1} + σ²_{t,2})
           gap = jnp.abs(tile_means[:, 0] - tile_means[:, 1])
-          separation = jnp.sqrt(2.0) * gap / jnp.sqrt(einx.sum("tile [class]", tile_variances))
+          separation = (
+              jnp.sqrt(2.0) * gap / jnp.sqrt(einx.sum("tile [class]", tile_variances))
+          )
           # 𝒯 = {t : D_t ≥ D_min}; with no such tile, every tile, as the global mixture does
           kept = separation >= minimum_d
           kept = jnp.where(jnp.any(kept), kept, True)
@@ -595,7 +656,8 @@
 
 
       def fit_mixture(values, weights, iterations, floor=1e-6):
-          """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on weighted cells.
+          """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on
+          weighted cells.
 
           The variances get a floor, as scikit-learn's reg_covar, so that a class of equal
           values does not collapse to a variance of zero.
@@ -614,7 +676,9 @@
           def step(_, state):
               responsibility = posterior(values, *state)
               # π_k, μ_k, σ_k² from the responsibilities
-              weighted = einx.multiply("cell, cell class -> cell class", weights, responsibility)
+              weighted = einx.multiply(
+                  "cell, cell class -> cell class", weights, responsibility
+              )
               totals = einx.sum("[cell] class", weighted)
               means = einx.dot("cell, cell class -> class", values, weighted) / totals
               deviation = einx.subtract("cell, class -> cell class", values, means)
@@ -630,45 +694,82 @@
           """p(c = k | x) for each cell and class."""
           deviation = einx.subtract("cell, class -> cell class", values, means)
           # log π_k 𝒩(x; μ_k, σ_k²)
-          log_joint = jnp.log(shares) - 0.5 * jnp.log(2 * jnp.pi * variances) - 0.5 * deviation**2 / variances
+          log_joint = (
+              jnp.log(shares)
+              - 0.5 * jnp.log(2 * jnp.pi * variances)
+              - 0.5 * deviation**2 / variances
+          )
           return einx.softmax("cell [class]", log_joint)
     rust: |-
-      fn split_based_mixture(field: &GeoArray<f64>, tile_size: usize, minimum_d: f64, iterations: usize) -> GeoArray<f64> {
+      fn split_based_mixture(
+          field: &GeoArray<f64>,
+          tile_size: usize,
+          minimum_d: f64,
+          iterations: usize,
+      ) -> GeoArray<f64> {
           let (height, width) = field.data.dim();
           // the whole tiles, each a vector of its cells
           let mut tiles: Vec<Vec<f64>> = Vec::new();
           for row in 0..height / tile_size {
               for col in 0..width / tile_size {
-                  let block = field.data.slice(s![row * tile_size..(row + 1) * tile_size, col * tile_size..(col + 1) * tile_size]);
+                  let block = field.data.slice(s![
+                      row * tile_size..(row + 1) * tile_size,
+                      col * tile_size..(col + 1) * tile_size
+                  ]);
                   tiles.push(block.iter().copied().collect());
               }
           }
           // a field smaller than one tile is one
-          if tiles.is_empty() { tiles.push(field.data.iter().copied().collect()); }
+          if tiles.is_empty() {
+              tiles.push(field.data.iter().copied().collect());
+          }
           // 𝒯 = {t : D_t ≥ D_min}, D_t = √2 |μ_{t,1} − μ_{t,2}| / √(σ²_{t,1} + σ²_{t,2})
-          let mut kept: Vec<bool> = tiles.iter().map(|tile| {
-              let (means, variances, _) = fit_mixture(tile, &vec![1.0; tile.len()], iterations);
-              2f64.sqrt() * (means[0] - means[1]).abs() / (variances[0] + variances[1]).sqrt() >= minimum_d
-          }).collect();
+          let mut kept: Vec<bool> = tiles
+              .iter()
+              .map(|tile| {
+                  let (means, variances, _) = fit_mixture(tile, &vec![1.0; tile.len()], iterations);
+                  2f64.sqrt() * (means[0] - means[1]).abs() / (variances[0] + variances[1]).sqrt()
+                      >= minimum_d
+              })
+              .collect();
           // with no such tile, every tile, as the global mixture does
-          if !kept.iter().any(|&k| k) { kept = vec![true; tiles.len()]; }
+          if !kept.iter().any(|&k| k) {
+              kept = vec![true; tiles.len()];
+          }
           // π_k, μ_k, σ_k², fitted on the cells of the tiles in 𝒯
           let values: Vec<f64> = tiles.concat();
-          let weights: Vec<f64> = tiles.iter().zip(&kept).flat_map(|(tile, &k)| vec![if k { 1.0 } else { 0.0 }; tile.len()]).collect();
+          let weights: Vec<f64> = tiles
+              .iter()
+              .zip(&kept)
+              .flat_map(|(tile, &k)| vec![if k { 1.0 } else { 0.0 }; tile.len()])
+              .collect();
           let (means, variances, shares) = fit_mixture(&values, &weights, iterations);
           // pₙ for every cell of the field, class 1 the larger mean
           let flood = if means[1] > means[0] { 1 } else { 0 };
-          let probability = field.data.mapv(|value| posterior(value, means, variances, shares)[flood]);
-          GeoArray { data: probability, transform: field.transform }
+          let probability = field
+              .data
+              .mapv(|value| posterior(value, means, variances, shares)[flood]);
+          GeoArray {
+              data: probability,
+              transform: field.transform,
+          }
       }
 
-
-      fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2], [f64; 2], [f64; 2]) {
+      fn fit_mixture(
+          values: &[f64],
+          weights: &[f64],
+          iterations: usize,
+      ) -> ([f64; 2], [f64; 2], [f64; 2]) {
           // a floor on the variances, as scikit-learn's reg_covar, so that a class of equal
           // values does not collapse to a variance of zero
           let floor = 1e-6;
           // start from the retained cells alone: their quartiles and their variance
-          let mut sorted: Vec<f64> = values.iter().zip(weights).filter(|&(_, &w)| w > 0.0).map(|(&v, _)| v).collect();
+          let mut sorted: Vec<f64> = values
+              .iter()
+              .zip(weights)
+              .filter(|&(_, &w)| w > 0.0)
+              .map(|(&v, _)| v)
+              .collect();
           sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let quartile = |q: f64| {
               let position = (sorted.len() - 1) as f64 * q;
@@ -676,26 +777,38 @@
               sorted[below] + fraction * (sorted[(below + 1).min(sorted.len() - 1)] - sorted[below])
           };
           let mean = sorted.iter().sum::<f64>() / sorted.len() as f64;
-          let variance = sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
+          let variance =
+              sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
           // equal quartiles would start the two classes alike, and EM keeps them alike:
           // start them at the smallest and the largest value instead
           let (mut low, mut high) = (quartile(0.25), quartile(0.75));
-          if low == high { (low, high) = (sorted[0], sorted[sorted.len() - 1]); }
+          if low == high {
+              (low, high) = (sorted[0], sorted[sorted.len() - 1]);
+          }
           let (mut means, mut variances, mut shares) = ([low, high], [variance; 2], [0.5; 2]);
           for _ in 0..iterations {
               // the E step: every cell's responsibilities, from this iteration's parameters
-              let responsibilities: Vec<[f64; 2]> = values.iter().map(|&value| posterior(value, means, variances, shares)).collect();
+              let responsibilities: Vec<[f64; 2]> = values
+                  .iter()
+                  .map(|&value| posterior(value, means, variances, shares))
+                  .collect();
               // the M step: π_k, μ_k, σ_k², all from those same responsibilities
               let (mut totals, mut sums, mut squares) = ([0.0; 2], [0.0; 2], [0.0; 2]);
-              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
+              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities)
+              {
                   for class in 0..2 {
                       totals[class] += weight * responsibility[class];
                       sums[class] += weight * responsibility[class] * value;
                   }
               }
-              for class in 0..2 { means[class] = sums[class] / totals[class]; }
-              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
-                  for class in 0..2 { squares[class] += weight * responsibility[class] * (value - means[class]).powi(2); }
+              for class in 0..2 {
+                  means[class] = sums[class] / totals[class];
+              }
+              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities)
+              {
+                  for class in 0..2 {
+                      squares[class] += weight * responsibility[class] * (value - means[class]).powi(2);
+                  }
               }
               for class in 0..2 {
                   variances[class] = squares[class] / totals[class] + floor;
@@ -708,7 +821,11 @@
       fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2]) -> [f64; 2] {
           // log π_k 𝒩(x; μ_k, σ_k²), normalised over the classes by log-sum-exp, so that a
           // value far from both means does not underflow both to zero
-          let log_joint = |k: usize| shares[k].ln() - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln() - (value - means[k]).powi(2) / (2.0 * variances[k]);
+          let log_joint = |k: usize| {
+              shares[k].ln()
+                  - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln()
+                  - (value - means[k]).powi(2) / (2.0 * variances[k])
+          };
           let (first, second) = (log_joint(0), log_joint(1));
           let largest = first.max(second);
           let total = largest + ((first - largest).exp() + (second - largest).exp()).ln();
@@ -753,9 +870,7 @@
       - '\rOut{p_n} = \frac{\rEst{\pi_1} \mathcal{N}(\rIn{x_n}; \rEst{\mu_1}, \rEst{\sigma_1^2})}{\sum_{k=1}^{2} \rEst{\pi_k} \mathcal{N}(\rIn{x_n}; \rEst{\mu_k}, \rEst{\sigma_k^2})}'
     sklearn: "probability = GaussianMixture(2).fit(field.reshape(-1, 1)).predict_proba(field.reshape(-1, 1))[:, water]"
     jax: |-
-      def global_mixture(
-          field: GeoArray["y x"], *, iterations: int = 100
-      ) -> GeoArray["y x"]:
+      def global_mixture(field: GeoArray["y x"], *, iterations: int = 100) -> GeoArray["y x"]:
           values = einx.rearrange("y x -> (y x)", jnp.asarray(field.data))
           # π_k, μ_k, σ_k², fitted on every cell
           means, variances, shares = fit_mixture(values, jnp.ones_like(values), iterations)
@@ -769,7 +884,8 @@
 
 
       def fit_mixture(values, weights, iterations, floor=1e-6):
-          """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on weighted cells.
+          """π_k, μ_k, σ_k² of two normal classes, by expectation maximisation on
+          weighted cells.
 
           The variances get a floor, as scikit-learn's reg_covar, so that a class of equal
           values does not collapse to a variance of zero.
@@ -788,7 +904,9 @@
           def step(_, state):
               responsibility = posterior(values, *state)
               # π_k, μ_k, σ_k² from the responsibilities
-              weighted = einx.multiply("cell, cell class -> cell class", weights, responsibility)
+              weighted = einx.multiply(
+                  "cell, cell class -> cell class", weights, responsibility
+              )
               totals = einx.sum("[cell] class", weighted)
               means = einx.dot("cell, cell class -> class", values, weighted) / totals
               deviation = einx.subtract("cell, class -> cell class", values, means)
@@ -804,7 +922,11 @@
           """p(c = k | x) for each cell and class."""
           deviation = einx.subtract("cell, class -> cell class", values, means)
           # log π_k 𝒩(x; μ_k, σ_k²)
-          log_joint = jnp.log(shares) - 0.5 * jnp.log(2 * jnp.pi * variances) - 0.5 * deviation**2 / variances
+          log_joint = (
+              jnp.log(shares)
+              - 0.5 * jnp.log(2 * jnp.pi * variances)
+              - 0.5 * deviation**2 / variances
+          )
           return einx.softmax("cell [class]", log_joint)
     rust: |-
       fn global_mixture(field: &GeoArray<f64>, iterations: usize) -> GeoArray<f64> {
@@ -813,17 +935,30 @@
           let (means, variances, shares) = fit_mixture(&values, &vec![1.0; values.len()], iterations);
           // pₙ = π₁ 𝒩(xₙ; μ₁, σ₁²) / ∑_k π_k 𝒩(xₙ; μ_k, σ_k²), class 1 the larger mean
           let flood = if means[1] > means[0] { 1 } else { 0 };
-          let probability = field.data.mapv(|value| posterior(value, means, variances, shares)[flood]);
-          GeoArray { data: probability, transform: field.transform }
+          let probability = field
+              .data
+              .mapv(|value| posterior(value, means, variances, shares)[flood]);
+          GeoArray {
+              data: probability,
+              transform: field.transform,
+          }
       }
 
-
-      fn fit_mixture(values: &[f64], weights: &[f64], iterations: usize) -> ([f64; 2], [f64; 2], [f64; 2]) {
+      fn fit_mixture(
+          values: &[f64],
+          weights: &[f64],
+          iterations: usize,
+      ) -> ([f64; 2], [f64; 2], [f64; 2]) {
           // a floor on the variances, as scikit-learn's reg_covar, so that a class of equal
           // values does not collapse to a variance of zero
           let floor = 1e-6;
           // start from the retained cells alone: their quartiles and their variance
-          let mut sorted: Vec<f64> = values.iter().zip(weights).filter(|&(_, &w)| w > 0.0).map(|(&v, _)| v).collect();
+          let mut sorted: Vec<f64> = values
+              .iter()
+              .zip(weights)
+              .filter(|&(_, &w)| w > 0.0)
+              .map(|(&v, _)| v)
+              .collect();
           sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
           let quartile = |q: f64| {
               let position = (sorted.len() - 1) as f64 * q;
@@ -831,26 +966,38 @@
               sorted[below] + fraction * (sorted[(below + 1).min(sorted.len() - 1)] - sorted[below])
           };
           let mean = sorted.iter().sum::<f64>() / sorted.len() as f64;
-          let variance = sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
+          let variance =
+              sorted.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / sorted.len() as f64 + floor;
           // equal quartiles would start the two classes alike, and EM keeps them alike:
           // start them at the smallest and the largest value instead
           let (mut low, mut high) = (quartile(0.25), quartile(0.75));
-          if low == high { (low, high) = (sorted[0], sorted[sorted.len() - 1]); }
+          if low == high {
+              (low, high) = (sorted[0], sorted[sorted.len() - 1]);
+          }
           let (mut means, mut variances, mut shares) = ([low, high], [variance; 2], [0.5; 2]);
           for _ in 0..iterations {
               // the E step: every cell's responsibilities, from this iteration's parameters
-              let responsibilities: Vec<[f64; 2]> = values.iter().map(|&value| posterior(value, means, variances, shares)).collect();
+              let responsibilities: Vec<[f64; 2]> = values
+                  .iter()
+                  .map(|&value| posterior(value, means, variances, shares))
+                  .collect();
               // the M step: π_k, μ_k, σ_k², all from those same responsibilities
               let (mut totals, mut sums, mut squares) = ([0.0; 2], [0.0; 2], [0.0; 2]);
-              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
+              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities)
+              {
                   for class in 0..2 {
                       totals[class] += weight * responsibility[class];
                       sums[class] += weight * responsibility[class] * value;
                   }
               }
-              for class in 0..2 { means[class] = sums[class] / totals[class]; }
-              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities) {
-                  for class in 0..2 { squares[class] += weight * responsibility[class] * (value - means[class]).powi(2); }
+              for class in 0..2 {
+                  means[class] = sums[class] / totals[class];
+              }
+              for ((&value, &weight), responsibility) in values.iter().zip(weights).zip(&responsibilities)
+              {
+                  for class in 0..2 {
+                      squares[class] += weight * responsibility[class] * (value - means[class]).powi(2);
+                  }
               }
               for class in 0..2 {
                   variances[class] = squares[class] / totals[class] + floor;
@@ -863,7 +1010,11 @@
       fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2]) -> [f64; 2] {
           // log π_k 𝒩(x; μ_k, σ_k²), normalised over the classes by log-sum-exp, so that a
           // value far from both means does not underflow both to zero
-          let log_joint = |k: usize| shares[k].ln() - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln() - (value - means[k]).powi(2) / (2.0 * variances[k]);
+          let log_joint = |k: usize| {
+              shares[k].ln()
+                  - 0.5 * (2.0 * std::f64::consts::PI * variances[k]).ln()
+                  - (value - means[k]).powi(2) / (2.0 * variances[k])
+          };
           let (first, second) = (log_joint(0), log_joint(1));
           let largest = first.max(second);
           let total = largest + ((first - largest).exp() + (second - largest).exp()).ln();

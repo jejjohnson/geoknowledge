@@ -123,7 +123,9 @@ def face_max(values):
 def connected_labels(excess):
     """Label each group of touching cells with the largest cell number in it."""
     height, width = excess.shape
-    numbers = einx.rearrange("(y x) -> y x", jnp.arange(1, height * width + 1), y=height)
+    numbers = einx.rearrange(
+        "(y x) -> y x", jnp.arange(1, height * width + 1), y=height
+    )
     start = jnp.where(excess, numbers, 0)
 
     def spread(state):
@@ -149,21 +151,36 @@ fn threshold_mask(field: &GeoArray<f64>, k: f64, dilate: usize) -> GeoArray<bool
     for _ in 0..dilate {
         mask = grow(&mask);
     }
-    GeoArray { data: mask, transform: field.transform }
+    GeoArray {
+        data: mask,
+        transform: field.transform,
+    }
 }
 
 fn median(mut values: Vec<f64>) -> f64 {
     values.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let middle = values.len() / 2;
-    if values.len() % 2 == 0 { (values[middle - 1] + values[middle]) / 2.0 } else { values[middle] }
+    if values.len() % 2 == 0 {
+        (values[middle - 1] + values[middle]) / 2.0
+    } else {
+        values[middle]
+    }
 }
 
 fn faces(row: usize, col: usize, shape: (usize, usize)) -> Vec<(usize, usize)> {
     let mut found = Vec::new();
-    if row > 0 { found.push((row - 1, col)); }
-    if row + 1 < shape.0 { found.push((row + 1, col)); }
-    if col > 0 { found.push((row, col - 1)); }
-    if col + 1 < shape.1 { found.push((row, col + 1)); }
+    if row > 0 {
+        found.push((row - 1, col));
+    }
+    if row + 1 < shape.0 {
+        found.push((row + 1, col));
+    }
+    if col > 0 {
+        found.push((row, col - 1));
+    }
+    if col + 1 < shape.1 {
+        found.push((row, col + 1));
+    }
     found
 }
 
@@ -171,18 +188,30 @@ fn largest_group(excess: &Array2<bool>) -> Array2<bool> {
     let shape = excess.dim();
     let mut group = Array2::<usize>::zeros(shape);
     let (mut count, mut best, mut best_size) = (0, 0, 0);
-    for start in excess.indexed_iter().filter(|&(_, &on)| on).map(|(index, _)| index) {
-        if group[start] != 0 { continue; }
+    for start in excess
+        .indexed_iter()
+        .filter(|&(_, &on)| on)
+        .map(|(index, _)| index)
+    {
+        if group[start] != 0 {
+            continue;
+        }
         count += 1;
         let (mut size, mut queue) = (0, VecDeque::from([start]));
         group[start] = count;
         while let Some((row, col)) = queue.pop_front() {
             size += 1;
             for next in faces(row, col, shape) {
-                if excess[next] && group[next] == 0 { group[next] = count; queue.push_back(next); }
+                if excess[next] && group[next] == 0 {
+                    group[next] = count;
+                    queue.push_back(next);
+                }
             }
         }
-        if size > best_size { best = count; best_size = size; }
+        if size > best_size {
+            best = count;
+            best_size = size;
+        }
     }
     group.mapv(|label| label != 0 && label == best)
 }
