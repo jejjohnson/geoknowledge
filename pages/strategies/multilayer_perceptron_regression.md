@@ -16,7 +16,7 @@ That it is fitted to the pairs it saw: an input unlike them gives an answer with
 ## In maths
 
 ```text
-ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L;  θ̂ = argmin_θ Σ_i ‖y_i − ŷ(x_i; θ)‖²
+ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L, σ the rectifier; θ̂ = argmin_θ Σ_i ‖y_i − ŷ(x_i; θ)‖², by Adam on batches of the samples drawn afresh at each step, from Glorot-uniform weights and zero biases; the inputs and targets used as given, so scaling them is the caller's
 ```
 
 ## Contract
@@ -63,12 +63,63 @@ No library fits a dense network from inputs to outputs.
 ## Other notations
 
 ```tex
-\hat{\vect{y}} = \mat{W}_{L} \sigma( \mat{W}_{1} \vect{x} + \vect{b}_{1} ) + \vect{b}_{L}
-\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \sum_{i} \Vert \vect{y}_{i} - \hat{\vect{y}}(\vect{x}_{i}; \gvect{\theta}) \Vert^{2}
+\rEst{g_{\gvect{\theta}}}(\vect{x}) = \mat{W}_L \sigma(\ldots \sigma(\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_L, \ \sigma(t) = \max(t, 0)
+\rEst{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}} \sum_i \Vert \rIn{\vect{y}_i} - \rEst{g_{\gvect{\theta}}}(\rIn{\vect{x}_i}) \Vert^2 \text{ by } \rPar{E} \text{ Adam steps, and } \rOut{\hat{\vect{y}}_j} = \rEst{g_{\gvect{\theta}}}(\rIn{\vect{x}_{*j}})
 ```
 
 ```sklearn
 predictions = MLPRegressor(hidden_layer_sizes=(64, 64)).fit(train_inputs, train_targets).predict(inputs)
+```
+
+```jax
+def multilayer_perceptron_regression(
+    train_inputs: Float[Array, "sample feature"],
+    train_targets: Float[Array, "sample output"],
+    inputs: Float[Array, "query feature"],
+    *,
+    hidden_layers: int = 2,
+    width: int = 64,
+    steps: int = 2000,
+    batch_size: int = 200,
+    learning_rate: float = 1e-3,
+    key: PRNGKeyArray,
+) -> Float[Array, "query output"]:
+    # Glorot-uniform weights, zero biases
+    sizes = [train_inputs.shape[1]] + [width] * hidden_layers + [train_targets.shape[1]]
+    params = []
+    for fan_in, fan_out in zip(sizes[:-1], sizes[1:]):
+        key, weight_key = jax.random.split(key)
+        bound = jnp.sqrt(6 / (fan_in + fan_out))
+        weight = jax.random.uniform(weight_key, (fan_in, fan_out), minval=-bound, maxval=bound)
+        params.append((weight, jnp.zeros(fan_out)))
+
+    def network(params, x):
+        # ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L, σ the rectifier
+        hidden = x
+        for weight, bias in params[:-1]:
+            hidden = jax.nn.relu(einx.dot("n a, a b -> n b", hidden, weight) + bias)
+        weight, bias = params[-1]
+        return einx.dot("n a, a b -> n b", hidden, weight) + bias
+
+    def loss(params, chosen):
+        # Σ_i ‖y_i − ŷ(x_i)‖², as a mean over a batch
+        error = network(params, train_inputs[chosen]) - train_targets[chosen]
+        return jnp.mean(einx.sum("n [z]", error**2))
+
+    # θ̂ = argmin, by Adam on batches drawn afresh at each step
+    optimiser = optax.adam(learning_rate)
+    batch = min(batch_size, train_inputs.shape[0])
+
+    def update(carry, subkey):
+        params, state = carry
+        chosen = jax.random.randint(subkey, (batch,), 0, train_inputs.shape[0])
+        changes, state = optimiser.update(jax.grad(loss)(params, chosen), state)
+        return (optax.apply_updates(params, changes), state), None
+
+    (params, _), _ = jax.lax.scan(update, (params, optimiser.init(params)), jax.random.split(key, steps))
+    # ŷ_j = g_θ̂(x_*j)
+    predictions = network(params, inputs)
+    return predictions
 ```
 
 ## Principles it rests on

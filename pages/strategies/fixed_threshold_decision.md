@@ -20,7 +20,7 @@ And that there are two actions and two states; a third level of warning has no s
 ## In maths
 
 ```text
-a = 1 if p(event | y) > 1/2, else 0
+a = 1 if p(event | y) > 1/2, else 0, the event the second of the two states
 ```
 
 ## Contract
@@ -57,9 +57,23 @@ Searched: The same search as the threshold mask (exceeds_reference): the capabil
 ## Other notations
 
 ```tex
-a = \mathbb{1}[p(s_1 \mid \vect{y}) > 1/2]
+\rOut{a_i} = [\rIn{p_i(s)}|_{s = \text{event}} > 1/2]
 ```
 
 ```numpy
 action = probability[:, 1] > 0.5
+```
+
+```jax
+def fixed_threshold_decision(probability: Float[Array, "element state"]) -> Bool[Array, "element"]:
+    # a_i = [p_i(event) > ½], the event the second state
+    action = probability[:, 1] > 0.5
+    return action
+```
+
+```rust
+fn fixed_threshold_decision(probability: ArrayView2<f64>) -> Array1<bool> {
+    // a_i = [p_i(event) > ½], the event the second state
+    probability.column(1).mapv(|p| p > 0.5)
+}
 ```

@@ -123,13 +123,17 @@
     That the proposal covers everywhere the target has weight; where it does not, the
     estimate is confidently wrong. A handful of draws can carry nearly all the weight, and
     the effective number of draws says so.
-  math: "Î = Σ_i w_i f(x_i) / Σ_i w_i,  w_i = p(x_i) / q(x_i);  n_eff = (Σ w_i)² / Σ w_i²"
+  math: "Î = Σ_i w_i f(x_i) / Σ_i w_i, w_i = p(x_i) / q(x_i) given as ln w_i (self-normalised, so p and q need be known only up to constants, and the weights shifted by their largest logarithm before exponentiating); n_eff = (Σ w_i)² / Σ w_i²"
   contract:
     inputs:
-      draws: {dims: [draw], units: "{value}"}
-      log_weights: {dims: [draw], units: "1"}
+      draws: {dims: [draw], units: "{value}", symbol: '\vect{f}', element: 'f_i', index: [i], role: input}
+      log_weights: {dims: [draw], units: "1", symbol: '\gvect{\ell}', element: '\ell_i', index: [i], role: input}
     outputs:
-      estimate: {dims: [], units: "{value}"}
+      estimate: {dims: [], units: "{value}", symbol: '\hat{I}', role: output}
+  sizes: {draw: 'n'}
+  where:
+    - {symbol: 'w_i', index: [i], means: "the weight of draw i, p(x_i) / q(x_i), up to one constant", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: 'n_{\text{eff}}', means: "the effective number of draws the weights leave", role: estimated, shape: '[1, n]', units: "1"}
   satisfies:
     - {question: distribution, requirement: weighted_mean_with_effective_size}
     - {question: point_value, requirement: probability_of_a_rare_event}
@@ -141,9 +145,24 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\hat{I} = \\frac{\\sum_i w_i f(\\vect{x}_i)}{\\sum_i w_i}"
-      - "w_i = \\frac{p(\\vect{x}_i)}{q(\\vect{x}_i)}"
+      - '\rEst{w_i} = \exp(\rIn{\ell_i} - \max_j \rIn{\ell_j}), \text{ and } \rOut{\hat{I}} = \frac{\sum_i \rEst{w_i} \rIn{f_i}}{\sum_i \rEst{w_i}}'
+      - '\rEst{n_{\text{eff}}} = \frac{(\sum_i \rEst{w_i})^2}{\sum_i \rEst{w_i}^2}'
     numpy: "weights = np.exp(log_weights - log_weights.max()); estimate = weights @ values / weights.sum()"
+    jax: |-
+      def importance_sampling(draws: Float[Array, "draw"], log_weights: Float[Array, "draw"]) -> Float[Array, ""]:
+          # w_i / Σ_j w_j, the weights shifted by their largest logarithm before exponentiating
+          normalised = jax.nn.softmax(log_weights)
+          # Î = Σ_i w_i f_i / Σ_i w_i
+          estimate = einx.dot("draw, draw ->", normalised, draws)
+          return estimate
+    rust: |-
+      fn importance_sampling(draws: ArrayView1<f64>, log_weights: ArrayView1<f64>) -> f64 {
+          // w_i = exp(ℓ_i − max ℓ), shifted before exponentiating
+          let largest = log_weights.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+          let weights = log_weights.mapv(|l| (l - largest).exp());
+          // Î = Σ_i w_i f_i / Σ_i w_i
+          weights.dot(&draws) / weights.sum()
+      }
 
 - id: variational_inference
   layer: general
@@ -204,13 +223,18 @@
     The blocks, which must be at least as large as the reach of the correlation in the
     data; hold out random pixels of one scene and the score measures memory. That the
     score answers for the kind of newness the blocks imitate and no other.
-  math: "score = (1 / B) Σ_b L(model fitted without block b; block b)"
+  math: "score = (1 / B) Σ_b L(model fitted without block b; block b): each block held out in turn, the model fitted on the rest, its mean loss on the block, and the B losses averaged with equal weight; the fit and the loss given as functions of row weights (1 to use a row, 0 to leave it out)"
   contract:
     inputs:
-      data: {dims: [sample, feature], units: "{value}"}
-      block: {dims: [sample], units: "1"}
+      data: {dims: [sample, feature], units: "{value}", symbol: '\mat{D}', element: '\vect{d}_n', index: [n], role: input}
+      block: {dims: [sample], units: "1", dtype: int, symbol: '\vect{b}', element: 'b_n', index: [n], role: input}
     outputs:
-      score: {dims: [], units: "1"}
+      score: {dims: [], units: "1", symbol: 's', role: output}
+  sizes: {sample: 'n', feature: 'F'}
+  where:
+    - {symbol: B, means: "the number of blocks, labelled 0 … B − 1", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\hat{\gvect{\theta}}_{-b}', index: [b], means: "the model fitted on every row outside block b", role: estimated, shape: '\mathbb{R}^{P}', units: "1"}
+    - {symbol: L, means: "the loss of a fitted model on some rows, a mean over them", role: parameter, shape: '\text{function}', units: "1"}
   satisfies:
     - {question: distribution, requirement: error_on_unseen_blocks}
   costs:
@@ -221,8 +245,46 @@
   requires: [sampling_adequacy, assimilated_data_not_independent]
   notations:
     tex:
-      - "\\text{score} = \\frac{1}{B} \\sum_{b=1}^{B} \\mathcal{L}(\\hat{\\gvect{\\theta}}_{-b}; \\mathcal{D}_b)"
+      - '\rEst{\hat{\gvect{\theta}}_{-b}} = \op{fit}(\{ \rIn{\vect{d}_n} : \rIn{b_n} \neq b \}), \text{ and } \rOut{s} = \frac{1}{\rPar{B}} \sum_{b=0}^{\rPar{B} - 1} \rPar{L}(\rEst{\hat{\gvect{\theta}}_{-b}}; \{ \rIn{\vect{d}_n} : \rIn{b_n} = b \})'
     sklearn: "scores = cross_val_score(model, features, targets, groups=block, cv=GroupKFold(n_splits=5))"
+    jax: |-
+      def blocked_cross_validation(
+          data: Float[Array, "sample feature"],
+          block: Int[Array, "sample"],
+          *,
+          blocks: int,
+          fit: Callable[[Float[Array, "sample feature"], Float[Array, "sample"]], PyTree],
+          loss: Callable[[PyTree, Float[Array, "sample feature"], Float[Array, "sample"]], Float[Array, ""]],
+      ) -> Float[Array, ""]:
+          def held_out(b):
+              # θ̂_{−b}, fitted on the rows outside block b, and its mean loss on block b
+              inside = (block == b).astype(data.dtype)
+              model = fit(data, 1 - inside)
+              return loss(model, data, inside)
+
+          # s = (1/B) Σ_b L(θ̂_{−b}; block b)
+          score = jnp.mean(jax.vmap(held_out)(jnp.arange(blocks)))
+          return score
+    rust: |-
+      fn blocked_cross_validation<M>(
+          data: ArrayView2<f64>,
+          block: &[usize],
+          blocks: usize,
+          fit: impl Fn(ArrayView2<f64>) -> M,
+          loss: impl Fn(&M, ArrayView2<f64>) -> f64,
+      ) -> f64 {
+          let total: f64 = (0..blocks)
+              .map(|b| {
+                  // θ̂_{−b}, fitted on the rows outside block b, and its mean loss on block b
+                  let outside: Vec<usize> = (0..block.len()).filter(|&n| block[n] != b).collect();
+                  let inside: Vec<usize> = (0..block.len()).filter(|&n| block[n] == b).collect();
+                  let model = fit(data.select(Axis(0), &outside).view());
+                  loss(&model, data.select(Axis(0), &inside).view())
+              })
+              .sum();
+          // s = (1/B) Σ_b L(θ̂_{−b}; block b)
+          total / blocks as f64
+      }
 
 - id: split_conformal_interval
   layer: general
@@ -240,14 +302,18 @@
     That the held-out data and the new data are exchangeable; under a shift the frequency
     is lost with no sign. The guarantee is on average over cases, not for each one. And
     the width is one number for all inputs unless the errors are scaled first.
-  math: "ŷ ± q, with q the ⌈(n + 1)(1 − α)⌉-th smallest of the held-out |y_i − ŷ_i|"
+  math: "ŷ ± q, with q the ⌈(n + 1)(1 − α)⌉-th smallest of the held-out |y_i − ŷ_i|, and q = ∞ when that rank passes n (too few held-out cases for the level)"
   contract:
     inputs:
-      predicted: {dims: ["{element}"], units: "{value}"}
-      calibration_errors: {dims: [sample], units: "{value}"}
+      predicted: {dims: ["{element}"], units: "{value}", symbol: '\hat{\vect{y}}', element: '\hat{y}_j', index: [j], role: input}
+      calibration_errors: {dims: [sample], units: "{value}", symbol: '\vect{e}', element: 'e_i', index: [i], role: input}
     outputs:
-      lower: {dims: ["{element}"], units: "{value}"}
-      upper: {dims: ["{element}"], units: "{value}"}
+      lower: {dims: ["{element}"], units: "{value}", symbol: '\vect{l}', element: 'l_j', index: [j], role: output}
+      upper: {dims: ["{element}"], units: "{value}", symbol: '\vect{u}', element: 'u_j', index: [j], role: output}
+  sizes: {element: 'm', sample: 'n'}
+  where:
+    - {symbol: '\alpha', means: "the share of new cases the interval may miss", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: q, means: "the half-width: the ⌈(n + 1)(1 − α)⌉-th smallest held-out absolute error", role: estimated, shape: '\mathbb{R}_{\geq 0} \cup \{\infty\}', units: "{value}"}
   settings: {alpha: 0.1}
   satisfies:
     - question: distribution
@@ -261,8 +327,35 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - "\\hat{y} \\pm q_{1 - \\alpha}"
-    numpy: "q = np.quantile(np.abs(calibration_errors), np.ceil((n + 1) * (1 - alpha)) / n, method='higher')"
+      - '\rEst{q} = \vert \rIn{\vect{e}} \vert_{(k)}, \ k = \lceil (n + 1)(1 - \rPar{\alpha}) \rceil, \text{ the } k \text{-th smallest of the } \vert \rIn{e_i} \vert, \text{ or } \infty \text{ when } k > n'
+      - '\rOut{l_j} = \rIn{\hat{y}_j} - \rEst{q}, \ \rOut{u_j} = \rIn{\hat{y}_j} + \rEst{q}'
+    numpy: "q = np.quantile(np.abs(calibration_errors), np.ceil((n + 1) * (1 - alpha)) / n, method='inverted_cdf')"
+    jax: |-
+      def split_conformal_interval(
+          predicted: Float[Array, "element"], calibration_errors: Float[Array, "sample"], *, alpha: float = 0.1
+      ) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          size = calibration_errors.size
+          # k = ⌈(n + 1)(1 − α)⌉, and q the k-th smallest |e_i|, ∞ when k passes n
+          # (the ceiling in Python numbers, so it stays a static index)
+          level = (size + 1) * (1 - alpha)
+          rank = int(level) + (int(level) < level)
+          ordered = jnp.sort(jnp.abs(calibration_errors))
+          half_width = ordered[rank - 1] if rank <= size else jnp.inf
+          # ŷ ± q
+          lower = predicted - half_width
+          upper = predicted + half_width
+          return lower, upper
+    rust: |-
+      fn split_conformal_interval(predicted: ArrayView1<f64>, calibration_errors: ArrayView1<f64>, alpha: f64) -> (Array1<f64>, Array1<f64>) {
+          let size = calibration_errors.len();
+          // k = ⌈(n + 1)(1 − α)⌉, and q the k-th smallest |e_i|, ∞ when k passes n
+          let rank = ((size + 1) as f64 * (1.0 - alpha)).ceil() as usize;
+          let mut ordered: Vec<f64> = calibration_errors.iter().map(|e| e.abs()).collect();
+          ordered.sort_by(|a, b| a.partial_cmp(b).unwrap());
+          let half_width = if rank <= size { ordered[rank - 1] } else { f64::INFINITY };
+          // ŷ ± q
+          (predicted.mapv(|y| y - half_width), predicted.mapv(|y| y + half_width))
+      }
   sources:
     - "Vovk, Gammerman and Shafer (2005), Algorithmic Learning in a Random World, Springer"
 
@@ -283,13 +376,14 @@
     and reliability into one number, so two forecasts with the same score can fail in
     opposite ways. For an ensemble, the small-ensemble version must be used or small
     ensembles are penalised.
-  math: "CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|"
+  math: "CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|, for an ensemble of k members F the members' empirical distribution: (1/k) Σ_e |x_e − y| − (1/(2k²)) Σ_e Σ_e′ |x_e − x_e′|, case by case"
   contract:
     inputs:
-      members: {dims: ["{element}", member], units: "{value}"}
-      observed: {dims: ["{element}"], units: "{value}"}
+      members: {dims: ["{element}", member], units: "{value}", symbol: '\mat{X}', element: 'x_i^{(e)}', role: input}
+      observed: {dims: ["{element}"], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
     outputs:
-      score: {dims: ["{element}"], units: "{value}"}
+      score: {dims: ["{element}"], units: "{value}", symbol: '\vect{c}', element: 'c_i', index: [i], role: output}
+  sizes: {element: 'n', member: 'k'}
   satisfies:
     - {question: point_value, requirement: proper_score}
   costs:
@@ -300,8 +394,31 @@
   requires: []
   notations:
     tex:
-      - "\\op{CRPS}(F, y) = \\mathbb{E} \\vert X - y \\vert - \\frac{1}{2} \\mathbb{E} \\vert X - X' \\vert"
+      - '\rOut{c_i} = \frac{1}{k} \sum_e \vert \rIn{x_i^{(e)}} - \rIn{y_i} \vert - \frac{1}{2 k^2} \sum_e \sum_{e''} \vert \rIn{x_i^{(e)}} - x_i^{(e'')} \vert'
     numpy: "score = np.abs(members - observed[:, None]).mean(1) - 0.5 * np.abs(members[:, :, None] - members[:, None, :]).mean((1, 2))"
+    jax: |-
+      def continuous_ranked_probability_score(members: Float[Array, "element member"], observed: Float[Array, "element"]) -> Float[Array, "element"]:
+          # E|X − y|
+          skill = einx.mean("element [member]", jnp.abs(einx.subtract("element member, element -> element member", members, observed)))
+          # ½ E|X − X′|, over every pair of members
+          pairs = jnp.abs(einx.subtract("element a, element b -> element a b", members, members))
+          spread = 0.5 * einx.mean("element [a b]", pairs)
+          # CRPS = E|X − y| − ½ E|X − X′|
+          score = skill - spread
+          return score
+    rust: |-
+      fn continuous_ranked_probability_score(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> Array1<f64> {
+          let size = members.ncols() as f64;
+          Array1::from_shape_fn(members.nrows(), |i| {
+              let row = members.row(i);
+              // E|X − y|
+              let skill = row.iter().map(|x| (x - observed[i]).abs()).sum::<f64>() / size;
+              // ½ E|X − X′|, over every pair of members
+              let pairs: f64 = row.iter().map(|a| row.iter().map(|b| (a - b).abs()).sum::<f64>()).sum();
+              // CRPS = E|X − y| − ½ E|X − X′|
+              skill - 0.5 * pairs / (size * size)
+          })
+      }
   sources:
     - "Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378"
 
@@ -318,13 +435,16 @@
     The table of losses, which someone has to write down and which decides everything:
     with a missed event ten times as costly as a false alarm, the right threshold on a
     probability is one in eleven, not one half. And that the probabilities are calibrated.
-  math: "a* = argmin_a Σ_s L(a, s) p(s | y)"
+  math: "a* = argmin_a Σ_s L(a, s) p(s | y), case by case, the lower-numbered action on a tie"
   contract:
     inputs:
-      probability: {dims: ["{element}", "{state}"], units: "1"}
-      loss: {dims: ["{action}", "{state}"], units: "{cost}"}
+      probability: {dims: ["{element}", "{state}"], units: "1", symbol: '\mat{P}', element: 'p_i(s)', role: input}
+      loss: {dims: ["{action}", "{state}"], units: "{cost}", symbol: '\mat{L}', element: 'L(a, s)', role: input}
     outputs:
-      action: {dims: ["{element}"], units: "1"}
+      action: {dims: ["{element}"], units: "1", dtype: int, symbol: '\vect{a}^*', element: 'a^*_i', index: [i], role: output}
+  sizes: {element: 'n', state: 'k', action: 'A'}
+  where:
+    - {symbol: 'R_i(a)', means: "the expected loss of action a for case i", role: estimated, shape: '\mathbb{R}', units: "{cost}"}
   satisfies:
     - {question: plan, requirement: least_expected_loss}
   costs:
@@ -335,8 +455,24 @@
   requires: []
   notations:
     tex:
-      - "a^\\star = \\mathrm{argmin}_a \\sum_s L(a, s) p(s \\mid \\vect{y})"
+      - '\rEst{R_i(a)} = \sum_s \rIn{L(a, s)} \rIn{p_i(s)}, \text{ and } \rOut{a^*_i} = \mathrm{argmin}_a \rEst{R_i(a)}'
     numpy: "action = np.argmin(probability @ loss.T, axis=1)"
+    jax: |-
+      def expected_loss_decision(probability: Float[Array, "element state"], loss: Float[Array, "action state"]) -> Int[Array, "element"]:
+          # R_i(a) = Σ_s L(a, s) p_i(s)
+          risk = einx.dot("element state, action state -> element action", probability, loss)
+          # a*_i = argmin_a R_i(a), the lower-numbered action on a tie
+          action = jnp.argmin(risk, axis=1)
+          return action
+    rust: |-
+      fn expected_loss_decision(probability: ArrayView2<f64>, loss: ArrayView2<f64>) -> Array1<usize> {
+          // R_i(a) = Σ_s L(a, s) p_i(s)
+          let risk = probability.dot(&loss.t());
+          // a*_i = argmin_a R_i(a), the lower-numbered action on a tie
+          Array1::from_shape_fn(risk.nrows(), |i| {
+              (0..risk.ncols()).fold(0, |best, a| if risk[[i, a]] < risk[[i, best]] { a } else { best })
+          })
+      }
 
 - id: fixed_threshold_decision
   layer: general
@@ -353,12 +489,13 @@
     That one half is the expected-loss threshold only when a false alarm and a miss cost
     the same: with a miss ten times as costly the threshold is one in eleven. And that there
     are two actions and two states; a third level of warning has no single threshold.
-  math: "a = 1 if p(event | y) > 1/2, else 0"
+  math: "a = 1 if p(event | y) > 1/2, else 0, the event the second of the two states"
   contract:
     inputs:
-      probability: {dims: ["{element}", "{state}"], units: "1"}
+      probability: {dims: ["{element}", "{state}"], units: "1", symbol: '\mat{P}', element: 'p_i(s)', role: input}
     outputs:
-      action: {dims: ["{element}"], units: "1"}
+      action: {dims: ["{element}"], units: "1", dtype: bool, symbol: '\vect{a}', element: 'a_i', index: [i], role: output}
+  sizes: {element: 'n', state: '2'}
   satisfies:
     - question: plan
       requirement: least_expected_loss
@@ -371,8 +508,18 @@
   requires: []
   notations:
     tex:
-      - 'a = \mathbb{1}[p(s_1 \mid \vect{y}) > 1/2]'
+      - '\rOut{a_i} = [\rIn{p_i(s)}|_{s = \text{event}} > 1/2]'
     numpy: "action = probability[:, 1] > 0.5"
+    jax: |-
+      def fixed_threshold_decision(probability: Float[Array, "element state"]) -> Bool[Array, "element"]:
+          # a_i = [p_i(event) > ½], the event the second state
+          action = probability[:, 1] > 0.5
+          return action
+    rust: |-
+      fn fixed_threshold_decision(probability: ArrayView2<f64>) -> Array1<bool> {
+          // a_i = [p_i(event) > ½], the event the second state
+          probability.column(1).mapv(|p| p > 0.5)
+      }
 
 # A network fitted to pairs and run on new inputs: the method of Sauzède et al. (2016,
 # 2020), which learns a backscattering profile from the surface and the physics (intake,
@@ -392,14 +539,21 @@
     answer. That it is fitted to the pairs it saw: an input unlike them gives an answer
     with no warning, so it holds only where the new inputs come from the same distribution
     as the training ones.
-  math: "ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L;  θ̂ = argmin_θ Σ_i ‖y_i − ŷ(x_i; θ)‖²"
+  math: "ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L, σ the rectifier; θ̂ = argmin_θ Σ_i ‖y_i − ŷ(x_i; θ)‖², by Adam on batches of the samples drawn afresh at each step, from Glorot-uniform weights and zero biases; the inputs and targets used as given, so scaling them is the caller's"
   contract:
     inputs:
-      train_inputs: {dims: ["{sample}", "{feature}"], units: "1"}
-      train_targets: {dims: ["{sample}", "{output}"], units: "{target}"}
-      inputs: {dims: ["{query}", "{feature}"], units: "1"}
+      train_inputs: {dims: ["{sample}", "{feature}"], units: "1", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      train_targets: {dims: ["{sample}", "{output}"], units: "{target}", symbol: '\mat{Y}', element: '\vect{y}_i', index: [i], role: input}
+      inputs: {dims: ["{query}", "{feature}"], units: "1", symbol: '\mat{X}_*', element: '\vect{x}_{*j}', index: [j], role: input}
     outputs:
-      predictions: {dims: ["{query}", "{output}"], units: "{target}"}
+      predictions: {dims: ["{query}", "{output}"], units: "{target}", symbol: '\hat{\mat{Y}}_*', element: '\hat{\vect{y}}_j', index: [j], role: output}
+  sizes: {sample: 'n', feature: 'F', output: 'Z', query: 'Q'}
+  where:
+    - {symbol: '\gvect{\theta}', means: "the weights and biases (W_l, b_l) of every layer", role: estimated, shape: '\mathbb{R}^{P}', units: "1"}
+    - {symbol: 'g_{\gvect{\theta}}', means: "the network: rectified layers of a given width, then a linear one", role: estimated, shape: '\mathbb{R}^{F} \to \mathbb{R}^{Z}', units: "{target}"}
+    - {symbol: E, means: "the number of Adam steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+  absent:
+    rust: "the fit needs the gradient of the network by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
   settings: {hidden_layers: 2, width: 64}
   satisfies:
     - question: point_value
@@ -419,9 +573,58 @@
   requires: [sampling_adequacy]
   notations:
     tex:
-      - '\hat{\vect{y}} = \mat{W}_{L} \sigma( \mat{W}_{1} \vect{x} + \vect{b}_{1} ) + \vect{b}_{L}'
-      - '\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \sum_{i} \Vert \vect{y}_{i} - \hat{\vect{y}}(\vect{x}_{i}; \gvect{\theta}) \Vert^{2}'
+      - '\rEst{g_{\gvect{\theta}}}(\vect{x}) = \mat{W}_L \sigma(\ldots \sigma(\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_L, \ \sigma(t) = \max(t, 0)'
+      - '\rEst{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}} \sum_i \Vert \rIn{\vect{y}_i} - \rEst{g_{\gvect{\theta}}}(\rIn{\vect{x}_i}) \Vert^2 \text{ by } \rPar{E} \text{ Adam steps, and } \rOut{\hat{\vect{y}}_j} = \rEst{g_{\gvect{\theta}}}(\rIn{\vect{x}_{*j}})'
     sklearn: "predictions = MLPRegressor(hidden_layer_sizes=(64, 64)).fit(train_inputs, train_targets).predict(inputs)"
+    jax: |-
+      def multilayer_perceptron_regression(
+          train_inputs: Float[Array, "sample feature"],
+          train_targets: Float[Array, "sample output"],
+          inputs: Float[Array, "query feature"],
+          *,
+          hidden_layers: int = 2,
+          width: int = 64,
+          steps: int = 2000,
+          batch_size: int = 200,
+          learning_rate: float = 1e-3,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "query output"]:
+          # Glorot-uniform weights, zero biases
+          sizes = [train_inputs.shape[1]] + [width] * hidden_layers + [train_targets.shape[1]]
+          params = []
+          for fan_in, fan_out in zip(sizes[:-1], sizes[1:]):
+              key, weight_key = jax.random.split(key)
+              bound = jnp.sqrt(6 / (fan_in + fan_out))
+              weight = jax.random.uniform(weight_key, (fan_in, fan_out), minval=-bound, maxval=bound)
+              params.append((weight, jnp.zeros(fan_out)))
+
+          def network(params, x):
+              # ŷ = W_L σ(⋯ σ(W_1 x + b_1) ⋯) + b_L, σ the rectifier
+              hidden = x
+              for weight, bias in params[:-1]:
+                  hidden = jax.nn.relu(einx.dot("n a, a b -> n b", hidden, weight) + bias)
+              weight, bias = params[-1]
+              return einx.dot("n a, a b -> n b", hidden, weight) + bias
+
+          def loss(params, chosen):
+              # Σ_i ‖y_i − ŷ(x_i)‖², as a mean over a batch
+              error = network(params, train_inputs[chosen]) - train_targets[chosen]
+              return jnp.mean(einx.sum("n [z]", error**2))
+
+          # θ̂ = argmin, by Adam on batches drawn afresh at each step
+          optimiser = optax.adam(learning_rate)
+          batch = min(batch_size, train_inputs.shape[0])
+
+          def update(carry, subkey):
+              params, state = carry
+              chosen = jax.random.randint(subkey, (batch,), 0, train_inputs.shape[0])
+              changes, state = optimiser.update(jax.grad(loss)(params, chosen), state)
+              return (optax.apply_updates(params, changes), state), None
+
+          (params, _), _ = jax.lax.scan(update, (params, optimiser.init(params)), jax.random.split(key, steps))
+          # ŷ_j = g_θ̂(x_*j)
+          predictions = network(params, inputs)
+          return predictions
   sources:
     - "Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, doi:10.1002/2015JC011408"
     - "Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, doi:10.5194/isprs-annals-V-2-2020-949-2020"

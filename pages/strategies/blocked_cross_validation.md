@@ -18,7 +18,7 @@ That the score answers for the kind of newness the blocks imitate and no other.
 ## In maths
 
 ```text
-score = (1 / B) Σ_b L(model fitted without block b; block b)
+score = (1 / B) Σ_b L(model fitted without block b; block b): each block held out in turn, the model fitted on the rest, its mean loss on the block, and the B losses averaged with equal weight; the fit and the loss given as functions of row weights (1 to use a row, 0 to leave it out)
 ```
 
 ## Contract
@@ -72,11 +72,53 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-\text{score} = \frac{1}{B} \sum_{b=1}^{B} \mathcal{L}(\hat{\gvect{\theta}}_{-b}; \mathcal{D}_b)
+\rEst{\hat{\gvect{\theta}}_{-b}} = \op{fit}(\{ \rIn{\vect{d}_n} : \rIn{b_n} \neq b \}), \text{ and } \rOut{s} = \frac{1}{\rPar{B}} \sum_{b=0}^{\rPar{B} - 1} \rPar{L}(\rEst{\hat{\gvect{\theta}}_{-b}}; \{ \rIn{\vect{d}_n} : \rIn{b_n} = b \})
 ```
 
 ```sklearn
 scores = cross_val_score(model, features, targets, groups=block, cv=GroupKFold(n_splits=5))
+```
+
+```jax
+def blocked_cross_validation(
+    data: Float[Array, "sample feature"],
+    block: Int[Array, "sample"],
+    *,
+    blocks: int,
+    fit: Callable[[Float[Array, "sample feature"], Float[Array, "sample"]], PyTree],
+    loss: Callable[[PyTree, Float[Array, "sample feature"], Float[Array, "sample"]], Float[Array, ""]],
+) -> Float[Array, ""]:
+    def held_out(b):
+        # θ̂_{−b}, fitted on the rows outside block b, and its mean loss on block b
+        inside = (block == b).astype(data.dtype)
+        model = fit(data, 1 - inside)
+        return loss(model, data, inside)
+
+    # s = (1/B) Σ_b L(θ̂_{−b}; block b)
+    score = jnp.mean(jax.vmap(held_out)(jnp.arange(blocks)))
+    return score
+```
+
+```rust
+fn blocked_cross_validation<M>(
+    data: ArrayView2<f64>,
+    block: &[usize],
+    blocks: usize,
+    fit: impl Fn(ArrayView2<f64>) -> M,
+    loss: impl Fn(&M, ArrayView2<f64>) -> f64,
+) -> f64 {
+    let total: f64 = (0..blocks)
+        .map(|b| {
+            // θ̂_{−b}, fitted on the rows outside block b, and its mean loss on block b
+            let outside: Vec<usize> = (0..block.len()).filter(|&n| block[n] != b).collect();
+            let inside: Vec<usize> = (0..block.len()).filter(|&n| block[n] == b).collect();
+            let model = fit(data.select(Axis(0), &outside).view());
+            loss(&model, data.select(Axis(0), &inside).view())
+        })
+        .sum();
+    // s = (1/B) Σ_b L(θ̂_{−b}; block b)
+    total / blocks as f64
+}
 ```
 
 ## Principles it rests on

@@ -18,7 +18,7 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 ## In maths
 
 ```text
-Î = Σ_i w_i f(x_i) / Σ_i w_i,  w_i = p(x_i) / q(x_i);  n_eff = (Σ w_i)² / Σ w_i²
+Î = Σ_i w_i f(x_i) / Σ_i w_i, w_i = p(x_i) / q(x_i) given as ln w_i (self-normalised, so p and q need be known only up to constants, and the weights shifted by their largest logarithm before exponentiating); n_eff = (Σ w_i)² / Σ w_i²
 ```
 
 ## Contract
@@ -62,13 +62,32 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 ## Other notations
 
 ```tex
-\hat{I} = \frac{\sum_i w_i f(\vect{x}_i)}{\sum_i w_i}
-w_i = \frac{p(\vect{x}_i)}{q(\vect{x}_i)}
+\rEst{w_i} = \exp(\rIn{\ell_i} - \max_j \rIn{\ell_j}), \text{ and } \rOut{\hat{I}} = \frac{\sum_i \rEst{w_i} \rIn{f_i}}{\sum_i \rEst{w_i}}
+\rEst{n_{\text{eff}}} = \frac{(\sum_i \rEst{w_i})^2}{\sum_i \rEst{w_i}^2}
 ```
 
 ```numpy
 weights = np.exp(log_weights - log_weights.max())
 estimate = weights @ values / weights.sum()
+```
+
+```jax
+def importance_sampling(draws: Float[Array, "draw"], log_weights: Float[Array, "draw"]) -> Float[Array, ""]:
+    # w_i / Σ_j w_j, the weights shifted by their largest logarithm before exponentiating
+    normalised = jax.nn.softmax(log_weights)
+    # Î = Σ_i w_i f_i / Σ_i w_i
+    estimate = einx.dot("draw, draw ->", normalised, draws)
+    return estimate
+```
+
+```rust
+fn importance_sampling(draws: ArrayView1<f64>, log_weights: ArrayView1<f64>) -> f64 {
+    // w_i = exp(ℓ_i − max ℓ), shifted before exponentiating
+    let largest = log_weights.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+    let weights = log_weights.mapv(|l| (l - largest).exp());
+    // Î = Σ_i w_i f_i / Σ_i w_i
+    weights.dot(&draws) / weights.sum()
+}
 ```
 
 ## Principles it rests on
