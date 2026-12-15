@@ -17,7 +17,7 @@ And that many picks at once may all be near-copies of one hard case.
 ## In maths
 
 ```text
-chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of
+chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of, or all of them when there are fewer
 ```
 
 ## Contract
@@ -87,7 +87,8 @@ def uncertainty_sampling(
     # d_i = |s_i − 1/2|
     distance = jnp.abs(scores - 0.5)
     # the k smallest distances, as the k largest of their negatives
-    _, picked = jax.lax.top_k(-distance, budget)
+    # a pool smaller than the budget is labelled whole
+    _, picked = jax.lax.top_k(-distance, min(budget, scores.size))
     chosen = jnp.zeros(scores.shape, dtype=bool).at[picked].set(True)
     return chosen
 ```
@@ -99,7 +100,8 @@ fn uncertainty_sampling(scores: ArrayView1<f64>, budget: usize) -> Array1<bool> 
     let distance = |i: usize| (scores[i] - 0.5).abs();
     order.sort_by(|&a, &b| distance(a).partial_cmp(&distance(b)).unwrap());
     let mut chosen = Array1::from_elem(scores.len(), false);
-    for &i in &order[..budget] {
+    // a pool smaller than the budget is labelled whole
+    for &i in &order[..budget.min(scores.len())] {
         chosen[i] = true;
     }
     chosen

@@ -1634,7 +1634,7 @@
     unsure. That the samples it picks are the hard ones, so the labelled set no longer
     says how often anything happens: rates measured on it are wrong. And that many picks at
     once may all be near-copies of one hard case.
-  math: "chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of"
+  math: "chosen_i = [|s_i − 1/2| is among the k smallest]: the k samples the classifier is least sure of, or all of them when there are fewer"
   contract:
     inputs:
       scores: {dims: ["{element}"], units: "1", symbol: '\vect{s}', element: 's_i', index: [i], role: input}
@@ -1667,7 +1667,8 @@
           # d_i = |s_i − 1/2|
           distance = jnp.abs(scores - 0.5)
           # the k smallest distances, as the k largest of their negatives
-          _, picked = jax.lax.top_k(-distance, budget)
+          # a pool smaller than the budget is labelled whole
+          _, picked = jax.lax.top_k(-distance, min(budget, scores.size))
           chosen = jnp.zeros(scores.shape, dtype=bool).at[picked].set(True)
           return chosen
     rust: |-
@@ -1677,7 +1678,8 @@
           let distance = |i: usize| (scores[i] - 0.5).abs();
           order.sort_by(|&a, &b| distance(a).partial_cmp(&distance(b)).unwrap());
           let mut chosen = Array1::from_elem(scores.len(), false);
-          for &i in &order[..budget] {
+          // a pool smaller than the budget is labelled whole
+          for &i in &order[..budget.min(scores.len())] {
               chosen[i] = true;
           }
           chosen
