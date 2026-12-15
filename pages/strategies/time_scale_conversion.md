@@ -18,7 +18,7 @@ That the table of leap seconds is data, published and changing, not a formula.
 ## In maths
 
 ```text
-TAI = UTC + ΔAT(date);  GPS = TAI − 19 s
+TAI = UTC + ΔAT(date), ΔAT = 10 s from 1972-01-01 and one more at each of the 27 leap seconds since (37 s from 2017-01-01, IERS Bulletin C 70); UTC as POSIX seconds, which skip the leap seconds, and TAI as seconds from the same epoch; before 1972 UTC was not stepped by whole seconds, and the result is NaN; GPS = TAI − 19 s
 ```
 
 ## Contract
@@ -59,12 +59,36 @@ Plumax's TimeAxis counts UTC seconds from a start.
 ## Other notations
 
 ```tex
-t_\text{TAI} = t_\text{UTC} + \Delta_\text{AT}(\text{date})
-t_\text{GPS} = t_\text{TAI} - 19
+\rOut{t_{\text{TAI},i}} = \rIn{t_{\text{UTC},i}} + \rCon{\Delta_{\text{AT}}(t)}|_{t = \rIn{t_{\text{UTC},i}}}
 ```
 
 ```astropy
 tai = Time(utc, scale='utc').tai
+```
+
+```jax
+def time_scale_conversion(utc: Float[Array, "element"]) -> Float[Array, "element"]:
+    # the start of each step of ΔAT, in POSIX seconds: 1972-01-01, 1972-07-01, 1973-01-01, …, 2017-01-01
+    steps = jnp.array([63072000, 78796800, 94694400, 126230400, 157766400, 189302400, 220924800, 252460800, 283996800, 315532800, 362793600, 394329600, 425865600, 489024000, 567993600, 631152000, 662688000, 709948800, 741484800, 773020800, 820454400, 867715200, 915148800, 1136073600, 1230768000, 1341100800, 1435708800, 1483228800], dtype=utc.dtype)
+    # ΔAT = 10 s at the first step, one more at each later one
+    in_force = jnp.searchsorted(steps, utc, side="right")
+    offset = 9.0 + in_force
+    # TAI = UTC + ΔAT, and NaN before 1972
+    tai = jnp.where(in_force > 0, utc + offset, jnp.nan)
+    return tai
+```
+
+```rust
+fn time_scale_conversion(utc: ArrayView1<f64>) -> Array1<f64> {
+    // the start of each step of ΔAT, in POSIX seconds: 1972-01-01, 1972-07-01, 1973-01-01, …, 2017-01-01
+    let steps: [f64; 28] = [63072000.0, 78796800.0, 94694400.0, 126230400.0, 157766400.0, 189302400.0, 220924800.0, 252460800.0, 283996800.0, 315532800.0, 362793600.0, 394329600.0, 425865600.0, 489024000.0, 567993600.0, 631152000.0, 662688000.0, 709948800.0, 741484800.0, 773020800.0, 820454400.0, 867715200.0, 915148800.0, 1136073600.0, 1230768000.0, 1341100800.0, 1435708800.0, 1483228800.0];
+    utc.mapv(|t| {
+        // ΔAT = 10 s at the first step, one more at each later one
+        let in_force = steps.partition_point(|&s| s <= t);
+        // TAI = UTC + ΔAT, and NaN before 1972
+        if in_force == 0 { f64::NAN } else { t + 9.0 + in_force as f64 }
+    })
+}
 ```
 
 ## Principles it rests on
