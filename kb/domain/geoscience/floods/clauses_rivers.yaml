@@ -24,6 +24,7 @@
       inputs: {field: backscatter_drop_db}
       outputs: {mask: flooded_cell_mask}
       units: {amount: "dB"}
+      dims: {element: [cell]}
       sizes: {P: 25000000}
 
 - id: group_reaches_into_systems

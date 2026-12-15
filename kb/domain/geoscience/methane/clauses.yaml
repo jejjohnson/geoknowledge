@@ -47,7 +47,7 @@
       inputs: {field: column_enhancement_field}
       outputs: {field: column_mass_field}
       units: {from: "ppm m", to: "kg m-2"}
-      dims: {element: [cell]}
+      dims: {element: [obs]}
       # The factor assumes one air density; the real one differs by a few percent.
       costs:
         accuracy: {expr: "0.03", basis: illustrative}
@@ -74,11 +74,13 @@
       outputs: {mask: plume.mask}
       passes: {plume.field: column_mass_field}
       units: {amount: "kg m-2"}
+      dims: {element: [obs]}
     learned_segmentation:
       inputs: {field: column_mass_field}
       outputs: {mask: plume.mask}
       passes: {plume.field: column_mass_field}
       units: {amount: "kg m-2"}
+      dims: {element: [obs]}
 
 - id: quantify_flux
   layer: domain

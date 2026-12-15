@@ -242,6 +242,23 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
     return problems
 
 
+def check_carrier(knowledge_base: KnowledgeBase, carrier: Entry) -> list[str]:
+    """A carrier names its annotation and maps only dims of the vocabulary.
+
+    Examples:
+        >>> kb = {"dim.obs": {"part": "dim"}}
+        >>> check_carrier(kb, {"id": "carrier.c", "annotation": "C",
+        ...                    "maps": {"obs": "row col", "pixel": "y x"}})
+        ["carrier.c: maps 'pixel', not a dim of the vocabulary"]
+    """
+    name = carrier["id"]
+    problems = [] if carrier.get("annotation") else [f"{name}: name its annotation"]
+    for dim in carrier.get("maps", {}):
+        if knowledge_base.get(f"dim.{dim}", {}).get("part") != "dim":
+            problems.append(f"{name}: maps {dim!r}, not a dim of the vocabulary")
+    return problems
+
+
 def _check_arguments(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
     """Roles, dtypes, dims, carriers and tables of a symbolised contract (step 1)."""
     name = strategy["id"]

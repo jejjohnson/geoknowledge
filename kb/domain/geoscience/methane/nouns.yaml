@@ -4,6 +4,7 @@
   layer: domain
   part: noun
   is: multichannel_grid_field
+  dims: [obs, channel]
   summary: Radiance in every channel for every pixel of one satellite or airborne overpass.
   declares: {units: "uW cm-2 sr-1 nm-1"}
 - id: unit_absorption_spectrum
@@ -16,18 +17,21 @@
   layer: domain
   part: noun
   is: scalar_grid_field
+  dims: [obs]
   summary: Methane above background in each pixel, as a mixing ratio times a path length.
   declares: {units: "ppm m"}
 - id: column_mass_field
   layer: domain
   part: noun
   is: scalar_grid_field
+  dims: [obs]
   summary: Methane above background in each pixel, as mass per unit area.
   declares: {units: "kg m-2"}
 - id: plume_mask
   layer: domain
   part: noun
   is: label_field
+  dims: [obs]
   summary: Which pixels belong to the plume.
   declares: {units: "1"}
 - id: plume

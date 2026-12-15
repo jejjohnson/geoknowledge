@@ -5,7 +5,7 @@
 #   settings      the "how" knobs, with defaults. They are part of the strategy, not separate entries.
 #   satisfies     the moods it can answer. Preconditions are stated per mood, because a method can be
 #                 valid for one question and invalid for another.
-#   costs         expressions in the size symbols (P cells, C channels, K iterations, S state size, F forward-model flops).
+#   costs         expressions in the size symbols (P cells or pixels, C channels, K iterations, S state size, F forward-model flops).
 #                 `basis: illustrative` means the constants were chosen by hand and nothing has measured them.
 - id: matched_filter
   layer: general
@@ -29,12 +29,12 @@
   connective: given
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}", symbol: '\mat{Y}', element: '\vect{y}_n', role: input}
+      samples: {dims: [obs, channel], units: "{signal}", symbol: '\mat{Y}', element: '\vect{y}_n', role: input}
       target: {dims: [channel], units: "{signal} / {amount}", symbol: '\mat{J}_h', role: external}
     outputs:
-      amount: {dims: [cell], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
+      amount: {dims: [obs], units: "{amount}", symbol: '\hat{\gvect{\alpha}}', element: '\hat{\alpha}_n', role: output}
   where:
-    - {symbol: N, means: the number of samples, one per cell}
+    - {symbol: N, means: the number of samples, one per observation}
     - {symbol: '\gvect{\mu}_y', means: "the background's mean spectrum", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y}}', units: "{signal}"}
     - {symbol: '\gmat{\Sigma}_y', means: "the background's covariance", role: estimated, shape: '\mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}', units: "{signal}²"}
   settings: {ridge: 0.0, background_passes: 3}
@@ -71,18 +71,18 @@
       - '\rOut{\hat{\alpha}_n} = \frac{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})}{\rExt{\mat{J}_h}^\top \rEst{\gmat{\Sigma}_y}^{-1} \rExt{\mat{J}_h}}'
     jax: |-
       def matched_filter(
-          samples: Float[Array, "cell channel"],
+          samples: Float[Array, "obs channel"],
           target: Float[Array, "channel"],
-      ) -> Float[Array, "cell"]:
+      ) -> Float[Array, "obs"]:
           num_samples = samples.shape[0]
           # μ_y = (1/N) ∑ₙ yₙ
-          background_mean = einx.mean("[cell] channel", samples)
+          background_mean = einx.mean("[obs] channel", samples)
           # yₙ − μ_y
           residual = einx.subtract(
-              "cell channel, channel -> cell channel", samples, background_mean
+              "obs channel, channel -> obs channel", samples, background_mean
           )
           # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
-          scatter = einx.dot("cell row, cell col -> row col", residual, residual)
+          scatter = einx.dot("obs row, obs col -> row col", residual, residual)
           # Σ_y = scatter / (N − 1)
           background_covariance = scatter / (num_samples - 1)
           operator = lx.MatrixLinearOperator(
@@ -95,7 +95,7 @@
           normalisation = einx.dot("channel, channel ->", target, filter_direction)
           # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
           projection = einx.dot(
-              "cell channel, channel -> cell", residual, filter_direction
+              "obs channel, channel -> obs", residual, filter_direction
           )
           # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
           amount = projection / normalisation
@@ -183,12 +183,12 @@
     scaled by that level over the mean one.
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
+      samples: {dims: [obs, channel], units: "{signal}"}
       target: {dims: [channel], units: "{signal} / {amount}"}
       mean: {dims: [channel], units: "{signal}"}
       covariance: {dims: [channel, channel], units: "{signal}2"}
     outputs:
-      amount: {dims: [cell], units: "{amount}"}
+      amount: {dims: [obs], units: "{amount}"}
   settings: {ridge: 0.0}
   satisfies:
     - question: point_value
@@ -222,9 +222,9 @@
   math: "r = y_absorbing / y_reference"
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
+      samples: {dims: [obs, channel], units: "{signal}"}
     outputs:
-      index: {dims: [cell], units: "1"}
+      index: {dims: [obs], units: "1"}
   settings: {absorbing_channel: null, reference_channel: null}
   satisfies:
     - {question: point_value, requirement: relative_index}
@@ -259,9 +259,9 @@
   connective: until
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
+      samples: {dims: [obs, channel], units: "{signal}"}
     outputs:
-      amount: {dims: [cell], units: "{amount}"}   # the state element asked for; the other S − 1 are nuisance
+      amount: {dims: [obs], units: "{amount}"}   # the state element asked for; the other S − 1 are nuisance
   settings: {max_iterations: 10}
   satisfies:
     - question: point_value
@@ -300,7 +300,7 @@
   math: "m = dilate_n(largest_component(a > median(a) + k σ))"
   steps: [threshold_above_background, connected_components, binary_dilation]
   connective: then
-  contract: mask_on_cells
+  contract: mask_on_a_field
   settings: {k: 2.0, dilate: 3}
   satisfies:
     - {question: assignment, requirement: one_label}
@@ -329,7 +329,7 @@
     plume ends, and the neighbourhood it sees, which sets the smallest and the largest
     object it can find.
   math: "m = g_θ(a)"
-  contract: mask_on_cells
+  contract: mask_on_a_field
   settings: {}
   satisfies:
     - question: assignment

@@ -26,8 +26,8 @@
   # The method reads the grid's cell area, so the field and the mask travel as GeoArrays.
   contract:
     inputs:
-      column_mass: {dims: [cell], units: kg m-2, carrier: geoarray, symbol: '\Delta\gvect{\Omega}', element: '\Delta\Omega_n', role: input}
-      mask: {dims: [cell], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
+      column_mass: {dims: [obs], units: kg m-2, carrier: geoarray, symbol: '\Delta\gvect{\Omega}', element: '\Delta\Omega_n', role: input}
+      mask: {dims: [obs], units: "1", dtype: bool, carrier: geoarray, symbol: '\mathcal{M}', role: input}
       wind_speed: {dims: [], units: m s-1, symbol: 'U_\text{eff}', role: external}
     outputs:
       flux: {dims: [], units: kg s-1, symbol: Q, role: output}
@@ -142,8 +142,8 @@
   connective: then
   contract:
     inputs:
-      column_mass: {dims: [cell], units: kg m-2}
-      mask: {dims: [cell], units: "1"}
+      column_mass: {dims: [obs], units: kg m-2}
+      mask: {dims: [obs], units: "1"}
       wind_speed: {dims: [], units: m s-1}
       wind_direction: {dims: [], units: degree}
     outputs:

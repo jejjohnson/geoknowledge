@@ -33,8 +33,8 @@ x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x)),  J = ∂h / ∂
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `samples` | (cell, channel) | `{signal}` |
-| output | `amount` | (cell) | `{amount}` |
+| input | `samples` | (obs, channel) | `{signal}` |
+| output | `amount` | (obs) | `{amount}` |
 
 Settings: `max_iterations` = `10`.
 

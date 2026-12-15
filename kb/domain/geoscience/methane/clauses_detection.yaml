@@ -17,11 +17,13 @@
       inputs: {field: column_enhancement_field}
       outputs: {decision: plume_detection}
       units: {amount: "ppm m"}
+      dims: {element: [obs]}
       settings: {false_alarm_rate: 0.01}
     connected_excess_test:
       inputs: {field: column_enhancement_field}
       outputs: {decision: plume_detection}
       units: {amount: "ppm m"}
+      dims: {element: [obs]}
       settings: {false_alarm_rate: 0.01, k: 2.0}
       # S: fields of noise simulated to set the size limit.
       sizes: {S: 200}
@@ -29,3 +31,4 @@
       inputs: {field: column_enhancement_field}
       outputs: {decision: plume_detection}
       units: {amount: "ppm m"}
+      dims: {element: [obs]}

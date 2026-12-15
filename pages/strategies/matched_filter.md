@@ -34,9 +34,9 @@ The name stands for these steps, joined by `given`.
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `samples` | (cell, channel) | `{signal}` |
+| input | `samples` | (obs, channel) | `{signal}` |
 | input | `target` | (channel) | `{signal} / {amount}` |
-| output | `amount` | (cell) | `{amount}` |
+| output | `amount` | (obs) | `{amount}` |
 
 Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
@@ -90,18 +90,18 @@ alpha = (y - mu) @ w / (t @ w)
 
 ```jax
 def matched_filter(
-    samples: Float[Array, "cell channel"],
+    samples: Float[Array, "obs channel"],
     target: Float[Array, "channel"],
-) -> Float[Array, "cell"]:
+) -> Float[Array, "obs"]:
     num_samples = samples.shape[0]
     # μ_y = (1/N) ∑ₙ yₙ
-    background_mean = einx.mean("[cell] channel", samples)
+    background_mean = einx.mean("[obs] channel", samples)
     # yₙ − μ_y
     residual = einx.subtract(
-        "cell channel, channel -> cell channel", samples, background_mean
+        "obs channel, channel -> obs channel", samples, background_mean
     )
     # ∑ₙ (yₙ − μ_y)(yₙ − μ_y)ᵀ
-    scatter = einx.dot("cell row, cell col -> row col", residual, residual)
+    scatter = einx.dot("obs row, obs col -> row col", residual, residual)
     # Σ_y = scatter / (N − 1)
     background_covariance = scatter / (num_samples - 1)
     operator = lx.MatrixLinearOperator(
@@ -114,7 +114,7 @@ def matched_filter(
     normalisation = einx.dot("channel, channel ->", target, filter_direction)
     # J_hᵀ Σ_y⁻¹ (yₙ − μ_y)
     projection = einx.dot(
-        "cell channel, channel -> cell", residual, filter_direction
+        "obs channel, channel -> obs", residual, filter_direction
     )
     # α̂ₙ = J_hᵀ Σ_y⁻¹ (yₙ − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
     amount = projection / normalisation

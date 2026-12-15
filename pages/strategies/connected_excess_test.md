@@ -35,7 +35,7 @@ The contract `decision_on_a_field`, shared with [`learned_scene_classifier`](lea
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{amount}` |
+| input | `field` | ({element}) | `{amount}` |
 | output | `decision` | scalar | `1` |
 
 Settings: `false_alarm_rate` = `None`, `k` = `2.0`.

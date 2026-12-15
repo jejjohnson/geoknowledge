@@ -31,12 +31,12 @@ m = dilate_n(largest_component(a > median(a) + k σ))
 
 ## Contract
 
-The contract `mask_on_cells`, shared with [`learned_segmentation`](learned_segmentation.md).
+The contract `mask_on_a_field`, shared with [`learned_segmentation`](learned_segmentation.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{amount}` |
-| output | `mask` | (cell) | `1` |
+| input | `field` | ({element}) | `{amount}` |
+| output | `mask` | ({element}) | `1` |
 
 Settings: `k` = `2.0`, `dilate` = `3`.
 
