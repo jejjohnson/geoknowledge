@@ -1159,12 +1159,19 @@
               current = alpha * value + (1 - alpha) * previous
               return current, current
 
+          # nothing to smooth
+          if series.size == 0:
+              return series
           # s_0 = x_0
           _, rest = jax.lax.scan(blend, series[0], series[1:])
           smoothed = jnp.concatenate([series[:1], rest])
           return smoothed
     rust: |-
       fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
+          // nothing to smooth
+          if series.is_empty() {
+              return series.to_owned();
+          }
           // s_0 = x_0
           let mut previous = series[0];
           series.mapv(|value| {
@@ -1474,6 +1481,9 @@
       def count_distinct_sketch(
           values: Int[Array, "element"], *, register_bits: int = 12
       ) -> Int[Array, ""]:
+          # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+          if not jax.config.read("jax_enable_x64"):
+              raise ValueError("count_distinct_sketch needs jax_enable_x64")
           registers = 1 << register_bits
           # h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
           hashed = values.astype(jnp.uint64)
@@ -1586,6 +1596,9 @@
               sample = jnp.where(jnp.arange(k) == slot, value, sample)
               return (sample, place + 1), None
 
+          # a stream no longer than the reservoir is kept whole
+          if values.size <= k:
+              return values
           (sample, _), _ = jax.lax.scan(offer, (values[:k], k), values[k:])
           return sample
     rust: |-

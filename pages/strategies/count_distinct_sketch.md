@@ -91,6 +91,9 @@ SELECT approx_count_distinct(id) FROM events
 def count_distinct_sketch(
     values: Int[Array, "element"], *, register_bits: int = 12
 ) -> Int[Array, ""]:
+    # the hash needs 64-bit words; without x64, JAX would quietly make them 32
+    if not jax.config.read("jax_enable_x64"):
+        raise ValueError("count_distinct_sketch needs jax_enable_x64")
     registers = 1 << register_bits
     # h(v): MurmurHash3's 64-bit finaliser, over every bit of the value
     hashed = values.astype(jnp.uint64)

@@ -95,6 +95,9 @@ def reservoir_sampling(
         sample = jnp.where(jnp.arange(k) == slot, value, sample)
         return (sample, place + 1), None
 
+    # a stream no longer than the reservoir is kept whole
+    if values.size <= k:
+        return values
     (sample, _), _ = jax.lax.scan(offer, (values[:k], k), values[k:])
     return sample
 ```

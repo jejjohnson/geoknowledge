@@ -74,6 +74,9 @@ def exponential_smoothing(
         current = alpha * value + (1 - alpha) * previous
         return current, current
 
+    # nothing to smooth
+    if series.size == 0:
+        return series
     # s_0 = x_0
     _, rest = jax.lax.scan(blend, series[0], series[1:])
     smoothed = jnp.concatenate([series[:1], rest])
@@ -82,6 +85,10 @@ def exponential_smoothing(
 
 ```rust
 fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
+    // nothing to smooth
+    if series.is_empty() {
+        return series.to_owned();
+    }
     // s_0 = x_0
     let mut previous = series[0];
     series.mapv(|value| {
