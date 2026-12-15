@@ -568,7 +568,10 @@ def browser_data(
                 "applications": list(idiom.applications),
                 "changes_mood": idiom.changes_mood,
             }
-            for idiom in phrasebook.idioms(knowledge_base)
+            for idiom in [
+                *phrasebook.idioms(knowledge_base),
+                *phrasebook.chain_idioms(knowledge_base),
+            ]
         ],
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),

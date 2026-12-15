@@ -65,3 +65,30 @@ def test_every_phrase_of_an_accepted_reading_is_listed(knowledge_base):
                         (sentence["id"], parse["id"]),
                     )
                     assert key in listed
+
+
+def test_a_chain_recurs_in_two_sentences_with_clauses_of_its_own(knowledge_base):
+    chains = {idiom.over: idiom for idiom in phrasebook.chain_idioms(knowledge_base)}
+    # fit, then summarise each draw: the extremes write it three times (#42)
+    fit = chains["fit_distribution then summarise_distribution"]
+    assert {sentence for sentence, _ in fit.uses} == {
+        "attribute_heatwave_to_warming",
+        "estimate_heat_return_period",
+    }
+    assert len({clauses for _, clauses in fit.uses}) == 3
+    for idiom in chains.values():
+        assert len({sentence for sentence, _ in idiom.uses}) > 1, idiom.over
+        for _, clauses in idiom.uses:
+            verbs = [knowledge_base[c]["verb"] for c in clauses.split(", ")]
+            assert " then ".join(verbs) == idiom.over
+
+
+def test_a_chain_inside_a_longer_one_with_the_same_sentences_is_left_out(
+    knowledge_base,
+):
+    chains = phrasebook.chain_idioms(knowledge_base)
+    for short in chains:
+        for long in chains:
+            if long is short or short.over not in long.over:
+                continue
+            assert {s for s, _ in short.uses} != {s for s, _ in long.uses}
