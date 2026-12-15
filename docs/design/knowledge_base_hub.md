@@ -55,7 +55,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 **Built, and kept current.**
 
-- [The Lexicon](#design-knowledge-base-lexicon): the entries read as four books, each with a progress board; [open it](./pages/lexicon.html).
+- [The Lexicon](#design-knowledge-base-lexicon): the entries read as four books, each with a progress board; [open it](https://jejjohnson.github.io/geoknowledge/lexicon.html).
 - [The design](#design-knowledge-base): why a grammar, the four books, the four uses and how the design improves with use.
 - [The grammar](#design-knowledge-base-grammar): parts of speech, layers, rungs and connectives, grain.
 - [Entries](#design-knowledge-base-entries): the entry format, notations, links to code and the rules against bloat.
@@ -109,6 +109,6 @@ python -m geokb render     # one Markdown page per method
 ```
 
 `lexicon` writes [the Lexicon](#design-knowledge-base-lexicon), one page for a phone or a laptop: a progress board, then a tab for each book.
-The docs build writes it from the entries at every push to `main`, so [the copy on this site](./pages/lexicon.html) is always current.
+The docs build writes it from the entries at every push to `main`, so [the copy on this site](https://jejjohnson.github.io/geoknowledge/lexicon.html) is always current.
 
 The counts, the tests and what each command checks are on the [roadmap](#design-knowledge-base-roadmap), under "What exists".

@@ -17,7 +17,7 @@ The Lexicon is the knowledge base read as four books: a dictionary, an encyclope
 
 +++
 
-{button}`Open the Lexicon <./pages/lexicon.html>`
+{button}`Open the Lexicon <https://jejjohnson.github.io/geoknowledge/lexicon.html>`
 
 **Status.** Built. The page opens on its progress boards; everything below says what it shows and how it is made.
 
@@ -72,7 +72,7 @@ The dictionary's first bars are full today; its attestation bar is not, and that
 <div class="gs-arrow"><span class="gs-arrow-label">written into</span></div>
 <div class="gs-step gs-step-none"><span class="gs-name">lexicon.html, the template</span><span class="gs-q">one HTML file, its script and styles inside it</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-assemble"><span class="gs-name">docs/design/pages/lexicon.html</span><span class="gs-q">the page this site links to, rewritten at every docs build</span></div></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">docs/design/pages/lexicon.html</span><span class="gs-q">the page this site serves at /lexicon.html, rewritten at every docs build</span></div></div>
 
 :::{div}
 :class: gs-figcap
@@ -87,6 +87,8 @@ Only the maths typesetting (KaTeX) and the fonts are fetched from the web when t
 **The page is deterministic.** Entries, keys and lists are written in a fixed order and nothing reads the clock, so the same entries give the same bytes.
 That is what lets the site build it and not keep it: the docs workflow runs `pixi run kb-lexicon` before `myst build`, at every push to `main`, and the file is not committed (`.gitignore`).
 A change to an entry therefore reaches the page with the next deploy, and the page cannot fall behind the entries the way a committed copy could.
+
+The build then copies it to `lexicon.html` at the root of the site, so its address stays the same however often the page changes. A file a page links to directly would be published by MyST under a name with a hash of its content, a new address at every change, so the pages link to the fixed one.
 
 **It shows, it does not decide.** The Lexicon computes nothing that selection, the validator or the renderer do not compute already; it lays their results out.
 A verdict on the page is the verdict `python -m geokb select` prints, and a claim is the claim stored in its entry.
