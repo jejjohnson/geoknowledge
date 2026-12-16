@@ -152,6 +152,8 @@ project:
       - file: docs/courses/tutorials_linear_algebra.md
       - file: docs/courses/tutorials_kernels.md
       - file: docs/courses/tutorials_gaussian_processes.md
+      - file: docs/courses/tutorials_gaussianization.md
+      - file: docs/courses/tutorials_maps.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
