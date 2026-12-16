@@ -77,7 +77,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 
 ### 3. The docs
 
-- Every page is in the `myst.yml` toc and builds with no warnings (`pixi run -e docs docs-build`).
+- Every page is in the `myst.yml` toc and builds with no warnings (`pixi run docs`).
 - Links into GeoStack are cross-site references (Boundaries); a link to a page that moved here is a local label.
 - Figures are HTML from the `gs-` kit or SVG drawn by a `make_svgs.py` beside them, in light and dark, never Unicode or ASCII art.
 
@@ -138,7 +138,7 @@ pixi run format                       # ruff format . && ruff check --fix .
 pixi run typecheck                    # ty check src/
 pixi run check                        # lint + format-check + typecheck + test
 pixi run capabilities                 # regenerate docs/api/capabilities.md
-pixi run -e docs docs-build           # myst build --html into _build/html (run kb-lexicon first)
+pixi run docs                         # myst build --html into _build/html (run kb-lexicon first)
 pixi run -e docs docs-serve           # myst start (live preview)
 ```
 
@@ -153,7 +153,7 @@ All of these must pass, from the repo root:
 2. `pixi run check`: lint (the entire repo), format check, types and the tests, with zero failures.
 3. After changing a public name in the package: `pixi run capabilities`.
 4. After changing a dependency: `pixi lock` and commit `pixi.lock`.
-5. After changing `docs/`, `myst.yml` or `references.bib`: `pixi run kb-lexicon && pixi run -e docs docs-build`, with no warnings.
+5. After changing `docs/`, `myst.yml` or `references.bib`: `pixi run kb-lexicon && pixi run docs`, with no warnings.
 
 ## Coding principles
 
@@ -293,7 +293,7 @@ GraphQL is blocked in Claude sessions; there, and whenever the `gh` CLI is unava
 
 ## Documentation
 
-MyST Markdown built by the `mystmd` CLI from `myst.yml` at the repo root (book theme); `pages.yml` writes the Lexicon, builds the site (`pixi run -e docs docs-build`, with `BASE_URL` set to the repository name) and deploys `_build/html` to GitHub Pages on every push to `main`. No workflow builds the docs on a pull request, so run the build yourself.
+MyST Markdown built by the `mystmd` CLI from `myst.yml` at the repo root (book theme); `pages.yml` writes the Lexicon, builds the site (`pixi run docs`, with `BASE_URL` set to the repository name) and deploys `_build/html` to GitHub Pages on every push to `main`. No workflow builds the docs on a pull request, so run the build yourself.
 
 - **Pages** live under `docs/` and are listed in the `toc` of `myst.yml`; a page that is not in the toc is not built into the site. URLs are flat (a page's URL is its file name, `_` turned into `-`), so keep file names unique.
 - **Cross-site references**: `references.geostack` in `myst.yml` points at the GeoStack site; a link `[text](xref:geostack#label)` resolves against its `myst.xref.json` and fails the build if the label is gone.

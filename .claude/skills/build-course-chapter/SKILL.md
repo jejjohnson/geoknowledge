@@ -111,7 +111,7 @@ it read well:
 
 ## 6. Check and render
 
-1. `pixi run -e docs docs-build`: no warnings. Links into GeoStack's own pages
+1. `pixi run docs`: no warnings. Links into GeoStack's own pages
    are cross-site references (`xref:geostack#label`), which the build checks
    against the GeoStack site.
 2. `pixi run pre-commit run --files <changed files>`; revert any

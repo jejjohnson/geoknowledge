@@ -356,7 +356,7 @@ When it moves later, its new page gets the cross-references.
 
 ```bash
 # the site builds; read the warnings for the new pages and fix each one
-uv run --group docs myst build --html
+pixi run docs
 
 # no banned macros on the new pages
 grep -nE '\\(!|,|;|quad|qquad|boxed|big|tfrac|cdots)' docs/courses/*.md docs/applications/campaign_*.md
@@ -368,9 +368,9 @@ grep -n 'claude\.ai' docs/courses/*.md docs/applications/campaign_*.md
 grep -nE '^\s*<(div|span|svg|table)' docs/courses/*.md docs/applications/campaign_*.md
 ```
 
-Then look at each new page in `make docs-serve`, light and dark, at desktop width and at 390 px, against the source side by side: every section, figure and table of the source is there or is listed as left out in the Sources dropdown, every figure is as detailed as its source and reads in both themes, and nothing is wider than the phone.
+Then look at each new page in `pixi run docs-serve`, light and dark, at desktop width and at 390 px, against the source side by side: every section, figure and table of the source is there or is listed as left out in the Sources dropdown, every figure is as detailed as its source and reads in both themes, and nothing is wider than the phone.
 
-Where the theme cannot be downloaded (`myst build --html` fetches it from `api.mystmd.org`), clone `myst-templates/book-theme` next to the repository, point `site.template` in `myst.yml` at it for the build only (`template: ../book-theme`, never committed), run `uv run --group docs myst build --html`, and serve `_build/html` with `python -m http.server`.
+Where the theme cannot be downloaded (`myst build --html` fetches it from `api.mystmd.org`), clone `myst-templates/book-theme` next to the repository, point `site.template` in `myst.yml` at it for the build only (`template: ../book-theme`, never committed), run `pixi run docs`, and serve `_build/html` with `python -m http.server`.
 The theme loads KaTeX's stylesheet from a CDN; a headless browser without network shows every formula twice unless that request is served from a local copy of `katex@0.15.2`.
 
 (cm-prs)=

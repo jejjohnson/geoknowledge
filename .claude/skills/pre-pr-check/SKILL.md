@@ -43,7 +43,7 @@ pixi run pytest tests/test_capabilities.py -v -o addopts=
 
 ```bash
 pixi run kb-lexicon                                   # the Lexicon page the docs link to
-pixi run -e docs docs-build                           # read the ⛔️ / ⚠️ lines for your pages
+pixi run docs                                         # read the ⛔️ / ⚠️ lines for your pages
 uvx cffconvert --validate -i CITATION.cff             # what citation.yml runs
 ```
 
