@@ -2,7 +2,7 @@
 title: "Gaussian-process tutorials: the contents tree"
 subtitle: "GeoStack · courses · a reference for planning other tutorial series"
 short_title: "Gaussian processes"
-description: "The contents tree of pyrox's Gaussian-process tutorials, 75 notebooks in 21 chapters and five parts, kept here as the reference for planning the other GeoStack tutorial series. The full page, with what each chapter teaches, lives in pyrox."
+description: "The contents tree of pyrox's Gaussian-process tutorials, 70 notebooks in 21 chapters and five parts, kept here as the reference for planning the other GeoStack tutorial series. The full page, with what each chapter teaches, lives in pyrox."
 label: "tutorials-gaussian-processes"
 date: "2026-12-16"
 keywords: ["Gaussian processes", "tutorials", "contents", "pyrox"]
@@ -27,22 +27,18 @@ On the full page, every chapter runs in the same order: an ELI5 on a real proble
 ## The tree
 
 ★ marks material that no earlier version of the curriculum had, and ⚒ marks a notebook that needs something built in a library first.
-The tree is a copy of the one in [pyrox#635](https://github.com/jejjohnson/pyrox/pull/635); when the two differ, pyrox is right.
+The tree is a copy of the one on [the page in pyrox](https://jejjohnson.github.io/pyrox/tutorials/); when the two differ, pyrox is right.
+Building a kernel is taught in [the kernel tutorials](tutorials_kernels.md), and this series starts where a kernel becomes a prior.
 
 ```text
-Gaussian processes (75)
-├── I · One Gaussian, four forms (24): which form is cheap?
+Gaussian processes (70)
+├── I · One Gaussian, four forms (19): which form is cheap?
 │   ├── START HERE
 │   │   ├── 1  One process, four forms
 │   │   │   ├── 1.1  One Matérn process, written four ways
 │   │   │   └── 1.2  What each form makes cheap
-│   │   └── 2  Priors and kernels
-│   │       ├── 2.1  Base kernels: smoothness, length, variance
-│   │       ├── 2.2  Work on the function: add, multiply, scale, mix, differentiate
-│   │       ├── 2.3  Work on the input: scale, ARD, tilt, coordinates, warp
-│   │       ├── 2.4  Work on the basis: any features, and the full kernel they equal
-│   │       ├── 2.5  When space and time don't behave: ℓ(x), moving fields  ★
-│   │       └── 2.6  Other domains: why distance isn't enough
+│   │   └── 2  From a kernel to a prior  (building kernels: the kernellib series)
+│   │       └── 2.1  Draws, hyperparameters as random variables, and checking the prior
 │   ├── THE FOUR FORMS, EXACTLY
 │   │   ├── 3  Moment
 │   │   │   ├── 3.1  The dense solve: posterior and evidence
