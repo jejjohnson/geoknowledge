@@ -78,6 +78,7 @@ How the code differs from this entry:
 The code gives the threshold for one pixel at a given false-alarm rate, from the covariance and the target and not from the retrieved field.
 It does not correct for the number of pixels and does not take the maximum: the caller passes a small rate (its docstring suggests one in a million) and compares each pixel.
 The entry's test is that threshold at the rate 1 − (1 − α)^(1/N), applied to the largest pixel.
+The geo operator DetectionThreshold wraps detection_threshold and declares `backends = ("numpy",)`: it takes NumPy carriers only and calls the JAX core.
 
 ## Other notations
 

@@ -65,6 +65,9 @@ A step of [`matched_filter`](matched_filter.md).
 
 Run by the bench on `permian_point_source_v1` (referee rung), calling apply_image, score_std; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
+How the code differs from this entry:
+The geo operator MatchedFilter wraps apply_image and declares `backends = ("numpy",)`: it takes NumPy carriers only and calls the JAX core.
+
 ## Other notations
 
 ```tex
