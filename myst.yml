@@ -149,6 +149,7 @@ project:
     - file: docs/courses/course_glossary.md
     - title: Tutorial series
       children:
+      - file: docs/courses/tutorials_linear_algebra.md
       - file: docs/courses/tutorials_kernels.md
       - file: docs/courses/tutorials_gaussian_processes.md
     - title: Design
