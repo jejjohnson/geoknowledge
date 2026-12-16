@@ -29,7 +29,7 @@ jobs:
       - name: Write the Lexicon page the docs link to
         run: pixi run kb-lexicon
       - name: Build docs
-        run: pixi run -e docs docs-build
+        run: pixi run docs
         env:
           # Project Pages are served under /<repo>/, so assets need that prefix.
           BASE_URL: /${{ github.event.repository.name }}

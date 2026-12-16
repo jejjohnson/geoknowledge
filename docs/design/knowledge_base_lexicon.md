@@ -100,5 +100,4 @@ pixi run kb-lexicon                                    # docs/design/pages/lexic
 pixi run python -m geokb lexicon --out /tmp/lexicon.html   # anywhere else
 ```
 
-`make docs` and `make docs-serve` write it first, so the button above works in a local build too.
-With `pixi run -e docs docs-build`, run `pixi run kb-lexicon` before it.
+Run `pixi run kb-lexicon` before `pixi run docs` or `pixi run docs-serve`, so the button above works in a local build too.

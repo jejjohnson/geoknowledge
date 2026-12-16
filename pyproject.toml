@@ -219,7 +219,7 @@ gh-show = { cmd = "bash .github/scripts/link-issues.sh show {{ issue }}", args =
 # --- Docs and notebooks environments -------------------------------------------
 
 [tool.pixi.feature.docs.tasks]
-docs-build = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html)", description = "Build the docs into _build/html, the Lexicon at a fixed address, lexicon.html (what pages.yml runs)" }
+docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html)", description = "Build the docs into _build/html, the Lexicon at a fixed address, lexicon.html (what pages.yml runs)" }
 docs-serve = { cmd = "myst start", description = "Serve the docs with live preview" }
 
 [tool.pixi.feature.figures.tasks]

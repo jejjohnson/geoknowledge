@@ -96,7 +96,7 @@ pixi run kb-validate          # every reference resolves and every parse joins
 pixi run kb-select            # the verdicts and plans for every sentence
 pixi run kb-render            # regenerate pages/strategies/
 pixi run test                 # the suite, with doctests
-pixi run kb-lexicon && pixi run -e docs docs-build   # the site, into _build/html
+pixi run kb-lexicon && pixi run docs                 # the site, into _build/html
 ```
 
 The notebooks import GeoStack libraries, so they run in GeoStack's environments from a checkout next to this one: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py`.
