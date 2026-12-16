@@ -208,7 +208,9 @@ def _selection_questions(
         for clause, clause_verdicts in clauses.items():
             admitted = any(v.verdict == "admitted" for v in clause_verdicts)
             stuck = not admitted and not planned
-            undecided = [v for v in clause_verdicts if v.verdict == "undetermined"]
+            # a method the clause cannot bind is never chosen, whatever the facts
+            # say, so a fact only it waits on is no question (#82)
+            undecided = _bound_undetermined(knowledge_base, clause, clause_verdicts)
             for verdict in undecided:
                 key = verdict.undeclared or ""
                 needed.setdefault(key, [])
@@ -261,6 +263,34 @@ def _selection_questions(
     return questions
 
 
+def _bound_undetermined(
+    knowledge_base: KnowledgeBase,
+    clause: str,
+    clause_verdicts: list[selection.Verdict],
+) -> list[selection.Verdict]:
+    """The undetermined verdicts of a clause whose method the clause binds.
+
+    Selection judges a mood's preconditions before the clause's bindings, so an
+    unbound method can be reported undetermined; no answer about the fact it waits
+    on could make the clause choose it.
+
+    Examples:
+        >>> verdict = selection.Verdict("c", "m", "undetermined", "", undeclared="p")
+        >>> kb = {"c": {"bindings": {}}}
+        >>> _bound_undetermined(kb, "c", [verdict])
+        []
+        >>> kb = {"c": {"bindings": {"m": {}}}}
+        >>> [v.strategy for v in _bound_undetermined(kb, "c", [verdict])]
+        ['m']
+    """
+    bindings = knowledge_base[clause].get("bindings", {})
+    return [
+        verdict
+        for verdict in clause_verdicts
+        if verdict.verdict == "undetermined" and verdict.strategy in bindings
+    ]
+
+
 def _admitted_if_declared(
     knowledge_base: KnowledgeBase,
     candidate: Entry,
@@ -271,9 +301,9 @@ def _admitted_if_declared(
     declares = dict(candidate.get("declares", {}))
     for clauses in verdicts.values():
         for clause_name, clause_verdicts in clauses.items():
-            for verdict in clause_verdicts:
-                if verdict.verdict != "undetermined":
-                    continue
+            for verdict in _bound_undetermined(
+                knowledge_base, clause_name, clause_verdicts
+            ):
                 strategy = knowledge_base[verdict.strategy]
                 # the mood selection judged: the one that answers this clause
                 moods = selection.answering_moods(strategy, knowledge_base[clause_name])

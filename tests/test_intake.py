@@ -171,3 +171,19 @@ def test_what_the_parse_set_aside_is_a_note_not_a_block(knowledge_base, flux):
     outcome = check.check(knowledge_base, flux)
     assert outcome.passes
     assert ("residue", "surface_type") in asked(outcome, blocking=False)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "fact"),
+    [
+        ("invert_basin_emissions", "wind_direction_known"),
+        ("estimate_sea_level_trend", "input_noise_negligible"),
+    ],
+)
+def test_a_fact_only_an_unbound_method_waits_on_is_not_asked(
+    knowledge_base, sentence, fact
+):
+    # The clause cannot bind the method, so no answer could make it chosen (#82).
+    outcome = check.check(knowledge_base, knowledge_base[sentence])
+    asked_about = asked(outcome) + asked(outcome, blocking=False)
+    assert ("property", fact) not in asked_about
