@@ -82,6 +82,7 @@ How the code differs from this entry:
 The code offers more than the entry describes.
 The mean can be a median, a trimmed mean or a Huber estimate, and the covariance can be shrunk (Ledoit–Wolf, OAS) or low-rank plus a floor.
 Each of those is a strategy of its own that the knowledge base does not have yet.
+The geo operators EstimateMean and EstimateCovShrunk declare `backends = ("numpy",)`: they take NumPy carriers only and call the JAX functions above.
 
 ## Other notations
 

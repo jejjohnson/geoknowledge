@@ -63,6 +63,7 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 ## In GeoStack
 
 **jejjohnson/radtrax** (GeoModels), read.
+- [`apply_image`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L108) in `src/radtrax/retrieval/matched_filter/core.py`
 - [`ColumnEnhancement`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L1289) in `src/radtrax/geo/matched_filter.py`
 - [`ApplyClusterMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L823) in `src/radtrax/geo/matched_filter.py`
 - [`ApplyAdaptiveMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L911) in `src/radtrax/geo/matched_filter.py`
@@ -72,6 +73,7 @@ The code already keeps the steps apart: ColumnEnhancement chains a mean estimato
 It defaults to a median mean and a Ledoit–Wolf covariance, and it builds the target from a forward model.
 Its docstring describes a single background estimate, with no repeated passes.
 It also has two other answers to "where does the background come from": one background per cluster of pixels, and one per local window.
+The geo operators declare `backends = ("numpy",)`: they take NumPy carriers only and call apply_image, the JAX core.
 
 ## Other notations
 

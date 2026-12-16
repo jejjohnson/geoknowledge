@@ -76,6 +76,7 @@ How the code differs from this entry:
 The threshold is an absolute number, Otsu's, or a percentile, not k background standard deviations.
 The code keeps every connected group above a minimum area (50 pixels by default), not only the largest.
 Dilation is a separate function, used for vetting.
+The mask is NumPy (PlumeMask declares `backends = ("numpy",)`); only dilate, from the vetting module, is JAX.
 
 ## Other notations
 

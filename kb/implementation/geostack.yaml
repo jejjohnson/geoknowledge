@@ -37,6 +37,7 @@
     The code offers more than the entry describes. The mean can be a median, a trimmed mean or
     a Huber estimate, and the covariance can be shrunk (Ledoit–Wolf, OAS) or low-rank plus a
     floor. Each of those is a strategy of its own that the knowledge base does not have yet.
+    The geo operators EstimateMean and EstimateCovShrunk declare `backends = ("numpy",)`: they take NumPy carriers only and call the JAX functions above.
 
 - id: radtrax.linear_amplitude_fit
   layer: implementation
@@ -57,7 +58,8 @@
     - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_pixel, line: 76}
     - {path: src/radtrax/_src/retrieval/score_noise.py, name: score_std, line: 33}
     - {path: src/radtrax/geo/matched_filter.py, name: MatchedFilter, line: 233}
-  differs: ""
+  differs: >-
+    The geo operator MatchedFilter wraps apply_image and declares `backends = ("numpy",)`: it takes NumPy carriers only and calls the JAX core.
 
 - id: radtrax.matched_filter
   layer: implementation
@@ -69,6 +71,7 @@
   notation: jax
   status: read
   symbols:
+    - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_image, line: 108}
     - {path: src/radtrax/geo/matched_filter.py, name: ColumnEnhancement, line: 1289}
     - {path: src/radtrax/geo/matched_filter.py, name: ApplyClusterMF, line: 823}
     - {path: src/radtrax/geo/matched_filter.py, name: ApplyAdaptiveMF, line: 911}
@@ -78,6 +81,7 @@
     Ledoit–Wolf covariance, and it builds the target from a forward model. Its docstring
     describes a single background estimate, with no repeated passes. It also has two other answers to "where does the background come
     from": one background per cluster of pixels, and one per local window.
+    The geo operators declare `backends = ("numpy",)`: they take NumPy carriers only and call apply_image, the JAX core.
 
 - id: radtrax.band_ratio_index
   layer: implementation
@@ -122,7 +126,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: run
   exercised_in:
     - scenario: permian_point_source_v1
@@ -146,7 +150,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: run
   exercised_in:
     - scenario: permian_point_source_v1
@@ -161,6 +165,7 @@
     The threshold is an absolute number, Otsu's, or a percentile, not k background standard
     deviations. The code keeps every connected group above a minimum area (50 pixels by
     default), not only the largest. Dilation is a separate function, used for vetting.
+    The mask is NumPy (PlumeMask declares `backends = ("numpy",)`); only dilate, from the vetting module, is JAX.
 
 - id: plumax.ime_flux
   layer: implementation
@@ -169,7 +174,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: run
   exercised_in:
     - scenario: permian_point_source_v1
@@ -194,7 +199,7 @@
   repo: jejjohnson/plumax
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: run
   exercised_in:
     - scenario: permian_point_source_v1
@@ -514,7 +519,7 @@
   repo: jejjohnson/plumax
   commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
@@ -527,7 +532,7 @@
   repo: jejjohnson/plumax
   commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
   stack_layer: GeoModels
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
@@ -625,6 +630,7 @@
     number of pixels and does not take the maximum: the caller passes a small rate (its
     docstring suggests one in a million) and compares each pixel. The entry's test is that
     threshold at the rate 1 − (1 − α)^(1/N), applied to the largest pixel.
+    The geo operator DetectionThreshold wraps detection_threshold and declares `backends = ("numpy",)`: it takes NumPy carriers only and calls the JAX core.
 
 - id: plumax.empirical_null_quantile
   layer: implementation
@@ -688,7 +694,7 @@
   repo: jejjohnson/pyrox
   commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
   stack_layer: GeoML
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/threshold.py, name: quantile_threshold, line: 43}
@@ -703,7 +709,7 @@
   repo: jejjohnson/pyrox
   commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
   stack_layer: GeoML
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py, name: decluster_runs, line: 17}
@@ -749,7 +755,7 @@
   repo: jejjohnson/pyrox
   commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
   stack_layer: GeoML
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/block_maxima.py, name: temporal_block_maxima, line: 153}
@@ -763,7 +769,7 @@
   repo: jejjohnson/pyrox
   commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
   stack_layer: GeoML
-  notation: jax
+  notation: numpy
   status: read
   symbols:
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py, name: decluster_runs, line: 17}
