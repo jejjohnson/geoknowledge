@@ -14,8 +14,7 @@
 # selection reads a point method lifted over `draw` as one that answers with an interval.
 
 - {id: dim.sample, layer: core, part: dim, size: 'N', summary: Independent data pairs.}
-- {id: dim.test, layer: core, part: dim, size: 'M', summary: Inputs a fitted model is asked about.}
-- {id: dim.query, layer: core, part: dim, size: 'M', summary: 'The points a fitted model or an index is asked about, beside the samples it was built from.'}
+- {id: dim.query, layer: core, part: dim, size: 'M', aliases: [test], summary: 'The points a fitted model or an index is asked about, beside the samples it was built from (the test inputs of a regression).'}
 - {id: dim.segment, layer: core, part: dim, size: 'S', summary: 'Pieces of a record cut to one length, as the segments of an altimeter track.'}
 - {id: dim.along, layer: core, part: dim, size: 'L', summary: 'The evenly spaced points along one segment.'}
 - {id: dim.member, layer: core, part: dim, size: 'N_{\mathcal{E}}', summary: 'Ensemble members: runs of one model from perturbed starts or parameters.'}
