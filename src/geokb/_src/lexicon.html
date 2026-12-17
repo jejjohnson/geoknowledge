@@ -109,6 +109,7 @@ main { padding: 20px clamp(16px, 3vw, 40px) 80px; display: flex; flex-direction:
 .idx summary:hover { background: var(--card); }
 .idx a { display: block; padding: 3px 8px 3px 26px; border-radius: 5px; color: var(--soft); text-decoration: none; font: 12.5px/1.45 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .idx a:hover { color: var(--ink); background: var(--card); }
+.idx a[hidden], .idx details[hidden] { display: none; }
 .idx a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
 
 /* the rail */
