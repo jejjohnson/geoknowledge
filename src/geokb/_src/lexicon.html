@@ -286,6 +286,7 @@ table.sym td, table.sym th { white-space: normal; vertical-align: middle; }
 table.sym td.t { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .subpills { display: none; }
+.drawerbooks { display: none; }
 
 /* the introduction */
 .help { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--soft); text-decoration: none; font-weight: 600; }
@@ -339,13 +340,14 @@ details.gloss dt { color: var(--ink); font-weight: 600; }
 @media (max-width: 820px) {
   .shell, .shell.wide { grid-template-columns: minmax(0, 1fr); }
   #side { display: none; position: fixed; top: 55px; left: 0; bottom: 0; width: min(320px, 86vw); z-index: 6; max-height: none; box-shadow: 8px 0 30px -12px #0006; }
-  body.drawer #side { display: block; }
+  body.drawer #side, body.drawer .shell.home #side { display: block; }
   #rail { grid-column: 1; }
   .menu { display: block; }
   .books { display: none; }
   .find { max-width: none; }
   .find kbd { display: none; }
   .subpills { display: flex; }
+  .drawerbooks { display: block; margin-bottom: 8px; }
 }
 @media (max-width: 560px) {
   table.sym thead { display: none; }
@@ -1068,7 +1070,7 @@ const title = (entry) => entry.part === "implementation" || entry.part === "dim"
 const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
 const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part === "strategy" ? "method" : entry.part)}</span>`;
 const scrolls = {};
-let current = "", fresh = false;
+let current = "", fresh = false, jumpTo = "";
 
 function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
@@ -1118,7 +1120,10 @@ function indexGroups(which) {
 }
 function viewSide(r) {
   const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
-  let html = "";
+  // on a phone the app bar hides the books, so the drawer lists them first
+  let html = `<div class="drawerbooks"><div class="navhead">Books</div><div class="subnav"><a href="#" aria-current="${r.page === "home"}">Home</a>` +
+    TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${esc(label)}</a>`).join("") + `<a href="#/help" aria-current="${r.page === "help"}">Help</a></div></div>`;
+  if (r.page === "home" || r.page === "help") return html;
   if (tab && SUBS[tab]) {
     const chosen = r.page === "book" ? (r.sub || SUBS[tab][0][0]) : "";
     html += `<div class="navhead">${esc((TABS.find(([key]) => key === tab) || ["", ""])[1])}${BOOK_SAYS[tab] ? ` · ${esc(BOOK_SAYS[tab][1])}` : ""}</div><div class="subnav">` +
@@ -1345,7 +1350,7 @@ function render() {
       (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
   main.innerHTML = html;
-  document.getElementById("side").innerHTML = r.page === "home" || r.page === "help" ? "" : viewSide(r);
+  document.getElementById("side").innerHTML = viewSide(r);
   document.getElementById("rail").innerHTML = r.page === "entry" ? viewRail(E[r.id]) : "";
   const filter = document.getElementById("filter");
   if (filter) filter.addEventListener("input", () => filterIndex(filter.value));
@@ -1362,6 +1367,8 @@ window.addEventListener("hashchange", () => {
   render();
   window.scrollTo(0, fresh ? 0 : (scrolls[current] || 0));
   fresh = false;
+  // after the browser's own scroll for an empty fragment
+  if (jumpTo) { const id = jumpTo; jumpTo = ""; setTimeout(() => { const there = document.getElementById(id); if (there) there.scrollIntoView({block: "start"}); }, 0); }
 });
 
 document.addEventListener("click", (event) => {
@@ -1379,7 +1386,13 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (target.dataset.palette) { openPalette(); return; }
-  if (target.dataset.jump) { event.preventDefault(); document.getElementById(target.dataset.jump).scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  if (target.dataset.jump) {
+    event.preventDefault();
+    const there = document.getElementById(target.dataset.jump);
+    if (there) there.scrollIntoView({behavior: "smooth", block: "start"});
+    else { jumpTo = target.dataset.jump; fresh = true; location.hash = ""; }
+    return;
+  }
   if (target.dataset.hit !== undefined) { const entry = palHits[Number(target.dataset.hit)]; closePalette(); go(entry.id); return; }
   if (target.dataset.verbPick !== undefined) { const f = state.finder; const same = f.core === target.dataset.verbPick; state.finder = {core: same ? "" : target.dataset.verbPick, verb: "", path: []}; render(); return; }
   if (target.dataset.verbNarrow !== undefined) { state.finder.verb = target.dataset.verbNarrow; state.finder.path = []; render(); return; }
