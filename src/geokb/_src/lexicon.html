@@ -287,6 +287,35 @@ table.sym td.t { white-space: nowrap; }
 .scroll { overflow-x: auto; }
 .subpills { display: none; }
 
+/* the introduction */
+.help { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--soft); text-decoration: none; font-weight: 600; }
+.help:hover { color: var(--ink); border-color: var(--accent); }
+.intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(18px, 3vw, 40px); align-items: start; }
+.introtext { display: flex; flex-direction: column; gap: 10px; }
+.introtext p { font-size: 16.5px; max-width: 60ch; }
+.chainx { display: flex; flex-direction: column; align-items: stretch; }
+.eg { border-left: 4px solid var(--k-word); background: var(--k-word-b); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+.eg a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.egb { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+.egb i { font-style: normal; font-weight: 500; opacity: .8; }
+.eg-literature { border-color: var(--k-sentence); background: var(--k-sentence-b); } .eg-literature .egb { color: var(--k-sentence); }
+.eg-grammar { border-color: var(--k-verb); background: var(--k-verb-b); } .eg-grammar .egb { color: var(--k-verb); }
+.eg-dictionary { border-color: var(--k-method); background: var(--k-method-b); } .eg-dictionary .egb { color: var(--k-method); }
+.eg-encyclopedia { border-color: var(--k-code); background: var(--k-code-b); } .eg-encyclopedia .egb { color: var(--k-code); }
+.egarrow { color: var(--soft); padding-left: 14px; line-height: 1.4; }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.path { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
+.path:hover { border-color: var(--accent); }
+.path b { font-size: 16px; }
+.path span { font-size: 14px; color: var(--soft); }
+details.gloss { border: 0; padding: 0; }
+details.gloss summary h2 { display: inline; }
+details.gloss summary::after { content: " +"; color: var(--accent); font-size: 22px; }
+details.gloss[open] summary::after { content: " −"; }
+details.gloss dl { margin-top: 12px; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 18px; font-size: 15px; }
+details.gloss dt { color: var(--ink); font-weight: 600; }
+@media (max-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+
 /* a laptop narrower than three panes drops the rail under the page; a phone keeps one column, the index in a drawer */
 @media (max-width: 1180px) {
   .shell { grid-template-columns: 248px minmax(0, 1fr); }
@@ -318,6 +347,7 @@ table.sym td.t { white-space: nowrap; }
   <a class="brand" href="#">Lexicon <span>· GeoStack</span></a>
   <button class="find" id="find" type="button" aria-label="Search the knowledge base"><span id="findtext">Search entries</span><kbd>/</kbd></button>
   <nav class="books" id="books" aria-label="Books"></nav>
+  <a class="help" href="#/help" title="How the Lexicon works" aria-label="How the Lexicon works">?</a>
 </div></header>
 <div class="shell" id="shell">
   <aside id="side" aria-label="Index"></aside>
@@ -335,7 +365,7 @@ table.sym td.t { white-space: nowrap; }
 <script>
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
-const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["progress", "Coverage"]];
+const TABS = [["dictionary", "Methods and words"], ["literature", "Worked problems"], ["grammar", "How it fits together"], ["encyclopedia", "Evidence"], ["progress", "Coverage"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
@@ -1029,6 +1059,7 @@ function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
   if (!hash) return {page: "home"};
   if (hash.startsWith("/search/")) return {page: "search", query: hash.slice(8)};
+  if (hash === "/help") return {page: "help"};
   if (hash.startsWith("/")) {
     const [tab, sub] = hash.slice(1).split("/");
     if (TABS.some(([key]) => key === tab)) return {page: "book", tab, sub};
@@ -1075,7 +1106,7 @@ function viewSide(r) {
   let html = "";
   if (tab && SUBS[tab]) {
     const chosen = r.page === "book" ? (r.sub || SUBS[tab][0][0]) : "";
-    html += `<div class="navhead">${esc((TABS.find(([key]) => key === tab) || ["", ""])[1])}</div><div class="subnav">` +
+    html += `<div class="navhead">${esc((TABS.find(([key]) => key === tab) || ["", ""])[1])}${BOOK_SAYS[tab] ? ` · ${esc(BOOK_SAYS[tab][1])}` : ""}</div><div class="subnav">` +
       SUBS[tab].map(([key, label]) => `<a href="${bookHref(tab, key)}" aria-current="${chosen === key}">${esc(label)}</a>`).join("") + `</div>`;
   }
   const which = indexFor(r), open = r.page === "entry" ? E[r.id] : null;
@@ -1136,11 +1167,65 @@ function viewRail(entry) {
   return html;
 }
 
+// ----- the introduction: what the Lexicon is, one worked example through the four books, and where to start -----
+const BOOK_SAYS = {
+  literature: ["Worked problems", "the literature", "A problem, written as a sentence"],
+  grammar: ["How it fits together", "the grammar", "Broken into steps, one verb each"],
+  dictionary: ["Methods and words", "the dictionary", "Each step done by a method"],
+  encyclopedia: ["Evidence", "the encyclopedia", "Each method with what it costs, and the source"],
+};
+const GLOSSARY = [
+  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: decide whether a scene holds a methane plume, with at most one false alarm in a hundred."],
+  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out."],
+  ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones."],
+  ["Noun", "What a step works on or produces: a scene, a column field, a detection."],
+  ["Property", "A fact about your data that a method may need, such as Gaussian noise or a linear regime."],
+  ["Method", "One way to carry out a verb, with its maths, its code and its contract (what goes in and comes out)."],
+  ["What the name hides", "The assumptions a method makes without saying so. Read this first."],
+  ["Claim", "Something stated about a method (its time, memory or accuracy) together with where it comes from."],
+  ["Attested", "Used by at least one sentence, or taught in a course chapter. A seed is taught but not yet used."],
+  ["Fits / needs a fact / ruled out", "Selection's verdict on a method for one step: it works, it would work once you state a fact, or it can't."],
+];
+function exampleChain() {
+  // one sentence followed through the books: its steps, the method chosen for each, and a claim about one
+  const sentence = E.detect_methane_plume || all("sentence").find((s) => (s.parses || []).length);
+  if (!sentence) return "";
+  const parse = sentence.parses.find((p) => p.status === "accepted") || sentence.parses[0];
+  const steps = parse.clauses.slice(0, 3).map((item) => [E[item.id], (item.verdicts.find((v) => v.verdict === "admitted") || {}).strategy]);
+  const method = steps.map(([, id]) => id).find((id) => id && C.some((c) => c.about === id));
+  const claims = C.filter((c) => c.about === method).slice(0, 2);
+  const box = (book, body) => `<div class="eg eg-${book}"><span class="egb">${esc(BOOK_SAYS[book][2])}<i>${esc(BOOK_SAYS[book][0])}</i></span>${body}</div>`;
+  return `<div class="chainx">` +
+    box("literature", `<a href="#${esc(sentence.id)}">“${esc(sentence.text)}”</a>`) +
+    `<span class="egarrow">↓</span>` +
+    box("grammar", steps.map(([clause]) => `<a href="#${esc(clause.id)}">${esc(clause.text)}</a> <span class="soft">· verb ${esc(words(clause.verb || ""))}</span>`).join("<br>")) +
+    `<span class="egarrow">↓</span>` +
+    box("dictionary", steps.filter(([, id]) => id).map(([, id]) => `<a href="#${esc(id)}">${esc(title(E[id]))}</a> <span class="soft">· ${esc(summaryOf(E[id]).slice(0, 90))}${summaryOf(E[id]).length > 90 ? "…" : ""}</span>`).join("<br>")) +
+    (claims.length ? `<span class="egarrow">↓</span>` + box("encyclopedia", claims.map((c) => `<a href="#${esc(c.about)}">${esc(title(E[c.about]))}</a>: ${esc(words(c.criterion))} <code>${esc(typeof c.value === "object" ? JSON.stringify(c.value) : c.value)}</code> <span class="soft">· ${esc((SOURCES[c.source] || ["", c.source])[1])}</span>`).join("<br>")) : "") +
+    `</div>`;
+}
+function viewIntro(full) {
+  const paths = [
+    ["I have a problem to solve", "Answer a few questions and see which methods fit.", "#finder"],
+    ["I know what I'm looking for", "Search any method, word or problem by name.", "search"],
+    ["I want to understand a method", "Browse every method by what it does.", bookHref("dictionary", "methods")],
+    ["I want to see real examples", "Problems from methane, ocean, floods and more, broken into steps.", bookHref("literature", "sentences")],
+    ["I want to learn it in order", "Each course's methods in an order you can follow.", bookHref("grammar", "syllabus")],
+  ];
+  return `<section class="intro"><div class="introtext"><h2>How the Lexicon works</h2>` +
+    `<p>It's a reference for the computing methods behind geoscience, written like a language. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
+    `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia).</p></div>` +
+    exampleChain() + `</section>` +
+    `<section class="stack"><h2>Where do you want to start?</h2><div class="paths">${paths.map(([t, d, href]) => href === "search" ? `<button class="path" data-palette="1" type="button"><b>${esc(t)}</b><span>${esc(d)}</span></button>` : `<a class="path" href="${href}"${href === "#finder" ? ' data-jump="finder"' : ""}><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>` +
+    `<p class="soft">Getting around: <kbd>/</kbd> searches from anywhere; every entry has its own link, so the back button and bookmarks work; on an entry, the right-hand side lists its sections and what it connects to.</p></section>` +
+    `<details class="gloss"${full ? " open" : ""}><summary><h2>The words used here</h2></summary><dl>${GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("")}</dl></details>`;
+}
+
 // ----- the home page: a search and the finder, which walks the field guide -----
 function viewFinder() {
   const FG = DATA.field_guide, f = state.finder;
   const cores = G.verbs.filter((v) => !v.is && FG[v.id]);
-  let html = `<section class="finder"><h2>Find a method from what you know</h2>`;
+  let html = `<section class="finder" id="finder"><h2>Find a method from what you know</h2>`;
   html += `<div class="ask"><b><i>1</i>What are you doing?</b><div class="choices">${cores.map((v) => `<button class="core" data-verb-pick="${esc(v.id)}" aria-pressed="${f.core === v.id}">${words(v.id)}</button>`).join("")}</div></div>`;
   if (!f.core) return html + `<p class="soft">Pick a verb. Each step asks what selection asks, in the order it judges methods: the kind of answer, what the answer must be, then each fact about your data that tells the remaining methods apart.</p></section>`;
   const core = G.verbs.find((v) => v.id === f.core);
@@ -1162,16 +1247,13 @@ function viewFinder() {
   return html + `</section>`;
 }
 function viewHome() {
-  const counts = {methods: all("strategy").length, sentences: all("sentence").length, claims: C.length, words: Object.values(E).filter((e) => WORDS.includes(e.part)).length};
-  return `<section class="hero"><h1>What do you want to compute?</h1><p>${counts.methods} methods, ${counts.sentences} worked sentences and ${counts.claims} claims with their sources, from the GeoStack knowledge base.</p>` +
-    `<button class="big" data-palette="1" type="button">Search a method, a word or a sentence<kbd>/</kbd></button></section>` +
-    viewFinder() +
-    `<section class="stack"><h2>Or browse the books</h2><div class="shelves">` +
-    `<a class="shelf d" href="${bookHref("dictionary")}"><b>Dictionary</b><span>${counts.methods} methods and ${counts.words} words: what each name hides, its maths and its code</span></a>` +
-    `<a class="shelf l" href="${bookHref("literature")}"><b>Literature</b><span>${counts.sentences} sentences, each parsed into clauses with the plans that fit</span></a>` +
-    `<a class="shelf g" href="${bookHref("grammar")}"><b>Grammar</b><span>${G.verbs.length} verbs, the properties, the phrasebook, the atlas and the syllabus</span></a>` +
-    `<a class="shelf e" href="${bookHref("encyclopedia")}"><b>Encyclopedia</b><span>${counts.claims} claims about cost and accuracy, the usage guide and the field guide</span></a>` +
-    `<a class="shelf" href="${bookHref("progress")}"><b>Coverage</b><span>How far each book has come, and what is missing</span></a></div></section>`;
+  const counts = {methods: all("strategy").length, sentences: all("sentence").length, claims: C.length};
+  return `<section class="hero"><h1>The Lexicon of geoscience computing</h1><p>${counts.methods} methods, ${counts.sentences} worked problems and ${counts.claims} pieces of evidence: what each method does, what it assumes without saying, and when to use it.</p>` +
+    `<button class="big" data-palette="1" type="button">Search a method, a word or a problem<kbd>/</kbd></button></section>` +
+    viewIntro(false) + viewFinder();
+}
+function viewHelp() {
+  return `<div class="stack" style="gap:4px"><div class="crumb">Help</div><h1>How the Lexicon works</h1></div>` + viewIntro(true);
 }
 
 // ----- search -----
@@ -1217,9 +1299,10 @@ function render() {
   const r = route(), main = document.getElementById("main"), shell = document.getElementById("shell");
   const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
   document.getElementById("books").innerHTML = TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${label}</a>`).join("");
-  shell.className = "shell" + (r.page === "home" ? " home" : r.page === "entry" ? "" : " wide");
+  shell.className = "shell" + (r.page === "home" || r.page === "help" ? " home" : r.page === "entry" ? "" : " wide");
   let html;
   if (r.page === "home") html = viewHome();
+  else if (r.page === "help") html = viewHelp();
   else if (r.page === "search") html = viewSearch(r.query);
   else if (r.page === "missing") html = `<h2>No entry is called <span class="id">${esc(r.id)}</span></h2><p><a href="#/search/${encodeURIComponent(r.id)}">Search for it</a> or go <a href="#">home</a>.</p>`;
   else if (r.page === "entry") html = viewEntry(E[r.id]);
@@ -1232,7 +1315,7 @@ function render() {
       (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
   main.innerHTML = html;
-  document.getElementById("side").innerHTML = r.page === "home" ? "" : viewSide(r);
+  document.getElementById("side").innerHTML = r.page === "home" || r.page === "help" ? "" : viewSide(r);
   document.getElementById("rail").innerHTML = r.page === "entry" ? viewRail(E[r.id]) : "";
   const filter = document.getElementById("filter");
   if (filter) filter.addEventListener("input", () => filterIndex(filter.value));
@@ -1252,7 +1335,7 @@ window.addEventListener("hashchange", () => {
 });
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
+  const target = event.target.closest("[data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
   if (!target) {
     if (event.target.id === "palette") closePalette();
     return;
@@ -1266,6 +1349,7 @@ document.addEventListener("click", (event) => {
   }
   if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (target.dataset.palette) { openPalette(); return; }
+  if (target.dataset.jump) { event.preventDefault(); document.getElementById(target.dataset.jump).scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (target.dataset.hit !== undefined) { const entry = palHits[Number(target.dataset.hit)]; closePalette(); go(entry.id); return; }
   if (target.dataset.verbPick !== undefined) { const f = state.finder; const same = f.core === target.dataset.verbPick; state.finder = {core: same ? "" : target.dataset.verbPick, verb: "", path: []}; render(); return; }
   if (target.dataset.verbNarrow !== undefined) { state.finder.verb = target.dataset.verbNarrow; state.finder.path = []; render(); return; }
