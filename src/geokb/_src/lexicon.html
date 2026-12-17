@@ -294,25 +294,30 @@ table.sym td.t { white-space: nowrap; }
 .introtext { display: flex; flex-direction: column; gap: 10px; }
 .introtext p { font-size: 16.5px; max-width: 60ch; }
 .chainx { display: flex; flex-direction: column; align-items: stretch; }
-.eg { border-left: 4px solid var(--k-word); background: var(--k-word-b); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+.eg { border-left: 4px solid var(--k-word); background: var(--k-word-b); border-radius: 0 12px 12px 0; padding: 16px 18px; font-size: 14.5px; line-height: 1.6; }
 .eg a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
-.egb { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+.egb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
 .egb i { font-style: normal; font-weight: 500; opacity: .8; }
 .eg-literature { border-color: var(--k-sentence); background: var(--k-sentence-b); } .eg-literature .egb { color: var(--k-sentence); }
 .eg-grammar { border-color: var(--k-verb); background: var(--k-verb-b); } .eg-grammar .egb { color: var(--k-verb); }
 .eg-dictionary { border-color: var(--k-method); background: var(--k-method-b); } .eg-dictionary .egb { color: var(--k-method); }
 .eg-encyclopedia { border-color: var(--k-code); background: var(--k-code-b); } .eg-encyclopedia .egb { color: var(--k-code); }
-.flowx { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0; }
-.fa { color: var(--soft); }
-.tok { font-size: 12.5px; line-height: 1.5; padding: 1px 8px; border-radius: 99px; text-decoration: none; white-space: nowrap; border: 1.5px solid; background: var(--card); }
+.flowx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fa { color: var(--soft); font-size: 16px; }
+.tok { display: inline-block; font-size: 13px; line-height: 1.5; padding: 2px 10px; border-radius: 99px; text-decoration: none; white-space: nowrap; border: 1.5px solid; background: var(--card); }
 .eg .tok { color: var(--ink); }
 .tok-noun { border-color: var(--k-word); }
 .eg .tok-verb { border-color: var(--k-verb); background: var(--k-verb); color: var(--paper); font-weight: 600; }
 .tok-property { border-color: var(--k-sentence); border-style: dashed; }
 .tok-question, .tok-requirement { border-color: var(--soft); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.legend .tok { font-size: 11.5px; }
-.egarrow { color: var(--soft); padding-left: 14px; line-height: 1.4; }
+.parse { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 2px; }
+.pv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 18px; }
+.sub { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--k-verb) 25%, transparent); }
+.sl { font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.key { font-size: 12.5px; color: var(--soft); margin-top: 14px; }
+.meth { display: flex; flex-direction: column; gap: 6px; }
+.meth + .meth { margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--k-method) 25%, transparent); }
+.egarrow { color: var(--soft); padding: 6px 0 6px 18px; line-height: 1; font-size: 18px; }
 .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
 .path { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
 .path:hover { border-color: var(--accent); }
@@ -1213,19 +1218,20 @@ function exampleChain() {
   return `<div class="chainx">` +
     box("literature", `<a href="#${esc(sentence.id)}">“${esc(sentence.text)}”</a>`) +
     `<span class="egarrow">↓</span>` +
-    box("grammar", `<div class="flowx">` + steps.map(([clause], index) =>
-        (index === 0 ? tok("noun", clause.input) : "") +
-        `<span class="fa">→</span>${tok("verb", clause.verb)}${(clause.given || []).length ? `<span class="soft">with</span>${clause.given.map((id) => tok("noun", id)).join("")}` : ""}<span class="fa">→</span>${tok("noun", clause.output)}`).join("") + `</div>` +
-      (declared.length ? `<div class="flowx"><span class="soft">what is known about the data:</span>${declared.map(([k, v]) => tok("property", k, v)).join("")}</div>` : "") +
-      `<div class="flowx"><span class="soft">the answer:</span>${tok("question", sentence.question.kind)}${tok("requirement", sentence.question.requirement, Object.values(sentence.question.params || {})[0])}</div>` +
-      `<div class="legend">${tok("noun", null, null, "noun: data")}${tok("verb", null, null, "verb: an action")}${tok("property", null, null, "property: an adjective, a fact about the data")}</div>`) +
+    box("grammar", `<div class="parse">` + steps.map(([clause], index) =>
+        (index === 0 ? `<div class="pn">${tok("noun", clause.input)}</div>` : "") +
+        `<div class="pv"><span class="fa">↓</span>${tok("verb", clause.verb)}${(clause.given || []).length ? `<span class="soft">with ${clause.given.map((id) => tok("noun", id)).join(" ")}</span>` : ""}</div>` +
+        `<div class="pn">${tok("noun", clause.output)}</div>`).join("") + `</div>` +
+      (declared.length ? `<div class="sub"><span class="sl">Known about the data</span><div class="flowx">${declared.map(([k, v]) => tok("property", k, v)).join("")}</div></div>` : "") +
+      `<div class="sub"><span class="sl">The answer it asks for</span><div class="flowx">${tok("question", sentence.question.kind)}${tok("requirement", sentence.question.requirement, Object.values(sentence.question.params || {})[0])}</div></div>` +
+      `<p class="key">Outlined: nouns (data). Filled: verbs (actions). Dashed: properties (adjectives, facts about the data).</p>`) +
     `<span class="egarrow">↓</span>` +
     box("dictionary", steps.filter(([, id]) => id).map(([, id]) => {
       const needs = [...new Set((E[id].satisfies || []).flatMap((s) => Object.keys(s.preconditions || {})))];
-      return `<div><a href="#${esc(id)}">${esc(title(E[id]))}</a> <span class="soft">· ${esc(summaryOf(E[id]).slice(0, 90))}${summaryOf(E[id]).length > 90 ? "…" : ""}</span>` +
+      return `<div class="meth"><a href="#${esc(id)}"><b>${esc(title(E[id]))}</b></a><span class="soft">${esc(summaryOf(E[id]).slice(0, 110))}${summaryOf(E[id]).length > 110 ? "…" : ""}</span>` +
         (needs.length ? `<div class="flowx"><span class="soft">needs</span>${needs.map((k) => tok("property", k)).join("")}</div>` : "") + `</div>`;
     }).join("")) +
-    (claims.length ? `<span class="egarrow">↓</span>` + box("encyclopedia", claims.map((c) => `<a href="#${esc(c.about)}">${esc(title(E[c.about]))}</a>: ${esc(words(c.criterion))} <code>${esc(typeof c.value === "object" ? JSON.stringify(c.value) : c.value)}</code> <span class="soft">· ${esc((SOURCES[c.source] || ["", c.source])[1])}</span>`).join("<br>")) : "") +
+    (claims.length ? `<span class="egarrow">↓</span>` + box("encyclopedia", claims.map((c) => `<div class="meth"><div><a href="#${esc(c.about)}">${esc(title(E[c.about]))}</a>: ${esc(words(c.criterion))} <code>${esc(typeof c.value === "object" ? JSON.stringify(c.value) : c.value)}</code> <span class="soft">· ${esc((SOURCES[c.source] || ["", c.source])[1])}</span></div></div>`).join("")) : "") +
     `</div>`;
 }
 function viewIntro(full) {
