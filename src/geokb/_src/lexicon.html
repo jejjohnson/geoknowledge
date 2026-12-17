@@ -1238,7 +1238,7 @@ const BOOK_SAYS = {
   encyclopedia: ["Evidence", "the encyclopedia", "Each method with what it costs, and the source"],
 };
 const GLOSSARY = [
-  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: decide whether a scene holds a methane plume, with at most one false alarm in a hundred.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
+  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: update today's sea level map with today's satellite tracks, and give each cell's error.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
   ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the sun comes out, the thermometer rises”: two clauses, two steps."],
   ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones.", "Like measured, it is the action."],
   ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like thermometer or temperature, it is a thing."],
@@ -1251,7 +1251,7 @@ const GLOSSARY = [
 ];
 function exampleChain() {
   // one sentence followed through the books: its steps, the method chosen for each, and a claim about one
-  const sentence = E.detect_methane_plume || all("sentence").find((s) => (s.parses || []).length);
+  const sentence = E.update_todays_sea_level_map || E.detect_methane_plume || all("sentence").find((s) => (s.parses || []).length);
   if (!sentence) return "";
   const parse = sentence.parses.find((p) => p.status === "accepted") || sentence.parses[0];
   const steps = parse.clauses.slice(0, 3).map((item) => [E[item.id], (item.verdicts.find((v) => v.verdict === "admitted") || {}).strategy]);
@@ -1342,94 +1342,109 @@ function viewHelp() {
 const BOOKS = {
   literature: {
     usually: "Everything written in a language: weather reports, diaries, novels. It is where a sentence like “the thermometer measured the temperature of the cold morning air” actually turns up, and it shows how words are used, not just the rules.",
-    here: "Real problems from methane, ocean, flood and other applications, each written as one sentence: what is given, and what the answer must be. Every sentence is parsed into steps, and each step lists the methods that fit it and the plans that stay within budget.",
+    here: "Real problems from the ocean, methane, floods and other applications, each written as one sentence: what is given, and what the answer must be. Take updating today's sea level map: yesterday's map is the forecast, today's satellite tracks are the observations, and the answer is a new map with each cell's error. The Lexicon parses it into steps and, for each step, lists the methods that fit (here the Kalman filter) and why the others don't.",
     when: ["You want to see how a method is used on a real problem.", "You have a problem of your own and want one like it to start from."],
-    example: "detect_methane_plume",
+    example: "update_todays_sea_level_map",
     views: {
       sentences: ["Every worked problem, grouped by application.",
-        "A sentence is one problem stated in full: what you are given, what you want, and how good the answer must be. The Lexicon parses it into clauses, one per step, and for each step lists the methods that fit and why the others don't.",
+        "A sentence is one problem stated in full: what you are given, what you want, and how good the answer must be. The Lexicon parses it into clauses, one per step, and lists for each step the methods that fit and why the others don't. Updating today's sea level map has one step, assimilate, where the Kalman filter fits, Laplace 4D-Var fits too, and plain 4D-Var gives the wrong kind of answer.",
         "One row per sentence, with its summary. Group them by application (ocean, methane, extremes…) or by the kind of answer they ask for.",
-        "map_sea_surface_height", "an altimetry problem: along-track sea level anomalies in, a gridded map out."],
+        "update_todays_sea_level_map",
+        "the problem the Kalman filter is chosen for."],
       concordance: ["Every word, with each sentence that uses it and the role it plays there.",
         "Every noun, verb and property, with each place a sentence uses it and the role it plays there: what a step takes in, what it gives out, or what it is given. A word nothing uses yet is a candidate, not coverage.",
         "One row per word, with how many uses it has, or a flag when it has none yet.",
-        "altimeter_crossovers", "a noun, and the sentences that take it in."],
+        "assimilate",
+        "the Kalman filter's verb, and the sentences that use it."],
     },
   },
   grammar: {
     usually: "The rules for how words combine. “The thermometer measured the temperature” is a sentence; “temperature the measured thermometer” is not, though the words are the same. And “the temperature measured the thermometer” is well formed but means nothing.",
-    here: "Which nouns each verb takes in and gives out, which facts about your data a method needs, the phrases that keep coming back across applications, and the order to learn things in. Grammar is what lets the Lexicon say that a plan means something, not just that it is well formed.",
+    here: "Which nouns each verb takes in and gives out, which facts about your data a method needs, the phrases that keep coming back, and the order to learn things in. The Kalman filter's verb, assimilate, takes a forecast and observations and gives back an updated state, and it sits under the core verb inversion. Grammar is what lets the Lexicon say that a plan means something, not just that it is well formed.",
     when: ["You want to know what a verb like assimilate takes and gives.", "You want to learn the field in an order that builds up."],
     example: "assimilate",
     views: {
       grammar: ["The parts of speech and the verbs, from the eleven core verbs down.",
-        "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs such as inversion and estimation, with narrower verbs under them, and for each verb the nouns it takes in and gives out.",
+        "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs, with narrower verbs under them. Assimilate, the Kalman filter's verb, sits under inversion.",
         "A card for the parts of speech, then one card per core verb with its narrower verbs and their methods.",
-        "assimilate", "a verb under inversion: it takes along-track sea level anomalies and gives a map, and three methods carry it out."],
+        "assimilate",
+        "it takes a forecast and observations and gives an updated map; three methods carry it out."],
       phrasebook: ["Patterns of steps that recur across applications.",
-        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example \"grouped by\": summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
+        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example “grouped by”: summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
         "One card per pattern, with each place it is used and the applications that share it.",
-        "", ""],
+        "",
+        ""],
       atlas: ["The whole knowledge base at once: across the layers, and down from a sentence to its primitives.",
-        "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, how many applications reach each general method, and how much the stack implements. Down: one sentence broken into clauses, then methods, then the steps under them, down to the primitives.",
+        "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, and how much the stack implements. Down: a sentence broken into clauses, then the method chosen for each, such as the Kalman filter, then the steps under it, down to the primitives.",
         "Tables and trees rather than rows.",
-        "", ""],
+        "",
+        ""],
       syllabus: ["Each course's methods in an order you can follow.",
-        "For each course (numerical methods, scientific ML, physics…), its words in an order you can learn them: anything a method is built from comes before it, and a principle comes before what needs it. The sentences that use a method are its exercises.",
+        "For each course, its words in an order you can learn them: anything a method is built from comes before it. The Kalman filter comes after error propagation, which it is built on. The sentences that use a method are its exercises.",
         "Pick a course. Each step lists what to learn, its chapter, and how many exercises it has.",
-        "", ""],
+        "",
+        ""],
     },
   },
   dictionary: {
     usually: "Where you look up thermometer, measure or cold: what each means, its part of speech, how it is used, and words like it.",
-    here: "One entry for every method and every word. A method's entry says what it does, what its name hides (the assumptions it makes without saying so), its maths, its code, and its contract: what goes in, what comes out, and what must be true of your data.",
+    here: "One entry for every method and every word. The Kalman filter's entry says what it does (correct a forecast with an observation, weighting each by how uncertain it is), what its name hides (Gaussian, unrelated errors with covariances you rarely know), its maths, its code, and its contract: what goes in, what comes out, and what must be true of your data.",
     when: ["You met a method in a paper and want to know what it really assumes.", "You want the maths or the code behind a name."],
     example: "kalman_update",
     views: {
       methods: ["Every method, grouped by the verb it carries out.",
-        "A method is one way to carry out a verb: optimal interpolation is one way to interpolate, the Kalman update one way to assimilate. Each comes with its maths, its code, what its name hides, and a contract: what goes in, what comes out, and what must be true of your data.",
+        "A method is one way to carry out a verb: the Kalman filter is one way to assimilate, 4D-Var another. Each comes with its maths, its code, what its name hides, and a contract: what goes in, what comes out, and what must be true of your data.",
         "One row per method, with its summary. Group them by verb, by course, by family, by scale, or by status.",
-        "optimal_interpolation", "it hides a covariance chosen beforehand, and a cost that grows as the cube of the number of observations."],
+        "kalman_update",
+        "its name hides Gaussian, unrelated errors with covariances you rarely know."],
       words: ["The nouns, verbs and properties that methods are described with.",
-        "The vocabulary that methods and problems are written in. Nouns are what a step works on or produces (altimeter crossovers, a radiance). Verbs are what a step does (detect, assimilate). Properties are facts about your data that a method may need (a linear regime, Gaussian noise). Questions, connectives and criteria complete it.",
+        "The vocabulary that methods and problems are written in. Nouns are what a step works on or produces (a forecast, today's satellite tracks). Verbs are what a step does (assimilate). Properties are facts about your data that a method may need: the Kalman filter's error bars need a linear regime and Gaussian noise.",
         "One row per word, with its definition. Group them by part of speech, by layer, or by application.",
-        "linear_regime", "a property: several methods only work when it holds."],
+        "linear_regime",
+        "a property the Kalman filter needs before its error bars can be trusted."],
       thesaurus: ["Each method's neighbours, and what tells them apart.",
         "For each method, the methods close to it and how: rivals that answer the same question and differ in one precondition (a minimal pair) or several, the same method at another scale, and near rivals that answer with a different requirement.",
         "One row per method, with how many neighbours it has of each kind. Open it to see them and what tells them apart.",
-        "kalman_update", "its rival, Laplace variational assimilation, needs a forward model and a linear regime."],
+        "kalman_update",
+        "its rival, Laplace 4D-Var, differs in what it needs: a forward model, and a linear regime."],
       rivals: ["Methods that nothing in a problem can tell apart, so only cost chooses.",
-        "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. Each pair is either a real trade-off, or a difference nobody has written down yet.",
+        "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. The Kalman filter has no such twin, because something always separates it from 4D-Var; convolution and FFT convolution do.",
         "One card per pair: what they share, and what might separate them.",
-        "convolution", "it and FFT convolution give the same answer; only the cost differs."],
+        "convolution",
+        "it and FFT convolution give the same answer; only the cost differs."],
       rosetta: ["Each method written in every notation: maths, Python, and more.",
-        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on. Like the Rosetta Stone, the same text in several scripts. An empty cell is a method with no form in that notation yet.",
+        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree in several scripts. An empty cell is a method with no form in that notation yet.",
         "A grid: methods down, notations across. Pick a notation it has and one it lacks to find what is missing.",
-        "kalman_update", "written in TeX, NumPy, JAX and Rust."],
+        "kalman_update",
+        "written in TeX, NumPy, JAX and Rust."],
       code: ["Where each method lives in the GeoStack libraries.",
         "Every link from a method to the code that implements it in the GeoStack libraries, with the state of that link.",
         "One row per link: the method, the library, and the functions it points to.",
-        "kalman_update", "it points to kalman_gain and etkf_analysis in gaussx."],
+        "kalman_update",
+        "it points to kalman_gain and etkf_analysis in gaussx."],
     },
   },
   encyclopedia: {
     usually: "Facts about the world the words describe, each with a source. The dictionary says what a thermometer is; the encyclopedia says how it works, how accurate it is, and who found that out.",
-    here: "Claims about each method: how long it takes, how much memory it needs, how accurate it is, and how it behaved on the bench. Every claim names its source. It also holds how each method misleads or fails, and the field guide that narrows a verb down to the methods that fit.",
+    here: "Claims about each method, each with its source: how its time and memory grow, how accurate it is, how its code behaved on the bench. For the Kalman filter, its memory grows as the square of the number of map cells, measured on the bench. It also holds how each method misleads or fails, and the field guide that narrows a verb down to the methods that fit.",
     when: ["You need to choose between methods that would all work.", "You want to know how a method goes wrong before you trust it."],
-    example: "optimal_interpolation",
+    example: "kalman_update",
     views: {
       claims: ["Every claim, grouped by source, by criterion or by verb.",
         "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. A bench claim is true of the simulated world that produced it, not of real scenes.",
         "One card per method, with its claims side by side. Group them by source, by criterion, or by verb.",
-        "optimal_interpolation", "its time, measured, grows as the cube of the number of observations."],
+        "kalman_update",
+        "its memory, measured, grows as the square of the number of map cells."],
       usage: ["How each method misleads or fails, and why selection passed it over.",
         "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it.",
         "One row per method, with how many warnings of each kind it has.",
-        "matched_filter", "five misreadings and thirteen caveats, most about where the background statistics come from."],
+        "kalman_update",
+        "a sea level problem that never says what the noise is like is misread, and its plans use it beyond the sizes it was timed at."],
       guide: ["The questions that narrow a verb down to the methods that fit.",
-        "A key, like a field guide to birds. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. The finder on the home page walks the same key.",
+        "A key, like a field guide. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. Assimilate, asking for a distribution with minimum variance, ends at the Kalman filter.",
         "Pick a verb, then follow the questions down to the methods.",
-        "", ""],
+        "",
+        ""],
     },
   },
 };
@@ -1489,7 +1504,7 @@ function viewBooks() {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › The four books</div><h1>The four books</h1></div>` +
     `<p class="lead">Every language comes with four kinds of book. A <b>dictionary</b> says what each word means. A <b>grammar</b> says how words combine into sentences that make sense. Its <b>literature</b> is what people have actually written with it. And an <b>encyclopedia</b> says what is true of the world the words describe.</p>` +
     `<p class="lead">The Lexicon treats geoscience computing as a language. Its words are methods and the data they work on; a problem is a sentence. So it has the same four books, each the same knowledge seen a different way. Here is what each one means here, and how they lean on each other.</p>` +
-    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take sea surface height from altimetry. The literature holds the problem as a sentence. The grammar parses it into steps: regrid the along-track data, then interpolate it to a map. The dictionary holds the method for each step, optimal interpolation say, with what it assumes. The encyclopedia holds what that method costs and how accurate it is, and where those numbers come from.</p></section>` +
+    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p></section>` +
     BOOK_ORDER.map((tab) => `<section class="bk bk-${BOOK_COLOUR[tab]}"><div class="bk-head"><h2><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a></h2><span>${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</span></div>` +
       bookBody(tab) + `<div><span class="sl">Inside</span>${bookViews(tab)}</div></section>`).join("") +
     `<section class="stack"><h2>And one more: coverage</h2><p>Not a book but a progress report: how much of each book is filled in, what nothing uses yet, and how much of it the stack implements. <a href="${bookHref("progress")}">Open coverage</a>.</p><p>How the books are built, checked and grown: <a href="#/hood">under the hood</a>.</p></section>`;
@@ -1523,10 +1538,10 @@ function viewHood() {
   const table = (head, rows) => `<div style="overflow-x:auto"><table class="grid"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
     rows.map((row) => `<tr>${row.map((cell, i) => `<td>${i === 0 ? `<b>${esc(cell)}</b>` : esc(cell)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
   const doc = (file, text) => `<a href="${REPO}${file}" target="_blank" rel="noopener">${esc(text)}</a>`;
-  const oi = E.optimal_interpolation ? `<a href="#optimal_interpolation">optimal interpolation</a>` : "optimal interpolation";
+  const oi = E.kalman_update ? `<a href="#kalman_update">the Kalman filter</a>` : "the Kalman filter";
 
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › Under the hood</div><h1>Under the hood</h1></div>` +
-    `<p class="lead">How the Lexicon is built, how it is organised, how it grows and how it is checked. Every section starts from how a natural language does the same job, using the same sentence as everywhere else, “the thermometer measured the temperature of the cold morning air”, then says what happens here.</p>` +
+    `<p class="lead">How the Lexicon is built, how it is organised, how it grows and how it is checked. Every section starts from how a natural language does the same job, and the same method as everywhere else, the Kalman filter, using the same sentence as everywhere else, “the thermometer measured the temperature of the cold morning air”, then says what happens here.</p>` +
 
     hoodSection("From files to this page",
       "A dictionary starts as slips of paper: one per word, each with a quotation showing it in use, such as “the thermometer measured the temperature of the cold morning air”. Editors file them, check them against each other, and only then typeset the book.",
@@ -1554,24 +1569,26 @@ function viewHood() {
     hoodSection("What an entry holds",
       "The dictionary entry for thermometer gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",
       `<p>A method's entry has the same parts, made precise. Here is ${oi}, shortened:</p>` +
-      `<pre class="yaml">id: optimal_interpolation
+      `<pre class="yaml">id: kalman_update
 part: strategy            # its part of speech: a method
-verb: map                 # what it does
-aliases: [kriging, objective analysis, Gaussian process regression]
-summary: Best linear unbiased estimate of a field from noisy point observations.
-hides: The covariance of the field, chosen beforehand, and a solve
-       that grows as the cube of the number of observations.
-contract: gridded_mean_and_variance_from_observations
+verb: assimilate          # what it does
+aliases: [Kalman filter analysis, Bayesian linear update]
+summary: Correct a forecast with a new observation, weighting each
+         by how uncertain it is.
+hides: That forecast and observation errors are Gaussian, unbiased
+       and unrelated, and that both covariances are known.
+math: "G = P Hᵀ (H P Hᵀ + σ² I)⁻¹;  μ⁺ = μ + G (y − H μ)"
 satisfies:                # what it can answer, and what it needs to
-  - question: point_value
-    requirement: best_linear_estimate
-    preconditions: {prior_covariance_declared: true}
+  - question: distribution
+    requirement: minimum_variance_linear_estimate
   - question: distribution
     requirement: calibrated_interval
-    preconditions: {prior_covariance_declared: true, noise: gaussian}
+    preconditions: {linear_regime: true, prior_covariance_declared: true,
+                    noise: gaussian}
 costs:
-  time: {expr: "0.0151*M**3 + 0.079*N*M**2", basis: measured}</pre>` +
-      `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the best linear estimate needs only a covariance, but reading its variance as an interval also needs Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
+  memory: {expr: "0.902*N**2 + 4.29*N*M", basis: measured}
+sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
+      `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the minimum-variance estimate needs nothing more, but reading its variance as an error bar needs a linear regime, a declared covariance and Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
 
     hoodSection("How a problem is parsed",
       "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. “When the sun comes out, the thermometer rises” has two clauses, joined by when.",
@@ -1580,7 +1597,7 @@ costs:
       table(["Constraint", "Like", "Example"], [
         ["A fact about the data", "an adjective on a noun", "the errors are Gaussian; the grid is uniform"],
         ["A demand on the answer", "the mood of a verb", "an error below 2 cm; a calibrated interval"],
-        ["What a method needs", "an adverb", "optimal interpolation needs a declared covariance"],
+        ["What a method needs", "an adverb", "the Kalman filter's error bars need Gaussian noise"],
         ["A budget", "the whole sentence", "results within an hour"],
         ["Agreement between steps", "a connective", "same grid, same units"],
       ]) +
