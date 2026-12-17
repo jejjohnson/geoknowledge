@@ -158,6 +158,7 @@ project:
       - file: docs/courses/tutorials_optimisation.md
       - file: docs/courses/tutorials_integration.md
       - file: docs/courses/tutorials_simulation.md
+      - file: docs/courses/tutorials_methane.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
