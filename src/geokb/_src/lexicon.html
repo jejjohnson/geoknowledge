@@ -358,6 +358,14 @@ details.gloss dt { color: var(--ink); font-weight: 600; }
   .bk-says { grid-template-columns: minmax(0, 1fr); }
   .bk { padding: 18px 16px; }
 }
+.vws { display: flex; flex-direction: column; gap: 14px; }
+.vw { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.vw p { margin: 0; line-height: 1.6; }
+.vw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+.vw-head h3 { margin: 0; font-size: 18px; }
+.vw-open { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.vw-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; font-size: 14.5px; }
+@media (max-width: 820px) { .vw-more { grid-template-columns: minmax(0, 1fr); } .vw { padding: 16px; } }
 @media (max-width: 1180px) {
   .shell { grid-template-columns: 248px minmax(0, 1fr); }
   #rail { grid-column: 2; position: static; max-height: none; padding: 0 clamp(16px, 3vw, 40px) 60px; max-width: 920px; }
@@ -1326,28 +1334,92 @@ const BOOKS = {
     here: "Real problems from methane, ocean, flood and other applications, each written as one sentence: what is given, and what the answer must be. Every sentence is parsed into steps, and each step lists the methods that fit it and the plans that stay within budget.",
     when: ["You want to see how a method is used on a real problem.", "You have a problem of your own and want one like it to start from."],
     example: "detect_methane_plume",
-    views: {sentences: "Every worked problem, grouped by application.", concordance: "Every word, with each sentence that uses it and the role it plays there."},
+    views: {
+      sentences: ["Every worked problem, grouped by application.",
+        "A sentence is one problem stated in full: what you are given, what you want, and how good the answer must be. The Lexicon parses it into clauses, one per step, and for each step lists the methods that fit and why the others don't.",
+        "One row per sentence, with its summary. Group them by application (ocean, methane, extremes…) or by the kind of answer they ask for.",
+        "map_sea_surface_height", "an altimetry problem: along-track sea level anomalies in, a gridded map out."],
+      concordance: ["Every word, with each sentence that uses it and the role it plays there.",
+        "Every noun, verb and property, with each place a sentence uses it and the role it plays there: what a step takes in, what it gives out, or what it is given. A word nothing uses yet is a candidate, not coverage.",
+        "One row per word, with how many uses it has, or a flag when it has none yet.",
+        "altimeter_crossovers", "a noun, and the sentences that take it in."],
+    },
   },
   grammar: {
     usually: "The rules for how words combine into sentences that make sense.",
     here: "Which nouns each verb takes in and gives out, which facts about your data a method needs, the phrases that keep coming back across applications, and the order to learn things in. Grammar is what lets the Lexicon say that a plan means something, not just that it is well formed.",
     when: ["You want to know what a verb like assimilate takes and gives.", "You want to learn the field in an order that builds up."],
     example: "assimilate",
-    views: {grammar: "The parts of speech and the verbs, from the eleven core verbs down.", phrasebook: "Patterns of steps that recur across applications.", atlas: "The whole knowledge base at once: across the layers, and down from a sentence to its primitives.", syllabus: "Each course's methods in an order you can follow."},
+    views: {
+      grammar: ["The parts of speech and the verbs, from the eleven core verbs down.",
+        "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs such as inversion and estimation, with narrower verbs under them, and for each verb the nouns it takes in and gives out.",
+        "A card for the parts of speech, then one card per core verb with its narrower verbs and their methods.",
+        "assimilate", "a verb under inversion: it takes along-track sea level anomalies and gives a map, and three methods carry it out."],
+      phrasebook: ["Patterns of steps that recur across applications.",
+        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example \"grouped by\": summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
+        "One card per pattern, with each place it is used and the applications that share it.",
+        "", ""],
+      atlas: ["The whole knowledge base at once: across the layers, and down from a sentence to its primitives.",
+        "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, how many applications reach each general method, and how much the stack implements. Down: one sentence broken into clauses, then methods, then the steps under them, down to the primitives.",
+        "Tables and trees rather than rows.",
+        "", ""],
+      syllabus: ["Each course's methods in an order you can follow.",
+        "For each course (numerical methods, scientific ML, physics…), its words in an order you can learn them: anything a method is built from comes before it, and a principle comes before what needs it. The sentences that use a method are its exercises.",
+        "Pick a course. Each step lists what to learn, its chapter, and how many exercises it has.",
+        "", ""],
+    },
   },
   dictionary: {
     usually: "Where you look up what a word means.",
     here: "One entry for every method and every word. A method's entry says what it does, what its name hides (the assumptions it makes without saying so), its maths, its code, and its contract: what goes in, what comes out, and what must be true of your data.",
     when: ["You met a method in a paper and want to know what it really assumes.", "You want the maths or the code behind a name."],
     example: "kalman_update",
-    views: {methods: "Every method, grouped by the verb it carries out.", words: "The nouns, verbs and properties that methods are described with.", thesaurus: "Each method's neighbours, and what tells them apart.", rivals: "Methods that nothing in a problem can tell apart, so only cost chooses.", rosetta: "Each method written in every notation: maths, Python, and more.", code: "Where each method lives in the GeoStack libraries."},
+    views: {
+      methods: ["Every method, grouped by the verb it carries out.",
+        "A method is one way to carry out a verb: optimal interpolation is one way to interpolate, the Kalman update one way to assimilate. Each comes with its maths, its code, what its name hides, and a contract: what goes in, what comes out, and what must be true of your data.",
+        "One row per method, with its summary. Group them by verb, by course, by family, by scale, or by status.",
+        "optimal_interpolation", "it hides a covariance chosen beforehand, and a cost that grows as the cube of the number of observations."],
+      words: ["The nouns, verbs and properties that methods are described with.",
+        "The vocabulary that methods and problems are written in. Nouns are what a step works on or produces (altimeter crossovers, a radiance). Verbs are what a step does (detect, assimilate). Properties are facts about your data that a method may need (a linear regime, Gaussian noise). Questions, connectives and criteria complete it.",
+        "One row per word, with its definition. Group them by part of speech, by layer, or by application.",
+        "linear_regime", "a property: several methods only work when it holds."],
+      thesaurus: ["Each method's neighbours, and what tells them apart.",
+        "For each method, the methods close to it and how: rivals that answer the same question and differ in one precondition (a minimal pair) or several, the same method at another scale, and near rivals that answer with a different requirement.",
+        "One row per method, with how many neighbours it has of each kind. Open it to see them and what tells them apart.",
+        "kalman_update", "its rival, Laplace variational assimilation, needs a forward model and a linear regime."],
+      rivals: ["Methods that nothing in a problem can tell apart, so only cost chooses.",
+        "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. Each pair is either a real trade-off, or a difference nobody has written down yet.",
+        "One card per pair: what they share, and what might separate them.",
+        "convolution", "it and FFT convolution give the same answer; only the cost differs."],
+      rosetta: ["Each method written in every notation: maths, Python, and more.",
+        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on. Like the Rosetta Stone, the same text in several scripts. An empty cell is a method with no form in that notation yet.",
+        "A grid: methods down, notations across. Pick a notation it has and one it lacks to find what is missing.",
+        "kalman_update", "written in TeX, NumPy, JAX and Rust."],
+      code: ["Where each method lives in the GeoStack libraries.",
+        "Every link from a method to the code that implements it in the GeoStack libraries, with the state of that link.",
+        "One row per link: the method, the library, and the functions it points to.",
+        "kalman_update", "it points to kalman_gain and etkf_analysis in gaussx."],
+    },
   },
   encyclopedia: {
     usually: "Facts about the world, each with a source you can check.",
     here: "Claims about each method: how long it takes, how much memory it needs, how accurate it is, and how it behaved on the bench. Every claim names its source. It also holds how each method misleads or fails, and the field guide that narrows a verb down to the methods that fit.",
     when: ["You need to choose between methods that would all work.", "You want to know how a method goes wrong before you trust it."],
     example: "optimal_interpolation",
-    views: {claims: "Every claim, grouped by source, by criterion or by verb.", usage: "How each method misleads or fails, and why selection passed it over.", guide: "The questions that narrow a verb down to the methods that fit."},
+    views: {
+      claims: ["Every claim, grouped by source, by criterion or by verb.",
+        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. A bench claim is true of the simulated world that produced it, not of real scenes.",
+        "One card per method, with its claims side by side. Group them by source, by criterion, or by verb.",
+        "optimal_interpolation", "its time, measured, grows as the cube of the number of observations."],
+      usage: ["How each method misleads or fails, and why selection passed it over.",
+        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it.",
+        "One row per method, with how many warnings of each kind it has.",
+        "matched_filter", "five misreadings and thirteen caveats, most about where the background statistics come from."],
+      guide: ["The questions that narrow a verb down to the methods that fit.",
+        "A key, like a field guide to birds. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. The finder on the home page walks the same key.",
+        "Pick a verb, then follow the questions down to the methods.",
+        "", ""],
+    },
   },
 };
 const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
@@ -1367,7 +1439,16 @@ function booksMap() {
     arrow("a2", "↓", "each step is done by a method in") + node("dictionary") + arrow("a3", "←", "each method is backed by") + node("encyclopedia") + `</div>`;
 }
 function bookViews(tab) {
-  return `<div class="paths">${SUBS[tab].map(([key, label]) => `<a class="path" href="${bookHref(tab, key)}"><b>${esc(label)}</b><span>${esc(BOOKS[tab].views[key] || "")}</span></a>`).join("")}</div>`;
+  return `<div class="paths">${SUBS[tab].map(([key, label]) => `<a class="path" href="${bookHref(tab, key)}"><b>${esc(label)}</b><span>${esc((BOOKS[tab].views[key] || [""])[0])}</span></a>`).join("")}</div>`;
+}
+function bookViewsFull(tab) {
+  // each view explained: what it is, what you see there, and one entry to try
+  return `<div class="vws">${SUBS[tab].map(([key, label]) => {
+    const [, what, see, tryId, why] = BOOKS[tab].views[key] || [];
+    return `<div class="vw"><div class="vw-head"><h3>${esc(label)}</h3><a class="vw-open" href="${bookHref(tab, key)}">Open ${esc(label.toLowerCase())} →</a></div>` +
+      `<p>${esc(what || "")}</p><div class="vw-more"><div><span class="sl">What you'll see</span><p>${esc(see || "")}</p></div>` +
+      (tryId && E[tryId] ? `<div><span class="sl">Try</span><p><a href="#${esc(tryId)}"><b>${esc(title(E[tryId]))}</b></a>: ${esc(why)}</p></div>` : "") + `</div></div>`;
+  }).join("")}</div>`;
 }
 function bookBody(tab) {
   const book = BOOKS[tab], example = E[book.example];
@@ -1386,7 +1467,7 @@ function viewBooks() {
 function viewBookHome(tab) {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#/books">The four books</a> › ${esc(BOOK_NAME(tab))}</div><h1>The ${esc(BOOK_NAME(tab).toLowerCase())}</h1><div class="idline">${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</div></div>` +
     `<section class="bk bk-${BOOK_COLOUR[tab]}">${bookBody(tab)}</section>` +
-    `<section class="stack"><h2>What's inside</h2>${bookViews(tab)}</section>` +
+    `<section class="stack"><h2>What's inside</h2>${bookViewsFull(tab)}</section>` +
     `<p class="soft">How this book connects to the other three: <a href="#/books">the four books</a>.</p>`;
 }
 
