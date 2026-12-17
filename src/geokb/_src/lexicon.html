@@ -380,6 +380,43 @@ details.gloss dt { color: var(--ink); font-weight: 600; }
 .harrow i { font-style: normal; font-size: 18px; color: var(--ink); }
 pre.yaml { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; line-height: 1.55; overflow-x: auto; white-space: pre; }
 .hood table.grid td { white-space: normal; font-size: 14px; padding: 8px 10px; vertical-align: top; }
+figure { margin: 0; }
+figcaption { font-size: 13.5px; color: var(--soft); line-height: 1.55; margin-top: 10px; }
+.pd { margin-top: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.pd-row { display: grid; grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.pd-row:last-of-type { border-bottom: 0; }
+.pd-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.pd-role { font-size: 13px; color: var(--soft); }
+.pd .tok { white-space: normal; justify-self: start; }
+.tok-verb { border-color: var(--k-verb); background: var(--k-verb); color: var(--paper); font-weight: 600; }
+.tok-method { border-color: var(--k-method); background: var(--k-method-b); color: var(--ink); }
+.kblend { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.kblend svg { width: 100%; height: auto; display: block; }
+.kb-axis { stroke: var(--soft); stroke-width: 1; }
+.kb-tick { fill: var(--soft); font-size: 12px; text-anchor: middle; }
+.kb-lab { font-size: 13px; font-weight: 600; text-anchor: middle; }
+polyline.kb-f, polyline.kb-o, polyline.kb-a { fill: none; stroke-width: 2.5; }
+polyline.kb-f { stroke: var(--k-sentence); stroke-dasharray: 6 4; } text.kb-f { fill: var(--k-sentence); }
+polyline.kb-o { stroke: var(--k-word); } text.kb-o { fill: var(--k-word); }
+polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: var(--k-method); }
+.funnel { display: flex; flex-direction: column; align-items: stretch; max-width: 640px; }
+.fn-top { padding: 12px 16px; border-radius: 12px; background: var(--k-verb-b); border: 1.5px solid var(--k-verb); }
+.fn-gate { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.fn-gate .pill { justify-self: start; }
+.fn-who { grid-column: 2; font-weight: 600; }
+.fn-empty { opacity: .5; padding: 6px 16px; } .fn-empty .fn-who { display: none; }
+.fn-arrow { text-align: center; color: var(--soft); padding: 2px 0; }
+.ladder { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.ld-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: center; font-size: 14px; }
+.ld-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.ld-layer { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } .ld-layer small { color: var(--soft); }
+.ld-arrow { font-size: 12.5px; color: var(--soft); padding: 4px 0 4px 8px; }
+@media (max-width: 560px) {
+  .ld-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ld-row > :first-child { grid-column: 1 / -1; }
+  .ld-head > :first-child { display: none; }
+  .pd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pd-row > :first-child { grid-column: 1 / -1; } .pd-head > :first-child { display: none; }
+  .fn-gate { grid-template-columns: minmax(0, 1fr); } .fn-who { grid-column: 1; }
+}
 @media (max-width: 1180px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
   #rail { grid-column: 1; margin: 0 auto; width: 100%; position: static; max-height: none; padding: 0 clamp(16px, 3vw, 40px) 60px; max-width: 920px; }
@@ -1295,7 +1332,7 @@ function viewIntro(full) {
   return `<section class="intro"><div class="introtext"><h2>How the Lexicon works</h2>` +
     `<p>Think of how a language works. Words have meanings. Grammar combines them into sentences. A sentence says something complete, like “the thermometer measured the temperature of the cold morning air”: a verb, the things it acts on, and details that pin it down. That sentence comes back on every page, to explain each part of the Lexicon.</p>` +
     `<p>The Lexicon is a reference for the computing methods behind geoscience, written the same way. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
-    `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia). <a href="#/books">What each book is, and how they work</a>.</p></div>` +
+    `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia). <a href="#/books">What each book is, and how they work</a>.</p>${parallelDiagram()}</div>` +
     exampleChain() + `</section>` +
     `<section class="stack"><h2>Where do you want to start?</h2><div class="paths">${paths.map(([t, d, href]) => href === "search" ? `<button class="path" data-palette="1" type="button"><b>${esc(t)}</b><span>${esc(d)}</span></button>` : `<a class="path" href="${href}"${href === "#finder" ? ' data-jump="finder"' : ""}><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>` +
     `<p class="soft">Getting around: <kbd>/</kbd> searches from anywhere; every entry has its own link, so the back button and bookmarks work; on an entry, the right-hand side lists its sections and what it connects to.</p></section>` +
@@ -1512,6 +1549,8 @@ function viewBooks() {
 function viewBookHome(tab) {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#/books">The four books</a> › ${esc(BOOK_NAME(tab))}</div><h1>The ${esc(BOOK_NAME(tab).toLowerCase())}</h1><div class="idline">${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</div></div>` +
     `<section class="bk bk-${BOOK_COLOUR[tab]}">${bookBody(tab)}</section>` +
+    (tab === "dictionary" ? `<section class="stack"><h2>One entry, drawn</h2><p>The Kalman filter's entry says it corrects a forecast with an observation, weighting each by how sure it is. With a thermometer:</p>${kalmanBlend()}</section>` : "") +
+    (tab === "encyclopedia" ? `<section class="stack"><h2>One choice, drawn</h2><p>Evidence matters most when more than one method fits. For today's sea level map, selection sorts every method of the step:</p>${selectionFunnel()}</section>` : "") +
     `<section class="stack"><h2>What's inside</h2>${bookViewsFull(tab)}</section>` +
     `<p class="soft">How this book connects to the other three: <a href="#/books">the four books</a>.</p>`;
 }
@@ -1556,8 +1595,8 @@ function viewHood() {
 
     hoodSection("How it is organised",
       "English has a core everyone shares (air, measure, cold), general words any educated speaker knows (average, estimate), and each trade's jargon (a forecaster's dew point and isobar). Jargon is built from the common words, never from another trade's jargon.",
-      `<p>The entries sit in four layers, each built only on the ones above it:</p>` +
-      table(["Layer", "Holds", "Entries"], [
+      `<p>The entries sit in four layers, each built only on the ones above it:</p>` + layersLadder() +
+      `<p class="soft">How many entries each layer holds:</p>` + table(["Layer", "Holds", "Entries"], [
         ["core", "Closed lists that rarely change: the eleven core verbs, the kinds of question, the kinds of noun, the criteria", String(n("core"))],
         ["general", "Nouns, methods and principles any scientific computing uses: a Kalman update, a gridded field", String(n("general"))],
         ["domain", "Geoscience words, then one folder per application (methane, ocean, extremes…)", String(n("domain"))],
@@ -1569,7 +1608,7 @@ function viewHood() {
     hoodSection("What an entry holds",
       "The dictionary entry for thermometer gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",
       `<p>A method's entry has the same parts, made precise. Here is ${oi}, shortened:</p>` +
-      `<pre class="yaml">id: kalman_update
+      `<p>What the Kalman filter does, drawn with the thermometer:</p>` + kalmanBlend() + `<p>And its entry, shortened:</p>` + `<pre class="yaml">id: kalman_update
 part: strategy            # its part of speech: a method
 verb: assimilate          # what it does
 aliases: [Kalman filter analysis, Bayesian linear update]
@@ -1613,6 +1652,7 @@ sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
         ["infeasible", "its time or memory alone breaks the budget or the machine"],
         ["admitted", "none of the above: it fits"],
       ]) +
+      `<p>Here is that stage for the running example:</p>` + selectionFunnel() +
       `<p>Then the admitted methods are combined, one per clause, and each plan is costed: times add up (t = Σ nᵢ tᵢ, with nᵢ the repeats inside a "for each"), memory is the largest step's (m = max mᵢ), and relative errors add in quadrature, given nouns such as the wind included (ε = √(Σ εᵢ² + Σ ε_g²)).</p>` +
       `<p class="soft">Rejected rows are kept, because "not possible" and "possible, but too costly here" are different things to tell someone. Ties break by id, so the same problem always gives the same plans. Design: ${doc("docs/design/knowledge_base_selection.md", "selection")}.</p>`) +
 
@@ -1654,6 +1694,68 @@ sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
         ["This Lexicon", "one HTML file with no framework: geokb lexicon writes the whole knowledge base into it as one JSON record, and plain JavaScript draws each page from it. Every page has its own address after the #, so links, bookmarks and the back button work. KaTeX draws the maths and highlight.js the code."],
       ]) +
       `<p class="soft">Source: ${doc("src/geokb/_src/lexicon.html", "the page")}, ${doc("src/geokb/_src/browse.py", "the data it reads")}, and the ${doc("docs/design/knowledge_base.md", "knowledge base design")}.</p>`);
+}
+
+// ----- schematics: the two running examples drawn side by side -----
+function parallelDiagram() {
+  // the thermometer sentence and the Kalman sentence, part of speech by part of speech
+  const rows = [
+    ["What does it", ["noun", "the thermometer"], ["noun", "today's satellite tracks"]],
+    ["The action", ["verb", "measured"], ["verb", "assimilate"]],
+    ["What it gives", ["noun", "the temperature"], ["noun", "today's sea level map"]],
+    ["What is true of it", ["property", "cold"], ["property", "Gaussian noise"]],
+    ["How it is done", ["method", "a digital thermometer"], ["method", "the Kalman filter"]],
+  ];
+  const cell = ([k, text]) => `<span class="tok tok-${k}">${esc(text)}</span>`;
+  return `<figure class="pd"><div class="pd-row pd-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    rows.map(([role, a, b]) => `<div class="pd-row"><span class="pd-role">${esc(role)}</span>${cell(a)}${cell(b)}</div>`).join("") +
+    `<figcaption>The same parts of speech in both sentences. Nouns are outlined, verbs filled, properties dashed.</figcaption></figure>`;
+}
+function kalmanBlend() {
+  // forecast 5 ± 2 °C, thermometer 3 ± 1 °C: gain 4 / (4 + 1) = 0.8, so 3.4 ± 0.89 °C
+  const W = 460, H = 190, x0 = 30, x1 = W - 20, lo = -1, hi = 10, base = 150;
+  const X = (t) => x0 + (t - lo) / (hi - lo) * (x1 - x0);
+  const curve = (mu, sd) => {
+    const pts = [];
+    for (let i = 0; i <= 120; i++) {
+      const t = lo + (hi - lo) * i / 120, y = Math.exp(-0.5 * ((t - mu) / sd) ** 2) / sd;
+      pts.push(`${X(t).toFixed(1)},${(base - y * 110).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  };
+  const ticks = [0, 2, 4, 6, 8].map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${base}" y2="${base + 5}" class="kb-axis"/><text x="${X(t)}" y="${base + 20}" class="kb-tick">${t} °C</text>`).join("");
+  const label = (t, y, cls, text) => `<text x="${X(t)}" y="${y}" class="kb-lab ${cls}">${text}</text>`;
+  return `<figure class="kblend"><svg viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="A forecast of 5 degrees and a thermometer reading of 3 degrees combine to 3.4 degrees">` +
+    `<line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" class="kb-axis"/>${ticks}` +
+    `<polyline points="${curve(5, 2)}" class="kb-f"/><polyline points="${curve(3, 1)}" class="kb-o"/><polyline points="${curve(3.4, 0.894)}" class="kb-a"/>` +
+    label(8.2, 108, "kb-f", "forecast: 5 ± 2") + label(0.9, 62, "kb-o", "thermometer: 3 ± 1") + label(5.6, 40, "kb-a", "Kalman: 3.4 ± 0.9") +
+    `</svg><figcaption>Yesterday's forecast says 5 °C, give or take 2. The thermometer says 3 °C, give or take 1. The Kalman filter trusts each by how sure it is (here 80 % the thermometer), and lands at 3.4 °C, give or take 0.9: nearer the surer one, and surer than either. Today's sea level map is the same blend, in every cell at once.</figcaption></figure>`;
+}
+function selectionFunnel() {
+  // every method of the clause, sorted into its verdict, from the sea level sentence's stored parse
+  const sentence = E.update_todays_sea_level_map;
+  const parse = sentence && ((sentence.parses || []).find((p) => p.status === "accepted") || (sentence.parses || [])[0]);
+  if (!parse) return "";
+  const verdicts = parse.clauses[0].verdicts;
+  const order = [["wrong_answer", "wrong answer", "miss", "cannot give this kind of answer"], ["undetermined", "undetermined", "wait", "needs a fact you didn't give"], ["unbound", "unbound", "wait", "nothing joins it to the step"], ["infeasible", "infeasible", "miss", "too costly for the budget"], ["admitted", "fits", "good", "goes on to be costed"]];
+  const step = E[parse.clauses[0].id];
+  return `<figure class="funnel"><div class="fn-top">Every method of <b>${esc(words(step.verb))}</b> <span class="soft">(${verdicts.length})</span></div>` +
+    order.map(([key, label, tone, what]) => {
+      const here = verdicts.filter((v) => v.verdict === key);
+      return `<div class="fn-gate ${here.length ? "" : "fn-empty"}"><span class="pill ${tone}">${esc(label)}</span><span class="soft">${esc(what)}</span><span class="fn-who">${here.length ? here.map((v) => `<a href="#${esc(v.strategy)}">${esc(title(E[v.strategy]))}</a>`).join(", ") : "none"}</span></div>`;
+    }).join(`<div class="fn-arrow">↓</div>`) +
+    `<figcaption>Updating today's sea level map with error bars. Each method gets exactly one verdict, checked top to bottom; the ones that fit go on to be costed. Like a grammar check on “the thermometer ___ the temperature”: measured fits, weighed would need more, sang never fits.</figcaption></figure>`;
+}
+function layersLadder() {
+  const rows = [
+    ["core", "the words everyone shares", "air, measure, cold", "the eleven core verbs, such as inversion"],
+    ["general", "what any educated speaker knows", "average, estimate", "the Kalman update, error propagation"],
+    ["domain", "a trade's own jargon", "a forecaster's dew point", "sea level anomaly, along-track tracks"],
+    ["implementation", "where the words are written down", "the dictionary on your shelf", "kalman_gain in gaussx, file and line"],
+  ];
+  return `<figure class="ladder"><div class="ld-row ld-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    rows.map(([layer, what, a, b], i) => `<div class="ld-row"><span class="ld-layer">${chip(layer, layer)}<small>${esc(what)}</small></span><span>${esc(a)}</span><span>${esc(b)}</span></div>` + (i < rows.length - 1 ? `<div class="ld-arrow">↓ built on the layer above</div>` : "")).join("") +
+    `<figcaption>Each layer builds only on the ones above it. A forecaster's jargon is made of everyday words, never of a surveyor's jargon; sea level anomaly is made of general words, never of methane words.</figcaption></figure>`;
 }
 
 // ----- search -----
