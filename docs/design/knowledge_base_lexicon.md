@@ -19,13 +19,23 @@ The Lexicon is the knowledge base read as four books: a dictionary, an encyclope
 
 {button}`Open the Lexicon <https://jejjohnson.github.io/geoknowledge/lexicon.html>`
 
-**Status.** Built. The page opens on its progress boards; everything below says what it shows and how it is made.
+**Status.** Built; redesigned on 17 December 2026 as a three-pane reference. The page opens on a search and a finder; everything below says what it shows and how it is made.
 
 ## What it is
 
 The knowledge base is a few hundred YAML entries, and a person cannot read it as files.
-The Lexicon is the reader for it: one page that works on a phone and a laptop, with a tab per book, a search over every entry, and a link from each entry to the entries it points at and to those that point at it.
+The Lexicon is the reader for it: one page that works on a phone and a laptop, laid out like a library's reference docs.
 It replaces the page that was called "GeoStack knowledge base"; that name stays with the project (the entries, `geokb`, [the design](#design-knowledge-base)).
+
+## The layout
+
+- **The home page** asks what you want to compute. It has a search, and a finder that walks the field guide one question at a time (the verb, the kind of answer, what the answer must be, then each fact that tells the remaining methods apart) and shows the methods that fit, with what each still needs. Below it, a card for each book.
+- **The app bar** holds the search and the books: Dictionary, Literature, Grammar, Encyclopedia and Coverage (the progress boards).
+- **The index**, on the left, lists the views of the open book and every entry of its kind (methods by verb, words by part, sentences by application), with a filter. On a phone it is a drawer behind the menu button.
+- **The entry**, in the middle, opens with its readable name, its id, its tags, what it does and what the name hides, then the sections below.
+- **The rail**, on the right, lists the entry's sections, draws its neighbourhood (what it points at and what points at it), and links its neighbours, its users, its code in the stack and its chapters. Under 1180 px it moves below the entry.
+- **The search** (`/` or Ctrl-K) ranks a name that starts with the words first, then one that holds them, then an alias, then the text; arrow keys move and Enter opens.
+- **Every page has an address**: `lexicon.html#kalman_update` is an entry, `#/dictionary/thesaurus` a view of a book, `#/search/plume` a search. The browser's back button and links from the docs work.
 
 The four books are set out in the design; in short:
 
@@ -34,7 +44,7 @@ The four books are set out in the design; in short:
 - the **literature** is what has been said (the sentences with their parses, the applications and the chapters);
 - the **encyclopedia** is every claim about a method in the world (time, memory, accuracy, how it behaved on the bench), each with its source.
 
-## The tabs
+## The books
 
 | Tab | Shows | Each item opens |
 | --- | --- | --- |
@@ -44,8 +54,7 @@ The four books are set out in the design; in short:
 | Grammar | four views: **parts and verbs** (the parts of speech; the verb tree, with the core verbs, the narrower verbs under them, the nouns each takes in the literature and the methods that carry it out; the properties, with who needs and who declares them; the words nothing uses yet, in any role); the **Phrasebook**, every binding idiom and phrase with its uses; the **Atlas**, across (entries by layer and application, the reuse of general methods, the stack's coverage) and down (each sentence's chosen plan unfolded to its primitives, each compound noun into its parts); and the **syllabus** of each course, its words in learning order | the verbs, nouns, properties and sentences it names |
 | Literature | two lists: **sentences**, grouped by application or by question, each with its parse tree, the verdict on every method in every clause, and its plans, with the chapters of the courses that include a generated block; and the **concordance**, every noun, verb and property grouped by part or by the role it plays where it is used | the words and methods in each parse; a word's page, with its uses by role ("Used in") and what it is found with ("Found with") |
 
-The search box looks in every entry's name and text, whatever tab is open.
-An entry page has a back button, and every name on it that is an entry is a link, so the page can be read as a graph as well as a list.
+Every name on an entry page that is an entry is a link, so the page can be read as a graph as well as a list.
 
 ## What the boards count
 
