@@ -19,7 +19,7 @@ The Lexicon is the knowledge base read as four books: a dictionary, an encyclope
 
 {button}`Open the Lexicon <https://jejjohnson.github.io/geoknowledge/lexicon.html>`
 
-**Status.** Built; redesigned on 17 December 2026 as a three-pane reference. The page opens on a search and a finder; everything below says what it shows and how it is made.
+**Status.** Built; redesigned on 17 December 2026 as a reference with a contents menu. The page opens on a search and a finder; everything below says what it shows and how it is made.
 
 ## What it is
 
@@ -29,13 +29,16 @@ It replaces the page that was called "GeoStack knowledge base"; that name stays 
 
 ## The layout
 
-- **The home page** asks what you want to compute. It has a search, and a finder that walks the field guide one question at a time (the verb, the kind of answer, what the answer must be, then each fact that tells the remaining methods apart) and shows the methods that fit, with what each still needs. Below it, a card for each book.
-- **The app bar** holds the search and the books: Dictionary, Literature, Grammar, Encyclopedia and Coverage (the progress boards).
-- **The index**, on the left, lists the views of the open book and every entry of its kind (methods by verb, words by part, sentences by application), with a filter. On a phone it is a drawer behind the menu button.
+- **Two running examples** carry every explanation. Each starts from everyday language, with one sentence everyone knows ("the thermometer measured the temperature of the cold morning air"), then says what the part means here, with one method most technical readers know: the Kalman filter, updating today's sea level map (`update_todays_sea_level_map`).
+- **The home page** says how the Lexicon works (the two sentences side by side, then one problem followed through the four books), offers where to start, and ends with a search and a finder that walks the field guide one question at a time (the verb, the kind of answer, what the answer must be, then each fact that tells the remaining methods apart) and shows the methods that fit, with what each still needs.
+- **The four books** (`#/books`) say what each book usually is and what it is here, with a map of how they lean on each other; each book opens on an overview (`#/dictionary` and so on) that explains each of its views, with an entry to try.
+- **Under the hood** (`#/hood`) says how the entries become this page, how they are organised, parsed, selected, grown and checked, and the technology; **Help** (`#/help`) holds the glossary.
+- **The app bar** holds the menu, the search and help. The menu opens one contents drawer at every width: the books and the pages above, then the open book's views, then every entry of its kind (methods by verb, words by part, sentences by application), with a filter.
+- **Schematics** draw the running examples: the two sentences part by part, the Kalman blend as a forecast and a thermometer reading, selection's verdicts as a funnel (from the stored parse), and the layers as a ladder.
 - **The entry**, in the middle, opens with its readable name, its id, its tags, what it does and what the name hides, then the sections below.
 - **The rail**, on the right, lists the entry's sections, draws its neighbourhood (what it points at and what points at it), and links its neighbours, its users, its code in the stack and its chapters. Under 1180 px it moves below the entry.
 - **The search** (`/` or Ctrl-K) ranks a name that starts with the words first, then one that holds them, then an alias, then the text; arrow keys move and Enter opens.
-- **Every page has an address**: `lexicon.html#kalman_update` is an entry, `#/dictionary/thesaurus` a view of a book, `#/search/plume` a search. The browser's back button and links from the docs work.
+- **Every page has an address**: `lexicon.html#kalman_update` is an entry, `#/dictionary/thesaurus` a view of a book, `#/search/plume` a search, `#/books`, `#/hood` and `#/help` the guide pages. The browser's back button and links from the docs work.
 
 The four books are set out in the design; in short:
 
