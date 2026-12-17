@@ -1243,15 +1243,15 @@ const BOOK_SAYS = {
   encyclopedia: ["Evidence", "the encyclopedia", "Each method with what it costs, and the source"],
 };
 const GLOSSARY = [
-  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: decide whether a scene holds a methane plume, with at most one false alarm in a hundred.", "Like “the float measured the temperature of the cold sea down to two thousand metres”, it says something complete."],
-  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the float surfaces, it sends its data”: two clauses, two steps."],
+  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: decide whether a scene holds a methane plume, with at most one false alarm in a hundred.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
+  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the sun comes out, the thermometer rises”: two clauses, two steps."],
   ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones.", "Like measured, it is the action."],
-  ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like float or temperature, it is a thing."],
+  ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like thermometer or temperature, it is a thing."],
   ["Property", "A fact about your data that a method may need, such as Gaussian noise or a linear regime.", "Like cold, an adjective, it describes."],
-  ["Method", "One way to carry out a verb, with its maths, its code and its contract (what goes in and comes out).", "Like measuring with a thermistor rather than a CTD cast: one specific way to measure."],
-  ["What the name hides", "The assumptions a method makes without saying so. Read this first.", "Like “the temperature of the sea” hiding that it is one column of water, at one place."],
-  ["Claim", "Something stated about a method (its time, memory or accuracy) together with where it comes from.", "Like a fact about floats in an encyclopedia, with its footnote."],
-  ["Attested", "Used by at least one sentence, or taught in a course chapter. A seed is taught but not yet used.", "Like float, the instrument, entering the dictionary only once oceanographers kept writing it."],
+  ["Method", "One way to carry out a verb, with its maths, its code and its contract (what goes in and comes out).", "Like measuring with a digital thermometer rather than a glass one: one specific way to measure."],
+  ["What the name hides", "The assumptions a method makes without saying so. Read this first.", "Like “the temperature of the morning air” hiding that it is the air on one balcony, in the sun or the shade."],
+  ["Claim", "Something stated about a method (its time, memory or accuracy) together with where it comes from.", "Like a fact about thermometers in an encyclopedia, with its footnote."],
+  ["Attested", "Used by at least one sentence, or taught in a course chapter. A seed is taught but not yet used.", "Like thermometer entering the dictionary only once people kept writing it."],
   ["Fits / needs a fact / ruled out", "Selection's verdict on a method for one step: it works, it would work once you state a fact, or it can't.", "Like measured fitting our sentence, weighed fitting only if it said what was weighed, and sang never fitting."],
 ];
 function exampleChain() {
@@ -1298,7 +1298,7 @@ function viewIntro(full) {
     ["I want to learn it in order", "Each course's methods in an order you can follow.", bookHref("grammar", "syllabus")],
   ];
   return `<section class="intro"><div class="introtext"><h2>How the Lexicon works</h2>` +
-    `<p>Think of how a language works. Words have meanings. Grammar combines them into sentences. A sentence says something complete, like “the float measured the temperature of the cold sea down to two thousand metres”: a verb, the things it acts on, and details that pin it down. That sentence comes back on every page, to explain each part of the Lexicon.</p>` +
+    `<p>Think of how a language works. Words have meanings. Grammar combines them into sentences. A sentence says something complete, like “the thermometer measured the temperature of the cold morning air”: a verb, the things it acts on, and details that pin it down. That sentence comes back on every page, to explain each part of the Lexicon.</p>` +
     `<p>The Lexicon is a reference for the computing methods behind geoscience, written the same way. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
     `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia). <a href="#/books">What each book is, and how they work</a>.</p></div>` +
     exampleChain() + `</section>` +
@@ -1346,7 +1346,7 @@ function viewHelp() {
 // Each book leads with the name people already know, then what that name means in the Lexicon.
 const BOOKS = {
   literature: {
-    usually: "Everything written in a language: cruise reports, papers, logbooks. It is where a sentence like “the float measured the temperature of the cold sea down to two thousand metres” actually turns up, and it shows how words are used, not just the rules.",
+    usually: "Everything written in a language: weather reports, diaries, novels. It is where a sentence like “the thermometer measured the temperature of the cold morning air” actually turns up, and it shows how words are used, not just the rules.",
     here: "Real problems from methane, ocean, flood and other applications, each written as one sentence: what is given, and what the answer must be. Every sentence is parsed into steps, and each step lists the methods that fit it and the plans that stay within budget.",
     when: ["You want to see how a method is used on a real problem.", "You have a problem of your own and want one like it to start from."],
     example: "detect_methane_plume",
@@ -1362,7 +1362,7 @@ const BOOKS = {
     },
   },
   grammar: {
-    usually: "The rules for how words combine. “The float measured the temperature” is a sentence; “temperature the measured float” is not, though the words are the same. And “the temperature measured the float” is well formed but means nothing.",
+    usually: "The rules for how words combine. “The thermometer measured the temperature” is a sentence; “temperature the measured thermometer” is not, though the words are the same. And “the temperature measured the thermometer” is well formed but means nothing.",
     here: "Which nouns each verb takes in and gives out, which facts about your data a method needs, the phrases that keep coming back across applications, and the order to learn things in. Grammar is what lets the Lexicon say that a plan means something, not just that it is well formed.",
     when: ["You want to know what a verb like assimilate takes and gives.", "You want to learn the field in an order that builds up."],
     example: "assimilate",
@@ -1386,7 +1386,7 @@ const BOOKS = {
     },
   },
   dictionary: {
-    usually: "Where you look up float, measure or cold: what each means, its part of speech, how it is used, and words like it.",
+    usually: "Where you look up thermometer, measure or cold: what each means, its part of speech, how it is used, and words like it.",
     here: "One entry for every method and every word. A method's entry says what it does, what its name hides (the assumptions it makes without saying so), its maths, its code, and its contract: what goes in, what comes out, and what must be true of your data.",
     when: ["You met a method in a paper and want to know what it really assumes.", "You want the maths or the code behind a name."],
     example: "kalman_update",
@@ -1418,7 +1418,7 @@ const BOOKS = {
     },
   },
   encyclopedia: {
-    usually: "Facts about the world the words describe, each with a source. The dictionary says what a float is; the encyclopedia says how deep floats dive, how accurate their thermometers are, and who found that out.",
+    usually: "Facts about the world the words describe, each with a source. The dictionary says what a thermometer is; the encyclopedia says how it works, how accurate it is, and who found that out.",
     here: "Claims about each method: how long it takes, how much memory it needs, how accurate it is, and how it behaved on the bench. Every claim names its source. It also holds how each method misleads or fails, and the field guide that narrows a verb down to the methods that fit.",
     when: ["You need to choose between methods that would all work.", "You want to know how a method goes wrong before you trust it."],
     example: "optimal_interpolation",
@@ -1439,21 +1439,21 @@ const BOOKS = {
   },
 };
 const NATURAL = {
-  sentences: "“The float measured the temperature of the cold sea down to two thousand metres” says something complete: a verb (measured), the things it acts on (the float, the temperature), and details that pin it down (cold, down to two thousand metres).",
-  concordance: "A concordance lists every sentence a word appears in. Look up float and you find it measuring, drifting, surfacing: how the word is really used, not only how it is defined.",
-  grammar: "In our sentence, float, temperature and sea are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the float measured the temperature, but the temperature cannot measure the float.",
-  phrasebook: "Some phrases come back whole: “down to two thousand metres” follows measured, sampled and profiled alike. You learn it once and reuse it.",
-  atlas: "Step back from our one sentence to the whole language: how many words it has, which belong to oceanographers and which to everyone, and how they relate.",
-  syllabus: "To read our sentence you first learn float, temperature and measure, then how they combine. Each lesson uses only what came before.",
-  methods: "Measure is a general verb. The float measures temperature with a thermistor, a ship with a CTD cast, a satellite with an infrared radiometer: all ways to measure, and which you pick depends on what you have and what you want.",
-  words: "Our sentence's words are nouns (float, temperature, sea), a verb (measured) and an adjective (cold). A dictionary defines each one and says which part of speech it is.",
-  thesaurus: "Measured, sampled and observed are close in meaning but not the same: the float sampled the water, it did not sample the temperature. The difference decides which word fits.",
-  rivals: "Sometimes two words really are interchangeable: the float measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
-  rosetta: "Our sentence in English, in Spanish (“el flotador midió la temperatura”) and as a row in the float's data file says the same thing in three scripts. Reading one against the others checks each.",
+  sentences: "“The thermometer measured the temperature of the cold morning air” says something complete: a verb (measured), the things it acts on (the thermometer, the temperature), and details that pin it down (cold, morning).",
+  concordance: "A concordance lists every sentence a word appears in. Look up thermometer and you find it measuring, rising, falling, breaking: how the word is really used, not only how it is defined.",
+  grammar: "In our sentence, thermometer, temperature and air are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the thermometer measured the temperature, but the temperature cannot measure the thermometer.",
+  phrasebook: "Some phrases come back whole: “in the shade” follows measured, read and recorded alike. You learn it once and reuse it.",
+  atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",
+  syllabus: "To read our sentence you first learn thermometer, temperature and measure, then how they combine. Each lesson uses only what came before.",
+  methods: "Measure is a general verb. You can measure the temperature with a glass thermometer, with a digital one, or by putting your hand out of the window: all ways to measure, and which you pick depends on what you have and how exact you need to be.",
+  words: "Our sentence's words are nouns (thermometer, temperature, air), a verb (measured) and an adjective (cold). A dictionary defines each one and says which part of speech it is.",
+  thesaurus: "Measured, read and checked are close in meaning but not the same: you read the thermometer, you measure the temperature. The difference decides which word fits.",
+  rivals: "Sometimes two words really are interchangeable: the thermometer measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
+  rosetta: "Our sentence in English, in Spanish (“el termómetro midió la temperatura del aire frío de la mañana”) and as a line in a weather diary (“7:00, 3 °C”) says the same thing in three scripts. Reading one against the others checks each.",
   code: "A bilingual dictionary gives, for measure, its translation: medir. Here the other language is code.",
-  claims: "The dictionary says what a float is. The encyclopedia states facts about floats, each with a reference: how deep they dive, how often they surface, how accurate their thermometers are.",
-  usage: "A usage guide warns where words mislead: “the temperature of the cold sea” sounds like the whole sea, but the float measured one column of water, at one place, on one day.",
-  guide: "A field guide asks questions until one answer is left: does it drift or is it moored? does it profile or stay at one depth? Answer them and you know it is a profiling float.",
+  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate a kitchen one is, how a digital one works, who invented the scale.",
+  usage: "A usage guide warns where words mislead: “the temperature of the morning air” sounds like the air over the whole town, but the thermometer measured the air on one balcony, in the sun or in the shade.",
+  guide: "A field guide asks questions until one answer is left: is it glass or digital? does it go under your tongue or hang outside? Answer them and you know which thermometer you have.",
 };
 const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
 const BOOK_COLOUR = {literature: "sentence", grammar: "verb", dictionary: "method", encyclopedia: "code"};
@@ -1531,10 +1531,10 @@ function viewHood() {
   const oi = E.optimal_interpolation ? `<a href="#optimal_interpolation">optimal interpolation</a>` : "optimal interpolation";
 
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › Under the hood</div><h1>Under the hood</h1></div>` +
-    `<p class="lead">How the Lexicon is built, how it is organised, how it grows and how it is checked. Every section starts from how a natural language does the same job, using the same sentence as everywhere else, “the float measured the temperature of the cold sea down to two thousand metres”, then says what happens here.</p>` +
+    `<p class="lead">How the Lexicon is built, how it is organised, how it grows and how it is checked. Every section starts from how a natural language does the same job, using the same sentence as everywhere else, “the thermometer measured the temperature of the cold morning air”, then says what happens here.</p>` +
 
     hoodSection("From files to this page",
-      "A dictionary starts as slips of paper: one per word, each with a quotation showing it in use, such as “the float measured the temperature of the cold sea down to two thousand metres”. Editors file them, check them against each other, and only then typeset the book.",
+      "A dictionary starts as slips of paper: one per word, each with a quotation showing it in use, such as “the thermometer measured the temperature of the cold morning air”. Editors file them, check them against each other, and only then typeset the book.",
       `<p>Here the slips are YAML files. Every word, method and problem is one entry in a folder under <code>kb/</code>. A small Python tool, <code>geokb</code>, reads them, checks them, parses the problems and picks methods, and writes everything you see.</p>` +
       hoodFlow([
         ["Entries", `${Object.keys(E).length} YAML entries under kb/, written by hand and reviewed`, "geokb validate: every reference exists, every chain joins"],
@@ -1545,7 +1545,7 @@ function viewHood() {
       `<p class="soft">Nothing you read here is typed twice. A page is generated from entries, so fixing an entry fixes every page that shows it.</p>`) +
 
     hoodSection("How it is organised",
-      "English has a core everyone shares (sea, measure, cold), general words any educated speaker knows (average, estimate), and each trade's jargon (an oceanographer's float and thermocline). Jargon is built from the common words, never from another trade's jargon.",
+      "English has a core everyone shares (air, measure, cold), general words any educated speaker knows (average, estimate), and each trade's jargon (a forecaster's dew point and isobar). Jargon is built from the common words, never from another trade's jargon.",
       `<p>The entries sit in four layers, each built only on the ones above it:</p>` +
       table(["Layer", "Holds", "Entries"], [
         ["core", "Closed lists that rarely change: the eleven core verbs, the kinds of question, the kinds of noun, the criteria", String(n("core"))],
@@ -1557,7 +1557,7 @@ function viewHood() {
       `<p class="soft">One rule matters most: an application builds on the core, the general layer and the field's shared nouns, never on another application. What methane and ocean share goes up into the general layer. The validator enforces it.</p>`) +
 
     hoodSection("What an entry holds",
-      "The dictionary entry for float gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",
+      "The dictionary entry for thermometer gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",
       `<p>A method's entry has the same parts, made precise. Here is ${oi}, shortened:</p>` +
       `<pre class="yaml">id: optimal_interpolation
 part: strategy            # its part of speech: a method
@@ -1579,7 +1579,7 @@ costs:
       `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the best linear estimate needs only a covariance, but reading its variance as an interval also needs Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
 
     hoodSection("How a problem is parsed",
-      "At school you diagram our sentence: measured is the verb, the float does it, the temperature is what it measures, cold describes the sea, and down to two thousand metres says how far. “When the float surfaces, it sends its data” has two clauses, joined by when.",
+      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. “When the sun comes out, the thermometer rises” has two clauses, joined by when.",
       `<p>A problem is stored as a sentence: what is given, what is known about the data, and the answer it asks for. Its parse breaks it into clauses, one verb each, with the noun it takes in and the noun it gives out, joined by connectives such as <i>then</i> or <i>for each</i>. Each clause's output must be the next clause's input, or the chain does not join.</p>` +
       `<p>Constraints are never words of their own. Each attaches to one place in the grammar:</p>` +
       table(["Constraint", "Like", "Example"], [
@@ -1605,7 +1605,7 @@ costs:
       `<p class="soft">Rejected rows are kept, because "not possible" and "possible, but too costly here" are different things to tell someone. Ties break by id, so the same problem always gives the same plans. Design: ${doc("docs/design/knowledge_base_selection.md", "selection")}.</p>`) +
 
     hoodSection("How it grows",
-      "Lexicographers add a word when they find it in print, and cite where. Float, meaning the instrument, earned its entry once oceanographers kept writing it; a word used only once stays inside its quotation.",
+      "Lexicographers add a word when they find it in print, and cite where. Thermometer earned its entry once people kept writing it; a word used only once stays inside its quotation.",
       hoodFlow([
         ["A request in loose words", "an email, a rambling, a paper's abstract", "an agent proposes a sentence (the decipher skill)"],
         ["A candidate sentence", "kept outside kb/ until it passes", "geokb lookup and geokb check"],
@@ -1621,7 +1621,7 @@ costs:
       `<p class="soft">Design: ${doc("docs/design/knowledge_base_entries.md", "entries")} and ${doc("docs/design/knowledge_base_intake.md", "intake")}.</p>`) +
 
     hoodSection("How it is checked",
-      "A good dictionary is proofread, the quotation behind our float sentence is checked against the cruise report it came from, and each new edition is compared with the last.",
+      "A good dictionary is proofread, the quotation behind our thermometer sentence is checked against the book it came from, and each new edition is compared with the last.",
       `<ul class="bk-when">` +
       [["Validation", "every reference names an entry that exists, every parse joins, and no application leans on another (geokb validate)."],
         ["Tests", "every stored sentence must parse and select the plans it states; a test shuffles the order entries load in and expects the same answer."],
@@ -1633,7 +1633,7 @@ costs:
       `<p class="soft">Every pull request runs all of this in CI, and the same input always gives the same bytes out.</p>`) +
 
     hoodSection("The technology",
-      "A printed dictionary needs paper, type and a binding. None of it changes what float means, but each choice decides how easy the book is to use.",
+      "A printed dictionary needs paper, type and a binding. None of it changes what thermometer means, but each choice decides how easy the book is to use.",
       table(["Piece", "What it is"], [
         ["Entries", "plain YAML in kb/, one entry per id, reviewed like code"],
         ["geokb", "a typed Python package: PyYAML to load, cyclopts for the command line, loguru to report"],
