@@ -154,6 +154,7 @@ project:
       - file: docs/courses/tutorials_gaussian_processes.md
       - file: docs/courses/tutorials_gaussianization.md
       - file: docs/courses/tutorials_maps.md
+      - file: docs/courses/tutorials_data_assimilation.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
