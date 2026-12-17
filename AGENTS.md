@@ -56,7 +56,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | A knowledge-base block typed into a course page | `python -m geokb fragment <strategy>` and an `{include}` of `docs/courses/shared/kb/<strategy>.md` |
 | A copy of a GeoStack page | a cross-site link, `xref:geostack#label` |
 | A figure another page already draws, copied or `{embed}`ded | a cross-reference to its label, `[text](#fig-…)` |
-| The contents of a new tutorial series from scratch | the order and chapter format of `docs/courses/tutorials_gaussian_processes.md`, `docs/courses/tutorials_kernels.md`, `docs/courses/tutorials_linear_algebra.md`, `docs/courses/tutorials_gaussianization.md`, `docs/courses/tutorials_maps.md` and `docs/courses/tutorials_data_assimilation.md`, and the full pages they link in pyrox, kernellib, gaussx, gauss_flows and vardax |
+| The contents of a new tutorial series from scratch | the order and chapter format of `docs/courses/tutorials_gaussian_processes.md`, `docs/courses/tutorials_kernels.md`, `docs/courses/tutorials_linear_algebra.md`, `docs/courses/tutorials_gaussianization.md`, `docs/courses/tutorials_maps.md`, `docs/courses/tutorials_data_assimilation.md` and `docs/courses/tutorials_optimisation.md`, and the full pages they link in pyrox, kernellib, gaussx, gauss_flows, vardax and argminax |
 | An ASCII or Unicode diagram | an HTML figure from the `gs-` kit in `docs/assets/geostack.css`, or an SVG drawn by the page's `make_svgs.py` |
 | A number in a built chapter from memory | a build that runs (the `build-course-chapter` skill) |
 | `os.path.join`, string paths | `pathlib.Path` |
