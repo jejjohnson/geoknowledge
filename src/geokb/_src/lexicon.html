@@ -4,27 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lexicon · GeoStack knowledge base</title>
-<meta name="claude:search" content="The Lexicon of a knowledge base of geoscience computing methods, shown as four books: a dictionary of methods and words, an encyclopedia of claims with their sources, a grammar of how methods combine, and a literature of worked sentences with their parses. A reader searches entries, opens a method to see what its name hides, its equation and code, and follows progress boards per book. It looks like a mobile reference app with tabs.">
+<meta name="claude:search" content="The Lexicon of a knowledge base of geoscience computing methods: a dictionary of methods and words, an encyclopedia of claims with their sources, a grammar of how methods combine, and a literature of worked sentences with their parses. A reader starts from a question or a search, opens a method to see what its name hides, its equation and code, and follows its links. It looks like a three-pane reference site, with an index on the left, the entry in the middle and its links on the right.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* Layout: one column for a phone; a sticky bar of the four books and progress; lists that open into one entry. */
+/* Layout: an app bar; three panes (the index, the page, its links) that fold to one column on a phone; a search palette over everything. */
 :root {
-  --paper: #f5f6f3;
+  --paper: #ffffff;
+  --panel: #f4f7f8;
   --card: #ffffff;
-  --ink: #1b2428;
-  --soft: #5a676d;
-  --line: #d9dedb;
-  --accent: #0b6e6a;
-  --accent-soft: #dcefec;
-  --good: #2c7a3d;
-  --wait: #9a6a00;
-  --miss: #b23b2e;
-  --core: #6d5aa8;
-  --general: #0b6e6a;
-  --domain: #b0621a;
-  --implementation: #44607a;
+  --ink: #16232b;
+  --soft: #5b6b74;
+  --line: #d5dde1;
+  --accent: #23796d;
+  --accent-soft: #ddeeea;
+  --good: #557528;
+  --wait: #9c6318;
+  --miss: #b4442f;
+  --core: #74569f;
+  --general: #23796d;
+  --domain: #9c6318;
+  --implementation: #2f4b5d;
+  /* one colour per kind of entry, from the GeoStack shelves */
+  --k-method: #23796d; --k-method-b: #ddeeea;
+  --k-verb: #74569f; --k-verb-b: #ece6f4;
+  --k-word: #2f4b5d; --k-word-b: #e2e9ee;
+  --k-sentence: #9c6318; --k-sentence-b: #f3e8d6;
+  --k-code: #557528; --k-code-b: #e6eddb;
+  --hides: #9c6318; --hides-b: #f6ecdc;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r-in: #1d6bb5; --r-ext: #7a4cc2; --r-par: #a85d00; --r-con: #5b6672; --r-sta: #0a7a6e; --r-est: #b02e74; --r-out: #2b7a30;
@@ -33,44 +41,155 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
-    --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
-    --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+    --paper: #0f1519; --panel: #141c21; --card: #172026; --ink: #e4ebee; --soft: #94a4ac; --line: #2a363d;
+    --accent: #55b9aa; --accent-soft: #142d29; --good: #96ba60; --wait: #d79f50; --miss: #e07a62;
+    --core: #ae92d9; --general: #55b9aa; --domain: #d79f50; --implementation: #7ea2b9;
+    --k-method: #55b9aa; --k-method-b: #142d29; --k-verb: #ae92d9; --k-verb-b: #231d2e; --k-word: #7ea2b9; --k-word-b: #19252d;
+    --k-sentence: #d79f50; --k-sentence-b: #2f2618; --k-code: #96ba60; --k-code-b: #1f2918; --hides: #d79f50; --hides-b: #2a2216;
     --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
     --h-key: #c4a3ff; --h-str: #8fd18f; --h-num: #f2a96b; --h-fn: #7cb8ff; --h-type: #5cc4bd; --h-com: #8b979c;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
-  --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
-  --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+  --paper: #0f1519; --panel: #141c21; --card: #172026; --ink: #e4ebee; --soft: #94a4ac; --line: #2a363d;
+  --accent: #55b9aa; --accent-soft: #142d29; --good: #96ba60; --wait: #d79f50; --miss: #e07a62;
+  --core: #ae92d9; --general: #55b9aa; --domain: #d79f50; --implementation: #7ea2b9;
+  --k-method: #55b9aa; --k-method-b: #142d29; --k-verb: #ae92d9; --k-verb-b: #231d2e; --k-word: #7ea2b9; --k-word-b: #19252d;
+  --k-sentence: #d79f50; --k-sentence-b: #2f2618; --k-code: #96ba60; --k-code-b: #1f2918; --hides: #d79f50; --hides-b: #2a2216;
     --r-in: #6cb6ff; --r-ext: #b99cff; --r-par: #f2a945; --r-con: #a3adb8; --r-sta: #4fd1bf; --r-est: #f27cbd; --r-out: #72d077;
     --h-key: #c4a3ff; --h-str: #8fd18f; --h-num: #f2a96b; --h-fn: #7cb8ff; --h-type: #5cc4bd; --h-com: #8b979c;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; overflow-x: clip; }
-body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+html { scroll-padding-top: 72px; }
+body { background: var(--paper); color: var(--ink); font: 15.5px/1.55 var(--body); }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-header { background: var(--paper); }
-.sticky { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
-.sticky nav { max-width: 760px; margin: 0 auto; padding: 0 16px; }
-.bar { max-width: 760px; margin: 0 auto; padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
-.top { display: flex; align-items: center; gap: 10px; }
-h1 { font-size: 17px; font-weight: 600; margin: 0; flex: 1; text-wrap: balance; }
-#search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
-nav { display: flex; gap: 4px; overflow-x: auto; }
-nav button { border: 0; background: none; padding: 8px 10px; border-bottom: 2px solid transparent; color: var(--soft); white-space: nowrap; cursor: pointer; }
-nav button[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
-main { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; display: flex; flex-direction: column; gap: 16px; }
-h2 { font-size: 20px; margin: 0; text-wrap: balance; }
-h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin: 8px 0 0; font-weight: 600; }
+kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--soft); background: var(--card); }
+
+/* the app bar */
+.appbar { position: sticky; top: 0; z-index: 4; background: var(--card); border-bottom: 1px solid var(--line); }
+.appbar .in { max-width: 1440px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 14px; }
+.brand { font-weight: 700; font-size: 17px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.brand span { font-weight: 400; color: var(--soft); }
+.find { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 440px; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--panel); color: var(--soft); cursor: text; text-align: left; }
+.find kbd { margin-left: auto; }
+.books { display: none; }
+.books a { padding: 8px 10px; border-radius: 6px; color: var(--soft); text-decoration: none; white-space: nowrap; font-size: 14.5px; }
+.books a:hover { color: var(--ink); background: var(--panel); }
+.books a[aria-current="true"] { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
+.menu { display: block; border: 1px solid var(--line); background: var(--card); border-radius: 8px; min-height: 38px; padding: 0 12px; cursor: pointer; }
+
+/* three panes */
+.shell { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 272px; align-items: start; }
+.shell.wide { grid-template-columns: minmax(0, 1fr); }
+.shell.home { grid-template-columns: minmax(0, 1fr); }
+.shell.home #side, .shell.home #rail, .shell.wide #rail { display: none; }
+#side { display: none; position: fixed; isolation: isolate; top: 55px; left: 0; bottom: 0; width: min(340px, 86vw); z-index: 6; overflow-y: auto; padding: 16px 12px 40px; border-right: 1px solid var(--line); font-size: 14px; background: var(--panel); box-shadow: 8px 0 30px -12px #0006; }
+body.drawer #side, body.drawer .shell.home #side { display: block; }
+#rail { position: sticky; top: 55px; max-height: calc(100vh - 55px); overflow-y: auto; padding: 20px 16px 40px; font-size: 13.5px; }
+main { padding: 20px clamp(16px, 3vw, 40px) 80px; display: flex; flex-direction: column; gap: 18px; max-width: 920px; width: 100%; margin: 0 auto; }
+.shell.home main { max-width: 1120px; margin: 0 auto; }
+
+/* the index */
+.navhead { font-size: 12px; font-weight: 600; color: var(--soft); margin: 14px 6px 6px; }
+.navhead:first-child { margin-top: 0; }
+.subnav a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.subnav a:hover { background: var(--card); }
+.subnav a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+#filter { width: 100%; font: 14px var(--body); padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); margin-bottom: 6px; }
+.idx details { margin: 0; border: 0; padding: 0; }
+.idx summary { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-weight: 600; list-style: none; }
+.idx summary::-webkit-details-marker { display: none; }
+.idx summary::before { content: "▸"; color: var(--soft); width: 10px; flex: none; }
+.idx details[open] > summary::before { content: "▾"; }
+.idx summary span { flex: 1; }
+.idx summary b { font-weight: 400; color: var(--soft); font-size: 12px; }
+.idx summary:hover { background: var(--card); }
+.idx a { display: block; padding: 3px 8px 3px 26px; border-radius: 5px; color: var(--soft); text-decoration: none; font: 12.5px/1.45 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idx a:hover { color: var(--ink); background: var(--card); }
+.idx a[hidden], .idx details[hidden] { display: none; }
+.idx a[aria-current="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+
+/* the rail */
+#rail h4 { font-size: 12px; font-weight: 600; color: var(--soft); margin: 18px 0 6px; }
+#rail h4:first-child { margin-top: 0; }
+#rail ol { margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--line); }
+#rail ol button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 3px 10px; margin-left: -2px; border-left: 2px solid transparent; color: var(--soft); cursor: pointer; }
+#rail ol button:hover { color: var(--ink); border-left-color: var(--accent); }
+#rail .ln { display: block; margin: 2px 0; }
+#rail .ln .link { font-size: 12.5px; }
+.graph { width: 100%; height: auto; display: block; margin: 2px 0 4px; }
+.graph text { font: 11px var(--mono); fill: var(--soft); }
+.graph g[data-go] { cursor: pointer; }
+.graph g[data-go]:hover text { fill: var(--ink); }
+
+/* an entry's head */
+.crumb { font-size: 13px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.crumb a { color: var(--soft); }
+h1 { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.1; margin: 2px 0 0; font-weight: 700; text-wrap: balance; }
+.idline { font: 13px var(--mono); color: var(--soft); overflow-wrap: anywhere; }
+.lead { font-size: 18px; line-height: 1.5; max-width: 68ch; }
+.hides { border-left: 4px solid var(--hides); background: var(--hides-b); border-radius: 0 10px 10px 0; padding: 12px 16px; }
+.hides b { display: block; font-size: 13px; color: var(--hides); margin-bottom: 2px; }
+.kind { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 5px; white-space: nowrap; background: var(--k-word-b); color: var(--k-word); }
+.kind.strategy { background: var(--k-method-b); color: var(--k-method); }
+.kind.verb { background: var(--k-verb-b); color: var(--k-verb); }
+.kind.sentence, .kind.clause { background: var(--k-sentence-b); color: var(--k-sentence); }
+.kind.implementation, .kind.notation { background: var(--k-code-b); color: var(--k-code); }
+
+/* home */
+.hero { padding: clamp(24px, 5vw, 56px) 0 8px; }
+.hero h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.05; }
+.hero p { color: var(--soft); font-size: 17px; margin-top: 8px; }
+.big { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 760px; min-height: 54px; margin-top: 18px; padding: 0 16px; border: 2px solid var(--accent); border-radius: 12px; background: var(--card); color: var(--soft); font-size: 17px; cursor: text; text-align: left; }
+.big kbd { margin-left: auto; }
+.finder { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 2.5vw, 26px); display: flex; flex-direction: column; gap: 14px; }
+.finder h2 { font-size: 22px; }
+.ask { display: flex; flex-direction: column; gap: 6px; }
+.ask > b { font-size: 14px; font-weight: 600; }
+.ask > b i { font-style: normal; color: var(--soft); font-weight: 400; margin-right: 6px; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 13px; font-size: 14px; cursor: pointer; min-height: 34px; }
+.choices button:hover { border-color: var(--accent); }
+.choices button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 500; }
+.choices button.core { font-weight: 600; }
+.found { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.hit { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.hit:hover { border-color: var(--accent); }
+.hit .t { font-weight: 600; }
+.hit .v { font-size: 12.5px; font-weight: 600; }
+.hit .v.good { color: var(--good); } .hit .v.wait { color: var(--wait); }
+.hit p { font-size: 13.5px; color: var(--soft); }
+.shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.shelf { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); background: var(--card); border-top: 4px solid var(--k-word); }
+.shelf:hover { border-color: var(--accent); }
+.shelf b { font-size: 17px; }
+.shelf span { color: var(--soft); font-size: 14px; }
+.shelf.d { border-top-color: var(--k-method); } .shelf.l { border-top-color: var(--k-sentence); } .shelf.g { border-top-color: var(--k-verb); } .shelf.e { border-top-color: var(--k-code); }
+
+/* the palette */
+#palette { position: fixed; inset: 0; z-index: 10; background: color-mix(in srgb, var(--ink) 35%, transparent); display: none; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; }
+#palette.open { display: flex; }
+.pal { width: 100%; max-width: 640px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px -20px #0008; overflow: hidden; display: flex; flex-direction: column; max-height: 80vh; }
+#q { border: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; font: 17px var(--body); background: transparent; color: var(--ink); outline: none; }
+#hits { overflow-y: auto; padding: 6px; }
+.ph { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer; }
+.ph[aria-selected="true"] { background: var(--accent-soft); }
+.ph .id { font-weight: 500; }
+.ph small { grid-column: 2; color: var(--soft); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palfoot { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12.5px; color: var(--soft); display: flex; gap: 14px; flex-wrap: wrap; }
+.palfoot a { margin-left: auto; }
+
+/* the parts every view shares */
+h2 { font-size: 24px; line-height: 1.15; margin: 0; text-wrap: balance; }
+h3 { font-size: 18px; line-height: 1.25; margin: 6px 0 0; font-weight: 600; }
 p { margin: 0; }
-.id { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+.id { font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; }
 .soft { color: var(--soft); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.card { border-top: 1px solid var(--line); padding: 16px 0 4px; display: flex; flex-direction: column; gap: 10px; }
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
@@ -82,18 +201,23 @@ p { margin: 0; }
 .pill.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
 .pill.wait { background: color-mix(in srgb, var(--wait) 16%, transparent); color: var(--wait); }
 .pill.miss { background: color-mix(in srgb, var(--miss) 16%, transparent); color: var(--miss); }
-table.grid { border-collapse: collapse; font-size: 12.5px; width: 100%; }
-table.grid th, table.grid td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+table.grid { border-collapse: collapse; font-size: 13px; width: 100%; }
+table.grid th, table.grid td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 table.grid th { color: var(--soft); font-weight: 500; }
 ul.tree { margin: 2px 0 2px 4px; padding-left: 16px; border-left: 1px solid var(--line); list-style: none; }
 ul.tree li { margin: 3px 0; }
-.item { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; cursor: pointer; }
 .item:hover { border-color: var(--accent); }
-.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 14px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
-.back { align-self: flex-start; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.item .t { font-weight: 600; }
+.item .d { font-size: 13.5px; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.grp { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 72px; }
+.grp > h3 { display: flex; gap: 10px; align-items: baseline; }
+.grp > h3 b { font-weight: 400; color: var(--soft); font-size: 14px; }
+.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 13.5px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 @media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
-.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
 .tile b { display: block; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .tile span { color: var(--soft); font-size: 13px; }
 .meter { display: flex; flex-direction: column; gap: 4px; }
@@ -112,12 +236,12 @@ summary .more { color: var(--accent); font-size: 13px; }
 .chain { display: flex; flex-direction: column; gap: 0; }
 .noun { align-self: flex-start; padding: 2px 0; }
 .arrow { color: var(--soft); padding-left: 10px; line-height: 1.1; }
-.step { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; }
+.step { border-left: 3px solid var(--k-sentence); background: var(--k-sentence-b); border-radius: 0 8px 8px 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; }
 dl { margin: 0; display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 4px 12px; font-size: 14px; }
 dt { color: var(--soft); }
 dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); font-size: 13px; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
 .math { overflow-x: auto; padding: 4px 0; }
 /* Code: one colour per kind of token, from highlight.js, in the page's own light and dark palettes. */
 .hljs-keyword, .hljs-meta, .hljs-literal { color: var(--h-key); }
@@ -127,15 +251,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px 1
 .hljs-type, .hljs-built_in, .hljs-title.class_ { color: var(--h-type); }
 .hljs-comment { color: var(--h-com); font-style: italic; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+.filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 13.5px; cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 500; }
 details.group { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0; }
-details.group > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; font-weight: 500; }
+details.group > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-weight: 500; }
 details.group > summary::after { content: "+"; color: var(--accent); font-size: 20px; line-height: 1; }
 details.group[open] > summary::after { content: "−"; }
 details.group > summary b { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; margin-left: auto; }
-details.group > .stack { padding: 0 10px 10px; }
-details.group .item { background: var(--paper); }
+details.group > .stack { padding: 0 12px 12px; }
+details.group .item { background: var(--panel); }
 .empty { color: var(--soft); padding: 24px 0; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .track i { transition: width .3s; } }
 .guide summary { cursor: pointer; list-style: none; }
@@ -161,30 +285,182 @@ table.grid.wrap td:first-child, table.grid.wrap th:first-child { width: 22%; }
 table.sym { width: 100%; }
 table.sym td, table.sym th { white-space: normal; vertical-align: middle; }
 table.sym td.t { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.subpills { display: flex; }
+.drawerbooks { display: block; margin-bottom: 8px; }
+
+/* the introduction */
+.help { margin-left: auto; display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); color: var(--soft); text-decoration: none; font-weight: 600; }
+.help:hover { color: var(--ink); border-color: var(--accent); }
+.intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(18px, 3vw, 40px); align-items: start; }
+.introtext { display: flex; flex-direction: column; gap: 10px; }
+.introtext p { font-size: 16.5px; max-width: 60ch; }
+.chainx { display: flex; flex-direction: column; align-items: stretch; }
+.eg { border-left: 4px solid var(--k-word); background: var(--k-word-b); border-radius: 0 12px 12px 0; padding: 16px 18px; font-size: 14.5px; line-height: 1.6; }
+.eg a { color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.egb { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.egb i { font-style: normal; font-weight: 500; opacity: .8; }
+.eg-literature { border-color: var(--k-sentence); background: var(--k-sentence-b); } .eg-literature .egb { color: var(--k-sentence); }
+.eg-grammar { border-color: var(--k-verb); background: var(--k-verb-b); } .eg-grammar .egb { color: var(--k-verb); }
+.eg-dictionary { border-color: var(--k-method); background: var(--k-method-b); } .eg-dictionary .egb { color: var(--k-method); }
+.eg-encyclopedia { border-color: var(--k-code); background: var(--k-code-b); } .eg-encyclopedia .egb { color: var(--k-code); }
+.flowx { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fa { color: var(--soft); font-size: 16px; }
+.tok { display: inline-block; font-size: 13px; line-height: 1.5; padding: 2px 10px; border-radius: 99px; text-decoration: none; white-space: nowrap; border: 1.5px solid; background: var(--card); }
+.eg .tok { color: var(--ink); }
+.tok-noun { border-color: var(--k-word); }
+.eg .tok-verb { border-color: var(--k-verb); background: var(--k-verb); color: var(--paper); font-weight: 600; }
+.tok-property { border-color: var(--k-sentence); border-style: dashed; }
+.tok-question, .tok-requirement { border-color: var(--soft); }
+.parse { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 2px; }
+.pv { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 18px; }
+.sub { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--k-verb) 25%, transparent); }
+.sl { font-size: 12.5px; font-weight: 600; color: var(--soft); }
+.key { font-size: 12.5px; color: var(--soft); margin-top: 14px; }
+.meth { display: flex; flex-direction: column; gap: 6px; }
+.meth + .meth { margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--k-method) 25%, transparent); }
+.egarrow { color: var(--soft); padding: 6px 0 6px 18px; line-height: 1; font-size: 18px; }
+.paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.path { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; font: inherit; }
+.path:hover { border-color: var(--accent); }
+.path b { font-size: 16px; }
+.path span { font-size: 14px; color: var(--soft); }
+details.gloss { border: 0; padding: 0; }
+details.gloss summary h2 { display: inline; }
+details.gloss summary::after { content: " +"; color: var(--accent); font-size: 22px; }
+details.gloss[open] summary::after { content: " −"; }
+details.gloss dl { margin-top: 12px; grid-template-columns: minmax(120px, max-content) 1fr; gap: 8px 18px; font-size: 15px; }
+details.gloss dt { color: var(--ink); font-weight: 600; }
+@media (max-width: 900px) { .intro { grid-template-columns: minmax(0, 1fr); } }
+
+/* a laptop narrower than three panes drops the rail under the page; a phone keeps one column, the index in a drawer */
+.sl { display: block; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+.bk { --bk: var(--k-word); --bk-b: var(--k-word-b); display: flex; flex-direction: column; gap: 18px; border-left: 4px solid var(--bk); background: var(--bk-b); border-radius: 0 14px 14px 0; padding: 22px 24px; }
+.bk-sentence { --bk: var(--k-sentence); --bk-b: var(--k-sentence-b); } .bk-verb { --bk: var(--k-verb); --bk-b: var(--k-verb-b); }
+.bk-method { --bk: var(--k-method); --bk-b: var(--k-method-b); } .bk-code { --bk: var(--k-code); --bk-b: var(--k-code-b); }
+.bk-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+.bk-head h2 { margin: 0; } .bk-head h2 a { color: var(--bk); text-decoration: none; } .bk-head span { color: var(--soft); font-size: 14px; }
+.bk p { margin: 0; line-height: 1.6; }
+.bk-says { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 18px 28px; }
+.bk-when { margin: 0; padding-left: 20px; line-height: 1.6; }
+.bk .paths { margin-top: 2px; }
+.bk .path { background: var(--card); }
+.booksmap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, auto) minmax(0, 1fr); grid-template-areas: "lit a1 gram" ". . a2" "ency a3 dict"; gap: 10px 14px; align-items: center; margin: 6px 0; }
+.bm-node { display: flex; flex-direction: column; gap: 3px; padding: 16px 18px; border-radius: 12px; border: 1.5px solid var(--c); background: var(--cb); color: var(--ink); text-decoration: none; }
+.bm-node b { font-size: 17px; color: var(--c); } .bm-node span { font-size: 14px; } .bm-node small { font-size: 12.5px; color: var(--soft); }
+.bm-node:hover { box-shadow: 0 0 0 3px var(--cb); }
+.bm-literature { --c: var(--k-sentence); --cb: var(--k-sentence-b); grid-area: lit; } .bm-grammar { --c: var(--k-verb); --cb: var(--k-verb-b); grid-area: gram; }
+.bm-dictionary { --c: var(--k-method); --cb: var(--k-method-b); grid-area: dict; } .bm-encyclopedia { --c: var(--k-code); --cb: var(--k-code-b); grid-area: ency; }
+.bm-arrow { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 13px; color: var(--soft); }
+.bm-arrow i { font-style: normal; font-size: 20px; color: var(--ink); line-height: 1; } .bm-arrow i.v { display: none; }
+@media (max-width: 820px) {
+  .booksmap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lit" "a1" "gram" "a2" "dict" "a3" "ency"; }
+  .bm-arrow i.h { display: none; } .bm-arrow i.v { display: inline; }
+  .bk-says { grid-template-columns: minmax(0, 1fr); }
+  .bk { padding: 18px 16px; }
+}
+.vws { display: flex; flex-direction: column; gap: 14px; }
+.vw { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.vw p { margin: 0; line-height: 1.6; }
+.vw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+.vw-head h3 { margin: 0; font-size: 18px; }
+.vw-open { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.vw-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 28px; font-size: 14.5px; }
+@media (max-width: 820px) { .vw-more { grid-template-columns: minmax(0, 1fr); } .vw { padding: 16px; } }
+.vw-lang { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; }
+.vw-lang p { color: var(--soft); font-style: italic; }
+.gloss .nat { font-style: italic; color: var(--soft); }
+.hood h2 { margin: 0; }
+.hood p { margin: 0; line-height: 1.65; }
+.hood .stack { gap: 14px; }
+.hflow { display: flex; flex-direction: column; align-items: stretch; max-width: 620px; margin: 4px 0; }
+.hstep { display: flex; flex-direction: column; gap: 3px; padding: 14px 18px; border: 1.5px solid var(--k-word); background: var(--k-word-b); border-radius: 12px; }
+.hstep b { font-size: 15.5px; } .hstep span { font-size: 14px; color: var(--soft); }
+.harrow { display: flex; align-items: center; gap: 10px; padding: 6px 0 6px 22px; font-size: 13px; color: var(--soft); }
+.harrow i { font-style: normal; font-size: 18px; color: var(--ink); }
+pre.yaml { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); font-size: 13px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+.hood table.grid td { white-space: normal; font-size: 14px; padding: 8px 10px; vertical-align: top; }
+figure { margin: 0; }
+figcaption { font-size: 13.5px; color: var(--soft); line-height: 1.55; margin-top: 10px; }
+.pd { margin-top: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.pd-row { display: grid; grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.pd-row:last-of-type { border-bottom: 0; }
+.pd-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.pd-role { font-size: 13px; color: var(--soft); }
+.pd .tok { white-space: normal; justify-self: start; }
+.tok-verb { border-color: var(--k-verb); background: var(--k-verb); color: var(--paper); font-weight: 600; }
+.tok-method { border-color: var(--k-method); background: var(--k-method-b); color: var(--ink); }
+.kblend { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.kblend svg { width: 100%; height: auto; display: block; }
+.kb-axis { stroke: var(--soft); stroke-width: 1; }
+.kb-tick { fill: var(--soft); font-size: 12px; text-anchor: middle; }
+.kb-lab { font-size: 13px; font-weight: 600; text-anchor: middle; }
+polyline.kb-f, polyline.kb-o, polyline.kb-a { fill: none; stroke-width: 2.5; }
+polyline.kb-f { stroke: var(--k-sentence); stroke-dasharray: 6 4; } text.kb-f { fill: var(--k-sentence); }
+polyline.kb-o { stroke: var(--k-word); } text.kb-o { fill: var(--k-word); }
+polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: var(--k-method); }
+.funnel { display: flex; flex-direction: column; align-items: stretch; max-width: 640px; }
+.fn-top { padding: 12px 16px; border-radius: 12px; background: var(--k-verb-b); border: 1.5px solid var(--k-verb); }
+.fn-gate { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.fn-gate .pill { justify-self: start; }
+.fn-who { grid-column: 2; font-weight: 600; }
+.fn-empty { opacity: .5; padding: 6px 16px; } .fn-empty .fn-who { display: none; }
+.fn-arrow { text-align: center; color: var(--soft); padding: 2px 0; }
+.ladder { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.ld-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; align-items: center; font-size: 14px; }
+.ld-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.ld-layer { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } .ld-layer small { color: var(--soft); }
+.ld-arrow { font-size: 12.5px; color: var(--soft); padding: 4px 0 4px 8px; }
+@media (max-width: 560px) {
+  .ld-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ld-row > :first-child { grid-column: 1 / -1; }
+  .ld-head > :first-child { display: none; }
+  .pd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pd-row > :first-child { grid-column: 1 / -1; } .pd-head > :first-child { display: none; }
+  .fn-gate { grid-template-columns: minmax(0, 1fr); } .fn-who { grid-column: 1; }
+}
+@media (max-width: 1180px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  #rail { grid-column: 1; margin: 0 auto; width: 100%; position: static; max-height: none; padding: 0 clamp(16px, 3vw, 40px) 60px; max-width: 920px; }
+}
+@media (max-width: 820px) {
+  .shell, .shell.wide { grid-template-columns: minmax(0, 1fr); }
+  #rail { grid-column: 1; }
+  .find { max-width: none; }
+  .find kbd { display: none; }
+}
 @media (max-width: 560px) {
   table.sym thead { display: none; }
   table.sym tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   table.sym td { border: 0; padding: 0; }
   table.sym td.n { grid-column: 1 / -1; }
+  .brand span { display: none; }
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="bar">
-    <div class="top"><h1>Lexicon <span class="soft" style="font-weight:400">· the GeoStack knowledge base</span></h1></div>
-    <input id="search" type="search" placeholder="Search 0 entries by name or words" aria-label="Search entries">
-  </div>
-</header>
-<div class="sticky"><nav id="tabs" aria-label="Views"></nav></div>
-<main id="main"></main>
+<header class="appbar"><div class="in">
+  <button class="menu" id="menu" aria-label="Contents" title="Contents" aria-expanded="false">☰</button>
+  <a class="brand" href="#">Lexicon <span>· GeoStack</span></a>
+  <button class="find" id="find" type="button" aria-label="Search the knowledge base"><span id="findtext">Search entries</span><kbd>/</kbd></button>
+  <nav class="books" id="books" aria-label="Books"></nav>
+  <a class="help" href="#/help" title="How the Lexicon works" aria-label="How the Lexicon works">?</a>
+</div></header>
+<div class="shell" id="shell">
+  <aside id="side" aria-label="Index"></aside>
+  <main id="main"></main>
+  <aside id="rail" aria-label="On this page and links"></aside>
+</div>
+<div id="palette" role="dialog" aria-modal="true" aria-label="Search"><div class="pal">
+  <input id="q" type="search" autocomplete="off" placeholder="Search methods, words, sentences…" aria-label="Search" aria-controls="hits">
+  <div id="hits" role="listbox"></div>
+  <div class="palfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span><a href="#" id="allhits"></a></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/rust.min.js"></script>
 <script>
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
-const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
+const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["progress", "Coverage"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
@@ -212,11 +488,11 @@ const WORDS = ["verb", "noun", "property", "question", "connective", "criterion"
 const MACROS = {"\\vect": "\\mathbf{#1}", "\\mat": "\\mathbf{#1}", "\\gvect": "\\boldsymbol{#1}", "\\gmat": "\\boldsymbol{#1}", "\\op": "\\mathrm{#1}", "\\rIn": "\\textcolor{##1d6bb5}{#1}", "\\rExt": "\\textcolor{##7a4cc2}{#1}", "\\rPar": "\\textcolor{##a85d00}{#1}", "\\rCon": "\\textcolor{##5b6672}{#1}", "\\rSta": "\\textcolor{##0a7a6e}{#1}", "\\rEst": "\\textcolor{##b02e74}{#1}", "\\rOut": "\\textcolor{##2b7a30}{#1}"};
 const STATUS = {run: ["good", "linked"], read: ["good", "linked"], not_found: ["miss", "not in the stack"]};
 const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", undetermined: "wait", unbound: "wait"};
-let state = {tab: "progress", id: null, query: "", trail: [], filter: {}, by: {}, sub: {}};
+let state = {tab: "dictionary", filter: {}, by: {}, sub: {}, finder: {core: "", verb: "", path: []}};
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
-const link = (id, label) => E[id] ? `<button class="link" data-go="${esc(id)}">${esc(label || id)}</button>` : `<span class="id">${esc(label || id)}</span>`;
+const link = (id, label) => E[id] ? `<a class="link" href="#${esc(id)}" data-go="${esc(id)}">${esc(label || id)}</a>` : `<span class="id">${esc(label || id)}</span>`;
 const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;
 const pill = (text, kind) => `<span class="pill ${kind}">${esc(text)}</span>`;
 // a list keeps its own grouping and filter in each tab and each part of the dictionary
@@ -299,10 +575,10 @@ function value(item) {
 }
 
 function row(entry) {
-  const where = entry.application ? chip(entry.application) : "";
-  return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span>` +
-    (entry.text ? `<span>${esc(entry.text)}</span>` : "") +
-    `<span class="row">${chip(entry.part)}${chip(entry.layer, entry.layer)}${where}${entry.status === "seed" ? pill("seed", "wait") : ""}</span></button>`;
+  const what = entry.summary || entry.text || entry.intent || entry.statement || "";
+  return `<button class="item" data-go="${esc(entry.id)}"><span class="row">${kind(entry)}<span class="id">${esc(entry.id)}</span>${entry.status === "seed" ? pill("seed", "wait") : ""}</span>` +
+    (what ? `<span class="d">${esc(what)}</span>` : "") +
+    (entry.application ? `<span class="row">${chip(entry.application)}</span>` : "") + `</button>`;
 }
 
 function meter(label, have, of, kind, unit) {
@@ -402,13 +678,11 @@ function viewSentence(entry) {
 }
 
 function viewStrategy(entry) {
-  let html = `<div class="card"><p>${esc(entry.text)}</p><div class="row">${chip("verb")}${link(entry.verb)}` +
-    (entry.core_verb !== entry.verb ? `<span class="soft">a kind of</span>${link(entry.core_verb)}` : "") + `${chip(entry.rung)}</div>` +
-    ((entry.aliases || []).length ? `<p class="soft">Also called: ${entry.aliases.map(esc).join(", ")}.</p>` : "") +
+  let html = `<div class="row" style="font-size:14px"><span class="soft">Verb</span>${link(entry.verb)}` +
+    (entry.core_verb !== entry.verb ? `<span class="soft">a kind of</span>${link(entry.core_verb)}` : "") + `${chip(entry.rung)}` +
+    ((entry.scales || []).length ? `<span class="soft">· lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}` : "") + `</div>` +
     (entry.status === "seed" ? `<p>${pill("seed", "wait")} A course teaches it, and no sentence uses it yet. It was written from textbook knowledge, and the stack's code for it, where there is any, was read and not run.</p>` : "") +
-    ((entry.courses || []).length ? `<p class="soft">Taught in: ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "") +
-    ((entry.scales || []).length ? `<div class="row"><span class="soft">Lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}</div>` : "") + `</div>`;
-  if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;
+    ((entry.courses || []).length ? `<p class="soft" style="font-size:14px">Taught in ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "");
   const tex = (entry.notations || {}).tex || [];
   if (entry.symbols) html += viewSymbols(entry) + viewSignature(entry);
   else if (tex.length || entry.math || (entry.steps || []).length) {
@@ -450,14 +724,13 @@ function codeLink(item) {
 function viewGeneric(entry) {
   const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours", "rosetta"]);
   const keys = Object.keys(entry).filter((key) => !skip.has(key));
-  let html = entry.text ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
+  let html = entry.text && entry.summary && entry.text !== entry.summary ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
   if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
   return html;
 }
 
 function viewEntry(entry) {
-  let html = `<button class="back" data-back="1">← Back</button><div class="stack"><h2 class="id" style="font-size:19px">${esc(entry.id)}</h2>` +
-    `<div class="row">${chip(entry.part)}${chip(entry.layer, entry.layer)}${entry.application ? chip(entry.application) : ""}</div></div>`;
+  let html = viewEntryHead(entry);
   html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : viewGeneric(entry);
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
@@ -465,7 +738,7 @@ function viewEntry(entry) {
     for (const id of entry.pointed_at_by) (groups[E[id].part] = groups[E[id].part] || []).push(id);
     html += `<div class="card"><h3>Used by</h3>${Object.entries(groups).map(([part, ids]) => `<div class="stack"><span class="soft">${esc(part)}</span><div class="row">${ids.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   }
-  return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
+  return html;
 }
 
 function viewRosettaRow(entry) {
@@ -588,16 +861,15 @@ function viewFoundWith(entry) {
 }
 
 function groups(pairs, body) {
-  // pairs: [name, items]; a row of buttons to choose one group, then one drop-down per group
+  // pairs: [name, items]; a row of buttons to show one group, then every group shown under its heading
   const chosen = state.filter[view()] || "";
   const names = pairs.map(([name]) => name);
   const total = new Set(pairs.flatMap(([, items]) => items)).size;
   let html = `<div class="filters" role="group" aria-label="Show">` +
-    `<button data-filter="" aria-pressed="${chosen === ""}">All · ${total}</button>` +
+    `<button data-filter="" aria-pressed="${chosen === "" || !names.includes(chosen)}">All · ${total}</button>` +
     pairs.map(([name, items]) => `<button data-filter="${esc(name)}" aria-pressed="${chosen === name}">${words(name)} · ${items.length}</button>`).join("") + `</div>`;
   const shown = names.includes(chosen) ? pairs.filter(([name]) => name === chosen) : pairs;
-  const open = shown.length === 1;
-  html += shown.map(([name, items]) => `<details class="group"${open ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary><div class="stack">${items.map(body).join("")}</div></details>`).join("");
+  html += shown.map(([name, items]) => `<section class="grp"><h3>${words(name)} <b>${items.length}</b></h3><div class="items">${items.map(body).join("")}</div></section>`).join("");
   return html;
 }
 
@@ -660,7 +932,7 @@ function claimRow(claim) {
 
 function subTabs(tab) {
   const options = SUBS[tab], chosen = state.sub[tab] || options[0][0];
-  return [`<div class="filters" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
+  return [`<div class="filters subpills" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
 }
 
 function viewRivals() {
@@ -867,29 +1139,714 @@ function viewSentences() {
   return pick + list(all("sentence"), key);
 }
 
-function render() {
-  const main = document.getElementById("main");
-  document.getElementById("tabs").innerHTML = TABS.map(([key, label]) => `<button data-tab="${key}" aria-current="${!state.id && !state.query && state.tab === key}">${label}</button>`).join("");
-  let html;
-  if (state.query) {
-    const needle = state.query.toLowerCase();
-    const hits = Object.values(E).filter((entry) => (entry.id + " " + entry.text + " " + (entry.aliases || []).join(" ")).toLowerCase().includes(needle));
-    html = `<p class="soft">${hits.length} of ${P.entries} entries</p>` + list(hits.slice(0, 80));
-  } else if (state.id) html = viewEntry(E[state.id]);
-  else if (state.tab === "progress") html = viewProgress();
-  else if (state.tab === "dictionary") html = viewDictionary();
-  else if (state.tab === "encyclopedia") html = viewEncyclopedia();
-  else if (state.tab === "grammar") html = viewGrammar();
-  else html = viewLiterature();
-  main.innerHTML = html;
+
+// ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
+// A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
+// "/search/<words>" the search results, and anything else an entry's id.
+const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature"};
+const title = (entry) => entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
+const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
+const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part === "strategy" ? "method" : entry.part)}</span>`;
+const scrolls = {};
+let current = "", fresh = false, jumpTo = "";
+
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (!hash) return {page: "home"};
+  if (hash.startsWith("/search/")) return {page: "search", query: hash.slice(8)};
+  if (hash === "/help") return {page: "help"};
+  if (hash === "/books") return {page: "books"};
+  if (hash === "/hood") return {page: "hood"};
+  if (hash.startsWith("/")) {
+    const [tab, sub] = hash.slice(1).split("/");
+    if (TABS.some(([key]) => key === tab)) return {page: "book", tab, sub};
+  }
+  if (E[hash]) return {page: "entry", id: hash};
+  return {page: "missing", id: hash};
+}
+const bookHref = (tab, sub) => `#/${tab}${sub ? `/${sub}` : ""}`;
+function go(id) { fresh = true; location.hash = encodeURIComponent(id).replace(/%2F/g, "/"); }
+
+function viewEntryHead(entry) {
+  const book = BOOK_OF[entry.part] || "dictionary";
+  const label = (TABS.find(([key]) => key === book) || ["", ""])[1];
+  const verb = entry.core_verb ? ` › <a href="${bookHref("dictionary", "methods")}" data-verb="${esc(entry.core_verb)}">${words(entry.core_verb)}</a>${entry.verb && entry.verb !== entry.core_verb ? ` › ${link(entry.verb, words(entry.verb))}` : ""}` : entry.application ? ` › ${esc(words(entry.application))}` : ` › ${esc(entry.part)}`;
+  const aliases = (entry.aliases || []).length ? ` · also called ${entry.aliases.map(esc).join(", ")}` : "";
+  let tags = kind(entry) + chip(entry.layer, entry.layer);
+  if (entry.links && entry.links.length) tags += entry.links.some((item) => STATUS[item.status] && STATUS[item.status][0] === "good") ? pill(`linked · ${[...new Set(entry.links.map((item) => item.library).filter(Boolean))].join(", ") || "stack"}`, "good") : pill("not in the stack", "miss");
+  if ((entry.attested_by || []).length) tags += chip(`${entry.attested_by.length} sentence${entry.attested_by.length === 1 ? "" : "s"}`);
+  if (entry.status === "seed") tags += pill("seed", "wait");
+  return `<div class="stack" style="gap:6px"><div class="crumb"><a href="${bookHref(book)}">${esc(label)}</a>${verb}</div>` +
+    `<h1>${esc(title(entry))}</h1><div class="idline">${esc(entry.id)}${aliases}</div><div class="row">${tags}</div></div>` +
+    (summaryOf(entry) && entry.part !== "sentence" ? `<p class="lead">${esc(summaryOf(entry))}</p>` : "") +
+    (entry.hides ? `<div class="hides"><b>What the name hides</b>${esc(entry.hides)}</div>` : "");
 }
 
-function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.query, scroll: window.scrollY}); state.id = id; state.query = ""; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
-function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
+// ----- the index on the left -----
+function indexFor(r) {
+  // which list the index holds: the book's own, or the one the open entry belongs to
+  const entry = r.page === "entry" ? E[r.id] : null;
+  if (entry && entry.part === "sentence") return "sentences";
+  if (entry && WORDS.includes(entry.part)) return "words";
+  if (r.page === "book" && r.tab === "literature") return "sentences";
+  if (r.page === "book" && r.tab === "dictionary" && (r.sub === "words")) return "words";
+  if (r.page === "book" && r.tab === "grammar") return "words";
+  return "methods";
+}
+function indexGroups(which) {
+  if (which === "sentences") return grouped(all("sentence"), (entry) => entry.application || "general");
+  if (which === "words") return grouped(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
+  return grouped(all("strategy"), (entry) => entry.core_verb);
+}
+function viewSide(r) {
+  const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
+  // the menu opens this drawer at every width: the books first, then this book's views, then the index
+  let html = `<div class="drawerbooks"><div class="navhead">Books</div><div class="subnav"><a href="#" aria-current="${r.page === "home"}">Home</a><a href="#/books" aria-current="${r.page === "books"}">The four books</a>` +
+    TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${esc(label)}</a>`).join("") + `<a href="#/hood" aria-current="${r.page === "hood"}">Under the hood</a><a href="#/help" aria-current="${r.page === "help"}">Help</a></div></div>`;
+  if (["home", "help", "books", "hood"].includes(r.page)) return html;
+  if (tab && SUBS[tab]) {
+    const chosen = r.page === "book" ? (r.sub || "") : null;
+    html += `<div class="navhead">${esc((TABS.find(([key]) => key === tab) || ["", ""])[1])}${BOOK_SAYS[tab] ? ` · ${esc(BOOK_SAYS[tab][0])}` : ""}</div><div class="subnav"><a href="${bookHref(tab)}" aria-current="${chosen === ""}">Overview</a>` +
+      SUBS[tab].map(([key, label]) => `<a href="${bookHref(tab, key)}" aria-current="${chosen === key}">${esc(label)}</a>`).join("") + `</div>`;
+  }
+  const which = indexFor(r), open = r.page === "entry" ? E[r.id] : null;
+  const groupOf = (entry) => which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
+  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application"}[which];
+  html += `<div class="navhead">${heading}</div><input id="filter" type="search" placeholder="Filter the index" aria-label="Filter the index"><div class="idx" id="idx">` +
+    indexGroups(which).map(([name, items]) => {
+      const isOpen = open && groupOf(open) === name;
+      return `<details data-name="${esc(name)}"${isOpen ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary>` +
+        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(entry.id)}</a>`).join("") + `</details>`;
+    }).join("") + `</div>`;
+  return html;
+}
+function filterIndex(text) {
+  const needle = text.trim().toLowerCase();
+  document.querySelectorAll("#idx details").forEach((group) => {
+    let shown = 0;
+    group.querySelectorAll("a").forEach((a) => { const hit = !needle || a.dataset.id.toLowerCase().includes(needle); a.hidden = !hit; shown += hit; });
+    group.hidden = !shown;
+    if (needle) group.open = shown > 0;
+  });
+}
+
+// ----- the rail on the right -----
+function miniGraph(entry) {
+  // the entry and what it points at and what points at it, one step out, at most twelve
+  const ids = [...new Set([...(entry.points_at || []), ...(entry.pointed_at_by || [])])].filter((id) => E[id] && id !== entry.id).slice(0, 12);
+  if (!ids.length) return "";
+  const colour = (part) => part === "strategy" ? "var(--k-method)" : part === "verb" ? "var(--k-verb)" : part === "sentence" || part === "clause" ? "var(--k-sentence)" : part === "implementation" || part === "notation" ? "var(--k-code)" : "var(--k-word)";
+  const W = 240, H = 150, cx = W / 2, cy = H / 2, R = 60;
+  let edges = "", nodes = "";
+  ids.forEach((id, index) => {
+    const angle = -Math.PI / 2 + 2 * Math.PI * index / ids.length;
+    const x = cx + R * Math.cos(angle), y = cy + R * Math.sin(angle) * 0.8;
+    const label = id.length > 16 ? id.slice(0, 15) + "…" : id;
+    const anchor = Math.cos(angle) > 0.3 ? "start" : Math.cos(angle) < -0.3 ? "end" : "middle";
+    const dx = anchor === "start" ? 8 : anchor === "end" ? -8 : 0, dy = anchor === "middle" ? (Math.sin(angle) > 0 ? 16 : -9) : 4;
+    edges += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1.5"/>`;
+    nodes += `<g data-go="${esc(id)}"><title>${esc(id)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="${colour(E[id].part)}"/><text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}">${esc(label)}</text></g>`;
+  });
+  nodes += `<circle cx="${cx}" cy="${cy}" r="11" fill="${colour(entry.part)}"/>`;
+  return `<h4>Its neighbourhood</h4><svg class="graph" viewBox="-70 0 ${W + 140} ${H}" role="img" aria-label="What ${esc(entry.id)} points at and what points at it">${edges}${nodes}</svg>`;
+}
+function viewRail(entry) {
+  let html = "";
+  const heads = [...document.querySelectorAll("#main .card > h3, #main .card > .row > b")];
+  heads.forEach((head, index) => { head.id = `s${index}`; });
+  if (heads.length > 1) html += `<h4>On this page</h4><ol>${heads.map((head) => `<li><button data-scroll="${head.id}">${esc(head.textContent)}</button></li>`).join("")}</ol>`;
+  html += miniGraph(entry);
+  const near = (entry.neighbours || []).slice(0, 6);
+  if (near.length) html += `<h4>Neighbours</h4>${near.map(([id, relation]) => `<span class="ln">${link(id)} <span class="soft">· ${esc(RELATION_SHORT[relation] || relation)}</span></span>`).join("")}`;
+  const users = (entry.pointed_at_by || []).filter((id) => E[id]);
+  if (users.length) html += `<h4>Used by · ${users.length}</h4>${users.slice(0, 10).map((id) => `<span class="ln">${link(id)}</span>`).join("")}${users.length > 10 ? `<span class="soft">and ${users.length - 10} more</span>` : ""}`;
+  const symbols = (entry.links || []).flatMap((item) => item.symbols || []);
+  if (symbols.length) html += `<h4>In the stack</h4>${symbols.slice(0, 8).map((s) => `<span class="ln"><a class="id" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a></span>`).join("")}`;
+  if ((entry.courses || []).length) html += `<h4>Taught in</h4><span class="soft">${entry.courses.map((c) => `${words(c.name)} ch. ${c.chapter}`).join(" · ")}</span>`;
+  html += `<h4>Source</h4><span class="id soft">kb/${esc(entry.file || "")}</span>`;
+  return html;
+}
+
+// ----- the introduction: what the Lexicon is, one worked example through the four books, and where to start -----
+const BOOK_SAYS = {
+  literature: ["Worked problems", "the literature", "A problem, written as a sentence"],
+  grammar: ["How it fits together", "the grammar", "Parsed: nouns, verbs and properties"],
+  dictionary: ["Methods and words", "the dictionary", "Each step done by a method"],
+  encyclopedia: ["Evidence", "the encyclopedia", "Each method with what it costs, and the source"],
+};
+const GLOSSARY = [
+  ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: update today's sea level map with today's satellite tracks, and give each cell's error.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
+  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the sun comes out, the thermometer rises”: two clauses, two steps."],
+  ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones.", "Like measured, it is the action."],
+  ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like thermometer or temperature, it is a thing."],
+  ["Property", "A fact about your data that a method may need, such as Gaussian noise or a linear regime.", "Like cold, an adjective, it describes."],
+  ["Method", "One way to carry out a verb, with its maths, its code and its contract (what goes in and comes out).", "Like measuring with a digital thermometer rather than a glass one: one specific way to measure."],
+  ["What the name hides", "The assumptions a method makes without saying so. Read this first.", "Like “the temperature of the morning air” hiding that it is the air on one balcony, in the sun or the shade."],
+  ["Claim", "Something stated about a method (its time, memory or accuracy) together with where it comes from.", "Like a fact about thermometers in an encyclopedia, with its footnote."],
+  ["Attested", "Used by at least one sentence, or taught in a course chapter. A seed is taught but not yet used.", "Like thermometer entering the dictionary only once people kept writing it."],
+  ["Fits / needs a fact / ruled out", "Selection's verdict on a method for one step: it works, it would work once you state a fact, or it can't.", "Like measured fitting our sentence, weighed fitting only if it said what was weighed, and sang never fitting."],
+];
+function exampleChain() {
+  // one sentence followed through the books: its steps, the method chosen for each, and a claim about one
+  const sentence = E.update_todays_sea_level_map || E.detect_methane_plume || all("sentence").find((s) => (s.parses || []).length);
+  if (!sentence) return "";
+  const parse = sentence.parses.find((p) => p.status === "accepted") || sentence.parses[0];
+  const steps = parse.clauses.slice(0, 3).map((item) => [E[item.id], (item.verdicts.find((v) => v.verdict === "admitted") || {}).strategy]);
+  const method = steps.map(([, id]) => id).find((id) => id && C.some((c) => c.about === id));
+  const claims = C.filter((c) => c.about === method).slice(0, 2);
+  const declared = Object.entries(sentence.declares || {}).filter(([, v]) => v !== "unknown");
+  const tok = (kindOf, id, value, label) => {
+    const text = label ? esc(label) : words(id) + (value === undefined || value === null || value === true ? "" : ` = ${esc(String(value))}`);
+    return id && E[id] ? `<a class="tok tok-${kindOf}" href="#${esc(id)}">${text}</a>` : `<span class="tok tok-${kindOf}">${text}</span>`;
+  };
+  const box = (book, body) => `<div class="eg eg-${book}"><span class="egb">${esc(BOOK_SAYS[book][2])}<i>${esc(BOOK_SAYS[book][0])}</i></span>${body}</div>`;
+  return `<div class="chainx">` +
+    box("literature", `<a href="#${esc(sentence.id)}">“${esc(sentence.text)}”</a>`) +
+    `<span class="egarrow">↓</span>` +
+    box("grammar", `<div class="parse">` + steps.map(([clause], index) =>
+        (index === 0 ? `<div class="pn">${tok("noun", clause.input)}</div>` : "") +
+        `<div class="pv"><span class="fa">↓</span>${tok("verb", clause.verb)}${(clause.given || []).length ? `<span class="soft">with ${clause.given.map((id) => tok("noun", id)).join(" ")}</span>` : ""}</div>` +
+        `<div class="pn">${tok("noun", clause.output)}</div>`).join("") + `</div>` +
+      (declared.length ? `<div class="sub"><span class="sl">Known about the data</span><div class="flowx">${declared.map(([k, v]) => tok("property", k, v)).join("")}</div></div>` : "") +
+      `<div class="sub"><span class="sl">The answer it asks for</span><div class="flowx">${tok("question", sentence.question.kind)}${tok("requirement", sentence.question.requirement, Object.values(sentence.question.params || {})[0])}</div></div>` +
+      `<p class="key">Outlined: nouns (data). Filled: verbs (actions). Dashed: properties (adjectives, facts about the data).</p>`) +
+    `<span class="egarrow">↓</span>` +
+    box("dictionary", steps.filter(([, id]) => id).map(([, id]) => {
+      const needs = [...new Set((E[id].satisfies || []).flatMap((s) => Object.keys(s.preconditions || {})))];
+      return `<div class="meth"><a href="#${esc(id)}"><b>${esc(title(E[id]))}</b></a><span class="soft">${esc(summaryOf(E[id]).slice(0, 110))}${summaryOf(E[id]).length > 110 ? "…" : ""}</span>` +
+        (needs.length ? `<div class="flowx"><span class="soft">needs</span>${needs.map((k) => tok("property", k)).join("")}</div>` : "") + `</div>`;
+    }).join("")) +
+    (claims.length ? `<span class="egarrow">↓</span>` + box("encyclopedia", claims.map((c) => `<div class="meth"><div><a href="#${esc(c.about)}">${esc(title(E[c.about]))}</a>: ${esc(words(c.criterion))} <code>${esc(typeof c.value === "object" ? JSON.stringify(c.value) : c.value)}</code> <span class="soft">· ${esc((SOURCES[c.source] || ["", c.source])[1])}</span></div></div>`).join("")) : "") +
+    `</div>`;
+}
+function viewIntro(full) {
+  const paths = [
+    ["I have a problem to solve", "Answer a few questions and see which methods fit.", "#finder"],
+    ["I know what I'm looking for", "Search any method, word or problem by name.", "search"],
+    ["I want to understand a method", "Browse every method by what it does.", bookHref("dictionary", "methods")],
+    ["I want to see real examples", "Problems from methane, ocean, floods and more, broken into steps.", bookHref("literature", "sentences")],
+    ["I want to know how it's organised", "What the four books are here, and how they fit together.", "#/books"],
+    ["I want to see how it works", "How it is built, organised, grown and checked.", "#/hood"],
+    ["I want to learn it in order", "Each course's methods in an order you can follow.", bookHref("grammar", "syllabus")],
+  ];
+  return `<section class="intro"><div class="introtext"><h2>How the Lexicon works</h2>` +
+    `<p>Think of how a language works. Words have meanings. Grammar combines them into sentences. A sentence says something complete, like “the thermometer measured the temperature of the cold morning air”: a verb, the things it acts on, and details that pin it down. That sentence comes back on every page, to explain each part of the Lexicon.</p>` +
+    `<p>The Lexicon is a reference for the computing methods behind geoscience, written the same way. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
+    `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia). <a href="#/books">What each book is, and how they work</a>.</p>${parallelDiagram()}</div>` +
+    exampleChain() + `</section>` +
+    `<section class="stack"><h2>Where do you want to start?</h2><div class="paths">${paths.map(([t, d, href]) => href === "search" ? `<button class="path" data-palette="1" type="button"><b>${esc(t)}</b><span>${esc(d)}</span></button>` : `<a class="path" href="${href}"${href === "#finder" ? ' data-jump="finder"' : ""}><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>` +
+    `<p class="soft">Getting around: <kbd>/</kbd> searches from anywhere; every entry has its own link, so the back button and bookmarks work; on an entry, the right-hand side lists its sections and what it connects to.</p></section>` +
+    `<details class="gloss"${full ? " open" : ""}><summary><h2>The words used here</h2></summary><dl>${GLOSSARY.map(([t, d, n]) => `<dt>${esc(t)}</dt><dd>${n ? `<span class="nat">${esc(n)}</span> ` : ""}${esc(d)}</dd>`).join("")}</dl></details>`;
+}
+
+// ----- the home page: a search and the finder, which walks the field guide -----
+function viewFinder() {
+  const FG = DATA.field_guide, f = state.finder;
+  const cores = G.verbs.filter((v) => !v.is && FG[v.id]);
+  let html = `<section class="finder" id="finder"><h2>Find a method from what you know</h2>`;
+  html += `<div class="ask"><b><i>1</i>What are you doing?</b><div class="choices">${cores.map((v) => `<button class="core" data-verb-pick="${esc(v.id)}" aria-pressed="${f.core === v.id}">${words(v.id)}</button>`).join("")}</div></div>`;
+  if (!f.core) return html + `<p class="soft">Pick a verb. Each step asks what selection asks, in the order it judges methods: the kind of answer, what the answer must be, then each fact about your data that tells the remaining methods apart.</p></section>`;
+  const core = G.verbs.find((v) => v.id === f.core);
+  const narrower = core.narrower.filter((id) => FG[id]);
+  if (narrower.length) html += `<div class="ask"><b><i>·</i>More precisely?</b><div class="choices"><button data-verb-narrow="" aria-pressed="${!f.verb || f.verb === f.core}">any ${words(f.core)}</button>${narrower.map((id) => `<button data-verb-narrow="${esc(id)}" aria-pressed="${f.verb === id}">${words(id)}</button>`).join("")}</div></div>`;
+  let node = FG[f.verb || f.core], step = 2;
+  for (let depth = 0; node && !node.admitted; depth++) {
+    const ask = node.asks === "property" ? `Is ${words(node.subject)}…?` : GUIDE_ASKS[node.asks];
+    const picked = f.path[depth];
+    html += `<div class="ask"><b><i>${step++}</i>${esc(ask)}</b><div class="choices">${Object.keys(node.answers).map((answer) => `<button data-answer="${depth}" data-value="${esc(answer)}" aria-pressed="${picked === answer}">${esc(node.asks === "property" ? words(answer) : words(answer))}</button>`).join("")}</div></div>`;
+    if (picked === undefined || !node.answers[picked]) return html + `</section>`;
+    node = node.answers[picked];
+  }
+  const card = (id, verdict, kindOf, note) => `<button class="hit" data-go="${esc(id)}"><span class="v ${kindOf}">${esc(verdict)}</span><span class="t">${esc(title(E[id]))}</span><p>${esc(summaryOf(E[id]))}</p>${note ? `<p>${note}</p>` : ""}</button>`;
+  const needs = (id) => ((node.conditions || {})[id] || []).map(([fact, value]) => `${words(fact)} = ${esc(value)}`).join(", ");
+  const cards = node.admitted.map((id) => card(id, needs(id) ? "fits, if…" : "fits", needs(id) ? "wait" : "good", needs(id) ? `Needs ${needs(id)}.` : ""))
+    .concat(node.waiting.map((id) => card(id, "needs a fact you haven't given", "wait", "")));
+  html += `<div class="ask"><b>${node.admitted.length ? `${node.admitted.length} method${node.admitted.length === 1 ? " fits" : "s fit"}` : "No method fits yet"}</b>${cards.length ? `<div class="found">${cards.join("")}</div>` : `<p class="soft">Nothing in the knowledge base answers this yet.</p>`}</div>`;
+  return html + `</section>`;
+}
+function viewHome() {
+  const counts = {methods: all("strategy").length, sentences: all("sentence").length, claims: C.length};
+  return `<section class="hero"><h1>The Lexicon of geoscience computing</h1><p>${counts.methods} methods, ${counts.sentences} worked problems and ${counts.claims} pieces of evidence: what each method does, what it assumes without saying, and when to use it.</p>` +
+    `<button class="big" data-palette="1" type="button">Search a method, a word or a problem<kbd>/</kbd></button></section>` +
+    viewIntro(false) + viewFinder();
+}
+function viewHelp() {
+  return `<div class="stack" style="gap:4px"><div class="crumb">Help</div><h1>How the Lexicon works</h1></div>` + viewIntro(true);
+}
+
+// ----- the four books: what each one is here, and how it works -----
+// Each book leads with the name people already know, then what that name means in the Lexicon.
+const BOOKS = {
+  literature: {
+    usually: "Everything written in a language: weather reports, diaries, novels. It is where a sentence like “the thermometer measured the temperature of the cold morning air” actually turns up, and it shows how words are used, not just the rules.",
+    here: "Real problems from the ocean, methane, floods and other applications, each written as one sentence: what is given, and what the answer must be. Take updating today's sea level map: yesterday's map is the forecast, today's satellite tracks are the observations, and the answer is a new map with each cell's error. The Lexicon parses it into steps and, for each step, lists the methods that fit (here the Kalman filter) and why the others don't.",
+    when: ["You want to see how a method is used on a real problem.", "You have a problem of your own and want one like it to start from."],
+    example: "update_todays_sea_level_map",
+    views: {
+      sentences: ["Every worked problem, grouped by application.",
+        "A sentence is one problem stated in full: what you are given, what you want, and how good the answer must be. The Lexicon parses it into clauses, one per step, and lists for each step the methods that fit and why the others don't. Updating today's sea level map has one step, assimilate, where the Kalman filter fits, Laplace 4D-Var fits too, and plain 4D-Var gives the wrong kind of answer.",
+        "One row per sentence, with its summary. Group them by application (ocean, methane, extremes…) or by the kind of answer they ask for.",
+        "update_todays_sea_level_map",
+        "the problem the Kalman filter is chosen for."],
+      concordance: ["Every word, with each sentence that uses it and the role it plays there.",
+        "Every noun, verb and property, with each place a sentence uses it and the role it plays there: what a step takes in, what it gives out, or what it is given. A word nothing uses yet is a candidate, not coverage.",
+        "One row per word, with how many uses it has, or a flag when it has none yet.",
+        "assimilate",
+        "the Kalman filter's verb, and the sentences that use it."],
+    },
+  },
+  grammar: {
+    usually: "The rules for how words combine. “The thermometer measured the temperature” is a sentence; “temperature the measured thermometer” is not, though the words are the same. And “the temperature measured the thermometer” is well formed but means nothing.",
+    here: "Which nouns each verb takes in and gives out, which facts about your data a method needs, the phrases that keep coming back, and the order to learn things in. The Kalman filter's verb, assimilate, takes a forecast and observations and gives back an updated state, and it sits under the core verb inversion. Grammar is what lets the Lexicon say that a plan means something, not just that it is well formed.",
+    when: ["You want to know what a verb like assimilate takes and gives.", "You want to learn the field in an order that builds up."],
+    example: "assimilate",
+    views: {
+      grammar: ["The parts of speech and the verbs, from the eleven core verbs down.",
+        "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs, with narrower verbs under them. Assimilate, the Kalman filter's verb, sits under inversion.",
+        "A card for the parts of speech, then one card per core verb with its narrower verbs and their methods.",
+        "assimilate",
+        "it takes a forecast and observations and gives an updated map; three methods carry it out."],
+      phrasebook: ["Patterns of steps that recur across applications.",
+        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example “grouped by”: summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
+        "One card per pattern, with each place it is used and the applications that share it.",
+        "",
+        ""],
+      atlas: ["The whole knowledge base at once: across the layers, and down from a sentence to its primitives.",
+        "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, and how much the stack implements. Down: a sentence broken into clauses, then the method chosen for each, such as the Kalman filter, then the steps under it, down to the primitives.",
+        "Tables and trees rather than rows.",
+        "",
+        ""],
+      syllabus: ["Each course's methods in an order you can follow.",
+        "For each course, its words in an order you can learn them: anything a method is built from comes before it. The Kalman filter comes after error propagation, which it is built on. The sentences that use a method are its exercises.",
+        "Pick a course. Each step lists what to learn, its chapter, and how many exercises it has.",
+        "",
+        ""],
+    },
+  },
+  dictionary: {
+    usually: "Where you look up thermometer, measure or cold: what each means, its part of speech, how it is used, and words like it.",
+    here: "One entry for every method and every word. The Kalman filter's entry says what it does (correct a forecast with an observation, weighting each by how uncertain it is), what its name hides (Gaussian, unrelated errors with covariances you rarely know), its maths, its code, and its contract: what goes in, what comes out, and what must be true of your data.",
+    when: ["You met a method in a paper and want to know what it really assumes.", "You want the maths or the code behind a name."],
+    example: "kalman_update",
+    views: {
+      methods: ["Every method, grouped by the verb it carries out.",
+        "A method is one way to carry out a verb: the Kalman filter is one way to assimilate, 4D-Var another. Each comes with its maths, its code, what its name hides, and a contract: what goes in, what comes out, and what must be true of your data.",
+        "One row per method, with its summary. Group them by verb, by course, by family, by scale, or by status.",
+        "kalman_update",
+        "its name hides Gaussian, unrelated errors with covariances you rarely know."],
+      words: ["The nouns, verbs and properties that methods are described with.",
+        "The vocabulary that methods and problems are written in. Nouns are what a step works on or produces (a forecast, today's satellite tracks). Verbs are what a step does (assimilate). Properties are facts about your data that a method may need: the Kalman filter's error bars need a linear regime and Gaussian noise.",
+        "One row per word, with its definition. Group them by part of speech, by layer, or by application.",
+        "linear_regime",
+        "a property the Kalman filter needs before its error bars can be trusted."],
+      thesaurus: ["Each method's neighbours, and what tells them apart.",
+        "For each method, the methods close to it and how: rivals that answer the same question and differ in one precondition (a minimal pair) or several, the same method at another scale, and near rivals that answer with a different requirement.",
+        "One row per method, with how many neighbours it has of each kind. Open it to see them and what tells them apart.",
+        "kalman_update",
+        "its rival, Laplace 4D-Var, differs in what it needs: a forward model, and a linear regime."],
+      rivals: ["Methods that nothing in a problem can tell apart, so only cost chooses.",
+        "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. The Kalman filter has no such twin, because something always separates it from 4D-Var; convolution and FFT convolution do.",
+        "One card per pair: what they share, and what might separate them.",
+        "convolution",
+        "it and FFT convolution give the same answer; only the cost differs."],
+      rosetta: ["Each method written in every notation: maths, Python, and more.",
+        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree in several scripts. An empty cell is a method with no form in that notation yet.",
+        "A grid: methods down, notations across. Pick a notation it has and one it lacks to find what is missing.",
+        "kalman_update",
+        "written in TeX, NumPy, JAX and Rust."],
+      code: ["Where each method lives in the GeoStack libraries.",
+        "Every link from a method to the code that implements it in the GeoStack libraries, with the state of that link.",
+        "One row per link: the method, the library, and the functions it points to.",
+        "kalman_update",
+        "it points to kalman_gain and etkf_analysis in gaussx."],
+    },
+  },
+  encyclopedia: {
+    usually: "Facts about the world the words describe, each with a source. The dictionary says what a thermometer is; the encyclopedia says how it works, how accurate it is, and who found that out.",
+    here: "Claims about each method, each with its source: how its time and memory grow, how accurate it is, how its code behaved on the bench. For the Kalman filter, its memory grows as the square of the number of map cells, measured on the bench. It also holds how each method misleads or fails, and the field guide that narrows a verb down to the methods that fit.",
+    when: ["You need to choose between methods that would all work.", "You want to know how a method goes wrong before you trust it."],
+    example: "kalman_update",
+    views: {
+      claims: ["Every claim, grouped by source, by criterion or by verb.",
+        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. A bench claim is true of the simulated world that produced it, not of real scenes.",
+        "One card per method, with its claims side by side. Group them by source, by criterion, or by verb.",
+        "kalman_update",
+        "its memory, measured, grows as the square of the number of map cells."],
+      usage: ["How each method misleads or fails, and why selection passed it over.",
+        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it.",
+        "One row per method, with how many warnings of each kind it has.",
+        "kalman_update",
+        "a sea level problem that never says what the noise is like is misread, and its plans use it beyond the sizes it was timed at."],
+      guide: ["The questions that narrow a verb down to the methods that fit.",
+        "A key, like a field guide. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. Assimilate, asking for a distribution with minimum variance, ends at the Kalman filter.",
+        "Pick a verb, then follow the questions down to the methods.",
+        "",
+        ""],
+    },
+  },
+};
+const NATURAL = {
+  sentences: "“The thermometer measured the temperature of the cold morning air” says something complete: a verb (measured), the things it acts on (the thermometer, the temperature), and details that pin it down (cold, morning).",
+  concordance: "A concordance lists every sentence a word appears in. Look up thermometer and you find it measuring, rising, falling, breaking: how the word is really used, not only how it is defined.",
+  grammar: "In our sentence, thermometer, temperature and air are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the thermometer measured the temperature, but the temperature cannot measure the thermometer.",
+  phrasebook: "Some phrases come back whole: “in the shade” follows measured, read and recorded alike. You learn it once and reuse it.",
+  atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",
+  syllabus: "To read our sentence you first learn thermometer, temperature and measure, then how they combine. Each lesson uses only what came before.",
+  methods: "Measure is a general verb. You can measure the temperature with a glass thermometer, with a digital one, or by putting your hand out of the window: all ways to measure, and which you pick depends on what you have and how exact you need to be.",
+  words: "Our sentence's words are nouns (thermometer, temperature, air), a verb (measured) and an adjective (cold). A dictionary defines each one and says which part of speech it is.",
+  thesaurus: "Measured, read and checked are close in meaning but not the same: you read the thermometer, you measure the temperature. The difference decides which word fits.",
+  rivals: "Sometimes two words really are interchangeable: the thermometer measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
+  rosetta: "Our sentence in English, in Spanish (“el termómetro midió la temperatura del aire frío de la mañana”) and as a line in a weather diary (“7:00, 3 °C”) says the same thing in three scripts. Reading one against the others checks each.",
+  code: "A bilingual dictionary gives, for measure, its translation: medir. Here the other language is code.",
+  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate a kitchen one is, how a digital one works, who invented the scale.",
+  usage: "A usage guide warns where words mislead: “the temperature of the morning air” sounds like the air over the whole town, but the thermometer measured the air on one balcony, in the sun or in the shade.",
+  guide: "A field guide asks questions until one answer is left: is it glass or digital? does it go under your tongue or hang outside? Answer them and you know which thermometer you have.",
+};
+const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
+const BOOK_COLOUR = {literature: "sentence", grammar: "verb", dictionary: "method", encyclopedia: "code"};
+const BOOK_NAME = (tab) => (TABS.find(([key]) => key === tab) || ["", ""])[1];
+function bookCount(tab) {
+  if (tab === "literature") return `${all("sentence").length} worked problems`;
+  if (tab === "grammar") return `${G.verbs.length} verbs, ${G.parts.length} parts of speech`;
+  if (tab === "dictionary") return `${all("strategy").length} methods, ${Object.values(E).filter((entry) => WORDS.includes(entry.part)).length} words`;
+  return `${C.length} claims`;
+}
+function booksMap() {
+  // how the books lean on each other: a U from the literature round to the encyclopedia
+  const node = (tab) => `<a class="bm-node bm-${tab}" href="${bookHref(tab)}"><b>${esc(BOOK_NAME(tab))}</b><span>${esc(BOOK_SAYS[tab][0])}</span><small>${esc(bookCount(tab))}</small></a>`;
+  const arrow = (area, across, label) => `<div class="bm-arrow" style="grid-area:${area}"><i class="h">${across}</i><i class="v">↓</i><span>${esc(label)}</span></div>`;
+  return `<div class="booksmap">` + node("literature") + arrow("a1", "→", "each problem is parsed by") + node("grammar") +
+    arrow("a2", "↓", "each step is done by a method in") + node("dictionary") + arrow("a3", "←", "each method is backed by") + node("encyclopedia") + `</div>`;
+}
+function bookViews(tab) {
+  return `<div class="paths">${SUBS[tab].map(([key, label]) => `<a class="path" href="${bookHref(tab, key)}"><b>${esc(label)}</b><span>${esc((BOOKS[tab].views[key] || [""])[0])}</span></a>`).join("")}</div>`;
+}
+function bookViewsFull(tab) {
+  // each view explained: what it is, what you see there, and one entry to try
+  return `<div class="vws">${SUBS[tab].map(([key, label]) => {
+    const [, what, see, tryId, why] = BOOKS[tab].views[key] || [];
+    return `<div class="vw"><div class="vw-head"><h3>${esc(label)}</h3><a class="vw-open" href="${bookHref(tab, key)}">Open ${esc(label.toLowerCase())} →</a></div>` +
+      (NATURAL[key] ? `<div class="vw-lang"><span class="sl">In everyday language</span><p>${esc(NATURAL[key])}</p></div>` : "") +
+      `<div><span class="sl">Here</span><p>${esc(what || "")}</p></div><div class="vw-more"><div><span class="sl">What you'll see</span><p>${esc(see || "")}</p></div>` +
+      (tryId && E[tryId] ? `<div><span class="sl">Try</span><p><a href="#${esc(tryId)}"><b>${esc(title(E[tryId]))}</b></a>: ${esc(why)}</p></div>` : "") + `</div></div>`;
+  }).join("")}</div>`;
+}
+function bookBody(tab) {
+  const book = BOOKS[tab], example = E[book.example];
+  return `<div class="bk-says"><div><span class="sl">In everyday language</span><p>${esc(book.usually)}</p></div><div><span class="sl">Here</span><p>${esc(book.here)}</p></div></div>` +
+    `<div><span class="sl">Come here when</span><ul class="bk-when">${book.when.map((line) => `<li>${esc(line)}</li>`).join("")}</ul></div>` +
+    (example ? `<div><span class="sl">A page to try</span><p><a href="#${esc(example.id)}"><b>${esc(title(example))}</b></a> <span class="soft">${esc(summaryOf(example).slice(0, 120))}${summaryOf(example).length > 120 ? "…" : ""}</span></p></div>` : "");
+}
+function viewBooks() {
+  return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › The four books</div><h1>The four books</h1></div>` +
+    `<p class="lead">Every language comes with four kinds of book. A <b>dictionary</b> says what each word means. A <b>grammar</b> says how words combine into sentences that make sense. Its <b>literature</b> is what people have actually written with it. And an <b>encyclopedia</b> says what is true of the world the words describe.</p>` +
+    `<p class="lead">The Lexicon treats geoscience computing as a language. Its words are methods and the data they work on; a problem is a sentence. So it has the same four books, each the same knowledge seen a different way. Here is what each one means here, and how they lean on each other.</p>` +
+    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p></section>` +
+    BOOK_ORDER.map((tab) => `<section class="bk bk-${BOOK_COLOUR[tab]}"><div class="bk-head"><h2><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a></h2><span>${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</span></div>` +
+      bookBody(tab) + `<div><span class="sl">Inside</span>${bookViews(tab)}</div></section>`).join("") +
+    `<section class="stack"><h2>And one more: coverage</h2><p>Not a book but a progress report: how much of each book is filled in, what nothing uses yet, and how much of it the stack implements. <a href="${bookHref("progress")}">Open coverage</a>.</p><p>How the books are built, checked and grown: <a href="#/hood">under the hood</a>.</p></section>`;
+}
+function viewBookHome(tab) {
+  return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#/books">The four books</a> › ${esc(BOOK_NAME(tab))}</div><h1>The ${esc(BOOK_NAME(tab).toLowerCase())}</h1><div class="idline">${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</div></div>` +
+    `<section class="bk bk-${BOOK_COLOUR[tab]}">${bookBody(tab)}</section>` +
+    (tab === "dictionary" ? `<section class="stack"><h2>One entry, drawn</h2><p>The Kalman filter's entry says it corrects a forecast with an observation, weighting each by how sure it is. With a thermometer:</p>${kalmanBlend()}</section>` : "") +
+    (tab === "encyclopedia" ? `<section class="stack"><h2>One choice, drawn</h2><p>Evidence matters most when more than one method fits. For today's sea level map, selection sorts every method of the step:</p>${selectionFunnel()}</section>` : "") +
+    `<section class="stack"><h2>What's inside</h2>${bookViewsFull(tab)}</section>` +
+    `<p class="soft">How this book connects to the other three: <a href="#/books">the four books</a>.</p>`;
+}
+
+// ----- under the hood: how the Lexicon is built, organised, grown and checked -----
+const REPO = "https://github.com/jejjohnson/geoknowledge/blob/main/";
+function hoodSection(title, natural, body) {
+  return `<section class="vw hood"><h2>${esc(title)}</h2>` +
+    `<div class="vw-lang"><span class="sl">In everyday language</span><p>${esc(natural)}</p></div>` +
+    `<div class="stack">${body}</div></section>`;
+}
+function hoodFlow(steps) {
+  // a vertical chain of boxes joined by labelled arrows
+  return `<div class="hflow">${steps.map(([name, what, arrow], index) =>
+    `<div class="hstep"><b>${esc(name)}</b><span>${esc(what)}</span></div>` +
+    (index < steps.length - 1 ? `<div class="harrow"><i>↓</i><span>${esc(arrow || "")}</span></div>` : "")).join("")}</div>`;
+}
+function viewHood() {
+  const layers = {};
+  for (const entry of Object.values(E)) layers[entry.layer] = (layers[entry.layer] || 0) + 1;
+  const parts = {};
+  for (const entry of Object.values(E)) parts[entry.part] = (parts[entry.part] || 0) + 1;
+  const n = (k) => (layers[k] || 0);
+  const table = (head, rows) => `<div style="overflow-x:auto"><table class="grid"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map((row) => `<tr>${row.map((cell, i) => `<td>${i === 0 ? `<b>${esc(cell)}</b>` : esc(cell)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
+  const doc = (file, text) => `<a href="${REPO}${file}" target="_blank" rel="noopener">${esc(text)}</a>`;
+  const oi = E.kalman_update ? `<a href="#kalman_update">the Kalman filter</a>` : "the Kalman filter";
+
+  return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › Under the hood</div><h1>Under the hood</h1></div>` +
+    `<p class="lead">How the Lexicon is built, how it is organised, how it grows and how it is checked. Every section starts from how a natural language does the same job, and the same method as everywhere else, the Kalman filter, using the same sentence as everywhere else, “the thermometer measured the temperature of the cold morning air”, then says what happens here.</p>` +
+
+    hoodSection("From files to this page",
+      "A dictionary starts as slips of paper: one per word, each with a quotation showing it in use, such as “the thermometer measured the temperature of the cold morning air”. Editors file them, check them against each other, and only then typeset the book.",
+      `<p>Here the slips are YAML files. Every word, method and problem is one entry in a folder under <code>kb/</code>. A small Python tool, <code>geokb</code>, reads them, checks them, parses the problems and picks methods, and writes everything you see.</p>` +
+      hoodFlow([
+        ["Entries", `${Object.keys(E).length} YAML entries under kb/, written by hand and reviewed`, "geokb validate: every reference exists, every chain joins"],
+        ["The checked knowledge base", "the same entries, now known to agree with each other", "geokb parses each sentence and selects methods"],
+        ["Verdicts and plans", "for every step, every method's verdict; for every problem, the plans that fit", "geokb writes the pages"],
+        ["Pages", "one page per method, the literature pages, course fragments, and this Lexicon"],
+      ]) +
+      `<p class="soft">Nothing you read here is typed twice. A page is generated from entries, so fixing an entry fixes every page that shows it.</p>`) +
+
+    hoodSection("How it is organised",
+      "English has a core everyone shares (air, measure, cold), general words any educated speaker knows (average, estimate), and each trade's jargon (a forecaster's dew point and isobar). Jargon is built from the common words, never from another trade's jargon.",
+      `<p>The entries sit in four layers, each built only on the ones above it:</p>` + layersLadder() +
+      `<p class="soft">How many entries each layer holds:</p>` + table(["Layer", "Holds", "Entries"], [
+        ["core", "Closed lists that rarely change: the eleven core verbs, the kinds of question, the kinds of noun, the criteria", String(n("core"))],
+        ["general", "Nouns, methods and principles any scientific computing uses: a Kalman update, a gridded field", String(n("general"))],
+        ["domain", "Geoscience words, then one folder per application (methane, ocean, extremes…)", String(n("domain"))],
+        ["implementation", "Where GeoStack implements each method: library, file, name and line", String(n("implementation"))],
+      ]) +
+      `<p>Across the layers, every entry has a part of speech. The main ones: ${["strategy", "noun", "verb", "property", "clause", "sentence", "principle"].filter((p) => parts[p]).map((p) => `${p === "strategy" ? "method" : p} (${parts[p]})`).join(", ")}.</p>` +
+      `<p class="soft">One rule matters most: an application builds on the core, the general layer and the field's shared nouns, never on another application. What methane and ocean share goes up into the general layer. The validator enforces it.</p>`) +
+
+    hoodSection("What an entry holds",
+      "The dictionary entry for thermometer gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",
+      `<p>A method's entry has the same parts, made precise. Here is ${oi}, shortened:</p>` +
+      `<p>What the Kalman filter does, drawn with the thermometer:</p>` + kalmanBlend() + `<p>And its entry, shortened:</p>` + `<pre class="yaml">id: kalman_update
+part: strategy            # its part of speech: a method
+verb: assimilate          # what it does
+aliases: [Kalman filter analysis, Bayesian linear update]
+summary: Correct a forecast with a new observation, weighting each
+         by how uncertain it is.
+hides: That forecast and observation errors are Gaussian, unbiased
+       and unrelated, and that both covariances are known.
+math: "G = P Hᵀ (H P Hᵀ + σ² I)⁻¹;  μ⁺ = μ + G (y − H μ)"
+satisfies:                # what it can answer, and what it needs to
+  - question: distribution
+    requirement: minimum_variance_linear_estimate
+  - question: distribution
+    requirement: calibrated_interval
+    preconditions: {linear_regime: true, prior_covariance_declared: true,
+                    noise: gaussian}
+costs:
+  memory: {expr: "0.902*N**2 + 4.29*N*M", basis: measured}
+sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
+      `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the minimum-variance estimate needs nothing more, but reading its variance as an error bar needs a linear regime, a declared covariance and Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
+
+    hoodSection("How a problem is parsed",
+      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. “When the sun comes out, the thermometer rises” has two clauses, joined by when.",
+      `<p>A problem is stored as a sentence: what is given, what is known about the data, and the answer it asks for. Its parse breaks it into clauses, one verb each, with the noun it takes in and the noun it gives out, joined by connectives such as <i>then</i> or <i>for each</i>. Each clause's output must be the next clause's input, or the chain does not join.</p>` +
+      `<p>Constraints are never words of their own. Each attaches to one place in the grammar:</p>` +
+      table(["Constraint", "Like", "Example"], [
+        ["A fact about the data", "an adjective on a noun", "the errors are Gaussian; the grid is uniform"],
+        ["A demand on the answer", "the mood of a verb", "an error below 2 cm; a calibrated interval"],
+        ["What a method needs", "an adverb", "the Kalman filter's error bars need Gaussian noise"],
+        ["A budget", "the whole sentence", "results within an hour"],
+        ["Agreement between steps", "a connective", "same grid, same units"],
+      ]) +
+      `<p class="soft">What a parse leaves out is kept as residue, and a parse whose answer needs a fact it dropped is rejected. Design: ${doc("docs/design/knowledge_base_grammar.md", "the grammar")}.</p>`) +
+
+    hoodSection("How methods are picked",
+      "A grammar check reads each word in its place: measured fits our sentence, weighed would fit only if it said what was weighed, and sang never fits. Among the words that fit, a good editor picks the shortest.",
+      `<p>Selection works in two stages. First, every method whose verb matches a clause gets exactly one verdict, checked in this order:</p>` +
+      table(["Verdict", "Meaning"], [
+        ["wrong answer", "it cannot give this kind of answer, or a fact it needs is false"],
+        ["undetermined", "it needs a fact the problem left unknown"],
+        ["unbound", "it could answer, but nothing joins the clause's nouns to its contract"],
+        ["infeasible", "its time or memory alone breaks the budget or the machine"],
+        ["admitted", "none of the above: it fits"],
+      ]) +
+      `<p>Here is that stage for the running example:</p>` + selectionFunnel() +
+      `<p>Then the admitted methods are combined, one per clause, and each plan is costed: times add up (t = Σ nᵢ tᵢ, with nᵢ the repeats inside a "for each"), memory is the largest step's (m = max mᵢ), and relative errors add in quadrature, given nouns such as the wind included (ε = √(Σ εᵢ² + Σ ε_g²)).</p>` +
+      `<p class="soft">Rejected rows are kept, because "not possible" and "possible, but too costly here" are different things to tell someone. Ties break by id, so the same problem always gives the same plans. Design: ${doc("docs/design/knowledge_base_selection.md", "selection")}.</p>`) +
+
+    hoodSection("How it grows",
+      "Lexicographers add a word when they find it in print, and cite where. Thermometer earned its entry once people kept writing it; a word used only once stays inside its quotation.",
+      hoodFlow([
+        ["A request in loose words", "an email, a rambling, a paper's abstract", "an agent proposes a sentence (the decipher skill)"],
+        ["A candidate sentence", "kept outside kb/ until it passes", "geokb lookup and geokb check"],
+        ["Questions or plans", "each failure becomes a question to the person: a missing fact, an unknown word, a step that does not join", "fill-gap adds entries from the source that attests them"],
+        ["New entries", "reviewed, validated, and in the next build"],
+      ]) +
+      `<p>The rules that keep it small:</p><ul class="bk-when">` +
+      ["Closed lists at the top: the eleven core verbs and the kinds of question don't grow without review.",
+        "Second use: a word enters only when two sentences need it.",
+        "One word, many aliases: regrid, resample and remap are one verb.",
+        "A named method is an alias for a phrase, with its steps listed.",
+        "Properties must bite: a fact about data is kept only if it changes which methods are allowed."].map((line) => `<li>${esc(line)}</li>`).join("") + `</ul>` +
+      `<p class="soft">Design: ${doc("docs/design/knowledge_base_entries.md", "entries")} and ${doc("docs/design/knowledge_base_intake.md", "intake")}.</p>`) +
+
+    hoodSection("How it is checked",
+      "A good dictionary is proofread, the quotation behind our thermometer sentence is checked against the book it came from, and each new edition is compared with the last.",
+      `<ul class="bk-when">` +
+      [["Validation", "every reference names an entry that exists, every parse joins, and no application leans on another (geokb validate)."],
+        ["Tests", "every stored sentence must parse and select the plans it states; a test shuffles the order entries load in and expects the same answer."],
+        ["Intake cases", "requests in loose words, four from papers, each with the reading that answers it and the near misses check must catch."],
+        ["Evidence", "bench results are copied, never typed, with the commit they came from; a bench claim is a caveat beside a plan, never part of its cost."],
+        ["Links to code", "every method points to GeoStack code at a fixed commit, or to a recorded search that found none."],
+        ["Generated pages", "regenerated, never edited, and the tests fail if a committed page differs from what the entries give."]]
+        .map(([t, d]) => `<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join("") + `</ul>` +
+      `<p class="soft">Every pull request runs all of this in CI, and the same input always gives the same bytes out.</p>`) +
+
+    hoodSection("The technology",
+      "A printed dictionary needs paper, type and a binding. None of it changes what thermometer means, but each choice decides how easy the book is to use.",
+      table(["Piece", "What it is"], [
+        ["Entries", "plain YAML in kb/, one entry per id, reviewed like code"],
+        ["geokb", "a typed Python package: PyYAML to load, cyclopts for the command line, loguru to report"],
+        ["Environment", "pixi, the same tasks locally and in CI; pytest, ruff and ty"],
+        ["The site", "MyST Markdown, with citations and links into the GeoStack site"],
+        ["This Lexicon", "one HTML file with no framework: geokb lexicon writes the whole knowledge base into it as one JSON record, and plain JavaScript draws each page from it. Every page has its own address after the #, so links, bookmarks and the back button work. KaTeX draws the maths and highlight.js the code."],
+      ]) +
+      `<p class="soft">Source: ${doc("src/geokb/_src/lexicon.html", "the page")}, ${doc("src/geokb/_src/browse.py", "the data it reads")}, and the ${doc("docs/design/knowledge_base.md", "knowledge base design")}.</p>`);
+}
+
+// ----- schematics: the two running examples drawn side by side -----
+function parallelDiagram() {
+  // the thermometer sentence and the Kalman sentence, part of speech by part of speech
+  const rows = [
+    ["What does it", ["noun", "the thermometer"], ["noun", "today's satellite tracks"]],
+    ["The action", ["verb", "measured"], ["verb", "assimilate"]],
+    ["What it gives", ["noun", "the temperature"], ["noun", "today's sea level map"]],
+    ["What is true of it", ["property", "cold"], ["property", "Gaussian noise"]],
+    ["How it is done", ["method", "a digital thermometer"], ["method", "the Kalman filter"]],
+  ];
+  const cell = ([k, text]) => `<span class="tok tok-${k}">${esc(text)}</span>`;
+  return `<figure class="pd"><div class="pd-row pd-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    rows.map(([role, a, b]) => `<div class="pd-row"><span class="pd-role">${esc(role)}</span>${cell(a)}${cell(b)}</div>`).join("") +
+    `<figcaption>The same parts of speech in both sentences. Nouns are outlined, verbs filled, properties dashed.</figcaption></figure>`;
+}
+function kalmanBlend() {
+  // forecast 5 ± 2 °C, thermometer 3 ± 1 °C: gain 4 / (4 + 1) = 0.8, so 3.4 ± 0.89 °C
+  const W = 460, H = 190, x0 = 30, x1 = W - 20, lo = -1, hi = 10, base = 150;
+  const X = (t) => x0 + (t - lo) / (hi - lo) * (x1 - x0);
+  const curve = (mu, sd) => {
+    const pts = [];
+    for (let i = 0; i <= 120; i++) {
+      const t = lo + (hi - lo) * i / 120, y = Math.exp(-0.5 * ((t - mu) / sd) ** 2) / sd;
+      pts.push(`${X(t).toFixed(1)},${(base - y * 110).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  };
+  const ticks = [0, 2, 4, 6, 8].map((t) => `<line x1="${X(t)}" x2="${X(t)}" y1="${base}" y2="${base + 5}" class="kb-axis"/><text x="${X(t)}" y="${base + 20}" class="kb-tick">${t} °C</text>`).join("");
+  const label = (t, y, cls, text) => `<text x="${X(t)}" y="${y}" class="kb-lab ${cls}">${text}</text>`;
+  return `<figure class="kblend"><svg viewBox="0 0 ${W} ${H + 10}" role="img" aria-label="A forecast of 5 degrees and a thermometer reading of 3 degrees combine to 3.4 degrees">` +
+    `<line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" class="kb-axis"/>${ticks}` +
+    `<polyline points="${curve(5, 2)}" class="kb-f"/><polyline points="${curve(3, 1)}" class="kb-o"/><polyline points="${curve(3.4, 0.894)}" class="kb-a"/>` +
+    label(8.2, 108, "kb-f", "forecast: 5 ± 2") + label(0.9, 62, "kb-o", "thermometer: 3 ± 1") + label(5.6, 40, "kb-a", "Kalman: 3.4 ± 0.9") +
+    `</svg><figcaption>Yesterday's forecast says 5 °C, give or take 2. The thermometer says 3 °C, give or take 1. The Kalman filter trusts each by how sure it is (here 80 % the thermometer), and lands at 3.4 °C, give or take 0.9: nearer the surer one, and surer than either. Today's sea level map is the same blend, in every cell at once.</figcaption></figure>`;
+}
+function selectionFunnel() {
+  // every method of the clause, sorted into its verdict, from the sea level sentence's stored parse
+  const sentence = E.update_todays_sea_level_map;
+  const parse = sentence && ((sentence.parses || []).find((p) => p.status === "accepted") || (sentence.parses || [])[0]);
+  if (!parse) return "";
+  const verdicts = parse.clauses[0].verdicts;
+  const order = [["wrong_answer", "wrong answer", "miss", "cannot give this kind of answer"], ["undetermined", "undetermined", "wait", "needs a fact you didn't give"], ["unbound", "unbound", "wait", "nothing joins it to the step"], ["infeasible", "infeasible", "miss", "too costly for the budget"], ["admitted", "fits", "good", "goes on to be costed"]];
+  const step = E[parse.clauses[0].id];
+  return `<figure class="funnel"><div class="fn-top">Every method of <b>${esc(words(step.verb))}</b> <span class="soft">(${verdicts.length})</span></div>` +
+    order.map(([key, label, tone, what]) => {
+      const here = verdicts.filter((v) => v.verdict === key);
+      return `<div class="fn-gate ${here.length ? "" : "fn-empty"}"><span class="pill ${tone}">${esc(label)}</span><span class="soft">${esc(what)}</span><span class="fn-who">${here.length ? here.map((v) => `<a href="#${esc(v.strategy)}">${esc(title(E[v.strategy]))}</a>`).join(", ") : "none"}</span></div>`;
+    }).join(`<div class="fn-arrow">↓</div>`) +
+    `<figcaption>Updating today's sea level map with error bars. Each method gets exactly one verdict, checked top to bottom; the ones that fit go on to be costed. Like a grammar check on “the thermometer ___ the temperature”: measured fits, weighed would need more, sang never fits.</figcaption></figure>`;
+}
+function layersLadder() {
+  const rows = [
+    ["core", "the words everyone shares", "air, measure, cold", "the eleven core verbs, such as inversion"],
+    ["general", "what any educated speaker knows", "average, estimate", "the Kalman update, error propagation"],
+    ["domain", "a trade's own jargon", "a forecaster's dew point", "sea level anomaly, along-track tracks"],
+    ["implementation", "where the words are written down", "the dictionary on your shelf", "kalman_gain in gaussx, file and line"],
+  ];
+  return `<figure class="ladder"><div class="ld-row ld-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    rows.map(([layer, what, a, b], i) => `<div class="ld-row"><span class="ld-layer">${chip(layer, layer)}<small>${esc(what)}</small></span><span>${esc(a)}</span><span>${esc(b)}</span></div>` + (i < rows.length - 1 ? `<div class="ld-arrow">↓ built on the layer above</div>` : "")).join("") +
+    `<figcaption>Each layer builds only on the ones above it. A forecaster's jargon is made of everyday words, never of a surveyor's jargon; sea level anomaly is made of general words, never of methane words.</figcaption></figure>`;
+}
+
+// ----- search -----
+function rank(query) {
+  // a name that starts with the words first, then one that holds them, then an alias, then the text
+  const needle = query.trim().toLowerCase().replace(/\s+/g, "_");
+  const plain = query.trim().toLowerCase();
+  if (!plain) return [];
+  const scored = [];
+  for (const entry of Object.values(E)) {
+    const id = entry.id.toLowerCase();
+    let score = id === needle ? 0 : id.startsWith(needle) ? 1 : id.includes(needle) ? 2 : (entry.aliases || []).some((a) => a.toLowerCase().includes(plain)) ? 3 : (summaryOf(entry) + " " + (entry.text || "")).toLowerCase().includes(plain) ? 4 : -1;
+    if (score < 0) continue;
+    if (entry.part === "strategy") score -= 0.5;
+    scored.push([score, entry.id.length, entry]);
+  }
+  return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , entry]) => entry);
+}
+function viewSearch(query) {
+  const hits = rank(query);
+  return `<h2>${hits.length} entries match “${esc(query)}”</h2>` + (hits.length ? `<div class="items">${hits.slice(0, 200).map(row).join("")}</div>` : `<p class="empty">Nothing matches. Try fewer words.</p>`);
+}
+let palHits = [], palAt = 0;
+function openPalette() { const box = document.getElementById("palette"); box.classList.add("open"); const q = document.getElementById("q"); q.value = ""; drawHits(); q.focus(); }
+function closePalette() { document.getElementById("palette").classList.remove("open"); }
+function drawHits() {
+  const query = document.getElementById("q").value;
+  palHits = rank(query).slice(0, 30); palAt = 0;
+  document.getElementById("hits").innerHTML = query.trim() ? (palHits.length ? palHits.map((entry, index) => `<button class="ph" role="option" data-hit="${index}" aria-selected="${index === 0}">${kind(entry)}<span class="id">${esc(entry.id)}</span><small>${esc(summaryOf(entry))}</small></button>`).join("") : `<p class="empty">Nothing matches.</p>`) : `<p class="soft" style="padding:10px">Type a name, part of one, or words from what it does.</p>`;
+  const all_ = document.getElementById("allhits");
+  all_.textContent = query.trim() ? "All results" : "";
+  all_.href = `#/search/${encodeURIComponent(query.trim())}`;
+}
+function moveHit(step) {
+  if (!palHits.length) return;
+  palAt = (palAt + step + palHits.length) % palHits.length;
+  document.querySelectorAll("#hits .ph").forEach((button, index) => button.setAttribute("aria-selected", String(index === palAt)));
+  document.querySelector(`#hits [data-hit="${palAt}"]`).scrollIntoView({block: "nearest"});
+}
+
+// ----- drawing a route -----
+function render() {
+  const r = route(), main = document.getElementById("main"), shell = document.getElementById("shell");
+  const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
+  document.getElementById("books").innerHTML = TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${label}</a>`).join("");
+  shell.className = "shell" + (["home", "help", "books", "hood"].includes(r.page) ? " home" : r.page === "entry" ? "" : " wide");
+  let html;
+  if (r.page === "home") html = viewHome();
+  else if (r.page === "help") html = viewHelp();
+  else if (r.page === "books") html = viewBooks();
+  else if (r.page === "hood") html = viewHood();
+  else if (SUBS[r.tab] && !r.sub) { state.tab = r.tab; html = viewBookHome(r.tab); }
+  else if (r.page === "search") html = viewSearch(r.query);
+  else if (r.page === "missing") html = `<h2>No entry is called <span class="id">${esc(r.id)}</span></h2><p><a href="#/search/${encodeURIComponent(r.id)}">Search for it</a> or go <a href="#">home</a>.</p>`;
+  else if (r.page === "entry") html = viewEntry(E[r.id]);
+  else {
+    state.tab = r.tab;
+    if (SUBS[r.tab]) state.sub[r.tab] = SUBS[r.tab].some(([key]) => key === r.sub) ? r.sub : SUBS[r.tab][0][0];
+    const label = (TABS.find(([key]) => key === r.tab) || ["", ""])[1];
+    const subLabel = SUBS[r.tab] ? (SUBS[r.tab].find(([key]) => key === state.sub[r.tab]) || ["", ""])[1] : "";
+    html = `<div class="stack" style="gap:4px"><div class="crumb">${esc(label)}</div><h1>${esc(subLabel || label)}</h1></div>` +
+      (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
+  }
+  main.innerHTML = html;
+  document.getElementById("side").innerHTML = viewSide(r);
+  document.getElementById("rail").innerHTML = r.page === "entry" ? viewRail(E[r.id]) : "";
+  const filter = document.getElementById("filter");
+  if (filter) filter.addEventListener("input", () => filterIndex(filter.value));
+  const mark = document.querySelector('#idx a[aria-current="true"]'), side = document.getElementById("side");
+  if (mark) side.scrollTop = mark.offsetTop - side.clientHeight / 2;
+  document.title = r.page === "entry" ? `${title(E[r.id])} · Lexicon` : "Lexicon · GeoStack knowledge base";
+  document.body.classList.remove("drawer");
+}
+function draw() { render(); window.scrollTo(0, 0); }
+
+window.addEventListener("hashchange", () => {
+  scrolls[current] = window.scrollY;
+  current = location.hash;
+  render();
+  window.scrollTo(0, fresh ? 0 : (scrolls[current] || 0));
+  fresh = false;
+  // after the browser's own scroll for an empty fragment
+  if (jumpTo) { const id = jumpTo; jumpTo = ""; setTimeout(() => { const there = document.getElementById(id); if (there) there.scrollIntoView({block: "start"}); }, 0); }
+});
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code]");
-  if (!target) return;
+  const target = event.target.closest("[data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
+  if (!target) {
+    if (event.target.id === "palette") closePalette();
+    return;
+  }
   if (target.dataset.code !== undefined) {
     // a code tab: show its panel, hide the others in the same card
     const box = target.closest(".codetabs");
@@ -897,19 +1854,56 @@ document.addEventListener("click", (event) => {
     box.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== target.dataset.code; });
     return;
   }
+  if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  if (target.dataset.palette) { openPalette(); return; }
+  if (target.dataset.jump) {
+    event.preventDefault();
+    const there = document.getElementById(target.dataset.jump);
+    if (there) there.scrollIntoView({behavior: "smooth", block: "start"});
+    else { jumpTo = target.dataset.jump; fresh = true; location.hash = ""; }
+    return;
+  }
+  if (target.dataset.hit !== undefined) { const entry = palHits[Number(target.dataset.hit)]; closePalette(); go(entry.id); return; }
+  if (target.dataset.verbPick !== undefined) { const f = state.finder; const same = f.core === target.dataset.verbPick; state.finder = {core: same ? "" : target.dataset.verbPick, verb: "", path: []}; render(); return; }
+  if (target.dataset.verbNarrow !== undefined) { state.finder.verb = target.dataset.verbNarrow; state.finder.path = []; render(); return; }
+  if (target.dataset.answer !== undefined) { const depth = Number(target.dataset.answer); state.finder.path = state.finder.path.slice(0, depth).concat(state.finder.path[depth] === target.dataset.value ? [] : [target.dataset.value]); render(); return; }
+  if (target.dataset.verb) { event.preventDefault(); state.by["dictionary/methods"] = "verb"; state.filter["dictionary/methods"] = target.dataset.verb; if (location.hash === "#/dictionary/methods") draw(); else { fresh = true; location.hash = "/dictionary/methods"; } return; }
   if (target.dataset.guide) { state.filter["guide"] = target.dataset.guide; render(); return; }
-  if (target.dataset.syllabus) { state.filter["syllabus"] = target.dataset.syllabus; render(); window.scrollTo(0, 0); return; }
+  if (target.dataset.syllabus) { state.filter["syllabus"] = target.dataset.syllabus; draw(); return; }
   if (target.dataset.rosetta) { const [key, value] = target.dataset.rosetta.split(":"); state.filter[`rosetta/${key}`] = value; render(); return; }
-  if (target.dataset.sub) { state.sub[state.tab] = target.dataset.sub; render(); }
+  if (target.dataset.sub) { fresh = true; location.hash = `/${state.tab}/${target.dataset.sub}`; }
   else if (target.dataset.by) { state.by[view()] = target.dataset.by; state.filter[view()] = ""; render(); }
-  else if (target.dataset.filter !== undefined) { state.filter[view()] = target.dataset.filter; render(); }
+  else if (target.dataset.filter !== undefined) { state.filter[view()] = target.dataset.filter; render(); const first = document.querySelector("#main .grp"); if (first && target.dataset.filter) first.scrollIntoView({block: "start"}); }
   else if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
-  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: [], filter: state.filter, by: state.by, sub: state.sub}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
-  else back();
+  else history.back();
 });
-const search = document.getElementById("search");
-search.placeholder = `Search ${P.entries} entries by name or words`;
-search.addEventListener("input", () => { state.query = search.value.trim(); render(); });
+document.addEventListener("click", (event) => { if (event.target.closest("#idx a, .subnav a, .books a, .shelf, .brand")) fresh = true; }, true);
+
+document.getElementById("find").addEventListener("click", openPalette);
+document.addEventListener("click", (event) => {
+  if (document.body.classList.contains("drawer") && !event.target.closest("#side, #menu")) {
+    document.body.classList.remove("drawer");
+    document.getElementById("menu").setAttribute("aria-expanded", "false");
+  }
+});
+document.getElementById("menu").addEventListener("click", () => {
+  const open = document.body.classList.toggle("drawer");
+  document.getElementById("menu").setAttribute("aria-expanded", String(open));
+});
+document.getElementById("q").addEventListener("input", drawHits);
+document.getElementById("q").addEventListener("keydown", (event) => {
+  if (event.key === "ArrowDown") { event.preventDefault(); moveHit(1); }
+  else if (event.key === "ArrowUp") { event.preventDefault(); moveHit(-1); }
+  else if (event.key === "Enter") { event.preventDefault(); const entry = palHits[palAt]; if (entry) { closePalette(); go(entry.id); } }
+});
+document.getElementById("allhits").addEventListener("click", () => { fresh = true; closePalette(); });
+document.addEventListener("keydown", (event) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (event.key === "Escape") { closePalette(); document.body.classList.remove("drawer"); }
+  else if ((event.key === "/" && !typing) || (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey))) { event.preventDefault(); openPalette(); }
+});
+document.getElementById("findtext").textContent = `Search ${P.entries} entries`;
+current = location.hash;
 render();
 </script>
 </body>
