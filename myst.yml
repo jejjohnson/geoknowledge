@@ -159,6 +159,7 @@ project:
       - file: docs/courses/tutorials_integration.md
       - file: docs/courses/tutorials_simulation.md
       - file: docs/courses/tutorials_methane.md
+      - file: docs/courses/tutorials_geotoolz_archive.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
