@@ -163,6 +163,7 @@ project:
       - file: docs/courses/tutorials_geotoolz_answer.md
       - file: docs/courses/tutorials_extremes.md
       - file: docs/courses/tutorials_functax.md
+      - file: docs/courses/tutorials_bnn.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
