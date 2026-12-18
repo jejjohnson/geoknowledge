@@ -70,7 +70,7 @@ III · Find and fetch (15)
     ├── ★ 6.2 Sentinel-2 and Landsat on one grid  [Caldor Fire]
     ├──   6.3 EMIT: an imaging spectrometer, 285 bands  [Cuprite]
     ├──   6.4 GOES and Himawari: a full disc every ten minutes  [GOES storm]
-    └──   6.5 Sentinel-1: radar amplitude in slant range  [Valencia flood]
+    └──   6.5 Sentinel-1: radar amplitude in ground range (GRD)  [Valencia flood]
 
 IV · From counts to a map (L0 to L1) (17)
 ├── 7 Radiometry
@@ -89,7 +89,7 @@ IV · From counts to a map (L0 to L1) (17)
 │   ├──   9.1 The antimeridian: scenes that cross 180°  [Hunga Tonga]
 │   ├──   9.2 Bowtie: the overlapping scans of MODIS and VIIRS  [toy sensor]
 │   ├──   9.3 Parallax: clouds seen from geostationary orbit  [Hunga Tonga]
-│   └── ★ 9.4 SAR terrain correction: slant range to ground  [Valencia flood]
+│   └── ★ 9.4 SAR terrain correction: from radar geometry to a map  [Valencia flood]
 └── 10 Line them up
     ├── ★ 10.1 Co-registration by phase correlation  [Caldor Fire]
     ├──   10.2 Optical flow: TV-L1 and iterative Lucas–Kanade  [Caldor Fire]
