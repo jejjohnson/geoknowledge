@@ -162,6 +162,7 @@ project:
       - file: docs/courses/tutorials_geotoolz_archive.md
       - file: docs/courses/tutorials_geotoolz_answer.md
       - file: docs/courses/tutorials_extremes.md
+      - file: docs/courses/tutorials_functax.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
