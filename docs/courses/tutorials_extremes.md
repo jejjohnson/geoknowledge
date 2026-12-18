@@ -36,7 +36,7 @@ The tree is a copy of the one on [the page in pyrox](https://jejjohnson.github.i
 The system that each notebook runs on is in square brackets.
 
 ```text
-Extremes and events (103)   ★ core path (32)   ⚒ needs new code (7)
+Extremes and events (103)   ★ core path (32)   ⚒ needs new code (6)
 
 I · The whole path (2)
 └── 1 One extreme, start to finish
@@ -93,7 +93,7 @@ IV · Covariates and trends (13)
 V · Dynamical extremes (7)
 ├── 10 State-space extremes
 │   ├── ★ 10.1 A random walk in the GEV location  [Seville]
-│   ├──   10.2 A Markov GP with a GEV likelihood  ⚒  [Seville]
+│   ├──   10.2 A Markov GP with a GEV likelihood  [Seville]
 │   ├──   10.3 Filtering return levels as years arrive  [Seville]
 │   └──   10.4 A regional signal plus local departures  [Iberia]
 └── 11 ODE-driven extremes
