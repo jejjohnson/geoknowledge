@@ -369,6 +369,8 @@ details.gloss dt { color: var(--ink); font-weight: 600; }
 @media (max-width: 820px) { .vw-more { grid-template-columns: minmax(0, 1fr); } .vw { padding: 16px; } }
 .vw-lang { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; }
 .vw-lang p { color: var(--soft); font-style: italic; }
+.vw-lead { display: flex; flex-direction: column; gap: 16px; max-width: 72ch; margin: 4px 0 20px; }
+.vw-lead p { margin: 0; line-height: 1.6; }
 .gloss .nat { font-style: italic; color: var(--soft); }
 .hood h2 { margin: 0; }
 .hood p { margin: 0; line-height: 1.65; }
@@ -762,7 +764,7 @@ function viewRosetta() {
   const has = state.filter["rosetta/has"] || "", lacks = state.filter["rosetta/lacks"] || "";
   const pick = (key, chosen, label) => `<div class="filters" role="group" aria-label="${label}"><span class="soft" style="align-self:center">${label}</span>` +
     [["", "any"], ...notations.map((id) => [id, id])].map(([id, text]) => `<button data-rosetta="${key}:${id}" aria-pressed="${chosen === id}">${esc(text)}</button>`).join("") + `</div>`;
-  const intro = `<p class="soft">Every method against every notation: a form written under the method's notations, or the stack's code linked to it. A method at another scale shares its row. Pick a notation it has and one it lacks to find what is missing.</p>`;
+  const intro = viewLead("dictionary", "rosetta");
   const mark = (id, name) => {
     const cell = ((E[id].rosetta || {}).notations || {})[name];
     if (!cell) return `<td class="soft">·</td>`;
@@ -799,7 +801,7 @@ const THESAURUS_GROUPS = {
 };
 
 function viewThesaurus() {
-  const intro = `<p class="soft">Every method's neighbours, by kind of likeness: rivals that one precondition tells apart (minimal pairs), several, or the contract; rivals nothing tells apart; the same method at another scale; near rivals that answer the same question with another requirement; and methods of the same verb resting on the same principles.</p>`;
+  const intro = viewLead("dictionary", "thesaurus");
   const pairs = DATA.unseparated || [];
   const card = pairs.length ? `<details class="group"><summary><span>Unseparated rivals: only cost can choose</span><b>${pairs.length}</b></summary><div class="stack">${pairs.map(([a, b]) => `<div class="row">${link(a)}<span class="soft">and</span>${link(b)}</div>`).join("")}<p class="soft">Each is either a trade-off that stays, with its claims grounded, or a pair to separate by writing what tells them apart; the list only shrinks.</p></div></details>` : "";
   const [pick, key] = groupBy(THESAURUS_GROUPS);
@@ -831,7 +833,7 @@ const USAGE_GROUPS = {
 };
 
 function viewUsageGuide() {
-  const intro = `<p class="soft">How each method misleads or fails: what its name hides, how the code differs, the misreadings of the sentences it serves, why selection passed it over (grouped by cause, so a page of wrong answers becomes a few lines), the caveats on the plans that use it, and the principles whose absence would show.</p>`;
+  const intro = viewLead("encyclopedia", "usage");
   const [pick, key] = groupBy(USAGE_GROUPS);
   return intro + pick + groups(grouped(all("strategy"), key), (entry) => {
     const u = entry.usage;
@@ -843,7 +845,7 @@ function viewUsageGuide() {
 
 function viewUsedIn(entry) {
   // the concordance: every use, by the role it plays, each in the sentence that reads it
-  if (!entry.used_in.length) return `<div class="card"><h3>Used in</h3><p class="soft">Nothing uses it yet: a candidate under rule 11, no entry without an attestation.</p></div>`;
+  if (!entry.used_in.length) return `<div class="card"><h3>Used in</h3><p class="soft">Nothing uses it yet. Like a new word, it earns its place once sentences start to use it.</p></div>`;
   const byRole = {};
   for (const [user, clause, role] of entry.used_in) (byRole[role] = byRole[role] || []).push([user, clause]);
   const line = ([user, clause]) => `<div class="row">${link(user)}${clause ? `<span class="soft">through</span>${link(clause)}` : ""}</div>`;
@@ -934,10 +936,18 @@ function subTabs(tab) {
   const options = SUBS[tab], chosen = state.sub[tab] || options[0][0];
   return [`<div class="filters subpills" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
 }
+function viewLead(tab, key) {
+  // the top of every view: the everyday sentence first, then what the view is here, then what you'll see
+  const [, what, see] = BOOKS[tab].views[key] || [];
+  return `<div class="vw-lead">` +
+    (NATURAL[key] ? `<div class="vw-lang"><span class="sl">In everyday language</span><p>${esc(NATURAL[key])}</p></div>` : "") +
+    (what ? `<div><span class="sl">Here</span><p>${esc(what)}</p></div>` : "") +
+    (see ? `<div><span class="sl">What you'll see</span><p>${esc(see)}</p></div>` : "") + `</div>`;
+}
 
 function viewRivals() {
   const R = DATA.rivals;
-  let html = `<p class="soft">Rival methods nothing a sentence can state tells apart: the same question and requirement, the same preconditions, the same contract, no quality a sentence budgets (sensitivity, approximation) declared differently, and no declared accuracies that differ, which a sentence's tolerance would decide. Selection keeps both and ranks them by time and memory alone. Each pair is offered what might separate it: properties and qualities that separate other rivals of the same verb and question, words of their own entries that name one, and, when neither finds one, the fields in which they differ, for a person to name the property. Adding one is a change to the knowledge base (the fill-gap skill).</p>`;
+  let html = viewLead("dictionary", "rivals");
   return html + R.map((pair) => {
     const s = pair.shares;
     let card = `<div class="card"><div class="row">${link(pair.first)} ${link(pair.second)}</div>`;
@@ -952,8 +962,8 @@ function viewRivals() {
 
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
-  const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
+  // methods and words lead here; the other views carry their own lead
+  return pick + (["methods", "words"].includes(chosen) ? viewLead("dictionary", chosen) : "") + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
@@ -967,7 +977,7 @@ function viewEncyclopedia() {
   if (chosen === "usage") return sub + viewUsageGuide();
   if (chosen === "guide") return sub + viewFieldGuide();
   const [pick, key] = groupBy(CLAIM_GROUPS);
-  const intro = sub + `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
+  const intro = sub + viewLead("encyclopedia", "claims");
   const principles = all("principle");
   const card = principles.length ? `<details class="group"><summary><span>Principles: statements true of the world</span><b>${principles.length}</b></summary><div class="stack">${principles.map(row).join("")}</div></details>` : "";
   // one card per method in each group, its claims listed inside it (time and memory side by side, not two cards)
@@ -990,7 +1000,7 @@ function tree(node) {
 function viewAtlas() {
   const A = DATA.atlas, across = A.across;
   const parts = [...new Set(Object.values(across.layers).flatMap((p) => Object.keys(p)))].sort();
-  let html = `<p class="soft">The knowledge base seen whole. Across: what each layer and application holds, how many applications reach each general method, and how much of it the stack implements. Down: a sentence into its clauses, the method chosen for each, and its steps down to the primitives; a noun into its parts.</p>`;
+  let html = viewLead("grammar", "atlas");
   html += `<div class="card"><h3>Across: layers</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${parts.map((p) => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>` +
     ["core", "general", "domain", "implementation"].filter((l) => across.layers[l]).map((layer) => `<tr><td>${chip(layer, layer)}</td>${parts.map((p) => `<td>${across.layers[layer][p] || '<span class="soft">·</span>'}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
   html += `<h3>Domain, by application</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${["sentence", "clause", "noun", "strategy"].map((p) => `<th>${p}</th>`).join("")}</tr></thead><tbody>` +
@@ -1032,7 +1042,7 @@ function guideNode(node, depth) {
 function viewFieldGuide() {
   const G = DATA.field_guide, verbs = Object.keys(G);
   const chosen = verbs.includes(state.filter["guide"]) ? state.filter["guide"] : verbs[0];
-  let html = `<p class="soft">For each verb, a key from what you know about your problem to the methods that fit, asking the questions selection asks in the order it judges them: the kind of answer, what the answer must be, then each fact two or more remaining methods need. A fact only one method needs is shown beside it. A leaf lists the methods selection admits once a clause binds them, and what still tells them apart: the inputs one needs that the others do not, and what each costs.</p>`;
+  let html = viewLead("encyclopedia", "guide");
   html += `<div class="filters" role="group" aria-label="Verb">${verbs.map((verb) => `<button data-guide="${esc(verb)}" aria-pressed="${verb === chosen}">${esc(words(verb))}</button>`).join("")}</div>`;
   return html + `<div class="card guide">${guideNode(G[chosen], 0)}</div>`;
 }
@@ -1040,7 +1050,7 @@ function viewFieldGuide() {
 function viewSyllabus() {
   const S = DATA.atlas.syllabus, names = Object.keys(S);
   const chosen = names.includes(state.filter["syllabus"]) ? state.filter["syllabus"] : names[0];
-  let html = `<p class="soft">Each course's words in an order a learner can follow: a step before the method built from it, a principle before the methods and principles that need it, and within a step the course's chapter order. The sentences that use a method are its exercises.</p>`;
+  let html = viewLead("grammar", "syllabus");
   html += `<div class="filters" role="group" aria-label="Course">${names.map((name) => `<button data-syllabus="${esc(name)}" aria-pressed="${name === chosen}">${esc(words(name))}</button>`).join("")}</div>`;
   html += S[chosen].map((layer, index) => `<div class="card"><h3>Step ${index + 1}</h3><div class="stack">${layer.map((id) => {
     const entry = E[id], course = (entry.courses || []).find((c) => c.name === chosen);
@@ -1052,7 +1062,7 @@ function viewSyllabus() {
 
 function viewPhrasebook() {
   // binding idioms and phrases, each with its uses and the applications that share it
-  let html = `<p class="soft">Patterns bigger than a method and smaller than a sentence. How a clause fits a method to its nouns repeats across applications; naming the pattern once teaches it once. Chains are runs of verbs that recur in several sentences, each time with clauses of their own: a chain written twice is where a stored phrase would come from (#42).</p>`;
+  let html = viewLead("grammar", "phrasebook");
   for (const pattern of Object.keys(PATTERNS)) {
     const items = DATA.phrasebook.filter((idiom) => idiom.pattern === pattern);
     if (!items.length) continue;
@@ -1070,7 +1080,7 @@ function viewGrammar() {
   if (chosen === "phrasebook") return sub + viewPhrasebook();
   if (chosen === "atlas") return sub + viewAtlas();
   if (chosen === "syllabus") return sub + viewSyllabus();
-  let html = sub + `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;
+  let html = sub + viewLead("grammar", "grammar");
   html += `<div class="card"><h3>Parts of speech</h3><dl>${G.parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)}</dd>`).join("")}</dl>` +
     `<h3>Not grammar</h3><p class="soft">Words the dictionary holds that belong to another book.</p><dl>${G.other_parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)} <span class="soft">(${esc(part.book)})</span></dd>`).join("")}</dl></div>`;
   const verb = Object.fromEntries(G.verbs.map((v) => [v.id, v]));
@@ -1098,7 +1108,7 @@ const CONCORDANCE_GROUPS = {
 };
 
 function viewConcordance() {
-  const intro = `<p class="soft">Every noun, verb and property with the places it is used and the role it plays there, and the words it is found with. A word nothing uses is a candidate, not coverage.</p>`;
+  const intro = viewLead("literature", "concordance");
   const [pick, key] = groupBy(CONCORDANCE_GROUPS);
   const words_ = Object.values(E).filter((entry) => ["noun", "verb", "property"].includes(entry.part));
   return intro + pick + groups(grouped(words_, key), (entry) => `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span>` +
@@ -1107,9 +1117,9 @@ function viewConcordance() {
 
 function viewLiterature() {
   const [pick, chosen] = subTabs("literature");
-  let html = `<p class="soft">What has been said in the language. Each sentence is stored with its readings: the parse into clauses, the verdict on every method in every clause, and the plans that fit. Together they are the treebank that attests the dictionary.</p>` + pick;
+  let html = pick;
   if (chosen === "concordance") return html + viewConcordance();
-  html += viewSentences();
+  html += viewLead("literature", "sentences") + viewSentences();
   if (P.literature.chapters.length) html += `<div class="card"><h3>Chapters that teach blocks</h3>${P.literature.chapters.map((chapter) => `<div class="stack"><b>${esc(chapter.title)}</b><div class="row">${chapter.teaches.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   return html;
 }
@@ -1123,7 +1133,7 @@ function viewCode() {
   const pairs = [];
   for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item});
   const [pick, key] = groupBy(CODE_GROUPS);
-  return `<p class="soft">Every link from a method to code in the stack.</p>` + pick + groups(grouped(pairs, key), ({method, item}) => {
+  return viewLead("dictionary", "code") + pick + groups(grouped(pairs, key), ({method, item}) => {
     const [kind, label] = STATUS[item.status] || ["wait", item.status];
     return `<button class="item" data-go="${esc(method.id)}"><span class="id">${esc(method.id)}</span><span class="row">${pill(label, kind)}${item.library ? chip(item.library) : ""}${(item.symbols || []).slice(0, 3).map((symbol) => `<span class="id soft">${esc(symbol.name)}</span>`).join("")}</span></button>`;
   });
@@ -1276,7 +1286,7 @@ const BOOK_SAYS = {
 };
 const GLOSSARY = [
   ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: update today's sea level map with today's satellite tracks, and give each cell's error.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
-  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the sun comes out, the thermometer rises”: two clauses, two steps."],
+  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “the thermometer measured the temperature”: one verb and what it acts on. A longer sentence joins several."],
   ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones.", "Like measured, it is the action."],
   ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like thermometer or temperature, it is a thing."],
   ["Property", "A fact about your data that a method may need, such as Gaussian noise or a linear regime.", "Like cold, an adjective, it describes."],
@@ -1389,8 +1399,8 @@ const BOOKS = {
         "update_todays_sea_level_map",
         "the problem the Kalman filter is chosen for."],
       concordance: ["Every word, with each sentence that uses it and the role it plays there.",
-        "Every noun, verb and property, with each place a sentence uses it and the role it plays there: what a step takes in, what it gives out, or what it is given. A word nothing uses yet is a candidate, not coverage.",
-        "One row per word, with how many uses it has, or a flag when it has none yet.",
+        "Every noun, verb and property, with each place it is used and the role it plays there: what a step takes in, what it gives back, or what it is given. Look up assimilate, the Kalman filter's verb, and you find it in both sea level problems, each time taking satellite tracks and giving back a sea level map.",
+        "One row per word, with how many uses it has. A word no sentence uses yet is flagged: it is waiting for its first real use.",
         "assimilate",
         "the Kalman filter's verb, and the sentences that use it."],
     },
@@ -1403,22 +1413,22 @@ const BOOKS = {
     views: {
       grammar: ["The parts of speech and the verbs, from the eleven core verbs down.",
         "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs, with narrower verbs under them. Assimilate, the Kalman filter's verb, sits under inversion.",
-        "A card for the parts of speech, then one card per core verb with its narrower verbs and their methods.",
+        "A card for the parts of speech, each told with our sentence first. Then the verb tree, one core verb at a time with its narrower verbs and their methods, and the facts about data that methods need.",
         "assimilate",
         "it takes a forecast and observations and gives an updated map; three methods carry it out."],
       phrasebook: ["Patterns of steps that recur across applications.",
-        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example “grouped by”: summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
-        "One card per pattern, with each place it is used and the applications that share it.",
+        "Patterns bigger than one method and smaller than a whole problem, which come back across applications, so you learn them once. Updating today's sea level map is a single step, the Kalman filter, so it needs no pattern. Longer problems do: map, then estimate is a chain that fills the gaps in a sea surface temperature map and then gives its error, and fills the gaps in a tide gauge record and then gives its spectrum.",
+        "One card per pattern, with each place it is used and the applications that share it. Open one to see the steps it joins.",
         "",
         ""],
       atlas: ["The whole knowledge base at once: across the layers, and down from a sentence to its primitives.",
         "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, and how much the stack implements. Down: a sentence broken into clauses, then the method chosen for each, such as the Kalman filter, then the steps under it, down to the primitives.",
-        "Tables and trees rather than rows.",
+        "Across: a table of how many entries each layer and each application holds, and which general methods several applications share. Down: each problem opened into its steps, the method chosen for each, and what that method is built from.",
         "",
         ""],
       syllabus: ["Each course's methods in an order you can follow.",
         "For each course, its words in an order you can learn them: anything a method is built from comes before it. The Kalman filter comes after error propagation, which it is built on. The sentences that use a method are its exercises.",
-        "Pick a course. Each step lists what to learn, its chapter, and how many exercises it has.",
+        "Pick a course. Each step lists what to learn, its chapter, and how many exercises (sentences that use it) it has.",
         "",
         ""],
     },
@@ -1440,25 +1450,25 @@ const BOOKS = {
         "linear_regime",
         "a property the Kalman filter needs before its error bars can be trusted."],
       thesaurus: ["Each method's neighbours, and what tells them apart.",
-        "For each method, the methods close to it and how: rivals that answer the same question and differ in one precondition (a minimal pair) or several, the same method at another scale, and near rivals that answer with a different requirement.",
-        "One row per method, with how many neighbours it has of each kind. Open it to see them and what tells them apart.",
+        "For each method, the methods close to it and what tells them apart. The Kalman filter's neighbour is Laplace 4D-Var: both assimilate and give the same kind of answer, and two facts about your data separate them, whether a forward model is available and whether the regime is linear. Two rivals that differ in only one fact are a minimal pair, like two words that differ in only one letter.",
+        "One row per method, with how many neighbours it has of each kind: rivals, the same method at another scale, near rivals that answer with a different requirement. Open it to see them and what tells them apart.",
         "kalman_update",
-        "its rival, Laplace 4D-Var, differs in what it needs: a forward model, and a linear regime."],
+        "its one neighbour, and the two facts that separate them."],
       rivals: ["Methods that nothing in a problem can tell apart, so only cost chooses.",
         "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. The Kalman filter has no such twin, because something always separates it from 4D-Var; convolution and FFT convolution do.",
-        "One card per pair: what they share, and what might separate them.",
+        "One card per pair: what they share, and what might separate them. Naming the fact that tells a pair apart is a change to the knowledge base.",
         "convolution",
         "it and FFT convolution give the same answer; only the cost differs."],
       rosetta: ["Each method written in every notation: maths, Python, and more.",
-        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree in several scripts. An empty cell is a method with no form in that notation yet.",
-        "A grid: methods down, notations across. Pick a notation it has and one it lacks to find what is missing.",
+        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree carved in several scripts. The Kalman filter is written in four: TeX, NumPy, JAX and Rust. An empty cell is a method with no form in that notation yet.",
+        "A grid: methods down, notations across, ✓ where one form was checked against another. Pick a notation it has and one it lacks to find what is missing.",
         "kalman_update",
-        "written in TeX, NumPy, JAX and Rust."],
+        "one method, four notations, side by side."],
       code: ["Where each method lives in the GeoStack libraries.",
-        "Every link from a method to the code that implements it in the GeoStack libraries, with the state of that link.",
-        "One row per link: the method, the library, and the functions it points to.",
+        "Every link from a method to the code that carries it out in the GeoStack libraries, pinned to one version of that code, with the state of the link. The Kalman filter points to two functions in gaussx: kalman_gain, which weighs the forecast against the observations, and etkf_analysis, an ensemble form of the same update.",
+        "One row per link: the method, the library, and the functions it points to. Group them by library or by the state of the link.",
         "kalman_update",
-        "it points to kalman_gain and etkf_analysis in gaussx."],
+        "its two functions in gaussx."],
     },
   },
   encyclopedia: {
@@ -1468,18 +1478,18 @@ const BOOKS = {
     example: "kalman_update",
     views: {
       claims: ["Every claim, grouped by source, by criterion or by verb.",
-        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. A bench claim is true of the simulated world that produced it, not of real scenes.",
-        "One card per method, with its claims side by side. Group them by source, by criterion, or by verb.",
+        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. The Kalman filter has three: its time, an illustrative figure; its memory, measured on the bench, which grows as the square of the number of map cells; and its accuracy, which depends on the data. A bench claim is true of the simulated world that produced it, not of real scenes.",
+        "One card per method, with its claims side by side. Group them by source, by criterion (time, memory, accuracy), or by verb.",
         "kalman_update",
-        "its memory, measured, grows as the square of the number of map cells."],
+        "three claims, each with where it comes from."],
       usage: ["How each method misleads or fails, and why selection passed it over.",
-        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it.",
-        "One row per method, with how many warnings of each kind it has.",
+        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it. For the Kalman filter: a sea level problem that never says what the noise is like is misread, and the plans for today's sea level map use it on more cells than it was ever timed on.",
+        "One row per method, with how many warnings of each kind it has. Group them by verb, or by why selection passed them over.",
         "kalman_update",
-        "a sea level problem that never says what the noise is like is misread, and its plans use it beyond the sizes it was timed at."],
+        "every warning about it, in one place."],
       guide: ["The questions that narrow a verb down to the methods that fit.",
         "A key, like a field guide. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. Assimilate, asking for a distribution with minimum variance, ends at the Kalman filter.",
-        "Pick a verb, then follow the questions down to the methods.",
+        "Pick a verb, then follow the questions down to the methods. Where only one method needs a fact, it is shown beside that method; at the end, what still tells the methods apart and what each costs.",
         "",
         ""],
     },
@@ -1487,9 +1497,9 @@ const BOOKS = {
 };
 const NATURAL = {
   sentences: "“The thermometer measured the temperature of the cold morning air” says something complete: a verb (measured), the things it acts on (the thermometer, the temperature), and details that pin it down (cold, morning).",
-  concordance: "A concordance lists every sentence a word appears in. Look up thermometer and you find it measuring, rising, falling, breaking: how the word is really used, not only how it is defined.",
+  concordance: "A concordance lists every sentence a word appears in, and the part it plays there. Look up measured and you find our sentence, with the thermometer doing the measuring and the temperature being measured: how the word is really used, not only how it is defined.",
   grammar: "In our sentence, thermometer, temperature and air are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the thermometer measured the temperature, but the temperature cannot measure the thermometer.",
-  phrasebook: "Some phrases come back whole: “in the shade” follows measured, read and recorded alike. You learn it once and reuse it.",
+  phrasebook: "Some phrases come back whole: “of the cold morning air” follows measured, read and recorded alike. You learn it once and reuse it.",
   atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",
   syllabus: "To read our sentence you first learn thermometer, temperature and measure, then how they combine. Each lesson uses only what came before.",
   methods: "Measure is a general verb. You can measure the temperature with a glass thermometer, with a digital one, or by putting your hand out of the window: all ways to measure, and which you pick depends on what you have and how exact you need to be.",
@@ -1498,9 +1508,9 @@ const NATURAL = {
   rivals: "Sometimes two words really are interchangeable: the thermometer measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
   rosetta: "Our sentence in English, in Spanish (“el termómetro midió la temperatura del aire frío de la mañana”) and as a line in a weather diary (“7:00, 3 °C”) says the same thing in three scripts. Reading one against the others checks each.",
   code: "A bilingual dictionary gives, for measure, its translation: medir. Here the other language is code.",
-  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate a kitchen one is, how a digital one works, who invented the scale.",
+  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate one is in cold morning air, how long it takes to settle, how a digital one works.",
   usage: "A usage guide warns where words mislead: “the temperature of the morning air” sounds like the air over the whole town, but the thermometer measured the air on one balcony, in the sun or in the shade.",
-  guide: "A field guide asks questions until one answer is left: is it glass or digital? does it go under your tongue or hang outside? Answer them and you know which thermometer you have.",
+  guide: "A field guide asks questions until one answer is left: is the thermometer glass or digital? does it hang in the sun or in the shade? Answer them and you know which one measured the cold morning air.",
 };
 const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
 const BOOK_COLOUR = {literature: "sentence", grammar: "verb", dictionary: "method", encyclopedia: "code"};
@@ -1630,7 +1640,7 @@ sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
       `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the minimum-variance estimate needs nothing more, but reading its variance as an error bar needs a linear regime, a declared covariance and Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
 
     hoodSection("How a problem is parsed",
-      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. “When the sun comes out, the thermometer rises” has two clauses, joined by when.",
+      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. It has one clause; a longer sentence joins several with words such as then or and.",
       `<p>A problem is stored as a sentence: what is given, what is known about the data, and the answer it asks for. Its parse breaks it into clauses, one verb each, with the noun it takes in and the noun it gives out, joined by connectives such as <i>then</i> or <i>for each</i>. Each clause's output must be the next clause's input, or the chain does not join.</p>` +
       `<p>Constraints are never words of their own. Each attaches to one place in the grammar:</p>` +
       table(["Constraint", "Like", "Example"], [
