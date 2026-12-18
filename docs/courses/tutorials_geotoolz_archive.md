@@ -23,7 +23,7 @@ This page keeps only the tree, as context for planning a new series.
 The series runs the whole path once, from search to COG, and then builds the carrier: the `GeoArray`, swaths and points.
 Then it goes forwards along the path: find and fetch, turn counts into a map, decide which pixels to trust, and turn light into variables such as indices, minerals and objects.
 After that it combines dates, scales up to large scenes and long runs, learns on pixels, and writes the result; the capstones come last.
-The series stops where the carrier changes: its last notebook hands a `GeoArray` to xarray, and a second series on fields at L3 and above, with xrtoolz, starts from there.
+The series stops where the carrier changes: its last notebook hands a `GeoArray` to xarray, and [a second series](#tutorials-geotoolz-answer) on fields at L3 and above, with xrtoolz, starts from there.
 The 40 notebooks with a ★ are a core path that can be read alone.
 
 Every example runs on a named system, such as Lake Tahoe, the Caldor Fire, the Valencia flood, the Hunga Tonga eruption or Cuprite.
