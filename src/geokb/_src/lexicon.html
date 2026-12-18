@@ -1807,6 +1807,11 @@ function planStrip() {
   const link = (id) => E[id] ? `<a href="#${esc(id)}">${esc(title(E[id]))}</a>` : words(id);
   const noun = (id) => `<span class="tok tok-noun">${link(id)}</span>`;
   const bytes = (b) => b >= 1e9 ? `${+(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`;
+  // where a plan's number comes from: the basis its methods share, or "mixed"
+  const basis = (plan, what) => {
+    const bases = new Set(plan.strategies.map((id) => ((((E[id] || {}).costs || {})[what]) || {}).basis || "unstated"));
+    return bases.size === 1 ? [...bases][0] : "mixed";
+  };
   const time = (s) => s >= 90 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
   const fits = verdicts.filter((v) => v.verdict === "admitted");
   const plain = {wrong_answer: "gives the wrong kind of answer", undetermined: "needs a fact you didn't give", unbound: "nothing joins it to the step", infeasible: "too costly for the budget"};
@@ -1826,11 +1831,11 @@ function planStrip() {
       "A glass or a digital thermometer can do the measuring. Putting your hand out of the window cannot: it gives a feeling, not a number.",
       `<ul class="ps-list">${fits.map((v) => `<li><span class="pill good">fits</span>${link(v.strategy)}</li>`).join("")}` +
       verdicts.filter((v) => v.verdict !== "admitted").map((v) => `<li><span class="pill miss">out</span>${link(v.strategy)} <span class="soft">${esc(plain[v.verdict] || v.verdict)}</span></li>`).join("") + `</ul>`],
-    ["encyclopedia", "Cost them", "Time and memory, from measured evidence",
+    ["encyclopedia", "Cost them", "Time and memory, each marked with where its number comes from",
       "The digital thermometer is quicker to read; the glass one is cheaper to buy. Both are good enough for a cold morning.",
-      `<ul class="ps-list">${plans.map((p) => `<li><b>${p.strategies.map(link).join(" then ")}</b><span class="soft">${esc(time(p.time_seconds))}, ${esc(bytes(p.memory_bytes))}${(p.caveats || []).length ? ", memory estimated beyond the sizes timed" : ""}</span></li>`).join("")}</ul>` +
+      `<ul class="ps-list">${plans.map((p) => `<li><b>${p.strategies.map(link).join(" then ")}</b><span class="soft">${esc(time(p.time_seconds))} (${esc(basis(p, "time"))}), ${esc(bytes(p.memory_bytes))} (${esc(basis(p, "memory"))}${(p.caveats || []).length ? ", used beyond the sizes timed" : ""})</span></li>`).join("")}</ul>` +
       `<p class="soft">Against a budget of ${budget ? esc(time(budget)) : "no time limit"}${machine && machine.memory_bytes ? ` on one ${esc(bytes(machine.memory_bytes))} workstation` : ""}.</p>`],
-    ["literature", "The plan", "What to run, quickest first",
+    ["literature", "The plan", "What to run, quickest first by those estimates",
       "Read the digital thermometer on the balcony at 7:00. It says 3 °C.",
       plans.length ? `<p>Run <b>${plans[0].strategies.map(link).join(" then ")}</b>, in ${esc(time(plans[0].time_seconds))}.` +
         (plans.length > 1 ? ` If memory is short, ${plans.slice(1).map((p) => p.strategies.map(link).join(" then ")).join(" or ")} fits too, in ${esc(time(plans[1].time_seconds))} and far less memory.` : "") + `</p>` : `<p>No plan fits.</p>`],
