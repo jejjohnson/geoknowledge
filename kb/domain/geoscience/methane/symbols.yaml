@@ -73,7 +73,7 @@
   shape: '\mathbb{R}^{N_{\mathcal{S}_y}}'
   units: (ppm·m)⁻¹
   meaning: 'The unit absorption spectrum, the change in log radiance per unit enhancement, one entry per channel; it is negative, since methane absorbs. The derivation skill builds it as a(λ) = −10⁻⁶ n_air σ_CH₄, times the air-mass factor for a slant or two-way path (the positive part is the absorption coefficient per unit enhancement). The matched filter''s Jacobian is J_h = a on a log-radiance cube and J_h = μ_y ⊙ a on a radiance cube.'
-  classic: ['\mathbf{t} (Thompson et al. 2015; Foote et al. 2020, the target signature)']
+  classic: ['\mathbf{t} (Thompson et al. 2015; Foote et al. 2020, the target signature)', 'a = 10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}} (radiative-transfer texts, positive, with \exp(-\alpha a)); the house a is its negative, a = -10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}}']
   see_also: [sym.matched_filter, sym.jacobian, sym.cross_section]
   decided: [N8]
   source: [style-math references/geoscience.md, derivation examples/beer-lambert]
