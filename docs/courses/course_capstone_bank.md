@@ -131,8 +131,8 @@ GeoBench's two axes. A primitive is the kind of question, set by where the unkno
 (course-capstone-bank-cards)=
 ## GeoBench cards
 
-::::{dropdown} The 32 cards named on the application pages (GeoBench counts 41 in all)
-:::{table} The GeoBench cards named on the application pages.
+::::{dropdown} The 36 cards named on the application pages and MethaneBench
+:::{table} The GeoBench cards named on the application pages and MethaneBench.
 :label: tbl-course-capstone-bank-cards
 | Application | Card | Transition | What it scores |
 | --- | --- | --- | --- |
@@ -142,11 +142,15 @@ GeoBench's two axes. A primitive is the kind of question, set by where the unkno
 | Sources | `atm.rtm.forward` | Forward RT | Radiance and its Jacobian from a state |
 | Sources | `atm.rtm.emulate` | Forward RT | Emulated radiance and Jacobian |
 | Sources | `atm.ch4.retrieve` | L1 → L2 | Enhancement per pixel |
-| Sources | `atm.ch4.grid` | L2 → L3 | Plume mask |
-| Sources | `atm.ch4.emission` | L3 → L4 | Emission rate Q per event (first card to build) |
+| Sources | `atm.ch4.detect` | L1 or L2 → yes/no | Plume in the scene or not, with false alarms per area on whole granules (MethaneBench) |
+| Sources | `atm.ch4.grid` | L2 → plume | Plume mask |
+| Sources | `atm.ch4.emission` | plume → event | Emission rate Q per event (first card to build) |
 | Sources | `atm.disp.emulate` | L3 → L4 | Dispersion emulation |
-| Sources | `atm.ch4.persistency` | L4 → L5 | Rate, size distribution, wait time, yearly total |
-| Sources | `atm.ch4.inventory` | L4 → L5 | Inventory |
+| Sources | `atm.ch4.attribute` | event → source | Link from a plume to a facility, against OGIM (MethaneBench follow-up) |
+| Sources | `atm.ch4.persistency` | source → L5 | Rate, size distribution, wait time, yearly total |
+| Sources | `atm.ch4.inventory` | source → L5 | Inventory |
+| Sources | `atm.ch4.map` | L2 → L3 | Gap-free XCH₄ analysis on a grid (MethaneBench follow-up) |
+| Sources | `atm.ch4.flux` | L3 → L4 | Flux field through a transport model (MethaneBench follow-up) |
 | Ocean surface | `ocn.ssh.map` | L3 → L4 | SSH mapping against DUACS, GLORYS12 and withheld along-track data (first card) |
 | Ocean surface | `ocn.ssh.forecast` | L4 → L4 | SSH forecast against persistence |
 | Ocean surface | `ocn.ssh.derive` | L4 → L5 | Eddy detection: POD, FAR, EKE bias |
