@@ -1,0 +1,485 @@
+# General layer: the house notation, probability, distributions, extremes and
+# stochastic processes (style-math references/probability.md). The fields are
+# described at the top of typography.yaml.
+
+# --- densities and conditioning ---
+
+- id: sym.data_density
+  layer: general
+  part: symbol
+  topic: probability
+  object: density
+  name: true, data-generating density
+  macro: 'p_\text{data}(\vect{x})'
+  unicode: p_data(x)
+  shape: '\mathbb{R}_{>0}'
+  meaning: The density the data were drawn from, as opposed to the model's.
+  see_also: [sym.model_density]
+  source: [style-math references/probability.md]
+
+- id: sym.model_density
+  layer: general
+  part: symbol
+  topic: probability
+  object: density
+  name: model density
+  macro: 'p(\vect{y} \mid \vect{x}; \gvect{\theta})'
+  unicode: p(y ∣ x; θ)
+  shape: '\mathbb{R}_{>0}'
+  meaning: Fixed parameters go after a semicolon, random ones behind the bar, p(y ∣ x, θ). A density value is not a probability and can exceed 1.
+  see_also: [sym.semicolon, sym.conditioning, sym.approx_density, sym.probability]
+  open: [N4]
+  source: [style-math references/probability.md, style-math §5]
+
+- id: sym.approx_density
+  layer: general
+  part: symbol
+  topic: probability
+  object: density
+  name: approximate (variational) density
+  macro: 'q(\vect{z} \mid \vect{x}; \gvect{\nu})'
+  unicode: q(z ∣ x; ν)
+  shape: '\mathbb{R}_{>0}'
+  meaning: The approximating density with its variational parameters after the semicolon, never as a subscript of q.
+  avoid: ['q_{\boldsymbol{\nu}}(\mathbf{z} \mid \mathbf{x})']
+  see_also: [sym.variational_params, sym.kl, sym.loss_elbo]
+  source: [style-math references/probability.md]
+
+- id: sym.conditioning
+  layer: general
+  part: symbol
+  topic: probability
+  object: relation
+  name: conditioning bar
+  macro: '\mid'
+  unicode: ∣
+  meaning: Conditioning uses \mid, never a bare |, which also splits GitHub table cells. In Unicode it is ∣ (U+2223); ruff's confusables list allows it.
+  avoid: ['|']
+  see_also: [sym.semicolon, sym.model_density]
+  open: [N4]
+  source: [style-math references/probability.md, style-math references/targets.md]
+
+- id: sym.semicolon
+  layer: general
+  part: symbol
+  topic: probability
+  object: relation
+  name: fixed arguments
+  macro: 'f(\vect{x}; \gvect{\theta})'
+  unicode: f(x; θ)
+  meaning: A fixed argument goes after a semicolon, in functions, costs and densities alike.
+  see_also: [sym.conditioning, sym.cost]
+  source: [style-math references/probability.md, style-math §5]
+
+- id: sym.sampling
+  layer: general
+  part: symbol
+  topic: probability
+  object: relation
+  name: is distributed as, and the density value
+  macro: '\vect{x} \sim \mathcal{N}(\gvect{\mu}_x, \gmat{\Sigma}_x), \mathcal{N}(\vect{x}; \gvect{\mu}_x, \gmat{\Sigma}_x)'
+  unicode: x ~ 𝒩(μ_x, Σ_x), 𝒩(x; μ_x, Σ_x)
+  meaning: A tilde for sampling; the density value puts the point first, after which a semicolon. The second argument of 𝒩 is a variance or a covariance, never a standard deviation.
+  see_also: [sym.families]
+  source: [style-math references/probability.md]
+
+- id: sym.probability
+  layer: general
+  part: symbol
+  topic: probability
+  object: random_operator
+  name: probability of an event
+  macro: '\mathbb{P}(y > y_0)'
+  unicode: ℙ(y > y₀)
+  shape: '[0, 1]'
+  meaning: The probability of an event. When a measure is needed, ℙ(dx).
+  see_also: [sym.model_density, sym.cdf]
+  source: [style-math references/probability.md, style-math references/functions-and-calculus.md]
+
+- id: sym.expectation
+  layer: general
+  part: symbol
+  topic: probability
+  object: random_operator
+  name: expectation
+  macro: '\mathbb{E}_{q(\vect{z})}[g(\vect{z})]'
+  unicode: 𝔼_q(z)[g(z)]
+  meaning: The expectation names its distribution in the subscript. Against a density, write the expectation; the integral form only when the density form is the point.
+  see_also: [sym.variance, sym.monte_carlo]
+  source: [style-math references/probability.md, style-math references/functions-and-calculus.md]
+
+- id: sym.variance
+  layer: general
+  part: symbol
+  topic: probability
+  object: random_operator
+  name: variance and covariance of a vector
+  macro: '\mathbb{V}[x], \mathbb{V}[\vect{x}]'
+  unicode: 𝕍[x], 𝕍[x]
+  meaning: A scalar for a scalar, D_x × D_x for a vector. Prefer the named covariance (Σ_x) once it exists.
+  see_also: [sym.prior_cov, sym.expectation]
+  source: [style-math references/probability.md]
+
+- id: sym.entropy
+  layer: general
+  part: symbol
+  topic: probability
+  object: random_operator
+  name: entropy and mutual information
+  macro: '\mathbb{H}[p], \mathbb{I}[\vect{x}; \vect{y}]'
+  unicode: ℍ[p], 𝕀[x; y]
+  shape: '\mathbb{R}'
+  meaning: Operators on random variables are blackboard bold.
+  see_also: [sym.kl]
+  source: [style-math references/probability.md]
+
+- id: sym.kl
+  layer: general
+  part: symbol
+  topic: probability
+  object: random_operator
+  name: KL divergence
+  macro: '\op{KL}[q \Vert p]'
+  unicode: KL[q ‖ p]
+  shape: '\mathbb{R}_{\ge 0}'
+  meaning: Upright KL with square brackets and \Vert between the two densities, never \|.
+  see_also: [sym.loss_elbo, sym.entropy]
+  source: [style-math references/probability.md]
+
+- id: sym.families
+  layer: general
+  part: symbol
+  topic: probability
+  object: family
+  name: families of distributions
+  macro: '\mathcal{N}, \mathcal{GP}, \op{Gamma}(a, b), \op{Poisson}(\rho), \op{GEV}(\mu, \sigma, \xi)'
+  unicode: 𝒩, 𝒢𝒫, Gamma, Poisson, GEV
+  meaning: 𝒩 and 𝒢𝒫 are calligraphic; every other family is upright.
+  see_also: [sym.sampling, sym.gaussian_process, sym.gev]
+  source: [style-math references/probability.md]
+
+# --- distribution functions ---
+
+- id: sym.cdf
+  layer: general
+  part: symbol
+  topic: probability
+  object: function
+  name: CDF and survival function
+  macro: 'F(y; \gvect{\theta}) = \mathbb{P}(y'' \le y), 1 - F(y; \gvect{\theta})'
+  unicode: F(y; θ), 1 − F(y; θ)
+  shape: '[0, 1]'
+  meaning: The CDF is italic with its arguments, so it is never read as the matrix F; y′ is a dummy draw. The survival function is 1 − F, never F with a bar, which reads as a sample average.
+  avoid: ['\bar{F}']
+  classic: ['\bar{F} (extremes)']
+  see_also: [sym.quantile, sym.empirical_cdf, sym.dynamics_matrix]
+  source: [style-math references/probability.md, style-math references/crosswalks.md]
+
+- id: sym.quantile
+  layer: general
+  part: symbol
+  topic: probability
+  object: function
+  name: quantile function
+  macro: 'F^{-1}(\tau; \gvect{\theta})'
+  unicode: F⁻¹(τ; θ)
+  shape: '\mathbb{R}'
+  meaning: The quantile at level τ in (0, 1).
+  see_also: [sym.cdf, sym.return_level]
+  source: [style-math references/probability.md]
+
+- id: sym.empirical_cdf
+  layer: general
+  part: symbol
+  topic: probability
+  object: function
+  name: empirical CDF, sample quantile, order statistics
+  macro: '\hat{F}_N(y), \hat{F}_N^{-1}(\tau), y_{(1)} \le \ldots \le y_{(N)}'
+  unicode: F̂_N(y), F̂_N⁻¹(τ), y₍₁₎ ≤ … ≤ y₍N₎
+  meaning: The empirical CDF from N samples is an estimate, so it takes a hat; order statistics take parenthesised subscripts.
+  see_also: [sym.cdf, sym.indicator]
+  source: [style-math references/probability.md]
+
+- id: sym.copula
+  layer: general
+  part: symbol
+  topic: probability
+  object: function
+  name: marginals and copula
+  macro: 'F(\vect{y}) = C(F_1(y_1), \ldots, F_D(y_D))'
+  unicode: F(y) = C(F₁(y₁), …, F_D(y_D))
+  shape: 'C: [0, 1]^D \to [0, 1]'
+  meaning: A joint CDF as a copula of its marginals F_d.
+  see_also: [sym.cdf]
+  source: [style-math references/probability.md]
+
+- id: sym.std_normal
+  layer: general
+  part: symbol
+  topic: probability
+  object: function
+  name: standard normal density and CDF
+  macro: '\mathcal{N}(y; 0, 1), \Phi(y)'
+  unicode: 𝒩(y; 0, 1), Φ(y)
+  meaning: The standard normal density is never φ, which is a basis function; its CDF is an italic Φ, apart from the bold basis matrix Φ.
+  avoid: ['\phi(y)']
+  see_also: [sym.basis_function, sym.basis_matrix]
+  source: [style-math references/probability.md]
+
+- id: sym.significance
+  layer: general
+  part: symbol
+  topic: probability
+  object: scalar
+  name: significance level
+  macro: '\alpha'
+  unicode: α
+  shape: '(0, 1)'
+  meaning: The significance level of a test.
+  see_also: [sym.step_size_state]
+  open: [N13]
+  source: [style-math references/probability.md]
+
+# --- extremes ---
+
+- id: sym.block_maximum
+  layer: general
+  part: symbol
+  topic: extremes
+  object: scalar
+  name: block maximum
+  macro: 'y_{\text{max},b} = \max_{t \in \mathcal{T}_y^{(b)}} y_t'
+  unicode: y_max,b
+  shape: '\mathbb{R}'
+  meaning: The maximum of block b, a draw from a GEV.
+  classic: ['M_n (extremes)']
+  see_also: [sym.block, sym.gev]
+  source: [style-math references/probability.md, style-math references/crosswalks.md]
+
+- id: sym.gev
+  layer: general
+  part: symbol
+  topic: extremes
+  object: family
+  name: GEV and GPD
+  macro: '\op{GEV}(\mu, \sigma, \xi), \op{GPD}(\sigma_u, \xi)'
+  unicode: GEV(μ, σ, ξ), GPD(σ_u, ξ)
+  meaning: Upright families whose parameters are the named components θ = (μ, σ, ξ).
+  see_also: [sym.gev_shape, sym.threshold, sym.families]
+  source: [style-math references/probability.md]
+
+- id: sym.gev_shape
+  layer: general
+  part: symbol
+  topic: extremes
+  object: scalar
+  name: GEV and GPD shape
+  macro: '\xi'
+  unicode: ξ
+  shape: '\mathbb{R}'
+  meaning: The shape in Coles' sign. Hosking's κ = −ξ has the opposite sign; quote it only when citing.
+  classic: ['\kappa = -\xi (Hosking)']
+  see_also: [sym.gev]
+  source: [style-math references/probability.md, style-math references/crosswalks.md]
+
+- id: sym.threshold
+  layer: general
+  part: symbol
+  topic: extremes
+  object: scalar
+  name: threshold and exceedance rate
+  macro: 'u, \rho_u'
+  unicode: u, ρ_u
+  shape: '\mathbb{R}'
+  units: units of y; yr⁻¹
+  meaning: The threshold of a peaks-over-threshold model and the rate at which it is exceeded, an intensity, so ρ.
+  classic: ['\lambda (extremes, the exceedance rate)']
+  see_also: [sym.inputs, sym.intensity]
+  open: [N17]
+  source: [style-math references/probability.md, style-math references/crosswalks.md]
+
+- id: sym.return_period
+  layer: general
+  part: symbol
+  topic: extremes
+  object: scalar
+  name: return period
+  macro: 'R'
+  unicode: R
+  shape: '\mathbb{R}_{>0}'
+  units: years
+  meaning: The mean time between exceedances of the return level.
+  see_also: [sym.return_level]
+  source: [style-math references/probability.md]
+
+- id: sym.return_level
+  layer: general
+  part: symbol
+  topic: extremes
+  object: scalar
+  name: return level
+  macro: 'y_R = F^{-1}(1 - 1/R)'
+  unicode: y_R = F⁻¹(1 − 1/R)
+  shape: '\mathbb{R}'
+  units: units of y
+  meaning: The quantile at level τ = 1 − 1/R; fitted, it is ŷ_R.
+  see_also: [sym.quantile, sym.return_period]
+  source: [style-math references/probability.md]
+
+# --- stochastic processes ---
+
+- id: sym.continuous_process
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: field
+  name: continuous-time process
+  macro: '\vect{x}(t)'
+  unicode: x(t)
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The state in continuous time; a subscript is always a step, x_k = x(t_k).
+  see_also: [sym.index.time, sym.sde]
+  source: [style-math references/probability.md]
+
+- id: sym.brownian
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: vector
+  name: Brownian motion and its increment
+  macro: '\vect{b}(t), \Delta \vect{b}_k \sim \mathcal{N}(\vect{0}, \Delta t_k \mat{I}_{D_b})'
+  unicode: b(t), Δb_k
+  shape: '\mathbb{R}^{D_b}'
+  meaning: Brownian motion, and its increment over one step.
+  see_also: [sym.sde]
+  source: [style-math references/probability.md]
+
+- id: sym.sde
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: convention
+  name: Itô SDE
+  macro: '\mathrm{d}\vect{x}(t) = f(\vect{x}(t), t) \mathrm{d}t + \mat{L}(\vect{x}(t), t) \mathrm{d}\vect{b}(t)'
+  unicode: dx(t) = f(x(t), t) dt + L(x(t), t) db(t)
+  meaning: The drift keeps the dynamics letter f, the dispersion is L of shape D_x × D_b. Itô is the default; Stratonovich is marked ∘ db(t).
+  see_also: [sym.dynamics, sym.brownian, sym.linear_sde, sym.cholesky]
+  open: [N18]
+  source: [style-math references/probability.md]
+
+- id: sym.gaussian_process
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: family
+  name: Gaussian process
+  macro: 'f \sim \mathcal{GP}(\mu, k)'
+  unicode: f ~ 𝒢𝒫(μ, k)
+  meaning: A GP with mean function μ and kernel k, which always has two arguments.
+  see_also: [sym.kernel, sym.families]
+  open: [N19]
+  source: [style-math references/probability.md]
+
+- id: sym.score
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: function
+  name: score and learned score
+  macro: '\nabla_{\vect{x}} \log p_t(\vect{x}), g_\text{score}(\vect{x}, t; \gvect{\theta})'
+  unicode: ∇_x log p_t(x), g_score(x, t; θ)
+  shape: '\mathbb{R}^{D_x}'
+  meaning: p_t is declared as the density at time t. A learned score is a map with a word label, never s_θ, which reads as a coordinate.
+  avoid: ['\mathbf{s}_\theta']
+  see_also: [sym.learned_map, sym.gradient]
+  source: [style-math references/probability.md]
+
+- id: sym.intensity
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: field
+  name: point-process intensity
+  macro: '\rho(\vect{s}, t)'
+  unicode: ρ(s, t)
+  shape: '\mathbb{R}_{\ge 0}'
+  meaning: The intensity of a point process (Møller and Waagepetersen), ρ because λ is wavelength. On a physics page ρ may be air density instead; a page uses one meaning.
+  classic: ['\lambda (point processes)']
+  see_also: [sym.threshold, sym.wavelength]
+  source: [style-math references/probability.md]
+
+- id: sym.linear_sde
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: matrix
+  name: linear SDE, its spectral density and diffusion covariance
+  macro: '\mat{F}_\text{c}, \mat{L}_\text{c}, \mat{Q}_\text{c}, \mat{B}_\text{c} = \mat{L}_\text{c} \mat{Q}_\text{c} \mat{L}_\text{c}^\top'
+  unicode: F_c, L_c, Q_c, B_c = L_c Q_c L_cᵀ
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: dx(t) = F_c x(t) dt + L_c db(t). The c subscript marks continuous time, so the discretised transition keeps F_t. Q_c is the white-noise spectral density (D_b × D_b) and B_c the diffusion covariance (D_x × D_x).
+  see_also: [sym.discrete_transition, sym.stationary_cov, sym.sde]
+  open: [N16, N18]
+  source: [style-math references/probability.md]
+
+- id: sym.stationary_cov
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: matrix
+  name: stationary covariance
+  macro: '\gmat{\Sigma}_{x,\infty}'
+  unicode: Σ_x,∞
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: Solves F_c Σ_x,∞ + Σ_x,∞ F_cᵀ + B_c = 0. A steady state takes ∞ in the time slot (G_∞); its other intermediates take word labels.
+  see_also: [sym.linear_sde, sym.discrete_transition]
+  source: [style-math references/probability.md]
+
+- id: sym.discrete_transition
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: matrix
+  name: discretised transition and model noise
+  macro: '\mat{F}_t = \exp(\mat{F}_\text{c} \Delta t_t), \gmat{\Sigma}_{\eta,t} = \gmat{\Sigma}_{x,\infty} - \mat{F}_t \gmat{\Sigma}_{x,\infty} \mat{F}_t^\top'
+  unicode: F_t = exp(F_c Δt_t), Σ_η,t
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The transition over one step and the model noise it implies; a linearised drift is F_c,t x + c_t.
+  see_also: [sym.linear_sde, sym.dynamics_matrix, sym.cov_model_noise]
+  source: [style-math references/probability.md]
+
+- id: sym.recursion_labels
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: convention
+  name: intermediates of a recursion
+  macro: '\gmat{\Sigma}_{\text{back},t}, \gmat{\Sigma}_{h,t}, [\gmat{\Sigma}_x]_{t+1,t}'
+  unicode: Σ_back,t, Σ_h,t, [Σ_x]_t+1,t
+  meaning: An intermediate with no role of its own takes a word label in the subscript; Σ_h,t names the function it belongs to; the lag-one cross-covariance of a chain is an off-diagonal block, mirroring the precision blocks [Λ_x]_t,t and [Λ_x]_t+1,t.
+  see_also: [sym.rule.subscripts]
+  source: [style-math references/probability.md]
+
+- id: sym.natural_params
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: vector
+  name: Gaussian natural parameters and information vector
+  macro: '(\gmat{\Lambda}_x \gvect{\mu}_x, -\frac{1}{2} \gmat{\Lambda}_x), \gvect{\Lambda\mu}_\text{site}'
+  unicode: (Λ_x μ_x, −½ Λ_x), Λμ_site
+  meaning: Natural parameters are never η (model noise) or θ (parameters). With a possibly singular precision the information vector is one symbol, Λμ_lik or Λμ_site; the product form only when Λ_x is invertible.
+  see_also: [sym.model_noise, sym.params, sym.ep_sites]
+  source: [style-math references/probability.md, style-math references/kernels.md]
+
+- id: sym.ep_sites
+  layer: general
+  part: symbol
+  topic: stochastic_processes
+  object: convention
+  name: EP site, cavity, tilted and marginal
+  macro: '\gmat{\Lambda}_\text{site}, \mu_\text{cav}, \mu_\text{tilt}, \mu_\text{marg}'
+  unicode: Λ_site, μ_cav, μ_tilt, μ_marg
+  meaning: The pieces of expectation propagation take word labels (and σ² alike); CVI's variational parameters are ν_t with step size γ.
+  see_also: [sym.natural_params, sym.step_size_params]
+  source: [style-math references/probability.md]

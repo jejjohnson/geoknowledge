@@ -179,6 +179,7 @@ project:
       - file: docs/design/knowledge_base.md
       - file: docs/design/knowledge_base_grammar.md
       - file: docs/design/knowledge_base_entries.md
+      - file: docs/design/knowledge_base_notation.md
       - file: docs/design/knowledge_base_selection.md
       - file: docs/design/knowledge_base_evidence.md
       - file: docs/design/knowledge_base_intake.md

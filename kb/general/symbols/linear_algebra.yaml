@@ -1,0 +1,205 @@
+# General layer: the house notation, sets, norms and linear algebra
+# (style-math references/linear-algebra.md). The fields are described at the top of
+# typography.yaml.
+
+- id: sym.norm
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: norm
+  macro: '\Vert \vect{x} \Vert_2'
+  unicode: ‖x‖₂
+  shape: '\mathbb{R}_{\ge 0}'
+  meaning: Always \Vert, which survives GitHub tables, and always with the norm named (2, F).
+  avoid: ['\|\mathbf{x}\|', '\lVert \mathbf{x} \rVert']
+  see_also: [sym.weighted_norm]
+  source: [style-math references/linear-algebra.md, style-math §5]
+
+- id: sym.weighted_norm
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: weighted norm
+  macro: '\Vert \vect{r} \Vert^2_{\mat{W}} = \vect{r}^\top \mat{W} \vect{r}'
+  unicode: ‖r‖²_W = rᵀ W r
+  shape: '\mathbb{R}_{\ge 0}'
+  meaning: The subscript is the weight matrix; in covariance form it is an inverse covariance, in precision form the precision itself.
+  see_also: [sym.rule.one_parameterisation, sym.norm]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.rule.one_parameterisation
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: convention
+  name: one parameterisation per page
+  macro: '\Vert \vect{r} \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} \text{ or } \Vert \vect{r} \Vert^2_{\gmat{\Lambda}_\varepsilon}'
+  unicode: ‖r‖²_Σ_ε⁻¹ or ‖r‖²_Λ_ε
+  meaning: A cost, density or derivation works either in covariances or in precisions and does not mix them.
+  see_also: [sym.prior_cov, sym.prior_precision, sym.weighted_norm]
+  source: [style-math references/linear-algebra.md, style-math §5]
+
+- id: sym.inner_product
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: inner product
+  macro: '\vect{a}^\top \vect{b}, \langle f, g \rangle_{\mathcal{V}}'
+  unicode: aᵀ b, ⟨f, g⟩_𝒱
+  shape: '\mathbb{R}'
+  meaning: A transpose product for vectors; angle brackets only for function spaces, with the space named.
+  see_also: [sym.transpose, sym.function_space]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.transpose
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: decoration
+  name: transpose
+  macro: '\mat{H}^\top'
+  unicode: Hᵀ
+  meaning: The transpose, and the adjoint of a real linear map. Written ^\top, never ^T or a prime.
+  avoid: ['\mathbf{H}^T', "\\mathbf{H}'"]
+  see_also: [sym.adjoint_operator, sym.inner_product]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.determinant
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: function
+  name: determinant and trace
+  macro: '\det \gmat{\Sigma}, \op{tr}(\mat{A})'
+  unicode: det Σ, tr(A)
+  shape: '\mathbb{R}'
+  meaning: Never |Σ| for a determinant, which is a set's size.
+  avoid: ['\vert \boldsymbol{\Sigma} \vert']
+  see_also: [sym.set_size]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.kronecker
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: Kronecker and element-wise products
+  macro: '\mat{A} \otimes \mat{B}, \mat{A} \odot \mat{B}'
+  unicode: A ⊗ B, A ⊙ B
+  meaning: The Kronecker product (separable kernels, K = K_SS ⊗ K_tt) and the element-wise product.
+  see_also: [sym.separable_kernel]
+  source: [style-math references/linear-algebra.md, style-math references/kernels.md]
+
+- id: sym.diag
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: function
+  name: builders (diag, vec, pseudo-inverse)
+  macro: '\op{diag}(\vect{v}), \op{vec}(\mat{A}), \mat{A}^{+}'
+  unicode: diag(v), vec(A), A⁺
+  meaning: A vector to a diagonal matrix, column stacking, and the pseudo-inverse.
+  see_also: [sym.macro.op, sym.basis_matrix]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.identity
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: matrix
+  name: identity, zeros and ones
+  macro: '\mat{I}_{D_x}, \vect{0}_{D_x}, \vect{1}_{D_x}'
+  unicode: I_D_x, 0_D_x, 1_D_x
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The subscript is the size, dropped when obvious. The ones vector never takes brackets, so it is not read as the indicator. The identity operator on functions is Id.
+  see_also: [sym.indicator, sym.identity_operator]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.definite
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: positive (semi-)definite
+  macro: '\gmat{\Sigma} \succ 0, \gmat{\Sigma} \succeq 0'
+  unicode: Σ ≻ 0, Σ ⪰ 0
+  meaning: Definiteness of a symmetric matrix.
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.definition
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: definition
+  macro: ':='
+  unicode: ':='
+  meaning: Is defined as. A short form declared once on a page uses ≡ (N_Ω ≡ N_Ωx).
+  source: [style-math references/linear-algebra.md, style-math references/indices.md]
+
+- id: sym.set_builder
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: set-builder and interval
+  macro: '\{\vect{s} \in \Omega : x(\vect{s}) > 0\}, [a, b)'
+  unicode: '{s ∈ Ω : x(s) > 0}, [a, b)'
+  meaning: A colon in set-builder notation, never a bar.
+  see_also: [sym.set_size]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.set_size
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: relation
+  name: size of a set
+  macro: '\vert A \vert'
+  unicode: '|A|'
+  shape: '\mathbb{N}'
+  meaning: The number of elements of a discrete set, or the measure (area, duration) of a continuous one. Never a determinant.
+  see_also: [sym.size.count, sym.determinant]
+  open: [N2]
+  source: [style-math references/linear-algebra.md, style-math references/functions-and-calculus.md]
+
+- id: sym.function_space
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: space
+  name: function spaces and the RKHS
+  macro: 'L^2(\Omega), \mathcal{H}_k'
+  unicode: L²(Ω), ℋ_k
+  meaning: The RKHS always carries its kernel; the field operator ℋ[x] always has brackets. Function spaces of a neural operator are named after their variable (𝒰, 𝒳, 𝒴, 𝒵).
+  see_also: [sym.field_operator, sym.operator_spaces]
+  source: [style-math references/linear-algebra.md, style-math references/functions-and-calculus.md]
+
+- id: sym.indicator
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: function
+  name: indicator
+  macro: '\vect{1}[x > 0]'
+  unicode: 1[x > 0]
+  shape: '\{0, 1\}'
+  meaning: One where the condition holds, else zero; \mathbb{1} renders a plain 1 in KaTeX.
+  avoid: ['\mathbb{1}']
+  see_also: [sym.identity, sym.empirical_cdf]
+  source: [style-math references/linear-algebra.md]
+
+- id: sym.number_sets
+  layer: general
+  part: symbol
+  topic: linear_algebra
+  object: set
+  name: number sets
+  macro: '\mathbb{R}, \mathbb{N}, \mathbb{Z}, \mathbb{C}'
+  unicode: ℝ, ℕ, ℤ, ℂ
+  meaning: The only blackboard letters besides the operators on random variables; ℂ is never a covariance. ℝ_>0 and ℝ_≥0 for positive values.
+  see_also: [sym.expectation, sym.cross_cov]
+  source: [style-math references/probability.md]

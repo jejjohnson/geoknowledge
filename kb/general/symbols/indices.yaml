@@ -1,0 +1,487 @@
+# General layer: the house notation, sizes, axes, indices and the pieces of sets
+# (style-math references/indices.md, with the dims of style-python §3 that name each
+# size in code). The fields are described at the top of typography.yaml.
+
+# --- sizes and counts ---
+
+- id: sym.size.d
+  layer: general
+  part: symbol
+  topic: indices
+  object: size
+  name: length of a vector
+  macro: 'D_x'
+  unicode: D_x
+  shape: '\mathbb{N}'
+  meaning: D is the length of a vector, subscripted by the vector (D_x, D_y, D_z, D_θ), indexed by d. A vector's size is the product over the axes it spans, D_x = N_Ωx N_𝒱x.
+  code: {name: state_size, dims: [state]}
+  see_also: [sym.size.count, sym.index.component]
+  open: [N11]
+  source: [style-math references/indices.md, style-python §3, style-python §6]
+
+- id: sym.size.count
+  layer: general
+  part: symbol
+  topic: indices
+  object: size
+  name: count of a set
+  macro: 'N_{\Omega_x}'
+  unicode: N_Ωx
+  shape: '\mathbb{N}'
+  meaning: A count is the size of a discrete set and its subscript is that set, N_A = |A|. Explicit names are the default; a page with one set of a kind may declare a short form once (N_Ω ≡ N_Ωx, T ≡ N_𝒯x). The number of pieces takes a word label, N_batch.
+  see_also: [sym.set_size, sym.size.d, sym.domain_space]
+  open: [N2, N12]
+  source: [style-math references/indices.md, style-code-sketch §1]
+
+- id: sym.size.n
+  layer: general
+  part: symbol
+  topic: indices
+  object: size
+  name: number of samples
+  macro: 'N = \vert \mathcal{D} \vert'
+  unicode: N = |𝒟|
+  shape: '\mathbb{N}'
+  meaning: The number of independent data pairs in the training data 𝒟, indexed by n.
+  code: {dims: [sample]}
+  see_also: [sym.dataset, sym.index.sample]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.size.m
+  layer: general
+  part: symbol
+  topic: indices
+  object: size
+  name: number of test inputs
+  macro: 'M'
+  unicode: M
+  shape: '\mathbb{N}'
+  meaning: The number of test inputs, indexed by m.
+  code: {dims: [test]}
+  see_also: [sym.decoration.test_point]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.size.t
+  layer: general
+  part: symbol
+  topic: indices
+  object: size
+  name: number of time steps
+  macro: 'T \equiv N_{\mathcal{T}_x}'
+  unicode: T ≡ N_𝒯x
+  shape: '\mathbb{N}'
+  meaning: The number of model time steps, declared once as a short form of N_𝒯x. A periodic kernel's period is T_period for this reason.
+  code: {name: num_steps, dims: [time]}
+  see_also: [sym.domain_time, sym.period]
+  open: [N9]
+  source: [style-math references/indices.md, style-math references/kernels.md, style-python §6]
+
+# --- axes: coordinates, domains and discrete sets ---
+
+- id: sym.domain_space
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: spatial domain, state grid and observation cloud
+  macro: '\Omega, \Omega_x, \Omega_y'
+  unicode: Ω, Ω_x, Ω_y
+  meaning: Ω is the continuous domain of space; Ω_x the state grid or mesh (its count N_Ωx, dim cell) and Ω_y the observation point cloud (N_Ωy, dim obs). The set's subscript names the variable that lives on it. Two sets for one variable get a word label, Ω_x,coarse and Ω_x,fine.
+  code: {dims: [cell, obs]}
+  see_also: [sym.coord_space, sym.size.count, sym.patch]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_time
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: time domain, model steps and observation times
+  macro: '\mathcal{T}, \mathcal{T}_x, \mathcal{T}_y'
+  unicode: 𝒯, 𝒯_x, 𝒯_y
+  meaning: 𝒯 is the continuous time domain; 𝒯_x the model steps (dim time) and 𝒯_y the observation times.
+  code: {dims: [time]}
+  see_also: [sym.time, sym.block, sym.window]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.wavelength
+  layer: general
+  part: symbol
+  topic: indices
+  object: scalar
+  name: wavelength
+  macro: '\lambda'
+  unicode: λ
+  shape: '\mathbb{R}_{>0}'
+  units: nm or µm
+  meaning: The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction.
+  see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
+  open: [N1]
+  source: [style-math references/indices.md, style-math references/optimisation.md]
+
+- id: sym.domain_spectral
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: spectral domain and instrument channels
+  macro: '\mathcal{S}, \mathcal{S}_y'
+  unicode: 𝒮, 𝒮_y
+  meaning: 𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c.
+  code: {dims: [channel]}
+  see_also: [sym.wavelength, sym.index.channel]
+  open: [N11, N12]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_vertical
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: vertical axis and model levels
+  macro: '\mathcal{P}, \mathcal{P}_x'
+  unicode: 𝒫, 𝒫_x
+  meaning: The vertical axis is a component of s (D_s = 3) or pressure p in 𝒫; 𝒫_x are the model levels, counted by N_𝒫x (dim level) and indexed by l.
+  code: {dims: [level]}
+  see_also: [sym.index.level]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.wavenumber
+  layer: general
+  part: symbol
+  topic: indices
+  object: vector
+  name: wavenumber
+  macro: '\gvect{\kappa}'
+  unicode: κ
+  shape: '\mathbb{R}^{D_s}'
+  meaning: The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel.
+  see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
+  open: [N5]
+  source: [style-math references/indices.md]
+
+- id: sym.angular_frequency
+  layer: general
+  part: symbol
+  topic: indices
+  object: scalar
+  name: angular frequency
+  macro: '\omega'
+  unicode: ω
+  shape: '\mathbb{R}'
+  units: rad s⁻¹
+  meaning: The Fourier coordinate of time, in 𝒲_t, indexed by k.
+  see_also: [sym.domain_fourier]
+  source: [style-math references/indices.md]
+
+- id: sym.domain_fourier
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: Fourier domains
+  macro: '\mathcal{W}_s, \mathcal{W}_t, \mathcal{W}_{s,x}'
+  unicode: 𝒲_s, 𝒲_t, 𝒲_s,x
+  meaning: The wavenumber and frequency domains, and the discrete wavenumbers resolved on the state grid.
+  see_also: [sym.wavenumber, sym.angular_frequency]
+  source: [style-math references/indices.md]
+
+- id: sym.variables
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: physical variables
+  macro: '\mathcal{V}_x'
+  unicode: 𝒱_x
+  meaning: The variables of the state (CH₄, wind u, wind v), counted by N_𝒱x (dim var) and indexed by v.
+  code: {dims: [var]}
+  see_also: [sym.index.variable]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.ensemble
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: ensemble
+  macro: '\mathcal{E}'
+  unicode: ℰ
+  meaning: The members or Monte Carlo draws, counted by N_ℰ (dim member) and indexed by e.
+  code: {dims: [member]}
+  see_also: [sym.member, sym.size.count]
+  open: [N2, N11]
+  source: [style-math references/indices.md, style-python §3, style-math references/targets.md]
+
+- id: sym.dataset
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: training data
+  macro: '\mathcal{D}'
+  unicode: 𝒟
+  meaning: Independent data pairs (x_n, y_n), counted by N and indexed by n.
+  code: {dims: [sample]}
+  see_also: [sym.size.n, sym.batch]
+  source: [style-math references/indices.md, style-math §6]
+
+- id: sym.stacked_coords
+  layer: general
+  part: symbol
+  topic: indices
+  object: matrix
+  name: stacked coordinates
+  macro: '\mat{S}_x'
+  unicode: S_x
+  shape: '\mathbb{R}^{N_{\Omega_x} \times D_s}'
+  meaning: The coordinates of the state grid, one row per cell.
+  code: {dims: [cell, coord]}
+  see_also: [sym.coord_space, sym.domain_space]
+  source: [style-math references/indices.md]
+
+# --- index letters ---
+
+- id: sym.index.component
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: component index
+  macro: 'x_d, d = 1, \ldots, D_x'
+  unicode: x_d
+  meaning: d indexes the components of a vector. Every index is declared where it first appears, with its range and what it counts.
+  see_also: [sym.size.d, sym.rule.subscripts]
+  source: [style-math references/indices.md]
+
+- id: sym.index.sample
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: sample and test-sample index
+  macro: '\vect{x}_n, \vect{x}_m'
+  unicode: x_n, x_m
+  meaning: n indexes training samples (and grid cells, and wavenumbers), m test samples.
+  see_also: [sym.size.n, sym.size.m]
+  source: [style-math references/indices.md]
+
+- id: sym.index.time
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: time-step index
+  macro: '\vect{x}_t, \vect{x}_k'
+  unicode: x_t, x_k
+  meaning: t indexes regular model steps; k with its time stamp t_k is used whenever steps are irregular or observations fall on some steps only. A subscript is always a step, x_k = x(t_k).
+  see_also: [sym.timestamp, sym.continuous_process]
+  source: [style-math references/indices.md, style-math references/probability.md]
+
+- id: sym.timestamp
+  layer: general
+  part: symbol
+  topic: indices
+  object: scalar
+  name: time stamp and time increment
+  macro: 't_k, \Delta t_k = t_k - t_{k-1}'
+  unicode: t_k, Δt_k
+  shape: '\mathbb{R}'
+  units: s
+  meaning: t_k ∈ 𝒯_x is the k-th time stamp; integrals then run from t_k−1 to t_k and sums over k with t_k in 𝒯_y.
+  see_also: [sym.index.time, sym.difference]
+  source: [style-math references/indices.md, style-math references/functions-and-calculus.md]
+
+- id: sym.iteration
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: optimiser (outer) iteration
+  macro: '\gvect{\theta}^{(i)}'
+  unicode: θ⁽ⁱ⁾
+  meaning: i counts optimiser iterations over the parameters, from 0; a copy of a variable is a parenthesised superscript.
+  code: {name: iteration}
+  see_also: [sym.inner_iteration, sym.batch, sym.step_size_params]
+  source: [style-math references/indices.md, style-python §6]
+
+- id: sym.inner_iteration
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: inner solver iteration
+  macro: '\vect{x}^{(j)}'
+  unicode: x⁽ʲ⁾
+  meaning: j counts inner solver iterations over the state, from 0.
+  see_also: [sym.iteration]
+  source: [style-math references/indices.md]
+
+- id: sym.member
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: ensemble member
+  macro: '\vect{x}^{(e)}, e \in \mathcal{E}'
+  unicode: x⁽ᵉ⁾
+  meaning: One draw from a distribution or a model, an ensemble member, a Monte Carlo draw or a deep-ensemble model θ⁽ᵉ⁾. In code a loop over member.
+  code: {dims: [member]}
+  see_also: [sym.ensemble, sym.decoration.tilde]
+  open: [N11]
+  source: [style-math references/indices.md, style-math §6, style-python §6]
+
+- id: sym.index.channel
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: channel index
+  macro: 'y_{n,c}'
+  unicode: y_n,c
+  meaning: c indexes the instrument channels 𝒮_y.
+  see_also: [sym.domain_spectral]
+  source: [style-math references/indices.md]
+
+- id: sym.index.level
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: vertical level index
+  macro: 'l'
+  unicode: l
+  meaning: l indexes the model levels 𝒫_x, and the layers of a neural operator.
+  see_also: [sym.domain_vertical, sym.layer_operator]
+  source: [style-math references/indices.md, style-math references/functions-and-calculus.md]
+
+- id: sym.index.variable
+  layer: general
+  part: symbol
+  topic: indices
+  object: index
+  name: variable index
+  macro: 'v'
+  unicode: v
+  meaning: v indexes the physical variables 𝒱_x; it collides with the velocity component v on a physics page.
+  see_also: [sym.variables]
+  source: [style-math references/indices.md, style-math references/geoscience.md]
+
+# --- order and position ---
+
+- id: sym.rule.subscripts
+  layer: general
+  part: symbol
+  topic: indices
+  object: convention
+  name: order of subscripts
+  macro: 'x^{(e)}_{t,d}'
+  unicode: x⁽ᵉ⁾_t,d
+  meaning: Subscripts are positions, the variable label, then time or sample, then component, as in Σ_x,t. Parenthesised superscripts are copies (members, iterations); matrix entries [A]_ij keep i and j inside brackets.
+  see_also: [sym.rule.conditioned_subscripts, sym.member]
+  source: [style-math §5, style-math references/indices.md]
+
+- id: sym.rule.conditioned_subscripts
+  layer: general
+  part: symbol
+  topic: indices
+  object: convention
+  name: forecast, analysis and smoothed estimates
+  macro: '\vect{x}_{t \mid t-1}, \vect{x}_{t \mid t}, \vect{x}_{t \mid T}'
+  unicode: x_t|t-1, x_t|t, x_t|T
+  meaning: What an estimate is conditioned on replaces the forecast and analysis superscripts.
+  classic: ['\mathbf{x}^f, \mathbf{x}^a, \mathbf{x}^s (DA)']
+  see_also: [sym.rule.subscripts, sym.conditioning]
+  open: [N4]
+  source: [style-math references/indices.md, style-math references/crosswalks.md]
+
+- id: sym.decoration.test_point
+  layer: general
+  part: symbol
+  topic: indices
+  object: decoration
+  name: test point
+  macro: '\vect{x}_*'
+  unicode: x_*
+  meaning: A lower star is a test point (x_*, K_*X); never an upper star.
+  avoid: ['\mathbf{x}^*']
+  see_also: [sym.decoration.optimum, sym.gram_test_train]
+  source: [style-math §5, style-math references/indices.md]
+
+- id: sym.decoration.optimum
+  layer: general
+  part: symbol
+  topic: indices
+  object: decoration
+  name: optimum
+  macro: '\gvect{\theta}^\star'
+  unicode: θ⋆
+  meaning: An upper \star is an optimum; never ^*, which reads as a conjugate or an adjoint.
+  avoid: ['\boldsymbol{\theta}^*']
+  see_also: [sym.decoration.test_point, sym.argmin, sym.adjoint_operator]
+  source: [style-math §5, style-math references/indices.md]
+
+# --- samples, members and the pieces of sets ---
+
+- id: sym.batch
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: batch
+  macro: '\mathcal{D}^{(i)} \subset \mathcal{D}'
+  unicode: 𝒟⁽ⁱ⁾ ⊂ 𝒟
+  meaning: The samples used at optimiser iteration i, counted by N_batch (dim batch).
+  code: {dims: [batch]}
+  see_also: [sym.dataset, sym.iteration]
+  source: [style-math references/indices.md, style-math §6, style-python §3]
+
+- id: sym.tile
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: tile
+  macro: '\Omega_x^{(r)}'
+  unicode: Ω_x⁽ʳ⁾
+  meaning: A piece of a partition of space; tiles cover Ω_x without overlap. Counted by N_tile (dim tile).
+  code: {dims: [tile]}
+  see_also: [sym.patch, sym.block]
+  source: [style-math references/indices.md, style-math §6, style-python §3]
+
+- id: sym.patch
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: patch
+  macro: '\Omega_x^{(p)} \subset \Omega_x'
+  unicode: Ω_x⁽ᵖ⁾ ⊂ Ω_x
+  meaning: A sub-region of space that may overlap others (a training crop, a local analysis domain), counted by N_patch (dim patch); a variable restricted to it takes the same superscript, x⁽ᵖ⁾, and several stack as x⁽ᵉ,ᵖ⁾.
+  code: {dims: [patch]}
+  see_also: [sym.tile, sym.window]
+  source: [style-math references/indices.md, style-math §6, style-python §3]
+
+- id: sym.block
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: block
+  macro: '\mathcal{T}_y^{(b)}'
+  unicode: 𝒯_y⁽ᵇ⁾
+  meaning: A piece of a partition of time (the blocks of block maxima), counted by N_block.
+  see_also: [sym.window, sym.block_maximum, sym.tile]
+  source: [style-math references/indices.md, style-math §6]
+
+- id: sym.window
+  layer: general
+  part: symbol
+  topic: indices
+  object: set
+  name: window
+  macro: '\mathcal{T}_x^{(w)} \subset \mathcal{T}_x'
+  unicode: 𝒯_x⁽ʷ⁾ ⊂ 𝒯_x
+  meaning: A time interval that may overlap others (an assimilation window, a sliding window), counted by N_window. Tile and patch in space mirror block and window in time.
+  see_also: [sym.block, sym.patch]
+  source: [style-math references/indices.md, style-math §6]

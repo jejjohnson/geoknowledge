@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any
 
-from geokb._src import costs, symbols
+from geokb._src import costs, house_notation, symbols
 from geokb._src.entries import (
     LAYERS,
     SEED,
@@ -45,6 +45,7 @@ PARTS = (
     "contract",
     "dim",
     "carrier",
+    "symbol",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -92,6 +93,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            sentence may budget says what a step that declares no cost on it counts.
         8. A strategy whose contract names its symbols colours them by role in its
            equations, and its code agrees with its contract (``symbols.check``).
+        9. A symbol of the house notation keeps its closed lists and the forms
+           ``style-math`` forbids (``house_notation.check``).
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -109,6 +112,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems += _check_requirements(knowledge_base)
     problems += _check_principle_order(knowledge_base)
     problems += _check_notations(knowledge_base)
+    for symbol in by_part(knowledge_base, "symbol"):
+        problems += house_notation.check(knowledge_base, symbol)
     for carrier in by_part(knowledge_base, "carrier"):
         problems += symbols.check_carrier(knowledge_base, carrier)
     for link in by_part(knowledge_base, "implementation"):
@@ -303,6 +308,7 @@ ROLES = (
     "scale_of",
     "notation",
     "contract",
+    "see_also",
     "declares",
     "asks",
 )
@@ -322,7 +328,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ``strategy`` (of an implementation link), ``clause`` (of a sentence's parse),
         ``supplies`` (a noun a sentence gives), ``sentence`` (of a scenario),
         ``scale_of``, ``notation`` (the one an implementation link's code is in),
-        ``contract`` (the named contract of a strategy), ``declares`` (a property a
+        ``contract`` (the named contract of a strategy), ``see_also`` (the symbols a
+        symbol of the house notation points to), ``declares`` (a property a
         sentence states) and ``asks`` (an entry a near miss asks about).
 
     Examples:
@@ -377,6 +384,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry["sentence"], "sentence"))
     found.append((entry.get("scale_of"), "scale_of"))
     found.append((entry.get("named_contract"), "contract"))
+    if entry.get("part") == "symbol":
+        found += [(name, "see_also") for name in entry.get("see_also", [])]
     return [(name, role) for name, role in found if name is not None]
 
 

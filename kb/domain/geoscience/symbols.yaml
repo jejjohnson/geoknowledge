@@ -1,0 +1,364 @@
+# Domain layer (geoscience, shared): the house notation's physical symbols. Physical
+# quantities keep their classic textbook letters even where the letter has another
+# role in the standard; a page that uses them opens with a symbol table, and within a
+# page a letter has one meaning (style-math references/geoscience.md). Each entry's
+# see_also names the general symbol its letter collides with. The fields are
+# described at the top of kb/general/symbols/typography.yaml.
+
+- id: sym.velocity
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: vector
+  name: velocity
+  macro: '\vect{v} = (u, v, w)'
+  unicode: v = (u, v, w)
+  shape: '\mathbb{R}^{D_s}'
+  units: m s⁻¹
+  meaning: The flow velocity and its components.
+  see_also: [sym.inputs, sym.index.variable, sym.material_derivative]
+  source: [style-math references/geoscience.md]
+
+- id: sym.temperature
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: temperature and potential temperature
+  macro: 'T, \theta'
+  unicode: T, θ
+  shape: '\mathbb{R}_{>0}'
+  units: K
+  meaning: Temperature and potential temperature, as fields.
+  see_also: [sym.size.t, sym.params, sym.transmittance]
+  open: [N9]
+  source: [style-math references/geoscience.md]
+
+- id: sym.pressure
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: pressure
+  macro: 'p'
+  unicode: p
+  shape: '\mathbb{R}_{>0}'
+  units: Pa
+  meaning: Pressure, also a vertical coordinate. On a page that needs a density too, the density gets a word label or is written out.
+  see_also: [sym.model_density, sym.domain_vertical]
+  source: [style-math references/geoscience.md, style-math references/indices.md]
+
+- id: sym.air_density
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: air density
+  macro: '\rho'
+  unicode: ρ
+  shape: '\mathbb{R}_{>0}'
+  units: kg m⁻³
+  meaning: The density of air.
+  see_also: [sym.intensity]
+  source: [style-math references/geoscience.md, style-math references/probability.md]
+
+- id: sym.geopotential
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: geopotential
+  macro: '\Phi'
+  unicode: Φ
+  shape: '\mathbb{R}'
+  units: m² s⁻²
+  meaning: The geopotential, an italic Φ apart from the bold basis matrix.
+  see_also: [sym.basis_matrix, sym.std_normal]
+  source: [style-math references/geoscience.md]
+
+- id: sym.sea_surface_height
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: sea-surface height
+  macro: '\eta'
+  unicode: η
+  shape: '\mathbb{R}'
+  units: m
+  meaning: The height of the sea surface, as a field η(s, t).
+  see_also: [sym.model_noise]
+  source: [style-math references/geoscience.md]
+
+- id: sym.layer_thickness
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: layer thickness
+  macro: 'h'
+  unicode: h
+  shape: '\mathbb{R}'
+  units: m
+  meaning: The thickness of a fluid layer, as a field h(s, t).
+  see_also: [sym.obs_function]
+  source: [style-math references/geoscience.md]
+
+- id: sym.streamfunction
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: streamfunction and relative vorticity
+  macro: '\psi, \zeta'
+  unicode: ψ, ζ
+  shape: '\mathbb{R}'
+  units: m² s⁻¹; s⁻¹
+  meaning: The streamfunction and the relative vorticity.
+  see_also: [sym.inflation, sym.field]
+  open: [N3]
+  source: [style-math references/geoscience.md]
+
+- id: sym.potential_vorticity
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: potential vorticity, specific humidity
+  macro: 'q'
+  unicode: q
+  shape: '\mathbb{R}'
+  units: s⁻¹; kg kg⁻¹
+  meaning: Potential vorticity, or specific humidity; one per page.
+  see_also: [sym.approx_density]
+  source: [style-math references/geoscience.md]
+
+- id: sym.coriolis
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: Coriolis parameter and β-plane
+  macro: 'f = f_0 + \beta y'
+  unicode: f = f₀ + β y
+  shape: '\mathbb{R}'
+  units: s⁻¹
+  meaning: The Coriolis parameter on a β-plane.
+  see_also: [sym.dynamics, sym.reg_weight]
+  source: [style-math references/geoscience.md]
+
+- id: sym.gravity
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: gravity
+  macro: 'g'
+  unicode: g
+  shape: '\mathbb{R}_{>0}'
+  units: m s⁻²
+  meaning: The acceleration of gravity.
+  see_also: [sym.learned_map, sym.encoder]
+  source: [style-math references/geoscience.md]
+
+- id: sym.longitude
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: longitude
+  macro: '\lambda'
+  unicode: λ
+  shape: '\mathbb{R}'
+  units: degrees or radians
+  meaning: Longitude, the classic letter, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ).
+  see_also: [sym.wavelength, sym.latitude]
+  open: [N1]
+  source: [style-math references/geoscience.md, style-code-sketch conforming sketch]
+
+- id: sym.latitude
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: latitude
+  macro: '\phi'
+  unicode: φ
+  shape: '\mathbb{R}'
+  units: degrees or radians
+  meaning: Latitude, the classic letter.
+  see_also: [sym.basis_function, sym.longitude]
+  open: [N1]
+  source: [style-math references/geoscience.md, style-math references/targets.md, style-code-sketch conforming sketch]
+
+- id: sym.cartesian
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: Cartesian coordinates
+  macro: '(x, y, z)'
+  unicode: (x, y, z)
+  units: m
+  meaning: Classic coordinates, avoided whenever x is the state, in favour of s = (s₁, s₂, s₃).
+  see_also: [sym.state, sym.obs, sym.latent, sym.coord_space]
+  source: [style-math references/geoscience.md]
+
+- id: sym.inflation
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: multiplicative inflation
+  macro: '\zeta'
+  unicode: ζ
+  shape: '\mathbb{R}_{>0}'
+  meaning: The multiplicative inflation of an ensemble, approved for gaussx's ensemble methods, with Λ_w, Σ_w and w̄ for ETKF weight space and H̃ for observation anomalies.
+  see_also: [sym.streamfunction, sym.ensemble]
+  open: [N3]
+  source: [style-math references/targets.md]
+
+# --- radiative transfer (style-math's methane table and the derivation skill's
+# Beer–Lambert example, the reference page every derivation is copied from) ---
+
+- id: sym.radiance
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: radiance
+  macro: 'L(\lambda)'
+  unicode: L(λ)
+  shape: '\mathbb{R}_{\ge 0}'
+  units: W m⁻² sr⁻¹ nm⁻¹
+  meaning: Spectral radiance, at the sensor or along a ray, L(λ, s).
+  see_also: [sym.wavelength, sym.plume_length, sym.cholesky]
+  open: [N7]
+  source: [style-math references/geoscience.md, derivation examples/beer-lambert, explainer §6]
+
+- id: sym.optical_depth
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: optical depth and its increment
+  macro: '\tau, \Delta \tau'
+  unicode: τ, Δτ
+  shape: '\mathbb{R}_{\ge 0}'
+  units: '1'
+  meaning: The optical depth of a path, τ(λ) = ∫ κ ds, and the increment a plume adds.
+  see_also: [sym.extinction, sym.transmittance, sym.difference]
+  source: [style-math references/geoscience.md, derivation examples/beer-lambert]
+
+- id: sym.cross_section
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: absorption cross-section
+  macro: '\sigma_g(\lambda)'
+  unicode: σ_g(λ)
+  shape: '\mathbb{R}_{>0}'
+  units: cm² molecule⁻¹ (style-math), m² molecule⁻¹ (derivation)
+  meaning: The absorption cross-section of gas g; band-averaged, σ̄_CH₄.
+  see_also: [sym.activation, sym.kernel_hyperparameters, sym.number_density]
+  source: [style-math references/geoscience.md, derivation examples/beer-lambert]
+
+- id: sym.extinction
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: extinction coefficient
+  macro: '\kappa(\lambda, s)'
+  unicode: κ(λ, s)
+  shape: '\mathbb{R}_{\ge 0}'
+  units: m⁻¹
+  meaning: The extinction along a ray, κ = σ_g n_g. Used by the derivation skill's reference page; style-math gives κ to the wavenumber.
+  see_also: [sym.wavenumber, sym.optical_depth, sym.column_conversion]
+  open: [N5]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.transmittance
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: transmittance
+  macro: 'T(\lambda)'
+  unicode: T(λ)
+  shape: '[0, 1]'
+  units: '1'
+  meaning: The fraction of light a path lets through, exp(−τ). Not in style-math's table; it shares T with temperature and the number of steps.
+  see_also: [sym.temperature, sym.size.t, sym.optical_depth]
+  open: [N9]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.path_length
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: scalar
+  name: path length
+  macro: '\ell'
+  unicode: ℓ
+  shape: '\mathbb{R}_{>0}'
+  units: m
+  meaning: The length of the light path, τ = ∫₀^ℓ κ ds. style-math reserves ℓ for a lengthscale.
+  see_also: [sym.lengthscale, sym.optical_depth]
+  open: [N6]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.number_density
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: number density
+  macro: 'n_g(s), n_\text{air}'
+  unicode: n_g(s), n_air
+  shape: '\mathbb{R}_{\ge 0}'
+  units: molecule m⁻³
+  meaning: Molecules of gas g, or of air, per volume; n_air = p_s / (k_B T_s). Its letter is the sample index; the subscript and argument tell them apart.
+  see_also: [sym.index.sample, sym.cross_section]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.slant_column
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: slant column density
+  macro: '\op{SCD}_g'
+  unicode: SCD_g
+  shape: '\mathbb{R}_{\ge 0}'
+  units: molecule m⁻²
+  meaning: The number density integrated along the path; an acronym that names a quantity is upright.
+  see_also: [sym.number_density, sym.acronyms]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.source_function
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: field
+  name: source function
+  macro: 'J(\lambda, s)'
+  unicode: J(λ, s)
+  shape: '\mathbb{R}_{\ge 0}'
+  units: W m⁻³ sr⁻¹ nm⁻¹
+  meaning: Emission and scattering into the ray, an italic J apart from the bold Jacobian and the calligraphic cost.
+  see_also: [sym.jacobian, sym.cost]
+  source: [derivation examples/beer-lambert]
+
+- id: sym.acronyms
+  layer: domain
+  part: symbol
+  topic: geoscience
+  object: convention
+  name: acronyms and chemical formulas
+  macro: '\op{AMF}, \mathrm{CH_4}, \op{VMR}_\text{bg}'
+  unicode: AMF, CH₄, VMR_bg
+  meaning: Acronyms and chemical formulas that name a quantity are upright; word subscripts stay \text.
+  see_also: [sym.macro.op]
+  source: [style-math references/geoscience.md]

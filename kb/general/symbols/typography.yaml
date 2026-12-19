@@ -1,0 +1,185 @@
+# General layer: the house notation, how a symbol is typeset. Taken from style-math
+# (SKILL.md §1–§2, references/targets.md, references/macros.yml). One entry per macro
+# or typesetting rule; the symbols themselves are in the other files of this folder.
+#
+# Every symbol entry has: topic, kind, name, macro (LaTeX with the kind-named macros of
+# myst.yml), unicode (the form for code comments and docstrings, targets.md), meaning
+# and source (the skill and section it was taken from); and where they apply: shape,
+# units, role (the roles of kb symbols: input, external, parameter, constant, state,
+# estimated, output), code (its name and dims in code, style-python §3 and §6),
+# classic (the letters papers use, style-math's crosswalks), avoid (forms never to
+# write), see_also, and open (the conflicts still to settle, listed in
+# docs/design/knowledge_base_notation.md).
+
+- id: sym.macro.vect
+  layer: general
+  part: symbol
+  topic: typography
+  object: macro
+  name: Latin vector
+  macro: '\vect{x}'
+  unicode: x
+  meaning: A Latin vector is upright bold, expanding to \mathbf. Bold follows the shape, so a scalar is never bold.
+  avoid: ['\bm{x}', '\boldsymbol{x}']
+  see_also: [sym.macro.gvect, sym.macro.mat, sym.rule.bold_follows_shape]
+  source: [style-math §2, style-math references/macros.yml]
+
+- id: sym.macro.mat
+  layer: general
+  part: symbol
+  topic: typography
+  object: macro
+  name: Latin matrix
+  macro: '\mat{K}'
+  unicode: K
+  meaning: A Latin matrix is upright bold, expanding to \mathbf; the kind gets its own macro so the source says what the object is.
+  see_also: [sym.macro.gmat, sym.macro.vect]
+  source: [style-math §2, style-math references/macros.yml]
+
+- id: sym.macro.gvect
+  layer: general
+  part: symbol
+  topic: typography
+  object: macro
+  name: Greek vector
+  macro: '\gvect{\mu}'
+  unicode: μ
+  meaning: A Greek vector is bold italic, expanding to \boldsymbol, because KaTeX cannot bold both alphabets with one definition. \vect{\mu} renders unbolded and the checker flags it.
+  avoid: ['\vect{\mu}', '\mathbf{\theta}']
+  see_also: [sym.macro.vect, sym.macro.gmat]
+  source: [style-math §2, style-math references/macros.yml]
+
+- id: sym.macro.gmat
+  layer: general
+  part: symbol
+  topic: typography
+  object: macro
+  name: Greek matrix
+  macro: '\gmat{\Sigma}'
+  unicode: Σ
+  meaning: A Greek matrix is bold italic, expanding to \boldsymbol.
+  see_also: [sym.macro.mat, sym.macro.gvect]
+  source: [style-math §2, style-math references/macros.yml]
+
+- id: sym.macro.op
+  layer: general
+  part: symbol
+  topic: typography
+  object: macro
+  name: operator name
+  macro: '\op{diag}'
+  unicode: diag
+  meaning: An operator's name is upright, expanding to \mathrm (diag, argmin, KL, tr, vec, prox, ODESolve).
+  avoid: ['\operatorname{diag}']
+  see_also: [sym.diag, sym.argmin, sym.kl]
+  source: [style-math §2, style-math references/macros.yml]
+
+- id: sym.rule.bold_follows_shape
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: bold follows the shape
+  macro: '\mu_* \in \mathbb{R}'
+  unicode: μ_* ∈ ℝ
+  meaning: Scalars are plain italic, vectors and matrices bold, sets never bold. A single-test-point GP mean is a scalar, so it is not bold. Latin bold is upright (\mathbf), Greek bold is italic (\boldsymbol), the Rasmussen and Williams and Bishop convention.
+  see_also: [sym.macro.vect, sym.macro.gvect]
+  source: [style-math §1, style-math §2]
+
+- id: sym.rule.every_symbol_has_a_shape
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: every symbol has a shape
+  macro: '\vect{x} \in \mathbb{R}^{D_x}'
+  unicode: x ∈ ℝ^D_x
+  meaning: Every symbol comes with its shape, next to the equation or in a where-sentence after it, and every dimension is named once per page. In a code sketch the shape comment carries what bold carries in maths.
+  see_also: [sym.size.d, sym.rule.one_letter_per_role]
+  source: [style-math §1, repo-math-reference §4, style-code-sketch §2, derivation, explainer §5]
+
+- id: sym.rule.one_letter_per_role
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: one letter per role, one meaning per page
+  macro: '\gmat{\Sigma}_x'
+  unicode: Σ_x
+  meaning: The letter names the kind of object (covariance, kernel, cost) and the subscript the variable it belongs to. A letter is never reused for a second role on one page; a physics page declares its letters in a symbol table.
+  see_also: [sym.rule.subscripts, sym.rule.physics_per_page]
+  source: [style-math §1, style-math references/geoscience.md, repo-math-reference §4]
+
+- id: sym.rule.position_decides
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: position, not knowledge, decides the letter
+  macro: '\vect{y} = f(\vect{x})'
+  unicode: y = f(x)
+  meaning: In y = f(x), x is the input and y the output whether x is known (regression) or inferred (inversion); the prose says which.
+  see_also: [sym.state, sym.obs]
+  open: [N10]
+  source: [style-math §1]
+
+- id: sym.rule.units
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: units
+  macro: '\mathrm{m\ s^{-1}}'
+  unicode: m s⁻¹
+  meaning: Units in maths are upright and joined with a backslash space, never a thin space; in prose and tables they are plain Unicode (kg s⁻¹).
+  avoid: ['\mathrm{m\,s^{-1}}']
+  source: [style-math references/geoscience.md, explainer §5, derivation]
+
+- id: sym.rule.no_spacing_macros
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: no spacing or sizing macros
+  macro: '\frac{a}{b}'
+  unicode: a/b
+  meaning: No spacing or sizing macros (thin spaces, quads, \dfrac, \big); one displayed equation per block, each on one source line, so the checker can read it.
+  avoid: ['\,', '\;', '\quad', '\dfrac', '\big']
+  source: [style-math references/targets.md, explainer §5, repo-math-reference §4]
+
+- id: sym.rule.unicode_subscripts
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: subscripts in Unicode
+  macro: '\gmat{\Sigma}_\varepsilon'
+  unicode: Σ_ε
+  meaning: In comments and docstrings, Unicode subscripts only for digits and the letters that exist (ₙ ₖ ₜ ₓ ₑ ᵢ ⱼ); otherwise ASCII, as Σ_ε or x_obs. Never ᵧ, which is a Greek gamma. No mathematical bold letters, which terminals draw unreliably; identifiers stay ASCII.
+  avoid: ['𝐱', '𝚺', 'ᵧ']
+  open: [N4]
+  source: [style-math references/targets.md, style-python §7]
+
+- id: sym.rule.github_inline
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: inline maths on GitHub
+  macro: '$`\mathbf{x}`$'
+  unicode: '$`x`$'
+  meaning: GitHub has no custom macros, so they are expanded before filing, and every inline expression takes the backtick form, without which Markdown pairs the underscores of two expressions as emphasis.
+  source: [style-math SKILL.md, style-math references/targets.md]
+
+- id: sym.rule.physics_per_page
+  layer: general
+  part: symbol
+  topic: typography
+  object: convention
+  name: physics letters, declared per page
+  macro: 'T(\vect{s}, t)'
+  unicode: T(s, t)
+  meaning: A physical field is a scalar function with its arguments, in ordinary italic, which marks it as a field rather than a count or an input. Every page that uses physics symbols opens with a symbol table (symbol, meaning, shape, units). Inference objects never take physics letters; a physics page that also does inference says which letters are physics and prefers s = (s₁, s₂) for coordinates whenever x is the state.
+  see_also: [sym.rule.one_letter_per_role, sym.field, sym.coord_space]
+  source: [style-math references/geoscience.md, derivation, explainer §4]
+
