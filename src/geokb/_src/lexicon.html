@@ -644,7 +644,7 @@ function viewProgress() {
     `<div class="tile"><b>${all("sentence").length}</b><span>sentences in the literature</span></div>` +
     `<div class="tile"><b>${G.verbs.length}</b><span>verbs in the grammar</span></div>` +
     `<div class="tile"><b>${claimTotal}</b><span>claims in the encyclopedia</span></div></div>`;
-  html += `<div class="card"><h3>Dictionary</h3><p class="soft">Each bar counts how many of the ${methods} methods have one piece filled in. A method is attested when a sentence uses it or a chapter teaches it; ${P.seeds} are seeds, which a course teaches and no sentence uses yet.</p>${bars(P.coverage, "methods")}`;
+  html += `<div class="card"><h3>Dictionary</h3><p class="soft">Each bar counts how many of the ${methods} methods have one piece filled in. Like a word that enters the dictionary once people write it, a method is attested when a problem uses it or a chapter teaches it; ${P.seeds} are seeds, taught in a course and not yet used by any problem.</p>${bars(P.coverage, "methods")}`;
   html += `<h3>Links to the stack</h3>${meter("linked to code", linked, linkTotal, "good")}${meter("searched for, not in the stack", links.not_found || 0, linkTotal, "miss")}`;
   html += `<h3>Links by library</h3>`;
   for (const [name, count] of Object.entries(P.links.library).sort((a, b) => b[1] - a[1])) html += meter(name === "nowhere" ? "searched for, not found" : name, count, linkTotal, name === "nowhere" ? "miss" : "");
@@ -658,14 +658,14 @@ function viewProgress() {
       Object.entries(layers).map(([layer, count]) => `<i class="${layer}" style="width:${100 * count / most}%" title="${esc(layer)} ${count}"></i>`).join("") + `</div></div>`;
   }
   html += `<div class="row">${["core", "general", "domain", "implementation"].map((layer) => chip(layer, layer)).join("")}</div></div>`;
-  html += `<div class="card"><h3>Literature</h3><p class="soft">What has been said in the language: sentences with their readings, and the chapters that teach the dictionary's blocks.</p><div class="tiles">` +
+  html += `<div class="card"><h3>Literature</h3><p class="soft">Like everything written in a language, sentences such as ours: here, the problems with their steps, and the course chapters that teach the methods.</p><div class="tiles">` +
     `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
     `<div class="tile"><b>${readings.accepted || 0}</b><span>readings accepted</span></div>` +
     `<div class="tile"><b>${readings.rejected || 0}</b><span>readings rejected</span></div>` +
     `<div class="tile"><b>${P.literature.chapters.length}</b><span>chapters that teach blocks</span></div></div>`;
   for (const [name, ids] of Object.entries(P.applications)) html += `<div class="stack"><b>${esc(name)}</b>${ids.map((id) => `<div>${link(id)}<div class="soft">${esc(E[id].text)}</div></div>`).join("")}</div>`;
-  html += `</div><div class="card"><h3>Grammar</h3><p class="soft">How much of the grammar the literature exercises. A word no sentence uses is either premature or a sign that the literature is missing.</p>${bars(P.grammar, "")}</div>`;
-  html += `<div class="card"><h3>Encyclopedia</h3><p class="soft">Every claim about a method (what it costs, how accurate it is, how it behaved), by where it comes from.</p>`;
+  html += `</div><div class="card"><h3>Grammar</h3><p class="soft">Like a grammar rule nobody writes a sentence with: how much of the grammar the problems use. A word no problem uses came too early, or a problem is still missing.</p>${bars(P.grammar, "")}</div>`;
+  html += `<div class="card"><h3>Encyclopedia</h3><p class="soft">Like facts about thermometers with their footnotes: every claim about a method (what it costs, how accurate it is, how it behaved), by where it comes from.</p>`;
   for (const [source, count] of Object.entries(P.encyclopedia.by_source).sort((a, b) => b[1] - a[1])) {
     const [kind, label] = SOURCES[source] || ["wait", source];
     html += meter(label, count, claimTotal, kind, "claims");
@@ -740,13 +740,13 @@ function viewStrategy(entry) {
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);
-  if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">From the encyclopedia: each claim with its source.</p>${about.map(claimRow).join("")}</div>`;
+  if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">As an encyclopedia says how accurate a thermometer is and who found it out: what is known about this method, each with its source.</p>${about.map(claimRow).join("")}</div>`;
   if (entry.symbols) html += viewCodeTabs(entry);
   else {
     html += viewRosettaRow(entry);
     if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
   }
-  if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">The sentences that use it.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
+  if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">As a word earns its place once people write it: the problems that use this method.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
   if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
   return html;
@@ -793,7 +793,7 @@ function viewRosettaRow(entry) {
     (Object.keys(cell.typed).length ? `<dl>${Object.entries(cell.typed).map(([noun, type]) => `<dt>${link(noun)}</dt><dd>${esc(type)}</dd>`).join("")}</dl>` : "") +
     (cell.code.length ? `<div class="row"><span class="soft">code:</span>${cell.code.map((id) => `<span class="id">${esc(id)}</span>`).join(" ")}</div>` : "") +
     cell.checked.map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("") + `</div>`;
-  return `<div class="card"><h3>In every notation</h3><p class="soft">The Rosetta Stone: the method written in each notation, its nouns typed as that notation types them, the stack's code under its notation, and the translations run against each other.</p>${variants}${cells.map(block).join("")}</div>`;
+  return `<div class="card"><h3>In every notation</h3><p class="soft">As our sentence reads the same in English, in Spanish and in a weather diary: this method in each notation it is written in, with the stack's code beside it, and ✓ where one form was checked against another.</p>${variants}${cells.map(block).join("")}</div>`;
 }
 
 function viewRosetta() {
@@ -829,7 +829,7 @@ function viewNeighbours(entry) {
   for (const item of found) (byRelation[item[1]] = byRelation[item[1]] || []).push(item);
   const label = (relation) => relation === "shares_principles" ? "shares" : relation === "near_rival" ? "answers" : relation === "alias" ? "name" : "differs on";
   const line = ([other, relation, differs]) => `<div class="row">${link(other)}${differs.length ? `<span class="soft">${label(relation)}</span>${differs.map((name) => E[name] ? link(name) : `<span class="id soft">${esc(name)}</span>`).join(" ")}` : ""}</div>`;
-  return `<div class="card"><h3>Neighbours</h3><p class="soft">The Thesaurus: methods like this one, how, and what tells them apart. Rivals give the same answer to the same question; a precondition or the contract is what selection can tell them apart by.</p>` +
+  return `<div class="card"><h3>Neighbours</h3><p class="soft">As you read the thermometer but measure the temperature: the methods close to this one, and the fact about your data, or what goes in and comes out, that tells them apart.</p>` +
     Object.keys(RELATIONS).filter((relation) => byRelation[relation]).map((relation) => `<details class="group"${relation !== "near_rival" && relation !== "shares_principles" ? " open" : ""}><summary><span>${esc(RELATIONS[relation])}</span><b>${byRelation[relation].length}</b></summary><div class="stack">${byRelation[relation].map(line).join("")}</div></details>`).join("") + `</div>`;
 }
 
@@ -861,7 +861,7 @@ function viewUsage(entry) {
   if (u.caveats.length) parts.push(["Caveats on the plans that use it", u.caveats.length, u.caveats.map((line) => `<p>${esc(line)}</p>`).join("")]);
   if (u.at_risk.length) parts.push(["Principles at risk: what going wrong looks like", u.at_risk.length, u.at_risk.map(([principle, reveals]) => `<div class="row">${link(principle)}<span>${esc(reveals)}</span></div>`).join("")]);
   if (!parts.length) return "";
-  return `<div class="card"><h3>How it misleads or fails</h3><p class="soft">The Usage Guide, gathered from the code links, the sentences, selection's verdicts, the bench and the principles.</p>` +
+  return `<div class="card"><h3>How it misleads or fails</h3><p class="soft">As “the temperature of the morning air” hides that it was one balcony: where this method misleads, gathered from its code, the problems it serves, the bench and why it was passed over.</p>` +
     parts.map(([title, count, body]) => `<details class="group"><summary><span>${esc(title)}</span><b>${count}</b></summary><div class="stack">${body}</div></details>`).join("") + `</div>`;
 }
 
@@ -887,7 +887,7 @@ function viewUsedIn(entry) {
   const byRole = {};
   for (const [user, clause, role] of entry.used_in) (byRole[role] = byRole[role] || []).push([user, clause]);
   const line = ([user, clause]) => `<div class="row">${link(user)}${clause ? `<span class="soft">through</span>${link(clause)}` : ""}</div>`;
-  return `<div class="card"><h3>Used in</h3><p class="soft">The concordance: ${entry.used_in.length} uses, by the role the word plays.</p>` +
+  return `<div class="card"><h3>Used in</h3><p class="soft">As a concordance lists every sentence a word appears in: ${entry.used_in.length} uses, by the part the word plays in each.</p>` +
     Object.entries(byRole).sort((a, b) => b[1].length - a[1].length).map(([role, lines]) => `<details class="group"><summary><span>${esc(ROLES[role] || role)}</span><b>${lines.length}</b></summary><div class="stack">${lines.map(line).join("")}</div></details>`).join("") + `</div>`;
 }
 
@@ -896,7 +896,7 @@ function viewFoundWith(entry) {
   const kinds = Object.entries(entry.found_with || {});
   if (!kinds.length) return "";
   const other = ([name, count]) => `<span class="row" style="gap:4px">${E[name] ? link(name) : `<span class="id">${esc(name)}</span>`}<span class="soft">× ${count}</span></span>`;
-  return `<div class="card"><h3>Found with</h3><p class="soft">Counted over every reading of every sentence; a run of clauses never crosses a "for each" or "group by" phrase.</p>` +
+  return `<div class="card"><h3>Found with</h3><p class="soft">As thermometer keeps company with measured and temperature: the words this one turns up beside, counted over every problem.</p>` +
     kinds.map(([kind, pairs]) => `<details class="group"${kinds.length === 1 ? " open" : ""}><summary><span>${esc(KINDS[kind] || kind)}</span><b>${pairs.length}</b></summary><div class="row" style="flex-wrap:wrap;gap:6px 14px">${pairs.slice(0, 40).map(other).join("")}</div></details>`).join("") + `</div>`;
 }
 
