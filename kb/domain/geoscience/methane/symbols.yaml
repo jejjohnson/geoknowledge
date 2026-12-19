@@ -72,7 +72,7 @@
   unicode: 'a = ∂ ln y / ∂α'
   shape: '\mathbb{R}^{N_{\mathcal{S}_y}}'
   units: (ppm·m)⁻¹
-  meaning: 'The unit absorption spectrum, the change in log radiance per unit enhancement, one entry per channel; the derivation skill builds it as a(λ) = 10⁻⁶ n_air σ_CH₄. The matched filter''s Jacobian is J_h = a on a log-radiance cube and J_h = μ_y ⊙ a on a radiance cube.'
+  meaning: 'The unit absorption spectrum, the change in log radiance per unit enhancement, one entry per channel; it is negative, since methane absorbs. The derivation skill builds it as a(λ) = −10⁻⁶ n_air σ_CH₄, times the air-mass factor for a slant or two-way path (the positive part is the absorption coefficient per unit enhancement). The matched filter''s Jacobian is J_h = a on a log-radiance cube and J_h = μ_y ⊙ a on a radiance cube.'
   classic: ['\mathbf{t} (Thompson et al. 2015; Foote et al. 2020, the target signature)']
   see_also: [sym.matched_filter, sym.jacobian, sym.cross_section]
   decided: [N8]
@@ -115,8 +115,8 @@
   macro: 'Q'
   unicode: Q
   shape: '\mathbb{R}_{\ge 0}'
-  units: kg h⁻¹
-  meaning: 'The source rate, Q = U_eff IME / L_plume.'
+  units: kg s⁻¹
+  meaning: 'The source rate, Q = U_eff IME / L_plume, in kg s⁻¹ when U_eff is in m s⁻¹, IME in kg and L_plume in m; reported in kg h⁻¹ or t h⁻¹ after multiplying by 3,600 s h⁻¹.'
   see_also: [sym.effective_wind, sym.ime, sym.nystrom, sym.linear_sde]
   source: [style-math references/geoscience.md, explainer §6]
 
