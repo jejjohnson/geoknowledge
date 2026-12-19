@@ -76,17 +76,45 @@ PARTS = {
         "level map asks for an error bar on each cell that can be trusted"
     ),
 }
-# The other parts are not grammar; each belongs with the book named here.
+# The other parts are not grammar; each belongs with the book named here. Like the
+# parts of speech, each starts from the everyday sentence, then the Kalman filter.
 NOT_GRAMMAR = {
-    "criterion": ("encyclopedia", "what a method is judged on: time, memory, accuracy"),
-    "principle": ("encyclopedia", "a statement true of the world that explains why"),
-    "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
-    "contract": ("dictionary", "the inputs and outputs two or more methods share"),
+    "criterion": (
+        "encyclopedia",
+        "like judging a thermometer by how fast it settles and how close it reads. "
+        "Here, what a method is judged on: time, memory, accuracy. The Kalman "
+        "filter's memory grows as the square of the number of map cells",
+    ),
+    "principle": (
+        "encyclopedia",
+        "like “cold air is denser than warm air”: true of the world, whoever "
+        "measures it. Here, a statement that explains why a method works or "
+        "fails: the Kalman filter rests on error propagation",
+    ),
+    "platform": (
+        "literature",
+        "like where the thermometer hangs: a balcony or a lab. Here, where a "
+        "problem is solved, with its memory and speed: today's sea level map "
+        "runs on one 16 GB workstation",
+    ),
+    "contract": (
+        "dictionary",
+        "like the thermometer taking in air and giving back degrees. Here, what "
+        "goes in and comes out of a method, which methods may share: the Kalman "
+        "filter takes a forecast and observations, and gives a map with its "
+        "error",
+    ),
     "dim": (
         "dictionary",
-        "a dim a contract may name, with the size symbol it stands for",
+        "like counting the readings in a morning. Here, a size a contract names, "
+        "with its symbol: the Kalman filter's map cells and its observations",
     ),
-    "carrier": ("dictionary", "a type that carries an array with what it means"),
+    "carrier": (
+        "dictionary",
+        "like the notebook the readings are written in. Here, a type that holds "
+        "an array with what it means: today's satellite tracks travel as "
+        "scattered points",
+    ),
 }
 
 
