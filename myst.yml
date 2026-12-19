@@ -165,6 +165,7 @@ project:
       - file: docs/courses/tutorials_functax.md
       - file: docs/courses/tutorials_bnn.md
       - file: docs/courses/tutorials_neural_fields.md
+      - file: docs/courses/tutorials_evaluation.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
