@@ -182,4 +182,3 @@
   meaning: A physical field is a scalar function with its arguments, in ordinary italic, which marks it as a field rather than a count or an input. Every page that uses physics symbols opens with a symbol table (symbol, meaning, shape, units). Inference objects never take physics letters; a physics page that also does inference says which letters are physics and prefers s = (s₁, s₂) for coordinates whenever x is the state.
   see_also: [sym.rule.one_letter_per_role, sym.field, sym.coord_space]
   source: [style-math references/geoscience.md, derivation, explainer §4]
-
