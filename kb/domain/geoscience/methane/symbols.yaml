@@ -1,0 +1,166 @@
+# Domain layer, geoscience, methane: the house notation's methane remote-sensing
+# symbols (style-math references/geoscience.md, "Methane remote sensing", and the
+# explainer skill's running example E1). Retrieval inference objects use the general
+# symbols; Rodgers' letters are only the `classic` of those entries. The fields are
+# described at the top of kb/general/symbols/typography.yaml.
+
+- id: sym.xch4
+  layer: domain
+  part: symbol
+  topic: methane
+  object: field
+  name: column-averaged dry mole fraction of methane
+  macro: '\mathrm{XCH_4}'
+  unicode: XCH₄
+  shape: '\mathbb{R}_{>0}'
+  units: ppb
+  meaning: The column average a satellite retrieves.
+  see_also: [sym.acronyms, sym.vmr]
+  source: [style-math references/geoscience.md]
+
+- id: sym.vmr
+  layer: domain
+  part: symbol
+  topic: methane
+  object: field
+  name: volume mixing ratio and its enhancement
+  macro: '\op{VMR}, \Delta \op{VMR}'
+  unicode: VMR, ΔVMR
+  shape: '\mathbb{R}'
+  units: ppb, or ppm·m
+  meaning: The mixing ratio and its increase in a plume over the background VMR_bg.
+  see_also: [sym.acronyms, sym.enhancement]
+  source: [style-math references/geoscience.md]
+
+- id: sym.enhancement
+  layer: domain
+  part: symbol
+  topic: methane
+  object: field
+  name: matched-filter enhancement
+  macro: '\alpha'
+  unicode: α
+  shape: '\mathbb{R}'
+  units: ppm·m
+  meaning: 'The methane enhancement along the light path, mole fraction times path length; per pixel the estimate α̂_n. The detection threshold is α_thr, and a test level on the same page is P_FA.'
+  see_also: [sym.matched_filter, sym.step_size_state, sym.significance]
+  decided: [N13]
+  source: [style-math references/geoscience.md, derivation examples/beer-lambert, explainer §6]
+
+- id: sym.matched_filter
+  layer: domain
+  part: symbol
+  topic: methane
+  object: convention
+  name: matched filter
+  macro: '\hat{\alpha}_n = \frac{\mat{J}_h^\top \gmat{\Sigma}_y^{-1} (\vect{y}_n - \gvect{\mu}_y)}{\mat{J}_h^\top \gmat{\Sigma}_y^{-1} \mat{J}_h}'
+  unicode: α̂_n = J_hᵀ Σ_y⁻¹ (y_n − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
+  shape: '\mathbb{R}'
+  units: ppm·m
+  meaning: 'Generalised least squares with a one-column Jacobian, per pixel s_n ∈ Ω_y; y_n, μ_y and J_h have one entry per channel. J_h = a, the unit absorption spectrum, when y is log radiance, and J_h = μ_y ⊙ a when y is radiance; the page says which.'
+  see_also: [sym.unit_absorption, sym.jacobian, sym.cov_y, sym.obs_mean]
+  decided: [N8]
+  source: [style-math references/geoscience.md]
+
+- id: sym.unit_absorption
+  layer: domain
+  part: symbol
+  topic: methane
+  object: vector
+  name: unit absorption spectrum
+  macro: '\vect{a} = \partial \ln \vect{y} / \partial \alpha'
+  unicode: 'a = ∂ ln y / ∂α'
+  shape: '\mathbb{R}^{N_{\mathcal{S}_y}}'
+  units: (ppm·m)⁻¹
+  meaning: 'The unit absorption spectrum, the change in log radiance per unit enhancement, one entry per channel; it is negative, since methane absorbs. The derivation skill builds it as a(λ) = −10⁻⁶ n_air σ_CH₄, times the air-mass factor for a slant or two-way path (the positive part is the absorption coefficient per unit enhancement). The matched filter''s Jacobian is J_h = a on a log-radiance cube and J_h = μ_y ⊙ a on a radiance cube.'
+  classic: ['\mathbf{t} (Thompson et al. 2015; Foote et al. 2020, the target signature)']
+  see_also: [sym.matched_filter, sym.jacobian, sym.cross_section]
+  decided: [N8]
+  source: [style-math references/geoscience.md, derivation examples/beer-lambert]
+
+- id: sym.retrieval_angles
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: air-mass factor and viewing angles
+  macro: '\op{AMF}, \op{SZA}, \op{VZA}'
+  unicode: AMF, SZA, VZA
+  shape: '\mathbb{R}'
+  units: '–, degrees'
+  meaning: Upright acronyms; the angles are exogenous inputs in u, not an axis.
+  see_also: [sym.inputs, sym.acronyms]
+  source: [style-math references/geoscience.md, style-math references/indices.md]
+
+- id: sym.ime
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: integrated mass enhancement
+  macro: '\op{IME}'
+  unicode: IME
+  shape: '\mathbb{R}_{\ge 0}'
+  units: kg
+  meaning: The mass of methane in a plume above the background.
+  see_also: [sym.emission_rate, sym.plume_length, sym.column_conversion]
+  source: [style-math references/geoscience.md, explainer §6]
+
+- id: sym.emission_rate
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: emission rate
+  macro: 'Q'
+  unicode: Q
+  shape: '\mathbb{R}_{\ge 0}'
+  units: kg s⁻¹
+  meaning: 'The source rate, Q = U_eff IME / L_plume, in kg s⁻¹ when U_eff is in m s⁻¹, IME in kg and L_plume in m; reported in kg h⁻¹ or t h⁻¹ after multiplying by 3,600 s h⁻¹.'
+  see_also: [sym.effective_wind, sym.ime, sym.nystrom, sym.linear_sde]
+  source: [style-math references/geoscience.md, explainer §6]
+
+- id: sym.effective_wind
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: effective wind speed
+  macro: 'U_\text{eff}'
+  unicode: U_eff
+  shape: '\mathbb{R}_{\ge 0}'
+  units: m s⁻¹
+  meaning: The wind that carries the plume, fitted from the 10 m wind U₁₀ with two coefficients (θ_a, θ_b), components of θ.
+  see_also: [sym.emission_rate, sym.params]
+  source: [style-math references/geoscience.md, explainer §6]
+
+- id: sym.plume_length
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: plume length
+  macro: 'L_\text{plume}'
+  unicode: 'L_plume'
+  shape: '\mathbb{R}_{\ge 0}'
+  units: m
+  meaning: 'The length scale of the plume in the IME method, L_plume = √A_plume (Varon et al. 2018) unless the page says otherwise. Radiance keeps the bare L.'
+  see_also: [sym.radiance, sym.ime]
+  decided: [N7]
+  source: [style-math references/geoscience.md, explainer §6]
+
+- id: sym.column_conversion
+  layer: domain
+  part: symbol
+  topic: methane
+  object: scalar
+  name: conversion from enhancement to column mass
+  macro: 'c_\text{col}'
+  unicode: 'c_col'
+  shape: '\mathbb{R}_{>0}'
+  units: kg m⁻² (ppm·m)⁻¹
+  meaning: 'The factor that turns an enhancement in ppm·m into a column mass, from the surface pressure p_s and temperature T_s (6.77e-7 in the explainer''s E1), a word-labelled constant: ΔΩ_CH₄ = c_col α.'
+  avoid: ['\kappa']
+  see_also: [sym.wavenumber, sym.extinction, sym.ime]
+  decided: [N5]
+  source: [explainer §6]

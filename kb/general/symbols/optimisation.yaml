@@ -1,0 +1,165 @@
+# General layer: the house notation, optimisation (style-math
+# references/optimisation.md). The fields are described at the top of typography.yaml.
+
+- id: sym.step_size_params
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: scalar
+  name: step size on the parameters (learning rate)
+  macro: '\gamma_\theta, \gamma_\theta^{(i)}'
+  unicode: 'γ_θ, γ_θ⁽ⁱ⁾'
+  shape: '\mathbb{R}_{>0}'
+  meaning: 'The step size of an optimiser over θ (the learning rate), with a schedule γ_θ⁽ⁱ⁾; CVI''s step size too. One letter for every step size, the variable in the subscript; never η, which is model noise.'
+  classic: ['\eta (machine learning)', '\alpha_k (Nocedal and Wright)']
+  avoid: ['\eta']
+  see_also: [sym.step_size_state, sym.eigenvalue, sym.model_noise]
+  decided: [N14]
+  source: [style-math references/optimisation.md, style-math references/probability.md]
+
+- id: sym.step_size_state
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: scalar
+  name: step size on the state
+  macro: '\gamma_x'
+  unicode: 'γ_x'
+  shape: '\mathbb{R}_{>0}'
+  meaning: 'The step size of an inner solver over x, x⁽ⁱ⁺¹⁾ = x⁽ⁱ⁾ − γ_x ∇_x 𝒥. α is the significance level and the enhancement.'
+  avoid: ['\alpha']
+  see_also: [sym.step_size_params, sym.significance]
+  decided: [N13]
+  source: [style-math references/optimisation.md]
+
+- id: sym.regulariser
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: functional
+  name: regulariser
+  macro: '\mathcal{R}(\gvect{\theta})'
+  unicode: ℛ(θ)
+  shape: '\mathbb{R}'
+  meaning: The penalty added to a loss, ℒ(θ) + β ℛ(θ).
+  see_also: [sym.reg_weight, sym.prox]
+  source: [style-math references/optimisation.md]
+
+- id: sym.reg_weight
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: scalar
+  name: regularisation weight
+  macro: '\beta'
+  unicode: β
+  shape: '\mathbb{R}_{\ge 0}'
+  meaning: The weight of the regulariser; never λ, which is wavelength.
+  avoid: ['\lambda']
+  see_also: [sym.regulariser]
+  source: [style-math references/optimisation.md]
+
+- id: sym.constraints
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: function
+  name: equality and inequality constraints
+  macro: 'c_\text{eq}(\vect{x}) = \vect{0}, c_\text{ineq}(\vect{x}) \le \vect{0}'
+  unicode: c_eq(x) = 0, c_ineq(x) ≤ 0
+  shape: 'c: \mathbb{R}^{D_x} \to \mathbb{R}^{D_c}'
+  meaning: Problems are written with s.t. in text, min_x 𝒥(x) s.t. c_eq(x) = 0.
+  see_also: [sym.multiplier, sym.lagrangian]
+  source: [style-math references/optimisation.md]
+
+- id: sym.multiplier
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: vector
+  name: multiplier of a constraint
+  macro: '\vect{c}^\dagger'
+  unicode: c†
+  shape: '\mathbb{R}^{D_c}'
+  meaning: The Lagrange multiplier has the shape of what it constrains and takes a dagger, as the adjoint variable does.
+  see_also: [sym.constraints, sym.adjoint_variable, sym.lagrangian]
+  source: [style-math references/optimisation.md]
+
+- id: sym.lagrangian
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: functional
+  name: Lagrangian
+  macro: '\mathcal{J}_\text{Lag}(\vect{x}, \vect{c}^\dagger) = \mathcal{J}(\vect{x}) + \vect{c}^{\dagger\top} c_\text{eq}(\vect{x})'
+  unicode: 𝒥_Lag(x, c†)
+  shape: '\mathbb{R}'
+  meaning: The cost with its constraints; never ℒ, which is a loss.
+  avoid: ['\mathcal{L}(\mathbf{x}, \boldsymbol{\lambda})']
+  see_also: [sym.cost, sym.loss, sym.multiplier]
+  source: [style-math references/optimisation.md]
+
+- id: sym.prox
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: function
+  name: proximal operator
+  macro: '\op{prox}_{\gamma \mathcal{R}}(\vect{v}) = \op{argmin}_{\vect{x}} \mathcal{R}(\vect{x}) + \frac{1}{2\gamma} \Vert \vect{x} - \vect{v} \Vert_2^2'
+  unicode: prox_γℛ(v)
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The proximal operator of a regulariser with step γ.
+  see_also: [sym.regulariser, sym.argmin]
+  source: [style-math references/optimisation.md]
+
+- id: sym.argmin
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: function
+  name: argmin
+  macro: '\gvect{\theta}^\star = \op{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))'
+  unicode: θ⋆ = argmin_θ ℒ(θ; x⋆(θ))
+  meaning: An upright argmin, its variable underneath; the outer problem of a bilevel problem.
+  see_also: [sym.decoration.optimum, sym.cost, sym.loss, sym.macro.op]
+  source: [style-math §4, style-math references/optimisation.md]
+
+- id: sym.total_derivative
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: differential
+  name: partial gradient and total derivative (hypergradient)
+  macro: '\nabla_{\gvect{\theta}} \mathcal{L}, \frac{\mathrm{d}\mathcal{L}}{\mathrm{d}\gvect{\theta}}'
+  unicode: ∇_θ ℒ, dℒ/dθ
+  shape: '\mathbb{R}^{D_\theta}'
+  meaning: The partial gradient holds x⋆ fixed; the total derivative follows it through x⋆(θ).
+  see_also: [sym.gradient, sym.implicit_derivative]
+  source: [style-math references/optimisation.md]
+
+- id: sym.implicit_derivative
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: convention
+  name: implicit differentiation of a minimiser
+  macro: '\frac{\partial \vect{x}^\star}{\partial \gvect{\theta}} = -\left(\nabla^2_{\vect{x}} \mathcal{J}\right)^{-1} \nabla^2_{\vect{x}\gvect{\theta}} \mathcal{J}'
+  unicode: ∂x⋆/∂θ = −(∇²_x 𝒥)⁻¹ ∇²_xθ 𝒥
+  shape: '\mathbb{R}^{D_x \times D_\theta}'
+  meaning: The sensitivity of the inner optimum to the parameters, from the Hessian and the mixed second derivative.
+  see_also: [sym.hessian, sym.total_derivative]
+  source: [style-math references/optimisation.md]
+
+- id: sym.tol
+  layer: general
+  part: symbol
+  topic: optimisation
+  object: scalar
+  name: tolerance
+  macro: '\op{tol}'
+  unicode: tol
+  shape: '\mathbb{R}_{>0}'
+  meaning: A tolerance is written tol, never ε.
+  avoid: ['\epsilon']
+  see_also: [sym.obs_noise]
+  source: [style-math references/optimisation.md]

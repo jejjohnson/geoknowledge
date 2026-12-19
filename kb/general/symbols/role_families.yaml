@@ -1,0 +1,339 @@
+# General layer: the house notation, role families: a letter for the kind of object
+# and a subscript for the variable it belongs to (style-math §4, the crosswalks of
+# references/crosswalks.md, the names of style-python §6). The fields are described
+# at the top of typography.yaml.
+
+- id: sym.prior_mean
+  layer: general
+  part: symbol
+  topic: role_families
+  object: vector
+  name: mean of the state (prior, background)
+  macro: '\gvect{\mu}_x'
+  unicode: μ_x
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The mean of a distribution, subscripted by its variable. A bar is a sample average and a hat an estimate, never a distribution mean.
+  code: {name: prior_mean, dims: [state]}
+  classic: ['\mathbf{x}_b (DA)', '\mathbf{m} (DA)', '\mathbf{x}_a (Rodgers)']
+  see_also: [sym.prior_cov, sym.posterior_mean, sym.decoration.bar]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.obs_mean
+  layer: general
+  part: symbol
+  topic: role_families
+  object: vector
+  name: mean of the observations
+  macro: '\gvect{\mu}_y'
+  unicode: μ_y
+  shape: '\mathbb{R}^{D_y}'
+  meaning: The mean of y; in a matched filter, the background mean spectrum.
+  code: {name: obs_mean, dims: [obs]}
+  see_also: [sym.cov_y, sym.prior_mean]
+  source: [style-math §4, style-python §6, style-math references/geoscience.md]
+
+- id: sym.prior_cov
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: covariance of the state (prior, background, forecast)
+  macro: '\gmat{\Sigma}_x'
+  unicode: Σ_x
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The covariance of x; the subscript names the random variable. A kernel matrix is a covariance only for a GP prior.
+  code: {name: prior_covariance, dims: [state, state]}
+  classic: ['\mathbf{B} (DA)', '\mathbf{P}^f (DA)', '\mathbf{S}_a (Rodgers)']
+  see_also: [sym.prior_precision, sym.cov_y, sym.posterior_cov]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.cov_obs_noise
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: observation-error covariance
+  macro: '\gmat{\Sigma}_\varepsilon'
+  unicode: Σ_ε
+  shape: '\mathbb{R}^{D_y \times D_y}'
+  meaning: The covariance of the observation noise ε.
+  code: {name: obs_noise_covariance, dims: [obs, obs]}
+  classic: ['\mathbf{R} (DA)', '\mathbf{S}_\epsilon (Rodgers)']
+  see_also: [sym.obs_noise, sym.cov_y]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.cov_model_noise
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: model-error covariance
+  macro: '\gmat{\Sigma}_\eta'
+  unicode: Σ_η
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The covariance of the model noise η.
+  code: {name: model_noise_covariance, dims: [state, state]}
+  classic: ['\mathbf{Q} (DA)']
+  see_also: [sym.model_noise, sym.discrete_transition]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.cov_y
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: covariance of the observations (innovation covariance)
+  macro: '\gmat{\Sigma}_y'
+  unicode: Σ_y
+  shape: '\mathbb{R}^{D_y \times D_y}'
+  meaning: The covariance of y, Σ_y = H Σ_x Hᵀ + Σ_ε; not the observation error.
+  code: {name: obs_covariance, dims: [obs, obs]}
+  classic: ['\mathbf{S} (DA)', '\mathbf{H}\mathbf{P}\mathbf{H}^\top + \mathbf{R} (DA)']
+  see_also: [sym.cov_obs_noise, sym.cross_cov, sym.gain]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.cross_cov
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: state–observation cross-covariance
+  macro: '\gmat{\Sigma}_{xy}'
+  unicode: Σ_xy
+  shape: '\mathbb{R}^{D_x \times D_y}'
+  meaning: The cross-covariance of x and y, named; never a blackboard C, which is the complex numbers.
+  code: {name: cross_covariance, dims: [state, obs]}
+  classic: ['\mathbf{P}\mathbf{H}^\top (DA)']
+  see_also: [sym.gain, sym.number_sets]
+  source: [style-math §4, style-math references/probability.md, style-python §6]
+
+- id: sym.prior_precision
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: precision of the state
+  macro: '\gmat{\Lambda}_x'
+  unicode: Λ_x
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The inverse covariance, Λ_x = Σ_x⁻¹. A page works in covariances or in precisions, never both.
+  code: {name: prior_precision, dims: [state, state]}
+  classic: ['\mathbf{B}^{-1} (DA)']
+  see_also: [sym.prior_cov, sym.rule.one_parameterisation, sym.obs_noise_precision]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.obs_noise_precision
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: observation-error precision
+  macro: '\gmat{\Lambda}_\varepsilon'
+  unicode: Λ_ε
+  shape: '\mathbb{R}^{D_y \times D_y}'
+  meaning: The inverse of Σ_ε, the weight of the observation term in precision form.
+  code: {name: obs_noise_precision, dims: [obs, obs]}
+  see_also: [sym.cov_obs_noise, sym.rule.one_parameterisation]
+  source: [style-python §6, style-math references/linear-algebra.md]
+
+- id: sym.posterior_mean
+  layer: general
+  part: symbol
+  topic: role_families
+  object: vector
+  name: posterior mean
+  macro: '\gvect{\mu}_{x \mid y}'
+  unicode: μ_x∣y
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The mean of x given y; what an estimate is conditioned on goes in the subscript.
+  code: {name: posterior_mean, dims: [state]}
+  see_also: [sym.posterior_cov, sym.rule.conditioned_subscripts]
+  decided: [N4]
+  source: [style-python §6, style-math references/indices.md]
+
+- id: sym.posterior_cov
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: posterior covariance
+  macro: '\gmat{\Sigma}_{x \mid y}'
+  unicode: Σ_x∣y
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The covariance of x given y.
+  classic: ['\hat{\mathbf{S}} (Rodgers)']
+  see_also: [sym.posterior_precision, sym.posterior_mean]
+  decided: [N4]
+  source: [style-math references/geoscience.md, style-math references/crosswalks.md]
+
+- id: sym.posterior_precision
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: posterior precision
+  macro: '\gmat{\Lambda}_{x \mid y}'
+  unicode: Λ_x∣y
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The precision of x given y; at a 3D-Var optimum it is the Hessian of the cost, which never gets a letter of its own.
+  code: {name: posterior_precision, dims: [state, state]}
+  see_also: [sym.hessian, sym.posterior_cov]
+  decided: [N4]
+  source: [style-python §6, style-math references/functions-and-calculus.md, style-math references/targets.md]
+
+- id: sym.gram_train
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: kernel matrix on the training inputs
+  macro: '\mat{K}_{XX}'
+  unicode: K_XX
+  shape: '\mathbb{R}^{N \times N}'
+  meaning: K is only ever a kernel matrix, and its subscripts name the stacked inputs (K_SS when they are coordinates).
+  code: {name: gram_train, dims: [sample, sample]}
+  classic: ['\mathbf{K} for the Kalman gain (DA) and for the Jacobian (Rodgers)']
+  see_also: [sym.kernel, sym.gram_test_train, sym.gram_test]
+  source: [style-math §4, style-math references/kernels.md, style-python §6]
+
+- id: sym.gram_test_train
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: kernel matrix between test and training inputs
+  macro: '\mat{K}_{*X}'
+  unicode: K_*X
+  shape: '\mathbb{R}^{M \times N}'
+  meaning: The kernel between the M test inputs and the N training inputs; _* marks a test point.
+  code: {name: gram_test_train, dims: [test, sample]}
+  see_also: [sym.gram_train, sym.decoration.test_point]
+  source: [style-math §4, style-python §6]
+
+- id: sym.gram_test
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: kernel matrix on the test inputs
+  macro: '\mat{K}_{**}'
+  unicode: K_**
+  shape: '\mathbb{R}^{M \times M}'
+  meaning: The kernel among the M test inputs.
+  code: {dims: [test, test]}
+  see_also: [sym.gram_train]
+  source: [style-math §4]
+
+- id: sym.gain
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: gain (Kalman gain)
+  macro: '\mat{G}_t'
+  unicode: G_t
+  shape: '\mathbb{R}^{D_x \times D_y}'
+  meaning: G_t = Σ_xy,t Σ_y,t⁻¹, the gain of a filter or a retrieval (Rodgers' contribution function).
+  code: {name: gain, dims: [state, obs]}
+  classic: ['\mathbf{K}, \mathbf{K}_t (DA)', '\mathbf{G}, \mathbf{D}_y (Rodgers)']
+  see_also: [sym.cross_cov, sym.cov_y, sym.smoother_gain, sym.averaging_kernel]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.smoother_gain
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: smoother gain
+  macro: '\mat{G}_{\text{smooth},t}'
+  unicode: G_smooth,t
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: G_smooth,t = Σ_x,t∣t F_t+1ᵀ Σ_x,t+1∣t⁻¹, the gain of a Rauch–Tung–Striebel smoother.
+  code: {name: smoother_gain, dims: [state, state]}
+  see_also: [sym.gain]
+  source: [style-math §4, style-python §6]
+
+- id: sym.residual
+  layer: general
+  part: symbol
+  topic: role_families
+  object: vector
+  name: residual (innovation)
+  macro: '\vect{r}_t'
+  unicode: r_t
+  shape: '\mathbb{R}^{D_y}'
+  meaning: r_t = y_t − H_t μ_x,t∣t−1, what the observations say that the forecast did not.
+  code: {name: residual, dims: [obs]}
+  see_also: [sym.cov_y, sym.obs_matrix]
+  source: [style-math §4, style-python §6]
+
+- id: sym.jacobian
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: Jacobian
+  macro: '\mat{J}_h'
+  unicode: J_h
+  shape: '\mathbb{R}^{D_y \times D_x}'
+  meaning: J_h = ∂h/∂x, subscripted by the function; rows are outputs. Bold J is kept free for Jacobians by writing cost and loss calligraphic.
+  code: {name: obs_jacobian, dims: [obs, state]}
+  classic: ['\mathbf{K} (Rodgers, the weighting function)']
+  see_also: [sym.obs_matrix, sym.cost, sym.averaging_kernel]
+  source: [style-math §4, style-math references/functions-and-calculus.md, style-python §6]
+
+- id: sym.cost
+  layer: general
+  part: symbol
+  topic: role_families
+  object: functional
+  name: cost over the state
+  macro: '\mathcal{J}(\vect{x}; \gvect{\theta})'
+  unicode: 𝒥(x; θ)
+  shape: '\mathbb{R}'
+  meaning: The variational cost minimised over the state; calligraphic, so bold J stays the Jacobian. The inner problem of a bilevel problem, x⋆(θ) = argmin_x 𝒥(x; θ).
+  code: {name: cost}
+  classic: ['J(\mathbf{x}) (DA)']
+  see_also: [sym.loss, sym.jacobian, sym.decoration.optimum]
+  source: [style-math §4, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.loss
+  layer: general
+  part: symbol
+  topic: role_families
+  object: functional
+  name: loss over the parameters
+  macro: '\mathcal{L}(\gvect{\theta})'
+  unicode: ℒ(θ)
+  shape: '\mathbb{R}'
+  meaning: The loss minimised over the parameters, always the quantity minimised. A named loss carries its name in the subscript (ℒ_NLL, ℒ_MSE). Never a Lagrangian.
+  code: {name: loss}
+  see_also: [sym.loss_elbo, sym.cost, sym.lagrangian]
+  source: [style-math §4, style-math references/optimisation.md, style-python §6]
+
+- id: sym.loss_elbo
+  layer: general
+  part: symbol
+  topic: role_families
+  object: functional
+  name: ELBO loss
+  macro: '\mathcal{L}_\text{ELBO} = -\op{ELBO}'
+  unicode: ℒ_ELBO = −ELBO
+  shape: '\mathbb{R}'
+  meaning: The negative evidence lower bound, minimised. Many papers write ℒ_ELBO for the ELBO itself, so a page that uses it states the sign once.
+  see_also: [sym.loss, sym.kl]
+  source: [style-math §4, style-math references/probability.md, style-math references/kernels.md]
+
+- id: sym.averaging_kernel
+  layer: general
+  part: symbol
+  topic: role_families
+  object: matrix
+  name: averaging kernel
+  macro: '\mat{J}_{\hat{x}} = \partial \hat{\vect{x}} / \partial \vect{x} = \mat{G} \mat{H}'
+  unicode: J_x̂ = ∂x̂/∂x = G H
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: A Jacobian, of the estimate with respect to the truth.
+  classic: ['\mathbf{A} (Rodgers)']
+  see_also: [sym.gain, sym.obs_matrix, sym.jacobian]
+  source: [style-math references/geoscience.md, style-math references/crosswalks.md]
