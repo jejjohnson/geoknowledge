@@ -10,6 +10,8 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        # an empty last field of a TSV row is a trailing tab, and it is data
+        exclude: \.tsv$
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
