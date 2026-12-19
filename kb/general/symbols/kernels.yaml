@@ -1,0 +1,218 @@
+# General layer: the house notation, kernels, sparse and variational GPs and
+# state-space kernels (style-math references/kernels.md). The fields are described at
+# the top of typography.yaml.
+
+- id: sym.kernel
+  layer: general
+  part: symbol
+  topic: kernels
+  object: function
+  name: kernel
+  macro: 'k(\vect{x}, \vect{x}'')'
+  unicode: k(x, x′)
+  shape: '\mathbb{R}'
+  meaning: The kernel always has two arguments, and the index k never has any. Stationary, k(x − x′); isotropic, k(‖x − x′‖₂).
+  see_also: [sym.gram_train, sym.named_kernels, sym.kernel_operator, sym.wavenumber]
+  source: [style-math §5, style-math §6, style-math references/kernels.md, style-math references/probability.md]
+
+- id: sym.named_kernels
+  layer: general
+  part: symbol
+  topic: kernels
+  object: function
+  name: named kernels and their composition
+  macro: 'k_\text{RBF}, k_\text{Matérn-3/2}, k_1 + k_2, k_1 k_2'
+  unicode: k_RBF, k_Matérn-3/2
+  meaning: A named kernel carries its name as a word label; kernels add and multiply.
+  see_also: [sym.kernel, sym.matern_rate]
+  source: [style-math references/kernels.md]
+
+- id: sym.kernel_hyperparameters
+  layer: general
+  part: symbol
+  topic: kernels
+  object: scalar
+  name: kernel variance and noise variance
+  macro: '\sigma_k^2, \sigma_\varepsilon^2'
+  unicode: σ_k², σ_ε²
+  shape: '\mathbb{R}_{>0}'
+  meaning: 'Hyperparameters are named components of θ, θ = (σ_k², ℓ, σ_ε²) for a GP, and sit in an explainer''s parameter row by name. A value set by hand and never fitted is a word-labelled constant in its settings line instead.'
+  classic: ['\sigma_f^2, \sigma_n^2 (GPs)']
+  see_also: [sym.lengthscale, sym.params]
+  decided: [N15]
+  source: [style-math references/kernels.md, style-math references/crosswalks.md]
+
+- id: sym.lengthscale
+  layer: general
+  part: symbol
+  topic: kernels
+  object: scalar
+  name: lengthscale
+  macro: '\ell, \gvect{\ell}'
+  unicode: ℓ
+  shape: '\mathbb{R}_{>0}, \mathbb{R}^{D_x}_{>0}'
+  meaning: ℓ is only ever a lengthscale; a bold ℓ is one per input dimension (ARD).
+  see_also: [sym.kernel_hyperparameters, sym.matern_rate]
+  decided: [N6]
+  source: [style-math references/kernels.md, style-math references/targets.md]
+
+- id: sym.function_values
+  layer: general
+  part: symbol
+  topic: kernels
+  object: vector
+  name: function values at the training and test inputs
+  macro: '\vect{f} = f(\mat{X}), \vect{f}_* = f(\mat{X}_*)'
+  unicode: f = f(X), f_* = f(X_*)
+  shape: '\mathbb{R}^{N}, \mathbb{R}^{M}'
+  meaning: The latent function evaluated on the stacked inputs.
+  see_also: [sym.gaussian_process, sym.inducing_set]
+  source: [style-math references/kernels.md]
+
+- id: sym.kernel_column
+  layer: general
+  part: symbol
+  topic: kernels
+  object: vector
+  name: kernel column
+  macro: '\vect{k}_{\mathcal{I}n}'
+  unicode: k_ℐn
+  shape: '\mathbb{R}^{N_{\mathcal{I}}}'
+  meaning: Column n of K_ℐX, the kernel between the inducing inputs and one training input.
+  see_also: [sym.inducing_set, sym.marginal]
+  source: [style-math references/kernels.md]
+
+- id: sym.matrix_kernel
+  layer: general
+  part: symbol
+  topic: kernels
+  object: matrix
+  name: matrix-valued kernel
+  macro: '\mat{K}(\vect{x}, \vect{x}'')'
+  unicode: K(x, x′)
+  shape: '\mathbb{R}^{D_y \times D_y}'
+  meaning: A multi-output kernel; its Gram matrix K_XX is N D_y × N D_y.
+  see_also: [sym.kernel, sym.gram_train]
+  source: [style-math references/kernels.md]
+
+- id: sym.inducing_set
+  layer: general
+  part: symbol
+  topic: kernels
+  object: set
+  name: inducing set, inducing inputs and values
+  macro: '\mathcal{I}, \mat{X}_{\mathcal{I}}, \vect{f}_{\mathcal{I}} = f(\mat{X}_{\mathcal{I}})'
+  unicode: ℐ, X_ℐ, f_ℐ
+  shape: '\mathbb{R}^{N_{\mathcal{I}} \times D_x}, \mathbb{R}^{N_{\mathcal{I}}}'
+  meaning: Inducing points means the inputs; the values are the function at them. Kernel blocks are K_ℐℐ and K_Xℐ.
+  code: {dims: [inducing]}
+  classic: ['\mathbf{Z} (Titsias 2009)', '\mathbf{u} (Titsias 2009)', '\mathbf{K}_{uu}, \mathbf{K}_{fu}']
+  see_also: [sym.nystrom, sym.variational_q, sym.identity_operator]
+  source: [style-math §6, style-math references/kernels.md, style-math references/crosswalks.md, style-python §3]
+
+- id: sym.nystrom
+  layer: general
+  part: symbol
+  topic: kernels
+  object: matrix
+  name: low-rank (Nyström) matrix
+  macro: '\mat{Q}_{XX} = \mat{K}_{X\mathcal{I}} \mat{K}_{\mathcal{I}\mathcal{I}}^{-1} \mat{K}_{\mathcal{I}X}'
+  unicode: Q_XX
+  shape: '\mathbb{R}^{N \times N}'
+  meaning: 'The Nyström approximation of K_XX through the inducing inputs, as in the sparse-GP papers (Q_ff); Q has no other meaning.'
+  see_also: [sym.inducing_set, sym.linear_sde]
+  decided: [N18]
+  source: [style-math references/kernels.md]
+
+- id: sym.variational_q
+  layer: general
+  part: symbol
+  topic: kernels
+  object: density
+  name: variational distribution of the inducing values
+  macro: 'q(\vect{f}_{\mathcal{I}}; \gvect{\nu}) = \mathcal{N}(\gvect{\mu}_{\mathcal{I}}, \gmat{\Sigma}_{\mathcal{I}})'
+  unicode: q(f_ℐ; ν) = 𝒩(μ_ℐ, Σ_ℐ)
+  meaning: Because the prior covariance is K_ℐℐ, μ_ℐ and Σ_ℐ always belong to q; ν = (X_ℐ, μ_ℐ, L_ℐ). Natural parameters are in precision form.
+  classic: ['\mathbf{m}, \mathbf{S} (Hensman et al. 2013)']
+  see_also: [sym.inducing_set, sym.approx_density, sym.natural_params]
+  source: [style-math §6, style-math references/kernels.md, style-math references/crosswalks.md]
+
+- id: sym.cholesky
+  layer: general
+  part: symbol
+  topic: kernels
+  object: matrix
+  name: Cholesky factor
+  macro: '\mat{L}_{\mat{A}}, \mat{L}_{\mathcal{I}\mathcal{I}}'
+  unicode: L_A, L_ℐℐ
+  shape: '\mathbb{R}^{D \times D}'
+  meaning: 'The lower factor, L_A L_Aᵀ = A, always subscripted by the matrix it factors (L_Σ, L_K). A bold L never stands bare: the SDE''s dispersion is L_c.'
+  see_also: [sym.whitened, sym.sde]
+  decided: [N18]
+  source: [style-math references/kernels.md]
+
+- id: sym.whitened
+  layer: general
+  part: symbol
+  topic: kernels
+  object: vector
+  name: whitened inducing values
+  macro: '\vect{f}_{\mathcal{I}} = \mat{L}_{\mathcal{I}\mathcal{I}} \vect{z}_{\mathcal{I}}'
+  unicode: f_ℐ = L_ℐℐ z_ℐ
+  shape: '\mathbb{R}^{N_{\mathcal{I}}}'
+  meaning: z_ℐ ~ N(0, I), the inducing values with the prior taken out.
+  see_also: [sym.cholesky, sym.latent]
+  source: [style-math references/kernels.md]
+
+- id: sym.marginal
+  layer: general
+  part: symbol
+  topic: kernels
+  object: scalar
+  name: per-point marginal
+  macro: 'q(f_n) = \mathcal{N}(\mu_n, \sigma_n^2)'
+  unicode: q(f_n) = 𝒩(μ_n, σ_n²)
+  shape: '\mathbb{R}'
+  meaning: The approximate posterior at one training input, a scalar mean and variance.
+  see_also: [sym.kernel_column, sym.variational_q]
+  source: [style-math references/kernels.md]
+
+- id: sym.separable_kernel
+  layer: general
+  part: symbol
+  topic: kernels
+  object: convention
+  name: separable space–time kernel
+  macro: '\mat{K} = \mat{K}_{SS} \otimes \mat{K}_{tt}'
+  unicode: K = K_SS ⊗ K_tt
+  meaning: When the stacked vector runs over space in the outer loop; the page states the order.
+  see_also: [sym.kronecker, sym.gram_train]
+  source: [style-math references/kernels.md]
+
+- id: sym.matern_rate
+  layer: general
+  part: symbol
+  topic: kernels
+  object: scalar
+  name: Matérn rate
+  macro: '\lambda = \sqrt{2\nu} / \ell'
+  unicode: λ = √(2ν)/ℓ
+  shape: '\mathbb{R}_{>0}'
+  meaning: The Särkkä–Solin letter of a state-space Matérn kernel, whose SDE form is k(τ) = H exp(F_c τ) Σ_x,∞ Hᵀ. The one allowed use of λ outside wavelength, on pages with no wavelength.
+  see_also: [sym.wavelength, sym.linear_sde, sym.lengthscale]
+  decided: [N1]
+  source: [style-math references/kernels.md]
+
+- id: sym.period
+  layer: general
+  part: symbol
+  topic: kernels
+  object: scalar
+  name: period of a periodic kernel
+  macro: 'T_\text{period}'
+  unicode: T_period
+  shape: '\mathbb{R}_{>0}'
+  meaning: With a word label, because T is the number of steps.
+  see_also: [sym.size.t]
+  decided: [N9]
+  source: [style-math references/kernels.md]
