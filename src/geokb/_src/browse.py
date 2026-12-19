@@ -40,14 +40,41 @@ WORDS = ("verb", "noun", "property", "question", "connective", "criterion", "pri
 INCLUDE = re.compile(r"\{include\}\s+shared/kb/([a-z0-9_]+)\.md")
 SHORT_TITLE = re.compile(r'^short_title:\s*"?(.*?)"?\s*$', re.MULTILINE)
 # The parts of speech: how concepts combine, as the grammar view introduces them.
+# Each starts from the Lexicon's everyday sentence, "the thermometer measured the
+# temperature of the cold morning air", then says what the part is here, on the
+# Kalman filter's problem, updating today's sea level map.
 PARTS = {
-    "verb": "what is done: the action a clause performs",
-    "noun": "what is computed on: data, with its parts",
-    "property": "a condition that holds of data, which a method may need",
-    "clause": "one verb with its nouns: what it acts on and what it produces",
-    "connective": "how clauses join: one after another, or once per element",
-    "question": "the kind of reply a sentence asks for: yes or no, how many, how much",
-    "requirement": "what the reply must be, from a closed list for each question kind",
+    "verb": (
+        "like measured in our sentence, the action. Here, what a step does: "
+        "the Kalman filter's step assimilates"
+    ),
+    "noun": (
+        "like thermometer, temperature or air, a thing. Here, the data a step "
+        "takes in or gives back: yesterday's map, today's satellite tracks"
+    ),
+    "property": (
+        "like cold, an adjective that describes. Here, a fact about the data "
+        "that a method may need: the Kalman filter's error bars need Gaussian "
+        "noise and a linear regime"
+    ),
+    "clause": (
+        "like “the thermometer measured the temperature”: one verb with what "
+        "it acts on. Here, one step: a verb, what it takes in, what it gives back"
+    ),
+    "connective": (
+        "like then or and between two clauses. Here, how steps join: one after "
+        "another, or once for each item"
+    ),
+    "question": (
+        "like asking how cold it was, rather than whether it was cold. Here, the "
+        "kind of answer wanted: yes or no, how many, how much, or a value with "
+        "its uncertainty, as the sea level map asks"
+    ),
+    "requirement": (
+        "like wanting the temperature to the nearest degree. Here, what the "
+        "answer must be, from a closed list for each kind of question: the sea "
+        "level map asks for an error bar on each cell that can be trusted"
+    ),
 }
 # The other parts are not grammar; each belongs with the book named here.
 NOT_GRAMMAR = {
