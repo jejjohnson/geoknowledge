@@ -411,6 +411,44 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
 .ld-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
 .ld-layer { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } .ld-layer small { color: var(--soft); }
 .ld-arrow { font-size: 12.5px; color: var(--soft); padding: 4px 0 4px 8px; }
+.ps { display: flex; flex-direction: column; gap: 0; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.ps-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 20px; padding-bottom: 10px; }
+.ps-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.ps-head b:nth-child(2) { grid-column: 2; } .ps-head b:nth-child(3) { grid-column: 3; }
+.ps-stage { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 20px; position: relative; }
+.ps-stage:not(:last-of-type)::before { content: ""; position: absolute; left: 21px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
+.ps-literature { --c: var(--k-sentence); --cb: var(--k-sentence-b); } .ps-grammar { --c: var(--k-verb); --cb: var(--k-verb-b); }
+.ps-dictionary { --c: var(--k-method); --cb: var(--k-method-b); } .ps-encyclopedia { --c: var(--k-code); --cb: var(--k-code-b); }
+.ps-dot { width: 36px; height: 36px; margin: 2px 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--cb); border: 2px solid var(--c); color: var(--c); position: relative; }
+.ps-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 26px; }
+.ps-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ps-name b { font-size: 16.5px; color: var(--c); } .ps-name span { font-size: 14px; color: var(--soft); }
+.ps-name a { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--cb); color: var(--c); text-decoration: none; font-weight: 600; }
+.ps-lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px 20px; align-items: start; font-size: 14.5px; }
+.ps-lanes p { margin: 0; line-height: 1.6; }
+.ps-lang { color: var(--soft); font-style: italic; border-left: 3px solid var(--line); padding-left: 12px; }
+.ps-here { display: flex; flex-direction: column; gap: 6px; }
+.ps-here .tok { white-space: normal; }
+.ps-quote { border-left: 3px solid var(--c); padding-left: 12px; }
+.ps-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ps-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ps figcaption, .vm figcaption { font-size: 13.5px; color: var(--soft); line-height: 1.55; }
+.vm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 6px 0; }
+.vm-col { display: flex; flex-direction: column; gap: 16px; }
+.vm figcaption { grid-column: 1 / -1; }
+.vm-book { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 12px; border: 1.5px solid var(--c); background: var(--card); }
+.vm-literature { --c: var(--k-sentence); --cb: var(--k-sentence-b); } .vm-grammar { --c: var(--k-verb); --cb: var(--k-verb-b); }
+.vm-dictionary { --c: var(--k-method); --cb: var(--k-method-b); } .vm-encyclopedia { --c: var(--k-code); --cb: var(--k-code-b); }
+.vm-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 8px 12px; margin: -6px -8px 0; border-radius: 8px; background: var(--cb); }
+.vm-head a { font-size: 17px; font-weight: 700; color: var(--c); text-decoration: none; } .vm-head span { font-size: 13px; color: var(--soft); }
+.vm ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.vm li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--cb); }
+.vm li a { font-weight: 600; color: var(--ink); } .vm li i { font-size: 13.5px; color: var(--soft); } .vm li span { font-size: 14px; line-height: 1.5; }
+@media (max-width: 820px) {
+  .vm { grid-template-columns: minmax(0, 1fr); }
+  .ps-head { display: none; } .ps-lanes { grid-template-columns: minmax(0, 1fr); }
+  .ps { padding: 14px 12px 10px; } .ps-stage, .ps-head { gap: 0 12px; }
+}
 @media (max-width: 560px) {
   .ld-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ld-row > :first-child { grid-column: 1 / -1; }
   .ld-head > :first-child { display: none; }
@@ -1541,7 +1579,8 @@ function viewBooks() {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › The four books</div><h1>The four books</h1></div>` +
     `<p class="lead">Every language comes with four kinds of book. A <b>dictionary</b> says what each word means. A <b>grammar</b> says how words combine into sentences that make sense. Its <b>literature</b> is what people have actually written with it. And an <b>encyclopedia</b> says what is true of the world the words describe.</p>` +
     `<p class="lead">The Lexicon treats geoscience computing as a language. Its words are methods and the data they work on; a problem is a sentence. So it has the same four books, each the same knowledge seen a different way. Here is what each one means here, and how they lean on each other.</p>` +
-    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p></section>` +
+    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p><p class="soft">Step by step, with the numbers: <a href="${bookHref("literature")}">one problem, drawn</a>.</p></section>` +
+    `<section class="stack"><h2>What each book holds</h2><p>Each book is read in a few ways, called views. Here they all are on one map.</p>${viewsMap()}</section>` +
     BOOK_ORDER.map((tab) => `<section class="bk bk-${BOOK_COLOUR[tab]}"><div class="bk-head"><h2><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a></h2><span>${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</span></div>` +
       bookBody(tab) + `<div><span class="sl">Inside</span>${bookViews(tab)}</div></section>`).join("") +
     `<section class="stack"><h2>And one more: coverage</h2><p>Not a book but a progress report: how much of each book is filled in, what nothing uses yet, and how much of it the stack implements. <a href="${bookHref("progress")}">Open coverage</a>.</p><p>How the books are built, checked and grown: <a href="#/hood">under the hood</a>.</p></section>`;
@@ -1549,6 +1588,7 @@ function viewBooks() {
 function viewBookHome(tab) {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#/books">The four books</a> › ${esc(BOOK_NAME(tab))}</div><h1>The ${esc(BOOK_NAME(tab).toLowerCase())}</h1><div class="idline">${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</div></div>` +
     `<section class="bk bk-${BOOK_COLOUR[tab]}">${bookBody(tab)}</section>` +
+    (tab === "literature" ? `<section class="stack"><h2>One problem, drawn</h2><p>A sentence here is a problem stated in full. The Lexicon turns it into a plan in five stages, each the work of one book. With today's sea level map:</p>${planStrip()}</section>` : "") +
     (tab === "dictionary" ? `<section class="stack"><h2>One entry, drawn</h2><p>The Kalman filter's entry says it corrects a forecast with an observation, weighting each by how sure it is. With a thermometer:</p>${kalmanBlend()}</section>` : "") +
     (tab === "encyclopedia" ? `<section class="stack"><h2>One choice, drawn</h2><p>Evidence matters most when more than one method fits. For today's sea level map, selection sorts every method of the step:</p>${selectionFunnel()}</section>` : "") +
     `<section class="stack"><h2>What's inside</h2>${bookViewsFull(tab)}</section>` +
@@ -1756,6 +1796,69 @@ function layersLadder() {
   return `<figure class="ladder"><div class="ld-row ld-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
     rows.map(([layer, what, a, b], i) => `<div class="ld-row"><span class="ld-layer">${chip(layer, layer)}<small>${esc(what)}</small></span><span>${esc(a)}</span><span>${esc(b)}</span></div>` + (i < rows.length - 1 ? `<div class="ld-arrow">↓ built on the layer above</div>` : "")).join("") +
     `<figcaption>Each layer builds only on the ones above it. A forecaster's jargon is made of everyday words, never of a surveyor's jargon; sea level anomaly is made of general words, never of methane words.</figcaption></figure>`;
+}
+
+function planStrip() {
+  // one problem becoming a plan, stage by stage; each stage is the work of one book
+  const sentence = E.update_todays_sea_level_map;
+  const parse = sentence && ((sentence.parses || []).find((p) => p.status === "accepted") || (sentence.parses || [])[0]);
+  if (!parse || !parse.clauses.length) return "";
+  const clause = E[parse.clauses[0].id] || {}, verdicts = parse.clauses[0].verdicts || [];
+  const link = (id) => E[id] ? `<a href="#${esc(id)}">${esc(title(E[id]))}</a>` : words(id);
+  const noun = (id) => `<span class="tok tok-noun">${link(id)}</span>`;
+  const bytes = (b) => b >= 1e9 ? `${+(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`;
+  // where a plan's number comes from: the basis its methods share, or "mixed"
+  const basis = (plan, what) => {
+    const bases = new Set(plan.strategies.map((id) => ((((E[id] || {}).costs || {})[what]) || {}).basis || "unstated"));
+    return bases.size === 1 ? [...bases][0] : "mixed";
+  };
+  const time = (s) => s >= 90 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
+  const fits = verdicts.filter((v) => v.verdict === "admitted");
+  const plain = {wrong_answer: "gives the wrong kind of answer", undetermined: "needs a fact you didn't give", unbound: "nothing joins it to the step", infeasible: "too costly for the budget"};
+  const plans = (parse.plans || []).filter((p) => p.feasible).sort((a, b) => a.time_seconds - b.time_seconds);
+  const budget = (sentence.budgets || {}).time_seconds, machine = E[sentence.platform];
+  const facts = {linear_regime: "the problem is close to linear", noise: "the errors are Gaussian", prior_covariance_declared: "yesterday's map comes with its errors"};
+  const declared = Object.keys(sentence.declares || {}).filter((key) => facts[key] && sentence.declares[key] !== false).map((key) => facts[key]);
+  const stages = [
+    ["literature", "Say it", "The problem, as one sentence",
+      "“The thermometer measured the temperature of the cold morning air.” One sentence says it all: what was done, to what, and under which conditions.",
+      `<p class="ps-quote">${esc(sentence.text)}</p>`],
+    ["grammar", "Parse it", "Split into steps, one verb each",
+      "Measured is the verb. The thermometer does the measuring, the temperature is what comes out, and cold describes the air.",
+      `<p>One step, whose verb is <span class="tok tok-verb">${words(clause.verb || "assimilate")}</span>. It takes in ${noun(clause.input)}, is given ${(clause.given || []).map(noun).join(" and ")}, and gives back ${noun(clause.output)}.</p>` +
+      (declared.length ? `<p class="soft">It also says what is true of the data: ${esc(declared.join(", "))}.</p>` : "")],
+    ["dictionary", "Sort the methods", "Every method of the verb gets one verdict",
+      "A glass or a digital thermometer can do the measuring. Putting your hand out of the window cannot: it gives a feeling, not a number.",
+      `<ul class="ps-list">${fits.map((v) => `<li><span class="pill good">fits</span>${link(v.strategy)}</li>`).join("")}` +
+      verdicts.filter((v) => v.verdict !== "admitted").map((v) => `<li><span class="pill miss">out</span>${link(v.strategy)} <span class="soft">${esc(plain[v.verdict] || v.verdict)}</span></li>`).join("") + `</ul>`],
+    ["encyclopedia", "Cost them", "Time and memory, each marked with where its number comes from",
+      "The digital thermometer is quicker to read; the glass one is cheaper to buy. Both are good enough for a cold morning.",
+      `<ul class="ps-list">${plans.map((p) => `<li><b>${p.strategies.map(link).join(" then ")}</b><span class="soft">${esc(time(p.time_seconds))} (${esc(basis(p, "time"))}), ${esc(bytes(p.memory_bytes))} (${esc(basis(p, "memory"))}${(p.caveats || []).length ? ", used beyond the sizes timed" : ""})</span></li>`).join("")}</ul>` +
+      `<p class="soft">Against a budget of ${budget ? esc(time(budget)) : "no time limit"}${machine && machine.memory_bytes ? ` on one ${esc(bytes(machine.memory_bytes))} workstation` : ""}.</p>`],
+    ["literature", "The plan", "What to run, quickest first by those estimates",
+      "Read the digital thermometer on the balcony at 7:00. It says 3 °C.",
+      plans.length ? `<p>Run <b>${plans[0].strategies.map(link).join(" then ")}</b>, in ${esc(time(plans[0].time_seconds))}.` +
+        (plans.length > 1 ? ` If memory is short, ${plans.slice(1).map((p) => p.strategies.map(link).join(" then ")).join(" or ")} fits too, in ${esc(time(plans[1].time_seconds))} and far less memory.` : "") + `</p>` : `<p>No plan fits.</p>`],
+  ];
+  return `<figure class="ps"><div class="ps-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    stages.map(([book, name, what, natural, here], i) => `<div class="ps-stage ps-${book}"><div class="ps-dot">${i + 1}</div>` +
+      `<div class="ps-body"><div class="ps-name"><b>${esc(name)}</b><span>${esc(what)}</span><a href="${bookHref(book)}">the ${esc(BOOK_NAME(book).toLowerCase())}</a></div>` +
+      `<div class="ps-lanes"><p class="ps-lang">${esc(natural)}</p><div class="ps-here">${here}</div></div></div></div>`).join("") +
+    `<figcaption>Updating today's sea level map, from the sentence to the plan. Each stage is the work of one book, coloured as that book: the literature states the problem, the grammar parses it, the dictionary sorts the methods, the encyclopedia costs them, and the plan goes back into the literature beside its sentence.</figcaption></figure>`;
+}
+// one short everyday version of each view, all from the thermometer sentence
+const VIEW_LIKE = {
+  sentences: "our sentence, whole", concordance: "every sentence that uses thermometer",
+  grammar: "measured is the verb, cold the adjective", phrasebook: "“in the shade”, learned once, reused", atlas: "the whole language at a glance", syllabus: "learn thermometer before measure",
+  methods: "ways to measure: glass, digital, a hand", words: "thermometer, defined", thesaurus: "read the thermometer, measure the temperature", rivals: "measured or recorded: either will do", rosetta: "the sentence in English, Spanish and a diary", code: "measure → medir",
+  claims: "facts about thermometers, with sources", usage: "which morning air: the balcony, in the sun?", guide: "glass or digital? under the tongue or outside?",
+};
+function viewsMap() {
+  // every view of every book on one page, laid out as the books lean on each other
+  const book = (tab) => `<div class="vm-book vm-${tab}"><div class="vm-head"><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a><span>${esc(BOOK_SAYS[tab][0])}</span></div>` +
+    `<ul>${SUBS[tab].map(([key, label]) => `<li><a href="${bookHref(tab, key)}">${esc(label)}</a><i>${esc(VIEW_LIKE[key] || "")}</i><span>${esc((BOOKS[tab].views[key] || [""])[0])}</span></li>`).join("")}</ul></div>`;
+  return `<figure class="vm"><div class="vm-col">${book("literature")}${book("grammar")}</div><div class="vm-col">${book("dictionary")}${book("encyclopedia")}</div>` +
+    `<figcaption>Every view of the four books. Under each name: the view in everyday language, from our thermometer sentence, then what it shows here.</figcaption></figure>`;
 }
 
 // ----- search -----
