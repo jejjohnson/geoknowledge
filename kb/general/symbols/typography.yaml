@@ -118,9 +118,9 @@
   name: position, not knowledge, decides the letter
   macro: '\vect{y} = f(\vect{x})'
   unicode: y = f(x)
-  meaning: In y = f(x), x is the input and y the output whether x is known (regression) or inferred (inversion); the prose says which.
+  meaning: 'In y = f(x), x is the input and y the output whether x is known (regression) or inferred (inversion); the prose says which. What is inferred is never collected under θ: the six-step cycle writes x for a state and θ for a constant.'
   see_also: [sym.state, sym.obs]
-  open: [N10]
+  decided: [N10]
   source: [style-math §1]
 
 - id: sym.rule.units
@@ -155,9 +155,9 @@
   name: subscripts in Unicode
   macro: '\gmat{\Sigma}_\varepsilon'
   unicode: Σ_ε
-  meaning: In comments and docstrings, Unicode subscripts only for digits and the letters that exist (ₙ ₖ ₜ ₓ ₑ ᵢ ⱼ); otherwise ASCII, as Σ_ε or x_obs. Never ᵧ, which is a Greek gamma. No mathematical bold letters, which terminals draw unreliably; identifiers stay ASCII.
-  avoid: ['𝐱', '𝚺', 'ᵧ']
-  open: [N4]
+  meaning: 'In comments and docstrings, Unicode subscripts only for digits (x₀, t₁); every letter subscript is ASCII, Σ_x, Σ_y, Σ_xy, x_obs, so a family keeps one spelling (there is no subscript y). Never ᵧ, which is a Greek gamma. No mathematical bold letters, which terminals draw unreliably; identifiers stay ASCII.'
+  avoid: ['𝐱', '𝚺', 'ᵧ', 'ₓ']
+  decided: [N4]
   source: [style-math references/targets.md, style-python §7]
 
 - id: sym.rule.github_inline

@@ -161,9 +161,9 @@
   macro: '\vert A \vert'
   unicode: '|A|'
   shape: '\mathbb{N}'
-  meaning: The number of elements of a discrete set, or the measure (area, duration) of a continuous one. Never a determinant.
+  meaning: 'The number of elements of a discrete set, or the measure (area, duration) of a continuous one. Never a determinant. A count that a page uses is written N_A = |A|, so the ensemble size is N_ℰ, not |ℰ|.'
   see_also: [sym.size.count, sym.determinant]
-  open: [N2]
+  decided: [N2]
   source: [style-math references/linear-algebra.md, style-math references/functions-and-calculus.md]
 
 - id: sym.function_space

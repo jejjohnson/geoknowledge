@@ -1,6 +1,6 @@
 """The house notation as entries (docs/design/knowledge_base_notation.md): one symbol
-entry per symbol of the maths skills, each well formed, each conflict still open
-listed on the design page, and every reference file of style-math drawn on."""
+entry per symbol of the maths skills, each well formed, each conflict, open or
+decided, listed on the design page, and every reference file of style-math drawn on."""
 
 from __future__ import annotations
 
@@ -69,13 +69,17 @@ def test_a_code_name_names_one_symbol(symbols):
         seen[name] = symbol["id"]
 
 
-def test_every_open_conflict_is_on_the_design_page_and_back(symbols):
+def test_every_conflict_is_on_the_design_page_and_back(symbols):
     page = PAGE.read_text(encoding="utf-8")
-    on_page = set(re.findall(r"\| (N\d+) \|", page)) | set(
-        re.findall(r"\*\*(N\d+),", page)
-    )
-    in_entries = {conflict for s in symbols for conflict in s.get("open", [])}
-    assert in_entries == on_page
+    decisions, open_section = page.split("### Open conflicts", 1)
+    open_section = open_section.split("\n## ", 1)[0]
+    decided_on_page = set(re.findall(r"\| (N\d+) \|", decisions))
+    open_on_page = set(re.findall(r"\*\*(N\d+),", open_section))
+    decided = {conflict for s in symbols for conflict in s.get("decided", [])}
+    still_open = {conflict for s in symbols for conflict in s.get("open", [])}
+    assert decided == decided_on_page
+    assert still_open == open_on_page
+    assert not decided & still_open
 
 
 def test_a_physical_symbol_points_up_to_the_letter_it_collides_with(
@@ -107,6 +111,7 @@ def test_a_physical_symbol_points_up_to_the_letter_it_collides_with(
         ("role", "target", "unknown role"),
         ("source", ["a blog post"], "names no known skill"),
         ("open", ["C3"], "is not N<number>"),
+        ("decided", ["N 3"], "is not N<number>"),
         ("code", {"name": "PriorCov"}, "not snake_case"),
         ("code", {"dims": ["band"]}, "not in kb/core/dims.yaml"),
     ],

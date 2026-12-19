@@ -143,12 +143,12 @@
   object: vector
   name: posterior mean
   macro: '\gvect{\mu}_{x \mid y}'
-  unicode: μ_x|y
+  unicode: μ_x∣y
   shape: '\mathbb{R}^{D_x}'
   meaning: The mean of x given y; what an estimate is conditioned on goes in the subscript.
   code: {name: posterior_mean, dims: [state]}
   see_also: [sym.posterior_cov, sym.rule.conditioned_subscripts]
-  open: [N4]
+  decided: [N4]
   source: [style-python §6, style-math references/indices.md]
 
 - id: sym.posterior_cov
@@ -158,12 +158,12 @@
   object: matrix
   name: posterior covariance
   macro: '\gmat{\Sigma}_{x \mid y}'
-  unicode: Σ_x|y
+  unicode: Σ_x∣y
   shape: '\mathbb{R}^{D_x \times D_x}'
   meaning: The covariance of x given y.
   classic: ['\hat{\mathbf{S}} (Rodgers)']
   see_also: [sym.posterior_precision, sym.posterior_mean]
-  open: [N4]
+  decided: [N4]
   source: [style-math references/geoscience.md, style-math references/crosswalks.md]
 
 - id: sym.posterior_precision
@@ -173,12 +173,12 @@
   object: matrix
   name: posterior precision
   macro: '\gmat{\Lambda}_{x \mid y}'
-  unicode: Λ_x|y
+  unicode: Λ_x∣y
   shape: '\mathbb{R}^{D_x \times D_x}'
   meaning: The precision of x given y; at a 3D-Var optimum it is the Hessian of the cost, which never gets a letter of its own.
   code: {name: posterior_precision, dims: [state, state]}
   see_also: [sym.hessian, sym.posterior_cov]
-  open: [N4]
+  decided: [N4]
   source: [style-python §6, style-math references/functions-and-calculus.md, style-math references/targets.md]
 
 - id: sym.gram_train
@@ -248,7 +248,7 @@
   macro: '\mat{G}_{\text{smooth},t}'
   unicode: G_smooth,t
   shape: '\mathbb{R}^{D_x \times D_x}'
-  meaning: G_smooth,t = Σ_x,t|t F_t+1ᵀ Σ_x,t+1|t⁻¹, the gain of a Rauch–Tung–Striebel smoother.
+  meaning: G_smooth,t = Σ_x,t∣t F_t+1ᵀ Σ_x,t+1∣t⁻¹, the gain of a Rauch–Tung–Striebel smoother.
   code: {name: smoother_gain, dims: [state, state]}
   see_also: [sym.gain]
   source: [style-math §4, style-python §6]
@@ -262,7 +262,7 @@
   macro: '\vect{r}_t'
   unicode: r_t
   shape: '\mathbb{R}^{D_y}'
-  meaning: r_t = y_t − H_t μ_x,t|t−1, what the observations say that the forecast did not.
+  meaning: r_t = y_t − H_t μ_x,t∣t−1, what the observations say that the forecast did not.
   code: {name: residual, dims: [obs]}
   see_also: [sym.cov_y, sym.obs_matrix]
   source: [style-math §4, style-python §6]

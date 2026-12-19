@@ -7,13 +7,14 @@
   topic: optimisation
   object: scalar
   name: step size on the parameters (learning rate)
-  macro: '\gamma, \gamma^{(i)}'
-  unicode: γ, γ⁽ⁱ⁾
+  macro: '\gamma_\theta, \gamma_\theta^{(i)}'
+  unicode: 'γ_θ, γ_θ⁽ⁱ⁾'
   shape: '\mathbb{R}_{>0}'
-  meaning: The step size of an optimiser over θ, with a schedule γ⁽ⁱ⁾; CVI's step size too. Never η, which is model noise.
+  meaning: 'The step size of an optimiser over θ (the learning rate), with a schedule γ_θ⁽ⁱ⁾; CVI''s step size too. One letter for every step size, the variable in the subscript; never η, which is model noise.'
+  classic: ['\eta (machine learning)', '\alpha_k (Nocedal and Wright)']
   avoid: ['\eta']
   see_also: [sym.step_size_state, sym.eigenvalue, sym.model_noise]
-  open: [N14]
+  decided: [N14]
   source: [style-math references/optimisation.md, style-math references/probability.md]
 
 - id: sym.step_size_state
@@ -22,12 +23,13 @@
   topic: optimisation
   object: scalar
   name: step size on the state
-  macro: '\alpha'
-  unicode: α
+  macro: '\gamma_x'
+  unicode: 'γ_x'
   shape: '\mathbb{R}_{>0}'
-  meaning: The step size of an inner solver over x.
+  meaning: 'The step size of an inner solver over x, x⁽ⁱ⁺¹⁾ = x⁽ⁱ⁾ − γ_x ∇_x 𝒥. α is the significance level and the enhancement.'
+  avoid: ['\alpha']
   see_also: [sym.step_size_params, sym.significance]
-  open: [N13]
+  decided: [N13]
   source: [style-math references/optimisation.md]
 
 - id: sym.regulariser

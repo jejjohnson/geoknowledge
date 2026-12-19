@@ -16,7 +16,7 @@
   meaning: The possibly nonlinear dynamics, lowercase italic with parentheses. Continuous, ẋ(t) = f(x(t), u(t); θ); one step, x_k = f_Δt_k(x_k−1, u_k; θ), the discretisation in the subscript; the solver is ODESolve(f, x_k−1, t_k−1, t_k; θ) when it matters.
   classic: ['\mathcal{M} (DA)']
   see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator]
-  open: [N10]
+  decided: [N10]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
 
 - id: sym.dynamics_matrix
@@ -57,7 +57,7 @@
   macro: '\mat{H}'
   unicode: H
   shape: '\mathbb{R}^{D_y \times D_x}'
-  meaning: The observation operator as a linear map, or the linearisation at a named point, H_k = J_h(x_k|k−1). Its adjoint is Hᵀ.
+  meaning: The observation operator as a linear map, or the linearisation at a named point, H_k = J_h(x_k∣k−1). Its adjoint is Hᵀ.
   code: {name: obs_operator, dims: [obs, state]}
   classic: ['\mathbf{K} (Rodgers)']
   see_also: [sym.obs_function, sym.jacobian, sym.transpose]
@@ -84,9 +84,9 @@
   name: learned map with no role
   macro: 'g_\text{label}(\vect{x}; \gvect{\theta})'
   unicode: g_label(x; θ)
-  meaning: g and 𝒢 are only for learned maps and operators with no role; an operator with a role keeps its role letter and adds parameters (an emulator is ℱ[x; θ]).
+  meaning: 'g and 𝒢 are only for learned maps and operators with no role; an emulator of a simulator f is f̂(x; θ_emu), and a learned operator on fields with a role keeps its role letter, ℱ[x; θ].'
   see_also: [sym.encoder, sym.learned_operator, sym.field_operator]
-  open: [N10]
+  decided: [N10]
   source: [style-math §5, style-math references/functions-and-calculus.md]
 
 - id: sym.basis_function
@@ -100,7 +100,7 @@
   shape: '\Omega \to \mathbb{R}'
   meaning: The d-th basis function, and the feature vector of D_z features; kernel features fit the same pattern, k(x, x′) ≈ φ(x)ᵀ φ(x′). φ is reserved for this, so variational parameters are ν and the standard normal density is 𝒩(y; 0, 1).
   see_also: [sym.basis_matrix, sym.variational_params, sym.std_normal]
-  open: [N1]
+  decided: [N1]
   source: [style-math references/functions-and-calculus.md]
 
 - id: sym.basis_matrix
@@ -125,9 +125,9 @@
   macro: '\gamma_d'
   unicode: γ_d
   shape: '\mathbb{R}'
-  meaning: A general eigenvalue, γ because wavelength owns λ; the eigenvalues of a covariance are written as variances σ².
+  meaning: 'The eigenvalues of a covariance are written as variances σ²_d; a general eigenvalue is declared on its page, γ_d only where no step size appears (γ is the step size). λ is wavelength and longitude.'
   see_also: [sym.wavelength, sym.basis_matrix, sym.step_size_params]
-  open: [N14]
+  decided: [N14]
   source: [style-math references/indices.md]
 
 - id: sym.rule.signatures
@@ -161,11 +161,11 @@
   topic: functions
   object: decoration
   name: estimate
-  macro: '\hat{\vect{x}}_{k \mid k}, \hat{\gmat{\Sigma}}_{x,k}'
-  unicode: x̂_k|k, Σ̂_x,k
-  meaning: A hat is an estimate from data, and the text names the estimator. It is never a Fourier transform (𝔉) or an emulator.
+  macro: '\hat{\vect{x}}_{k \mid k}, \hat{\gmat{\Sigma}}_{x,k}, \hat{f}(\vect{x}; \gvect{\theta}_\text{emu})'
+  unicode: 'x̂_k∣k, Σ̂_x,k, f̂(x; θ_emu)'
+  meaning: 'A hat is an estimate from data, and the text names the estimator; a fitted function is one too, so f̂(x; θ_emu) is an emulator of the simulator f. It is never a Fourier transform (𝔉).'
   see_also: [sym.fourier_transform, sym.decoration.bar]
-  open: [N10]
+  decided: [N10]
   source: [style-math §5, style-math references/functions-and-calculus.md, explainer §4]
 
 - id: sym.decoration.tilde
@@ -328,7 +328,7 @@
   object: vector
   name: quadrature weights
   macro: '\int_\Omega x(\vect{s}) \mathrm{d}\vect{s} \approx \sum_{n=1}^{N_{\Omega_x}} w_n x(\vect{s}_n)'
-  unicode: ∑ₙ w_n x(s_n)
+  unicode: ∑_n w_n x(s_n)
   shape: '\mathbb{R}^{N_{\Omega_x}}_{>0}'
   meaning: The weights of a quadrature rule over the grid; never Δ, which is a difference.
   code: {dims: [cell]}
@@ -342,7 +342,7 @@
   object: convention
   name: Monte Carlo and importance weights
   macro: '\mathbb{E}_{p(\vect{x})}[g(\vect{x})] \approx \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} g(\vect{x}^{(e)})'
-  unicode: 𝔼_p(x)[g(x)] ≈ (1/N_ℰ) ∑ₑ g(x⁽ᵉ⁾)
+  unicode: 𝔼_p(x)[g(x)] ≈ (1/N_ℰ) ∑_e g(x⁽ᵉ⁾)
   meaning: A Monte Carlo average over the members; importance weights are w⁽ᵉ⁾. In Unicode the sum is ∑ (U+2211), never Σ.
   see_also: [sym.expectation, sym.member, sym.quadrature]
   source: [style-math references/functions-and-calculus.md, style-math references/targets.md]
@@ -357,9 +357,9 @@
   name: operator on a field
   macro: '\mathcal{F}[x], \mathcal{H}[x]'
   unicode: ℱ[x], ℋ[x]
-  meaning: An operator maps a function to a function, calligraphic with square brackets; ℱ and ℋ discretise to f and h. A learned emulator keeps the role letter, ℱ[x; θ], as does a learned observation operator, ℋ[x; θ].
+  meaning: 'An operator maps a function to a function, calligraphic with square brackets; ℱ and ℋ discretise to f and h. A learned operator on fields keeps the role letter, ℱ[x; θ], as does a learned observation operator, ℋ[x; θ]; an emulator of a vector map f is f̂(x; θ_emu).'
   see_also: [sym.dynamics, sym.obs_function, sym.learned_operator, sym.fourier_transform]
-  open: [N10]
+  decided: [N10]
   source: [style-math §6, style-math references/functions-and-calculus.md]
 
 - id: sym.functional

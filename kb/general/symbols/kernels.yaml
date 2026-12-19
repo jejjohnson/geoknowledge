@@ -36,10 +36,10 @@
   macro: '\sigma_k^2, \sigma_\varepsilon^2'
   unicode: σ_k², σ_ε²
   shape: '\mathbb{R}_{>0}'
-  meaning: Hyperparameters are named components of θ.
+  meaning: 'Hyperparameters are named components of θ, θ = (σ_k², ℓ, σ_ε²) for a GP, and sit in an explainer''s parameter row by name. A value set by hand and never fitted is a word-labelled constant in its settings line instead.'
   classic: ['\sigma_f^2, \sigma_n^2 (GPs)']
   see_also: [sym.lengthscale, sym.params]
-  open: [N15]
+  decided: [N15]
   source: [style-math references/kernels.md, style-math references/crosswalks.md]
 
 - id: sym.lengthscale
@@ -53,7 +53,7 @@
   shape: '\mathbb{R}_{>0}, \mathbb{R}^{D_x}_{>0}'
   meaning: ℓ is only ever a lengthscale; a bold ℓ is one per input dimension (ARD).
   see_also: [sym.kernel_hyperparameters, sym.matern_rate]
-  open: [N6]
+  decided: [N6]
   source: [style-math references/kernels.md, style-math references/targets.md]
 
 - id: sym.function_values
@@ -119,9 +119,9 @@
   macro: '\mat{Q}_{XX} = \mat{K}_{X\mathcal{I}} \mat{K}_{\mathcal{I}\mathcal{I}}^{-1} \mat{K}_{\mathcal{I}X}'
   unicode: Q_XX
   shape: '\mathbb{R}^{N \times N}'
-  meaning: The Nyström approximation of K_XX through the inducing inputs.
+  meaning: 'The Nyström approximation of K_XX through the inducing inputs, as in the sparse-GP papers (Q_ff); Q has no other meaning.'
   see_also: [sym.inducing_set, sym.linear_sde]
-  open: [N18]
+  decided: [N18]
   source: [style-math references/kernels.md]
 
 - id: sym.variational_q
@@ -146,9 +146,9 @@
   macro: '\mat{L}_{\mat{A}}, \mat{L}_{\mathcal{I}\mathcal{I}}'
   unicode: L_A, L_ℐℐ
   shape: '\mathbb{R}^{D \times D}'
-  meaning: The lower factor, L_A L_Aᵀ = A, subscripted by the matrix it factors.
+  meaning: 'The lower factor, L_A L_Aᵀ = A, always subscripted by the matrix it factors (L_Σ, L_K). A bold L never stands bare: the SDE''s dispersion is L_c.'
   see_also: [sym.whitened, sym.sde]
-  open: [N18]
+  decided: [N18]
   source: [style-math references/kernels.md]
 
 - id: sym.whitened
@@ -200,7 +200,7 @@
   shape: '\mathbb{R}_{>0}'
   meaning: The Särkkä–Solin letter of a state-space Matérn kernel, whose SDE form is k(τ) = H exp(F_c τ) Σ_x,∞ Hᵀ. The one allowed use of λ outside wavelength, on pages with no wavelength.
   see_also: [sym.wavelength, sym.linear_sde, sym.lengthscale]
-  open: [N1]
+  decided: [N1]
   source: [style-math references/kernels.md]
 
 - id: sym.period
@@ -214,5 +214,5 @@
   shape: '\mathbb{R}_{>0}'
   meaning: With a word label, because T is the number of steps.
   see_also: [sym.size.t]
-  open: [N9]
+  decided: [N9]
   source: [style-math references/kernels.md]

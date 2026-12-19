@@ -28,7 +28,7 @@
   shape: '\mathbb{R}_{>0}'
   meaning: Fixed parameters go after a semicolon, random ones behind the bar, p(y ∣ x, θ). A density value is not a probability and can exceed 1.
   see_also: [sym.semicolon, sym.conditioning, sym.approx_density, sym.probability]
-  open: [N4]
+  decided: [N4]
   source: [style-math references/probability.md, style-math §5]
 
 - id: sym.approx_density
@@ -53,10 +53,10 @@
   name: conditioning bar
   macro: '\mid'
   unicode: ∣
-  meaning: Conditioning uses \mid, never a bare |, which also splits GitHub table cells. In Unicode it is ∣ (U+2223); ruff's confusables list allows it.
+  meaning: 'Conditioning uses \mid, never a bare |, which also splits GitHub table cells and is the bar of |A|. In Unicode it is ∣ (U+2223) everywhere, comments included, as Λ_x∣y; ruff''s allowed-confusables list takes it.'
   avoid: ['|']
   see_also: [sym.semicolon, sym.model_density]
-  open: [N4]
+  decided: [N4]
   source: [style-math references/probability.md, style-math references/targets.md]
 
 - id: sym.semicolon
@@ -235,9 +235,9 @@
   macro: '\alpha'
   unicode: α
   shape: '(0, 1)'
-  meaning: The significance level of a test.
+  meaning: 'The significance level of a test. On a detection page, where α is the enhancement, the level is written as what it is there, the false-alarm probability P_FA (Manolakis).'
   see_also: [sym.step_size_state]
-  open: [N13]
+  decided: [N13]
   source: [style-math references/probability.md]
 
 # --- extremes ---
@@ -288,14 +288,15 @@
   topic: extremes
   object: scalar
   name: threshold and exceedance rate
-  macro: 'u, \rho_u'
-  unicode: u, ρ_u
+  macro: 'y_\text{thr}, \rho_\text{thr}'
+  unicode: 'y_thr, ρ_thr'
   shape: '\mathbb{R}'
   units: units of y; yr⁻¹
-  meaning: The threshold of a peaks-over-threshold model and the rate at which it is exceeded, an intensity, so ρ.
-  classic: ['\lambda (extremes, the exceedance rate)']
+  meaning: 'The threshold of a peaks-over-threshold model, a value of y in y''s units, and the rate at which it is exceeded, an intensity, so ρ: P(Y > y ∣ Y > y_thr) = (1 + ξ (y − y_thr)/σ)^(−1/ξ). u stays the exogenous input, which a non-stationary model of forced extremes also needs.'
+  classic: ['u (Coles 2001, the threshold)', '\lambda (extremes, the exceedance rate)']
+  avoid: ['u']
   see_also: [sym.inputs, sym.intensity]
-  open: [N17]
+  decided: [N17]
   source: [style-math references/probability.md, style-math references/crosswalks.md]
 
 - id: sym.return_period
@@ -362,9 +363,9 @@
   name: Itô SDE
   macro: '\mathrm{d}\vect{x}(t) = f(\vect{x}(t), t) \mathrm{d}t + \mat{L}(\vect{x}(t), t) \mathrm{d}\vect{b}(t)'
   unicode: dx(t) = f(x(t), t) dt + L(x(t), t) db(t)
-  meaning: The drift keeps the dynamics letter f, the dispersion is L of shape D_x × D_b. Itô is the default; Stratonovich is marked ∘ db(t).
+  meaning: 'The drift keeps the dynamics letter f, the dispersion is L of shape D_x × D_b (L_c when it is constant, as a bold L is never bare beside a Cholesky factor). Itô is the default; Stratonovich is marked ∘ db(t).'
   see_also: [sym.dynamics, sym.brownian, sym.linear_sde, sym.cholesky]
-  open: [N18]
+  decided: [N18]
   source: [style-math references/probability.md]
 
 - id: sym.gaussian_process
@@ -373,11 +374,12 @@
   topic: stochastic_processes
   object: family
   name: Gaussian process
-  macro: 'f \sim \mathcal{GP}(\mu, k)'
-  unicode: f ~ 𝒢𝒫(μ, k)
-  meaning: A GP with mean function μ and kernel k, which always has two arguments.
+  macro: 'f \sim \mathcal{GP}(\mu, k), \gvect{\mu}_X = \mu(\mat{X})'
+  unicode: 'f ~ 𝒢𝒫(μ, k), μ_X = μ(X)'
+  meaning: 'A GP with mean function μ and kernel k, which always has two arguments; the mean at the inputs is μ_X = μ(X), and the posterior mean stays a μ, μ_*∣y = μ_* + K_*X (K_XX + Σ_ε)⁻¹ (y − μ_X).'
+  classic: ['m(\mathbf{x}) (Rasmussen and Williams; GPflow)']
   see_also: [sym.kernel, sym.families]
-  open: [N19]
+  decided: [N19]
   source: [style-math references/probability.md]
 
 - id: sym.score
@@ -413,13 +415,15 @@
   part: symbol
   topic: stochastic_processes
   object: matrix
-  name: linear SDE, its spectral density and diffusion covariance
-  macro: '\mat{F}_\text{c}, \mat{L}_\text{c}, \mat{Q}_\text{c}, \mat{B}_\text{c} = \mat{L}_\text{c} \mat{Q}_\text{c} \mat{L}_\text{c}^\top'
-  unicode: F_c, L_c, Q_c, B_c = L_c Q_c L_cᵀ
+  name: linear SDE, its noise rate and model-noise covariance
+  macro: '\mat{F}_\text{c}, \mat{L}_\text{c}, \gmat{\Sigma}_b, \gmat{\Sigma}_{\eta,\text{c}} = \mat{L}_\text{c} \gmat{\Sigma}_b \mat{L}_\text{c}^\top'
+  unicode: 'F_c, L_c, Σ_b, Σ_η,c = L_c Σ_b L_cᵀ'
   shape: '\mathbb{R}^{D_x \times D_x}'
-  meaning: dx(t) = F_c x(t) dt + L_c db(t). The c subscript marks continuous time, so the discretised transition keeps F_t. Q_c is the white-noise spectral density (D_b × D_b) and B_c the diffusion covariance (D_x × D_x).
-  see_also: [sym.discrete_transition, sym.stationary_cov, sym.sde]
-  open: [N16, N18]
+  meaning: 'dx(t) = F_c x(t) dt + L_c db(t), with E[db dbᵀ] = Σ_b dt. The c subscript marks continuous time, so the discretised transition keeps F_t. Σ_b (D_b × D_b) is the covariance rate of the Brownian motion and Σ_η,c (D_x × D_x) the model-noise covariance in continuous time, which discretises to Σ_η = ∫₀^Δt exp(F_c s) Σ_η,c exp(F_cᵀ s) ds. B stays free for the DA reader.'
+  classic: ['\mathbf{Q}_c (Särkkä and Solin, the spectral density)', '\mathbf{L} \mathbf{Q}_c \mathbf{L}^\top (Särkkä and Solin)']
+  avoid: ['\mathbf{B}_c', '\mathbf{Q}_c']
+  see_also: [sym.discrete_transition, sym.stationary_cov, sym.sde, sym.model_noise]
+  decided: [N16, N18]
   source: [style-math references/probability.md]
 
 - id: sym.stationary_cov
@@ -431,7 +435,7 @@
   macro: '\gmat{\Sigma}_{x,\infty}'
   unicode: Σ_x,∞
   shape: '\mathbb{R}^{D_x \times D_x}'
-  meaning: Solves F_c Σ_x,∞ + Σ_x,∞ F_cᵀ + B_c = 0. A steady state takes ∞ in the time slot (G_∞); its other intermediates take word labels.
+  meaning: 'Solves F_c Σ_x,∞ + Σ_x,∞ F_cᵀ + Σ_η,c = 0. A steady state takes ∞ in the time slot (G_∞); its other intermediates take word labels.'
   see_also: [sym.linear_sde, sym.discrete_transition]
   source: [style-math references/probability.md]
 

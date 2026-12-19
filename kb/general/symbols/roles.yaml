@@ -12,11 +12,11 @@
   unicode: x
   shape: '\mathbb{R}^{D_x}'
   role: state
-  meaning: What goes into the forward model y = f(x); a covariate in regression, the state in inversion and data assimilation (the physical system at a time, x_t or x_k).
+  meaning: 'What goes into the forward model y = f(x); a covariate in regression, the state in inversion and data assimilation (the physical system at a time, x_t or x_k). The six-step cycle uses it too: y = h(f(x; θ)) + ε, and step 2 is p(x, θ ∣ y).'
   code: {name: state, dims: [state]}
   classic: ['\mathbf{x} (Rodgers)']
   see_also: [sym.obs, sym.latent, sym.field, sym.stacked_samples, sym.rule.position_decides]
-  open: [N10]
+  decided: [N10]
   source: [style-math §3, style-python §6]
 
 - id: sym.obs
@@ -58,11 +58,11 @@
   unicode: u_t
   shape: '\mathbb{R}^{D_u}'
   role: external
-  meaning: Known or optimised, varies over time or sample, never inferred. Given to a statistical model it is a covariate, given to the dynamics a forcing, optimised a control; the page says which. Split as u^dyn and u^obs if needed. Viewing and solar angles are inputs here, not an axis.
+  meaning: 'Known or optimised, varies over time or sample, never inferred. Given to a statistical model it is a covariate, given to the dynamics a forcing, optimised a control; the page says which. Split as u^dyn and u^obs if needed. Viewing and solar angles are inputs here, not an axis. u has no other meaning: an extreme-value threshold is y_thr.'
   code: {name: inputs}
   classic: ['\mathbf{b} (Rodgers, the forward-model parameters)']
   see_also: [sym.params, sym.threshold]
-  open: [N17]
+  decided: [N17]
   source: [style-math §3, style-math references/indices.md, style-python §6]
 
 - id: sym.params
@@ -75,10 +75,10 @@
   unicode: θ
   shape: '\mathbb{R}^{D_\theta}'
   role: parameter
-  meaning: Constant over time and sample. Regression coefficients and kernel hyperparameters are parameters, as named components of θ; classic parameter letters (μ, σ, ξ of a GEV) are allowed as named components.
+  meaning: 'Constant over time and sample. Regression coefficients and kernel hyperparameters are parameters, as named components of θ; classic parameter letters (μ, σ, ξ of a GEV) are allowed as named components. An emission rate constant over the window is a θ, a field that evolves is an x; the page says which. A page with a hierarchy names the level, as σ_θ for the prior scale of the weights, rather than taking a new letter; a value set by hand and never fitted is a word-labelled constant (α_thr).'
   code: {name: params, dims: [param]}
   see_also: [sym.variational_params, sym.loss, sym.iteration]
-  open: [N10, N15]
+  decided: [N10, N15]
   source: [style-math §3, style-math references/optimisation.md, style-math references/kernels.md, style-python §6]
 
 - id: sym.variational_params

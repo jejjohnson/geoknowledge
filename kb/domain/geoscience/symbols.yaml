@@ -29,9 +29,9 @@
   unicode: T, θ
   shape: '\mathbb{R}_{>0}'
   units: K
-  meaning: Temperature and potential temperature, as fields.
+  meaning: 'Temperature and potential temperature, as fields. Transmittance never takes T: it is exp(−τ), or T_tr.'
   see_also: [sym.size.t, sym.params, sym.transmittance]
-  open: [N9]
+  decided: [N9]
   source: [style-math references/geoscience.md]
 
 - id: sym.pressure
@@ -114,9 +114,9 @@
   unicode: ψ, ζ
   shape: '\mathbb{R}'
   units: m² s⁻¹; s⁻¹
-  meaning: The streamfunction and the relative vorticity.
+  meaning: 'The streamfunction and the relative vorticity, ζ = ∇²ψ. ζ has no other meaning: ensemble inflation is c_infl.'
   see_also: [sym.inflation, sym.field]
-  open: [N3]
+  decided: [N3]
   source: [style-math references/geoscience.md]
 
 - id: sym.potential_vorticity
@@ -171,9 +171,9 @@
   unicode: λ
   shape: '\mathbb{R}'
   units: degrees or radians
-  meaning: Longitude, the classic letter, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ).
+  meaning: 'Longitude, the textbook letter of geodesy and geophysical fluid dynamics, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ). A spherical-harmonic page that needs the physics angles says so and writes the colatitude as π/2 − φ; code may name the coordinates s_lon and s_lat.'
   see_also: [sym.wavelength, sym.latitude]
-  open: [N1]
+  decided: [N1]
   source: [style-math references/geoscience.md, style-code-sketch conforming sketch]
 
 - id: sym.latitude
@@ -186,9 +186,10 @@
   unicode: φ
   shape: '\mathbb{R}'
   units: degrees or radians
-  meaning: Latitude, the classic letter.
+  meaning: 'Latitude, the textbook letter, as in the Coriolis parameter f = 2Ω sin φ. Never ϑ, and never the physics convention where φ is the azimuth.'
+  avoid: ['\vartheta']
   see_also: [sym.basis_function, sym.longitude]
-  open: [N1]
+  decided: [N1]
   source: [style-math references/geoscience.md, style-math references/targets.md, style-code-sketch conforming sketch]
 
 - id: sym.cartesian
@@ -210,12 +211,14 @@
   topic: geoscience
   object: scalar
   name: multiplicative inflation
-  macro: '\zeta'
-  unicode: ζ
+  macro: 'c_\text{infl}'
+  unicode: 'c_infl'
   shape: '\mathbb{R}_{>0}'
-  meaning: The multiplicative inflation of an ensemble, approved for gaussx's ensemble methods, with Λ_w, Σ_w and w̄ for ETKF weight space and H̃ for observation anomalies.
+  meaning: 'The multiplicative inflation of an ensemble, Σ_x ← c_infl Σ_x; in the ETKF, Λ_w = ((N_ℰ − 1)/c_infl) I + H̃ Σ_ε⁻¹ H̃ᵀ. A word-labelled constant, so ζ stays the relative vorticity even on a page that assimilates into a vorticity model. In code, inflation.'
+  classic: ['\rho (Hunt et al. 2007, LETKF)', '\lambda (Anderson 2007)', '\zeta (gaussx docstrings before 19 Dec 2026)']
+  avoid: ['\zeta']
   see_also: [sym.streamfunction, sym.ensemble]
-  open: [N3]
+  decided: [N3]
   source: [style-math references/targets.md]
 
 # --- radiative transfer (style-math's methane table and the derivation skill's
@@ -231,9 +234,9 @@
   unicode: L(λ)
   shape: '\mathbb{R}_{\ge 0}'
   units: W m⁻² sr⁻¹ nm⁻¹
-  meaning: Spectral radiance, at the sensor or along a ray, L(λ, s).
+  meaning: 'Spectral radiance, at the sensor or along a ray, L(λ, s); the bare L is only ever radiance (the plume length is L_plume).'
   see_also: [sym.wavelength, sym.plume_length, sym.cholesky]
-  open: [N7]
+  decided: [N7]
   source: [style-math references/geoscience.md, derivation examples/beer-lambert, explainer §6]
 
 - id: sym.optical_depth
@@ -246,7 +249,7 @@
   unicode: τ, Δτ
   shape: '\mathbb{R}_{\ge 0}'
   units: '1'
-  meaning: The optical depth of a path, τ(λ) = ∫ κ ds, and the increment a plume adds.
+  meaning: 'The optical depth of a path, τ(λ) = ∫₀^s_end β_ext(λ, s) ds, and the increment a plume adds.'
   see_also: [sym.extinction, sym.transmittance, sym.difference]
   source: [style-math references/geoscience.md, derivation examples/beer-lambert]
 
@@ -270,13 +273,14 @@
   topic: geoscience
   object: field
   name: extinction coefficient
-  macro: '\kappa(\lambda, s)'
-  unicode: κ(λ, s)
+  macro: '\beta_\text{ext}(\lambda, s)'
+  unicode: 'β_ext(λ, s)'
   shape: '\mathbb{R}_{\ge 0}'
   units: m⁻¹
-  meaning: The extinction along a ray, κ = σ_g n_g. Used by the derivation skill's reference page; style-math gives κ to the wavenumber.
-  see_also: [sym.wavenumber, sym.optical_depth, sym.column_conversion]
-  open: [N5]
+  meaning: 'The extinction coefficient along a ray, β_ext = σ_g n_g, the radiative-transfer letter (Petty, Liou); with scattering it splits as β_abs + β_sca. κ is the wavenumber.'
+  avoid: ['\kappa']
+  see_also: [sym.wavenumber, sym.reg_weight, sym.optical_depth, sym.path_length]
+  decided: [N5]
   source: [derivation examples/beer-lambert]
 
 - id: sym.transmittance
@@ -285,13 +289,14 @@
   topic: geoscience
   object: field
   name: transmittance
-  macro: 'T(\lambda)'
-  unicode: T(λ)
+  macro: '\exp(-\tau(\lambda)), T_\text{tr}'
+  unicode: 'exp(−τ(λ)), T_tr'
   shape: '[0, 1]'
   units: '1'
-  meaning: The fraction of light a path lets through, exp(−τ). Not in style-math's table; it shares T with temperature and the number of steps.
+  meaning: 'The fraction of light a path lets through, written exp(−τ) with no letter of its own, so the air-mass factor shows: L = L₀ exp(−τ (1/μ₀ + 1/μ)) for a two-way path. A page that tabulates transmittance as a quantity (a lab cell, a filter curve) writes T_tr. The bare T stays temperature.'
+  avoid: ['T(\lambda)']
   see_also: [sym.temperature, sym.size.t, sym.optical_depth]
-  open: [N9]
+  decided: [N9]
   source: [derivation examples/beer-lambert]
 
 - id: sym.path_length
@@ -300,13 +305,14 @@
   topic: geoscience
   object: scalar
   name: path length
-  macro: '\ell'
-  unicode: ℓ
+  macro: 's_\text{end}'
+  unicode: 's_end'
   shape: '\mathbb{R}_{>0}'
   units: m
-  meaning: The length of the light path, τ = ∫₀^ℓ κ ds. style-math reserves ℓ for a lengthscale.
+  meaning: 'The length of the light path, written by its end point along the arc length s: τ = ∫₀^s_end β_ext ds. ℓ is only ever a lengthscale, L radiance and Δs a pixel size.'
+  avoid: ['\ell', 'L', '\Delta s']
   see_also: [sym.lengthscale, sym.optical_depth]
-  open: [N6]
+  decided: [N6]
   source: [derivation examples/beer-lambert]
 
 - id: sym.number_density

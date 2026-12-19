@@ -13,10 +13,10 @@
   macro: 'D_x'
   unicode: D_x
   shape: '\mathbb{N}'
-  meaning: D is the length of a vector, subscripted by the vector (D_x, D_y, D_z, D_θ), indexed by d. A vector's size is the product over the axes it spans, D_x = N_Ωx N_𝒱x.
+  meaning: 'D is the length of a vector, subscripted by the vector (D_x, D_y, D_z, D_θ), indexed by d. A vector''s size is the product over the axes it spans, D_x = N_Ωx N_𝒱x. The inputs of a regression or a GP are an x, so their size is D_x too; the bare D is the columns of a design matrix (dim feature).'
   code: {name: state_size, dims: [state]}
   see_also: [sym.size.count, sym.index.component]
-  open: [N11]
+  decided: [N11]
   source: [style-math references/indices.md, style-python §3, style-python §6]
 
 - id: sym.size.count
@@ -28,9 +28,9 @@
   macro: 'N_{\Omega_x}'
   unicode: N_Ωx
   shape: '\mathbb{N}'
-  meaning: A count is the size of a discrete set and its subscript is that set, N_A = |A|. Explicit names are the default; a page with one set of a kind may declare a short form once (N_Ω ≡ N_Ωx, T ≡ N_𝒯x). The number of pieces takes a word label, N_batch.
+  meaning: 'A count is the size of a discrete set and its subscript is that set, N_A = |A|; the ensemble too, N_ℰ = |ℰ|. Explicit names are the default; a page with one set of a kind may declare a short form once (N_Ω ≡ N_Ωx, T ≡ N_𝒯x). The number of pieces takes a word label, N_batch. In plain text a size is N_ then the set''s own letter and its subscript, with no underscore between them: N_Ωx, N_𝒮y.'
   see_also: [sym.set_size, sym.size.d, sym.domain_space]
-  open: [N2, N12]
+  decided: [N2, N12]
   source: [style-math references/indices.md, style-code-sketch §1]
 
 - id: sym.size.n
@@ -73,7 +73,7 @@
   meaning: The number of model time steps, declared once as a short form of N_𝒯x. A periodic kernel's period is T_period for this reason.
   code: {name: num_steps, dims: [time]}
   see_also: [sym.domain_time, sym.period]
-  open: [N9]
+  decided: [N9]
   source: [style-math references/indices.md, style-math references/kernels.md, style-python §6]
 
 # --- axes: coordinates, domains and discrete sets ---
@@ -116,7 +116,7 @@
   units: nm or µm
   meaning: The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction.
   see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
-  open: [N1]
+  decided: [N1]
   source: [style-math references/indices.md, style-math references/optimisation.md]
 
 - id: sym.domain_spectral
@@ -127,10 +127,10 @@
   name: spectral domain and instrument channels
   macro: '\mathcal{S}, \mathcal{S}_y'
   unicode: 𝒮, 𝒮_y
-  meaning: 𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c.
+  meaning: '𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types.'
   code: {dims: [channel]}
   see_also: [sym.wavelength, sym.index.channel]
-  open: [N11, N12]
+  decided: [N11, N12]
   source: [style-math references/indices.md, style-python §3]
 
 - id: sym.domain_vertical
@@ -155,9 +155,9 @@
   macro: '\gvect{\kappa}'
   unicode: κ
   shape: '\mathbb{R}^{D_s}'
-  meaning: The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel.
+  meaning: 'The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument.'
   see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
-  open: [N5]
+  decided: [N5]
   source: [style-math references/indices.md]
 
 - id: sym.angular_frequency
@@ -207,10 +207,10 @@
   name: ensemble
   macro: '\mathcal{E}'
   unicode: ℰ
-  meaning: The members or Monte Carlo draws, counted by N_ℰ (dim member) and indexed by e.
+  meaning: 'The members, runs of one model from perturbed starts or parameters, counted by N_ℰ (dim member) and indexed by e. Draws from a distribution are a separate dim, draw.'
   code: {dims: [member]}
   see_also: [sym.member, sym.size.count]
-  open: [N2, N11]
+  decided: [N2, N11]
   source: [style-math references/indices.md, style-python §3, style-math references/targets.md]
 
 - id: sym.dataset
@@ -325,10 +325,10 @@
   name: ensemble member
   macro: '\vect{x}^{(e)}, e \in \mathcal{E}'
   unicode: x⁽ᵉ⁾
-  meaning: One draw from a distribution or a model, an ensemble member, a Monte Carlo draw or a deep-ensemble model θ⁽ᵉ⁾. In code a loop over member.
+  meaning: 'One run of a model, an ensemble member or a deep-ensemble model θ⁽ᵉ⁾; in code a loop over member. A draw from a distribution (posterior draws from MCMC) is not a member: its dim is draw.'
   code: {dims: [member]}
   see_also: [sym.ensemble, sym.decoration.tilde]
-  open: [N11]
+  decided: [N11]
   source: [style-math references/indices.md, style-math §6, style-python §6]
 
 - id: sym.index.channel
@@ -388,11 +388,11 @@
   object: convention
   name: forecast, analysis and smoothed estimates
   macro: '\vect{x}_{t \mid t-1}, \vect{x}_{t \mid t}, \vect{x}_{t \mid T}'
-  unicode: x_t|t-1, x_t|t, x_t|T
+  unicode: x_t∣t-1, x_t∣t, x_t|T
   meaning: What an estimate is conditioned on replaces the forecast and analysis superscripts.
   classic: ['\mathbf{x}^f, \mathbf{x}^a, \mathbf{x}^s (DA)']
   see_also: [sym.rule.subscripts, sym.conditioning]
-  open: [N4]
+  decided: [N4]
   source: [style-math references/indices.md, style-math references/crosswalks.md]
 
 - id: sym.decoration.test_point

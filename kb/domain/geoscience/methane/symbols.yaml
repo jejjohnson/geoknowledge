@@ -42,9 +42,9 @@
   unicode: α
   shape: '\mathbb{R}'
   units: ppm·m
-  meaning: The methane enhancement along the light path, mole fraction times path length; per pixel the estimate α̂_n. The detection threshold is α_thr.
+  meaning: 'The methane enhancement along the light path, mole fraction times path length; per pixel the estimate α̂_n. The detection threshold is α_thr, and a test level on the same page is P_FA.'
   see_also: [sym.matched_filter, sym.step_size_state, sym.significance]
-  open: [N13]
+  decided: [N13]
   source: [style-math references/geoscience.md, derivation examples/beer-lambert, explainer §6]
 
 - id: sym.matched_filter
@@ -57,9 +57,9 @@
   unicode: α̂_n = J_hᵀ Σ_y⁻¹ (y_n − μ_y) / (J_hᵀ Σ_y⁻¹ J_h)
   shape: '\mathbb{R}'
   units: ppm·m
-  meaning: Generalised least squares with a one-column Jacobian, per pixel s_n ∈ Ω_y; y_n, μ_y and J_h have one entry per channel (spectrum, background mean, unit absorption spectrum).
+  meaning: 'Generalised least squares with a one-column Jacobian, per pixel s_n ∈ Ω_y; y_n, μ_y and J_h have one entry per channel. J_h = a, the unit absorption spectrum, when y is log radiance, and J_h = μ_y ⊙ a when y is radiance; the page says which.'
   see_also: [sym.unit_absorption, sym.jacobian, sym.cov_y, sym.obs_mean]
-  open: [N8]
+  decided: [N8]
   source: [style-math references/geoscience.md]
 
 - id: sym.unit_absorption
@@ -68,13 +68,14 @@
   topic: methane
   object: vector
   name: unit absorption spectrum
-  macro: '\mat{J}_h, a(\lambda)'
-  unicode: J_h, a(λ)
+  macro: '\vect{a} = \partial \ln \vect{y} / \partial \alpha'
+  unicode: 'a = ∂ ln y / ∂α'
   shape: '\mathbb{R}^{N_{\mathcal{S}_y}}'
   units: (ppm·m)⁻¹
-  meaning: The change in log radiance per unit enhancement. style-math writes it as the one-column Jacobian J_h of the matched filter; the derivation skill's reference page writes it a(λ) = 10⁻⁶ n_air σ_CH₄.
+  meaning: 'The unit absorption spectrum, the change in log radiance per unit enhancement, one entry per channel; the derivation skill builds it as a(λ) = 10⁻⁶ n_air σ_CH₄. The matched filter''s Jacobian is J_h = a on a log-radiance cube and J_h = μ_y ⊙ a on a radiance cube.'
+  classic: ['\mathbf{t} (Thompson et al. 2015; Foote et al. 2020, the target signature)']
   see_also: [sym.matched_filter, sym.jacobian, sym.cross_section]
-  open: [N8]
+  decided: [N8]
   source: [style-math references/geoscience.md, derivation examples/beer-lambert]
 
 - id: sym.retrieval_angles
@@ -115,7 +116,7 @@
   unicode: Q
   shape: '\mathbb{R}_{\ge 0}'
   units: kg h⁻¹
-  meaning: The source rate, Q = U_eff IME / L.
+  meaning: 'The source rate, Q = U_eff IME / L_plume.'
   see_also: [sym.effective_wind, sym.ime, sym.nystrom, sym.linear_sde]
   source: [style-math references/geoscience.md, explainer §6]
 
@@ -139,13 +140,13 @@
   topic: methane
   object: scalar
   name: plume length
-  macro: 'L'
-  unicode: L
+  macro: 'L_\text{plume}'
+  unicode: 'L_plume'
   shape: '\mathbb{R}_{\ge 0}'
   units: m
-  meaning: The length scale of the plume in the IME method. Shares L with radiance in style-math's own table, and the explainer's E1 page uses both.
+  meaning: 'The length scale of the plume in the IME method, L_plume = √A_plume (Varon et al. 2018) unless the page says otherwise. Radiance keeps the bare L.'
   see_also: [sym.radiance, sym.ime]
-  open: [N7]
+  decided: [N7]
   source: [style-math references/geoscience.md, explainer §6]
 
 - id: sym.column_conversion
@@ -154,11 +155,12 @@
   topic: methane
   object: scalar
   name: conversion from enhancement to column mass
-  macro: '\kappa'
-  unicode: κ
+  macro: 'c_\text{col}'
+  unicode: 'c_col'
   shape: '\mathbb{R}_{>0}'
   units: kg m⁻² (ppm·m)⁻¹
-  meaning: The factor that turns an enhancement in ppm·m into a column mass, from the surface pressure p_s and temperature T_s (6.77e-7 in the explainer's E1).
+  meaning: 'The factor that turns an enhancement in ppm·m into a column mass, from the surface pressure p_s and temperature T_s (6.77e-7 in the explainer''s E1), a word-labelled constant: ΔΩ_CH₄ = c_col α.'
+  avoid: ['\kappa']
   see_also: [sym.wavenumber, sym.extinction, sym.ime]
-  open: [N5]
+  decided: [N5]
   source: [explainer §6]

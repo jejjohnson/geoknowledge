@@ -5,7 +5,9 @@ maths), with its macro, its Unicode, its shape, its units, its role and its topi
 The skills stay the prose; the entries are the one table every page and every agent
 reads. The checks here hold the rules ``style-math`` states about how a symbol may be
 written (no ``\\bm``, no ``\\operatorname``, no ``^*``, no mathematical bold in Unicode)
-and keep each entry's closed lists closed.
+and keep each entry's closed lists closed. A conflict between the skills is ``open``
+on the entries it touches until it is settled, then ``decided``, and the design page
+records the decision.
 """
 
 from __future__ import annotations
@@ -141,9 +143,14 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     for source in entry["source"]:
         if source.split(" ")[0] not in SKILLS:
             problems.append(f"{name}: source {source!r} names no known skill")
-    for conflict in entry.get("open", []):
-        if not _OPEN.fullmatch(conflict):
-            problems.append(f"{name}: open conflict {conflict!r} is not N<number>")
+    for state in ("open", "decided"):
+        for conflict in entry.get(state, []):
+            if not _OPEN.fullmatch(conflict):
+                problems.append(
+                    f"{name}: {state} conflict {conflict!r} is not N<number>"
+                )
+    if both := set(entry.get("open", [])) & set(entry.get("decided", [])):
+        problems.append(f"{name}: {', '.join(sorted(both))} both open and decided")
     code = entry.get("code", {})
     if "name" in code and not _IDENTIFIER.fullmatch(code["name"]):
         problems.append(f"{name}: code name {code['name']!r} is not snake_case")
