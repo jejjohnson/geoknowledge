@@ -78,13 +78,22 @@ FORBIDDEN_TEX = {
     r"\,": "a spacing macro",
     r"\;": "a spacing macro",
     r"\quad": "a spacing macro",
+    r"\qquad": "a spacing macro",
+    r"\!": "a spacing macro",
+    r"\:": "a spacing macro",
+    r"\dfrac": "a sizing macro",
+    r"\tfrac": "a sizing macro",
+    r"\big": "a sizing macro",
+    r"\Big": "a sizing macro",
 }
-# Mathematical bold and bold italic Latin and Greek (U+1D400–U+1D433, U+1D468–U+1D49B,
-# U+1D6A8–U+1D6E1, U+1D71C–U+1D755), which terminals draw unreliably, and ᵧ, which is
-# a Greek gamma and not a y.
-_BOLD = re.compile(
-    "[\U0001d400-\U0001d433\U0001d468-\U0001d49b"
-    "\U0001d6a8-\U0001d6e1\U0001d71c-\U0001d755\u1d67]"
+# Mathematical bold and bold italic Latin and Greek, which terminals draw unreliably,
+# as code point ranges, and ᵧ (U+1D67), which is a Greek gamma and not a y.
+_BOLD_RANGES = (
+    (0x1D400, 0x1D433),
+    (0x1D468, 0x1D49B),
+    (0x1D6A8, 0x1D6E1),
+    (0x1D71C, 0x1D755),
+    (0x1D67, 0x1D67),
 )
 _OPEN = re.compile(r"N\d+")
 _IDENTIFIER = re.compile(r"[a-z_][a-z0-9_]*")
@@ -127,7 +136,7 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     for form, why in FORBIDDEN_TEX.items():
         if form in entry["macro"] or form in entry.get("shape", ""):
             problems.append(f"{name}: the macro uses {why}")
-    if _BOLD.search(entry["unicode"]):
+    if _has_bold(entry["unicode"]):
         problems.append(f"{name}: the Unicode has a mathematical bold letter or ᵧ")
     for source in entry["source"]:
         if source.split(" ")[0] not in SKILLS:
@@ -153,3 +162,13 @@ def _is_dim(knowledge_base: KnowledgeBase, dim: str) -> bool:
         for entry in knowledge_base.values()
         if entry.get("part") == "dim"
     )
+
+
+def _has_bold(text: str) -> bool:
+    """Whether a text holds a mathematical bold letter or ᵧ.
+
+    Examples:
+        >>> _has_bold("Σ_x"), _has_bold("\U0001d431"), _has_bold("Σᵧ")
+        (False, True, True)
+    """
+    return any(low <= ord(c) <= high for c in text for low, high in _BOLD_RANGES)
