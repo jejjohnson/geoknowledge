@@ -81,7 +81,7 @@ GeoBench owns the theory and the protocol (the cell, the card, the twin ladder, 
 (app-methanebench-ladders)=
 ## Two ladders
 
-The [data levels](#lens-data-levels) were written for fields: L3 is a gap-free analysis, L4 a reanalysis from a dynamical model, L5 a derived product. That reading fits basin methane (TROPOMI-like columns gridded, then inverted for a flux field), but not a point source. A plume mask is not an analysis and an emission rate is not a reanalysis, which is why the Sources page currently labels the mask L2 → L3 and the emission rate L3 → L4, against the lens's own definitions.
+The [data levels](#lens-data-levels) were written for fields: L3 is a gap-free analysis, L4 a reanalysis from a dynamical model, L5 a derived product. That reading fits basin methane (TROPOMI-like columns gridded, then inverted for a flux field), but not a point source. A plume mask is not an analysis and an emission rate is not a reanalysis, which is why the Sources page labelled the mask L2 → L3 and the emission rate L3 → L4, against the lens's own definitions, until the two ladders below were adopted on 19 December 2026.
 
 So we propose two ladders that share their ends. Below L2 the data are the same radiances and the same retrieved enhancement. Above L2 the object chain is named by its objects, and the field chain keeps the level numbers. Both end at L5, the derived products a decision uses.
 
@@ -324,7 +324,7 @@ The data is generated once, from pinned commits of plumax and radtrax, and the s
 
 ### Where it doesn't fit
 
-- **[1]** **The level labels contradict the lens.** **Proposed:** The two ladders above; relabel the object cards by their objects and keep L3 and L4 for the field chain.
+- **[1]** **The level labels contradict the lens.** **Decided (19 December 2026):** The two ladders above; relabel the object cards by their objects and keep L3 and L4 for the field chain.
 - **[2]** **No operator for the observing system.** `radiomax` has orbits, `geoops` has cloud masks and MARS-S2L has real per-image observability, but nothing turns them into a schedule of usable overpasses. **Proposed:** An observing-system operator in `radiomax`, with tasked, sun-synchronous and partial-cloud variants and an empirical rung from MARS-S2L.
 - **[3]** **The persistence model has no false-alarm channel.** plumax's persistence note thins by detection only. **Proposed:** The false-positive occupancy likelihood above, in `plumax.population`, with site-specific false-alarm rates and marks.
 - **[4]** **Detection has no scene-level card and no scorers.** **Proposed:** `atm.ch4.detect` on full granules, with POD and false alarms per area in the scorer.

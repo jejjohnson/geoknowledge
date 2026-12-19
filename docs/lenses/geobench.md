@@ -361,10 +361,10 @@ A question pins four things: the estimand $\gvect{\psi}$, the evidence $\vect{y}
 
 | Question | Primitive | Activity | Level | Card |
 |---|---|---|---|---|
-| How much methane is this source emitting? | state estimation | analysis | L3 → L4 | `atm.ch4.emission` |
-| Is there a plume in this scene? | state estimation (detection) | discovery | L2 → L3 | `atm.ch4.grid` |
-| When will this source emit again? | forecasting | monitoring | L4 → L5 | `atm.ch4.persistency` |
-| Which facility does this plume come from? | state estimation (a link) | attribution | L4 → L5 | no card yet |
+| How much methane is this source emitting? | state estimation | analysis | plume → event | `atm.ch4.emission` |
+| Is there a plume in this scene? | state estimation (detection) | discovery | L2 → plume | `atm.ch4.grid` |
+| When will this source emit again? | forecasting | monitoring | source → L5 | `atm.ch4.persistency` |
+| Which facility does this plume come from? | state estimation (a link) | attribution | event → source | `atm.ch4.attribute` (a MethaneBench follow-up) |
 | Can a network replace the radiative transfer? | emulation | all four, as a cheaper forward model | state → L1 | `atm.rtm.emulate` |
 | What is SSH between the altimeter tracks? | interpolation | analysis | L3 → L4 | `ocn.ssh.map` |
 | What will SSH be in ten days? | forecasting | monitoring | L4 → L4 | `ocn.ssh.forecast` |
@@ -546,11 +546,11 @@ A cell fixes every factor of the experiment but the ones it names, so a comparis
 <div class="gs-flow-title">The level face · one cascade</div>
 <div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.retrieve</span><span class="gs-tags"><span class="gs-lvl">L1 → L2</span></span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.grid</span><span class="gs-tags"><span class="gs-lvl">L2 → L3</span></span></div>
+<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.grid</span><span class="gs-tags"><span class="gs-lvl">L2 → plume</span></span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-orch"><span class="gs-gb-id">atm.ch4.emission</span><span class="gs-tags"><span class="gs-lvl">L3 → L4</span></span></div>
+<div class="gs-step gs-step-orch"><span class="gs-gb-id">atm.ch4.emission</span><span class="gs-tags"><span class="gs-lvl">plume → event</span></span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.persistency</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span></div>
+<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.persistency</span><span class="gs-tags"><span class="gs-lvl">source → L5</span></span></div>
 </div>
 
 :::{div}
