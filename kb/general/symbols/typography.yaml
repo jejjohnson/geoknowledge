@@ -2,13 +2,13 @@
 # (SKILL.md §1–§2, references/targets.md, references/macros.yml). One entry per macro
 # or typesetting rule; the symbols themselves are in the other files of this folder.
 #
-# Every symbol entry has: topic, kind, name, macro (LaTeX with the kind-named macros of
+# Every symbol entry has: topic, object, name, macro (LaTeX with the kind-named macros of
 # myst.yml), unicode (the form for code comments and docstrings, targets.md), meaning
 # and source (the skill and section it was taken from); and where they apply: shape,
 # units, role (the roles of kb symbols: input, external, parameter, constant, state,
 # estimated, output), code (its name and dims in code, style-python §3 and §6),
 # classic (the letters papers use, style-math's crosswalks), avoid (forms never to
-# write), see_also, and open (the conflicts still to settle, listed in
+# write), see_also, and decided (the conflicts it settled, listed in
 # docs/design/knowledge_base_notation.md).
 
 - id: sym.macro.vect

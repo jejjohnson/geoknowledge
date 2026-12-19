@@ -22,7 +22,7 @@ One standard table says that `sea_surface_height` is in metres, and every datase
 The skills were the opposite: `style-math` defines $\gvect{\Sigma}_x$, `style-python` gives it a name in code, `explainer` repeats its role, and a derivation's reference page declares its own letters.
 Each copy is right on the day it is written, and they drift apart afterwards; the nineteen conflicts below are what that drift looked like after a month.
 
-The plan has three steps, and this page is the first.
+The plan has three steps; this page was the first, and the other two are done.
 
 1. Pull every notation rule out of the skills into entries, flag where two skills disagree, and settle each (this page).
 2. Generate a Notation page from the entries, to read and refine.
@@ -124,9 +124,11 @@ A conflict found later goes here as a bullet that opens with its number and what
 ### The copies of the skills
 
 The skills live in the geostack plugin (`plugins/geostack/skills/`), and a second copy is synced to claude.ai under older names (`eman-style-math`, `code-sketch`, `python-style`), which point at each other by those names.
-Both copies take the decisions above; step 3 is where they stop carrying the symbols and point here.
+Both copies take the decisions above, and point at the lookup below for the letters.
 
-## What comes next
+## The page and the lookup
 
-Step 2 generates the Notation page from these entries, grouped by topic, with each decision shown on the entries it changed and any open conflict on the entries it touches.
-Step 3 writes a lookup index (by id, by LaTeX, by Unicode and by code name) so a skill can ask for $\gvect{\Sigma}_x$ or `prior_covariance` and get the entry back, and then the skills drop their copies.
+Steps 2 and 3 are the [Notation page](notation.md), written from the entries by `python -m geokb notation`: one table per topic with each symbol's LaTeX, Unicode, shape, units and meaning, the letters papers use, the forms never to write, its name in code and the decisions that changed it.
+The same command writes `notation.tsv` beside it, one tab-separated line per symbol, which an agent without Python can fetch and search.
+`python -m geokb symbol` looks a symbol up: by a letter as written (`a`, `Σ_x`, `\gmat{\Sigma}_x`, `kappa`, `state_size`), then by a letter papers use (`B` gives $\gmat{\Sigma}_x$, `m(x)` gives $\mu(\vect{x})$), then by words (`condition number`).
+The skills keep their prose and point at the lookup for the letters.
