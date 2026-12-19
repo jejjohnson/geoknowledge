@@ -12,7 +12,7 @@ keywords: ["evaluation", "verification", "skill scores", "CRPS", "calibration", 
 
 diagnostix has a tutorial series on evaluation, called *More than one number*.
 It is about scoring a forecast, a map or an emulator so that its real failures show: blurred or displaced features, a wrong spread, broken balances and budgets, water carried to the wrong place, missed events, and differences that are only luck.
-Its plan follows sections 7 and 8 of [Best practices in deep learning for oceanography](https://doi.org/10.5194/egusphere-2026-7469).
+Its plan follows sections 7 and 8 of *Best practices in deep learning for oceanography* [@alveraazcarate2026bestpractices].
 This page keeps only the tree, as context for planning a new series.
 [The full page in diagnostix](https://jejjohnson.github.io/diagnostix/tutorials/) is the source: it says what each chapter is, its objectives, its symbols and key equations, what runs under the hood, where it breaks, and what each notebook will be built on.
 
