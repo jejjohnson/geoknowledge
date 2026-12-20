@@ -363,7 +363,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         200,
         90,
         "Exact again",
-        "GP or linear f̂",
+        "f̂ linear in θ",
         "seconds",
         kind="model",
     )
@@ -412,7 +412,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
     if stage == "climb":
         label = "The climb on the plane of models against inference: down the exact column, across wall one into approximate inference, then down across wall two to the oracle."
     else:
-        label = "The full plane: from the oracle, emulate the model, cheapen the inference, or both; a GP or linear emulator gives exact inference back; amortized inference bypasses the plane from observations to predictions."
+        label = "The full plane: from the oracle, emulate the model, cheapen the inference, or both; an emulator linear in the unknowns gives exact inference back; amortized inference bypasses the plane from observations to predictions."
     return svg(palette, 1040, 690, label, body)
 
 

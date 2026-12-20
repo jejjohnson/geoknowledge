@@ -149,7 +149,7 @@ $$
 **$f_1$ · Gaussian puffs.** The wind $\vect{u}(\vect{s}, t)$ now varies in space and time (from a weather model), so there is no single direction. The source releases a puff at each time $t_k = k \Delta t$, which the wind carries and which grows with its age.
 
 - *Unknowns.* $\gvect{\theta} = (Q, a)$, with the spread of puff $k$ at time $t$ equal to $\sigma_k(t) = a (t - t_k)^b$.
-- *State.* Each puff centre moves with the wind, so the right-hand side is the wind itself; each centre is an ODE solve from the source, and the concentration is the sum of the puffs:
+- *State.* Each puff centre moves with the wind, so the right-hand side is the wind itself; each centre is an ODE solve from the source, and the concentration is the sum of the puffs, released at the ground and reflected by it (the factor 2):
 
 $$
 F_\text{puff}(\vect{s}, t) = \vect{u}(\vect{s}, t)
@@ -160,7 +160,7 @@ $$
 $$
 
 $$
-c(\vect{s}, z, t) = \sum_k \frac{Q \Delta t}{(2 \pi)^{3/2} \sigma_k^3} \exp\left(-\frac{\Vert \vect{s} - \vect{s}_k(t) \Vert^2 + z^2}{2 \sigma_k^2}\right)
+c(\vect{s}, z, t) = \sum_k \frac{2 Q \Delta t}{(2 \pi)^{3/2} \sigma_k^3} \exp\left(-\frac{\Vert \vect{s} - \vect{s}_k(t) \Vert^2 + z^2}{2 \sigma_k^2}\right)
 $$
 
 - *Observation.* Integrating over height turns each puff into a 2D Gaussian at the overpass time $t_o$:
@@ -383,7 +383,7 @@ The climb only; the faded parts come next. Rows are models, columns are how the 
 (lens-mathematical-modelling-six-plane)=
 #### Cutting the cost: three moves and a bypass
 
-From the oracle, every way to go faster is a move away from it. Approximate the model (down: emulate $f$ and keep the inference), approximate the inference (right: keep $f$, cheapen $q$), or both (the diagonal). If the emulator is a GP, or linear in the unknowns, the posterior is closed form again, so we cross wall ① backwards. Amortized inference skips the plane: trained once on simulations of $f_K$ or $\hat{f}$, it goes from $\vect{y}$ to a posterior, or straight to the prediction $\vect{z}$, in one pass.
+From the oracle, every way to go faster is a move away from it. Approximate the model (down: emulate $f$ and keep the inference), approximate the inference (right: keep $f$, cheapen $q$), or both (the diagonal). If the emulator is linear in the unknowns, with a Gaussian prior and Gaussian noise, the posterior is closed form again, so we cross wall ① backwards; a GP or a network that is nonlinear in the unknowns only makes approximate inference cheaper. Amortized inference skips the plane: trained once on simulations of $f_K$ or $\hat{f}$, it goes from $\vect{y}$ to a posterior, or straight to the prediction $\vect{z}$, in one pass.
 
 (fig-lens-mathematical-modelling-3)=
 ::::{div}
@@ -394,12 +394,12 @@ From the oracle, every way to go faster is a move away from it. Approximate the 
 
 ```{image} ../images/lens_mathematical_modelling/plane_full-light.svg
 :class: gs-only-light
-:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). A GP or linear emulator returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
+:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). An emulator linear in the unknowns returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
 ```
 
 ```{image} ../images/lens_mathematical_modelling/plane_full-dark.svg
 :class: gs-only-dark
-:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). A GP or linear emulator returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
+:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). An emulator linear in the unknowns returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
 ```
 :::
 
