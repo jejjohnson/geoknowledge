@@ -16,7 +16,7 @@ The conservation laws, the architecture and the process law say what the model i
 (model-stack-uncertainty-where-it-sits)=
 ## Where it sits
 
-The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts Gupta's uncertainty level last, after the process forms, and its [maximum-entropy route](#lens-mathematical-modelling-maxent) already says how much structure to put in. This page does not repeat either; it turns the level into dials and ties it to the score.
+Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts the uncertainty level last, after the process forms, and the outer loop's [maximum-entropy route](#lens-mathematical-modelling-maxent) says how much structure to put in. This page does not repeat either; it turns the level into dials and ties it to the score.
 
 **In the joint, this level writes the factors that are distributions.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$. Once the architecture has said what the variables are and the process law has given the drift, four kinds of factor are left: the prior on the initial state, the transition from one state to the next, the likelihood of the observations given the state, and the prior on the parameters. All four are this level's. On the assumption ladder it owns the observation rung (each observation depends only on the state at its time) and, with the process law, the separable rung, where it decides whether the transition's spread adds to the drift or does something else.
 
@@ -46,7 +46,7 @@ This is {eq}`eq-model-stack-anatomy` with its lines annotated, and the symbols a
 
 $$
 -\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) = \underbrace{-\log p(\vect{x}_0)}_{\text{initial state}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{transition}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{likelihood}} \underbrace{- \log p(\gvect{\theta}, \vect{w})}_{\text{parameters}}
-$$
+$$ (eq-model-stack-uncertainty-score)
 
 The transition conditions on $\vect{w}$ as well as $\gvect{\theta}$, because the sources $s(\vect{x}, \vect{u}; \vect{w})$ sit in the drift it is built around; leave $\vect{w}$ out and its posterior is its prior, whatever the data say. Nothing in it is Gaussian, additive or Markov yet. A heavy-tailed likelihood, a transition that only allows positive concentrations, a prior that is a learned network: each is a different term here, and the score is still this sum. The inference stack's $I_\text{score}$ reads exactly these terms.
 
@@ -201,7 +201,7 @@ Its stationary variance is $\sigma_u^2$ whatever $\tau_L$ is, because the noise 
 (model-stack-uncertainty-integrate-heterogeneity-as-a-distribution)=
 ## Integrate: heterogeneity as a distribution
 
-**The lens's third option for heterogeneity lands here.** The architecture page's table offers to resolve heterogeneity on the grid, classify it into classes, or integrate over it. The first two are architecture. The third replaces one sub-grid value with a distribution over values, and the cell's tendency becomes an average: for a closure with a sub-grid parameter $\gvect{\theta}'$,
+**The third option for heterogeneity lands here.** The architecture page's table offers to resolve heterogeneity on the grid, classify it into classes, or integrate over it. The first two are architecture. The third replaces one sub-grid value with a distribution over values, and the cell's tendency becomes an average: for a closure with a sub-grid parameter $\gvect{\theta}'$,
 
 $$
 \bar{p}(\vect{x}; \gvect{\theta}) = \int p(\vect{x}; \gvect{\theta}') p(\gvect{\theta}' \mid \gvect{\theta}) \mathrm{d}\gvect{\theta}'
@@ -212,13 +212,13 @@ The distribution $p(\gvect{\theta}' \mid \gvect{\theta})$ is this level's, and i
 (model-stack-uncertainty-the-maximum-entropy-rule)=
 ## The maximum-entropy rule
 
-**Add only as much structure as the evidence justifies.** The lens's maximum-entropy route, from Gupta's 2017 Horton Lecture [@gupta2017horton] and the minimally restrictive process laws of {cite:t}`gharari2021`, is a rule for moving along all four dials: of the distributions that meet what we know, choose the one that assumes least [@jaynes1957].
+**Add only as much structure as the evidence justifies.** The [maximum-entropy route](#lens-mathematical-modelling-maxent) of the outer loop, from Gupta's 2017 Horton Lecture [@gupta2017horton] and the minimally restrictive process laws of {cite:t}`gharari2021`, is a rule for moving along all four dials: of the distributions that meet what we know, choose the one that assumes least [@jaynes1957].
 
 *The rule*
 
 $$
 p^\star = \underset{p}{\mathrm{argmax}} \mathbb{H}[p] \text{ subject to } \mathbb{E}_p[c_k] = \bar{c}_k, \text{ } k = 1, \dots, N_k
-$$
+$$ (eq-model-stack-uncertainty-maxent)
 
 Here $\mathbb{H}[p]$ is the entropy and the $c_k$ are the $N_k$ constraints the physics or the data supply. With a known mean and variance, it gives a Gaussian; with only bounds, a uniform. At the far right of the parameter dial it acts on a whole process form: Gupta replaces a fixed flux curve with random curves $\phi(X)$ that obey only $0 \le \phi \le 1$ and are non-decreasing in $X$ (he writes the curve as $K$; it is $\phi$ here to keep $K$ for the memory kernel). The bounds are a form, so they are $H_\text{PP}$'s; the distribution over the curves that obey them is this level's.
 

@@ -16,7 +16,7 @@ The four Spec levels write the model down; the solve runs it. It is the one leve
 (model-stack-solve-where-it-sits)=
 ## Where it sits
 
-The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends with the solve and says it is not a hypothesis: verify it. It sits in the innermost loop of every inference, run once per iteration. This page opens it.
+Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends with the solve and says it is not a hypothesis: verify it. It sits in the innermost loop of every inference, run once per iteration. This page opens it.
 
 **In the joint, the solve evaluates the transition.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the factor that needs a computer is the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The solve computes the one-step map it is built around, and draws from it when it has a spread. On the assumption ladder, it is where the continuous-time rung is paid for: the architecture chose the times the state is held at, and the scheme chooses the step $\Delta t$ that gets there, as fine as the stability limit below demands.
 

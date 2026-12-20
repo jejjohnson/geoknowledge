@@ -16,7 +16,7 @@ Once the conservation laws say what the system is and the architecture says what
 (model-stack-process-law-where-it-sits)=
 ## Where it sits
 
-The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) already lists the process forms each application uses. On the assumption ladder of [the game of dependencies](#model-stack-data-first), this level owns the form of the drift where the physics does not pin it: what the closure is, whether it remembers, and how the parts combine. Written with no assumption about how the parts combine, a model is the model anatomy, {eq}`eq-model-stack-anatomy`, the general form we never know exactly; its symbols are defined [beside it](#model-stack-data-first-the-general-form-the-model-anatomy).
+Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder), with its [rungs in three of the applications](#lens-mathematical-modelling-each-rung-in-three-of-the-applications), already lists the process forms each application uses. On the assumption ladder of [the game of dependencies](#model-stack-data-first), this level owns the form of the drift where the physics does not pin it: what the closure is, whether it remembers, and how the parts combine. Written with no assumption about how the parts combine, a model is the model anatomy, {eq}`eq-model-stack-anatomy`, the general form we never know exactly; its symbols are defined [beside it](#model-stack-data-first-the-general-form-the-model-anatomy).
 
 
 **This level owns the parts physics does not pin.** The closure $p$ above all, with its history and the forcing it reads; the form of the memory kernel $K$ when the architecture says one is needed; and where the forcing enters, as a source, through a boundary or as a coefficient. The table says who owns each part, with both running examples.
@@ -437,7 +437,7 @@ The Gaussian plume's whole process law is two widths, $\sigma_y(x)$ and $\sigma_
 | 3 | a learned function of those features and the wind's recent history | functional and temporal | not yet |
 | 4 | a symbolic fit to rung 3 | distillation: structure put back | not yet |
 
-Rung 2 is a different kind of step from the others: it replaces the stability class, which is an architecture decision (classes are architecture, as the lens page says), with a measured input. A process-law page has to say when a rung leaves its level.
+Rung 2 is a different kind of step from the others: it replaces the stability class, which is an architecture decision (classes are architecture, as the [architecture page](#lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate) says), with a measured input. A process-law page has to say when a rung leaves its level.
 
 (model-stack-process-law-from-the-data-side)=
 ## From the data side
@@ -453,4 +453,4 @@ Rung 2 is a different kind of step from the others: it replaces the stability cl
 
 **Numerical methods**, Part II, for the stencils a closure reads.
 
-**The lens page's own [step 3, estimate the process forms](#lens-mathematical-modelling-revise-process)**, for inferring $H_\text{PP}$ from data; the rest of the inference is the [inference stack](#inference-stack)'s.
+**The outer loop's [step 3, estimate the process forms](#lens-mathematical-modelling-revise-process)**, for inferring $H_\text{PP}$ from data; the rest of the inference is the [inference stack](#inference-stack)'s.

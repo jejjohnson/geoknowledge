@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-This page opens up the lens's [hypothesis ladder](#lens-mathematical-modelling-ladder). A model is a stack of assumptions, after Hoshin Gupta: the conservation laws, the system architecture, the process law and the uncertainty, each a **Spec** level fixed before anything runs. Under them sit the **Execute** tier, the solve that runs the model every time, and the **Replace** tier, the emulator that is learned once to stand in for the solve. Each level gets a zoom (a ladder of choices, a learnable version, an error-against-cost front and two ways to fail) and the same two running examples, sea-surface height and a methane plume. This page stays in words and the level pages carry the equations; [jejjohnson's game of dependencies](#model-stack-data-first) is the route through the same stack from the data side. The model stack is one of three peer stacks; the [overview](#three-stacks) sets them side by side, with the two routes, the model anatomy and Gupta's ladder drawn.
+This page opens up Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder). A model is a stack of assumptions, after Hoshin Gupta: the conservation laws, the system architecture, the process law and the uncertainty, each a **Spec** level fixed before anything runs. Under them sit the **Execute** tier, the solve that runs the model every time, and the **Replace** tier, the emulator that is learned once to stand in for the solve. Each level gets a zoom (a ladder of choices, a learnable version, an error-against-cost front and two ways to fail) and the same two running examples, sea-surface height and a methane plume. This page stays in words and the level pages carry the equations; [jejjohnson's game of dependencies](#model-stack-data-first) is the route through the same stack from the data side. The model stack is one of three peer stacks; the [overview](#three-stacks) sets them side by side, with the two routes, the model anatomy and Gupta's ladder drawn.
 
 +++
 
@@ -51,7 +51,7 @@ Two zooms already have names. {cite:t}`beucler2025pareto` zoom into the process 
 
 **The solve and the emulator are now two tiers.** The lens says the solve is not a hypothesis: verify it. The emulator that replaces it is one, which is why the cost plane scores it against the simulator. Splitting Execute from Replace keeps both statements true without a footnote.
 
-**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own with the assumption ladder, its pooling move on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the lens's cost plane.
+**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own with the assumption ladder, its pooling move on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the [cost plane](#cost-plane).
 
 (model-stack-the-running-examples-level-by-level)=
 ## The running examples, level by level
@@ -121,7 +121,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Ladder.** Lumped, layers, a 2D field, a 3D field; then $\Delta x$ and how often the state is held.
 
-**Heterogeneity, and pooling.** Starting from the lens's "resolve, classify or integrate", the first move of jejjohnson's game decides what the elements share: fully pooled (one latent for all), partially pooled (a latent each, the parameters shared) or non-pooled (nothing shared). Fully pooled over-constrains, non-pooled under-constrains, partially pooled is the middle Gupta's maximum-entropy rule aims at [@gelman2007].
+**Heterogeneity, and pooling.** Starting from the architecture page's "resolve, classify or integrate", the first move of jejjohnson's game decides what the elements share: fully pooled (one latent for all), partially pooled (a latent each, the parameters shared) or non-pooled (nothing shared). Fully pooled over-constrains, non-pooled under-constrains, partially pooled is the middle Gupta's maximum-entropy rule aims at [@gelman2007].
 
 **Learnable version.** Learned coarse-graining, graphs and meshes. Links across to numerical methods, Part II.
 
@@ -145,11 +145,11 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Its piece.** Every distribution in the model anatomy: the transition's spread around the drift (none, additive, multiplicative, a stochastic closure), the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$, and every prior: $p(\gvect{\theta}, \vect{w})$, $p(\vect{x}_0)$. None of them is Gaussian unless chosen to be. It owns the observation rung of the ladder.
 
-**Ladder.** Deterministic, additive noise, state-dependent noise, a distribution over what the architecture leaves unresolved (the lens's "integrate", linked back to the architecture page), stochastic closures.
+**Ladder.** Deterministic, additive noise, state-dependent noise, a distribution over what the architecture leaves unresolved (the architecture page's "integrate", linked back to it), stochastic closures.
 
 **Learnable version.** Parameter fields with GP priors, stochastic closures, Gupta's random $K \sim p(K \mid X)$; in the stack, `ModelError`, `OUTurbulence`, the priors in `sesmax_param`.
 
-**The maximum-entropy rule.** Add only as much structure as the evidence justifies: replace a fixed process form with random forms constrained only by what physics demands (bounded by mass balance, monotone where it must be), the minimally restrictive process laws of {cite:t}`gharari2021`. The lens already has it as [the maximum-entropy route](#lens-mathematical-modelling-maxent); the evaluation stack's attribution level uses it as a probe.
+**The maximum-entropy rule.** Add only as much structure as the evidence justifies: replace a fixed process form with random forms constrained only by what physics demands (bounded by mass balance, monotone where it must be), the minimally restrictive process laws of {cite:t}`gharari2021`. The outer loop already has it as [the maximum-entropy route](#lens-mathematical-modelling-maxent); the evaluation stack's attribution level uses it as a probe.
 
 **From the data side.** This is where the game starts. Its first factor is the observation model $p(\vect{y}_n \mid \vect{z}_n)$, and its choice between strong and weak constraint, $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, is this level's transition, all its mass on the solve or a spread around it.
 

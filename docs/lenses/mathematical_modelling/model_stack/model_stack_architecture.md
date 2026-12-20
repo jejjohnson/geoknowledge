@@ -16,7 +16,7 @@ Once the conservation laws say what is kept, the architecture says what an eleme
 (model-stack-architecture-where-it-sits)=
 ## Where it sits
 
-The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts Gupta's architecture second, after the conservation laws and before the process forms, and its section [architecture is more than resolution](#lens-mathematical-modelling-architecture-is-more-than-resolution) already lists the decisions this level holds. This page does not repeat that list; it turns it into dials, and opens the one the lens leaves as a table.
+Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts the architecture second, after the conservation laws and before the process forms. [Architecture is more than resolution](#lens-mathematical-modelling-architecture-is-more-than-resolution), below, lists the decisions this level holds; the dials after it turn that list into ladders, and the heterogeneity section opens the last of them.
 
 **In the joint, the architecture fixes how the variables are laid out.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ and a ladder of assumptions. The architecture writes no equation; it decides what each symbol in the joint is: the state $\vect{x} \in \mathbb{R}^{D_x}$ with $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ (variables times levels times cells), the times $t$ at which it is held (the solve's step $\Delta t$ fits below them), which subsystems are stacked into $\vect{x}$ and which arrive as forcing $\vect{u}$, and the index set $\mathcal{I}$ over which the parameters are laid out, $\gvect{\theta} = \{\gvect{\theta}_i\}_{i \in \mathcal{I}}$.
 
@@ -35,10 +35,22 @@ The section after the dials derives it.
 
 **The parameters are artifacts of the architecture too.** The process-law page says $\gvect{\theta}$ only exists once the form of $p$ is chosen. It is just as true one level up: there is no "drag in the Gulf Stream" until the architecture has a Gulf Stream element, and no "Pasquill class D width" until it has classes.
 
+(lens-mathematical-modelling-architecture-is-more-than-resolution)=
+## Architecture is more than resolution
+
+Gupta names scale, dimension and spatial structure, lumped against distributed. The applications add more decisions on the same rung:
+
+- **Dimension and vertical structure.** 2-D or 3-D; levels, layers or modes; how the column is cut.
+- **Time structure.** Steady or transient: one plume, a train of puffs, or a run through time; a snapshot retrieval or a time series.
+- **Coupling.** Which subsystems talk, and one way or both: a wind prescribed to the plume, or a plume fed back to the wind.
+- **Domain and boundaries.** Closed or open; nested; plane or sphere.
+- **Which variables are prognostic.** What the state is, and what is diagnosed from it; [conservation](#model-stack-conservation) says which quantities exist at all.
+- **How heterogeneity is represented.** Resolve it, classify it, or integrate over it: [the table below](#lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate).
+
 (model-stack-architecture-the-ladder-seven-dials-on-one-architecture)=
 ## The ladder: seven dials on one architecture
 
-The lens's list of decisions becomes a set of dials, each a ladder from the coarsest choice to the richest. Six carve; the seventh, heterogeneity, is the pooling move of jejjohnson's game.
+That list of decisions becomes a set of dials, each a ladder from the coarsest choice to the richest. Six carve; the seventh, heterogeneity, is the pooling move of jejjohnson's game.
 
 (fig-model-stack-architecture-dials)=
 ::::{div}
@@ -118,7 +130,18 @@ The first term is a function of the resolved state now. The second weights the r
 (model-stack-architecture-heterogeneity-where-it-goes-then-how-far-it-reac)=
 ## Heterogeneity: where it goes, then how far it reaches
 
-The lens's table [resolve, classify or integrate](#lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate) answers the first question: where heterogeneity goes. Resolve it on the grid, down to the spacing; classify it, so that members of a class share parameters; or integrate over it, as a distribution of sub-grid states. Its closing line is the key to this page: classes are architecture, not parameters.
+The first question is where heterogeneity goes: resolve it on the grid, down to the spacing; classify it, so that members of a class share parameters; or integrate over it, as a distribution of sub-grid states. The table below sets the three side by side, and its closing line is the key to this page: classes are architecture, not parameters.
+
+(lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate)=
+### Heterogeneity: resolve, classify or integrate
+
+| Strategy | It assumes | Examples | It fails when |
+|---|---|---|---|
+| **Resolve** | heterogeneity is explicit down to the grid spacing; below it is a closure's job | an eddy-resolving ocean; 30 m pixels; an Eulerian plume (`EulerianDispersion`) | it costs too much, or the data cannot constrain each cell: under-constrained |
+| **Classify** | members of a class share parameters; classes are the units of the model | hydrologic response units; plant functional types; land-cover and surface classes; water masses; Pasquill–Gifford stability classes A to F (`get_pg_params`); source sectors (`LandfillIntensity`) | the class boundaries are wrong, or variance within a class matters: over-constrained |
+| **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity, a distribution $p(K)$ over sub-grid values; stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
+
+Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
 
 **The table leaves the second question open: how far does a parameter reach?** Classifying says the six stability classes have six widths. It does not say whether those six widths know about each other, whether they may drift through the day, or whether they vary within a class from one site to the next. That is a separate choice, made on the index set $\mathcal{I}$, and it is the first move of jejjohnson's game of dependencies.
 
@@ -183,7 +206,7 @@ What partial pooling does, drawn generically. Each site's estimate moves towards
 
 **Partial pooling leaves room for the parameters to move.** That is the reason jejjohnson's notebook gives for it: with the parameters shared and the latents free, the next moves of the game (conditioning on time and space, then dynamics) have somewhere to go. Letting the latents depend on $t_n$ and $\vect{s}_n$ is the game's second move, and it lands on this level too, as the choice between holding space as coordinates or as a field (the [game's page](#model-stack-data-first) has both).
 
-**The game meets the lens's table at every cell.** Classify is fully pooled within a class and non-pooled across classes; partial pooling across classes softens the wall, so a class becomes a prior and not a partition. Integrate is the game played below the element, over sub-grid states. Resolve is non-pooled at the grid spacing, unless a prior in space ties the cells, which is the game's conditioning move.
+**The game meets the resolve, classify or integrate table at every cell.** Classify is fully pooled within a class and non-pooled across classes; partial pooling across classes softens the wall, so a class becomes a prior and not a partition. Integrate is the game played below the element, over sub-grid states. Resolve is non-pooled at the grid spacing, unless a prior in space ties the cells, which is the game's conditioning move.
 
 (model-stack-architecture-the-ladder-in-the-stack)=
 ## The ladder in the stack
@@ -218,9 +241,9 @@ GeoStack carries most rungs of both halves of this level, mostly in `plumax`, wh
 (model-stack-architecture-failures-and-maximum-entropy-at-this-level)=
 ## Failures and maximum entropy at this level
 
-An architecture is **over-constrained** when it cannot represent what the data see: too coarse a grid, too few layers, a steady plume in a gusting wind, classes whose boundaries are in the wrong place, one parameter where the sites differ. The sign is a misfit that follows the elements: residuals stratified by class or by site, which the lens's [diagnosis table](#lens-mathematical-modelling-diagnose) points at this level. It is **under-constrained** when it carves finer than the data constrain: a parameter per cell, a field with no prior, a grid finer than the forcing is known.
+An architecture is **over-constrained** when it cannot represent what the data see: too coarse a grid, too few layers, a steady plume in a gusting wind, classes whose boundaries are in the wrong place, one parameter where the sites differ. The sign is a misfit that follows the elements: residuals stratified by class or by site, which the outer loop's [diagnosis table](#lens-mathematical-modelling-diagnose) points at this level. It is **under-constrained** when it carves finer than the data constrain: a parameter per cell, a field with no prior, a grid finer than the forcing is known.
 
-**Architecture is the hardest level to estimate**, as the lens's [step 4](#lens-mathematical-modelling-revise-architecture) says, because a wrong closure can make a right architecture look wrong. Gupta's answer, written up by {cite:t}`gharari2021`, is to average the process laws out: compare candidate architectures with random closures drawn from the least informative distribution that still obeys the physics, so that only the architecture is being compared. The evaluation stack's attribution level uses the same move in the other direction: relax $H_\text{SA}$ alone, and the information gained is what the architecture was losing.
+**Architecture is the hardest level to estimate**, as the outer loop's [step 4](#lens-mathematical-modelling-revise-architecture) says, because a wrong closure can make a right architecture look wrong. Gupta's answer, written up by {cite:t}`gharari2021`, is to average the process laws out: compare candidate architectures with random closures drawn from the least informative distribution that still obeys the physics, so that only the architecture is being compared. The evaluation stack's attribution level uses the same move in the other direction: relax $H_\text{SA}$ alone, and the information gained is what the architecture was losing.
 
 (model-stack-architecture-the-running-examples)=
 ## The running examples

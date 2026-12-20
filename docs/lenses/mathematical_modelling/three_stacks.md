@@ -16,7 +16,7 @@ A model is fitted and judged as well as written down. This page lays out three p
 (model-stack-what-the-lenses-already-say)=
 ## What the lenses already say
 
-**The ladder is already there.** [The ladder itself](#lens-mathematical-modelling-ladder), built top down and revised bottom up, with the stack's libraries on each rung. [Each rung in three of the applications](#lens-mathematical-modelling-each-rung-in-three-of-the-applications): ocean and DA, remote sensing, sources, with class names. [Architecture is more than resolution](#lens-mathematical-modelling-architecture-is-more-than-resolution), and [heterogeneity: resolve, classify or integrate](#lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate). And [The four steps](#lens-mathematical-modelling-revise) that infer each rung from data, and [diagnose, then revise](#lens-mathematical-modelling-diagnose), with Gupta's two failures.
+**The ladder is already there.** The [modelling cycle](#lens-mathematical-modelling) sends a systematic misfit to the outer loop, and the [outer loop](#outer-loop) climbs Gupta's ladder: [diagnose](#lens-mathematical-modelling-diagnose) a misfit with Gupta's two failures, then [four inferences](#lens-mathematical-modelling-revise) that infer each rung from data. The [cost plane](#cost-plane) says how cheaply each candidate can be run. The ladder itself is [below](#lens-mathematical-modelling-ladder), with the stack's libraries and the applications' choices on each rung.
 
 What it does not have is a way to go deeper into one rung (what the choices are inside it, where machine learning enters, and how to tell whether a richer choice paid for itself), or a place for the inference and the evaluation that every rung is fitted and judged by. The three stacks are both.
 
@@ -104,7 +104,7 @@ The anatomy is written out as {eq}`eq-model-stack-anatomy` on the [game-of-depen
 (three-stacks-gupta-s-hypothesis-ladder)=
 ## Gupta's hypothesis ladder
 
-**Gupta's ladder is the model stack's Spec tier.** {cite:t}`gupta2017horton` writes a model as a stack of hypotheses, from the widest commitment to the narrowest: the [conservation laws](#model-stack-conservation) ($H_\text{CL}$), the [system architecture](#model-stack-architecture) ($H_\text{SA}$), the [process law](#model-stack-process-law) ($H_\text{PP}$) and the [uncertainty](#model-stack-uncertainty) ($H_\text{UN}$). Under them sit [the solve](#model-stack-solve), which runs them, and [the emulator](#model-stack-emulator), which replaces the solve. The lens states [the ladder itself](#lens-mathematical-modelling-ladder); the two figures draw it: each layer narrowing the trajectories a model allows, and the two ways a rung fails.
+**Gupta's ladder is the model stack's Spec tier.** {cite:t}`gupta2017horton` writes a model as a stack of hypotheses, from the widest commitment to the narrowest: the [conservation laws](#model-stack-conservation) ($H_\text{CL}$), the [system architecture](#model-stack-architecture) ($H_\text{SA}$), the [process law](#model-stack-process-law) ($H_\text{PP}$) and the [uncertainty](#model-stack-uncertainty) ($H_\text{UN}$). Under them sit [the solve](#model-stack-solve), which runs them, and [the emulator](#model-stack-emulator), which replaces the solve. The two figures draw it: each layer narrowing the trajectories a model allows, and the two ways a rung fails. The [ladder in the stack's libraries](#lens-mathematical-modelling-ladder) below puts the libraries on each rung, and [each rung in three of the applications](#lens-mathematical-modelling-each-rung-in-three-of-the-applications) names the choices the applications make there.
 
 (fig-model-stack-gupta-stack)=
 ::::{div}
@@ -156,11 +156,104 @@ The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively.
 
 **Each level opens into a page.** Every level page has the same zoom: a ladder of choices, a learnable version, an error-against-cost front and Gupta's two failures, on the same two running examples, sea-surface height and a methane plume. [The model stack](#model-stack) lays the levels side by side.
 
+(lens-mathematical-modelling-ladder)=
+### The ladder in the stack's libraries
+
+**Built from the top down, revised from the bottom up.** Each rung adds information by restricting the trajectories the model can make. A misfit is revised at the lowest rung that can explain it, and the loop climbs only when that rung cannot; that climb is the [outer loop](#outer-loop). The rungs are where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again. The figure puts the stack's libraries on each rung.
+
+(fig-lens-mathematical-modelling-4)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-flow gs-flow-levels gs-mm-ladder
+
+:::{div}
+:class: gs-flow-title
+Built top down · revised bottom up
+:::
+
+::::{div}
+:class: gs-mm-rungs
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Conservation laws</span>{span .gs-tags .gs-lvl}`$H_\text{CL}$`<span class="gs-q">control volume, what is conserved</span><span class="gs-libs">geophysix · gridax terms</span><span class="gs-libs">sesmax · radtrax · plumax models</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">restricts trajectories</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">System architecture</span>{span .gs-tags .gs-lvl}`$H_\text{SA}$<span class="gs-badge gs-mm-flag">4</span>`<span class="gs-q">scale, dimension, structure, classes</span><span class="gs-libs">gridax grids · layers, modes</span><span class="gs-libs">source and stability classes</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Process forms</span>{span .gs-tags .gs-lvl}`$H_\text{PP}$<span class="gs-badge gs-mm-flag">3</span>`<span class="gs-q">closures at the architecture's scale</span><span class="gs-libs">drag, diffusivity, plume rise</span><span class="gs-libs">geonnax · pyrox-gp functions</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Uncertainty</span>{span .gs-tags .gs-lvl}`$H_\text{UN}$`<span class="gs-q">inputs, structure, the data's errors</span><span class="gs-libs">radtrax NoiseModel · priors</span><span class="gs-libs">filterax model error</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-plain gs-step-dashed
+<span class="gs-name">Solution procedure</span><span class="gs-tags"><span class="gs-lvl">solve</span></span><span class="gs-q">verify it; it is not a hypothesis</span><span class="gs-libs">integrix · NM ch. 20–24</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Parameters and state</span>{span .gs-tags .gs-lvl}`$\gvect{\theta}, \vect{x}$`<span class="gs-q">the inner loop</span><span class="gs-libs">filterax · vardax · argminax</span>
+:::
+
+<span class="gs-mm-loop"><span class="gs-mm-loop-lab">revise upward, one rung at a time</span></span>
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
+Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The outer loop's [four inferences](#lens-mathematical-modelling-revise) write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
+:::
+::::::
+
+(lens-mathematical-modelling-each-rung-in-three-of-the-applications)=
+### Each rung in three of the applications
+
+| Rung | Ocean and DA | Remote sensing | Sources |
+|---|---|---|---|
+| **Conservation laws** $H_\text{CL}$ | which equations: barotropic or baroclinic QG, shallow water, plane or sphere (`BarotropicQG`, `BaroclinicQG`, `NonlinearShallowWater2D`, `SphericalSWM`) | absorption only (`BeerLambert`), or scattering, or emission; what the column conserves | a steady plume, transient puffs or Eulerian transport (`GaussianPlume`, `GaussianPuff`, `EulerianDispersion`); mass balance for the IME (`IMEEstimate`) |
+| **Architecture** $H_\text{SA}$ | resolution, eddy-permitting or resolving; how many layers (`StratificationProfile`), layers or modes (`ModalTransform`); closed basin or open boundaries | the column's layers (`layers_from_levels`, `afgl_us_standard`); the band set and spectral sampling; the footprint; per pixel or per scene; surface classes | point or area source (`GaussianSource`, `SurfaceFluxSource`); one source or many; stack height; a prescribed wind (`to_prescribed_wind`) or a coupled one |
+| **Process forms** $H_\text{PP}$ | bottom drag linear or quadratic (`LinearDrag2D`, `QuadraticDrag2D`); harmonic or biharmonic viscosity (`gridax` `diffuse`, `biharmonic`); forcing as a field or a reduced basis (`BasisForcing`); a learned closure (`geonnax`) | the surface, Lambertian or a Legendre series in wavenumber (`Lambertian`, `PolynomialAlbedo`); the band form (`BandInstrument`); the line shape in the cross-section tables | the dispersion widths σ by Pasquill–Gifford or Briggs (`calculate_pg_dispersion`, `get_dispersion_params`); plume rise (`BriggsPlumeRise`); eddy diffusivity (`EddyDiffusivity`) |
+| **Uncertainty** $H_\text{UN}$ | background and model error ($\gmat{\Sigma}_x$, $\gmat{\Sigma}_\eta$), observation and representativeness error ($\gmat{\Sigma}_\varepsilon$); ensembles in `filterax` | instrument noise (`NoiseModel`: `DiagonalNoise`, `SNRNoise`); the matched filter's background covariance; structured noise is a gap ([applications](#app-application-stack) note 6) | the wind's error; turbulence as a stochastic process (`OUTurbulence`); emission and population priors (`LognormalMark`, `LognormalParetoMark`); detection probability (`LogLogisticPOD`) |
+| **Solution** `solve` | steppers and the elliptic solve (`integrix.march`, `gridax.solvers`) | spectral quadrature through the response matrix (`response_matrix`); Jacobians by autodiff | Eulerian resolution against the analytic plume; quadrature over a population (`integrix.expect`) |
+| **Parameters, state** $\gvect{\theta}, \vect{x}$ | the initial state; drag, viscosity and wind amplitude (`SeasonalWindForcing`) | the column enhancement; albedo coefficients; the spectral shift δ (`BandInstrument`) | the emission rate $Q$ in kg h⁻¹ (`infer_emission_rate`); the source location; a wind scaling |
+
 (model-stack-where-the-stacks-touch)=
 ## Where the stacks touch
 
 **Spec to Spec: the noise model is the likelihood.** $H_\text{UN}$ writes down the noise and the priors that the inference stack's score reads, so the two levels are revised together. And the [evaluation stack's quantities](#evaluation-stack-quantity) are judged against what the system is assumed to conserve: a quantity that $H_\text{CL}$ or $H_\text{SA}$ forces is where emergent skill comes from.
 
-**Execute to Execute: three nested loops.** The evaluation solve runs one estimate per test case, the inference solve runs the model solve once per iteration, and a gradient method runs its adjoint too, so one evaluated design point costs about M × N forward and adjoint runs. Each Replace tier removes one factor. The four ways out of that product are the lens's cost plane.
+**Execute to Execute: three nested loops.** The evaluation solve runs one estimate per test case, the inference solve runs the model solve once per iteration, and a gradient method runs its adjoint too, so one evaluated design point costs about M × N forward and adjoint runs. Each Replace tier removes one factor. The four ways out of that product are the [cost plane](#cost-plane).
 
 The [execute loop](#execute-loop) draws the three nested loops, says why their product is wall ② of the cost plane, and lays out the four ways out of it.

@@ -39,13 +39,13 @@ Every narrower target is this one with some unknowns fixed or integrated out. Fi
 
 **Then model error.** Weak constraint makes the transition's spread an unknown at every step, so the data can blame the model rather than only the start.
 
-**Then a level of the model stack.** At the far end the unknown is a hypothesis $H$ itself, ranked by its evidence. This is Gupta's outer loop, the lens's [four steps](#lens-mathematical-modelling-revise), and it is how the model stack is revised from data.
+**Then a level of the model stack.** At the far end the unknown is a hypothesis $H$ itself, ranked by its evidence. This is Gupta's [outer loop](#outer-loop), whose [four inferences](#lens-mathematical-modelling-revise) climb this far, and it is how the model stack is revised from data.
 
 *The evidence of a hypothesis: the parameters integrated out*
 
 $$
 p(\vect{y} \mid H) = \int p(\vect{y} \mid \gvect{\theta}, H) p(\gvect{\theta} \mid H) \mathrm{d}\gvect{\theta}
-$$
+$$ (eq-inference-stack-target-evidence)
 
 **Learning and bilevel targets are rungs of the same ladder.** When the unknown is the weight of a network inside the model (a closure $p$ trained online), the target is a parameter like any other, but it is shared across every case. When the unknown is chosen to make another inference work well, the target is bilevel: an outer target judged through an inner one.
 

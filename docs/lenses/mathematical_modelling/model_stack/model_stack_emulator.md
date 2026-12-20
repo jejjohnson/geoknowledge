@@ -16,7 +16,7 @@ The four Spec levels write the model down, the solve runs it, and the emulator i
 (model-stack-emulator-where-it-sits)=
 ## Where it sits
 
-The lens page's [cost plane](#lens-mathematical-modelling-six) puts the emulator in the row $\hat{f}$, the branch taken when the model is too slow to run inside an inference (wall ②). It is a tier of its own because it is learned or chosen once to stand in for Execute, and its error does not vanish with unlimited compute, so it is a hypothesis about the solve, not a verified scheme. The [solve page](#model-stack-solve) is the level it replaces; this page opens it.
+The [cost plane](#lens-mathematical-modelling-six) puts the emulator in the row $\hat{f}$, the branch taken when the model is too slow to run inside an inference (wall ②). It is a tier of its own because it is learned or chosen once to stand in for Execute, and its error does not vanish with unlimited compute, so it is a hypothesis about the solve, not a verified scheme. The [solve page](#model-stack-solve) is the level it replaces; this page opens it.
 
 **In the joint, the emulator replaces a factor, or a stretch of factors.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the solve evaluates its transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The emulator is a learned stand-in for that transition, or for a composition of many of its steps, with parameters $\gvect{\phi}$ of its own that belong to no level of the system.
 

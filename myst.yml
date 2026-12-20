@@ -39,7 +39,9 @@ project:
     - file: docs/lenses/mathematical_modelling.md
       children:
       - file: docs/lenses/mathematical_modelling/three_stacks.md
+      - file: docs/lenses/mathematical_modelling/cost_plane.md
       - file: docs/lenses/mathematical_modelling/execute_loop.md
+      - file: docs/lenses/mathematical_modelling/outer_loop.md
       - file: docs/lenses/mathematical_modelling/membership_tests.md
       - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
         children:
@@ -92,6 +94,7 @@ project:
           - file: docs/background/cycle_quantification.md
           - file: docs/background/cycle_persistency.md
         - file: docs/background/navier_stokes.md
+        - file: docs/background/free_energy.md
     - file: docs/lenses/scientific_ml.md
       children:
       - file: docs/background/ak_kissgp.md
