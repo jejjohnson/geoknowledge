@@ -14,9 +14,10 @@
   macro: '\vect{s}'
   unicode: s
   shape: '\Omega \subset \mathbb{R}^{D_s}'
-  meaning: A point in space. Spatial directions are its components s_d, never x and y when x is the state; stacked coordinates are S_x of N_Ωx rows.
+  meaning: 'A point in space. Spatial directions are its components s_d, never x and y when x is the state; on the sphere they are s_lon and s_lat, and the vertical one s_alt or s_depth. A page with a spectrum writes positions as s_lon and s_lat in the maths too, since λ is its wavelength; stacked coordinates are S_x of N_Ωx rows.'
   code: {dims: [coord]}
-  see_also: [sym.domain_space, sym.stacked_coords, sym.time]
+  see_also: [sym.domain_space, sym.stacked_coords, sym.time, sym.vertical_coord, sym.wavelength]
+  decided: [N21]
   source: [style-math §3, style-math references/indices.md, style-math references/geoscience.md]
 
 - id: sym.time
@@ -32,6 +33,100 @@
   meaning: Time as a coordinate; as a subscript, t indexes regular model steps.
   see_also: [sym.index.time, sym.timestamp, sym.domain_time]
   source: [style-math §3, style-math references/indices.md]
+
+- id: sym.wavelength
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: wavelength
+  macro: '\lambda'
+  unicode: λ
+  shape: '\mathbb{R}_{>0}'
+  units: nm or µm
+  meaning: 'The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction. A page with a spectrum writes its positions s_lon and s_lat, so λ is never longitude there; longitude takes λ only on pages with no spectrum.'
+  see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
+  decided: [N1, N21]
+  source: [style-math references/indices.md, style-math references/optimisation.md]
+
+- id: sym.wavenumber
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: vector
+  name: wavenumber
+  macro: '\gvect{\kappa}'
+  unicode: κ
+  shape: '\mathbb{R}^{D_s}'
+  meaning: 'The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument.'
+  see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
+  decided: [N5]
+  source: [style-math references/indices.md]
+
+- id: sym.angular_frequency
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: angular frequency
+  macro: '\omega'
+  unicode: ω
+  shape: '\mathbb{R}'
+  units: rad s⁻¹
+  meaning: The Fourier coordinate of time, in 𝒲_t, indexed by k.
+  see_also: [sym.domain_fourier]
+  source: [style-math references/indices.md]
+
+- id: sym.spectral_wavenumber
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: spectroscopic wavenumber
+  macro: '\tilde{\nu}'
+  unicode: ν̃
+  shape: '\mathbb{R}_{>0}'
+  units: cm⁻¹
+  meaning: 'The spectral coordinate of infrared spectroscopy, ν̃ = 1/λ, as in a line list or the Planck function T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L). The tilde is part of the name, not an anomaly; a bare ν stays the variational parameters, and κ the Fourier wavenumber.'
+  see_also: [sym.wavelength, sym.wavenumber, sym.variational_params, sym.decoration.tilde]
+  decided: [N5, N21]
+  source: [style-math §3 (to add by N21)]
+
+- id: sym.frequency
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: frequency (electromagnetic)
+  macro: '\nu_\text{freq}'
+  unicode: ν_freq
+  shape: '\mathbb{R}_{>0}'
+  units: GHz
+  meaning: 'The spectral coordinate of microwave and radio sensing, in GHz. Word-labelled, because a bare ν is the variational parameters and the Matérn smoothness; the Fourier frequency of time is ω.'
+  see_also: [sym.wavelength, sym.angular_frequency, sym.variational_params]
+  decided: [N21]
+  source: [style-math §3 (to add by N21)]
+
+- id: sym.vertical_coord
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: height and depth
+  macro: 's_\text{alt}, s_\text{depth}'
+  unicode: s_alt, s_depth
+  shape: '\mathbb{R}'
+  units: m
+  meaning: 'The vertical component of s, word-labelled by which way it counts: height above the surface for the atmosphere, depth below it for the ocean. Never z, which is the latent, and never h, the observation operator; a page on pressure levels uses p in 𝒫 instead.'
+  see_also: [sym.coord_space, sym.domain_vertical, sym.latent, sym.obs_function]
+  decided: [N21]
+  source: [style-math §3 (to add by N21)]
 
 # --- fields ---
 

@@ -171,9 +171,9 @@
   unicode: λ
   shape: '\mathbb{R}'
   units: degrees or radians
-  meaning: 'Longitude, the textbook letter of geodesy and geophysical fluid dynamics, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ). A spherical-harmonic page that needs the physics angles says so and writes the colatitude as π/2 − φ; code may name the coordinates s_lon and s_lat.'
+  meaning: 'Longitude, the textbook letter of geodesy and geophysical fluid dynamics, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ). A spherical-harmonic page that needs the physics angles says so and writes the colatitude as π/2 − φ; code may name the coordinates s_lon and s_lat. On a page with a spectrum, where λ is the wavelength, positions are s_lon and s_lat in the maths too.'
   see_also: [sym.wavelength, sym.latitude]
-  decided: [N1]
+  decided: [N1, N21]
   source: [style-math references/geoscience.md, style-code-sketch conforming sketch]
 
 - id: sym.latitude

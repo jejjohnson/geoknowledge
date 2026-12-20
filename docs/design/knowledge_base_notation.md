@@ -87,7 +87,7 @@ That form is not notation, so it stays in those skills.
 ## Decisions
 
 Nineteen conflicts came out of step 1, between skills (N1, N3 to N12, N15), inside `style-math` (N2, N13, N14, N16 to N18) and beyond the skills (N19).
-They were settled one by one on 19 December 2026 (N20, a set of roles the skills never named, was added on 20 December), each against its alternatives; the entries now hold the decided form and carry the number in `decided`.
+They were settled one by one on 19 December 2026 (N20, a set of roles the skills never named, and N21, the clash of wavelength and longitude it uncovered, were added on 20 December), each against its alternatives; the entries now hold the decided form and carry the number in `decided`.
 The last column is what has to change outside this repository to match: the skills in the geostack plugin (`plugins/geostack/skills/`) and in jejagents, and a few docstrings in the libraries.
 
 :::{table} How each conflict was settled.
@@ -115,6 +115,7 @@ The last column is what has to change outside this repository to match: the skil
 | N18 | Bold L and bold Q | The SDE's spectral density Q_c becomes Σ_b, the covariance rate of the Brownian motion (E[db dbᵀ] = Σ_b dt), so Q is only the Nyström matrix Q_XX. A bold L always carries a subscript: L_Σ for a Cholesky factor, L_c for the dispersion. | `probability.md`, `kernels.md`, `crosswalks.md` |
 | N19 | The mean function of a GP | μ(x), and μ_X = μ(X) at the inputs, so prior and posterior means share one letter; Rasmussen and Williams' m(x) is quoted only when citing. | `crosswalks.md`; pyrox's `docs/notation.yml` |
 | N20 | Roles the skills left out | Capitals stack every role (X, Y, U, Z, Θ for draws); the ensemble is X_ℰ with anomalies X̃_ℰ, members as rows; the augmented state is x_aug = [x; θ]; a gridded state stacks its variables, x = [x_v]_v∈𝒱_x, in an order the page states; any role can be a field with its letter, u(s, t) for a forcing field and y(s, t) for the observable; hyperparameters are named components of θ (N15) and constants are word-labelled or physical letters, each now a Roles entry; a prediction is ŷ_* with its posterior predictive. The Roles topic reads in six groups: coordinates, fields (one per role, y(s, t) included), geometries (Ω_x × 𝒯_x, Ω_u × 𝒯_u, Ω_y × 𝒯_y × 𝒮_y, Ω_z or none), vectors (a field sampled on its geometry, x_t = x(S_x, t)), stacks, and the other roles. Found while viewing the notation on 20 December 2026. | `style-math` §3 and `references/indices.md` |
+| N21 | λ, wavelength and longitude | Wavelength keeps λ. A page with a spectrum writes positions s_lon and s_lat, in the maths as in code; pages with no spectrum (geophysical fluid dynamics, spherical harmonics) keep λ and φ for longitude and latitude, as N1 decided. The Coordinates group gains the spectroscopic wavenumber ν̃ (cm⁻¹), the microwave frequency ν_freq, height and depth s_alt and s_depth, and the Fourier coordinates κ and ω. | `style-math` §3, `geoscience.md`, `indices.md` |
 
 :::
 

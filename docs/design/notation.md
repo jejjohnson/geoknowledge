@@ -2,7 +2,7 @@
 
 # Notation
 
-Every letter the GeoStack writes, one row per symbol, grouped as `style-math` groups them. Each row is a `symbol` entry of the knowledge base (253 of them), so a letter is changed in its entry and this page written again (`python -m geokb notation`). The decisions that settled the conflicts between the skills are in [the notation design](knowledge_base_notation.md).
+Every letter the GeoStack writes, one row per symbol, grouped as `style-math` groups them. Each row is a `symbol` entry of the knowledge base (256 of them), so a letter is changed in its entry and this page written again (`python -m geokb notation`). The decisions that settled the conflicts between the skills are in [the notation design](knowledge_base_notation.md).
 
 To look a letter up from the command line, `python -m geokb symbol a` (a letter, in Unicode or LaTeX, or one papers use) or `python -m geokb symbol unit absorption` (words). Agents without Python read [`notation.tsv`](notation.tsv), one tab-separated line per symbol.
 
@@ -37,8 +37,14 @@ Where and when: a point in space and a time.
 
 | Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |
 | --- | --- | --- | --- | --- | --- | --- |
-| $\vect{s}$ | ``\vect{s}`` | s | spatial coordinate | $\Omega \subset \mathbb{R}^{D_s}$ |  | A point in space. Spatial directions are its components s_d, never x and y when x is the state; stacked coordinates are S_x of N_Ωx rows. *In code:* ``(coord)``. |
+| $\vect{s}$ | ``\vect{s}`` | s | spatial coordinate | $\Omega \subset \mathbb{R}^{D_s}$ |  | A point in space. Spatial directions are its components s_d, never x and y when x is the state; on the sphere they are s_lon and s_lat, and the vertical one s_alt or s_depth. A page with a spectrum writes positions as s_lon and s_lat in the maths too, since λ is its wavelength; stacked coordinates are S_x of N_Ωx rows. *In code:* ``(coord)``. *Decided:* N21 ([decisions](#tbl-notation-decisions)). |
 | $t$ | ``t`` | t | time | $\mathcal{T} \subset \mathbb{R}$ |  | Time as a coordinate; as a subscript, t indexes regular model steps. |
+| $\lambda$ | ``\lambda`` | λ | wavelength | $\mathbb{R}_{>0}$ | nm or µm | The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction. A page with a spectrum writes its positions s_lon and s_lat, so λ is never longitude there; longitude takes λ only on pages with no spectrum. *Decided:* N1, N21 ([decisions](#tbl-notation-decisions)). |
+| $\gvect{\kappa}$ | ``\gvect{\kappa}`` | κ | wavenumber | $\mathbb{R}^{D_s}$ |  | The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument. *Decided:* N5 ([decisions](#tbl-notation-decisions)). |
+| $\omega$ | ``\omega`` | ω | angular frequency | $\mathbb{R}$ | rad s⁻¹ | The Fourier coordinate of time, in 𝒲_t, indexed by k. |
+| $\tilde{\nu}$ | ``\tilde{\nu}`` | ν̃ | spectroscopic wavenumber | $\mathbb{R}_{>0}$ | cm⁻¹ | The spectral coordinate of infrared spectroscopy, ν̃ = 1/λ, as in a line list or the Planck function T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L). The tilde is part of the name, not an anomaly; a bare ν stays the variational parameters, and κ the Fourier wavenumber. *Decided:* N5, N21 ([decisions](#tbl-notation-decisions)). |
+| $\nu_\text{freq}$ | ``\nu_\text{freq}`` | ν_freq | frequency (electromagnetic) | $\mathbb{R}_{>0}$ | GHz | The spectral coordinate of microwave and radio sensing, in GHz. Word-labelled, because a bare ν is the variational parameters and the Matérn smoothness; the Fourier frequency of time is ω. *Decided:* N21 ([decisions](#tbl-notation-decisions)). |
+| $s_\text{alt}, s_\text{depth}$ | ``s_\text{alt}, s_\text{depth}`` | s_alt, s_depth | height and depth | $\mathbb{R}$ | m | The vertical component of s, word-labelled by which way it counts: height above the surface for the atmosphere, depth below it for the ocean. Never z, which is the latent, and never h, the observation operator; a page on pressure levels uses p in 𝒫 instead. *Decided:* N21 ([decisions](#tbl-notation-decisions)). |
 
 ### Fields
 
@@ -142,7 +148,6 @@ What a subscript counts, the set it runs over and the size of that set.
 
 | Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |
 | --- | --- | --- | --- | --- | --- | --- |
-| $\omega$ | ``\omega`` | ω | angular frequency | $\mathbb{R}$ | rad s⁻¹ | The Fourier coordinate of time, in 𝒲_t, indexed by k. |
 | $\mathcal{D}^{(i)} \subset \mathcal{D}$ | ``\mathcal{D}^{(i)} \subset \mathcal{D}`` | 𝒟⁽ⁱ⁾ ⊂ 𝒟 | batch |  |  | The samples used at optimiser iteration i, counted by N_batch (dim batch). *In code:* ``(batch)``. |
 | $\mathcal{T}_y^{(b)}$ | ``\mathcal{T}_y^{(b)}`` | 𝒯_y⁽ᵇ⁾ | block |  |  | A piece of a partition of time (the blocks of block maxima), counted by N_block. |
 | $\mathcal{D}$ | ``\mathcal{D}`` | 𝒟 | training data |  |  | Independent data pairs (x_n, y_n), counted by N and indexed by n. *In code:* ``(sample)``. |
@@ -170,8 +175,6 @@ What a subscript counts, the set it runs over and the size of that set.
 | $\Omega_x^{(r)}$ | ``\Omega_x^{(r)}`` | Ω_x⁽ʳ⁾ | tile |  |  | A piece of a partition of space; tiles cover Ω_x without overlap. Counted by N_tile (dim tile). *In code:* ``(tile)``. |
 | $t_k, \Delta t_k = t_k - t_{k-1}$ | ``t_k, \Delta t_k = t_k - t_{k-1}`` | t_k, Δt_k | time stamp and time increment | $\mathbb{R}$ | s | t_k ∈ 𝒯_x is the k-th time stamp; integrals then run from t_k−1 to t_k and sums over k with t_k in 𝒯_y. |
 | $\mathcal{V}_x$ | ``\mathcal{V}_x`` | 𝒱_x | physical variables |  |  | The variables of the state (CH₄, wind u, wind v), counted by N_𝒱x (dim var) and indexed by v. *In code:* ``(var)``. |
-| $\lambda$ | ``\lambda`` | λ | wavelength | $\mathbb{R}_{>0}$ | nm or µm | The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction. *Decided:* N1 ([decisions](#tbl-notation-decisions)). |
-| $\gvect{\kappa}$ | ``\gvect{\kappa}`` | κ | wavenumber | $\mathbb{R}^{D_s}$ |  | The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument. *Decided:* N5 ([decisions](#tbl-notation-decisions)). |
 | $\mathcal{T}_x^{(w)} \subset \mathcal{T}_x$ | ``\mathcal{T}_x^{(w)} \subset \mathcal{T}_x`` | 𝒯_x⁽ʷ⁾ ⊂ 𝒯_x | window |  |  | A time interval that may overlap others (an assimilation window, a sliding window), counted by N_window. Tile and patch in space mirror block and window in time. |
 
 ## Linear algebra
@@ -370,7 +373,7 @@ Coordinates, fields and radiative transfer.
 | $c_\text{infl}$ | ``c_\text{infl}`` | c_infl | multiplicative inflation | $\mathbb{R}_{>0}$ |  | The multiplicative inflation of an ensemble, Σ_x ← c_infl Σ_x; in the ETKF, Λ_w = ((N_ℰ − 1)/c_infl) I + H̃ Σ_ε⁻¹ H̃ᵀ. A word-labelled constant, so ζ stays the relative vorticity even on a page that assimilates into a vorticity model. In code, inflation. *Papers write:* \rho (Hunt et al. 2007, LETKF); \lambda (Anderson 2007); \zeta (gaussx docstrings before 19 Dec 2026). *Never:* ``\zeta``. *Decided:* N3 ([decisions](#tbl-notation-decisions)). |
 | $\phi$ | ``\phi`` | φ | latitude | $\mathbb{R}$ | degrees or radians | Latitude, the textbook letter, as in the Coriolis parameter f = 2Ω sin φ. Never ϑ, and never the physics convention where φ is the azimuth. *Never:* ``\vartheta``. *Decided:* N1 ([decisions](#tbl-notation-decisions)). |
 | $h$ | ``h`` | h | layer thickness | $\mathbb{R}$ | m | The thickness of a fluid layer, as a field h(s, t). |
-| $\lambda$ | ``\lambda`` | λ | longitude | $\mathbb{R}$ | degrees or radians | Longitude, the textbook letter of geodesy and geophysical fluid dynamics, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ). A spherical-harmonic page that needs the physics angles says so and writes the colatitude as π/2 − φ; code may name the coordinates s_lon and s_lat. *Decided:* N1 ([decisions](#tbl-notation-decisions)). |
+| $\lambda$ | ``\lambda`` | λ | longitude | $\mathbb{R}$ | degrees or radians | Longitude, the textbook letter of geodesy and geophysical fluid dynamics, as in s(λ, φ) = (cos φ cos λ, cos φ sin λ, sin φ). A spherical-harmonic page that needs the physics angles says so and writes the colatitude as π/2 − φ; code may name the coordinates s_lon and s_lat. On a page with a spectrum, where λ is the wavelength, positions are s_lon and s_lat in the maths too. *Decided:* N1, N21 ([decisions](#tbl-notation-decisions)). |
 | $n_g(s), n_\text{air}$ | ``n_g(s), n_\text{air}`` | n_g(s), n_air | number density | $\mathbb{R}_{\ge 0}$ | molecule m⁻³ | Molecules of gas g, or of air, per volume; n_air = p_s / (k_B T_s). Its letter is the sample index; the subscript and argument tell them apart. |
 | $\tau, \Delta \tau$ | ``\tau, \Delta \tau`` | τ, Δτ | optical depth and its increment | $\mathbb{R}_{\ge 0}$ | 1 | The optical depth of a path, τ(λ) = ∫₀^s_end β_ext(λ, s) ds, and the increment a plume adds. |
 | $s_\text{end}$ | ``s_\text{end}`` | s_end | path length | $\mathbb{R}_{>0}$ | m | The length of the light path, written by its end point along the arc length s: τ = ∫₀^s_end β_ext ds. ℓ is only ever a lengthscale, L radiance and Δs a pixel size. *Never:* ``\ell``, ``L``, ``\Delta s``. *Decided:* N6 ([decisions](#tbl-notation-decisions)). |

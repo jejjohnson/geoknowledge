@@ -78,49 +78,6 @@
 
 # --- axes: coordinates, domains and discrete sets ---
 
-- id: sym.wavelength
-  layer: general
-  part: symbol
-  topic: indices
-  object: scalar
-  name: wavelength
-  macro: '\lambda'
-  unicode: λ
-  shape: '\mathbb{R}_{>0}'
-  units: nm or µm
-  meaning: The spectral coordinate. Wavelength owns λ, so a regularisation weight is never λ, an intensity is ρ and eigenvalues are written as variances along each direction.
-  see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
-  decided: [N1]
-  source: [style-math references/indices.md, style-math references/optimisation.md]
-
-- id: sym.wavenumber
-  layer: general
-  part: symbol
-  topic: indices
-  object: vector
-  name: wavenumber
-  macro: '\gvect{\kappa}'
-  unicode: κ
-  shape: '\mathbb{R}^{D_s}'
-  meaning: 'The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument.'
-  see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
-  decided: [N5]
-  source: [style-math references/indices.md]
-
-- id: sym.angular_frequency
-  layer: general
-  part: symbol
-  topic: indices
-  object: scalar
-  name: angular frequency
-  macro: '\omega'
-  unicode: ω
-  shape: '\mathbb{R}'
-  units: rad s⁻¹
-  meaning: The Fourier coordinate of time, in 𝒲_t, indexed by k.
-  see_also: [sym.domain_fourier]
-  source: [style-math references/indices.md]
-
 - id: sym.domain_fourier
   layer: general
   part: symbol
