@@ -198,7 +198,7 @@
   macro: 'x(\vect{s}, t)'
   unicode: x(s, t)
   shape: '\mathbb{R}'
-  domain: '\vect{s} \in \Omega_x, t \in \mathcal{T}_x'
+  domain: '\vect{s} \in \Omega_x, t \in \mathcal{T}_x; \text{on levels } p \in \mathcal{P}_x'
   meaning: 'The state as a function of space and time, known on the state grid or mesh Ω_x (counted by N_Ωx, dim cell), at the model steps 𝒯_x (dim time) and, on pressure levels, the levels 𝒫_x (N_𝒫x, dim level, indexed by l). Any role can be a field, keeping its letter and declaring its own geometry: the input u(s, t) on Ω_u × 𝒯_u, the observable y(s, t, λ) on Ω_y × 𝒯_y × 𝒮_y, a latent z(s) on Ω_z, the model error η(s, t) of a stochastic PDE on the state''s. Its vector is the field sampled there. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
   code: {dims: [time, cell]}
   see_also: [sym.state, sym.input_field, sym.obs_field, sym.latent_field, sym.domain_space, sym.rule.sampled_on_geometry, sym.field_operator, sym.rule.physics_per_page]

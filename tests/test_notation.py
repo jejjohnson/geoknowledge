@@ -100,6 +100,8 @@ def _first(knowledge_base, query: str) -> str:
         ("Ω_x", "sym.field"),
         (r"\Omega_x", "sym.field"),
         (r"\mathcal{T}_y", "sym.obs_field"),
+        ("𝒫_x", "sym.field"),
+        (r"\mathcal{P}_x", "sym.field"),
         ("Ω_u", "sym.input_field"),
         ("𝒮_y", "sym.obs_field"),
         ("Ω", "sym.domain_space"),
