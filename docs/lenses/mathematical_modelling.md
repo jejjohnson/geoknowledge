@@ -303,23 +303,23 @@ $$
 \vect{y}_t = \mat{H}_t \mathcal{M}_t(\vect{x}_0) + \gvect{\varepsilon}_t
 $$
 
-**$\hat{f}$ · Emulator.** A network that steps the map forward, fitted once to model runs, so a rollout replaces the solve.
+**$\hat{f}$ · Emulator.** A network that steps the full state forward, fitted once to runs of the primitive equations, so a rollout replaces the solve. It keeps the whole state, since two states with the same SSH but different currents evolve differently.
 
-- *Unknowns.* The initial map, $\gvect{\theta} = \gvect{\eta}_0$.
+- *Unknowns.* The full initial state, as for the primitive equations, $\gvect{\theta} = \vect{x}_0$.
 - *State.*
 
 $$
-\gvect{\eta}_{t+1} = \hat{f}(\gvect{\eta}_t; \gvect{\theta}_\text{emu})
+\vect{x}_{t+1} = \hat{f}(\vect{x}_t; \gvect{\theta}_\text{emu})
 $$
 
 $$
-\gvect{\eta}_t = \hat{f} \circ \dots \circ \hat{f}(\gvect{\eta}_0) = \hat{\mathcal{M}}_t(\gvect{\eta}_0)
+\gvect{\eta}_t = \mat{P}_\eta \hat{f} \circ \dots \circ \hat{f}(\vect{x}_0) = \hat{\mathcal{M}}_t(\vect{x}_0)
 $$
 
 - *Observation.*
 
 $$
-\vect{y}_t = \mat{H}_t \hat{\mathcal{M}}_t(\gvect{\eta}_0; \gvect{\theta}_\text{emu}) + \gvect{\varepsilon}_t
+\vect{y}_t = \mat{H}_t \hat{\mathcal{M}}_t(\vect{x}_0; \gvect{\theta}_\text{emu}) + \gvect{\varepsilon}_t
 $$
 
 (lens-mathematical-modelling-six-inference)=
