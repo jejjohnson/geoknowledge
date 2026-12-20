@@ -38,6 +38,15 @@ project:
       - file: docs/background/quadratic_forms.md
     - file: docs/lenses/mathematical_modelling.md
       children:
+      - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
+        children:
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_data_first.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_conservation.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_architecture.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_process_law.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_uncertainty.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_solve.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_emulator.md
       - file: docs/background/modeling_cycle.md
         children:
         - file: docs/background/cycle_retrieval.md
