@@ -59,7 +59,7 @@ The order runs from what to how. The target is the most global choice, because i
 | 4DVarNet | a point | a few steps of learned descent | `vardax` `FourDVarNet2D`, `GradModulator` |
 | Amortized posterior | a family, as in VI | replaced: one pass | `vardax` `AmortizedPosterior` |
 
-4D-Var and the EnKF share a Gaussian and differ in the solve; 4D-Var and NUTS share the adjoint gradients and differ in the approximation. 4DVarNet sits between Execute and Replace: its solver is learned once, but it still iterates a few times per estimate.
+4D-Var and the EnKF share a Gaussian score and differ at every other level, the target included (a window against a filter); 4D-Var and NUTS can share the score and the adjoint gradient and differ in the approximation and the solve. 4DVarNet's parts land in three places, its learned prior in the score, its learned descent in Replace and its answer a point, as the [membership tests](#membership-tests-4dvarnet) show.
 
 (inference-stack-the-running-examples-level-by-level)=
 ## The running examples, level by level

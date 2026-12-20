@@ -2,14 +2,14 @@
 title: "The metric"
 subtitle: "GeoStack · lens 3 · the evaluation stack"
 short_title: "Metric"
-description: "The metric level of the evaluation stack: what counts as wrong, from RMSE to proper scoring rules, calibration and the information a forecast gains, and the twelve criteria every design point is scored on."
+description: "The metric level of the evaluation stack: what counts as wrong, from RMSE to proper scoring rules, calibration and the information a forecast gains, and the fourteen criteria every design point is scored on."
 label: "evaluation-stack-metric"
 date: "2026-12-20"
 ---
 
 +++ {"part": "abstract"}
 
-The metric is the fourth level of the [evaluation stack](#evaluation-stack): what counts as wrong, and by how much. It ranges from a squared error on a point answer to proper scoring rules on a distribution, calibration, and the information a forecast gains. This page works the size of a Gaussian update, split into its shift and its change of width, then the log-score gain that says whether the update helped, and lists the twelve criteria the knowledge base scores every design point on.
+The metric is the fourth level of the [evaluation stack](#evaluation-stack): what counts as wrong, and by how much. It ranges from a squared error on a point answer to proper scoring rules on a distribution, calibration, and the information a forecast gains. This page works the size of a Gaussian update, split into its shift and its change of width, then the log-score gain that says whether the update helped, and lists the fourteen criteria the knowledge base scores every design point on.
 
 +++
 
@@ -66,10 +66,10 @@ $$
 
 positive only when $a$ puts more density on what happened than $b$ does. The log score is proper [@gneiting2007], so $G$ is the information family's skill score, and the divergence is its diagnostic: a large move with a negative gain is an update that went the wrong way.
 
-(evaluation-stack-metric-the-twelve-criteria)=
-## The twelve criteria
+(evaluation-stack-metric-the-criteria)=
+## The fourteen criteria
 
-**Every design point is scored on more than accuracy.** The knowledge base's `kb/core/criteria.yaml` lists twelve criteria, each with a unit, a budget and a rule for how it composes along a pipeline. The [evaluation solve](#evaluation-stack-solve) uses those rules.
+**Every design point is scored on more than accuracy.** The knowledge base's `kb/core/criteria.yaml` lists fourteen criteria, each with a unit, a budget and a rule for how it composes along a pipeline. The [evaluation solve](#evaluation-stack-solve) uses those rules.
 
 | Group | Criteria |
 |---|---|

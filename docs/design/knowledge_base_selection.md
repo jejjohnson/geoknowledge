@@ -3,7 +3,7 @@ title: "Selection"
 subtitle: "Knowledge base · design · built · 14 December 2026"
 short_title: "Selection"
 label: "design-knowledge-base-selection"
-description: "Where each constraint lives, the twelve criteria methods are costed on, a verdict per method per clause, plans for the whole chain, and decomposition."
+description: "Where each constraint lives, the fourteen criteria methods are costed on, a verdict per method per clause, plans for the whole chain, and decomposition."
 date: "2026-12-08"
 ---
 

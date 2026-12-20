@@ -74,6 +74,6 @@ A large $\Delta I_\ell$ points at the level to revise [@nearing2018]. The split 
 (evaluation-stack-attribution-where-it-meets-the-other-levels)=
 ## Where this level meets the others
 
-**With the model stack.** This level is the only one whose output is a change to the model: it feeds the outer loop of the [execute loop](#execute-loop).
+**With the model stack.** This level is the only one whose output is a change to the model: it feeds the lens's outer loop, [diagnose, then revise](#lens-mathematical-modelling-diagnose), and not the nested loops of the [execute loop](#execute-loop).
 
 **With the metric.** It splits the [information family](#evaluation-stack-metric-the-families) of the metric by level.

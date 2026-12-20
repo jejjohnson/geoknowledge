@@ -52,7 +52,7 @@ with $s_d$ the sample standard deviation of the $M$ block differences, never of 
 (evaluation-stack-solve-costs-compose)=
 ## Costs compose
 
-**A pipeline's cost follows rules, one per criterion.** Each of the twelve [criteria](#evaluation-stack-metric-the-twelve-criteria) carries a composition rule over two connectives: `then` (one step after another) and `for_each` (one step per item). Time adds under `then` and multiplies under `for_each`; memory takes the larger under `then`; differentiability holds only if every step has it. The evaluation solve applies the rules to give a design point its cost alongside its score.
+**A pipeline's cost follows rules, one per criterion.** Each of the fourteen [criteria](#evaluation-stack-metric-the-criteria) carries a composition rule over two connectives: `then` (one step after another) and `for_each` (one step per item). Time adds under `then` and multiplies under `for_each`; memory takes the larger under `then`; differentiability holds only if every step has it. The evaluation solve applies the rules to give a design point its cost alongside its score.
 
 | Criterion | under `then` | under `for_each` |
 |---|---|---|

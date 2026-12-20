@@ -55,7 +55,7 @@ This is Spearman's rank correlation: one when the orders agree, minus one when t
 (evaluation-stack-proxy-the-basis-ladder)=
 ## The basis ladder
 
-**A claim is only as good as its basis.** The knowledge base records how each cost claim is known: `illustrative`, `derived`, `cited`, `measured` or `data_dependent`. A proxy is a claim of the first kind until its rank agreement is measured. Today the knowledge base holds 440 illustrative cost claims and 66 measured ones, so most of its costs are still proxies of this kind.
+**A claim is only as good as its basis.** The knowledge base records how each cost claim is known: `illustrative`, `derived`, `cited`, `measured` or `data_dependent` (and, on three claims, `code_default` or `read`). A proxy is a claim of the first kind until its rank agreement is measured. Today the knowledge base holds 440 illustrative cost claims and 66 measured ones, so most of its costs are still proxies of this kind.
 
 (evaluation-stack-proxy-the-running-examples)=
 ## The running examples

@@ -70,7 +70,7 @@ $$
 
 **In the model anatomy, the target is three parts at once.** Give the coarse model the fine model's sources, constraints, boundaries and observation, coarse-grained, and run both without noise. Then $\gvect{\Pi}$ is everything the coarse tendency is missing: the closure $p$, the memory $\int K$ and the "noise" of the unresolved initial state, which [Mori–Zwanzig](#model-stack-architecture) separates and the target lumps together. A closure that reads only the present, fitted to $\gvect{\Pi}$, asks $p$ to carry all three; the temporal dial below and a stochastic closure give the other two their own parts back. The target needs no separable form either: it is whatever the coarse drift misses.
 
-The ladder below is a ladder of choices for the closure, and every rung is scored against $\vect{s}$.
+The ladder below is a ladder of choices for the closure, and every rung is scored against $\gvect{\Pi}$.
 
 (model-stack-process-law-the-ladder-four-dials-on-one-closure)=
 ## The ladder: four dials on one closure
@@ -292,7 +292,7 @@ The Pareto front as the scoring rule, illustrative. Each step adds one source an
 
 For a closure in the stack, the same rule in four steps:
 
-**Fix the reference.** The subgrid tendency $\gvect{\Pi}$ from a fine run, scored offline. Then the coarse model with the closure run forward against the coarse-grained fine run, scored online, because a closure that fits $\vect{s}$ can still drift or blow up in a rollout.
+**Fix the reference.** The subgrid tendency $\gvect{\Pi}$ from a fine run, scored offline. Then the coarse model with the closure run forward against the coarse-grained fine run, scored online, because a closure that fits $\gvect{\Pi}$ can still drift or blow up in a rollout.
 
 **Set the ceiling** with the freest closure, `NeuralTendency`: how small can the error get with this many fine runs?
 
@@ -303,7 +303,7 @@ For a closure in the stack, the same rule in four steps:
 (model-stack-process-law-failures-and-maximum-entropy-at-this-level)=
 ## Failures and maximum entropy at this level
 
-A process law is **over-constrained** when its form is wrong at this scale: a down-gradient diffusion where the unresolved eddies also push energy back up to the resolved scales, or a deterministic coefficient where the subgrid state is genuinely random. It is **under-constrained** when it is freer than the data: a `NeuralTendency` fitted to a few fine runs that matches $\vect{s}$ offline and is unstable online.
+A process law is **over-constrained** when its form is wrong at this scale: a down-gradient diffusion where the unresolved eddies also push energy back up to the resolved scales, or a deterministic coefficient where the subgrid state is genuinely random. It is **under-constrained** when it is freer than the data: a `NeuralTendency` fitted to a few fine runs that matches $\gvect{\Pi}$ offline and is unstable online.
 
 Gupta's maximum-entropy rule says how much form to impose: only what the physics justifies. His example is a flux $Y = K X$ down a gradient $X$. Mass balance needs $0 \le K \le 1$; larger gradients give larger fluxes, which asks only that $Y = K X$ never decreases with $X$. Gupta also takes $K$ itself never to decrease with $X$, which is a further assumption: $Y = X / (1 + X)$ grows with $X$ while its $K = 1 / (1 + X)$ falls. Mass balance and the monotone flux are the form; the monotone $K$ in the figure is that further choice. `LearnedViscosity` is the same move in the stack: it imposes the stress form and $\nu \ge 0$, and learns the rest. Gupta's third fact, that $K$ is random because conditions inside an element vary unseen, is the uncertainty level's job, on the $H_\text{UN}$ page.
 
@@ -453,4 +453,4 @@ Rung 2 is a different kind of step from the others: it replaces the stability cl
 
 **Numerical methods**, Part II, for the stencils a closure reads.
 
-**The lens page's own [step 3, estimate the process forms](#lens-mathematical-modelling-revise-process)**, for inferring $H_\text{PP}$ from data. Inference stays there, as you asked.
+**The lens page's own [step 3, estimate the process forms](#lens-mathematical-modelling-revise-process)**, for inferring $H_\text{PP}$ from data; the rest of the inference is the [inference stack](#inference-stack)'s.
