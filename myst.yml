@@ -39,20 +39,29 @@ project:
     - file: docs/lenses/mathematical_modelling.md
       children:
       - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
+      - title: The model stack
         children:
         - file: docs/lenses/mathematical_modelling/model_stack/model_stack_data_first.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_conservation.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_architecture.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_process_law.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_uncertainty.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_solve.md
-        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_emulator.md
-      - file: docs/background/modeling_cycle.md
+        - title: "Spec: Gupta's hypothesis ladder"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_conservation.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_architecture.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_process_law.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_uncertainty.md
+        - title: "Execute: the solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_solve.md
+        - title: "Replace: the emulator"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_emulator.md
+      - title: Background
         children:
-        - file: docs/background/cycle_retrieval.md
-        - file: docs/background/cycle_quantification.md
-        - file: docs/background/cycle_persistency.md
-      - file: docs/background/navier_stokes.md
+        - file: docs/background/modeling_cycle.md
+          children:
+          - file: docs/background/cycle_retrieval.md
+          - file: docs/background/cycle_quantification.md
+          - file: docs/background/cycle_persistency.md
+        - file: docs/background/navier_stokes.md
     - file: docs/lenses/scientific_ml.md
       children:
       - file: docs/background/ak_kissgp.md
