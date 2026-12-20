@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://jejjohnson.github.io/geoknowledge/"><b>Docs</b></a> ·
+  <a href="https://jejjohnson.github.io/geostack/system-map"><b>System map</b></a> ·
   <a href="docs/lenses/five_lenses.md"><b>Lenses</b></a> ·
   <a href="docs/courses/course_hub.md"><b>Courses</b></a> ·
   <a href="docs/design/knowledge_base_hub.md"><b>Knowledge base</b></a> ·
@@ -26,6 +27,7 @@
 [GeoStack](https://github.com/jejjohnson/geostack) is a set of JAX libraries for geophysical modelling, inference and data assimilation.
 Here we keep everything about it that is not library code: how to look at a geoscience problem, how to learn the tools, and a knowledge base that takes a problem written as a sentence and says which methods answer it, why the others don't, and where in the libraries each method lives.
 The site is at [jejjohnson.github.io/geoknowledge](https://jejjohnson.github.io/geoknowledge/).
+How this repository, [GeoBench](https://github.com/jejjohnson/geobench), the libraries and [geoapps](https://github.com/jejjohnson/geoapps) fit together is on the [system map](https://jejjohnson.github.io/geostack/system-map), the entry page the four repositories share.
 
 <p align="center">
   <picture>
