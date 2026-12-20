@@ -1,7 +1,7 @@
 ---
 title: "The model stack"
 subtitle: "GeoStack · lens 3 · the model stack"
-short_title: "The model stack"
+short_title: "Overview: the stacks and Gupta's ladder"
 description: "Gupta's hypothesis ladder opened up: a model as a stack of assumptions, from the conservation laws to the uncertainty, run by a solve and replaced by an emulator, with a zoom at every level."
 label: "model-stack"
 date: "2026-12-20"
