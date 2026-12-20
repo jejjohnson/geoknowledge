@@ -56,6 +56,19 @@ project:
         - title: "Replace: the emulator"
           children:
           - file: docs/lenses/mathematical_modelling/model_stack/model_stack_emulator.md
+      - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack.md
+        children:
+        - title: "Spec: target, score, approximation"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_target.md
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_score.md
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_approximation.md
+        - title: "Execute: the inference solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_solve.md
+        - title: "Replace: the amortized posterior"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_amortized.md
       - title: Background
         children:
         - file: docs/background/modeling_cycle.md
