@@ -176,6 +176,7 @@ project:
     children:
     - file: docs/design/knowledge_base_hub.md
     - file: docs/design/knowledge_base_lexicon.md
+    - file: docs/design/notation.md
     - title: Design
       children:
       - file: docs/design/knowledge_base.md

@@ -16,6 +16,7 @@ from geokb._src import (
     evidence as evidencing,
     literature,
     lookup as looking,
+    notation as notating,
     render as rendering,
     reuse as reusing,
     selection,
@@ -109,6 +110,28 @@ def sentences(out: Path = DESIGN) -> None:
     bench = evidencing.load(DEFAULT_EVIDENCE)
     written = literature.write_pages(knowledge_base, out, bench)
     logger.info(f"{len(written)} files under {out}")
+
+
+@app.command
+def notation(out: Path = DESIGN) -> None:
+    """Write the Notation page and the agents' index (``notation.tsv``) from the
+    symbol entries."""
+    knowledge_base = entries.load(DEFAULT_ROOT)
+    for path in notating.write_pages(knowledge_base, out):
+        logger.info(f"{path}")
+
+
+@app.command
+def symbol(*query: str, limit: int = 5, root: Path = DEFAULT_ROOT) -> None:
+    """Look a symbol up: by a letter (``a``, ``Σ_x``, ``\\gmat{\\Sigma}_x``, or one
+    papers use) or by words (``unit absorption``), best first."""
+    knowledge_base = entries.load(root)
+    hits = notating.lookup(knowledge_base, " ".join(query), limit)
+    for hit in hits:
+        print(notating.describe(hit.entry))
+        print(f"  match:   {'; '.join(hit.why)}")
+    if not hits:
+        logger.info("no symbol is written that way or named with those words")
 
 
 FRAGMENTS = REPOSITORY / "docs" / "courses" / "shared" / "kb"

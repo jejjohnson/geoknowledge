@@ -52,6 +52,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | You are about to write… | Use instead |
 |---|---|
 | A strategy page by hand | an entry in `kb/` and `pixi run kb-render` |
+| A table of symbols, or a letter's meaning, typed into a page or a skill | the `symbol` entries: `python -m geokb symbol <letter or words>`, the generated [Notation page](docs/design/notation.md) and `docs/design/notation.tsv` (`pixi run kb-notation`) |
 | A sentence's parse, plan or verdicts typed into a page | `pixi run kb-sentences`, and an `{include}` of `docs/design/sentences/parses/<sentence>.md` |
 | A knowledge-base block typed into a course page | `python -m geokb fragment <strategy>` and an `{include}` of `docs/courses/shared/kb/<strategy>.md` |
 | A copy of a GeoStack page | a cross-site link, `xref:geostack#label` |
@@ -69,7 +70,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 - One entry per YAML file under `kb/`, in the layer and application it belongs to; every reference names an entry that exists, and every stored parse of a sentence joins (`pixi run kb-validate`).
 - Every strategy has an implementation link to GeoStack code at a fixed commit, or a recorded search that found none.
 - Evidence is copied, never typed: `evidence/geobench/` holds the bench's metrics files with their commit, and every `exercised_in` pointer names a copy that holds what it claims.
-- Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked by `tests/test_render.py`), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the literature pages (`knowledge_base_sentences.md` and `docs/design/sentences/`, `pixi run kb-sentences`, checked by `tests/test_literature.py`), the Lexicon (written by the docs build, not committed).
+- Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked by `tests/test_render.py`), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the literature pages (`knowledge_base_sentences.md` and `docs/design/sentences/`, `pixi run kb-sentences`, checked by `tests/test_literature.py`), the Notation page and its index (`docs/design/notation.md`, `notation.tsv`, `pixi run kb-notation`, checked by `tests/test_notation.py`), the Lexicon (written by the docs build, not committed).
 
 ### 2. The package
 
@@ -127,10 +128,12 @@ pixi run kb-validate                  # check the entries and every stored parse
 pixi run kb-select                    # verdicts and plans for each sentence
 pixi run kb-render                    # regenerate pages/strategies/
 pixi run kb-sentences                 # regenerate the literature pages under docs/design/
+pixi run kb-notation                  # regenerate the Notation page and notation.tsv
 pixi run kb-lexicon                   # write the Lexicon page the docs link to
 pixi run kb-reuse                     # how much of each sentence was already general
 pixi run python -m geokb fragment <strategy>   # a course page's knowledge-base block
 pixi run python -m geokb lookup <words>        # the entries a request's words point at
+pixi run python -m geokb symbol <letter|words> # what a letter means, how a thing is written
 pixi run python -m geokb check <file.yaml>     # a candidate sentence's questions, then its plans
 pixi run test                         # pytest with coverage and doctests (what CI runs)
 pixi run test-fast                    # the same without coverage
