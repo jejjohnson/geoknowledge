@@ -79,7 +79,7 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 
 The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap. It used to be drawn as a line (simple model, inference, emulator, emulator inference, amortized), but two separate things change as the work goes on, the model and the inference, and they break at different moments. So we now draw it as a plane: each axis on its own first, then what happens when we climb the model axis, and last the whole plane with the ways to cut its cost. The six steps keep their numbers and their names; the [table below](#tbl-lens-mathematical-modelling-six) says where each sits on the plane.
 
-Let $\gvect{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\gvect{\varepsilon}$ the observation error.
+Let $\gvect{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\gvect{\varepsilon}$ the observation error. The equation below is the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy) reduced to two lines, a deterministic transition and an additive observation error, which every example on this page keeps.
 
 $$
 \vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
@@ -203,7 +203,7 @@ $$
 **$\hat{f}$ · Emulator.** A GP or a CNN that returns the unit-source column directly, fitted once to LES runs over draws of the forcing.
 
 - *Unknowns.* $\gvect{\theta} = (Q, \gvect{\theta}_\text{met})$, as for the LES.
-- *State.* No solve: one pass of the network, whose weights $\gvect{\theta}_\text{emu}$ are fitted by
+- *State.* No solve: one pass of the network, whose weights $\gvect{\theta}_\text{emu}$ are fitted here with a squared loss, the Gaussian choice (the [emulator page](#model-stack-emulator) has the general form):
 
 $$
 \gvect{\theta}_\text{emu}^\star = \arg\min_{\gvect{\theta}_\text{emu}} \mathbb{E}_{\gvect{\theta}_\text{met}} \Vert \vect{g}(\gvect{\theta}_\text{met}) - \hat{\vect{g}}(\gvect{\theta}_\text{met}; \gvect{\theta}_\text{emu}) \Vert^2
@@ -245,13 +245,13 @@ $$
 \vect{y}_t = \mat{H}_t \gvect{\eta}_t + \gvect{\varepsilon}_t
 $$
 
-**$f_1$ · Quasi-geostrophic dynamics.** One and a half layers: potential vorticity $q$ is carried by the flow, with streamfunction $\psi$ and deformation radius $L_d$.
+**$f_1$ · Quasi-geostrophic dynamics.** One and a half layers: potential vorticity $q$ is carried by the flow, with streamfunction $\psi$, deformation radius $L_d$ and the planetary vorticity gradient $\beta$ on a β-plane, $y$ the northward coordinate.
 
 - *Unknowns.* The initial map, $\gvect{\theta} = \gvect{\eta}_0$.
 - *State.* The right-hand side advects $q$ with the flow, after an elliptic solve for $\psi$ over the whole domain; convert the map to potential vorticity, step it forward, and convert back:
 
 $$
-\psi(q) = (\nabla^2 - L_d^{-2})^{-1} q
+\psi(q) = (\nabla^2 - L_d^{-2})^{-1} (q - \beta y)
 $$
 
 $$
@@ -259,7 +259,7 @@ F_\text{QG}(q) = -J(\psi(q), q)
 $$
 
 $$
-\vect{q}_0 = (\nabla^2 - L_d^{-2}) \frac{g}{f_0} \gvect{\eta}_0
+\vect{q}_0 = (\nabla^2 - L_d^{-2}) \frac{g}{f_0} \gvect{\eta}_0 + \beta y
 $$
 
 $$
@@ -574,7 +574,7 @@ Symbols: $\mathcal{D}$ = {$\vect{u}_\text{obs}$, $\vect{y}_\text{obs}$} the data
 (lens-mathematical-modelling-revise-data)=
 ### 1 · Check the assumptions about the data
 
-**Basic.** Does the likelihood reflect the stochastic nature of the information the data provides?
+**Basic.** Does the likelihood reflect the stochastic nature of the information the data provides? It is written below in its Gaussian form, one choice among the likelihoods the [uncertainty page](#model-stack-uncertainty) lists.
 
 
 $$

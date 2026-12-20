@@ -223,8 +223,8 @@ The emulator is trained on runs of the QG solve at 1/4° and called inside a 4D-
 | Rung | What is emulated | Why | In the stack |
 |---|---|---|---|
 | f₀ Gaussian plume | nothing: the closed form is already cheap | an emulator would cost more than it saves | `plumax.operators` `GaussianPlume` |
-| f₁ particles | the footprint, from the meteorology and the receptor to one row of the source–receptor map | each footprint is a particle run; a campaign needs thousands | `plumax.lagrangian` `FootprintEmulator`, `train_footprint_emulator`, `emulated_footprint` |
-| f_K a field | the footprint of an LES or Eulerian run | one run takes hours; the inversion needs many winds | the same emulator, trained on other runs |
+| f₁ puffs, or particles | the footprint, from the meteorology and the receptor to one row of the source–receptor map | each footprint is a particle run; a campaign needs thousands | `plumax.lagrangian` `FootprintEmulator`, `train_footprint_emulator`, `emulated_footprint` |
+| f_K LES | the footprint of an LES run, or of the stack's Eulerian run with a prescribed wind | one run takes hours; the inversion needs many winds | the same emulator, trained on other runs |
 
 The footprint is the "inputs to an output" rung of the first dial: no state is stepped, and the emulator returns the map $\hat{\vect{g}}$ from emission to enhancement for one meteorology. The observation is then linear in the emission rate $Q$, so an inversion around it can stay closed form.
 
@@ -268,6 +268,6 @@ This is weighted least squares, the inference page's closed-form posterior with 
 
 **With the uncertainty.** An emulator's error is one more term of the transition's spread, and the blame budget has to carry it, or the other terms pay.
 
-**With the process law.** A learned closure replaces one term of the drift and keeps the solve around it; an emulator replaces the whole step. The design plane on the [process-law page](#model-stack-process-law) places both.
+**With the process law.** A learned closure replaces one term of the drift and keeps the solve around it; a whole-step emulator replaces the step, and a hybrid sits between them (above). The design plane on the [process-law page](#model-stack-process-law) places both.
 
 **With the inference stack.** The emulator is the model the inference calls when the solve is too slow, and the amortized posterior $q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$ is its counterpart there: both are paid for once and both are hypotheses scored against what they replaced.

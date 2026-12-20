@@ -175,4 +175,4 @@ Drop A1, and the wind or the source location joins the target: $\vect{g}$ depend
 
 **With the score.** The approximation keeps some of what the [score](#inference-stack-score) defines. A Laplace fit reads only its value, gradient and curvature at one point.
 
-**With the solve.** The [inference solve](#inference-stack-solve) finds the best member of the family. 4D-Var and the EnKF share a Gaussian and differ in the solve; 4D-Var and NUTS share gradients and differ in the approximation.
+**With the solve.** The [inference solve](#inference-stack-solve) finds the best member of the family. 4D-Var and the EnKF share a Gaussian score but not the family (a point and a Laplace Gaussian against a Gaussian through a linear update); 4D-Var and NUTS can share the score and the gradients and differ in the family.

@@ -79,7 +79,7 @@ The assumption ladder, drawn generically. The joint assumes nothing and the chai
 *Mori–Zwanzig: what coarse-graining leaves behind*
 
 $$
-\frac{\mathrm{d}\bar{\vect{x}}}{\mathrm{d}t} = \underbrace{M(\bar{\vect{x}}(t))}_{\text{Markov}} + \underbrace{\int_0^t K(\bar{\vect{x}}(t - s), s) \mathrm{d}s}_{\text{memory}} + \underbrace{\gvect{\xi}(t)}_{\text{unresolved}}
+\frac{\mathrm{d}\bar{\vect{x}}}{\mathrm{d}t} = \underbrace{M(\bar{\vect{x}}(t))}_{\text{Markov}} + \underbrace{\int_0^t K(\bar{\vect{x}}(t - \tau), \tau) \mathrm{d}\tau}_{\text{memory}} + \underbrace{\gvect{\xi}(t)}_{\text{unresolved}}
 $$
 
 Here $M$ is the resolved drift, $K$ the memory kernel and $\gvect{\xi}$ the noise from what the projection dropped. The split is exact and exactly additive, because it is made on a linear operator that acts on functions of the state; the [architecture page](#model-stack-architecture) derives it, with its caveats (the kernel is in general nonlinear in the history, and the noise is the deterministic evolution of the unresolved initial state). So the Markov rung is a statement about $H_\text{SA}$: resolve everything and it holds; coarsen, and the model must either keep a memory (a window of past states in the closure) or augment the state with a variable that stands for the past, so that the bigger state is Markov again.
@@ -223,13 +223,15 @@ $$
 p(\mat{Y}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{z}_t) p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})
 $$
 
+This product is a joint only because each factor puts all its mass on one state, the solve's: with any spread, states that share $\vect{z}_0$ would be treated as independent given it, which is the weak constraint below written wrongly.
+
 *Weak constraint: each state from the last, with room to err*
 
 $$
 p(\mat{Y}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{z}_t) p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})
 $$
 
-**It lands on $H_\text{PP}$, the solve and $H_\text{UN}$.** The transition $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ is the Markov rung, and where the drift $F$ first appears, integrated by the solve over one step. Without the Markov rung, the transition reads a window, $p(\vect{z}_t \mid \vect{z}_{t-L:t-1}, \gvect{\theta})$, the memory Mori–Zwanzig predicts for a coarse state. Strong against weak is $H_\text{UN}$'s transition: one with all its mass on the solve makes every state a deterministic function of $\vect{z}_0$ and the parameters $\gvect{\theta}$ of the drift, so observing the states still informs $\gvect{\theta}$, which is strong-constraint 4D-Var (`vardax` `StrongFourDVar`); one with a spread around the solve is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`).
+**It lands on $H_\text{SA}$, $H_\text{PP}$, the solve and $H_\text{UN}$.** The transition $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ is the Markov rung, which $H_\text{SA}$ owns, and where the drift $F$ first appears, integrated by the solve over one step. Without the Markov rung, the transition reads a window, $p(\vect{z}_t \mid \vect{z}_{t-L:t-1}, \gvect{\theta})$, the memory Mori–Zwanzig predicts for a coarse state. Strong against weak is $H_\text{UN}$'s transition: one with all its mass on the solve makes every state a deterministic function of $\vect{z}_0$ and the parameters $\gvect{\theta}$ of the drift, so observing the states still informs $\gvect{\theta}$, which is strong-constraint 4D-Var (`vardax` `StrongFourDVar`); one with a spread around the solve is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`).
 
 (model-stack-data-first-couple-something-from-outside)=
 ### Couple: something from outside
@@ -252,7 +254,7 @@ $$
 | univariate → multivariate | $y_n \in \mathbb{R}$ → $\vect{y}_n \in \mathbb{R}^{D_y}$ | $H_\text{CL}$: which variables and processes are in | what $\vect{x}$ carries, in every part |
 | fully, partially or non-pooled | what is outside the plate | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $G$, and of the prior $p(\vect{x}_0)$ |
 | coordinate-based or field-based | $p(\mat{Z} \mid \vect{t}, \mat{S}, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
-| a dynamic model | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |
+| a dynamic model | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{SA}$ (Markov), $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |
 | strong or weak constraint | $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{UN}$ | the transition: all its mass on the solve, or a spread around it |
 | covariates | $\vect{x}_n$ | the inputs; $H_\text{SA}$'s coupling | $\vect{u}$, in $s$, $b(\vect{u})$ or $p$ |
 | the observation | $p(\vect{y}_n \mid \vect{z}_n)$ | $H_\text{UN}$'s noise, read by $I_\text{score}$ | the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$ |

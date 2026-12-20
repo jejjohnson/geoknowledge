@@ -31,7 +31,7 @@ Every narrower target is this one with some unknowns fixed or integrated out. Fi
 (inference-stack-target-the-ladder)=
 ## The ladder
 
-**The initial state.** The data inform where the system starts, and the model carries it forward. This is strong-constraint 4D-Var and optimal interpolation's analysis.
+**The initial state.** The data inform where the system starts, and the model carries it forward. This is strong-constraint 4D-Var; optimal interpolation, with no dynamics, targets the map itself.
 
 **Then shared parameters.** A diffusivity, a drag coefficient, an emission rate: one value that every step and every observation depends on. These are the scientific ML lens's estimation targets.
 
@@ -89,7 +89,7 @@ The target is the initial state alone, and every error of the model has to be pa
 | initial state | $\gvect{\eta}_0$ of the window (`StrongFourDVar`) | not needed: the plume is steady |
 | shared parameters | the eddy closure's $\gvect{\theta}$, learned through the cycle | the rate $Q$ (`infer_emission_rate`) |
 | in space and time | an eddy diffusivity $\kappa(\vect{s}, t)$ | $Q(t)$ (`infer_emission_timeseries`); per-facility rates, pooled by type |
-| model error | each step's spread (`WeakFourDVar`) | the wind and the stability, as unknowns rather than forcing |
+| model error | each step's spread (`WeakFourDVar`) | none for a steady plume; turning the wind into an unknown is a richer target, not model error |
 | a level | QG against the primitive equations, by evidence | a Gaussian plume against puffs, by evidence |
 
 **For SSH, the usual target is too small.** Strong-constraint 4D-Var asks the tracks only about $\gvect{\eta}_0$, so a QG error is blamed on the start and the analysis is pulled off the data.

@@ -84,7 +84,7 @@ OI fails by over-constraining at $H_\text{UN}$: stationarity smooths away the ed
 | $H_\text{CL}$ | tracer mass from a point source | tracer mass | + momentum of the air | is the wind given, or solved for? |
 | $H_\text{SA}$ | steady, no time | puffs as states in time | a 3D grid that resolves eddies | how fine a grid, how short a step; one emission factor per facility type, facility factors shrunk to it, or a free $Q_i(t)$? |
 | $H_\text{PP}$ | Gaussian spreads $\sigma_y(x)$, $\sigma_z(x)$ from a stability class | spreads by travel time | a subgrid closure | the spreads: a table, a fitted curve, or a learned function of the wind's variance? |
-| $H_\text{UN}$ | $\gvect{\varepsilon}$ only | $\gvect{\varepsilon}$ only | unknown boundary layer and surface | fixed spreads, or random ones? |
+| $H_\text{UN}$ | $\gvect{\varepsilon}$ and the priors on $Q$ and the spreads | $\gvect{\varepsilon}$ and the priors on $Q$ and the spreads | unknown boundary layer and surface | fixed spreads, or random ones? |
 | solve | closed form | ODESolve | PDESolve | how fine a step for the puffs; how long a run for LES? |
 | replace | not needed | a learned footprint | a learned LES footprint | the emulator $\hat{\vect{g}}(\gvect{\theta}_\text{met}; \gvect{\theta}_\text{emu})$ (`FootprintEmulator`), trained on which winds? |
 
@@ -165,7 +165,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Question.** How is the model integrated in space and time?
 
-**Its piece.** A scheme $\Phi_{\Delta t}$ that integrates the whole model anatomy over one step, $\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; F, g, B, \gvect{\theta})$: the drift $F$, plus a draw from the transition when it has spread, while it keeps the constraints $g$ and the boundary conditions $B$; over a window when the memory part is on. Its numerical error folds into the transition.
+**Its piece.** A scheme $\Phi_{\Delta t}$ that integrates the whole model anatomy over one step, $\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; F, g, B, \gvect{\theta}, \vect{w})$: the drift $F$, plus a draw from the transition when it has spread, while it keeps the constraints $g$ and the boundary conditions $B$; over a window when the memory part is on. Its numerical error folds into the transition.
 
 **Ladder.** Closed form, explicit, implicit, adaptive steps; links across to the numerical methods lens, Part II.
 
@@ -173,7 +173,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Verified, and recorded as verified.** The knowledge base keeps the evidence: a strategy's `checked` field names a test, in a repository at a fixed commit, that runs one implementation against another (the NumPy notation against the JAX one in the stack) and agrees. That is the Execute test made concrete: a solve is not judged against the world, only against the equations it claims to integrate.
 
-**From the data side.** In the game, the solve is the factorisation itself: a filter or smoother pass through $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, closed form when everything is linear and Gaussian (`gaussx` `kalman_filter`).
+**From the data side.** In the game, the model solve is the forward draw through the factorisation: each $\vect{z}_t$ from $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, given the last. The filter or smoother pass that conditions on the data is the [inference solve](#inference-stack-solve), not this one.
 
 **Front and failures.** Error against a reference solution per unit cost; a step too long for the fastest process, or a scheme that leaks what $H_\text{CL}$ conserves.
 

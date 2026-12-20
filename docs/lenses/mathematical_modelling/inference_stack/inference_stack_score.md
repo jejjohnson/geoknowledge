@@ -134,7 +134,7 @@ The first term rewards a forecast near the observation; the second rewards sprea
 (inference-stack-score-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the score is the first factor.** The game's observation model $p(\vect{y}_n \mid \vect{z}_n)$ is the likelihood, and it is written before any dependency is added. Every later move changes the prior on $\vect{z}$, not the score; which is why the score can be revisited on its own, against held-out data.
+**In jejjohnson's game, the score is the first factor.** The game's observation model $p(\vect{y}_n \mid \vect{z}_n)$ is the likelihood, and it is written before any dependency is added. Every later move changes the prior terms of the score (the transition, the initial state, the parameters) and leaves this data term alone, which is why the likelihood can be revisited on its own, against held-out data.
 
 (inference-stack-score-where-it-meets-the-other-levels)=
 ## Where this level meets the others

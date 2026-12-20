@@ -78,7 +78,7 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 (execute-loop-wall-is-this-loop)=
 ## Wall ② is this loop
 
-**The two walls on the lens's climb are failures of different tiers.** Wall ① is a Spec failure of the [inference stack](#inference-stack): once the model is nonlinear in the unknowns, the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
+**The two walls on the lens's climb are failures of different tiers.** Wall ① is caused by the model and felt by the [inference stack](#inference-stack)'s Spec: once the model is nonlinear in the unknowns, or its errors are not Gaussian (a choice of $H_\text{PP}$ or $H_\text{UN}$), the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
 
 (execute-loop-the-four-ways-out)=
 ## The four ways out
@@ -109,7 +109,7 @@ The four ways out of the loop, schematic. Emulating shrinks each block, cheapeni
 
 **Keep both solves.** Pay the product. This is the reference every other route is scored against, the oracle of the cost plane: the richest model we trust, with the most thorough inference we can afford once.
 
-**Emulate the model solve.** Use the model stack's Replace tier: $\hat{f}$ makes every block cheap, and the loop runs as before. The emulator stands in for the drift, the transition, the constraints and the boundaries at once; only the observation line and the priors stay as they were. It is now a hypothesis, scored against the solver it replaced, and the inference still has to be done.
+**Emulate the model solve.** Use the model stack's Replace tier: $\hat{f}$ makes every block cheap, and the loop runs as before. A whole-step emulator stands in for the drift, the transition, the constraints and the boundaries at once, and only the observation line and the priors stay as they were; a [hybrid](#model-stack-emulator-hybrid-replace-only-the-expensive-part) replaces only the expensive part and keeps the rest. It is now a hypothesis, scored against the solver it replaced, and the inference still has to be done.
 
 **Cheapen the inference solve.** Stay inside the inference stack and move down a rung at the [approximation](#inference-stack-approximation) or the [solve](#inference-stack-solve): a Laplace fit instead of samples, an ensemble instead of an adjoint, fewer iterations from a better start. The model is untouched; the number of blocks shrinks.
 
@@ -126,7 +126,7 @@ The four ways out of the loop, schematic. Emulating shrinks each block, cheapeni
 
 | Route | Sea-surface height | Methane plume |
 |---|---|---|
-| keep both | 4D-Var with the adjoint of QG, or of the primitive equations | NUTS for $Q$ through the puff model; through LES the loop would not finish |
+| keep both | a large-ensemble smoother or long chains through the primitive equations: thousands of runs, so only on a few cases | NUTS for $Q$ through the puff model; through LES the loop would not finish |
 | emulate the model solve | a learned QG step inside the DA cycle (`pipekit-cycle` `NeuralForward` in a `DACycle`) | a learned footprint inside the inversion (`plumax` `FootprintEmulator`) |
-| cheapen the inference solve | an ensemble Kalman smoother (`filterax`); a Laplace spread at the analysis (`LaplaceCovariance`) | a Laplace fit on $\log Q$; one least-squares solve when the footprint is fixed |
-| amortize | 4DVarNet (`FourDVarNet2D`), or `AmortizedPosterior` | a network from an image to $Q$ |
+| cheapen the inference solve | 4D-Var with the adjoint of QG (`IncrementalFourDVar`) and a Laplace spread at the analysis (`LaplaceCovariance`); a small-ensemble Kalman smoother (`filterax`) | a Laplace fit on $\log Q$; one least-squares solve when the footprint is fixed |
+| amortize | `AmortizedPosterior`; 4DVarNet's learned descent (`FourDVarNet2D`), whose parts the [membership tests](#membership-tests-4dvarnet) sort | a network from an image to $Q$ |

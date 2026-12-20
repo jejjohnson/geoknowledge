@@ -23,7 +23,7 @@ The amortized posterior is the Replace tier of the [inference stack](#inference-
 (inference-stack-amortized-example-training-on-simulated-pairs)=
 ### Example: training on simulated pairs
 
-*The expected free energy, and the simpler loss it becomes*
+*The amortized loss: a forward divergence, averaged over the data*
 
 :::{prf:assumption} A1 · The training data come from the model
 :label: asm-inference-stack-amortized-1
@@ -57,9 +57,9 @@ This is the expected divergence from the true posterior to $q$, $\mathbb{E}_{p(\
 **One pass to a flow.** A conditional flow keeps the posterior's shape, bounds and modes.
 
 (inference-stack-amortized-checked-against-the-solve)=
-## Checked against the solve
+## Checked against the solve and the truth
 
-**It is scored against the inference it replaced, not against the data.** On simulated cases the truth is known, so calibration can be checked directly: the rank of the truth among the posterior draws should be uniform across cases. That check needs a posterior for each of thousands of cases, which is affordable only because the posterior is amortized; amortizing pays twice. In the stack: `vardax` `simulation_based_calibration` [@talts2018sbc] and `diagnostix` `calibration_ranks`.
+**It has two references, neither of them the data.** Case by case, it is scored against the posterior of the inference it replaced, on the mean and on the spread. Over many simulated cases, where the truth is known, calibration is checked directly: the rank of the truth among the posterior draws should be uniform across cases. That check needs a posterior for each of thousands of cases, which is affordable only because the posterior is amortized; amortizing pays twice. In the stack: `vardax` `simulation_based_calibration` [@talts2018sbc] and `diagnostix` `calibration_ranks`.
 
 (inference-stack-amortized-the-running-examples)=
 ## The running examples

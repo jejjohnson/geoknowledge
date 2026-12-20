@@ -268,7 +268,7 @@ The same two applications on every page. The rows are this stack's levels; the c
 
 **Question.** Which errors does the score punish, and which does it forgive?
 
-**Its piece.** The per-case score: an error, a skill against a baseline, a proper scoring rule, calibration, or the information an estimate gained; beside it, the knowledge base's twelve criteria.
+**Its piece.** The per-case score: an error, a skill against a baseline, a proper scoring rule, calibration, or the information an estimate gained; beside it, the knowledge base's fourteen criteria.
 
 **Ladder.** RMSE, a skill score, a score by scale, a proper scoring rule, calibration, information gained.
 

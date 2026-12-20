@@ -68,7 +68,7 @@ The architecture level as seven dials, drawn generically. Unlike Beucler's dials
 
 **Resolution: $\Delta x$ and $\Delta t$.** The grid spacing decides which processes are resolved and which are left to the process law, and, by Mori–Zwanzig, how much memory the resolved state needs. It is the dial everyone turns first, and the one that most often stops paying: a map at 1/12° is no sharper than its data allow.
 
-**Time: steady or transient.** One steady plume, a train of puffs released in turn, or a run through time. A steady architecture has no $\Delta t$ and no initial state, which is why the Gaussian plume can be inverted in closed form.
+**Time: steady or transient.** One steady plume, a train of puffs released in turn, or a run through time. A steady architecture has no $\Delta t$ and no initial state. That is not what lets the Gaussian plume be inverted in closed form: the column is linear in $Q$, which is just as true of the puffs, and a Gaussian prior and likelihood do the rest (the [approximation page](#inference-stack-approximation) writes it out).
 
 **Coupling: who talks to whom.** A subsystem can be prescribed (its state arrives as forcing $u$), coupled one way, or coupled both ways (its state joins $\vect{x}$). The plume never feeds back on the wind; an ocean model with an interactive atmosphere would.
 
@@ -206,7 +206,7 @@ GeoStack carries most rungs of both halves of this level, mostly in `plumax`, wh
 
 **Every dial has a learnable version.** Resolution: a learned coarse-graining, an operator $\mat{R}$ fitted rather than a block average. Dimension and state: a learned latent space, where the encoder of an autoencoder decides what an element is and $D_z$ replaces $D_x$; this is why a latent emulator only sorts once you know how it is scored. Domain and coupling: graphs and meshes whose edges are learned. Heterogeneity: classes found by clustering (learned response units in place of hand-drawn ones), and the shared parameters $\gvect{\theta}$ of a partially pooled model, which are learned from the data by definition.
 
-**A learned architecture costs structure.** On the design plane of the overview, it moves a model down the structure axis further than a learned closure does, because what it gives up is the meaning of an element. A learned latent element is not a cell; nothing conserved over a cell is conserved over it, unless $H_\text{CL}$ is imposed again in the latent space.
+**A learned architecture costs structure.** On the design plane of the [process-law page](#model-stack-process-law), it moves a model down the structure axis further than a learned closure does, because what it gives up is the meaning of an element. A learned latent element is not a cell; nothing conserved over a cell is conserved over it, unless $H_\text{CL}$ is imposed again in the latent space.
 
 (model-stack-architecture-the-front-what-each-dial-bought)=
 ## The front: what each dial bought

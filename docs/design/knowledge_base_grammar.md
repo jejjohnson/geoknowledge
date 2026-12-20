@@ -74,7 +74,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
-| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, twelve criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, fourteen criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |

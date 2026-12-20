@@ -25,7 +25,7 @@ The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends wi
 *One step of the solve, and its error*
 
 $$
-\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}), \text{ } \Vert \Phi_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert = \mathcal{O}(\Delta t^{q}) \text{ for a fixed } n \Delta t
+\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}, \vect{w}), \text{ } \Vert \Phi_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert = \mathcal{O}(\Delta t^{q}) \text{ for a fixed } n \Delta t
 $$
 
 Here $\Phi_{\Delta t}$ integrates the drift $f + p + s + \int K$ over one step while it keeps the constraints $g$ and the boundary conditions $B$, $\Phi_{\Delta t}^{n}$ is $n$ steps of it, $\vect{x}(t)$ is the exact solution of the drift from the same start, and $q$ is the scheme's order. When the transition puts all its mass on the step, this is the whole model run. When it has a spread, the solve also draws from it.
@@ -190,14 +190,14 @@ The step is set by the fastest Rossby waves and the eddy velocities at 1/4°, an
 |---|---|---|---|
 | f₀ Gaussian plume | nothing: the steady solution is in closed form | — | `plumax.operators` `GaussianPlume` |
 | f₁ puffs | an ODE for each puff's centre, carried by the wind; widths grow with travel time | an explicit step for each centre | `plumax.operators` `GaussianPuff` |
-| f_K a field | the advection–diffusion PDE on a 3-D grid | a scheme for advection and diffusion, its step bounded by the CFL limit | `plumax.operators` `EulerianDispersion`; the stable step from `integrix.march` `stable_step` |
+| f_K LES | the flow and the tracer on a 3-D grid; the stack's nearest is the advection–diffusion PDE with a prescribed wind | a scheme for advection and diffusion, its step bounded by the CFL limit | `plumax.operators` `EulerianDispersion`; the stable step from `integrix.march` `stable_step` |
 
 The plume shows why the solve is a rung on the model axis: the closed form costs one evaluation, the puffs a short ODE run, the field a PDE run whose step the wind and the grid fix. The inference that sits around each one changes with it, which is the cost plane's other half.
 
 (model-stack-solve-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the solve is the factorisation itself.** Once the game has a dynamic column, evaluating the joint means running through $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ step by step: a filter or a smoother pass. When every factor is linear and Gaussian, that pass is closed form, the Kalman filter (`gaussx` `kalman_filter`); otherwise it is an ensemble, a particle filter or a variational pass, each a choice of the draws dial above.
+**In jejjohnson's game, the model solve is the forward draw through the factorisation.** Once the game has a dynamic column, running the model means stepping through $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, one draw (or one deterministic step) at a time, from $\vect{z}_0$; an ensemble of such runs is the draws dial above. Conditioning those steps on the data, a filter or a smoother pass such as the Kalman filter, is the [inference solve](#inference-stack-solve), which calls this one.
 
 (model-stack-solve-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels
