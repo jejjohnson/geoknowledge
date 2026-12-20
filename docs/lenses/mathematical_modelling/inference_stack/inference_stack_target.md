@@ -115,4 +115,4 @@ The target is the initial state alone, and every error of the model has to be pa
 
 **With the score.** The [score](#inference-stack-score) is the function the target is judged by; a richer target needs a score that can see it.
 
-**With the evaluation stack.** The evaluation stack's quantity is defined against the target: skill on what was targeted is in-distribution or out-of-distribution, and skill on anything else is emergent.
+**With the evaluation stack.** The evaluation stack's [quantity](#evaluation-stack-quantity) is defined against the target: skill on what was targeted is in-distribution or out-of-distribution, and skill on anything else is emergent.

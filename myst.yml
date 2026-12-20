@@ -69,6 +69,21 @@ project:
         - title: "Replace: the amortized posterior"
           children:
           - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_amortized.md
+      - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack.md
+        children:
+        - title: "Spec: quantity, condition, reference, metric, attribution"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_quantity.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_condition.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_reference.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_metric.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_attribution.md
+        - title: "Execute: the evaluation solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_solve.md
+        - title: "Replace: the proxy score"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_proxy.md
       - title: Background
         children:
         - file: docs/background/modeling_cycle.md

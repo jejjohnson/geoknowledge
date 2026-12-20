@@ -40,7 +40,7 @@ The three Execute tiers, nested, drawn generically. Evaluating one design point 
 :::
 ::::
 
-**One evaluated design point costs a product of three counts.** M test cases, each one estimate; N iterations per estimate; one forward and one adjoint run of the model per iteration. The inner two are the loop this page is about, because they are what every single estimate pays. The outer one is why benchmarks are expensive, and why the evaluation stack has a Replace tier of its own.
+**One evaluated design point costs a product of three counts.** M test cases, each one estimate; N iterations per estimate; one forward and one adjoint run of the model per iteration. The inner two are the loop this page is about, because they are what every single estimate pays. The outer one is why benchmarks are expensive, and why the [evaluation stack](#evaluation-stack) has a Replace tier of its own.
 
 (execute-loop-the-inner-loop)=
 ## The inner loop
@@ -119,7 +119,7 @@ The four ways out of the loop, schematic. Emulating shrinks each block, cheapeni
 
 **Amortizing pays twice.** It removes N from every estimate, and so from every test case too: simulation-based calibration, which needs a posterior for each of thousands of simulated cases, is affordable only with an amortized posterior.
 
-**Each route is judged by what it buys, not only what it saves.** Cost is one entry in a vector beside in-distribution, out-of-distribution and emergent skill and calibration, and the evaluation stack is where that vector is defined.
+**Each route is judged by what it buys, not only what it saves.** Cost is one entry in a vector beside in-distribution, out-of-distribution and emergent skill and calibration, and the [evaluation stack](#evaluation-stack) is where that vector is defined.
 
 (execute-loop-the-running-examples-route-by-route)=
 ## The running examples, route by route

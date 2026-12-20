@@ -74,7 +74,7 @@ This is the expected divergence from the true posterior to $q$, $\mathbb{E}_{p(\
 (inference-stack-amortized-failures)=
 ## Failures
 
-**Outside its training set.** It answers any $\vect{y}$, including data unlike any it was trained on, and it does not say when it is guessing. A new instrument, a new regime or a new climate is a distribution shift, and the evaluation stack's condition level is where it is tested.
+**Outside its training set.** It answers any $\vect{y}$, including data unlike any it was trained on, and it does not say when it is guessing. A new instrument, a new regime or a new climate is a distribution shift, and the evaluation stack's [condition level](#evaluation-stack-condition) is where it is tested.
 
 **It inherits every Spec choice, wrong ones included.** The model, the noise model, the prior and the target are baked into the training pairs. A wrong one is learned perfectly, and no amount of training reveals it.
 
@@ -88,4 +88,4 @@ This is the expected divergence from the true posterior to $q$, $\mathbb{E}_{p(\
 
 **With the emulator.** Amortizing the inverse is not emulating the forward model: the [emulator](#model-stack-emulator) makes each pass through the loop cheap, the amortized posterior removes the loop. An emulator can make the training pairs cheaper, at the price of its own error.
 
-**With the evaluation stack.** Its Replace tier, the proxy score, plays the same part one loop further out.
+**With the evaluation stack.** Its Replace tier, the [proxy score](#evaluation-stack-proxy), plays the same part one loop further out.

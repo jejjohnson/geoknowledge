@@ -106,7 +106,7 @@ $$
 \mathrm{CRPS}(F, y) = \mathbb{E}_{F} |X - y| - \frac{1}{2} \mathbb{E}_{F} |X - X^{\prime}|
 $$
 
-The first term rewards a forecast near the observation; the second rewards spread, so the score is not won by a point. Its version for vectors and fields is the energy score. In the stack: `diagnostix` `crps` and `energy_score`, and the evaluation stack uses the same functions as its metric.
+The first term rewards a forecast near the observation; the second rewards spread, so the score is not won by a point. Its version for vectors and fields is the energy score. In the stack: `diagnostix` `crps` and `energy_score`, and the evaluation stack uses the same functions as its [metric](#evaluation-stack-metric).
 
 (inference-stack-score-the-running-examples)=
 ## The running examples
