@@ -53,7 +53,7 @@ The three stacks, each in three tiers, drawn generically. Spec fixes what is ass
 
 **Replace is the emulator.** $\hat{f}$ is trained once on runs of the solve and stands in for it. Unlike the solve it is a hypothesis again, scored against the solver it replaced, which is why it gets a tier of its own rather than a rung on the solve's ladder.
 
-**The [inference stack](#inference-stack) has the same shape.** Its Spec says what we ask of the data: the target (which unknowns the data inform), the score (how a candidate is judged against the data) and the approximation (which family the answer is kept in). Its Execute tier is the inference solve, an optimiser, a filter or a sampler, and its Replace tier is the amortized posterior $q(\cdot \mid \vect{y}; \gvect{\nu})$, trained once on simulated pairs.
+**The [inference stack](#inference-stack) has the same shape.** Its Spec says what we ask of the data: the target (which unknowns the data inform), the score (how a candidate is judged against the data) and the approximation (which family the answer is kept in). Its Execute tier is the inference solve, an optimiser, a filter or a sampler, and its Replace tier is the amortized posterior $q(\vect{x}, \gvect{\theta} \mid \vect{y}; \gvect{\nu})$, trained once on simulated pairs.
 
 **So does the evaluation stack.** [Its Spec](#evaluation-stack) says how the result is judged: the quantity, the condition the cases are drawn under, the reference they are held against, the metric and the attribution of the verdict to the levels of the model stack. Its Execute tier is the evaluation solve, an average over test cases, and its Replace tier is a proxy score that stands in for it.
 
@@ -88,7 +88,7 @@ Two routes through the model stack, drawn generically. Gupta's builds down from 
 :::
 ::::
 
-**Start from the joint, not from an equation.** jejjohnson's [game of dependencies](#model-stack-data-first) is the backbone of the stack. Every model is the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ after some rungs of a ladder of assumptions: the chain rule (still exact), then Markov, observations that depend only on the current state, static parameters, continuous time, and only last a drift that is a sum of parts. Gupta's levels are not terms in an equation; they are who owns each rung, and properties of the drift $F$, the noise $G$ and the state $\vect{x}$.
+**Start from the joint, not from an equation.** jejjohnson's [game of dependencies](#model-stack-data-first) is the backbone of the stack. Every model is the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ after some rungs of a ladder of assumptions: the chain rule (still exact), then Markov, observations that depend only on the current state, static parameters, continuous time, and only last a drift that is a sum of parts. Gupta's levels are not terms in an equation; they are who owns each rung, and properties of the drift $F$, the noise rate $\mat{L}$ and the state $\vect{x}$.
 
 The figure is [drawn on the game-of-dependencies page](#fig-model-stack-assumption-ladder).
 

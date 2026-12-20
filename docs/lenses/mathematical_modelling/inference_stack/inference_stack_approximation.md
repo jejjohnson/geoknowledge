@@ -21,7 +21,7 @@ The approximation is the third Spec level of the [inference stack](#inference-st
 *The variational free energy: a divergence to the posterior, minus the evidence*
 
 $$
-F[q] = \mathrm{KL}(q \| p(\cdot \mid \vect{y})) - \log p(\vect{y})
+F[q] = \mathrm{KL}(q \| p(\vect{x} \mid \vect{y})) - \log p(\vect{y})
 $$ (eq-inference-stack-approximation-free-energy)
 
 Minimising $F$ over $q$ in a family minimises the divergence, because the evidence does not depend on $q$. When the family holds the posterior, the minimum is the posterior itself.
@@ -78,7 +78,7 @@ The Hessian is of the whole negative log posterior, prior included, not of the l
 :::{prf:assumption} A1 · A Gaussian prior
 :label: asm-inference-stack-approx-oi-1
 
-The state $\vect{x} \in \mathbb{R}^{D_x}$ has a Gaussian prior, $\vect{x} \sim \mathcal{N}(\vect{x}_b, \mat{B})$, with background mean $\vect{x}_b \in \mathbb{R}^{D_x}$ and background covariance $\mat{B} \in \mathbb{R}^{D_x \times D_x}$, both in state space.
+The state $\vect{x} \in \mathbb{R}^{D_x}$ has a Gaussian prior, $\vect{x} \sim \mathcal{N}(\gvect{\mu}_x, \gmat{\Sigma}_x)$, with background mean $\gvect{\mu}_x \in \mathbb{R}^{D_x}$ and background covariance $\gmat{\Sigma}_x \in \mathbb{R}^{D_x \times D_x}$, both in state space.
 :::
 
 :::{prf:assumption} A2 · A linear observation operator
@@ -90,22 +90,22 @@ $h(\vect{x}) = \mat{H} \vect{x}$, with $\mat{H} \in \mathbb{R}^{D_y \times D_x}$
 :::{prf:assumption} A3 · A Gaussian likelihood
 :label: asm-inference-stack-approx-oi-3
 
-The observations $\vect{y} \in \mathbb{R}^{D_y}$ satisfy $\vect{y} \sim \mathcal{N}(\mat{H} \vect{x}, \mat{R})$, with observation-error covariance $\mat{R} \in \mathbb{R}^{D_y \times D_y}$, in observation space.
+The observations $\vect{y} \in \mathbb{R}^{D_y}$ satisfy $\vect{y} \sim \mathcal{N}(\mat{H} \vect{x}, \gmat{\Sigma}_\varepsilon)$, with observation-error covariance $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{D_y \times D_y}$, in observation space.
 :::
 
 $$
-\vect{x} \mid \vect{y} \sim \mathcal{N}(\vect{x}_a, \mat{A}), \text{ } \vect{x}_a = \vect{x}_b + \mat{K} (\vect{y} - \mat{H} \vect{x}_b), \text{ } \mat{A} = (\mat{I} - \mat{K} \mat{H}) \mat{B}, \text{ } \mat{K} = \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1}
+\vect{x} \mid \vect{y} \sim \mathcal{N}(\gvect{\mu}_{x \mid y}, \gmat{\Sigma}_{x \mid y}), \text{ } \gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \mat{G} (\vect{y} - \mat{H} \gvect{\mu}_x), \text{ } \gmat{\Sigma}_{x \mid y} = (\mat{I} - \mat{G} \mat{H}) \gmat{\Sigma}_x, \text{ } \mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
 $$
 
-Here $\mat{K} \in \mathbb{R}^{D_x \times D_y}$ is the gain, which maps an innovation in observation space to a correction in state space; $\vect{x}_a \in \mathbb{R}^{D_x}$ is the analysis (posterior) mean and $\mat{A} \in \mathbb{R}^{D_x \times D_x}$ the analysis covariance. Under A1 to A3 the posterior is Gaussian exactly, so the approximation level is empty: this is optimal interpolation (`vardax` `OptimalInterpolation`). Add one more assumption and it runs in time:
+Here $\mat{G} \in \mathbb{R}^{D_x \times D_y}$ is the gain, which maps an innovation in observation space to a correction in state space; $\gvect{\mu}_{x \mid y} \in \mathbb{R}^{D_x}$ is the analysis (posterior) mean and $\gmat{\Sigma}_{x \mid y} \in \mathbb{R}^{D_x \times D_x}$ the analysis covariance. Under A1 to A3 the posterior is Gaussian exactly, so the approximation level is empty: this is optimal interpolation (`vardax` `OptimalInterpolation`). Add one more assumption and it runs in time:
 
 :::{prf:assumption} A4 · A linear, Gaussian, Markov transition
 :label: asm-inference-stack-approx-oi-4
 
-$\vect{x}_t \sim \mathcal{N}(\mat{M} \vect{x}_{t-1}, \mat{Q})$, with the linear model $\mat{M} \in \mathbb{R}^{D_x \times D_x}$ and the model-error covariance $\mat{Q} \in \mathbb{R}^{D_x \times D_x}$.
+$\vect{x}_t \sim \mathcal{N}(\mat{F} \vect{x}_{t-1}, \gmat{\Sigma}_\eta)$, with the linear model $\mat{F} \in \mathbb{R}^{D_x \times D_x}$ and the model-error covariance $\gmat{\Sigma}_\eta \in \mathbb{R}^{D_x \times D_x}$.
 :::
 
-Then the forecast of the last analysis, $\mathcal{N}(\mat{M} \vect{x}_a, \mat{M} \mat{A} \mat{M}^\top + \mat{Q})$, is Gaussian and is the next step's A1, and repeating the update step by step is the Kalman filter (`gaussx_infer` `kalman_filter`). Drop A2 and the analysis is no longer Gaussian; drop A4 and the forecast is not. That is where the EnKF, 4D-Var and the rungs above begin.
+Then the forecast of the last analysis, $\mathcal{N}(\mat{F} \gvect{\mu}_{x \mid y}, \mat{F} \gmat{\Sigma}_{x \mid y} \mat{F}^\top + \gmat{\Sigma}_\eta)$, is Gaussian and is the next step's A1, and repeating the update step by step is the Kalman filter (`gaussx_infer` `kalman_filter`). Drop A2 and the analysis is no longer Gaussian; drop A4 and the forecast is not. That is where the EnKF, 4D-Var and the rungs above begin.
 
 (inference-stack-approximation-example-the-methane-rate)=
 ### Example: the methane rate in one solve
@@ -127,11 +127,11 @@ $Q \sim \mathcal{N}(\mu_Q, \tau_Q^2)$.
 :::{prf:assumption} A3 · A Gaussian likelihood
 :label: asm-inference-stack-approx-methane-3
 
-$\vect{y} \sim \mathcal{N}(Q \vect{g}, \mat{R})$, with $\mat{R} \in \mathbb{R}^{D_y \times D_y}$.
+$\vect{y} \sim \mathcal{N}(Q \vect{g}, \gmat{\Sigma}_\varepsilon)$, with $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{D_y \times D_y}$.
 :::
 
 $$
-Q \mid \vect{y} \sim \mathcal{N}(m, s^2), \text{ } \frac{1}{s^2} = \underbrace{\frac{1}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \mat{R}^{-1} \vect{g}}_{\text{A1, A3}}, \text{ } m = s^2 (\underbrace{\frac{\mu_Q}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \mat{R}^{-1} \vect{y}}_{\text{A1, A3}})
+Q \mid \vect{y} \sim \mathcal{N}(m, s^2), \text{ } \frac{1}{s^2} = \underbrace{\frac{1}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{g}}_{\text{A1, A3}}, \text{ } m = s^2 (\underbrace{\frac{\mu_Q}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}_{\text{A1, A3}})
 $$
 
 Drop A1, and the wind or the source location joins the target: $\vect{g}$ depends on the unknowns, wall ① is crossed and the methods above it are needed. Drop A2 or A3 and the posterior is no longer Gaussian, though with $Q$ the only unknown it is still one-dimensional and cheap. Note that `FootprintEmulator` replaces the model solve, not the inference one; it keeps A1 and is still followed by an inversion.

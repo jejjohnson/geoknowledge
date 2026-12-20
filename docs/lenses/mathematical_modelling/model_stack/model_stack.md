@@ -83,7 +83,7 @@ OI fails by over-constraining at $H_\text{UN}$: stationarity smooths away the ed
 |---|---|---|---|---|
 | $H_\text{CL}$ | tracer mass from a point source | tracer mass | + momentum of the air | is the wind given, or solved for? |
 | $H_\text{SA}$ | steady, no time | puffs as states in time | a 3D grid that resolves eddies | how fine a grid, how short a step; one emission factor per facility type, facility factors shrunk to it, or a free $Q_i(t)$? |
-| $H_\text{PP}$ | Gaussian spreads $\sigma_y(x)$, $\sigma_z(x)$ from a stability class | spreads by travel time | a subgrid closure | the spreads: a table, a fitted curve, or a learned function of the wind's variance? |
+| $H_\text{PP}$ | Gaussian spreads $\sigma_\text{cross}(s_\text{down})$, $\sigma_\text{alt}(s_\text{down})$ from a stability class | spreads by travel time | a subgrid closure | the spreads: a table, a fitted curve, or a learned function of the wind's variance? |
 | $H_\text{UN}$ | $\gvect{\varepsilon}$ and the priors on $Q$ and the spreads | $\gvect{\varepsilon}$ and the priors on $Q$ and the spreads | unknown boundary layer and surface | fixed spreads, or random ones? |
 | solve | closed form | ODESolve | PDESolve | how fine a step for the puffs; how long a run for LES? |
 | replace | not needed | a learned footprint | a learned LES footprint | the emulator $\hat{\vect{g}}(\gvect{\theta}_\text{met}; \gvect{\theta}_\text{emu})$ (`FootprintEmulator`), trained on which winds? |
@@ -100,7 +100,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Question.** What is the system, and what does it conserve?
 
-**Its piece.** Constraints on the drift and the transition: the constraint line of the model anatomy, $\vect{0} = g(\vect{x})$: whatever the drift and the transition are, the solution keeps it. It owns no rung of the ladder; it narrows every rung's family.
+**Its piece.** Constraints on the drift and the transition: the constraint line of the model anatomy, $c_\text{eq}(\vect{x}) = \vect{0}$: whatever the drift and the transition are, the solution keeps it. It owns no rung of the ladder; it narrows every rung's family.
 
 **Ladder.** Mass only, then energy, momentum, derived invariants; which processes are in. The [Navier–Stokes, nine ways](https://jejjohnson.github.io/geoknowledge/navier-stokes) page is this ladder already for the ocean.
 
@@ -165,7 +165,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Question.** How is the model integrated in space and time?
 
-**Its piece.** A scheme $\Phi_{\Delta t}$ that integrates the whole model anatomy over one step, $\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; F, g, B, \gvect{\theta}, \vect{w})$: the drift $F$, plus a draw from the transition when it has spread, while it keeps the constraints $g$ and the boundary conditions $B$; over a window when the memory part is on. Its numerical error folds into the transition.
+**Its piece.** A scheme $\mathcal{M}_{\Delta t}$ that integrates the whole model anatomy over one step, $\vect{x}_{t+1} = \mathcal{M}_{\Delta t}(\vect{x}_t, \vect{u}_t; F, g, B, \gvect{\theta}, \vect{w})$: the drift $F$, plus a draw from the transition when it has spread, while it keeps the constraints $c_\text{eq}$ and the boundary conditions $B$; over a window when the memory part is on. Its numerical error folds into the transition.
 
 **Ladder.** Closed form, explicit, implicit, adaptive steps; links across to the numerical methods lens, Part II.
 
@@ -187,7 +187,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Question.** Can the solve be learned once and then skipped?
 
-**Its piece.** A learned step, $\vect{x}_{t+1} = \hat{f}(\vect{x}_t; \gvect{\theta}_\text{emu})$, trained on runs of the solve, for example with a squared loss, $\gvect{\theta}_\text{emu}^\star = \mathrm{argmin} \mathbb{E}_{\vect{x}_t} \|\hat{f}(\vect{x}_t; \gvect{\theta}_\text{emu}) - \Phi_{\Delta t}(\vect{x}_t)\|^2$, which is the Gaussian choice; when the transition has spread, a learned transition $\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t)$ is the emulator instead; or a whole map from inputs to an output, such as a footprint. For a coarse state, a step that reads a window of past states, the memory Mori–Zwanzig predicts. It stands in for every part of the model anatomy the solve kept, so whatever it does not learn (a constraint, a boundary, the source) it breaks.
+**Its piece.** A learned step, $\vect{x}_{t+1} = \hat{f}(\vect{x}_t; \gvect{\theta}_\text{emu})$, trained on runs of the solve, for example with a squared loss, $\gvect{\theta}_\text{emu}^\star = \mathrm{argmin} \mathbb{E}_{\vect{x}_t} \|\hat{f}(\vect{x}_t; \gvect{\theta}_\text{emu}) - \mathcal{M}_{\Delta t}(\vect{x}_t)\|^2$, which is the Gaussian choice; when the transition has spread, a learned transition $\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t)$ is the emulator instead; or a whole map from inputs to an output, such as a footprint. For a coarse state, a step that reads a window of past states, the memory Mori–Zwanzig predicts. It stands in for every part of the model anatomy the solve kept, so whatever it does not learn (a constraint, a boundary, the source) it breaks.
 
 **Ladder.** A linear or GP emulator, a single learned step, a rollout trained over many steps, a neural operator. The design plane on the $H_\text{PP}$ page places each one.
 

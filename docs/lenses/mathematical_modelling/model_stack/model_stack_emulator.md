@@ -18,32 +18,32 @@ The four Spec levels write the model down, the solve runs it, and the emulator i
 
 The [cost plane](#lens-mathematical-modelling-six) puts the emulator in the row $\hat{f}$, the branch taken when the model is too slow to run inside an inference (wall ②). It is a tier of its own because it is learned or chosen once to stand in for Execute, and its error does not vanish with unlimited compute, so it is a hypothesis about the solve, not a verified scheme. The [solve page](#model-stack-solve) is the level it replaces; this page opens it.
 
-**In the joint, the emulator replaces a factor, or a stretch of factors.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the solve evaluates its transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The emulator is a learned stand-in for that transition, or for a composition of many of its steps, with parameters $\gvect{\phi}$ of its own that belong to no level of the system.
+**In the joint, the emulator replaces a factor, or a stretch of factors.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the solve evaluates its transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The emulator is a learned stand-in for that transition, or for a composition of many of its steps, with parameters $\gvect{\theta}_\text{emu}$ of its own that belong to no level of the system.
 
 *The emulator, in general*
 
 $$
-\hat{p}(\vect{x}_{t+1} \mid \vect{x}_{t-k:t}, \vect{u}_t, \gvect{\theta}; \gvect{\phi}) \approx p(\vect{x}_{t+1} \mid \vect{x}_{\lt t+1}, \vect{u}, \gvect{\theta}, \vect{w})
+\hat{p}(\vect{x}_{t+1} \mid \vect{x}_{t-k:t}, \vect{u}_t, \gvect{\theta}; \gvect{\theta}_\text{emu}) \approx p(\vect{x}_{t+1} \mid \vect{x}_{\lt t+1}, \vect{u}, \gvect{\theta}, \vect{w})
 $$
 
-Here $\hat{p}$ is the learned transition, $\vect{x}_{t-k:t}$ the window of $k + 1$ past states it reads (a coarse state needs more than one, the memory Mori–Zwanzig predicts on the [architecture page](#model-stack-architecture)), $\gvect{\theta}$ the model's parameters when the emulator takes them as inputs, and $\gvect{\phi}$ the emulator's own weights. When the transition puts all its mass on the solve's step $\Phi_{\Delta t}$, the emulator is a learned map $\hat{\Phi}(\vect{x}_t, \vect{u}_t, \gvect{\theta}; \gvect{\phi})$, a point, and $\hat{p}$ puts all its mass there too.
+Here $\hat{p}$ is the learned transition, $\vect{x}_{t-k:t}$ the window of $k + 1$ past states it reads (a coarse state needs more than one, the memory Mori–Zwanzig predicts on the [architecture page](#model-stack-architecture)), $\gvect{\theta}$ the model's parameters when the emulator takes them as inputs, and $\gvect{\theta}_\text{emu}$ the emulator's own weights. When the transition puts all its mass on the solve's step $\mathcal{M}_{\Delta t}$, the emulator is a learned map $\hat{\mathcal{M}}(\vect{x}_t, \vect{u}_t, \gvect{\theta}; \gvect{\theta}_\text{emu})$, a point, and $\hat{p}$ puts all its mass there too.
 
 **Trained by matching the solve, in a divergence.** The general training problem asks the learned transition to put its mass where the solve's transition does, averaged over the states and inputs it will be asked about:
 
 *Training, in general*
 
 $$
-\gvect{\phi}^\star = \arg\min_{\gvect{\phi}} \mathbb{E}_{(\vect{x}_t, \vect{u}_t, \gvect{\theta}) \sim \pi} \mathbb{E}_{\vect{x}_{t+1} \sim p} \left[ -\log \hat{p}(\vect{x}_{t+1} \mid \vect{x}_t, \vect{u}_t, \gvect{\theta}; \gvect{\phi}) \right]
+\gvect{\theta}_\text{emu}^\star = \arg\min_{\gvect{\theta}_\text{emu}} \mathbb{E}_{(\vect{x}_t, \vect{u}_t, \gvect{\theta}) \sim \pi} \mathbb{E}_{\vect{x}_{t+1} \sim p} \left[ -\log \hat{p}(\vect{x}_{t+1} \mid \vect{x}_t, \vect{u}_t, \gvect{\theta}; \gvect{\theta}_\text{emu}) \right]
 $$
 
-Here $\pi$ is the training distribution, the runs of the solve that were paid for, and the inner draw is one step of the solve from each. Minimising this negative log-likelihood is minimising the expected Kullback–Leibler divergence from the solve's transition to the emulator's, up to a constant that does not depend on $\gvect{\phi}$.
+Here $\pi$ is the training distribution, the runs of the solve that were paid for, and the inner draw is one step of the solve from each. Minimising this negative log-likelihood is minimising the expected Kullback–Leibler divergence from the solve's transition to the emulator's, up to a constant that does not depend on $\gvect{\theta}_\text{emu}$.
 
 *Example: the squared loss*
 
 :::{prf:assumption} A1 · A Gaussian emulator
 :label: asm-model-stack-emulator-1
 
-$\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t; \gvect{\phi}) = \mathcal{N}(\hat{\Phi}(\vect{x}_t; \gvect{\phi}), \sigma^2 \mat{I})$, a mean map $\hat{\Phi}$ and a spread.
+$\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t; \gvect{\theta}_\text{emu}) = \mathcal{N}(\hat{\mathcal{M}}(\vect{x}_t; \gvect{\theta}_\text{emu}), \sigma^2 \mat{I})$, a mean map $\hat{\mathcal{M}}$ and a spread.
 :::
 
 :::{prf:assumption} A2 · A fixed, isotropic variance
@@ -53,12 +53,12 @@ $\sigma^2$ is not learned and is the same for every component and every state.
 :::
 
 $$
--\log \hat{p}(\vect{x}_{t+1} \mid \vect{x}_t; \gvect{\phi}) = \underbrace{\frac{1}{2 \sigma^2} \Vert \vect{x}_{t+1} - \hat{\Phi}(\vect{x}_t; \gvect{\phi}) \Vert^2}_{\text{A1, A2}} + \text{const}
+-\log \hat{p}(\vect{x}_{t+1} \mid \vect{x}_t; \gvect{\theta}_\text{emu}) = \underbrace{\frac{1}{2 \sigma^2} \Vert \vect{x}_{t+1} - \hat{\mathcal{M}}(\vect{x}_t; \gvect{\theta}_\text{emu}) \Vert^2}_{\text{A1, A2}} + \text{const}
 $$
 
 That choice is common, and it is a choice: it asks for the conditional mean, which is why a squared-loss emulator of a chaotic flow blurs the small scales it cannot predict. Drop A2 and the emulator learns its own spread; drop A1 and the fourth dial below opens.
 
-**In the model anatomy, it owns nothing and replaces everything the solve kept.** The solve turns the drift, the constraints and the boundaries into a step; the emulator learns that step from examples. Every line the solve kept by construction (a constraint $g$, a boundary condition $B$, a source $s$ that enters at a known place) the emulator keeps only if it was built to, or learned to on the runs it saw. That is the third dial below.
+**In the model anatomy, it owns nothing and replaces everything the solve kept.** The solve turns the drift, the constraints and the boundaries into a step; the emulator learns that step from examples. Every line the solve kept by construction (a constraint $c_\text{eq}$, a boundary condition $B$, a source $S$ that enters at a known place) the emulator keeps only if it was built to, or learned to on the runs it saw. That is the third dial below.
 
 (model-stack-emulator-the-ladder-four-dials)=
 ## The ladder: four dials
@@ -117,10 +117,10 @@ The emulator as four dials, each a ladder from simple to careful. The first says
 *A hybrid step: the scheme, plus a learned correction*
 
 $$
-\vect{x}_{t+1} = \Phi_{\Delta t}^\text{coarse}(\vect{x}_t, \vect{u}_t; \gvect{\theta}) + \hat{c}(\vect{x}_t, \vect{u}_t; \gvect{\phi})
+\vect{x}_{t+1} = \mathcal{M}_{\Delta t}^\text{coarse}(\vect{x}_t, \vect{u}_t; \gvect{\theta}) + \hat{c}(\vect{x}_t, \vect{u}_t; \gvect{\theta}_\text{emu})
 $$
 
-Here $\Phi_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and $\hat{c}$ a learned correction, trained through many steps of the scheme so that the coarse run tracks a fine one [@um2020solver; @kochkov2021]. When the coarse grid is a coarser architecture than the fine run's, the [membership tests](#membership-tests-learned-corrections) make that correction a closure; the hybrid emulator proper keeps the Spec and replaces an expensive part of it. What the scheme keeps by construction survives only if the correction keeps it too: a correction written as a flux divergence, with the scheme's boundary conditions, conserves what the scheme conserves, and otherwise a projection of the corrected step restores it (the [conservation page](#model-stack-conservation)'s three ways). An unconstrained correction can break a budget in its first step. Built that way, the hybrid keeps the verified scheme's guarantees; the correction is a hypothesis, scored like any emulator. In the stack, a learned term of the drift is `sesmax_param` `NeuralTendency` or `LearnedViscosity`, stepped by an `integrix.march` scheme and trained through it with `sesmax_core.train` `rollout_loss`.
+Here $\mathcal{M}_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and $\hat{c}$ a learned correction, trained through many steps of the scheme so that the coarse run tracks a fine one [@um2020solver; @kochkov2021]. When the coarse grid is a coarser architecture than the fine run's, the [membership tests](#membership-tests-learned-corrections) make that correction a closure; the hybrid emulator proper keeps the Spec and replaces an expensive part of it. What the scheme keeps by construction survives only if the correction keeps it too: a correction written as a flux divergence, with the scheme's boundary conditions, conserves what the scheme conserves, and otherwise a projection of the corrected step restores it (the [conservation page](#model-stack-conservation)'s three ways). An unconstrained correction can break a budget in its first step. Built that way, the hybrid keeps the verified scheme's guarantees; the correction is a hypothesis, scored like any emulator. In the stack, a learned term of the drift is `sesmax_param` `NeuralTendency` or `LearnedViscosity`, stepped by an `integrix.march` scheme and trained through it with `sesmax_core.train` `rollout_loss`.
 
 **The cut is a ladder of its own.** From one closure, to one operator, to the whole step, the emulator replaces more of the anatomy and keeps less: a hybrid can keep the constraints and boundaries the scheme keeps, when its correction is built to, and a whole-step emulator keeps only what its third dial gives it.
 
@@ -134,13 +134,13 @@ Here $\Phi_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and
 :::{prf:assumption} A1 · A Gaussian transition
 :label: asm-model-stack-emulator-3
 
-$\vect{x}_t \sim \mathcal{N}(\Phi_{\Delta t}(\vect{x}_{t-1}), \mat{Q})$, the uncertainty page's A3.
+$\vect{x}_t \sim \mathcal{N}(\mathcal{M}_{\Delta t}(\vect{x}_{t-1}), \gmat{\Sigma}_\eta)$, the uncertainty page's A3.
 :::
 
 :::{prf:assumption} A2 · A Gaussian emulator error
 :label: asm-model-stack-emulator-4
 
-$\hat{\Phi}(\vect{x}) - \Phi_{\Delta t}(\vect{x}) \sim \mathcal{N}(\vect{0}, \mat{Q}_\text{emu})$, unbiased.
+$\hat{\mathcal{M}}(\vect{x}) - \mathcal{M}_{\Delta t}(\vect{x}) \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_{\eta,\text{emu}})$, unbiased.
 :::
 
 :::{prf:assumption} A3 · Independent of the model error
@@ -150,10 +150,10 @@ The emulator's error and the transition's spread do not correlate.
 :::
 
 $$
-\vect{x}_t \sim \mathcal{N}(\hat{\Phi}(\vect{x}_{t-1}), \underbrace{\mat{Q}}_{\text{A1}} + \underbrace{\mat{Q}_\text{emu}}_{\text{A2, A3}})
+\vect{x}_t \sim \mathcal{N}(\hat{\mathcal{M}}(\vect{x}_{t-1}), \underbrace{\gmat{\Sigma}_\eta}_{\text{A1}} + \underbrace{\gmat{\Sigma}_{\eta,\text{emu}}}_{\text{A2, A3}})
 $$
 
-The emulator's spread adds to the model error of the [uncertainty page](#model-stack-uncertainty), and a strong-constraint 4D-Var ($\mat{Q} \to \mat{0}$) run on an emulator is a weak-constraint one in disguise, with $\mat{Q}_\text{emu}$ in the middle term. The general statement is the score above; this is one example of it.
+The emulator's spread adds to the model error of the [uncertainty page](#model-stack-uncertainty), and a strong-constraint 4D-Var ($\gmat{\Sigma}_\eta \to \mat{0}$) run on an emulator is a weak-constraint one in disguise, with $\gmat{\Sigma}_{\eta,\text{emu}}$ in the middle term. The general statement is the score above; this is one example of it.
 
 **"Exact again" needs the emulator to keep the unknowns linear.** When the output is linear in the unknowns and the emulator replaces only what multiplies them, the inference around it can be closed form once more, the cost plane's "exact again" branch. The methane footprint is the case: emulate the footprint and the observation stays linear in the emission rate (below).
 
@@ -239,7 +239,7 @@ $\hat{\vect{g}}$ is fixed for the case's meteorology, and its error is ignored.
 :::{prf:assumption} A2 · A Gaussian likelihood
 :label: asm-model-stack-emulator-7
 
-$\vect{y} \sim \mathcal{N}(Q \hat{\vect{g}}, \mat{R})$, the additive $\vect{y} = Q \hat{\vect{g}} + \gvect{\varepsilon}$.
+$\vect{y} \sim \mathcal{N}(Q \hat{\vect{g}}, \gmat{\Sigma}_\varepsilon)$, the additive $\vect{y} = Q \hat{\vect{g}} + \gvect{\varepsilon}$.
 :::
 
 :::{prf:assumption} A3 · A flat prior on $Q$
@@ -249,10 +249,10 @@ The data alone set the rate.
 :::
 
 $$
-\hat{Q} = \frac{\hat{\vect{g}}^\top \mat{R}^{-1} \vect{y}}{\hat{\vect{g}}^\top \mat{R}^{-1} \hat{\vect{g}}}, \text{ } \mathrm{Var}(\hat{Q}) = \frac{1}{\hat{\vect{g}}^\top \mat{R}^{-1} \hat{\vect{g}}}
+\hat{Q} = \frac{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}}, \text{ } \mathrm{Var}(\hat{Q}) = \frac{1}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}}
 $$
 
-This is weighted least squares, the inference page's closed-form posterior with its prior made flat. It is "exact again" on the cost plane, and it holds only because the emulator replaced what multiplies the unknown, not the unknown. A1 is the assumption to drop first, and dropping it costs the closed form. With $\vect{g} = \hat{\vect{g}} + \delta\vect{g}$ and an independent Gaussian footprint error $\delta\vect{g} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_g)$, marginalising it gives $\vect{y} \mid Q \sim \mathcal{N}(Q \hat{\vect{g}}, \mat{R} + Q^2 \gmat{\Sigma}_g)$: the emulator's error is scaled by the unknown rate, so both the weighting and the log-determinant depend on $Q$, and the estimate above is the error-ignored case, not the answer once the error is carried. {cite:t}`fillola2023` built such an emulator for the NAME particle model's footprints; `emulator_relative_error` and `assert_emulator_calibrated` check ours against the particle model's maps.
+This is weighted least squares, the inference page's closed-form posterior with its prior made flat. It is "exact again" on the cost plane, and it holds only because the emulator replaced what multiplies the unknown, not the unknown. A1 is the assumption to drop first, and dropping it costs the closed form. With $\vect{g} = \hat{\vect{g}} + \delta\vect{g}$ and an independent Gaussian footprint error $\delta\vect{g} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_g)$, marginalising it gives $\vect{y} \mid Q \sim \mathcal{N}(Q \hat{\vect{g}}, \gmat{\Sigma}_\varepsilon + Q^2 \gmat{\Sigma}_g)$: the emulator's error is scaled by the unknown rate, so both the weighting and the log-determinant depend on $Q$, and the estimate above is the error-ignored case, not the answer once the error is carried. {cite:t}`fillola2023` built such an emulator for the NAME particle model's footprints; `emulator_relative_error` and `assert_emulator_calibrated` check ours against the particle model's maps.
 
 (model-stack-emulator-from-the-data-side)=
 ## From the data side

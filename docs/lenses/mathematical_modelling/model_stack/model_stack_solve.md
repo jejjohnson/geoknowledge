@@ -25,23 +25,23 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends with the s
 *One step of the solve, and its error*
 
 $$
-\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}, \vect{w}), \text{ } \Vert \Phi_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert = \mathcal{O}(\Delta t^{q}) \text{ for a fixed } n \Delta t
+\vect{x}_{t+1} = \mathcal{M}_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}, \vect{w}), \text{ } \Vert \mathcal{M}_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert = \mathcal{O}(\Delta t^{q}) \text{ for a fixed } n \Delta t
 $$
 
-Here $\Phi_{\Delta t}$ integrates the drift $f + p + s + \int K$ over one step while it keeps the constraints $g$ and the boundary conditions $B$, $\Phi_{\Delta t}^{n}$ is $n$ steps of it, $\vect{x}(t)$ is the exact solution of the drift from the same start, and $q$ is the scheme's order. When the transition puts all its mass on the step, this is the whole model run. When it has a spread, the solve also draws from it.
+Here $\mathcal{M}_{\Delta t}$ integrates the drift $f + p + S + \int K$ over one step while it keeps the constraints $c_\text{eq}$ and the boundary conditions $B$, $\mathcal{M}_{\Delta t}^{n}$ is $n$ steps of it, $\vect{x}(t)$ is the exact solution of the drift from the same start, and $q$ is the scheme's order. When the transition puts all its mass on the step, this is the whole model run. When it has a spread, the solve also draws from it.
 
 *Example: the Euler–Maruyama step*
 
 :::{prf:assumption} A1 · The SDE rung
 :label: asm-model-stack-solve-1
 
-The state follows $\mathrm{d}\vect{x} = F(\vect{x}) \mathrm{d}t + G \mathrm{d}\vect{W}$, with $F$ the drift and $\vect{W}$ a Wiener process, so the increments of the noise are Gaussian.
+The state follows $\mathrm{d}\vect{x} = F(\vect{x}) \mathrm{d}t + \mat{L}(\vect{x}) \mathrm{d}\vect{b}$, with $F$ the drift, $\mat{L}$ the noise rate and $\vect{b}$ a Brownian motion, so the increments of the noise are Gaussian.
 :::
 
 :::{prf:assumption} A2 · Additive noise
 :label: asm-model-stack-solve-2
 
-$G$ does not depend on $\vect{x}$.
+$\mat{L}$ does not depend on $\vect{x}$: $\mat{L}(\vect{x}) = \mat{L}_\text{c}$.
 :::
 
 :::{prf:assumption} A3 · The noise frozen over a step
@@ -51,10 +51,10 @@ Over one step of length $\Delta t$, the noise is taken at the start of the step,
 :::
 
 $$
-\vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t) + \underbrace{G}_{\text{A2}} \underbrace{\sqrt{\Delta t} \gvect{\xi}_t}_{\text{A3}}, \text{ } \underbrace{\gvect{\xi}_t \sim \mathcal{N}(\vect{0}, \mat{I})}_{\text{A1}}
+\vect{x}_{t+1} = \mathcal{M}_{\Delta t}(\vect{x}_t) + \underbrace{\mat{L}_\text{c}}_{\text{A2}} \underbrace{\Delta \vect{b}_t}_{\text{A3}}, \text{ } \underbrace{\Delta \vect{b}_t \sim \mathcal{N}(\vect{0}, \Delta t \mat{I})}_{\text{A1}}
 $$
 
-The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A3 are the solve's. A state-dependent $G$ does not break the scheme: evaluated at the start of each step, $G(\vect{x}_t)$ still gives a convergent Itô scheme, of strong order one half. A correction term (Milstein) is needed only for a higher strong order, or for a Stratonovich SDE converted to Itô form.
+The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A3 are the solve's. A state-dependent $\mat{L}$ does not break the scheme: evaluated at the start of each step, $\mat{L}(\vect{x}_t)$ still gives a convergent Itô scheme, of strong order one half. A correction term (Milstein) is needed only for a higher strong order, or for a Stratonovich SDE converted to Itô form.
 
 (model-stack-solve-the-ladder-four-dials)=
 ## The ladder: four dials
@@ -133,7 +133,7 @@ A convergence test, drawn schematically. Halve the step, measure the error at a 
 
 **The invariants the conservation level names are checked here.** A run that should keep energy and enstrophy is monitored for drift; `sesmax_experiment.monitor` `ConservationDriftMonitor` does it and can stop the run (the [conservation page](#model-stack-conservation) has the budgets).
 
-**The adjoint is checked against the forward model.** For a tangent-linear model $\mat{M}$ and its adjoint $\mat{M}^\top$, the dot-product test asks that $\langle \mat{M} \delta \vect{x}, \gvect{\lambda} \rangle = \langle \delta \vect{x}, \mat{M}^\top \gvect{\lambda} \rangle$ for random $\delta \vect{x}$ and $\gvect{\lambda}$, to round-off. A wrong adjoint gives a wrong gradient that every optimiser follows quietly. In the stack: `vardax` `assert_adjoint_calibrated`, a random-vector probe of the same kind.
+**The adjoint is checked against the forward model.** For a tangent-linear model $\mat{F}$ and its adjoint $\mat{F}^\top$, the dot-product test asks that $\langle \mat{F} \delta \vect{x}, \gvect{\lambda} \rangle = \langle \delta \vect{x}, \mat{F}^\top \gvect{\lambda} \rangle$ for random $\delta \vect{x}$ and $\gvect{\lambda}$, to round-off. A wrong adjoint gives a wrong gradient that every optimiser follows quietly. In the stack: `vardax` `assert_adjoint_calibrated`, a random-vector probe of the same kind.
 
 **The knowledge base keeps the evidence.** A strategy's `checked` field names a test, in a repository at a fixed commit, that runs one implementation against another and agrees. That is the Execute test made concrete: a solve is not judged against the world, only against the equations it claims to integrate.
 

@@ -73,7 +73,7 @@ The same two applications on every page. The rows are this stack's levels; the c
 
 | Level | Today | Richer | Zoom question |
 |---|---|---|---|
-| target | the initial state $\gvect{\eta}_0$ of the window | + the model error in time (weak constraint, `WeakFourDVar`); + the eddy closure's $\gvect{\theta}$, learned through the cycle (bilevel) | which errors do we let the initial state take the blame for? |
+| target | the initial state $\vect{x}_0$ of the window | + the model error in time (weak constraint, `WeakFourDVar`); + the eddy closure's $\gvect{\theta}$, learned through the cycle (bilevel) | which errors do we let the initial state take the blame for? |
 | score | a Gaussian likelihood of the tracks and a Gaussian background, the choice 4D-Var makes | errors correlated along a track; a heavy tail for bad retrievals; the ensemble scored with `diagnostix` `crps` and `energy_score` | is the observation error really diagonal? |
 | approximation | a Gaussian posterior at the analysis (`LaplaceCovariance`, `GaussNewtonHessian`) | an ensemble of analyses (`EnsembleCovariance`); samples | is one Gaussian enough when an eddy could sit in two places? |
 | solve | 4D-Var with the adjoint of QG (`IncrementalFourDVar`) | an ensemble Kalman smoother (`filterax`), no adjoint | write the adjoint, or pay for the ensemble? |
@@ -81,7 +81,7 @@ The same two applications on every page. The rows are this stack's levels; the c
 
 **The model it inverts is the eddy closure's model anatomy** on the [process-law page](#model-stack-process-law): strong constraint makes the transition deterministic and leaves the initial state as the only unknown; weak constraint gives each step a spread and makes every state an unknown. The score is minus the log of the likelihood of the tracks, of the transition and of the prior on the initial state, the background term; 4D-Var is the case where all three are Gaussian (the [uncertainty page](#model-stack-uncertainty) writes it out).
 
-**Strong-constraint 4D-Var over-constrains at the target.** Any error in QG has to be explained by $\gvect{\eta}_0$, so the analysis is pulled off the tracks and its Laplace spread is too narrow. A diagonal observation error over-constrains at the score in the same way, by counting correlated errors as independent information.
+**Strong-constraint 4D-Var over-constrains at the target.** Any error in QG has to be explained by $\vect{x}_0$, so the analysis is pulled off the tracks and its Laplace spread is too narrow. A diagonal observation error over-constrains at the score in the same way, by counting correlated errors as independent information.
 
 (inference-stack-example-a-methane-plume)=
 ### Example: a methane plume
