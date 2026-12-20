@@ -117,9 +117,9 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Question.** How are space and time carved up?
 
-**Its piece.** What $\vect{x} \in \mathbb{R}^{D_x}$ is, the layout of its cells, and the step $\Delta t$. It owns the Markov rung (through Mori–Zwanzig), static parameters and continuous time.
+**Its piece.** What $\vect{x} \in \mathbb{R}^{D_x}$ is, the layout of its cells, and the times it is held at (steady or transient, and how often); the integration step $\Delta t$ belongs to the solve. It owns the Markov rung (through Mori–Zwanzig), static parameters and continuous time.
 
-**Ladder.** Lumped, layers, a 2D field, a 3D field; then $\Delta x$ and $\Delta t$.
+**Ladder.** Lumped, layers, a 2D field, a 3D field; then $\Delta x$ and how often the state is held.
 
 **Heterogeneity, and pooling.** Starting from the lens's "resolve, classify or integrate", the first move of jejjohnson's game decides what the elements share: fully pooled (one latent for all), partially pooled (a latent each, the parameters shared) or non-pooled (nothing shared). Fully pooled over-constrains, non-pooled under-constrains, partially pooled is the middle Gupta's maximum-entropy rule aims at [@gelman2007].
 
@@ -169,7 +169,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Ladder.** Closed form, explicit, implicit, adaptive steps; links across to the numerical methods lens, Part II.
 
-**Learnable version.** A learned correction inside a scheme that stays verified (a solver in the loop), short of replacing it.
+**Learnable version.** A learned correction that repairs the scheme's own error and vanishes as the step and the grid are refined; one that survives refinement is an emulator or a closure, by the [membership tests](#membership-tests-learned-corrections).
 
 **Verified, and recorded as verified.** The knowledge base keeps the evidence: a strategy's `checked` field names a test, in a repository at a fixed commit, that runs one implementation against another (the NumPy notation against the JAX one in the stack) and agrees. That is the Execute test made concrete: a solve is not judged against the world, only against the equations it claims to integrate.
 

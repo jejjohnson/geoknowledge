@@ -251,7 +251,7 @@ $$
 
 | Move | Form | Lands on | Part of the model anatomy |
 |---|---|---|---|
-| univariate → multivariate | $y_n \in \mathbb{R}$ → $\vect{y}_n \in \mathbb{R}^{D_y}$ | $H_\text{CL}$: which variables and processes are in | what $\vect{x}$ carries, in every part |
+| univariate → multivariate | $y_n \in \mathbb{R}$ → $\vect{y}_n \in \mathbb{R}^{D_y}$ | $H_\text{CL}$: which quantities and processes are in (which are prognostic, $H_\text{SA}$) | what $\vect{x}$ carries, in every part |
 | fully, partially or non-pooled | what is outside the plate | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $G$, and of the prior $p(\vect{x}_0)$ |
 | coordinate-based or field-based | $p(\mat{Z} \mid \vect{t}, \mat{S}, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
 | a dynamic model | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{SA}$ (Markov), $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |

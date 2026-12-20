@@ -2,14 +2,14 @@
 title: "Which level? Membership tests for the three stacks"
 subtitle: "GeoStack · lens 3 · the three stacks"
 short_title: "Membership tests"
-description: "One test per tier and one per level of the three stacks, then six awkward cases (4DVarNet, stochastic closures, latent emulators, hybrids, GP emulators, EnKF against 4D-Var and NUTS) sorted by them."
+description: "One test per tier and one per level of the three stacks, then seven awkward cases (4DVarNet, stochastic closures, latent emulators, hybrids, learned corrections to a coarse solve, GP emulators, EnKF against 4D-Var and NUTS) sorted by them."
 label: "membership-tests"
 date: "2026-12-20"
 ---
 
 +++ {"part": "abstract"}
 
-Where does a component belong? This page gives one test per tier (Spec, Execute, Replace) and one per level of the [model stack](#model-stack), the [inference stack](#inference-stack) and the [evaluation stack](#evaluation-stack), in the spirit of `sesmax-param`'s two questions for a term (does it read the state, and is its form ours to choose?). Then it runs six awkward cases through them. Four sort cleanly once they are split into their parts; two show a boundary that depends on what a component is doing rather than what it is, and they are flagged.
+Where does a component belong? This page gives one test per tier (Spec, Execute, Replace) and one per level of the [model stack](#model-stack), the [inference stack](#inference-stack) and the [evaluation stack](#evaluation-stack), in the spirit of `sesmax-param`'s two questions for a term (does it read the state, and is its form ours to choose?). Then it runs seven awkward cases through them. Five sort cleanly once they are split into their parts; two show a boundary that depends on what a component is doing rather than what it is, and they are flagged.
 
 +++
 
@@ -57,11 +57,11 @@ Each level is tested given the ones above it, in the same order as the stacks, f
 | Level | Belongs here if… | Near miss, and where it goes |
 |---|---|---|
 | $H_\text{CL}$ | it would hold for every closure, grid and parameter value we would consider | a conservation law that only one closure respects: that closure's property, so $H_\text{PP}$ |
-| $H_\text{SA}$ | it decides what the state is: which variables, on which cells, at which times, and over which index a parameter is allowed to vary | the time step: a choice of the solve unless the process lives at that step, so Execute |
+| $H_\text{SA}$ | it decides what the state is: which of the quantities $H_\text{CL}$ admits are carried as prognostic variables, on which cells, at which times, and over which index a parameter is allowed to vary | the time step: a choice of the solve unless the process lives at that step, so Execute |
 | $H_\text{PP}$ | `sesmax-param`'s two questions: it reads the state, and its form is ours to choose | a term that reads the state but whose form is fixed by $H_\text{CL}$ (advection): $f$, not $p$ |
 | $H_\text{UN}$ | it is a distribution over something we chose not to pin down | the shape of a state-dependent amplitude: a deterministic form, so $H_\text{PP}$ |
 | model solve | it fails question ②: its error goes to zero as $\Delta t$ and $\Delta x$ shrink, measured against the equations above | a correction that survives the limit: it is modelling physics, so $H_\text{PP}$ |
-| emulator | it passes question ①: trained on runs of the model solve, and keeps the Spec of what it replaced | a learned model that changes the Spec (a coarser grid with a learned closure): a new rung of Spec, not Replace |
+| emulator | it passes question ①: trained on runs of the model solve, and keeps the Spec of what it replaced | a learned model that changes the Spec (a coarser grid with a learned closure): a new rung of Spec, not Replace ([learned corrections](#membership-tests-learned-corrections)) |
 
 (membership-tests-the-inference-stack)=
 ### The inference stack
@@ -120,7 +120,20 @@ Each case is run through the three questions, then the level tests. The verdict 
 
 **Clean: the network is $p$, the physics is $f$.** In the drift of the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy) with only $f$ and $p$ on, $\partial_t \vect{x} = f(\vect{x}) + p(\vect{x}; \gvect{\theta})$, with $p$ a network (`NeuralTendency`), the network reads the state and its form is ours, so it is $H_\text{PP}$; the resolved dynamics are $H_\text{CL}$ and $H_\text{SA}$; the solve is still Execute. Training it online, through the solver, is an inference problem: target $\gvect{\theta}$ (learning or bilevel), a score over trajectories, a solve through the adjoint.
 
-**Two near misses the tests catch.** A constraint built into the network so that every closure conserves a quantity [@beucler2021constraints] passes the $H_\text{CL}$ test, not $H_\text{PP}$. And a learned correction inside a scheme splits by question ②: if it fixes discretisation error, it vanishes as the grid is refined and belongs to Execute; if it stands in for physics the grid never resolves, it survives the limit and belongs to $H_\text{PP}$.
+**Two near misses the tests catch.** A constraint built into the network so that every closure conserves a quantity [@beucler2021constraints] passes the $H_\text{CL}$ test, not $H_\text{PP}$. And a learned correction inside a scheme splits three ways, by [the rule below](#membership-tests-learned-corrections).
+
+(membership-tests-learned-corrections)=
+### Learned corrections to a coarse solve
+
+**Ask what survives refinement, and what the correction is scored against.** A network added to each step of a coarse solver can land in three places, and one rule sorts them:
+
+| A learned correction $\hat{c}$ added to a coarse step that… | Lands in | What it is |
+|---|---|---|
+| vanishes as $\Delta t, \Delta x \to 0$: it fixes the scheme's own error | Execute | the solve's learnable version |
+| keeps the same Spec and is trained to track the fine solve of that Spec | Replace | a hybrid emulator |
+| stands in for physics a coarser architecture never holds | $H_\text{PP}$ | a new closure, a new rung of Spec |
+
+**Clean, once the Spec is named.** A correction that makes a coarser grid track a finer run, as in {cite:t}`kochkov2021`, changes the architecture, so it is the third case: a closure, scored like one. A correction that lets a long step on the same grid mimic many short ones is the second. One that only repairs truncation error is the first. The [solve](#model-stack-solve) and [emulator](#model-stack-emulator) pages use this rule.
 
 (membership-tests-gp-emulators-and-exact-inference)=
 ### GP emulators and exact inference

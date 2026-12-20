@@ -18,7 +18,7 @@ The four Spec levels write the model down; the solve runs it. It is the one leve
 
 The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends with the solve and says it is not a hypothesis: verify it. It sits in the innermost loop of every inference, run once per iteration. This page opens it.
 
-**In the joint, the solve evaluates the transition.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the factor that needs a computer is the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The solve computes the one-step map it is built around, and draws from it when it has a spread. On the assumption ladder, it is where the continuous-time rung is paid for: the step $\Delta t$ that the architecture chose is the step the scheme takes.
+**In the joint, the solve evaluates the transition.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the factor that needs a computer is the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The solve computes the one-step map it is built around, and draws from it when it has a spread. On the assumption ladder, it is where the continuous-time rung is paid for: the architecture chose the times the state is held at, and the scheme chooses the step $\Delta t$ that gets there, as fine as the stability limit below demands.
 
 **In the model anatomy, it is the centre of the transition, and its error belongs there too.** The solve is the map that turns the drift, the constraints and the boundaries into a step. How far that map is from the exact solution of the anatomy is the one error that is not a modelling choice, and it has no line of its own: it folds into the transition, as a bias the convergence tests bound or, with a probabilistic solver, as part of the transition's spread.
 
@@ -152,7 +152,7 @@ A convergence test, drawn schematically. Halve the step, measure the error at a 
 (model-stack-solve-where-a-learned-solve-sits)=
 ## Where a learned solve sits
 
-**A learned correction inside the scheme is an emulator.** A correction added to each step of a coarse solver and trained through it, so that the coarse run tracks a fine one [@um2020solver; @kochkov2021], is a hypothesis again: unlimited compute would remove it. It belongs to the [emulator page](#model-stack-emulator), as a hybrid emulator that replaces only the expensive part of the step and keeps the verified scheme around it.
+**A learned correction inside the scheme sorts three ways.** A correction added to each step of a solver and trained through it [@um2020solver; @kochkov2021] belongs here only while it repairs the scheme's own error, so that it vanishes as the step and the grid are refined. If it keeps the Spec and learns to track the fine solve of it, it is a hybrid emulator, on the [emulator page](#model-stack-emulator); if it makes a coarser grid track a finer one, it stands in for physics and is a closure, $H_\text{PP}$. The [membership tests](#membership-tests-learned-corrections) give the rule.
 
 (model-stack-solve-the-front-error-against-cost)=
 ## The front: error against cost
