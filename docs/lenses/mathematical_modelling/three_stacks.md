@@ -57,7 +57,7 @@ The three stacks, each in three tiers, drawn generically. Spec fixes what is ass
 
 **So does the evaluation stack.** [Its Spec](#evaluation-stack) says how the result is judged: the quantity, the condition the cases are drawn under, the reference they are held against, the metric and the attribution of the verdict to the levels of the model stack. Its Execute tier is the evaluation solve, an average over test cases, and its Replace tier is a proxy score that stands in for it.
 
-**Which tier and which stack a component belongs to is a test.** The [membership tests](#membership-tests) give one question per tier and one per level, and run six awkward cases through them.
+**Which tier and which stack a component belongs to is a test.** The [membership tests](#membership-tests) give one question per tier and one per level, and run seven awkward cases through them.
 
 (three-stacks-two-routes-to-one-model)=
 ## Two routes to one model

@@ -18,9 +18,9 @@ Once the conservation laws say what is kept, the architecture says what an eleme
 
 The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts Gupta's architecture second, after the conservation laws and before the process forms, and its section [architecture is more than resolution](#lens-mathematical-modelling-architecture-is-more-than-resolution) already lists the decisions this level holds. This page does not repeat that list; it turns it into dials, and opens the one the lens leaves as a table.
 
-**In the joint, the architecture fixes what the variables are.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ and a ladder of assumptions. The architecture writes no equation; it decides what each symbol in the joint is: the state $\vect{x} \in \mathbb{R}^{D_x}$ with $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ (variables times levels times cells), the times $t$ at which it is held and so the step $\Delta t$, which subsystems are stacked into $\vect{x}$ and which arrive as forcing $\vect{u}$, and the index set $\mathcal{I}$ over which the parameters are laid out, $\gvect{\theta} = \{\gvect{\theta}_i\}_{i \in \mathcal{I}}$.
+**In the joint, the architecture fixes how the variables are laid out.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ and a ladder of assumptions. The architecture writes no equation; it decides what each symbol in the joint is: the state $\vect{x} \in \mathbb{R}^{D_x}$ with $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ (variables times levels times cells), the times $t$ at which it is held (the solve's step $\Delta t$ fits below them), which subsystems are stacked into $\vect{x}$ and which arrive as forcing $\vect{u}$, and the index set $\mathcal{I}$ over which the parameters are laid out, $\gvect{\theta} = \{\gvect{\theta}_i\}_{i \in \mathcal{I}}$.
 
-**It also owns three rungs of the ladder.** Static parameters, because pooling across time is a pooling choice. Continuous time, because the step is a carving of time. And Markov, the one that is easiest to miss: Mori–Zwanzig says a Markov system projected onto coarser variables is no longer Markov, and picks up a memory of the scales it dropped and a noise from them. Resolve everything and the next state needs only this one; coarsen, and the model must keep a memory or add a state variable that stands for the past. So every resolution choice on this page is also a choice about memory.
+**It also owns three rungs of the ladder.** Static parameters, because pooling across time is a pooling choice. Continuous time, because whether time is carved at all, and how finely the state is held in it, is a carving choice; the step that integrates between those times is the solve's. And Markov, the one that is easiest to miss: Mori–Zwanzig says a Markov system projected onto coarser variables is no longer Markov, and picks up a memory of the scales it dropped and a noise from them. Resolve everything and the next state needs only this one; coarsen, and the model must keep a memory or add a state variable that stands for the past. So every resolution choice on this page is also a choice about memory.
 
 The section after the dials derives it.
 
@@ -29,7 +29,7 @@ The section after the dials derives it.
 | What the architecture fixes | Symbol | Example | In the stack |
 |---|---|---|---|
 | the state's axes and size | $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ | one streamfunction, two layers, 256 × 256 cells | `gridax` `ArakawaCGrid2D`, `ArakawaCGrid3D`; `sesmax_core` `StratificationProfile` |
-| the step | $\Delta t$ | steady, or 30 s, or an hour | the solve's stepper, chosen given it |
+| the time resolution | when the state is held | steady, or hourly, or daily maps | the solve's step $\Delta t$ fits below it, bounded by stability |
 | the coupling | what is in $\vect{x}$, what is in $u$ | a wind prescribed to the plume | `sesmax_core.vertical` `multilayer` lifts a 2-D operator to layers |
 | the parameters' layout | $\mathcal{I}$, and how $\gvect{\theta}_i$ are tied | one drag, six stability classes, a rate per source | `plumax.gauss_puff` `get_pg_params`; `plumax.population` `fit_lognormal_size_distribution` |
 
@@ -66,7 +66,7 @@ The architecture level as seven dials, drawn generically. Unlike Beucler's dials
 
 **Dimension: how many axes.** Lumped, where the whole system is one element (a catchment as one bucket, a plume as one number $Q$); a column; a 2-D field; layers or vertical modes; full 3-D. Gupta's lumped against distributed is the two ends.
 
-**Resolution: $\Delta x$ and $\Delta t$.** The grid spacing decides which processes are resolved and which are left to the process law, and, by Mori–Zwanzig, how much memory the resolved state needs. It is the dial everyone turns first, and the one that most often stops paying: a map at 1/12° is no sharper than its data allow.
+**Resolution: $\Delta x$, and how often the state is held.** The grid spacing decides which processes are resolved and which are left to the process law, and, by Mori–Zwanzig, how much memory the resolved state needs. It is the dial everyone turns first, and the one that most often stops paying: a map at 1/12° is no sharper than its data allow.
 
 **Time: steady or transient.** One steady plume, a train of puffs released in turn, or a run through time. A steady architecture has no $\Delta t$ and no initial state. That is not what lets the Gaussian plume be inverted in closed form: the column is linear in $Q$, which is just as true of the puffs, and a Gaussian prior and likelihood do the rest (the [approximation page](#inference-stack-approximation) writes it out).
 
