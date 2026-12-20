@@ -78,7 +78,7 @@ The Hessian is of the whole negative log posterior, prior included, not of the l
 :::{prf:assumption} A1 · A Gaussian prior
 :label: asm-inference-stack-approx-oi-1
 
-$\vect{x} \sim \mathcal{N}(\vect{x}_b, \mat{B})$.
+The state $\vect{x} \in \mathbb{R}^{D_x}$ has a Gaussian prior, $\vect{x} \sim \mathcal{N}(\vect{x}_b, \mat{B})$, with background mean $\vect{x}_b \in \mathbb{R}^{D_x}$ and background covariance $\mat{B} \in \mathbb{R}^{D_x \times D_x}$, both in state space.
 :::
 
 :::{prf:assumption} A2 · A linear observation operator
@@ -90,19 +90,19 @@ $h(\vect{x}) = \mat{H} \vect{x}$, with $\mat{H} \in \mathbb{R}^{D_y \times D_x}$
 :::{prf:assumption} A3 · A Gaussian likelihood
 :label: asm-inference-stack-approx-oi-3
 
-$\vect{y} \sim \mathcal{N}(\mat{H} \vect{x}, \mat{R})$.
+The observations $\vect{y} \in \mathbb{R}^{D_y}$ satisfy $\vect{y} \sim \mathcal{N}(\mat{H} \vect{x}, \mat{R})$, with observation-error covariance $\mat{R} \in \mathbb{R}^{D_y \times D_y}$, in observation space.
 :::
 
 $$
 \vect{x} \mid \vect{y} \sim \mathcal{N}(\vect{x}_a, \mat{A}), \text{ } \vect{x}_a = \vect{x}_b + \mat{K} (\vect{y} - \mat{H} \vect{x}_b), \text{ } \mat{A} = (\mat{I} - \mat{K} \mat{H}) \mat{B}, \text{ } \mat{K} = \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1}
 $$
 
-Under A1 to A3 the posterior is Gaussian exactly, so the approximation level is empty: this is optimal interpolation (`vardax` `OptimalInterpolation`). Add one more assumption and it runs in time:
+Here $\mat{K} \in \mathbb{R}^{D_x \times D_y}$ is the gain, which maps an innovation in observation space to a correction in state space; $\vect{x}_a \in \mathbb{R}^{D_x}$ is the analysis (posterior) mean and $\mat{A} \in \mathbb{R}^{D_x \times D_x}$ the analysis covariance. Under A1 to A3 the posterior is Gaussian exactly, so the approximation level is empty: this is optimal interpolation (`vardax` `OptimalInterpolation`). Add one more assumption and it runs in time:
 
 :::{prf:assumption} A4 · A linear, Gaussian, Markov transition
 :label: asm-inference-stack-approx-oi-4
 
-$\vect{x}_t \sim \mathcal{N}(\mat{M} \vect{x}_{t-1}, \mat{Q})$.
+$\vect{x}_t \sim \mathcal{N}(\mat{M} \vect{x}_{t-1}, \mat{Q})$, with the linear model $\mat{M} \in \mathbb{R}^{D_x \times D_x}$ and the model-error covariance $\mat{Q} \in \mathbb{R}^{D_x \times D_x}$.
 :::
 
 Then the forecast of the last analysis, $\mathcal{N}(\mat{M} \vect{x}_a, \mat{M} \mat{A} \mat{M}^\top + \mat{Q})$, is Gaussian and is the next step's A1, and repeating the update step by step is the Kalman filter (`gaussx_infer` `kalman_filter`). Drop A2 and the analysis is no longer Gaussian; drop A4 and the forecast is not. That is where the EnKF, 4D-Var and the rungs above begin.

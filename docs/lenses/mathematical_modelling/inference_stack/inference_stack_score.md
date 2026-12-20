@@ -141,6 +141,6 @@ The first term rewards a forecast near the observation; the second rewards sprea
 
 **With the uncertainty level.** $H_\text{UN}$ writes the likelihood and the priors; the score reads them. A change to one is a change to the other.
 
-**With the target.** The score must be able to see what is targeted: a target the likelihood does not depend on is learned only from its prior.
+**With the target.** The score must be able to see what is targeted, through the marginal likelihood $p(\vect{y} \mid \gvect{\theta})$ once the other unknowns are integrated out. An unknown absent from the observation likelihood can still be learned through the latent variables it shapes (a pooled parameter is learned through the group effects that depend on it); only an unknown independent of every data-connected variable is learned from its prior alone.
 
 **With the approximation.** The [approximation](#inference-stack-approximation) decides how much of the distribution the score defines is kept: its peak, its curvature, or all of it.
