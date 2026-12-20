@@ -78,7 +78,7 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 (execute-loop-wall-is-this-loop)=
 ## Wall ② is this loop
 
-**The two walls on the lens's climb are failures of different tiers.** Wall ① is a Spec failure of the inference stack: once the model is nonlinear in the unknowns, the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
+**The two walls on the lens's climb are failures of different tiers.** Wall ① is a Spec failure of the [inference stack](#inference-stack): once the model is nonlinear in the unknowns, the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
 
 (execute-loop-the-four-ways-out)=
 ## The four ways out
@@ -111,9 +111,9 @@ The four ways out of the loop, schematic. Emulating shrinks each block, cheapeni
 
 **Emulate the model solve.** Use the model stack's Replace tier: $\hat{f}$ makes every block cheap, and the loop runs as before. The emulator stands in for the drift, the transition, the constraints and the boundaries at once; only the observation line and the priors stay as they were. It is now a hypothesis, scored against the solver it replaced, and the inference still has to be done.
 
-**Cheapen the inference solve.** Stay inside the inference stack and move down a rung at the approximation or the solve: a Laplace fit instead of samples, an ensemble instead of an adjoint, fewer iterations from a better start. The model is untouched; the number of blocks shrinks.
+**Cheapen the inference solve.** Stay inside the inference stack and move down a rung at the [approximation](#inference-stack-approximation) or the [solve](#inference-stack-solve): a Laplace fit instead of samples, an ensemble instead of an adjoint, fewer iterations from a better start. The model is untouched; the number of blocks shrinks.
 
-**Amortize.** Use the inference stack's Replace tier: $q(\cdot \mid \vect{y}; \gvect{\nu})$ is trained once, offline, on simulated pairs, and each new estimate is one pass with no model run at all: it learns the way back from the observation line to the unknown parts of the model anatomy. The loop has been paid for in advance, so every Spec choice of both stacks is baked into it.
+**Amortize.** Use the inference stack's Replace tier, the [amortized posterior](#inference-stack-amortized): $q(\cdot \mid \vect{y}; \gvect{\nu})$ is trained once, offline, on simulated pairs, and each new estimate is one pass with no model run at all: it learns the way back from the observation line to the unknown parts of the model anatomy. The loop has been paid for in advance, so every Spec choice of both stacks is baked into it.
 
 **The routes combine, and the cost plane lays them out.** Its rows are the model stack (simple, richer, complex, emulated); its columns are the inference stack (exact, thorough, cheap); amortized is the bypass. An emulator inside a cheaper solve is two routes at once. Amortizing the inverse is not emulating the forward model, as the [scientific ML lens](#lens-scientific-ml-sciml) says: the first removes the loop, the second only makes each pass through it cheap.
 
