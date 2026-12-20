@@ -83,11 +83,11 @@ The expectation runs over everything the decision maker does not know: the state
 (decision-stack-utility-from-the-data-side)=
 ## From the data side
 
-**The utility says which part of the joint matters.** In jejjohnson's [game of dependencies](#model-stack-data-first) every dependency is added because the data show it; the utility adds a reason to care about one of them more than the rest. A quantity the cost never reads can be modelled crudely without changing any decision.
+**The utility says which part of the joint matters.** In jejjohnson's [game of dependencies](#model-stack-data-first) every dependency is added because the data show it; the utility adds a reason to care about one of them more than the rest. A quantity that changes neither the cost nor anything that will feed the cost later, through the transition or the observations, can be modelled crudely without changing any decision.
 
 (decision-stack-utility-where-it-meets-the-other-levels)=
 ## Where this level meets the others
 
-**With the target.** The [target](#inference-stack-target) needs only the unknowns the cost reads. The digital twin's quantity of interest is that set, and it can be much smaller than the state.
+**With the target.** The [target](#inference-stack-target) needs the unknowns the cost reads and every unknown that predicts them or the data to come: a belief sufficient for the future costs, not only for today's. A velocity the cost never scores still decides where the next position lands. The digital twin's quantity of interest is the part the cost reads; the belief it is computed from is usually larger.
 
 **With the action.** The cost is a function of the action, so the [action](#decision-stack-action) level decides what the cost can even be asked about.
