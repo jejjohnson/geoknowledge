@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, phrasebook, selection, symbols
+from geokb._src import atlas, evidence, notation, phrasebook, selection, symbols
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -565,7 +565,8 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims`` and ``progress``.
+        (``field_guide``), the ``claims``, ``progress`` and the house
+        ``notation`` (its order, headings and decisions).
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -643,6 +644,10 @@ def browser_data(
         "field_guide": field_guide(knowledge_base),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
+        # the house notation: the symbols in order, their headings, the decisions
+        "notation": notation.lexicon_record(
+            knowledge_base, docs.parent / "design" / "knowledge_base_notation.md"
+        ),
     }
 
 

@@ -132,6 +132,60 @@ def symbols(knowledge_base: KnowledgeBase) -> list[Entry]:
     return sorted(entries, key=key)
 
 
+#: a row of the decisions table on the design page: | N# | what | decided | follows |
+_DECISION = re.compile(r"^\| (N\d+) \| (.+?) \| (.+?) \| (.+?) \|$")
+
+
+def decisions(page: Path) -> list[dict[str, str]]:
+    """The settled conflicts, one record per row of the decisions table of
+    ``docs/design/knowledge_base_notation.md``; none when the page is missing.
+
+    Examples:
+        >>> import tempfile
+        >>> page = Path(tempfile.mkdtemp()) / "design.md"
+        >>> _ = page.write_text("| N1 | λ and φ | λ is longitude | `style-math` |")
+        >>> decisions(page)[0]["number"], decisions(page)[0]["decided"]
+        ('N1', 'λ is longitude')
+        >>> decisions(page.with_name("missing.md"))
+        []
+    """
+    if not page.exists():
+        return []
+    rows = []
+    for line in page.read_text(encoding="utf-8").splitlines():
+        if found := _DECISION.match(line):
+            number, what, decided, follows = found.groups()
+            rows.append(
+                {
+                    "number": number,
+                    "what": what,
+                    "decided": decided.replace("\\|", "|"),
+                    "follows": follows,
+                }
+            )
+    return rows
+
+
+def lexicon_record(knowledge_base: KnowledgeBase, design: Path) -> dict[str, object]:
+    """What the Lexicon's Notation view needs beyond the entries themselves: the
+    symbols in the page's order, the topic and group headings, and the decisions.
+
+    Args:
+        knowledge_base: Every entry.
+        design: ``docs/design/knowledge_base_notation.md``, for the decisions table.
+
+    Returns:
+        ``order`` (symbol ids), ``topics`` and ``groups`` (id to heading and one
+        line) and ``decisions`` (as :func:`decisions` reads them).
+    """
+    return {
+        "order": [entry["id"] for entry in symbols(knowledge_base)],
+        "topics": {key: list(value) for key, value in TOPIC_TITLES.items()},
+        "groups": {key: list(value) for key, value in GROUP_TITLES.items()},
+        "decisions": decisions(design),
+    }
+
+
 def _flat(text: object) -> str:
     """One line, no tabs: for a table cell or an index field."""
     return " ".join(str(text).split())

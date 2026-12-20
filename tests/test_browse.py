@@ -157,3 +157,15 @@ def test_the_page_draws_the_roles_and_the_code_tabs():
     assert ".codetabs [data-panel][hidden] { display: none; }" in page
     # one dark colour for each role, so the maths stays readable on a dark page
     assert page.count("--r-in: #6cb6ff") == 2
+
+
+def test_the_dictionary_has_a_notation_view(knowledge_base, data):
+    symbols = [key for key in knowledge_base if key.startswith("sym.")]
+    notation = data["notation"]
+    # every symbol once, in the order the Notation page lists them
+    assert sorted(notation["order"]) == sorted(symbols)
+    assert notation["decisions"]
+    assert all(row["number"].startswith("N") for row in notation["decisions"])
+    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    assert "function viewNotation()" in page
+    assert "function viewSymbol(entry)" in page
