@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, phrasebook, selection, symbols
+from geokb._src import atlas, evidence, notation, phrasebook, selection, symbols
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -544,6 +544,7 @@ def browser_data(
     knowledge_base: KnowledgeBase,
     docs: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
@@ -551,6 +552,8 @@ def browser_data(
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory, read for which chapters teach what.
         bench: The mirror of the bench's metrics, from ``evidence.load``.
+        design: ``docs/design/knowledge_base_notation.md``, read for the notation
+            decisions; none shows no decisions.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -565,7 +568,8 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims`` and ``progress``.
+        (``field_guide``), the ``claims``, ``progress`` and the house
+        ``notation`` (its order, headings and decisions).
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -643,6 +647,8 @@ def browser_data(
         "field_guide": field_guide(knowledge_base),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
+        # the house notation: the symbols in order, their headings, the decisions
+        "notation": notation.lexicon_record(knowledge_base, design),
     }
 
 
@@ -677,6 +683,7 @@ def browser_page(
     knowledge_base: KnowledgeBase,
     docs: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> str:
     """The page: the template with the data written into it.
 
@@ -684,11 +691,14 @@ def browser_page(
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory.
         bench: The mirror of the bench's metrics, from ``evidence.load``.
+        design: ``docs/design/knowledge_base_notation.md``, for the decisions.
 
     Returns:
         One self-contained HTML document.
     """
-    data = json.dumps(browser_data(knowledge_base, docs, bench), ensure_ascii=False)
+    data = json.dumps(
+        browser_data(knowledge_base, docs, bench, design), ensure_ascii=False
+    )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
     template = TEMPLATE.read_text(encoding="utf-8")
@@ -700,10 +710,13 @@ def write_lexicon(
     docs: Path,
     path: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(browser_page(knowledge_base, docs, bench), encoding="utf-8")
+    temporary.write_text(
+        browser_page(knowledge_base, docs, bench, design), encoding="utf-8"
+    )
     temporary.replace(path)
     return path

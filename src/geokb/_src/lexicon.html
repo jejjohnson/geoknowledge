@@ -474,6 +474,33 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
   table.sym td.n { grid-column: 1 / -1; }
   .brand span { display: none; }
 }
+/* The Notation view: one card per symbol, the symbol in a box on the left, its meaning on the right. */
+.symcard { border: 1px solid var(--line); border-radius: 10px; background: var(--card); display: grid; grid-template-columns: 150px minmax(0, 1fr); overflow: hidden; }
+.symcard .glyph { background: var(--k-word-b); display: grid; place-items: center; padding: 14px 8px; font-size: 21px; text-align: center; }
+.symcard .glyph .katex { white-space: nowrap; }
+.symcard .lns { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.symcard .ln { display: block; white-space: nowrap; overflow: hidden; line-height: 1.3; padding: 0 3px; }
+.symcard .body { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.symcard .body h3 { font-size: 16px; margin: 0; }
+.symcard .sym-name { color: var(--ink); text-decoration: none; }
+.symcard .sym-name:hover { color: var(--accent); text-decoration: underline; }
+.symcard .tags a.chip { text-decoration: none; color: var(--accent); border-color: var(--accent); }
+.symcard .body p { margin: 0; }
+.symcard .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.symcard .tags .chip { white-space: normal; }
+.symcard .tags .chip b { font-weight: 500; margin-right: 4px; }
+.symcard.wide { grid-template-columns: minmax(0, 1fr); }
+.symcard.wide .glyph { place-items: center start; padding: 12px 16px; }
+.symcard.wide .ln { text-align: left; }
+.sym-list { display: flex; flex-direction: column; gap: 10px; }
+.sym-rows { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 14px; }
+.sym-rows > span:nth-child(odd) { color: var(--soft); }
+@media (max-width: 560px) {
+  .symcard { grid-template-columns: minmax(0, 1fr); }
+  .symcard .glyph { place-items: center start; padding: 12px 16px; }
+  .symcard .ln { text-align: left; }
+  .sym-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 </style>
 </head>
 <body>
@@ -501,7 +528,7 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["progress", "Coverage"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["notation", "Notation"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
@@ -771,7 +798,7 @@ function viewGeneric(entry) {
 
 function viewEntry(entry) {
   let html = viewEntryHead(entry);
-  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : viewGeneric(entry);
+  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : viewGeneric(entry);
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
     const groups = {};
@@ -983,6 +1010,134 @@ function viewLead(tab, key) {
     (see ? `<div><span class="sl">What you'll see</span><p>${esc(see)}</p></div>` : "") + `</div>`;
 }
 
+// ----- the notation -----
+const NOTATION_GROUPS = {topic: ["Topic"], letter: ["Letter"], papers: ["What papers write"], decision: ["Decisions"]};
+const LETTERLESS = ["macro", "convention", "decoration", "relation"];
+function symbolTopics() {
+  // the symbols in the notation page's order, one group per topic
+  const out = [];
+  for (const id of DATA.notation.order) {
+    const entry = E[id];
+    if (!entry) continue;
+    if (!out.length || out[out.length - 1][0] !== entry.topic) out.push([entry.topic, []]);
+    out[out.length - 1][1].push(entry);
+  }
+  return out;
+}
+function texPieces(macro) {
+  // a macro's forms at its top-level commas, one line each in the symbol's box
+  const out = []; let depth = 0, start = 0;
+  for (let i = 0; i < macro.length; i++) {
+    const c = macro[i];
+    if ("{([".includes(c)) depth++;
+    else if ("})]".includes(c)) depth--;
+    else if (c === "," && depth === 0 && macro[i + 1] === " " && macro[i - 1] !== "\\") { out.push(macro.slice(start, i)); start = i + 2; }
+  }
+  out.push(macro.slice(start));
+  return out.map((piece) => piece.trim()).filter(Boolean);
+}
+function fitLine(line) {
+  // shrink a line of a symbol's box until it fits; the size it needed, 99 when it fit already
+  line.style.fontSize = "";
+  const room = line.clientWidth, need = line.scrollWidth;
+  if (need <= room + 1) return 99;
+  const size = Math.floor(parseFloat(getComputedStyle(line).fontSize) * room / need);
+  line.style.fontSize = Math.max(11, size) + "px";
+  return size;
+}
+function fitGlyphs(root) {
+  // a symbol that would need less than 14px takes the card's whole width, above its text
+  if (!root) return;
+  root.querySelectorAll(".symcard").forEach((card) => {
+    card.classList.remove("wide");
+    const lines = [...card.querySelectorAll(".glyph .ln")];
+    if (lines.length && Math.min(...lines.map(fitLine)) < 14) { card.classList.add("wide"); lines.forEach(fitLine); }
+  });
+}
+function symbolTags(entry) {
+  const tags = [];
+  if (entry.shape) tags.push(`<span class="chip"><b>shape</b>${inlineMath(entry.shape)}</span>`);
+  if (entry.domain) tags.push(`<span class="chip"><b>on</b>${inlineMath(entry.domain)}</span>`);
+  if (entry.units) tags.push(`<span class="chip"><b>units</b>${esc(entry.units)}</span>`);
+  if (entry.code && entry.code.name) tags.push(`<span class="chip"><b>code</b><code>${esc(entry.code.name)}${entry.code.dims ? ` (${esc(entry.code.dims.join(", "))})` : ""}</code></span>`);
+  for (const number of entry.decided || []) tags.push(`<a class="chip" href="#/dictionary/notation" data-decision="${esc(number)}">decided ${esc(number)}</a>`);
+  for (const number of entry.open || []) tags.push(pill(`open ${number}`, "wait"));
+  return `<div class="tags">${tags.join("")}</div>`;
+}
+function symbolGlyph(entry) {
+  return `<div class="glyph"><span class="lns">${texPieces(entry.macro).map((piece) => `<span class="ln">${inlineMath(piece)}</span>`).join("")}</span></div>`;
+}
+function symbolCard(entry) {
+  return `<article class="symcard" id="card-${esc(entry.id)}">${symbolGlyph(entry)}<div class="body"><h3><a class="sym-name" href="#${esc(entry.id)}" data-go="${esc(entry.id)}">${esc(title(entry))}</a></h3><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>`;
+}
+function splitClassic(text) {
+  // "\\mathcal{H} (DA)" is the paper's form, then who writes it
+  const found = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(text);
+  return found ? [found[1], found[2]] : [text, ""];
+}
+function viewNotation() {
+  const N = DATA.notation, chosen = NOTATION_GROUPS[state.by[view()]] ? state.by[view()] : "topic";
+  const pick = `<div class="filters" role="group" aria-label="Group by"><span class="soft" style="align-self:center">Group by</span>` +
+    Object.entries(NOTATION_GROUPS).map(([key, [label]]) => `<button data-by="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("") + `</div>`;
+  let html = viewLead("dictionary", "notation") + pick;
+  if (chosen === "topic") {
+    html += symbolTopics().map(([topic, items]) => {
+      const [name, line] = N.topics[topic] || [topic, ""];
+      let body = "", group = null;
+      for (const entry of items) {
+        if (entry.group && entry.group !== group) {
+          group = entry.group;
+          const [gName, gLine] = N.groups[group] || [group, ""];
+          body += `<h4>${esc(gName)}</h4><p class="soft">${esc(gLine)}</p>`;
+        }
+        body += symbolCard(entry);
+      }
+      return `<section class="grp" id="topic-${esc(topic)}"><h3>${esc(name)} <b>${items.length}</b></h3><p class="soft">${esc(line)}</p><div class="sym-list">${body}</div></section>`;
+    }).join("");
+  } else if (chosen === "letter") {
+    const byLetter = {};
+    for (const id of N.order) {
+      const entry = E[id];
+      if (!entry || LETTERLESS.includes(entry.object) || !entry.unicode) continue;
+      const letter = [...entry.unicode.normalize("NFC")][0];
+      (byLetter[letter] = byLetter[letter] || []).push(entry);
+    }
+    const letters = Object.keys(byLetter).sort((a, b) => a.localeCompare(b));
+    html += `<p class="soft">Each letter and every symbol written with it. A letter with several symbols is told apart by its subscript or its typeface; three or more is worth a look.</p>`;
+    html += letters.map((letter) => `<section class="grp"><h3>${esc(letter)} <b>${byLetter[letter].length}</b></h3><div class="sym-list">${byLetter[letter].map(symbolCard).join("")}</div></section>`).join("");
+  } else if (chosen === "papers") {
+    const rows = [];
+    for (const id of N.order) for (const text of E[id].classic || []) rows.push([text, E[id]]);
+    html += `<p class="soft">What other papers write, and the house symbol it becomes here. Read a paper with this beside it.</p><table class="grid wrap"><thead><tr><th>Papers write</th><th>Who</th><th>Here</th></tr></thead><tbody>` +
+      rows.map(([text, entry]) => { const [maths, who] = splitClassic(text); return `<tr><td>${inlineMath(maths)}</td><td class="soft">${esc(who)}</td><td>${inlineMath(texPieces(entry.macro)[0])} ${link(entry.id, title(entry))}</td></tr>`; }).join("") + `</tbody></table>`;
+  } else {
+    html += `<p class="soft">Each clash between letters, and how it was settled. The symbols each decision touched are listed with it.</p>`;
+    html += N.decisions.map((row) => {
+      const touched = N.order.filter((id) => (E[id].decided || []).includes(row.number));
+      return `<div class="card" id="decision-${esc(row.number)}"><h3>${esc(row.number)} · ${esc(row.what)}</h3><p>${esc(row.decided)}</p><p class="soft">Follows in: ${esc(row.follows.replace(/`/g, ""))}</p>${touched.length ? `<div class="row">${touched.map((id) => link(id, title(E[id]))).join(" ")}</div>` : ""}</div>`;
+    }).join("");
+  }
+  return html;
+}
+function viewSymbol(entry) {
+  // a symbol's own page: its box, then every field the notation keeps for it
+  const rows = [];
+  const add = (label, html) => { if (html) rows.push(`<span>${esc(label)}</span><span>${html}</span>`); };
+  add("LaTeX", `<code>${esc(entry.macro)}</code>`);
+  add("In comments", entry.unicode ? `<code>${esc(entry.unicode)}</code>` : "");
+  add("Shape", entry.shape ? inlineMath(entry.shape) : "");
+  add("Known on", entry.domain ? inlineMath(entry.domain) : "");
+  add("Units", entry.units ? esc(entry.units) : "");
+  add("Code", entry.code && entry.code.name ? `<code>${esc(entry.code.name)}</code>${entry.code.dims ? ` over <code>${esc(entry.code.dims.join(", "))}</code>` : ""}` : entry.code && entry.code.dims ? `dims <code>${esc(entry.code.dims.join(", "))}</code>` : "");
+  add("Papers write", (entry.classic || []).map((text) => { const [maths, who] = splitClassic(text); return `${inlineMath(maths)} <span class="soft">${esc(who)}</span>`; }).join("<br>"));
+  add("Never", (entry.avoid || []).map((text) => `<code>${esc(text)}</code>`).join("<br>"));
+  add("See also", (entry.see_also || []).filter((id) => E[id]).map((id) => `${inlineMath(texPieces(E[id].macro)[0])} ${link(id, title(E[id]))}`).join("<br>"));
+  add("Decided", (entry.decided || []).map((number) => { const row = DATA.notation.decisions.find((d) => d.number === number); return `<b>${esc(number)}</b>${row ? ` ${esc(row.what)}: ${esc(row.decided)}` : ""}`; }).join("<br>"));
+  add("Taken from", esc((entry.source || []).join("; ")));
+  return `<article class="symcard">${symbolGlyph(entry)}<div class="body"><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>` +
+    `<div class="card"><div class="sym-rows">${rows.join("")}</div></div>`;
+}
+
 function viewRivals() {
   const R = DATA.rivals;
   let html = viewLead("dictionary", "rivals");
@@ -1001,7 +1156,7 @@ function viewRivals() {
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
   // methods and words lead here; the other views carry their own lead
-  return pick + (["methods", "words"].includes(chosen) ? viewLead("dictionary", chosen) : "") + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
+  return pick + (["methods", "words"].includes(chosen) ? viewLead("dictionary", chosen) : "") + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "notation" ? viewNotation() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
@@ -1191,8 +1346,8 @@ function viewSentences() {
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
 // "/search/<words>" the search results, and anything else an entry's id.
-const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature"};
-const title = (entry) => entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
+const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature", symbol: "dictionary"};
+const title = (entry) => entry.part === "symbol" ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
 const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
 const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part === "strategy" ? "method" : entry.part)}</span>`;
 const scrolls = {};
@@ -1218,7 +1373,7 @@ function go(id) { fresh = true; location.hash = encodeURIComponent(id).replace(/
 function viewEntryHead(entry) {
   const book = BOOK_OF[entry.part] || "dictionary";
   const label = (TABS.find(([key]) => key === book) || ["", ""])[1];
-  const verb = entry.core_verb ? ` › <a href="${bookHref("dictionary", "methods")}" data-verb="${esc(entry.core_verb)}">${words(entry.core_verb)}</a>${entry.verb && entry.verb !== entry.core_verb ? ` › ${link(entry.verb, words(entry.verb))}` : ""}` : entry.application ? ` › ${esc(words(entry.application))}` : ` › ${esc(entry.part)}`;
+  const verb = entry.part === "symbol" ? ` › <a href="${bookHref("dictionary", "notation")}">Notation</a> › ${esc(((DATA.notation.topics[entry.topic] || [entry.topic])[0]))}` : entry.core_verb ? ` › <a href="${bookHref("dictionary", "methods")}" data-verb="${esc(entry.core_verb)}">${words(entry.core_verb)}</a>${entry.verb && entry.verb !== entry.core_verb ? ` › ${link(entry.verb, words(entry.verb))}` : ""}` : entry.application ? ` › ${esc(words(entry.application))}` : ` › ${esc(entry.part)}`;
   const aliases = (entry.aliases || []).length ? ` · also called ${entry.aliases.map(esc).join(", ")}` : "";
   let tags = kind(entry) + chip(entry.layer, entry.layer);
   if (entry.links && entry.links.length) tags += entry.links.some((item) => STATUS[item.status] && STATUS[item.status][0] === "good") ? pill(`linked · ${[...new Set(entry.links.map((item) => item.library).filter(Boolean))].join(", ") || "stack"}`, "good") : pill("not in the stack", "miss");
@@ -1236,6 +1391,7 @@ function indexFor(r) {
   const entry = r.page === "entry" ? E[r.id] : null;
   if (entry && entry.part === "sentence") return "sentences";
   if (entry && WORDS.includes(entry.part)) return "words";
+  if ((entry && entry.part === "symbol") || (r.page === "book" && r.tab === "dictionary" && r.sub === "notation")) return "symbols";
   if (r.page === "book" && r.tab === "literature") return "sentences";
   if (r.page === "book" && r.tab === "dictionary" && (r.sub === "words")) return "words";
   if (r.page === "book" && r.tab === "grammar") return "words";
@@ -1243,6 +1399,7 @@ function indexFor(r) {
 }
 function indexGroups(which) {
   if (which === "sentences") return grouped(all("sentence"), (entry) => entry.application || "general");
+  if (which === "symbols") return symbolTopics().map(([topic, items]) => [DATA.notation.topics[topic][0], items]);
   if (which === "words") return grouped(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
   return grouped(all("strategy"), (entry) => entry.core_verb);
 }
@@ -1258,13 +1415,13 @@ function viewSide(r) {
       SUBS[tab].map(([key, label]) => `<a href="${bookHref(tab, key)}" aria-current="${chosen === key}">${esc(label)}</a>`).join("") + `</div>`;
   }
   const which = indexFor(r), open = r.page === "entry" ? E[r.id] : null;
-  const groupOf = (entry) => which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
-  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application"}[which];
+  const groupOf = (entry) => which === "symbols" ? (DATA.notation.topics[entry.topic] || [entry.topic])[0] : which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
+  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application", symbols: "Symbols by topic"}[which];
   html += `<div class="navhead">${heading}</div><input id="filter" type="search" placeholder="Filter the index" aria-label="Filter the index"><div class="idx" id="idx">` +
     indexGroups(which).map(([name, items]) => {
       const isOpen = open && groupOf(open) === name;
       return `<details data-name="${esc(name)}"${isOpen ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary>` +
-        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(entry.id)}</a>`).join("") + `</details>`;
+        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(which === "symbols" ? `${entry.unicode || ""}  ${entry.name}` : entry.id)}</a>`).join("") + `</details>`;
     }).join("") + `</div>`;
   return html;
 }
@@ -1272,7 +1429,7 @@ function filterIndex(text) {
   const needle = text.trim().toLowerCase();
   document.querySelectorAll("#idx details").forEach((group) => {
     let shown = 0;
-    group.querySelectorAll("a").forEach((a) => { const hit = !needle || a.dataset.id.toLowerCase().includes(needle); a.hidden = !hit; shown += hit; });
+    group.querySelectorAll("a").forEach((a) => { const hit = !needle || (a.dataset.id + " " + a.textContent).toLowerCase().includes(needle); a.hidden = !hit; shown += hit; });
     group.hidden = !shown;
     if (needle) group.open = shown > 0;
   });
@@ -1487,6 +1644,11 @@ const BOOKS = {
         "One row per word, with its definition. Group them by part of speech, by layer, or by application.",
         "linear_regime",
         "a property the Kalman filter needs before its error bars can be trusted."],
+      notation: ["The house notation: one letter, one meaning, for every symbol the maths uses.",
+        "Every symbol the maths of the methods is written in, with one meaning each: the letter, its shape, where it is known, its name in code, what papers write instead, and what never to write. The Kalman filter's update reads x̂ = x + K (y − h(x)): x the state, y the observations, h the observation operator, K the Kalman gain, each a symbol here. Each decision that settled a clash (λ for wavelength, not longitude, on a page with a spectrum) is listed with what it changed.",
+        "One card per symbol: the symbol in its box, its meaning, and chips for its shape, where it is known and its code name. Group them by topic, by letter, by what papers write, or see the decisions.",
+        "sym.gain",
+        "the K of the Kalman filter, what papers write for it, and what it never means."],
       thesaurus: ["Each method's neighbours, and what tells them apart.",
         "For each method, the methods close to it and what tells them apart. The Kalman filter's neighbour is Laplace 4D-Var: both assimilate and give the same kind of answer, and two facts about your data separate them, whether a forward model is available and whether the regime is linear. Two rivals that differ in only one fact are a minimal pair, like two words that differ in only one letter.",
         "One row per method, with how many neighbours it has of each kind: rivals, the same method at another scale, near rivals that answer with a different requirement. Open it to see them and what tells them apart.",
@@ -1541,6 +1703,7 @@ const NATURAL = {
   atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",
   syllabus: "To read our sentence you first learn thermometer, temperature and measure, then how they combine. Each lesson uses only what came before.",
   methods: "Measure is a general verb. You can measure the temperature with a glass thermometer, with a digital one, or by putting your hand out of the window: all ways to measure, and which you pick depends on what you have and how exact you need to be.",
+  notation: "A weather diary writes the cold morning air as T = 3 °C: one letter for the temperature, declared once at the front, so nobody reads T as the time. A key of abbreviations at the front of a dictionary does the same for the whole book.",
   words: "Our sentence's words are nouns (thermometer, temperature, air), a verb (measured) and an adjective (cold). A dictionary defines each one and says which part of speech it is.",
   thesaurus: "Measured, read and checked are close in meaning but not the same: you read the thermometer, you measure the temperature. The difference decides which word fits.",
   rivals: "Sometimes two words really are interchangeable: the thermometer measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
@@ -1860,7 +2023,7 @@ function planStrip() {
 const VIEW_LIKE = {
   sentences: "our sentence, whole", concordance: "every sentence that uses thermometer",
   grammar: "measured is the verb, cold the adjective", phrasebook: "“in the shade”, learned once, reused", atlas: "the whole language at a glance", syllabus: "learn thermometer before measure",
-  methods: "ways to measure: glass, digital, a hand", words: "thermometer, defined", thesaurus: "read the thermometer, measure the temperature", rivals: "measured or recorded: either will do", rosetta: "the sentence in English, Spanish and a diary", code: "measure → medir",
+  methods: "ways to measure: glass, digital, a hand", words: "thermometer, defined", notation: "T is temperature, never time", thesaurus: "read the thermometer, measure the temperature", rivals: "measured or recorded: either will do", rosetta: "the sentence in English, Spanish and a diary", code: "measure → medir",
   claims: "facts about thermometers, with sources", usage: "which morning air: the balcony, in the sun?", guide: "glass or digital? under the tongue or outside?",
 };
 function viewsMap() {
@@ -1933,6 +2096,8 @@ function render() {
       (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
   main.innerHTML = html;
+  fitGlyphs(main);
+  if (document.fonts) document.fonts.ready.then(() => fitGlyphs(main));
   document.getElementById("side").innerHTML = viewSide(r);
   document.getElementById("rail").innerHTML = r.page === "entry" ? viewRail(E[r.id]) : "";
   const filter = document.getElementById("filter");
@@ -1944,6 +2109,7 @@ function render() {
 }
 function draw() { render(); window.scrollTo(0, 0); }
 
+window.addEventListener("resize", () => fitGlyphs(document.getElementById("main")));
 window.addEventListener("hashchange", () => {
   scrolls[current] = window.scrollY;
   current = location.hash;
@@ -1955,7 +2121,7 @@ window.addEventListener("hashchange", () => {
 });
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
+  const target = event.target.closest("[data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
   if (!target) {
     if (event.target.id === "palette") closePalette();
     return;
@@ -1965,6 +2131,14 @@ document.addEventListener("click", (event) => {
     const box = target.closest(".codetabs");
     box.querySelectorAll("[data-code]").forEach((button) => button.setAttribute("aria-pressed", String(button === target)));
     box.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== target.dataset.code; });
+    return;
+  }
+  if (target.dataset.decision) {
+    event.preventDefault();
+    state.by["dictionary/notation"] = "decision";
+    const number = target.dataset.decision;
+    const show = () => { const there = document.getElementById(`decision-${number}`); if (there) there.scrollIntoView({block: "start"}); };
+    if (location.hash === "#/dictionary/notation") { render(); show(); } else { jumpTo = `decision-${number}`; fresh = true; location.hash = "/dictionary/notation"; }
     return;
   }
   if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }

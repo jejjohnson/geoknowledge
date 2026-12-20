@@ -28,7 +28,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 
 ### Boundaries
 
-- **The package imports nothing from the docs, and the docs import nothing from the package**, except through files the package writes (`pages/strategies/`, `docs/courses/shared/kb/`, the literature pages, the Lexicon page) and files it reads (`docs/courses/` for which chapters teach what). Those paths are arguments with defaults at the repository root.
+- **The package imports nothing from the docs, and the docs import nothing from the package**, except through files the package writes (`pages/strategies/`, `docs/courses/shared/kb/`, the literature pages, the Lexicon page) and files it reads (`docs/courses/` for which chapters teach what, and the Decisions table of `docs/design/knowledge_base_notation.md` for the Lexicon's Notation view). Those paths are arguments with defaults at the repository root.
 - **GeoStack's pages are linked, never copied.** A link into a GeoStack page is a cross-site reference, `[text](xref:geostack#label)`, resolved through `references` in `myst.yml`; a GeoStack page with no label is linked by its URL (`https://jejjohnson.github.io/geostack/<page>`). GeoStack links back the same way (`xref:geoknowledge#label`).
 - **Entries describe code, they do not hold it.** An implementation entry points at a file, a name and a line in a GeoStack library at a fixed commit; the methods live in the libraries, and a change to a method is made there.
 - **An application builds on the core, the general layer and the field's shared nouns, never on another application.** The validator enforces it, so what two applications share belongs in the general layer.
