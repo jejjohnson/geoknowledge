@@ -433,6 +433,8 @@ Steps 3 and 4 may be skipped where the forward model is already cheap, as in plu
 
 After Hoshin Gupta's 2017 Horton Lecture. A model is not one hypothesis but a stack of them, each adding information by restricting the trajectories the model can make: the conservation laws, the system architecture, the process forms, and the uncertainty. They are built from the top down, and a misfit is revised from the bottom up: change the lowest rung that can explain it, and climb only when it cannot. The rungs are where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again.
 
+The [model stack](#model-stack) opens every rung into a page of its own, each with a ladder of choices, a learnable version, a front of error against cost and two ways to fail, on sea-surface height and a methane plume: the [conservation laws](#model-stack-conservation), the [system architecture](#model-stack-architecture), the [process law](#model-stack-process-law) and the [uncertainty](#model-stack-uncertainty), then the [solve](#model-stack-solve) that runs the model and the [emulator](#model-stack-emulator) that replaces it. [jejjohnson's game of dependencies](#model-stack-data-first) climbs the same stack from the data side, starting from the joint distribution and adding one assumption at a time.
+
 (fig-lens-mathematical-modelling-4)=
 ::::::{div}
 :class: gs-figure
