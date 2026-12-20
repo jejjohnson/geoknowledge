@@ -188,7 +188,7 @@ Who takes the blame, drawn generically. A deterministic transition leaves two te
 (model-stack-uncertainty-noise-and-damping-come-in-pairs)=
 ## Noise and damping come in pairs
 
-**A noise term needs a matching dissipation.** The Mori–Zwanzig memory and noise are tied by a fluctuation–dissipation relation, and the simplest closure that respects it is an Ornstein–Uhlenbeck process. For a velocity perturbation $u'$ with a Lagrangian time scale $\tau_L$ and a variance $\sigma_u^2$:
+**Where fluctuation–dissipation holds, a noise term needs a matching dissipation.** When the full dynamics keeps an invariant measure and the projection averages under it, the Mori–Zwanzig memory and noise are tied by a fluctuation–dissipation relation (the [architecture page](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind) states the conditions), and the simplest closure that respects it is an Ornstein–Uhlenbeck process. For a velocity perturbation $u'$ with a Lagrangian time scale $\tau_L$ and a variance $\sigma_u^2$:
 
 *An Ornstein–Uhlenbeck perturbation: the damping fixes the noise*
 
