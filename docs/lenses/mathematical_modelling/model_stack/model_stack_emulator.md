@@ -120,9 +120,9 @@ $$
 \vect{x}_{t+1} = \Phi_{\Delta t}^\text{coarse}(\vect{x}_t, \vect{u}_t; \gvect{\theta}) + \hat{c}(\vect{x}_t, \vect{u}_t; \gvect{\phi})
 $$
 
-Here $\Phi_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and $\hat{c}$ a learned correction, trained through many steps of the scheme so that the coarse run tracks a fine one [@um2020solver; @kochkov2021]. Everything the scheme keeps by construction it still keeps, which is the hybrid's advantage; the correction is a hypothesis, scored like any emulator. In the stack, a learned term of the drift is `sesmax_param` `NeuralTendency` or `LearnedViscosity`, stepped by an `integrix.march` scheme and trained through it with `sesmax_core.train` `rollout_loss`.
+Here $\Phi_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and $\hat{c}$ a learned correction, trained through many steps of the scheme so that the coarse run tracks a fine one [@um2020solver; @kochkov2021]. What the scheme keeps by construction survives only if the correction keeps it too: a correction written as a flux divergence, with the scheme's boundary conditions, conserves what the scheme conserves, and otherwise a projection of the corrected step restores it (the [conservation page](#model-stack-conservation)'s three ways). An unconstrained correction can break a budget in its first step. Built that way, the hybrid keeps the verified scheme's guarantees; the correction is a hypothesis, scored like any emulator. In the stack, a learned term of the drift is `sesmax_param` `NeuralTendency` or `LearnedViscosity`, stepped by an `integrix.march` scheme and trained through it with `sesmax_core.train` `rollout_loss`.
 
-**The cut is a ladder of its own.** From one closure, to one operator, to the whole step, the emulator replaces more of the anatomy and keeps less: a hybrid keeps the constraints and boundaries the scheme keeps, a whole-step emulator keeps only what its third dial gives it.
+**The cut is a ladder of its own.** From one closure, to one operator, to the whole step, the emulator replaces more of the anatomy and keeps less: a hybrid can keep the constraints and boundaries the scheme keeps, when its correction is built to, and a whole-step emulator keeps only what its third dial gives it.
 
 (model-stack-emulator-its-error-joins-the-score)=
 ## Its error joins the score

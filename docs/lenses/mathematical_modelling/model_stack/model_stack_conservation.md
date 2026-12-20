@@ -114,7 +114,7 @@ $$
 \Pi(\vect{x}) = \vect{x} - \mat{A}^\top (\mat{A} \mat{A}^\top)^{-1} (\mat{A} \vect{x} - \vect{b})
 $$
 
-A nonlinear constraint is projected the same way after linearising it, which is how a pressure solve keeps a flow incompressible. The cost is one solve per step.
+Incompressibility, $\nabla \cdot \vect{v} = 0$, is a linear constraint, so a pressure solve projects onto it exactly, at one elliptic solve per step. A nonlinear constraint has no such one-shot projection: one step of the formula on its linearisation leaves a residual, so the step is repeated (a Gauss–Newton projection, or a constrained solve) until the residual is below a tolerance that is checked.
 
 **A form can keep it by construction.** Write the velocity from a streamfunction, $\vect{v} = (-\partial_y \psi, \partial_x \psi)$, and $\nabla \cdot \vect{v} = 0$ holds for any $\psi$; write a closure as a flux divergence and it conserves the total for any flux. Nothing is checked because nothing can break. The same idea gives Gaussian-process priors that only produce divergence-free fields: `kernellib` `DivergenceFree`, and `Helmholtz` for a curl-free plus a divergence-free part. For networks, {cite:t}`beucler2021constraints` compare a penalty with a constrained output layer and report that the layer keeps the law to within machine precision without losing accuracy.
 
