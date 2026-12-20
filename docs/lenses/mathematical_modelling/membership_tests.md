@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-Where does a component belong? This page gives one test per tier (Spec, Execute, Replace) and one per level of the [model stack](#model-stack), the [inference stack](#inference-stack) and the evaluation stack, in the spirit of `sesmax-param`'s two questions for a term (does it read the state, and is its form ours to choose?). Then it runs six awkward cases through them. Four sort cleanly once they are split into their parts; two show a boundary that depends on what a component is doing rather than what it is, and they are flagged.
+Where does a component belong? This page gives one test per tier (Spec, Execute, Replace) and one per level of the [model stack](#model-stack), the [inference stack](#inference-stack) and the [evaluation stack](#evaluation-stack), in the spirit of `sesmax-param`'s two questions for a term (does it read the state, and is its form ours to choose?). Then it runs six awkward cases through them. Four sort cleanly once they are split into their parts; two show a boundary that depends on what a component is doing rather than what it is, and they are flagged.
 
 +++
 
