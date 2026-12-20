@@ -147,7 +147,8 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     if "role" in entry and entry["role"] not in ROLE_MACROS:
         problems.append(f"{name}: unknown role {entry['role']!r}")
     for form, why in FORBIDDEN_TEX.items():
-        if form in entry["macro"] or form in entry.get("shape", ""):
+        written = (entry["macro"], entry.get("shape", ""), entry.get("domain", ""))
+        if any(form in text for text in written):
             problems.append(f"{name}: the macro uses {why}")
     if _has_bold(entry["unicode"]):
         problems.append(f"{name}: the Unicode has a mathematical bold letter or ᵧ")

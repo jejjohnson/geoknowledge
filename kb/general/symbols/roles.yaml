@@ -195,9 +195,10 @@
   group: fields
   object: field
   name: state field, and any role as a field
-  macro: 'x(\vect{s}, t), \vect{s} \in \Omega_x, t \in \mathcal{T}_x'
-  unicode: 'x(s, t), s ∈ Ω_x, t ∈ 𝒯_x'
+  macro: 'x(\vect{s}, t)'
+  unicode: x(s, t)
   shape: '\mathbb{R}'
+  domain: '\vect{s} \in \Omega_x, t \in \mathcal{T}_x'
   meaning: 'The state as a function of space and time, known on the state grid or mesh Ω_x (counted by N_Ωx, dim cell), at the model steps 𝒯_x (dim time) and, on pressure levels, the levels 𝒫_x (N_𝒫x, dim level, indexed by l). Any role can be a field, keeping its letter and declaring its own geometry: the input u(s, t) on Ω_u × 𝒯_u, the observable y(s, t, λ) on Ω_y × 𝒯_y × 𝒮_y, a latent z(s) on Ω_z, the model error η(s, t) of a stochastic PDE on the state''s. Its vector is the field sampled there. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
   code: {dims: [time, cell]}
   see_also: [sym.state, sym.input_field, sym.obs_field, sym.latent_field, sym.domain_space, sym.rule.sampled_on_geometry, sym.field_operator, sym.rule.physics_per_page]
@@ -211,9 +212,10 @@
   group: fields
   object: field
   name: input field (forcing field)
-  macro: 'u(\vect{s}, t), \vect{s} \in \Omega_u, t \in \mathcal{T}_u'
-  unicode: 'u(s, t), s ∈ Ω_u, t ∈ 𝒯_u'
+  macro: 'u(\vect{s}, t)'
+  unicode: u(s, t)
   shape: '\mathbb{R}'
+  domain: '\vect{s} \in \Omega_u, t \in \mathcal{T}_u'
   role: external
   meaning: 'An exogenous input that varies in space as well as time, known on its own grid Ω_u at its own times 𝒯_u, which need not be the state''s: wind stress from a reanalysis on a 0.25° grid every hour forcing an ocean model on a 1/12° grid every few minutes, emissions on a grid, a boundary condition. Counted by N_Ωu and N_𝒯u. For a neural operator Ω_u is the set of sensors where its input function is sampled. A physical letter is allowed when the page declares it in its symbol table.'
   code: {dims: [var, cell]}
@@ -228,9 +230,10 @@
   group: fields
   object: field
   name: observable field
-  macro: 'y(\vect{s}, t, \lambda), \vect{s} \in \Omega_y, t \in \mathcal{T}_y, \lambda \in \mathcal{S}_y'
-  unicode: 'y(s, t, λ), s ∈ Ω_y, t ∈ 𝒯_y, λ ∈ 𝒮_y'
+  macro: 'y(\vect{s}, t, \lambda)'
+  unicode: y(s, t, λ)
   shape: '\mathbb{R}'
+  domain: '\vect{s} \in \Omega_y, t \in \mathcal{T}_y, \lambda \in \mathcal{S}_y'
   role: input
   meaning: 'What an ideal instrument would record anywhere, at any time and wavelength. It is known only on its own geometry: the footprints Ω_y (the observation point cloud, N_Ωy, dim obs), the observation times 𝒯_y and the channels 𝒮_y (N_𝒮y, dim channel, indexed by c); λ drops for an instrument with one channel. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types. The observations are its samples, y_t = y(S_y, t).'
   code: {dims: [obs, channel]}
@@ -245,9 +248,10 @@
   group: fields
   object: field
   name: latent field
-  macro: 'z(\vect{s}), \vect{s} \in \Omega_z'
-  unicode: 'z(s), s ∈ Ω_z'
+  macro: 'z(\vect{s})'
+  unicode: z(s)
   shape: '\mathbb{R}^{N_{\mathcal{V}z}}'
+  domain: '\vect{s} \in \Omega_z'
   meaning: 'A latent with a geometry of its own: a coarser grid, the bottleneck of a U-Net, with D_z = N_Ωz N_𝒱z. A latent that is a vector of coefficients (EOF modes, the code of a VAE) has no geometry, only z ∈ ℝ^D_z.'
   see_also: [sym.latent, sym.field, sym.domain_space, sym.layer_operator]
   decided: [N20]

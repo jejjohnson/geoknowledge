@@ -105,6 +105,7 @@ INDEX_FIELDS = (
     "group",
     "object",
     "shape",
+    "domain",
     "units",
     "code",
     "meaning",
@@ -162,6 +163,8 @@ def _code(entry: Entry) -> str:
 
 def _meaning_cell(entry: Entry) -> str:
     parts = [_cell(entry["meaning"])]
+    if entry.get("domain"):
+        parts.append(f"*Known on:* {_maths(entry['domain'])}.")
     if entry.get("classic"):
         parts.append(f"*Papers write:* {_cell(_letters(entry['classic']))}.")
     if entry.get("avoid"):
@@ -252,6 +255,7 @@ def index(knowledge_base: KnowledgeBase) -> str:
             "group": entry.get("group", ""),
             "object": entry["object"],
             "shape": entry.get("shape", ""),
+            "domain": entry.get("domain", ""),
             "units": entry.get("units", ""),
             "code": _code(entry),
             "meaning": entry["meaning"],
@@ -302,6 +306,25 @@ _GREEK_NAMES = re.findall(
 )
 #: Greek letters by name, so ``kappa`` finds κ
 GREEK = dict(zip(_GREEK_NAMES, "αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ", strict=True))
+
+
+#: script capitals, so ``\\mathcal{T}`` reads as 𝒯
+SCRIPT = dict(
+    zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵", strict=True)
+)
+
+
+def _unicode(latex: str) -> str:
+    """A rough Unicode reading of simple LaTeX, enough for a lookup to match a
+    domain written ``\\vect{s} \\in \\Omega_x`` against the query ``Ω_x``.
+
+    Examples:
+        >>> _unicode(r"\\vect{s} \\in \\Omega_x, t \\in \\mathcal{T}_x")
+        's ∈ Ω_x, t ∈ 𝒯_x'
+    """
+    text = re.sub(r"\\mathcal\{([A-Z])\}", lambda m: SCRIPT[m.group(1)], latex)
+    text = _KINDS.sub(r"\1", text).replace(r"\in", "∈")
+    return re.sub(r"\\([A-Za-z]+)", lambda m: GREEK.get(m.group(1), m.group(0)), text)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -403,7 +426,11 @@ def lookup(knowledge_base: KnowledgeBase, query: str, limit: int = 5) -> list[Hi
         code = entry.get("code") or {}
         own = _letter_score(
             letter,
-            [entry["unicode"], entry["macro"], *filter(None, [code.get("name")])],
+            [
+                entry["unicode"],
+                entry["macro"],
+                *filter(None, [_unicode(entry.get("domain", "")), code.get("name")]),
+            ],
         )
         if own:
             score += own
@@ -442,9 +469,9 @@ def describe(entry: Entry) -> str:
         f"{entry['id']}  {entry['unicode']}  ({entry['name']})",
         f"  latex:   {entry['macro']}",
     ]
-    for label, field in (("shape", "shape"), ("units", "units")):
+    for label, field in (("shape", "shape"), ("on", "domain"), ("units", "units")):
         if entry.get(field):
-            lines.append(f"  {label}:   {_flat(entry[field])}")
+            lines.append(f"  {label + ':':<9}{_flat(entry[field])}")
     if _code(entry):
         lines.append(f"  code:    {_code(entry)}")
     lines.append(f"  meaning: {_flat(entry['meaning'])}")

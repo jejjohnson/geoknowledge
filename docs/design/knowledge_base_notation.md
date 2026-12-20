@@ -62,6 +62,7 @@ It is filed with the other entries of its layer: the maths in `kb/general/symbol
 | `macro` | the LaTeX, written with the site's kind-named macros (`\vect`, `\mat`, `\gvect`, `\gmat`, `\op`) | `style-math` §2 |
 | `unicode` | the form for code comments and docstrings | `style-math`'s `references/targets.md` |
 | `shape`, `units` | its shape, and its units where it has them | the skill's tables |
+| `domain` | for a field, the part of each domain it is known on (`\vect{s} \in \Omega_x, t \in \mathcal{T}_x`), kept out of the symbol itself | N20 |
 | `role` | for a variable, its role in a method, from the roles a strategy's symbols already take (input, external, parameter, constant, state, estimated, output) | `style-math` §3, `explainer` §4 |
 | `code` | its name in code and the dims of its type, each dim from `kb/core/dims.yaml` | `style-python` §3 and §6 |
 | `classic` | the letters papers use for it, to be quoted only when citing | `style-math`'s `references/crosswalks.md` |
