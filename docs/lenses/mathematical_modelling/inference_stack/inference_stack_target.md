@@ -106,7 +106,7 @@ The target is the initial state alone, and every error of the model has to be pa
 (inference-stack-target-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the target is the latent.** The game writes $\vect{z}$ for whatever the data do not show directly, and each move across the grid adds something to infer: a latent per observation, a latent that depends on time and space, a latent with dynamics. Pooling decides whether the parameters are targets per element or shared ones; the target level is where that decision is turned into a posterior.
+**In jejjohnson's game, the target is the latent.** The latent is the state $\vect{x}$, whatever the data do not show directly, and each move across the grid adds something to infer: a latent per observation, a latent that depends on time and space, a latent with dynamics. Pooling decides whether the parameters are targets per element or shared ones; the target level is where that decision is turned into a posterior.
 
 (inference-stack-target-where-it-meets-the-other-levels)=
 ## Where this level meets the others

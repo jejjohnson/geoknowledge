@@ -118,12 +118,9 @@ The middle term has become a constraint, so it leaves the cost and enters the ob
 (model-stack-uncertainty-the-ladder-four-dials-one-blame-budget)=
 ## The ladder: four dials, one blame budget
 
-(fig-model-stack-uncertainty-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-uncertainty-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/uncertainty_dials-light.svg
 :class: gs-only-light
@@ -134,13 +131,9 @@ The middle term has become a constraint, so it leaves the cost and enters the ob
 :class: gs-only-dark
 :alt: The uncertainty level as four dials, each a ladder from no uncertainty to the richest. Transition: all its mass on the solve, additive white error, a space-time basis, state-dependent, a stochastic closure. Initial state: known, a Gaussian background, a kernel covariance, an ensemble, a learned prior. Parameters: fixed, a prior each, pooled, a field under a Gaussian process, a random form. Likelihood: Gaussian and diagonal, heteroscedastic, correlated, heavy-tailed, not built on an additive error.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The uncertainty level as four dials, drawn generically. Each row is one line of the model anatomy that is a distribution; moving right admits more that we do not know. Gaussian appears only as a rung, never as the form.
+The uncertainty level as four dials, drawn generically. Each row is one line of the model anatomy that is a distribution; moving right admits more that we do not know. Gaussian appears only as a rung, never as the form. The dials are not independent: a misfit can be paid for by any of the four terms of the score, and the distributions decide how it is shared. The orange row is the strong- or weak-constraint choice.
 :::
-::::
 
 **Transition: does the model err, and how?** At the left end the transition puts all its mass on the solve: the model is exact once its inputs are known, and the assimilation is strong constraint. Moving right, the next state is allowed to differ from the solve: first by an additive white error, then by an error with structure in space and time, then by one whose size depends on the state, so that it grows where the closure is active, and finally by a closure that is itself random. The last two are where this level meets the process law: a stochastic closure splits into a deterministic form, which belongs to $H_\text{PP}$, and a distribution, which belongs here.
 
@@ -152,12 +145,9 @@ The uncertainty level as four dials, drawn generically. Each row is one line of 
 
 **The dials share one budget.** A misfit between model and data has to be paid for by one of the four terms of the score, and these four are the only places it can go. That is what makes this level different from the architecture's or the process law's dials: turning one changes what the others are asked to explain.
 
-(fig-model-stack-blame-budget)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-blame-budget
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/blame_budget-light.svg
 :class: gs-only-light
@@ -168,13 +158,9 @@ The uncertainty level as four dials, drawn generically. Each row is one line of 
 :class: gs-only-dark
 :alt: Who takes the blame for one misfit between model and data, as stacked bars. Strong constraint: the initial-state prior and the likelihood share it. Weak constraint: the transition takes part. With unknown parameters: the parameters take part too. With wide priors everywhere: the shares are equal and dashed, because the data cannot tell them apart.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Who takes the blame, drawn generically. A deterministic transition leaves two terms to pay for a misfit, so an error in the dynamics is pushed into the initial state; each term this level opens takes a share; with nothing pinned the data cannot tell the shares apart, which is the under-constrained failure.
+Who takes the blame, drawn generically. A deterministic transition leaves two terms to pay for a misfit, so an error in the dynamics is pushed into the initial state; each term this level opens takes a share; with nothing pinned the data cannot tell the shares apart, which is the under-constrained failure. The bars are the initial-state prior $p(\vect{x}_0)$, the transition, the parameter prior $p(\gvect{\theta})$ and the likelihood; their widths are schematic, not computed.
 :::
-::::
 
 **A deterministic transition puts the whole bill on two terms.** With the transition on the solve and the parameters fixed, an error in the dynamics can only be paid for by the initial-state term or by the likelihood. The analysis is pulled off the observations to make a wrong model fit, and its spread is too narrow, because the error it should carry has no term to go in. This is the over-constrained failure at this level, and the inference stack's SSH example is it in practice.
 
@@ -307,7 +293,7 @@ Only A3 changes between the two. A per-pixel $\sigma_i$ stops dark or bright sur
 (model-stack-uncertainty-from-the-data-side)=
 ## From the data side
 
-**This is where jejjohnson's game starts.** Its first factor is the observation model $p(\vect{y}_n \mid \vect{z}_n)$, this level's observation line, before any dynamics exist. Its pooling move writes the parameter priors. And its choice between strong and weak constraint, $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, is this level's transition dial: all its mass on the solve, or a spread around it. The game reaches the bottom of the stack first and the top last; Gupta's route does the opposite.
+**This is where jejjohnson's game starts.** Its first factor is the observation model $p(\vect{y}_n \mid \vect{x}_n)$, this level's observation line, before any dynamics exist. Its pooling move writes the parameter priors. And its choice between strong and weak constraint, $p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})$ or $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, is this level's transition dial: all its mass on the solve, or a spread around it. The game reaches the bottom of the stack first and the top last; Gupta's route does the opposite.
 
 (model-stack-uncertainty-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels

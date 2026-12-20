@@ -63,12 +63,9 @@ That choice is common, and it is a choice: it asks for the conditional mean, whi
 (model-stack-emulator-the-ladder-four-dials)=
 ## The ladder: four dials
 
-(fig-model-stack-emulator-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-emulator-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/emulator_dials-light.svg
 :class: gs-only-light
@@ -79,13 +76,9 @@ That choice is common, and it is a choice: it asks for the conditional mean, whi
 :class: gs-only-dark
 :alt: The emulator as four dials. What it replaces: one step, a window of steps, a whole run, inputs to an output, latent dynamics. Its form: linear, a Gaussian process, a network, a neural operator. What it keeps of the model anatomy: nothing, a penalty, a projection, by construction. What it returns: a point, a mean and a spread, an ensemble, a generative model.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The emulator as four dials, each a ladder from simple to careful. The first says what part of the solve it takes the place of, the second what kind of map is learned, the third which lines of the model anatomy it still obeys, and the fourth whether it returns one state or a distribution over states. Every choice is judged against runs of the solve, not against the world.
+The emulator as four dials, each a ladder from simple to careful. The first says what part of the solve it takes the place of, the second what kind of map is learned, the third which lines of the model anatomy it still obeys, and the fourth whether it returns one state or a distribution over states. Every choice is judged against runs of the solve, not against the world. The orange dial is the one the inference stack reads: an emulator that returns a spread adds it to the score.
 :::
-::::
 
 **What it replaces: the span it stands in for.** One step of the solve, called in a loop; a window of past states, for a coarse state with memory; a whole run, from initial state and inputs to the trajectory; a map from inputs straight to an output the inference needs, such as a footprint or an observed field, with no state in between; or dynamics in a learned latent space, with an encoder and a decoder around it. In the stack: `pipekit_cycle` `NeuralForward` wraps a learned step as a `ForwardModel`, `pipekit_jax` `Rollout` and `ScanCycle` call it in a loop, and `pipekit_cycle` `LatentMap` and `ReducedOrderModel` hold the encoder, decoder and latent dynamics.
 
@@ -167,12 +160,9 @@ The emulator's spread adds to the model error of the [uncertainty page](#model-s
 (model-stack-emulator-the-front-when-it-pays)=
 ## The front: when it pays
 
-(fig-model-stack-break-even)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-break-even
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/break_even-light.svg
 :class: gs-only-light
@@ -183,13 +173,9 @@ The emulator's spread adds to the model error of the [uncertainty page](#model-s
 :class: gs-only-dark
 :alt: When an emulator pays, drawn schematically: total cost against the number of times the model is called. The solve is a steep line from the origin. The emulator starts high, at the cost of its training runs and its training, and rises slowly. The two cross at the break-even number of calls; past it the emulator is cheaper. Retraining for a new regime starts the emulator line again.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 When an emulator pays, drawn schematically. The solve costs the same for every call; the emulator costs its training runs and its training up front and little per call after that. Past the break-even number of calls it is cheaper, which is why it pays inside an inference that calls the model thousands of times, and pays again when the same emulator serves many cases. A regime it never saw sends it back to the solve for new runs.
 :::
-::::
 
 **An emulator is paid for up front and paid back per call.** Its cost is the training runs and the training; its saving is the difference between a run of the solve and a call of the emulator, once per call. Inside an inference that calls the model thousands of times, or across many cases that share one emulator, it pays quickly; for a single run it never does. The front at this level is error against the solve per unit cost of a call, read with the break-even point beside it. Its counterpart in the inference stack is the amortized posterior, which is paid for up front in the same way and pays back per case.
 
@@ -257,7 +243,7 @@ This is weighted least squares, the inference page's closed-form posterior with 
 (model-stack-emulator-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the emulator is the game played on simulations.** Play it on runs of the solve instead of on observations and its rungs are the emulator's ladder: a density of outputs; a density conditioned on inputs, a GP emulator in the sense of {cite:t}`ohagan2006`; then a learned transition $\hat{p}(\vect{z}_{t+1} \mid \vect{z}_t)$, an autoregressive emulator, with pooling across runs that share parameters. The game's letters carry over: $\vect{z}$ is the emulated state and $\vect{x}$ the covariates, the stack's $\vect{u}$.
+**In jejjohnson's game, the emulator is the game played on simulations.** Play it on runs of the solve instead of on observations and its rungs are the emulator's ladder: a density of outputs; a density conditioned on inputs, a GP emulator in the sense of {cite:t}`ohagan2006`; then a learned transition $\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t)$, an autoregressive emulator, with pooling across runs that share parameters. The letters are the stack's: $\vect{x}$ is the emulated state and $\vect{u}$ its inputs.
 
 (model-stack-emulator-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels

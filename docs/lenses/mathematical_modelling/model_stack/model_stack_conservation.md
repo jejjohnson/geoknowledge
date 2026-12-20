@@ -41,12 +41,9 @@ Here $\vect{n}$ is the outward normal of the boundary $\partial \Omega$. The oth
 (model-stack-conservation-the-ladder-four-dials)=
 ## The ladder: four dials
 
-(fig-model-stack-conservation-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-conservation-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/conservation_dials-light.svg
 :class: gs-only-light
@@ -57,13 +54,9 @@ Here $\vect{n}$ is the outward normal of the boundary $\partial \Omega$. The oth
 :class: gs-only-dark
 :alt: The conservation level as four dials. Processes: tracer mass, then momentum, heat and salt, chemistry or phase change. Constraints: ignored, a penalty, a projection, by construction. Invariants the solve keeps: none, mass, energy, enstrophy. Symmetries: none, translation, rotation, reflection.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The conservation level as four dials, drawn generically. Unlike the architecture's dials, these narrow what every other level may choose: a closure, a noise or an emulator that breaks a constraint kept here is wrong whatever it scores.
+The conservation level as four dials, drawn generically. Unlike the architecture's dials, these narrow what every other level may choose: a closure, a noise or an emulator that breaks a constraint kept here is wrong whatever it scores. The first dial says what the system is; the other three say how hard the model is made to respect it. The orange one is the dial a learned model turns: the same law, kept softly or exactly.
 :::
-::::
 
 **Processes: what the system is.** From one tracer's mass, to momentum, to heat and salt, to chemistry or phase change. Each step adds a variable to $\vect{x}$ and a balance equation to the tendency. This is the dial the Navier–Stokes page climbs, and the one jejjohnson's game turns from the data side when it moves from a univariate to a multivariate series.
 
@@ -76,12 +69,9 @@ The conservation level as four dials, drawn generically. Unlike the architecture
 (model-stack-conservation-three-ways-to-keep-a-constraint)=
 ## Three ways to keep a constraint
 
-(fig-model-stack-keep-constraint)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-keep-constraint
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/keep_constraint-light.svg
 :class: gs-only-light
@@ -92,13 +82,9 @@ The conservation level as four dials, drawn generically. Unlike the architecture
 :class: gs-only-dark
 :alt: Three ways to keep a constraint, each with the same curve standing for the states that obey it. A penalty pulls a step towards the curve and ends near it. A projection takes a free step and then moves the state back onto the curve along the shortest path. By construction, the step moves along the curve and never leaves it.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 Three ways to keep a constraint, drawn generically. The curve is the set of states that obey it. A penalty trades the constraint against the fit, so it is kept only as well as its weight allows; a projection keeps it exactly after each step; a form that obeys it by construction, such as a velocity written from a streamfunction, never leaves it.
 :::
-::::
 
 **A penalty trades the law against the fit.** Add the constraint to the loss with a weight $\lambda$:
 

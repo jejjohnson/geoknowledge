@@ -1,7 +1,8 @@
 # ruff: noqa: E501  (the long lines are SVG markup; splitting them would hide the drawing)
 """Write the four figures of the six-step cycle on the mathematical modelling lens, as light and dark SVGs.
 
-Run from anywhere: python docs/images/lens_mathematical_modelling/make_svgs.py
+Run from anywhere, with Node on the path (MathJax typesets the maths):
+pixi exec --spec python --spec fonttools --spec brotli python docs/images/lens_mathematical_modelling/make_svgs.py
 The colours are the tokens of docs/assets/geostack.css (light and html.dark); the page
 shows <name>-light.svg or <name>-dark.svg to match the theme. The figures are the
 model axis, the inference axis, the climb across the two walls, and the full plane.
@@ -10,10 +11,16 @@ The bar heights are illustrative orders of magnitude, not measured costs.
 
 from __future__ import annotations
 
+import re
+import sys
 from pathlib import Path
 
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+
+from svg_tex import FONT_STACK, TextStyle, typeset_labels
+
 
 PALETTES = {
     "light": dict(
@@ -47,7 +54,7 @@ PALETTES = {
 }
 
 STYLE = """
-text {{ font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: {text}; }}
+text {{ font-family: FONT_STACK; font-size: 13px; font-kerning: none; fill: {text}; }}
 .t {{ font-size: 14px; font-weight: 650; }}
 .c {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: {muted}; }}
 .m {{ fill: {muted}; }}
@@ -75,7 +82,7 @@ ARROWS = {
     "muted": "muted",
 }
 
-F_K = 'f<tspan baseline-shift="sub" font-size="10">K</tspan>'
+F_K = "$f_K$"
 
 
 def defs(palette: dict[str, str], prefix: str) -> str:
@@ -144,21 +151,48 @@ def bars(
     return out
 
 
+# the size, weight and colour of each text class, as STYLE sets them
+CLASSES = {
+    "": (13.0, 400, "text"),
+    "t": (14.0, 600, "text"),
+    "c": (12.0, 400, "muted"),
+    "m": (13.0, 400, "muted"),
+    "lw": (13.0, 600, "flag"),
+    "lm": (13.0, 600, "model"),
+    "li": (13.0, 600, "fit"),
+}
+
+CODE_WITH_MATHS = re.compile(r'<text([^>]*)class="c"([^>]*)>([^<]*\$[^<]*)</text>')
+
+
 def svg(palette: dict[str, str], width: int, height: int, label: str, body: str) -> str:
-    """Wrap a drawing in an SVG document with the palette's style."""
-    return (
+    """Wrap a drawing in an SVG document with the palette's style, its maths typeset."""
+    style = STYLE.format(**palette).replace("FONT_STACK", FONT_STACK)
+    document = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{label}">'
-        f"<style>{STYLE.format(**palette)}</style>{body}</svg>\n"
+        f"<style>{style}</style>{body}</svg>\n"
     )
+    # a code label with maths in it is set in the prose font, which the maths sits in
+    document = CODE_WITH_MATHS.sub(
+        r'<text\1class="m" style="font-size:12px"\2>\3</text>', document
+    )
+
+    def style_of(attrs: dict[str, str]) -> TextStyle:
+        size, weight, colour = CLASSES[attrs.get("class", "")]
+        if "font-size:12px" in attrs.get("style", ""):
+            size = 12.0
+        return TextStyle(size=size, weight=weight, fill=palette[colour])
+
+    return typeset_labels(document, style_of)
 
 
 def model_axis(palette: dict[str, str]) -> str:
     """Figure 1: the models, each costlier to run, and the emulator beside the complex one."""
     p = "mm1"
     out = defs(palette, p)
-    out += box(palette, 40, 40, 180, 90, "f₀ simple", "fewest processes")
-    out += box(palette, 290, 40, 180, 90, "f₁ richer", "more processes")
+    out += box(palette, 40, 40, 180, 90, r"$f_0$ simple", "fewest processes")
+    out += box(palette, 290, 40, 180, 90, r"$f_1$ richer", "more processes")
     out += box(
         palette,
         540,
@@ -170,7 +204,14 @@ def model_axis(palette: dict[str, str]) -> str:
         kind="model_strong",
     )
     out += box(
-        palette, 790, 40, 180, 90, "f̂ emulator", "a fit to runs of " + F_K, kind="model"
+        palette,
+        790,
+        40,
+        180,
+        90,
+        r"$\hat{f}$ emulator",
+        "a fit to runs of " + F_K,
+        kind="model",
     )
     out += arrow(palette, p, 220, 85, 286, 85, "model") + arrow(
         palette, p, 470, 85, 536, 85, "model"
@@ -236,7 +277,7 @@ def inference_axis(palette: dict[str, str]) -> str:
         180,
         90,
         "Amortized",
-        "q(θ | y; ν)",
+        r"$q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$",
         "one pass",
         kind="fit_strong",
     )
@@ -252,11 +293,9 @@ def inference_axis(palette: dict[str, str]) -> str:
         arrow(palette, p, 720, 85, 786, 85, "fit")
         + '<text x="753" y="75" text-anchor="middle" class="li">train</text>'
     )
-    out += '<text x="130" y="150" text-anchor="middle" class="m">only if f is linear-Gaussian</text>'
-    out += '<text x="380" y="150" text-anchor="middle" class="m">thousands of runs of f</text>'
-    out += (
-        '<text x="630" y="150" text-anchor="middle" class="m">tens of runs of f</text>'
-    )
+    out += '<text x="130" y="150" text-anchor="middle" class="m">only if $f$ is linear-Gaussian</text>'
+    out += '<text x="380" y="150" text-anchor="middle" class="m">thousands of runs of $f$</text>'
+    out += '<text x="630" y="150" text-anchor="middle" class="m">tens of runs of $f$</text>'
     out += '<text x="880" y="150" text-anchor="middle" class="m">zero runs per query</text>'
     out += f'<line x1="20" y1="330" x2="990" y2="330" stroke="{palette["line"]}"/>'
     out += '<text x="20" y="352" class="m">cost of one query, given a model (illustrative)</text>'
@@ -280,14 +319,14 @@ def plane(palette: dict[str, str], stage: str) -> str:
     climb = '<rect x="20" y="40" width="110" height="44" rx="6" fill="{panel}" stroke="{text}"/>'.format(
         **palette
     )
-    climb += '<text x="75" y="67" text-anchor="middle" class="t">observations y</text>'
+    climb += '<text x="75" y="67" text-anchor="middle" class="t">observations $\\vect{y}$</text>'
     climb += f'<path d="M75 84V118H240V146" fill="none" stroke="{palette["text"]}" marker-end="url(#{p}-ink)"/><text x="140" y="112" class="m">invert with a model</text>'
     climb += '<text x="300" y="140" text-anchor="middle" class="li">exact</text><text x="540" y="140" text-anchor="middle" class="li">approximate · thorough</text><text x="780" y="140" text-anchor="middle" class="li">approximate · cheap</text>'
     for y, name in [
-        (200, "f₀ simple"),
-        (320, "f₁ richer"),
+        (200, r"$f_0$ simple"),
+        (320, r"$f_1$ richer"),
         (450, F_K + " complex"),
-        (600, "f̂ emulator"),
+        (600, r"$\hat{f}$ emulator"),
     ]:
         climb += f'<text x="188" y="{y}" text-anchor="end" class="lm">{name}</text>'
     climb += (
@@ -302,7 +341,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         150,
         200,
         90,
-        "Start: simple f₀",
+        r"Start: simple $f_0$",
         "closed-form posterior",
         "seconds",
     )
@@ -312,7 +351,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         270,
         200,
         90,
-        "Richer f₁, still exact",
+        r"Richer $f_1$, still exact",
         "linear-Gaussian still holds",
         "seconds",
     )
@@ -335,7 +374,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         200,
         90,
         "The oracle",
-        "complex f, careful q",
+        r"complex $f$, careful $q$",
         "hours to days",
         kind="oracle",
     )
@@ -352,7 +391,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         200,
         90,
         "Cheapen the inference",
-        "local or low-rank q",
+        r"local or low-rank $q$",
         "minutes",
         kind="fit",
     )
@@ -363,7 +402,7 @@ def plane(palette: dict[str, str], stage: str) -> str:
         200,
         90,
         "Exact again",
-        "f̂ linear in θ",
+        r"$\hat{f}$ linear in $\gvect{\theta}$",
         "seconds",
         kind="model",
     )
@@ -374,16 +413,24 @@ def plane(palette: dict[str, str], stage: str) -> str:
         200,
         90,
         "Emulate the model",
-        "same q, with f̂ for f",
+        r"same $q$, with $\hat{f}$ for $f$",
         "minutes",
         kind="model",
     )
     moves += box(
-        palette, 680, 550, 200, 90, "Both", "f̂ and a cheap q", "seconds", kind="model"
+        palette,
+        680,
+        550,
+        200,
+        90,
+        "Both",
+        r"$\hat{f}$ and a cheap $q$",
+        "seconds",
+        kind="model",
     )
     moves += (
         arrow(palette, p, 540, 490, 540, 546, "model", 2.5)
-        + '<text x="548" y="523" class="lm">emulate f</text>'
+        + '<text x="548" y="523" class="lm">emulate $f$</text>'
     )
     moves += (
         arrow(palette, p, 640, 445, 676, 445, "fit", 2.5)
@@ -395,12 +442,12 @@ def plane(palette: dict[str, str], stage: str) -> str:
     bypass = '<rect x="910" y="40" width="120" height="44" rx="6" fill="{panel}" stroke="{text}"/>'.format(
         **palette
     )
-    bypass += '<text x="970" y="67" text-anchor="middle" class="t">prediction z</text>'
+    bypass += '<text x="970" y="67" text-anchor="middle" class="t">prediction $\\vect{z}$</text>'
     bypass += arrow(palette, p, 130, 62, 906, 62, "fit", 4)
-    bypass += '<text x="518" y="50" text-anchor="middle" class="li">amortized inference: one pass, milliseconds per query</text><text x="518" y="82" text-anchor="middle" class="m">q(θ | y; ν), or a direct map y → z, trained once</text>'
+    bypass += '<text x="518" y="50" text-anchor="middle" class="li">amortized inference: one pass, milliseconds per query</text><text x="518" y="82" text-anchor="middle" class="m">$q(\\gvect{\\theta} \\mid \\vect{y}; \\gvect{\\nu})$, or a direct map $\\vect{y} \\to \\vect{z}$, trained once</text>'
     bypass += f'<line x1="880" y1="445" x2="900" y2="445" stroke="{palette["fit"]}" stroke-dasharray="4 4" stroke-width="2"/><line x1="880" y1="595" x2="900" y2="595" stroke="{palette["fit"]}" stroke-dasharray="4 4" stroke-width="2"/>'
     bypass += arrow(palette, p, 900, 595, 900, 68, "fit", 2, "4 4")
-    bypass += f'<text transform="translate(916 330) rotate(-90)" text-anchor="middle" class="li">trained on simulations of {F_K} or f̂</text>'
+    bypass += f'<text transform="translate(916 330) rotate(-90)" text-anchor="middle" class="li">trained on simulations of {F_K} or $\\hat{{f}}$</text>'
     bypass += (
         f'<path d="M952 150H965V640H952" fill="none" stroke="{palette["muted"]}"/>'
         + arrow(palette, p, 965, 150, 965, 88, "muted", 1)

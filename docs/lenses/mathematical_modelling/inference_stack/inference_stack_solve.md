@@ -121,7 +121,7 @@ No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed obs
 (inference-stack-solve-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the solve is the pass through the factorisation.** A filter goes forward through $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ and a smoother comes back; in closed form when everything is linear and Gaussian (`gaussx` `kalman_filter`, `rts_smoother`).
+**In jejjohnson's game, the solve is the pass through the factorisation.** A filter goes forward through $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$ and a smoother comes back; in closed form when everything is linear and Gaussian (`gaussx` `kalman_filter`, `rts_smoother`).
 
 (inference-stack-solve-where-it-meets-the-other-levels)=
 ## Where this level meets the others

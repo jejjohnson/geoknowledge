@@ -16,12 +16,9 @@ Where does a component belong? This page gives one test per tier (Spec, Execute,
 (membership-tests-the-tier-test)=
 ## The tier test
 
-(fig-model-stack-tier-test)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-tier-test
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/tier_test-light.svg
 :class: gs-only-light
@@ -32,13 +29,9 @@ Where does a component belong? This page gives one test per tier (Spec, Execute,
 :class: gs-only-dark
 :alt: The tier test as three questions. First: does it stand in for a solve, trained once on that solve's outputs and scored against it? Yes: Replace. No: second question, with unlimited compute at use time, would changing it still change the answer? Yes: Spec. No: Execute. Inside Spec, a third question: is it about the system (the model stack), about what we ask of the data (the inference stack), about how we judge the result (the evaluation stack), or about what we do with the belief (the decision stack).
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The tier test, drawn generically. Question ① takes out what learns to skip a solve; ② separates what defines the answer from what computes it; ③ says which stack a Spec item belongs to.
 :::
-::::
 
 **Replace is asked about first, because it fools the second question.** An emulator's error does not shrink if we give it more compute when we use it, so on question ② alone it would look like Spec. That is half right: the emulator is a hypothesis again, and it is scored like one. But what it is scored against is the solve it replaced, not the data, and that is what question ① asks.
 

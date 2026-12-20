@@ -77,12 +77,9 @@ The ladder below is a ladder of choices for the closure, and every rung is score
 
 {cite:t}`beucler2025pareto` ask why a richer closure does better and split the answer into four sources of added value. On one closure, each source is one dial.
 
-(fig-model-stack-closure-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-closure-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/closure_dials-light.svg
 :class: gs-only-light
@@ -93,13 +90,9 @@ The ladder below is a ladder of choices for the closure, and every rung is score
 :class: gs-only-dark
 :alt: One closure at one grid cell, with Beucler's four dials: which input fields it sees, how many neighbouring cells it reads, how many past steps it remembers, and how nonlinear the map from those inputs to the flux is.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-One closure at one grid cell, drawn generically. Each of Beucler's four sources of added value is one dial on it: which fields it reads, how many neighbours, how many past steps, and how nonlinear the map is.
+One closure at one grid cell, drawn generically. Each of the four sources of added value of {cite:t}`beucler2025pareto` is one dial on it: which fields it reads, how many neighbours, how many past steps, and how nonlinear the map is.
 :::
-::::
 
 **What it sees: feature assimilation.** The fields it reads at cell $i$ grow from $d$ to $d + 1$: one more field of the state, or one more input.
 
@@ -137,12 +130,9 @@ The last two rows use the same kind of network and sit far apart. `LearnedViscos
 
 The design plane places a closure by how rich a map it can draw (expressivity) and how much is fixed before it sees data (structure). Interpretability, cost and error are fields over it, not axes. On this page the plane describes $p$ alone, not the whole model.
 
-(fig-model-stack-design-plane)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-design-plane
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/design_plane-light.svg
 :class: gs-only-light
@@ -153,20 +143,13 @@ The design plane places a closure by how rich a map it can draw (expressivity) a
 :class: gs-only-dark
 :alt: The design plane: expressivity to the right, structure upward. The physical models sit along the top. Emulator families sit lower: dense MLP bottom right, dense linear bottom left, sparse and separable linear maps top left, CNN, graph networks and Fourier operators upper right, symbolic regression upper middle.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The design plane. The physical rungs sit on the top band, because a law is the most structure a model can carry. Every emulator family sits below it; choosing one is choosing how much structure to give up. Positions are qualitative.
 :::
-::::
 
-(fig-model-stack-design-fields)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-design-fields
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/design_fields-light.svg
 :class: gs-only-light
@@ -177,21 +160,14 @@ The design plane. The physical rungs sit on the top band, because a law is the m
 :class: gs-only-dark
 :alt: Three fields over the design plane. Interpretability is highest top left and falls toward the bottom right. Cost of one evaluation rises to the right and toward the physical law at the top right. Error has no fixed shape: its minimum sits bottom right with plenty of data and weak theory, top right with little data and true structure, and a wrong structure leaves a floor.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 Three fields over the same plane, drawn qualitatively. Interpretability and cost have a fixed shape; error does not, so the best point moves with the data budget and with how true the structure is.
 :::
-::::
 
 :::::{dropdown} The two axes, one at a time · expressivity, then structure
-(fig-model-stack-expressivity-axis)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-expressivity-axis
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/expressivity_axis-light.svg
 :class: gs-only-light
@@ -202,20 +178,13 @@ Three fields over the same plane, drawn qualitatively. Interpretability and cost
 :class: gs-only-dark
 :alt: The expressivity axis: affine maps, additive maps, basis or kernel expansions, deep compositions.
 ```
+
+The expressivity axis. It counts the shape of the map, not the number of parameters: an affine map with $10^5$ weights is still affine.
 :::
 
-:::{div}
-:class: gs-figcap
-The expressivity axis. It counts the shape of the map, not the number of parameters: an affine map with 10⁵ weights is still affine.
-:::
-::::
-
-(fig-model-stack-structure-axis)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-structure-axis
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/structure_axis-light.svg
 :class: gs-only-light
@@ -226,23 +195,16 @@ The expressivity axis. It counts the shape of the map, not the number of paramet
 :class: gs-only-dark
 :alt: The structure axis: free dense weights, sparse or low-rank, shared and local, separable or spectral, a physical law.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The structure axis. Each step fixes something before training: which weights are zero, which are shared, how space and time factor, which quantity is conserved.
 :::
-::::
 :::::
 
 Beucler's sources are moves on this plane. Three move a closure; feature assimilation changes what it is given. A coupling that is shared, like a stencil or a recurrence, lifts the closure up the structure axis; the same coupling with dense weights does not.
 
-(fig-model-stack-four-sources)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-four-sources
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/four_sources-light.svg
 :class: gs-only-light
@@ -253,25 +215,18 @@ Beucler's sources are moves on this plane. Three move a closure; feature assimil
 :class: gs-only-dark
 :alt: Beucler and co-authors' four sources of added value as moves. Feature assimilation changes the inputs. Functional representation moves right. Spatial and temporal connectivity move right, and also up when the new couplings are shared, as in a convolution or recurrence.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The four sources of added value from {cite:t}`beucler2025pareto` as moves. Three move a model on the plane; feature assimilation changes what it is given. A coupling that is shared (a convolution, a recurrence) also lifts the model up the structure axis; the same coupling with dense weights does not.
 :::
-::::
 
 (model-stack-process-law-the-front-what-each-dial-bought)=
 ## The front: what each dial bought
 
 {cite:t}`beucler2025pareto` score a hierarchy of models by error and complexity (trainable parameters, and the number of inputs) and keep the ones no other model beats on both. Walking that front from simple to complex attributes each gain to one source; once a model is sparse enough to read, it says something about the process. In their cloud-cover case, {cite:t}`grundner2024` distilled the front into an equation with 11 trainable parameters at R² = 0.94, about what the neural networks reached.
 
-(fig-model-stack-pareto-front)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-pareto-front
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/pareto_front-light.svg
 :class: gs-only-light
@@ -282,13 +237,9 @@ The four sources of added value from {cite:t}`beucler2025pareto` as moves. Three
 :class: gs-only-dark
 :alt: A Pareto front of error against cost. A baseline is cheap and inaccurate; each added source lowers the error and raises the cost; the most flexible model sets the ceiling; a distilled model sits near the ceiling at a fraction of the cost; dominated models sit above the front.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The Pareto front as the scoring rule, illustrative. Each step adds one source and is scored against the same reference; a distilled model with structure put back can sit near the ceiling at a fraction of its cost, and moves the front; the gap ΔE is what the structure cost.
+The Pareto front as the scoring rule, illustrative. Each step adds one source and is scored against the same reference; a distilled model with structure put back can sit near the ceiling at a fraction of its cost, and moves the front; the gap $\Delta E$ is what the structure cost.
 :::
-::::
 
 For a closure in the stack, the same rule in four steps:
 
@@ -307,12 +258,9 @@ A process law is **over-constrained** when its form is wrong at this scale: a do
 
 Gupta's maximum-entropy rule says how much form to impose: only what the physics justifies. His example is a flux $Y = K X$ down a gradient $X$. Mass balance needs $0 \le K \le 1$; larger gradients give larger fluxes, which asks only that $Y = K X$ never decreases with $X$. Gupta also takes $K$ itself never to decrease with $X$, which is a further assumption: $Y = X / (1 + X)$ grows with $X$ while its $K = 1 / (1 + X)$ falls. Mass balance and the monotone flux are the form; the monotone $K$ in the figure is that further choice. `LearnedViscosity` is the same move in the stack: it imposes the stress form and $\nu \ge 0$, and learns the rest. Gupta's third fact, that $K$ is random because conditions inside an element vary unseen, is the uncertainty level's job, on the $H_\text{UN}$ page.
 
-(fig-model-stack-flux-three-ways)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-flux-three-ways
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/flux_three_ways-light.svg
 :class: gs-only-light
@@ -323,13 +271,9 @@ Gupta's maximum-entropy rule says how much form to impose: only what the physics
 :class: gs-only-dark
 :alt: Three ways to write a flux Y = K X. Deterministic: one curve K of X. Maximum entropy: many random curves that obey 0 to 1 and never decrease. Free: any curve, including ones that leave 0 to 1 or decrease.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Gupta's maximum-entropy parameterization of a flux Y = K X, drawn qualitatively. Mass balance needs 0 ≤ Y ≤ X, so 0 ≤ K ≤ 1; larger gradients give larger fluxes, so K does not decrease; heterogeneity below the element scale leaves K random. The middle panel keeps exactly those three facts and nothing else.
+Gupta's maximum-entropy parameterization of a flux $Y = K X$, drawn qualitatively. Mass balance needs $0 \le Y \le X$, so $0 \le K \le 1$; larger gradients give larger fluxes, so $K$ does not decrease; heterogeneity below the element scale leaves $K$ random. The middle panel keeps exactly those three facts and nothing else.
 :::
-::::
 
 (model-stack-process-law-the-running-examples)=
 ## The running examples
@@ -442,7 +386,7 @@ Rung 2 is a different kind of step from the others: it replaces the stability cl
 (model-stack-process-law-from-the-data-side)=
 ## From the data side
 
-**On [the game of dependencies](#model-stack-data-first), this level arrives with the dynamic move.** Once the game conditions each state on the last, $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, it needs a transition, and a statistician writes the whole drift as one map: an autoregression, a Gaussian process in the state, a network. The physicist splits that map into a resolved part and a closure, by a sum or inside an operator. Read from the data side, a closure is the part of the transition the physics could not write, and the four dials on this page are the four ways the statistician's map could be made richer.
+**On [the game of dependencies](#model-stack-data-first), this level arrives with the dynamic move.** Once the game conditions each state on the last, $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, it needs a transition, and a statistician writes the whole drift as one map: an autoregression, a Gaussian process in the state, a network. The physicist splits that map into a resolved part and a closure, by a sum or inside an operator. Read from the data side, a closure is the part of the transition the physics could not write, and the four dials on this page are the four ways the statistician's map could be made richer.
 
 (model-stack-process-law-where-this-page-meets-the-other-lenses)=
 ## Where this page meets the other lenses
