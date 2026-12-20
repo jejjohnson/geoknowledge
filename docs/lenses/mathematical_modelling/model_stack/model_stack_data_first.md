@@ -97,7 +97,7 @@ Here $M$ is the resolved drift, $K$ the memory kernel and $\gvect{\xi}$ the nois
 
 $$
 \begin{aligned} \partial_t \vect{x} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + s(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ \vect{0} &= g(\vect{x}) && \text{constraints} \\ \gamma(\vect{x}) &\ge \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\gvect{\theta}, \vect{w}) && \text{parameters} \end{aligned}
-$$
+$$ (eq-model-stack-anatomy)
 
 Here $\vect{x}$ is the state on the architecture's grid, $\vect{x}_{\lt t}$ its history, $\vect{u}$ the forcing, $\gvect{\theta}$ and $\vect{w}$ parameters ($\gvect{\theta}$ includes those of the observation model), $f$ the resolved dynamics, $p$ the closure, $s$ the sources and sinks, $K$ a memory kernel, $g$ the constraints, $\gamma$ the inequalities (positivity, bounds), and $B$ and $b$ the boundary operator and its data on the boundary $\partial \Omega$. A $p$ with a bar is a density; the closure $p$ has a semicolon. The first line is the drift $F$, the deterministic part, and the pluses in it are bookkeeping, not a claim: any part may sit inside another (a closure inside an operator), and a coupled model is two of these exchanging fluxes through their boundaries. The transition is the distribution of the next state given the past, built around one step of the drift's solve; the observation is a likelihood, built around an observation operator $h$ when there is one. Neither is additive or Gaussian in general. Two common choices are examples, not the form: an additive model error, $\vect{x}_t = \Phi_{\Delta t}(\vect{x}_{t-1}) + G \gvect{\xi}_t$ with $\gvect{\xi}_t \sim \mathcal{N}(\vect{0}, \mat{I})$, which makes the transition a Gaussian centred on the solve with covariance $G G^\top$; and an additive observation error, $\vect{y}_t = h(\vect{x}_t) + \gvect{\varepsilon}_t$. A deterministic model is the transition that puts all its mass on the solve. It is a checklist of what a model must say, not a formula to fill in.
 
@@ -195,19 +195,19 @@ With $\mathcal{D} = \{\vect{y}_n\}_{n=1}^{N}$, $N = N_T$ observations, latents $
 
 $$
 p(\vect{y}, \vect{z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z} \mid \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z})
-$$
+$$ (eq-model-stack-pooling-full)
 
 *Non-pooled: nothing shared*
 
 $$
 p(\vect{y}, \vect{z}, \gvect{\theta}) = \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid \gvect{\theta}_n) p(\gvect{\theta}_n)
-$$
+$$ (eq-model-stack-pooling-none)
 
 *Partially pooled: a latent each, the parameters shared*
 
 $$
 p(\vect{y}, \vect{z}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid \gvect{\theta})
-$$
+$$ (eq-model-stack-pooling-partial)
 
 **It lands on $H_\text{SA}$ and $H_\text{UN}$.** What is shared and what is per observation is the layout of the unknowns, an architecture decision; the shapes of $p(\vect{z}_n \mid \gvect{\theta})$ and $p(\gvect{\theta})$ are priors. The [architecture page](#model-stack-architecture) draws the three forms as graphs. In the model anatomy, the latent $\vect{z}_n$ is the state and $\gvect{\theta}$ the parameters of $p$, $s$ and the transition; there is no drift yet, only a prior $p(\vect{x})$ in place of the initial-state line, and the observation line.
 

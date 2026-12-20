@@ -125,25 +125,7 @@ The lens's table [resolve, classify or integrate](#lens-mathematical-modelling-h
 (model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game)=
 ## Pooling: the first move of jejjohnson's game
 
-jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its first move decides what the observations share, and that is this level's heterogeneity question. With observations $\vect{y}_n$, latents $\vect{z}_n \in \mathbb{R}^{D_z}$ and parameters $\gvect{\theta} \in \mathbb{R}^{D_\theta}$, there are three forms.
-
-*Fully pooled: one latent for every observation*
-
-$$
-p(\vect{y}, \vect{z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z} \mid \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z})
-$$
-
-*Partially pooled: a latent each, the parameters shared*
-
-$$
-p(\vect{y}, \vect{z}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid \gvect{\theta})
-$$
-
-*Non-pooled: nothing shared*
-
-$$
-p(\vect{y}, \vect{z}, \gvect{\theta}) = \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid \gvect{\theta}_n) p(\gvect{\theta}_n)
-$$
+jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its first move decides what the observations share, and that is this level's heterogeneity question. The [game-of-dependencies page](#model-stack-data-first-density-how-much-to-share) writes out the three forms: fully pooled, {eq}`eq-model-stack-pooling-full`; partially pooled, {eq}`eq-model-stack-pooling-partial`; and non-pooled, {eq}`eq-model-stack-pooling-none`. Here they are drawn as graphs.
 
 (fig-model-stack-pooling-plates)=
 ::::{div}
