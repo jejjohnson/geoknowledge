@@ -54,7 +54,7 @@ $$
 \vect{x}_{t+1} = \Phi_{\Delta t}(\vect{x}_t) + \underbrace{G}_{\text{A2}} \underbrace{\sqrt{\Delta t} \gvect{\xi}_t}_{\text{A3}}, \text{ } \underbrace{\gvect{\xi}_t \sim \mathcal{N}(\vect{0}, \mat{I})}_{\text{A1}}
 $$
 
-The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A3 are the solve's, and a state-dependent $G$ needs a correction term or a higher-order scheme.
+The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A3 are the solve's. A state-dependent $G$ does not break the scheme: evaluated at the start of each step, $G(\vect{x}_t)$ still gives a convergent Itô scheme, of strong order one half. A correction term (Milstein) is needed only for a higher strong order, or for a Stratonovich SDE converted to Itô form.
 
 (model-stack-solve-the-ladder-four-dials)=
 ## The ladder: four dials

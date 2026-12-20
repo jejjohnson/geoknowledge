@@ -219,14 +219,16 @@ Add the time stamps $t_n \in \mathbb{R}^+$, and for a field the coordinates $\ve
 *Coordinate-based: each observation at its own place and time*
 
 $$
-p(\mat{Y}, \vect{t}, \mat{S}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid t_n, \vect{s}_n, \gvect{\theta})
+p(\mat{Y}, \vect{t}, \mat{S}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\mat{Z} \mid \vect{t}, \mat{S}, \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n)
 $$
 
 *Field-based: a whole field at each time*
 
 $$
-p(\mat{Y}, \vect{t}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n) p(\vect{z}_n \mid t_n, \gvect{\theta}), \text{ } \vect{y}_n \in \mathbb{R}^{D_\Omega D_y}
+p(\mat{Y}, \vect{t}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\mat{Z} \mid \vect{t}, \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{z}_n), \text{ } \vect{y}_n \in \mathbb{R}^{D_\Omega D_y}
 $$
+
+The latent prior is joint, not a product over $n$: only the likelihood factorises, each $\vect{y}_n$ given its own $\vect{z}_n$. The prior's covariance in $(t, \vect{s})$ is what lets an observation at one place and time update the field at another.
 
 **It lands on $H_\text{SA}$.** Coordinates against a field is the choice between scattered points and a grid, which is the architecture's "what is an element". A Gaussian process in $(t, \vect{s})$ is the coordinate-based form; a map per day is the field-based one. In the model anatomy, this move sets the domain $\Omega$ the state lives on; the tendency is still off, and the prior $p(\vect{x} \mid \gvect{\theta})$ now has a covariance in $(t, \vect{s})$.
 
@@ -271,7 +273,7 @@ $$
 |---|---|---|---|
 | univariate → multivariate | $y_n \in \mathbb{R}$ → $\vect{y}_n \in \mathbb{R}^{D_y}$ | $H_\text{CL}$: which variables and processes are in | what $\vect{x}$ carries, in every part |
 | fully, partially or non-pooled | what is outside the plate | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $G$, and of the prior $p(\vect{x}_0)$ |
-| coordinate-based or field-based | $p(\vect{z}_n \mid t_n, \vect{s}_n, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
+| coordinate-based or field-based | $p(\mat{Z} \mid \vect{t}, \mat{S}, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
 | a dynamic model | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |
 | strong or weak constraint | $p(\vect{z}_t \mid \vect{z}_0)$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{UN}$ | the transition: all its mass on the solve, or a spread around it |
 | covariates | $\vect{x}_n$ | the inputs; $H_\text{SA}$'s coupling | $\vect{u}$, in $s$, $b(\vect{u})$ or $p$ |
@@ -288,7 +290,7 @@ The same destination as the overview's SSH example, reached from the other end. 
 |---|---|---|---|---|
 | density | $p(\eta)$ over every track point | no tendency; one mean and one variance as the prior on $\vect{x}$; $h$ the identity at the track points | a climatology: one mean and one variance | — |
 | pool | a mean and variance per region or per pass, sharing one $\gvect{\theta}$ | the same, the prior's mean and variance per region, drawn from one shared distribution | partial pooling across basins: a region seen rarely borrows from the rest | — |
-| condition on $(t, \vect{s})$ | $p(\eta_n \mid t_n, \vect{s}_n, \gvect{\theta})$, a Gaussian with a space-time covariance | no tendency; a Gaussian prior on the field $\vect{x}$ with a space-time covariance; a Gaussian likelihood around $\mat{H} \vect{x}$, which is the choice that makes it OI | optimal interpolation, the method behind the operational maps [@bretherton1976] | `vardax` `OptimalInterpolation` |
+| condition on $(t, \vect{s})$ | $p(\gvect{\eta} \mid \vect{t}, \mat{S}, \gvect{\theta})$, jointly Gaussian with a space-time covariance | no tendency; a Gaussian prior on the field $\vect{x}$ with a space-time covariance; a Gaussian likelihood around $\mat{H} \vect{x}$, which is the choice that makes it OI | optimal interpolation, the method behind the operational maps [@bretherton1976] | `vardax` `OptimalInterpolation` |
 | dynamics, strong | $p(\vect{z}_t \mid \vect{z}_0)$, every map a QG run from the first | the eddy closure's anatomy from the process-law page with a deterministic transition: everything follows from $\vect{x}_0$ | strong-constraint 4D-Var | `vardax` `StrongFourDVar` |
 | dynamics, weak | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ with model error | the same with a spread around each step: the model error joins the unknowns | weak-constraint 4D-Var, or a Kalman smoother [@tremolet2006] | `vardax` `WeakFourDVar`; `gaussx` `kalman_filter` |
 | couple | $p(\vect{z}_t \mid \vect{x}_t, \vect{z}_{t-1}, \gvect{\theta})$ with the wind as $\vect{x}_t$ | the wind as $\vect{u}$, entering through $s$ (or $B$ with a resolved surface) | a wind-forced weak-constraint state-space model | `SeasonalWindForcing` as $u$ |
