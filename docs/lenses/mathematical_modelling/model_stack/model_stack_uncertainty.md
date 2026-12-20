@@ -25,14 +25,14 @@ The lens page's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts Gu
 *The model anatomy: the lines this level owns are the distributions*
 
 $$
-\begin{aligned} \partial_t \vect{x} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + s(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim \underbrace{p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta})}_{\text{this level}} && \text{transition} \\ \vect{0} &= g(\vect{x}) && \text{constraints} \\ \gamma(\vect{x}) &\ge \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim \underbrace{p(\vect{x}_0)}_{\text{this level}} && \text{initial state} \\ \vect{y}_t &\sim \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{this level}} && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim \underbrace{p(\gvect{\theta}, \vect{w})}_{\text{this level}} && \text{parameters} \end{aligned}
+\begin{aligned} \partial_t \vect{x} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + s(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim \underbrace{p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{this level}} && \text{transition} \\ \vect{0} &= g(\vect{x}) && \text{constraints} \\ \gamma(\vect{x}) &\ge \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim \underbrace{p(\vect{x}_0)}_{\text{this level}} && \text{initial state} \\ \vect{y}_t &\sim \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{this level}} && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim \underbrace{p(\gvect{\theta}, \vect{w})}_{\text{this level}} && \text{parameters} \end{aligned}
 $$
 
 The symbols are those of the [process-law page](#model-stack-process-law). The drift is the deterministic part; the transition is the distribution of the next state, built around one step of the drift's solve, and a deterministic model is the transition that puts all its mass on that step. The likelihood is built around an observation operator $h$ when there is one. Everything not underbraced is fixed by the levels above before this one starts.
 
 | Line | What this level chooses | Read by |
 |---|---|---|
-| transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta})$ | whether the model errs at all, and if so where, how much, with what shape, and whether the error grows with the state | the weak-constraint score; the ensemble spread |
+| transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$ | whether the model errs at all, and if so where, how much, with what shape, and whether the error grows with the state | the weak-constraint score; the ensemble spread |
 | initial state $p(\vect{x}_0)$ | the background and how far the data may pull the state from it | the background term of the score; $I_\text{target}$ when $\vect{x}_0$ is inferred |
 | likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$ | the instrument's error, what the model cannot represent at its resolution, their dependence and their tails | $I_\text{score}$, directly |
 | parameters $p(\gvect{\theta}, \vect{w})$ | which parameters are random, their priors, and how the architecture's pooling ties them | $I_\text{target}$ when they are inferred |
@@ -45,10 +45,10 @@ The symbols are those of the [process-law page](#model-stack-process-law). The d
 *The general score: one term per line this level owns*
 
 $$
--\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) = \underbrace{-\log p(\vect{x}_0)}_{\text{initial state}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta})}_{\text{transition}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{likelihood}} \underbrace{- \log p(\gvect{\theta}, \vect{w})}_{\text{parameters}}
+-\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) = \underbrace{-\log p(\vect{x}_0)}_{\text{initial state}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{transition}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{likelihood}} \underbrace{- \log p(\gvect{\theta}, \vect{w})}_{\text{parameters}}
 $$
 
-Nothing in it is Gaussian, additive or Markov yet. A heavy-tailed likelihood, a transition that only allows positive concentrations, a prior that is a learned network: each is a different term here, and the score is still this sum. The inference stack's $I_\text{score}$ reads exactly these terms.
+The transition conditions on $\vect{w}$ as well as $\gvect{\theta}$, because the sources $s(\vect{x}, \vect{u}; \vect{w})$ sit in the drift it is built around; leave $\vect{w}$ out and its posterior is its prior, whatever the data say. Nothing in it is Gaussian, additive or Markov yet. A heavy-tailed likelihood, a transition that only allows positive concentrations, a prior that is a learned network: each is a different term here, and the score is still this sum. The inference stack's $I_\text{score}$ reads exactly these terms.
 
 (model-stack-uncertainty-example-4d-var)=
 ### Example: 4D-Var
@@ -60,7 +60,7 @@ Weak-constraint 4D-Var is the general score above after five assumptions. Each i
 :::{prf:assumption} A1 · Markov
 :label: asm-model-stack-uncertainty-1
 
-The transition reads only the last state: $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}) = p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{u}, \gvect{\theta})$. This is the assumption ladder's Markov rung, owned by $H_\text{SA}$.
+The transition reads only the last state: $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) = p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{u}, \gvect{\theta}, \vect{w})$. This is the assumption ladder's Markov rung, owned by $H_\text{SA}$.
 :::
 
 :::{prf:assumption} A2 · Gaussian background
@@ -183,7 +183,7 @@ Who takes the blame, drawn generically. A deterministic transition leaves two te
 
 **Its spread has two sources, the instrument's and the grid's.** Write the truth at the observation's own scale as $\vect{y}^\star$. The likelihood has to cover both the gap between $\vect{y}$ and $\vect{y}^\star$, the instrument error, and the gap between $\vect{y}^\star$ and $h(\vect{x})$, the representativeness error; with an additive error, the usual example, $\gvect{\varepsilon} = (\vect{y} - \vect{y}^\star) + (\vect{y}^\star - h(\vect{x}))$. The representativeness error is what the model cannot represent at its resolution [@janjic2018]. An altimeter sees the small eddies a 1/4° grid does not hold; the difference is not the instrument's fault, and it is not white.
 
-**Mori–Zwanzig puts the unresolved scales in two places.** The [architecture page](#model-stack-architecture) derives how a coarse state picks up memory and noise from the scales it dropped. The same scales reach the data as representativeness error. A model that counts them in both the transition's spread and the likelihood's double-counts them and is under-confident; one that counts them in neither is over-confident. Which part carries them is this level's decision, and the knowledge base's principle that assimilated data are not independent of the analysis is the evaluation-side warning of the same thing.
+**Mori–Zwanzig puts the unresolved scales in two places.** The [architecture page](#model-stack-architecture) derives how a coarse state picks up memory and noise from the scales it dropped. The same scales reach the data as representativeness error. Counting them in both is not by itself double-counting: when the same unresolved scales move the state and the measurement, both errors are real, and what has to be modelled is their dependence (a cross-covariance between the transition's and the likelihood's errors, or a likelihood conditioned on the transition's error). Counting them twice as if independent is the double count, and the model is under-confident; counting them in neither is over-confident. How the two parts share them is this level's decision, and the knowledge base's principle that assimilated data are not independent of the analysis is the evaluation-side warning of the same thing.
 
 (model-stack-uncertainty-noise-and-damping-come-in-pairs)=
 ## Noise and damping come in pairs

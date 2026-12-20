@@ -18,12 +18,12 @@ The four Spec levels write the model down, the solve runs it, and the emulator i
 
 The lens page's [cost plane](#lens-mathematical-modelling-six) puts the emulator in the row $\hat{f}$, the branch taken when the model is too slow to run inside an inference (wall ②). It is a tier of its own because it is learned or chosen once to stand in for Execute, and its error does not vanish with unlimited compute, so it is a hypothesis about the solve, not a verified scheme. The [solve page](#model-stack-solve) is the level it replaces; this page opens it.
 
-**In the joint, the emulator replaces a factor, or a stretch of factors.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the solve evaluates its transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta})$. The emulator is a learned stand-in for that transition, or for a composition of many of its steps, with parameters $\gvect{\phi}$ of its own that belong to no level of the system.
+**In the joint, the emulator replaces a factor, or a stretch of factors.** The [game of dependencies](#model-stack-data-first) writes the model as the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$, and the solve evaluates its transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$. The emulator is a learned stand-in for that transition, or for a composition of many of its steps, with parameters $\gvect{\phi}$ of its own that belong to no level of the system.
 
 *The emulator, in general*
 
 $$
-\hat{p}(\vect{x}_{t+1} \mid \vect{x}_{t-k:t}, \vect{u}_t, \gvect{\theta}; \gvect{\phi}) \approx p(\vect{x}_{t+1} \mid \vect{x}_{\lt t+1}, \vect{u}, \gvect{\theta})
+\hat{p}(\vect{x}_{t+1} \mid \vect{x}_{t-k:t}, \vect{u}_t, \gvect{\theta}; \gvect{\phi}) \approx p(\vect{x}_{t+1} \mid \vect{x}_{\lt t+1}, \vect{u}, \gvect{\theta}, \vect{w})
 $$
 
 Here $\hat{p}$ is the learned transition, $\vect{x}_{t-k:t}$ the window of $k + 1$ past states it reads (a coarse state needs more than one, the memory Mori–Zwanzig predicts on the [architecture page](#model-stack-architecture)), $\gvect{\theta}$ the model's parameters when the emulator takes them as inputs, and $\gvect{\phi}$ the emulator's own weights. When the transition puts all its mass on the solve's step $\Phi_{\Delta t}$, the emulator is a learned map $\hat{\Phi}(\vect{x}_t, \vect{u}_t, \gvect{\theta}; \gvect{\phi})$, a point, and $\hat{p}$ puts all its mass there too.
@@ -127,7 +127,7 @@ Here $\Phi_{\Delta t}^\text{coarse}$ is the verified scheme on a coarse grid and
 (model-stack-emulator-its-error-joins-the-score)=
 ## Its error joins the score
 
-**An emulator inside an inference changes the joint it inverts.** The inference stack's general score is $-\log p(\vect{x}_0) - \sum_t \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}) - \sum_t \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) - \log p(\gvect{\theta}, \vect{w})$. Replace the transition with $\hat{p}$ and the score is the score of the emulated model, not of the model: what the emulator gets wrong, the inference attributes to the state or the parameters. {cite:t}`kennedy2001` wrote the remedy for a whole-run emulator: carry its uncertainty into the likelihood, so the data are not asked to explain an error the emulator made.
+**An emulator inside an inference changes the joint it inverts.** The inference stack's general score is $-\log p(\vect{x}_0) - \sum_t \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) - \sum_t \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) - \log p(\gvect{\theta}, \vect{w})$. Replace the transition with $\hat{p}$ and the score is the score of the emulated model, not of the model: what the emulator gets wrong, the inference attributes to the state or the parameters. {cite:t}`kennedy2001` wrote the remedy for a whole-run emulator: carry its uncertainty into the likelihood, so the data are not asked to explain an error the emulator made.
 
 *Example: the emulator's spread in a Gaussian transition*
 
@@ -252,7 +252,7 @@ $$
 \hat{Q} = \frac{\hat{\vect{g}}^\top \mat{R}^{-1} \vect{y}}{\hat{\vect{g}}^\top \mat{R}^{-1} \hat{\vect{g}}}, \text{ } \mathrm{Var}(\hat{Q}) = \frac{1}{\hat{\vect{g}}^\top \mat{R}^{-1} \hat{\vect{g}}}
 $$
 
-This is weighted least squares, the inference page's closed-form posterior with its prior made flat. It is "exact again" on the cost plane, and it holds only because the emulator replaced what multiplies the unknown, not the unknown. A1 is the assumption to drop first: carry the emulator's error and $\mat{R}$ grows by it, as the section above says. {cite:t}`fillola2023` built such an emulator for the NAME particle model's footprints; `emulator_relative_error` and `assert_emulator_calibrated` check ours against the particle model's maps.
+This is weighted least squares, the inference page's closed-form posterior with its prior made flat. It is "exact again" on the cost plane, and it holds only because the emulator replaced what multiplies the unknown, not the unknown. A1 is the assumption to drop first, and dropping it costs the closed form. With $\vect{g} = \hat{\vect{g}} + \delta\vect{g}$ and an independent Gaussian footprint error $\delta\vect{g} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_g)$, marginalising it gives $\vect{y} \mid Q \sim \mathcal{N}(Q \hat{\vect{g}}, \mat{R} + Q^2 \gmat{\Sigma}_g)$: the emulator's error is scaled by the unknown rate, so both the weighting and the log-determinant depend on $Q$, and the estimate above is the error-ignored case, not the answer once the error is carried. {cite:t}`fillola2023` built such an emulator for the NAME particle model's footprints; `emulator_relative_error` and `assert_emulator_calibrated` check ours against the particle model's maps.
 
 (model-stack-emulator-from-the-data-side)=
 ## From the data side
