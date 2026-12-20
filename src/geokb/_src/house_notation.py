@@ -59,6 +59,12 @@ TOPICS = (
     "geoscience",
     "methane",
 )
+#: the chunks of the roles topic, in the order the page lists them: the coordinates,
+#: the domains they range over, each role's field on its part of them, its vector,
+#: its stacks, the rest
+GROUPS = ("coordinates", "geometries", "fields", "vectors", "stacks", "other")
+#: the topics whose symbols are grouped
+GROUPED_TOPICS = ("roles",)
 #: the skills a symbol may be taken from; ``source`` names one, then where in it
 SKILLS = (
     "style-math",
@@ -113,7 +119,8 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
 
     Examples:
         >>> kb = {"dim.state": {"id": "dim.state", "part": "dim"}}
-        >>> entry = {"id": "sym.state", "topic": "roles", "object": "vector",
+        >>> entry = {"id": "sym.state", "topic": "roles", "group": "vectors",
+        ...          "object": "vector",
         ...          "name": "state", "macro": r"\\vect{x}", "unicode": "x",
         ...          "meaning": "the input of the forward model",
         ...          "source": ["style-math §3"],
@@ -133,10 +140,15 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
         problems.append(f"{name}: unknown object {entry['object']!r}")
     if entry["topic"] not in TOPICS:
         problems.append(f"{name}: unknown topic {entry['topic']!r}")
+    if entry["topic"] in GROUPED_TOPICS and entry.get("group") not in GROUPS:
+        problems.append(f"{name}: a {entry['topic']} symbol needs a group in {GROUPS}")
+    if entry["topic"] not in GROUPED_TOPICS and "group" in entry:
+        problems.append(f"{name}: only {', '.join(GROUPED_TOPICS)} symbols are grouped")
     if "role" in entry and entry["role"] not in ROLE_MACROS:
         problems.append(f"{name}: unknown role {entry['role']!r}")
     for form, why in FORBIDDEN_TEX.items():
-        if form in entry["macro"] or form in entry.get("shape", ""):
+        written = (entry["macro"], entry.get("shape", ""), entry.get("domain", ""))
+        if any(form in text for text in written):
             problems.append(f"{name}: the macro uses {why}")
     if _has_bold(entry["unicode"]):
         problems.append(f"{name}: the Unicode has a mathematical bold letter or ᵧ")

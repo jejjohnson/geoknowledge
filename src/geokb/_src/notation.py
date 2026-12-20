@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 from geokb._src.entries import Entry, KnowledgeBase, by_part
-from geokb._src.house_notation import TOPICS
+from geokb._src.house_notation import GROUPS, TOPICS
 
 
 PAGE = "notation.md"
@@ -68,6 +68,33 @@ TOPIC_TITLES = {
     "geoscience": ("Geoscience", "Coordinates, fields and radiative transfer."),
     "methane": ("Methane", "The matched filter, the plume and the emission rate."),
 }
+#: the heading and one line of what each group of the roles topic holds
+GROUP_TITLES = {
+    "coordinates": (
+        "Coordinates",
+        "Where, when and at what wavelength: a point in space, a time, a "
+        "spectral and a Fourier coordinate.",
+    ),
+    "geometries": (
+        "Geometries",
+        "The domains the coordinates range over: space, time, the spectrum, the "
+        "vertical. Each role is known on its own part of them.",
+    ),
+    "fields": (
+        "Fields",
+        "Each role as a function of the coordinates, declared with the part of "
+        "each domain it is known on: the state grid, the input grid, the "
+        "footprints. They differ, which is why maps between roles also move "
+        "between geometries.",
+    ),
+    "vectors": ("Vectors", "A field sampled on its geometry: what the code holds."),
+    "stacks": ("Stacks", "Many vectors of one role, one per row."),
+    "other": (
+        "Other roles",
+        "Parameters, constants, noise and predictions, which have no geometry of "
+        "their own.",
+    ),
+}
 #: columns of the agents' index, in order
 INDEX_FIELDS = (
     "id",
@@ -75,8 +102,10 @@ INDEX_FIELDS = (
     "latex",
     "name",
     "topic",
+    "group",
     "object",
     "shape",
+    "domain",
     "units",
     "code",
     "meaning",
@@ -87,11 +116,20 @@ INDEX_FIELDS = (
 
 
 def symbols(knowledge_base: KnowledgeBase) -> list[Entry]:
-    """Every symbol entry, in the page's order: by topic, then as the files list
-    them."""
+    """Every symbol entry, in the page's order: by topic, then by group where a
+    topic has groups, as its file lists them."""
     order = {topic: rank for rank, topic in enumerate(TOPICS)}
+    groups = {group: rank for rank, group in enumerate(GROUPS)}
+    # a grouped topic keeps the order its file gives, which reads as a story
+    position = {name: rank for rank, name in enumerate(knowledge_base)}
     entries = by_part(knowledge_base, "symbol")
-    return sorted(entries, key=lambda entry: order.get(entry["topic"], len(order)))
+
+    def key(entry: Entry) -> tuple[int, int, int]:
+        if "group" not in entry:
+            return order.get(entry["topic"], len(order)), 0, 0
+        return order[entry["topic"]], groups[entry["group"]], position[entry["id"]]
+
+    return sorted(entries, key=key)
 
 
 def _flat(text: object) -> str:
@@ -125,6 +163,8 @@ def _code(entry: Entry) -> str:
 
 def _meaning_cell(entry: Entry) -> str:
     parts = [_cell(entry["meaning"])]
+    if entry.get("domain"):
+        parts.append(f"*Known on:* {_maths(entry['domain'])}.")
     if entry.get("classic"):
         parts.append(f"*Papers write:* {_cell(_letters(entry['classic']))}.")
     if entry.get("avoid"):
@@ -164,29 +204,42 @@ def page(knowledge_base: KnowledgeBase) -> str:
             continue
         title, blurb = TOPIC_TITLES.get(topic, (topic.replace("_", " ").title(), ""))
         lines += [f"## {title}", "", blurb, ""] if blurb else [f"## {title}", ""]
-        lines += [
-            "| Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |",
-            "| --- | --- | --- | --- | --- | --- | --- |",
-        ]
-        for entry in chosen:
-            shape = _maths(entry["shape"]) if entry.get("shape") else ""
-            lines.append(
-                "| "
-                + " | ".join(
-                    [
-                        _maths(entry["macro"]),
-                        f"``{_cell(entry['macro'])}``",
-                        _cell(entry["unicode"]),
-                        _cell(entry["name"]),
-                        shape,
-                        _cell(entry.get("units", "")),
-                        _meaning_cell(entry),
-                    ]
-                )
-                + " |"
-            )
-        lines.append("")
+        grouped = any("group" in entry for entry in chosen)
+        for group in GROUPS if grouped else [None]:
+            rows = [entry for entry in chosen if entry.get("group") == group]
+            if not rows:
+                continue
+            if group:
+                heading, line = GROUP_TITLES[group]
+                lines += [f"### {heading}", "", line, ""]
+            lines += _table(rows)
     return "\n".join(lines)
+
+
+def _table(entries: list[Entry]) -> list[str]:
+    """One Markdown table of symbols, with a blank line after it."""
+    lines = [
+        "| Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for entry in entries:
+        shape = _maths(entry["shape"]) if entry.get("shape") else ""
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    _maths(entry["macro"]),
+                    f"``{_cell(entry['macro'])}``",
+                    _cell(entry["unicode"]),
+                    _cell(entry["name"]),
+                    shape,
+                    _cell(entry.get("units", "")),
+                    _meaning_cell(entry),
+                ]
+            )
+            + " |"
+        )
+    return [*lines, ""]
 
 
 def index(knowledge_base: KnowledgeBase) -> str:
@@ -199,8 +252,10 @@ def index(knowledge_base: KnowledgeBase) -> str:
             "latex": entry["macro"],
             "name": entry["name"],
             "topic": entry["topic"],
+            "group": entry.get("group", ""),
             "object": entry["object"],
             "shape": entry.get("shape", ""),
+            "domain": entry.get("domain", ""),
             "units": entry.get("units", ""),
             "code": _code(entry),
             "meaning": entry["meaning"],
@@ -233,6 +288,8 @@ def write_pages(knowledge_base: KnowledgeBase, directory: Path) -> list[Path]:
 LETTER, HEAD, PAPERS, INNER, NAME, MEANING = 10.0, 8.0, 6.0, 4.0, 3.0, 1.0
 _SPLIT = re.compile(r";\s*|,\s+|\s+(?:or|and)\s+")
 _HEAD = re.compile(r"\s*[=(_\[^∣|]|\s")
+#: how a form says a coordinate ranges over a set
+_IN = (" ∈ ", " \\in ")
 _CITATION = re.compile(r"\s+\(.*$")
 _KINDS = re.compile(
     r"\\(?:vect|mat|gvect|gmat|op|mathbf|boldsymbol|mathrm|mathcal|text)\{([^{}]*)\}"
@@ -249,6 +306,25 @@ _GREEK_NAMES = re.findall(
 )
 #: Greek letters by name, so ``kappa`` finds κ
 GREEK = dict(zip(_GREEK_NAMES, "αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ", strict=True))
+
+
+#: script capitals, so ``\\mathcal{T}`` reads as 𝒯
+SCRIPT = dict(
+    zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵", strict=True)
+)
+
+
+def _unicode(latex: str) -> str:
+    """A rough Unicode reading of simple LaTeX, enough for a lookup to match a
+    domain written ``\\vect{s} \\in \\Omega_x`` against the query ``Ω_x``.
+
+    Examples:
+        >>> _unicode(r"\\vect{s} \\in \\Omega_x, t \\in \\mathcal{T}_x")
+        's ∈ Ω_x, t ∈ 𝒯_x'
+    """
+    text = re.sub(r"\\mathcal\{([A-Z])\}", lambda m: SCRIPT[m.group(1)], latex)
+    text = _KINDS.sub(r"\1", text).replace(r"\in", "∈")
+    return re.sub(r"\\([A-Za-z]+)", lambda m: GREEK.get(m.group(1), m.group(0)), text)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -279,13 +355,17 @@ def _split(text: str) -> list[str]:
 
 def _pieces(text: str) -> list[str]:
     """The forms a field lists, each without a trailing citation and with the
-    kind-named macros stripped to the letter (``\\gmat{\\Sigma}_x`` → ``\\Sigma_x``)."""
+    kind-named macros stripped to the letter (``\\gmat{\\Sigma}_x`` → ``\\Sigma_x``);
+    a form ``s ∈ Ω_x`` also gives the set it ranges over, ``Ω_x``."""
     pieces = []
     for piece in _split(text):
         piece = _CITATION.sub("", piece.strip())
-        for form in (piece, _KINDS.sub(r"\1", piece)):
-            if form and form not in pieces:
-                pieces.append(form)
+        # a form that says where a coordinate ranges, ``s ∈ Ω_x``, names the set too
+        ranges = [piece.split(sep, 1)[1].strip() for sep in _IN if sep in piece]
+        for whole in (piece, *ranges):
+            for form in (whole, _KINDS.sub(r"\1", whole)):
+                if form and form not in pieces:
+                    pieces.append(form)
     return pieces
 
 
@@ -346,7 +426,18 @@ def lookup(knowledge_base: KnowledgeBase, query: str, limit: int = 5) -> list[Hi
         code = entry.get("code") or {}
         own = _letter_score(
             letter,
-            [entry["unicode"], entry["macro"], *filter(None, [code.get("name")])],
+            [
+                entry["unicode"],
+                entry["macro"],
+                *filter(
+                    None,
+                    [
+                        entry.get("domain"),
+                        _unicode(entry.get("domain", "")),
+                        code.get("name"),
+                    ],
+                ),
+            ],
         )
         if own:
             score += own
@@ -385,9 +476,9 @@ def describe(entry: Entry) -> str:
         f"{entry['id']}  {entry['unicode']}  ({entry['name']})",
         f"  latex:   {entry['macro']}",
     ]
-    for label, field in (("shape", "shape"), ("units", "units")):
+    for label, field in (("shape", "shape"), ("on", "domain"), ("units", "units")):
         if entry.get(field):
-            lines.append(f"  {label}:   {_flat(entry[field])}")
+            lines.append(f"  {label + ':':<9}{_flat(entry[field])}")
     if _code(entry):
         lines.append(f"  code:    {_code(entry)}")
     lines.append(f"  meaning: {_flat(entry['meaning'])}")

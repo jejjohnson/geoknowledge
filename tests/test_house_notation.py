@@ -109,6 +109,7 @@ def test_a_physical_symbol_points_up_to_the_letter_it_collides_with(
         ("object", "tensor", "unknown object"),
         ("topic", "geometry", "unknown topic"),
         ("role", "target", "unknown role"),
+        ("group", "vectors", "only roles symbols are grouped"),
         ("source", ["a blog post"], "names no known skill"),
         ("open", ["C3"], "is not N<number>"),
         ("decided", ["N 3"], "is not N<number>"),
@@ -120,6 +121,12 @@ def test_check_catches_what_style_math_forbids(knowledge_base, field, value, fau
     entry = {**knowledge_base["sym.prior_cov"], field: value}
     problems = house_notation.check(knowledge_base, entry)
     assert any(fault in problem for problem in problems), problems
+
+
+def test_a_roles_symbol_needs_a_known_group(knowledge_base):
+    entry = {**knowledge_base["sym.state"], "group": "lists"}
+    problems = house_notation.check(knowledge_base, entry)
+    assert any("needs a group" in problem for problem in problems), problems
 
 
 def test_a_dim_alias_is_a_dim(knowledge_base):
