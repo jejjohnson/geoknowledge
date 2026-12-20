@@ -48,7 +48,7 @@
   meaning: 'The vertical component of s, word-labelled by which way it counts: height above the surface for the atmosphere, depth below it for the ocean. Never z, which is the latent, and never h, the observation operator; a page on pressure levels uses p in 𝒫 instead.'
   see_also: [sym.coord_space, sym.domain_vertical, sym.latent, sym.obs_function]
   decided: [N21]
-  source: [style-math §3 (to add by N21)]
+  source: [style-math §3]
 
 - id: sym.wavelength
   layer: general
@@ -80,7 +80,7 @@
   meaning: 'The spectral coordinate of infrared spectroscopy, ν̃ = 1/λ, as in a line list or the Planck function T_b = c₂ ν̃ / ln(1 + c₁ ν̃³ / L). The tilde is part of the name, not an anomaly; a bare ν stays the variational parameters, and κ the Fourier wavenumber.'
   see_also: [sym.wavelength, sym.wavenumber, sym.variational_params, sym.decoration.tilde]
   decided: [N5, N21]
-  source: [style-math §3 (to add by N21)]
+  source: [style-math §3]
 
 - id: sym.frequency
   layer: general
@@ -96,7 +96,7 @@
   meaning: 'The spectral coordinate of microwave and radio sensing, in GHz. Word-labelled, because a bare ν is the variational parameters and the Matérn smoothness; the Fourier frequency of time is ω.'
   see_also: [sym.wavelength, sym.angular_frequency, sym.variational_params]
   decided: [N21]
-  source: [style-math §3 (to add by N21)]
+  source: [style-math §3]
 
 - id: sym.wavenumber
   layer: general
@@ -221,7 +221,7 @@
   code: {dims: [var, cell]}
   see_also: [sym.inputs, sym.field, sym.domain_space, sym.domain_time, sym.operator_spaces, sym.state_from_fields]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.obs_field
   layer: general
@@ -239,7 +239,7 @@
   code: {dims: [obs, channel]}
   see_also: [sym.obs, sym.field, sym.domain_space, sym.domain_spectral, sym.index.channel, sym.rule.sampled_on_geometry]
   decided: [N11, N12, N20, N21]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.latent_field
   layer: general
@@ -255,7 +255,7 @@
   meaning: 'A latent with a geometry of its own: a coarser grid, the bottleneck of a U-Net, with D_z = N_Ωz N_𝒱z. A latent that is a vector of coefficients (EOF modes, the code of a VAE) has no geometry, only z ∈ ℝ^D_z.'
   see_also: [sym.latent, sym.field, sym.domain_space, sym.layer_operator]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 # --- vectors ---
 
@@ -353,7 +353,7 @@
   meaning: 'Each role has its own field and its own geometry, and its vector is the field read at the stacked coordinates of that geometry. The geometries differ (state grid, forcing grid, footprints), which is why moving between roles takes two kinds of map: one that changes the physics (f, h) and one that changes only the geometry, Π_{y←x} (interpolation, regridding).'
   see_also: [sym.field, sym.stacked_coords, sym.domain_space, sym.obs_function, sym.transfer_operator]
   decided: [N20, N22]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.state_from_fields
   layer: general
@@ -369,7 +369,7 @@
   code: {dims: [var, cell]}
   see_also: [sym.state, sym.field, sym.variables, sym.stacked_coords, sym.separable_kernel]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 # --- stacks ---
 
@@ -400,7 +400,7 @@
   meaning: 'Every role stacks the same way: N of its samples as rows under its capital, so Y (N × D_y) sits beside X, U holds the inputs, Z the latents and Θ the draws of θ. A stack that is not the N samples names its set in the subscript: X_ℰ the ensemble, X_ℐ the inducing inputs, S_x the coordinates of the grid. The capitals of the role families (Σ, Λ, K, J, G) keep their own meaning.'
   see_also: [sym.stacked_samples, sym.stacked_obs, sym.stacked_draws, sym.ensemble_matrix, sym.inducing_set, sym.stacked_coords]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.stacked_obs
   layer: general
@@ -416,7 +416,7 @@
   code: {dims: [sample, obs]}
   see_also: [sym.obs, sym.stacked_samples, sym.rule.capitals_stack]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.stacked_draws
   layer: general
@@ -432,7 +432,7 @@
   code: {name: param_draws, dims: [draw, param]}
   see_also: [sym.params, sym.ensemble_matrix, sym.rule.capitals_stack]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.run
   layer: general
@@ -464,7 +464,7 @@
   classic: ['\mathbf{A} (Evensen 2003, members as columns)', '\mathbf{X}^b (Hunt et al. 2007, anomalies as columns)']
   see_also: [sym.ensemble, sym.member, sym.decoration.tilde, sym.rule.capitals_stack]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.augmented_state
   layer: general
@@ -481,7 +481,7 @@
   code: {name: augmented_state}
   see_also: [sym.state, sym.params, sym.latent]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 # --- other ---
 
@@ -516,7 +516,7 @@
   code: {dims: [param]}
   see_also: [sym.params, sym.kernel_hyperparameters, sym.lengthscale, sym.reg_weight, sym.constant]
   decided: [N15, N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.constant
   layer: general
@@ -531,7 +531,7 @@
   meaning: 'A value that is neither fitted nor inferred. A tuning constant set by hand carries a word label in its subscript (c_infl, α_thr), so it takes no letter from a role; a physical constant keeps its standard letter (g, R_d) and is declared in the symbol table of the page.'
   see_also: [sym.params, sym.hyperparams, sym.semicolon]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.variational_params
   layer: general
@@ -593,7 +593,7 @@
   code: {name: prediction, dims: [obs]}
   see_also: [sym.decoration.hat, sym.decoration.test_point, sym.function_values, sym.rule.conditioned_subscripts]
   decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  source: [style-math §3]
 
 - id: sym.rule.state_space_model
   layer: general
