@@ -198,4 +198,3 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 **Front and failures.** Error against the simulator per unit cost; an emulator that drifts in a rollout, breaks a law the solver kept, or is asked about a regime it never saw. Its counterpart in the inference stack is the amortized posterior.
 
 **Level page.** [The emulator: the model stack's Replace tier](#model-stack-emulator) opens this level: four dials (what it replaces, its form, what it keeps, what it returns), training as a divergence with the squared loss as one example, one-step and rollout training, its error in the score, scoring against the solve, and when it pays.
-
