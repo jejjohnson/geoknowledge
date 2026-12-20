@@ -2,6 +2,8 @@
 
 Also called: random cross-validation.
 
+Sits at: evaluation condition (evaluation stack, spec tier), step random split.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

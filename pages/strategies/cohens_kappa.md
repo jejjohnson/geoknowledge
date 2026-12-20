@@ -2,6 +2,8 @@
 
 Also called: kappa, Cohen's kappa.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step skill score.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

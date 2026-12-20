@@ -6,6 +6,8 @@ Taught in: maths (chapter 8).
 
 Lives: in memory.
 
+Sits at: evaluation solve (evaluation stack, execute tier), step mean with interval.
+
 Verb: `regress`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

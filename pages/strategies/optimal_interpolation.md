@@ -4,6 +4,8 @@ Also called: kriging, objective analysis, Gaussian process regression.
 
 Taught in: scientific ml (chapter 3), numerical methods (chapter 7).
 
+Sits at: inference solve (inference stack, execute tier), step closed form.
+
 Verb: `map`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

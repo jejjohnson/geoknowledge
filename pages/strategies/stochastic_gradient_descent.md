@@ -6,6 +6,8 @@ Taught in: scientific ml (chapter 9).
 
 Lives: in memory.
 
+Sits at: inference solve (inference stack, execute tier), step gradient descent.
+
 Verb: `regress`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

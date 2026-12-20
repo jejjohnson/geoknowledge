@@ -6,6 +6,8 @@ Taught in: numerical methods (chapter 23).
 
 Lives: in memory.
 
+Sits at: model solve (model stack, execute tier), step implicit.
+
 Verb: `forecast`, a kind of `simulation`.
 Rung: algorithm.
 Layer: general.

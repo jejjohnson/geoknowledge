@@ -4,6 +4,8 @@ Also called: effective resolution, resolved scale, PSD score.
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step score by scale.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

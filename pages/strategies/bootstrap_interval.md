@@ -4,6 +4,8 @@ Also called: nonparametric bootstrap.
 
 Taught in: maths (chapter 8).
 
+Sits at: evaluation solve (evaluation stack, execute tier), step mean with interval.
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

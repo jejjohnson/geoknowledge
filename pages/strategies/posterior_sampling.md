@@ -4,6 +4,8 @@ Also called: MCMC, NUTS.
 
 Taught in: scientific ml (chapter 11), algorithms (chapter 22).
 
+Sits at: inference approximation (inference stack, spec tier), step samples.
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

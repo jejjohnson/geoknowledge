@@ -49,7 +49,7 @@ The tier test, drawn generically. Question ① takes out what learns to skip a s
 (membership-tests-the-level-tests)=
 ## The level tests
 
-Each level is tested given the ones above it, in the same order as the stacks, from what to how. The last column says where a near miss goes instead.
+Each level is tested given the ones above it, in the same order as the stacks, from what to how. The last column says where a near miss goes instead. The knowledge base keeps these tests with each level in `kb/core/levels.yaml`, and a strategy says which levels it passes with its `places` field.
 
 (membership-tests-the-model-stack)=
 ### The model stack
