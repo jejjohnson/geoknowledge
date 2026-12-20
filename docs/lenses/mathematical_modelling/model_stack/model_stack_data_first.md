@@ -122,29 +122,7 @@ The [process-law page](#model-stack-process-law) has the same table with both ru
 
 **Gupta's route and jejjohnson's game climb the same ladder.** Gupta's levels decide the rungs from physics, from the top of the stack down; jejjohnson's game decides them from the data, adding a dependency only when the data show it. They meet on the same factorised joint.
 
-(fig-model-stack-two-routes)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
-
-```{image} ../../../images/lens_model_stack/two_routes-light.svg
-:class: gs-only-light
-:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a density of the data, pooling, conditioning on time and space, dynamics, then covariates. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
-```
-
-```{image} ../../../images/lens_model_stack/two_routes-dark.svg
-:class: gs-only-dark
-:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a density of the data, pooling, conditioning on time and space, dynamics, then covariates. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
-```
-:::
-
-:::{div}
-:class: gs-figcap
-Two routes through the model stack, drawn generically. Gupta's builds down from what the system must obey; jejjohnson's game builds up from what the data depend on. Both end at the same factorised joint, with the physicist's letters x and u standing for jejjohnson's z and covariates x; how far down the ladder each goes is a choice.
-:::
-::::
+The figure is [drawn on the overview](#fig-model-stack-two-routes).
 
 **A note on letters.** jejjohnson's page writes $\vect{z}$ for the latent state and $\vect{x}$ for covariates; the model stack writes $\vect{x}$ for the state and $\vect{u}$ for the forcing. The moves below keep jejjohnson's letters.
 
