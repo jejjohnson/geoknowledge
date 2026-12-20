@@ -249,7 +249,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **The maximum-entropy rule.** Add only as much structure as the evidence justifies: replace a fixed process form with random forms constrained only by what physics demands (bounded by mass balance, monotone where it must be), the minimally restrictive process laws of {cite:t}`gharari2021`. The lens already has it as [the maximum-entropy route](#lens-mathematical-modelling-maxent); the evaluation stack's attribution level uses it as a probe.
 
-**From the data side.** This is where the game starts. Its first factor is the observation model $p(\vect{y}_n \mid \vect{z}_n)$, and its choice between strong and weak constraint, $p(\vect{z}_t \mid \vect{z}_0)$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, is this level's transition, all its mass on the solve or a spread around it.
+**From the data side.** This is where the game starts. Its first factor is the observation model $p(\vect{y}_n \mid \vect{z}_n)$, and its choice between strong and weak constraint, $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, is this level's transition, all its mass on the solve or a spread around it.
 
 **Front and failures.** Calibration and sharpness against cost; a deterministic closure over-constrains, a distribution with nothing to pin its shape under-constrains.
 

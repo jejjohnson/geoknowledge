@@ -242,7 +242,7 @@ In the model anatomy, this is where the drift and transition lines switch on, wi
 *Strong constraint: every state follows from the first*
 
 $$
-p(\mat{Y}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{z}_t) p(\vect{z}_t \mid \vect{z}_0)
+p(\mat{Y}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{z}_t) p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})
 $$
 
 *Weak constraint: each state from the last, with room to err*
@@ -251,7 +251,7 @@ $$
 p(\mat{Y}, \mat{Z}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{z}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{z}_t) p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})
 $$
 
-**It lands on $H_\text{PP}$, the solve and $H_\text{UN}$.** The transition $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ is the Markov rung, and where the drift $F$ first appears, integrated by the solve over one step. Without the Markov rung, the transition reads a window, $p(\vect{z}_t \mid \vect{z}_{t-L:t-1}, \gvect{\theta})$, the memory Mori–Zwanzig predicts for a coarse state. Strong against weak is $H_\text{UN}$'s transition: one with all its mass on the solve makes every state a deterministic function of $\vect{z}_0$, which is strong-constraint 4D-Var (`vardax` `StrongFourDVar`); one with a spread around the solve is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`).
+**It lands on $H_\text{PP}$, the solve and $H_\text{UN}$.** The transition $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ is the Markov rung, and where the drift $F$ first appears, integrated by the solve over one step. Without the Markov rung, the transition reads a window, $p(\vect{z}_t \mid \vect{z}_{t-L:t-1}, \gvect{\theta})$, the memory Mori–Zwanzig predicts for a coarse state. Strong against weak is $H_\text{UN}$'s transition: one with all its mass on the solve makes every state a deterministic function of $\vect{z}_0$ and the parameters $\gvect{\theta}$ of the drift, so observing the states still informs $\gvect{\theta}$, which is strong-constraint 4D-Var (`vardax` `StrongFourDVar`); one with a spread around the solve is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`).
 
 (model-stack-data-first-couple-something-from-outside)=
 ### Couple: something from outside
@@ -275,7 +275,7 @@ $$
 | fully, partially or non-pooled | what is outside the plate | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $G$, and of the prior $p(\vect{x}_0)$ |
 | coordinate-based or field-based | $p(\mat{Z} \mid \vect{t}, \mat{S}, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
 | a dynamic model | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |
-| strong or weak constraint | $p(\vect{z}_t \mid \vect{z}_0)$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{UN}$ | the transition: all its mass on the solve, or a spread around it |
+| strong or weak constraint | $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ | $H_\text{UN}$ | the transition: all its mass on the solve, or a spread around it |
 | covariates | $\vect{x}_n$ | the inputs; $H_\text{SA}$'s coupling | $\vect{u}$, in $s$, $b(\vect{u})$ or $p$ |
 | the observation | $p(\vect{y}_n \mid \vect{z}_n)$ | $H_\text{UN}$'s noise, read by $I_\text{score}$ | the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$ |
 
@@ -291,7 +291,7 @@ The same destination as the overview's SSH example, reached from the other end. 
 | density | $p(\eta)$ over every track point | no tendency; one mean and one variance as the prior on $\vect{x}$; $h$ the identity at the track points | a climatology: one mean and one variance | — |
 | pool | a mean and variance per region or per pass, sharing one $\gvect{\theta}$ | the same, the prior's mean and variance per region, drawn from one shared distribution | partial pooling across basins: a region seen rarely borrows from the rest | — |
 | condition on $(t, \vect{s})$ | $p(\gvect{\eta} \mid \vect{t}, \mat{S}, \gvect{\theta})$, jointly Gaussian with a space-time covariance | no tendency; a Gaussian prior on the field $\vect{x}$ with a space-time covariance; a Gaussian likelihood around $\mat{H} \vect{x}$, which is the choice that makes it OI | optimal interpolation, the method behind the operational maps [@bretherton1976] | `vardax` `OptimalInterpolation` |
-| dynamics, strong | $p(\vect{z}_t \mid \vect{z}_0)$, every map a QG run from the first | the eddy closure's anatomy from the process-law page with a deterministic transition: everything follows from $\vect{x}_0$ | strong-constraint 4D-Var | `vardax` `StrongFourDVar` |
+| dynamics, strong | $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$, every map a QG run from the first | the eddy closure's anatomy from the process-law page with a deterministic transition: everything follows from $\vect{x}_0$ | strong-constraint 4D-Var | `vardax` `StrongFourDVar` |
 | dynamics, weak | $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$ with model error | the same with a spread around each step: the model error joins the unknowns | weak-constraint 4D-Var, or a Kalman smoother [@tremolet2006] | `vardax` `WeakFourDVar`; `gaussx` `kalman_filter` |
 | couple | $p(\vect{z}_t \mid \vect{x}_t, \vect{z}_{t-1}, \gvect{\theta})$ with the wind as $\vect{x}_t$ | the wind as $\vect{u}$, entering through $s$ (or $B$ with a resolved surface) | a wind-forced weak-constraint state-space model | `SeasonalWindForcing` as $u$ |
 
