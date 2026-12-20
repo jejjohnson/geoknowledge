@@ -28,13 +28,13 @@ The evaluation solve is the Execute tier of the [evaluation stack](#evaluation-s
 :::{prf:assumption} A1 · Paired scores
 :label: asm-evaluation-stack-solve-1
 
-Both design points are scored on the same $M$ test cases, giving differences $d_m = s(a; m) - s(b; m)$.
+Both design points are scored on the same test cases, grouped into $M$ blocks of equal size; $d_m$ is the mean of the differences $s(a; i) - s(b; i)$ over the cases $i$ in block $m$. With blocks of unequal size, each $d_m$ is weighted by its block's size.
 :::
 
 :::{prf:assumption} A2 · Independent blocks
 :label: asm-evaluation-stack-solve-2
 
-The test cases are grouped into blocks far enough apart (in time, in space) that the block differences are independent and identically distributed.
+The blocks are far enough apart (in time, in space) that the block differences $d_m$ are independent and identically distributed; the cases inside a block need not be.
 :::
 
 :::{prf:assumption} A3 · Enough blocks
@@ -44,10 +44,10 @@ $M$ blocks are enough for the mean of the $d_m$ to be close to normal.
 :::
 
 $$
-\hat{\Delta} = \underbrace{\frac{1}{M} \sum_{m=1}^{M} d_m}_{\text{A1}}, \qquad \mathrm{SE}(\hat{\Delta}) = \underbrace{\frac{s_d}{\sqrt{M}}}_{\text{A2, A3}}
+\hat{\Delta} = \underbrace{\frac{1}{M} \sum_{m=1}^{M} d_m}_{\text{A1}}, \text{ } \mathrm{SE}(\hat{\Delta}) = \underbrace{\frac{s_d}{\sqrt{M}}}_{\text{A2, A3}}
 $$
 
-with $s_d$ the sample standard deviation of the $d_m$. Pairing removes what the two design points share (a hard case is hard for both), so the interval is narrower than comparing two separate averages. A2 is the one autocorrelated fields break: tracks a day apart are not independent, and blocks restore it. The knowledge base's `residual_block_bootstrap` drops A3.
+with $s_d$ the sample standard deviation of the $M$ block differences, never of the individual cases: correlated cases inside a block carry less than one independent case each, and counting them separately shrinks the interval falsely. Pairing removes what the two design points share (a hard case is hard for both), so the interval is narrower than comparing two separate averages. A2 is the one autocorrelated fields break: tracks a day apart are not independent, so the unit of the interval is the block, not the track. The knowledge base's `residual_block_bootstrap` drops A3.
 
 (evaluation-stack-solve-costs-compose)=
 ## Costs compose

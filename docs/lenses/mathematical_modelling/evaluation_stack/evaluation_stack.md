@@ -159,7 +159,7 @@ Three response surfaces over the design plane of the process-law page, drawn qua
 (evaluation-stack-what-we-learned-information-after-gupta)=
 ### What we learned: information, after Gupta
 
-**Learning is a change in uncertainty, not only a reduction.** For Gupta, an estimate that moves us from a prior to a posterior can do three things. It can **reduce** the uncertainty, which is the usual sense of skill. It can **increase** it, when the data say we were overconfident. Or it can **shift** it, keeping the width and moving the centre, when the data correct a bias. The information gained is the distance from prior to posterior, and it splits into a part from moving and a part from narrowing or widening. A model whose estimates only ever narrow is suspect: it cannot tell us when it was wrong. That makes information a metric family of its own, beside error and calibration.
+**Learning is a change in uncertainty, not only a reduction.** For Gupta, an estimate that moves us from a prior to a posterior can do three things. It can **reduce** the uncertainty, which is the usual sense of skill. It can **increase** it, when the data say we were overconfident. Or it can **shift** it, keeping the width and moving the centre, when the data correct a bias. The size of the update is the distance from prior to posterior, and it splits into a part from moving and a part from narrowing or widening; whether the update helped is a score against the truth, the log-score gain. A model whose estimates only ever narrow is suspect: it cannot tell us when it was wrong. That makes information a metric family of its own, beside error and calibration.
 
 **Information is about a value, a relationship or a constraint.** Gupta's framing sorts what a score can be about, and it lines up with the quantity level. A value is SSH at a withheld track. A relationship is SSH and the geostrophic currents it implies, which is where emergent skill lives. A constraint is whether potential vorticity is conserved. A score that only ever looks at values misses the other two.
 
@@ -272,7 +272,7 @@ The same two applications on every page. The rows are this stack's levels; the c
 
 **Ladder.** RMSE, a skill score, a score by scale, a proper scoring rule, calibration, information gained.
 
-**Level page.** [The metric](#evaluation-stack-metric) opens this level, with the information gained by one Gaussian unknown split into its shift and its change of width.
+**Level page.** [The metric](#evaluation-stack-metric) opens this level, with the size of a Gaussian update split into its shift and its change of width, and the log-score gain that says whether it helped.
 
 (evaluation-stack-eattrib-which-level-lost-the-information)=
 ### $E_\text{attrib}$: which level lost the information

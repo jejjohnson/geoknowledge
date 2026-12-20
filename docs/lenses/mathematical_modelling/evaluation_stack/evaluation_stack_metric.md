@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-The metric is the fourth level of the [evaluation stack](#evaluation-stack): what counts as wrong, and by how much. It ranges from a squared error on a point answer to proper scoring rules on a distribution, calibration, and the information a forecast gains. This page works the information gained by one Gaussian unknown, split into its shift and its change of width, and lists the twelve criteria the knowledge base scores every design point on.
+The metric is the fourth level of the [evaluation stack](#evaluation-stack): what counts as wrong, and by how much. It ranges from a squared error on a point answer to proper scoring rules on a distribution, calibration, and the information a forecast gains. This page works the size of a Gaussian update, split into its shift and its change of width, then the log-score gain that says whether the update helped, and lists the twelve criteria the knowledge base scores every design point on.
 
 +++
 
@@ -31,17 +31,17 @@ The metric is the fourth level of the [evaluation stack](#evaluation-stack): wha
 
 **Calibration.** Coverage, rank histograms and spread against skill (`coverage`, `rank_histogram`, `calibration_ranks`, `spread_skill`).
 
-**Information.** How much a forecast tells about the truth, beyond the baseline. These are GeoBench's [score families](#lens-geobench-scores), less the information family, which this page adds.
+**Information.** How far a forecast moved from the baseline, and whether the move brought it closer to the truth. These are GeoBench's [score families](#lens-geobench-scores), less the information family, which this page adds.
 
 (evaluation-stack-metric-example-information-gained)=
-### Example: the information a Gaussian forecast gains
+### Example: the size of a Gaussian update
 
-*One unknown, split into its shift and its change of width*
+*How far a forecast moved from its baseline, split into its shift and its change of width*
 
-:::{prf:assumption} A1 · Information as a divergence
+:::{prf:assumption} A1 · Update size as a divergence
 :label: asm-evaluation-stack-metric-1
 
-The information a forecast $a$ carries relative to a baseline $b$ is the divergence $\mathrm{KL}(a \| b)$.
+How far a forecast $a$ moved from a baseline $b$ (a prior, climatology) is the divergence $\mathrm{KL}(a \| b)$.
 :::
 
 :::{prf:assumption} A2 · Gaussian forecast and baseline (a choice)
@@ -54,7 +54,17 @@ $$
 \mathrm{KL}(a \| b) = \underbrace{\frac{(\mu_a - \mu_b)^2}{2 \sigma_b^2}}_{\text{shift: A1, A2}} + \underbrace{\frac{1}{2} \left( \frac{\sigma_a^2}{\sigma_b^2} - 1 - \log \frac{\sigma_a^2}{\sigma_b^2} \right)}_{\text{width: A1, A2}}
 $$
 
-The first term is information that moved the answer; the second is information that sharpened it. Gupta's reading names three outcomes: information reduced (the forecast is sharper and right), increased (sharper and wrong, so it scores worse than the baseline against the truth), or shifted (the centre moved). A2 is a labelled choice: without it the divergence still exists, and the split holds only for the location and scale family.
+The first term is the move of the centre; the second is the change of width, and it is positive for narrowing and widening alike. Gupta's three outcomes are read from the two terms: uncertainty reduced (the width term, with $\sigma_a < \sigma_b$), increased ($\sigma_a > \sigma_b$), or shifted (the shift term). A2 is a labelled choice: without it the divergence still exists, and the split holds only for the location and scale family.
+
+**The divergence measures the update, not the skill.** It never sees the truth: with the baseline and the truth both $\mathcal{N}(0, 1)$, a forecast $\mathcal{N}(10, 1)$ has $\mathrm{KL}(a \| b) = 50$ and is far worse than the baseline. Whether the update helped is a score against the truth $x$, and the information-theoretic one is the log-score gain,
+
+*The log-score gain against the truth*
+
+$$
+G(a, b) = \mathbb{E}_{x} \log a(x) - \mathbb{E}_{x} \log b(x)
+$$
+
+positive only when $a$ puts more density on what happened than $b$ does. The log score is proper [@gneiting2007], so $G$ is the information family's skill score, and the divergence is its diagnostic: a large move with a negative gain is an update that went the wrong way.
 
 (evaluation-stack-metric-the-twelve-criteria)=
 ## The twelve criteria
@@ -80,7 +90,7 @@ The first term is information that moved the answer; the second is information t
 
 **Calibration.** Coverage and rank histograms, which a sharp wrong forecast fails.
 
-**Information gained.** The divergence above, against the baseline.
+**Information gained.** The log-score gain against the baseline, with the divergence beside it to say how large the update was.
 
 (evaluation-stack-metric-the-running-examples)=
 ## The running examples
@@ -91,7 +101,7 @@ The first term is information that moved the answer; the second is information t
 | by scale | the effective resolution from `psd_score` | the plume's extent against its mask |
 | proper | CRPS of the ensemble at each track | CRPS of the posterior on $Q$ |
 | calibration | coverage of the ensemble spread | coverage of the rate's interval on controlled releases |
-| information | KL of the posterior map against climatology | KL of the rate's posterior against its prior |
+| information | log-score gain of the posterior map over climatology at withheld tracks, with its KL from climatology | log-score gain of the rate's posterior over its prior on controlled releases, with its KL from the prior |
 
 (evaluation-stack-metric-failures)=
 ## Failures
