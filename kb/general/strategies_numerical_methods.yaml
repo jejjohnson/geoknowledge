@@ -1154,6 +1154,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: model_solve, step: explicit}]
   verb: forecast
   courses:
     - {name: numerical_methods, chapter: 20, family: steppers_and_stability}
@@ -1218,6 +1219,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: model_solve, step: explicit}]
   verb: forecast
   courses:
     - {name: numerical_methods, chapter: 20, family: steppers_and_stability}
@@ -1574,6 +1576,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: model_solve, step: explicit}]
   verb: forecast
   courses:
     - {name: numerical_methods, chapter: 22, family: stochastic_stepping}
@@ -1656,6 +1659,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: model_solve, step: implicit}]
   verb: forecast
   courses:
     - {name: numerical_methods, chapter: 23, family: elliptic_and_implicit_solves}
@@ -1821,6 +1825,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_solve, step: closed_form}]
   verb: assimilate
   courses:
     - {name: numerical_methods, chapter: 28, family: sequential_data_assimilation}

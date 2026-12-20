@@ -2,6 +2,8 @@
 
 Taught in: scientific ml (chapter 3).
 
+Sits at: inference solve (inference stack, execute tier), step closed form.
+
 Verb: `map`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

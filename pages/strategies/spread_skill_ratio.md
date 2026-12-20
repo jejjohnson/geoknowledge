@@ -4,6 +4,8 @@ Also called: spread–error ratio, dispersion ratio.
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step calibration.
+
 Verb: `combine`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

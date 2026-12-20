@@ -208,6 +208,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: laplace}, {level: inference_solve, step: gradient_descent}]
   verb: fit_distribution
   courses:
     - {name: scientific_ml, chapter: 8, family: estimation}
@@ -301,6 +302,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_solve, step: mean_with_interval}]
   verb: fit_distribution
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -389,6 +391,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_solve, step: mean_with_interval}]
   verb: regress
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -489,6 +492,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: samples}]
   verb: fit_distribution
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}

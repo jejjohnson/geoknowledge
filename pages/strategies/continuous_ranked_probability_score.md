@@ -6,6 +6,8 @@ Taught in: scientific ml (chapter 19).
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step proper scoring rule; inference score (inference stack, spec tier), step scoring rule.
+
 Verb: `combine`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

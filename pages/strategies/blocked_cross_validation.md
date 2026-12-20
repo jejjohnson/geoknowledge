@@ -4,6 +4,8 @@ Taught in: scientific ml (chapter 16), modelling (chapter 13).
 
 Lives: in memory.
 
+Sits at: evaluation condition (evaluation stack, spec tier), step blocked in time.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

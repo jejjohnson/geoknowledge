@@ -7,6 +7,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: error}]
   verb: estimate_statistics
   scales: [in_memory]
   aliases: [CSI, threat score]
@@ -63,6 +64,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: skill_score}]
   verb: estimate_statistics
   scales: [in_memory]
   aliases: [ETS, Gilbert skill score]
@@ -241,6 +243,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: calibration}]
   verb: combine
   scales: [in_memory]
   aliases: [spread–error ratio, dispersion ratio]
@@ -305,6 +308,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: calibration}]
   verb: estimate_statistics
   scales: [in_memory]
   aliases: [Talagrand diagram, verification rank histogram]

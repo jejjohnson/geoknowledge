@@ -4,6 +4,8 @@ Also called: 4D-Var with a Laplace posterior.
 
 Taught in: numerical methods (chapter 27).
 
+Sits at: inference approximation (inference stack, spec tier), step laplace; inference solve (inference stack, execute tier), step gradient descent.
+
 Verb: `assimilate`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

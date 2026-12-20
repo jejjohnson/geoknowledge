@@ -67,6 +67,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: inference_solve, step: closed_form}]
   verb: map
   courses:
     - {name: scientific_ml, chapter: 3, family: kernels_and_gaussian_processes}
@@ -199,6 +200,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_solve, step: closed_form}]
   verb: map
   courses:
     - {name: scientific_ml, chapter: 3, family: kernels_and_gaussian_processes}
@@ -468,6 +470,7 @@
   layer: general
   part: strategy
   rung: model
+  places: [{level: inference_amortized, step: regression}]
   verb: map
   courses:
     - {name: scientific_ml, chapter: 4, family: networks}
@@ -516,6 +519,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: point}, {level: inference_solve, step: gradient_descent}]
   verb: assimilate
   courses:
     - {name: numerical_methods, chapter: 27, family: variational_data_assimilation}
@@ -658,6 +662,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: laplace}, {level: inference_solve, step: gradient_descent}]
   verb: assimilate
   courses:
     - {name: numerical_methods, chapter: 27, family: variational_data_assimilation}
@@ -1369,6 +1374,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_condition, step: random_split}]
   verb: estimate_statistics
   aliases: [random cross-validation]
   summary: >-
@@ -1479,6 +1485,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: skill_score}]
   verb: estimate_statistics
   aliases: [kappa, Cohen's kappa]
   summary: >-

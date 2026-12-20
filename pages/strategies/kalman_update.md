@@ -6,6 +6,8 @@ Taught in: numerical methods (chapter 28), scientific ml (chapter 5), operators 
 
 Lives: in memory.
 
+Sits at: inference solve (inference stack, execute tier), step closed form.
+
 Verb: `assimilate`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

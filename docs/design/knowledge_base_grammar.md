@@ -45,6 +45,12 @@ A suffix that names the axis an answer is given over is not part of a requiremen
 No chosen plan changed; eleven verdicts on methods that are now rivals turned from wrong answer to undetermined or unbound.
 :::
 
+**A strategy can say where it sits in the three stacks.**
+The [three stacks](#three-stacks) of the mathematical modelling lens give a coordinate the other fields do not: whether a method states the model, asks something of the data or judges the result, and whether it is assumed, run every time, or learned once to stand in for the run.
+`kb/core/levels.yaml` holds the eighteen levels, part `level`, each with its stack, its tier, the level test and near miss of the [membership tests](#membership-tests), and its ladder of choices.
+A strategy's `places` names the levels it sits at, each with the step of that level's ladder it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
+A method can sit at more than one level (4D-Var is a point approximation driven by gradient descent); `places` plays no part in selection yet, and thirty strategies carry it so far.
+
 ```yaml
 # clause detect_plume
 question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}

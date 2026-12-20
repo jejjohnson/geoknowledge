@@ -4,6 +4,8 @@ Also called: GP regression, kriging in feature space.
 
 Lives: in memory.
 
+Sits at: inference solve (inference stack, execute tier), step closed form.
+
 Verb: `regress`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
