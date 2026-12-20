@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-The action is the second Spec level of the [decision stack](#decision-stack): what an action can touch, and when it is chosen. An action $\vect{a}_t \in \mathcal{A}$ enters the joint {eq}`eq-decision-stack-joint` in one of four places: only the cost, the observation, the parameters, or the transition. Those four are one ladder, and tasking, experimental design and control are three of its rungs. The level also fixes the information pattern: a plan chosen up front, or a choice made at each step from the latest belief.
+The action is the second Spec level of the [decision stack](#decision-stack): what an action can touch, and when it is chosen. An action $\vect{a}_t \in \mathcal{A}$ enters the joint {eq}`eq-decision-stack-joint` in one of four places: only the cost, the observation, the parameters, or the transition. Those four are one ladder: tasking and experimental design sit on the observation rung, and control on the transition. The level also fixes the information pattern: a plan chosen up front, or a choice made at each step from the latest belief.
 
 +++
 
@@ -41,16 +41,16 @@ $$
 p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \text{do}(\vect{a}_{0:T-1})) = \underbrace{p(\gvect{\theta} \mid \vect{a}_0)}_{\text{parameters}} p(\vect{x}_0) \prod_{t=1}^{T} \underbrace{p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{a}_{t-1}, \gvect{\theta})}_{\text{transition}} \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}, \vect{a}_{t-1})}_{\text{observation}}
 $$ (eq-decision-stack-action-slots)
 
-with the forcing left out to keep the action in view. The $\text{do}$ marks an intervention: the actions are held fixed from outside, and the product says what each slot does with them. It is not the distribution conditioned on the actions a feedback policy took, because under A1 a later action carries information about the data that chose it; for that, keep the policy factors and use the joint {eq}`eq-decision-stack-joint`. An action that enters none of the three still enters the cost $\mathcal{J}_t(\vect{x}_t, \vect{a}_t)$. The slot on $\gvect{\theta}$ reads as the design of an experiment: the action chooses what is run, and so what the parameters can be learned from (the UAV twin's calibration loads). Under A1 and A2 the observation slot is worth its value of information, the drop in expected cost that seeing $\vect{y}_t$ buys before it is seen; the transition slot is worth what it changes in the world.
+with the forcing left out to keep the action in view. The $\text{do}$ marks an intervention: the actions are held fixed from outside, and the product says what each slot does with them. It is not the distribution conditioned on the actions a feedback policy took, because under A1 a later action carries information about the data that chose it; for that, keep the policy factors and use the joint {eq}`eq-decision-stack-joint`. An action that enters none of the three still enters the cost $\mathcal{J}_t(\vect{x}_t, \vect{a}_t)$. The slot on $\gvect{\theta}$ is for an action that changes a parameter itself, such as a retrofit; an experiment that only measures a parameter (the UAV twin's calibration loads) leaves its prior alone and enters the observation slot, $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}, \vect{a}_{t-1})$, because it chooses which data are generated. Under A1 and A2 the observation slot is worth its value of information, the drop in expected cost that seeing $\vect{y}_t$ buys before it is seen; the transition slot is worth what it changes in the world.
 
 (decision-stack-action-the-ladder)=
 ## The ladder
 
 **Loss only.** A ship's route, an alert, a notification. The world and the data are untouched, so each step is the one-step rule on the current belief and there is no loop to plan.
 
-**Observation.** Tasking a satellite, routing a glider, choosing which site to fly. The next data depend on the choice; the world does not. This is the value-of-information rung, and the [free-energy page](#lens-mathematical-modelling-free-energy)'s expected free energy $G(a)$ is one way to score it.
+**Observation.** Tasking a satellite, routing a glider, choosing which site to fly, and experimental design: a calibration load, a controlled release, a tracer. The next data depend on the choice; the world and its parameters do not. This is the value-of-information rung, and the [free-energy page](#lens-mathematical-modelling-free-energy)'s expected free energy $G(a)$ is one way to score it.
 
-**Parameters.** A calibration experiment, a tracer release, a controlled load. The action is chosen so that the data can pin down $\gvect{\theta}$; it is experimental design, and it usually comes before the system is run for real.
+**Parameters.** A retrofit, a change of equipment, a new regulation. The action changes a parameter of the system for every step after it, not one state; measuring a parameter is not this rung but the one before, because it changes the data and leaves the parameter where it was.
 
 **Transition.** Repairing a leak, a manoeuvre, opening a sluice gate. The next state depends on the choice: this is control, and the full loop of the [index figure](#fig-decision-stack-loop).
 
@@ -64,8 +64,8 @@ with the forcing left out to keep the action in view. The $\text{do}$ marks an i
 | Rung | Methane plume | Sea-surface height |
 |---|---|---|
 | loss only | which operators to notify, on the current belief | ship routing on the forecast |
-| observation | which sites to overfly, or which scenes to task | a glider's next waypoint |
-| parameters | a controlled release of known rate to calibrate the retrieval | a dye or drifter release to calibrate mixing |
+| observation | which sites to overfly, which scenes to task, or a controlled release of known rate to calibrate the retrieval | a glider's next waypoint, or a dye release to calibrate mixing |
+| parameters | replacing a site's equipment, which lowers its emission rate for good | none: we cannot retune the ocean |
 | transition | which sites get a repair crew | none: we cannot steer the ocean |
 
 (decision-stack-action-failures)=

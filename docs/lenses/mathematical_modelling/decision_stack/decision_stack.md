@@ -98,7 +98,7 @@ The order runs from what to how, as in the other stacks. The utility is the most
 | control $U_t$ and policy | a manoeuvre chosen from the belief | new: the [action](#decision-stack-action) |
 | planning as an MDP on MAP estimates | plan as if the damage were known | new: the [planning approximation](#decision-stack-approximation), its first rung |
 | value iteration | the policy computed offline, then looked up | new: the [planning solve](#decision-stack-solve), and its table is a [learned policy](#decision-stack-policy) |
-| calibration, then a frozen stiffness | experiments as actions, then a static parameter | the static-$\gvect{\theta}$ rung of the assumption ladder; an experiment is an action on $\gvect{\theta}$ |
+| calibration, then a frozen stiffness | experiments as actions, then a static parameter | the static-$\gvect{\theta}$ rung of the assumption ladder; an experiment is an observation action, chosen for what it says about $\gvect{\theta}$ |
 | one model library, a digital state per asset | a fleet of twins | pooling in jejjohnson's [game of dependencies](#model-stack-data-first) |
 
 **The new arrow is small on the page and large in what it changes.** Once the action depends on the belief, the data are no longer collected independently of the model: what we see next depends on what we believed and chose. Every stack still holds, but the evaluation of a fitted model now has a closed-loop cousin, the evaluation of a policy.
@@ -159,7 +159,7 @@ The same two applications as on every page. The rows are this stack's levels; th
 
 **Its piece.** The action set $\mathcal{A}$, its slot in {eq}`eq-decision-stack-joint`, and the information pattern: a plan fixed up front, or a choice made at each step from the latest belief.
 
-**Ladder.** Loss only, then the observation, then the parameters, then the transition: each rung puts the action into one more factor. Tasking, experimental design and control are three rungs of one ladder.
+**Ladder.** Loss only, then the observation, then the parameters, then the transition: each rung puts the action into one more factor. Tasking and experimental design share the observation rung; control is the transition.
 
 **Front and failures.** Over-constrained: an action set too narrow to hold the good action. Under-constrained: actions whose effect the model stack cannot predict, which a planner will exploit.
 

@@ -80,7 +80,7 @@ where $V^\text{MDP}$ is the value of the fully observed problem. The UAV twin pl
 (decision-stack-approximation-from-the-data-side)=
 ## From the data side
 
-**A narrow belief makes the rungs agree.** When the data pin the state down, the belief is close to a point, and certainty equivalence and the POMDP choose the same action. The rungs part only where the data are thin, which is exactly where the decision is worth making carefully.
+**A narrow belief is not enough to make the rungs agree.** When the data pin the state down today, the belief is close to a point, but the noise in the transition can spread it again tomorrow, and today's action may decide whether that spread is seen. Certainty equivalence assumes the future state will be known, so it never pays to look; the POMDP does. The rungs agree only when neither future uncertainty nor what the action reveals can change the best action, as with a deterministic transition from a known state, or an action that enters only the cost. They part where the data are thin or the future is noisy, which is exactly where the decision is worth making carefully.
 
 (decision-stack-approximation-where-it-meets-the-other-levels)=
 ## Where this level meets the others
