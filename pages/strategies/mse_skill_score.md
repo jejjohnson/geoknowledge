@@ -2,6 +2,8 @@
 
 Also called: skill score, mean square error skill score.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step skill score.
+
 Verb: `combine`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

@@ -6,6 +6,8 @@ Taught in: scientific ml (chapter 11).
 
 Lives: in memory.
 
+Sits at: inference approximation (inference stack, spec tier), step gaussian family.
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

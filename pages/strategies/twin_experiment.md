@@ -6,6 +6,8 @@ Taught in: modelling (chapter 11).
 
 Lives: in memory.
 
+Sits at: evaluation reference (evaluation stack, spec tier), step identical twin.
+
 Verb: `verify`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

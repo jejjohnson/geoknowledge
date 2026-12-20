@@ -4,6 +4,8 @@ Also called: Talagrand diagram, verification rank histogram.
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step calibration.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

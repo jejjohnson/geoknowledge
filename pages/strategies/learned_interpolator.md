@@ -2,6 +2,8 @@
 
 Taught in: scientific ml (chapter 4).
 
+Sits at: inference amortized (inference stack, replace tier), step regression.
+
 Verb: `map`, a kind of `estimation`.
 Rung: model.
 Layer: general.

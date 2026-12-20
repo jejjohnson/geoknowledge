@@ -4,6 +4,8 @@ Also called: MLE.
 
 Taught in: scientific ml (chapter 8).
 
+Sits at: inference approximation (inference stack, spec tier), step laplace; inference solve (inference stack, execute tier), step gradient descent.
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

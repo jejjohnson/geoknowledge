@@ -4,6 +4,8 @@ Also called: ETS, Gilbert skill score.
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step skill score.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

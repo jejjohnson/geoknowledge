@@ -4,6 +4,8 @@ Also called: CSI, threat score.
 
 Lives: in memory.
 
+Sits at: evaluation metric (evaluation stack, spec tier), step error.
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

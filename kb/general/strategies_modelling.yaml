@@ -77,6 +77,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_quantity, step: behaviour}]
   verb: integrate
   courses:
     - {name: modelling, chapter: 3, family: budgets_and_conservation}
@@ -206,6 +207,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_reference, step: identical_twin}]
   verb: verify
   courses:
     - {name: modelling, chapter: 11, family: twins}
@@ -731,6 +733,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: skill_score}]
   verb: combine
   aliases: [skill score, mean square error skill score]
   summary: >-
