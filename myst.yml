@@ -38,8 +38,10 @@ project:
       - file: docs/background/quadratic_forms.md
     - file: docs/lenses/mathematical_modelling.md
       children:
+      - file: docs/lenses/mathematical_modelling/three_stacks.md
+      - file: docs/lenses/mathematical_modelling/execute_loop.md
+      - file: docs/lenses/mathematical_modelling/membership_tests.md
       - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
-      - title: The model stack
         children:
         - file: docs/lenses/mathematical_modelling/model_stack/model_stack_data_first.md
         - title: "Spec: Gupta's hypothesis ladder"
