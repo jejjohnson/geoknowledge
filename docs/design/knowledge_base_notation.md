@@ -86,7 +86,7 @@ That form is not notation, so it stays in those skills.
 ## Decisions
 
 Nineteen conflicts came out of step 1, between skills (N1, N3 to N12, N15), inside `style-math` (N2, N13, N14, N16 to N18) and beyond the skills (N19).
-They were settled one by one on 19 December 2026, each against its alternatives; the entries now hold the decided form and carry the number in `decided`.
+They were settled one by one on 19 December 2026 (N20, a set of roles the skills never named, was added on 20 December), each against its alternatives; the entries now hold the decided form and carry the number in `decided`.
 The last column is what has to change outside this repository to match: the skills in the geostack plugin (`plugins/geostack/skills/`) and in jejagents, and a few docstrings in the libraries.
 
 :::{table} How each conflict was settled.
@@ -113,6 +113,7 @@ The last column is what has to change outside this repository to match: the skil
 | N17 | u | u is only the exogenous input. The extreme-value threshold is y_thr and its exceedance rate ρ_thr; Coles' u is quoted only when citing. | `probability.md`, `crosswalks.md`; pyrox-xtreme's doctests (`u =` to `threshold =`) |
 | N18 | Bold L and bold Q | The SDE's spectral density Q_c becomes Σ_b, the covariance rate of the Brownian motion (E[db dbᵀ] = Σ_b dt), so Q is only the Nyström matrix Q_XX. A bold L always carries a subscript: L_Σ for a Cholesky factor, L_c for the dispersion. | `probability.md`, `kernels.md`, `crosswalks.md` |
 | N19 | The mean function of a GP | μ(x), and μ_X = μ(X) at the inputs, so prior and posterior means share one letter; Rasmussen and Williams' m(x) is quoted only when citing. | `crosswalks.md`; pyrox's `docs/notation.yml` |
+| N20 | Roles the skills left out | Capitals stack every role (X, Y, U, Z, Θ for draws); the ensemble is X_ℰ with anomalies X̃_ℰ, members as rows; the augmented state is x_aug = [x; θ]; a gridded state stacks its variables, x = [x_v]_v∈𝒱_x, in an order the page states; any role can be a field with its letter, u(s, t) for a forcing field, while observations stay a vector; hyperparameters are named components of θ (N15) and constants are word-labelled or physical letters, each now a Roles entry; a prediction is ŷ_* with its posterior predictive. Found while viewing the notation on 20 December 2026. | `style-math` §3 and `references/indices.md` |
 
 :::
 

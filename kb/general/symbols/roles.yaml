@@ -58,10 +58,10 @@
   unicode: u_t
   shape: '\mathbb{R}^{D_u}'
   role: external
-  meaning: 'Known or optimised, varies over time or sample, never inferred. Given to a statistical model it is a covariate, given to the dynamics a forcing, optimised a control; the page says which. Split as u^dyn and u^obs if needed. Viewing and solar angles are inputs here, not an axis. u has no other meaning: an extreme-value threshold is y_thr.'
+  meaning: 'Known or optimised, varies over time or sample, never inferred. Given to a statistical model it is a covariate, given to the dynamics a forcing, optimised a control; the page says which. Split as u^dyn and u^obs if needed. Viewing and solar angles are inputs here, not an axis. A forcing that varies in space is the field u(s, t). u has no other meaning: an extreme-value threshold is y_thr.'
   code: {name: inputs}
   classic: ['\mathbf{b} (Rodgers, the forward-model parameters)']
-  see_also: [sym.params, sym.threshold]
+  see_also: [sym.params, sym.threshold, sym.input_field]
   decided: [N17]
   source: [style-math §3, style-math references/indices.md, style-python §6]
 
@@ -159,9 +159,26 @@
   macro: 'x(\vect{s}, t)'
   unicode: x(s, t)
   shape: '\mathbb{R}'
-  meaning: A variable as a function of space and time, the state as a function. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.
-  see_also: [sym.state, sym.field_operator, sym.rule.physics_per_page]
+  meaning: 'A variable as a function of space and time, the state as a function. Any role can be a field, keeping its letter: the input u(s, t) (wind stress forcing an ocean model), the model error η(s, t) of a stochastic PDE, a latent field z(s, t). Observations stay a vector, y_n = y(s_n, t_n) where they sample a field. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
+  see_also: [sym.state, sym.input_field, sym.field_operator, sym.rule.physics_per_page]
+  decided: [N20]
   source: [style-math §3, style-math references/geoscience.md]
+
+- id: sym.input_field
+  layer: general
+  part: symbol
+  topic: roles
+  object: field
+  name: input field (forcing field)
+  macro: 'u(\vect{s}, t)'
+  unicode: u(s, t)
+  shape: '\mathbb{R}'
+  role: external
+  meaning: 'An exogenous input that varies in space as well as time: wind stress or heat flux forcing an ocean model, emissions on a grid, a boundary condition. Sampled on the grid it is the vector u_t, stacked over its variables as the state is; a physical letter is allowed when the page declares it in its symbol table.'
+  code: {dims: [var, cell]}
+  see_also: [sym.inputs, sym.field, sym.state_from_fields]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
 
 - id: sym.stacked_samples
   layer: general
@@ -174,7 +191,7 @@
   shape: '\mathbb{R}^{N \times D_x}'
   meaning: A capital letter is N samples stacked as rows. A random variable and its value share one symbol, so capitals stay reserved for this.
   code: {dims: [sample, state]}
-  see_also: [sym.state, sym.size.n, sym.gram_train]
+  see_also: [sym.state, sym.size.n, sym.gram_train, sym.rule.capitals_stack]
   source: [style-math §3, style-math references/probability.md]
 
 - id: sym.run
@@ -190,6 +207,141 @@
   code: {dims: [time, state]}
   see_also: [sym.state, sym.size.t]
   source: [style-math §3, style-math references/indices.md]
+
+- id: sym.rule.capitals_stack
+  layer: general
+  part: symbol
+  topic: roles
+  object: convention
+  name: capitals stack every role
+  macro: '\mat{X}, \mat{Y}, \mat{U}, \mat{Z}, \gmat{\Theta}'
+  unicode: X, Y, U, Z, Θ
+  meaning: 'Every role stacks the same way: N of its samples as rows under its capital, so Y (N × D_y) sits beside X, U holds the inputs, Z the latents and Θ the draws of θ. A stack that is not the N samples names its set in the subscript: X_ℰ the ensemble, X_ℐ the inducing inputs, S_x the coordinates of the grid. The capitals of the role families (Σ, Λ, K, J, G) keep their own meaning.'
+  see_also: [sym.stacked_samples, sym.stacked_obs, sym.stacked_draws, sym.ensemble_matrix, sym.inducing_set, sym.stacked_coords]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.stacked_obs
+  layer: general
+  part: symbol
+  topic: roles
+  object: matrix
+  name: stacked observations
+  macro: '\mat{Y}'
+  unicode: Y
+  shape: '\mathbb{R}^{N \times D_y}'
+  meaning: The N observations or targets stacked as rows, paired row by row with X; with one output per sample it is the vector y of length N.
+  code: {dims: [sample, obs]}
+  see_also: [sym.obs, sym.stacked_samples, sym.rule.capitals_stack]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.stacked_draws
+  layer: general
+  part: symbol
+  topic: roles
+  object: matrix
+  name: stacked parameter draws
+  macro: '\gmat{\Theta}'
+  unicode: Θ
+  shape: '\mathbb{R}^{N_\text{draw} \times D_\theta}'
+  meaning: 'Draws of the parameters from a distribution (MCMC samples of a posterior, a bootstrap), one per row. Draws are not members: an ensemble of model runs is X_ℰ, with its own dim.'
+  code: {name: param_draws, dims: [draw, param]}
+  see_also: [sym.params, sym.ensemble_matrix, sym.rule.capitals_stack]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.ensemble_matrix
+  layer: general
+  part: symbol
+  topic: roles
+  object: matrix
+  name: ensemble matrix and its anomalies
+  macro: '\mat{X}_\mathcal{E}, \tilde{\mat{X}}_\mathcal{E}'
+  unicode: X_ℰ, X̃_ℰ
+  shape: '\mathbb{R}^{N_\mathcal{E} \times D_x}'
+  meaning: 'The members of an ensemble stacked as rows, row e being x⁽ᵉ⁾; the anomalies subtract the ensemble mean from each row, so the sample covariance is X̃_ℰᵀ X̃_ℰ / (N_ℰ − 1). Rows, as for every stack here: papers that put members in columns are transposed.'
+  code: {name: ensemble, dims: [member, state]}
+  classic: ['\mathbf{A} (Evensen 2003, members as columns)', '\mathbf{X}^b (Hunt et al. 2007, anomalies as columns)']
+  see_also: [sym.ensemble, sym.member, sym.decoration.tilde, sym.rule.capitals_stack]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.augmented_state
+  layer: general
+  part: symbol
+  topic: roles
+  object: vector
+  name: augmented state
+  macro: '\vect{x}_\text{aug} = [\vect{x}; \gvect{\theta}]'
+  unicode: x_aug = [x; θ]
+  shape: '\mathbb{R}^{D_x + D_\theta}'
+  role: state
+  meaning: 'The state with the parameters appended, for estimating both in one filter or smoother (a sea-level filter that also estimates a drag coefficient). The parameters ride along with dynamics of their own, usually persistence θ_t = θ_t−1; the word subscript keeps z free for the latent.'
+  code: {name: augmented_state}
+  see_also: [sym.state, sym.params, sym.latent]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.state_from_fields
+  layer: general
+  part: symbol
+  topic: roles
+  object: vector
+  name: state vector from gridded fields
+  macro: '\vect{x} = [\vect{x}_v]_{v \in \mathcal{V}_x}, \vect{x}_v = x_v(\mat{S}_x)'
+  unicode: x = [x_v]_v∈𝒱_x, x_v = x_v(S_x)
+  shape: '\mathbb{R}^{D_x}, D_x = N_{\mathcal{V}x} N_{\Omega x}'
+  meaning: 'The state of a gridded model: each variable sampled at the coordinates of the grid, then the variables stacked, so sea surface height and temperature on one grid give D_x = 2 N_Ωx. The page states the stacking order, since the block structure of Σ_x follows it; in code the state keeps its dims and is flattened only where a solver needs a vector.'
+  code: {dims: [var, cell]}
+  see_also: [sym.state, sym.field, sym.variables, sym.stacked_coords, sym.separable_kernel]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.hyperparams
+  layer: general
+  part: symbol
+  topic: roles
+  object: vector
+  name: hyperparameters
+  macro: '\sigma_\theta, \ell, \beta'
+  unicode: σ_θ, ℓ, β
+  role: parameter
+  meaning: 'The parameters of a prior, a kernel or a regulariser: named components of θ, with no letter of their own. A hierarchy names the level in the subscript (σ_θ, the prior scale of the weights); a GP has σ_k², ℓ and σ_ε², a regularised cost the weight β. Fitted, they are θ; set by hand and never fitted, they are constants.'
+  code: {dims: [param]}
+  see_also: [sym.params, sym.kernel_hyperparameters, sym.lengthscale, sym.reg_weight, sym.constant]
+  decided: [N15, N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.constant
+  layer: general
+  part: symbol
+  topic: roles
+  object: scalar
+  name: constant
+  macro: 'c_\text{label}, g'
+  unicode: c_label, g
+  role: constant
+  meaning: 'A value that is neither fitted nor inferred. A tuning constant set by hand carries a word label in its subscript (c_infl, α_thr), so it takes no letter from a role; a physical constant keeps its standard letter (g, R_d) and is declared in the symbol table of the page.'
+  see_also: [sym.params, sym.hyperparams, sym.semicolon]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.prediction
+  layer: general
+  part: symbol
+  topic: roles
+  object: vector
+  name: prediction
+  macro: '\hat{\vect{y}}_*, p(\vect{y}_* \mid \vect{x}_*, \mathcal{D})'
+  unicode: ŷ_*, p(y_* ∣ x_*, 𝒟)
+  shape: '\mathbb{R}^{D_y}'
+  role: output
+  meaning: 'What a fitted model says about the output at a new input: the point prediction ŷ_* and the posterior predictive density around it. A forecast of the state is written by what it is conditioned on, μ_x,t∣t−1, and the latent function at the test inputs is f_*.'
+  code: {name: prediction, dims: [obs]}
+  see_also: [sym.decoration.hat, sym.decoration.test_point, sym.function_values, sym.rule.conditioned_subscripts]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
 
 - id: sym.rule.state_space_model
   layer: general
