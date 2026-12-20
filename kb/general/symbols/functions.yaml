@@ -43,9 +43,10 @@
   macro: 'h(\vect{x}; \vect{u})'
   unicode: h(x; u)
   shape: 'h: \mathbb{R}^{D_x} \to \mathbb{R}^{D_y}'
-  meaning: The possibly nonlinear map from the state to the observations. It keeps h because every alternative (g, A, F, K) collides with an agreed role.
+  meaning: The possibly nonlinear map from the state to the observations. It keeps h because every alternative (g, A, F, K) collides with an agreed role. When the state and the observations live on different geometries it splits into physics and a change of geometry, h = Π_{y←x} ∘ h_phys.
   classic: ['\mathcal{H} (DA)', 'F(\mathbf{x}, \mathbf{b}) (Rodgers)']
-  see_also: [sym.obs_matrix, sym.dynamics]
+  see_also: [sym.obs_matrix, sym.dynamics, sym.rule.obs_operator_split]
+  decided: [N22]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
 
 - id: sym.obs_matrix
@@ -62,6 +63,35 @@
   classic: ['\mathbf{K} (Rodgers)']
   see_also: [sym.obs_function, sym.jacobian, sym.transpose]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.transfer_operator
+  layer: general
+  part: symbol
+  topic: functions
+  object: linear_map
+  name: geometry transfer (sample, regrid, aggregate)
+  macro: '\Pi_{y \leftarrow x}'
+  unicode: Π_{y←x}
+  shape: '\mathbb{R}^{N_{\Omega_y} \times N_{\Omega_x}}'
+  meaning: 'Moves a field from one geometry to another and leaves its physics alone: Π_{y←x} takes what lives on the state''s geometry (Ω_x × 𝒯_x) to the observations'' (Ω_y × 𝒯_y × 𝒮_y). The subscript reads destination ← source, so a chain reads right to left like the composition it is, Π_{z←y} Π_{y←x}. It covers point sampling, footprint averaging with a point-spread function, regridding, time aggregation and band integration with a spectral response function. It is linear almost always, on vectors a sparse matrix of weights (rows sum to one when it averages). Its adjoint Π_{y←x}ᵀ spreads a residual back onto the state grid; it is not Π_{x←y}, the map back (downscaling), which a page names when it needs one. The arrow keeps it apart from the dimensionless groups Π_j of Buckingham''s theorem.'
+  code: {name: transfer, dims: [obs, cell]}
+  classic: ['\mathcal{I} (interpolation)', '\mat{W} (regridding weights)']
+  see_also: [sym.rule.obs_operator_split, sym.obs_function, sym.obs_matrix, sym.rule.sampled_on_geometry]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md (to add by N22)]
+
+- id: sym.rule.obs_operator_split
+  layer: general
+  part: symbol
+  topic: functions
+  object: convention
+  name: an observation operator is physics, then a change of geometry
+  macro: 'h = \Pi_{y \leftarrow x} \circ h_\text{phys}'
+  unicode: h = Π_{y←x} ∘ h_phys
+  meaning: 'h_phys computes what the instrument would see in each state cell and at each model time (the radiance through the methane column of each model cell, the sea-surface height of the model''s state); Π_{y←x} carries it to the footprints, observation times and channels. The Jacobian splits the same way, H = Π_{y←x} H_phys, so the adjoint is H_physᵀ Π_{y←x}ᵀ. A page whose h already holds the geometry writes h alone; an emulator trained on the observations learns the composite, ĥ.'
+  see_also: [sym.transfer_operator, sym.obs_function, sym.obs_matrix]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md (to add by N22)]
 
 - id: sym.encoder
   layer: general

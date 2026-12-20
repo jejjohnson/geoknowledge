@@ -98,6 +98,8 @@ def _first(knowledge_base, query: str) -> str:
         ("plume length", "sym.plume_length"),
         ("num_steps", "sym.size.t"),
         ("Ω_x", "sym.field"),
+        ("Π_{y←x}", "sym.transfer_operator"),
+        (r"\Pi_{y \leftarrow x}", "sym.transfer_operator"),
         (r"\Omega_x", "sym.field"),
         (r"\mathcal{T}_y", "sym.obs_field"),
         ("𝒫_x", "sym.field"),
