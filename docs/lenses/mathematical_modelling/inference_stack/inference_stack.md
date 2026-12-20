@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-The inference stack is the second of the [three stacks](#three-stacks): how the data inform the unknowns of the [model stack](#model-stack). Its **Spec** tier has three levels, the target (what is inferred), the score (how a candidate is judged) and the approximation (what shape of posterior is kept). Its **Execute** tier is the inference solve, and its **Replace** tier is the amortized posterior, learned once to stand in for the solve. Each level gets a zoom and the same two running examples, sea-surface height and a methane plume; this page stays in words, and the level pages carry the equations.
+The inference stack is the second of the [four stacks](#three-stacks): how the data inform the unknowns of the [model stack](#model-stack). Its **Spec** tier has three levels, the target (what is inferred), the score (how a candidate is judged) and the approximation (what shape of posterior is kept). Its **Execute** tier is the inference solve, and its **Replace** tier is the amortized posterior, learned once to stand in for the solve. Each level gets a zoom and the same two running examples, sea-surface height and a methane plume; this page stays in words, and the level pages carry the equations.
 
 +++
 

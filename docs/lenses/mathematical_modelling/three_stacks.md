@@ -1,15 +1,15 @@
 ---
-title: "Three stacks, two routes"
-subtitle: "GeoStack · lens 3 · the three stacks"
-short_title: "Overview: three stacks, two routes, Gupta's ladder"
-description: "The overview of the mathematical modelling lens's stacks: the model, inference and evaluation stacks in three tiers, two routes to one model, the model anatomy, and Gupta's hypothesis ladder."
+title: "Four stacks, two routes"
+subtitle: "GeoStack · lens 3 · the four stacks"
+short_title: "Overview: four stacks, two routes, Gupta's ladder"
+description: "The overview of the mathematical modelling lens's stacks: the model, inference, evaluation and decision stacks in three tiers, two routes to one model, the model anatomy, and Gupta's hypothesis ladder."
 label: "three-stacks"
 date: "2026-12-20"
 ---
 
 +++ {"part": "abstract"}
 
-A model is fitted and judged as well as written down. This page lays out three peer stacks, the **model stack**, the **inference stack** and the **evaluation stack**, each in three tiers: **Spec**, what is assumed before anything runs; **Execute**, the solve that runs every time; and **Replace**, what is learned once to stand in for the solve. The model stack can be built by two routes, Gupta's hypothesis ladder from the physics down and jejjohnson's game of dependencies from the data up, and both end in the same model anatomy. [The model stack](#model-stack) opens each level into a page; the [execute loop](#execute-loop) and the [membership tests](#membership-tests) serve all three stacks.
+A model is fitted and judged as well as written down. This page lays out four peer stacks, the **model stack**, the **inference stack**, the **evaluation stack** and the **decision stack**, each in three tiers: **Spec**, what is assumed before anything runs; **Execute**, the solve that runs every time; and **Replace**, what is learned once to stand in for the solve. The model stack can be built by two routes, Gupta's hypothesis ladder from the physics down and jejjohnson's game of dependencies from the data up, and both end in the same model anatomy. [The model stack](#model-stack) opens each level into a page; the [execute loop](#execute-loop) and the [membership tests](#membership-tests) serve all four stacks.
 
 +++
 
@@ -18,10 +18,10 @@ A model is fitted and judged as well as written down. This page lays out three p
 
 **The ladder is already there.** The [modelling cycle](#lens-mathematical-modelling) sends a systematic misfit to the outer loop, and the [outer loop](#outer-loop) climbs Gupta's ladder: [diagnose](#lens-mathematical-modelling-diagnose) a misfit with Gupta's two failures, then [four inferences](#lens-mathematical-modelling-revise) that infer each rung from data. The [cost plane](#cost-plane) says how cheaply each candidate can be run. The ladder itself is [below](#lens-mathematical-modelling-ladder), with the stack's libraries and the applications' choices on each rung.
 
-What it does not have is a way to go deeper into one rung (what the choices are inside it, where machine learning enters, and how to tell whether a richer choice paid for itself), or a place for the inference and the evaluation that every rung is fitted and judged by. The three stacks are both.
+What it does not have is a way to go deeper into one rung (what the choices are inside it, where machine learning enters, and how to tell whether a richer choice paid for itself), or a place for the inference and the evaluation that every rung is fitted and judged by, and for the decisions it is used for. The four stacks are both.
 
 (model-stack-three-stacks-three-tiers)=
-## Three stacks, three tiers
+## Four stacks, three tiers
 
 (fig-model-stack-three-stacks)=
 ::::{div}
@@ -30,20 +30,20 @@ What it does not have is a way to go deeper into one rung (what the choices are 
 :::{div}
 :class: gs-scroll
 
-```{image} ../../images/lens_model_stack/three_stacks-light.svg
+```{image} ../../images/lens_model_stack/four_stacks-light.svg
 :class: gs-only-light
-:alt: Three stacks side by side, each in three tiers. Spec: the model stack has conservation laws, architecture, process law and uncertainty; the inference stack has the target, the score and the approximation; the evaluation stack has the quantity, the condition, the reference, the metric and the attribution. Execute: the model solve, the inference solve and the evaluation solve; the evaluation solve calls the inference solve once per test case, and the inference solve calls the model solve N times. Replace: the emulator, the amortized posterior and the proxy score.
+:alt: Four stacks side by side, each in three tiers. Spec: the model stack has conservation, architecture, process law and uncertainty; the inference stack has the target, the score and the approximation; the evaluation stack has the quantity, the condition, the reference, the metric and the attribution; the decision stack has the utility, the action and the planning approximation. Execute: the model, inference, evaluation and planning solves; the evaluation solve runs the planning solve over M scenarios, the planning solve imagines K futures, each running the inference solve, which runs the model N times. Replace: the emulator, the amortized posterior, the proxy score and the learned policy.
 ```
 
-```{image} ../../images/lens_model_stack/three_stacks-dark.svg
+```{image} ../../images/lens_model_stack/four_stacks-dark.svg
 :class: gs-only-dark
-:alt: Three stacks side by side, each in three tiers. Spec: the model stack has conservation laws, architecture, process law and uncertainty; the inference stack has the target, the score and the approximation; the evaluation stack has the quantity, the condition, the reference, the metric and the attribution. Execute: the model solve, the inference solve and the evaluation solve; the evaluation solve calls the inference solve once per test case, and the inference solve calls the model solve N times. Replace: the emulator, the amortized posterior and the proxy score.
+:alt: Four stacks side by side, each in three tiers. Spec: the model stack has conservation, architecture, process law and uncertainty; the inference stack has the target, the score and the approximation; the evaluation stack has the quantity, the condition, the reference, the metric and the attribution; the decision stack has the utility, the action and the planning approximation. Execute: the model, inference, evaluation and planning solves; the evaluation solve runs the planning solve over M scenarios, the planning solve imagines K futures, each running the inference solve, which runs the model N times. Replace: the emulator, the amortized posterior, the proxy score and the learned policy.
 ```
 :::
 
 :::{div}
 :class: gs-figcap
-The three stacks, each in three tiers, drawn generically. Spec fixes what is assumed before anything runs, Execute is what runs every time, Replace is what is learned or chosen once to stand in for Execute. The three Execute tiers are nested: evaluating one design point runs M estimates, and each estimate runs the model N times.
+The four stacks, each in three tiers, drawn generically. Spec fixes what is assumed before anything runs, Execute is what runs every time, Replace is what is learned or chosen once to stand in for Execute. The Execute tiers are nested: evaluating a policy runs M scenarios, each step of a scenario plans over K imagined futures, and each future runs an estimate of N model runs; with the action fixed, the decision ring drops out and an evaluation runs M estimates directly.
 :::
 ::::
 
@@ -56,6 +56,8 @@ The three stacks, each in three tiers, drawn generically. Spec fixes what is ass
 **The [inference stack](#inference-stack) has the same shape.** Its Spec says what we ask of the data: the target (which unknowns the data inform), the score (how a candidate is judged against the data) and the approximation (which family the answer is kept in). Its Execute tier is the inference solve, an optimiser, a filter or a sampler, and its Replace tier is the amortized posterior $q(\vect{x}, \gvect{\theta} \mid \vect{y}; \gvect{\nu})$, trained once on simulated pairs.
 
 **So does the evaluation stack.** [Its Spec](#evaluation-stack) says how the result is judged: the quantity, the condition the cases are drawn under, the reference they are held against, the metric and the attribution of the verdict to the levels of the model stack. Its Execute tier is the evaluation solve, an average over test cases, and its Replace tier is a proxy score that stands in for it.
+
+**And so does the decision stack.** [Its Spec](#decision-stack) says what is done with the belief: the utility (what a good outcome costs or earns), the action (which factor of the joint it enters) and the planning approximation (how much of the belief the planner carries). Its Execute tier is the planning solve, and its Replace tier is a learned policy. It is the only stack in which part of the input is chosen rather than given, which is what closes the modelling cycle into a digital twin.
 
 **Which tier and which stack a component belongs to is a test.** The [membership tests](#membership-tests) give one question per tier and one per level, and run seven awkward cases through them.
 
@@ -254,6 +256,6 @@ Each rung holds the ones above it fixed. Inference gets harder going up: paramet
 
 **Spec to Spec: the noise model is the likelihood.** $H_\text{UN}$ writes down the noise and the priors that the inference stack's score reads, so the two levels are revised together. And the [evaluation stack's quantities](#evaluation-stack-quantity) are judged against what the system is assumed to conserve: a quantity that $H_\text{CL}$ or $H_\text{SA}$ forces is where emergent skill comes from.
 
-**Execute to Execute: three nested loops.** The evaluation solve runs one estimate per test case, the inference solve runs the model solve once per iteration, and a gradient method runs its adjoint too, so one evaluated design point costs about M × N forward and adjoint runs. Each Replace tier removes one factor. The four ways out of that product are the [cost plane](#cost-plane).
+**Execute to Execute: nested loops.** The evaluation solve runs one estimate per test case, the inference solve runs the model solve once per iteration, and a gradient method runs its adjoint too, so one evaluated design point costs about M × N forward and adjoint runs. When the result is acted on, the planning solve sits between the first two: it imagines K futures at every step, each an estimate. Each Replace tier removes one factor. The four ways out of that product are the [cost plane](#cost-plane).
 
-The [execute loop](#execute-loop) draws the three nested loops, says why their product is wall ② of the cost plane, and lays out the four ways out of it.
+The [execute loop](#execute-loop) draws the nested loops, says why their product is wall ② of the cost plane, and lays out the four ways out of it.

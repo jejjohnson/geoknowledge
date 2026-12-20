@@ -72,10 +72,10 @@ COURSES = (
 )
 # Where one word can live: one entry serves every scale it names.
 SCALES = ("in_memory", "at_rest", "distributed")
-# The three stacks of the mathematical modelling lens, and the tiers each has: what
+# The four stacks of the mathematical modelling lens, and the tiers each has: what
 # is assumed before anything runs, the solve that runs every time, and what stands in
 # for it.
-STACKS = ("model", "inference", "evaluation")
+STACKS = ("model", "inference", "evaluation", "decision")
 TIERS = ("spec", "execute", "replace")
 
 

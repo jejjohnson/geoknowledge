@@ -33,7 +33,7 @@ $$
 G(a) = -\mathbb{E}_{p(\vect{y} \mid a)}[\mathrm{KL}(q(\vect{x}, \gvect{\theta} \mid \vect{y}, a) \| q(\vect{x}, \gvect{\theta}))] - \mathbb{E}_{p(\vect{y} \mid a)}[\log \tilde{p}(\vect{y})]
 $$
 
-The first term is the epistemic value: the information the observation is expected to add, which is Gupta's learning as a change in uncertainty, measured before the data arrive. The second is the pragmatic value: how much the expected outcome matches what the modeller wants to see. Pure active learning keeps only the first; a pure decision keeps only the second.
+The [decision stack](#decision-stack) holds this as one rung of its [planning approximation](#decision-stack-approximation), for an action that changes only what is observed. The first term is the epistemic value: the information the observation is expected to add, which is Gupta's learning as a change in uncertainty, measured before the data arrive. The second is the pragmatic value: how much the expected outcome matches what the modeller wants to see. Pure active learning keeps only the first; a pure decision keeps only the second.
 
 **Where it is taught.** [Scientific ML chapters 21 and 22](#course-scientific-ml-ch21) (learning as a change in uncertainty; free energy and active inference), [algorithms chapter 16](#course-algorithms-ch16) (choosing what to observe) and [decisions and incentives chapter 3](#course-decisions-ch3) (tasking by expected free energy).
 

@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-The evaluation stack is the third of the [three stacks](#three-stacks): how what comes out of the [model stack](#model-stack) and the [inference stack](#inference-stack) is judged. Its **Spec** tier has five levels, the quantity (what is scored), the condition (where), the reference (against what), the metric (what counts as wrong) and the attribution (which level lost the information). Its **Execute** tier is the evaluation solve, the average over test cases, and its **Replace** tier is the proxy score. Skill comes in four kinds, in-distribution, out-of-distribution, emergent and emergent under shift, with calibration and cost beside them; the [GeoBench lens](#lens-geobench-scores) already holds much of how it is measured, and this stack links to it rather than repeating it.
+The evaluation stack is the third of the [four stacks](#three-stacks): how what comes out of the [model stack](#model-stack) and the [inference stack](#inference-stack) is judged. Its **Spec** tier has five levels, the quantity (what is scored), the condition (where), the reference (against what), the metric (what counts as wrong) and the attribution (which level lost the information). Its **Execute** tier is the evaluation solve, the average over test cases, and its **Replace** tier is the proxy score. Skill comes in four kinds, in-distribution, out-of-distribution, emergent and emergent under shift, with calibration and cost beside them; the [GeoBench lens](#lens-geobench-scores) already holds much of how it is measured, and this stack links to it rather than repeating it.
 
 +++
 
