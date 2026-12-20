@@ -15,8 +15,8 @@
   shape: 'f: \mathbb{R}^{D_x} \times \mathbb{R}^{D_u} \to \mathbb{R}^{D_x}'
   meaning: The possibly nonlinear dynamics, lowercase italic with parentheses. Continuous, ẋ(t) = f(x(t), u(t); θ); one step, x_k = f_Δt_k(x_k−1, u_k; θ), the discretisation in the subscript; the solver is ODESolve(f, x_k−1, t_k−1, t_k; θ) when it matters.
   classic: ['\mathcal{M} (DA)']
-  see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator]
-  decided: [N10]
+  see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator, sym.ode_solve]
+  decided: [N10, N23]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
 
 - id: sym.dynamics_matrix
@@ -170,6 +170,45 @@
   unicode: 'f: ℝ^D_x → ℝ^D_x, x ↦ f(x), h ∘ f'
   meaning: Signatures use →, rules ↦, composition ∘.
   source: [style-math references/functions-and-calculus.md]
+
+- id: sym.ode_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: ODE solve
+  macro: '\op{ODESolve}(f, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: ODESolve(f, x_t0, t_0, t_1; θ)
+  meaning: 'The numerical solution of ẋ(t) = f(x(t), u(t); θ) from t_0 to t_1: what to integrate, where it starts, from when, to when, then the parameters. Over one model step it is the one-step map, x_k = f_Δt_k(x_k−1, u_k; θ) = ODESolve(f, x_k−1, t_k−1, t_k; θ). The name is upright, as diag and argmin are; the scheme (Euler, RK4, an adaptive Dormand–Prince) is named in words or as a subscript, ODESolve_RK4. It stands for the flow map, which takes no letter of its own (Φ is the basis matrix and the normal CDF).'
+  see_also: [sym.dynamics, sym.pde_solve, sym.sde_solve, sym.macro.op]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
+
+- id: sym.pde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: PDE solve
+  macro: '\op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta})'
+  unicode: PDESolve(ℱ, x(·, t_0), t_0, t_1; θ)
+  meaning: 'The solution of a field equation ∂_t x = ℱ[x; θ] from t_0 to t_1, with the arguments in ODESolve''s order and the start a whole field, x(·, t_0). Once ℱ is discretised on the state''s grid Ω_x it becomes f on the state vector, and PDESolve becomes ODESolve (the method of lines): a quasi-geostrophic model is a PDE in x(s, t), and the code integrates x_t. Boundary conditions belong to ℱ, or are named after the parameters.'
+  see_also: [sym.ode_solve, sym.field_operator, sym.field]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
+
+- id: sym.sde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: SDE solve
+  macro: '\op{SDESolve}(f, \mat{L}, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: SDESolve(f, L, x_t0, t_0, t_1; θ)
+  meaning: 'One path of the Itô SDE dx = f dt + L db from t_0 to t_1: the drift, the dispersion, then ODESolve''s order. It is random, so the code takes a key and a page says which draw of the Brownian path b it means; the scheme (Euler–Maruyama, Milstein) is named as for ODESolve. With L = 0 it is ODESolve.'
+  see_also: [sym.ode_solve, sym.sde, sym.brownian]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
 
 # --- decorations ---
 
