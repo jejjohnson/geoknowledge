@@ -29,12 +29,9 @@ $$
 
 Each rung adds physics, so the model is more trusted and costs more to run. A rung is not a new project but a set of choices on the model stack's Spec levels; the [table after the two examples](#cost-plane-which-level-each-rung-revises) names the levels each step down revises. Off to the side sits the emulator $\hat{f}$: fitted once to runs of the complex model $f_K$, it is as cheap as the simple one, and only as good as its training. The two examples below write out each rung with its equations.
 
-(fig-lens-mathematical-modelling-model-axis)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-lens-mathematical-modelling-model-axis
+:no-subfigures:
 
 ```{image} ../../images/lens_mathematical_modelling/model_axis-light.svg
 :class: gs-only-light
@@ -45,13 +42,9 @@ Each rung adds physics, so the model is more trusted and costs more to run. A ru
 :class: gs-only-dark
 :alt: The model axis. A simple model, a richer one and a complex one, each with more processes and each costlier to run, from milliseconds to hours. Beside the complex model, an emulator fitted once to its runs, cheap again and scored against the model it copies.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The model axis. Green arrows add physics; the dashed arrow says the emulator is scored against the model it copies, on its inputs. Bar heights are illustrative orders of magnitude.
 :::
-::::
 
 Every rung of both examples follows the same template: the unknowns $\gvect{\theta}$, then the state (in closed form, or a solve of a right-hand side defined first), then the same observation equation.
 
@@ -278,12 +271,9 @@ Each step down the model axis is one outer-loop move on the [hypothesis ladder](
 
 Given a model, there are four ways to get the posterior $p(\gvect{\theta} \mid \vect{y})$. Exact inference is cheap but only on offer when the model is linear and the errors Gaussian. Otherwise we approximate, either thoroughly (thousands of runs of $f$) or cheaply (tens of runs). Amortized inference, $q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$, pays a training cost once and then needs no run of $f$ at all per query. The point the line hid: the model decides which inference we are allowed to use, and that is where the two axes meet.
 
-(fig-lens-mathematical-modelling-inference-axis)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-lens-mathematical-modelling-inference-axis
+:no-subfigures:
 
 ```{image} ../../images/lens_mathematical_modelling/inference_axis-light.svg
 :class: gs-only-light
@@ -294,25 +284,18 @@ Given a model, there are four ways to get the posterior $p(\gvect{\theta} \mid \
 :class: gs-only-dark
 :alt: The inference axis. Exact inference, available only when the model is linear and Gaussian; thorough approximate inference, thousands of runs per query; cheap approximate inference, tens of runs; amortized inference, one pass and no runs per query after training once.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The inference axis. The red arrow ① is forced by the model (it stops being linear-Gaussian); the purple arrows are choices made to save time. Bars are the cost of one query once a model is fixed, illustrative.
 :::
-::::
 
 (lens-mathematical-modelling-six-climb)=
 ## Together: the climb and its two walls
 
 Put the model on the vertical axis and the inference on the horizontal one. Climbing the model axis (the outer loop of the modelling cycle) pushes us across two walls. At ① the model goes nonlinear or non-Gaussian, so exact inference breaks and we move right. At ② one run, times the runs an inversion needs, becomes too slow for the archive. The cell just past ② is the **oracle**: the most trusted thing we can compute, on a handful of cases. We do not choose to cross the walls; the model pushes us across them. Wall ① is the inference stack's [approximation](#inference-stack-approximation) level giving up the exact posterior; wall ② is the [execute loop](#execute-loop-wall-is-this-loop): the inference solve runs the model solve once per iteration, so their costs multiply.
 
-(fig-lens-mathematical-modelling-climb)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-lens-mathematical-modelling-climb
+:no-subfigures:
 
 ```{image} ../../images/lens_mathematical_modelling/plane_climb-light.svg
 :class: gs-only-light
@@ -323,25 +306,18 @@ Put the model on the vertical axis and the inference on the horizontal one. Clim
 :class: gs-only-dark
 :alt: The climb on the plane of models against inference. From the simple model with exact inference, down to a richer model still exact, across wall one into thorough approximate inference, then down across wall two to the complex model, the oracle. The rest of the plane is faded.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The climb only; the faded parts come next. Rows are models, columns are how the posterior is computed, and the red dashed lines are the two walls.
 :::
-::::
 
 (lens-mathematical-modelling-six-plane)=
 ## Cutting the cost: three moves and a bypass
 
 From the oracle, every way to go faster is a move away from it, and each is one of the four ways out of the [execute loop](#execute-loop-the-four-ways-out). Approximate the model (down: emulate $f$ and keep the inference), approximate the inference (right: keep $f$, cheapen $q$), or both (the diagonal). If the emulator is linear in the unknowns, with a Gaussian prior and Gaussian noise, the posterior is closed form again, so we cross wall ① backwards; a GP or a network that is nonlinear in the unknowns only makes approximate inference cheaper. Amortized inference skips the plane: trained once on simulations of $f_K$ or $\hat{f}$, it goes from $\vect{y}$ to a posterior, or straight to the prediction $\vect{z}$, in one pass.
 
-(fig-lens-mathematical-modelling-3)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-lens-mathematical-modelling-3
+:no-subfigures:
 
 ```{image} ../../images/lens_mathematical_modelling/plane_full-light.svg
 :class: gs-only-light
@@ -352,13 +328,9 @@ From the oracle, every way to go faster is a move away from it, and each is one 
 :class: gs-only-dark
 :alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). An emulator linear in the unknowns returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The full plane. Green moves change the model, purple moves change the inference, red marks the two walls, and amber is the oracle that every cheaper cell and the bypass are scored against. Costs per query are illustrative orders of magnitude, not measured.
 :::
-::::
 
 Each learned or cheapened cell is scored against the cell that computes the same thing: the emulator against the simulator, on its inputs and Jacobians; every cheap inversion and the amortized map against the oracle, case by case, on the mean and on the spread. Moving away from the oracle, a query falls from hours to milliseconds, because training is paid once, up front.
 

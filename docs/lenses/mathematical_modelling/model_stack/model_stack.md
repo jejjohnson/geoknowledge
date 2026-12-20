@@ -18,12 +18,9 @@ This page opens up Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladd
 
 Each level, opened up, looks the same. It has a **ladder of choices** from the weakest commitment to the strongest. It has a **learnable version**, which is where machine learning enters that level. It has a **front of error against cost**, scored against the same reference. And it can fail in Gupta's two ways. What differs is what climbs the ladder.
 
-(fig-model-stack-zoom-every-level)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-zoom-every-level
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/zoom_every_level-light.svg
 :class: gs-only-light
@@ -34,13 +31,9 @@ Each level, opened up, looks the same. It has a **ladder of choices** from the w
 :class: gs-only-dark
 :alt: Gupta's stack with a zoom at every level. Conservation laws: mass only up to derived invariants; learnable as hard constraints. Architecture: lumped up to 3D and finer steps; learnable as coarse-graining or meshes. Process law: constant up to memory, Beucler's zoom; learnable closures. Uncertainty: deterministic up to stochastic closures and parameter fields, the game of dependencies; learnable fields. Solve: closed form up to adaptive steps; the emulator replaces it in a tier of its own.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Gupta's stack as the spine, with a zoom at every level, drawn generically. Each ladder runs from the weakest commitment to the strongest; each level also has a learnable version, which is where machine learning enters that level.
+Gupta's stack as the spine, with a zoom at every level, drawn generically. Each ladder runs from the weakest commitment to the strongest; each level also has a learnable version, which is where machine learning enters that level. Each level is chosen given the ones above it, and each zoom has its own front of error against cost.
 :::
-::::
 
 Two zooms already have names. {cite:t}`beucler2025pareto` zoom into the process law: they take one learnable closure and ask what it sees, how far it reaches in space and time, and how nonlinear it is, then measure each choice on a Pareto front. jejjohnson's game of dependencies zooms into the architecture's heterogeneity: how far each parameter is allowed to differ, from one global value through partial pooling to a field $\theta(\vect{s}, t)$. And the emulator of the cost plane is not a rung of the solve but the tier below it, Replace: it takes the solve's place.
 
@@ -136,7 +129,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Level page.** [The process law: a zoom on $H_\text{PP}$](#model-stack-process-law) opens this level. The form of the drift $F$ where physics is silent: the closure, its memory, and how the parts combine, read against the model anatomy, with `sesmax-param`'s four terms as one convention beside four cases that do not add; Beucler's four sources as four dials on $p$; the stack's closures from `LinearDrag` to `NeuralTendency`; the design plane and the Pareto front; the eddy closure for sea-surface height and the dispersion widths of a plume.
 
-**From the data side.** The game reaches this level when it adds dynamics, $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$. The statistician's transition is the whole drift at once, an autoregression or a learned map; the physicist splits it into a resolved $f$ and a closure $p$.
+**From the data side.** The game reaches this level when it adds dynamics, $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$. The statistician's transition is the whole drift at once, an autoregression or a learned map; the physicist splits it into a resolved $f$ and a closure $p$.
 
 (model-stack-hun-noise-stochastic-closures-integrating-over-w)=
 ### $H_\text{UN}$: noise, stochastic closures, integrating over what is left
@@ -151,7 +144,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **The maximum-entropy rule.** Add only as much structure as the evidence justifies: replace a fixed process form with random forms constrained only by what physics demands (bounded by mass balance, monotone where it must be), the minimally restrictive process laws of {cite:t}`gharari2021`. The outer loop already has it as [the maximum-entropy route](#lens-mathematical-modelling-maxent); the evaluation stack's attribution level uses it as a probe.
 
-**From the data side.** This is where the game starts. Its first factor is the observation model $p(\vect{y}_n \mid \vect{z}_n)$, and its choice between strong and weak constraint, $p(\vect{z}_t \mid \vect{z}_0, \gvect{\theta})$ or $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, is this level's transition, all its mass on the solve or a spread around it.
+**From the data side.** This is where the game starts. Its first factor is the observation model $p(\vect{y}_n \mid \vect{x}_n)$, and its choice between strong and weak constraint, $p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})$ or $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, is this level's transition, all its mass on the solve or a spread around it.
 
 **Front and failures.** Calibration and sharpness against cost; a deterministic closure over-constrains, a distribution with nothing to pin its shape under-constrains.
 
@@ -173,7 +166,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Verified, and recorded as verified.** The knowledge base keeps the evidence: a strategy's `checked` field names a test, in a repository at a fixed commit, that runs one implementation against another (the NumPy notation against the JAX one in the stack) and agrees. That is the Execute test made concrete: a solve is not judged against the world, only against the equations it claims to integrate.
 
-**From the data side.** In the game, the model solve is the forward draw through the factorisation: each $\vect{z}_t$ from $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, given the last. The filter or smoother pass that conditions on the data is the [inference solve](#inference-stack-solve), not this one.
+**From the data side.** In the game, the model solve is the forward draw through the factorisation: each $\vect{x}_t$ from $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, given the last. The filter or smoother pass that conditions on the data is the [inference solve](#inference-stack-solve), not this one.
 
 **Front and failures.** Error against a reference solution per unit cost; a step too long for the fastest process, or a scheme that leaks what $H_\text{CL}$ conserves.
 

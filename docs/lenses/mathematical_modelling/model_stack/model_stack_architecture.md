@@ -52,12 +52,9 @@ Gupta names scale, dimension and spatial structure, lumped against distributed. 
 
 That list of decisions becomes a set of dials, each a ladder from the coarsest choice to the richest. Six carve; the seventh, heterogeneity, is the pooling move of jejjohnson's game.
 
-(fig-model-stack-architecture-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-architecture-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/architecture_dials-light.svg
 :class: gs-only-light
@@ -68,13 +65,9 @@ That list of decisions becomes a set of dials, each a ladder from the coarsest c
 :class: gs-only-dark
 :alt: The architecture level as seven dials, each a ladder from the coarsest choice to the richest. Dimension: lumped, a column, a 2-D field, layers or modes, 3-D. Resolution: coarse, eddy-permitting, eddy-resolving. Time: steady, a train of puffs, a run through time. Coupling: prescribed, one way, both ways. Domain: closed, open, nested, on the sphere. State: one prognostic field, a few, every field. Heterogeneity: fully pooled, partially pooled, non-pooled.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The architecture level as seven dials, drawn generically. Unlike Beucler's dials on a closure, these are not independent: a 3-D state forces a vertical coupling, and a transient run needs a time step. The orange dial is heterogeneity, and its ladder is the pooling move of jejjohnson's game of dependencies.
+The architecture level as seven dials, drawn generically. Unlike Beucler's dials on a closure, these are not independent: a 3-D state forces a vertical coupling, and a transient run needs a time step. The orange dial is heterogeneity, and its ladder is the pooling move of jejjohnson's game of dependencies. The first six carve the system into elements; the last says what the elements share.
 :::
-::::
 
 **Dimension: how many axes.** Lumped, where the whole system is one element (a catchment as one bucket, a plume as one number $Q$); a column; a 2-D field; layers or vertical modes; full 3-D. Gupta's lumped against distributed is the two ends.
 
@@ -150,12 +143,9 @@ Classes are architecture, not parameters. Choosing six stability classes, or one
 
 jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its first move decides what the observations share, and that is this level's heterogeneity question. The [game-of-dependencies page](#model-stack-data-first-density-how-much-to-share) writes out the three forms: fully pooled, {eq}`eq-model-stack-pooling-full`; partially pooled, {eq}`eq-model-stack-pooling-partial`; and non-pooled, {eq}`eq-model-stack-pooling-none`. Here they are drawn as graphs.
 
-(fig-model-stack-pooling-plates)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-pooling-plates
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/pooling_plates-light.svg
 :class: gs-only-light
@@ -166,26 +156,19 @@ jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw
 :class: gs-only-dark
 :alt: Three ways to pool, as graphs. Fully pooled: one parameter θ, one latent z, and every observation y_n drawn from that one z. Partially pooled: one parameter θ shared by all, and a latent z_n for each observation. Non-pooled: a parameter θ_n and a latent z_n for each observation, nothing shared.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate repeats what is inside it once per observation; the shaded node is observed. Pooling decides what sits outside the plate and is therefore shared.
 :::
-::::
 
-**The three forms differ in what sits outside the plate.** Fully pooled puts both the latent and the parameters outside, so every observation reads the same $\vect{z}$. Non-pooled puts everything inside, so each observation has its own $\vect{z}_n$ and its own $\gvect{\theta}_n$, and nothing one learns helps another. Partially pooled keeps a latent per observation inside and the parameters outside: each $\vect{z}_n$ is its own, but all are drawn from one distribution whose parameters every observation helps to learn.
+**The three forms differ in what sits outside the plate.** Fully pooled puts both the latent and the parameters outside, so every observation reads the same $\vect{x}$. Non-pooled puts everything inside, so each observation has its own $\vect{x}_n$ and its own $\gvect{\theta}_n$, and nothing one learns helps another. Partially pooled keeps a latent per observation inside and the parameters outside: each $\vect{x}_n$ is its own, but all are drawn from one distribution whose parameters every observation helps to learn.
 
-**In the model anatomy, the plates sit over its parts.** The latent $\vect{z}_n$ is the state $\vect{x}$ of element $n$, a whole trajectory once there are dynamics, entering through the initial state $\vect{x}_0 \sim p(\vect{x}_0)$ and the tendency. The parameters are those of the closure, the sources, the transition and the likelihood, collected in $\gvect{\theta}$ and $\vect{w}$. And $p(\vect{y}_n \mid \vect{z}_n)$ is the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. Pooling is decided part by part: the SSH example below pools the drag inside $p$ while every cell keeps its own state, and the methane example pools the source strength inside $S$ while every plume keeps its own wind.
+**In the model anatomy, the plates sit over its parts.** The latent $\vect{x}_n$ is the state of element $n$, a whole trajectory once there are dynamics, entering through the initial state $\vect{x}_0 \sim p(\vect{x}_0)$ and the tendency. The parameters are those of the closure, the sources, the transition and the likelihood, collected in $\gvect{\theta}$ and $\vect{w}$. And $p(\vect{y}_n \mid \vect{x}_n)$ is the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. Pooling is decided part by part: the SSH example below pools the drag inside $p$ while every cell keeps its own state, and the methane example pools the source strength inside $S$ while every plume keeps its own wind.
 
 **The ends are Gupta's two failures.** Fully pooled is over-constrained: it ignores the heterogeneity the data could see, and its misfit follows the sites. Non-pooled is under-constrained: a parameter per element, and too few data to pin each one. jejjohnson's notebook's conclusion, that partial pooling is almost always the better choice, is the middle Gupta's maximum-entropy rule aims at: share exactly as much as the evidence supports.
 
-(fig-model-stack-partial-pooling)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-partial-pooling
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/partial_pooling-light.svg
 :class: gs-only-light
@@ -196,13 +179,9 @@ jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate rep
 :class: gs-only-dark
 :alt: Partial pooling drawn generically. Eight sites, each with an estimate from its own data alone, the no-pooling estimates, with error bars that are wide where a site has few data. A horizontal line marks the complete-pooling estimate, one value for every site. Arrows pull each site estimate towards the line, further where its error bar is wider: the partial-pooling estimates.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-What partial pooling does, drawn generically. Each site's estimate moves towards the shared one by an amount set by how little its own data say; a site with much data barely moves.
+What partial pooling does, drawn generically. Each site's estimate moves towards the shared one by an amount set by how little its own data say; a site with much data barely moves. How far each site moves is learned from the data through the shared $\gvect{\theta}$: full pooling moves every site onto the dashed line, no pooling moves none.
 :::
-::::
 
 **Partial pooling leaves room for the parameters to move.** That is the reason jejjohnson's notebook gives for it: with the parameters shared and the latents free, the next moves of the game (conditioning on time and space, then dynamics) have somewhere to go. Letting the latents depend on $t_n$ and $\vect{s}_n$ is the game's second move, and it lands on this level too, as the choice between holding space as coordinates or as a field (the [game's page](#model-stack-data-first) has both).
 
@@ -236,7 +215,7 @@ GeoStack carries most rungs of both halves of this level, mostly in `plumax`, wh
 
 **Score each dial by error against cost, holding the rest.** For resolution the reference is a finer run, coarse-grained; the front flattens where the data or the forcing, not the grid, limit the answer. For pooling the cost is the number of free parameters, and partial pooling has a natural count: the effective number of parameters, between one (fully pooled) and $|\mathcal{I}|$ (non-pooled), which held-out error per element turns into a front. The rung to keep is where held-out error on new elements (a new site, a new region) stops dropping.
 
-**Held-out elements are the right test.** Partial pooling makes a prediction no other rung makes: a new element draws its latent from $p(\vect{z}_n \mid \gvect{\theta})$. A split that holds out whole elements scores exactly that, which is the evaluation stack's condition level with the elements as the blocks.
+**Held-out elements are the right test.** Partial pooling makes a prediction no other rung makes: a new element draws its latent from $p(\vect{x}_n \mid \gvect{\theta})$. A split that holds out whole elements scores exactly that, which is the evaluation stack's condition level with the elements as the blocks.
 
 (model-stack-architecture-failures-and-maximum-entropy-at-this-level)=
 ## Failures and maximum entropy at this level

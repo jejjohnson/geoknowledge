@@ -18,12 +18,9 @@ The evaluation stack is the third of the [four stacks](#three-stacks): how what 
 
 Each level opens up the same way as in the other two stacks. It has a **ladder** from the weakest test to the strongest. It has a **learnable version**. It has a **front**, here how well the score tells design points apart against what it costs to run. And it fails in Gupta's two ways, read for a test: over-generous gives a score that passes what it should fail (a random split on autocorrelated fields, a metric blind to scale), over-strict gives one that cannot pass anything we could build.
 
-(fig-model-stack-evaluation-zoom)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-evaluation-zoom
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/evaluation_zoom-light.svg
 :class: gs-only-light
@@ -34,13 +31,9 @@ Each level opens up the same way as in the other two stacks. It has a **ladder**
 :class: gs-only-dark
 :alt: The evaluation stack with a zoom at every level. Quantity: the targeted field, then derived variables, statistics, extremes and behaviour, everything after the first being emergent. Condition: a random split, blocked in time, a held-out region, a new regime, a new instrument or climate. Reference: an identical twin, a fraternal twin, a hybrid, an observed intervention, independent data. Metric: RMSE, a scale-aware score, a proper scoring rule, calibration, information gained. Attribution: the total loss of information, split between data and model, then by level, then by process. Evaluation solve: one held-out set, rollouts, ensembles, simulation-based calibration. Replace: an offline score, short rollouts, a learned critic, a predicted shift score.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The evaluation stack with a zoom at every level, drawn generically. Each ladder runs from the weakest test to the strongest; each level has a learnable version, and the last tier replaces the evaluation solve with something cheaper.
+The evaluation stack with a zoom at every level, drawn generically. Each ladder runs from the weakest test to the strongest; each level has a learnable version, and the last tier replaces the evaluation solve with something cheaper. Each level is chosen given the ones above it, and each zoom has its own front of discrimination against cost.
 :::
-::::
 
 The order runs from what to how, as in the other stacks. The quantity is the most global choice, because it decides what the test is about; the proxy is the most local, because it only decides how cheaply we learn the answer the levels above have already defined.
 
@@ -50,12 +43,9 @@ The order runs from what to how, as in the other stacks. The quantity is the mos
 (evaluation-stack-a-design-point-and-an-environment)=
 ### A design point and an environment
 
-(fig-model-stack-design-map)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-design-map
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/design_map-light.svg
 :class: gs-only-light
@@ -66,13 +56,9 @@ The order runs from what to how, as in the other stacks. The quantity is the mos
 :class: gs-only-dark
 :alt: A design point, one choice at every level of both stacks, and an environment, the amount of data, the noise floor, the shift and the true mechanism, go into the performance map. Out come five things: in-distribution skill, out-of-distribution skill, emergent skill, calibration and cost. Interpretability is drawn as an audit channel beside the map, not as an input.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-A design point across both stacks and an environment go into one map, and a vector comes out, drawn generically. No single corner wins, because changing ξ reshapes every output at once.
+A design point across both stacks and an environment go into one map, and a vector comes out, drawn generically. No single corner wins, because changing $\gvect{\xi}$ reshapes every output at once.
 :::
-::::
 
 **The design point is one choice at every level.** On the model side: what is conserved, how the state is laid out, which closure, what is left uncertain, and whether the solve is run or emulated. On the inference side: what is inferred, how it is scored, what shape of posterior is kept, and whether the inference solve is run or amortized. The [membership tests](#membership-tests) say which level each choice belongs to.
 
@@ -83,12 +69,9 @@ A design point across both stacks and an environment go into one map, and a vect
 (evaluation-stack-four-kinds-of-skill-and-two-more-numbers)=
 ### Four kinds of skill, and two more numbers
 
-(fig-model-stack-skill-quadrants)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-skill-quadrants
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/skill_quadrants-light.svg
 :class: gs-only-light
@@ -99,13 +82,9 @@ A design point across both stacks and an environment go into one map, and a vect
 :class: gs-only-dark
 :alt: Skill on two axes. Across: what is scored, the quantity we targeted or one we never targeted. Down: where, on the training distribution or under shift. The four cells: in-distribution skill, out-of-distribution skill, emergent skill, and emergent skill under shift, the hardest and the one structure buys most.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Skill on two axes, drawn generically: what is scored against where it is scored. Emergent skill is the right-hand column: right on things we never asked for.
+Skill on two axes, drawn generically: what is scored against where it is scored. Emergent skill is the right-hand column: right on things we never asked for. A model is tested in all four cells; most benchmarks fill only the top left.
 :::
-::::
 
 **In-distribution skill is what we targeted, as trained.** The quantity we fitted, scored on held-out data from the same distribution. It is interpolation, and it is what most benchmarks report.
 
@@ -130,12 +109,9 @@ Skill on two axes, drawn generically: what is scored against where it is scored.
 
 **Gupta's two failures are two of these terms.** Over-constrained is the structural bias: a floor that no amount of data lowers. Under-constrained is the variance: a spread too wide for the data we have. So the stacks and the evaluation speak one language, and a measured risk that does not fall with $N$ points at a Spec level to revise.
 
-(fig-model-stack-skill-surfaces)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-skill-surfaces
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/skill_surfaces-light.svg
 :class: gs-only-light
@@ -146,13 +122,9 @@ Skill on two axes, drawn generically: what is scored against where it is scored.
 :class: gs-only-dark
 :alt: Three response surfaces over the design plane of expressivity and structure, for a structure that matches the true mechanism and moderate data. In-distribution skill is high across the right side, down to the free, expressive corner. Out-of-distribution skill keeps only the structured part of the right side. Emergent skill is highest along the top, where the structure is a law, almost regardless of expressivity.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Three response surfaces over the design plane of the process-law page, drawn qualitatively for a structure that matches the true mechanism and moderate data. With a wrong structure the top rows of the middle and right panels fall away too.
+Three response surfaces over the design plane of the process-law page, drawn qualitatively for a structure that matches the true mechanism and moderate data. With a wrong structure the top rows of the middle and right panels fall away too. Structure runs up each panel from free weights to a law, and a stronger colour is more skill.
 :::
-::::
 
 **The three surfaces peak in different places.** Over the design plane of the process-law page, with a structure that matches the true mechanism and moderate data, in-distribution skill reaches down into the free, expressive corner, because a flexible model can memorise the training manifold. Out-of-distribution skill keeps only the structured part of that corner, at a moderate expressivity. Emergent skill lives along the top, where the structure is a law, almost whatever the expressivity. With a wrong structure the top rows of the last two panels collapse as well, and the best point moves back to soft structure: a prior rather than a hard constraint.
 

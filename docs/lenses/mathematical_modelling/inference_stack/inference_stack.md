@@ -18,12 +18,9 @@ The inference stack is the second of the [four stacks](#three-stacks): how the d
 
 Each level opens up the same way as in the model stack. It has a **ladder** from the weakest commitment to the strongest. It has a **learnable version**. It has a **front**, now calibration against cost rather than error against cost, because what an inference method gets right or wrong is the spread as much as the centre. And it fails in Gupta's two ways: over-constrained gives a posterior that is too narrow and in the wrong place, under-constrained gives one so wide the data taught us nothing.
 
-(fig-model-stack-inference-zoom)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-inference-zoom
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/inference_zoom-light.svg
 :class: gs-only-light
@@ -34,13 +31,9 @@ Each level opens up the same way as in the model stack. It has a **ladder** from
 :class: gs-only-dark
 :alt: The inference stack with a zoom at every level. Target: the initial state, then parameters, then fields in space and time, then model error, then a whole level of the model stack. Score: a Gaussian misfit, correlated noise, a heavy tail, a non-Gaussian likelihood, then a scoring rule or a simulator only. Approximation: a point, Laplace, Gaussian VI or an ensemble, a flow, then samples. Inference solve: a closed-form solve, gradient descent with an adjoint, derivative-free ensembles, gradient samplers, then learned descent. Replace: the amortized posterior.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The inference stack with a zoom at every level, drawn generically. Each ladder runs from the weakest commitment (the least of the posterior kept, the least computed) to the strongest; each level has a learnable version, and the last tier replaces the solve outright.
+The inference stack with a zoom at every level, drawn generically. Each ladder runs from the weakest commitment (the least of the posterior kept, the least computed) to the strongest; each level has a learnable version, and the last tier replaces the solve outright. Each level is chosen given the ones above it, and each zoom has its own front of calibration against cost.
 :::
-::::
 
 The order runs from what to how. The target is the most global choice, because it decides what the question is; the solve is the most local, because it only decides how fast we get the answer the levels above have already defined. The same rule as Gupta's holds: each level is chosen given the ones above it.
 

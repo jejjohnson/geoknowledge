@@ -30,10 +30,12 @@ The [mathematical modelling course](#course-modelling) teaches this lens on the 
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-(fig-lens-mathematical-modelling-2)=
-::::{div}
+::::{figure}
+:label: fig-lens-mathematical-modelling-2
 :class: gs-figure
+:no-subfigures:
 
+:::{grid} 1
 <div style="overflow-x:auto">
 <div class="gs-flow gs-flow-levels gs-railed gs-mm-cycle">
 <div><div class="gs-step gs-step-plain"><span class="gs-name">Real-world system</span></div></div>
@@ -49,11 +51,9 @@ The [mathematical modelling course](#course-modelling) teaches this lens on the 
 <div class="gs-pair"><div class="gs-step gs-step-fit"><span class="gs-name">Inner loop</span><span class="gs-q">state, parameters</span><span class="gs-libs">filterax · vardax</span><span class="gs-libs">pyrox-ssm</span><span class="gs-libs">argminax · pyrox</span></div><div class="gs-step gs-step-plain"><span class="gs-name">Outer loop</span><span class="gs-q">climb the ladder</span><span class="gs-libs">noise, closures,</span><span class="gs-libs">architecture, laws</span></div><span class="gs-rail" style="left:-22px;top:0;height:50%"></span><span class="gs-stub" style="left:-22px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash" style="left:100%;right:-22px;top:50%"></span></div>
 </div>
 </div>
-
-:::{div}
-:class: gs-figcap
-Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
 :::
+
+Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
 ::::
 
 | Step | Libraries | Shelf |

@@ -23,12 +23,9 @@ What it does not have is a way to go deeper into one rung (what the choices are 
 (model-stack-three-stacks-three-tiers)=
 ## Four stacks, three tiers
 
-(fig-model-stack-three-stacks)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-three-stacks
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/four_stacks-light.svg
 :class: gs-only-light
@@ -39,13 +36,9 @@ What it does not have is a way to go deeper into one rung (what the choices are 
 :class: gs-only-dark
 :alt: Four stacks side by side, each in three tiers. Spec: the model stack has conservation, architecture, process law and uncertainty; the inference stack has the target, the score and the approximation; the evaluation stack has the quantity, the condition, the reference, the metric and the attribution; the decision stack has the utility, the action and the planning approximation. Execute: the model, inference, evaluation and planning solves; the evaluation solve runs the planning solve over M scenarios, the planning solve imagines K futures, each running the inference solve, which runs the model N times. Replace: the emulator, the amortized posterior, the proxy score and the learned policy.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The four stacks, each in three tiers, drawn generically. Spec fixes what is assumed before anything runs, Execute is what runs every time, Replace is what is learned or chosen once to stand in for Execute. The Execute tiers are nested: evaluating a policy runs M scenarios, each step of a scenario plans over K imagined futures, and each future runs an estimate of N model runs; with the action fixed, the decision ring drops out and an evaluation runs M estimates directly.
+The four stacks, each in three tiers, drawn generically. Spec fixes what is assumed before anything runs, Execute is what runs every time, Replace is what is learned or chosen once to stand in for Execute. The Execute tiers are nested: evaluating a policy runs $M$ scenarios, each step of a scenario plans over $K$ imagined futures, and each future runs an estimate of $N$ model runs; with the action fixed, the decision ring drops out and an evaluation runs $M$ estimates directly.
 :::
-::::
 
 **In the model stack, Spec is Gupta's four layers.** Conservation laws, architecture, process law and uncertainty say what we assume about the system, from the widest commitment to the narrowest. None of them costs anything to run; each one rules out trajectories.
 
@@ -66,12 +59,9 @@ The four stacks, each in three tiers, drawn generically. Spec fixes what is assu
 
 **Gupta's route and jejjohnson's game climb the same ladder.** Gupta's levels decide the rungs from physics, from the top of the stack down. [jejjohnson's game of dependencies](#model-stack-data-first) ([the original](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) decides them from the data, adding a dependency only when the data show it. They meet on the same factorised joint.
 
-(fig-model-stack-two-routes)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-two-routes
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/two_routes-light.svg
 :class: gs-only-light
@@ -82,13 +72,9 @@ The four stacks, each in three tiers, drawn generically. Spec fixes what is assu
 :class: gs-only-dark
 :alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a density of the data, pooling, conditioning on time and space, dynamics, then covariates. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-Two routes through the model stack, drawn generically. Gupta's builds down from what the system must obey; jejjohnson's game builds up from what the data depend on. Both end at the same factorised joint, with the physicist's letters x and u standing for jejjohnson's z and covariates x; how far down the ladder each goes is a choice.
+Two routes through the model stack, drawn generically. Gupta's builds down from what the system must obey; jejjohnson's game builds up from what the data depend on. Both end at the same factorised joint, in the same letters: $\vect{x}$ the state, $\vect{u}$ the forcing, $\gvect{\theta}$ the parameters; how far down the ladder each goes is a choice. On the left, each level rules out trajectories the physics forbids; on the right, each move adds one dependency the data show. Neither route has to end in a sum.
 :::
-::::
 
 **Start from the joint, not from an equation.** jejjohnson's [game of dependencies](#model-stack-data-first) is the backbone of the stack. Every model is the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ after some rungs of a ladder of assumptions: the chain rule (still exact), then Markov, observations that depend only on the current state, static parameters, continuous time, and only last a drift that is a sum of parts. Gupta's levels are not terms in an equation; they are who owns each rung, and properties of the drift $F$, the noise rate $\mat{L}$ and the state $\vect{x}$.
 
@@ -108,12 +94,9 @@ The anatomy is written out as {eq}`eq-model-stack-anatomy` on the [game-of-depen
 
 **Gupta's ladder is the model stack's Spec tier.** {cite:t}`gupta2017horton` writes a model as a stack of hypotheses, from the widest commitment to the narrowest: the [conservation laws](#model-stack-conservation) ($H_\text{CL}$), the [system architecture](#model-stack-architecture) ($H_\text{SA}$), the [process law](#model-stack-process-law) ($H_\text{PP}$) and the [uncertainty](#model-stack-uncertainty) ($H_\text{UN}$). Under them sit [the solve](#model-stack-solve), which runs them, and [the emulator](#model-stack-emulator), which replaces the solve. The two figures draw it: each layer narrowing the trajectories a model allows, and the two ways a rung fails. The [ladder in the stack's libraries](#lens-mathematical-modelling-ladder) below puts the libraries on each rung, and [each rung in three of the applications](#lens-mathematical-modelling-each-rung-in-three-of-the-applications) names the choices the applications make there.
 
-(fig-model-stack-gupta-stack)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-gupta-stack
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/gupta_stack-light.svg
 :class: gs-only-light
@@ -124,20 +107,13 @@ The anatomy is written out as {eq}`eq-model-stack-anatomy` on the [game-of-depen
 :class: gs-only-dark
 :alt: Gupta's stack of hypotheses: conservation laws, system architecture, process parameterization, uncertainty, then the solve. Each layer narrows the band of trajectories the model allows, and the solve turns what is left into one trajectory or an ensemble.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 A model as a stack of hypotheses, after {cite:t}`gupta2017horton`. Each layer adds information by ruling out trajectories; uncertainty keeps the spread we cannot justify removing; the solve turns what is left into trajectories. Drawn qualitatively.
 :::
-::::
 
-(fig-model-stack-three-ensembles)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-three-ensembles
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/three_ensembles-light.svg
 :class: gs-only-light
@@ -148,13 +124,9 @@ A model as a stack of hypotheses, after {cite:t}`gupta2017horton`. Each layer ad
 :class: gs-only-dark
 :alt: Three ensembles against the same data. A good model converges around the data. An over-constrained model is narrow and misses the data. An under-constrained model is so wide the data cannot narrow it.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively. Most real models are some of both.
+The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively. Most real models are some of both. Dots are observations; the band is what the model allows after its hypotheses and their uncertainty.
 :::
-::::
 
 **Each level opens into a page.** Every level page has the same zoom: a ladder of choices, a learnable version, an error-against-cost front and Gupta's two failures, on the same two running examples, sea-surface height and a methane plume. [The model stack](#model-stack) lays the levels side by side.
 
@@ -163,10 +135,12 @@ The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively.
 
 **Built from the top down, revised from the bottom up.** Each rung adds information by restricting the trajectories the model can make. A misfit is revised at the lowest rung that can explain it, and the loop climbs only when that rung cannot; that climb is the [outer loop](#outer-loop). The rungs are where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again. The figure puts the stack's libraries on each rung.
 
-(fig-lens-mathematical-modelling-4)=
-::::::{div}
+:::::::{figure}
+:label: fig-lens-mathematical-modelling-4
 :class: gs-figure
+:no-subfigures:
 
+::::::{grid} 1
 :::::{div}
 :class: gs-flow gs-flow-levels gs-mm-ladder
 
@@ -232,12 +206,10 @@ Built top down · revised bottom up
 <span class="gs-mm-loop"><span class="gs-mm-loop-lab">revise upward, one rung at a time</span></span>
 ::::
 :::::
-
-:::{div}
-:class: gs-figcap
-Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The outer loop's [four inferences](#lens-mathematical-modelling-revise) write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
-:::
 ::::::
+
+Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The outer loop's [four inferences](#lens-mathematical-modelling-revise) write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
+:::::::
 
 (lens-mathematical-modelling-each-rung-in-three-of-the-applications)=
 ### Each rung in three of the applications

@@ -59,12 +59,9 @@ The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A
 (model-stack-solve-the-ladder-four-dials)=
 ## The ladder: four dials
 
-(fig-model-stack-solve-dials)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-solve-dials
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/solve_dials-light.svg
 :class: gs-only-light
@@ -75,13 +72,9 @@ The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A
 :class: gs-only-dark
 :alt: The solve as four dials. Time: closed form, explicit, strong-stability-preserving or leapfrog, implicit or IMEX, adaptive. Space: none, finite difference, finite volume, spectral, semi-Lagrangian. Draws from the transition: none, one per step, an ensemble, a probabilistic solver. Gradients: none, an adjoint by hand, automatic differentiation, a checkpointed adjoint.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The solve as four dials, drawn generically. Unlike the Spec levels, none of these choices is a hypothesis about the system: each is judged by how close it comes to the exact solution of the model it integrates, and at what cost.
+The solve as four dials, drawn generically. Unlike the Spec levels, none of these choices is a hypothesis about the system: each is judged by how close it comes to the exact solution of the model it integrates, and at what cost. The orange dial is the one the inference stack pays for: one adjoint run per gradient.
 :::
-::::
 
 **Time: how a step is taken.** From a closed form that needs no step at all, to an explicit scheme (forward Euler, Runge–Kutta), to schemes built to keep a property (strong-stability-preserving Runge–Kutta, leapfrog with a Robert–Asselin filter [@asselin1972]), to implicit or IMEX schemes that take stiff terms implicitly, to adaptive steps chosen by an error estimate. In the stack: `integrix.march` `run`, `RK3SSP`, `RK4Classic`, `LeapfrogRAFSolver`, `IMEX_SSP2`, and `imex_solver` with `imex_stepsize_controller`.
 
@@ -105,12 +98,9 @@ with $C$ a constant of order one that depends on the scheme. Diffusion is strict
 (model-stack-solve-verified-and-recorded-as-verified)=
 ## Verified, and recorded as verified
 
-(fig-model-stack-convergence)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-convergence
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/convergence-light.svg
 :class: gs-only-light
@@ -121,13 +111,9 @@ with $C$ a constant of order one that depends on the scheme. Diffusion is strict
 :class: gs-only-dark
 :alt: A convergence test, drawn schematically on log axes: the error at a fixed time against the step. Three schemes fall along straight lines of slope one, two and four. At large steps every scheme blows up past the stability limit; at small steps the error flattens at the round-off floor.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 A convergence test, drawn schematically. Halve the step, measure the error at a fixed time against a reference, and the slope on log axes is the scheme's order. A scheme that does not reach its order, or a solve whose order changes when a closure is added, has a bug; this is what the Execute test means in practice.
 :::
-::::
 
 **A convergence test checks the scheme's order.** Halve the step, compare with a reference run or a known solution, and the error should fall by $2^q$. A scheme that does not reach its order has a bug, and so does a solve whose order drops when a closure or a boundary is added. A manufactured solution makes the test exact: choose $\vect{x}(t)$, compute the source it needs, add that source, and check that the solve returns the chosen solution.
 
@@ -197,7 +183,7 @@ The plume shows why the solve is a rung on the model axis: the closed form costs
 (model-stack-solve-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the model solve is the forward draw through the factorisation.** Once the game has a dynamic column, running the model means stepping through $p(\vect{z}_t \mid \vect{z}_{t-1}, \gvect{\theta})$, one draw (or one deterministic step) at a time, from $\vect{z}_0$; an ensemble of such runs is the draws dial above. Conditioning those steps on the data, a filter or a smoother pass such as the Kalman filter, is the [inference solve](#inference-stack-solve), which calls this one.
+**In jejjohnson's game, the model solve is the forward draw through the factorisation.** Once the game has a dynamic column, running the model means stepping through $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, one draw (or one deterministic step) at a time, from $\vect{x}_0$; an ensemble of such runs is the draws dial above. Conditioning those steps on the data, a filter or a smoother pass such as the Kalman filter, is the [inference solve](#inference-stack-solve), which calls this one.
 
 (model-stack-solve-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels

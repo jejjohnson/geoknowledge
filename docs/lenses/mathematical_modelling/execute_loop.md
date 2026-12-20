@@ -16,12 +16,9 @@ Each stack has an Execute tier, a solve that runs every time, and the first thre
 (execute-loop-three-nested-loops)=
 ## Three nested loops
 
-(fig-model-stack-nested-loops)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-nested-loops
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/nested_loops-light.svg
 :class: gs-only-light
@@ -32,13 +29,9 @@ Each stack has an Execute tier, a solve that runs every time, and the first thre
 :class: gs-only-dark
 :alt: Three nested loops. The evaluation solve runs M test cases. Each test case runs the inference solve, which takes N iterations. Each iteration runs the model solve forward and its adjoint backward. One evaluated design point costs about M times N forward and adjoint runs.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The three Execute tiers, nested, drawn generically. Evaluating one design point runs M estimates, each estimate runs N iterations, and each iteration runs the model forward and, for a gradient method, backward.
+The three Execute tiers, nested, drawn generically. Evaluating one design point runs $M$ estimates, each estimate runs $N$ iterations, and each iteration runs the model forward and, for a gradient method, backward. One design point costs about $M \times N$ forward and adjoint runs: the emulator shrinks each run, amortizing removes $N$, and a proxy removes most of $M$.
 :::
-::::
 
 **One evaluated design point costs a product of three counts.** M test cases, each one estimate; N iterations per estimate; one forward and one adjoint run of the model per iteration. The inner two are the loop this page is about, because they are what every single estimate pays. The outer one is why benchmarks are expensive, and why the [evaluation stack](#evaluation-stack) has a Replace tier of its own.
 
@@ -52,12 +45,9 @@ The three Execute tiers, nested, drawn generically. Evaluating one design point 
 (execute-loop-the-inner-loop)=
 ## The inner loop
 
-(fig-model-stack-execute-loop)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-execute-loop
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/execute_loop-light.svg
 :class: gs-only-light
@@ -68,13 +58,9 @@ The three Execute tiers, nested, drawn generically. Evaluating one design point 
 :class: gs-only-dark
 :alt: The execute loop. The inference solve proposes unknowns, the model solve runs forward, the score compares with the data, and for a gradient method the adjoint runs backward. The loop repeats N times, so one estimate costs N times a forward and an adjoint run.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The execute loop, drawn generically. A gradient method runs the model forward and its adjoint backward on every iteration; an ensemble method or a derivative-free sampler runs the model forward many times instead.
+The execute loop, drawn generically. A gradient method runs the model forward and its adjoint backward on every iteration; an ensemble method or a derivative-free sampler runs the model forward many times instead. One estimate costs about $N$ forward and adjoint runs.
 :::
-::::
 
 **One iteration runs the whole model.** The inference solve proposes the unknowns, say an initial state and a parameter. The model solve runs forward through the window. The score compares the predicted observations with the data. For a gradient method, the adjoint runs backward through the same window and returns the gradient, at a cost of the same order as the forward run. Then the inference solve takes a step and the loop starts again.
 
@@ -90,12 +76,9 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 (execute-loop-the-four-ways-out)=
 ## The four ways out
 
-(fig-model-stack-four-ways-out)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-model-stack-four-ways-out
+:no-subfigures:
 
 ```{image} ../../images/lens_model_stack/four_ways_out-light.svg
 :class: gs-only-light
@@ -106,13 +89,9 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 :class: gs-only-dark
 :alt: Four ways out of the execute loop, as the cost of one estimate. Keep both solves: many iterations of an expensive forward and adjoint run; the reference. Emulate the model solve: the same iterations, each run cheap. Cheapen the inference solve: fewer iterations or no adjoint, each run still expensive. Amortize: one pass of a learned posterior and no model run, after a one-off training cost.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
-The four ways out of the loop, schematic. Emulating shrinks each block, cheapening the inference shrinks their number, amortizing removes the loop and pays once, offline. The [cost plane](#cost-plane) is these four routes laid on two axes.
+The four ways out of the loop, schematic. Emulating shrinks each block, cheapening the inference shrinks their number, amortizing removes the loop and pays once, offline. The [cost plane](#cost-plane) is these four routes laid on two axes. Each block is one forward-plus-adjoint run and its width is the cost of that run; routes combine, so an emulator inside a cheaper solve is both.
 :::
-::::
 
 **Keep both solves.** Pay the product. This is the reference every other route is scored against, the oracle of the cost plane: the richest model we trust, with the most thorough inference we can afford once.
 

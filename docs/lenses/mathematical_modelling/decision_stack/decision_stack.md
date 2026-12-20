@@ -18,10 +18,12 @@ The decision stack is the fourth of the [stacks](#three-stacks): what is done wi
 
 **The modelling cycle already holds three of the four parts.** The [hub's cycle](#fig-lens-mathematical-modelling-2) splits the real-world system into a modelling track and an observing track, which meet at compare and feed the inner and the outer loop. A digital twin splits it the same way: a physical state that is never seen whole, a digital state that we chose to write down, and the observations that link them [@kapteyn2021digitaltwin]. What the cycle lacks is the return path from the belief to the world. The figure draws the cycle again with that path.
 
-(fig-decision-stack-loop)=
-::::{div}
+::::{figure}
+:label: fig-decision-stack-loop
 :class: gs-figure
+:no-subfigures:
 
+:::{grid} 1
 <div style="overflow-x:auto">
 <div class="gs-flow gs-flow-levels gs-railed gs-mm-cycle gs-dt-loop">
 <div><div class="gs-step gs-step-plain"><span class="gs-name">Real-world system</span><span class="gs-q"><b>Truth</b>: the physical state, never seen whole</span></div><span class="gs-rail gs-rail-decide" style="left:-48px;top:50%;bottom:0"></span><span class="gs-stub gs-stub-decide gs-stub-hr" style="left:-48px;right:100%;top:50%"></span></div>
@@ -35,11 +37,9 @@ The decision stack is the fourth of the [stacks](#three-stacks): what is done wi
 <div><div class="gs-step gs-step-decide"><span class="gs-name">Decide</span><span class="gs-q"><b>Policy</b>: which action to take, given the belief: planned each time, or learned once</span></div><span class="gs-rail gs-rail-decide" style="left:-48px;top:0;height:50%"></span><span class="gs-stub gs-stub-decide" style="left:-48px;right:100%;top:50%"></span><span class="gs-rail gs-rail-decide gs-rail-dash" style="right:-48px;top:0;height:50%"></span><span class="gs-stub gs-stub-decide gs-stub-dash" style="left:100%;right:-48px;top:50%"></span></div>
 </div>
 </div>
-
-:::{div}
-:class: gs-figcap
-The modelling cycle of the hub, closed by a decision. The grey rails are the hub's: the belief becomes the next prior, and a systematic misfit climbs the ladder. The two plum rails are new: control carries the action into the real-world system, tasking carries it into what is observed. Without the decide box this is the three stacks; with it, it is the digital-twin graph of {cite:t}`kapteyn2021digitaltwin`.
 :::
+
+The modelling cycle of the hub, closed by a decision. The grey rails are the hub's: the belief becomes the next prior, and a systematic misfit climbs the ladder. The two plum rails are new: control carries the action into the real-world system, tasking carries it into what is observed. Without the decide box this is the three stacks; with it, it is the digital-twin graph of {cite:t}`kapteyn2021digitaltwin`.
 ::::
 
 **In symbols, the joint gains one factor, the policy.** The forcing $\vect{u}_t$ stays exogenous, like the wind on QG. The action $\vect{a}_t \in \mathcal{A}$ is the part of the input that we choose, from the belief $q_t(\vect{x}_t, \gvect{\theta}) = p(\vect{x}_t, \gvect{\theta} \mid \vect{y}_{1:t}, \vect{a}_{0:t-1})$, which is the inference stack's filtering target:
@@ -55,12 +55,9 @@ $$ (eq-decision-stack-joint)
 
 Each level opens up the way it does in the other stacks: a **ladder** from the weakest commitment to the strongest, a **learnable version**, a **front**, and Gupta's two ways to fail. The front here is decision value against cost: a plan can be accurate about the world and still choose badly, so the score is the loss that the decisions incur, not the error of the belief they were made on.
 
-(fig-decision-stack-zoom)=
-::::{div}
-:class: gs-figure
-
-:::{div}
-:class: gs-scroll
+:::{figure}
+:label: fig-decision-stack-zoom
+:no-subfigures:
 
 ```{image} ../../../images/lens_model_stack/decision_zoom-light.svg
 :class: gs-only-light
@@ -71,13 +68,9 @@ Each level opens up the way it does in the other stacks: a **ladder** from the w
 :class: gs-only-dark
 :alt: The decision stack with a zoom at every level. Utility: one step, then a horizon with discounting, then a risk measure, then weights stated for several objectives. Action: a loss-only action, then one that changes the observation, then the parameters, then the transition. Planning approximation: certainty equivalence, QMDP, one-step value of information, a receding horizon, then the full POMDP. Planning solve: closed form, enumeration, tree search, model-predictive control with the adjoint. Replace: the learned policy.
 ```
-:::
 
-:::{div}
-:class: gs-figcap
 The decision stack with a zoom at every level, drawn generically. Each ladder runs from the weakest commitment to the strongest; each level has a learnable version, and the last tier replaces the planning solve outright.
 :::
-::::
 
 The order runs from what to how, as in the other stacks. The utility is the most global choice, because it says what a good outcome is; the action says what we can do about it; the approximation says how much of the belief the plan uses; the solve only decides how fast we reach the plan the levels above define.
 
