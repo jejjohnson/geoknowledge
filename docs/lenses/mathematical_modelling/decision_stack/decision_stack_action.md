@@ -38,10 +38,10 @@ Each factor the action enters is written by the model stack, with the action as 
 :::
 
 $$
-p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{a}_{0:T-1}) = \underbrace{p(\gvect{\theta} \mid \vect{a}_0)}_{\text{parameters}} p(\vect{x}_0) \prod_{t=1}^{T} \underbrace{p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{a}_{t-1}, \gvect{\theta})}_{\text{transition}} \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}, \vect{a}_{t-1})}_{\text{observation}}
+p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \text{do}(\vect{a}_{0:T-1})) = \underbrace{p(\gvect{\theta} \mid \vect{a}_0)}_{\text{parameters}} p(\vect{x}_0) \prod_{t=1}^{T} \underbrace{p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{a}_{t-1}, \gvect{\theta})}_{\text{transition}} \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}, \vect{a}_{t-1})}_{\text{observation}}
 $$ (eq-decision-stack-action-slots)
 
-with the forcing left out to keep the action in view. An action that enters none of the three still enters the cost $\mathcal{J}_t(\vect{x}_t, \vect{a}_t)$. The slot on $\gvect{\theta}$ reads as the design of an experiment: the action chooses what is run, and so what the parameters can be learned from (the UAV twin's calibration loads). Under A1 and A2 the observation slot is worth its value of information, the drop in expected cost that seeing $\vect{y}_t$ buys before it is seen; the transition slot is worth what it changes in the world.
+with the forcing left out to keep the action in view. The $\text{do}$ marks an intervention: the actions are held fixed from outside, and the product says what each slot does with them. It is not the distribution conditioned on the actions a feedback policy took, because under A1 a later action carries information about the data that chose it; for that, keep the policy factors and use the joint {eq}`eq-decision-stack-joint`. An action that enters none of the three still enters the cost $\mathcal{J}_t(\vect{x}_t, \vect{a}_t)$. The slot on $\gvect{\theta}$ reads as the design of an experiment: the action chooses what is run, and so what the parameters can be learned from (the UAV twin's calibration loads). Under A1 and A2 the observation slot is worth its value of information, the drop in expected cost that seeing $\vect{y}_t$ buys before it is seen; the transition slot is worth what it changes in the world.
 
 (decision-stack-action-the-ladder)=
 ## The ladder

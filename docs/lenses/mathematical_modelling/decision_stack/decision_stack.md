@@ -48,7 +48,7 @@ $$
 p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{a}_{0:T-1} \mid \vect{u}_{0:T-1}) = p(\gvect{\theta}) p(\vect{x}_0) \prod_{t=1}^{T} \underbrace{p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{u}_{t-1}, \vect{a}_{t-1}, \gvect{\theta})}_{\text{transition}} \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}, \vect{a}_{t-1})}_{\text{observation}} \underbrace{\pi(\vect{a}_{t-1} \mid q_{t-1})}_{\text{policy}}
 $$ (eq-decision-stack-joint)
 
-**Drop the policy and it is the joint the other stacks start from.** With the actions fixed, the policy factor is a constant and {eq}`eq-decision-stack-joint` is the joint of the [game of dependencies](#model-stack-data-first), with the actions folded into the inputs. With a one-step horizon and no effect on the world, the decision is the judgement lens's rule {eq}`eq-lens-judgement-bayes`, which is why the action takes that lens's letter. The house registry lists a chosen control under $\vect{u}$; this stack writes the chosen part $\vect{a}$, so that what we pick and what we are given stay apart.
+**Drop the policy and it is the joint the other stacks start from.** With the actions fixed from outside (an intervention), the policy factor drops out and {eq}`eq-decision-stack-joint` is the joint of the [game of dependencies](#model-stack-data-first), with the actions folded into the inputs. With a one-step horizon and no effect on the world, the decision is the judgement lens's rule {eq}`eq-lens-judgement-bayes`, which is why the action takes that lens's letter. The house registry lists a chosen control under $\vect{u}$; this stack writes the chosen part $\vect{a}$, so that what we pick and what we are given stay apart.
 
 (decision-stack-a-zoom-at-every-level)=
 ## A zoom at every level

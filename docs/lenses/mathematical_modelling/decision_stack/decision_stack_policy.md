@@ -59,7 +59,7 @@ A2 is what separates this from plain regression on the planner's outputs: a poli
 
 **Its reference is the planner, not the data.** Case by case, on held-out scenarios, the learned policy's realised cost is compared with the planner's, and the difference is its regret. Over many scenarios the comparison is a paired contrast, as on the evaluation stack's [solve](#evaluation-stack-solve).
 
-**Where the planner cannot be run, the truth can be.** In simulation the best action is known for each scenario, and the policy's cost can be held against it, as the amortized posterior is checked by simulation-based calibration.
+**Where the planner cannot be run, the truth gives a bound, not a reference.** In simulation the hidden state of each scenario is known, so the best action given that state can be found and the policy's cost held against it. That comparator is clairvoyant: it sees what no belief-based policy can, so even the optimal policy shows a gap (guessing a fair coin costs one half on average, the clairvoyant nothing). The gap is a bound on the regret; the regret itself needs a reference policy solved under the same information as the learned one, such as a slower planner on a smaller case.
 
 (decision-stack-policy-the-running-examples)=
 ## The running examples
