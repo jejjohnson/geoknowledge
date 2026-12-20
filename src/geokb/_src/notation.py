@@ -166,13 +166,16 @@ def decisions(page: Path) -> list[dict[str, str]]:
     return rows
 
 
-def lexicon_record(knowledge_base: KnowledgeBase, design: Path) -> dict[str, object]:
+def lexicon_record(
+    knowledge_base: KnowledgeBase, design: Path | None
+) -> dict[str, object]:
     """What the Lexicon's Notation view needs beyond the entries themselves: the
     symbols in the page's order, the topic and group headings, and the decisions.
 
     Args:
         knowledge_base: Every entry.
-        design: ``docs/design/knowledge_base_notation.md``, for the decisions table.
+        design: ``docs/design/knowledge_base_notation.md``, for the decisions
+            table; none gives no decisions.
 
     Returns:
         ``order`` (symbol ids), ``topics`` and ``groups`` (id to heading and one
@@ -182,7 +185,7 @@ def lexicon_record(knowledge_base: KnowledgeBase, design: Path) -> dict[str, obj
         "order": [entry["id"] for entry in symbols(knowledge_base)],
         "topics": {key: list(value) for key, value in TOPIC_TITLES.items()},
         "groups": {key: list(value) for key, value in GROUP_TITLES.items()},
-        "decisions": decisions(design),
+        "decisions": decisions(design) if design else [],
     }
 
 

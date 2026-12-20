@@ -475,30 +475,30 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
   .brand span { display: none; }
 }
 /* The Notation view: one card per symbol, the symbol in a box on the left, its meaning on the right. */
-.sym { border: 1px solid var(--line); border-radius: 10px; background: var(--card); display: grid; grid-template-columns: 150px minmax(0, 1fr); overflow: hidden; }
-.sym .glyph { background: var(--k-word-b); display: grid; place-items: center; padding: 14px 8px; font-size: 21px; text-align: center; }
-.sym .glyph .katex { white-space: nowrap; }
-.sym .lns { display: grid; gap: 6px; width: 100%; min-width: 0; }
-.sym .ln { display: block; white-space: nowrap; overflow: hidden; line-height: 1.3; padding: 0 3px; }
-.sym .body { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
-.sym .body h3 { font-size: 16px; margin: 0; }
-.sym .sym-name { color: var(--ink); text-decoration: none; }
-.sym .sym-name:hover { color: var(--accent); text-decoration: underline; }
-.sym .tags a.chip { text-decoration: none; color: var(--accent); border-color: var(--accent); }
-.sym .body p { margin: 0; }
-.sym .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.sym .tags .chip { white-space: normal; }
-.sym .tags .chip b { font-weight: 500; margin-right: 4px; }
-.sym.wide { grid-template-columns: minmax(0, 1fr); }
-.sym.wide .glyph { place-items: center start; padding: 12px 16px; }
-.sym.wide .ln { text-align: left; }
+.symcard { border: 1px solid var(--line); border-radius: 10px; background: var(--card); display: grid; grid-template-columns: 150px minmax(0, 1fr); overflow: hidden; }
+.symcard .glyph { background: var(--k-word-b); display: grid; place-items: center; padding: 14px 8px; font-size: 21px; text-align: center; }
+.symcard .glyph .katex { white-space: nowrap; }
+.symcard .lns { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.symcard .ln { display: block; white-space: nowrap; overflow: hidden; line-height: 1.3; padding: 0 3px; }
+.symcard .body { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.symcard .body h3 { font-size: 16px; margin: 0; }
+.symcard .sym-name { color: var(--ink); text-decoration: none; }
+.symcard .sym-name:hover { color: var(--accent); text-decoration: underline; }
+.symcard .tags a.chip { text-decoration: none; color: var(--accent); border-color: var(--accent); }
+.symcard .body p { margin: 0; }
+.symcard .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.symcard .tags .chip { white-space: normal; }
+.symcard .tags .chip b { font-weight: 500; margin-right: 4px; }
+.symcard.wide { grid-template-columns: minmax(0, 1fr); }
+.symcard.wide .glyph { place-items: center start; padding: 12px 16px; }
+.symcard.wide .ln { text-align: left; }
 .sym-list { display: flex; flex-direction: column; gap: 10px; }
 .sym-rows { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 14px; }
 .sym-rows > span:nth-child(odd) { color: var(--soft); }
 @media (max-width: 560px) {
-  .sym { grid-template-columns: minmax(0, 1fr); }
-  .sym .glyph { place-items: center start; padding: 12px 16px; }
-  .sym .ln { text-align: left; }
+  .symcard { grid-template-columns: minmax(0, 1fr); }
+  .symcard .glyph { place-items: center start; padding: 12px 16px; }
+  .symcard .ln { text-align: left; }
   .sym-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 </style>
@@ -1048,7 +1048,7 @@ function fitLine(line) {
 function fitGlyphs(root) {
   // a symbol that would need less than 14px takes the card's whole width, above its text
   if (!root) return;
-  root.querySelectorAll(".sym").forEach((card) => {
+  root.querySelectorAll(".symcard").forEach((card) => {
     card.classList.remove("wide");
     const lines = [...card.querySelectorAll(".glyph .ln")];
     if (lines.length && Math.min(...lines.map(fitLine)) < 14) { card.classList.add("wide"); lines.forEach(fitLine); }
@@ -1068,7 +1068,7 @@ function symbolGlyph(entry) {
   return `<div class="glyph"><span class="lns">${texPieces(entry.macro).map((piece) => `<span class="ln">${inlineMath(piece)}</span>`).join("")}</span></div>`;
 }
 function symbolCard(entry) {
-  return `<article class="sym" id="card-${esc(entry.id)}">${symbolGlyph(entry)}<div class="body"><h3><a class="sym-name" href="#${esc(entry.id)}" data-go="${esc(entry.id)}">${esc(title(entry))}</a></h3><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>`;
+  return `<article class="symcard" id="card-${esc(entry.id)}">${symbolGlyph(entry)}<div class="body"><h3><a class="sym-name" href="#${esc(entry.id)}" data-go="${esc(entry.id)}">${esc(title(entry))}</a></h3><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>`;
 }
 function splitClassic(text) {
   // "\\mathcal{H} (DA)" is the paper's form, then who writes it
@@ -1099,7 +1099,7 @@ function viewNotation() {
     for (const id of N.order) {
       const entry = E[id];
       if (!entry || LETTERLESS.includes(entry.object) || !entry.unicode) continue;
-      const letter = entry.unicode.normalize("NFC").charAt(0);
+      const letter = [...entry.unicode.normalize("NFC")][0];
       (byLetter[letter] = byLetter[letter] || []).push(entry);
     }
     const letters = Object.keys(byLetter).sort((a, b) => a.localeCompare(b));
@@ -1134,7 +1134,7 @@ function viewSymbol(entry) {
   add("See also", (entry.see_also || []).filter((id) => E[id]).map((id) => `${inlineMath(texPieces(E[id].macro)[0])} ${link(id, title(E[id]))}`).join("<br>"));
   add("Decided", (entry.decided || []).map((number) => { const row = DATA.notation.decisions.find((d) => d.number === number); return `<b>${esc(number)}</b>${row ? ` ${esc(row.what)}: ${esc(row.decided)}` : ""}`; }).join("<br>"));
   add("Taken from", esc((entry.source || []).join("; ")));
-  return `<article class="sym">${symbolGlyph(entry)}<div class="body"><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>` +
+  return `<article class="symcard">${symbolGlyph(entry)}<div class="body"><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>` +
     `<div class="card"><div class="sym-rows">${rows.join("")}</div></div>`;
 }
 

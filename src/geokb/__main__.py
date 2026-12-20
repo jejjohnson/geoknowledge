@@ -155,7 +155,11 @@ LEXICON = REPOSITORY / "docs" / "design" / "pages" / "lexicon.html"
 
 
 @app.command
-def lexicon(out: Path = LEXICON, courses: Path = COURSES) -> None:
+def lexicon(
+    out: Path = LEXICON,
+    courses: Path = COURSES,
+    design: Path = DESIGN / "knowledge_base_notation.md",
+) -> None:
     """Write the Lexicon: one HTML page of the dictionary, encyclopedia, grammar
     and literature, with a progress board for each.
 
@@ -164,7 +168,7 @@ def lexicon(out: Path = LEXICON, courses: Path = COURSES) -> None:
     """
     knowledge_base = entries.load(DEFAULT_ROOT)
     bench = evidencing.load(DEFAULT_EVIDENCE)
-    path = browsing.write_lexicon(knowledge_base, courses, out, bench)
+    path = browsing.write_lexicon(knowledge_base, courses, out, bench, design)
     logger.info(f"{path}")
 
 
