@@ -127,13 +127,11 @@ Each case is run through the three questions, then the level tests. The verdict 
 
 **Ask what survives refinement, and what the correction is scored against.** A network added to each step of a coarse solver can land in three places, and one rule sorts them:
 
-```text
-learned correction ĉ added to a coarse step
-│
-├─ vanishes as Δt, Δx → 0 (fixes the scheme's own error)        → Execute: the solve's learnable version
-├─ same Spec, trained to track the fine solve of that Spec       → Replace: a hybrid emulator
-└─ coarser architecture, stands in for physics the grid never holds → H_PP: a new closure, a new rung of Spec
-```
+| A learned correction $\hat{c}$ added to a coarse step that… | Lands in | What it is |
+|---|---|---|
+| vanishes as $\Delta t, \Delta x \to 0$: it fixes the scheme's own error | Execute | the solve's learnable version |
+| keeps the same Spec and is trained to track the fine solve of that Spec | Replace | a hybrid emulator |
+| stands in for physics a coarser architecture never holds | $H_\text{PP}$ | a new closure, a new rung of Spec |
 
 **Clean, once the Spec is named.** A correction that makes a coarser grid track a finer run, as in {cite:t}`kochkov2021`, changes the architecture, so it is the third case: a closure, scored like one. A correction that lets a long step on the same grid mimic many short ones is the second. One that only repairs truncation error is the first. The [solve](#model-stack-solve) and [emulator](#model-stack-emulator) pages use this rule.
 
