@@ -429,7 +429,14 @@ def lookup(knowledge_base: KnowledgeBase, query: str, limit: int = 5) -> list[Hi
             [
                 entry["unicode"],
                 entry["macro"],
-                *filter(None, [_unicode(entry.get("domain", "")), code.get("name")]),
+                *filter(
+                    None,
+                    [
+                        entry.get("domain"),
+                        _unicode(entry.get("domain", "")),
+                        code.get("name"),
+                    ],
+                ),
             ],
         )
         if own:
