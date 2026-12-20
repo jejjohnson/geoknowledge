@@ -56,6 +56,21 @@ def test_every_symbol_is_on_the_page_under_its_topic(knowledge_base, written):
     assert headings == [f"## {title}" for title in titles]
 
 
+def test_roles_are_chunked_in_the_order_of_the_groups(knowledge_base, written):
+    text = written[notation.PAGE]
+    roles = text.split("## Roles", 1)[1].split("\n## ", 1)[0]
+    headings = [line[4:] for line in roles.splitlines() if line.startswith("### ")]
+    groups = [
+        g
+        for g in notation.GROUPS
+        if any(e.get("group") == g for e in entries.by_part(knowledge_base, "symbol"))
+    ]
+    assert headings == [notation.GROUP_TITLES[g][0] for g in groups]
+    order = [e["id"] for e in notation.symbols(knowledge_base) if e["topic"] == "roles"]
+    assert order.index("sym.coord_space") < order.index("sym.field")
+    assert order.index("sym.domain_input") < order.index("sym.state")
+
+
 def test_every_topic_has_a_title():
     from geokb._src.house_notation import TOPICS
 

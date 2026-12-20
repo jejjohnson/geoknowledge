@@ -2,10 +2,196 @@
 # vocabulary, and the names style-python §6 gives each in code). The fields are
 # described at the top of typography.yaml.
 
+# --- coordinates ---
+
+- id: sym.coord_space
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: vector
+  name: spatial coordinate
+  macro: '\vect{s}'
+  unicode: s
+  shape: '\Omega \subset \mathbb{R}^{D_s}'
+  meaning: A point in space. Spatial directions are its components s_d, never x and y when x is the state; stacked coordinates are S_x of N_Ωx rows.
+  code: {dims: [coord]}
+  see_also: [sym.domain_space, sym.stacked_coords, sym.time]
+  source: [style-math §3, style-math references/indices.md, style-math references/geoscience.md]
+
+- id: sym.time
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: time
+  macro: 't'
+  unicode: t
+  shape: '\mathcal{T} \subset \mathbb{R}'
+  meaning: Time as a coordinate; as a subscript, t indexes regular model steps.
+  see_also: [sym.index.time, sym.timestamp, sym.domain_time]
+  source: [style-math §3, style-math references/indices.md]
+
+# --- fields ---
+
+- id: sym.field
+  layer: general
+  part: symbol
+  topic: roles
+  group: fields
+  object: field
+  name: field
+  macro: 'x(\vect{s}, t)'
+  unicode: x(s, t)
+  shape: '\mathbb{R}'
+  meaning: 'A variable as a function of space and time, the state as a function. Any role can be a field, keeping its letter: the input u(s, t) (wind stress forcing an ocean model), the model error η(s, t) of a stochastic PDE, a latent field z(s, t), the observable y(s, t). Each field lives on the geometry of its role, and its vector is the field sampled there. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
+  see_also: [sym.state, sym.input_field, sym.obs_field, sym.rule.sampled_on_geometry, sym.field_operator, sym.rule.physics_per_page]
+  decided: [N20]
+  source: [style-math §3, style-math references/geoscience.md]
+
+- id: sym.input_field
+  layer: general
+  part: symbol
+  topic: roles
+  group: fields
+  object: field
+  name: input field (forcing field)
+  macro: 'u(\vect{s}, t)'
+  unicode: u(s, t)
+  shape: '\mathbb{R}'
+  role: external
+  meaning: 'An exogenous input that varies in space as well as time: wind stress or heat flux forcing an ocean model, emissions on a grid, a boundary condition. Sampled on the grid it is the vector u_t, stacked over its variables as the state is; a physical letter is allowed when the page declares it in its symbol table.'
+  code: {dims: [var, cell]}
+  see_also: [sym.inputs, sym.field, sym.state_from_fields]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.obs_field
+  layer: general
+  part: symbol
+  topic: roles
+  group: fields
+  object: field
+  name: observable field
+  macro: 'y(\vect{s}, t)'
+  unicode: y(s, t)
+  shape: '\mathbb{R}'
+  role: input
+  meaning: 'What an ideal instrument would record anywhere and at any time. It is known only on its own geometry, the footprints Ω_y at the times 𝒯_y (and the channels 𝒮_y), so the observations are its samples, y_t = y(S_y, t).'
+  see_also: [sym.obs, sym.field, sym.domain_space, sym.rule.sampled_on_geometry]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+# --- geometries ---
+
+- id: sym.domain_space
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: spatial domain, state grid and observation cloud
+  macro: '\Omega, \Omega_x, \Omega_y'
+  unicode: Ω, Ω_x, Ω_y
+  meaning: Ω is the continuous domain of space; Ω_x the state grid or mesh (its count N_Ωx, dim cell) and Ω_y the observation point cloud (N_Ωy, dim obs); the input grid Ω_u and a latent grid Ω_z have entries of their own. The set's subscript names the variable that lives on it. Two sets for one variable get a word label, Ω_x,coarse and Ω_x,fine.
+  code: {dims: [cell, obs]}
+  see_also: [sym.coord_space, sym.size.count, sym.patch, sym.domain_input, sym.domain_latent]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_time
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: time domain, model steps and observation times
+  macro: '\mathcal{T}, \mathcal{T}_x, \mathcal{T}_y'
+  unicode: 𝒯, 𝒯_x, 𝒯_y
+  meaning: 𝒯 is the continuous time domain; 𝒯_x the model steps (dim time) and 𝒯_y the observation times.
+  code: {dims: [time]}
+  see_also: [sym.time, sym.block, sym.window]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_spectral
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: spectral domain and instrument channels
+  macro: '\mathcal{S}, \mathcal{S}_y'
+  unicode: 𝒮, 𝒮_y
+  meaning: '𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types.'
+  code: {dims: [channel]}
+  see_also: [sym.wavelength, sym.index.channel]
+  decided: [N11, N12]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_vertical
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: vertical axis and model levels
+  macro: '\mathcal{P}, \mathcal{P}_x'
+  unicode: 𝒫, 𝒫_x
+  meaning: The vertical axis is a component of s (D_s = 3) or pressure p in 𝒫; 𝒫_x are the model levels, counted by N_𝒫x (dim level) and indexed by l.
+  code: {dims: [level]}
+  see_also: [sym.index.level]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_input
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: input grid and input times
+  macro: '\Omega_u, \mathcal{T}_u'
+  unicode: Ω_u, 𝒯_u
+  meaning: 'Where the exogenous input is known, which need not be where the state lives: wind stress from a reanalysis on a 0.25° grid every hour, forcing an ocean model on a 1/12° grid every few minutes. Counted by N_Ωu and N_𝒯u. For a neural operator Ω_u is the set of sensors where its input function is sampled.'
+  see_also: [sym.input_field, sym.domain_space, sym.domain_time, sym.operator_spaces]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.domain_latent
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: latent geometry
+  macro: '\Omega_z'
+  unicode: Ω_z
+  meaning: 'Where a latent field lives when it has a geometry: a coarser grid, the bottleneck of a U-Net, with D_z = N_Ωz N_𝒱z. A latent that is a vector of coefficients (EOF modes, the code of a VAE) has no geometry, only z ∈ ℝ^D_z.'
+  see_also: [sym.latent, sym.domain_space, sym.layer_operator]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+- id: sym.stacked_coords
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: matrix
+  name: stacked coordinates
+  macro: '\mat{S}_x'
+  unicode: S_x
+  shape: '\mathbb{R}^{N_{\Omega_x} \times D_s}'
+  meaning: The coordinates of the state grid, one row per cell.
+  code: {dims: [cell, coord]}
+  see_also: [sym.coord_space, sym.domain_space]
+  source: [style-math references/indices.md]
+
+# --- vectors ---
+
 - id: sym.state
   layer: general
   part: symbol
   topic: roles
+  group: vectors
   object: vector
   name: forward-model input, state
   macro: '\vect{x}'
@@ -23,6 +209,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: vectors
   object: vector
   name: forward-model output, observations
   macro: '\vect{y}'
@@ -34,24 +221,11 @@
   see_also: [sym.state, sym.obs_noise, sym.cov_y]
   source: [style-math §3, style-python §6]
 
-- id: sym.latent
-  layer: general
-  part: symbol
-  topic: roles
-  object: vector
-  name: latent
-  macro: '\vect{z}'
-  unicode: z
-  shape: '\mathbb{R}^{D_z}'
-  meaning: A hidden variable with no direct physical meaning, usually with D_z much smaller than D_x.
-  code: {name: latent, dims: [latent]}
-  see_also: [sym.encoder, sym.basis_matrix]
-  source: [style-math §3, style-python §6]
-
 - id: sym.inputs
   layer: general
   part: symbol
   topic: roles
+  group: vectors
   object: vector
   name: exogenous input (covariate, forcing, control)
   macro: '\vect{u}_t'
@@ -65,125 +239,58 @@
   decided: [N17]
   source: [style-math §3, style-math references/indices.md, style-python §6]
 
-- id: sym.params
+- id: sym.latent
   layer: general
   part: symbol
   topic: roles
+  group: vectors
   object: vector
-  name: parameters
-  macro: '\gvect{\theta}'
-  unicode: θ
-  shape: '\mathbb{R}^{D_\theta}'
-  role: parameter
-  meaning: 'Constant over time and sample. Regression coefficients and kernel hyperparameters are parameters, as named components of θ; classic parameter letters (μ, σ, ξ of a GEV) are allowed as named components. An emission rate constant over the window is a θ, a field that evolves is an x; the page says which. A page with a hierarchy names the level, as σ_θ for the prior scale of the weights, rather than taking a new letter; a value set by hand and never fitted is a word-labelled constant (α_thr).'
-  code: {name: params, dims: [param]}
-  see_also: [sym.variational_params, sym.loss, sym.iteration]
-  decided: [N10, N15]
-  source: [style-math §3, style-math references/optimisation.md, style-math references/kernels.md, style-python §6]
+  name: latent
+  macro: '\vect{z}'
+  unicode: z
+  shape: '\mathbb{R}^{D_z}'
+  meaning: A hidden variable with no direct physical meaning, usually with D_z much smaller than D_x.
+  code: {name: latent, dims: [latent]}
+  see_also: [sym.encoder, sym.basis_matrix]
+  source: [style-math §3, style-python §6]
 
-- id: sym.variational_params
+- id: sym.rule.sampled_on_geometry
   layer: general
   part: symbol
   topic: roles
-  object: vector
-  name: variational or encoder parameters
-  macro: '\gvect{\nu}'
-  unicode: ν
-  shape: '\mathbb{R}^{D_\nu}'
-  role: parameter
-  meaning: The parameters of an approximate posterior or an encoder, as in Blei et al.'s review of VI. ν and not φ, because φ is reserved for basis functions.
-  code: {name: variational_params}
-  classic: ['\boldsymbol{\phi} (VAEs)']
-  see_also: [sym.approx_density, sym.basis_function]
-  source: [style-math §3, style-math references/crosswalks.md, style-python §6]
-
-- id: sym.obs_noise
-  layer: general
-  part: symbol
-  topic: roles
-  object: vector
-  name: observation noise
-  macro: '\gvect{\varepsilon}'
-  unicode: ε
-  shape: '\mathbb{R}^{D_y}'
-  meaning: The error of an observation, ε ~ N(0, Σ_ε). Written \varepsilon; plain ε is never a tolerance (write tol).
-  see_also: [sym.cov_obs_noise, sym.tol]
-  source: [style-math §3, style-math references/optimisation.md]
-
-- id: sym.model_noise
-  layer: general
-  part: symbol
-  topic: roles
-  object: vector
-  name: model noise
-  macro: '\gvect{\eta}'
-  unicode: η
-  shape: '\mathbb{R}^{D_x}'
-  meaning: The error of the dynamics, η ~ N(0, Σ_η). Never a step size, and never the natural parameters of a Gaussian.
-  see_also: [sym.cov_model_noise, sym.step_size_params, sym.natural_params]
-  source: [style-math §3, style-math references/optimisation.md, style-math references/probability.md]
-
-- id: sym.coord_space
-  layer: general
-  part: symbol
-  topic: roles
-  object: vector
-  name: spatial coordinate
-  macro: '\vect{s}'
-  unicode: s
-  shape: '\Omega \subset \mathbb{R}^{D_s}'
-  meaning: A point in space. Spatial directions are its components s_d, never x and y when x is the state; stacked coordinates are S_x of N_Ωx rows.
-  code: {dims: [coord]}
-  see_also: [sym.domain_space, sym.stacked_coords, sym.time]
-  source: [style-math §3, style-math references/indices.md, style-math references/geoscience.md]
-
-- id: sym.time
-  layer: general
-  part: symbol
-  topic: roles
-  object: scalar
-  name: time
-  macro: 't'
-  unicode: t
-  shape: '\mathcal{T} \subset \mathbb{R}'
-  meaning: Time as a coordinate; as a subscript, t indexes regular model steps.
-  see_also: [sym.index.time, sym.timestamp, sym.domain_time]
-  source: [style-math §3, style-math references/indices.md]
-
-- id: sym.field
-  layer: general
-  part: symbol
-  topic: roles
-  object: field
-  name: field
-  macro: 'x(\vect{s}, t)'
-  unicode: x(s, t)
-  shape: '\mathbb{R}'
-  meaning: 'A variable as a function of space and time, the state as a function. Any role can be a field, keeping its letter: the input u(s, t) (wind stress forcing an ocean model), the model error η(s, t) of a stochastic PDE, a latent field z(s, t). Observations stay a vector, y_n = y(s_n, t_n) where they sample a field. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
-  see_also: [sym.state, sym.input_field, sym.field_operator, sym.rule.physics_per_page]
-  decided: [N20]
-  source: [style-math §3, style-math references/geoscience.md]
-
-- id: sym.input_field
-  layer: general
-  part: symbol
-  topic: roles
-  object: field
-  name: input field (forcing field)
-  macro: 'u(\vect{s}, t)'
-  unicode: u(s, t)
-  shape: '\mathbb{R}'
-  role: external
-  meaning: 'An exogenous input that varies in space as well as time: wind stress or heat flux forcing an ocean model, emissions on a grid, a boundary condition. Sampled on the grid it is the vector u_t, stacked over its variables as the state is; a physical letter is allowed when the page declares it in its symbol table.'
-  code: {dims: [var, cell]}
-  see_also: [sym.inputs, sym.field, sym.state_from_fields]
+  group: vectors
+  object: convention
+  name: a vector is a field sampled on its geometry
+  macro: '\vect{x}_t = x(\mat{S}_x, t), \vect{u}_t = u(\mat{S}_u, t), \vect{y}_t = y(\mat{S}_y, t)'
+  unicode: x_t = x(S_x, t), u_t = u(S_u, t), y_t = y(S_y, t)
+  meaning: 'Each role has its own field and its own geometry, and its vector is the field read at the stacked coordinates of that geometry. The geometries differ (state grid, forcing grid, footprints), which is why moving between roles takes two kinds of map: one that changes the physics (f, h) and one that changes only the geometry (interpolation, regridding).'
+  see_also: [sym.field, sym.stacked_coords, sym.domain_space, sym.obs_function]
   decided: [N20]
   source: [style-math §3 (to add by N20)]
+
+- id: sym.state_from_fields
+  layer: general
+  part: symbol
+  topic: roles
+  group: vectors
+  object: vector
+  name: state vector from gridded fields
+  macro: '\vect{x} = [\vect{x}_v]_{v \in \mathcal{V}_x}, \vect{x}_v = x_v(\mat{S}_x)'
+  unicode: x = [x_v]_v∈𝒱_x, x_v = x_v(S_x)
+  shape: '\mathbb{R}^{D_x}, D_x = N_{\mathcal{V}x} N_{\Omega x}'
+  meaning: 'The state of a gridded model: each variable sampled at the coordinates of the grid, then the variables stacked, so sea surface height and temperature on one grid give D_x = 2 N_Ωx. The page states the stacking order, since the block structure of Σ_x follows it; in code the state keeps its dims and is flattened only where a solver needs a vector.'
+  code: {dims: [var, cell]}
+  see_also: [sym.state, sym.field, sym.variables, sym.stacked_coords, sym.separable_kernel]
+  decided: [N20]
+  source: [style-math §3 (to add by N20)]
+
+# --- stacks ---
 
 - id: sym.stacked_samples
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: matrix
   name: stacked samples
   macro: '\mat{X}'
@@ -194,24 +301,11 @@
   see_also: [sym.state, sym.size.n, sym.gram_train, sym.rule.capitals_stack]
   source: [style-math §3, style-math references/probability.md]
 
-- id: sym.run
-  layer: general
-  part: symbol
-  topic: roles
-  object: matrix
-  name: run of time steps
-  macro: '\vect{x}_{1:T}'
-  unicode: x_1:T
-  shape: '\mathbb{R}^{T \times D_x}'
-  meaning: A range subscript is a run of steps; x_0 is the initial state, so x_{0:T} has T + 1 rows.
-  code: {dims: [time, state]}
-  see_also: [sym.state, sym.size.t]
-  source: [style-math §3, style-math references/indices.md]
-
 - id: sym.rule.capitals_stack
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: convention
   name: capitals stack every role
   macro: '\mat{X}, \mat{Y}, \mat{U}, \mat{Z}, \gmat{\Theta}'
@@ -225,6 +319,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: matrix
   name: stacked observations
   macro: '\mat{Y}'
@@ -240,6 +335,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: matrix
   name: stacked parameter draws
   macro: '\gmat{\Theta}'
@@ -251,10 +347,26 @@
   decided: [N20]
   source: [style-math §3 (to add by N20)]
 
+- id: sym.run
+  layer: general
+  part: symbol
+  topic: roles
+  group: stacks
+  object: matrix
+  name: run of time steps
+  macro: '\vect{x}_{1:T}'
+  unicode: x_1:T
+  shape: '\mathbb{R}^{T \times D_x}'
+  meaning: A range subscript is a run of steps; x_0 is the initial state, so x_{0:T} has T + 1 rows.
+  code: {dims: [time, state]}
+  see_also: [sym.state, sym.size.t]
+  source: [style-math §3, style-math references/indices.md]
+
 - id: sym.ensemble_matrix
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: matrix
   name: ensemble matrix and its anomalies
   macro: '\mat{X}_\mathcal{E}, \tilde{\mat{X}}_\mathcal{E}'
@@ -271,6 +383,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: stacks
   object: vector
   name: augmented state
   macro: '\vect{x}_\text{aug} = [\vect{x}; \gvect{\theta}]'
@@ -283,25 +396,30 @@
   decided: [N20]
   source: [style-math §3 (to add by N20)]
 
-- id: sym.state_from_fields
+# --- other ---
+
+- id: sym.params
   layer: general
   part: symbol
   topic: roles
+  group: other
   object: vector
-  name: state vector from gridded fields
-  macro: '\vect{x} = [\vect{x}_v]_{v \in \mathcal{V}_x}, \vect{x}_v = x_v(\mat{S}_x)'
-  unicode: x = [x_v]_v∈𝒱_x, x_v = x_v(S_x)
-  shape: '\mathbb{R}^{D_x}, D_x = N_{\mathcal{V}x} N_{\Omega x}'
-  meaning: 'The state of a gridded model: each variable sampled at the coordinates of the grid, then the variables stacked, so sea surface height and temperature on one grid give D_x = 2 N_Ωx. The page states the stacking order, since the block structure of Σ_x follows it; in code the state keeps its dims and is flattened only where a solver needs a vector.'
-  code: {dims: [var, cell]}
-  see_also: [sym.state, sym.field, sym.variables, sym.stacked_coords, sym.separable_kernel]
-  decided: [N20]
-  source: [style-math §3 (to add by N20)]
+  name: parameters
+  macro: '\gvect{\theta}'
+  unicode: θ
+  shape: '\mathbb{R}^{D_\theta}'
+  role: parameter
+  meaning: 'Constant over time and sample. Regression coefficients and kernel hyperparameters are parameters, as named components of θ; classic parameter letters (μ, σ, ξ of a GEV) are allowed as named components. An emission rate constant over the window is a θ, a field that evolves is an x; the page says which. A page with a hierarchy names the level, as σ_θ for the prior scale of the weights, rather than taking a new letter; a value set by hand and never fitted is a word-labelled constant (α_thr).'
+  code: {name: params, dims: [param]}
+  see_also: [sym.variational_params, sym.loss, sym.iteration]
+  decided: [N10, N15]
+  source: [style-math §3, style-math references/optimisation.md, style-math references/kernels.md, style-python §6]
 
 - id: sym.hyperparams
   layer: general
   part: symbol
   topic: roles
+  group: other
   object: vector
   name: hyperparameters
   macro: '\sigma_\theta, \ell, \beta'
@@ -317,6 +435,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: other
   object: scalar
   name: constant
   macro: 'c_\text{label}, g'
@@ -327,10 +446,56 @@
   decided: [N20]
   source: [style-math §3 (to add by N20)]
 
+- id: sym.variational_params
+  layer: general
+  part: symbol
+  topic: roles
+  group: other
+  object: vector
+  name: variational or encoder parameters
+  macro: '\gvect{\nu}'
+  unicode: ν
+  shape: '\mathbb{R}^{D_\nu}'
+  role: parameter
+  meaning: The parameters of an approximate posterior or an encoder, as in Blei et al.'s review of VI. ν and not φ, because φ is reserved for basis functions.
+  code: {name: variational_params}
+  classic: ['\boldsymbol{\phi} (VAEs)']
+  see_also: [sym.approx_density, sym.basis_function]
+  source: [style-math §3, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.model_noise
+  layer: general
+  part: symbol
+  topic: roles
+  group: other
+  object: vector
+  name: model noise
+  macro: '\gvect{\eta}'
+  unicode: η
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The error of the dynamics, η ~ N(0, Σ_η). Never a step size, and never the natural parameters of a Gaussian.
+  see_also: [sym.cov_model_noise, sym.step_size_params, sym.natural_params]
+  source: [style-math §3, style-math references/optimisation.md, style-math references/probability.md]
+
+- id: sym.obs_noise
+  layer: general
+  part: symbol
+  topic: roles
+  group: other
+  object: vector
+  name: observation noise
+  macro: '\gvect{\varepsilon}'
+  unicode: ε
+  shape: '\mathbb{R}^{D_y}'
+  meaning: The error of an observation, ε ~ N(0, Σ_ε). Written \varepsilon; plain ε is never a tolerance (write tol).
+  see_also: [sym.cov_obs_noise, sym.tol]
+  source: [style-math §3, style-math references/optimisation.md]
+
 - id: sym.prediction
   layer: general
   part: symbol
   topic: roles
+  group: other
   object: vector
   name: prediction
   macro: '\hat{\vect{y}}_*, p(\vect{y}_* \mid \vect{x}_*, \mathcal{D})'
@@ -347,6 +512,7 @@
   layer: general
   part: symbol
   topic: roles
+  group: other
   object: convention
   name: the standard state-space model
   macro: '\vect{x}_t = f(\vect{x}_{t-1}, \vect{u}_t; \gvect{\theta}) + \gvect{\eta}_t'

@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 from geokb._src.entries import Entry, KnowledgeBase, by_part
-from geokb._src.house_notation import TOPICS
+from geokb._src.house_notation import GROUPS, TOPICS
 
 
 PAGE = "notation.md"
@@ -68,6 +68,27 @@ TOPIC_TITLES = {
     "geoscience": ("Geoscience", "Coordinates, fields and radiative transfer."),
     "methane": ("Methane", "The matched filter, the plume and the emission rate."),
 }
+#: the heading and one line of what each group of the roles topic holds
+GROUP_TITLES = {
+    "coordinates": ("Coordinates", "Where and when: a point in space and a time."),
+    "fields": (
+        "Fields",
+        "Each role as a function of space and time, before anything is sampled.",
+    ),
+    "geometries": (
+        "Geometries",
+        "Where each role is known: the state grid, the input grid, the "
+        "footprints, a latent grid. They differ, which is why maps between roles "
+        "also move between geometries.",
+    ),
+    "vectors": ("Vectors", "A field sampled on its geometry: what the code holds."),
+    "stacks": ("Stacks", "Many vectors of one role, one per row."),
+    "other": (
+        "Other roles",
+        "Parameters, constants, noise and predictions, which have no geometry of "
+        "their own.",
+    ),
+}
 #: columns of the agents' index, in order
 INDEX_FIELDS = (
     "id",
@@ -75,6 +96,7 @@ INDEX_FIELDS = (
     "latex",
     "name",
     "topic",
+    "group",
     "object",
     "shape",
     "units",
@@ -87,11 +109,20 @@ INDEX_FIELDS = (
 
 
 def symbols(knowledge_base: KnowledgeBase) -> list[Entry]:
-    """Every symbol entry, in the page's order: by topic, then as the files list
-    them."""
+    """Every symbol entry, in the page's order: by topic, then by group where a
+    topic has groups, as its file lists them."""
     order = {topic: rank for rank, topic in enumerate(TOPICS)}
+    groups = {group: rank for rank, group in enumerate(GROUPS)}
+    # a grouped topic keeps the order its file gives, which reads as a story
+    position = {name: rank for rank, name in enumerate(knowledge_base)}
     entries = by_part(knowledge_base, "symbol")
-    return sorted(entries, key=lambda entry: order.get(entry["topic"], len(order)))
+
+    def key(entry: Entry) -> tuple[int, int, int]:
+        if "group" not in entry:
+            return order.get(entry["topic"], len(order)), 0, 0
+        return order[entry["topic"]], groups[entry["group"]], position[entry["id"]]
+
+    return sorted(entries, key=key)
 
 
 def _flat(text: object) -> str:
@@ -164,29 +195,42 @@ def page(knowledge_base: KnowledgeBase) -> str:
             continue
         title, blurb = TOPIC_TITLES.get(topic, (topic.replace("_", " ").title(), ""))
         lines += [f"## {title}", "", blurb, ""] if blurb else [f"## {title}", ""]
-        lines += [
-            "| Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |",
-            "| --- | --- | --- | --- | --- | --- | --- |",
-        ]
-        for entry in chosen:
-            shape = _maths(entry["shape"]) if entry.get("shape") else ""
-            lines.append(
-                "| "
-                + " | ".join(
-                    [
-                        _maths(entry["macro"]),
-                        f"``{_cell(entry['macro'])}``",
-                        _cell(entry["unicode"]),
-                        _cell(entry["name"]),
-                        shape,
-                        _cell(entry.get("units", "")),
-                        _meaning_cell(entry),
-                    ]
-                )
-                + " |"
-            )
-        lines.append("")
+        grouped = any("group" in entry for entry in chosen)
+        for group in GROUPS if grouped else [None]:
+            rows = [entry for entry in chosen if entry.get("group") == group]
+            if not rows:
+                continue
+            if group:
+                heading, line = GROUP_TITLES[group]
+                lines += [f"### {heading}", "", line, ""]
+            lines += _table(rows)
     return "\n".join(lines)
+
+
+def _table(entries: list[Entry]) -> list[str]:
+    """One Markdown table of symbols, with a blank line after it."""
+    lines = [
+        "| Symbol | LaTeX | Unicode | Name | Shape | Units | Meaning |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for entry in entries:
+        shape = _maths(entry["shape"]) if entry.get("shape") else ""
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    _maths(entry["macro"]),
+                    f"``{_cell(entry['macro'])}``",
+                    _cell(entry["unicode"]),
+                    _cell(entry["name"]),
+                    shape,
+                    _cell(entry.get("units", "")),
+                    _meaning_cell(entry),
+                ]
+            )
+            + " |"
+        )
+    return [*lines, ""]
 
 
 def index(knowledge_base: KnowledgeBase) -> str:
@@ -199,6 +243,7 @@ def index(knowledge_base: KnowledgeBase) -> str:
             "latex": entry["macro"],
             "name": entry["name"],
             "topic": entry["topic"],
+            "group": entry.get("group", ""),
             "object": entry["object"],
             "shape": entry.get("shape", ""),
             "units": entry.get("units", ""),

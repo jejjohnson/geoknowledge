@@ -78,32 +78,6 @@
 
 # --- axes: coordinates, domains and discrete sets ---
 
-- id: sym.domain_space
-  layer: general
-  part: symbol
-  topic: indices
-  object: set
-  name: spatial domain, state grid and observation cloud
-  macro: '\Omega, \Omega_x, \Omega_y'
-  unicode: Ω, Ω_x, Ω_y
-  meaning: Ω is the continuous domain of space; Ω_x the state grid or mesh (its count N_Ωx, dim cell) and Ω_y the observation point cloud (N_Ωy, dim obs). The set's subscript names the variable that lives on it. Two sets for one variable get a word label, Ω_x,coarse and Ω_x,fine.
-  code: {dims: [cell, obs]}
-  see_also: [sym.coord_space, sym.size.count, sym.patch]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_time
-  layer: general
-  part: symbol
-  topic: indices
-  object: set
-  name: time domain, model steps and observation times
-  macro: '\mathcal{T}, \mathcal{T}_x, \mathcal{T}_y'
-  unicode: 𝒯, 𝒯_x, 𝒯_y
-  meaning: 𝒯 is the continuous time domain; 𝒯_x the model steps (dim time) and 𝒯_y the observation times.
-  code: {dims: [time]}
-  see_also: [sym.time, sym.block, sym.window]
-  source: [style-math references/indices.md, style-python §3]
-
 - id: sym.wavelength
   layer: general
   part: symbol
@@ -118,33 +92,6 @@
   see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
   decided: [N1]
   source: [style-math references/indices.md, style-math references/optimisation.md]
-
-- id: sym.domain_spectral
-  layer: general
-  part: symbol
-  topic: indices
-  object: set
-  name: spectral domain and instrument channels
-  macro: '\mathcal{S}, \mathcal{S}_y'
-  unicode: 𝒮, 𝒮_y
-  meaning: '𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types.'
-  code: {dims: [channel]}
-  see_also: [sym.wavelength, sym.index.channel]
-  decided: [N11, N12]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_vertical
-  layer: general
-  part: symbol
-  topic: indices
-  object: set
-  name: vertical axis and model levels
-  macro: '\mathcal{P}, \mathcal{P}_x'
-  unicode: 𝒫, 𝒫_x
-  meaning: The vertical axis is a component of s (D_s = 3) or pressure p in 𝒫; 𝒫_x are the model levels, counted by N_𝒫x (dim level) and indexed by l.
-  code: {dims: [level]}
-  see_also: [sym.index.level]
-  source: [style-math references/indices.md, style-python §3]
 
 - id: sym.wavenumber
   layer: general
@@ -225,20 +172,6 @@
   code: {dims: [sample]}
   see_also: [sym.size.n, sym.batch]
   source: [style-math references/indices.md, style-math §6]
-
-- id: sym.stacked_coords
-  layer: general
-  part: symbol
-  topic: indices
-  object: matrix
-  name: stacked coordinates
-  macro: '\mat{S}_x'
-  unicode: S_x
-  shape: '\mathbb{R}^{N_{\Omega_x} \times D_s}'
-  meaning: The coordinates of the state grid, one row per cell.
-  code: {dims: [cell, coord]}
-  see_also: [sym.coord_space, sym.domain_space]
-  source: [style-math references/indices.md]
 
 # --- index letters ---
 
