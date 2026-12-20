@@ -70,16 +70,22 @@ TOPIC_TITLES = {
 }
 #: the heading and one line of what each group of the roles topic holds
 GROUP_TITLES = {
-    "coordinates": ("Coordinates", "Where and when: a point in space and a time."),
-    "fields": (
-        "Fields",
-        "Each role as a function of space and time, before anything is sampled.",
+    "coordinates": (
+        "Coordinates",
+        "Where, when and at what wavelength: a point in space, a time, a "
+        "spectral and a Fourier coordinate.",
     ),
     "geometries": (
         "Geometries",
-        "Where each role is known: the state grid, the input grid, the "
-        "footprints, a latent grid. They differ, which is why maps between roles "
-        "also move between geometries.",
+        "The domains the coordinates range over: space, time, the spectrum, the "
+        "vertical. Each role is known on its own part of them.",
+    ),
+    "fields": (
+        "Fields",
+        "Each role as a function of the coordinates, declared with the part of "
+        "each domain it is known on: the state grid, the input grid, the "
+        "footprints. They differ, which is why maps between roles also move "
+        "between geometries.",
     ),
     "vectors": ("Vectors", "A field sampled on its geometry: what the code holds."),
     "stacks": ("Stacks", "Many vectors of one role, one per row."),
@@ -278,6 +284,8 @@ def write_pages(knowledge_base: KnowledgeBase, directory: Path) -> list[Path]:
 LETTER, HEAD, PAPERS, INNER, NAME, MEANING = 10.0, 8.0, 6.0, 4.0, 3.0, 1.0
 _SPLIT = re.compile(r";\s*|,\s+|\s+(?:or|and)\s+")
 _HEAD = re.compile(r"\s*[=(_\[^∣|]|\s")
+#: how a form says a coordinate ranges over a set
+_IN = (" ∈ ", " \\in ")
 _CITATION = re.compile(r"\s+\(.*$")
 _KINDS = re.compile(
     r"\\(?:vect|mat|gvect|gmat|op|mathbf|boldsymbol|mathrm|mathcal|text)\{([^{}]*)\}"
@@ -324,13 +332,17 @@ def _split(text: str) -> list[str]:
 
 def _pieces(text: str) -> list[str]:
     """The forms a field lists, each without a trailing citation and with the
-    kind-named macros stripped to the letter (``\\gmat{\\Sigma}_x`` → ``\\Sigma_x``)."""
+    kind-named macros stripped to the letter (``\\gmat{\\Sigma}_x`` → ``\\Sigma_x``);
+    a form ``s ∈ Ω_x`` also gives the set it ranges over, ``Ω_x``."""
     pieces = []
     for piece in _split(text):
         piece = _CITATION.sub("", piece.strip())
-        for form in (piece, _KINDS.sub(r"\1", piece)):
-            if form and form not in pieces:
-                pieces.append(form)
+        # a form that says where a coordinate ranges, ``s ∈ Ω_x``, names the set too
+        ranges = [piece.split(sep, 1)[1].strip() for sep in _IN if sep in piece]
+        for whole in (piece, *ranges):
+            for form in (whole, _KINDS.sub(r"\1", whole)):
+                if form and form not in pieces:
+                    pieces.append(form)
     return pieces
 
 

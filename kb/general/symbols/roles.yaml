@@ -34,6 +34,22 @@
   see_also: [sym.index.time, sym.timestamp, sym.domain_time]
   source: [style-math §3, style-math references/indices.md]
 
+- id: sym.vertical_coord
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: scalar
+  name: height and depth
+  macro: 's_\text{alt}, s_\text{depth}'
+  unicode: s_alt, s_depth
+  shape: '\mathbb{R}'
+  units: m
+  meaning: 'The vertical component of s, word-labelled by which way it counts: height above the surface for the atmosphere, depth below it for the ocean. Never z, which is the latent, and never h, the observation operator; a page on pressure levels uses p in 𝒫 instead.'
+  see_also: [sym.coord_space, sym.domain_vertical, sym.latent, sym.obs_function]
+  decided: [N21]
+  source: [style-math §3 (to add by N21)]
+
 - id: sym.wavelength
   layer: general
   part: symbol
@@ -49,36 +65,6 @@
   see_also: [sym.domain_spectral, sym.matern_rate, sym.reg_weight]
   decided: [N1, N21]
   source: [style-math references/indices.md, style-math references/optimisation.md]
-
-- id: sym.wavenumber
-  layer: general
-  part: symbol
-  topic: roles
-  group: coordinates
-  object: vector
-  name: wavenumber
-  macro: '\gvect{\kappa}'
-  unicode: κ
-  shape: '\mathbb{R}^{D_s}'
-  meaning: 'The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument.'
-  see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
-  decided: [N5]
-  source: [style-math references/indices.md]
-
-- id: sym.angular_frequency
-  layer: general
-  part: symbol
-  topic: roles
-  group: coordinates
-  object: scalar
-  name: angular frequency
-  macro: '\omega'
-  unicode: ω
-  shape: '\mathbb{R}'
-  units: rad s⁻¹
-  meaning: The Fourier coordinate of time, in 𝒲_t, indexed by k.
-  see_also: [sym.domain_fourier]
-  source: [style-math references/indices.md]
 
 - id: sym.spectral_wavenumber
   layer: general
@@ -112,21 +98,93 @@
   decided: [N21]
   source: [style-math §3 (to add by N21)]
 
-- id: sym.vertical_coord
+- id: sym.wavenumber
+  layer: general
+  part: symbol
+  topic: roles
+  group: coordinates
+  object: vector
+  name: wavenumber
+  macro: '\gvect{\kappa}'
+  unicode: κ
+  shape: '\mathbb{R}^{D_s}'
+  meaning: 'The Fourier coordinate of space, in the domain 𝒲_s; 𝒲_s,x are the wavenumbers resolved on Ω_x. κ and not k, so that k stays a time index and a kernel. A bare κ is only ever the wavenumber: extinction is β_ext, the column factor c_col, and the condition number κ(A) always carries its argument.'
+  see_also: [sym.domain_fourier, sym.fourier_transform, sym.kernel]
+  decided: [N5]
+  source: [style-math references/indices.md]
+
+- id: sym.angular_frequency
   layer: general
   part: symbol
   topic: roles
   group: coordinates
   object: scalar
-  name: height and depth
-  macro: 's_\text{alt}, s_\text{depth}'
-  unicode: s_alt, s_depth
+  name: angular frequency
+  macro: '\omega'
+  unicode: ω
   shape: '\mathbb{R}'
-  units: m
-  meaning: 'The vertical component of s, word-labelled by which way it counts: height above the surface for the atmosphere, depth below it for the ocean. Never z, which is the latent, and never h, the observation operator; a page on pressure levels uses p in 𝒫 instead.'
-  see_also: [sym.coord_space, sym.domain_vertical, sym.latent, sym.obs_function]
-  decided: [N21]
-  source: [style-math §3 (to add by N21)]
+  units: rad s⁻¹
+  meaning: The Fourier coordinate of time, in 𝒲_t, indexed by k.
+  see_also: [sym.domain_fourier]
+  source: [style-math references/indices.md]
+
+# --- geometries ---
+
+- id: sym.domain_space
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: spatial domain
+  macro: '\Omega'
+  unicode: Ω
+  meaning: 'The continuous domain of space, where s lives. Each role''s field is known on a part of it, named by the role in the subscript and declared with its field: Ω_x the state grid, Ω_u the input grid, Ω_y the footprints, Ω_z a latent grid, each counted by N_Ω• and the size of its own dim. Two sets for one role get a word label, Ω_x,coarse and Ω_x,fine.'
+  see_also: [sym.coord_space, sym.size.count, sym.patch, sym.field, sym.input_field, sym.obs_field, sym.latent_field]
+  decided: [N20]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_time
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: time domain
+  macro: '\mathcal{T}'
+  unicode: 𝒯
+  meaning: 'The continuous time domain, where t lives. Each role keeps its own times, declared with its field: 𝒯_x the model steps (dim time), 𝒯_u the forcing times, 𝒯_y the observation times.'
+  see_also: [sym.time, sym.block, sym.window]
+  decided: [N20]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_spectral
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: spectral domain
+  macro: '\mathcal{S}'
+  unicode: 𝒮
+  meaning: 'The spectral domain, where the wavelength λ (or ν̃, ν_freq) lives. An instrument sees a part of it, its channels 𝒮_y, declared with the observable field.'
+  see_also: [sym.wavelength, sym.index.channel]
+  decided: [N11, N12, N20]
+  source: [style-math references/indices.md, style-python §3]
+
+- id: sym.domain_vertical
+  layer: general
+  part: symbol
+  topic: roles
+  group: geometries
+  object: set
+  name: vertical axis
+  macro: '\mathcal{P}'
+  unicode: 𝒫
+  meaning: 'The vertical axis, when it is pressure p rather than a component of s (s_alt, s_depth). A model keeps its levels 𝒫_x, declared with the state field.'
+  see_also: [sym.index.level]
+  decided: [N20]
+  source: [style-math references/indices.md, style-python §3]
 
 # --- fields ---
 
@@ -136,12 +194,13 @@
   topic: roles
   group: fields
   object: field
-  name: field
-  macro: 'x(\vect{s}, t)'
-  unicode: x(s, t)
+  name: state field, and any role as a field
+  macro: 'x(\vect{s}, t), \vect{s} \in \Omega_x, t \in \mathcal{T}_x'
+  unicode: 'x(s, t), s ∈ Ω_x, t ∈ 𝒯_x'
   shape: '\mathbb{R}'
-  meaning: 'A variable as a function of space and time, the state as a function. Any role can be a field, keeping its letter: the input u(s, t) (wind stress forcing an ocean model), the model error η(s, t) of a stochastic PDE, a latent field z(s, t), the observable y(s, t). Each field lives on the geometry of its role, and its vector is the field sampled there. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
-  see_also: [sym.state, sym.input_field, sym.obs_field, sym.rule.sampled_on_geometry, sym.field_operator, sym.rule.physics_per_page]
+  meaning: 'The state as a function of space and time, known on the state grid or mesh Ω_x (counted by N_Ωx, dim cell), at the model steps 𝒯_x (dim time) and, on pressure levels, the levels 𝒫_x (N_𝒫x, dim level, indexed by l). Any role can be a field, keeping its letter and declaring its own geometry: the input u(s, t) on Ω_u × 𝒯_u, the observable y(s, t, λ) on Ω_y × 𝒯_y × 𝒮_y, a latent z(s) on Ω_z, the model error η(s, t) of a stochastic PDE on the state''s. Its vector is the field sampled there. A physical letter (ψ, T, q) is allowed when the physics matters; its arguments mark it as a field.'
+  code: {dims: [time, cell]}
+  see_also: [sym.state, sym.input_field, sym.obs_field, sym.latent_field, sym.domain_space, sym.rule.sampled_on_geometry, sym.field_operator, sym.rule.physics_per_page]
   decided: [N20]
   source: [style-math §3, style-math references/geoscience.md]
 
@@ -152,13 +211,13 @@
   group: fields
   object: field
   name: input field (forcing field)
-  macro: 'u(\vect{s}, t)'
-  unicode: u(s, t)
+  macro: 'u(\vect{s}, t), \vect{s} \in \Omega_u, t \in \mathcal{T}_u'
+  unicode: 'u(s, t), s ∈ Ω_u, t ∈ 𝒯_u'
   shape: '\mathbb{R}'
   role: external
-  meaning: 'An exogenous input that varies in space as well as time: wind stress or heat flux forcing an ocean model, emissions on a grid, a boundary condition. Sampled on the grid it is the vector u_t, stacked over its variables as the state is; a physical letter is allowed when the page declares it in its symbol table.'
+  meaning: 'An exogenous input that varies in space as well as time, known on its own grid Ω_u at its own times 𝒯_u, which need not be the state''s: wind stress from a reanalysis on a 0.25° grid every hour forcing an ocean model on a 1/12° grid every few minutes, emissions on a grid, a boundary condition. Counted by N_Ωu and N_𝒯u. For a neural operator Ω_u is the set of sensors where its input function is sampled. A physical letter is allowed when the page declares it in its symbol table.'
   code: {dims: [var, cell]}
-  see_also: [sym.inputs, sym.field, sym.state_from_fields]
+  see_also: [sym.inputs, sym.field, sym.domain_space, sym.domain_time, sym.operator_spaces, sym.state_from_fields]
   decided: [N20]
   source: [style-math §3 (to add by N20)]
 
@@ -169,116 +228,30 @@
   group: fields
   object: field
   name: observable field
-  macro: 'y(\vect{s}, t)'
-  unicode: y(s, t)
+  macro: 'y(\vect{s}, t, \lambda), \vect{s} \in \Omega_y, t \in \mathcal{T}_y, \lambda \in \mathcal{S}_y'
+  unicode: 'y(s, t, λ), s ∈ Ω_y, t ∈ 𝒯_y, λ ∈ 𝒮_y'
   shape: '\mathbb{R}'
   role: input
-  meaning: 'What an ideal instrument would record anywhere and at any time. It is known only on its own geometry, the footprints Ω_y at the times 𝒯_y (and the channels 𝒮_y), so the observations are its samples, y_t = y(S_y, t).'
-  see_also: [sym.obs, sym.field, sym.domain_space, sym.rule.sampled_on_geometry]
-  decided: [N20]
+  meaning: 'What an ideal instrument would record anywhere, at any time and wavelength. It is known only on its own geometry: the footprints Ω_y (the observation point cloud, N_Ωy, dim obs), the observation times 𝒯_y and the channels 𝒮_y (N_𝒮y, dim channel, indexed by c); λ drops for an instrument with one channel. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types. The observations are its samples, y_t = y(S_y, t).'
+  code: {dims: [obs, channel]}
+  see_also: [sym.obs, sym.field, sym.domain_space, sym.domain_spectral, sym.index.channel, sym.rule.sampled_on_geometry]
+  decided: [N11, N12, N20, N21]
   source: [style-math §3 (to add by N20)]
 
-# --- geometries ---
-
-- id: sym.domain_space
+- id: sym.latent_field
   layer: general
   part: symbol
   topic: roles
-  group: geometries
-  object: set
-  name: spatial domain, state grid and observation cloud
-  macro: '\Omega, \Omega_x, \Omega_y'
-  unicode: Ω, Ω_x, Ω_y
-  meaning: Ω is the continuous domain of space; Ω_x the state grid or mesh (its count N_Ωx, dim cell) and Ω_y the observation point cloud (N_Ωy, dim obs); the input grid Ω_u and a latent grid Ω_z have entries of their own. The set's subscript names the variable that lives on it. Two sets for one variable get a word label, Ω_x,coarse and Ω_x,fine.
-  code: {dims: [cell, obs]}
-  see_also: [sym.coord_space, sym.size.count, sym.patch, sym.domain_input, sym.domain_latent]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_time
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: set
-  name: time domain, model steps and observation times
-  macro: '\mathcal{T}, \mathcal{T}_x, \mathcal{T}_y'
-  unicode: 𝒯, 𝒯_x, 𝒯_y
-  meaning: 𝒯 is the continuous time domain; 𝒯_x the model steps (dim time) and 𝒯_y the observation times.
-  code: {dims: [time]}
-  see_also: [sym.time, sym.block, sym.window]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_spectral
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: set
-  name: spectral domain and instrument channels
-  macro: '\mathcal{S}, \mathcal{S}_y'
-  unicode: 𝒮, 𝒮_y
-  meaning: '𝒮 is the spectral domain; 𝒮_y the instrument channels, counted by N_𝒮y (dim channel) and indexed by c. A hyperspectral observation has D_y = N_Ωy N_𝒮y with entries y_n,c; in code its dims are obs channel, and row, col and band stay inside carrier types.'
-  code: {dims: [channel]}
-  see_also: [sym.wavelength, sym.index.channel]
-  decided: [N11, N12]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_vertical
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: set
-  name: vertical axis and model levels
-  macro: '\mathcal{P}, \mathcal{P}_x'
-  unicode: 𝒫, 𝒫_x
-  meaning: The vertical axis is a component of s (D_s = 3) or pressure p in 𝒫; 𝒫_x are the model levels, counted by N_𝒫x (dim level) and indexed by l.
-  code: {dims: [level]}
-  see_also: [sym.index.level]
-  source: [style-math references/indices.md, style-python §3]
-
-- id: sym.domain_input
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: set
-  name: input grid and input times
-  macro: '\Omega_u, \mathcal{T}_u'
-  unicode: Ω_u, 𝒯_u
-  meaning: 'Where the exogenous input is known, which need not be where the state lives: wind stress from a reanalysis on a 0.25° grid every hour, forcing an ocean model on a 1/12° grid every few minutes. Counted by N_Ωu and N_𝒯u. For a neural operator Ω_u is the set of sensors where its input function is sampled.'
-  see_also: [sym.input_field, sym.domain_space, sym.domain_time, sym.operator_spaces]
+  group: fields
+  object: field
+  name: latent field
+  macro: 'z(\vect{s}), \vect{s} \in \Omega_z'
+  unicode: 'z(s), s ∈ Ω_z'
+  shape: '\mathbb{R}^{N_{\mathcal{V}z}}'
+  meaning: 'A latent with a geometry of its own: a coarser grid, the bottleneck of a U-Net, with D_z = N_Ωz N_𝒱z. A latent that is a vector of coefficients (EOF modes, the code of a VAE) has no geometry, only z ∈ ℝ^D_z.'
+  see_also: [sym.latent, sym.field, sym.domain_space, sym.layer_operator]
   decided: [N20]
   source: [style-math §3 (to add by N20)]
-
-- id: sym.domain_latent
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: set
-  name: latent geometry
-  macro: '\Omega_z'
-  unicode: Ω_z
-  meaning: 'Where a latent field lives when it has a geometry: a coarser grid, the bottleneck of a U-Net, with D_z = N_Ωz N_𝒱z. A latent that is a vector of coefficients (EOF modes, the code of a VAE) has no geometry, only z ∈ ℝ^D_z.'
-  see_also: [sym.latent, sym.domain_space, sym.layer_operator]
-  decided: [N20]
-  source: [style-math §3 (to add by N20)]
-
-- id: sym.stacked_coords
-  layer: general
-  part: symbol
-  topic: roles
-  group: geometries
-  object: matrix
-  name: stacked coordinates
-  macro: '\mat{S}_x'
-  unicode: S_x
-  shape: '\mathbb{R}^{N_{\Omega_x} \times D_s}'
-  meaning: The coordinates of the state grid, one row per cell.
-  code: {dims: [cell, coord]}
-  see_also: [sym.coord_space, sym.domain_space]
-  source: [style-math references/indices.md]
 
 # --- vectors ---
 
@@ -348,6 +321,21 @@
   code: {name: latent, dims: [latent]}
   see_also: [sym.encoder, sym.basis_matrix]
   source: [style-math §3, style-python §6]
+
+- id: sym.stacked_coords
+  layer: general
+  part: symbol
+  topic: roles
+  group: vectors
+  object: matrix
+  name: stacked coordinates
+  macro: '\mat{S}_x'
+  unicode: S_x
+  shape: '\mathbb{R}^{N_{\Omega_x} \times D_s}'
+  meaning: The coordinates of the state grid, one row per cell.
+  code: {dims: [cell, coord]}
+  see_also: [sym.coord_space, sym.domain_space]
+  source: [style-math references/indices.md]
 
 - id: sym.rule.sampled_on_geometry
   layer: general

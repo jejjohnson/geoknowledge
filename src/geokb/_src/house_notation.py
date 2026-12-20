@@ -59,9 +59,10 @@ TOPICS = (
     "geoscience",
     "methane",
 )
-#: the chunks of the roles topic, in the order the page lists them: where things are,
-#: what lives there, where each role is known, its vector, its stacks, the rest
-GROUPS = ("coordinates", "fields", "geometries", "vectors", "stacks", "other")
+#: the chunks of the roles topic, in the order the page lists them: the coordinates,
+#: the domains they range over, each role's field on its part of them, its vector,
+#: its stacks, the rest
+GROUPS = ("coordinates", "geometries", "fields", "vectors", "stacks", "other")
 #: the topics whose symbols are grouped
 GROUPED_TOPICS = ("roles",)
 #: the skills a symbol may be taken from; ``source`` names one, then where in it

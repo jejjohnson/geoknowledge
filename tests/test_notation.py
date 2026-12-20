@@ -68,7 +68,8 @@ def test_roles_are_chunked_in_the_order_of_the_groups(knowledge_base, written):
     assert headings == [notation.GROUP_TITLES[g][0] for g in groups]
     order = [e["id"] for e in notation.symbols(knowledge_base) if e["topic"] == "roles"]
     assert order.index("sym.coord_space") < order.index("sym.field")
-    assert order.index("sym.domain_input") < order.index("sym.state")
+    assert order.index("sym.domain_space") < order.index("sym.input_field")
+    assert order.index("sym.input_field") < order.index("sym.state")
 
 
 def test_every_topic_has_a_title():
@@ -96,6 +97,10 @@ def _first(knowledge_base, query: str) -> str:
         ("condition number", "sym.wavenumber"),
         ("plume length", "sym.plume_length"),
         ("num_steps", "sym.size.t"),
+        ("Ω_x", "sym.field"),
+        ("Ω_u", "sym.input_field"),
+        ("𝒮_y", "sym.obs_field"),
+        ("Ω", "sym.domain_space"),
     ],
 )
 def test_lookup_finds_a_symbol_by_its_letter_or_its_words(
