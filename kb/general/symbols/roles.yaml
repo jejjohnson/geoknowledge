@@ -350,9 +350,9 @@
   name: a vector is a field sampled on its geometry
   macro: '\vect{x}_t = x(\mat{S}_x, t), \vect{u}_t = u(\mat{S}_u, t), \vect{y}_t = y(\mat{S}_y, t)'
   unicode: x_t = x(S_x, t), u_t = u(S_u, t), y_t = y(S_y, t)
-  meaning: 'Each role has its own field and its own geometry, and its vector is the field read at the stacked coordinates of that geometry. The geometries differ (state grid, forcing grid, footprints), which is why moving between roles takes two kinds of map: one that changes the physics (f, h) and one that changes only the geometry (interpolation, regridding).'
-  see_also: [sym.field, sym.stacked_coords, sym.domain_space, sym.obs_function]
-  decided: [N20]
+  meaning: 'Each role has its own field and its own geometry, and its vector is the field read at the stacked coordinates of that geometry. The geometries differ (state grid, forcing grid, footprints), which is why moving between roles takes two kinds of map: one that changes the physics (f, h) and one that changes only the geometry, Π_{y←x} (interpolation, regridding).'
+  see_also: [sym.field, sym.stacked_coords, sym.domain_space, sym.obs_function, sym.transfer_operator]
+  decided: [N20, N22]
   source: [style-math §3 (to add by N20)]
 
 - id: sym.state_from_fields

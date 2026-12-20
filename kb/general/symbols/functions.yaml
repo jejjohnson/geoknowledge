@@ -15,8 +15,8 @@
   shape: 'f: \mathbb{R}^{D_x} \times \mathbb{R}^{D_u} \to \mathbb{R}^{D_x}'
   meaning: The possibly nonlinear dynamics, lowercase italic with parentheses. Continuous, ẋ(t) = f(x(t), u(t); θ); one step, x_k = f_Δt_k(x_k−1, u_k; θ), the discretisation in the subscript; the solver is ODESolve(f, x_k−1, t_k−1, t_k; θ) when it matters.
   classic: ['\mathcal{M} (DA)']
-  see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator]
-  decided: [N10]
+  see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator, sym.ode_solve]
+  decided: [N10, N23]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
 
 - id: sym.dynamics_matrix
@@ -43,9 +43,10 @@
   macro: 'h(\vect{x}; \vect{u})'
   unicode: h(x; u)
   shape: 'h: \mathbb{R}^{D_x} \to \mathbb{R}^{D_y}'
-  meaning: The possibly nonlinear map from the state to the observations. It keeps h because every alternative (g, A, F, K) collides with an agreed role.
+  meaning: The possibly nonlinear map from the state to the observations. It keeps h because every alternative (g, A, F, K) collides with an agreed role. When the state and the observations live on different geometries it splits into physics and a change of geometry, h = Π_{y←x} ∘ h_phys.
   classic: ['\mathcal{H} (DA)', 'F(\mathbf{x}, \mathbf{b}) (Rodgers)']
-  see_also: [sym.obs_matrix, sym.dynamics]
+  see_also: [sym.obs_matrix, sym.dynamics, sym.rule.obs_operator_split]
+  decided: [N22]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
 
 - id: sym.obs_matrix
@@ -62,6 +63,35 @@
   classic: ['\mathbf{K} (Rodgers)']
   see_also: [sym.obs_function, sym.jacobian, sym.transpose]
   source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.transfer_operator
+  layer: general
+  part: symbol
+  topic: functions
+  object: linear_map
+  name: geometry transfer (sample, regrid, aggregate)
+  macro: '\Pi_{y \leftarrow x}'
+  unicode: Π_{y←x}
+  shape: '\mathbb{R}^{D_y \times D_\text{phys}}'
+  meaning: 'Moves a field from one geometry to another and leaves its physics alone: Π_{y←x} takes what lives on the state''s geometry (Ω_x × 𝒯_x) to the observations'' (Ω_y × 𝒯_y × 𝒮_y). The subscript reads destination ← source, so a chain reads right to left like the composition it is, Π_{z←y} Π_{y←x}. It covers point sampling, footprint averaging with a point-spread function, regridding, time aggregation and band integration with a spectral response function. It is linear almost always, on vectors a sparse matrix of weights (rows sum to one when it averages): D_y rows, one per footprint, time and channel, and D_phys columns, one per value h_phys returns on the state''s geometry (each cell, model time and spectral sample). A transfer in space alone is ℝ^{N_Ωy × N_Ωx}, the factor the code holds as dims (obs, cell); time and band factors sit beside it. Its adjoint Π_{y←x}ᵀ spreads a residual back onto the state grid; it is not Π_{x←y}, the map back (downscaling), which a page names when it needs one. The arrow keeps it apart from the dimensionless groups Π_j of Buckingham''s theorem.'
+  code: {name: transfer, dims: [obs, cell]}
+  classic: ['\mathcal{I} (interpolation)', '\mat{W} (regridding weights)']
+  see_also: [sym.rule.obs_operator_split, sym.obs_function, sym.obs_matrix, sym.rule.sampled_on_geometry]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md (to add by N22)]
+
+- id: sym.rule.obs_operator_split
+  layer: general
+  part: symbol
+  topic: functions
+  object: convention
+  name: an observation operator is physics, then a change of geometry
+  macro: 'h = \Pi_{y \leftarrow x} \circ h_\text{phys}'
+  unicode: h = Π_{y←x} ∘ h_phys
+  meaning: 'h_phys computes what the instrument would see in each state cell and at each model time (the radiance through the methane column of each model cell, the sea-surface height of the model''s state); Π_{y←x} carries it to the footprints, observation times and channels. The Jacobian splits the same way, H = Π_{y←x} H_phys, so the adjoint is H_physᵀ Π_{y←x}ᵀ. A page whose h already holds the geometry writes h alone; an emulator trained on the observations learns the composite, ĥ.'
+  see_also: [sym.transfer_operator, sym.obs_function, sym.obs_matrix]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md (to add by N22)]
 
 - id: sym.encoder
   layer: general
@@ -140,6 +170,45 @@
   unicode: 'f: ℝ^D_x → ℝ^D_x, x ↦ f(x), h ∘ f'
   meaning: Signatures use →, rules ↦, composition ∘.
   source: [style-math references/functions-and-calculus.md]
+
+- id: sym.ode_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: ODE solve
+  macro: '\op{ODESolve}(f, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: ODESolve(f, x_t0, t_0, t_1; θ)
+  meaning: 'The numerical solution of ẋ(t) = f(x(t), u(t); θ) from t_0 to t_1: what to integrate, where it starts, from when, to when, then the parameters. Over one model step it is the one-step map, x_k = f_Δt_k(x_k−1, u_k; θ) = ODESolve(f, x_k−1, t_k−1, t_k; θ). The name is upright, as diag and argmin are; the scheme (Euler, RK4, an adaptive Dormand–Prince) is named in words or as a subscript, ODESolve_RK4. It stands for the flow map, which takes no letter of its own (Φ is the basis matrix and the normal CDF).'
+  see_also: [sym.dynamics, sym.pde_solve, sym.sde_solve, sym.macro.op]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
+
+- id: sym.pde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: PDE solve
+  macro: '\op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta})'
+  unicode: PDESolve(ℱ, x(·, t_0), t_0, t_1; θ)
+  meaning: 'The solution of a field equation ∂_t x = ℱ[x; θ] from t_0 to t_1, with the arguments in ODESolve''s order and the start a whole field, x(·, t_0). Once ℱ is discretised on the state''s grid Ω_x it becomes f on the state vector, and PDESolve becomes ODESolve (the method of lines): a quasi-geostrophic model is a PDE in x(s, t), and the code integrates x_t. Boundary conditions belong to ℱ, or are named after the parameters.'
+  see_also: [sym.ode_solve, sym.field_operator, sym.field]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
+
+- id: sym.sde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: SDE solve
+  macro: '\op{SDESolve}(f, \mat{L}, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: SDESolve(f, L, x_t0, t_0, t_1; θ)
+  meaning: 'One path of the Itô SDE dx = f dt + L db from t_0 to t_1: the drift, the dispersion, then ODESolve''s order. It is random, so the code takes a key and a page says which draw of the Brownian path b it means; the scheme (Euler–Maruyama, Milstein) is named as for ODESolve. With L = 0 it is ODESolve.'
+  see_also: [sym.ode_solve, sym.sde, sym.brownian]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md (to add by N23)]
 
 # --- decorations ---
 
