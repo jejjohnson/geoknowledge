@@ -9,7 +9,7 @@ date: "2026-12-01"
 
 +++ {"part": "abstract"}
 
-The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. This page is the hub: the cycle, the libraries on each step, and a [map](#lens-mathematical-modelling-map) of the pages that open it up, from the three stacks a model is written, fitted and judged in, to the cost plane that makes the loops cheap and the outer loop that revises the model.
+The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. This page is the hub: the cycle, the libraries on each step, and a [map](#lens-mathematical-modelling-map) of the pages that open it up, from the four stacks a model is written, fitted, judged and acted on in, to the cost plane that makes the loops cheap and the outer loop that revises the model.
 
 +++
 
@@ -77,11 +77,11 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 (lens-mathematical-modelling-map)=
 ## Map of the lens
 
-**Three questions, one page each.** The cycle above says which loop to run next. The [hypothesis ladder](#lens-mathematical-modelling-ladder) says what the outer loop revises. The [cost plane](#cost-plane) says how cheaply each loop can be run. Around them, three stacks say what a model, an inference and an evaluation are made of, so that every component has one home.
+**Three questions, one page each.** The cycle above says which loop to run next. The [hypothesis ladder](#lens-mathematical-modelling-ladder) says what the outer loop revises. The [cost plane](#cost-plane) says how cheaply each loop can be run. Around them, four stacks say what a model, an inference, an evaluation and a decision are made of, so that every component has one home.
 
 | Page | The question it answers |
 |---|---|
-| [Overview: three stacks, two routes, Gupta's ladder](#three-stacks) | What is a model, an inference and an evaluation made of? Three stacks in three tiers (Spec, Execute, Replace); Gupta's ladder from the physics down and jejjohnson's game of dependencies from the data up; the ladder with the stack's libraries and the applications' choices on each rung |
+| [Overview: four stacks, two routes, Gupta's ladder](#three-stacks) | What is a model, an inference, an evaluation and a decision made of? Four stacks in three tiers (Spec, Execute, Replace); Gupta's ladder from the physics down and jejjohnson's game of dependencies from the data up; the ladder with the stack's libraries and the applications' choices on each rung |
 | [The cost plane](#cost-plane) | How does a trusted, slow method become a fast one? The six-step cycle as a plane of models against inference, its two walls, and the moves that cut the cost |
 | [The execute loop](#execute-loop) | Why is wall ② a product of nested solves, and which tier of which stack does each way out change? |
 | [The outer loop](#outer-loop) | What does a systematic misfit say, and how is a level of the model inferred from data? The misfit table, Gupta's four inferences, the maximum-entropy route, and the physics courses' four-layer loop |
@@ -89,6 +89,7 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 | [The model stack](#model-stack) | The levels of a model, one page each: conservation, architecture, process law, uncertainty, then the solve and the emulator |
 | [The inference stack](#inference-stack) | The levels of an inference: target, score, approximation, then the solve and the amortized posterior |
 | [The evaluation stack](#evaluation-stack) | The levels of an evaluation: quantity, condition, reference, metric, attribution, then the solve and the proxy score |
+| [The decision stack](#decision-stack) | What is done with the belief, as in a digital twin: utility, action, planning approximation, then the planning solve and the learned policy |
 | Background | The [modeling cycle](#bg-modeling-cycle) worked on one methane plume, with three worked cycles; [Navier–Stokes, nine ways](#bg-navier-stokes); and [the cycle as free-energy minimisation](#lens-mathematical-modelling-free-energy) |
 
 :::{admonition} Sources and status

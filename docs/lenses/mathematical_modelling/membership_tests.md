@@ -1,8 +1,8 @@
 ---
-title: "Which level? Membership tests for the three stacks"
-subtitle: "GeoStack · lens 3 · the three stacks"
+title: "Which level? Membership tests for the four stacks"
+subtitle: "GeoStack · lens 3 · the four stacks"
 short_title: "Membership tests"
-description: "One test per tier and one per level of the three stacks, then seven awkward cases (4DVarNet, stochastic closures, latent emulators, hybrids, learned corrections to a coarse solve, GP emulators, EnKF against 4D-Var and NUTS) sorted by them."
+description: "One test per tier and one per level of the four stacks, then seven awkward cases (4DVarNet, stochastic closures, latent emulators, hybrids, learned corrections to a coarse solve, GP emulators, EnKF against 4D-Var and NUTS) sorted by them."
 label: "membership-tests"
 date: "2026-12-20"
 ---
@@ -25,12 +25,12 @@ Where does a component belong? This page gives one test per tier (Spec, Execute,
 
 ```{image} ../../images/lens_model_stack/tier_test-light.svg
 :class: gs-only-light
-:alt: The tier test as three questions. First: does it stand in for a solve, trained once on that solve's outputs and scored against it? Yes: Replace. No: second question, with unlimited compute at use time, would changing it still change the answer? Yes: Spec. No: Execute. Inside Spec, a third question: is it about the system (the model stack), about what we ask of the data (the inference stack), or about how we judge the result (the evaluation stack).
+:alt: The tier test as three questions. First: does it stand in for a solve, trained once on that solve's outputs and scored against it? Yes: Replace. No: second question, with unlimited compute at use time, would changing it still change the answer? Yes: Spec. No: Execute. Inside Spec, a third question: is it about the system (the model stack), about what we ask of the data (the inference stack), about how we judge the result (the evaluation stack), or about what we do with the belief (the decision stack).
 ```
 
 ```{image} ../../images/lens_model_stack/tier_test-dark.svg
 :class: gs-only-dark
-:alt: The tier test as three questions. First: does it stand in for a solve, trained once on that solve's outputs and scored against it? Yes: Replace. No: second question, with unlimited compute at use time, would changing it still change the answer? Yes: Spec. No: Execute. Inside Spec, a third question: is it about the system (the model stack), about what we ask of the data (the inference stack), or about how we judge the result (the evaluation stack).
+:alt: The tier test as three questions. First: does it stand in for a solve, trained once on that solve's outputs and scored against it? Yes: Replace. No: second question, with unlimited compute at use time, would changing it still change the answer? Yes: Spec. No: Execute. Inside Spec, a third question: is it about the system (the model stack), about what we ask of the data (the inference stack), about how we judge the result (the evaluation stack), or about what we do with the belief (the decision stack).
 ```
 :::
 
@@ -44,7 +44,7 @@ The tier test, drawn generically. Question ① takes out what learns to skip a s
 
 **Question ② is the infinite-compute test.** Imagine unlimited compute at use time: more iterations, more ensemble members, a finer time step, longer chains. What still changes the answer under that limit is a commitment, so it is Spec. What stops mattering in the limit only decided how close and how fast we got there, so it is Execute. The test also tells us what each tier is scored against: Spec against data (through the evidence), Execute against the exact answer of its Spec, Replace against the Execute it stands in for.
 
-**Question ③ splits Spec into the three stacks.** A statement about the system (what it conserves, how it is laid out, its laws, what we do not know about it) belongs to the model stack. A statement about what we ask of the data (which unknowns, judged how, kept in what shape) belongs to the inference stack. A statement about how we judge the result (which quantity, under which condition, against which reference, by which metric, attributed to which level) belongs to the evaluation stack.
+**Question ③ splits Spec into the four stacks.** A statement about the system (what it conserves, how it is laid out, its laws, what we do not know about it) belongs to the model stack. A statement about what we ask of the data (which unknowns, judged how, kept in what shape) belongs to the inference stack. A statement about how we judge the result (which quantity, under which condition, against which reference, by which metric, attributed to which level) belongs to the evaluation stack. A statement about what is done with the belief (what is valued, which factor an action enters, how much of the belief a plan carries) belongs to the decision stack.
 
 (membership-tests-the-level-tests)=
 ## The level tests
@@ -88,6 +88,17 @@ Each level is tested given the ones above it, in the same order as the stacks, f
 | proxy | it passes the first half of question ①: it stands in for the evaluation solve and is scored against it, by rank agreement | an offline score used as the verdict itself, with no check against the online one: then it is a metric choice, so Spec |
 
 **The proxy only half meets question ①.** An offline score is chosen, not trained, so this is the one tier where the test strains. A learned critic meets it in full.
+
+(membership-tests-the-decision-stack)=
+### The decision stack
+
+| Level | Belongs here if… | Near miss, and where it goes |
+|---|---|---|
+| utility | it is the cost a plan minimises: the stage cost, the horizon, the discount and the risk measure | the score that judges a policy after the fact: an evaluation metric, even when it is the same function |
+| action | it is chosen by us, from the belief, and it enters the cost, the observation, the parameters or the transition | an input we are given and cannot choose (the wind, a reanalysis): the model stack's forcing $\vect{u}$ |
+| planning approximation | it passes question ②: it says what stands in for planning over beliefs, and unlimited compute at plan time would not change that | the depth of the search or the number of sampled futures: these vanish in the limit, so Execute |
+| planning solve | it fails question ②: more compute brings the plan closer to the one the approximation defines | a fixed map from belief to action used without search: Replace |
+| learned policy | it passes question ①: trained once on simulated loops, scored by regret against the planner it replaced | a learned value estimate inside a search that still decides: the search keeps the last word, so it is part of the solve |
 
 (membership-tests-the-hard-cases)=
 ## The hard cases

@@ -1,6 +1,6 @@
 # Core layer: the closed list of levels a method can sit at, from the mathematical modelling
-# lens's three stacks (docs/lenses/mathematical_modelling/three_stacks.md). A level is one
-# stack (model, inference, evaluation) at one tier (spec: what is assumed before anything
+# lens's four stacks (docs/lenses/mathematical_modelling/three_stacks.md). A level is one
+# stack (model, inference, evaluation, decision) at one tier (spec: what is assumed before anything
 # runs; execute: the solve that runs every time; replace: what is learned or chosen once to
 # stand in for the solve). A strategy says where it sits with `places`, a list of
 # `{level, step}`, because one method can sit at several levels (4D-Var is a point
@@ -14,8 +14,9 @@
 #   1. Is it trained or chosen once on runs of a solve, and used in its place? replace.
 #   2. With unlimited compute at use time, would it still change the answer? spec; if not,
 #      execute.
-#   3. Is it about the system, about what we ask of the data, or about how the result is
-#      judged? the model, inference or evaluation stack.
+#   3. Is it about the system, about what we ask of the data, about how the result is
+#      judged, or about what is done with the belief? the model, inference, evaluation or
+#      decision stack.
 
 # The model stack: Gupta's four hypotheses, the solve, the emulator.
 - id: model_conservation
@@ -202,3 +203,55 @@
   belongs_if: "it stands in for the evaluation solve and is scored against it, by rank agreement"
   near_miss: "an offline score used as the verdict itself, with no check against the online one: a metric choice, so evaluation_metric"
   ladder: [offline_score, short_rollout, learned_critic]
+
+# The decision stack: what is done with the belief, the planning solve, the learned policy.
+- id: decision_utility
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-utility
+  question: What does a good outcome cost or earn, for whom, and over how long?
+  belongs_if: "it is the cost a plan minimises: the stage cost, the horizon, the discount and the risk measure"
+  near_miss: "the score that judges a policy after the fact: an evaluation metric, even when it is the same function"
+  ladder: [one_step, horizon, risk_measure, stated_weights, learned_from_choices]
+- id: decision_action
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-action
+  question: Which factor of the joint does the action enter, and when is it chosen?
+  belongs_if: "it is chosen by us, from the belief, and it enters the cost, the observation, the parameters or the transition"
+  near_miss: "an input we are given and cannot choose (the wind, a reanalysis): the model stack's forcing u"
+  ladder: [loss_only, observation, parameters, transition]
+- id: decision_approximation
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-approximation
+  question: When the planner imagines the future, how much of the belief does it carry?
+  belongs_if: "it says what stands in for planning over beliefs, and unlimited compute at plan time would not change that"
+  near_miss: "the depth of the search or the number of sampled futures: these vanish in the limit, so decision_solve"
+  ladder: [certainty_equivalence, qmdp, one_step_information, receding_horizon, pomdp]
+- id: decision_solve
+  layer: core
+  part: level
+  stack: decision
+  tier: execute
+  page: decision-stack-solve
+  question: How is the expected cost over the horizon driven down?
+  belongs_if: more compute brings the plan closer to the one the approximation defines
+  near_miss: "a fixed map from belief to action used without search: decision_policy"
+  ladder: [closed_form, enumeration, tree_search, mpc_adjoint]
+- id: decision_policy
+  layer: core
+  part: level
+  stack: decision
+  tier: replace
+  page: decision-stack-policy
+  question: Can the planning be learned once and then skipped?
+  belongs_if: "it is trained once on simulated loops, and scored by regret against the planner it replaced"
+  near_miss: "a learned value estimate inside a search that still decides: the search keeps the last word, so decision_solve"
+  ladder: [table, feedback_law, policy_on_belief, policy_on_data]

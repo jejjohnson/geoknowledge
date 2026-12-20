@@ -1,6 +1,6 @@
 ---
 title: "The execute loop"
-subtitle: "GeoStack · lens 3 · the three stacks"
+subtitle: "GeoStack · lens 3 · the four stacks"
 short_title: "The execute loop"
 description: "The three Execute tiers nested: an evaluation runs M estimates, each estimate runs N model solves, so cost is a product; wall two is that loop, and there are four ways out."
 label: "execute-loop"
@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-Each of the three stacks has an Execute tier, a solve that runs every time, and the three are nested: the evaluation solve runs the inference solve once per test case, and the inference solve runs the [model solve](#model-stack-solve) once per iteration, so their costs multiply. This page says why that product is wall ② of the [cost plane](#lens-mathematical-modelling-six), and how each way out of it is a change at one tier of one stack: keep both solves, emulate the model, cheapen the inference, or amortize it.
+Each stack has an Execute tier, a solve that runs every time, and the first three are nested: the evaluation solve runs the inference solve once per test case, and the inference solve runs the [model solve](#model-stack-solve) once per iteration, so their costs multiply. This page says why that product is wall ② of the [cost plane](#lens-mathematical-modelling-six), and how each way out of it is a change at one tier of one stack: keep both solves, emulate the model, cheapen the inference, or amortize it. When the result is acted on, the [decision stack](#decision-stack)'s planning solve adds a ring between the evaluation and the inference.
 
 +++
 
@@ -41,6 +41,13 @@ The three Execute tiers, nested, drawn generically. Evaluating one design point 
 ::::
 
 **One evaluated design point costs a product of three counts.** M test cases, each one estimate; N iterations per estimate; one forward and one adjoint run of the model per iteration. The inner two are the loop this page is about, because they are what every single estimate pays. The outer one is why benchmarks are expensive, and why the [evaluation stack](#evaluation-stack) has a Replace tier of its own.
+
+(execute-loop-the-decision-loop)=
+## A fourth ring: the decision
+
+**Acting on the result puts the planning solve between the evaluation and the inference.** To choose an action, the [planning solve](#decision-stack-solve) imagines K futures, and in each it updates the belief on an observation it might see: one estimate per future. Judging a policy runs it in closed loop over M scenarios of T steps each. The order of the calls becomes evaluation ⊃ decision ⊃ inference ⊃ model, and the cost of one evaluated policy is about M × T × K × N forward and adjoint runs.
+
+**Each Replace tier still removes one factor.** The [emulator](#model-stack-emulator) makes each of the N runs cheap, the [amortized posterior](#inference-stack-amortized) removes N, and the [learned policy](#decision-stack-policy) removes K, usually the largest. A policy on the data, learned end to end, removes both K and N at once, which is the decision-side version of the amortized bypass.
 
 (execute-loop-the-inner-loop)=
 ## The inner loop

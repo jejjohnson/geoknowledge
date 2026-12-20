@@ -86,6 +86,19 @@ project:
         - title: "Replace: the proxy score"
           children:
           - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_proxy.md
+      - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack.md
+        children:
+        - title: "Spec: utility, action, approximation"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_utility.md
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_action.md
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_approximation.md
+        - title: "Execute: the planning solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_solve.md
+        - title: "Replace: the learned policy"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_policy.md
       - title: Background
         children:
         - file: docs/background/modeling_cycle.md

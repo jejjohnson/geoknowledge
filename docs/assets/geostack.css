@@ -3125,3 +3125,14 @@ html:not(.dark) .gs-only-dark, html.dark .gs-only-light { display: none !importa
   .gs-kb-grid-3, .gs-kb-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gs-kb .gs-ahead { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
 }
+
+/* The decision stack's loop: the modelling cycle of the hub, closed by a decide box (decision_stack.md).
+   Decide takes its own colour, as do the two rails that carry the action back: control into the real-world system, tasking into the observations. */
+:root { --gs-decide: #8a3b6e; --gs-decide-band: #f4e3ee; }
+html.dark { --gs-decide: #d98cc0; --gs-decide-band: #2e1626; }
+.gs-step-decide { border-left-color: var(--gs-decide); background: var(--gs-decide-band); }
+.gs-step-decide .gs-name { color: var(--gs-decide); }
+.gs-rail-decide, .gs-stub-decide { color: var(--gs-decide); }
+.gs-flow.gs-dt-loop { max-width: 760px; min-width: 620px; padding: 0 72px; }
+.gs-dt-loop .gs-arrow-l::before { left: calc(25% - 3px); }
+.gs-dt-loop .gs-arrow-l::after { left: calc(25% - 3px - 4.3px); }

@@ -91,7 +91,7 @@ $$
 a^\star = \mathrm{argmin}_{a \in \mathcal{A}} \mathbb{E}_{p(s \mid \vect{y})}[L(a, s)]
 $$ (eq-lens-judgement-bayes)
 
-and a new observation $\vect{y}'$ is worth what it lowers that expected loss before it is made: its value of information is the expected loss deciding now minus the expected loss deciding after seeing $\vect{y}'$, averaged over what $\vect{y}'$ might show.
+and a new observation $\vect{y}'$ is worth what it lowers that expected loss before it is made: its value of information is the expected loss deciding now minus the expected loss deciding after seeing $\vect{y}'$, averaged over what $\vect{y}'$ might show. Over many steps, with actions that change what is seen or what happens, this rule becomes the [decision stack](#decision-stack) of the modelling lens: the one-step rule is its horizon-one case.
 
 In every case one side is never observed: $Y(0)$ for a notified site, $p_0$ in a world without warming, the loss of the actions not taken. Everything in this lens is a way of standing in for that side fairly, and of saying which choices the stand-in depends on.
 
