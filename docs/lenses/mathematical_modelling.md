@@ -9,7 +9,7 @@ date: "2026-12-01"
 
 +++ {"part": "abstract"}
 
-The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises and how to tell which rung a misfit points at.
+The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle, drawn as a plane of models against inference, takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises and how to tell which rung a misfit points at.
 
 +++
 
@@ -77,122 +77,354 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 (lens-mathematical-modelling-six)=
 ### The six-step cycle: from a simple model to a fast one
 
-The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap, one step of model complexity at a time. Let $\gvect{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\gvect{\varepsilon}$ the observation error.
+The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap. It used to be drawn as a line (simple model, inference, emulator, emulator inference, amortized), but two separate things change as the work goes on, the model and the inference, and they break at different moments. So we now draw it as a plane: each axis on its own first, then what happens when we climb the model axis, and last the whole plane with the ways to cut its cost. The six steps keep their numbers and their names; the [table below](#tbl-lens-mathematical-modelling-six) says where each sits on the plane.
+
+Let $\gvect{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\gvect{\varepsilon}$ the observation error.
 
 $$
 \vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
 $$
 
-Each learned step is scored against the earlier step that computes the same thing: the emulator against the simulator, both fast inversions against step 2, the oracle. Moving down, a query falls from hours to milliseconds, because training is paid once, up front.
+(lens-mathematical-modelling-six-model)=
+#### Axis one: the model
 
-(fig-lens-mathematical-modelling-3)=
-:::::::{div}
+Each rung adds physics, so the model is more trusted and costs more to run. Off to the side sits the emulator $\hat{f}$: fitted once to runs of the complex model $f_K$, it is as cheap as the simple one, and only as good as its training. The two examples below write out each rung with its equations.
+
+(fig-lens-mathematical-modelling-model-axis)=
+::::{div}
 :class: gs-figure
 
-::::::{div}
+:::{div}
 :class: gs-scroll
 
-:::::{div}
-:class: gs-flow gs-flow-levels gs-railed gs-mm-six
+```{image} ../images/lens_mathematical_modelling/model_axis-light.svg
+:class: gs-only-light
+:alt: The model axis. A simple model, a richer one and a complex one, each with more processes and each costlier to run, from milliseconds to hours. Beside the complex model, an emulator fitted once to its runs, cheap again and scored against the model it copies.
+```
 
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-assemble
-<span class="gs-name">1 · Simple model</span><span class="gs-tags"><span class="gs-lvl">–</span></span>{span .gs-q}`$f$ and $h$; simulate $(\gvect{\theta}, \vect{y})$ pairs`<span class="gs-libs">sesmax · plumax · radtrax</span>
+```{image} ../images/lens_mathematical_modelling/model_axis-dark.svg
+:class: gs-only-dark
+:alt: The model axis. A simple model, a richer one and a complex one, each with more processes and each costlier to run, from milliseconds to hours. Beside the complex model, an emulator fitted once to its runs, cheap again and scored against the model it copies.
+```
 :::
-
-<span class="gs-rail" style="left:-12px;top:50%;bottom:0"></span><span class="gs-stub" style="left:-12px;right:100%;top:50%"></span><span class="gs-rail" style="left:-24px;top:50%;bottom:0"></span><span class="gs-stub" style="left:-24px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:50%;bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-10px;top:50%"></span>
-::::
-
-:::{div}
-:class: gs-arrow
-<span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span>
-:::
-
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-fit
-<span class="gs-name">2 · Model-based inference</span><span class="gs-tags"><span class="gs-lvl">hours</span></span>{span .gs-q}`the oracle: $p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})$`<span class="gs-libs">DACycle + filterax · vardax · pyrox</span>
-:::
-
-<span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:calc(50% - 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-22px;top:calc(50% - 6px)"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:calc(50% + 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-34px;top:calc(50% + 6px)"></span>
-::::
-
-:::{div}
-:class: gs-arrow
-<span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span>
-:::
-
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-orch
-<span class="gs-name">3 · Emulator</span><span class="gs-tags"><span class="gs-lvl">train once</span></span>{span .gs-q}`$\hat{f}(\cdot; \gvect{\theta}_\text{emu})$ fitted to $f$`<span class="gs-libs">SimulationDataset · geonnax</span><span class="gs-libs">ModelRegistry</span>
-:::
-
-<span class="gs-rail" style="left:-12px;top:0;height:50%"></span><span class="gs-stub gs-stub-hr" style="left:-12px;right:100%;top:50%"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-10px;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span>
-::::
-
-:::{div}
-:class: gs-arrow
-<span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span>
-:::
-
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-fit
-<span class="gs-name">4 · Emulator-based inference</span><span class="gs-tags"><span class="gs-lvl">minutes</span></span>{span .gs-q}`step 2 with $\hat{f}$ in place of $f$`<span class="gs-libs">DACycle + NeuralForward</span>
-:::
-
-<span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-22px;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span>
-::::
-
-:::{div}
-:class: gs-arrow
-<span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span>
-:::
-
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-fit
-<span class="gs-name">5 · Amortized inference</span><span class="gs-tags"><span class="gs-lvl">ms</span></span>{span .gs-q}`$q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$, one pass`<span class="gs-libs">pipekit-train · gauss_flows · pyrox</span><span class="gs-libs">vardax AmortizedPosterior</span>
-:::
-
-<span class="gs-rail" style="left:-24px;top:0;height:50%"></span><span class="gs-stub gs-stub-hr" style="left:-24px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-34px;top:50%"></span>
-::::
-
-:::{div}
-:class: gs-arrow
-:::
-
-::::{div}
-
-:::{div}
-:class: gs-step gs-step-orch
-<span class="gs-name">6 · Improve</span><span class="gs-tags"><span class="gs-lvl">–</span></span><span class="gs-q">rerun, compare row by row, change one step</span><span class="gs-libs">pipekit-evaluate Benchmark · ReferenceRule</span>
-:::
-::::
-:::::
-::::::
 
 :::{div}
 :class: gs-figcap
-Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the right: scored against. The tag on each box is the cost of one query. Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
+The model axis. Green arrows add physics; the dashed arrow says the emulator is scored against the model it copies, on its inputs. Bar heights are illustrative orders of magnitude.
 :::
-:::::::
+::::
 
-| Step | What it is | Trained on | Reference | Lives in | Mode in scientific ML |
+Every rung of both examples follows the same template: the unknowns $\gvect{\theta}$, then the state (in closed form, or a solve of a right-hand side defined first), then the same observation equation.
+
+(lens-mathematical-modelling-six-plume)=
+##### Example: a methane plume
+
+The satellite measures the column enhancement at pixel $i$, at horizontal position $\vect{s}_i$ and overpass time $t_o$; the observation operator $h$ integrates the concentration $c$ over height.
+
+$$
+y_i = \int_0^\infty c(\vect{s}_i, z, t_o) dz + \varepsilon_i
+$$
+
+Because $c$ is proportional to the emission rate $Q$, every rung reduces to the same form, $\vect{y} = Q \vect{g} + \gvect{\varepsilon}$, where $\vect{g}$ is the column a unit source would give. The rungs differ only in how $\vect{g}$ is computed and what it depends on.
+
+**$f_0$ · Gaussian plume.** A steady wind of speed $u$ from direction $\varphi$, and a source at height $H$; coordinates $(\xi, \zeta)$ are downwind and crosswind of the source, rotated from the map by $\varphi$.
+
+- *Unknowns.* $\gvect{\theta} = (Q, \varphi, a)$, with the crosswind spread $\sigma_\zeta(\xi) = a \xi^b$.
+- *State.* Closed form, with the ground reflecting the plume back up:
+
+$$
+c(\xi, \zeta, z) = \frac{Q}{2 \pi u \sigma_\zeta \sigma_z} \exp\left(-\frac{\zeta^2}{2 \sigma_\zeta^2}\right) \left[ e^{-(z - H)^2 / 2 \sigma_z^2} + e^{-(z + H)^2 / 2 \sigma_z^2} \right]
+$$
+
+- *Observation.* The two vertical Gaussians integrate to $\sqrt{2 \pi} \sigma_z$, so $H$ and $\sigma_z$ drop out of the column. With $(\xi_i, \zeta_i)$ the position of pixel $i$ in the wind frame:
+
+$$
+g_i(\varphi, a) = \frac{1}{\sqrt{2 \pi} u \sigma_\zeta(\xi_i)} \exp\left(-\frac{\zeta_i^2}{2 \sigma_\zeta(\xi_i)^2}\right)
+$$
+
+$$
+\vect{y} = Q \vect{g}(\varphi, a) + \gvect{\varepsilon}
+$$
+
+**$f_1$ · Gaussian puffs.** The wind $\vect{u}(\vect{s}, t)$ now varies in space and time (from a weather model), so there is no single direction. The source releases a puff at each time $t_k = k \Delta t$, which the wind carries and which grows with its age.
+
+- *Unknowns.* $\gvect{\theta} = (Q, a)$, with the spread of puff $k$ at time $t$ equal to $\sigma_k(t) = a (t - t_k)^b$.
+- *State.* Each puff centre moves with the wind, so the right-hand side is the wind itself; each centre is an ODE solve from the source, and the concentration is the sum of the puffs:
+
+$$
+F_\text{puff}(\vect{s}, t) = \vect{u}(\vect{s}, t)
+$$
+
+$$
+\vect{s}_k(t) = \mathrm{ODESolve}(F_\text{puff}, \vect{s}_\text{src}, [t_k, t])
+$$
+
+$$
+c(\vect{s}, z, t) = \sum_k \frac{Q \Delta t}{(2 \pi)^{3/2} \sigma_k^3} \exp\left(-\frac{\Vert \vect{s} - \vect{s}_k(t) \Vert^2 + z^2}{2 \sigma_k^2}\right)
+$$
+
+- *Observation.* Integrating over height turns each puff into a 2D Gaussian at the overpass time $t_o$:
+
+$$
+g_i(a) = \sum_k \frac{\Delta t}{2 \pi \sigma_k(t_o)^2} \exp\left(-\frac{\Vert \vect{s}_i - \vect{s}_k(t_o) \Vert^2}{2 \sigma_k(t_o)^2}\right)
+$$
+
+$$
+\vect{y} = Q \vect{g}(a) + \gvect{\varepsilon}
+$$
+
+**$f_K$ · Large-eddy simulation.** The turbulence itself is resolved: the LES solves Navier–Stokes on a fine grid, driven by a large-scale forcing (mean wind, boundary-layer stability), and carries the tracer with it.
+
+- *Unknowns.* $\gvect{\theta} = (Q, \gvect{\theta}_\text{met})$, with $\gvect{\theta}_\text{met}$ the forcing.
+- *State.* The right-hand sides for the wind $\vect{u}$ and the concentration $c$, with $\gmat{\tau}_\text{sgs}$ and $\mat{K}_\text{sgs}$ the sub-grid stress and diffusivity, are stepped together on the grid:
+
+$$
+F_\vect{u}(\vect{u}) = -(\vect{u} \cdot \nabla) \vect{u} - \frac{1}{\rho_0} \nabla p + \nabla \cdot \gmat{\tau}_\text{sgs} + \vect{F}(\gvect{\theta}_\text{met})
+$$
+
+$$
+F_c(c, \vect{u}) = -\vect{u} \cdot \nabla c + \nabla \cdot (\mat{K}_\text{sgs} \nabla c) + Q \delta(\vect{r} - \vect{r}_\text{src})
+$$
+
+$$
+(\vect{u}, c)_t = \mathrm{PDESolve}((F_\vect{u}, F_c), (\vect{u}, c)_0, [0, t])
+$$
+
+- *Observation.* The tracer equation is linear in $c$, so $c = Q c_1$, where $c_1$ is the run with a unit source; one $\vect{g}$ costs one LES run, hours on a GPU.
+
+$$
+g_i(\gvect{\theta}_\text{met}) = \int_0^\infty c_1(\vect{s}_i, z, t_o; \gvect{\theta}_\text{met}) dz
+$$
+
+$$
+\vect{y} = Q \vect{g}(\gvect{\theta}_\text{met}) + \gvect{\varepsilon}
+$$
+
+**$\hat{f}$ · Emulator.** A GP or a CNN that returns the unit-source column directly, fitted once to LES runs over draws of the forcing.
+
+- *Unknowns.* $\gvect{\theta} = (Q, \gvect{\theta}_\text{met})$, as for the LES.
+- *State.* No solve: one pass of the network, whose weights $\gvect{\theta}_\text{emu}$ are fitted by
+
+$$
+\gvect{\theta}_\text{emu}^\star = \arg\min_{\gvect{\theta}_\text{emu}} \mathbb{E}_{\gvect{\theta}_\text{met}} \Vert \vect{g}(\gvect{\theta}_\text{met}) - \hat{\vect{g}}(\gvect{\theta}_\text{met}; \gvect{\theta}_\text{emu}) \Vert^2
+$$
+
+- *Observation.*
+
+$$
+\vect{y} = Q \hat{\vect{g}}(\gvect{\theta}_\text{met}; \gvect{\theta}_\text{emu}) + \gvect{\varepsilon}
+$$
+
+(lens-mathematical-modelling-six-ssh)=
+##### Example: sea-surface height
+
+At time $t$ the altimeters sample the sea-surface height map $\gvect{\eta}_t$ along their tracks, a linear operator $\mat{H}_t$.
+
+$$
+\vect{y}_t = \mat{H}_t \gvect{\eta}_t + \gvect{\varepsilon}_t
+$$
+
+The rungs differ only in how $\gvect{\eta}_t$ is produced from what we infer: a draw from a prior, or a model run forward from an initial state, written $\gvect{\eta}_t = \mathcal{M}_t(\cdot)$.
+
+**$f_0$ · Gaussian covariance (OI).** No dynamics: the SSH anomaly is a Gaussian random field over space and time, with length scale $L$ and time scale $T$.
+
+- *Unknowns.* The maps themselves, $\gvect{\theta} = (\gvect{\eta}_1, \dots, \gvect{\eta}_T)$.
+- *State.* No solve; the state is a draw from the prior.
+
+$$
+\gvect{\eta} \sim \mathcal{N}(\vect{0}, \mat{K})
+$$
+
+$$
+k(\Delta \vect{s}, \Delta t) = \sigma^2 \exp\left(-\frac{\Vert \Delta \vect{s} \Vert^2}{2 L^2} - \frac{\Delta t^2}{2 T^2}\right)
+$$
+
+- *Observation.* Linear in the unknowns.
+
+$$
+\vect{y}_t = \mat{H}_t \gvect{\eta}_t + \gvect{\varepsilon}_t
+$$
+
+**$f_1$ · Quasi-geostrophic dynamics.** One and a half layers: potential vorticity $q$ is carried by the flow, with streamfunction $\psi$ and deformation radius $L_d$.
+
+- *Unknowns.* The initial map, $\gvect{\theta} = \gvect{\eta}_0$.
+- *State.* The right-hand side advects $q$ with the flow, after an elliptic solve for $\psi$ over the whole domain; convert the map to potential vorticity, step it forward, and convert back:
+
+$$
+\psi(q) = (\nabla^2 - L_d^{-2})^{-1} q
+$$
+
+$$
+F_\text{QG}(q) = -J(\psi(q), q)
+$$
+
+$$
+\vect{q}_0 = (\nabla^2 - L_d^{-2}) \frac{g}{f_0} \gvect{\eta}_0
+$$
+
+$$
+\vect{q}_t = \mathrm{PDESolve}(F_\text{QG}, \vect{q}_0, [0, t])
+$$
+
+$$
+\gvect{\eta}_t = \frac{f_0}{g} \psi(\vect{q}_t) = \mathcal{M}_t(\gvect{\eta}_0)
+$$
+
+- *Observation.* The Jacobian $J$ makes $\mathcal{M}_t$, and so $\vect{y}$, nonlinear in $\gvect{\eta}_0$.
+
+$$
+\vect{y}_t = \mat{H}_t \mathcal{M}_t(\gvect{\eta}_0) + \gvect{\varepsilon}_t
+$$
+
+**$f_K$ · Primitive equations.** The full ocean model (NEMO, MITgcm): momentum, continuity, temperature, salinity and an equation of state.
+
+- *Unknowns.* The full initial state, $\gvect{\theta} = \vect{x}_0 = (\vect{u}, T, S, \gvect{\eta})_0$.
+- *State.* The right-hand side stacks one tendency per variable (momentum, for one); a basin run costs hours to days, and its adjoint as much again.
+
+$$
+F_\vect{u}(\vect{x}) = -(\vect{u} \cdot \nabla) \vect{u} - f \hat{\vect{z}} \times \vect{u} - \frac{1}{\rho_0} \nabla p + \vect{F}
+$$
+
+$$
+F_\text{PE}(\vect{x}) = (F_\vect{u}, F_T, F_S, F_\eta)(\vect{x})
+$$
+
+$$
+\vect{x}_t = \mathrm{PDESolve}(F_\text{PE}, \vect{x}_0, [0, t])
+$$
+
+$$
+\gvect{\eta}_t = \mat{P}_\eta \vect{x}_t = \mathcal{M}_t(\vect{x}_0)
+$$
+
+- *Observation.*
+
+$$
+\vect{y}_t = \mat{H}_t \mathcal{M}_t(\vect{x}_0) + \gvect{\varepsilon}_t
+$$
+
+**$\hat{f}$ · Emulator.** A network that steps the map forward, fitted once to model runs, so a rollout replaces the solve.
+
+- *Unknowns.* The initial map, $\gvect{\theta} = \gvect{\eta}_0$.
+- *State.*
+
+$$
+\gvect{\eta}_{t+1} = \hat{f}(\gvect{\eta}_t; \gvect{\theta}_\text{emu})
+$$
+
+$$
+\gvect{\eta}_t = \hat{f} \circ \dots \circ \hat{f}(\gvect{\eta}_0) = \hat{\mathcal{M}}_t(\gvect{\eta}_0)
+$$
+
+- *Observation.*
+
+$$
+\vect{y}_t = \mat{H}_t \hat{\mathcal{M}}_t(\gvect{\eta}_0; \gvect{\theta}_\text{emu}) + \gvect{\varepsilon}_t
+$$
+
+(lens-mathematical-modelling-six-inference)=
+#### Axis two: the inference
+
+Given a model, there are four ways to get the posterior $p(\gvect{\theta} \mid \vect{y})$. Exact inference is cheap but only on offer when the model is linear and the errors Gaussian. Otherwise we approximate, either thoroughly (thousands of runs of $f$) or cheaply (tens of runs). Amortized inference, $q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$, pays a training cost once and then needs no run of $f$ at all per query. The point the line hid: the model decides which inference we are allowed to use, and that is where the two axes meet.
+
+(fig-lens-mathematical-modelling-inference-axis)=
+::::{div}
+:class: gs-figure
+
+:::{div}
+:class: gs-scroll
+
+```{image} ../images/lens_mathematical_modelling/inference_axis-light.svg
+:class: gs-only-light
+:alt: The inference axis. Exact inference, available only when the model is linear and Gaussian; thorough approximate inference, thousands of runs per query; cheap approximate inference, tens of runs; amortized inference, one pass and no runs per query after training once.
+```
+
+```{image} ../images/lens_mathematical_modelling/inference_axis-dark.svg
+:class: gs-only-dark
+:alt: The inference axis. Exact inference, available only when the model is linear and Gaussian; thorough approximate inference, thousands of runs per query; cheap approximate inference, tens of runs; amortized inference, one pass and no runs per query after training once.
+```
+:::
+
+:::{div}
+:class: gs-figcap
+The inference axis. The red arrow ① is forced by the model (it stops being linear-Gaussian); the purple arrows are choices made to save time. Bars are the cost of one query once a model is fixed, illustrative.
+:::
+::::
+
+(lens-mathematical-modelling-six-climb)=
+#### Together: the climb and its two walls
+
+Put the model on the vertical axis and the inference on the horizontal one. Climbing the model axis (the outer loop of the modelling cycle) pushes us across two walls. At ① the model goes nonlinear or non-Gaussian, so exact inference breaks and we move right. At ② one run, times the runs an inversion needs, becomes too slow for the archive. The cell just past ② is the **oracle**: the most trusted thing we can compute, on a handful of cases. We do not choose to cross the walls; the model pushes us across them.
+
+(fig-lens-mathematical-modelling-climb)=
+::::{div}
+:class: gs-figure
+
+:::{div}
+:class: gs-scroll
+
+```{image} ../images/lens_mathematical_modelling/plane_climb-light.svg
+:class: gs-only-light
+:alt: The climb on the plane of models against inference. From the simple model with exact inference, down to a richer model still exact, across wall one into thorough approximate inference, then down across wall two to the complex model, the oracle. The rest of the plane is faded.
+```
+
+```{image} ../images/lens_mathematical_modelling/plane_climb-dark.svg
+:class: gs-only-dark
+:alt: The climb on the plane of models against inference. From the simple model with exact inference, down to a richer model still exact, across wall one into thorough approximate inference, then down across wall two to the complex model, the oracle. The rest of the plane is faded.
+```
+:::
+
+:::{div}
+:class: gs-figcap
+The climb only; the faded parts come next. Rows are models, columns are how the posterior is computed, and the red dashed lines are the two walls.
+:::
+::::
+
+(lens-mathematical-modelling-six-plane)=
+#### Cutting the cost: three moves and a bypass
+
+From the oracle, every way to go faster is a move away from it. Approximate the model (down: emulate $f$ and keep the inference), approximate the inference (right: keep $f$, cheapen $q$), or both (the diagonal). If the emulator is a GP, or linear in the unknowns, the posterior is closed form again, so we cross wall ① backwards. Amortized inference skips the plane: trained once on simulations of $f_K$ or $\hat{f}$, it goes from $\vect{y}$ to a posterior, or straight to the prediction $\vect{z}$, in one pass.
+
+(fig-lens-mathematical-modelling-3)=
+::::{div}
+:class: gs-figure
+
+:::{div}
+:class: gs-scroll
+
+```{image} ../images/lens_mathematical_modelling/plane_full-light.svg
+:class: gs-only-light
+:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). A GP or linear emulator returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
+```
+
+```{image} ../images/lens_mathematical_modelling/plane_full-dark.svg
+:class: gs-only-dark
+:alt: The full plane. From the oracle, emulate the model (down), cheapen the inference (right), or both (diagonal). A GP or linear emulator returns to exact inference across wall one. Above the plane, amortized inference runs from the observations straight to the prediction in one pass, trained on simulations of the complex model or the emulator.
+```
+:::
+
+:::{div}
+:class: gs-figcap
+The full plane. Green moves change the model, purple moves change the inference, red marks the two walls, and amber is the oracle that every cheaper cell and the bypass are scored against. Costs per query are illustrative orders of magnitude, not measured.
+:::
+::::
+
+Each learned or cheapened cell is scored against the cell that computes the same thing: the emulator against the simulator, on its inputs and Jacobians; every cheap inversion and the amortized map against the oracle, case by case, on the mean and on the spread. Moving away from the oracle, a query falls from hours to milliseconds, because training is paid once, up front.
+
+:::{table} The six steps on the plane.
+:label: tbl-lens-mathematical-modelling-six
+| Step | On the plane | Trained on | Reference | Lives in | Mode in scientific ML |
 |---|---|---|---|---|---|
-| 1 · Simple model | $f$ and $h$, run forward to draw pairs $(\gvect{\theta}, \vect{y})$ | nothing | — | `sesmax`, `plumax`, `radtrax` | — |
-| 2 · Model-based inference | the posterior $p(\gvect{\theta} \mid \vect{y})$ by a classical method | nothing | none: it is the **oracle** | `DACycle` with `filterax`, `vardax`, `pyrox` | estimation |
-| 3 · Emulator | $\hat{f}(\cdot; \gvect{\theta}_\text{emu})$ fitted to $f$ | step-1 simulations | step 1, on inputs and Jacobians | `SimulationDataset`, `geonnax`, `ModelRegistry` | learning |
-| 4 · Emulator-based inference | step 2 with $\hat{f}$ in place of $f$ | nothing new | step 2, case by case | `DACycle` with `NeuralForward` | estimation |
-| 5 · Amortized inference | $q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$, observations straight to a posterior | step-1 simulations | step 2, and the truth | `pipekit-train` with `gauss_flows` or `pyrox`; `vardax` `AmortizedPosterior` | amortized |
-| 6 · Improve | rerun, compare row by row, change one step | — | the step before | `pipekit-evaluate` `Benchmark`, `ReferenceRule`; lineage in `pipekit-experiment` | bilevel, when a step's parameters are learned through it |
+| 1 · Simple model | the start cell, and the climb down the model axis to $f_K$ | nothing | — | `sesmax`, `plumax`, `radtrax` | — |
+| 2 · Model-based inference | the oracle: $f_K$ with thorough approximate inference (exact only if the climb never crosses ①) | nothing | none: it is the **oracle** | `DACycle` with `filterax`, `vardax`, `pyrox` | estimation |
+| 3 · Emulator | the move "emulate $f$", down to the $\hat{f}$ row | step-1 simulations | step 1, on inputs and Jacobians | `SimulationDataset`, `geonnax`, `ModelRegistry` | learning |
+| 4 · Emulator-based inference | the $\hat{f}$ row: the same inference, a cheap one, or exact again | nothing new | step 2, case by case | `DACycle` with `NeuralForward` | estimation |
+| 5 · Amortized inference | the bypass from $\vect{y}$ to a posterior or to $\vect{z}$ | step-1 simulations | step 2, and the truth | `pipekit-train` with `gauss_flows` or `pyrox`; `vardax` `AmortizedPosterior` | amortized |
+| 6 · Improve | the scoring rule on every move: rerun, compare row by row, change one move | — | the cell it moved from | `pipekit-evaluate` `Benchmark`, `ReferenceRule`; lineage in `pipekit-experiment` | bilevel, when a step's parameters are learned through it |
+| (new) · Cheapen the inference | the move right from the oracle: keep $f_K$, use a local or low-rank $q$ | nothing | step 2, case by case | `filterax` ensembles; `vardax` `IncrementalFourDVar`, `LaplaceCovariance`; `pyrox` `LaplaceInference` | estimation |
+:::
+
+Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
 
 **The usual faults.** An emulator scored against observations instead of the simulator; an amortized map trained on step 4's outputs, which distils that inversion and its errors; a learned step compared only with the step that taught it; only the mean compared, never the spread; a classical method that no longer runs, so nothing can be scored again.
 
