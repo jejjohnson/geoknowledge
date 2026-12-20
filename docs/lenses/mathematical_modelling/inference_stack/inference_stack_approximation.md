@@ -22,7 +22,7 @@ The approximation is the third Spec level of the [inference stack](#inference-st
 
 $$
 F[q] = \mathrm{KL}(q \| p(\cdot \mid \vect{y})) - \log p(\vect{y})
-$$
+$$ (eq-inference-stack-approximation-free-energy)
 
 Minimising $F$ over $q$ in a family minimises the divergence, because the evidence does not depend on $q$. When the family holds the posterior, the minimum is the posterior itself.
 

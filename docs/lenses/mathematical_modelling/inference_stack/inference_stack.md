@@ -112,7 +112,7 @@ The same two applications on every page. The rows are this stack's levels; the c
 
 **Its piece.** What stays to the left of the bar: the states and parameters of the model anatomy that we refuse to fix, from the initial state to a whole level of the model stack, ranked by its evidence.
 
-**Ladder.** The state, then shared parameters, then parameters that vary in space and time, then model error, then a level of the model stack (Gupta's outer loop, the lens's [four steps](#lens-mathematical-modelling-revise)).
+**Ladder.** The state, then shared parameters, then parameters that vary in space and time, then model error, then a level of the model stack (Gupta's [outer loop](#outer-loop) and its [four inferences](#lens-mathematical-modelling-revise)).
 
 **Front and failures.** Too few unknowns blames every error on the ones left (over-constrained); too many lets the data trade one against another (under-constrained, not identifiable).
 

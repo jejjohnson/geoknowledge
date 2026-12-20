@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-Each of the three stacks has an Execute tier, a solve that runs every time, and the three are nested: the evaluation solve runs the inference solve once per test case, and the inference solve runs the [model solve](#model-stack-solve) once per iteration, so their costs multiply. This page says why that product is wall ② of the lens's [six-step cycle](#lens-mathematical-modelling-six), and how each way out of it is a change at one tier of one stack: keep both solves, emulate the model, cheapen the inference, or amortize it.
+Each of the three stacks has an Execute tier, a solve that runs every time, and the three are nested: the evaluation solve runs the inference solve once per test case, and the inference solve runs the [model solve](#model-stack-solve) once per iteration, so their costs multiply. This page says why that product is wall ② of the [cost plane](#lens-mathematical-modelling-six), and how each way out of it is a change at one tier of one stack: keep both solves, emulate the model, cheapen the inference, or amortize it.
 
 +++
 
@@ -78,7 +78,7 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 (execute-loop-wall-is-this-loop)=
 ## Wall ② is this loop
 
-**The two walls on the lens's climb are failures of different tiers.** Wall ① is caused by the model and felt by the [inference stack](#inference-stack)'s Spec: once the model is nonlinear in the unknowns, or its errors are not Gaussian (a choice of $H_\text{PP}$ or $H_\text{UN}$), the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
+**The two walls on the [cost plane](#lens-mathematical-modelling-six-climb)'s climb are failures of different tiers.** Wall ① is caused by the model and felt by the [inference stack](#inference-stack)'s Spec: once the model is nonlinear in the unknowns, or its errors are not Gaussian (a choice of $H_\text{PP}$ or $H_\text{UN}$), the exact posterior is gone, and the approximation level has to give something up. Wall ② is an Execute failure of both stacks together: the model has become expensive enough that the loop no longer finishes in the time we have. A richer model raises the cost of every block; a richer approximation raises the number of blocks.
 
 (execute-loop-the-four-ways-out)=
 ## The four ways out
@@ -103,7 +103,7 @@ The execute loop, drawn generically. A gradient method runs the model forward an
 
 :::{div}
 :class: gs-figcap
-The four ways out of the loop, schematic. Emulating shrinks each block, cheapening the inference shrinks their number, amortizing removes the loop and pays once, offline. The cost plane on the lens page is these four routes laid on two axes.
+The four ways out of the loop, schematic. Emulating shrinks each block, cheapening the inference shrinks their number, amortizing removes the loop and pays once, offline. The [cost plane](#cost-plane) is these four routes laid on two axes.
 :::
 ::::
 
