@@ -118,7 +118,8 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
 
     Examples:
         >>> kb = {"dim.state": {"id": "dim.state", "part": "dim"}}
-        >>> entry = {"id": "sym.state", "topic": "roles", "object": "vector",
+        >>> entry = {"id": "sym.state", "topic": "roles", "group": "vectors",
+        ...          "object": "vector",
         ...          "name": "state", "macro": r"\\vect{x}", "unicode": "x",
         ...          "meaning": "the input of the forward model",
         ...          "source": ["style-math §3"],
