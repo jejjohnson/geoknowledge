@@ -20,12 +20,12 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts the conser
 
 **In the joint, this level decides what the variables are about.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$. Before the architecture says how $\vect{x}$ is laid out, this level says what it can hold: a tracer, a velocity, a temperature, a salinity, and what each must obey. Which of them the model carries as prognostic state is the architecture's choice. It also removes states: a state that breaks a constraint has zero probability, whatever the other factors say.
 
-**In the model anatomy, it owns three things.** The form of the resolved dynamics $f$, written as the divergence of a flux so that the total only changes through the boundary and the sources; the constraint line $\vect{0} = g(\vect{x})$; and the invariants every other part must leave alone. It also decides which sources $s$ exist at all, though not their form.
+**In the model anatomy, it owns three things.** The form of the resolved dynamics $f$, written as the divergence of a flux so that the total only changes through the boundary and the sources; the constraint line $c_\text{eq}(\vect{x}) = \vect{0}$; and the invariants every other part must leave alone. It also decides which sources $S$ exist at all, though not their form.
 
 *The model anatomy: what this level fixes*
 
 $$
-\begin{aligned} \partial_t \vect{x} &= \underbrace{f(\vect{x})}_{-\nabla \cdot \mathcal{F}(\vect{x})} + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + s(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ \vect{0} &= \underbrace{g(\vect{x})}_{\text{this level}} && \text{constraints} \\ \underbrace{\gamma(\vect{x})}_{\text{this level}} &\ge \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\gvect{\theta}, \vect{w}) && \text{parameters} \end{aligned}
+\begin{aligned} \partial_t \vect{x} &= \underbrace{f(\vect{x})}_{-\nabla \cdot \mathcal{F}(\vect{x})} + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + S(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ \underbrace{c_\text{eq}(\vect{x})}_{\text{this level}} &= \vect{0} && \text{constraints} \\ \underbrace{c_\text{ineq}(\vect{x})}_{\text{this level}} &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\gvect{\theta}, \vect{w}) && \text{parameters} \end{aligned}
 $$
 
 This is {eq}`eq-model-stack-anatomy` with its lines annotated, and the symbols are [defined there](#model-stack-data-first-the-general-form-the-model-anatomy); $\mathcal{F}$ is the flux of the conserved quantity. Integrate the drift over the domain and the flux divergence becomes a boundary integral, which is the statement of conservation:
@@ -103,12 +103,12 @@ Three ways to keep a constraint, drawn generically. The curve is the set of stat
 **A penalty trades the law against the fit.** Add the constraint to the loss with a weight $\lambda$:
 
 $$
-\mathcal{L}(\vect{x}) = \ell(\vect{x}) + \lambda \Vert g(\vect{x}) \Vert^2
+\mathcal{L}(\vect{x}) = \ell(\vect{x}) + \lambda \Vert c_\text{eq}(\vect{x}) \Vert^2
 $$
 
 where $\ell$ is the misfit. The constraint is kept only as well as $\lambda$ allows, and a large $\lambda$ makes the problem stiff. It is the easiest to add to a learned model and the weakest guarantee.
 
-**A projection keeps it exactly after each step.** Take a free step, then move to the nearest state that obeys the constraint. For a linear constraint $g(\vect{x}) = \mat{A} \vect{x} - \vect{b}$, with $\mat{A} \in \mathbb{R}^{D_g \times D_x}$:
+**A projection keeps it exactly after each step.** Take a free step, then move to the nearest state that obeys the constraint. For a linear constraint $c_\text{eq}(\vect{x}) = \mat{A} \vect{x} - \vect{b}$, with $\mat{A} \in \mathbb{R}^{D_c \times D_x}$:
 
 $$
 \Pi(\vect{x}) = \vect{x} - \mat{A}^\top (\mat{A} \mat{A}^\top)^{-1} (\mat{A} \vect{x} - \vect{b})
@@ -118,7 +118,7 @@ Incompressibility, $\nabla \cdot \vect{v} = 0$, is a linear constraint, so a pre
 
 **A form can keep it by construction.** Write the velocity from a streamfunction, $\vect{v} = (-\partial_y \psi, \partial_x \psi)$, and $\nabla \cdot \vect{v} = 0$ holds for any $\psi$; write a closure as a flux divergence and it conserves the total for any flux. Nothing is checked because nothing can break. The same idea gives Gaussian-process priors that only produce divergence-free fields: `kernellib` `DivergenceFree`, and `Helmholtz` for a curl-free plus a divergence-free part. For networks, {cite:t}`beucler2021constraints` compare a penalty with a constrained output layer and report that the layer keeps the law to within machine precision without losing accuracy.
 
-**Inequalities are the anatomy's second constraint line.** A concentration cannot go negative, a fraction stays between zero and one, a viscosity is not below zero. These are constraints too, $\gamma(\vect{x}) \ge \vect{0}$, written as their own line of the model anatomy beside the equalities $\vect{0} = g(\vect{x})$, and they are kept in the same three ways: a penalty, a clip after each step, or a form such as a softplus or a positive-definite flux limiter.
+**Inequalities are the anatomy's second constraint line.** A concentration cannot go negative, a fraction stays between zero and one, a viscosity is not below zero. These are constraints too, $c_\text{ineq}(\vect{x}) \le \vect{0}$ (positivity is $c_\text{ineq}(\vect{x}) = -\vect{x}$), written as their own line of the model anatomy beside the equalities $c_\text{eq}(\vect{x}) = \vect{0}$, and they are kept in the same three ways: a penalty, a clip after each step, or a form such as a softplus or a positive-definite flux limiter.
 
 (model-stack-conservation-where-a-learned-model-sits)=
 ## Where a learned model sits
@@ -173,7 +173,7 @@ With $q = \nabla^2 \psi - \psi / L_d^2 + \beta y$ from the constraint line and $
 
 *Example: the budget of a steady plume*
 
-Integrate the tracer equation over a cross-section of the plume at a distance $x$ downwind of the source, under four assumptions:
+Integrate the tracer equation over a cross-section of the plume at a distance $s_\text{down}$ downwind of the source, under four assumptions:
 
 :::{prf:assumption} A1 · Steady
 :label: asm-model-stack-conservation-1
@@ -181,7 +181,7 @@ Integrate the tracer equation over a cross-section of the plume at a distance $x
 $\partial_t c = 0$.
 :::
 
-:::{prf:assumption} A2 · A uniform wind along $x$
+:::{prf:assumption} A2 · A uniform wind along $s_\text{down}$
 :label: asm-model-stack-conservation-2
 
 $U$ does not vary across the section.
@@ -202,10 +202,10 @@ Diffusion along the wind is small beside advection.
 A1 removes the tendency, A3 makes the crosswind and vertical fluxes integrate to zero over the section, A4 leaves only the advective flux through it, and A2 takes $U$ out of the integral. What is left is that the flux through every cross-section is the emission rate:
 
 $$
-Q = \underbrace{\int_{-\infty}^{\infty} \int_0^\infty U c(x, y, z) \mathrm{d}z \mathrm{d}y}_{\text{A1, A3, A4}} = \underbrace{U \int_{-\infty}^{\infty} \Delta \Omega(x, y) \mathrm{d}y}_{\text{A2}}
+Q = \underbrace{\int_{-\infty}^{\infty} \int_0^\infty U c(s_\text{down}, s_\text{cross}, s_\text{alt}) \mathrm{d}s_\text{alt} \mathrm{d}s_\text{cross}}_{\text{A1, A3, A4}} = \underbrace{U \int_{-\infty}^{\infty} \Delta \Omega(s_\text{down}, s_\text{cross}) \mathrm{d}s_\text{cross}}_{\text{A2}}
 $$
 
-The column enhancement $\Delta \Omega = \int c \mathrm{d}z$ is what a satellite measures, so this law gives $Q$ from the image and the wind alone, with no closure at all: the cross-sectional flux method, and the integrated mass enhancement method of {cite:t}`varon2018` is its cousin. It is this level doing inference on its own, and a check on any plume model, whose widths may be wrong but whose flux may not.
+The column enhancement $\Delta \Omega = \int c \mathrm{d}s_\text{alt}$ is what a satellite measures, so this law gives $Q$ from the image and the wind alone, with no closure at all: the cross-sectional flux method, and the integrated mass enhancement method of {cite:t}`varon2018` is its cousin. It is this level doing inference on its own, and a check on any plume model, whose widths may be wrong but whose flux may not.
 
 (model-stack-conservation-from-the-data-side)=
 ## From the data side

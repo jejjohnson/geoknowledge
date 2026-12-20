@@ -41,7 +41,7 @@ $$
 \gvect{\nu}^\star = \underbrace{\mathrm{argmin}_{\gvect{\nu}}}_{\text{A2}} \underbrace{\mathbb{E}_{p(\vect{x}, \vect{y})}}_{\text{A1}} [-\log q(\vect{x} \mid \vect{y}; \gvect{\nu})]
 $$
 
-This is the expected divergence from the true posterior to $q$, $\mathbb{E}_{p(\vect{y})} \mathrm{KL}(p(\cdot \mid \vect{y}) \| q(\cdot \mid \vect{y}; \gvect{\nu}))$, up to a constant, so the best $q$ in the family is the posterior wherever the family can hold it. It needs only samples of the joint, never a likelihood that can be written down, which is why it is also the workhorse of simulation-based inference [@cranmer2020]. The other way round, minimising the free energy $F[q]$ for each $\vect{y}$ as in variational inference, needs the score and gives the same answer where the family holds the posterior. In the stack: `vardax` `AmortizedPosterior` and `amortized_train_step`.
+This is the expected divergence from the true posterior to $q$, $\mathbb{E}_{p(\vect{y})} \mathrm{KL}(p(\vect{x} \mid \vect{y}) \| q(\vect{x} \mid \vect{y}; \gvect{\nu}))$, up to a constant, so the best $q$ in the family is the posterior wherever the family can hold it. It needs only samples of the joint, never a likelihood that can be written down, which is why it is also the workhorse of simulation-based inference [@cranmer2020]. The other way round, minimising the free energy $F[q]$ for each $\vect{y}$ as in variational inference, needs the score and gives the same answer where the family holds the posterior. In the stack: `vardax` `AmortizedPosterior` and `amortized_train_step`.
 
 (inference-stack-amortized-the-ladder)=
 ## The ladder

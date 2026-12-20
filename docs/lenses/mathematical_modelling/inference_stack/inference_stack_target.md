@@ -57,7 +57,7 @@ $$ (eq-inference-stack-target-evidence)
 :::{prf:assumption} A1 · A deterministic transition
 :label: asm-inference-stack-target-1
 
-The transition puts all its mass on the solve: $\vect{x}_t = \Phi_{0 \to t}(\vect{x}_0; \gvect{\theta})$.
+The transition puts all its mass on the solve: $\vect{x}_t = \mathcal{M}_{0 \to t}(\vect{x}_0; \gvect{\theta})$.
 :::
 
 :::{prf:assumption} A2 · Known parameters
@@ -67,7 +67,7 @@ $\gvect{\theta}$ and $\vect{w}$ are fixed at values set elsewhere.
 :::
 
 $$
-p(\vect{x}_{0:T} \mid \vect{y}_{1:T}) \propto \underbrace{\delta(\vect{x}_{1:T} - \Phi_{0 \to 1:T}(\vect{x}_0))}_{\text{A1}} \underbrace{p(\vect{x}_0) \prod_{t=1}^{T} p(\vect{y}_t \mid \Phi_{0 \to t}(\vect{x}_0))}_{\text{A1, A2: a posterior over } \vect{x}_0 \text{ alone}}
+p(\vect{x}_{0:T} \mid \vect{y}_{1:T}) \propto \underbrace{\delta(\vect{x}_{1:T} - \mathcal{M}_{0 \to 1:T}(\vect{x}_0))}_{\text{A1}} \underbrace{p(\vect{x}_0) \prod_{t=1}^{T} p(\vect{y}_t \mid \mathcal{M}_{0 \to t}(\vect{x}_0))}_{\text{A1, A2: a posterior over } \vect{x}_0 \text{ alone}}
 $$
 
 The target is the initial state alone, and every error of the model has to be paid for by it. Drop A1 and the model error joins the target (weak constraint, the [uncertainty page](#model-stack-uncertainty-example-4d-var)); drop A2 and the parameters join it, which is where identifiability starts to bite.
@@ -86,13 +86,13 @@ The target is the initial state alone, and every error of the model has to be pa
 
 | Rung | Sea-surface height | Methane plume |
 |---|---|---|
-| initial state | $\gvect{\eta}_0$ of the window (`StrongFourDVar`) | not needed: the plume is steady |
+| initial state | $\vect{x}_0$ of the window (`StrongFourDVar`) | not needed: the plume is steady |
 | shared parameters | the eddy closure's $\gvect{\theta}$, learned through the cycle | the rate $Q$ (`infer_emission_rate`) |
 | in space and time | an eddy diffusivity $\kappa(\vect{s}, t)$ | $Q(t)$ (`infer_emission_timeseries`); per-facility rates, pooled by type |
 | model error | each step's spread (`WeakFourDVar`) | none for a steady plume; turning the wind into an unknown is a richer target, not model error |
 | a level | QG against the primitive equations, by evidence | a Gaussian plume against puffs, by evidence |
 
-**For SSH, the usual target is too small.** Strong-constraint 4D-Var asks the tracks only about $\gvect{\eta}_0$, so a QG error is blamed on the start and the analysis is pulled off the data.
+**For SSH, the usual target is too small.** Strong-constraint 4D-Var asks the tracks only about $\vect{x}_0$, so a QG error is blamed on the start and the analysis is pulled off the data.
 
 **For the plume, the usual target is too large.** Asking one scene for $Q$, the wind and the source location at once runs straight into the rate-and-wind ridge; the wind is better taken from a reanalysis and the source from the image, so that $Q$ is the only unknown.
 

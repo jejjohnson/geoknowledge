@@ -24,12 +24,12 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder), with its [rung
 | Part | Its form | Owned by | SSH | Methane |
 |---|---|---|---|---|
 | resolved dynamics | $f(\vect{x})$ | $H_\text{CL}$, $H_\text{SA}$ | the QG Jacobian $J(\psi, q)$ and $\beta$ | advection of $c$ by the wind |
-| closure | $p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta})$ | $H_\text{PP}$ | the eddy flux of potential vorticity | the dispersion widths $\sigma_y$, $\sigma_z$ |
-| sources and sinks | $s(\vect{x}, \vect{u}; \vect{w})$, may read the state | the inputs $U$; where they enter, $H_\text{PP}$ | wind stress from the relative wind, $\vect{u}_\text{air} - \vect{u}_\text{ocean}$ | the source $Q \delta(\vect{r} - \vect{r}_s)$; a decay $-\lambda c$ |
+| closure | $p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta})$ | $H_\text{PP}$ | the eddy flux of potential vorticity | the dispersion widths $\sigma_\text{cross}$, $\sigma_\text{alt}$ |
+| sources and sinks | $S(\vect{x}, \vect{u}; \vect{w})$, may read the state | the inputs $U$; where they enter, $H_\text{PP}$ | wind stress from the relative wind, $\vect{u}_\text{air} - \vect{u}_\text{ocean}$ | the source $Q \delta(\vect{s} - \vect{s}_\text{src})$; a decay $-\lambda c$ |
 | memory | $\int_0^t K \mathrm{d}\tau$ | $H_\text{SA}$ decides if it is needed (Mori–Zwanzig); $H_\text{PP}$ its form | past eddy activity at 1/4° | none for a steady plume; puffs carry their own history |
 | transition | $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$, around the drift's solve | $H_\text{UN}$ (its spread); the solve (its centre) | the QG step, deterministic, or with a stochastic eddy forcing | turbulent puff motion, `OUTurbulence`; its numerical error, the solve |
-| constraints | $\vect{0} = g(\vect{x})$ | $H_\text{CL}$ | the inversion $q \to \psi$; incompressibility | mass conserved by the transport |
-| inequalities | $\gamma(\vect{x}) \ge \vect{0}$ | $H_\text{CL}$ | layer thicknesses stay positive, in a layered model | $c \ge 0$, kept by the closed form |
+| constraints | $c_\text{eq}(\vect{x}) = \vect{0}$ | $H_\text{CL}$ | the inversion $q \to \psi$; incompressibility | mass conserved by the transport |
+| inequalities | $c_\text{ineq}(\vect{x}) \le \vect{0}$ | $H_\text{CL}$ | layer thicknesses stay positive, in a layered model | $c \ge 0$, kept by the closed form |
 | boundaries | $B(\vect{x}) = b(\vect{u})$ on $\partial \Omega$ | $H_\text{SA}$ (the domain); how forcing enters, $H_\text{PP}$ | wind stress at the surface; no flow through the coast; open boundaries | reflection at the ground (the image source of the Gaussian plume) |
 | initial state | $\vect{x}_0 \sim p(\vect{x}_0)$ | $H_\text{UN}$ (its prior); $I_\text{target}$ | the state at the start of the window, what 4D-Var solves for | the background column before the release |
 | observation | $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$, a likelihood | $H_\text{UN}$, read by $I_\text{score}$ | sampling along the tracks, with the altimeter's error | the column retrieval around $Q \vect{g}$, with the retrieval's error |
@@ -43,7 +43,7 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder), with its [rung
 (model-stack-process-law-one-convention-sesmax-param-s-four-terms)=
 ### One convention: sesmax-param's four terms
 
-`sesmax-param` writes the tendency as four parts that add, $\mathrm{d}\vect{x} / \mathrm{d}t = f(\vect{x}) + p(\vect{x}; \gvect{\theta}) + u(t; \vect{w}) + \gvect{\eta}(t)$, with `LinearDrag`, `Smagorinsky` and `NeuralTendency` as closures, `BasisForcing` and `SeasonalWindForcing` as forcing, and `ModelError` as model error. In the model anatomy's letters, $u(t; \vect{w})$ is the source $s$ when it does not read the state and $\gvect{\eta}(t)$ is an additive, state-independent model error, the simplest transition around the drift. Read against the model anatomy, it is the drift line and a transition after four choices: no memory (the Markov rung), a closure that reads only the present state, a forcing that does not read the state, and an additive noise that does not depend on it. It has no constraint, boundary, initial-state or observation line, because those live elsewhere in the stack. It is a good convention for swapping one closure for another, and it is one rung of the ladder, not the stack's general form.
+`sesmax-param` writes the tendency as four parts that add, $\mathrm{d}\vect{x} / \mathrm{d}t = f(\vect{x}) + p(\vect{x}; \gvect{\theta}) + u(t; \vect{w}) + \gvect{\eta}(t)$, with `LinearDrag`, `Smagorinsky` and `NeuralTendency` as closures, `BasisForcing` and `SeasonalWindForcing` as forcing, and `ModelError` as model error. In the model anatomy's letters, $u(t; \vect{w})$ is the source $S$ when it does not read the state and $\gvect{\eta}(t)$ is an additive, state-independent model error, the simplest transition around the drift. Read against the model anatomy, it is the drift line and a transition after four choices: no memory (the Markov rung), a closure that reads only the present state, a forcing that does not read the state, and an additive noise that does not depend on it. It has no constraint, boundary, initial-state or observation line, because those live elsewhere in the stack. It is a good convention for swapping one closure for another, and it is one rung of the ladder, not the stack's general form.
 
 (model-stack-process-law-when-the-parts-do-not-add)=
 ### When the parts do not add
@@ -52,11 +52,11 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder), with its [rung
 
 **A closure inside an operator.** An eddy viscosity is not a term beside the physics; it is a coefficient inside it, $\partial_t \vect{v} = \dots + \nabla \cdot (\nu(\vect{x}; \gvect{\theta}) \nabla \vect{v})$. In the model anatomy, $p$ sits inside the operator of $f$. `Smagorinsky` and `LearnedViscosity` are written as tendencies, but what is chosen is $\nu$, and swapping it changes the operator.
 
-**Multiplicative noise.** Stochastically perturbed parameterization tendencies scale the closure by a random pattern, $F = f(\vect{x}) + (1 + e(\vect{s}, t)) p(\vect{x}; \gvect{\theta})$ [@buizza1999], so the noise grows where the closure is active, and $G$ depends on $\vect{x}$. In the model anatomy, the transition no longer has a fixed spread around the drift: its spread scales with the closure, so it is a distribution whose width depends on the state.
+**Multiplicative noise.** Stochastically perturbed parameterization tendencies scale the closure by a random pattern, $F = f(\vect{x}) + (1 + e(\vect{s}, t)) p(\vect{x}; \gvect{\theta})$ [@buizza1999], so the noise grows where the closure is active, and the noise rate $\mat{L}$ depends on $\vect{x}$. In the model anatomy, the transition no longer has a fixed spread around the drift: its spread scales with the closure, so it is a distribution whose width depends on the state.
 
-**Forcing through a boundary.** Wind stress enters the ocean as a condition at the surface, $\nu \partial_z \vect{v} = \gvect{\tau} / \rho_0$ at $z = 0$, not as a source. It becomes a source term $\gvect{\tau} / (\rho_0 H)$ only once the architecture has a top layer of depth $H$. In the model anatomy, it is the boundary line $B(\vect{x}) = b(\vect{u})$, not the source $s$.
+**Forcing through a boundary.** Wind stress enters the ocean as a condition at the surface, $\nu \partial_z \vect{v} = \gvect{\tau} / \rho_0$ at $z = 0$, not as a source. It becomes a source term $\gvect{\tau} / (\rho_0 H)$ only once the architecture has a top layer of depth $H$. In the model anatomy, it is the boundary line $B(\vect{x}) = b(\vect{u})$, not the source $S$.
 
-**Parameters inside the physics.** The Gaussian plume's concentration is $Q / (2 \pi U \sigma_y \sigma_z)$ times a Gaussian in $y / \sigma_y$ and $z / \sigma_z$: the rate multiplies, the widths sit in an exponent, and no term can be split off as "the closure". QG's $\beta$ sits inside the resolved dynamics the same way. In the model anatomy, the plume is a solution, not a tendency: the methane example below derives it from the full form.
+**Parameters inside the physics.** The Gaussian plume's concentration is $Q / (2 \pi U \sigma_\text{cross} \sigma_\text{alt})$ times a Gaussian in $s_\text{cross} / \sigma_\text{cross}$ and $s_\text{alt} / \sigma_\text{alt}$: the rate multiplies, the widths sit in an exponent, and no term can be split off as "the closure". QG's $\beta$ sits inside the resolved dynamics the same way. In the model anatomy, the plume is a solution, not a tendency: the methane example below derives it from the full form.
 
 **Which rung a model sits on is part of its process law.** A model that claims the four-term form should say so; one that cannot be written that way is not worse, it has climbed one rung fewer.
 
@@ -109,7 +109,7 @@ One closure at one grid cell, drawn generically. Each of Beucler's four sources 
 
 **How nonlinear: functional representation.** From a constant coefficient, to a linear map $\mat{W} \vect{x}_i$, to a polynomial, to a network.
 
-**All four dials turn inside one part of the model anatomy, the closure $p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta})$.** Feature assimilation chooses which fields of $\vect{x}$ and $\vect{u}$ it reads, spatial connectivity which cells of $\vect{x}$, temporal connectivity how much of $\vect{x}_{\lt t}$, and functional representation the form of $p$ itself. Turning the temporal dial moves work from the memory part $\int K$ into $p$, which is why the two share the history in the anatomy. The other parts stay those of the coarse model while the dials turn: $f$, $s$, $g$, $B$, $\vect{x}_0$ and $h$.
+**All four dials turn inside one part of the model anatomy, the closure $p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta})$.** Feature assimilation chooses which fields of $\vect{x}$ and $\vect{u}$ it reads, spatial connectivity which cells of $\vect{x}$, temporal connectivity how much of $\vect{x}_{\lt t}$, and functional representation the form of $p$ itself. Turning the temporal dial moves work from the memory part $\int K$ into $p$, which is why the two share the history in the anatomy. The other parts stay those of the coarse model while the dials turn: $f$, $S$, $c_\text{eq}$, $B$, $\vect{x}_0$ and $h$.
 
 The dials are independent: Beucler et al. turn one at a time to attribute each drop in error to one source. That is what makes them a zoom and not a stack: unlike Gupta's levels, none of them is chosen given another.
 
@@ -344,10 +344,10 @@ QG at 1/4° does not resolve the smaller eddies, and the parameterization adds t
 *The eddy closure, as the model anatomy*
 
 $$
-\begin{aligned} \partial_t q &= \underbrace{-J(\psi, q)}_{f} + \underbrace{p(q; \gvect{\theta})}_{\text{closure}} + \underbrace{s(\vect{u}; \vect{w})}_{\text{wind}} && \text{drift} \\ q_t &\sim p(q_t \mid q_{t-1}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ 0 &= \nabla^2 \psi - \psi / L_d^2 + \beta y - q && \text{constraint } g \\ \psi &= 0 \text{ on } \partial \Omega && \text{boundary } B \\ q(0) &= q_0 \sim p(q_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \mat{H} \eta(\psi_t), \gvect{\theta}) && \text{observation} \end{aligned}
+\begin{aligned} \partial_t q &= \underbrace{-J(\psi, q)}_{f} + \underbrace{p(q; \gvect{\theta})}_{\text{closure}} + \underbrace{S(\vect{u}; \vect{w})}_{\text{wind}} && \text{drift} \\ q_t &\sim p(q_t \mid q_{t-1}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ 0 &= \nabla^2 \psi - \psi / L_d^2 + \beta y - q && \text{constraint } c_\text{eq} \\ \psi &= 0 \text{ on } \partial \Omega && \text{boundary } B \\ q(0) &= q_0 \sim p(q_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \mat{H} \eta(\psi_t), \gvect{\theta}) && \text{observation} \end{aligned}
 $$
 
-**What is switched off, and why.** No memory ($K = 0$): rungs 0 to 5 read only the present, and rung 6 is where the closure takes part of the memory back. The transition is the QG step itself for strong-constraint 4D-Var, or a distribution around it for weak constraint, of which an additive Gaussian model error is the usual example. The observation is a likelihood centred on the SSH the tracks sample, of which a Gaussian along-track error is the usual example. The wind enters as a source $s$, the curl of the stress over the layer depth, only because the architecture has one active layer; with a resolved surface it is a boundary condition, as in "When the parts do not add". PV inversion is the constraint $g$, which turns $q$ into the streamfunction $\psi$; the walls of the closed box are the boundary; SSH $\eta$ is proportional to $\psi$ and the observation operator $\mat{H}$ samples it along the tracks. Nothing is coupled: the wind is given.
+**What is switched off, and why.** No memory ($K = 0$): rungs 0 to 5 read only the present, and rung 6 is where the closure takes part of the memory back. The transition is the QG step itself for strong-constraint 4D-Var, or a distribution around it for weak constraint, of which an additive Gaussian model error is the usual example. The observation is a likelihood centred on the SSH the tracks sample, of which a Gaussian along-track error is the usual example. The wind enters as a source $S$, the curl of the stress over the layer depth, only because the architecture has one active layer; with a resolved surface it is a boundary condition, as in "When the parts do not add". PV inversion is the constraint $c_\text{eq}$, which turns $q$ into the streamfunction $\psi$; the walls of the closed box are the boundary; SSH $\eta$ is proportional to $\psi$ and the observation operator $\mat{H}$ samples it along the tracks. Nothing is coupled: the wind is given.
 
 The target is the subgrid tendency of a 1/12° run coarse-grained to 1/4° (both resolutions illustrative).
 
@@ -365,26 +365,26 @@ The target is the subgrid tendency of a 1/12° run coarse-grained to 1/4° (both
 (model-stack-process-law-example-the-dispersion-widths-of-a-methane-plume)=
 ### Example: the dispersion widths of a methane plume
 
-*$\sigma_y$ and $\sigma_z$ in the Gaussian plume and puffs*
+*$\sigma_\text{cross}$ and $\sigma_\text{alt}$ in the Gaussian plume and puffs*
 
-**From the model anatomy to the plume.** The state is the concentration $c$, with $x$, $y$ and $z$ here the downwind, crosswind and vertical coordinates. The Gaussian plume is the model anatomy after eight assumptions, one or two per line:
+**From the model anatomy to the plume.** The state is the concentration $c$, with $s_\text{down}$, $s_\text{cross}$ and $s_\text{alt}$ the downwind, crosswind and vertical coordinates. The Gaussian plume is the model anatomy after eight assumptions, one or two per line:
 
 :::{prf:assumption} A1 · Advection by a given wind
 :label: asm-model-stack-process-law-1
 
-$f = -U \partial_x c$, with the wind $U$ forcing, not state.
+$f = -U \partial_{s_\text{down}} c$, with the wind $U$ forcing, not state.
 :::
 
 :::{prf:assumption} A2 · Turbulent diffusion as the closure
 :label: asm-model-stack-process-law-2
 
-$p = \partial_y (\kappa_y \partial_y c) + \partial_z (\kappa_z \partial_z c)$, the closure this page is about.
+$p = \partial_{s_\text{cross}} (\kappa_\text{cross} \partial_{s_\text{cross}} c) + \partial_{s_\text{alt}} (\kappa_\text{alt} \partial_{s_\text{alt}} c)$, the closure this page is about.
 :::
 
 :::{prf:assumption} A3 · A point source
 :label: asm-model-stack-process-law-3
 
-$s = Q \delta(\vect{r} - \vect{r}_\text{src})$, with the rate $Q$ among the source parameters $\vect{w}$.
+$S = Q \delta(\vect{s} - \vect{s}_\text{src})$, with the rate $Q$ among the source parameters $\vect{w}$.
 :::
 
 :::{prf:assumption} A4 · No memory, no noise
@@ -396,7 +396,7 @@ $K = 0$, and the transition puts all its mass on the solve; there is no constrai
 :::{prf:assumption} A5 · A reflecting ground
 :label: asm-model-stack-process-law-5
 
-$\partial_z c = 0$ at $z = 0$, and $c \to 0$ far away, as the boundary line.
+$\partial_{s_\text{alt}} c = 0$ at $s_\text{alt} = 0$, and $c \to 0$ far away, as the boundary line.
 :::
 
 :::{prf:assumption} A6 · Steady
@@ -417,23 +417,23 @@ Diffusion along the wind is neglected beside advection.
 The observation operator $h$ integrates $c$ over height in each pixel, so $h$ is linear.
 :::
 
-**The result.** A1 to A7 make the equation linear in $c$ with $Q$ as its only forcing, so $c$ is linear in $Q$; with A8, $h(c)$ is too. The likelihood is centred on $Q \vect{g}$, with $\vect{g} = h(c) / Q$ the plume shape per unit emission. With a constant $\kappa_y$, the crosswind width is
+**The result.** A1 to A7 make the equation linear in $c$ with $Q$ as its only forcing, so $c$ is linear in $Q$; with A8, $h(c)$ is too. The likelihood is centred on $Q \vect{g}$, with $\vect{g} = h(c) / Q$ the plume shape per unit emission. With a constant $\kappa_\text{cross}$, the crosswind width is
 
-*The closure, become a width: A1, A2, A6, A7 and a constant $\kappa_y$*
+*The closure, become a width: A1, A2, A6, A7 and a constant $\kappa_\text{cross}$*
 
 $$
-\sigma_y^2(x) = \frac{2 \kappa_y x}{U}
+\sigma_\text{cross}^2(s_\text{down}) = \frac{2 \kappa_\text{cross} s_\text{down}}{U}
 $$
 
 Add A9, a Gaussian, additive error, as one example of the likelihood, and the observation is the overview's $\vect{y} = Q \vect{g} + \gvect{\varepsilon}$. The closure has not gone; it has become the widths, and every rung of the ladder below replaces that one line.
 
-The Gaussian plume's whole process law is two widths, $\sigma_y(x)$ and $\sigma_z(x)$, growing with distance downwind. The target is the spread of plumes simulated by LES, the f_K of the model axis.
+The Gaussian plume's whole process law is two widths, $\sigma_\text{cross}(s_\text{down})$ and $\sigma_\text{alt}(s_\text{down})$, growing with distance downwind. The target is the spread of plumes simulated by LES, the f_K of the model axis.
 
 | Rung | Widths | Dial turned | In the stack |
 |---|---|---|---|
 | 0 | a table by stability class A to F | the baseline | `calculate_pg_dispersion` |
 | 1 | fitted curves per class | functional | `calculate_briggs_dispersion_xyz` |
-| 2 | from measured turbulence, $\sigma(z)$ and $\tau_L(z)$ | feature assimilation: the wind's variance, not a class | `TurbulenceModel` (tracerax) |
+| 2 | from measured turbulence, $\sigma(s_\text{alt})$ and $\tau_L(s_\text{alt})$ | feature assimilation: the wind's variance, not a class | `TurbulenceModel` (tracerax) |
 | 3 | a learned function of those features and the wind's recent history | functional and temporal | not yet |
 | 4 | a symbolic fit to rung 3 | distillation: structure put back | not yet |
 

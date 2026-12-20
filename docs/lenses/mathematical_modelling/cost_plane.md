@@ -61,24 +61,24 @@ Every rung of both examples follows the same template: the unknowns $\gvect{\the
 The satellite measures the column enhancement at pixel $i$, at horizontal position $\vect{s}_i$ and overpass time $t_o$; the observation operator $h$ integrates the concentration $c$ over height.
 
 $$
-y_i = \int_0^\infty c(\vect{s}_i, z, t_o) dz + \varepsilon_i
+y_i = \int_0^\infty c(\vect{s}_i, s_\text{alt}, t_o) \mathrm{d}s_\text{alt} + \varepsilon_i
 $$
 
 Because $c$ is proportional to the emission rate $Q$, every rung reduces to the same form, $\vect{y} = Q \vect{g} + \gvect{\varepsilon}$, where $\vect{g}$ is the column a unit source would give. The rungs differ only in how $\vect{g}$ is computed and what it depends on.
 
-**$f_0$ · Gaussian plume.** A steady wind of speed $u$ from direction $\varphi$, and a source at height $H$; coordinates $(\xi, \zeta)$ are downwind and crosswind of the source, rotated from the map by $\varphi$.
+**$f_0$ · Gaussian plume.** A steady wind of speed $u$ from direction $\varphi$, and a source at height $H$; coordinates $(s_\text{down}, s_\text{cross})$ are downwind and crosswind of the source, and $s_\text{alt}$ is height, rotated from the map by $\varphi$.
 
-- *Unknowns.* $\gvect{\theta} = (Q, \varphi, a)$, with the crosswind spread $\sigma_\zeta(\xi) = a \xi^b$.
+- *Unknowns.* $\gvect{\theta} = (Q, \varphi, a)$, with the crosswind spread $\sigma_\text{cross}(s_\text{down}) = a s_\text{down}^b$.
 - *State.* Closed form, with the ground reflecting the plume back up:
 
 $$
-c(\xi, \zeta, z) = \frac{Q}{2 \pi u \sigma_\zeta \sigma_z} \exp\left(-\frac{\zeta^2}{2 \sigma_\zeta^2}\right) \left[ e^{-(z - H)^2 / 2 \sigma_z^2} + e^{-(z + H)^2 / 2 \sigma_z^2} \right]
+c(s_\text{down}, s_\text{cross}, s_\text{alt}) = \frac{Q}{2 \pi u \sigma_\text{cross} \sigma_\text{alt}} \exp\left(-\frac{s_\text{cross}^2}{2 \sigma_\text{cross}^2}\right) \left[ e^{-(s_\text{alt} - H)^2 / 2 \sigma_\text{alt}^2} + e^{-(s_\text{alt} + H)^2 / 2 \sigma_\text{alt}^2} \right]
 $$
 
-- *Observation.* The two vertical Gaussians integrate to $\sqrt{2 \pi} \sigma_z$, so $H$ and $\sigma_z$ drop out of the column. With $(\xi_i, \zeta_i)$ the position of pixel $i$ in the wind frame:
+- *Observation.* The two vertical Gaussians integrate to $\sqrt{2 \pi} \sigma_\text{alt}$, so $H$ and $\sigma_\text{alt}$ drop out of the column. With $(s_{\text{down},i}, s_{\text{cross},i})$ the position of pixel $i$ in the wind frame:
 
 $$
-g_i(\varphi, a) = \frac{1}{\sqrt{2 \pi} u \sigma_\zeta(\xi_i)} \exp\left(-\frac{\zeta_i^2}{2 \sigma_\zeta(\xi_i)^2}\right)
+g_i(\varphi, a) = \frac{1}{\sqrt{2 \pi} u \sigma_\text{cross}(s_{\text{down},i})} \exp\left(-\frac{s_{\text{cross},i}^2}{2 \sigma_\text{cross}(s_{\text{down},i})^2}\right)
 $$
 
 $$
@@ -122,7 +122,7 @@ F_\vect{u}(\vect{u}) = -(\vect{u} \cdot \nabla) \vect{u} - \frac{1}{\rho_0} \nab
 $$
 
 $$
-F_c(c, \vect{u}) = -\vect{u} \cdot \nabla c + \nabla \cdot (\mat{K}_\text{sgs} \nabla c) + Q \delta(\vect{r} - \vect{r}_\text{src})
+F_c(c, \vect{u}) = -\vect{u} \cdot \nabla c + \nabla \cdot (\mat{K}_\text{sgs} \nabla c) + Q \delta(\vect{s} - \vect{s}_\text{src})
 $$
 
 $$
@@ -157,36 +157,36 @@ $$
 (lens-mathematical-modelling-six-ssh)=
 ### Example: sea-surface height
 
-At time $t$ the altimeters sample the sea-surface height map $\gvect{\eta}_t$ along their tracks, a linear operator $\mat{H}_t$.
+At time $t$ the altimeters sample the sea-surface height field $\eta(\vect{s}, t)$ along their tracks. Gridded, the field is the state $\vect{x}_t$, and the tracks are a linear operator $\mat{H}_t$.
 
 $$
-\vect{y}_t = \mat{H}_t \gvect{\eta}_t + \gvect{\varepsilon}_t
+\vect{y}_t = \mat{H}_t \vect{x}_t + \gvect{\varepsilon}_t
 $$
 
-The rungs differ only in how $\gvect{\eta}_t$ is produced from what we infer: a draw from a prior, or a model run forward from an initial state, written $\gvect{\eta}_t = \mathcal{M}_t(\cdot)$.
+The rungs differ only in how $\vect{x}_t$ is produced from what we infer: a draw from a prior, or a model run forward from an initial state, written $\vect{x}_t = \mathcal{M}_t(\cdot)$.
 
-**$f_0$ · Gaussian covariance (OI).** No dynamics: the SSH anomaly is a Gaussian random field over space and time, with length scale $L$ and time scale $T$.
+**$f_0$ · Gaussian covariance (OI).** No dynamics: the SSH anomaly is a Gaussian random field over space and time, with length scales $\ell_s$ in space and $\ell_t$ in time.
 
-- *Unknowns.* The maps themselves, $\gvect{\theta} = (\gvect{\eta}_1, \dots, \gvect{\eta}_T)$.
+- *Unknowns.* The maps themselves, $\gvect{\theta} = (\vect{x}_1, \dots, \vect{x}_T)$.
 - *State.* No solve; the state is a draw from the prior.
 
 $$
-\gvect{\eta} \sim \mathcal{N}(\vect{0}, \mat{K})
+\vect{x}_{1:T} \sim \mathcal{N}(\vect{0}, \mat{K})
 $$
 
 $$
-k(\Delta \vect{s}, \Delta t) = \sigma^2 \exp\left(-\frac{\Vert \Delta \vect{s} \Vert^2}{2 L^2} - \frac{\Delta t^2}{2 T^2}\right)
+k(\Delta \vect{s}, \Delta t) = \sigma^2 \exp\left(-\frac{\Vert \Delta \vect{s} \Vert^2}{2 \ell_s^2} - \frac{\Delta t^2}{2 \ell_t^2}\right)
 $$
 
 - *Observation.* Linear in the unknowns.
 
 $$
-\vect{y}_t = \mat{H}_t \gvect{\eta}_t + \gvect{\varepsilon}_t
+\vect{y}_t = \mat{H}_t \vect{x}_t + \gvect{\varepsilon}_t
 $$
 
 **$f_1$ · Quasi-geostrophic dynamics.** One and a half layers: potential vorticity $q$ is carried by the flow, with streamfunction $\psi$, deformation radius $L_d$ and the planetary vorticity gradient $\beta$ on a β-plane, $y$ the northward coordinate.
 
-- *Unknowns.* The initial map, $\gvect{\theta} = \gvect{\eta}_0$.
+- *Unknowns.* The initial map, $\gvect{\theta} = \vect{x}_0$.
 - *State.* The right-hand side advects $q$ with the flow, after an elliptic solve for $\psi$ over the whole domain; convert the map to potential vorticity, step it forward, and convert back:
 
 $$
@@ -198,7 +198,7 @@ F_\text{QG}(q) = -J(\psi(q), q)
 $$
 
 $$
-\vect{q}_0 = (\nabla^2 - L_d^{-2}) \frac{g}{f_0} \gvect{\eta}_0 + \beta y
+\vect{q}_0 = (\nabla^2 - L_d^{-2}) \frac{g}{f_0} \vect{x}_0 + \beta y
 $$
 
 $$
@@ -206,18 +206,18 @@ $$
 $$
 
 $$
-\gvect{\eta}_t = \frac{f_0}{g} \psi(\vect{q}_t) = \mathcal{M}_t(\gvect{\eta}_0)
+\vect{x}_t = \frac{f_0}{g} \psi(\vect{q}_t) = \mathcal{M}_t(\vect{x}_0)
 $$
 
-- *Observation.* The Jacobian $J$ makes $\mathcal{M}_t$, and so $\vect{y}$, nonlinear in $\gvect{\eta}_0$.
+- *Observation.* The Jacobian $J$ makes $\mathcal{M}_t$, and so $\vect{y}$, nonlinear in $\vect{x}_0$.
 
 $$
-\vect{y}_t = \mat{H}_t \mathcal{M}_t(\gvect{\eta}_0) + \gvect{\varepsilon}_t
+\vect{y}_t = \mat{H}_t \mathcal{M}_t(\vect{x}_0) + \gvect{\varepsilon}_t
 $$
 
 **$f_K$ · Primitive equations.** The full ocean model (NEMO, MITgcm): momentum, continuity, temperature, salinity and an equation of state.
 
-- *Unknowns.* The full initial state, $\gvect{\theta} = \vect{x}_0 = (\vect{u}, T, S, \gvect{\eta})_0$.
+- *Unknowns.* The full initial state, $\gvect{\theta} = \vect{x}_0 = (\vect{u}, T, S, \eta)_0$; the state now holds every variable, and $\mat{H}_t$ reads its sea-surface height.
 - *State.* The right-hand side stacks one tendency per variable (momentum, for one); a basin run costs hours to days, and its adjoint as much again.
 
 $$
@@ -233,7 +233,7 @@ $$
 $$
 
 $$
-\gvect{\eta}_t = \mat{P}_\eta \vect{x}_t = \mathcal{M}_t(\vect{x}_0)
+\vect{x}_t = \mathcal{M}_t(\vect{x}_0)
 $$
 
 - *Observation.*
@@ -252,7 +252,7 @@ $$
 $$
 
 $$
-\gvect{\eta}_t = \mat{P}_\eta \hat{f} \circ \dots \circ \hat{f}(\vect{x}_0) = \hat{\mathcal{M}}_t(\vect{x}_0)
+\vect{x}_t = \hat{f} \circ \dots \circ \hat{f}(\vect{x}_0) = \hat{\mathcal{M}}_t(\vect{x}_0)
 $$
 
 - *Observation.*

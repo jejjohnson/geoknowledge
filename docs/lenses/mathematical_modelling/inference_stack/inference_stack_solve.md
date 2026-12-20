@@ -45,7 +45,7 @@ The score's data term is the Gaussian one of the [score page](#inference-stack-s
 :::{prf:assumption} A2 · A deterministic, Markov transition
 :label: asm-inference-stack-solve-2
 
-$\vect{x}_{t+1} = \mathcal{M}_t(\vect{x}_t)$, with tangent linear model $\mat{M}_t = \partial \mathcal{M}_t / \partial \vect{x}_t$.
+$\vect{x}_{t+1} = \mathcal{M}_t(\vect{x}_t)$, with tangent linear model $\mat{F}_t = \partial \mathcal{M}_t / \partial \vect{x}_t$.
 :::
 
 :::{prf:assumption} A3 · A differentiable observation operator
@@ -61,10 +61,10 @@ The score is minimised over $\vect{x}_0$ alone (strong constraint); its backgrou
 :::
 
 $$
-\underbrace{\gvect{\lambda}_t = \mat{M}_t^\top \gvect{\lambda}_{t+1} + \mat{H}_t^\top \gmat{\Sigma}_\varepsilon^{-1} (h(\vect{x}_t) - \vect{y}_t)}_{\text{A1, A2, A3}}, \text{ } \underbrace{\gvect{\lambda}_{T+1} = \vect{0}}_{\text{A2}}, \text{ } \underbrace{\nabla_{\vect{x}_0} \ell = \gvect{\lambda}_0}_{\text{A4}}
+\underbrace{\gvect{\lambda}_t = \mat{F}_t^\top \gvect{\lambda}_{t+1} + \mat{H}_t^\top \gmat{\Sigma}_\varepsilon^{-1} (h(\vect{x}_t) - \vect{y}_t)}_{\text{A1, A2, A3}}, \text{ } \underbrace{\gvect{\lambda}_{T+1} = \vect{0}}_{\text{A2}}, \text{ } \underbrace{\nabla_{\vect{x}_0} \ell = \gvect{\lambda}_0}_{\text{A4}}
 $$
 
-The adjoint $\gvect{\lambda}_t$ runs backward from the end of the window, one step of $\mat{M}_t^\top$ per step of the model, so the whole gradient costs one backward run, about as much as the forward one. Here the misfit at time 0 is counted when there are data then; otherwise its term is zero. Drop A2 and the weak-constraint gradient adds a term per step for the model error; drop A3 and the adjoint cannot be written, which is where the ensembles come in.
+The adjoint $\gvect{\lambda}_t$ runs backward from the end of the window, one step of $\mat{F}_t^\top$ per step of the model, so the whole gradient costs one backward run, about as much as the forward one. Here the misfit at time 0 is counted when there are data then; otherwise its term is zero. Drop A2 and the weak-constraint gradient adds a term per step for the model error; drop A3 and the adjoint cannot be written, which is where the ensembles come in.
 
 (inference-stack-solve-example-the-ensemble-gain)=
 ### Example: the ensemble gain
@@ -84,10 +84,10 @@ $\gmat{\Sigma}_{xy}$ and $\gmat{\Sigma}_{yy}$ are the sample covariances of the 
 :::
 
 $$
-\mat{K} = \underbrace{\gmat{\Sigma}_{xy}}_{\text{A2}} (\underbrace{\gmat{\Sigma}_{yy}}_{\text{A2}} + \gmat{\Sigma}_\varepsilon)^{-1}, \text{ } \underbrace{\vect{x}^{(m)}_a = \vect{x}^{(m)}_f + \mat{K} (\vect{y} + \gvect{\varepsilon}^{(m)} - h(\vect{x}^{(m)}_f))}_{\text{A1}}
+\mat{G} = \underbrace{\gmat{\Sigma}_{xy}}_{\text{A2}} (\underbrace{\gmat{\Sigma}_{yy}}_{\text{A2}} + \gmat{\Sigma}_\varepsilon)^{-1}, \text{ } \underbrace{\vect{x}^{(e)}_{t \mid t} = \vect{x}^{(e)}_{t \mid t-1} + \mat{G} (\vect{y} + \gvect{\varepsilon}^{(e)} - h(\vect{x}^{(e)}_{t \mid t-1}))}_{\text{A1}}
 $$
 
-No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed observations $\gvect{\varepsilon}^{(m)} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$ keep the analysis spread right in the stochastic form. With few members, A2 is noisy; localisation and inflation repair it, and the [membership tests](#membership-tests-enkf-4d-var-and-nuts) sort which of those is Execute and which is model error in disguise. In the stack: `gaussx` `ensemble_kalman_gain`, and `filterax` for the filters and smoothers.
+No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed observations $\gvect{\varepsilon}^{(e)} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$ keep the analysis spread right in the stochastic form. With few members, A2 is noisy; localisation and inflation repair it, and the [membership tests](#membership-tests-enkf-4d-var-and-nuts) sort which of those is Execute and which is model error in disguise. In the stack: `gaussx` `ensemble_kalman_gain`, and `filterax` for the filters and smoothers.
 
 (inference-stack-solve-checks)=
 ## Checked, not believed
@@ -107,7 +107,7 @@ No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed obs
 (inference-stack-solve-learnable-version)=
 ## Learnable version
 
-**Learned descent.** A network proposes each step from the gradient and a memory, $\vect{x}^{(k+1)} = \vect{x}^{(k)} - \Phi(\nabla \ell(\vect{x}^{(k)}), \vect{c}^{(k)}; \gvect{\phi})$, the inner solver of 4DVarNet [@fablet2021]. Run for a fixed number of steps and trained against reference fields, it no longer converges to anything the levels above define, so by the membership tests it has left Execute for Replace. In the stack: `vardax` `GradModulator`.
+**Learned descent.** A network proposes each step from the gradient and a memory, $\vect{x}^{(k+1)} = \vect{x}^{(k)} - g_\text{solver}(\nabla \ell(\vect{x}^{(k)}), \vect{c}^{(k)}; \gvect{\theta}_\text{solver})$, the inner solver of 4DVarNet [@fablet2021]. Run for a fixed number of steps and trained against reference fields, it no longer converges to anything the levels above define, so by the membership tests it has left Execute for Replace. In the stack: `vardax` `GradModulator`.
 
 **Better solvers in the stack.** `argminax` (`gauss_newton`, `laplace_mode`, `safe_implicit_adjoint`) for the descent and its curvature, and `integrix` `to_diffrax_adjoint` for gradients through an ODE or PDE solve.
 
