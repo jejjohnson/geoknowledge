@@ -9,117 +9,14 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-jejjohnson's game of dependencies ([research notebook](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) starts from the raw joint distribution of the data and adds one dependency at a time. Read the other way, it is a ladder of assumptions: the joint assumes nothing, and every model is the set of rungs it climbed. Gupta's levels then say who owns each rung. This page is that ladder, with jejjohnson's equations for the moves, Mori–Zwanzig for why the Markov rung is not free, and sea-surface height walked through.
+jejjohnson's game of dependencies ([research notebook](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) starts from the raw joint distribution of the data and adds one dependency at a time. Read the other way, it is a ladder of assumptions: the joint assumes nothing, and every model is the set of rungs it climbed. Gupta's levels then say who owns each rung. This page plays the game: the dependency axis and the sample axis one at a time, then their cross product, with jejjohnson's equations for the moves and sea-surface height walked through. The joint, the ladder and the model anatomy it reaches are on the [overview](#three-stacks).
 
 +++
 
-(model-stack-data-first-start-from-the-joint)=
-## Start from the joint
+(model-stack-data-first-where-the-game-starts)=
+## Where the game starts
 
-**Nothing is assumed until the joint is factorised.** With states $\vect{x}_{0:T}$, observations $\vect{y}_{1:T}$, parameters $\gvect{\theta}$ and forcing $\vect{u}_{0:T}$, the whole model is one distribution:
-
-*The joint*
-
-$$
-p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})
-$$
-
-Here $\gvect{\theta}$ stands for every static parameter, both the closure's $\gvect{\theta}$ and the sources' $\vect{w}$, which the model anatomy below writes apart. The chain rule rewrites it without losing anything: each state given all that came before, each observation given everything.
-
-*The chain rule, still exact*
-
-$$
-p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T}) = p(\gvect{\theta} \mid \vect{u}_{0:T}) p(\vect{x}_0 \mid \gvect{\theta}, \vect{u}_{0:T}) \prod_{t=0}^{T-1} p(\vect{x}_{t+1} \mid \vect{x}_{0:t}, \vect{u}_{0:T}, \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_{0:T}, \vect{y}_{1:t-1}, \vect{u}_{0:T}, \gvect{\theta})
-$$
-
-Every factor still sees the whole forcing record. **The first rung is about the forcing.** Taking it as exogenous and non-anticipating drops $\vect{u}$ from the parameters, the initial state and the observations, and keeps only the past forcing $\vect{u}_{0:t}$ in each transition; it is an assumption, not a consequence of the chain rule, and it fails where the state feeds back on what was called forcing (a coupled ocean and atmosphere). Every equation a model is usually written as, a 4D-Var cost, a Kalman filter, a QG run, a sum of tendencies, is this joint after that rung and some rungs of the ladder below.
-
-(model-stack-data-first-the-assumption-ladder)=
-## The assumption ladder
-
-:::{figure}
-:label: fig-model-stack-assumption-ladder
-:no-subfigures:
-
-```{image} ../../../images/lens_model_stack/assumption_ladder-light.svg
-:class: gs-only-light
-:alt: The assumption ladder. The joint distribution of states, observations and parameters given the forcing assumes nothing, and the chain rule factorises it exactly. The game of dependencies makes two assumptions: exogenous forcing, so the state does not drive what is called forcing, and observations that depend only on the current state. It stops there, with each state given its whole past. Below, three later choices, each optional and in any order: parameters fixed in time, how much past the transition reads (a window, Markov, or an augmented state), and continuous time. Each names what it throws away, the move of the game it belongs to and the level that owns it.
-```
-
-```{image} ../../../images/lens_model_stack/assumption_ladder-dark.svg
-:class: gs-only-dark
-:alt: The assumption ladder. The joint distribution of states, observations and parameters given the forcing assumes nothing, and the chain rule factorises it exactly. The game of dependencies makes two assumptions: exogenous forcing, so the state does not drive what is called forcing, and observations that depend only on the current state. It stops there, with each state given its whole past. Below, three later choices, each optional and in any order: parameters fixed in time, how much past the transition reads (a window, Markov, or an augmented state), and continuous time. Each names what it throws away, the move of the game it belongs to and the level that owns it.
-```
-
-The assumption ladder, drawn generically. The joint assumes nothing and the chain rule only rewrites it. The game makes two assumptions (orange): exogenous forcing, in its dynamic move, and observations that depend only on the current state, in its latent move. Its dynamic move ends there, with each state given its whole past. The rest are later choices, each optional and in any order, each owned by a level of the stack and tied to a move of the game. A model is the set of choices it made and why.
-:::
-
-**What the ladder is for.** Every model usually written as an equation (a 4D-Var cost, a Kalman filter, a QG run) is the joint after some of these choices, and each choice throws something away. The ladder names them, so that a model can be read as the list of what it assumed, and a failure traced to the choice that caused it. The game reaches the same joint from the data side and stops at the general form; the choices below are made later, when the data or the physics call for them.
-
-**Exogenous forcing: the state does not drive the forcing.** It drops $\vect{u}$ from the parameters, the initial state and the observations, and keeps only the past forcing in each transition. It fails where the state feeds back on what was called forcing (a coupled ocean and atmosphere); then the variable belongs in $\vect{x}$, the architecture's coupling dial.
-
-**Observations: each depends only on the current state.** $p(\vect{y}_t \mid \vect{x}_{0:T}, \vect{y}_{1:t-1}) = p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. The game's latent move, written per time, so the game has already made it. It fails when errors are correlated in time (an altimeter's orbit error along a pass) or the instrument integrates over a window. $H_\text{UN}$ owns it, and $I_\text{score}$ reads it as the likelihood.
-
-**Static parameters: $\gvect{\theta}$, not $\gvect{\theta}_t$.** The grouped move of jejjohnson's game, fully pooled across times. It fails for a drag that changes with the season or a source that switches on and off.
-
-**Memory: how much of the past the transition reads.** A window $\mathcal{T}_x^{(w)}$ of recent states, one state (Markov), or one state of a larger $\vect{x}$ that carries the past. Markov is true only when $\vect{x}$ is the full state; the next section says why it is the architecture's choice, not a free one.
-
-**Continuous time: an SDE.** $\mathrm{d}\vect{x} = F(\vect{x}, \vect{u}, \gvect{\theta}, t) \mathrm{d}t + \mat{L}(\vect{x}, \gvect{\theta}) \mathrm{d}\vect{b}$, with a drift $F$, a noise rate $\mat{L}$ of any form and a Brownian motion $\vect{b}$, and the step $\Delta t$ left to the solve. It assumes the state moves smoothly, up to a Brownian noise.
-
-**A drift that is a sum of parts is a convention, not a rung.** Writing $F = f(\vect{x}) + p(\vect{x}; \gvect{\theta}) + S(\vect{u}; \vect{w})$ with a constant noise amplitude is what `sesmax-param` chooses. It is convenient, because one part can be swapped and the rest kept, and it is a strong assumption about the form of $F$: an eddy viscosity sits inside an operator, multiplicative noise scales the tendency, wind stress enters through a boundary. It belongs to the process law, and the [process-law page](#model-stack-process-law) keeps it as one convention among others; the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy) below writes the parts without it.
-
-(model-stack-data-first-markov-is-a-consequence-of-the-architecture)=
-## Markov is a consequence of the architecture
-
-**Coarse-grain a Markov system and the result is not Markov.** {cite:t}`mori1965` and {cite:t}`zwanzig1961` showed that projecting a Markov system onto resolved variables $\bar{\vect{x}}$ gives an exact equation with three parts: a Markov term, a memory of the resolved past, and a noise from the unresolved initial state [@chorin2002].
-
-*Mori–Zwanzig: what coarse-graining leaves behind*
-
-$$
-\frac{\mathrm{d}\bar{\vect{x}}}{\mathrm{d}t} = \underbrace{M(\bar{\vect{x}}(t))}_{\text{Markov}} + \underbrace{\int_0^t K(\bar{\vect{x}}(t - \tau), \tau) \mathrm{d}\tau}_{\text{memory}} + \underbrace{\gvect{\eta}(t)}_{\text{unresolved}}
-$$
-
-Here $M$ is the resolved drift, $K$ the memory kernel and $\gvect{\eta}$ the noise from what the projection dropped. The split is exact and exactly additive, because it is made on a linear operator that acts on functions of the state; the [architecture page](#model-stack-architecture) derives it, with its caveats (the kernel is in general nonlinear in the history, and the noise is the deterministic evolution of the unresolved initial state). So the Markov rung is a statement about $H_\text{SA}$: resolve everything and it holds; coarsen, and the model must either keep a memory (a window of past states in the closure) or augment the state with a variable that stands for the past, so that the bigger state is Markov again.
-
-**For SSH, the past eddies are the memory.** A 1/4° model does not resolve the smaller eddies, and their past activity shapes the large-scale flow now. One answer is to carry the eddy energy as an extra prognostic variable, as the GEOMETRIC parameterization does [@mak2018]: state augmentation, so that the larger state is Markov again.
-
-**This closes a gap on the process-law page.** Beucler's temporal dial, a closure that reads a window of past steps, did not fit a closure $p(\vect{x}; \gvect{\theta})$ that reads only the present. On the ladder it fits at once: it is a model that did not climb the Markov rung.
-
-(model-stack-data-first-the-general-form-the-model-anatomy)=
-## The general form: the model anatomy
-
-**The ladder ends, for most geophysical models, in a set of parts rather than one equation.** After the joint and the rungs a model chose, what is left to specify is its anatomy: a tendency, constraints, boundaries, an initial state and an observation. Nobody knows the true one; every model is a guess at each line.
-
-*The model anatomy: the general form we never know exactly*
-
-$$
-\begin{aligned} \partial_t \vect{x} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + S(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\gvect{\theta}, \vect{w}) && \text{parameters} \end{aligned}
-$$ (eq-model-stack-anatomy)
-
-Here $\vect{x}$ is the state on the architecture's grid, $\vect{x}_{\lt t}$ its history, $\vect{u}$ the forcing, $\gvect{\theta}$ and $\vect{w}$ parameters ($\gvect{\theta}$ includes those of the observation model), $f$ the resolved dynamics, $p$ the closure, $S$ the sources and sinks, $K$ a memory kernel, $c_\text{eq}$ the constraints, $c_\text{ineq}$ the inequalities (positivity, bounds, written as $c_\text{ineq} \le 0$), and $B$ and $b$ the boundary operator and its data on the boundary $\partial \Omega$. A $p$ with a bar is a density; the closure $p$ has a semicolon. The first line is the drift $F$, the deterministic part, and the pluses in it are bookkeeping, not a claim: any part may sit inside another (a closure inside an operator), and a coupled model is two of these exchanging fluxes through their boundaries. The transition is the distribution of the next state given the past, built around one step of the drift's solve; the observation is a likelihood, built around an observation operator $h$ when there is one. Neither is additive or Gaussian in general. Two common choices are examples, not the form: an additive model error, $\vect{x}_t = \mathcal{M}_{\Delta t}(\vect{x}_{t-1}) + \gvect{\eta}_t$ with $\gvect{\eta}_t \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\eta)$, which makes the transition a Gaussian centred on the solve with covariance $\gmat{\Sigma}_\eta$; and an additive observation error, $\vect{y}_t = h(\vect{x}_t) + \gvect{\varepsilon}_t$. A deterministic model is the transition that puts all its mass on the solve. It is a checklist of what a model must say, not a formula to fill in.
-
-**Each part has an owner.** The levels of the stack are not terms in this system; they are who decides each part, and which rungs of the ladder that decision climbs.
-
-| Part | Its form | Owned by |
-|---|---|---|
-| resolved dynamics | $f(\vect{x})$ | $H_\text{CL}$, $H_\text{SA}$ |
-| closure | $p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta})$ | $H_\text{PP}$ |
-| sources and sinks | $S(\vect{x}, \vect{u}; \vect{w})$, may read the state | the inputs $U$; where they enter, $H_\text{PP}$ |
-| memory | $\int_0^t K \mathrm{d}\tau$ | $H_\text{SA}$ decides if it is needed (Mori–Zwanzig); $H_\text{PP}$ its form |
-| transition | $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$, around the drift's solve | $H_\text{UN}$ (its spread); the solve (its centre); its numerical error, the solve |
-| constraints | $c_\text{eq}(\vect{x}) = \vect{0}$ | $H_\text{CL}$ |
-| inequalities | $c_\text{ineq}(\vect{x}) \le \vect{0}$ | $H_\text{CL}$ |
-| boundaries | $B(\vect{x}) = b(\vect{u})$ on $\partial \Omega$ | $H_\text{SA}$ (the domain); how forcing enters, $H_\text{PP}$ |
-| initial state | $\vect{x}_0 \sim p(\vect{x}_0)$ | $H_\text{UN}$ (its prior); $I_\text{target}$ |
-| observation | $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$, a likelihood | $H_\text{UN}$, read by $I_\text{score}$ |
-| parameters | $p(\gvect{\theta}, \vect{w})$ | $H_\text{UN}$; their layout, $H_\text{SA}$ |
-| coupling | two states exchanging fluxes | $H_\text{SA}$ (the coupling dial) |
-
-The [process-law page](#model-stack-process-law) has the same table with both running examples, and the four-term form of `sesmax-param` as one convention inside it.
-
-**Gupta's route and jejjohnson's game climb the same ladder.** Gupta's levels decide the rungs from physics, from the top of the stack down; jejjohnson's game decides them from the data, adding a dependency only when the data show it. They meet on the same factorised joint.
-
-The figure is [drawn on the overview](#fig-model-stack-two-routes).
+**The game starts from the joint and stops at the general form.** Every model is the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ after some assumptions; the [overview](#model-stack-data-first-start-from-the-joint) writes the joint, the [assumption ladder](#model-stack-data-first-the-assumption-ladder) that names each assumption and the level that owns it, and the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy), {eq}`eq-model-stack-anatomy`, where the ladder ends. The game reaches the same joint from the data side. It makes two of the ladder's assumptions, exogenous forcing and observations that depend only on the current state, and leaves the rest as later choices; why Markov is one of them, and not a free one, is [Mori–Zwanzig on the architecture page](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind).
 
 **A note on letters.** jejjohnson's notebook writes $\vect{z}$ for the latent and $\vect{x}$ for the covariates, the machine-learning convention. This page uses the stack's letters from the [notation registry](../../../design/notation.md), as every other page of the lens does: $\vect{x}$ for the state, the unobserved quantity the data are about, and $\vect{u}$ for the covariates, the exogenous input that is never inferred. The registry keeps $\vect{z}$ for a latent with no physical meaning of its own (the code of a VAE, EOF coefficients), and the hidden variable here is the physical state: sea-surface height on a grid, a methane field.
 
@@ -193,7 +90,7 @@ $$
 p(\mat{Y}, \mat{X}, \gvect{\theta} \mid \mat{U}) = p(\gvect{\theta}) p(\vect{x}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})
 $$ (eq-model-stack-dependency-dynamic)
 
-This is the chain rule's transition, with only the forcing rung climbed, and the game stops here on purpose. How much of the past the transition reads is a modelling choice made later, on the [assumption ladder](#model-stack-data-first-the-assumption-ladder): a window $\mathcal{T}_x^{(w)}$ of recent states, or one state (Markov), or one state of a larger, augmented $\vect{x}$. [Mori–Zwanzig](#model-stack-data-first-markov-is-a-consequence-of-the-architecture) says why the choice is not free.
+This is the chain rule's transition, with only the forcing rung climbed, and the game stops here on purpose. How much of the past the transition reads is a modelling choice made later, on the [assumption ladder](#model-stack-data-first-the-assumption-ladder): a window $\mathcal{T}_x^{(w)}$ of recent states, or one state (Markov), or one state of a larger, augmented $\vect{x}$. [Mori–Zwanzig](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind) says why the choice is not free.
 
 Whatever the past it reads, $H_\text{UN}$ decides whether the transition has a spread. **Strong constraint:** all its mass on the solve, so every state is a deterministic function of $\vect{x}_0$, the forcing and $\gvect{\theta}$, and observing the states still informs both; it is strong-constraint 4D-Var (`vardax` `StrongFourDVar`). **Weak constraint:** a spread around the solve, so the model error joins the unknowns; it is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`). The move lands on $H_\text{SA}$ (how much past), $H_\text{PP}$ (the form of the drift), the solve (which integrates it over a step) and $H_\text{UN}$ (the spread). In the model anatomy, the drift and transition lines switch on, with the initial-state line as $p(\vect{x}_0 \mid \gvect{\theta})$.
 

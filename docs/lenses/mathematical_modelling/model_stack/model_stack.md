@@ -44,7 +44,7 @@ Two zooms already have names. {cite:t}`beucler2025pareto` zoom into the process 
 
 **The solve and the emulator are now two tiers.** The lens says the solve is not a hypothesis: verify it. The emulator that replaces it is one, which is why the cost plane scores it against the simulator. Splitting Execute from Replace keeps both statements true without a footnote.
 
-**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own with the assumption ladder, its pooling move on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the [cost plane](#cost-plane).
+**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own; the assumption ladder and the model anatomy it reaches are on the overview, and its pooling move is on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the [cost plane](#cost-plane).
 
 (model-stack-the-running-examples-level-by-level)=
 ## The running examples, level by level
