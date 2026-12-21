@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-This page opens up Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder). A model is a stack of assumptions, after Hoshin Gupta: the conservation laws, the system architecture, the process law and the uncertainty, each a **Spec** level fixed before anything runs. Under them sit the **Execute** tier, the solve that runs the model every time, and the **Replace** tier, the emulator that is learned once to stand in for the solve. Each level gets a zoom (a ladder of choices, a learnable version, an error-against-cost front and two ways to fail) and the same two running examples, sea-surface height and a methane plume. This page stays in words and the level pages carry the equations; [jejjohnson's game of dependencies](#model-stack-data-first) is the route through the same stack from the data side. The model stack is one of three peer stacks; the [overview](#three-stacks) sets them side by side, with the two routes, the model anatomy and Gupta's ladder drawn.
+This page opens up Gupta's [hypothesis ladder](#model-stack-theory-first). A model is a stack of assumptions, after Hoshin Gupta: the conservation laws, the system architecture, the process law and the uncertainty, each a **Spec** level fixed before anything runs. Under them sit the **Execute** tier, the solve that runs the model every time, and the **Replace** tier, the emulator that is learned once to stand in for the solve. Each level gets a zoom (a ladder of choices, a learnable version, an error-against-cost front and two ways to fail) and the same two running examples, sea-surface height and a methane plume. This page stays in words and the level pages carry the equations; [jejjohnson's game of dependencies](#model-stack-data-first) is the route through the same stack from the data side. The model stack is one of three peer stacks; the [overview](#three-stacks) sets them side by side, with the two routes and the model anatomy where they meet.
 
 +++
 
@@ -40,7 +40,7 @@ Two zooms already have names. {cite:t}`beucler2025pareto` zoom into the process 
 (model-stack-what-this-stack-adds)=
 ## What this stack adds
 
-**Gupta's ladder, the two routes and the model anatomy are on the overview.** [Three stacks, two routes](#three-stacks) draws the ladder, the two ways a rung fails, and the two routes that meet at the anatomy; this page opens each level.
+**The two routes have a page each, and the model anatomy is on the overview.** [Gupta's hypothesis ladder](#model-stack-theory-first) is the theory-first route, with the two ways a rung fails; [the game of dependencies](#model-stack-data-first) is the data-first one; [four stacks, two routes](#three-stacks) draws them meeting at the anatomy. This page opens each level.
 
 **The solve and the emulator are now two tiers.** The lens says the solve is not a hypothesis: verify it. The emulator that replaces it is one, which is why the cost plane scores it against the simulator. Splitting Execute from Replace keeps both statements true without a footnote.
 
