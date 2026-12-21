@@ -202,19 +202,159 @@ Whatever the past it reads, $H_\text{UN}$ decides whether the transition has a s
 (model-stack-data-first-the-sample-axis)=
 ### The sample axis
 
-**What one sample is decides how much dependence is modelled jointly.** Inside a sample, everything is one vector with one joint distribution; between samples, the dependency axis decides what is shared. A bigger sample models more of the dependence inside it, and its edge is an independence assumption: until the dynamic move, two samples depend on each other only through what they share.
+**What one sample is decides how much dependence is modelled jointly.** Every dataset here is the observable field $y(\vect{s}, t)$ seen at some places and times, and a sample $\vect{y}_n$ is a piece cut out of it. Inside a sample, everything is one vector with one joint distribution; between samples, the dependency axis decides what is shared. A bigger sample models more of the dependence inside it, and its edge is an independence assumption: until the dynamic move, two samples depend on each other only through what they share. Each figure below draws the field as a grid, places down and times across, with sample $n$ in orange and another sample in blue: what differs between the two is the axis the dependency axis can group along and look back along.
 
-| Sample $n$ | Shape | What it covers | SSH | Methane |
+**Point: one place, one time.** The sample is the field at one place and one time.
+
+*Point: a scalar at a coordinate*
+
+$$
+y_n = y(\vect{s}_n, t_n) \in \mathbb{R}
+$$ (eq-model-stack-sample-point)
+
+For SSH it is one along-track anomaly from an altimeter; for methane, one TROPOMI pixel's column. Samples differ in both place and time, so every dependence between them, in space or in time, has to come from the dependency axis: a covariance in $(t, \vect{s})$ or a transition. This is the shape of scattered observations before any gridding, and the natural input of a model written as a function of its coordinates.
+
+:::{figure}
+:label: fig-model-stack-sample-point
+:no-subfigures:
+:width: 70%
+
+```{image} ../../../images/lens_model_stack/sample_point-light.svg
+:class: gs-only-light
+:alt: One sample is one place at one time. A grid of places down and times across; sample n is one cell, and another sample is a cell at a different place and time.
+```
+
+```{image} ../../../images/lens_model_stack/sample_point-dark.svg
+:class: gs-only-dark
+:alt: One sample is one place at one time. A grid of places down and times across; sample n is one cell, and another sample is a cell at a different place and time.
+```
+
+A point: one cell of the field. Samples differ in place and time.
+:::
+
+**Temporal block: one site over a block of times.** The sample is the record of one site over a block $\mathcal{T}^{(b)}$ of times.
+
+*Temporal block: a series at one site*
+
+$$
+\vect{y}_n = y(\vect{s}_n, \mathcal{T}^{(b)}) \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}
+$$ (eq-model-stack-sample-temporal-block)
+
+For SSH it is a tide-gauge record; for methane, the emission record of one facility. The dependence in time sits inside the sample; samples differ by site, so the groups are groups of sites and the past is already inside the block. This is the shape of station data and of a per-facility time series.
+
+:::{figure}
+:label: fig-model-stack-sample-temporal-block
+:no-subfigures:
+:width: 70%
+
+```{image} ../../../images/lens_model_stack/sample_temporal_block-light.svg
+:class: gs-only-light
+:alt: One sample is one site over a block of times. A grid of places down and times across; sample n is a row segment at one site, and another sample is the same block of times at another site.
+```
+
+```{image} ../../../images/lens_model_stack/sample_temporal_block-dark.svg
+:class: gs-only-dark
+:alt: One sample is one site over a block of times. A grid of places down and times across; sample n is a row segment at one site, and another sample is the same block of times at another site.
+```
+
+A temporal block: a row of the field. Samples differ by site.
+:::
+
+**Spatial block: the whole domain at one time.** The sample is the field on every observed place $\mat{S}_y$ at one time, the vector the [registry](../../../design/notation.md) writes $\vect{y}_t = y(\mat{S}_y, t)$.
+
+*Spatial block: a map at one time*
+
+$$
+\vect{y}_n = y(\mat{S}_y, t_n) \in \mathbb{R}^{N_{\Omega_y}}
+$$ (eq-model-stack-sample-spatial-block)
+
+For SSH it is a daily gridded map; for methane, a whole scene. The dependence in space sits inside the sample; samples differ by time, so the groups are groups of times (seasons) and the past is the maps before it. This is the shape most data assimilation works on: the state $\vect{x}_t$ on the grid, one map per step.
+
+:::{figure}
+:label: fig-model-stack-sample-spatial-block
+:no-subfigures:
+:width: 70%
+
+```{image} ../../../images/lens_model_stack/sample_spatial_block-light.svg
+:class: gs-only-light
+:alt: One sample is the whole domain at one time. A grid of places down and times across; sample n is a full column, and another sample is the next column.
+```
+
+```{image} ../../../images/lens_model_stack/sample_spatial_block-dark.svg
+:class: gs-only-dark
+:alt: One sample is the whole domain at one time. A grid of places down and times across; sample n is a full column, and another sample is the next column.
+```
+
+A spatial block: a column of the field. Samples differ by time.
+:::
+
+**Patch: part of the domain at one time.** The sample is the field on a patch $\Omega^{(p)}$ of the domain, with coordinates $\mat{S}^{(p)}$, at one time.
+
+*Patch: a tile at one time*
+
+$$
+\vect{y}_n = y(\mat{S}^{(p)}, t_n) \in \mathbb{R}^{N_{\Omega^{(p)}}}
+$$ (eq-model-stack-sample-patch)
+
+For SSH it is a tile of a map; for methane, a tile around a facility. Only the local dependence in space sits inside the sample; samples differ in place and time, so the groups are groups of places and the past is the earlier patches. Patches may overlap. This is the shape of a training crop and of a local analysis domain, and the reason a model trained on tiles can be run on a domain of any size.
+
+:::{figure}
+:label: fig-model-stack-sample-patch
+:no-subfigures:
+:width: 70%
+
+```{image} ../../../images/lens_model_stack/sample_patch-light.svg
+:class: gs-only-light
+:alt: One sample is a patch of the domain at one time. A grid of places down and times across; sample n is a short column segment, and another sample is a segment at another place and time.
+```
+
+```{image} ../../../images/lens_model_stack/sample_patch-dark.svg
+:class: gs-only-dark
+:alt: One sample is a patch of the domain at one time. A grid of places down and times across; sample n is a short column segment, and another sample is a segment at another place and time.
+```
+
+A patch: part of a column. Samples differ in place and time.
+:::
+
+**Cube: a patch over a window of times.** The sample is the field on a patch over a window $\mathcal{T}^{(w)}$ of times.
+
+*Cube: a tile with its history*
+
+$$
+\vect{y}_n = y(\mat{S}^{(p)}, \mathcal{T}^{(w)}) \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} N_{\Omega^{(p)}}}
+$$ (eq-model-stack-sample-cube)
+
+For SSH it is a tile over the last days of maps; for methane, a tile over its last revisits. Local dependence in both space and time sits inside the sample; samples differ in place and window, so the groups are groups of places and the past is inside the window. This is the shape that holds memory without a transition: a model of a cube reads a finite past because the sample does.
+
+:::{figure}
+:label: fig-model-stack-sample-cube
+:no-subfigures:
+:width: 70%
+
+```{image} ../../../images/lens_model_stack/sample_cube-light.svg
+:class: gs-only-light
+:alt: One sample is a patch over a window of times. A grid of places down and times across; sample n is a rectangle of places and times, and another sample is a rectangle at another place over the same window.
+```
+
+```{image} ../../../images/lens_model_stack/sample_cube-dark.svg
+:class: gs-only-dark
+:alt: One sample is a patch over a window of times. A grid of places down and times across; sample n is a rectangle of places and times, and another sample is a rectangle at another place over the same window.
+```
+
+A cube: a patch over a window. Samples differ in place and window.
+:::
+
+**Variables are a channel of every sample.** A sample may carry $N_{\mathcal{V}_y}$ variables (SSH and SST, or methane and the wind), which multiplies its size; conditioning one variable on another is then the conditioned move, with the other variable in $\vect{u}$. That is where the old univariate and multivariate rows went: they were the structure that lets the game condition on variables, as it conditions on time and space.
+
+| Sample $n$ | Shape | Samples differ in | SSH | Methane |
 |---|---|---|---|---|
-| point | $y_n$ at $(t_n, \vect{s}_n)$ | one place, one time | one along-track anomaly | one TROPOMI pixel |
-| temporal block | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}$ | one site over a block $\mathcal{T}^{(b)}$ of times | a tide-gauge record | the emission record of one facility |
-| spatial block | $\vect{y}_n \in \mathbb{R}^{N_{\Omega_y}}$ | the whole domain at one time | a daily map | a whole scene |
-| patch | $\vect{y}_n \in \mathbb{R}^{N_{\Omega^{(p)}}}$ | a patch $\Omega^{(p)}$ at one time | a tile of a map | a tile around a facility |
-| cube | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} N_{\Omega^{(p)}}}$ | a patch over a window $\mathcal{T}^{(w)}$ | a tile over the last days | a tile over its last revisits |
+| point | $y_n \in \mathbb{R}$ | place and time | one along-track anomaly | one TROPOMI pixel |
+| temporal block | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}$ | site | a tide-gauge record | the emission record of one facility |
+| spatial block | $\vect{y}_n \in \mathbb{R}^{N_{\Omega_y}}$ | time | a daily map | a whole scene |
+| patch | $\vect{y}_n \in \mathbb{R}^{N_{\Omega^{(p)}}}$ | place and time | a tile of a map | a tile around a facility |
+| cube | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} N_{\Omega^{(p)}}}$ | place and window | a tile over the last days | a tile over its last revisits |
 
-Each shape counts the set it covers ($N_A = \vert A \vert$, as the [notation registry](../../../design/notation.md) writes every size); a block partitions time, a window may overlap others, and a patch is to space what a window is to time. **Variables are a channel of every sample.** A sample may carry $N_{\mathcal{V}_y}$ variables (SSH and SST, or methane and the wind), which multiplies its size; conditioning one variable on another is then the conditioned move, with the other variable in $\vect{u}$. That is where the old univariate and multivariate rows went: they were the structure that lets the game condition on variables, as it conditions on time and space.
-
-It lands on $H_\text{SA}$: what a sample is, is the architecture's "what is an element". In the model anatomy it sets the domain the state of one sample lives on, and so its boundary $\partial \Omega$.
+Each shape counts the set it covers ($N_A = \vert A \vert$, as the registry writes every size); a block partitions time, a window may overlap others, and a patch is to space what a window is to time. The sample axis lands on $H_\text{SA}$: what a sample is, is the architecture's "what is an element". In the model anatomy it sets the domain the state of one sample lives on, and so its boundary $\partial \Omega$.
 
 (model-stack-data-first-the-game-on-two-axes)=
 ## The cross product
