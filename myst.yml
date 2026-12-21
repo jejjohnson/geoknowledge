@@ -45,6 +45,7 @@ project:
       - file: docs/lenses/mathematical_modelling/membership_tests.md
       - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
         children:
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_theory_first.md
         - file: docs/lenses/mathematical_modelling/model_stack/model_stack_data_first.md
         - title: "Spec: Gupta's hypothesis ladder"
           children:

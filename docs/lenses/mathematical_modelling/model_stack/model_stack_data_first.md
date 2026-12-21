@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-jejjohnson's game of dependencies ([research notebook](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) starts from the raw joint distribution of the data and adds one dependency at a time. Read the other way, it is a ladder of assumptions: the joint assumes nothing, and every model is the set of rungs it climbed. Gupta's levels then say who owns each rung. This page plays the game: the dependency axis and the sample axis one at a time, then their cross product, with jejjohnson's equations for the moves and sea-surface height walked through. The joint, the ladder and the model anatomy it reaches are on the [overview](#three-stacks).
+jejjohnson's game of dependencies ([research notebook](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) starts from the raw joint distribution of the data and adds one dependency at a time. Read the other way, it is a ladder of assumptions: the joint assumes nothing, and every model is the set of rungs it climbed. [Gupta's hypothesis ladder](#model-stack-theory-first), the theory-first route, then says who owns each rung. This page plays the game: the dependency axis and the sample axis one at a time, then their cross product, with jejjohnson's equations for the moves and sea-surface height walked through. The joint, the ladder and the model anatomy it reaches are on the [overview](#three-stacks).
 
 +++
 
