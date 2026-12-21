@@ -34,7 +34,7 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder), with its [rung
 | initial state | $\vect{x}_0 \sim p(\vect{x}_0)$ | $H_\text{UN}$ (its prior); $I_\text{target}$ | the state at the start of the window, what 4D-Var solves for | the background column before the release |
 | observation | $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$, a likelihood | $H_\text{UN}$, read by $I_\text{score}$ | sampling along the tracks, with the altimeter's error | the column retrieval around $Q \vect{g}$, with the retrieval's error |
 | parameters | $p(\gvect{\theta}, \vect{w})$ | $H_\text{UN}$; their layout, $H_\text{SA}$ | drag, diffusivity, wind-stress coefficients | the rate $Q$, the widths |
-| coupling | two states exchanging fluxes | $H_\text{SA}$ (the coupling dial) | ocean and atmosphere, if the wind is not prescribed | none: the wind is prescribed |
+| coupling | two states exchanging fluxes | $H_\text{SA}$ (the state) | ocean and atmosphere, if the wind is not prescribed | none: the wind is prescribed |
 
 **Two questions place a part.** Does it read the state? Is its form ours to choose? A part that does both is a closure and lives on this page. A forcing that does not read the state is an input; one that does (a drag on the relative wind) is a closure on the forcing.
 

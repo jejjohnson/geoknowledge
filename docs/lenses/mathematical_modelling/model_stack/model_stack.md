@@ -122,7 +122,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **From the data side.** jejjohnson's game lands here twice: its grouped move, and its sample axis, what one sample is (a point, a block of time, a map, a patch or a cube).
 
-**Level page.** [The architecture: a zoom on $H_\text{SA}$](#model-stack-architecture) opens this level, with the pooling move drawn as graphs.
+**Level page.** [The architecture: a zoom on $H_\text{SA}$](#model-stack-architecture) opens this level: how the system is carved (the state, space, time, the edge), what the carving leaves behind (a closure, a memory, a noise), what the elements share, and two runs, one on how much of the past a coarse cell needs and one on carving against sharing.
 
 (model-stack-hpp-the-process-law-beucler-s-zoom)=
 ### $H_\text{PP}$: the process law, Beucler's zoom

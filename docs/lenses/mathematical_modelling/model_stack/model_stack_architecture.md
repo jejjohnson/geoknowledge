@@ -2,146 +2,255 @@
 title: "The system architecture"
 subtitle: "GeoStack · lens 3 · the model stack"
 short_title: "Architecture"
-description: "The architecture level of the model stack: seven dials, heterogeneity resolved, classified or integrated, pooling, and the Markov rung through Mori-Zwanzig."
+description: "The second rung of Gupta's hypothesis ladder: how a system is carved into elements, what the carving leaves behind, and what the elements share; then their cross product, then sea-surface height and a methane plume, there and back."
 label: "model-stack-architecture"
-date: "2026-12-20"
+date: "2026-12-21"
 ---
 
 +++ {"part": "abstract"}
 
-Once the conservation laws say what is kept, the architecture says what an element is and how the elements differ: how space and time are carved up, which fields are carried, who talks to whom, and how far each parameter may vary from one element to the next. That last question is the grouped move of jejjohnson's game of dependencies, which has [a page of its own](#model-stack-data-first) as the data-side route through the whole stack; this page takes its grouped move, and its sample axis, what one sample is. The process law on the next level then fills each element with an equation.
+The system architecture is the second rung of [Gupta's hypothesis ladder](#model-stack-theory-first), $H_\text{SA}$: what an element of the model is, and how the elements differ. This page asks two questions on their own: how the system is carved, and what the elements share. Between them sits what every carving leaves behind, a closure, a memory and a noise. Then it crosses the two questions, runs two small experiments, and takes sea-surface height and a methane plume through the rung and back.
 
 +++
 
 (model-stack-architecture-where-it-sits)=
-## Where it sits
+## Where this rung starts
 
-Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts the architecture second, after the conservation laws and before the process forms. [Architecture is more than resolution](#lens-mathematical-modelling-architecture-is-more-than-resolution), below, lists the decisions this level holds; the dials after it turn that list into ladders, and the heterogeneity section opens the last of them.
+**An architecture is a choice of what to average over.** The [conservation laws](#model-stack-conservation) gave us the budget of any box. Now we have to say which boxes. A 1/4° ocean model has one number for a piece of sea of about 25 km by 25 km, and whatever happens inside that piece is gone from the model before a single equation is written. The hypothesis is that those differences do not matter, or that something else will account for them.
 
-**In the joint, the architecture fixes how the variables are laid out.** The [game of dependencies](#model-stack-data-first) starts every model from the joint $p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T})$ and a ladder of assumptions. The architecture writes no equation; it decides what each symbol in the joint is: the state $\vect{x} \in \mathbb{R}^{D_x}$ with $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ (variables times levels times cells), the times $t$ at which it is held (the solve's step $\Delta t$ fits below them), which subsystems are stacked into $\vect{x}$ and which arrive as forcing $\vect{u}$, and the index set $\mathcal{I}$ over which the parameters are laid out, $\gvect{\theta} = \{\gvect{\theta}_i\}_{i \in \mathcal{I}}$.
+Write $\Omega_i$ for element $i$ (a grid cell, a layer, a puff, a catchment), $\vert \Omega_i \vert$ for its volume and $x(\vect{s}, t)$ for the field the laws talk about. The model carries the element's mean, and the mean obeys an equation with one term too many:
 
-**It also owns three rungs of the ladder.** Static parameters, because pooling across time is a pooling choice. Continuous time, because whether time is carved at all, and how finely the state is held in it, is a carving choice; the step that integrates between those times is the solve's. And Markov, the one that is easiest to miss: Mori–Zwanzig says a Markov system projected onto coarser variables is no longer Markov, and picks up a memory of the scales it dropped and a noise from them. Resolve everything and the next state needs only this one; coarsen, and the model must keep a memory or add a state variable that stands for the past. So every resolution choice on this page is also a choice about memory.
+*The mean of an element, and what its tendency is made of*
 
-The section after the dials derives it.
+$$
+\begin{aligned} \bar{x}_i(t) &= \frac{1}{\vert \Omega_i \vert} \int_{\Omega_i} x(\vect{s}, t) \mathrm{d}\vect{s} && \text{what the model carries} \\ \partial_t \bar{x}_i &= \underbrace{f(\bar{\vect{x}})_i}_{\text{the law, on the means}} + \underbrace{\overline{f(x)}_i - f(\bar{\vect{x}})_i}_{\text{what the carving left out}} && \text{how it changes} \end{aligned}
+$$ (eq-model-stack-architecture-element)
 
-**Two jobs, one level.** The first is carving: what one element is (a cell, a layer, a puff, a catchment) and how elements are joined. The second is heterogeneity: whether two elements share a parameter, borrow from each other, or go their own way. Gupta puts both on this level because both are fixed before any process form is chosen, and both decide what the model can tell apart.
+Here $f$ is the tendency the laws give, $\bar{\vect{x}} \in \mathbb{R}^{N_\Omega}$ stacks the means of the $N_\Omega$ elements, and $\overline{f(x)}_i$ is the mean of the true tendency over element $i$. The second bracket is zero only when the law cannot tell a field from its mean, which for an ocean with eddies in it is never. The [process law](#model-stack-process-law) will have to guess that bracket. The architecture decides how big it is, and what the guess is allowed to look at.
 
-| What the architecture fixes | Symbol | Example | In the stack |
-|---|---|---|---|
-| the state's axes and size | $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$ | one streamfunction, two layers, 256 × 256 cells | `gridax` `ArakawaCGrid2D`, `ArakawaCGrid3D`; `sesmax_core` `StratificationProfile` |
-| the time resolution | when the state is held | steady, or hourly, or daily maps | the solve's step $\Delta t$ fits below it, bounded by stability |
-| the coupling | what is in $\vect{x}$, what is in $u$ | a wind prescribed to the plume | `sesmax_core.vertical` `multilayer` lifts a 2-D operator to layers |
-| the parameters' layout | $\mathcal{I}$, and how $\gvect{\theta}_i$ are tied | one drag, six stability classes, a rate per source | `plumax.gauss_puff` `get_pg_params`; `plumax.population` `fit_lognormal_size_distribution` |
+The rung has a second half. Each element could have its own parameters, or all of them could use the same ones, and we fix that before any parameter is estimated. So there are two questions: how is the system carved, and what do the pieces share?
 
-**The parameters are artifacts of the architecture too.** The process-law page says $\gvect{\theta}$ only exists once the form of $p$ is chosen. It is just as true one level up: there is no "drag in the Gulf Stream" until the architecture has a Gulf Stream element, and no "Pasquill class D width" until it has classes.
-
-(lens-mathematical-modelling-architecture-is-more-than-resolution)=
-## Architecture is more than resolution
-
-Gupta names scale, dimension and spatial structure, lumped against distributed. The applications add more decisions on the same rung:
-
-- **Dimension and vertical structure.** 2-D or 3-D; levels, layers or modes; how the column is cut.
-- **Time structure.** Steady or transient: one plume, a train of puffs, or a run through time; a snapshot retrieval or a time series.
-- **Coupling.** Which subsystems talk, and one way or both: a wind prescribed to the plume, or a plume fed back to the wind.
-- **Domain and boundaries.** Closed or open; nested; plane or sphere.
-- **Which variables are prognostic.** What the state is, and what is diagnosed from it; [conservation](#model-stack-conservation) says which quantities exist at all.
-- **How heterogeneity is represented.** Resolve it, classify it, or integrate over it: [the table below](#lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate).
-
-(model-stack-architecture-the-ladder-seven-dials-on-one-architecture)=
-## The ladder: seven dials on one architecture
-
-That list of decisions becomes a set of dials, each a ladder from the coarsest choice to the richest. Six carve; the seventh, heterogeneity, is the pooling move of jejjohnson's game.
-
-:::{figure}
-:label: fig-model-stack-architecture-dials
+:::::::{figure}
+:label: fig-model-stack-architecture-questions
+:class: gs-figure
 :no-subfigures:
 
-```{image} ../../../images/lens_model_stack/architecture_dials-light.svg
-:class: gs-only-light
-:alt: The architecture level as seven dials, each a ladder from the coarsest choice to the richest. Dimension: lumped, a column, a 2-D field, layers or modes, 3-D. Resolution: coarse, eddy-permitting, eddy-resolving. Time: steady, a train of puffs, a run through time. Coupling: prescribed, one way, both ways. Domain: closed, open, nested, on the sphere. State: one prognostic field, a few, every field. Heterogeneity: fully pooled, partially pooled, non-pooled.
-```
+::::::{grid} 1
+:::::{div}
+:class: gs-flow gs-flow-levels gs-mm-ladder
 
-```{image} ../../../images/lens_model_stack/architecture_dials-dark.svg
-:class: gs-only-dark
-:alt: The architecture level as seven dials, each a ladder from the coarsest choice to the richest. Dimension: lumped, a column, a 2-D field, layers or modes, 3-D. Resolution: coarse, eddy-permitting, eddy-resolving. Time: steady, a train of puffs, a run through time. Coupling: prescribed, one way, both ways. Domain: closed, open, nested, on the sphere. State: one prognostic field, a few, every field. Heterogeneity: fully pooled, partially pooled, non-pooled.
-```
-
-The architecture level as seven dials, drawn generically. Unlike Beucler's dials on a closure, these are not independent: a 3-D state forces a vertical coupling, and a transient run needs a time step. The orange dial is heterogeneity, and its ladder is the pooling move of jejjohnson's game of dependencies. The first six carve the system into elements; the last says what the elements share.
+:::{div}
+:class: gs-flow-title
+How it is carved · then what the pieces share
 :::
 
-**Dimension: how many axes.** Lumped, where the whole system is one element (a catchment as one bucket, a plume as one number $Q$); a column; a 2-D field; layers or vertical modes; full 3-D. Gupta's lumped against distributed is the two ends.
+::::{div}
+:class: gs-mm-rungs
 
-**Resolution: $\Delta x$, and how often the state is held.** The grid spacing decides which processes are resolved and which are left to the process law, and, by Mori–Zwanzig, how much memory the resolved state needs. It is the dial everyone turns first, and the one that most often stops paying: a map at 1/12° is no sharper than its data allow.
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">The state</span>{span .gs-tags .gs-lvl}`$\vect{x}$ or $\vect{u}$`<span class="gs-q">what is stepped, and what is only told to the model</span><span class="gs-q">rules out: feedback on what is prescribed</span>
+:::
 
-**Time: steady or transient.** One steady plume, a train of puffs released in turn, or a run through time. A steady architecture has no $\Delta t$ and no initial state. That is not what lets the Gaussian plume be inverted in closed form: the column is linear in $Q$, which is just as true of the puffs, and a Gaussian prior and likelihood do the rest (the [approximation page](#inference-stack-approximation) writes it out).
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">fewer states the model can tell apart</span>
+:::
 
-**Coupling: who talks to whom.** A subsystem can be prescribed (its state arrives as forcing $u$), coupled one way, or coupled both ways (its state joins $\vect{x}$). The plume never feeds back on the wind; an ocean model with an interactive atmosphere would.
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Space</span>{span .gs-tags .gs-lvl}`$\Omega_i$`<span class="gs-q">what one element is, and how many there are</span><span class="gs-q">rules out: anything smaller than an element</span>
+:::
 
-**Domain: where it ends.** Closed, open with boundary conditions, nested in a coarser model, or on the sphere. Every open boundary is a forcing the architecture has to be told.
+:::{div}
+:class: gs-arrow
+:::
 
-**State: what is prognostic.** Which fields are stepped and which are diagnosed from them. QG carries potential vorticity and diagnoses the streamfunction and SSH from it with `sesmax_core` `pv_inversion`; a primitive-equation model carries velocity, temperature and salinity.
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Time</span>{span .gs-tags .gs-lvl}`$t \in \mathcal{T}_x$`<span class="gs-q">when the state is held, if it changes at all</span><span class="gs-q">rules out: anything that comes and goes in between</span>
+:::
 
-**Heterogeneity: what the elements share.** The next two sections.
+:::{div}
+:class: gs-arrow
+:::
 
-**Unlike Beucler's dials, these are not independent.** On the process-law page the four dials could be turned one at a time and each drop in error attributed to one of them. Here a 3-D state forces a vertical coupling, a transient run needs a step that the resolution bounds, and a finer grid adds elements that heterogeneity then has to tie together. The dials are a checklist of what was decided, not a basis to search along.
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">The edge</span>{span .gs-tags .gs-lvl}`$\partial \Omega$`<span class="gs-q">where the system stops, and what crosses there</span><span class="gs-q">rules out: a cause outside, unless it is told</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-describe gs-step-dashed
+<span class="gs-name">What is left behind</span>{span .gs-tags .gs-lvl}`$p, K, \gvect{\eta}_t$`<span class="gs-q">a closure, a memory and a noise</span><span class="gs-q">handed to the rungs below</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">What the pieces share</span>{span .gs-tags .gs-lvl}`$\gvect{\theta}_i$`<span class="gs-q">one value for all, one each, or one population</span><span class="gs-q">rules out: differences nobody allowed for</span>
+:::
+
+<span class="gs-mm-loop"><span class="gs-mm-loop-lab">read the residual by element</span></span>
+::::
+:::::
+::::::
+
+The architecture rung, drawn conceptually: four ways to carve, what they leave behind, and what the pieces share. A misfit comes back by asking which elements it follows. The [same rung with the stack's libraries](#model-stack-architecture-the-ladder-in-the-stack) is further down.
+:::::::
+
+(lens-mathematical-modelling-architecture-is-more-than-resolution)=
+## How the system is carved
+
+Resolution is the choice everyone thinks of first, and it is one of four. The four are not independent (a second layer needs something to pass between the layers, and a finer grid needs a shorter step), but each can be wrong on its own.
+
+(model-stack-architecture-the-state)=
+### The state: what is stepped, and what is told
+
+The laws say which quantities exist. The architecture says which of them the model steps forward, which it works out from those, and which arrive from outside. QG steps one field, the potential vorticity, and works out the streamfunction and the sea-surface height (SSH) from it. The wind that drives it is forcing, $\vect{u}$: the model is told the wind, and the wind never hears back.
+
+That is a hypothesis about coupling. It says that the ocean does not change the wind enough to matter, which is fair for a week and doubtful for a season. For a methane plume it is as good as exact. Moving the wind from $\vect{u}$ to $\vect{x}$ makes the coupling go both ways, and the model then needs a law for it, an initial value and an error.
+
+The state is over-constrained when something that answers back is prescribed. It is under-constrained when a variable is carried that no observation sees and no law ties to the rest, so that it drifts wherever the prior lets it.
+
+(model-stack-architecture-space)=
+### Space: what one element is
+
+An element can be the whole system (a catchment as one bucket, a plume as one number $Q$), a column, a cell of a 2-D field, a layer, or a cell of a 3-D field. Gupta calls the two ends lumped and distributed. The number of elements then sets the length of the state, $D_x = N_{\mathcal{V}_x} N_{\mathcal{P}_x} N_{\Omega_x}$: variables, times vertical levels, times cells.
+
+We can put that number next to the data. Take a box of 10° by 10° with one layer and one variable. At 1/4° it has $40 \times 40 = 1600$ unknowns per day, and at 1/12° it has $120 \times 120 = 14{,}400$. One altimeter of the Jason type gives about 150 points in that box on an average day. So the data pin neither grid. The rest has to come from the dynamics, which carry information from one pass to the next, and from what the cells share.
+
+The physics asks for a different number. An eddy has to be several cells wide before a grid can carry it, and its size follows the deformation radius $L_d$ [@hallberg2013]. At 35° north $L_d$ is around 35 km, which is one and a half cells at 1/4° and between four and five at 1/12°. The first grid permits eddies and gets them wrong, and the second resolves the larger ones.
+
+Space is over-constrained when a process that matters is smaller than an element, or lives in a dimension the model does not have: one layer cannot have a current that changes with depth. It is under-constrained when the elements are finer than anything that could tell them apart. A map at 1/12° is no sharper than its data and its dynamics make it, and the effective resolution of mapped altimetry runs from about 100 km at high latitudes to several hundred near the equator [@ballarotta2019].
+
+(model-stack-architecture-time)=
+### Time: when the state is held
+
+The first choice is whether there is time at all. A steady plume has no initial state and no step, and it is right as long as the wind and the source hold still while the gas crosses the scene: 5 km at 5 $\mathrm{m\ s^{-1}}$ takes 1000 s, so about 17 minutes. Past that, a train of puffs puts time back, each puff released into the wind of its own moment.
+
+If there is time, the second choice is how often the state is held: hourly, daily, one map per window. This is not the solver's step. The [solve](#model-stack-solve) takes whatever step stability asks for, a few minutes perhaps, and nobody sees the states in between. A *held* state is one that can meet an observation and take a model error.
+
+Time is over-constrained when the system changes between two held states or inside a steady one. It is under-constrained when the state is held more often than the forcing is known: an hourly ocean state driven by a daily wind has 23 hours that nothing speaks for.
+
+(model-stack-architecture-the-edge)=
+### The edge: where the system stops
+
+Every model stops somewhere. The domain can be closed, open with values given at the boundary, nested in a coarser model that supplies them, or the whole sphere, which has no sides. An open boundary is a forcing we have to be told, the line $B(\vect{x}) = b(\vect{u})$ of the anatomy, and its errors travel inward. With eddies drifting west at 4 $\mathrm{km\ day^{-1}}$, an error at the eastern edge of a map is 120 km inside after a month.
+
+The edge is over-constrained when we close a side that is open, and the eddies pile up against a wall that is not there. It is under-constrained when everything outside is left free: the boundary values can then explain any misfit near the edge, and the interior learns nothing from it.
 
 (model-stack-architecture-markov-and-what-coarse-graining-leaves-behind)=
-## Markov, and what coarse-graining leaves behind
+## What the carving leaves behind
 
-The Markov rung belongs to this level, and the reason is a derivation worth having on the page: Mori–Zwanzig ([@zwanzig1961; @mori1965], in the form of {cite:t}`chorin2002`). It starts from a model that is Markov in its full state and asks what the resolved part of it obeys.
+The second bracket in {eq}`eq-model-stack-architecture-element` depends on what happens inside the elements, which the model no longer knows. Part of it can be guessed from the means. The rest comes back in two ways: the past starts to matter, and one state can have two different futures.
 
-**First, make the dynamics linear by watching functions of the state.** Take a full model $\mathrm{d}\vect{x} / \mathrm{d}t = F(\vect{x})$, nonlinear in general. Instead of the state, follow any observable $\phi(\vect{x})$, such as the SSH at one point or the mean over a coarse cell. Its evolution is linear in $\phi$, even when $F$ is not:
+(model-stack-architecture-one-state-two-futures)=
+### One coarse state, two futures
 
-*The Koopman, or Liouville, view*
+We take the tracer from the [conservation page](#model-stack-conservation-the-budget-kept-in-four-ways), which drifts and spreads around a ring of 128 cells. On those cells the next state follows exactly from this one. Now we keep only the means over wider cells of 16, and put a patch of tracer near the left wall of one of them, or its mirror image near the right wall.
+
+:::{figure}
+:label: fig-model-stack-architecture-twins
+:no-subfigures:
+
+```{image} ../../../images/lens_model_stack/architecture_twins-light.svg
+:class: gs-only-light
+:alt: Two tracer patches with the same coarse means, now and one step later. Left, one patch sits near the left wall of a wide cell and the other near its right wall; the means over the wide cells are the same. Right, after a drift of four fine cells, the first patch is still in the cell and the second has mostly crossed into the next, so the means differ.
+```
+
+```{image} ../../../images/lens_model_stack/architecture_twins-dark.svg
+:class: gs-only-dark
+:alt: Two tracer patches with the same coarse means, now and one step later. Left, one patch sits near the left wall of a wide cell and the other near its right wall; the means over the wide cells are the same. Right, after a drift of four fine cells, the first patch is still in the cell and the second has mostly crossed into the next, so the means differ.
+```
+
+One coarse state, two futures. Curves are the tracer on the fine cells, dashed lines the walls of the wide cells, and bars the means over them (drawn side by side, and three times larger). Left, now: the two patches have the same means. Right, one held step later: they do not. Computed.
+:::
+
+To the coarse model the two are one state. One step later, the first patch is still in its cell and 60% of the second has left. No function of the coarse state can give both answers, and that includes a neural network with all the data in the world.
+
+What would help is yesterday. If the cell filled up a moment ago, the patch is near the wall it came in through. If it has been full for a while, the patch is about to leave. The past of the means says where inside the cell the tracer is, and so the coarse model has a use for memory that the fine one never had.
+
+(model-stack-architecture-how-long-is-the-memory)=
+### How long the memory is
+
+We can measure this. Start the ring from random patches about two cells wide, and ask how well the next means can be predicted from the last one, two, up to six coarse states. Everything here is linear and Gaussian, so the best possible prediction has a formula, and the error below is what no model reading that much of the past can beat.
+
+:::{figure}
+:label: fig-model-stack-architecture-memory
+:no-subfigures:
+
+```{image} ../../../images/lens_model_stack/architecture_memory-light.svg
+:class: gs-only-light
+:alt: The error of the best possible prediction of the next coarse state, as a percentage of its spread, against how many past states it reads. On the fine cells the error is zero from one state on. With cells 8 wide it falls from 25 to near zero at two states. With cells 16 wide it falls from 37 to 15, 7 and under 1 at four states. An open dot at one state, for cells 16 wide with a slope carried beside each mean, sits at 8.
+```
+
+```{image} ../../../images/lens_model_stack/architecture_memory-dark.svg
+:class: gs-only-dark
+:alt: The error of the best possible prediction of the next coarse state, as a percentage of its spread, against how many past states it reads. On the fine cells the error is zero from one state on. With cells 8 wide it falls from 25 to near zero at two states. With cells 16 wide it falls from 37 to 15, 7 and under 1 at four states. An open dot at one state, for cells 16 wide with a slope carried beside each mean, sits at 8.
+```
+
+How much of the past a coarse state needs. The tracer moves four fine cells between two held states. The open dot reads one state, but a larger one: each wide cell carries its mean and a slope. Computed, on synthetic data.
+:::
+
+On the fine cells one state is enough, which is what Markov means. With cells 16 wide, a model that reads only the last state is wrong by 37% of the spread, and nothing below this rung can repair it. Reading two states brings it to 15%, three to 7%, and four to less than 1%. Four states is how long the tracer takes to cross a cell of 16 at four cells per state. We tried other speeds, and the memory was never longer than the crossing.
+
+An eddy drifting at 4 $\mathrm{km\ day^{-1}}$ takes six days to cross a cell of 25 km, so a model of daily maps at 1/4° should expect to need some of those days.
+
+There is another way out, the open dot in the figure. Give each wide cell a second number, a slope that says which side of it the tracer is on, and a single state brings the error from 37% to 8%. The memory went into a larger state. Ocean models do this too: GEOMETRIC carries the energy of the eddies it cannot see as a variable of its own [@mak2018].
+
+(model-stack-architecture-the-exact-split)=
+### The exact split: Mori–Zwanzig
+
+The ring is a special case of a general result [@zwanzig1961; @mori1965], written here in the form of {cite:t}`chorin2002`. Take a full model $\mathrm{d}\vect{x} / \mathrm{d}t = F(\vect{x})$, and follow any number $\phi(\vect{x})$ computed from its state, for instance the mean over one coarse cell. Even when $F$ is nonlinear, the evolution of $\phi$ is linear in $\phi$:
+
+*Following a function of the state makes the dynamics linear*
 
 $$
-\partial_t \phi = \mathcal{L} \phi, \text{ } \mathcal{L} \phi = F(\vect{x}) \cdot \nabla_{\vect{x}} \phi, \text{ } \phi(t) = e^{t \mathcal{L}} \phi
-$$
+\begin{aligned} \mathcal{L} \phi &= F(\vect{x}) \cdot \nabla_{\vect{x}} \phi && \text{the generator} \\ \partial_t \phi &= \mathcal{L} \phi && \text{the evolution} \\ \phi(t) &= e^{t \mathcal{L}} \phi && \text{its solution} \end{aligned}
+$$ (eq-model-stack-architecture-koopman)
 
-Here $\mathcal{L}$ is the generator of the flow: it acts on functions, and it is linear because the derivative of a sum of observables is the sum of their derivatives.
+Now let $\Pi$ project onto the functions of the coarse state alone, and $\Pi_\perp = 1 - \Pi$ keep the rest. Choosing $\Pi$ is choosing the architecture. For a linear operator the evolution then splits exactly into three:
 
-**Then split what is resolved from what is not.** Choose a projection $\mathcal{P}$ onto the functions of the resolved variables, for SSH the large-scale flow on a 1/4° grid, and let $\mathcal{Q} = \mathcal{I} - \mathcal{P}$ be the rest. For a linear operator, the Dyson (or Duhamel) identity splits the evolution exactly:
-
-*The exact split*
+*What a coarse state obeys, exactly*
 
 $$
-\partial_t e^{t \mathcal{L}} \phi = \underbrace{e^{t \mathcal{L}} \mathcal{P} \mathcal{L} \phi}_{\text{Markov}} + \underbrace{\int_0^t e^{(t - s) \mathcal{L}} \mathcal{P} \mathcal{L} e^{s \mathcal{Q} \mathcal{L}} \mathcal{Q} \mathcal{L} \phi \mathrm{d}s}_{\text{memory}} + \underbrace{e^{t \mathcal{Q} \mathcal{L}} \mathcal{Q} \mathcal{L} \phi}_{\text{``noise''}}
-$$
+\begin{aligned} \partial_t e^{t \mathcal{L}} \phi &= e^{t \mathcal{L}} \Pi \mathcal{L} \phi && \text{the present} \\ &+ \int_0^t e^{(t - \tau) \mathcal{L}} \Pi \mathcal{L} e^{\tau \Pi_\perp \mathcal{L}} \Pi_\perp \mathcal{L} \phi \mathrm{d}\tau && \text{memory} \\ &+ e^{t \Pi_\perp \mathcal{L}} \Pi_\perp \mathcal{L} \phi && \text{``noise''} \end{aligned}
+$$ (eq-model-stack-architecture-mori-zwanzig)
 
-The first term is a function of the resolved state now. The second weights the resolved history by a kernel, $e^{s \mathcal{Q} \mathcal{L}} \mathcal{Q} \mathcal{L}$, which is how the unresolved scales carry the past forward. The third is the evolution of the unresolved part on its own, the orthogonal dynamics.
+The first line reads the coarse state now. In the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy) it is the coarse $f$ and a closure $p$ that looks only at the present. The second reads the coarse past, and it is the integral with the kernel $K$. The third is the detail inside the elements at the start, evolving on its own. We call it noise because we do not know it, though nothing about it is random: in the figure on the ring, it is what is left after the window has told us all it can. An additive model noise $\gvect{\eta}_t$ is its simplest stand-in.
 
-**The split is exactly additive, and the additivity comes from linearity.** $\mathcal{P} + \mathcal{Q} = \mathcal{I}$ splits any linear operator into a sum with nothing left over. It does not come from the physics, and it does not make the problem easier: the three pieces together are as hard as the full model.
+So the closure, the memory and the noise are what averaging any Markov model leaves behind, whether or not the modeller writes them down. A coarse model without a memory and without a noise has made two hypotheses: that its unresolved scales have no past, and no surprises.
 
-**Four caveats make it honest.** The memory kernel is in general nonlinear in the history; a convolution $\int K(t - \tau) \bar{\vect{x}}(\tau) \mathrm{d}\tau$ is a linearised special case, the one the earlier drafts showed. The "noise" is not random: it is the deterministic evolution of the unresolved initial state $\mathcal{Q} \vect{x}_0$, which we call noise because we do not know it. It is not independent of the memory either: the kernel is $\mathcal{P} \mathcal{L}$ applied to the noise's own evolution. Whether that forces a nonzero memory depends on more than the split: when the full dynamics keeps an invariant measure and $\mathcal{P}$ is the conditional expectation under it (the Hamiltonian, statistical-mechanics setting), the kernel is the noise's autocorrelation, a fluctuation–dissipation relation, and a closure that models one and ignores the other is inconsistent. Outside that setting the pairing is an assumption to state, not an identity: a resolved $x$ driven by a decaying, centred unresolved $z$ ($\dot{x} = z$, $\dot{z} = -z$) has noise and no memory. And $\mathcal{P}$ is a choice: what counts as resolved is exactly the architecture's decision, so every resolution on this page decides how much memory and how much "noise" the model has to supply.
-
-**Where the three pieces land in the model anatomy.** Start from a full model that is Markov and deterministic, $\partial_t \vect{x} = F(\vect{x})$, with everything it knows in $F$. Choose $\mathcal{P}$, and the coarse model's anatomy fills three of its parts from the split: the Markov term is the coarse $f$ plus a closure $p$ that reads only the present, the memory term is $\int_0^t K \mathrm{d}\tau$, and the orthogonal dynamics is the transition's spread around the drift, which an additive model noise $\gvect{\eta}_t$ writes in its simplest form. That is why the anatomy keeps a slot for each: memory and noise are not assumptions added to a model, they are what coarse-graining any Markov model leaves behind. The constraint, boundary and observation lines pass through the projection, and the initial state becomes $\mathcal{P} \vect{x}_0$ alone, with the rest of $\vect{x}_0$ now feeding the noise.
-
-**It is the Reynolds decomposition one level up.** Writing $\vect{v} = \bar{\vect{v}} + \vect{v}'$ is exact and additive, and it produces an exact Reynolds-stress term $\overline{\vect{v}' \vect{v}'}$; closing that term is the whole problem of turbulence modelling. Mori–Zwanzig does the same for time: the split is exact, closing the memory and the noise is the problem.
-
-**For SSH at 1/4°, the pieces have names.** $\mathcal{P}$ keeps the large-scale flow. The eddies the grid cannot hold come back twice: as memory, the effect of past eddy activity on today's mean flow, and as "noise", eddies seeded by small-scale initial conditions we never observed. An eddy closure approximates both. GEOMETRIC carries the eddy energy as a prognostic variable [@mak2018], which turns the memory into a larger state that is Markov again; a stochastic closure approximates the noise. A model that chooses the first rung of the ladder without either has assumed the eddies have no past and no surprises.
+The split is exact, but the three lines together are as hard as the full model. It is the Reynolds decomposition once more, where writing $\vect{v} = \bar{\vect{v}} + \vect{v}'$ costs nothing and the stress $\overline{\vect{v}' \vect{v}'}$ is the whole problem. The memory and the noise also come from the same hidden scales, and the [uncertainty page](#model-stack-uncertainty) says when the size of one fixes the other.
 
 (model-stack-architecture-heterogeneity-where-it-goes-then-how-far-it-reac)=
-## Heterogeneity: where it goes, then how far it reaches
+## What the elements share
 
-The first question is where heterogeneity goes: resolve it on the grid, down to the spacing; classify it, so that members of a class share parameters; or integrate over it, as a distribution of sub-grid states. The table below sets the three side by side, and its closing line is the key to this page: classes are architecture, not parameters.
+The elements are not all alike. The bottom is rough under one cell and smooth under the next, and one facility leaks a hundred times more than its neighbour. First we decide where those differences go, and then how far one element may learn from another.
 
 (lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate)=
-### Heterogeneity: resolve, classify or integrate
+### Where the differences go: resolve, classify or integrate
 
 | Strategy | It assumes | Examples | It fails when |
 |---|---|---|---|
-| **Resolve** | heterogeneity is explicit down to the grid spacing; below it is a closure's job | an eddy-resolving ocean; 30 m pixels; an Eulerian plume (`EulerianDispersion`) | it costs too much, or the data cannot constrain each cell: under-constrained |
-| **Classify** | members of a class share parameters; classes are the units of the model | hydrologic response units; plant functional types; land-cover and surface classes; water masses; Pasquill–Gifford stability classes A to F (`get_pg_params`); source sectors (`LandfillIntensity`) | the class boundaries are wrong, or variance within a class matters: over-constrained |
-| **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity, a distribution $p(K)$ over sub-grid values; stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
+| **Resolve** | the differences are explicit down to the element; below it is a closure's job | an eddy-resolving ocean; 30 m pixels; an Eulerian plume (`EulerianDispersion`) | the data cannot constrain each element: under-constrained |
+| **Classify** | members of a class are the same | hydrologic response units; plant functional types; water masses; the Pasquill–Gifford stability classes A to F (`get_pg_params`) | the class boundaries are wrong, or the spread within a class matters: over-constrained |
+| **Integrate** | the differences are a distribution over sub-grid states | Gupta's conductivity, a distribution $p(K)$ over sub-grid values; stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`) | the shape of the distribution is wrong, and it is a strong hypothesis |
 
-Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
-
-**The table leaves the second question open: how far does a parameter reach?** Classifying says the six stability classes have six widths. It does not say whether those six widths know about each other, whether they may drift through the day, or whether they vary within a class from one site to the next. That is a separate choice, made on the index set $\mathcal{I}$, and it is the grouped move of jejjohnson's game of dependencies.
+Classes are architecture and not parameters. Choosing six stability classes decides what the model can distinguish before anything is fitted, and a misfit that follows the classes says that the classes are wrong.
 
 (model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game)=
-## Pooling: the grouped move of jejjohnson's game
+### How far a parameter reaches: pooling
 
-jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its grouped move decides what groups of samples share, and that is this level's heterogeneity question. The [game-of-dependencies page](#model-stack-data-first-the-dependency-axis) writes out the three forms: fully pooled, {eq}`eq-model-stack-pooling-full`; partially pooled, {eq}`eq-model-stack-pooling-partial`; and non-pooled, {eq}`eq-model-stack-pooling-none`. Here they are drawn as graphs.
+Saying that there are six classes does not say whether their six widths know about each other. This is the grouped move of the [game of dependencies](#model-stack-data-first-grouped), and there are three answers: [one set of parameters](#eq-model-stack-pooling-full) for every group, [a set for each group](#eq-model-stack-pooling-none) on its own, or a set for each group [drawn from one population](#eq-model-stack-pooling-partial).
 
 :::{figure}
 :label: fig-model-stack-pooling-plates
@@ -157,135 +266,205 @@ jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw
 :alt: Three ways to pool across groups, as graphs. In every form each sample n has a hidden variable x_n and an observation y_n, inside a plate over the samples of a group g, inside a plate over the groups. Fully pooled: one parameter θ outside both plates, shared by every group. Partially pooled: a parameter θ_g per group, drawn from a population parameter θ_pop outside the plates. Non-pooled: a parameter θ_g per group, nothing shared.
 ```
 
-jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate repeats what is inside it, the inner one once per sample of a group, the outer one once per group; the shaded node is observed. Pooling decides what sits outside the plate over the groups and is therefore shared.
+The three ways to pool, drawn generically. A dashed plate repeats what is inside it, the inner one once per sample and the outer one once per group; the shaded node is observed. What sits outside the plate over the groups is shared.
 :::
 
-**The three forms differ in what sits outside the plate over the groups.** Every sample keeps its own $\vect{x}_n$ in all three. Fully pooled puts the parameters outside, so every group reads the same $\gvect{\theta}$. Non-pooled puts them inside, so each group has its own $\gvect{\theta}_g$, and nothing one group learns helps another. Partially pooled keeps a $\gvect{\theta}_g$ per group inside and a population $\gvect{\theta}_\text{pop}$ outside: each group's parameters are its own, but all are drawn from one population that every group helps to learn.
+The two ends are Gupta's two failures. Fully pooled is over-constrained: it cannot see differences the data show, and its residuals cluster by group. Non-pooled is under-constrained: a group seen once gets a value its one observation cannot pin. Partial pooling sits between them, and the data decide how close to either end. A group with many observations keeps its own value, and a group with few is pulled towards the population. It also does something neither end can: it predicts a group nobody has seen, by drawing its parameters from the population.
 
-**In the model anatomy, the plates sit over its parts.** The latent $\vect{x}_n$ is the state of sample $n$, a whole trajectory once there are dynamics, entering through the initial state $\vect{x}_0 \sim p(\vect{x}_0)$ and the tendency. The parameters are those of the closure, the sources, the transition and the likelihood, collected in $\gvect{\theta}$ and $\vect{w}$. And $p(\vect{y}_n \mid \vect{x}_n)$ is the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. Pooling is decided part by part: the SSH example below pools the drag inside $p$ while every cell keeps its own state, and the methane example pools the source strength inside $S$ while every plume keeps its own wind.
+(model-stack-architecture-the-cross-product)=
+## The cross product
 
-**The ends are Gupta's two failures.** Fully pooled is over-constrained: it ignores the heterogeneity the data could see, and its misfit follows the sites. Non-pooled is under-constrained: a parameter per element, and too few data to pin each one. The game's conclusion, that partial pooling is almost always the better choice, is the middle Gupta's maximum-entropy rule aims at: share exactly as much as the evidence supports.
+**Each cell is one hypothesis: a kind of element, and what its elements share.**
 
 :::{figure}
-:label: fig-model-stack-partial-pooling
+:label: fig-model-stack-architecture-sharing
 :no-subfigures:
 
-```{image} ../../../images/lens_model_stack/partial_pooling-light.svg
+```{image} ../../../images/lens_model_stack/architecture_sharing-light.svg
 :class: gs-only-light
-:alt: Partial pooling drawn generically. Eight sites, each with an estimate from its own data alone, the no-pooling estimates, with error bars that are wide where a site has few data. A horizontal line marks the complete-pooling estimate, one value for every site. Arrows pull each site estimate towards the line, further where its error bar is wider: the partial-pooling estimates.
+:alt: How the system is carved against what the elements share. Down, a grid cell, a layer, a class, a time, a site. Across, fully pooled, partially pooled, non-pooled. Grid cell: one drag for the basin; a drag field, alike nearby; a drag per cell. Layer: one viscosity for the column; a profile, smooth in depth; a viscosity per layer. Class: the class does not matter; six widths around one curve; a width per class. Time: a steady rate; a rate that drifts; a rate per overpass. Site: one rate for every facility; rates from one population; a rate per facility.
 ```
 
-```{image} ../../../images/lens_model_stack/partial_pooling-dark.svg
+```{image} ../../../images/lens_model_stack/architecture_sharing-dark.svg
 :class: gs-only-dark
-:alt: Partial pooling drawn generically. Eight sites, each with an estimate from its own data alone, the no-pooling estimates, with error bars that are wide where a site has few data. A horizontal line marks the complete-pooling estimate, one value for every site. Arrows pull each site estimate towards the line, further where its error bar is wider: the partial-pooling estimates.
+:alt: How the system is carved against what the elements share. Down, a grid cell, a layer, a class, a time, a site. Across, fully pooled, partially pooled, non-pooled. Grid cell: one drag for the basin; a drag field, alike nearby; a drag per cell. Layer: one viscosity for the column; a profile, smooth in depth; a viscosity per layer. Class: the class does not matter; six widths around one curve; a width per class. Time: a steady rate; a rate that drifts; a rate per overpass. Site: one rate for every facility; rates from one population; a rate per facility.
 ```
 
-What partial pooling does, drawn generically. Each site's estimate moves towards the shared one by an amount set by how little its own data say; a site with much data barely moves. How far each site moves is learned from the data through the shared $\gvect{\theta}$: full pooling moves every site onto the dashed line, no pooling moves none.
+How the system is carved (down) against what the elements share (across), drawn generically. The orange row is the one this page [runs](#fig-model-stack-architecture-carving).
 :::
 
-**Partial pooling leaves room for the parameters to move.** That is the reason the game gives for it: with a population shared and the parameters per group, the next moves of the game (conditioning on time, space and other variables, then dynamics) have somewhere to go. What one sample is, a point, a block of time, a map, a patch or a cube, lands on this level too: it is the game's other axis, and it decides how much of the data is modelled jointly inside one sample (the [game's page](#model-stack-data-first-the-sample-axis) has the five shapes).
+**One rule fills the grid: carve for the process, share for the data.** The elements should be as small as the process needs, and the sharing as strong as the data need. The common mistake is to use the first to fix the second, and coarsen a grid because its parameters are noisy.
 
-**The game meets the resolve, classify or integrate table at every cell.** Classify is fully pooled within a class and non-pooled across classes; partial pooling across classes softens the wall, so a class becomes a prior and not a partition. Integrate is the game played below the element, over sub-grid states. Resolve is non-pooled at the grid spacing, unless a prior in space ties the cells, which is the game's conditioned move.
+(model-stack-architecture-carving-against-sharing)=
+### Carving against sharing, in one run
 
-(model-stack-architecture-the-ladder-in-the-stack)=
-## The ladder in the stack
+We take a section of the ocean whose bottom drag changes smoothly along it, by a factor of about 1.6 either way (a standard deviation of 0.5 in the logarithm). It is measured at 60 random places, each time with an error as large as the variation itself. We carve the section into 1 to 120 elements, give each one value, and estimate the values in four ways: fully pooled, non-pooled, and partially pooled twice, once with the elements drawn from one population in no order and once with neighbours alike.
 
-GeoStack carries most rungs of both halves of this level, mostly in `plumax`, where the architecture changes between operators while the observation equation stays the same.
+:::{figure}
+:label: fig-model-stack-architecture-carving
+:no-subfigures:
 
-| Dial | Rung | In the stack |
-|---|---|---|
-| time | steady → puffs → particles → a field | `plumax.operators` `GaussianPlume`, `GaussianPuff`, `LagrangianDispersion`, `EulerianDispersion` |
-| dimension | a 2-D field → layers | `sesmax_core.vertical` `multilayer`, `sesmax_core` `StratificationProfile`; `geophysix.seawater` `reduced_gravity` for one and a half layers |
-| resolution | a fine grid → a coarse one nested in it | `functax.transfer` `coarsen_grid`; `gridax` `ArakawaCGrid1D`, `2D`, `3D` |
-| heterogeneity | classify: six stability classes | `plumax.gauss_puff` `get_pg_params` |
-| heterogeneity | fully pooled: one rate | `plumax.gauss_puff` `infer_emission_rate` |
-| heterogeneity | partial pooling: sources drawn from one population | `plumax.population` `fit_lognormal_size_distribution` (hierarchical Bayes), `LognormalMark` |
-| heterogeneity | + time: a rate per release | `plumax.gauss_puff` `infer_emission_timeseries` |
-| heterogeneity | + space: a parameter field under a GP prior | not yet as a model parameter; the GP priors in `pyrox` are the pieces |
+```{image} ../../../images/lens_model_stack/architecture_carving-light.svg
+:class: gs-only-light
+:alt: The error of an estimated drag against the number of elements the section is carved into, for four ways of sharing. Fully pooled stays flat at 0.46. Non-pooled falls to 0.25 at 8 elements and climbs back to 0.47 at 120. One population falls to 0.25 at 8 and climbs to 0.42. Neighbours alike falls to 0.20 at 20 elements and stays there.
+```
 
-(model-stack-architecture-where-a-learned-architecture-sits)=
-## Where a learned architecture sits
+```{image} ../../../images/lens_model_stack/architecture_carving-dark.svg
+:class: gs-only-dark
+:alt: The error of an estimated drag against the number of elements the section is carved into, for four ways of sharing. Fully pooled stays flat at 0.46. Non-pooled falls to 0.25 at 8 elements and climbs back to 0.47 at 120. One population falls to 0.25 at 8 and climbs to 0.42. Neighbours alike falls to 0.20 at 20 elements and stays there.
+```
 
-**Every dial has a learnable version.** Resolution: a learned coarse-graining, an operator $\mat{R}$ fitted rather than a block average. Dimension and state: a learned latent space, where the encoder of an autoencoder decides what an element is and $D_z$ replaces $D_x$; this is why a latent emulator only sorts once you know how it is scored. Domain and coupling: graphs and meshes whose edges are learned. Heterogeneity: classes found by clustering (learned response units in place of hand-drawn ones), and the shared parameters $\gvect{\theta}$ of a partially pooled model, which are learned from the data by definition.
+The error of the estimated log drag against how finely the section is carved, for four ways of sharing. Root-mean-square error against the true curve, averaged over 200 synthetic sections of 60 measurements each. Computed; every shared fit sets its own hyperparameters by maximum marginal likelihood.
+:::
 
-**A learned architecture costs structure.** On the design plane of the [process-law page](#model-stack-process-law), it moves a model down the structure axis further than a learned closure does, because what it gives up is the meaning of an element. A learned latent element is not a cell; nothing conserved over a cell is conserved over it, unless $H_\text{CL}$ is imposed again in the latent space.
+With nothing shared, the error has a minimum. It falls as the elements get small enough to follow the drag, reaches 0.25 at 8 elements, and climbs again as each element is left with fewer measurements. At 120 elements it is as bad as using one value for the whole section. This is where the advice not to resolve more than the data can pin comes from, and it is good advice for a model that shares nothing.
+
+When neighbours are alike the minimum is gone. The error falls to 0.20 by 20 elements and stays there up to 120, twice as many elements as measurements. The fit has learned how far a measurement reaches along the section, and cutting the section finer does not change that distance. So the physics can set the grid.
+
+How we share matters as much as whether we do. Drawing the elements from one population with no order helps a little and then fails in the same way (0.42 at 120 elements), because it pulls a lonely element towards the mean of the section when the useful information is next door. It is the right choice for facilities, which have no neighbours in this sense, and the wrong one for cells.
 
 (model-stack-architecture-the-front-what-each-dial-bought)=
-## The front: what each dial bought
+### What each choice costs
 
-**Score each dial by error against cost, holding the rest.** For resolution the reference is a finer run, coarse-grained; the front flattens where the data or the forcing, not the grid, limit the answer. For pooling the cost is the number of free parameters, and partial pooling has a natural count: the effective number of parameters, between one (fully pooled) and $|\mathcal{I}|$ (non-pooled), which held-out error per element turns into a front. The rung to keep is where held-out error on new elements (a new site, a new region) stops dropping.
+Finer cells cost compute: halving the spacing in two dimensions gives four times the cells and, for a scheme limited by the flow, half the step, so eight times the work. Sharing costs little to run, but a length scale or a population is a hypothesis like any other, and a wrong one spreads an error from one element to the rest.
 
-**Held-out elements are the right test.** Partial pooling makes a prediction no other rung makes: a new element draws its latent from $p(\vect{x}_n \mid \gvect{\theta})$. A split that holds out whole elements scores exactly that, which is the evaluation stack's condition level with the elements as the blocks.
+To see what a choice bought, hold out whole elements and not single observations: a facility, a region, a season. A model that shares nothing has no prediction there at all, and a partially pooled one is tested on exactly what it claims. This is the [condition level](#evaluation-stack-condition) of the evaluation stack.
+
+(model-stack-architecture-where-a-learned-architecture-sits)=
+### Where a learned model sits
+
+A learned model has an architecture in this sense too. The patch of a transformer is an element, the past frames it reads are its memory, and weights shared across the domain are full pooling. An autoencoder goes further and learns the elements, with a latent $\vect{z} \in \mathbb{R}^{D_z}$ in place of $\vect{x}$. That has a price on the rung above: a latent coordinate is not a place, so nothing is conserved over it unless the law is imposed again after decoding.
 
 (model-stack-architecture-failures-and-maximum-entropy-at-this-level)=
-## Failures and maximum entropy at this level
+## The whole rung
 
-An architecture is **over-constrained** when it cannot represent what the data see: too coarse a grid, too few layers, a steady plume in a gusting wind, classes whose boundaries are in the wrong place, one parameter where the sites differ. The sign is a misfit that follows the elements: residuals stratified by class or by site, which the outer loop's [diagnosis table](#lens-mathematical-modelling-diagnose) points at this level. It is **under-constrained** when it carves finer than the data constrain: a parameter per cell, a field with no prior, a grid finer than the forcing is known.
+In the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy) the rung writes no term of its own. It decides what the symbols are:
 
-**Architecture is the hardest level to estimate**, as the outer loop's [step 4](#lens-mathematical-modelling-revise-architecture) says, because a wrong closure can make a right architecture look wrong. Gupta's answer, written up by {cite:t}`gharari2021`, is to average the process laws out: compare candidate architectures with random closures drawn from the least informative distribution that still obeys the physics, so that only the architecture is being compared. The evaluation stack's attribution level uses the same move in the other direction: relax $H_\text{SA}$ alone, and the information gained is what the architecture was losing.
+*The model anatomy: what this rung fixes*
 
-(model-stack-architecture-the-running-examples)=
-## The running examples
+$$
+\begin{aligned} \partial_t \underbrace{\vect{x}}_{\text{elements}} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + S(\vect{x}, \vect{u}; \vect{w}) + \underbrace{\int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau}_{\text{needed or not}} && \text{drift} \\ \underbrace{\vect{x}_t}_{\text{held when}} &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \underbrace{\partial \Omega}_{\text{the edge}} && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\underbrace{\gvect{\theta}}_{\text{shared how}}, \vect{w}) && \text{parameters} \end{aligned}
+$$
+
+This is [the anatomy](#eq-model-stack-anatomy) with its symbols annotated, and they are defined there. Of the [assumption ladder](#model-stack-data-first-the-assumption-ladder) the rung owns three steps: parameters fixed in time (sharing across times), how much of the past the transition reads (the memory above), and continuous time (whether time is carved at all).
+
+| The choice | In the model anatomy | Over-constrained | Under-constrained | The misfit follows |
+|---|---|---|---|---|
+| the state | $\vect{x}$ against $\vect{u}$ | something that answers back is prescribed | a variable nothing observes or ties down | the prescribed variable |
+| space | $D_x$, and what an element is | the process is smaller than an element | elements nothing can tell apart | a scale, or a depth |
+| time | when $\vect{x}_t$ is held | the system changes in between | held more often than the forcing is known | the lag |
+| the edge | $\partial \Omega$ | an open side closed | the outside left free | the distance to the edge |
+| the memory | $K$ needed or not | a coarse state taken as Markov | a window longer than the record can pin | the past of the residual itself |
+| the sharing | the layout of $\gvect{\theta}$ | one value where the elements differ | a value each, with few data | the group |
+
+**The last column is the diagnosis.** A wrong parameter is wrong everywhere in the same way, while a wrong architecture is wrong in a pattern, and the pattern has the shape of the element that was missing. So before revising we plot the residual by class, by layer, by lag and by distance to the edge, as the outer loop's [diagnosis table](#lens-mathematical-modelling-diagnose) asks.
+
+It is still the hardest rung to revise, because a wrong closure can make a right architecture look wrong. {cite:t}`gharari2021` answer this by averaging the closures out: they compare architectures with process laws drawn at random among those the physics allows. In the outer loop this is [step 4](#lens-mathematical-modelling-revise-architecture), after the values and the process law.
+
+(model-stack-architecture-the-ladder-in-the-stack)=
+### The rung in the stack's libraries
+
+| The choice | Rungs available | In the stack |
+|---|---|---|
+| the state | the wind prescribed | `plumax` `to_prescribed_wind`; `sesmax_core` `pv_inversion` for what is diagnosed |
+| space, across | 1-D, 2-D and 3-D grids, and a coarse grid nested in a fine one | `gridax` `ArakawaCGrid1D`, `ArakawaCGrid2D`, `ArakawaCGrid3D`; `functax.transfer` `coarsen_grid` |
+| space, in depth | one and a half layers, layers, modes | `geophysix.seawater` `reduced_gravity`; `sesmax_core` `StratificationProfile`, `ModalTransform`, `multilayer` |
+| time | steady, puffs, particles, a field | `plumax.operators` `GaussianPlume`, `GaussianPuff`, `LagrangianDispersion`, `EulerianDispersion` |
+| sharing: classes | six stability classes, a width each | `plumax.gauss_puff` `get_pg_params` |
+| sharing: full | one emission rate | `plumax.gauss_puff` `infer_emission_rate` |
+| sharing: partial | rates from one population; a rate per release | `plumax.population` `fit_lognormal_size_distribution`; `plumax.gauss_puff` `infer_emission_timeseries` |
+| sharing: neighbours alike | a parameter field under a Gaussian-process prior | not yet as a model parameter; the priors in `pyrox` are the pieces |
+
+The clearest gap is the last row, which is the one that did best in the run above.
 
 (model-stack-architecture-example-a-map-of-sea-surface-height)=
-### Example: a map of sea-surface height
+## Sea-surface height, through the rung and back
 
-*QG under altimetry tracks*
+**There: choosing the elements.** The data are along-track SSH anomalies and the goal is a daily map, as on the [ladder page](#model-stack-theory-first-sea-surface-height). The conservation rung left us with potential vorticity, $q$, tied to the streamfunction.
 
-| Dial | Today | Richer | What it buys |
+| The choice | For the map | What it rules out | Why |
 |---|---|---|---|
-| dimension | one and a half layers: one active layer over a deep one at rest | two or three layers, or vertical modes from a stratification profile | baroclinic eddies, and a surface signal that is not all first mode |
-| resolution | 1/4° | 1/12°, eddy-resolving | small eddies, if the tracks can see them: a mapped field's effective resolution runs from about 100 km at high latitudes to several hundred near the equator [@ballarotta2019] |
-| time | a run through a window of days | the same | — |
-| domain | a closed box | open boundaries nested in a global product | eddies that enter the region, and a boundary to estimate |
-| heterogeneity | one bottom drag $r$, fully pooled | a drag per region (boundary current, interior) partially pooled; then $r(\vect{s})$ under a spatial prior | damping that follows the topography, without a free parameter per cell |
+| the state | $q$ is stepped, $\psi$ and SSH follow from it; the wind is told | an ocean that changes its wind | a map needs a week or two of memory, not a season |
+| space | one and a half layers (an active one over a deep one at rest), at 1/12° | a current that changes with depth | $L_d$ is four to five cells wide |
+| time | held daily | tides and fast waves | the goal is a daily map |
+| the edge | open, nested in a global product | eddies that pile up at a wall | the region is a cut through a larger ocean |
+| the sharing | one drag for the basin | rough and smooth bottoms | to be revised if the residuals follow the topography |
 
-In the model anatomy, this is the eddy closure of the [process-law page](#model-stack-process-law) with the bottom drag as the closure $p$ and its coefficient turned into a field over position $\vect{s}$. The constraint (PV inversion), the boundary, the initial state and the observation are unchanged, and memory stays off.
+If they do, a drag per cell would be 14,400 unknowns. The run above says what to do instead, which is to make it a field whose neighbours are alike:
 
-*The rung that would be new: a drag field held by a prior*
+*A drag for every cell, held together by a prior*
 
 $$
-\partial_t q = -J(\psi, q) \underbrace{- r(\vect{s}) \nabla^2 \psi}_{p(q; \gvect{\theta})} + S(\vect{u}; \vect{w}), \text{ } \log r(\vect{s}) \sim \mathcal{GP}(\log \bar{r}, k_s)
-$$
+\begin{aligned} \partial_t q &= -J(\psi, q) \underbrace{- r(\vect{s}) \nabla^2 \psi}_{p(q; \gvect{\theta})} + S(\vect{u}; \vect{w}) && \text{drift} \\ \log r(\vect{s}) &\sim \mathcal{GP}(\log \bar{r}, k) && \text{the drag field} \end{aligned}
+$$ (eq-model-stack-architecture-drag-field)
 
-This is the drift line; the transition and the likelihood are those of the process-law page. The log keeps the drag positive; the length scale of $k_s$ is the pooling, short where the drag may change from one cell to the next and long where one value should hold across a basin.
+Here $J$ is the Jacobian, $r(\vect{s})$ the drag at position $\vect{s}$ and $\bar{r}$ its typical value. The logarithm keeps the drag positive, and the length scale of the kernel $k$ is the sharing.
+
+**Back: reading the residual.** Suppose the map is good on the day of a pass and gets worse until the next one, and that every eddy has a residual of the same shape: two lobes of opposite sign, one on its western side and one on its eastern side. That is an eddy in the wrong place. The model's eddies are arriving late.
+
+How late can be worked out. In a model with one moving layer, long waves and large eddies drift west at about $\beta L_d^2$, with $\beta$ the change of the Coriolis parameter with latitude. At 35° north that is $1.9 \times 10^{-11} \times (3.5 \times 10^4)^2 \approx 0.023\ \mathrm{m\ s^{-1}}$, or 2 $\mathrm{km\ day^{-1}}$. Suppose the altimeter sees them moving at twice that. After the ten days between two passes, the model's eddy is 20 km behind, which is more than two cells.
+
+We start with what is cheapest. An orbit error is long and lies along the track, and it does not follow eddies. A different viscosity or drag makes the eddies weaker or stronger and leaves them just as late. One value does work: raise $L_d$ from 35 km to 50 km and the speed doubles, because it goes with the square. This is the trap on this rung. $L_d$ is something we can compute from temperature and salinity, and the water column says 35. A parameter that fits only at a value we know to be false is standing in for a part the model does not have.
+
+The missing part is the depth. {cite:t}`chelton1996` saw this in the first years of TOPEX/Poseidon, waves moving faster than the standard theory outside the tropics, and {cite:t}`killworth1997` showed that much of the difference comes from the mean current changing with depth, which alters the potential vorticity the waves travel on. With a single moving layer, a mean current carries the long waves along and shifts their potential vorticity by amounts that cancel, so no current can speed them up. So the revision is a second and a third layer (`BaroclinicQG`), with $L_d$ back at the value the stratification gives. The closure is then chosen again, since it was tuned to one layer. The ladder page reached the same revision from another residual, eddies that lost their energy.
 
 (model-stack-architecture-example-the-emission-rate-of-a-methane-plume)=
-### Example: the emission rate of a methane plume
+## A methane plume, through the rung and back
 
-*From one source to a population*
+**There: from one source to a population.** The data are column enhancements around many facilities, some seen once and some many times, and the goal is the emission rate $Q$ of each.
 
-| Dial | Today | Richer | What it buys |
+| The choice | For the plumes | What it rules out | Why |
 |---|---|---|---|
-| time | a steady plume, `GaussianPlume` | puffs, then particles, then a field: `GaussianPuff`, `LagrangianDispersion`, `EulerianDispersion` | a wind that changes during the overpass |
-| coupling | the wind prescribed | the same: a plume never feeds back on the wind | — |
-| heterogeneity, classify | six stability classes, A to F | widths from measured turbulence, which the process-law page treats as leaving this level | no class boundary to get wrong |
-| heterogeneity, pooling | one rate $Q$ per scene | rates of many sources from one lognormal population; then a rate per release, $Q_i(t)$ | a rate for a source seen once, borrowed from the rest; an intermittent source told from a steady one |
+| the state | one number per facility, $Q_j$; the wind is told | a plume that changes the wind | the plume is a trace gas |
+| space | a point source and a closed-form plume | an area source | the facility is smaller than a pixel |
+| time | steady | a source or a wind that changes during the scene | 17 minutes to cross 5 km |
+| the edge | open downwind | gas that comes back | the wind carries it out |
+| the sharing | rates from one population; dispersion widths from six classes | a facility unlike any other | most facilities are seen once or twice |
 
-In the model anatomy, each source is the plume of the [process-law page](#model-stack-process-law): steady, solved in closed form, observed through a likelihood centred on $Q \vect{g}$. The rate $Q$ is a parameter of the source part $S$. What this level adds is an index $j$ over sources and a prior that ties their rates together.
+The sharing is where this problem differs from a map. The facilities have no neighbours, so they are drawn from one population:
 
-*Partial pooling across sources*
+*Every facility keeps its rate, and all of them inform the population*
 
 $$
-\log Q_j \sim \mathcal{N}(\mu_Q, \tau_Q^2), \text{ } \vect{y}_j \sim p(\vect{y}_j \mid Q_j \vect{g}_j), \text{ } j = 1, \dots, J
-$$
+\begin{aligned} \log Q_j &\sim \mathcal{N}(\mu_Q, \tau_Q^2) && \text{the population} \\ \vect{y}_j &\sim p(\vect{y}_j \mid Q_j \vect{g}_j) && \text{scene } j \end{aligned}
+$$ (eq-model-stack-architecture-population)
 
-Each source $j$ keeps the plume's likelihood, centred on $Q \vect{g}$, with its own plume shape $\vect{g}_j \in \mathbb{R}^{N_{\Omega_y}}$. What changes is the architecture above it: the $J$ rates are no longer separate unknowns but draws from one population with median $e^{\mu_Q}$ and spread $\tau_Q$, which is what `fit_lognormal_size_distribution` fits. A weak plume, seen once, then gets a rate near the population's rather than a wide interval of its own.
+Here $j = 1, \dots, J$ runs over the facilities, $\vect{y}_j \in \mathbb{R}^{N_{\Omega_y}}$ is the scene and $\vect{g}_j \in \mathbb{R}^{N_{\Omega_y}}$ the plume of a unit source, $e^{\mu_Q}$ is the median rate and $\tau_Q$ the spread of the logarithms.
+
+In numbers, take a median of 100 $\mathrm{kg\ h^{-1}}$ and $\tau_Q = 1$, and suppose one overpass measures $\log Q$ with a standard error of 0.7 (about a factor of two). A facility estimated at 1000 $\mathrm{kg\ h^{-1}}$ from a single overpass keeps a weight of $1 / (1 + 0.7^2) = 0.67$ on its own data, and its pooled estimate is $100 \times 10^{0.67} \approx 470\ \mathrm{kg\ h^{-1}}$. If five overpasses average to the same 1000, the weight is 0.91 and the estimate about 810. So a single large value is read partly as luck until it is seen again.
+
+**Back: reading the residual.** Now suppose one facility, watched through an afternoon, seems to drop its rate by 17% between two scenes half an hour apart, and other facilities in the region drop at the same time. What changed for all of them is the weather: the wind picked up, and the stability class went from B to C.
+
+A plume fitted in shape is compared with a template whose width comes from the class. By Briggs's open-country formulas the crosswind width at 1 km is 153 m in class B and 105 m in class C. Suppose the true plume is 129 m wide in both scenes, halfway between. For a Gaussian section the fitted rate is off by a factor that depends only on the two widths:
+
+*The rate a template of the wrong width returns*
+
+$$
+\frac{\hat{Q}}{Q} = \frac{\sqrt{2} \sigma_\text{class}}{\sqrt{\sigma_\text{class}^2 + \sigma_\text{true}^2}}
+$$ (eq-model-stack-architecture-class-switch)
+
+where $\sigma_\text{class}$ is the width of the template and $\sigma_\text{true}$ the width of the plume. This gives 1.08 in class B and 0.89 in class C, so a steady 1000 $\mathrm{kg\ h^{-1}}$ is reported as 1080 and then as 890. The leak did not change. The model has six kinds of weather, and the afternoon crossed from one to the next.
+
+The cheap suspects do not explain it. The instrument noise is the same in both scenes, and refitting $Q$ is what produced the jump. Another set of formulas for the widths moves both numbers and keeps the step, since it has the same six classes. So the residual follows the class, and the class is the part to revise. We can soften the walls, with six widths drawn around one smooth curve, or remove them, with a width computed from measured turbulence, which hands the question to the [process law](#model-stack-process-law). In both cases a plume halfway between B and C gets a width halfway between.
+
+The [budget of a section](#model-stack-conservation-example-the-emission-rate-of-a-methane-plume) is a good check here, because the width is nowhere in it. If the flux through a section does not jump when the class does, the jump was ours. And if the residual follows the lag along the plume instead of the class, it is time that was carved wrongly, and the plume becomes a [train of puffs](#model-stack-theory-first-a-methane-plume), as on the ladder page.
 
 (model-stack-architecture-from-the-data-side)=
-## From the data side
+## Where the architecture meets the game
 
-**On the data-side route, this level is one move and one axis of jejjohnson's game.** The grouped move decides what groups of samples share, and the sample axis decides what one sample is: a point $(t_n, \vect{s}_n)$, a block of time, a map, a patch or a cube. A statistician reaches this level after a parametric density and a latent, and before any dynamics, so the architecture is fixed before there is a drift to carry it, which is the same order as Gupta's.
+**The game of dependencies reaches this rung twice.** Its [grouped move](#model-stack-data-first-grouped) is the sharing, and its [sample axis](#model-stack-data-first-the-sample-axis) (what one sample is: a point, a block of time, a map, a patch or a cube) is the carving, done on the data instead of on the system. The two can disagree: a model on 1/12° cells that is trained on patches of 500 km cannot learn a dependence longer than the patch.
+
+The data can also find what this rung got wrong, because an architecture fails in patterns and patterns are what the game looks for. A residual that is correlated from one pass to the next is a missing memory, and one that clusters by facility is a missing group. What the game cannot do is name the missing part. It would have found that the eddies are late, and added a dependence on the last few maps to correct for it. The second layer comes from the ladder. [Gupta's page](#model-stack-theory-first-where-the-ladder-meets-the-game) reads the same meeting line by line.
 
 (model-stack-architecture-where-this-page-meets-the-other-levels)=
-## Where this page meets the other levels
+## Where this rung meets the other levels
 
-**With the conservation laws, on symmetries.** A symmetry is a law of the system and lives on the [conservation page](#model-stack-conservation); the architecture is where it is usually broken, by a grid that is not isotropic or a domain with walls.
+**The [conservation laws](#model-stack-conservation) are kept over an element.** The carving decides where the walls of each budget are.
 
-**Above, the conservation laws.** What $H_\text{CL}$ conserves is conserved over an element, so the carving decides where the budget closes. A learned latent element breaks this unless the law is imposed again.
+**The [process law](#model-stack-process-law) is written for these elements.** It fills the bracket in {eq}`eq-model-stack-architecture-element`, so a closure tuned at 1/4° is a closure for 1/4°, and changing the carving means choosing it again. This rung says whether it may read the past; the process law says how.
 
-**Below, the process law.** The architecture hands the process law its elements and its parameter layout. A width per stability class is a process law on a classified architecture; a learned width from turbulence features removes the classes, which is why the process-law page flags that rung as leaving its level.
+**The [uncertainty](#model-stack-uncertainty) takes what is left.** The detail inside the elements that neither the closure nor the memory explains becomes model error. The rung also decides that parameters are drawn from a population, and the uncertainty decides the population's shape: lognormal, Gaussian, or a Gaussian process with a given kernel.
 
-**Beside it, uncertainty.** Pooling fixes which unknowns are shared and how; the shape of the shared distribution (Gaussian, lognormal, a GP with a given kernel) is a prior, and priors belong to $H_\text{UN}$. The uncertainty page links back here for the structure and keeps the shapes.
+**[The solve](#model-stack-solve) and [the emulator](#model-stack-emulator) inherit the elements.** The solve takes its own steps between the held states, and refining it does not refine the model. An emulator of a coarse model needs the same window of the past as the model does, so one that reads a single coarse state stops improving at some size, however much data it is given.
 
-**Across, the inference stack.** Partial pooling adds the shared $\gvect{\theta}$ to what $I_\text{target}$ can ask for: the population's median and spread, not only each source's rate. And a population of sources is where amortizing pays, because the same inference runs once per source.
+**In the inference stack, sharing changes the question.** With a population, the [target](#inference-stack-target) can be the median rate of a region as well as the rate of each facility, and the first is often known much better than any of the second.
