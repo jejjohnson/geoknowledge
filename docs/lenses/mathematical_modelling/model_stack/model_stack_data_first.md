@@ -51,14 +51,14 @@ Every factor still sees the whole forcing record. **The first rung is about the 
 :alt: The assumption ladder. The joint distribution of states, observations and parameters given the forcing assumes nothing. The chain rule factorises it exactly. Then each rung is a choice: Markov, keeping only the current state; observations that depend only on the current state; parameters fixed in time; continuous time, an SDE with a drift F and a noise rate L; and separable, the drift as a sum of parts. Each rung names what it throws away and the level of the stack that owns it.
 ```
 
-The assumption ladder, drawn generically. The joint assumes nothing and the chain rule only rewrites it; every rung below the dashed line is a structural choice, owned by a level of the stack. A model is the set of rungs it climbed and why. jejjohnson's game climbs it from the top, one dependency at a time. The orange rung, a drift that is a sum of parts, is `sesmax-param`'s choice, not the stack's.
+The assumption ladder, drawn generically. The joint assumes nothing and the chain rule only rewrites it; every rung below the dashed line is a structural choice, owned by a level of the stack. A model is the set of rungs it climbed and why. jejjohnson's game climbs it from the other end: it starts from samples assumed independent and adds one dependency at a time, so each move removes an assumption. The orange rung, a drift that is a sum of parts, is `sesmax-param`'s choice, not the stack's.
 :::
 
 **Markov: memory truncated to the current state.** $p(\vect{x}_{t+1} \mid \vect{x}_{0:t}, \cdot) = p(\vect{x}_{t+1} \mid \vect{x}_t, \cdot)$. True only when $\vect{x}$ is the full state; the next section says why it is the architecture's choice, not a free one.
 
 **Observations: each depends only on the current state.** $p(\vect{y}_t \mid \vect{x}_{0:T}, \vect{y}_{1:t-1}) = p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}_\text{obs})$. It fails when errors are correlated in time (an altimeter's orbit error along a pass) or the instrument integrates over a window. $H_\text{UN}$ owns it, and $I_\text{score}$ reads it as the likelihood.
 
-**Static parameters: $\gvect{\theta}$, not $\gvect{\theta}_t$.** Pooling across time, the first move of jejjohnson's game played along $t$. It fails for a drag that changes with the season or a source that switches on and off.
+**Static parameters: $\gvect{\theta}$, not $\gvect{\theta}_t$.** The grouped move of jejjohnson's game, fully pooled across times. It fails for a drag that changes with the season or a source that switches on and off.
 
 **Continuous time: an SDE.** $\mathrm{d}\vect{x} = F(\vect{x}, \vect{u}, \gvect{\theta}, t) \mathrm{d}t + \mat{L}(\vect{x}, \gvect{\theta}) \mathrm{d}\vect{b}$, with a drift $F$, a noise rate $\mat{L}$ of any form and a Brownian motion $\vect{b}$, and the step $\Delta t$ left to the solve. It assumes the state moves smoothly, up to a Brownian noise.
 
@@ -119,12 +119,103 @@ The figure is [drawn on the overview](#fig-model-stack-two-routes).
 
 **A note on letters.** jejjohnson's notebook writes $\vect{z}$ for the latent and $\vect{x}$ for the covariates, the machine-learning convention. This page uses the stack's letters from the [notation registry](../../../design/notation.md), as every other page of the lens does: $\vect{x}$ for the state, the unobserved quantity the data are about, and $\vect{u}$ for the covariates, the exogenous input that is never inferred. The registry keeps $\vect{z}$ for a latent with no physical meaning of its own (the code of a VAE, EOF coefficients), and the hidden variable here is the physical state: sea-surface height on a grid, a methane field.
 
+(model-stack-data-first-the-game-one-axis-at-a-time)=
+## The game, one axis at a time
+
+The game has two axes, and each is worth reading on its own before they are crossed. **The dependency axis** says what the joint of the data is allowed to depend on: a parameter, a hidden variable, a group, an input, the past. **The sample axis** says what one sample $n$ is: a point, a block of time, a map, a patch or a cube. The first decides which factors the joint has; the second decides how much of the data sits inside one of them.
+
+(model-stack-data-first-the-dependency-axis)=
+### The dependency axis
+
+With $\mathcal{D} = \{\vect{y}_n\}_{n=1}^{N}$ the $N$ samples, each move adds one dependency to their joint. Every move keeps the ones before it.
+
+**Parametric: no hidden variable.** The samples are independent draws from one family, and $\gvect{\theta}$ is everything there is to learn.
+
+*Parametric: one family for every sample*
+
+$$
+p(\mat{Y}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \gvect{\theta})
+$$ (eq-model-stack-dependency-parametric)
+
+For SSH at one tide gauge it is a climatology, one distribution of the anomaly; for methane, one distribution of the background column. It lands on $H_\text{UN}$: the family and its prior are the whole model. In the model anatomy only the observation line and the parameter line are on.
+
+**Latent: the truth apart from the instrument.** A hidden variable $\vect{x}_n$ per sample, which the observation measures with error.
+
+*Latent: a hidden variable per sample*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta})
+$$ (eq-model-stack-dependency-latent)
+
+This is the bridge from the parametric move. Integrating the latent out gives back a density of the data, $p(\vect{y}_n \mid \gvect{\theta}) = \int p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}) \mathrm{d}\vect{x}_n$, so a latent is how a family too narrow for the data is made richer: a discrete $\vect{x}_n$ makes a mixture (a plume pixel or a background pixel), a continuous one a noisy truth (the sea surface behind an altimeter's noise). It is also the first time the model says what the data are about, which is why the hidden variable is the state $\vect{x}$. It lands on $H_\text{UN}$, which owns both factors; in the model anatomy the observation line becomes a likelihood around a state, and $p(\vect{x}_n \mid \gvect{\theta})$ stands where the initial-state line will be.
+
+**Grouped: what the samples share.** The samples fall into groups $g \in \mathcal{G}$, and the parameters may differ between groups. There are three ways to hold them, set by what sits outside the plate over the groups.
+
+*Fully pooled: one set of parameters for every group*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{g \in \mathcal{G}} \prod_{n \in g} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta})
+$$ (eq-model-stack-pooling-full)
+
+*Non-pooled: parameters per group, nothing shared*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta}) = \prod_{g \in \mathcal{G}} p(\gvect{\theta}_g) \prod_{n \in g} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}_g)
+$$ (eq-model-stack-pooling-none)
+
+*Partially pooled: parameters per group, drawn from one population*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}_\text{pop}) \prod_{g \in \mathcal{G}} p(\gvect{\theta}_g \mid \gvect{\theta}_\text{pop}) \prod_{n \in g} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}_g)
+$$ (eq-model-stack-pooling-partial)
+
+Here $g$ indexes the groups, $\mathcal{G}$ is the set of them, and $\gvect{\theta}_\text{pop}$ are the parameters of the population the $\gvect{\theta}_g$ are drawn from; $\gvect{\theta}$ collects all of them. The population is any distribution: a Gaussian with a mean and a scale is one example, not the form. A group is a set of samples that differ along an axis the samples do not cover: sites, seasons, basins, facilities. It lands on $H_\text{SA}$'s heterogeneity, with $H_\text{UN}$'s priors, and the [architecture page](#model-stack-architecture) draws the three forms as graphs. jejjohnson's notebook's conclusion lives on this move: it is almost always better to pool partially, because sharing a population while keeping parameters per group leaves room to model how the parameters themselves move.
+
+**Conditioned: on time, space and other variables.** Each hidden variable now depends on inputs: the time and place of its sample, and any other variable, which enters as a covariate in $\vect{u}$.
+
+*Conditioned: the hidden variable given its inputs*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta} \mid \vect{t}, \mat{S}, \mat{U}) = p(\gvect{\theta}) p(\mat{X} \mid \vect{t}, \mat{S}, \mat{U}, \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n)
+$$ (eq-model-stack-dependency-conditioned)
+
+Here $\vect{t}$, $\mat{S}$ and $\mat{U}$ stack the times, coordinates and covariates of the $N$ samples. Two readings sit inside it. When the prior factorises, $\prod_n p(\vect{x}_n \mid t_n, \vect{s}_n, \vect{u}_n, \gvect{\theta})$, it is a regression: a mean that follows the inputs, residuals independent. When it does not, its covariance in $(t, \vect{s})$ lets a sample at one place and time inform another, and that is what turns scattered observations into a map. The covariates are the forcing $\vect{u}$, Gupta's inputs $U$: something that drives the state and is not driven by it, which is why the joint conditions on them rather than giving them a density. It lands on the inputs, with $H_\text{PP}$ deciding where they enter (a source, a boundary, a coefficient) and $H_\text{SA}$'s coupling dial deciding whether a variable is a covariate or part of $\vect{x}$. In the model anatomy, $\vect{u}$ enters through $S(\vect{x}, \vect{u}; \vect{w})$, through $B(\vect{x}) = b(\vect{u})$, or inside $p$.
+
+**Dynamic: each state given its past.** Order the samples in time and let each state depend on the ones before it, from an initial state $\vect{x}_0$.
+
+*Dynamic: each state given its whole past*
+
+$$
+p(\mat{Y}, \mat{X}, \gvect{\theta} \mid \mat{U}) = p(\gvect{\theta}) p(\vect{x}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})
+$$ (eq-model-stack-dependency-dynamic)
+
+This is the chain rule's transition, with only the forcing rung climbed, and the game stops here on purpose. How much of the past the transition reads is a modelling choice made later, on the [assumption ladder](#model-stack-data-first-the-assumption-ladder): a window $\mathcal{T}_x^{(w)}$ of recent states, or one state (Markov), or one state of a larger, augmented $\vect{x}$. [Mori–Zwanzig](#model-stack-data-first-markov-is-a-consequence-of-the-architecture) says why the choice is not free.
+
+Whatever the past it reads, $H_\text{UN}$ decides whether the transition has a spread. **Strong constraint:** all its mass on the solve, so every state is a deterministic function of $\vect{x}_0$, the forcing and $\gvect{\theta}$, and observing the states still informs both; it is strong-constraint 4D-Var (`vardax` `StrongFourDVar`). **Weak constraint:** a spread around the solve, so the model error joins the unknowns; it is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`). The move lands on $H_\text{SA}$ (how much past), $H_\text{PP}$ (the form of the drift), the solve (which integrates it over a step) and $H_\text{UN}$ (the spread). In the model anatomy, the drift and transition lines switch on, with the initial-state line as $p(\vect{x}_0 \mid \gvect{\theta})$.
+
+**One joint, several questions: forecast, filter and reanalysis.** The dynamic move fixes the joint, not what is asked of it. A forecast asks for $p(\vect{x}_t \mid \vect{y}_{1:t-1})$, a filter for $p(\vect{x}_t \mid \vect{y}_{1:t})$, and a reanalysis for $p(\vect{x}_t \mid \vect{y}_{1:T})$, every state given every observation, before and after it; the estimates are written $\vect{x}_{t \mid t-1}$, $\vect{x}_{t \mid t}$ and $\vect{x}_{t \mid T}$. Which one is wanted is the [target level](#inference-stack-target) of the inference stack, not a move of the game. A state that depends on states both before and after it, $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{x}_{\gt t})$, is a different thing: a two-sided prior in time, which is the conditioned move with a covariance in $t$, not a transition.
+
+(model-stack-data-first-the-sample-axis)=
+### The sample axis
+
+**What one sample is decides how much dependence is modelled jointly.** Inside a sample, everything is one vector with one joint distribution; between samples, the dependency axis decides what is shared. A bigger sample models more of the dependence inside it, and its edge is an independence assumption: until the dynamic move, two samples depend on each other only through what they share.
+
+| Sample $n$ | Shape | What it covers | SSH | Methane |
+|---|---|---|---|---|
+| point | $y_n$ at $(t_n, \vect{s}_n)$ | one place, one time | one along-track anomaly | one TROPOMI pixel |
+| temporal block | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}$ | one site over a block $\mathcal{T}^{(b)}$ of times | a tide-gauge record | the emission record of one facility |
+| spatial block | $\vect{y}_n \in \mathbb{R}^{N_{\Omega_y}}$ | the whole domain at one time | a daily map | a whole scene |
+| patch | $\vect{y}_n \in \mathbb{R}^{N_{\Omega^{(p)}}}$ | a patch $\Omega^{(p)}$ at one time | a tile of a map | a tile around a facility |
+| cube | $\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} N_{\Omega^{(p)}}}$ | a patch over a window $\mathcal{T}^{(w)}$ | a tile over the last days | a tile over its last revisits |
+
+Each shape counts the set it covers ($N_A = \vert A \vert$, as the [notation registry](../../../design/notation.md) writes every size); a block partitions time, a window may overlap others, and a patch is to space what a window is to time. **Variables are a channel of every sample.** A sample may carry $N_{\mathcal{V}_y}$ variables (SSH and SST, or methane and the wind), which multiplies its size; conditioning one variable on another is then the conditioned move, with the other variable in $\vect{u}$. That is where the old univariate and multivariate rows went: they were the structure that lets the game condition on variables, as it conditions on time and space.
+
+It lands on $H_\text{SA}$: what a sample is, is the architecture's "what is an element". In the model anatomy it sets the domain the state of one sample lives on, and so its boundary $\partial \Omega$.
+
 (model-stack-data-first-the-game-on-two-axes)=
-## The game on two axes
+## The cross product
 
-**Down: the shape of the data.** A univariate time series, $y_n \in \mathbb{R}$; a multivariate one, $\vect{y}_n \in \mathbb{R}^{D_y}$; a multivariate spatiotemporal field, $\vect{y}_n \in \mathbb{R}^{D}$ with $D = D_y D_\Omega$ over $D_\Omega$ sites; and a field coupled to covariates $\vect{u}_n \in \mathbb{R}^{D_u}$. Each step down adds variables, then space, then something from outside.
-
-**Across: the dependency modelled.** A density of the data with no conditioning; a density conditioned on time, and on space; a dynamic model, where each state depends on the one before. Each step across adds one conditional to the joint.
+**Each cell is one model: a sample shape, and the dependencies the game has added.** Crossing the two axes gives the grid.
 
 :::{figure}
 :label: fig-model-stack-game-grid
@@ -132,118 +223,46 @@ The figure is [drawn on the overview](#fig-model-stack-two-routes).
 
 ```{image} ../../../images/lens_model_stack/game_grid-light.svg
 :class: gs-only-light
-:alt: The game of dependencies on two axes. Down: the shape of the data, from a univariate time series, to a multivariate one, to a multivariate spatiotemporal field, to one coupled to covariates. Across: the dependency modelled, from a density of the data, to a density conditioned on time and space, to a dynamic model in which each state depends on the last. Each cell is one model; under each column, the level of the model stack it lands on.
+:alt: The game of dependencies as a grid. Down: what one sample is, a point, a temporal block, a spatial block, a patch and a space-time cube. Across: the dependency, parametric, latent, grouped, conditioned, and dynamic in its general form. Each cell says what the model assumes. Under each column, the level of the model stack it lands on. The temporal-block and cube cells of the dynamic column are highlighted: their past sits inside the sample.
 ```
 
 ```{image} ../../../images/lens_model_stack/game_grid-dark.svg
 :class: gs-only-dark
-:alt: The game of dependencies on two axes. Down: the shape of the data, from a univariate time series, to a multivariate one, to a multivariate spatiotemporal field, to one coupled to covariates. Across: the dependency modelled, from a density of the data, to a density conditioned on time and space, to a dynamic model in which each state depends on the last. Each cell is one model; under each column, the level of the model stack it lands on.
+:alt: The game of dependencies as a grid. Down: what one sample is, a point, a temporal block, a spatial block, a patch and a space-time cube. Across: the dependency, parametric, latent, grouped, conditioned, and dynamic in its general form. Each cell says what the model assumes. Under each column, the level of the model stack it lands on. The temporal-block and cube cells of the dynamic column are highlighted: their past sits inside the sample.
 ```
 
-jejjohnson's game on its two axes, drawn generically. Each cell is a model of the joint distribution; the orange cell, a forced dynamic model of a field, is where the physics route arrives too. The labels under the columns are the levels each move lands on. Each column adds one dependency; down a column the data gain variables, then space, then covariates, the forcing $\vect{u}$.
+jejjohnson's game as a grid, drawn generically. Down, a bigger sample, so more dependence is modelled inside it; across, one more dependency. Each sample may carry several variables as channels. The orange cells hold their past inside the sample. The dynamic column stays general: a finite window or Markov is a later choice.
 :::
 
-**Each cell is a set of rungs climbed.** The density column climbs none of the dynamic ones; the conditioned column conditions on time instead of on the past; the dynamic column climbs Markov, with or without the observation rung. Moving across a row is moving down the ladder.
+**One rule fills the grid: share and look back only along what differs between samples.** A temporal block is one site over time, so its groups are groups of sites and its past is inside the block. A spatial block is the whole map at one time, so its groups are groups of times (seasons) and its past is the maps before it. A patch or a cube is a place, so its groups are groups of places; a cube also covers a window, so its past is inside it. Whatever a sample covers is modelled jointly inside it, and the dependency axis only acts on what is left.
 
-**jejjohnson's notebook's conclusion holds on every row:** it is almost always better to partially pool, because sharing the parameters while keeping a latent per observation leaves room to model how the parameters themselves move.
+**Where the past sits inside the sample, memory comes with the shape.** The temporal-block and cube cells of the dynamic column already read a finite past, a block or a window, without a separate decision about memory. A spatial block or a patch reads its past across samples, and there the window or the Markov rung is a choice still to make.
 
-(model-stack-data-first-the-moves)=
-## The moves
+**The cells say what is assumed; the methods that fit them are a separate question.** The grid is the model stack's: which factors the joint has. How a cell is fitted belongs to the inference stack, and one cell admits several methods. Some common ones:
 
-(model-stack-data-first-density-how-much-to-share)=
-### Density: how much to share
-
-With $\mathcal{D} = \{\vect{y}_n\}_{n=1}^{N}$, $N = N_T$ observations, states $\vect{x}_n \in \mathbb{R}^{D_x}$ and parameters $\gvect{\theta} \in \mathbb{R}^{D_\theta}$, the first move decides what is shared between observations.
-
-*Fully pooled: one latent for every observation*
-
-$$
-p(\vect{y}, \vect{x}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{x} \mid \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x})
-$$ (eq-model-stack-pooling-full)
-
-*Non-pooled: nothing shared*
-
-$$
-p(\vect{y}, \vect{x}, \gvect{\theta}) = \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}_n) p(\gvect{\theta}_n)
-$$ (eq-model-stack-pooling-none)
-
-*Partially pooled: a latent each, the parameters shared*
-
-$$
-p(\vect{y}, \vect{x}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta})
-$$ (eq-model-stack-pooling-partial)
-
-**It lands on $H_\text{SA}$ and $H_\text{UN}$.** What is shared and what is per observation is the layout of the unknowns, an architecture decision; the shapes of $p(\vect{x}_n \mid \gvect{\theta})$ and $p(\gvect{\theta})$ are priors. The [architecture page](#model-stack-architecture) draws the three forms as graphs. In the model anatomy, $\vect{x}_n$ is the state and $\gvect{\theta}$ the parameters of $p$, $S$ and the transition; there is no drift yet, only a prior $p(\vect{x})$ in place of the initial-state line, and the observation line.
-
-(model-stack-data-first-condition-on-time-then-on-space)=
-### Condition: on time, then on space
-
-Add the time stamps $t_n \in \mathbb{R}^+$, and for a field the coordinates $\vect{s}_n \in \mathbb{R}^{D_s}$. The latent now depends on where and when it was observed. There are two ways to hold space.
-
-*Coordinate-based: each observation at its own place and time*
-
-$$
-p(\mat{Y}, \vect{t}, \mat{S}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) p(\mat{X} \mid \vect{t}, \mat{S}, \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n)
-$$
-
-*Field-based: a whole field at each time*
-
-$$
-p(\mat{Y}, \vect{t}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) p(\mat{X} \mid \vect{t}, \gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \vect{x}_n), \text{ } \vect{y}_n \in \mathbb{R}^{D_\Omega D_y}
-$$
-
-The latent prior is joint, not a product over $n$: only the likelihood factorises, each $\vect{y}_n$ given its own $\vect{x}_n$. The prior's covariance in $(t, \vect{s})$ is what lets an observation at one place and time update the field at another.
-
-**It lands on $H_\text{SA}$.** Coordinates against a field is the choice between scattered points and a grid, which is the architecture's "what is an element". A Gaussian process in $(t, \vect{s})$ is the coordinate-based form; a map per day is the field-based one. In the model anatomy, this move sets the domain $\Omega$ the state lives on; the tendency is still off, and the prior $p(\vect{x} \mid \gvect{\theta})$ now has a covariance in $(t, \vect{s})$.
-
-(model-stack-data-first-dynamics-the-state-remembers)=
-### Dynamics: the state remembers
-
-The last move across makes each state depend on the one before, from an initial state $\vect{x}_0$.
-
-In the model anatomy, this is where the drift and transition lines switch on, with the initial-state line as $p(\vect{x}_0 \mid \gvect{\theta})$. The transition is one step of the solve through $f$, $p$, $S$ and the boundaries, under the constraints.
-
-*Strong constraint: every state follows from the first*
-
-$$
-p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{x}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})
-$$
-
-This product is a joint only because each factor puts all its mass on one state, the solve's: with any spread, states that share $\vect{x}_0$ would be treated as independent given it, which is the weak constraint below written wrongly.
-
-*Weak constraint: each state from the last, with room to err*
-
-$$
-p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}) p(\vect{x}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})
-$$
-
-**It lands on $H_\text{SA}$, $H_\text{PP}$, the solve and $H_\text{UN}$.** The transition $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$ is the Markov rung, which $H_\text{SA}$ owns, and where the drift $F$ first appears, integrated by the solve over one step. Without the Markov rung, the transition reads a window, $p(\vect{x}_t \mid \vect{x}_{t-L:t-1}, \gvect{\theta})$, the memory Mori–Zwanzig predicts for a coarse state. Strong against weak is $H_\text{UN}$'s transition: one with all its mass on the solve makes every state a deterministic function of $\vect{x}_0$ and the parameters $\gvect{\theta}$ of the drift, so observing the states still informs $\gvect{\theta}$, which is strong-constraint 4D-Var (`vardax` `StrongFourDVar`); one with a spread around the solve is weak-constraint 4D-Var or a filter (`WeakFourDVar`, `gaussx` `kalman_filter`).
-
-(model-stack-data-first-couple-something-from-outside)=
-### Couple: something from outside
-
-The last row down adds covariates $\vect{u}_n \in \mathbb{R}^{D_u}$, which every column then conditions on.
-
-*The coupled dynamic model, weak constraint*
-
-$$
-p(\mat{Y}, \mat{X}, \gvect{\theta} \mid \mat{U}) = p(\gvect{\theta}) p(\vect{x}_0 \mid \gvect{\theta}) \prod_{t=1}^{T} p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{u}_t, \gvect{\theta})
-$$
-
-**It lands on the forcing.** The covariates are the forcing $\vect{u}$, Gupta's inputs $U$: something that drives the state and is not driven by it, which is why the joint conditions on $\mat{U}$ rather than giving it a density. Where it enters is $H_\text{PP}$'s choice: a source term, a boundary condition, or a coefficient. Whether a variable is a covariate or part of $\vect{x}$ is the architecture's coupling dial. In the model anatomy, $\vect{u}_t$ reaches the state through $S(\vect{x}, \vect{u}; \vect{w})$, through $B(\vect{x}) = b(\vect{u})$, or inside $p$.
+| Cell | Some methods that fit it | In the stack |
+|---|---|---|
+| point, conditioned | Gaussian-process regression, optimal interpolation, a neural field | `vardax` `OptimalInterpolation` |
+| spatial block, latent | EOFs, probabilistic PCA, a variational autoencoder | |
+| any row, grouped | hierarchical Bayes | `plumax.population` `fit_lognormal_size_distribution` |
+| temporal block, dynamic | a state-space model, a Kalman filter or smoother | `gaussx` `kalman_filter` |
+| spatial block, dynamic | strong- and weak-constraint 4D-Var | `vardax` `StrongFourDVar`, `WeakFourDVar` |
+| patch or cube, conditioned or dynamic | a convolutional network on tiles, a learned scheme over a window | |
 
 (model-stack-data-first-every-move-lands-on-a-level)=
 ## Every move lands on a level
 
 | Move | Form | Lands on | Part of the model anatomy |
 |---|---|---|---|
-| univariate → multivariate | $y_n \in \mathbb{R}$ → $\vect{y}_n \in \mathbb{R}^{D_y}$ | $H_\text{CL}$: which quantities and processes are in (which are prognostic, $H_\text{SA}$) | what $\vect{x}$ carries, in every part |
-| fully, partially or non-pooled | what is outside the plate | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $\mat{L}$, and of the prior $p(\vect{x}_0)$ |
-| coordinate-based or field-based | $p(\mat{X} \mid \vect{t}, \mat{S}, \gvect{\theta})$ or a field per $t_n$ | $H_\text{SA}$: points or a grid | the domain $\Omega$, and so the boundary $\partial \Omega$ |
-| a dynamic model | $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$ | $H_\text{SA}$ (Markov), $H_\text{PP}$, and the solve | the drift and transition lines; Markov sets $K = 0$ |
-| strong or weak constraint | $p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})$ or $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$ | $H_\text{UN}$ | the transition: all its mass on the solve, or a spread around it |
-| covariates | $\vect{u}_n$ | the inputs; $H_\text{SA}$'s coupling | $\vect{u}$, in $S$, $b(\vect{u})$ or $p$ |
-| the observation | $p(\vect{y}_n \mid \vect{x}_n)$ | $H_\text{UN}$'s noise, read by $I_\text{score}$ | the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$ |
+| parametric | $p(\vect{y}_n \mid \gvect{\theta})$ | $H_\text{UN}$ | the observation and parameter lines |
+| latent | $p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta})$ | $H_\text{UN}$ | the observation line as a likelihood around a state; a prior on $\vect{x}$ |
+| grouped: fully, partially or non-pooled | $p(\gvect{\theta}_g \mid \gvect{\theta}_\text{pop})$, or one $\gvect{\theta}$, or a $\gvect{\theta}_g$ each | $H_\text{SA}$ heterogeneity, with $H_\text{UN}$ priors | the layout of $\gvect{\theta}$, $\vect{w}$ and $\mat{L}$, and of the prior $p(\vect{x}_0)$ |
+| conditioned | $p(\mat{X} \mid \vect{t}, \mat{S}, \mat{U}, \gvect{\theta})$ | the inputs; $H_\text{PP}$ where they enter; $H_\text{SA}$'s coupling | $\vect{u}$, in $S$, $b(\vect{u})$ or $p$ |
+| dynamic | $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})$ | $H_\text{SA}$, $H_\text{PP}$, and the solve | the drift and transition lines |
+| strong or weak constraint | all the mass on the solve, or a spread around it | $H_\text{UN}$ | the transition |
+| a window or Markov (later) | the past the transition reads | $H_\text{SA}$ | Markov sets $K = 0$ |
+| the sample | a point, a block, a patch or a cube | $H_\text{SA}$: what an element is | the domain $\Omega$ of one sample, and its boundary $\partial \Omega$ |
+| variables as channels | $N_{\mathcal{V}_y}$ per sample | $H_\text{CL}$: which quantities are in (which are prognostic, $H_\text{SA}$) | what $\vect{x}$ carries, in every part |
 
 **What the physics route adds, and what the game adds.** Gupta's route brings the form of $F$, which no density of the data can suggest: conservation, a balance, an invariant. The game brings the dependence structure, written out factor by factor, and an explicit prior on every unknown, which a physics model often leaves implicit. Where the physics is strong, the game confirms it rung by rung; where it is weak, the game still reaches a model, with a learned or statistical transition in place of a physical $F$.
 
@@ -252,18 +271,21 @@ $$
 
 The same destination as the overview's SSH example, reached from the other end. The data are along-track SSH anomalies from altimetry, $y_n$ at $(t_n, \vect{s}_n)$.
 
+The samples are points; mapping them onto a grid makes the state a spatial block, one map per time.
+
 | Move | Model | The model anatomy | What it is in practice | In the stack |
 |---|---|---|---|---|
-| density | $p(y)$ over every track point | no tendency; one mean and one variance as the prior on $\vect{x}$; $h$ the identity at the track points | a climatology: one mean and one variance | — |
-| pool | a mean and variance per region or per pass, sharing one $\gvect{\theta}$ | the same, the prior's mean and variance per region, drawn from one shared distribution | partial pooling across basins: a region seen rarely borrows from the rest | — |
-| condition on $(t, \vect{s})$ | $p(\vect{y} \mid \vect{t}, \mat{S}, \gvect{\theta})$, jointly Gaussian with a space-time covariance | no tendency; a Gaussian prior on the field $\vect{x}$ with a space-time covariance; a Gaussian likelihood around $\mat{H} \vect{x}$, which is the choice that makes it OI | optimal interpolation, the method behind the operational maps [@bretherton1976] | `vardax` `OptimalInterpolation` |
-| dynamics, strong | $p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})$, every map a QG run from the first | the eddy closure's anatomy from the process-law page with a deterministic transition: everything follows from $\vect{x}_0$ | strong-constraint 4D-Var | `vardax` `StrongFourDVar` |
-| dynamics, weak | $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$ with model error | the same with a spread around each step: the model error joins the unknowns | weak-constraint 4D-Var, or a Kalman smoother [@tremolet2006] | `vardax` `WeakFourDVar`; `gaussx` `kalman_filter` |
-| couple | $p(\vect{x}_t \mid \vect{x}_{t-1}, \vect{u}_t, \gvect{\theta})$ with the wind as $\vect{u}_t$ | the wind as $\vect{u}$, entering through $S$ (or $B$ with a resolved surface) | a wind-forced weak-constraint state-space model | `SeasonalWindForcing` as $u$ |
+| parametric | $p(y_n \mid \gvect{\theta})$ over every track point | no state yet; $\gvect{\theta}$ the parameters of one distribution of the anomaly | a climatology | — |
+| latent | $y_n$ a noisy measurement of a true $x_n$ | a state per point, and a likelihood around it, $h$ the identity at the track points | the sea surface apart from the altimeter's noise | — |
+| grouped | $\gvect{\theta}_g$ per basin, drawn from one population | the prior's parameters per basin | a basin seen rarely borrows from the rest | — |
+| conditioned on $(t, \vect{s})$ | $p(\mat{X} \mid \vect{t}, \mat{S}, \gvect{\theta})$ with a space-time covariance | no tendency; with a Gaussian prior and a Gaussian likelihood around $\mat{H} \vect{x}$, the choice that makes it OI | optimal interpolation, the method behind the operational maps [@bretherton1976] | `vardax` `OptimalInterpolation` |
+| conditioned on the wind | the wind as $\vect{u}$ | the wind entering through $S$ (or $B$ with a resolved surface) | a map that follows the wind | `SeasonalWindForcing` as $u$ |
+| dynamic, strong | every map a QG run from the first | the eddy closure's anatomy from the process-law page with a deterministic transition: everything follows from $\vect{x}_0$ | strong-constraint 4D-Var | `vardax` `StrongFourDVar` |
+| dynamic, weak | $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})$ with model error, forced by the wind | the same with a spread around each step: the model error joins the unknowns | weak-constraint 4D-Var, or a Kalman smoother for the reanalysis [@tremolet2006] | `vardax` `WeakFourDVar`; `gaussx` `kalman_filter` |
 
 **The physicist arrives at the same place from above.** Starting from QG ($H_\text{CL}$, $H_\text{SA}$), adding an eddy closure ($H_\text{PP}$) and a model error ($H_\text{UN}$), forced by the wind, observed through the tracks: the last row of the table. The two routes differ in what they trust on the way. The statistician's OI has no dynamics, so it cannot carry an eddy between passes; the physicist's strong-constraint QG has no error, so it cannot correct a wrong closure. The weak-constraint model at the meeting point has both.
 
-**The methane plume plays the same game.** A density of emission rates over many sources, pooled into one lognormal population (`plumax.population` `fit_lognormal_size_distribution`); conditioned on time, a rate per release (`infer_emission_timeseries`); coupled to the wind, which enters through the plume shape $\vect{g}$ in a likelihood centred on $Q \vect{g}$. The plume never gets a dynamic column of its own: the physics gives $\vect{g}$ in closed form, which is the physics route winning early. In the model anatomy, that closed form is the advection–diffusion tendency made steady and slender, with $Q$ in the source part $S$; the [process-law page](#model-stack-process-law) derives it, and pooling the rates pools a parameter of $S$.
+**The methane plume plays the same game.** Grouped: an emission rate per facility, drawn from one population, lognormal in `plumax.population` `fit_lognormal_size_distribution` (one choice of population, not the form); a temporal block per facility, its rate over time (`infer_emission_timeseries`); conditioned on the wind, which enters through the plume shape $\vect{g}$ in a likelihood centred on $Q \vect{g}$. The plume never gets a dynamic column of its own: the physics gives $\vect{g}$ in closed form, which is the physics route winning early. In the model anatomy, that closed form is the advection–diffusion tendency made steady and slender, with $Q$ in the source part $S$; the [process-law page](#model-stack-process-law) derives it, and pooling the rates pools a parameter of $S$.
 
 (model-stack-data-first-what-the-game-gives-the-three-stacks)=
 ## What the game gives the three stacks
@@ -272,11 +294,11 @@ The same destination as the overview's SSH example, reached from the other end. 
 
 **A benchmark for attribution.** The evaluation stack's attribution level needs a flexible model that bounds what the data can tell us. The game's model at the same rung, with the same data shape and dependency, is that benchmark: a physics model that loses to it at its own rung has lost information on the way.
 
-**A curriculum.** The rows and columns are an order for teaching: density, then conditioning, then dynamics, on data of growing shape. jejjohnson's notebook already ties tutorials to the rows (global mean surface temperature, one weather station in Spain, then several stations and variables).
+**A curriculum.** The rows and columns are an order for teaching: parametric, latent, grouped, conditioned, then dynamic, on samples of growing size. jejjohnson's notebook already ties tutorials to the rows (global mean surface temperature, one weather station in Spain, then several stations and variables).
 
-**An inference stack for free.** Each cell is a joint distribution, so $I_\text{target}$ is whatever is unobserved in it, $I_\text{score}$ is its factor $p(\vect{y}_n \mid \vect{x}_n)$, and moving from a pooled to a partially pooled cell adds the shared $\gvect{\theta}$ to what can be targeted.
+**An inference stack for free.** Each cell is a joint distribution, so $I_\text{target}$ is whatever is unobserved in it, $I_\text{score}$ is its factor $p(\vect{y}_n \mid \vect{x}_n)$, and moving into the grouped column adds the population $\gvect{\theta}_\text{pop}$ to what can be targeted.
 
 (model-stack-data-first-from-the-data-side-level-by-level)=
 ## From the data side, level by level
 
-Each level page leads with the rungs it owns and carries a short paragraph read from jejjohnson's game: the [architecture page](#model-stack-architecture) (pooling, coordinates against a field) and the [process-law page](#model-stack-process-law) (the transition as the closure) carry it now, and the overview's level outlines carry one each.
+Each level page leads with the rungs it owns and carries a short paragraph read from jejjohnson's game: the [architecture page](#model-stack-architecture) (grouping, and what one sample is) and the [process-law page](#model-stack-process-law) (the transition as the closure) carry it now, and the overview's level outlines carry one each.

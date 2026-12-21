@@ -293,7 +293,7 @@ Only A3 changes between the two. A per-pixel $\sigma_i$ stops dark or bright sur
 (model-stack-uncertainty-from-the-data-side)=
 ## From the data side
 
-**This is where jejjohnson's game starts.** Its first factor is the observation model $p(\vect{y}_n \mid \vect{x}_n)$, this level's observation line, before any dynamics exist. Its pooling move writes the parameter priors. And its choice between strong and weak constraint, $p(\vect{x}_t \mid \vect{x}_0, \gvect{\theta})$ or $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$, is this level's transition dial: all its mass on the solve, or a spread around it. The game reaches the bottom of the stack first and the top last; Gupta's route does the opposite.
+**This is where jejjohnson's game starts.** Its first two moves are this level's: the parametric family $p(\vect{y}_n \mid \gvect{\theta})$, then the latent move's observation model $p(\vect{y}_n \mid \vect{x}_n)$, this level's observation line, before any dynamics exist. Its grouped move writes the parameter priors. And its choice between strong and weak constraint, on the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})$, is this level's transition dial: all its mass on the solve, or a spread around it. The game reaches the bottom of the stack first and the top last; Gupta's route does the opposite.
 
 (model-stack-uncertainty-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels

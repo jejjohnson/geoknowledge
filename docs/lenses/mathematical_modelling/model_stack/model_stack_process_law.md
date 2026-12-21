@@ -98,7 +98,7 @@ One closure at one grid cell, drawn generically. Each of the four sources of add
 
 **How far it looks: spatial connectivity.** From the cell alone, $p(\vect{x}_i)$, to a stencil of radius $r$, $p(\vect{x}_{\mathcal{N}_r(i)})$, to the whole field.
 
-**How long it remembers: temporal connectivity.** From the present step, $p(\vect{x}_{i,t})$, to a window, $p(\vect{x}_{i,t-L:t})$. A closure with a window has not climbed the Markov rung, and Mori–Zwanzig says why it may need to: the coarse state of a Markov system has a memory of the scales it dropped ([the game of dependencies](#model-stack-data-first) has the equation). The alternative is to carry the past in an extra state variable.
+**How long it remembers: temporal connectivity.** From the present step, $p(\vect{x}_{i,t})$, to a window $\mathcal{T}_x^{(w)}$ of past steps, $\vect{x}_{i,t'}$ for every $t' \in \mathcal{T}_x^{(w)}$. A closure with a window has not climbed the Markov rung, and Mori–Zwanzig says why it may need to: the coarse state of a Markov system has a memory of the scales it dropped ([the game of dependencies](#model-stack-data-first) has the equation). The alternative is to carry the past in an extra state variable.
 
 **How nonlinear: functional representation.** From a constant coefficient, to a linear map $\mat{W} \vect{x}_i$, to a polynomial, to a network.
 
@@ -303,7 +303,7 @@ The target is the subgrid tendency of a 1/12° run coarse-grained to 1/4° (both
 | 3 | $\nabla \cdot (\kappa(\Vert\nabla q\Vert) \nabla q)$ | functional: a flow-dependent coefficient | the `Smagorinsky` pattern on $q$ |
 | 4 | a network on $(q_i, \psi_i)$ at the cell | functional, learned, local | `NeuralTendency` |
 | 5 | a network on a 5×5 stencil | spatial | `NeuralTendency` with a CNN |
-| 6 | the same, on steps $t-L$ to $t$: the memory part, folded into $p$ | temporal | not yet |
+| 6 | the same, over a window $\mathcal{T}_x^{(w)}$ of past steps: the memory part, folded into $p$ | temporal | not yet |
 | + | any rung, with SST as an input | feature assimilation | — |
 
 (model-stack-process-law-example-the-dispersion-widths-of-a-methane-plume)=

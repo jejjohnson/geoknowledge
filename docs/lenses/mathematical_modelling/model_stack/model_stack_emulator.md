@@ -243,7 +243,7 @@ This is weighted least squares, the inference page's closed-form posterior with 
 (model-stack-emulator-from-the-data-side)=
 ## From the data side
 
-**In jejjohnson's game, the emulator is the game played on simulations.** Play it on runs of the solve instead of on observations and its rungs are the emulator's ladder: a density of outputs; a density conditioned on inputs, a GP emulator in the sense of {cite:t}`ohagan2006`; then a learned transition $\hat{p}(\vect{x}_{t+1} \mid \vect{x}_t)$, an autoregressive emulator, with pooling across runs that share parameters. The letters are the stack's: $\vect{x}$ is the emulated state and $\vect{u}$ its inputs.
+**In jejjohnson's game, the emulator is the game played on simulations.** Play it on runs of the solve instead of on observations and its rungs are the emulator's ladder: a density of outputs; a density conditioned on inputs, a GP emulator in the sense of {cite:t}`ohagan2006`; then a learned transition $\hat{p}(\vect{x}_{t+1} \mid \vect{x}_{0:t})$, an autoregressive emulator, often read with a window or one step, with pooling across groups of runs that share parameters. The letters are the stack's: $\vect{x}$ is the emulated state and $\vect{u}$ its inputs.
 
 (model-stack-emulator-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels

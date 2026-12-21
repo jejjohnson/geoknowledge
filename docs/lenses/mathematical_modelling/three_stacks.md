@@ -65,12 +65,12 @@ The four stacks, each in three tiers, drawn generically. Spec fixes what is assu
 
 ```{image} ../../images/lens_model_stack/two_routes-light.svg
 :class: gs-only-light
-:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a density of the data, pooling, conditioning on time and space, dynamics, then covariates. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
+:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a parametric density, a latent, groups, conditioning on time, space and covariates, then dynamics. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
 ```
 
 ```{image} ../../images/lens_model_stack/two_routes-dark.svg
 :class: gs-only-dark
-:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a density of the data, pooling, conditioning on time and space, dynamics, then covariates. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
+:alt: Two routes through the model stack. On the left, from physics, top-down, after Gupta: conservation, architecture, process law, uncertainty. On the right, from data, bottom-up, the game of dependencies: a parametric density, a latent, groups, conditioning on time, space and covariates, then dynamics. Both arrive at the same factorised joint in the middle: each state given its past, the forcing and the parameters; each observation given its state; and a prior on the parameters.
 ```
 
 Two routes through the model stack, drawn generically. Gupta's builds down from what the system must obey; jejjohnson's game builds up from what the data depend on. Both end at the same factorised joint, in the same letters: $\vect{x}$ the state, $\vect{u}$ the forcing, $\gvect{\theta}$ the parameters; how far down the ladder each goes is a choice. On the left, each level rules out trajectories the physics forbids; on the right, each move adds one dependency the data show. Neither route has to end in a sum.

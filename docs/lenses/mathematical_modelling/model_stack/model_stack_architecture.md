@@ -9,7 +9,7 @@ date: "2026-12-20"
 
 +++ {"part": "abstract"}
 
-Once the conservation laws say what is kept, the architecture says what an element is and how the elements differ: how space and time are carved up, which fields are carried, who talks to whom, and how far each parameter may vary from one element to the next. That last question is the first move of jejjohnson's game of dependencies, which has [a page of its own](#model-stack-data-first) as the data-side route through the whole stack; this page takes its pooling move. The process law on the next level then fills each element with an equation.
+Once the conservation laws say what is kept, the architecture says what an element is and how the elements differ: how space and time are carved up, which fields are carried, who talks to whom, and how far each parameter may vary from one element to the next. That last question is the grouped move of jejjohnson's game of dependencies, which has [a page of its own](#model-stack-data-first) as the data-side route through the whole stack; this page takes its grouped move, and its sample axis, what one sample is. The process law on the next level then fills each element with an equation.
 
 +++
 
@@ -136,12 +136,12 @@ The first question is where heterogeneity goes: resolve it on the grid, down to 
 
 Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
 
-**The table leaves the second question open: how far does a parameter reach?** Classifying says the six stability classes have six widths. It does not say whether those six widths know about each other, whether they may drift through the day, or whether they vary within a class from one site to the next. That is a separate choice, made on the index set $\mathcal{I}$, and it is the first move of jejjohnson's game of dependencies.
+**The table leaves the second question open: how far does a parameter reach?** Classifying says the six stability classes have six widths. It does not say whether those six widths know about each other, whether they may drift through the day, or whether they vary within a class from one site to the next. That is a separate choice, made on the index set $\mathcal{I}$, and it is the grouped move of jejjohnson's game of dependencies.
 
 (model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game)=
-## Pooling: the first move of jejjohnson's game
+## Pooling: the grouped move of jejjohnson's game
 
-jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its first move decides what the observations share, and that is this level's heterogeneity question. The [game-of-dependencies page](#model-stack-data-first-density-how-much-to-share) writes out the three forms: fully pooled, {eq}`eq-model-stack-pooling-full`; partially pooled, {eq}`eq-model-stack-pooling-partial`; and non-pooled, {eq}`eq-model-stack-pooling-none`. Here they are drawn as graphs.
+jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw joint distribution of the data and adds one dependency at a time. Its grouped move decides what groups of samples share, and that is this level's heterogeneity question. The [game-of-dependencies page](#model-stack-data-first-the-dependency-axis) writes out the three forms: fully pooled, {eq}`eq-model-stack-pooling-full`; partially pooled, {eq}`eq-model-stack-pooling-partial`; and non-pooled, {eq}`eq-model-stack-pooling-none`. Here they are drawn as graphs.
 
 :::{figure}
 :label: fig-model-stack-pooling-plates
@@ -149,20 +149,20 @@ jejjohnson's [game of dependencies](#model-stack-data-first) starts from the raw
 
 ```{image} ../../../images/lens_model_stack/pooling_plates-light.svg
 :class: gs-only-light
-:alt: Three ways to pool, as graphs. Fully pooled: one parameter θ, one latent z, and every observation y_n drawn from that one z. Partially pooled: one parameter θ shared by all, and a latent z_n for each observation. Non-pooled: a parameter θ_n and a latent z_n for each observation, nothing shared.
+:alt: Three ways to pool across groups, as graphs. In every form each sample n has a hidden variable x_n and an observation y_n, inside a plate over the samples of a group g, inside a plate over the groups. Fully pooled: one parameter θ outside both plates, shared by every group. Partially pooled: a parameter θ_g per group, drawn from a population parameter θ_pop outside the plates. Non-pooled: a parameter θ_g per group, nothing shared.
 ```
 
 ```{image} ../../../images/lens_model_stack/pooling_plates-dark.svg
 :class: gs-only-dark
-:alt: Three ways to pool, as graphs. Fully pooled: one parameter θ, one latent z, and every observation y_n drawn from that one z. Partially pooled: one parameter θ shared by all, and a latent z_n for each observation. Non-pooled: a parameter θ_n and a latent z_n for each observation, nothing shared.
+:alt: Three ways to pool across groups, as graphs. In every form each sample n has a hidden variable x_n and an observation y_n, inside a plate over the samples of a group g, inside a plate over the groups. Fully pooled: one parameter θ outside both plates, shared by every group. Partially pooled: a parameter θ_g per group, drawn from a population parameter θ_pop outside the plates. Non-pooled: a parameter θ_g per group, nothing shared.
 ```
 
-jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate repeats what is inside it once per observation; the shaded node is observed. Pooling decides what sits outside the plate and is therefore shared.
+jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate repeats what is inside it, the inner one once per sample of a group, the outer one once per group; the shaded node is observed. Pooling decides what sits outside the plate over the groups and is therefore shared.
 :::
 
-**The three forms differ in what sits outside the plate.** Fully pooled puts both the latent and the parameters outside, so every observation reads the same $\vect{x}$. Non-pooled puts everything inside, so each observation has its own $\vect{x}_n$ and its own $\gvect{\theta}_n$, and nothing one learns helps another. Partially pooled keeps a latent per observation inside and the parameters outside: each $\vect{x}_n$ is its own, but all are drawn from one distribution whose parameters every observation helps to learn.
+**The three forms differ in what sits outside the plate over the groups.** Every sample keeps its own $\vect{x}_n$ in all three. Fully pooled puts the parameters outside, so every group reads the same $\gvect{\theta}$. Non-pooled puts them inside, so each group has its own $\gvect{\theta}_g$, and nothing one group learns helps another. Partially pooled keeps a $\gvect{\theta}_g$ per group inside and a population $\gvect{\theta}_\text{pop}$ outside: each group's parameters are its own, but all are drawn from one population that every group helps to learn.
 
-**In the model anatomy, the plates sit over its parts.** The latent $\vect{x}_n$ is the state of element $n$, a whole trajectory once there are dynamics, entering through the initial state $\vect{x}_0 \sim p(\vect{x}_0)$ and the tendency. The parameters are those of the closure, the sources, the transition and the likelihood, collected in $\gvect{\theta}$ and $\vect{w}$. And $p(\vect{y}_n \mid \vect{x}_n)$ is the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. Pooling is decided part by part: the SSH example below pools the drag inside $p$ while every cell keeps its own state, and the methane example pools the source strength inside $S$ while every plume keeps its own wind.
+**In the model anatomy, the plates sit over its parts.** The latent $\vect{x}_n$ is the state of sample $n$, a whole trajectory once there are dynamics, entering through the initial state $\vect{x}_0 \sim p(\vect{x}_0)$ and the tendency. The parameters are those of the closure, the sources, the transition and the likelihood, collected in $\gvect{\theta}$ and $\vect{w}$. And $p(\vect{y}_n \mid \vect{x}_n)$ is the observation line, the likelihood $p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$. Pooling is decided part by part: the SSH example below pools the drag inside $p$ while every cell keeps its own state, and the methane example pools the source strength inside $S$ while every plume keeps its own wind.
 
 **The ends are Gupta's two failures.** Fully pooled is over-constrained: it ignores the heterogeneity the data could see, and its misfit follows the sites. Non-pooled is under-constrained: a parameter per element, and too few data to pin each one. jejjohnson's notebook's conclusion, that partial pooling is almost always the better choice, is the middle Gupta's maximum-entropy rule aims at: share exactly as much as the evidence supports.
 
@@ -183,9 +183,9 @@ jejjohnson's three pooled forms as graphs, drawn generically. A dashed plate rep
 What partial pooling does, drawn generically. Each site's estimate moves towards the shared one by an amount set by how little its own data say; a site with much data barely moves. How far each site moves is learned from the data through the shared $\gvect{\theta}$: full pooling moves every site onto the dashed line, no pooling moves none.
 :::
 
-**Partial pooling leaves room for the parameters to move.** That is the reason jejjohnson's notebook gives for it: with the parameters shared and the latents free, the next moves of the game (conditioning on time and space, then dynamics) have somewhere to go. Letting the latents depend on $t_n$ and $\vect{s}_n$ is the game's second move, and it lands on this level too, as the choice between holding space as coordinates or as a field (the [game's page](#model-stack-data-first) has both).
+**Partial pooling leaves room for the parameters to move.** That is the reason jejjohnson's notebook gives for it: with a population shared and the parameters per group, the next moves of the game (conditioning on time, space and other variables, then dynamics) have somewhere to go. What one sample is, a point, a block of time, a map, a patch or a cube, lands on this level too: it is the game's other axis, and it decides how much of the data is modelled jointly inside one sample (the [game's page](#model-stack-data-first-the-sample-axis) has the five shapes).
 
-**The game meets the resolve, classify or integrate table at every cell.** Classify is fully pooled within a class and non-pooled across classes; partial pooling across classes softens the wall, so a class becomes a prior and not a partition. Integrate is the game played below the element, over sub-grid states. Resolve is non-pooled at the grid spacing, unless a prior in space ties the cells, which is the game's conditioning move.
+**The game meets the resolve, classify or integrate table at every cell.** Classify is fully pooled within a class and non-pooled across classes; partial pooling across classes softens the wall, so a class becomes a prior and not a partition. Integrate is the game played below the element, over sub-grid states. Resolve is non-pooled at the grid spacing, unless a prior in space ties the cells, which is the game's conditioned move.
 
 (model-stack-architecture-the-ladder-in-the-stack)=
 ## The ladder in the stack
@@ -275,7 +275,7 @@ Each source $j$ keeps the plume's likelihood, centred on $Q \vect{g}$, with its 
 (model-stack-architecture-from-the-data-side)=
 ## From the data side
 
-**On the data-side route, this level is two moves of jejjohnson's game.** Pooling decides what the observations share, and conditioning decides whether space is held as coordinates $(t_n, \vect{s}_n)$ or as a field per time. A statistician reaches this level after a density and before any dynamics, so the architecture is fixed before there is a drift to carry it, which is the same order as Gupta's.
+**On the data-side route, this level is one move and one axis of jejjohnson's game.** The grouped move decides what groups of samples share, and the sample axis decides what one sample is: a point $(t_n, \vect{s}_n)$, a block of time, a map, a patch or a cube. A statistician reaches this level after a parametric density and a latent, and before any dynamics, so the architecture is fixed before there is a drift to carry it, which is the same order as Gupta's.
 
 (model-stack-architecture-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels
