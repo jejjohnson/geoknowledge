@@ -57,7 +57,7 @@ The four stacks, each in three tiers, drawn generically. Spec fixes what is assu
 (three-stacks-two-routes-to-one-model)=
 ## Two routes to one model
 
-**Gupta's route and jejjohnson's game climb the same ladder.** [Gupta's hypothesis ladder](#model-stack-theory-first), the theory-first route, decides the rungs from physics, from the top of the stack down. [jejjohnson's game of dependencies](#model-stack-data-first) ([the original](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)), the data-first route, decides them from the data, adding a dependency only when the data show it. Each has a page of its own; they meet on the same factorised joint, written below.
+**Gupta's route and jejjohnson's game climb the same ladder.** [Gupta's hypothesis ladder](#model-stack-theory-first), the theory-first route, decides the rungs from physics, from the top of the stack down. [jejjohnson's game of dependencies](#model-stack-data-first), the data-first route, decides them from the data, adding a dependency only when the data show it. Each has a page of its own; they meet on the same factorised joint, written below.
 
 :::{figure}
 :label: fig-model-stack-two-routes

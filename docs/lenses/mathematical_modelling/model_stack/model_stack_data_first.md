@@ -9,7 +9,7 @@ date: "2026-12-21"
 
 +++ {"part": "abstract"}
 
-jejjohnson's game of dependencies ([research notebook](https://jejjohnson.github.io/research_journal_v2/geo-toc-god/)) builds a model from the data up: start from independent draws of one family, and add one dependency at a time, a hidden state, a group, an input, the past, only when the data show it. Read the other way, it is a list of assumptions: every model is the set of dependencies it added and the independence it kept. This page is the data-first route through the model stack, as [Gupta's hypothesis ladder](#model-stack-theory-first) is the theory-first one. It takes the dependency axis and the sample axis on their own, then their cross product, then plays sea-surface height and a methane plume up the game and back, and ends where the game meets the ladder, at the joint. The joint, the assumption ladder and the model anatomy are on the [overview](#three-stacks).
+jejjohnson's game of dependencies builds a model from the data up: start from independent draws of one family, and add one dependency at a time, a hidden state, a group, an input, the past, only when the data show it. Read the other way, it is a list of assumptions: every model is the set of dependencies it added and the independence it kept. This page is the data-first route through the model stack, as [Gupta's hypothesis ladder](#model-stack-theory-first) is the theory-first one. It takes the dependency axis and the sample axis on their own, then their cross product, then plays sea-surface height and a methane plume up the game and back, and ends where the game meets the ladder, at the joint. The joint, the assumption ladder and the model anatomy are on the [overview](#three-stacks).
 
 +++
 
@@ -106,8 +106,6 @@ $$ (eq-model-stack-data-first-joint)
 
 Here $\vect{x}_{0:T}$ are the states, $\vect{y}_{1:T}$ the observations, $\gvect{\theta}$ every static parameter and $\vect{u}_{0:T}$ the forcing, as on the [overview](#model-stack-data-first-start-from-the-joint). The truth has no $\gvect{\theta}$; parameters belong to the model, which is why they appear only on the right. The data show only the observations, the $\vect{y}$-marginal of $p_\text{data}$, so every factor the game adds to the right is read off what the observations do. It is the same approximation as [Gupta's](#eq-model-stack-theory-first-joint) with the four hypotheses left off the bar: the ladder decides what the joint is conditioned on, the game decides which factors it has. The game reaches the joint the [overview](#model-stack-data-first-start-from-the-joint) writes, and makes two of the [assumption ladder](#model-stack-data-first-the-assumption-ladder)'s rungs on the way, exogenous forcing and observations that depend only on the current state; the rest are later choices, and why Markov is one of them, and not a free one, is [Mori–Zwanzig on the architecture page](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind). Where it stops is the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy), {eq}`eq-model-stack-anatomy`.
 
-**A note on letters.** jejjohnson's notebook writes $\vect{z}$ for the latent and $\vect{x}$ for the covariates, the machine-learning convention. This page uses the stack's letters from the [notation registry](../../../design/notation.md), as every other page of the lens does: $\vect{x}$ for the state, the unobserved quantity the data are about, and $\vect{u}$ for the covariates, the exogenous input that is never inferred. The registry keeps $\vect{z}$ for a latent with no physical meaning of its own (the code of a VAE, EOF coefficients), and the hidden variable here is the physical state: sea-surface height on a grid, a methane field.
-
 (model-stack-data-first-the-game-one-axis-at-a-time)=
 ## The game, one axis at a time
 
@@ -185,7 +183,7 @@ $$
 p(\mat{Y}, \mat{X}, \gvect{\theta}) = p(\gvect{\theta}_\text{pop}) \prod_{g \in \mathcal{G}} p(\gvect{\theta}_g \mid \gvect{\theta}_\text{pop}) \prod_{n \in g} p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}_g)
 $$ (eq-model-stack-pooling-partial)
 
-Here $g$ indexes the groups, $\mathcal{G}$ is the set of them, and $\gvect{\theta}_\text{pop}$ are the parameters of the population the $\gvect{\theta}_g$ are drawn from; $\gvect{\theta}$ collects all of them. The population is any distribution: a Gaussian with a mean and a scale is one example, not the form. A group is a set of samples that differ along an axis the samples do not cover: sites, seasons, basins, facilities. The [architecture page](#model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game) draws the three forms as graphs. jejjohnson's notebook's conclusion lives on this move: it is almost always better to pool partially, because sharing a population while keeping parameters per group leaves room to model how the parameters themselves move.
+Here $g$ indexes the groups, $\mathcal{G}$ is the set of them, and $\gvect{\theta}_\text{pop}$ are the parameters of the population the $\gvect{\theta}_g$ are drawn from; $\gvect{\theta}$ collects all of them. The population is any distribution: a Gaussian with a mean and a scale is one example, not the form. A group is a set of samples that differ along an axis the samples do not cover: sites, seasons, basins, facilities. The [architecture page](#model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game) draws the three forms as graphs. The game's conclusion lives on this move: it is almost always better to pool partially, because sharing a population while keeping parameters per group leaves room to model how the parameters themselves move.
 
 **What it assumes.** The samples within a group are exchangeable, and, when partially pooled, the groups are exchangeable within the population: no group is known in advance to be unlike the rest.
 
@@ -625,7 +623,7 @@ The game says the plume remembers the wind; the physicist says how: a train of p
 
 **A benchmark for attribution.** The evaluation stack's attribution level needs a flexible model that bounds what the data can tell us. The game's model at the same rung, with the same data shape and dependency, is that benchmark: a physics model that loses to it at its own rung has lost information on the way.
 
-**A curriculum.** The rows and columns are an order for teaching: parametric, latent, grouped, conditioned, then dynamic, on samples of growing size. jejjohnson's notebook already ties tutorials to the rows (global mean surface temperature, one weather station in Spain, then several stations and variables).
+**A curriculum.** The rows and columns are an order for teaching: parametric, latent, grouped, conditioned, then dynamic, on samples of growing size.
 
 **An inference stack for free.** Each cell is a joint distribution, so $I_\text{target}$ is whatever is unobserved in it, $I_\text{score}$ is its factor $p(\vect{y}_n \mid \vect{x}_n)$, and moving into the grouped column adds the population $\gvect{\theta}_\text{pop}$ to what can be targeted.
 
