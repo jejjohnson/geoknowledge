@@ -18,7 +18,83 @@ Gupta's hypothesis ladder [@gupta2017horton] builds a model from the physics dow
 
 **The ladder starts from what the system must obey, not from the data.** Before any observation is looked at, a modeller already knows things about the system: what it conserves, how it is carved into pieces, which processes move what between the pieces, and how sure any of that is. {cite:t}`gupta2017horton` writes a model as that stack of hypotheses, from the widest commitment to the narrowest: the [conservation laws](#model-stack-conservation) ($H_\text{CL}$), the [system architecture](#model-stack-architecture) ($H_\text{SA}$), the [process law](#model-stack-process-law) ($H_\text{PP}$) and the [uncertainty](#model-stack-uncertainty) ($H_\text{UN}$). Under them sit [the solve](#model-stack-solve), which runs them, and [the emulator](#model-stack-emulator), which replaces the solve. Together the four hypotheses are the model stack's Spec tier.
 
-**A hypothesis is information, and information is a restriction.** Each rung adds information by ruling out trajectories the rungs above it still allowed. A model with no hypothesis allows every trajectory and says nothing; a model with too many allows one trajectory and is almost surely wrong. The figure draws the band of allowed trajectories narrowing down the ladder.
+:::::::{figure}
+:label: fig-model-stack-theory-first-ladder
+:class: gs-figure
+:no-subfigures:
+
+::::::{grid} 1
+:::::{div}
+:class: gs-flow gs-flow-levels gs-mm-ladder
+
+:::{div}
+:class: gs-flow-title
+Built top down · revised bottom up
+:::
+
+::::{div}
+:class: gs-mm-rungs
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Conservation laws</span>{span .gs-tags .gs-lvl}`$H_\text{CL}$`<span class="gs-q">what the system is, and what it keeps</span><span class="gs-q">rules out: trajectories that make or lose what is conserved</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">each rung restricts the trajectories left</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">System architecture</span>{span .gs-tags .gs-lvl}`$H_\text{SA}$`<span class="gs-q">how space, time and the parameters are carved up</span><span class="gs-q">rules out: what the structure cannot hold</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Process law</span>{span .gs-tags .gs-lvl}`$H_\text{PP}$`<span class="gs-q">the equations the laws leave open, at the architecture's scale</span><span class="gs-q">rules out: unresolved fluxes of any other form</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Uncertainty</span>{span .gs-tags .gs-lvl}`$H_\text{UN}$`<span class="gs-q">what we know we do not know</span><span class="gs-q">keeps: the spread we cannot justify removing</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-plain gs-step-dashed
+<span class="gs-name">Solve</span><span class="gs-tags"><span class="gs-lvl">solve</span></span><span class="gs-q">turns what is left into a trajectory or an ensemble</span><span class="gs-q">verified against the equations, not the data</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Parameters and state</span>{span .gs-tags .gs-lvl}`$\gvect{\theta}, \vect{x}$`<span class="gs-q">the values, with every rung above fixed</span><span class="gs-q">the inner loop, and the first thing a misfit tries</span>
+:::
+
+<span class="gs-mm-loop"><span class="gs-mm-loop-lab">revise upward, one rung at a time</span></span>
+::::
+:::::
+::::::
+
+Gupta's hypothesis ladder, drawn conceptually. A model is built down it, the widest commitment first, each rung chosen given the ones above it; a misfit is revised up it, at the lowest rung that can explain it. The four hypotheses are the model stack's Spec tier; the solve is dashed because it is verified, not inferred. The [same ladder with the stack's libraries](#fig-lens-mathematical-modelling-4) is further down.
+:::::::
+
+**A hypothesis is information, and information is a restriction.** Each rung adds information by ruling out trajectories the rungs above it still allowed. A model with no hypothesis allows every trajectory and says nothing; a model with too many allows one trajectory and is almost surely wrong. The figure below draws the band of allowed trajectories narrowing down the ladder.
 
 :::{figure}
 :label: fig-model-stack-gupta-stack
@@ -131,7 +207,7 @@ Each rung is worth reading on its own before the ladder is read as a whole. Ever
 
 **Each rung revises one level of the model stack.** A revision at $H_\text{PP}$ is a change on the [process-law page](#model-stack-process-law)'s ladder of choices and nowhere else; a revision at $H_\text{SA}$ is a move on the [architecture page](#model-stack-architecture)'s dials, and it usually forces the process law below it to be chosen again, because a closure is written at the architecture's scale. The uncertainty rung is revised with every rung above it: a new process law changes what is left unexplained, and so the spread around it. That coupling is why the [evaluation stack's attribution](#evaluation-stack-attribution) asks which level lost the information before the outer loop asks which to revise.
 
-**The two failures are read from the ensemble against the data.** A good model converges around the data; an over-constrained one is narrow and misses; an under-constrained one is so wide the data cannot narrow it. The [diagnose step](#lens-mathematical-modelling-diagnose) tells them apart by how the posterior moved from the prior.
+**The two failures are read from the model's spread against the data, in regression and in classification alike.** In regression, a good model's ensemble converges around the data; an over-constrained one is narrow and misses; an under-constrained one is so wide the data cannot narrow it. In classification the spread is the band of doubt around the decision boundary: a good classifier's boundary follows the classes with a thin band; an over-constrained one draws a boundary too rigid for the classes and is sure of it, so it misclassifies with confidence; an under-constrained one is unsure almost everywhere. The [diagnose step](#lens-mathematical-modelling-diagnose) tells them apart by how the posterior moved from the prior.
 
 :::{figure}
 :label: fig-model-stack-three-ensembles
@@ -139,21 +215,21 @@ Each rung is worth reading on its own before the ladder is read as a whole. Ever
 
 ```{image} ../../../images/lens_model_stack/three_ensembles-light.svg
 :class: gs-only-light
-:alt: Three ensembles against the same data. A good model converges around the data. An over-constrained model is narrow and misses the data. An under-constrained model is so wide the data cannot narrow it.
+:alt: The two ways a model fails, in two rows. Regression: three ensembles against the same data; a good model converges around the data, an over-constrained one is narrow and misses it, an under-constrained one is so wide the data cannot narrow it. Classification: three classifiers on the same two classes; a good one draws a boundary that follows the classes with a thin band of doubt, an over-constrained one draws a straight boundary with no doubt and misclassifies points, an under-constrained one is unsure almost everywhere.
 ```
 
 ```{image} ../../../images/lens_model_stack/three_ensembles-dark.svg
 :class: gs-only-dark
-:alt: Three ensembles against the same data. A good model converges around the data. An over-constrained model is narrow and misses the data. An under-constrained model is so wide the data cannot narrow it.
+:alt: The two ways a model fails, in two rows. Regression: three ensembles against the same data; a good model converges around the data, an over-constrained one is narrow and misses it, an under-constrained one is so wide the data cannot narrow it. Classification: three classifiers on the same two classes; a good one draws a boundary that follows the classes with a thin band of doubt, an over-constrained one draws a straight boundary with no doubt and misclassifies points, an under-constrained one is unsure almost everywhere.
 ```
 
-The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively. Most real models are some of both. Dots are observations; the band is what the model allows after its hypotheses and their uncertainty.
+The two ways a rung fails, after {cite:t}`gupta2017horton`, drawn qualitatively. Most real models are some of both. Top, regression: dots are observations, and the band is what the model allows after its hypotheses and their uncertainty. Bottom, classification: filled and open dots are the two classes in a plane of two features, the line is the decision boundary, and the band is where the classifier is unsure which class a point belongs to.
 :::
 
 (model-stack-theory-first-the-ladder-in-the-libraries)=
 ### The ladder in the stack's libraries
 
-**The rungs are where the other lenses meet.** The top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again. The figure puts the stack's libraries on each rung.
+**The conceptual ladder, with the stack's libraries on each rung.** The [ladder at the top of the page](#fig-model-stack-theory-first-ladder) says what each rung decides; this one says where GeoStack implements it, and the badges mark the outer-loop steps that revise a rung. The rungs are also where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again. The figure puts the stack's libraries on each rung.
 
 :::::::{figure}
 :label: fig-lens-mathematical-modelling-4
