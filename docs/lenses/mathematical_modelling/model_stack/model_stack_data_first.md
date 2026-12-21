@@ -240,7 +240,7 @@ $$
 \vect{y}_n = y(\vect{s}_n, \mathcal{T}^{(b)}) \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}
 $$ (eq-model-stack-sample-temporal-block)
 
-For SSH it is a tide-gauge record; for methane, the emission record of one facility. The dependence in time sits inside the sample; samples differ by site, so the groups are groups of sites and the past is already inside the block. This is the shape of station data and of a per-facility time series.
+For SSH it is a tide-gauge record; for methane, the emission record of one facility. The dependence in time sits inside the sample; samples differ by site, so the groups are groups of sites, and the past the model can see is the block (how much of it each step reads is still a choice). This is the shape of station data and of a per-facility time series.
 
 :::{figure}
 :label: fig-model-stack-sample-temporal-block
@@ -324,7 +324,7 @@ $$
 \vect{y}_n = y(\mat{S}^{(p)}, \mathcal{T}^{(w)}) \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} N_{\Omega^{(p)}}}
 $$ (eq-model-stack-sample-cube)
 
-For SSH it is a tile over the last days of maps; for methane, a tile over its last revisits. Local dependence in both space and time sits inside the sample; samples differ in place and window, so the groups are groups of places and the past is inside the window. This is the shape that holds memory without a transition: a model of a cube reads a finite past because the sample does.
+For SSH it is a tile over the last days of maps; for methane, a tile over its last revisits. Local dependence in both space and time sits inside the sample; samples differ in place and window, so the groups are groups of places, and the past the model can see is the window. This is the shape that puts a stretch of the past inside the sample: how much of it each step reads, and whether the cube depends on what came before its window, are still choices.
 
 :::{figure}
 :label: fig-model-stack-sample-cube
@@ -375,12 +375,12 @@ Each shape counts the set it covers ($N_A = \vert A \vert$, as the registry writ
 :alt: The game of dependencies as a grid. Down: what one sample is, a point, a temporal block, a spatial block, a patch and a space-time cube. Across: the dependency, parametric, latent, grouped, conditioned, and dynamic in its general form. Each cell says what the model assumes. Under each column, the level of the model stack it lands on. The temporal-block and cube cells of the dynamic column are highlighted: their past sits inside the sample.
 ```
 
-jejjohnson's game as a grid, drawn generically. Down, a bigger sample, so more dependence is modelled inside it; across, one more dependency. Each sample may carry several variables as channels. The orange cells hold their past inside the sample. The dynamic column stays general: a finite window or Markov is a later choice.
+jejjohnson's game as a grid, drawn generically. Down, a bigger sample, so more dependence is modelled inside it; across, one more dependency. Each sample may carry several variables as channels. In the orange cells the sample spans time, so the past it can see sits inside it. The dynamic column stays general: a finite window or Markov is a later choice.
 :::
 
-**One rule fills the grid: share and look back only along what differs between samples.** A temporal block is one site over time, so its groups are groups of sites and its past is inside the block. A spatial block is the whole map at one time, so its groups are groups of times (seasons) and its past is the maps before it. A patch or a cube is a place, so its groups are groups of places; a cube also covers a window, so its past is inside it. Whatever a sample covers is modelled jointly inside it, and the dependency axis only acts on what is left.
+**One rule fills the grid: share and look back only along what differs between samples.** A temporal block is one site over time, so its groups are groups of sites and the past it can see is inside the block. A spatial block is the whole map at one time, so its groups are groups of times (seasons) and its past is the maps before it. A patch or a cube is a place, so its groups are groups of places; a cube also covers a window, so the past it can see is inside it. Whatever a sample covers is modelled jointly inside it, and the dependency axis only acts on what is left.
 
-**Where the past sits inside the sample, memory comes with the shape.** The temporal-block and cube cells of the dynamic column already read a finite past, a block or a window, without a separate decision about memory. A spatial block or a patch reads its past across samples, and there the window or the Markov rung is a choice still to make.
+**Where the sample spans time, the past it can see is bounded by the shape.** In the temporal-block and cube cells of the dynamic column, the block or the window is the stretch of past available inside one sample. It is not yet a memory assumption: inside it the transition can still read one step or all of them, and treating the sample as independent of what came before its first time is a truncation, a choice of its own. A spatial block or a patch reads its past across samples, and there the window or the Markov rung is a choice in the same way.
 
 **The cells say what is assumed; the methods that fit them are a separate question.** The grid is the model stack's: which factors the joint has. How a cell is fitted belongs to the inference stack, and one cell admits several methods. Some common ones:
 
