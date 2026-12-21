@@ -509,28 +509,36 @@ def four_ways_figure(curves: dict) -> str:
 
 
 def two_jacobians_figure(curves: dict) -> str:
-    """Energy and enstrophy of the same flow under two Jacobians."""
+    """Energy and enstrophy of the same flow under two Jacobians, on one plot."""
     crossing = 2 * math.pi / 5  # an eddy's wavelength over the rms velocity
     times = [t / crossing for t in curves["jacobian_time"]]
+    panel = Panel((60, 40, 900, 250), (0, 24), (0, 4))
     parts = [
-        '<svg viewBox="0 0 1000 330" role="img" aria-label="Energy and enstrophy of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.">'
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="Energy (solid) and enstrophy (dashed) of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings, the energy follows, and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.">',
+        panel.frame(
+            "energy and enstrophy, over their start",
+            "time, in eddy crossings",
+            [0, 6, 12, 18, 24],
+            [0, 1, 2, 3, 4],
+        ),
     ]
-    for x, key, title in (
-        (60, "jacobian_energy", "energy, over its start"),
-        (560, "jacobian_enstrophy", "enstrophy, over its start"),
-    ):
-        panel = Panel((x, 40, 420, 230), (0, 24), (0, 4))
+    # colour says which Jacobian, the dash says which quantity
+    for scheme, token in (("centred", "wall"), ("arakawa", "model")):
+        parts.append(panel.curve(times, curves["jacobian_energy"][scheme], token))
         parts.append(
-            panel.frame(
-                title, "time, in eddy crossings", [0, 6, 12, 18, 24], [0, 1, 2, 3, 4]
+            panel.curve(
+                times,
+                curves["jacobian_enstrophy"][scheme],
+                token,
+                'stroke-dasharray="7 5"',
             )
         )
-        parts.append(panel.curve(times, curves[key]["centred"], "wall"))
-        parts.append(panel.curve(times, curves[key]["arakawa"], "model"))
-        parts.append(f'<text x="{x + 116}" y="66" class="lw">centred: blows up</text>')
-        parts.append(
-            f'<text x="{x + 410}" y="204" text-anchor="end" class="lm">Arakawa: flat to the end</text>'
-        )
+    parts += [
+        '<text x="152" y="64" text-anchor="end" class="lw">centred,</text>',
+        '<text x="152" y="82" text-anchor="end" class="lw">enstrophy</text>',
+        '<text x="286" y="64" class="lw">centred, energy</text>',
+        '<text x="950" y="217" text-anchor="end" class="lm">Arakawa, energy and enstrophy (one on the other)</text>',
+    ]
     return "".join(parts) + "</svg>"
 
 

@@ -202,15 +202,15 @@ An invariant is a consequence, so nothing in the code protects it. The continuou
 
 ```{image} ../../../images/lens_model_stack/conservation_two_jacobians-light.svg
 :class: gs-only-light
-:alt: Energy and enstrophy of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.
+:alt: Energy (solid) and enstrophy (dashed) of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings, the energy follows, and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.
 ```
 
 ```{image} ../../../images/lens_model_stack/conservation_two_jacobians-dark.svg
 :class: gs-only-dark
-:alt: Energy and enstrophy of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.
+:alt: Energy (solid) and enstrophy (dashed) of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings, the energy follows, and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.
 ```
 
-An invariant kept by the grid, and one that is not. Quasi-geostrophic eddies on a 64 by 64 doubly periodic grid with no closure and no forcing, so both numbers should stay at one. Time is in eddy crossings, an eddy's wavelength over the root-mean-square velocity. Computed, on synthetic eddies, with `gridax` `arakawa_jacobian` and with centred differences.
+Two invariants, kept by one grid scheme and lost by the other: energy (solid) and enstrophy (dashed). Quasi-geostrophic eddies on a 64 by 64 doubly periodic grid with no closure and no forcing, so both numbers should stay at one. Time is in eddy crossings, an eddy's wavelength over the root-mean-square velocity. Computed, on synthetic eddies, with `gridax` `arakawa_jacobian` and with centred differences.
 :::
 
 Both schemes are second-order accurate, and over one step it is hard to tell them apart. With centred differences the enstrophy doubles after 2.3 eddy crossings and then the run is lost. With Arakawa's Jacobian, after 24 crossings, the enstrophy has moved by less than one part in a million. For eddies of 200 km in currents of 20 cm/s, that is a model whose enstrophy has doubled before the first month is out, against one that is still going after nine.
