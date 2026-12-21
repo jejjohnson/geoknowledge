@@ -79,29 +79,10 @@ The request gives no limits and no noise, so those come from the stored question
 
 ## 3. Split it into steps
 
-*In GeoKnowledge.* The question becomes four steps, and each one has to give what the next one takes:
+*In GeoKnowledge.* The question becomes four steps: **retrieve** the methane in each pixel, **convert** it to a mass, **mask** the plume, and **quantify** the source using the wind. Each step has to give what the next one takes, so the units are part of the check. The figure is the one the program draws from the stored question. The last line of each step names the method that was chosen for it, which is the subject of the next section.
 
-::::::{figure}
-:label: fig-lexicon-example-steps
-:class: gs-figure
-:no-subfigures:
-
-:::::{grid} 1
-::::{div}
-:class: gs-flow gs-kb gs-lx-route
-
-<div class="gs-step gs-step-describe"><span class="gs-name">Retrieve</span><span class="gs-q">the methane in each pixel, from the scene</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">methane in ppm m</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Convert</span><span class="gs-q">it to a mass</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">mass in kg per m²</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Mask</span><span class="gs-q">the plume</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">the plume's pixels</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Quantify</span><span class="gs-q">the source, using the wind: a rate</span></div>
-::::
-:::::
-
-The four steps, with what each one hands to the next.
-::::::
+```{include} design/sentences/parses/estimate_methane_flux.md
+```
 
 The first version we wrote skipped the second step. The program refused it, because masking needs a mass and retrieving gives ppm m, and it suggested the missing conversion.
 

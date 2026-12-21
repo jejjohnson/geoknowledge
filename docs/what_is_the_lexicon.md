@@ -145,7 +145,7 @@ A wrong assumption can be hard to notice. Going back to the sea level map, we ma
 ::::
 :::::
 
-Scenario `gulf_stream_like_field_v1`, a simulated field averaged over four random draws. The method is optimal interpolation, a close relative of the Kalman filter. The Kalman filter's own entry has not been checked against a known truth yet.
+Scenario `gulf_stream_like_field_v1`, a simulated field averaged over four random draws. The method is optimal interpolation, a close relative of the Kalman filter. The Kalman filter's own entry has not been checked against a known truth yet. The numbers come from the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/0c1cd248fe98f4dbfe9a0b71984ffb5b9af21ca2/evidence/geobench/geostack/gulf_stream_like_field_v1.json), copied from GeoBench commit `74b102b`; the sizes of the errors are square roots of its calibration scores.
 ::::::
 
 The two maps score almost the same, but the second one is about twice as wrong as it says it is. You would not see that by looking at the map, and it is the kind of thing a method's entry should warn you about.
