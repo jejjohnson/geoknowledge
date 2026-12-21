@@ -116,13 +116,13 @@ A model as a stack of hypotheses, after {cite:t}`gupta2017horton`. Each layer ad
 
 **In the stack's letters, every hypothesis sits after the bar.** The game of dependencies writes a model as the joint of the states, the observations and the parameters given the forcing. Gupta's ladder says what that joint is conditioned on besides the forcing:
 
-*The joint under the four hypotheses*
+*The model under the four hypotheses, a guess at the true joint*
 
 $$
-p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T}, H_\text{CL}, H_\text{SA}, H_\text{PP}, H_\text{UN})
+p_\text{data}(\vect{x}_{0:T}, \vect{y}_{1:T} \mid \vect{u}_{0:T}) \approx \int p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta} \mid \vect{u}_{0:T}, H_\text{CL}, H_\text{SA}, H_\text{PP}, H_\text{UN}) \mathrm{d}\gvect{\theta}
 $$ (eq-model-stack-theory-first-joint)
 
-Here $\vect{x}_{0:T}$ are the states, $\vect{y}_{1:T}$ the observations, $\gvect{\theta}$ every static parameter and $\vect{u}_{0:T}$ the forcing, as on the [overview](#model-stack-data-first-start-from-the-joint); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ are the four hypotheses, each a choice rather than a variable. Changing a rung changes the joint; the [outer loop](#outer-loop) treats the hypotheses as unknowns in their own right, and its [four inferences](#lens-mathematical-modelling-revise) move them one at a time from "assumed correct" to "inferred". The game fills in the factors of this joint; the ladder fills in what sits after its bar.
+Here $\vect{x}_{0:T}$ are the states, $\vect{y}_{1:T}$ the observations, $\gvect{\theta}$ every static parameter and $\vect{u}_{0:T}$ the forcing, as on the [overview](#model-stack-data-first-start-from-the-joint); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ are the four hypotheses, each a choice rather than a variable. On the left is $p_\text{data}$, the joint the world actually draws states and observations from, which nobody knows; on the right is the model, the joint under the four hypotheses with its parameters integrated out. The truth has no $\gvect{\theta}$: parameters belong to the model, which is why they appear only on the right. Every rung is a bet on how to make the approximation good. Changing a rung changes the joint; the [outer loop](#outer-loop) treats the hypotheses as unknowns in their own right, and its [four inferences](#lens-mathematical-modelling-revise) move them one at a time from "assumed correct" to "inferred". The game fills in the factors of this joint; the ladder fills in what sits after its bar.
 
 **A note on names.** Gupta calls the third rung the process parameterization, which is where the subscript of $H_\text{PP}$ comes from; the stack calls it the process law, because a parameterization suggests a choice of parameters and the rung is a choice of equation. The levels are not terms in an equation: each one is who decides some lines of the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatomy), {eq}`eq-model-stack-anatomy`, and the rungs below say which.
 
