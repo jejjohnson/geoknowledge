@@ -189,7 +189,7 @@ Nobody writes the energy into a QG model. It is one equation for one quantity, t
 *Energy and enstrophy, kept by the 1.5-layer QG equation*
 
 $$
-E = \frac{1}{2} \int_\Omega \left( \Vert \nabla \psi \Vert_2^2 + \frac{\psi^2}{L_d^2} \right) \mathrm{d}A, \text{ } Z = \frac{1}{2} \int_\Omega q^2 \mathrm{d}A, \text{ } \frac{\mathrm{d}E}{\mathrm{d}t} = \frac{\mathrm{d}Z}{\mathrm{d}t} = 0
+\begin{aligned} E &= \frac{1}{2} \int_\Omega \left( \Vert \nabla \psi \Vert_2^2 + \frac{\psi^2}{L_d^2} \right) \mathrm{d}A && \text{energy} \\ Z &= \frac{1}{2} \int_\Omega q^2 \mathrm{d}A && \text{enstrophy} \\ \frac{\mathrm{d}E}{\mathrm{d}t} &= 0 && \text{energy is kept} \\ \frac{\mathrm{d}Z}{\mathrm{d}t} &= 0 && \text{enstrophy is kept} \end{aligned}
 $$ (eq-model-stack-conservation-energy-enstrophy)
 
 Both follow from the shape of the advection term, the Jacobian $J(\psi, q) = \partial_x \psi \partial_y q - \partial_y \psi \partial_x q$: integrated over the domain against $\psi$ it gives zero, and against $q$ it gives zero as well. The first is the energy and the second the enstrophy. Together they decide what the flow looks like. A flow that has to keep both cannot send its energy to small scales without breaking the enstrophy, so the energy goes to larger ones [@fjortoft1953], and this is why eddies merge and grow instead of breaking up.
@@ -452,7 +452,7 @@ A1 removes the storage, A3 closes every wall but the far one, and A4 leaves only
 *Every section of the plume carries the emission rate*
 
 $$
-Q = \underbrace{\int_{-\infty}^{\infty} \int_0^\infty U c(s_\text{down}, s_\text{cross}, s_\text{alt}) \mathrm{d}s_\text{alt} \mathrm{d}s_\text{cross}}_{\text{A1, A3, A4}} = \underbrace{U \int_{-\infty}^{\infty} \Delta \Omega(s_\text{down}, s_\text{cross}) \mathrm{d}s_\text{cross}}_{\text{A2}}
+\begin{aligned} Q &= \underbrace{\int_{-\infty}^{\infty} \int_0^\infty U c(s_\text{down}, s_\text{cross}, s_\text{alt}) \mathrm{d}s_\text{alt} \mathrm{d}s_\text{cross}}_{\text{A1, A3, A4}} \\ &= \underbrace{U \int_{-\infty}^{\infty} \Delta \Omega(s_\text{down}, s_\text{cross}) \mathrm{d}s_\text{cross}}_{\text{A2}} \end{aligned}
 $$ (eq-model-stack-conservation-cross-section)
 
 The column enhancement $\Delta \Omega = \int_0^\infty c \mathrm{d}s_\text{alt}$ (one symbol, in $\mathrm{kg\ m^{-2}}$) is what the satellite measures. The dispersion widths are nowhere in this equation. How the plume spreads changes the shape of every section and the sum of none, which is the picture of the cells with their inner walls again. This is the cross-sectional flux method, and the integrated mass enhancement of {cite:t}`varon2018` is its close relative, a budget of the whole plume instead of one section.
