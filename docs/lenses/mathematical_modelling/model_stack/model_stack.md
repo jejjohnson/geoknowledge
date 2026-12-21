@@ -44,7 +44,7 @@ Two zooms already have names. {cite:t}`beucler2025pareto` zoom into the process 
 
 **The solve and the emulator are now two tiers.** The lens says the solve is not a hypothesis: verify it. The emulator that replaces it is one, which is why the cost plane scores it against the simulator. Splitting Execute from Replace keeps both statements true without a footnote.
 
-**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own with the assumption ladder, its pooling move on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the [cost plane](#cost-plane).
+**Where the earlier views went.** Beucler's added value and Pareto front: the $H_\text{PP}$ zoom. jejjohnson's game of dependencies: the backbone, a page of its own; the assumption ladder and the model anatomy it reaches are on the overview, and its pooling move is on the $H_\text{SA}$ page. The design plane: a tool for placing the learnable piece at any level; it is drawn first on the $H_\text{PP}$ page. The emulator: the Replace tier, which ties this page to the inference stack's amortized posterior and to the [cost plane](#cost-plane).
 
 (model-stack-the-running-examples-level-by-level)=
 ## The running examples, level by level
@@ -99,7 +99,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Learnable version.** Hard constraints and equivariance in a network [@beucler2021constraints].
 
-**From the data side.** Going from a univariate to a multivariate series in jejjohnson's game is this level's question asked of the data: which variables are in. What the data side never supplies is the conservation law itself; a joint density of SSH and currents knows they are correlated, not that geostrophy ties them.
+**From the data side.** Giving each sample of jejjohnson's game several variables, as channels, is this level's question asked of the data: which variables are in. What the data side never supplies is the conservation law itself; a joint density of SSH and currents knows they are correlated, not that geostrophy ties them.
 
 **Front and failures.** Error against cost as processes are added; a process left out that matters, or one put in with nothing to constrain it.
 
@@ -114,13 +114,13 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Ladder.** Lumped, layers, a 2D field, a 3D field; then $\Delta x$ and how often the state is held.
 
-**Heterogeneity, and pooling.** Starting from the architecture page's "resolve, classify or integrate", the first move of jejjohnson's game decides what the elements share: fully pooled (one latent for all), partially pooled (a latent each, the parameters shared) or non-pooled (nothing shared). Fully pooled over-constrains, non-pooled under-constrains, partially pooled is the middle Gupta's maximum-entropy rule aims at [@gelman2007].
+**Heterogeneity, and pooling.** Starting from the architecture page's "resolve, classify or integrate", the grouped move of jejjohnson's game decides what groups of elements share: fully pooled (one set of parameters for all), partially pooled (parameters per group, drawn from one population) or non-pooled (nothing shared). Fully pooled over-constrains, non-pooled under-constrains, partially pooled is the middle Gupta's maximum-entropy rule aims at [@gelman2007].
 
 **Learnable version.** Learned coarse-graining, graphs and meshes. Links across to numerical methods, Part II.
 
 **Front and failures.** Where a finer grid stops paying; too coarse to hold the process, or too fine for the forcing we know.
 
-**From the data side.** Two moves of jejjohnson's game land here: pooling, and holding space as coordinates or as a field.
+**From the data side.** jejjohnson's game lands here twice: its grouped move, and its sample axis, what one sample is (a point, a block of time, a map, a patch or a cube).
 
 **Level page.** [The architecture: a zoom on $H_\text{SA}$](#model-stack-architecture) opens this level, with the pooling move drawn as graphs.
 
@@ -186,7 +186,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Learnable version.** It is learnable by construction; the choice is what it is trained on and what structure it keeps. In the stack: `pipekit-cycle` `NeuralForward`, `plumax` `FootprintEmulator`, `geonnax` operators.
 
-**From the data side.** Play jejjohnson's game on runs of the simulator instead of observations, and its rungs are the emulator's ladder: a density of outputs, a conditional one (a GP emulator), then a learned transition (an autoregressive emulator).
+**From the data side.** Play jejjohnson's game on runs of the simulator instead of observations, and its moves are the emulator's ladder: a density of outputs, a conditional one (a GP emulator), then a learned transition (an autoregressive emulator).
 
 **Front and failures.** Error against the simulator per unit cost; an emulator that drifts in a rollout, breaks a law the solver kept, or is asked about a regime it never saw. Its counterpart in the inference stack is the amortized posterior.
 

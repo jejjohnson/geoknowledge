@@ -196,7 +196,7 @@ The column enhancement $\Delta \Omega = \int c \mathrm{d}s_\text{alt}$ is what a
 (model-stack-conservation-from-the-data-side)=
 ## From the data side
 
-**The game reaches this level, and only half of it.** Going from a univariate to a multivariate series in jejjohnson's game is this level's question asked of the data: which variables are in. What the data never supply is the law itself. A joint density of SSH and currents knows they are correlated, not that geostrophy ties them; a learned transition that fits the data can still create mass. So the game, played alone, reaches the variables and has to borrow the laws from here.
+**The game reaches this level, and only half of it.** Giving each sample of jejjohnson's game several variables, as channels, is this level's question asked of the data: which variables are in. What the data never supply is the law itself. A joint density of SSH and currents knows they are correlated, not that geostrophy ties them; a learned transition that fits the data can still create mass. So the game, played alone, reaches the variables and has to borrow the laws from here.
 
 (model-stack-conservation-where-this-page-meets-the-other-levels)=
 ## Where this page meets the other levels
