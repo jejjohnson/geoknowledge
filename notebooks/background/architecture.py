@@ -122,6 +122,34 @@ for width in CELL_WIDTHS:
 print(json.dumps(memory, indent=1))
 
 # %% [markdown]
+# The same question at other speeds, for the widest cells: how many states bring the error
+# under 1% of the spread, against how many the tracer takes to cross a cell.
+
+# %%
+OTHER_SPEEDS = [2.0, 3.0, 5.0]  # cells between two held states
+LONGEST = 9  # states
+
+crossing = {}
+for speed in OTHER_SPEEDS:
+    turn = np.exp(-1j * wavenumbers * speed - DIFFUSIVITY * wavenumbers**2)
+    turn[NUM_CELLS // 2] = np.abs(turn[NUM_CELLS // 2])
+    move = np.fft.ifft(
+        turn[:, None] * np.fft.fft(np.eye(NUM_CELLS), axis=0), axis=0
+    ).real
+    past = [
+        cell_means(16) @ np.linalg.matrix_power(move, t) for t in range(LONGEST + 1)
+    ]
+    needed = next(
+        window
+        for window in range(1, LONGEST + 1)
+        if unexplained(past[-1], np.vstack(past[-1 - window : -1])) < 0.01
+    )
+    crossing[f"{speed:g}"] = {"states_needed": needed, "states_to_cross": 16 / speed}
+    # the memory is no longer than the crossing, rounded up to whole states
+    assert needed <= np.ceil(16 / speed)
+print(json.dumps(crossing, indent=1))
+
+# %% [markdown]
 # Two fine states with the same coarse means, one step apart: a patch near the left wall
 # of its cell, and its mirror image near the right wall.
 
@@ -275,6 +303,7 @@ results = {
         }
         for name, m in memory.items()
     },
+    "memory_at_other_speeds": crossing,
     "twins": {name: rounded(values) for name, values in twins.items()},
     "carving": {
         "elements": CARVINGS,
