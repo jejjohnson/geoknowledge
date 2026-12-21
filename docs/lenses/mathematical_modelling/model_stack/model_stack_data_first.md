@@ -121,7 +121,7 @@ With $\mathcal{D} = \{\vect{y}_n\}_{n=1}^{N}$ the $N$ samples, each move adds on
 (model-stack-data-first-parametric)=
 #### Parametric: no hidden variable
 
-**What it adds.** The samples are independent draws from one family, and $\gvect{\theta}$ is everything there is to learn.
+The first move assumes the least about what the data are and the most about how they relate. Every sample is an independent draw from the same family, and the family's parameters $\gvect{\theta}$ are all there is to learn:
 
 *Parametric: one family for every sample*
 
@@ -129,20 +129,16 @@ $$
 p(\mat{Y}, \gvect{\theta}) = p(\gvect{\theta}) \prod_{n=1}^{N} p(\vect{y}_n \mid \gvect{\theta})
 $$ (eq-model-stack-dependency-parametric)
 
-In the model anatomy only the observation line and the parameter line are on: the family and its prior are the whole model.
+Nothing else is allowed. Every sample is exchangeable with every other, so there is no order, no place, no group and nothing behind the observation but noise. In the model anatomy only the observation line and the parameter line are on, and the family with its prior is the whole model, which is why the move lands on the [uncertainty](#model-stack-uncertainty), $H_\text{UN}$.
 
-**What it assumes.** Every sample is exchangeable with every other: no order, no place, no group, nothing behind the observation but noise.
+It fails in Gupta's two ways. It is over-constrained when the family is too narrow for the data, a Gaussian for a methane background that bright surfaces skew, or when the samples are not exchangeable at all, which is what every move below fixes. It is under-constrained in the opposite case, when the family is so flexible (a mixture with as many components as samples) that $N$ samples cannot pin it.
 
-**How it fails.** Over-constrained when the family is too narrow for the data (a Gaussian for a background that is skewed by bright surfaces) or the samples are not exchangeable, which is every move below. Under-constrained when the family is so flexible that $N$ samples cannot pin it (a mixture with as many components as samples).
-
-**On the running examples.** For SSH at one tide gauge, a climatology: one distribution of the anomaly. For methane, one distribution of the background column over a basin.
-
-**Level page.** [The uncertainty](#model-stack-uncertainty): the family and its prior are $H_\text{UN}$.
+On the running examples it is the simplest model anyone fits. For SSH at one tide gauge it is a climatology, one distribution of the anomaly; for methane it is one distribution of the background column over a basin.
 
 (model-stack-data-first-latent)=
 #### Latent: the truth apart from the instrument
 
-**What it adds.** A hidden variable $\vect{x}_n$ per sample, which the observation measures with error.
+The second move puts something behind the observation. Each sample gets a hidden variable $\vect{x}_n$, and the observation measures it with error:
 
 *Latent: a hidden variable per sample*
 
@@ -152,18 +148,16 @@ $$ (eq-model-stack-dependency-latent)
 
 This is the bridge from the parametric move. Integrating the latent out gives back a density of the data, $p(\vect{y}_n \mid \gvect{\theta}) = \int p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta}) \mathrm{d}\vect{x}_n$, so a latent is how a family too narrow for the data is made richer: a discrete $\vect{x}_n$ makes a mixture (a plume pixel or a background pixel), a continuous one a noisy truth (the sea surface behind an altimeter's noise). It is also the first time the model says what the data are about, which is why the hidden variable is the state $\vect{x}$. In the model anatomy the observation line becomes a likelihood around a state, and $p(\vect{x}_n \mid \gvect{\theta})$ stands where the initial-state line will be.
 
-**What it assumes.** Each observation sees only its own state, and the errors of two observations are independent given their states: the observation rung of the [assumption ladder](#model-stack-data-first-the-assumption-ladder).
+In return the move assumes that each observation sees only its own state, and that the errors of two observations are independent once their states are known. That is the observation rung of the [assumption ladder](#model-stack-data-first-the-assumption-ladder), and both factors belong to the [uncertainty](#model-stack-uncertainty), $H_\text{UN}$.
 
-**How it fails.** Over-constrained when the errors are not independent (an altimeter's orbit error, correlated along a pass) or the latent is too simple (two surface types where there are three). Under-constrained when the latent is as large as the data and its prior says nothing, so signal and noise cannot be told apart: any split of $\vect{y}_n$ between $\vect{x}_n$ and the error fits equally well.
+The assumption is over-constrained when the errors are not independent, as with an altimeter's orbit error, which is correlated along a pass, or when the latent is too simple, two surface types where there are three. It is under-constrained when the latent is as large as the data and its prior says nothing about it: signal and noise then cannot be told apart, because any split of $\vect{y}_n$ between $\vect{x}_n$ and the error fits equally well.
 
-**On the running examples.** For SSH, the sea surface apart from the altimeter's noise, or its few leading EOFs (then a $\vect{z}$, since EOF coefficients have no physical meaning of their own). For methane, a pixel that is plume or background, or the column enhancement behind the retrieval's noise.
-
-**Level page.** [The uncertainty](#model-stack-uncertainty): $H_\text{UN}$ owns both factors.
+For SSH the latent is the sea surface apart from the altimeter's noise, or its few leading EOFs (written $\vect{z}$ in that case, since EOF coefficients have no physical meaning of their own). For methane it is a pixel that is either plume or background, or the column enhancement behind the retrieval's noise.
 
 (model-stack-data-first-grouped)=
 #### Grouped: what the samples share
 
-**What it adds.** The samples fall into groups $g \in \mathcal{G}$, and the parameters may differ between groups. There are three ways to hold them, set by what sits outside the plate over the groups.
+The third move lets the samples share. They fall into groups $g \in \mathcal{G}$, and the parameters may now differ from one group to the next. There are three ways to hold them, and they differ only in what sits outside the plate over the groups.
 
 *Fully pooled: one set of parameters for every group*
 
@@ -185,18 +179,16 @@ $$ (eq-model-stack-pooling-partial)
 
 Here $g$ indexes the groups, $\mathcal{G}$ is the set of them, and $\gvect{\theta}_\text{pop}$ are the parameters of the population the $\gvect{\theta}_g$ are drawn from; $\gvect{\theta}$ collects all of them. The population is any distribution: a Gaussian with a mean and a scale is one example, not the form. A group is a set of samples that differ along an axis the samples do not cover: sites, seasons, basins, facilities. The [architecture page](#model-stack-architecture-pooling-the-first-move-of-jejjohnson-s-game) draws the three forms as graphs. The game's conclusion lives on this move: it is almost always better to pool partially, because sharing a population while keeping parameters per group leaves room to model how the parameters themselves move.
 
-**What it assumes.** The samples within a group are exchangeable, and, when partially pooled, the groups are exchangeable within the population: no group is known in advance to be unlike the rest.
+Grouping assumes that the samples within a group are exchangeable, and, when the groups are partially pooled, that the groups themselves are exchangeable within the population: no group is known in advance to be unlike the rest. The move lands on the [architecture](#model-stack-architecture), whose heterogeneity dial says how far parameters may differ, with the priors on the population left to $H_\text{UN}$.
 
-**How it fails.** Over-constrained when the groups are fully pooled but differ (one eddy length scale for the Gulf Stream and the gyre interior), so the residuals cluster by group. Under-constrained when they are not pooled and a group has too few samples (a facility seen once gets a rate its one scene cannot pin). Partial pooling sits between the two, which is why it is the default.
+The two failures sit at the two ends. Pooling fully when the groups differ is over-constrained (one eddy length scale for the Gulf Stream and for the gyre interior), and the residuals then cluster by group. Not pooling at all is under-constrained when a group has few samples: a facility seen once gets a rate that its one scene cannot pin. Partial pooling sits between the two, which is why it is the default.
 
-**On the running examples.** For SSH, the prior's parameters per basin, so a basin seen rarely borrows from the rest. For methane, an emission rate per facility, drawn from one population of facilities.
-
-**Level page.** [The architecture](#model-stack-architecture): $H_\text{SA}$'s heterogeneity says how far parameters may differ, with $H_\text{UN}$'s priors on the population.
+For SSH, the groups are basins, and the prior's parameters are set per basin so that a basin seen rarely borrows from the rest. For methane, the groups are facilities, each with its own emission rate drawn from one population of facilities.
 
 (model-stack-data-first-conditioned)=
 #### Conditioned: on time, space and other variables
 
-**What it adds.** Each hidden variable now depends on inputs: the time and place of its sample, and any other variable, which enters as a covariate in $\vect{u}$.
+The fourth move makes the hidden variable depend on where and when it was seen, and on anything else that drives it. The time and place of each sample enter, and so does any other variable, as a covariate in $\vect{u}$:
 
 *Conditioned: the hidden variable given its inputs*
 
@@ -206,18 +198,16 @@ $$ (eq-model-stack-dependency-conditioned)
 
 Here $\vect{t}$, $\mat{S}$ and $\mat{U}$ stack the times, coordinates and covariates of the $N$ samples. Two readings sit inside it. When the prior factorises, $\prod_n p(\vect{x}_n \mid t_n, \vect{s}_n, \vect{u}_n, \gvect{\theta})$, it is a regression: a mean that follows the inputs, residuals independent. When it does not, its covariance in $(t, \vect{s})$ lets a sample at one place and time inform another, and that is what turns scattered observations into a map. In the model anatomy, $\vect{u}$ enters through $S(\vect{x}, \vect{u}; \vect{w})$, through $B(\vect{x}) = b(\vect{u})$, or inside $p$.
 
-**What it assumes.** The covariates are the forcing $\vect{u}$, Gupta's inputs $U$: something that drives the state and is not driven by it, which is why the joint conditions on them rather than giving them a density. This is the exogenous-forcing rung of the assumption ladder.
+The move assumes that the covariates are forcing in the sense of the stack, Gupta's inputs $U$: they drive the state and are not driven by it. That is why the joint conditions on them instead of giving them a density, and it is the exogenous-forcing rung of the assumption ladder. The [process law](#model-stack-process-law) decides where the inputs enter (a source, a boundary, a coefficient), and the [architecture](#model-stack-architecture)'s coupling dial decides whether a variable is a covariate or part of $\vect{x}$.
 
-**How it fails.** Over-constrained when the dependence on the inputs is too rigid: a regression whose residuals still correlate in space, or one length scale for an ocean whose eddies are small in one place and large in another. Under-constrained when it is so flexible that it interpolates the noise: a length scale shorter than the gap between tracks, which is the under-constrained column of the [two failures figure](#fig-model-stack-three-ensembles).
+Conditioning is over-constrained when the dependence on the inputs is too rigid: a regression whose residuals still correlate in space, or one length scale for an ocean whose eddies are small in one place and large in another. It is under-constrained when the dependence is so flexible that it interpolates the noise, for example a length scale shorter than the gap between tracks; that is the under-constrained column of the [two failures figure](#fig-model-stack-three-ensembles).
 
-**On the running examples.** For SSH, a map in space and time from along-track points, which is optimal interpolation [@bretherton1976], and the wind as a covariate. For methane, the column enhancement given the wind at the overpass, through the plume's shape.
-
-**Level page.** [The process law](#model-stack-process-law) decides where the inputs enter (a source, a boundary, a coefficient); the [architecture](#model-stack-architecture)'s coupling dial decides whether a variable is a covariate or part of $\vect{x}$.
+For SSH, this is the move that turns along-track points into a map in space and time, which is optimal interpolation [@bretherton1976], and it is also where the wind comes in as a covariate. For methane, it is the column enhancement given the wind at the overpass, which enters through the shape of the plume.
 
 (model-stack-data-first-dynamic)=
 #### Dynamic: each state given its past
 
-**What it adds.** Order the samples in time and let each state depend on the ones before it, from an initial state $\vect{x}_0$.
+The last move puts the samples in order. Each state now depends on the ones before it, starting from an initial state $\vect{x}_0$:
 
 *Dynamic: each state given its whole past*
 
@@ -227,15 +217,13 @@ $$ (eq-model-stack-dependency-dynamic)
 
 This is the chain rule's transition, with only the forcing rung climbed, and the game stops here on purpose. How much of the past the transition reads is a modelling choice made later, on the [assumption ladder](#model-stack-data-first-the-assumption-ladder): a window $\mathcal{T}_x^{(w)}$ of recent states, or one state (Markov), or one state of a larger, augmented $\vect{x}$. [Mori–Zwanzig](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind) says why the choice is not free. In the model anatomy, the drift and transition lines switch on, with the initial-state line as $p(\vect{x}_0 \mid \gvect{\theta})$.
 
-Whatever the past it reads, $H_\text{UN}$ decides whether the transition has a spread. **Strong constraint:** all its mass on the solve, so every state is a deterministic function of $\vect{x}_0$, the forcing and $\gvect{\theta}$, and observing the states still informs both; it is strong-constraint 4D-Var. **Weak constraint:** a spread around the solve, so the model error joins the unknowns; it is weak-constraint 4D-Var or a filter.
+Whatever the past it reads, $H_\text{UN}$ decides whether the transition has a spread. With a strong constraint it puts all its mass on the solve, so every state is a deterministic function of $\vect{x}_0$, the forcing and $\gvect{\theta}$, and observing the states still informs all three; that is strong-constraint 4D-Var. With a weak constraint it keeps a spread around the solve, so the model error joins the unknowns; that is weak-constraint 4D-Var, or a filter.
 
-**What it assumes.** The samples have an order, and nothing later drives anything earlier; given the past and the forcing, a state needs nothing else.
+What the move assumes is small but not nothing: the samples have an order, nothing later drives anything earlier, and given its past and the forcing a state needs nothing else. It lands on four levels at once, the [architecture](#model-stack-architecture) for how much past, the [process law](#model-stack-process-law) for the form of the drift, [the solve](#model-stack-solve) that integrates it over a step and the [uncertainty](#model-stack-uncertainty) for the spread.
 
-**How it fails.** Over-constrained when the transition is trusted more than it deserves: a strong constraint with a wrong drift, which no observation can correct, or a transition that reads too little past for the state it carries (Markov on a coarse state, whose missing scales leave a memory). Under-constrained when the transition is so free that the record cannot pin it: a learned transition with no structure on a short record, or a model error so large that the dynamics carry nothing from one pass to the next.
+It is over-constrained when the transition is trusted more than it deserves. A strong constraint with a wrong drift cannot be corrected by any observation, and a transition that reads too little past for the state it carries, such as Markov on a coarse state whose missing scales leave a memory, loses what it cannot see. It is under-constrained when the transition is so free that the record cannot pin it, as with a learned transition with no structure on a short record, or a model error so large that the dynamics carry nothing from one pass to the next.
 
-**On the running examples.** For SSH, quasi-geostrophy carrying an eddy between passes, strong or weak. For methane, the emission rate of one facility over time, and the wind over the hour before the overpass.
-
-**Level page.** The move lands on four: the [architecture](#model-stack-architecture) (how much past), the [process law](#model-stack-process-law) (the form of the drift), [the solve](#model-stack-solve) (which integrates it over a step) and the [uncertainty](#model-stack-uncertainty) (the spread).
+For SSH, this is quasi-geostrophy carrying an eddy from one pass to the next, with a strong or a weak constraint. For methane, it is the emission rate of one facility changing over time, and the wind over the hour before the overpass.
 
 **One joint, several questions: forecast, filter and reanalysis.** The dynamic move fixes the joint, not what is asked of it. A forecast asks for $p(\vect{x}_t \mid \vect{y}_{1:t-1})$, a filter for $p(\vect{x}_t \mid \vect{y}_{1:t})$, and a reanalysis for $p(\vect{x}_t \mid \vect{y}_{1:T})$, every state given every observation, before and after it; the estimates are written $\vect{x}_{t \mid t-1}$, $\vect{x}_{t \mid t}$ and $\vect{x}_{t \mid T}$. Which one is wanted is the [target level](#inference-stack-target) of the inference stack, not a move of the game. Every such joint also has full conditionals that read both sides: even with one step of memory, $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{x}_{\gt t}) \propto p(\vect{x}_t \mid \vect{x}_{t-1}) p(\vect{x}_{t+1} \mid \vect{x}_t)$. That is a property of the joint, not a new move. What differs is writing the prior in time two-sided from the start, as a covariance in $t$ (a Gaussian process in time, a Markov random field) rather than as a transition: that is the conditioned move.
 
@@ -396,9 +384,7 @@ A cube: a patch over a window. Samples differ in place and window.
 
 Each shape counts the set it covers ($N_A = \vert A \vert$, as the registry writes every size); a block partitions time, a window may overlap others, and a patch is to space what a window is to time. The sample axis lands on $H_\text{SA}$: what a sample is, is the architecture's "what is an element". In the model anatomy it sets the domain the state of one sample lives on, and so its boundary $\partial \Omega$.
 
-**How it fails.** Over-constrained when the sample is too small for the dependence that matters: a patch smaller than an eddy, or a tile the plume runs out of, cuts a dependence at the sample's edge that the dependency axis then has to rebuild or lose. Under-constrained when the sample is so large that there are too few of them: a single map of a whole year is one sample, and the parameters shared between samples have nothing to be learned from.
-
-**Level page.** [The architecture](#model-stack-architecture): what one sample is, and the domain it is modelled on.
+The sample axis fails in Gupta's two ways too. It is over-constrained when the sample is too small for the dependence that matters: a patch smaller than an eddy, or a tile the plume runs out of, cuts a dependence at the sample's edge, and the dependency axis then has to rebuild it or lose it. It is under-constrained when the sample is so large that there are too few of them: a single map of a whole year is one sample, and the parameters shared between samples have nothing to learn from. Either way the choice belongs to the [architecture](#model-stack-architecture), which decides what one sample is and the domain it is modelled on.
 
 (model-stack-data-first-the-game-on-two-axes)=
 ## The cross product
@@ -425,7 +411,6 @@ jejjohnson's game as a grid, drawn generically. Down, a bigger sample, so more d
 **One rule fills the grid: share and look back only along what differs between samples.** A temporal block is one site over time, so its groups are groups of sites and the past it can see is inside the block. A spatial block is the whole map at one time, so its groups are groups of times (seasons) and its past is the maps before it. A patch or a cube is a place, so its groups are groups of places; a cube also covers a window, so the past it can see is inside it. Whatever a sample covers is modelled jointly inside it, and the dependency axis only acts on what is left.
 
 **Where the sample spans time, the past it can see is bounded by the shape.** In the temporal-block and cube cells of the dynamic column, the block or the window is the stretch of past available inside one sample. It is not yet a memory assumption: inside it the transition can still read one step or all of them, and treating the sample as independent of what came before its first time is a truncation, a choice of its own. A spatial block or a patch reads its past across samples, and there the window or the Markov rung is a choice in the same way.
-
 
 (model-stack-data-first-built-up-revised-by-the-residuals)=
 ### Built up, revised by the residuals
@@ -549,7 +534,6 @@ Each move keeps the ones above it. The libraries are where a move is implemented
 | the sample | a point, a block, a patch or a cube | $H_\text{SA}$: what an element is | the domain $\Omega$ of one sample, and its boundary $\partial \Omega$ |
 | variables as channels | $N_{\mathcal{V}_y}$ per sample | $H_\text{CL}$: which quantities are in (which are prognostic, $H_\text{SA}$) | what $\vect{x}$ carries, in every part |
 
-
 (model-stack-data-first-sea-surface-height-from-the-data-side)=
 ## Sea-surface height, up the game and back
 
@@ -567,9 +551,11 @@ Each move keeps the ones above it. The libraries are where a move is implemented
 
 **Back: revising it.** Suppose, as on the ladder, the maps come out too smooth: between passes, the eddies lose energy faster than the next pass says they should, in every season. The game reads the residuals for the dependency they still carry.
 
-1. **Along a track: the latent move's errors.** The residuals are correlated along each pass, because an altimeter's orbit error is. Independent errors were over-constrained; a correlated error fixes the weight on each pass, not the loss of energy between them. The misfit stays.
-2. **By basin: the groups.** The residuals are largest in the western boundary currents and smallest in the gyres. One eddy length scale and one model-error variance for every basin was over-constrained; partial pooling across basins fits the variance where the eddies are strong. The loss of energy between passes stays.
-3. **From one time to the next: the past.** The residuals at one pass are correlated with the residuals at the next, at the same eddy: the model loses something the state does not carry. The dynamic move was general, but the transition chosen later read one step of a one-layer state, which is Markov on a coarse state, and [Mori–Zwanzig](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind) says a coarse state leaves a memory. Reading a window of past maps is one fix; augmenting the state is the other.
+The first thing the residuals show is a correlation along each pass, because an altimeter's orbit error is correlated along it. The latent move's independent errors were over-constrained, and a correlated error fixes the weight given to each pass, but it does nothing for the energy lost between passes, so the misfit stays.
+
+The residuals are also largest in the western boundary currents and smallest in the gyres. One eddy length scale and one model-error variance for every basin was over-constrained, and pooling them partially across basins fits the variance where the eddies are strong. The energy loss between passes still stays.
+
+What is left is a correlation in time: the residuals at one pass are correlated with the residuals at the next, at the same eddy, so the model is losing something the state does not carry. The dynamic move itself was general, but the transition chosen later read one step of a one-layer state, which is Markov on a coarse state, and [Mori–Zwanzig](#model-stack-architecture-markov-and-what-coarse-graining-leaves-behind) says that a coarse state leaves a memory behind. Reading a window of past maps is one fix; augmenting the state is the other.
 
 The game says the state is missing something; it does not say what. The physicist's answer is the lower layer: eddies in the open ocean draw their energy from baroclinic instability, which needs a vertical shear, which needs two layers. That is the [ladder's step 4](#model-stack-theory-first-sea-surface-height), an architecture revision, and the augmented state the game asked for. The routes meet there: the game finds that a dependency is missing, the ladder names it.
 
@@ -592,9 +578,11 @@ The plume never gets a dynamic column for its field: the physics gives $\vect{g}
 
 **Back: revising it.** Suppose, as on the ladder, the estimate of $Q$ for one facility changes from scene to scene far more than its noise allows, and the residuals show a plume that bends.
 
-1. **Over bright surfaces: the latent move's errors.** The residuals are structured where the surface is bright, so the noise per pixel is not independent. A structured noise model widens the estimate; it does not straighten the plume. (Structured noise is still a gap in the stack, [applications](#app-application-stack) note 6.)
-2. **From one overpass to the next: the past.** Let $Q$ move in time, a temporal block per facility, pooled across facilities. The rate now changes between overpasses, but within one scene the plume still bends.
-3. **With the wind's history: the conditioning.** The residuals follow the wind of the hour before the overpass, not the wind at it. The enhancement was conditioned on $\vect{u}_t$ when it depends on $\vect{u}_{\le t}$: the sample has to span time, a cube rather than a patch, and the conditioning has to read the wind's past.
+The first pattern is over bright surfaces, where the residuals are structured, so the noise per pixel is not independent. A structured noise model widens the estimate of $Q$, but it does not straighten the plume. (Structured noise is still a gap in the stack, [applications](#app-application-stack) note 6.)
+
+Letting $Q$ move in time comes next, as a temporal block per facility pooled across facilities. The rate can now change from one overpass to the next, but within one scene the plume still bends.
+
+The last pattern is in the wind. The residuals follow the wind of the hour before the overpass, not the wind at it, so the enhancement was conditioned on $\vect{u}_t$ when it depends on $\vect{u}_{\le t}$. The sample has to span time, a cube rather than a patch, and the conditioning has to read the wind's past.
 
 The game says the plume remembers the wind; the physicist says how: a train of puffs, each released into the wind at its time, which is the [ladder's step 4](#model-stack-theory-first-a-methane-plume), `GaussianPuff` in place of `GaussianPlume`.
 
