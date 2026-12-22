@@ -297,6 +297,12 @@
     time: {expr: "B*K*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: spain_error_on_unseen_regions_v1
+      realism: real_truth
+      evidence: geobench/spain_error_on_unseen_regions_v1.json
+      sentence: error_of_a_map_where_no_station_stands
+      plan: [blocked_cross_validation]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy, assimilated_data_not_independent]
   notations:

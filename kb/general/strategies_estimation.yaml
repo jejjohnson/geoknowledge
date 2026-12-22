@@ -115,6 +115,12 @@
       evidence: geobench/costs/third_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: spain_mean_high_map_v1
+      realism: real_truth
+      evidence: geobench/spain_mean_high_map_v1.json
+      sentence: map_the_mean_daytime_high
+      plan: [optimal_interpolation]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy, representativeness_error]
   notations:

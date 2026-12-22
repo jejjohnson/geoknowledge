@@ -51,6 +51,14 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 | memory | `7.4*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `spain_mean_high_map_v1` | real truth | optimal_interpolation | skill 0.54 (baseline), 0.78 (far_from_the_line), -0.06 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations) | `evidence/geobench/spain_mean_high_map_v1.json` |
+
 ## Where it is used
 
 A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
