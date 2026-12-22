@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 40 sentences"
+subtitle: "Knowledge base · literature · 42 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 40 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 42 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 40 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 42 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -752,6 +752,28 @@ Beside it, as selection reports them:
 | `merge_pairs` | `group_by_pipelines` | `k_means` | wrong_answer | asked for same_group; it gives nearest_centre |
 :::
 
+(sentence-how-big-are-the-large-leaks)=
+## How big are the large leaks
+
+> From the leaks seen by aircraft over the Permian Basin in one autumn, find the heavy-tailed distribution that best fits the sizes of those above 600 kg of methane an hour, so that it can be compared with the leaks of later flights.
+
+```{include} parses/how_big_are_the_large_leaks.md
+```
+
+**The chosen plan.** `maximum_likelihood`: 0.002 s, 8 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_of_each_rate`, `leaks_below_the_threshold`, `repeat_visits`, `changes_between_the_seasons`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit_the_tail` | `fit_large_leaks` | `maximum_likelihood` | admitted |  |
+| `fit_the_tail` | `fit_large_leaks` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit_the_tail` | `fit_large_leaks` | `l_moments_fit` | undetermined | needs stationary, which the sentence does not declare |
+| `fit_the_tail` | `fit_large_leaks` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
+| `fit_the_tail` | `fit_large_leaks` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
+:::
+
 (sentence-how-ill-conditioned-is-the-background)=
 ## How ill conditioned is the background
 
@@ -1211,6 +1233,26 @@ Beside it, as selection reports them:
 | `project` | `project_soundings_to_utm` | `geodetic_to_ecef` | wrong_answer | asked for planar_coordinates; it gives earth_centred_coordinates |
 | `project` | `project_soundings_to_utm` | `solar_position` | wrong_answer | asked for planar_coordinates; it gives sun_angles |
 | `project` | `project_soundings_to_utm` | `terrain_parallax_correction` | wrong_answer | asked for planar_coordinates; it gives ground_position |
+:::
+
+(sentence-which-plumes-are-the-same-leak)=
+## Which plumes are the same leak
+
+> Of the plumes seen from aircraft over the Permian Basin on 31 days of one autumn, which come from the same source, going by position alone?
+
+```{include} parses/which_plumes_are_the_same_leak.md
+```
+
+**The chosen plan.** `density_clustering`: 0.000123 s, 98 100 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `facility_of_each_source`, `pictures_of_the_ground`, `time_between_the_plumes`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `density_clustering` | admitted |  |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `k_means` | wrong_answer | asked for density_connected; it gives nearest_centre |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `union_find` | wrong_answer | asked for density_connected; it gives same_group |
 :::
 
 (sentence-whiten-matched-filter-target)=

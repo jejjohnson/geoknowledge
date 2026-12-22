@@ -1,0 +1,44 @@
+# Domain layer, geoscience, methane: the clauses of the toy path's tests on the plumes seen
+# from aircraft over the Permian Basin.
+- id: cluster_airborne_plumes
+  layer: domain
+  part: clause
+  rung: step
+  verb: cluster
+  text: group the plumes whose origins, placed to within tens of metres, are linked by short steps
+  input: plume_detections
+  given: []
+  output: source_labels
+  preserves: []
+  question: {kind: assignment, requirement: density_connected}
+  bindings:
+    density_clustering:
+      inputs: {points: plume_detections.locations}
+      outputs: {label: source_labels}
+      units: {length: "m"}
+      dims: {element: [plume]}
+      # An aircraft places a plume to within tens of metres, and a well pad is about a
+      # hundred metres across; two plumes make a source, and one alone is its own.
+      settings: {radius: 150.0, min_neighbours: 2}
+      sizes: {n: 3067}
+
+- id: fit_large_leaks
+  layer: domain
+  part: clause
+  rung: step
+  verb: fit_distribution
+  text: find the heavy-tailed distribution that best fits how far the large leaks are above the threshold
+  input: large_leaks
+  given: []
+  output: leak_size_fit
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    maximum_likelihood:
+      inputs: {sample: large_leaks.values, covariate: large_leaks.covariate}
+      outputs: {draws: leak_size_fit}
+      units: {value: "kg h-1", covariate: "d", parameter: "one per parameter"}
+      settings: {family: generalised_pareto, trend: none}
+      dims: {sample: [source]}
+      # n values, p parameters; I iterations of a fit.
+      sizes: {n: 500, p: 2, I: 200}

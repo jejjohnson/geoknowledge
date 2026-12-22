@@ -1,0 +1,37 @@
+# The toy model path, the Permian flights (22 Dec 2026): a heavy-tailed family on one
+# season's leaks, to be read on the leaks of later seasons.
+id: how_big_are_the_large_leaks
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the leaks seen by aircraft over the Permian Basin in one autumn, find the
+  heavy-tailed distribution that best fits the sizes of those above 600 kg of methane an
+  hour, so that it can be compared with the leaks of later flights.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+
+given:
+  large_leaks: {}
+
+# Each rate carries an error of about a third of its value, and small leaks are missed.
+residue: [error_of_each_rate, leaks_below_the_threshold, repeat_visits, changes_between_the_seasons]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fit_the_tail
+    status: accepted
+    connective: then
+    clauses:
+      - fit_large_leaks
+
+alternatives:
+  - Fit a lognormal cut off at the threshold, whose tail is lighter.
+  - Take the threshold from the leaks themselves, which leaves the likelihood without a maximum.

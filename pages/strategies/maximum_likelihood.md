@@ -79,6 +79,7 @@ A step of [`bootstrap_interval`](bootstrap_interval.md).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs asymptotic_regime = True; declared False).
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: admitted. It is in the plan selection chose.
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives best_estimate, calibrated_interval).
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

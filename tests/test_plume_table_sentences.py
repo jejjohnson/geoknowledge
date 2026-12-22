@@ -1,0 +1,50 @@
+"""The sentences of the toy model path on the Permian plume tables: which method each
+selects, and what the methods beside it lack."""
+
+from __future__ import annotations
+
+import copy
+from pathlib import Path
+
+import pytest
+
+from geokb._src import entries, validate
+from tests.helpers import clause_verdicts, first_feasible
+
+
+ROOT = Path(__file__).resolve().parent.parent / "kb"
+BEST = {
+    "which_plumes_are_the_same_leak": "density_clustering",
+    "how_big_are_the_large_leaks": "maximum_likelihood",
+}
+
+
+@pytest.fixture(scope="module")
+def knowledge_base() -> entries.KnowledgeBase:
+    return entries.load(ROOT)
+
+
+@pytest.mark.parametrize("name", BEST)
+def test_the_sentence_joins_and_selects_its_plan(knowledge_base, name):
+    sentence = knowledge_base[name]
+    for parse in sentence["parses"]:
+        assert validate.check_parse(knowledge_base, sentence, parse) == []
+    assert first_feasible(knowledge_base, sentence) == (BEST[name],)
+
+
+def test_nearest_centres_do_not_link_plumes(knowledge_base):
+    # k-means needs the number of sources, which is what is asked
+    sentence = knowledge_base["which_plumes_are_the_same_leak"]
+    verdicts = clause_verdicts(knowledge_base, sentence, "cluster_airborne_plumes")
+    assert verdicts["k_means"] == "wrong_answer"
+
+
+def test_l_moments_need_leaks_that_do_not_change(knowledge_base):
+    # the L-moment fit joins only once somebody says the leaks are of one distribution
+    sentence = copy.deepcopy(knowledge_base["how_big_are_the_large_leaks"])
+    clause = "fit_large_leaks"
+    before = clause_verdicts(knowledge_base, sentence, clause)
+    assert before["l_moments_fit"] == "undetermined"
+    sentence["declares"] = {"stationary": True}
+    after = clause_verdicts(knowledge_base, sentence, clause)
+    assert after["l_moments_fit"] != "undetermined"

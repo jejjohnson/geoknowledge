@@ -66,6 +66,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
 
 ## In GeoStack
 
