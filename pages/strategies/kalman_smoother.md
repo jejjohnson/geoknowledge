@@ -21,7 +21,7 @@ The filter alone (the forward pass) knows only the past, so in a gap it is a for
 ## In maths
 
 ```text
-a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s² (1 − a_k²);  G_k = P_k⁻ / (P_k⁻ + σ²), m_k = m_k⁻ + G_k (y_k − μ_x − m_k⁻), P_k = (1 − G_k) P_k⁻, with G_k = 0 where nothing was read;  J_k = a_{k+1} P_k / P_{k+1}⁻, μ_k = m_k + J_k (μ_{k+1} − m_{k+1}⁻), v_k = P_k + J_k² (v_{k+1} − P_{k+1}⁻); the estimate is μ_x + μ_k, μ_x the mean of the series; equal to Gaussian process regression with the kernel s² exp(−|t − t′| / τ)
+a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s² (1 − a_k²);  G_k = P_k⁻ / (P_k⁻ + σ²), m_k = m_k⁻ + G_k (y_k − μ_x − m_k⁻), P_k = G_k σ², or m_k⁻ and P_k⁻ where nothing was read;  J_k = a_{k+1} P_k / P_{k+1}⁻, μ_k = m_k + J_k (μ_{k+1} − m_{k+1}⁻), v_k = P_k + J_k² (v_{k+1} − P_{k+1}⁻); the estimate is μ_x + μ_k, μ_x the mean of the series; equal to Gaussian process regression with the kernel s² exp(−|t − t′| / τ)
 ```
 
 ## Contract
@@ -93,7 +93,7 @@ for k in range(times.size):
     forecast[k], spread[k] = decay * m, decay**2 * P + variance * (1 - decay**2)
     gain = spread[k] / (spread[k] + noise) if seen[k] else 0.0
     m = filtered[k] = forecast[k] + gain * (y[k] - series_mean - forecast[k] if seen[k] else 0.0)
-    P = filtered_variance[k] = (1 - gain) * spread[k]
+    P = filtered_variance[k] = gain * noise if seen[k] else spread[k]
 for k in range(times.size - 2, -1, -1):
     back = np.exp(-step[k + 1] / time_scale) * filtered_variance[k] / spread[k + 1]
     mean[k] = filtered[k] + back * (mean[k + 1] - forecast[k + 1])
@@ -131,7 +131,8 @@ def kalman_smoother(
         # G = P⁻ / (P⁻ + σ²), and 0 where nothing was read
         gain = jnp.where(read, ahead_spread / (ahead_spread + noise_variance), 0.0)
         mean = ahead + gain * (reading - ahead)
-        spread = (1 - gain) * ahead_spread
+        # P = G σ², not (1 − G) P⁻, which rounds to zero when the noise is small
+        spread = jnp.where(read, gain * noise_variance, ahead_spread)
         return (mean, spread), (ahead, ahead_spread, mean, spread)
 
     start = (jnp.zeros(()), jnp.asarray(variance))
@@ -188,7 +189,8 @@ fn kalman_smoother(
             (0.0, ahead)
         };
         mean = ahead + gain * (reading - ahead);
-        spread = (1.0 - gain) * ahead_spread;
+        // P = G σ², not (1 − G) P⁻, which rounds to zero when the noise is small
+        spread = if order[k] < read { gain * noise_variance } else { ahead_spread };
         passed.push((kept, ahead, ahead_spread, mean, spread));
     }
     let mut estimate = Array1::zeros(queries.len());
