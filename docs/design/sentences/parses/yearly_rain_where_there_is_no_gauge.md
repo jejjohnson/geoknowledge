@@ -5,7 +5,7 @@
 
 <div class="gs-flow gs-kb" style="max-width: 560px"><div class="gs-step gs-step-none"><span class="gs-name">rain regression inputs</span><span class="gs-q">1</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">learn yearly rain from climate</span><span class="gs-ahead">regress</span><span class="gs-q">learn the logarithm of the yearly rain from position, height and temperature, then give it with its variance where there is no gauge</span><span class="gs-libs">learn_yearly_rain_from_climate → gaussian_process_regression</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">learn yearly rain from climate</span><span class="gs-ahead">regress</span><span class="gs-q">learn how far the logarithm of the yearly rain departs from the network's mean, from position, height and temperature, then give it with its variance where there is no gauge</span><span class="gs-libs">learn_yearly_rain_from_climate → gaussian_process_regression</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">ungauged rain estimate</span><span class="gs-q">ln mm</span></div></div>
 

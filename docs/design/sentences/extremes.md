@@ -1026,7 +1026,7 @@ Beside it, as selection reports them:
 (sentence-yearly-rain-where-there-is-no-gauge)=
 ## Yearly rain where there is no gauge
 
-> Give the mean yearly rain, with a 90 % interval, at places in Spain with no rain gauge, from the position, the height and the mean daytime high of 145 stations that have one.
+> Estimate the logarithm of the mean yearly rain, as a departure from the network's mean and with its variance, at places in Spain with no rain gauge, from the position, the height and the mean daytime high of 145 stations that have one.
 
 ```{include} parses/yearly_rain_where_there_is_no_gauge.md
 ```

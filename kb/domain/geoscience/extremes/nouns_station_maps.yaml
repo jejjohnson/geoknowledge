@@ -98,7 +98,7 @@
   part: noun
   kind: set
   dims: [query]
-  summary: The estimate of the logarithm of the yearly rain at each ungauged place.
+  summary: The estimate of the same departure, of the logarithm of the yearly rain from the network's mean, at each ungauged place.
   declares: {units: "ln mm"}
 - id: ungauged_log_rain_variance
   layer: domain
@@ -110,6 +110,6 @@
 - id: ungauged_rain_estimate
   layer: domain
   part: noun
-  summary: The logarithm of the yearly rain at each ungauged place, with its variance.
+  summary: The departure of the logarithm of the yearly rain from the network's mean at each ungauged place, with its variance.
   parts: {mean: ungauged_log_rain_mean, variance: ungauged_log_rain_variance}
   main: mean

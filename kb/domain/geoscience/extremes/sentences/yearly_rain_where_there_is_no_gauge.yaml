@@ -5,8 +5,9 @@ layer: domain
 part: sentence
 rung: recipe
 text: >-
-  Give the mean yearly rain, with a 90 % interval, at places in Spain with no rain gauge,
-  from the position, the height and the mean daytime high of 145 stations that have one.
+  Estimate the logarithm of the mean yearly rain, as a departure from the network's mean
+  and with its variance, at places in Spain with no rain gauge, from the position, the
+  height and the mean daytime high of 145 stations that have one.
 
 question:
   kind: distribution
@@ -20,6 +21,7 @@ declares:
 given:
   rain_regression_inputs: {}
 
+# The rain in mm, and its interval, are the exponential of the mean plus this departure.
 residue: [which_slope_faces_the_wind, stations_crowded_in_one_region]
 
 sizes: {}

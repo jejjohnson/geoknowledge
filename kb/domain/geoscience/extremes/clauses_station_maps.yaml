@@ -66,7 +66,7 @@
   part: clause
   rung: step
   verb: regress
-  text: learn the logarithm of the yearly rain from position, height and temperature, then give it with its variance where there is no gauge
+  text: learn how far the logarithm of the yearly rain departs from the network's mean, from position, height and temperature, then give it with its variance where there is no gauge
   input: rain_regression_inputs
   given: []
   output: ungauged_rain_estimate
