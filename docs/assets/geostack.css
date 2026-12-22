@@ -3139,3 +3139,54 @@ html.dark { --gs-decide: #d98cc0; --gs-decide-band: #2e1626; }
 .gs-flow.gs-dt-loop { max-width: 760px; min-width: 620px; padding: 0 72px; }
 .gs-dt-loop .gs-arrow-l::before { left: calc(25% - 3px); }
 .gs-dt-loop .gs-arrow-l::after { left: calc(25% - 3px - 4.3px); }
+
+/* The Lexicon's introduction and its example (gs-lx-; what_is_the_lexicon.md, lexicon_example.md).
+   Two questions side by side, each with the methods that fit and the one turned down; they stack on a phone. */
+.gs-lx-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gs-lx-ask { display: flex; flex-direction: column; padding: 14px 16px 6px; border: 1.4px solid var(--gs-line); border-radius: 10px; }
+.gs-lx-q { flex: 1; margin-bottom: 12px; font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.gs-lx-m { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; padding: 9px 0; border-top: 1px solid var(--gs-line); line-height: 1.4; }
+.gs-lx-mark { font-weight: 700; }
+.gs-lx-yes .gs-lx-mark { color: var(--gs-assemble); }
+.gs-lx-no .gs-lx-mark { color: var(--gs-flag); }
+.gs-lx-no .gs-name { text-decoration: line-through; text-decoration-color: var(--gs-flag); text-decoration-thickness: 2px; }
+
+/* The three projects, one loop: a role line under each name, and wider arrows for their labels. */
+.gs-flow.gs-lx-three { max-width: 640px; }
+.gs-lx-three .gs-step { grid-template-columns: 1fr; row-gap: 5px; padding: 12px 14px; }
+.gs-lx-three .gs-q { grid-column: 1; }
+.gs-lx-three .gs-name { font-size: 1.1rem; }
+.gs-lx-role { font-weight: 600; }
+.gs-lx-three .gs-arrow, .gs-lx-route .gs-arrow { height: 32px; }
+
+/* Bars: a label, the bar on its track, the number. */
+.gs-lx-bars { max-width: 640px; margin: 0 auto; }
+.gs-lx-bh { margin: 18px 0 6px; font-weight: 600; }
+.gs-lx-bh:first-child { margin-top: 0; }
+.gs-lx-bar { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 5.5rem; align-items: center; gap: 12px; padding: 4px 0; font-size: 0.9rem; line-height: 1.35; }
+.gs-lx-track, .gs-lx-fill { display: block; height: 16px; border-radius: 4px; }
+.gs-lx-fill { background: var(--gs-fit); }
+.gs-lx-bad .gs-lx-fill { background: var(--gs-flag); }
+.gs-lx-hits .gs-lx-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 2.5rem; }
+.gs-lx-hits .gs-lx-fill { background: var(--gs-describe); }
+
+/* The eight runs on a scale from 300 to 700 kg per hour: the allowed band, the runs, the true rate. */
+.gs-lx-scale { max-width: 640px; margin: 0 auto; font-size: 0.9rem; }
+.gs-lx-true-lab { text-align: center; font-weight: 600; }
+.gs-lx-axis { position: relative; height: 50px; margin: 4px 0 10px; }
+.gs-lx-axis > span { position: absolute; border-radius: 4px; }
+.gs-lx-ok { background: var(--gs-fit-band); border: 1px dashed var(--gs-fit); }
+.gs-lx-got { background: var(--gs-fit); }
+.gs-lx-axis .gs-lx-ok { top: 8px; height: 34px; }
+.gs-lx-axis .gs-lx-got { top: 16px; height: 18px; }
+.gs-lx-axis .gs-lx-true { top: 0; width: 3px; height: 50px; margin-left: -1.5px; background: currentColor; }
+.gs-lx-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; }
+.gs-lx-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.gs-lx-sw { width: 22px; height: 14px; border-radius: 3px; }
+
+@media (max-width: 520px) {
+  .gs-lx-asks { grid-template-columns: 1fr; }
+  .gs-lx-bar { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .gs-lx-hits .gs-lx-bar { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .gs-lx-lab { grid-column: 1 / -1; margin-bottom: -8px; }
+}

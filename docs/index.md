@@ -26,6 +26,7 @@ The libraries live on the GeoStack site (dashed); this site holds what is built 
 
 ## Where to start
 
+- **If you are new here**, read [what the Lexicon is](#what-is-the-lexicon), then [one question, all the way through](#lexicon-example): the idea in plain words, and one methane question followed from the words someone typed to a tested plan.
 - **To see how everything fits together**, start with the [system map](xref:geostack#system-map), the entry page this site shares with GeoStack, GeoBench and geoapps: the knowledge base says what a method is and why it works, the libraries do it, the bench checks it, and the apps put it in front of people.
 - **To see how a problem is looked at**, start with the [six lenses](#lens-five-lenses): data levels, numerical methods, mathematical modelling, scientific ML, data engineering and judgement, each with the background pages that develop it.
 - **To learn a subject**, start at the [course hub](#course-hub): from the maths and geospatial foundations to databases, orchestration and geo apps, with a card per chapter and, for the chapters built so far, a prose page with a build that runs.

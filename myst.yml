@@ -26,6 +26,8 @@ project:
     geostack: https://jejjohnson.github.io/geostack/
   toc:
   - file: docs/index.md
+  - file: docs/what_is_the_lexicon.md
+  - file: docs/lexicon_example.md
   - title: Lenses
     children:
     - file: docs/lenses/five_lenses.md
