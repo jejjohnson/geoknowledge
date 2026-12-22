@@ -16,6 +16,9 @@
       inputs: {history: climate_index_record}
       outputs: {forecast: climate_indices_in_three_months}
       units: {value: "1"}
+      # Every pattern of the five. The lag and the lead count the record's steps, which are
+      # months here.
+      settings: {modes: 5, fit_lag_days: 1, lead_days: 3}
       sizes: {T: 720, E: 5, N: 5}
 - id: fit_warming_and_el_nino
   layer: domain
