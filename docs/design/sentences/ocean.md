@@ -111,6 +111,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `cubic_spline_interpolation`: 4.12e-05 s, 1 920 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, argo_missing_depths_v1 (real truth rung): skill 0.03 (baseline), 0.03 (invented_extremes), 0.04 (upper_200), -0.01 (below_200), 0.23 (ten_levels), -0.12 (coarse_thermometer), -0.02 (against_a_monotone_curve)
+
+
 **Set aside by the parse:** `salinity_and_density`.
 
 :::{dropdown} Every verdict
@@ -1289,6 +1294,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `gaussian_process_regression`: 0.375 s, 6·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, argo_lost_salinity_v1 (real truth rung): skill -0.96 (baseline), -0.96 (interval_in_other_water), 0.21 (interval_in_the_same_water), -6.50 (length_scale_too_short), 0.61 (below_200), -1.24 (interval_in_the_upper_200); the 90% interval held 92%
+
 
 **Set aside by the parse:** `water_the_float_has_not_met`, `readings_of_one_profile_are_alike`.
 

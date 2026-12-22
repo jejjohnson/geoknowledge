@@ -47,6 +47,14 @@ The contract `values_at_query_positions`, shared with [`linear_interpolation`](l
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `argo_missing_depths_v1` | real truth | cubic_spline_interpolation | skill 0.03 (baseline), 0.03 (invented_extremes), 0.04 (upper_200), -0.01 (below_200), 0.23 (ten_levels), -0.12 (coarse_thermometer), -0.02 (against_a_monotone_curve) | `evidence/geobench/argo_missing_depths_v1.json` |
+
 ## Where it is used
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.

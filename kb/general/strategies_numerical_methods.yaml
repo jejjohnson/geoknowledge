@@ -330,6 +330,12 @@
     time: {expr: "20*n + 20*m", basis: illustrative}
     memory: {expr: "4*n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: argo_missing_depths_v1
+      realism: real_truth
+      evidence: geobench/argo_missing_depths_v1.json
+      sentence: argo_profile_at_every_metre
+      plan: [cubic_spline_interpolation]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
   notations:
