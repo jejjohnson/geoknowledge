@@ -51,6 +51,7 @@ Settings: `k` = `3`.
 - `group_detections_into_sources`, clause `cluster_plumes_into_sources`: wrong answer (asked for density_connected; it gives nearest_centre).
 - `group_facilities_into_networks`, clause `group_by_pipelines`: wrong answer (asked for same_group; it gives nearest_centre).
 - `river_systems_of_a_basin`, clause `group_reaches_into_systems`: wrong answer (asked for same_group; it gives nearest_centre).
+- `which_plumes_are_the_same_leak`, clause `cluster_airborne_plumes`: wrong answer (asked for density_connected; it gives nearest_centre).
 
 ## In GeoStack
 

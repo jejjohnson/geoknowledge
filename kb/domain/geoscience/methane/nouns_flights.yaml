@@ -1,0 +1,30 @@
+# Domain layer, geoscience, methane: nouns of the toy path's test on the sizes of the leaks
+# seen from aircraft. The plumes themselves are plume_detections, in nouns.yaml.
+- id: large_leak_excesses
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [source]
+  summary: >-
+    How far the emission rate of each source is above 600 kg/h the first time it was seen,
+    for the sources above it; the flights rarely miss a leak of that size.
+  declares: {units: "kg h-1"}
+- id: first_seen_day
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [source]
+  summary: The day of the campaign each source was first seen on.
+  declares: {units: "d"}
+- id: large_leaks
+  layer: domain
+  part: noun
+  summary: The sources above 600 kg/h, each with how far its first rate is above that and the day it was seen.
+  parts: {values: large_leak_excesses, covariate: first_seen_day}
+  main: values
+- id: leak_size_fit
+  layer: domain
+  part: noun
+  is: parameter_draws
+  summary: The parameters of a generalised Pareto distribution of how far a leak's rate is above 600 kg/h, the scale and the shape, with draws of their error.
+  declares: {units: "one per parameter"}
