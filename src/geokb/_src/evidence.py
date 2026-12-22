@@ -29,8 +29,8 @@ BENCH = "jejjohnson/geobench"
 METRICS = Path("results") / "metrics" / "kb"
 # Rounding of a number the bench found, when it is shown: enough to tell two runs apart.
 DIGITS = 4
-# What a run that puts rival methods to the same variants measures of each, by the name in
-# its metrics file: a number per variant that can span decades, so it keeps DIGITS
+# What a run that puts rival methods to the same variants measures of each, by the name
+# in its metrics file: a number per variant that can span decades, so it keeps DIGITS
 # significant digits and not decimals.
 PER_VARIANT = {
     "largest_error": "largest error",
@@ -135,9 +135,9 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     run its detection rate per source rate and its false alarms; a curve run the
     largest gap between the fitted curve and the true one, over its years; a test run
     its power and false rejections over its studies; a skill or error-ratio run one
-    number per variant, with the coverage when the plan gives an interval; a run of rival
-    methods one of ``PER_VARIANT`` per variant. A file that measured nothing of the
-    strategy says nothing of it.
+    number per variant, with the coverage when the plan gives an interval; a run of
+    rival methods one of ``PER_VARIANT`` per variant. A file that measured nothing of
+    the strategy says nothing of it.
 
     Args:
         strategy: The strategy the bench measured.
