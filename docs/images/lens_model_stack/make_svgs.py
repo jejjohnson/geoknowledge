@@ -14,7 +14,7 @@ conservation_runs.json (notebooks/background/conservation.py), and architecture_
 architecture_memory and architecture_carving, which draw architecture_runs.json
 (notebooks/background/architecture.py), and process_law_closures, process_law_damping and
 process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py),
-and uncertainty_growth, uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
+and uncertainty_growth, uncertainty_tails, uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
 uncertainty_runs.json (notebooks/background/uncertainty.py).
 """
 
@@ -938,6 +938,26 @@ def spread_memory_figure(curves: dict) -> str:
     return "".join(parts) + "</svg>"
 
 
+def tails_figure(curves: dict) -> str:
+    """The part of a miss charged to the observation, for three shapes of the errors."""
+    panel = Panel((60, 40, 660, 270), (0, 40), (0, 100))
+    runs = [
+        ("observation", "str", "ls", "the observation has a heavy tail"),
+        ("none", "mut", "m", "both are Gaussian"),
+        ("model", "wall", "lw", "the model has a heavy tail"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 370" role="img" aria-label="The part of a miss that is charged to the observation, against the size of the miss, for three pairs of distributions with the same variances. When both are Gaussian it is 40 percent for every miss. When the observation has a heavy tail it rises from 25 percent to more than 90. When the model has the heavy tail it falls from 60 percent to less than 5.">',
+        panel.frame("part of the miss charged to the observation, %", "size of the miss, cm", [0, 10, 20, 30, 40], [0, 25, 50, 75, 100]),
+    ]  # fmt: skip
+    for key, token, css, label in runs:
+        heights = [100 * v for v in curves["share_observation"][key]]
+        _, y = panel.at(0, heights[-1])
+        parts.append(panel.curve(curves["miss_cm"], heights, token))
+        parts.append(f'<text x="732" y="{y + 4:.1f}" class="{css}">{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
 def growth_figure(curves: dict) -> str:
     """How much an error at the start has grown, in each of the toy's eight directions."""
     panel = Panel((60, 40, 700, 280), (0, 1), (-3, 1.7))
@@ -989,7 +1009,7 @@ def spread_grid_figure() -> str:
     ]
     rows = [
         ("the observation", ("one variance per satellite", "a variance per pixel", "an orbit error on a track", "a Student-t for artefacts"), ()),
-        ("the parameters", ("a Gaussian on the drag", "a width per stability class", "a drag field, smooth in space", "a lognormal for the rates"), ()),
+        ("the parameters", ("one spread for the drag", "a width per stability class", "a drag field, smooth in space", "a lognormal for the rates"), ()),
         ("the start", ("one variance for the map", "larger far from a pass", "eddies as wide as eddies are", "a learned prior"), (0,)),
         ("the step", ("fresh noise at each step", "noise that grows with the state", "noise that remembers", "a random closure curve"), (0, 1, 2)),
     ]  # fmt: skip
@@ -1084,6 +1104,7 @@ def pixels_figure(curves: dict) -> str:
 UNCERTAINTY = json.loads((HERE / "uncertainty_runs.json").read_text())
 FIGURES["uncertainty_shares"] = shares_figure(UNCERTAINTY["shares"])
 FIGURES["uncertainty_memory"] = spread_memory_figure(UNCERTAINTY["curves"])
+FIGURES["uncertainty_tails"] = tails_figure(UNCERTAINTY["curves"])
 FIGURES["uncertainty_growth"] = growth_figure(UNCERTAINTY["curves"])
 FIGURES["uncertainty_grid"] = spread_grid_figure()
 FIGURES["uncertainty_ssh"] = misfit_figure(UNCERTAINTY["curves"], UNCERTAINTY["ssh"])

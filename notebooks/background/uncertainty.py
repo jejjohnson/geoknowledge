@@ -25,7 +25,8 @@
 #    itself stretches and damps an error at the start.
 # 2. **The same choices in a filter.** An ensemble Kalman filter cycles the toy with a
 #    synthetic instrument, and we ask which account it charges for a misfit.
-# 3. **One misfit, shared.** How a Gaussian model splits one miss between its terms.
+# 3. **One misfit, shared.** How one miss is split between the terms of a model, for
+#    Gaussian errors and for errors with a heavy tail and the same variance.
 # 4. **Sea-surface height.** The variance of a misfit against the days since the last
 #    pass, and its covariance along the track.
 # 5. **A methane plume.** The error of an emission rate against the number of pixels, for
@@ -363,6 +364,40 @@ shares = {
 print(json.dumps(shares, indent=1))
 
 # %% [markdown]
+# ### The same variances with another shape
+#
+# With any two densities, the observation's part of a miss d has the density
+# p_obs(δ) p_rest(d − δ), up to a constant. We compare its mean with d when both are
+# Gaussian, and when one of them is a Student-t with the same variance.
+
+# %%
+NU = 3.0  # degrees of freedom: the variance is finite, the tail is heavy
+error = np.linspace(-150.0, 150.0, 30_001)  # cm
+
+
+def density(variance: float, heavy: bool) -> np.ndarray:
+    """A zero-mean density on the grid, up to a constant: Gaussian or Student-t."""
+    if not heavy:
+        return np.exp(-(error**2) / (2 * variance))
+    scale2 = variance * (NU - 2) / NU
+    return (1 + error**2 / (NU * scale2)) ** (-(NU + 1) / 2)
+
+
+def observation_share(missed_by: float, heavy: str) -> float:
+    """The part of a miss charged to the observation, 16 cm² against 24 for the rest."""
+    own = density(16.0, heavy == "observation")
+    rest = np.interp(missed_by - error, error, density(24.0, heavy == "model"))
+    return float(np.sum(error * own * rest) / np.sum(own * rest) / missed_by)
+
+
+misses = np.linspace(1.0, 40.0, 40)
+tails = {
+    heavy: [observation_share(d, heavy) for d in misses]
+    for heavy in ("none", "observation", "model")
+}
+print({k: (round(v[7], 3), round(v[29], 3)) for k, v in tails.items()})
+
+# %% [markdown]
 # ## 4. Sea-surface height: the misfit against time, and along the track
 
 # %%
@@ -463,6 +498,8 @@ results = {
         "ratio": {name: rounded(run["ratio"], 3) for name, run in ensembles.items()},
         "growth_time": rounded(np.arange(21) / 20, 3),
         "growth": [rounded(np.median(growth[..., i], 1), 5) for i in range(NUM_SLOW)],
+        "miss_cm": rounded(misses),
+        "share_observation": {name: rounded(v) for name, v in tails.items()},
         "days": rounded(days),
         "variance_found": rounded(found),
         "separation_km": rounded(separation, 2),

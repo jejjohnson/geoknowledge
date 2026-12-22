@@ -94,7 +94,7 @@ No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed obs
 
 *Four ways to propagate an error, from the cheapest to the most complete*
 
-A filter, a smoother or a forecast has to move a distribution through the model, and not only a state. The [uncertainty page](#model-stack-uncertainty-propagation) writes what happens to a small error, $\gmat{\Sigma}_{t+1} = \mat{F}_t \gmat{\Sigma}_t \mat{F}_t^\top + \gmat{\Sigma}_\eta$. For larger ones there is a choice, with $D_x$ the size of the state and $N_e$ the number of members:
+A filter, a smoother or a forecast has to move a distribution through the model, and not only a state. The [uncertainty page](#model-stack-uncertainty-propagation) writes this for any distribution, as an integral that we can rarely compute, and for the covariance of a small error, $\gmat{\Sigma}_{t+1} = \mat{F}_t \gmat{\Sigma}_t \mat{F}_t^\top + \gmat{\Sigma}_\eta$. In between there is a choice, with $D_x$ the size of the state and $N_e$ the number of members:
 
 | Method | What it carries | Model runs per step | Where it fails |
 |---|---|---|---|

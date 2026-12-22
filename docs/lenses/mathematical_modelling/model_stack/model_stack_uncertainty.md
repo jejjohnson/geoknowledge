@@ -18,7 +18,17 @@ The uncertainty is the last rung of [Gupta's hypothesis ladder](#model-stack-the
 
 **A model is never right, and this rung says by how much.** On the [process-law page](#model-stack-process-law) we fitted closures to a toy atmosphere, and the dots had [a spread that no curve could follow](#fig-model-stack-process-law-closures). A deterministic model pretends that this spread is zero. Here we write it down.
 
-We only ever see the errors added together. Let $y$ be one observation, say the sea-surface height (SSH) under an altimeter, and $h(\hat{\vect{x}})$ what the model predicted there, with $\hat{\vect{x}} \in \mathbb{R}^{D_x}$ its state and $h$ the observation operator. When the errors are small, we can write their difference as a sum of four, one for each line of the model that can hold a distribution:
+A model with this rung no longer returns one number. It is a recipe for drawing an observation, and the recipe has four draws:
+
+*The four lines of this rung*
+
+$$
+\begin{aligned} (\gvect{\theta}, \vect{w}) &\sim p(\gvect{\theta}, \vect{w}) && \text{the parameters} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{the start} \\ \vect{x}_t &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{the step} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{the observation} \end{aligned}
+$$ (eq-model-stack-uncertainty-recipe)
+
+Here $\gvect{\theta}$ are the parameters of the model and $\vect{w}$ those of the forcing $\vect{u}$, $\vect{x}_t \in \mathbb{R}^{D_x}$ is the state at time $t$ (with $\vect{x}_{\lt t}$ the past ones), and $\vect{y}_t \in \mathbb{R}^{D_y}$ the observations, say the sea-surface height (SSH) under an altimeter. Each $p$ can have any shape: one peak or two, a long tail, a hard edge at zero, or all its mass on one value, which is what a deterministic model chooses. Run the recipe many times and we get a whole distribution of what the altimeter could see. That is the promise of the model, and the real observation should look like one more draw from it.
+
+We only ever see the errors together. In the simplest case they are small and add up. For one observation $y$, with $h(\hat{\vect{x}})$ what a single best run $\hat{\vect{x}}$ predicts through the observation operator $h$, we can write:
 
 *One misfit, and the four places we can put it*
 
@@ -26,7 +36,9 @@ $$
 \begin{aligned} d &= y - h(\hat{\vect{x}}) && \text{the misfit} \\ &\approx \delta_\text{obs} && \text{the observation} \\ &+ \delta_\theta && \text{the parameters} \\ &+ \delta_0 && \text{the start} \\ &+ \delta_\eta && \text{the step} \end{aligned}
 $$ (eq-model-stack-uncertainty-misfit)
 
-Each $\delta$ is the effect of one error on this observation, in the units of $y$. The instrument can be wrong, a parameter can have the wrong value, the run can start from the wrong state, or the model can go wrong a little at every step. These are four places in the model and not a list of causes. The literature has many more names (epistemic, aleatoric, model inadequacy), and we [place them below](#model-stack-uncertainty-the-names-in-the-literature). We measure $d$ and never the four parts. So this rung gives a distribution to each of them, and those distributions decide who takes the blame.
+Each $\delta$ is the effect of one error on this observation, in the units of $y$, and has a distribution of its own. These are four places in the model and not a list of causes. The literature has many more names (epistemic, aleatoric, model inadequacy), and we [place them below](#model-stack-uncertainty-the-names-in-the-literature). We measure $d$ and never the four parts, so the four distributions decide who takes the blame.
+
+Nothing so far is Gaussian, and most of the page does not need it to be. [A table below](#model-stack-uncertainty-when-does-the-gaussian-enter) says what each tool assumes.
 
 :::::::{figure}
 :label: fig-model-stack-uncertainty-questions
@@ -84,7 +96,7 @@ Where the spread goes · then what shape it has
 
 :::{div}
 :class: gs-step gs-step-fit gs-step-dashed
-<span class="gs-name">What shape the spread has</span>{span .gs-tags .gs-lvl}`$\gmat{\Sigma}$`<span class="gs-q">one width, a width that follows, errors that go together, a tail or a bound</span><span class="gs-q">claim only the shape we know</span>
+<span class="gs-name">What shape the spread has</span>{span .gs-tags .gs-lvl}`$p(\cdot)$`<span class="gs-q">one width, a width that follows, errors that go together, a tail or a bound</span><span class="gs-q">claim only the shape we know</span>
 :::
 
 <span class="gs-mm-loop"><span class="gs-mm-loop-lab">compare the misfits with the spread we promised</span></span>
@@ -92,7 +104,7 @@ Where the spread goes · then what shape it has
 :::::
 ::::::
 
-The uncertainty rung, drawn conceptually: four places to put a spread, and the shape it is given. A misfit comes back as a size, when it is divided by the spread the model promised. The [same rung with the stack's libraries](#model-stack-uncertainty-the-ladder-in-the-stack) is further down.
+The uncertainty rung, drawn conceptually: four places to put a spread, and the shape it is given. A misfit is read against the distribution that the model promised. The [same rung with the stack's libraries](#model-stack-uncertainty-the-ladder-in-the-stack) is further down.
 :::::::
 
 (model-stack-uncertainty-where-the-spread-goes)=
@@ -108,7 +120,7 @@ It is over-constrained when we only read the handbook, and the model is then pul
 (model-stack-uncertainty-integrate-heterogeneity-as-a-distribution)=
 ### The parameters
 
-A drag or an emission rate is one number that we do not know, so it gets a prior $p(\gvect{\theta}, \vect{w})$, with $\gvect{\theta}$ the parameters of the model and $\vect{w}$ those of the forcing. Its error does not change during the run, which makes it look like a bias: every eddy a bit too weak, every plume a bit too wide.
+A drag or an emission rate is one number that we do not know, so it gets a prior $p(\gvect{\theta}, \vect{w})$. Its error does not change during the run, which makes it look like a bias: every eddy a bit too weak, every plume a bit too wide.
 
 The same idea works inside one element. A cell with a rough and a smooth half has two drags, and we can [average the closure over a distribution of drags](#model-stack-architecture) instead of picking one.
 
@@ -124,7 +136,7 @@ It is over-constrained when the start is a point, and under-constrained when it 
 (model-stack-uncertainty-the-step)=
 ### The step
 
-The last place is the model itself. Each step adds what the closure missed, and the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$ says how much that can be, with $\vect{x}_{\lt t}$ the past states and $\vect{u}$ the forcing. In data assimilation a model with no error here is called strong constraint, and one with an error is called weak constraint.
+The last place is the model itself. Each step adds what the closure missed, and the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$ says how much that can be. In data assimilation a model with no error here is called strong constraint, and one with an error is called weak constraint.
 
 It is over-constrained when the model is taken as perfect. It is under-constrained when the step is allowed to be so wrong that it goes through every observation, and the physics no longer decides anything.
 
@@ -147,12 +159,20 @@ There are many more sources of error than four. {cite:t}`kennedy2001` list six f
 | the scenario | future emissions | none of the four, it is another forcing $\vect{u}$ | no |
 | approximate inference | 40 members instead of 4000 | none of the four, it belongs to the [inference stack](#inference-stack-approximation) | with more computing |
 
-**Epistemic and aleatoric are the last column.** They do not say where an error enters. They say whether we could reduce it by learning more (epistemic) or not (aleatoric), so they cut across the four lines. The variance of a prediction splits in this way exactly. Let $\mathcal{D}$ be the data, $H$ one candidate model, and $\gvect{\theta}$ here everything inside it that the data can teach us:
+**Epistemic and aleatoric are the last column.** They do not say where an error enters. They say whether we could reduce it by learning more (epistemic) or not (aleatoric), so they cut across the four lines. In general, what we believe about a new observation $y$ is an average over all that we do not know. Let $\mathcal{D}$ be the data, $H$ one candidate model, and $\gvect{\theta}$ here everything inside it that the data can teach us:
+
+*What we believe about a new observation*
+
+$$
+\begin{aligned} p(y \mid \mathcal{D}) = \int \int & p(y \mid \gvect{\theta}, H) && \text{aleatoric: left when all is known} \\ \times & p(\gvect{\theta} \mid H, \mathcal{D}) && \text{epistemic: inside one model} \\ \times & p(H \mid \mathcal{D}) \mathrm{d}\gvect{\theta} \mathrm{d}H && \text{epistemic: between models} \end{aligned}
+$$ (eq-model-stack-uncertainty-predictive)
+
+This holds for any distributions. If the variances are finite, the three factors give three terms that add, again without a Gaussian:
 
 *The law of total variance, used twice*
 
 $$
-\begin{aligned} \mathbb{V}[y \mid \mathcal{D}] &= \mathbb{E}_{H, \gvect{\theta}}[\mathbb{V}[y \mid \gvect{\theta}, H]] && \text{aleatoric: left when all is known} \\ &+ \mathbb{E}_H[\mathbb{V}_{\gvect{\theta}}[\mathbb{E}[y \mid \gvect{\theta}, H]]] && \text{epistemic: inside one model} \\ &+ \mathbb{V}_H[\mathbb{E}[y \mid H]] && \text{epistemic: between models} \end{aligned}
+\begin{aligned} \mathbb{V}[y \mid \mathcal{D}] &= \mathbb{E}_{H, \gvect{\theta}}[\mathbb{V}[y \mid \gvect{\theta}, H]] && \text{aleatoric} \\ &+ \mathbb{E}_H[\mathbb{V}_{\gvect{\theta}}[\mathbb{E}[y \mid \gvect{\theta}, H]]] && \text{epistemic: inside one model} \\ &+ \mathbb{V}_H[\mathbb{E}[y \mid H]] && \text{epistemic: between models} \end{aligned}
 $$ (eq-model-stack-uncertainty-total)
 
 with the outer means and variances taken over what we believe after seeing $\mathcal{D}$. The third line is the one to be careful with. The four lines of this page live inside one $H$, so none of them can hold it, and a single model reports it as zero. We need a second model to see it, which is what [Gupta's outer loop](#outer-loop) is for.
@@ -162,15 +182,25 @@ with the outer means and variances taken over what we believe after seeing $\mat
 (model-stack-uncertainty-propagation)=
 ### How an error travels
 
-An error is made in one place and seen in another. An eddy is misplaced in today's map, and the altimeter finds out ten days later, when the eddy has drifted 40 km west. In between, the model carried the error, and it changed on the way. For small errors we can write this down, with $\mat{F}_t \in \mathbb{R}^{D_x \times D_x}$ the Jacobian of one step of the model, $\mat{H} \in \mathbb{R}^{D_y \times D_x}$ that of the observation operator, and $\gmat{\Sigma}_t \in \mathbb{R}^{D_x \times D_x}$ the covariance of the state's error at time $t$:
+An error is made in one place and seen in another. An eddy is misplaced in today's map, and the altimeter finds out ten days later, when the eddy has drifted 40 km west. In between, the model carried the error, and it changed on the way. For a step that reads only the last state, the whole distribution moves like this:
 
-*An error is carried, added to, and then seen*
+*A distribution is carried, and then seen*
+
+$$
+\begin{aligned} p(\vect{x}_{t+1}) &= \int p(\vect{x}_{t+1} \mid \vect{x}_t) p(\vect{x}_t) \mathrm{d}\vect{x}_t && \text{carried, and spread by the step} \\ p(\vect{y}_t) &= \int p(\vect{y}_t \mid \vect{x}_t) p(\vect{x}_t) \mathrm{d}\vect{x}_t && \text{seen, and spread by the observation} \end{aligned}
+$$ (eq-model-stack-uncertainty-pushforward)
+
+A parameter fits in too, as a part of the state that never moves, and so does an error of the step that remembers. The shape changes on the way. An eddy that drifts towards an island passes it on one side or on the other, so a start with one peak becomes a map with two, and the average of the two is an eddy on the island, which nobody will ever see.
+
+When the errors are small and one peak is enough, we can follow only a mean and a covariance. Let $\mat{F}_t \in \mathbb{R}^{D_x \times D_x}$ be the Jacobian of one step, $\mat{H} \in \mathbb{R}^{D_y \times D_x}$ that of the observation operator, and $\gmat{\Sigma}_t \in \mathbb{R}^{D_x \times D_x}$ the covariance of the state's error:
+
+*The same for small errors, with covariances only*
 
 $$
 \begin{aligned} \gmat{\Sigma}_{t+1} &= \mat{F}_t \gmat{\Sigma}_t \mat{F}_t^\top && \text{carried by the model} \\ &+ \gmat{\Sigma}_\eta && \text{added by the step} \\ \mathbb{V}[\vect{d}_t] &= \mat{H} \gmat{\Sigma}_t \mat{H}^\top && \text{seen through } h \\ &+ \gmat{\Sigma}_\varepsilon && \text{added by the observation} \end{aligned}
 $$ (eq-model-stack-uncertainty-propagation)
 
-Here $\gmat{\Sigma}_\eta$ is the covariance of the step's error, $\gmat{\Sigma}_\varepsilon$ that of the observation, and $\vect{d}_t \in \mathbb{R}^{D_y}$ the misfits at time $t$. A parameter fits in the same equation, as a part of the state that never moves, and so does an error of the step that remembers. So this rung writes the covariances where the errors are born ($\gmat{\Sigma}_0$, $\gmat{\Sigma}_\eta$ and $\gmat{\Sigma}_\varepsilon$), and the three rungs above decide what becomes of them, because $\mat{F}_t$ is their model.
+with $\gmat{\Sigma}_\eta$ and $\gmat{\Sigma}_\varepsilon$ the covariances of the step's and the observation's errors, and $\vect{d}_t \in \mathbb{R}^{D_y}$ the misfits. This assumes finite variances and small, independent errors, and says nothing about their shape. In both forms, this rung sets the distributions where the errors are born, and the three rungs above decide what becomes of them, because the thing that carries them is their model.
 
 **A model stretches some errors and forgets others.** The toy atmosphere of the process-law page has eight slow variables, so an error at the start can point in eight directions:
 
@@ -193,22 +223,51 @@ How much an error at the start has grown, in the eight directions of the toy atm
 
 After half a time unit one direction has grown 7 times, and the last has shrunk to a hundredth. This is why a few directions carry most of the forecast error, and why an ensemble with far fewer members than unknowns can work at all. It is also why a start error that looks harmless is not: one of 2% of the climate's spread becomes 22% after one unit.
 
-**The linear formula has a limit.** It predicts a growth of 13.7 times after one unit. An ensemble of the full model agrees when the start error is very small (13.5), gives 11.2 for our 2%, and only 5.6 for an error of 10%, since an error cannot grow larger than the climate. How to carry a spread when the formula fails is a question of method, and it is on the [solve page of the inference stack](#inference-stack-solve-carrying-a-spread).
+**The linear formula has a limit.** It predicts a growth of 13.7 times after one unit. An ensemble of the full model agrees when the start error is very small (13.5), gives 11.2 for our 2%, and only 5.6 for an error of 10%, since an error cannot grow larger than the climate. How to carry a distribution when the formula fails is a question of method, and it is on the [solve page of the inference stack](#inference-stack-solve-carrying-a-spread).
 
 **A steady plume carries errors too**, in one step from the input to the rate. The image fixes $Q / U$, so an error of 30% in the wind is an error of 30% in the rate. The width of the template only passes on half: from [its formula](#eq-model-stack-architecture-class-switch), a width that is wrong by a few percent moves the rate by half as many. So the wind deserves the effort before the width does.
 
 (model-stack-uncertainty-who-pays)=
 ### Who pays for a misfit
 
-Suppose the four errors are independent Gaussians with variances $\sigma_\text{obs}^2$, $\sigma_\theta^2$, $\sigma_0^2$ and $\sigma_\eta^2$, all measured at the observation, after they have [travelled there](#model-stack-uncertainty-propagation). What we should believe about each one, once we have seen $d$, is simple:
+Suppose the four errors are independent, each with its own density $p_i$ at the observation, after it has [travelled there](#model-stack-uncertainty-propagation). We see their sum $d$. What we should believe about the four parts is every split of the bill that adds up to $d$, weighted by how plausible each part is:
 
-*The bill is split in proportion to the variances*
+*The bill is split by what each error finds plausible*
+
+$$
+p(\delta_\text{obs}, \delta_\theta, \delta_0, \delta_\eta \mid d) \propto \prod_i p_i(\delta_i) \text{ over all splits with } \sum_i \delta_i = d
+$$ (eq-model-stack-uncertainty-split)
+
+A line that puts all its mass on zero never pays, and its share goes to the others. For the rest, the shape matters as much as the width. Take two accounts, the observation with a variance of 16 $\mathrm{cm^2}$ and everything in the model with 24, and change only the shapes:
+
+:::{figure}
+:label: fig-model-stack-uncertainty-tails
+:no-subfigures:
+
+```{image} ../../../images/lens_model_stack/uncertainty_tails-light.svg
+:class: gs-only-light
+:alt: The part of a miss that is charged to the observation, against the size of the miss, for three pairs of distributions with the same variances. When both are Gaussian it is 40 percent for every miss. When the observation has a heavy tail it rises from 25 percent to more than 90. When the model has the heavy tail it falls from 60 percent to less than 5.
+```
+
+```{image} ../../../images/lens_model_stack/uncertainty_tails-dark.svg
+:class: gs-only-dark
+:alt: The part of a miss that is charged to the observation, against the size of the miss, for three pairs of distributions with the same variances. When both are Gaussian it is 40 percent for every miss. When the observation has a heavy tail it rises from 25 percent to more than 90. When the model has the heavy tail it falls from 60 percent to less than 5.
+```
+
+The part of a miss charged to the observation, for three pairs of shapes. The variances are the same in all three (16 and 24 $\mathrm{cm^2}$). The heavy tail is a Student-t with three degrees of freedom. Computed from {eq}`eq-model-stack-uncertainty-split`.
+:::
+
+A miss of 30 cm is a bad datum if the observation has the long tail, which pays 88% of it, and a missed eddy if the model has it (the observation pays 8%). With two Gaussians the observation pays 40% of every miss, however absurd. So a Gaussian is a strong claim here: it says that a large error is a small one, only larger.
+
+**The Gaussian case** is the one that everybody uses, because the split becomes a formula. With variances $\sigma_i^2$, each line pays in proportion:
+
+*For Gaussian errors, the shares are the variances*
 
 $$
 \mathbb{E}[\delta_i \mid d] = \frac{\sigma_i^2}{\sigma_\text{obs}^2 + \sigma_\theta^2 + \sigma_0^2 + \sigma_\eta^2} d
 $$ (eq-model-stack-uncertainty-shares)
 
-for $i$ any of the four. A variance of zero never pays, and its share goes to the others.
+For errors that are not Gaussian this is still the best guess that is linear in $d$, but a better one that is not linear may exist.
 
 :::{figure}
 :label: fig-model-stack-blame-budget
@@ -224,23 +283,23 @@ for $i$ any of the four. A variance of zero never pays, and its share goes to th
 :alt: Who pays for one miss of 8 cm, as stacked bars. When the step is exact, the start pays 5.5 cm and the observation 2.5. When the step may err, the start pays 1.8, the step 3.0 and the observation 3.2. With an uncertain parameter as well, the start pays 1.5, the parameters 1.3, the step 2.5 and the observation 2.7.
 ```
 
-A miss of 8 cm in SSH, five days after the last pass, split by three models. Computed from {eq}`eq-model-stack-uncertainty-shares`. The start has a variance of 9 $\mathrm{cm^2}$ in all three. The first model gives the observation 4 (the instrument) and the step none. The second gives them 16 (with the unresolved eddies) and 15, and the third adds 8 for a parameter. The variances are those of the [SSH example](#model-stack-uncertainty-example-sea-surface-height), except the 8, which is made up.
+A miss of 8 cm in SSH, five days after the last pass, split by three models with Gaussian errors. Computed from {eq}`eq-model-stack-uncertainty-shares`. The start has a variance of 9 $\mathrm{cm^2}$ in all three. The first model gives the observation 4 (the instrument) and the step none. The second gives them 16 (with the unresolved eddies) and 15, and the third adds 8 for a parameter. The variances are those of the [SSH example](#model-stack-uncertainty-example-sea-surface-height), except the 8, which is made up.
 :::
 
 Look at the first row. The model says it is exact, so an error that came from the physics is charged to the start, and the map is moved by 5.5 cm to excuse it. When the step may err as well, and the unresolved eddies are counted in the observation, the start pays 1.8.
 
-The formula also shows what one misfit cannot do. The shares are the variances we wrote down, returned to us, so a single $d$ says nothing about who was really at fault. For that we need many misfits, and the different ways in which the four errors behave (how they change with time, with distance, and from one instrument to the next). This is how both examples below are solved.
+One misfit cannot tell us who was really at fault, whatever the shapes. The split only returns the distributions that we wrote down. For that we need many misfits, and the different ways in which the four errors behave (how they change with time, with distance, and from one instrument to the next). This is how both examples below are solved.
 
 (model-stack-uncertainty-what-shape-it-has)=
 ## What shape it has
 
 Now we fix the place and ask what the distribution looks like. There are four stops, and each one claims to know more about the error.
 
-**One width.** Every error has the same variance and is independent of the others. This is one number, and it is the assumption behind every plain least-squares fit.
+**One width.** Every error comes from the same distribution, independently of the others, and one number says how wide it is. The shape is still open.
 
-**A width that follows something.** The variance changes with a quantity we know: larger over a dark surface, larger far from the last pass, larger where the closure is active. It is over-constrained when a hard pixel counts as much as an easy one, and under-constrained when every datum gets its own variance and nothing to estimate it from.
+**A width that follows something.** The width changes with a quantity we know: larger over a dark surface, larger far from the last pass, larger where the closure is active. It is over-constrained when a hard pixel counts as much as an easy one, and under-constrained when every datum gets its own width and nothing to estimate it from.
 
-**Errors that go together.** Two errors that share a cause are not two pieces of information. An orbit error moves a whole track up. This is written as a covariance $\gmat{\Sigma} \in \mathbb{R}^{D \times D}$ between the $D$ errors, and a free one is hopeless: for a map of 14,400 cells it has about 104 million numbers. A kernel describes it with two, a variance and a length scale.
+**Errors that go together.** Two errors that share a cause are not two pieces of information. An orbit error moves a whole track up. In general this needs the joint distribution of all $D$ errors. The usual summary is a covariance $\gmat{\Sigma} \in \mathbb{R}^{D \times D}$, which only knows about pairs, and even that is too much to estimate freely: for a map of 14,400 cells it has about 104 million numbers. A kernel describes it with two, a variance and a length scale.
 
 **A tail or a bound.** A Student-t allows a few very large errors, so that a cloud edge does not drag the fit. A lognormal keeps an emission rate positive. For example, a rate of 100 $\mathrm{kg\ h^{-1}}$ with a Gaussian error of 70 puts 8% of its probability on a leak that absorbs methane. At the far end the shape is learned, as with a prior on maps trained on model runs.
 
@@ -255,7 +314,7 @@ $$
 \begin{aligned} \mathrm{d}\eta &= -\frac{\eta}{\tau} \mathrm{d}t && \text{damping: it forgets} \\ &+ \sqrt{\frac{2 \sigma_\eta^2}{\tau}} \mathrm{d}W && \text{noise: it is renewed} \end{aligned}
 $$ (eq-model-stack-uncertainty-ou)
 
-with $\tau$ the memory, $\sigma_\eta$ here the standard deviation of $\eta$ and $W$ a Wiener process. The two lines come as a pair. The noise has to balance the damping, or the variance drifts away from $\sigma_\eta^2$. When the [hidden scales](#model-stack-architecture-how-long-is-the-memory) are in equilibrium this is a law of physics, the fluctuation–dissipation relation, and the size of one fixes the other.
+with $\tau$ the memory, $\sigma_\eta$ here the standard deviation of $\eta$ and $W$ a Wiener process. (This makes $\eta$ Gaussian, which the toy's miss is only roughly. What follows uses its size and its memory, and holds for any shape with both.) The two lines come as a pair. The noise has to balance the damping, or the variance drifts away from $\sigma_\eta^2$. When the [hidden scales](#model-stack-architecture-how-long-is-the-memory) are in equilibrium this is a law of physics, the fluctuation–dissipation relation, and the size of one fixes the other.
 
 The usual shortcut is to draw fresh noise of the right size at every step. This looks harmless. However, the state adds these errors up, and what matters is the variance of the sum after a time $t$ much longer than $\tau$:
 
@@ -285,6 +344,23 @@ The spread of an ensemble over its error, against lead time. All four start from
 :::
 
 Fresh noise is hardly better than no noise. Both ensembles claim about half of the error they make. With the memory, which is how {cite:t}`wilks2005` closed this toy, the spread and the error agree to within 11% at all times. One more ensemble puts the spread in the parameters instead: each member keeps a closure of its own, fitted on 30 pairs. It is too narrow at first, when the misses that change from day to day matter the most, and too wide later, because a wrong closure is wrong in the same direction all the time. (How wide depends on the 30 pairs. Another draw reached twice the error.)
+
+(model-stack-uncertainty-when-does-the-gaussian-enter)=
+### When does the Gaussian enter?
+
+Later than one might think. Each tool on this page needs a little more than the one before it:
+
+| The tool | What it assumes about the errors |
+|---|---|
+| the four lines, [the predictive distribution](#eq-model-stack-uncertainty-predictive), [propagation](#eq-model-stack-uncertainty-pushforward), [the score](#eq-model-stack-uncertainty-score) | nothing, only probabilities |
+| [checking the promise](#model-stack-uncertainty-the-whole-rung), by where each observation falls in it | nothing |
+| [splitting a variance](#eq-model-stack-uncertainty-total) | finite variances |
+| [carrying a covariance](#eq-model-stack-uncertainty-propagation), adding variances in a misfit | finite variances, small errors, no correlation between the lines |
+| a weight for each datum, as in a Kalman filter | the same, and it is the best *linear* answer |
+| that weight as the whole answer, with an exact posterior | Gaussian errors and a linear model |
+| a squared distance as minus the log, as in [4D-Var](#model-stack-uncertainty-example-4d-var) | Gaussian errors |
+
+So a mean and a covariance are a summary, and a Gaussian is the claim that there is nothing else to know. The claim is cheap and it is often good enough. It fails for a rate that cannot be negative, a cloud edge, or an eddy that may pass on either side of an island.
 
 (model-stack-uncertainty-the-cross-product)=
 ## The cross product
@@ -330,7 +406,7 @@ The error of the mean is 15% in every row. None of these choices made the foreca
 (model-stack-uncertainty-inside-a-filter)=
 ### Inside a filter
 
-In a forecast, a wrong spread is only a wrong claim. In data assimilation it does damage, because the spread decides how much we listen to the data. We observe the eight slow variables every 0.1 time units with noise of 10% of the climate's spread, and correct the model with an ensemble Kalman filter. Then we ask four things: how large the misfits are against what the filter promised, whether one misfit predicts the next, how wrong the corrected state is, and how wrong it thinks it is. The last two are in units of the instrument's error.
+In a forecast, a wrong spread is only a wrong claim. In data assimilation it does damage, because the spread decides how much we listen to the data. We observe the eight slow variables every 0.1 time units with noise of 10% of the climate's spread, and correct the model with an ensemble Kalman filter (whose update only uses means and covariances). Then we ask four things: how large the misfits are against what the filter promised, whether one misfit predicts the next, how wrong the corrected state is, and how wrong it thinks it is. The last two are in units of the instrument's error.
 
 | The filter believes | Misfit over promise | Correlation with the next misfit | Error of the state | Claimed error |
 |---|---|---|---|---|
@@ -389,7 +465,15 @@ This is [the anatomy](#eq-model-stack-anatomy) with its lines annotated, and the
 | the step | a perfect model | a step that can explain anything | grow with the time since the last data |
 | the shape | shared errors counted as independent | a free covariance | are correlated with each other |
 
-**The last column is the diagnosis.** A wrong architecture leaves a pattern and a wrong process law leaves a curve. A wrong uncertainty leaves misfits of the wrong *size*. Divide each one by the spread that was promised for it: the results should average to zero, have a variance of one, and know nothing about each other. If the size is wrong, the last column says which line to open. If the average is not zero, it is not a spread at all. Something is missing, and the question goes back up the ladder. In the outer loop this is the [first step](#lens-mathematical-modelling-revise-data).
+**The last column is the diagnosis.** A wrong architecture leaves a pattern and a wrong process law leaves a curve. A wrong uncertainty leaves misfits of the wrong *size*. The test needs no particular shape. For each observation, ask what fraction of the promised distribution lies below it:
+
+*Where an observation falls in what was promised*
+
+$$
+v_t = P(Y_t \le y_t) \text{ under the model, before } y_t \text{ was seen}
+$$ (eq-model-stack-uncertainty-pit)
+
+If the promise was right, the $v_t$ are spread evenly between 0 and 1, and none of them helps to guess the next. Too many near 0 and 1 means that the model was too sure, and too many in the middle that it was too vague. (With an ensemble this is the rank histogram.) The quick version is what the filter's table did: divide each misfit by its promised standard deviation, and look for a mean of zero, a variance of one and no correlation. If the size is wrong, the last column says which line to open. If the misfits lean to one side, it is not a spread at all. Something is missing, and the question goes back up the ladder. In the outer loop this is the [first step](#lens-mathematical-modelling-revise-data).
 
 (model-stack-uncertainty-the-score-before-any-gaussian)=
 ### From the four lines to a score
@@ -402,12 +486,12 @@ $$
 \begin{aligned} -\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) &= -\log p(\vect{x}_0) && \text{the start} \\ &- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{the step} \\ &- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{the observations} \\ &- \log p(\gvect{\theta}, \vect{w}) && \text{the parameters} \end{aligned}
 $$ (eq-model-stack-uncertainty-score)
 
-It assumes that each observation depends only on the state at its own time, and nothing about Gaussians. The [score](#inference-stack-score) of the inference stack reads these terms.
+It assumes that each observation depends only on the state at its own time, and nothing about the shapes. The [score](#inference-stack-score) of the inference stack reads these terms.
 
 (model-stack-uncertainty-example-4d-var)=
 ### Example: 4D-Var
 
-4D-Var is this score after five assumptions, one or two per line:
+This is where the Gaussian earns its place, because it turns the score into squared distances. 4D-Var is the score after five assumptions, one or two per line:
 
 | | Assumption | In symbols |
 |---|---|---|
@@ -454,7 +538,7 @@ $$ (eq-model-stack-uncertainty-strong)
 (model-stack-uncertainty-example-sea-surface-height)=
 ## Sea-surface height, through the rung and back
 
-**There: choosing the spreads.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure. We make a daily map with it from the altimeter tracks, and start with the usual choice, strong constraint. The instrument has an error of 2 cm. The start has one of 3 cm, with a length scale of 100 km, about the size of an eddy. The step is exact and the parameters are fixed. So wherever a track crosses the map, the model promises a misfit with a variance of $4 + 9 = 13\ \mathrm{cm^2}$, or 3.6 cm. (We assume that the flow moves the start's error around and does not make it grow.)
+**There: choosing the spreads.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure. We make a daily map with it from the altimeter tracks, and start with the usual choice, strong constraint. We only follow variances here, so no shape is assumed. The instrument has an error of 2 cm. The start has one of 3 cm, with a length scale of 100 km, about the size of an eddy. The step is exact and the parameters are fixed. So wherever a track crosses the map, the model promises a misfit with a variance of $4 + 9 = 13\ \mathrm{cm^2}$, or 3.6 cm. (We assume that the flow moves the start's error around and does not make it grow.)
 
 **Back: reading the misfits.** Suppose we collect a year of them and nothing is left to fix above: they average to zero, show no lobes around the eddies, and draw no curve against the flow. They are only too large. Sorted by the days $t$ since the last pass nearby, their variance is
 
@@ -504,13 +588,15 @@ in $\mathrm{cm^2}$, with $t$ in days. A new track now gets a weight of 0.43 one 
 (model-stack-uncertainty-example-the-emission-rate-of-a-methane-plume)=
 ## A methane plume, through the rung and back
 
-**There: one width.** We estimate the rate $Q$ of a leak from one image. The [process-law page](#model-stack-process-law-example-the-dispersion-widths-of-a-methane-plume) gave us the widths, so we know the shape of the plume, $\vect{g} \in \mathbb{R}^{N_y}$, for a unit rate in a wind $U$ of 5 $\mathrm{m\ s^{-1}}$. A steady plume has no step and no start, and two lines are left. With independent pixels of variance $\sigma_\varepsilon^2$ and a flat prior on $Q$, there is one line to solve:
+**There: one width.** We estimate the rate $Q$ of a leak from one image. The [process-law page](#model-stack-process-law-example-the-dispersion-widths-of-a-methane-plume) gave us the widths, so we know the shape of the plume, $\vect{g} \in \mathbb{R}^{N_y}$, for a unit rate in a wind $U$ of 5 $\mathrm{m\ s^{-1}}$. A steady plume has no step and no start, and two lines are left. We say that the pixel errors $\gvect{\varepsilon} \in \mathbb{R}^{N_y}$ average to zero and are independent, with a variance $\sigma_\varepsilon^2$, and fit $Q$ by least squares:
 
 *The rate from one image, and its error*
 
 $$
-\begin{aligned} \vect{y} &\sim \mathcal{N}(Q \vect{g}, \sigma_\varepsilon^2 \mat{I}) && \text{the pixels} \\ \hat{Q} &= \frac{\vect{g}^\top \vect{y}}{\vect{g}^\top \vect{g}} && \text{the rate} \\ \mathbb{V}[\hat{Q}] &= \frac{\sigma_\varepsilon^2}{\vect{g}^\top \vect{g}} && \text{its variance} \end{aligned}
+\begin{aligned} \vect{y} &= Q \vect{g} + \gvect{\varepsilon} && \text{the pixels} \\ \hat{Q} &= \frac{\vect{g}^\top \vect{y}}{\vect{g}^\top \vect{g}} && \text{the rate} \\ \mathbb{V}[\hat{Q}] &= \frac{\sigma_\varepsilon^2}{\vect{g}^\top \vect{g}} && \text{its variance} \end{aligned}
 $$ (eq-model-stack-uncertainty-plume)
+
+This variance is right for any shape of $\gvect{\varepsilon}$. A Gaussian would add that no other estimate does better, and a few artefacts in the image are enough to make that false.
 
 For a leak of 1000 $\mathrm{kg\ h^{-1}}$, pixels of 60 m and a noise of 2% of the methane column, a thousand pixels over the first 3 km of the plume give an error of 7.6%, or 76 $\mathrm{kg\ h^{-1}}$.
 
@@ -558,7 +644,7 @@ The three together give 34%, which is the scatter of the five days. The wind is 
 *The revised uncertainty: one wind error per scene*
 
 $$
-\begin{aligned} \vect{y}_j &\sim \mathcal{N}(Q e^{\omega_j} \vect{g}_j, \gmat{\Sigma}_\varepsilon) && \text{scene } j \\ \omega_j &\sim \mathcal{N}(0, \sigma_U^2) && \text{its wind error, } \sigma_U = 0.3 \end{aligned}
+\begin{aligned} \vect{y}_j &= Q e^{\omega_j} \vect{g}_j + \gvect{\varepsilon}_j && \text{scene } j \\ \omega_j &\sim p(\omega) && \text{its wind error, about 30\%} \end{aligned}
 $$ (eq-model-stack-uncertainty-plume-revised)
 
 Here $\vect{y}_j \in \mathbb{R}^{N_y}$ is the image of day $j$, and $\vect{g}_j$ its plume for the wind we were told. The exponential keeps the wind positive. Now the model knows what to ask for. A sharper camera takes the error from 34% to 33%. Five passes in different weather take it to 15%, as long as the wind errors, and the ground under the plume, change from day to day.
