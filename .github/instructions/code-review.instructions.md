@@ -11,7 +11,7 @@ When performing code review, use `/CODE_REVIEW.md` as the source of truth for:
 - Suggestion type emojis and review tone
 
 Key principles:
-- Read "Boundaries", "Reuse before you write" and "The contracts" in `/AGENTS.md` first; the review procedure is `.claude/skills/geoknowledge-review/SKILL.md`, with the checklist in `.claude/agents/reuse-reviewer.md`.
+- Read "Boundaries" and "Reuse before you write" in `/AGENTS.md`, and the contracts in the `/.claude/rules/` files for what the change touches, first; the review procedure is `.claude/skills/geoknowledge-review/SKILL.md`, with the checklist in `.claude/agents/reuse-reviewer.md`.
 - Sacrifice *cleverness* for *clarity*. Sacrifice *brevity* for *explicitness*.
 - Don't worry about formatting — CI (ruff format, pre-commit) handles that automatically.
 - Be **constructive** and **specific**. Acknowledge good patterns with 👍.

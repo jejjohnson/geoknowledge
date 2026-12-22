@@ -111,4 +111,4 @@ The notebooks import GeoStack libraries, so they run in GeoStack's environments 
 
 ## Working on it
 
-The rules for every agent and contributor are in [AGENTS.md](AGENTS.md): the layout, the contracts for the entries, the package and the pages, and the checks to run before a commit.
+The rules for every agent and contributor are in [AGENTS.md](AGENTS.md): the layout, the checks to run before a pull request, and which file in `.claude/rules/` holds the contracts for the entries, the package and the pages.
