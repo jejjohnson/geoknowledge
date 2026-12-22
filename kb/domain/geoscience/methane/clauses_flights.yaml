@@ -18,8 +18,8 @@
       units: {length: "m"}
       dims: {element: [plume]}
       # An aircraft places a plume to within tens of metres, and a well pad is about a
-      # hundred metres across; two plumes make a source, and one alone is its own.
-      settings: {radius: 150.0, min_neighbours: 2}
+      # hundred metres across. A plume with no other near it is a source of its own.
+      settings: {radius: 150.0, min_neighbours: 1}
       sizes: {n: 3067}
 
 - id: fit_large_leaks
