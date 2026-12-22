@@ -126,6 +126,11 @@ def load(folder: str | Path) -> dict[str, Entry]:
     }
 
 
+def _by_variant(metrics: dict[str, float], key: str) -> dict[str, float]:
+    # the metrics whose name starts with the key, by what follows it
+    return {name[len(key) :]: v for name, v in metrics.items() if name.startswith(key)}
+
+
 def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     """What a metrics file says of one strategy, as the bench measured it.
 
@@ -193,12 +198,8 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
             "studies": int(metrics[prefix + "studies"]),
         }
     for name in ("skill", "ratio"):
-        key = prefix + name + "."
-        values = {
-            variant[len(key) :]: round(value, DIGITS)
-            for variant, value in metrics.items()
-            if variant.startswith(key)
-        }
+        per_variant = _by_variant(metrics, prefix + name + ".")
+        values = {v: round(value, DIGITS) for v, value in per_variant.items()}
         if values:
             numbers = {name: values}
             if prefix + "coverage" in metrics:
@@ -206,12 +207,8 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
                 numbers["interval"] = metrics[prefix + "interval"]
             return numbers
     for name in PER_VARIANT:
-        key = prefix + name + "."
-        values = {
-            variant[len(key) :]: float(f"{value:.{DIGITS}g}")
-            for variant, value in metrics.items()
-            if variant.startswith(key)
-        }
+        per_variant = _by_variant(metrics, prefix + name + ".")
+        values = {v: float(f"{x:.{DIGITS}g}") for v, x in per_variant.items()}
         if values:
             return {name: values}
     key = prefix + "detection_rate."
