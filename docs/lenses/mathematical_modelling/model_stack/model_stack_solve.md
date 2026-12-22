@@ -25,7 +25,7 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) ends with the s
 *One step of the solve, and its error*
 
 $$
-\vect{x}_{t+1} = \mathcal{M}_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}, \vect{w}), \text{ } \Vert \mathcal{M}_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert = \mathcal{O}(\Delta t^{q}) \text{ for a fixed } n \Delta t
+\begin{aligned} \vect{x}_{t+1} &= \mathcal{M}_{\Delta t}(\vect{x}_t, \vect{u}_t; \gvect{\theta}, \vect{w}) && \text{one step} \\ \Vert \mathcal{M}_{\Delta t}^{n}(\vect{x}_0) - \vect{x}(n \Delta t) \Vert &= \mathcal{O}(\Delta t^{q}) && \text{its error, for a fixed } n \Delta t \end{aligned}
 $$
 
 Here $\mathcal{M}_{\Delta t}$ integrates the drift $f + p + S + \int K$ over one step while it keeps the constraints $c_\text{eq}$ and the boundary conditions $B$, $\mathcal{M}_{\Delta t}^{n}$ is $n$ steps of it, $\vect{x}(t)$ is the exact solution of the drift from the same start, and $q$ is the scheme's order. When the transition puts all its mass on the step, this is the whole model run. When it has a spread, the solve also draws from it.
@@ -51,7 +51,7 @@ Over one step of length $\Delta t$, the noise is taken at the start of the step,
 :::
 
 $$
-\vect{x}_{t+1} = \mathcal{M}_{\Delta t}(\vect{x}_t) + \underbrace{\mat{L}_\text{c}}_{\text{A2}} \underbrace{\Delta \vect{b}_t}_{\text{A3}}, \text{ } \underbrace{\Delta \vect{b}_t \sim \mathcal{N}(\vect{0}, \Delta t \mat{I})}_{\text{A1}}
+\begin{aligned} \vect{x}_{t+1} &= \mathcal{M}_{\Delta t}(\vect{x}_t) && \text{the solve} \\ &+ \underbrace{\mat{L}_\text{c}}_{\text{A2}} \underbrace{\Delta \vect{b}_t}_{\text{A3}} && \text{the noise} \\ \Delta \vect{b}_t &\sim \mathcal{N}(\vect{0}, \Delta t \mat{I}) && \text{its increments: A1} \end{aligned}
 $$
 
 The Gaussian increments are the SDE rung's assumption, not the solve's; A2 and A3 are the solve's. A state-dependent $\mat{L}$ does not break the scheme: evaluated at the start of each step, $\mat{L}(\vect{x}_t)$ still gives a convergent Itô scheme, of strong order one half. A correction term (Milstein) is needed only for a higher strong order, or for a Stratonovich SDE converted to Itô form.

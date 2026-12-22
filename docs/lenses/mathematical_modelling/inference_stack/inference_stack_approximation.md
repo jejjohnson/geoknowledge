@@ -94,7 +94,7 @@ The observations $\vect{y} \in \mathbb{R}^{D_y}$ satisfy $\vect{y} \sim \mathcal
 :::
 
 $$
-\vect{x} \mid \vect{y} \sim \mathcal{N}(\gvect{\mu}_{x \mid y}, \gmat{\Sigma}_{x \mid y}), \text{ } \gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \mat{G} (\vect{y} - \mat{H} \gvect{\mu}_x), \text{ } \gmat{\Sigma}_{x \mid y} = (\mat{I} - \mat{G} \mat{H}) \gmat{\Sigma}_x, \text{ } \mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
+\begin{aligned} \vect{x} \mid \vect{y} &\sim \mathcal{N}(\gvect{\mu}_{x \mid y}, \gmat{\Sigma}_{x \mid y}) && \text{posterior} \\ \gvect{\mu}_{x \mid y} &= \gvect{\mu}_x + \mat{G} (\vect{y} - \mat{H} \gvect{\mu}_x) && \text{its mean} \\ \gmat{\Sigma}_{x \mid y} &= (\mat{I} - \mat{G} \mat{H}) \gmat{\Sigma}_x && \text{its covariance} \\ \mat{G} &= \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1} && \text{gain} \end{aligned}
 $$
 
 Here $\mat{G} \in \mathbb{R}^{D_x \times D_y}$ is the gain, which maps an innovation in observation space to a correction in state space; $\gvect{\mu}_{x \mid y} \in \mathbb{R}^{D_x}$ is the analysis (posterior) mean and $\gmat{\Sigma}_{x \mid y} \in \mathbb{R}^{D_x \times D_x}$ the analysis covariance. Under A1 to A3 the posterior is Gaussian exactly, so the approximation level is empty: this is optimal interpolation (`vardax` `OptimalInterpolation`). Add one more assumption and it runs in time:
@@ -131,7 +131,7 @@ $\vect{y} \sim \mathcal{N}(Q \vect{g}, \gmat{\Sigma}_\varepsilon)$, with $\gmat{
 :::
 
 $$
-Q \mid \vect{y} \sim \mathcal{N}(m, s^2), \text{ } \frac{1}{s^2} = \underbrace{\frac{1}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{g}}_{\text{A1, A3}}, \text{ } m = s^2 (\underbrace{\frac{\mu_Q}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}_{\text{A1, A3}})
+\begin{aligned} Q \mid \vect{y} &\sim \mathcal{N}(m, s^2) && \text{posterior} \\ \frac{1}{s^2} &= \underbrace{\frac{1}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{g}}_{\text{A1, A3}} && \text{its precision: prior, then data} \\ m &= s^2 (\underbrace{\frac{\mu_Q}{\tau_Q^2}}_{\text{A2}} + \underbrace{\vect{g}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}_{\text{A1, A3}}) && \text{its mean: prior, then data} \end{aligned}
 $$
 
 Drop A1, and the wind or the source location joins the target: $\vect{g}$ depends on the unknowns, wall ① is crossed and the methods above it are needed. Drop A2 or A3 and the posterior is no longer Gaussian, though with $Q$ the only unknown it is still one-dimensional and cheap. Note that `FootprintEmulator` replaces the model solve, not the inference one; it keeps A1 and is still followed by an inversion.

@@ -44,7 +44,7 @@ $M$ blocks are enough for the mean of the $d_m$ to be close to normal.
 :::
 
 $$
-\hat{\Delta} = \underbrace{\frac{1}{M} \sum_{m=1}^{M} d_m}_{\text{A1}}, \text{ } \mathrm{SE}(\hat{\Delta}) = \underbrace{\frac{s_d}{\sqrt{M}}}_{\text{A2, A3}}
+\begin{aligned} \hat{\Delta} &= \frac{1}{M} \sum_{m=1}^{M} d_m && \text{mean difference: A1} \\ \mathrm{SE}(\hat{\Delta}) &= \frac{s_d}{\sqrt{M}} && \text{its standard error: A2, A3} \end{aligned}
 $$
 
 with $s_d$ the sample standard deviation of the $M$ block differences, never of the individual cases: correlated cases inside a block carry less than one independent case each, and counting them separately shrinks the interval falsely. Pairing removes what the two design points share (a hard case is hard for both), so the interval is narrower than comparing two separate averages. A2 is the one autocorrelated fields break: tracks a day apart are not independent, so the unit of the interval is the block, not the track. The knowledge base's `residual_block_bootstrap` drops A3.

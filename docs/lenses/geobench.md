@@ -395,7 +395,7 @@ There are four kinds of truth, so a score answers one of four questions. Every s
 The first three kinds add up. With $q_\text{amort} = q(\gvect{\psi} \mid \vect{y}; \gvect{\nu})$ an amortized answer with network parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
 
 $$
-W_1(q_\text{amort}, \delta_{\psi^\star}) \le \underbrace{W_1(q_\text{amort}, p_{\text{emu},\tau})}_{\text{amortization}} + \underbrace{W_1(p_{\text{emu},\tau}, p_\tau)}_{\text{emulation}} + \underbrace{W_1(p_\tau, p_{\tau+1})}_{\text{model}} + \underbrace{W_1(p_{\tau+1}, \delta_{\psi^\star})}_{\text{inference}}
+\begin{aligned} W_1(q_\text{amort}, \delta_{\psi^\star}) &\le W_1(q_\text{amort}, p_{\text{emu},\tau}) && \text{amortization} \\ &+ W_1(p_{\text{emu},\tau}, p_\tau) && \text{emulation} \\ &+ W_1(p_\tau, p_{\tau+1}) && \text{model} \\ &+ W_1(p_{\tau+1}, \delta_{\psi^\star}) && \text{inference} \end{aligned}
 $$
 
 The first two terms are computation, the third is the model, the last is the inference left at the best tier. The model term is Gupta's [hypothesis ladder](#lens-mathematical-modelling) made quantitative: what one rung of hypotheses costs.
@@ -442,7 +442,7 @@ A synthetic truth made by the same model, grid, prior and noise model that the m
 | **Independent data** | the world | everything, unsplit | an inventory, a second sensor |
 
 $$
-\Delta_\text{model} = S_\text{fraternal} - S_\text{identical}, \ \ \ \  \Delta_\text{background} = S_\text{hybrid} - S_\text{fraternal}
+\begin{aligned} \Delta_\text{model} &= S_\text{fraternal} - S_\text{identical} && \text{model error} \\ \Delta_\text{background} &= S_\text{hybrid} - S_\text{fraternal} && \text{real background} \end{aligned}
 $$
 
 With $S$ a score where lower is better, measured on one rung, each difference is the error that the rung below could not see. The first is the budget's model term, measured on the truth rather than against the next tier's oracle.
@@ -467,7 +467,7 @@ Write $\gvect{\psi}_\text{ref}$ for the value a reference reports, and model it 
 Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\gvect{\psi})$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\gvect{\psi}^\star$.
 
 $$
-q_{\text{ref},m}(\gvect{\psi}_\text{ref}) = \int p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}) q_m(\gvect{\psi}) \mathrm{d}\gvect{\psi}, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \gvect{\psi}_\text{ref})
+\begin{aligned} q_{\text{ref},m}(\gvect{\psi}_\text{ref}) &= \int p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}) q_m(\gvect{\psi}) \mathrm{d}\gvect{\psi} && \text{predicted reference} \\ \text{score} &= S(q_{\text{ref},m}, \gvect{\psi}_\text{ref}) && \text{its score} \end{aligned}
 $$
 
 The second is the noise floor: the expected score of a perfect method, one that knows $\gvect{\psi}^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
@@ -589,7 +589,7 @@ Two faces of the methane cube: tiers against rungs, as plumax's README reports t
 Score methods A and B on the same $N_\text{case}$ cases. With $S_n(\cdot)$ the score on case $n$, the contrast is the mean of the paired differences $d_n$:
 
 $$
-d_n = S_n(A) - S_n(B), \ \ \ \  \hat{\Delta} = \frac{1}{N_\text{case}} \sum_{n=1}^{N_\text{case}} d_n
+\begin{aligned} d_n &= S_n(A) - S_n(B) && \text{difference on case } n \\ \hat{\Delta} &= \frac{1}{N_\text{case}} \sum_{n=1}^{N_\text{case}} d_n && \text{contrast} \end{aligned}
 $$
 
 Its interval comes from a block bootstrap: resample whole space-time blocks of cases with replacement, recompute $\hat{\Delta}$, and take the 2.5 and 97.5 percentiles. Errors are correlated in space and time, so pixels and days are not independent cases, and an interval that treats them as independent is far too narrow.

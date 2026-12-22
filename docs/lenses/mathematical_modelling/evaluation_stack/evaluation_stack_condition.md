@@ -63,7 +63,7 @@ Under A1 to A3 this split is exact [@geman1992]. A3 is the one a random split on
 *In-distribution and out-of-distribution risk (a heuristic)*
 
 $$
-\begin{aligned} R_\text{ID}(d \mid \xi) &\approx B_\text{approx}(d) + B_\text{struct}(d, M_\text{true}) + V(d, N) + \sigma^2 \\ R_\text{OOD}(d \mid \xi) &\approx R_\text{ID}(d \mid \xi) + P_\text{shift}(d, \Delta P, M_\text{true}) \end{aligned}
+\begin{aligned} R_\text{ID}(d \mid \xi) &\approx B_\text{approx}(d) && \text{approximation bias} \\ &+ B_\text{struct}(d, M_\text{true}) && \text{structural bias} \\ &+ V(d, N) && \text{variance} \\ &+ \sigma^2 && \text{noise} \\ R_\text{OOD}(d \mid \xi) &\approx R_\text{ID}(d \mid \xi) && \text{in-distribution risk} \\ &+ P_\text{shift}(d, \Delta P, M_\text{true}) && \text{shift penalty} \end{aligned}
 $$
 
 **Gupta's two failures are two of these terms.** Over-constrained is the structural bias, a floor no data lowers; under-constrained is the variance. A risk that falls with $N$ is variance; one that does not points at a Spec level to revise.

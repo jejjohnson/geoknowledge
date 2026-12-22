@@ -25,7 +25,7 @@ Gupta's [hypothesis ladder](#lens-mathematical-modelling-ladder) puts the uncert
 *The model anatomy: the lines this level owns are the distributions*
 
 $$
-\begin{aligned} \partial_t \vect{x} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + S(\vect{x}, \vect{u}; \vect{w}) + \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift} \\ \vect{x}_t &\sim \underbrace{p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{this level}} && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim \underbrace{p(\vect{x}_0)}_{\text{this level}} && \text{initial state} \\ \vect{y}_t &\sim \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{this level}} && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim \underbrace{p(\gvect{\theta}, \vect{w})}_{\text{this level}} && \text{parameters} \end{aligned}
+\begin{aligned} \partial_t \vect{x} &= f(\vect{x}) && \text{drift: resolved dynamics} \\ &+ p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) && \text{drift: closure} \\ &+ S(\vect{x}, \vect{u}; \vect{w}) && \text{drift: sources} \\ &+ \int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau && \text{drift: memory} \\ \vect{x}_t &\sim \underbrace{p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{this level}} && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \partial \Omega && \text{boundaries} \\ \vect{x}_0 &\sim \underbrace{p(\vect{x}_0)}_{\text{this level}} && \text{initial state} \\ \vect{y}_t &\sim \underbrace{p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{this level}} && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim \underbrace{p(\gvect{\theta}, \vect{w})}_{\text{this level}} && \text{parameters} \end{aligned}
 $$
 
 This is {eq}`eq-model-stack-anatomy` with its lines annotated, and the symbols are [defined there](#model-stack-data-first-the-general-form-the-model-anatomy). The drift is the deterministic part; the transition is the distribution of the next state, built around one step of the drift's solve, and a deterministic model is the transition that puts all its mass on that step. The likelihood is built around an observation operator $h$ when there is one. Everything not underbraced is fixed by the levels above before this one starts.
@@ -45,7 +45,7 @@ This is {eq}`eq-model-stack-anatomy` with its lines annotated, and the symbols a
 *The general score: one term per line this level owns*
 
 $$
--\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) = \underbrace{-\log p(\vect{x}_0)}_{\text{initial state}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})}_{\text{transition}} \underbrace{- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})}_{\text{likelihood}} \underbrace{- \log p(\gvect{\theta}, \vect{w})}_{\text{parameters}}
+\begin{aligned} -\log p(\vect{x}_{0:T}, \vect{y}_{1:T}, \gvect{\theta}, \vect{w} \mid \vect{u}) &= -\log p(\vect{x}_0) && \text{initial state} \\ &- \sum_{t=1}^{T} \log p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ &- \sum_{t=1}^{T} \log p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{likelihood} \\ &- \log p(\gvect{\theta}, \vect{w}) && \text{parameters} \end{aligned}
 $$ (eq-model-stack-uncertainty-score)
 
 The transition conditions on $\vect{w}$ as well as $\gvect{\theta}$, because the sources $S(\vect{x}, \vect{u}; \vect{w})$ sit in the drift it is built around; leave $\vect{w}$ out and its posterior is its prior, whatever the data say. Nothing in it is Gaussian, additive or Markov yet. A heavy-tailed likelihood, a transition that only allows positive concentrations, a prior that is a learned network: each is a different term here, and the score is still this sum. The inference stack's $I_\text{score}$ reads exactly these terms.
@@ -94,7 +94,7 @@ $\gvect{\theta}$ and $\vect{w}$ are known, so the parameter term $-\log p(\gvect
 *Weak-constraint 4D-Var in its state form [@tremolet2006], each term labelled by its assumptions*
 
 $$
-\mathcal{J}(\vect{x}_{0:T}) = \underbrace{\frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}}}_{\text{A2}} + \underbrace{\frac{1}{2} \sum_{t=1}^{T} \Vert \vect{x}_t - \mathcal{M}_{\Delta t}(\vect{x}_{t-1}) \Vert^2_{\gmat{\Sigma}_\eta^{-1}}}_{\text{A1, A3}} + \underbrace{\frac{1}{2} \sum_{t=1}^{T} \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}}_{\text{A4}}
+\begin{aligned} \mathcal{J}(\vect{x}_{0:T}) &= \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} && \text{background: A2} \\ &+ \frac{1}{2} \sum_{t=1}^{T} \Vert \vect{x}_t - \mathcal{M}_{\Delta t}(\vect{x}_{t-1}) \Vert^2_{\gmat{\Sigma}_\eta^{-1}} && \text{model error: A1, A3} \\ &+ \frac{1}{2} \sum_{t=1}^{T} \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} && \text{observations: A4} \end{aligned}
 $$
 
 The unknown is the whole trajectory $\vect{x}_{0:T}$, and A5 is why no parameter appears in it. In the stack: `vardax` `WeakFourDVar`.
@@ -110,7 +110,7 @@ $\gmat{\Sigma}_\eta \to \mat{0}$, so $\vect{x}_t = \mathcal{M}_{\Delta t}(\vect{
 *Strong-constraint 4D-Var: A1, A2, A3′, A4, A5*
 
 $$
-\mathcal{J}(\vect{x}_0) = \underbrace{\frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}}}_{\text{A2}} + \underbrace{\frac{1}{2} \sum_{t=1}^{T} \Vert \vect{y}_t - h(\mathcal{M}_{\Delta t}^{t}(\vect{x}_0)) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}}_{\text{A1, A3}^{\prime}\text{, A4}}
+\begin{aligned} \mathcal{J}(\vect{x}_0) &= \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} && \text{background: A2} \\ &+ \frac{1}{2} \sum_{t=1}^{T} \Vert \vect{y}_t - h(\mathcal{M}_{\Delta t}^{t}(\vect{x}_0)) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} && \text{observations: A1, A3}^{\prime}\text{, A4} \end{aligned}
 $$
 
 The middle term has become a constraint, so it leaves the cost and enters the observation term through $\mathcal{M}_{\Delta t}^{t}$, and the unknown is $\vect{x}_0$ alone. In the stack: `vardax` `StrongFourDVar`. Drop any one assumption and the general score still holds; only the 4D-Var form is lost. Drop A5 and a prior term on $\gvect{\theta}$ joins the cost, which is parameter estimation by state augmentation.
@@ -247,7 +247,7 @@ It is **under-constrained** when it is unsure everywhere: wide priors on parts t
 *The transition of the richer rung, one choice: an additive, Gaussian model error in the drift*
 
 $$
-\partial_t \vect{x} = F(\vect{x}) + \sum_{c=1}^{N_c} \sum_{d=1}^{N_d} \chi_c(t) A_{cd} \varphi_d(\vect{s}), \text{ } A_{cd} \sim \mathcal{N}(0, \sigma_c^2 \sigma_d^2)
+\begin{aligned} \partial_t \vect{x} &= F(\vect{x}) && \text{drift} \\ &+ \sum_{c=1}^{N_c} \sum_{d=1}^{N_d} \chi_c(t) A_{cd} \varphi_d(\vect{s}) && \text{model error} \\ A_{cd} &\sim \mathcal{N}(0, \sigma_c^2 \sigma_d^2) && \text{prior on its coefficients} \end{aligned}
 $$
 
 The time basis $\chi_c$ and the space basis $\varphi_d$ are fixed; the coefficients $A_{cd}$ are random, with a Kronecker prior that gives one scale per time mode and one per space mode. This is the form `sesmax_param` `ModelError` writes. It keeps the model error small, $N_c N_d$ unknowns instead of $D_x T$, which is what makes weak constraint affordable, and it stops the model error from fitting the data at every point, which is what keeps it from the under-constrained failure.
