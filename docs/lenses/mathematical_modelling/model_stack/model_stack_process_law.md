@@ -370,17 +370,25 @@ This is [the anatomy](#eq-model-stack-anatomy) with its lines annotated, and the
 (model-stack-process-law-the-ladder-in-the-stack)=
 ### The rung in the stack's libraries
 
-| Closure | The form | It reads | How free |
-|---|---|---|---|
-| `LinearDrag` | $-r \vect{v}$ | the cell | a constant |
-| `QuadraticDrag` | $-C_d \Vert \vect{v} \Vert \vect{v} / H$ | the cell | follows the flow |
-| `HarmonicDiffusion` | $\nabla \cdot (\nu_2 \nabla q)$ | the neighbours | a constant |
-| `BiharmonicDiffusion`, `Hyperviscosity` | $-\nu_4 \nabla^4 q$ | more neighbours | a constant |
-| `Smagorinsky` | $\nabla \cdot (2 \nu_S \mat{E})$ | the neighbours | follows the flow |
-| `LearnedViscosity` | $\nabla \cdot (2 \nu \mat{E})$, $\nu = \mathrm{softplus}(\mathrm{NN}(\vect{v}; \gvect{\theta}))$ | what the network reads | learned, form kept |
-| `NeuralTendency` | $\mathrm{NN}(\vect{x}; \gvect{\theta})$ | what the network reads | free |
-| `plumax` `calculate_pg_dispersion`, `calculate_briggs_dispersion_xyz` | the plume's widths against distance | the stability class | a table, or a formula |
-| `tracerax` `langevin_step`, `TurbulenceModel` | a velocity that remembers itself | the turbulence, and its own past | follows the flow |
+| Closure | The form | It reads | How free | Free parameters |
+|---|---|---|---|---|
+| `LinearDrag` | $-r \vect{v}$ | the cell | a constant | 1: $r$ |
+| `QuadraticDrag` | $-C_d \Vert \vect{v} \Vert \vect{v} / H$ | the cell | follows the flow | 1: $C_d$ |
+| `HarmonicDiffusion` | $\nabla \cdot (\nu_2 \nabla q)$ | the neighbours | a constant | 1: $\nu_2$ |
+| `BiharmonicDiffusion`, `Hyperviscosity` | $-\nu_4 \nabla^4 q$ | more neighbours | a constant | 1: $\nu_4$ |
+| `Smagorinsky` | $\nabla \cdot (2 \nu_S \mat{E})$ | the neighbours | follows the flow | 1: $C_S$ |
+| `LearnedViscosity` | $\nabla \cdot (2 \nu \mat{E})$, $\nu = \mathrm{softplus}(\mathrm{NN}(\vect{v}; \gvect{\theta}))$ | what the network reads | learned, form kept | 5 or more |
+| `NeuralTendency` | $\mathrm{NN}(\vect{x}; \gvect{\theta})$ | what the network reads | free | 7 or more |
+| `plumax` `calculate_pg_dispersion`, `calculate_briggs_dispersion_xyz` | the plume's widths against distance | the stability class | a table, or a formula | 6 per stability class |
+| `tracerax` `langevin_step`, `TurbulenceModel` | a velocity that remembers itself | the turbulence, and its own past | follows the flow | 2 or more: $\sigma$, $\tau_L$ |
+
+The last column counts the free parameters when each coefficient is one number for the whole domain. Any of them can also be a map, and then there is one per cell. The count of a network is open, so the table gives a minimum: one hidden layer with a single unit, which reads the two velocity components of one cell. With $N_b$ units, $D_\text{in}$ numbers read and $D_\text{out}$ numbers written, one hidden layer has
+
+$$
+\begin{aligned} D_\theta &= N_b (D_\text{in} + 1) && \text{into the hidden layer} \\ &+ D_\text{out} (N_b + 1) && \text{out of it} \end{aligned}
+$$
+
+free parameters. `LearnedViscosity` writes one number, so its minimum is $3 + 2 = 5$, and `NeuralTendency` writes one per velocity component, so its minimum is $3 + 4 = 7$. A more usual size, 16 units that read a 3 by 3 patch of both components ($D_\text{in} = 18$), needs 321 and 338. The two networks are close in size, so what separates them is the form that is kept, not the count.
 
 The first seven are in `sesmax_param`, with $\mat{E}$ the strain that the stress acts on; `residual` there gives the target. The clearest gap is the row of the past: no eddy closure in the stack carries a memory, and only the particles do.
 
