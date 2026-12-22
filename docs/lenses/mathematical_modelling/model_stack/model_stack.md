@@ -127,7 +127,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 (model-stack-hpp-the-process-law-beucler-s-zoom)=
 ### $H_\text{PP}$: the process law, Beucler's zoom
 
-**Level page.** [The process law: a zoom on $H_\text{PP}$](#model-stack-process-law) opens this level. The form of the drift $F$ where physics is silent: the closure, its memory, and how the parts combine, read against the model anatomy, with `sesmax-param`'s four terms as one convention beside four cases that do not add; Beucler's four sources as four dials on $p$; the stack's closures from `LinearDrag` to `NeuralTendency`; the design plane and the Pareto front; the eddy closure for sea-surface height and the dispersion widths of a plume.
+**Level page.** [The process law: a zoom on $H_\text{PP}$](#model-stack-process-law) opens this level: what a closure reads (the cell, another field, the neighbours, the past), how free its form is (a constant, a formula, a learned part in a kept form, a free map), where it enters the drift, and a run of fourteen closures on a toy atmosphere, scored offline and inside the model; then the eddy closure for sea-surface height and the widths of a plume.
 
 **From the data side.** The game reaches this level when it adds dynamics, $p(\vect{x}_t \mid \vect{x}_{t-1}, \gvect{\theta})$. The statistician's transition is the whole drift at once, an autoregression or a learned map; the physicist splits it into a resolved $f$ and a closure $p$.
 
