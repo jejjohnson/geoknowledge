@@ -125,7 +125,9 @@ def caveats(
 
     A bench run is of a whole plan, not of a step: the bench compares the end of
     the chain with the truth. So a run counts only when its ``plan`` is this chain,
-    strategy for strategy, and it ran on this sentence. Its numbers are read from
+    strategy for strategy, and it ran on this sentence. A run can test one step
+    inside the plan, by the plan's score with and without it: its line then names
+    the step. Its numbers are read from
     the bench's file, and each line names the scenario and its rung of realism,
     since a result is only as true as the world that produced it.
 
@@ -146,10 +148,15 @@ def caveats(
             if not (same_sentence and same_chain):
                 continue
             numbers = evidence.reading(pointer, strategies[-1], bench)
+            tested = ""
+            if numbers == {}:
+                numbers = evidence.reading(pointer, name, bench)
+                tested = f", testing {name}"
             if numbers is None:
                 continue
             where = (
-                f"{pointer['scenario']} ({pointer['realism'].replace('_', ' ')} rung)"
+                f"{pointer['scenario']} "
+                f"({pointer['realism'].replace('_', ' ')} rung){tested}"
             )
             lines.append(f"bench, {where}: {evidence.summary(numbers)}")
     return tuple(dict.fromkeys(lines))

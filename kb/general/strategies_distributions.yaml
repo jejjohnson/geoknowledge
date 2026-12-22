@@ -80,7 +80,7 @@
       realism: real_truth
       evidence: geobench/madrid_hot_years_v1.json
       sentence: chance_of_a_hot_year
-      plan: [empirical_quantile, exceeds_reference, runs_declustering]
+      plan: [empirical_quantile, exceeds_reference, runs_declustering, maximum_likelihood, gpd_poisson_return_period]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [independence_of_extremes]
   notations:

@@ -85,6 +85,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `empirical_quantile` → `exceeds_reference` → `runs_declustering` → `maximum_likelihood` → `gpd_poisson_return_period`: 0.0035 s, 464 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, madrid_hot_years_v1 (real truth rung), testing runs_declustering: skill -0.30 (baseline), -0.72 (five_cooler_days), -2.00 (low_threshold)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `season`, `global_mean_temperature`, `soil_moisture`.

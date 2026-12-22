@@ -53,7 +53,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `madrid_hot_years_v1` | real truth | empirical_quantile → exceeds_reference → runs_declustering | skill -0.30 (baseline), -0.72 (five_cooler_days), -2.00 (low_threshold) | `evidence/geobench/madrid_hot_years_v1.json` |
+| `madrid_hot_years_v1` | real truth | empirical_quantile → exceeds_reference → runs_declustering → maximum_likelihood → gpd_poisson_return_period | skill -0.30 (baseline), -0.72 (five_cooler_days), -2.00 (low_threshold) | `evidence/geobench/madrid_hot_years_v1.json` |
 
 ## Where it is used
 
