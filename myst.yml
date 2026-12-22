@@ -109,6 +109,7 @@ project:
           - file: docs/background/cycle_retrieval.md
           - file: docs/background/cycle_quantification.md
           - file: docs/background/cycle_persistency.md
+          - file: docs/background/cycle_station_map.md
         - file: docs/background/navier_stokes.md
         - file: docs/background/free_energy.md
     - file: docs/lenses/scientific_ml.md
