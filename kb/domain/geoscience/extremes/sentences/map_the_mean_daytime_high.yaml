@@ -1,0 +1,41 @@
+# The toy model path, the Spanish network (22 Dec 2026): is kriging worth it over weights
+# that only fall with distance?
+id: map_the_mean_daytime_high
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Map the mean daytime high of ten years over Spain from 149 stations, once the effect of
+  height is taken out, as the best linear estimate in every cell.
+
+question:
+  kind: point_value
+  requirement: best_linear_estimate
+  needs: [station_positions]
+
+declares:
+  # Read from the stations' own semivariance (how_alike_are_nearby_stations).
+  prior_covariance_declared: true
+
+given:
+  network_mean_highs: {}
+  regional_grid: {}
+
+residue: [distance_to_the_coast, stations_crowded_in_one_region]
+
+# M stations, N cells of a 5 km grid
+sizes: {M: 149, N: 20000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: interpolate
+    status: accepted
+    connective: then
+    clauses:
+      - map_mean_high
+
+alternatives:
+  - Weight the stations by inverse distance, which needs no covariance and cannot show a peak that no station hit.

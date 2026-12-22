@@ -56,6 +56,7 @@ Settings: `power` = `2`.
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives weighted_average).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives weighted_average).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives weighted_average).
+- `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives weighted_average).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives weighted_average).
 - `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: wrong answer (asked for calibrated_interval; it gives weighted_average).
 

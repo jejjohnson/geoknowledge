@@ -1,14 +1,14 @@
 ---
 title: "Extremes"
-subtitle: "Knowledge base · literature · 25 sentences"
+subtitle: "Knowledge base · literature · 29 sentences"
 short_title: "Extremes"
 label: "literature-extremes"
-description: "The 25 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 29 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 25 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 29 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-align-2022-with-2003)=
 ## Align 2022 with 2003
@@ -290,6 +290,47 @@ Beside it, as selection reports them:
 | `as_of` | `drought_in_force_at_onset` | `recompute_on_request` | wrong_answer | asked for latest_at_or_before; it gives same_inputs_same_result |
 | `as_of` | `drought_in_force_at_onset` | `sort_merge_join` | wrong_answer | asked for latest_at_or_before; it gives exact_key_match |
 | `as_of` | `drought_in_force_at_onset` | `upwind_weighted_match` | wrong_answer | asked for latest_at_or_before; it gives one_partner_or_none |
+:::
+
+(sentence-error-of-a-map-where-no-station-stands)=
+## Error of a map where no station stands
+
+> Estimate how far off the map of the mean daytime high is in a part of Spain with no station, from 149 stations of which half stand in one corner of the country.
+
+```{include} parses/error_of_a_map_where_no_station_stands.md
+```
+
+**The chosen plan.** `blocked_cross_validation`: 0.081 s, 1 200 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `other_countries_and_climates`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `blocked_cross_validation` | admitted |  |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `cloud_shaped_holdout` | wrong_answer | asked for error_on_unseen_blocks; it gives error_where_missing |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `cohens_kappa` | wrong_answer | asked for error_on_unseen_blocks; it gives agreement_beyond_chance |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `critical_success_index` | wrong_answer | asked for error_on_unseen_blocks; it gives event_detection_skill |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `effective_resolution_from_spectra` | wrong_answer | asked for error_on_unseen_blocks; it gives smallest_resolved_scale |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `empirical_quantile` | wrong_answer | asked for error_on_unseen_blocks; it gives quantile_of_a_sample |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `empirical_variogram` | wrong_answer | asked for error_on_unseen_blocks; it gives spatial_dependence |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `equitable_threat_score` | wrong_answer | asked for error_on_unseen_blocks; it gives event_detection_skill |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `gaussian_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `gaussian_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `histogram_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `median_and_mad` | wrong_answer | asked for error_on_unseen_blocks; it gives usual_level_and_spread |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `percent_agreement` | wrong_answer | asked for error_on_unseen_blocks; it gives agreement_beyond_chance |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `periodogram` | wrong_answer | asked for error_on_unseen_blocks; it gives variance |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `persistence_weighted_mean` | wrong_answer | asked for error_on_unseen_blocks; it gives best_estimate |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `random_holdout` | wrong_answer | asked for error_on_unseen_blocks; it gives error_where_missing |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `rank_histogram` | wrong_answer | asked for error_on_unseen_blocks; it gives rank_of_truth_uniform |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `rbig_mutual_information` | wrong_answer | asked for error_on_unseen_blocks; it gives information_between_blocks |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `rbig_total_correlation` | wrong_answer | asked for error_on_unseen_blocks; it gives information_shared_by_features |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `running_statistics` | wrong_answer | asked for error_on_unseen_blocks; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `sample_mean_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives sample_statistics, invertible_covariance |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `shrinkage_covariance` | wrong_answer | asked for error_on_unseen_blocks; it gives invertible_covariance |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `split_conformal_interval` | wrong_answer | asked for error_on_unseen_blocks; it gives calibrated_interval |
+| `blocked` | `score_mean_high_map_on_unseen_blocks` | `thinned_marked_point_process` | wrong_answer | asked for error_on_unseen_blocks; it gives best_estimate, calibrated_interval |
 :::
 
 (sentence-estimate-heat-return-period)=
@@ -574,6 +615,47 @@ Beside it, as selection reports them:
 | `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
+(sentence-how-alike-are-nearby-stations)=
+## How alike are nearby stations
+
+> From the mean daytime high at 149 Spanish stations, once the effect of height is taken out, give half the mean squared difference of two stations at each distance, to set the covariance of a map.
+
+```{include} parses/how_alike_are_nearby_stations.md
+```
+
+**The chosen plan.** `empirical_variogram`: 4.44e-05 s, 178 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `stations_crowded_in_one_region`, `a_sea_between_two_stations`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `variogram` | `mean_high_variogram` | `empirical_variogram` | admitted |  |
+| `variogram` | `mean_high_variogram` | `blocked_cross_validation` | wrong_answer | asked for spatial_dependence; it gives error_on_unseen_blocks |
+| `variogram` | `mean_high_variogram` | `cloud_shaped_holdout` | wrong_answer | asked for spatial_dependence; it gives error_where_missing |
+| `variogram` | `mean_high_variogram` | `cohens_kappa` | wrong_answer | asked for spatial_dependence; it gives agreement_beyond_chance |
+| `variogram` | `mean_high_variogram` | `critical_success_index` | wrong_answer | asked for spatial_dependence; it gives event_detection_skill |
+| `variogram` | `mean_high_variogram` | `effective_resolution_from_spectra` | wrong_answer | asked for spatial_dependence; it gives smallest_resolved_scale |
+| `variogram` | `mean_high_variogram` | `empirical_quantile` | wrong_answer | asked for spatial_dependence; it gives quantile_of_a_sample |
+| `variogram` | `mean_high_variogram` | `equitable_threat_score` | wrong_answer | asked for spatial_dependence; it gives event_detection_skill |
+| `variogram` | `mean_high_variogram` | `gaussian_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
+| `variogram` | `mean_high_variogram` | `gaussian_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
+| `variogram` | `mean_high_variogram` | `histogram_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
+| `variogram` | `mean_high_variogram` | `median_and_mad` | wrong_answer | asked for spatial_dependence; it gives usual_level_and_spread |
+| `variogram` | `mean_high_variogram` | `percent_agreement` | wrong_answer | asked for spatial_dependence; it gives agreement_beyond_chance |
+| `variogram` | `mean_high_variogram` | `periodogram` | wrong_answer | asked for spatial_dependence; it gives variance |
+| `variogram` | `mean_high_variogram` | `persistence_weighted_mean` | wrong_answer | asked for spatial_dependence; it gives best_estimate |
+| `variogram` | `mean_high_variogram` | `random_holdout` | wrong_answer | asked for spatial_dependence; it gives error_where_missing |
+| `variogram` | `mean_high_variogram` | `rank_histogram` | wrong_answer | asked for spatial_dependence; it gives rank_of_truth_uniform |
+| `variogram` | `mean_high_variogram` | `rbig_mutual_information` | wrong_answer | asked for spatial_dependence; it gives information_between_blocks |
+| `variogram` | `mean_high_variogram` | `rbig_total_correlation` | wrong_answer | asked for spatial_dependence; it gives information_shared_by_features |
+| `variogram` | `mean_high_variogram` | `running_statistics` | wrong_answer | asked for spatial_dependence; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `variogram` | `mean_high_variogram` | `sample_mean_covariance` | wrong_answer | asked for spatial_dependence; it gives sample_statistics, invertible_covariance |
+| `variogram` | `mean_high_variogram` | `shrinkage_covariance` | wrong_answer | asked for spatial_dependence; it gives invertible_covariance |
+| `variogram` | `mean_high_variogram` | `split_conformal_interval` | wrong_answer | asked for spatial_dependence; it gives calibrated_interval |
+| `variogram` | `mean_high_variogram` | `thinned_marked_point_process` | wrong_answer | asked for spatial_dependence; it gives best_estimate, calibrated_interval |
+:::
+
 (sentence-intervals-around-next-day-temperature)=
 ## Intervals around next day temperature
 
@@ -618,6 +700,39 @@ Beside it, as selection reports them:
 | `conformal` | `interval_around_next_day` | `sample_mean_covariance` | wrong_answer | asked for calibrated_interval; it gives sample_statistics, invertible_covariance |
 | `conformal` | `interval_around_next_day` | `shrinkage_covariance` | wrong_answer | asked for calibrated_interval; it gives invertible_covariance |
 | `conformal` | `interval_around_next_day` | `thinned_marked_point_process` | undetermined | needs detection_probability_known, which the sentence does not declare |
+:::
+
+(sentence-map-the-mean-daytime-high)=
+## Map the mean daytime high
+
+> Map the mean daytime high of ten years over Spain from 149 stations, once the effect of height is taken out, as the best linear estimate in every cell.
+
+```{include} parses/map_the_mean_daytime_high.md
+```
+
+**The chosen plan.** `optimal_interpolation`: 0.0351 s, 1.764·10⁸ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
+- memory of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
+
+
+**Set aside by the parse:** `distance_to_the_coast`, `stations_crowded_in_one_region`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `interpolate` | `map_mean_high` | `optimal_interpolation` | admitted |  |
+| `interpolate` | `map_mean_high` | `continuous_time_smoother` | wrong_answer | asked for best_linear_estimate; it gives calibrated_interval |
+| `interpolate` | `map_mean_high` | `cubic_spline_interpolation` | wrong_answer | asked for best_linear_estimate; it gives smooth_through_every_value |
+| `interpolate` | `map_mean_high` | `eof_reconstruction` | wrong_answer | asked for best_linear_estimate; it gives best_estimate |
+| `interpolate` | `map_mean_high` | `inverse_distance_weighting` | wrong_answer | asked for best_linear_estimate; it gives weighted_average |
+| `interpolate` | `map_mean_high` | `kalman_smoother` | wrong_answer | asked for best_linear_estimate; it gives calibrated_interval |
+| `interpolate` | `map_mean_high` | `learned_interpolator` | wrong_answer | asked for best_linear_estimate; it gives calibrated_interval |
+| `interpolate` | `map_mean_high` | `linear_interpolation` | wrong_answer | asked for best_linear_estimate; it gives between_neighbours |
+| `interpolate` | `map_mean_high` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `interpolate` | `map_mean_high` | `sine_activated_neural_field` | wrong_answer | asked for best_linear_estimate; it gives field_with_smooth_derivatives |
 :::
 
 (sentence-patterns-of-european-summers)=
@@ -906,4 +1021,29 @@ Beside it, as selection reports them:
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `shrinkage_covariance` | wrong_answer | asked for information_between_blocks; it gives invertible_covariance |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `split_conformal_interval` | wrong_answer | asked for information_between_blocks; it gives calibrated_interval |
 | `gaussianize_then_measure` | `information_between_land_and_heat` | `thinned_marked_point_process` | wrong_answer | asked for information_between_blocks; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-yearly-rain-where-there-is-no-gauge)=
+## Yearly rain where there is no gauge
+
+> Give the mean yearly rain, with a 90 % interval, at places in Spain with no rain gauge, from the position, the height and the mean daytime high of 145 stations that have one.
+
+```{include} parses/yearly_rain_where_there_is_no_gauge.md
+```
+
+**The chosen plan.** `gaussian_process_regression`: 0.424 s, 2.337·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `which_slope_faces_the_wind`, `stations_crowded_in_one_region`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `regress` | `learn_yearly_rain_from_climate` | `gaussian_process_regression` | admitted |  |
+| `regress` | `learn_yearly_rain_from_climate` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_yearly_rain_from_climate` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_yearly_rain_from_climate` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `regress` | `learn_yearly_rain_from_climate` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
+| `regress` | `learn_yearly_rain_from_climate` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::

@@ -1,0 +1,115 @@
+# Domain layer, geoscience, extremes: nouns of the station map sentences, the toy model
+# path's tests on the Spanish station network (22 Dec 2026).
+- id: station_locations
+  layer: domain
+  part: noun
+  kind: set
+  dims: [obs, coord]
+  summary: Where each station of a national network stands, east and north on a flat map.
+  declares: {units: "m"}
+- id: mean_high_departures
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: The mean daytime high of ten years at each station, less what a straight line in height gives.
+  declares: {units: "K"}
+- id: network_mean_highs
+  layer: domain
+  part: noun
+  summary: Each station's departure of the mean daytime high from the line in height, and where the station stands.
+  parts: {values: mean_high_departures, coordinates: station_locations}
+  main: values
+- id: mean_high_semivariance
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [lag]
+  summary: Half the mean squared difference of two stations' departures at each distance between them.
+  declares: {units: "K2"}
+- id: mean_high_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The departure of the mean daytime high from the line in height, in every cell of a map.
+  declares: {units: "K"}
+- id: mean_high_variance_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The error variance of that departure in every cell.
+  declares: {units: "K2"}
+- id: mean_high_map_estimate
+  layer: domain
+  part: noun
+  summary: A map of the mean daytime high's departure from the line in height, with its error variance.
+  parts: {mean: mean_high_field, variance: mean_high_variance_field}
+  main: mean
+- id: network_station_table
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [sample, feature]
+  summary: Each station's position, height and mean daytime high, one row per station.
+  declares: {units: "K"}
+- id: station_blocks
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: Which square of the country, 200 km on a side, each station stands in.
+  declares: {units: "1"}
+- id: map_error_on_unseen_blocks
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The root mean squared error of the temperature map in squares it had no station in, relative to the spread of the readings.
+  declares: {units: "1"}
+- id: station_climate_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, feature]
+  summary: The position, the height and the mean daytime high of each station with a rain gauge, standardised.
+  declares: {units: "1"}
+- id: station_log_yearly_rain
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: The logarithm of the mean yearly rain at each of those stations, less the network's mean.
+  declares: {units: "ln mm"}
+- id: ungauged_place_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query, feature]
+  summary: The same four numbers at places with no rain gauge.
+  declares: {units: "1"}
+- id: rain_regression_inputs
+  layer: domain
+  part: noun
+  summary: The gauged stations to learn from and the places to ask about.
+  parts: {features: station_climate_features, log_rain: station_log_yearly_rain, places: ungauged_place_features}
+  main: places
+- id: ungauged_log_rain_mean
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The estimate of the logarithm of the yearly rain at each ungauged place.
+  declares: {units: "ln mm"}
+- id: ungauged_log_rain_variance
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The variance of that estimate.
+  declares: {units: "(ln mm)2"}
+- id: ungauged_rain_estimate
+  layer: domain
+  part: noun
+  summary: The logarithm of the yearly rain at each ungauged place, with its variance.
+  parts: {mean: ungauged_log_rain_mean, variance: ungauged_log_rain_variance}
+  main: mean

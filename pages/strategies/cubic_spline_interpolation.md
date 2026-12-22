@@ -56,6 +56,7 @@ The contract `values_at_query_positions`, shared with [`linear_interpolation`](l
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).
+- `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives smooth_through_every_value).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives smooth_through_every_value).
 - `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).
 

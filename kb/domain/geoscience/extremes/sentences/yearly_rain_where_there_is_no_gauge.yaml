@@ -1,0 +1,39 @@
+# The toy model path, the Spanish network (22 Dec 2026): do a kernel's intervals hold away
+# from the stations?
+id: yearly_rain_where_there_is_no_gauge
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the mean yearly rain, with a 90 % interval, at places in Spain with no rain gauge,
+  from the position, the height and the mean daytime high of 145 stations that have one.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [station_heights]
+
+declares:
+  # A ten-year mean is known to a tenth of a degree, against ten degrees over the network.
+  input_noise_negligible: true
+
+given:
+  rain_regression_inputs: {}
+
+residue: [which_slope_faces_the_wind, stations_crowded_in_one_region]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: regress
+    status: accepted
+    connective: then
+    clauses:
+      - learn_yearly_rain_from_climate
+
+alternatives:
+  - Fit a straight line in the same four numbers, which gives one error for the whole country.

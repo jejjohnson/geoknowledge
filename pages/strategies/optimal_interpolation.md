@@ -62,6 +62,7 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
 - `map_methane_column`, clause `map_xch4`: infeasible (declared time 3787 s is over the budget on its own).
 - `map_sea_surface_height`, clause `map_sla`: infeasible (declared memory 47.4 GB is over the platform).
+- `map_the_mean_daytime_high`, clause `map_mean_high`: admitted. It is in the plan selection chose.
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval).
 - `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: unbound (no binding from the clause's nouns to its contract).
 
