@@ -57,6 +57,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `spain_yearly_rain_v1` | real truth | gaussian_process_regression | skill 0.19 (baseline), 0.19 (interval_away), 0.28 (interval_nearby), 0.05 (temperature_against_none), -0.51 (length_scale_too_short); the 90% interval held 87% | `evidence/geobench/spain_yearly_rain_v1.json` |
+| `argo_lost_salinity_v1` | real truth | gaussian_process_regression | skill -0.96 (baseline), -0.96 (interval_in_other_water), 0.21 (interval_in_the_same_water), -6.50 (length_scale_too_short), 0.61 (below_200), -1.24 (interval_in_the_upper_200); the 90% interval held 92% | `evidence/geobench/argo_lost_salinity_v1.json` |
 
 ## Where it is used
 

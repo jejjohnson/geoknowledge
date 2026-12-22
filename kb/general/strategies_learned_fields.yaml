@@ -59,6 +59,11 @@
       evidence: geobench/spain_yearly_rain_v1.json
       sentence: yearly_rain_where_there_is_no_gauge
       plan: [gaussian_process_regression]
+    - scenario: argo_lost_salinity_v1
+      realism: real_truth
+      evidence: geobench/argo_lost_salinity_v1.json
+      sentence: salinity_where_the_float_lost_its_sensor
+      plan: [gaussian_process_regression]
   guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
   requires: [sampling_adequacy]
   notations:
