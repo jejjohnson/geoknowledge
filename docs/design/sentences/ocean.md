@@ -452,6 +452,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `kalman_smoother`: 0.00056 s, 1.344·10⁶ bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, florida_current_gaps_v1 (real truth rung): skill 0.04 (baseline), 0.00 (time_scale_ten_times_too_long); the 90% interval held 89%
+
+
 **Set aside by the parse:** `seasonal_cycle`, `slow_trend`, `cable_calibration_changes`.
 
 :::{dropdown} Every verdict

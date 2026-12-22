@@ -15,6 +15,7 @@ Estimate a series at every time, gaps included, by a forward pass that corrects 
 ## What the name hides
 
 That the series is stationary, with a covariance that decays exponentially, and that its mean, spread, time scale and noise are known; they are fitted to the readings, and the interval is only as good as the fit.
+That across a gap shorter than the time scale the estimate is close to a straight line, so what it adds there is the interval.
 The filter alone (the forward pass) knows only the past, so in a gap it is a forecast and not this answer.
 
 ## In maths
@@ -46,6 +47,14 @@ a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s²
 | time | `20*(N + M)` | derived: one forward and one backward step per time, about twenty operations for a state of one number |
 | memory | `6*(N + M)` | derived: the filtered, predicted and smoothed mean and variance at every time |
 | accuracy | `data_dependent` | data dependent |
+
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `florida_current_gaps_v1` | real truth | kalman_smoother | skill 0.04 (baseline), 0.00 (time_scale_ten_times_too_long); the 90% interval held 89% | `evidence/geobench/florida_current_gaps_v1.json` |
 
 ## Where it is used
 

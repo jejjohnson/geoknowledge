@@ -1945,7 +1945,8 @@
   hides: >-
     That the series is stationary, with a covariance that decays exponentially, and that
     its mean, spread, time scale and noise are known; they are fitted to the readings, and
-    the interval is only as good as the fit. The filter alone (the forward pass) knows only
+    the interval is only as good as the fit. That across a gap shorter than the time scale the estimate is
+    close to a straight line, so what it adds there is the interval. The filter alone (the forward pass) knows only
     the past, so in a gap it is a forecast and not this answer.
   math: "a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s² (1 − a_k²);  G_k = P_k⁻ / (P_k⁻ + σ²), m_k = m_k⁻ + G_k (y_k − m_k⁻), P_k = (1 − G_k) P_k⁻, with G_k = 0 where nothing was read;  J_k = a_{k+1} P_k / P_{k+1}⁻, μ_k = m_k + J_k (μ_{k+1} − m_{k+1}⁻), v_k = P_k + J_k² (v_{k+1} − P_{k+1}⁻); equal to Gaussian process regression with the kernel s² exp(−|t − t′| / τ)"
   contract:
@@ -1982,6 +1983,12 @@
       basis: derived
       derivation: "the filtered, predicted and smoothed mean and variance at every time"
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: florida_current_gaps_v1
+      realism: real_truth
+      evidence: geobench/florida_current_gaps_v1.json
+      sentence: fill_florida_current_gaps
+      plan: [kalman_smoother]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy]
   notations:
