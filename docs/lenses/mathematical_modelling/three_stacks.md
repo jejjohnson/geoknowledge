@@ -163,7 +163,7 @@ Here $\vect{x}$ is the state on the architecture's grid, $\vect{x}_{\lt t}$ its 
 | parameters | $p(\gvect{\theta}, \vect{w})$ | $H_\text{UN}$; their layout, $H_\text{SA}$ |
 | coupling | two states exchanging fluxes | $H_\text{SA}$ (the coupling dial) |
 
-The [process-law page](#model-stack-process-law) has the same table with both running examples, and the four-term form of `sesmax-param` as one convention inside it.
+The [process-law page](#model-stack-process-law-when-the-parts-do-not-add) takes the four-term form of `sesmax-param` as one convention, beside four cases that do not fit it.
 
 (model-stack-where-the-stacks-touch)=
 ## Where the stacks touch
