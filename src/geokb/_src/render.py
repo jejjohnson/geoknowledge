@@ -277,6 +277,28 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
     return blocks
 
 
+def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
+    """Where a strategy sits in the three stacks, in words.
+
+    Examples:
+        >>> kb = {"inference_approximation": {"stack": "inference", "tier": "spec"}}
+        >>> _places(kb, {"places": [{"level": "inference_approximation",
+        ...                          "step": "laplace"}]})
+        'inference approximation (inference stack, spec tier), step laplace'
+    """
+    said = []
+    for place in strategy["places"]:
+        level = knowledge_base[place["level"]]
+        text = (
+            f"{place['level'].replace('_', ' ')} "
+            f"({level['stack']} stack, {level['tier']} tier)"
+        )
+        if place.get("step"):
+            text += f", step {place['step'].replace('_', ' ')}"
+        said.append(text)
+    return "; ".join(said)
+
+
 def strategy_page(
     knowledge_base: KnowledgeBase,
     name: str,
@@ -331,6 +353,8 @@ def strategy_page(
     if at_other_scales:
         links = ", ".join(f"[`{other}`]({other}.md)" for other in at_other_scales)
         parts += [f"At other scales: {links}.", ""]
+    if strategy.get("places"):
+        parts += [f"Sits at: {_places(knowledge_base, strategy)}.", ""]
     parts += [
         f"Verb: {verb_text}.",
         f"Rung: {strategy['rung']}.",

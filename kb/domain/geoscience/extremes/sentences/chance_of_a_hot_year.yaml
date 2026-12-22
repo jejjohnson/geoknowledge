@@ -1,0 +1,55 @@
+# The toy model path, one station (22 Dec 2026): the return period sentence's second
+# reading, on a record long enough for a large-sample fit, scored on later years.
+id: chance_of_a_hot_year
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 80 years of daily maximum temperature at a station, mark the days above a high
+  threshold, keep the hottest day of each run so that a hot spell counts once, fit how
+  often such peaks occur and how far they pass the threshold, and say how many years pass
+  between two peaks that reach a given temperature, in each later year.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [reference_level, trend]
+
+declares:
+  # The record warms, so its days are not draws from one distribution.
+  stationary: false
+  # About 400 peaks for four parameters.
+  asymptotic_regime: true
+  trained_model_available: false
+
+given:
+  regional_daily_temperature: {}
+  time_in_years: {}
+  reference_level: {}
+  epoch_years: {}
+
+# The season a day falls in, and what drives the trend, are left out: time stands in for both.
+residue: [season, global_mean_temperature, soil_moisture]
+
+# T days; n is what the steps that read every day call T. The fit is costed at the
+# clause's 150 peaks, not the 400 here: it takes a millisecond at either.
+sizes: {T: 29000, n: 29000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: peaks_over_threshold
+    status: accepted
+    connective: then
+    clauses:
+      - set_high_threshold
+      - mark_exceedances
+      - keep_cluster_peaks
+      - fit_threshold_excesses
+      - read_exceedance_return_period
+
+alternatives:
+  - Count every hot day as its own event, which counts one hot spell many times.
+  - Take the hottest day of each year, which drops the second spell of a hot summer.

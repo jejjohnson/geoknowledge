@@ -30,7 +30,7 @@ exclude = ["*.md"]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["E402", "E721", "E731", "E741", "F722"]
 # Docstrings and comments carry Unicode maths (eman-style-math, "Maths
-# notation" in AGENTS.md), so the maths glyphs that look like ASCII are allowed.
+# notation" in .claude/rules/docs.md), so the maths glyphs that look like ASCII are allowed.
 allowed-confusables = ["−", "×", "∗", "∣", "α", "γ", "ι", "ν", "ο", "ρ", "σ", "υ"]
 
 [tool.ruff.lint.per-file-ignores]
@@ -206,6 +206,7 @@ kb-validate = { cmd = "python -m geokb validate", description = "Check reference
 kb-select = { cmd = "python -m geokb select", description = "One verdict per strategy per clause, then the joint plans" }
 kb-render = { cmd = "python -m geokb render", description = "Write one Markdown page per strategy under pages/strategies/" }
 kb-sentences = { cmd = "python -m geokb sentences", description = "Write the literature pages under docs/design/: the index, a page per application, a parse figure per sentence" }
+kb-notation = { cmd = "python -m geokb notation", description = "Write the Notation page and the agents' index (docs/design/notation.md, notation.tsv) from the symbol entries" }
 kb-lexicon = { cmd = "python -m geokb lexicon", description = "Write the Lexicon page (docs/design/pages/lexicon.html)" }
 kb-reuse = { cmd = "python -m geokb reuse", description = "For each sentence, how much of what it reaches was already general" }
 

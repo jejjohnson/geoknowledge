@@ -80,6 +80,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`histogram_total_correlation`](histogram_total_correlation.md) | primitive | Count the samples in a grid of bins over the joint space and over each variable alone, and take the difference of the plug-in entropies. |
 | [`importance_sampling`](importance_sampling.md) | algorithm | Estimate an average over one distribution from draws of another, by weighting each draw by how much more likely it is under the first. |
 | [`inverse_distance_weighting`](inverse_distance_weighting.md) | primitive | Average of the observations, each weighted by a power of its inverse distance to the cell. |
+| [`kalman_smoother`](kalman_smoother.md) | algorithm | Estimate a series at every time, gaps included, by a forward pass that corrects a forecast with each reading and a backward pass that brings in the later ones. |
 | [`keeling_plot`](keeling_plot.md) | algorithm | The isotopic signature of the source that adds to a background: the intercept of the measured δ against the reciprocal of the concentration. |
 | [`l_moments_fit`](l_moments_fit.md) | primitive | Parameters chosen so that the family's first few L-moments equal those of the sample. |
 | [`laplace_covariance`](laplace_covariance.md) | primitive | Error covariance of an estimate, from the curvature of the cost at its minimum. |

@@ -1,0 +1,47 @@
+# Domain layer, geoscience, ocean: the nouns of the Florida Current sentence.
+# The record has gaps, so it carries the day of each reading; the filled series has none.
+- id: transport_reading_days
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The day of each reading of the cable, counted from the start of the record.
+  dims: [reading]
+  declares: {units: "d"}
+- id: transport_readings
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The volume transport of the Florida Current on each day the cable gave one.
+  dims: [reading]
+  declares: {units: "Sv"}
+- id: florida_current_record
+  layer: domain
+  part: noun
+  summary: The daily transport of the Florida Current from the seabed cable at 27°N, with the gaps the instrument left.
+  parts: {days: transport_reading_days, transports: transport_readings}
+  main: transports
+- id: transport_days
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Every day of the record, counted from its start, with none missing.
+  dims: [time]
+  declares: {units: "d"}
+- id: daily_transport_mean
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The estimated transport of the Florida Current on every day.
+  declares: {units: "Sv"}
+- id: daily_transport_variance
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The variance of the error of that estimate on every day.
+  declares: {units: "Sv2"}
+- id: daily_transport_estimate
+  layer: domain
+  part: noun
+  summary: The estimated transport on every day, with the variance of its error.
+  parts: {mean: daily_transport_mean, variance: daily_transport_variance}
+  main: mean

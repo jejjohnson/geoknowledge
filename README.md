@@ -15,6 +15,7 @@
 
 <p align="center">
   <a href="https://jejjohnson.github.io/geoknowledge/"><b>Docs</b></a> ·
+  <a href="https://jejjohnson.github.io/geostack/system-map"><b>System map</b></a> ·
   <a href="docs/lenses/five_lenses.md"><b>Lenses</b></a> ·
   <a href="docs/courses/course_hub.md"><b>Courses</b></a> ·
   <a href="docs/design/knowledge_base_hub.md"><b>Knowledge base</b></a> ·
@@ -26,6 +27,7 @@
 [GeoStack](https://github.com/jejjohnson/geostack) is a set of JAX libraries for geophysical modelling, inference and data assimilation.
 Here we keep everything about it that is not library code: how to look at a geoscience problem, how to learn the tools, and a knowledge base that takes a problem written as a sentence and says which methods answer it, why the others don't, and where in the libraries each method lives.
 The site is at [jejjohnson.github.io/geoknowledge](https://jejjohnson.github.io/geoknowledge/).
+How this repository, [GeoBench](https://github.com/jejjohnson/geobench), the libraries and [geoapps](https://github.com/jejjohnson/geoapps) fit together is on the [system map](https://jejjohnson.github.io/geostack/system-map), the entry page the four repositories share.
 
 <p align="center">
   <picture>
@@ -66,7 +68,7 @@ The first parse we wrote skipped the unit conversion, and the knowledge base rej
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
 Where [GeoBench](https://github.com/jejjohnson/geobench) has run the plan, selection prints the result beside it: over eight seeds of a synthetic Permian point source, the chain as the knowledge base states it (NumPy) came within −18 % to −6 % of the true rate, and the same chain through radtrax and plumax within −22 % to −9 % (geobench `74b102b`, [`evidence/geobench/`](evidence/geobench/) and its `geostack/` copy).
 
-There are 143 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,515 entries in all, and one generated page per strategy (245 of them) under [`pages/strategies/`](pages/strategies/).
+There are 149 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 1,515 entries in all, and one generated page per strategy (246 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence is drawn from the entries in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md) and its pages, and seven are worked in full in [knowledge_base_worked.md](docs/design/knowledge_base_worked.md).
 
 ## Layout
@@ -109,4 +111,4 @@ The notebooks import GeoStack libraries, so they run in GeoStack's environments 
 
 ## Working on it
 
-The rules for every agent and contributor are in [AGENTS.md](AGENTS.md): the layout, the contracts for the entries, the package and the pages, and the checks to run before a commit.
+The rules for every agent and contributor are in [AGENTS.md](AGENTS.md): the layout, the checks to run before a pull request, and which file in `.claude/rules/` holds the contracts for the entries, the package and the pages.

@@ -26,6 +26,8 @@ project:
     geostack: https://jejjohnson.github.io/geostack/
   toc:
   - file: docs/index.md
+  - file: docs/what_is_the_lexicon.md
+  - file: docs/lexicon_example.md
   - title: Lenses
     children:
     - file: docs/lenses/five_lenses.md
@@ -38,12 +40,77 @@ project:
       - file: docs/background/quadratic_forms.md
     - file: docs/lenses/mathematical_modelling.md
       children:
-      - file: docs/background/modeling_cycle.md
+      - file: docs/lenses/mathematical_modelling/three_stacks.md
+      - file: docs/lenses/mathematical_modelling/cost_plane.md
+      - file: docs/lenses/mathematical_modelling/execute_loop.md
+      - file: docs/lenses/mathematical_modelling/outer_loop.md
+      - file: docs/lenses/mathematical_modelling/membership_tests.md
+      - file: docs/lenses/mathematical_modelling/model_stack/model_stack.md
         children:
-        - file: docs/background/cycle_retrieval.md
-        - file: docs/background/cycle_quantification.md
-        - file: docs/background/cycle_persistency.md
-      - file: docs/background/navier_stokes.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_theory_first.md
+        - file: docs/lenses/mathematical_modelling/model_stack/model_stack_data_first.md
+        - title: "Spec: Gupta's hypothesis ladder"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_conservation.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_architecture.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_process_law.md
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_uncertainty.md
+        - title: "Execute: the solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_solve.md
+        - title: "Replace: the emulator"
+          children:
+          - file: docs/lenses/mathematical_modelling/model_stack/model_stack_emulator.md
+      - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack.md
+        children:
+        - title: "Spec: target, score, approximation"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_target.md
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_score.md
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_approximation.md
+        - title: "Execute: the inference solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_solve.md
+        - title: "Replace: the amortized posterior"
+          children:
+          - file: docs/lenses/mathematical_modelling/inference_stack/inference_stack_amortized.md
+      - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack.md
+        children:
+        - title: "Spec: quantity, condition, reference, metric, attribution"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_quantity.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_condition.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_reference.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_metric.md
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_attribution.md
+        - title: "Execute: the evaluation solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_solve.md
+        - title: "Replace: the proxy score"
+          children:
+          - file: docs/lenses/mathematical_modelling/evaluation_stack/evaluation_stack_proxy.md
+      - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack.md
+        children:
+        - title: "Spec: utility, action, approximation"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_utility.md
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_action.md
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_approximation.md
+        - title: "Execute: the planning solve"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_solve.md
+        - title: "Replace: the learned policy"
+          children:
+          - file: docs/lenses/mathematical_modelling/decision_stack/decision_stack_policy.md
+      - title: Background
+        children:
+        - file: docs/background/modeling_cycle.md
+          children:
+          - file: docs/background/cycle_retrieval.md
+          - file: docs/background/cycle_quantification.md
+          - file: docs/background/cycle_persistency.md
+        - file: docs/background/navier_stokes.md
+        - file: docs/background/free_energy.md
     - file: docs/lenses/scientific_ml.md
       children:
       - file: docs/background/ak_kissgp.md
@@ -164,6 +231,10 @@ project:
       - file: docs/courses/tutorials_extremes.md
       - file: docs/courses/tutorials_functax.md
       - file: docs/courses/tutorials_bnn.md
+      - file: docs/courses/tutorials_neural_fields.md
+      - file: docs/courses/tutorials_evaluation.md
+      - file: docs/courses/tutorials_experiments.md
+      - file: docs/courses/tutorials_particles.md
     - title: Design
       children:
       - file: docs/design/courses_migration.md
@@ -172,11 +243,13 @@ project:
     children:
     - file: docs/design/knowledge_base_hub.md
     - file: docs/design/knowledge_base_lexicon.md
+    - file: docs/design/notation.md
     - title: Design
       children:
       - file: docs/design/knowledge_base.md
       - file: docs/design/knowledge_base_grammar.md
       - file: docs/design/knowledge_base_entries.md
+      - file: docs/design/knowledge_base_notation.md
       - file: docs/design/knowledge_base_selection.md
       - file: docs/design/knowledge_base_evidence.md
       - file: docs/design/knowledge_base_intake.md

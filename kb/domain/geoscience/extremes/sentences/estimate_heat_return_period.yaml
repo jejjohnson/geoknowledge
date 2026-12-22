@@ -32,8 +32,8 @@ given:
 # The season a day falls in, and what drives the trend, are left out: time stands in for both.
 residue: [season, global_mean_temperature, humidity]
 
-# T days, Y years.
-sizes: {T: 14610, Y: 40}
+# T days, Y years; n is what the steps that read every day call T.
+sizes: {T: 14610, Y: 40, n: 14610}
 
 budgets:
   time_seconds: 600

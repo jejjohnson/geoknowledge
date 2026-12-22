@@ -1,0 +1,44 @@
+# The first sentence of the toy model path (22 Dec 2026): one number a day, so that a
+# state-space method can be tested on a real record in seconds. Sizes illustrative.
+id: fill_florida_current_gaps
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Fill the missing days in a 40-year daily record of the Florida Current's transport, and
+  give each day's error variance.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [prior_covariance, measurement_noise]
+
+declares:
+  # The covariance in time is fitted to the measured days, and the errors taken as Gaussian.
+  prior_covariance_declared: true
+  noise: gaussian
+
+given:
+  florida_current_record: {}
+  transport_days: {}
+
+# What one stationary covariance leaves out.
+residue: [seasonal_cycle, slow_trend, cable_calibration_changes]
+
+# N days with a reading, M days asked for.
+sizes: {N: 13000, M: 15000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fill
+    status: accepted
+    connective: then
+    clauses:
+      - fill_transport_gaps
+
+alternatives:
+  - Draw a straight line across each gap, which is quicker and says nothing of its error.
+  - Regress on time with a Gaussian process and a dense kernel matrix, the same answer for the same kernel at a cubic cost.

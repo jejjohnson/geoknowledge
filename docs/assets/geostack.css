@@ -376,10 +376,13 @@ html.dark {
 .gs-pp-shifted .gs-pp-post { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NTAgMTM1JyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBkPSdNMC4wLDEzNS4wIEw2LjUsMTM1LjAgTDEzLjAsMTM1LjAgTDE5LjUsMTM1LjAgTDI2LjAsMTM1LjAgTDMyLjUsMTM1LjAgTDM5LjAsMTM1LjAgTDQ1LjUsMTM1LjAgTDUyLjAsMTM1LjAgTDU4LjUsMTM1LjAgTDY1LjAsMTM1LjAgTDcxLjUsMTM1LjAgTDc4LjAsMTM1LjAgTDg0LjUsMTM1LjAgTDkxLjAsMTM1LjAgTDk3LjUsMTM1LjAgTDEwNC4wLDEzNS4wIEwxMTAuNSwxMzUuMCBMMTE3LjAsMTM1LjAgTDEyMy41LDEzNS4wIEwxMzAuMCwxMzUuMCBMMTM2LjUsMTM1LjAgTDE0My4wLDEzNS4wIEwxNDkuNSwxMzUuMCBMMTU2LjAsMTM1LjAgTDE2Mi41LDEzNS4wIEwxNjkuMCwxMzUuMCBMMTc1LjUsMTM1LjAgTDE4Mi4wLDEzNS4wIEwxODguNSwxMzUuMCBMMTk1LjAsMTM1LjAgTDIwMS41LDEzNS4wIEwyMDguMCwxMzQuOSBMMjE0LjUsMTM0LjkgTDIyMS4wLDEzNC45IEwyMjcuNSwxMzQuOCBMMjM0LjAsMTM0LjcgTDI0MC41LDEzNC41IEwyNDcuMCwxMzQuMyBMMjUzLjUsMTM0LjAgTDI2MC4wLDEzMy42IEwyNjYuNSwxMzMuMCBMMjczLjAsMTMyLjIgTDI3OS41LDEzMS4yIEwyODYuMCwxMjkuOCBMMjkyLjUsMTI4LjEgTDI5OS4wLDEyNS45IEwzMDUuNSwxMjMuMSBMMzEyLjAsMTE5LjcgTDMxOC41LDExNS43IEwzMjUuMCwxMTAuOSBMMzMxLjUsMTA1LjMgTDMzOC4wLDk4LjkgTDM0NC41LDkxLjggTDM1MS4wLDg0LjAgTDM1Ny41LDc1LjcgTDM2NC4wLDY2LjkgTDM3MC41LDU3LjkgTDM3Ny4wLDQ4LjkgTDM4My41LDQwLjIgTDM5MC4wLDMyLjEgTDM5Ni41LDI0LjggTDQwMy4wLDE4LjcgTDQwOS41LDEzLjkgTDQxNi4wLDEwLjcgTDQyMi41LDkuMSBMNDI5LjAsOS4zIEw0MzUuNSwxMS4zIEw0NDIuMCwxNC45IEw0NDguNSwyMC4wIEw0NTUuMCwyNi40IEw0NjEuNSwzMy45IEw0NjguMCw0Mi4yIEw0NzQuNSw1MS4wIEw0ODEuMCw2MC4wIEw0ODcuNSw2OC45IEw0OTQuMCw3Ny42IEw1MDAuNSw4NS45IEw1MDcuMCw5My41IEw1MTMuNSwxMDAuNSBMNTIwLjAsMTA2LjcgTDUyNi41LDExMi4wIEw1MzMuMCwxMTYuNyBMNTM5LjUsMTIwLjYgTDU0Ni4wLDEyMy44IEw1NTIuNSwxMjYuNCBMNTU5LjAsMTI4LjUgTDU2NS41LDEzMC4yIEw1NzIuMCwxMzEuNSBMNTc4LjUsMTMyLjQgTDU4NS4wLDEzMy4yIEw1OTEuNSwxMzMuNyBMNTk4LjAsMTM0LjEgTDYwNC41LDEzNC40IEw2MTEuMCwxMzQuNiBMNjE3LjUsMTM0LjcgTDYyNC4wLDEzNC44IEw2MzAuNSwxMzQuOSBMNjM3LjAsMTM0LjkgTDY0My41LDEzNS4wIEw2NTAuMCwxMzUuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDAwJyBzdHJva2Utd2lkdGg9JzMnLz48L3N2Zz4="); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NTAgMTM1JyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBkPSdNMC4wLDEzNS4wIEw2LjUsMTM1LjAgTDEzLjAsMTM1LjAgTDE5LjUsMTM1LjAgTDI2LjAsMTM1LjAgTDMyLjUsMTM1LjAgTDM5LjAsMTM1LjAgTDQ1LjUsMTM1LjAgTDUyLjAsMTM1LjAgTDU4LjUsMTM1LjAgTDY1LjAsMTM1LjAgTDcxLjUsMTM1LjAgTDc4LjAsMTM1LjAgTDg0LjUsMTM1LjAgTDkxLjAsMTM1LjAgTDk3LjUsMTM1LjAgTDEwNC4wLDEzNS4wIEwxMTAuNSwxMzUuMCBMMTE3LjAsMTM1LjAgTDEyMy41LDEzNS4wIEwxMzAuMCwxMzUuMCBMMTM2LjUsMTM1LjAgTDE0My4wLDEzNS4wIEwxNDkuNSwxMzUuMCBMMTU2LjAsMTM1LjAgTDE2Mi41LDEzNS4wIEwxNjkuMCwxMzUuMCBMMTc1LjUsMTM1LjAgTDE4Mi4wLDEzNS4wIEwxODguNSwxMzUuMCBMMTk1LjAsMTM1LjAgTDIwMS41LDEzNS4wIEwyMDguMCwxMzQuOSBMMjE0LjUsMTM0LjkgTDIyMS4wLDEzNC45IEwyMjcuNSwxMzQuOCBMMjM0LjAsMTM0LjcgTDI0MC41LDEzNC41IEwyNDcuMCwxMzQuMyBMMjUzLjUsMTM0LjAgTDI2MC4wLDEzMy42IEwyNjYuNSwxMzMuMCBMMjczLjAsMTMyLjIgTDI3OS41LDEzMS4yIEwyODYuMCwxMjkuOCBMMjkyLjUsMTI4LjEgTDI5OS4wLDEyNS45IEwzMDUuNSwxMjMuMSBMMzEyLjAsMTE5LjcgTDMxOC41LDExNS43IEwzMjUuMCwxMTAuOSBMMzMxLjUsMTA1LjMgTDMzOC4wLDk4LjkgTDM0NC41LDkxLjggTDM1MS4wLDg0LjAgTDM1Ny41LDc1LjcgTDM2NC4wLDY2LjkgTDM3MC41LDU3LjkgTDM3Ny4wLDQ4LjkgTDM4My41LDQwLjIgTDM5MC4wLDMyLjEgTDM5Ni41LDI0LjggTDQwMy4wLDE4LjcgTDQwOS41LDEzLjkgTDQxNi4wLDEwLjcgTDQyMi41LDkuMSBMNDI5LjAsOS4zIEw0MzUuNSwxMS4zIEw0NDIuMCwxNC45IEw0NDguNSwyMC4wIEw0NTUuMCwyNi40IEw0NjEuNSwzMy45IEw0NjguMCw0Mi4yIEw0NzQuNSw1MS4wIEw0ODEuMCw2MC4wIEw0ODcuNSw2OC45IEw0OTQuMCw3Ny42IEw1MDAuNSw4NS45IEw1MDcuMCw5My41IEw1MTMuNSwxMDAuNSBMNTIwLjAsMTA2LjcgTDUyNi41LDExMi4wIEw1MzMuMCwxMTYuNyBMNTM5LjUsMTIwLjYgTDU0Ni4wLDEyMy44IEw1NTIuNSwxMjYuNCBMNTU5LjAsMTI4LjUgTDU2NS41LDEzMC4yIEw1NzIuMCwxMzEuNSBMNTc4LjUsMTMyLjQgTDU4NS4wLDEzMy4yIEw1OTEuNSwxMzMuNyBMNTk4LjAsMTM0LjEgTDYwNC41LDEzNC40IEw2MTEuMCwxMzQuNiBMNjE3LjUsMTM0LjcgTDYyNC4wLDEzNC44IEw2MzAuNSwxMzQuOSBMNjM3LjAsMTM0LjkgTDY0My41LDEzNS4wIEw2NTAuMCwxMzUuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDAwJyBzdHJva2Utd2lkdGg9JzMnLz48L3N2Zz4="); }
 .gs-pp-shifted .gs-pp-prior { -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NTAgMTM1JyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBkPSdNMC4wLDEzNS4wIEw2LjUsMTM1LjAgTDEzLjAsMTM0LjkgTDE5LjUsMTM0LjkgTDI2LjAsMTM0LjggTDMyLjUsMTM0LjcgTDM5LjAsMTM0LjYgTDQ1LjUsMTM0LjQgTDUyLjAsMTM0LjEgTDU4LjUsMTMzLjcgTDY1LjAsMTMzLjIgTDcxLjUsMTMyLjQgTDc4LjAsMTMxLjUgTDg0LjUsMTMwLjIgTDkxLjAsMTI4LjUgTDk3LjUsMTI2LjQgTDEwNC4wLDEyMy44IEwxMTAuNSwxMjAuNiBMMTE3LjAsMTE2LjcgTDEyMy41LDExMi4wIEwxMzAuMCwxMDYuNyBMMTM2LjUsMTAwLjUgTDE0My4wLDkzLjUgTDE0OS41LDg1LjkgTDE1Ni4wLDc3LjYgTDE2Mi41LDY4LjkgTDE2OS4wLDYwLjAgTDE3NS41LDUxLjAgTDE4Mi4wLDQyLjIgTDE4OC41LDMzLjkgTDE5NS4wLDI2LjQgTDIwMS41LDIwLjAgTDIwOC4wLDE0LjkgTDIxNC41LDExLjMgTDIyMS4wLDkuMyBMMjI3LjUsOS4xIEwyMzQuMCwxMC43IEwyNDAuNSwxMy45IEwyNDcuMCwxOC43IEwyNTMuNSwyNC44IEwyNjAuMCwzMi4xIEwyNjYuNSw0MC4yIEwyNzMuMCw0OC45IEwyNzkuNSw1Ny45IEwyODYuMCw2Ni45IEwyOTIuNSw3NS43IEwyOTkuMCw4NC4wIEwzMDUuNSw5MS44IEwzMTIuMCw5OC45IEwzMTguNSwxMDUuMyBMMzI1LjAsMTEwLjkgTDMzMS41LDExNS43IEwzMzguMCwxMTkuNyBMMzQ0LjUsMTIzLjEgTDM1MS4wLDEyNS45IEwzNTcuNSwxMjguMSBMMzY0LjAsMTI5LjggTDM3MC41LDEzMS4yIEwzNzcuMCwxMzIuMiBMMzgzLjUsMTMzLjAgTDM5MC4wLDEzMy42IEwzOTYuNSwxMzQuMCBMNDAzLjAsMTM0LjMgTDQwOS41LDEzNC41IEw0MTYuMCwxMzQuNyBMNDIyLjUsMTM0LjggTDQyOS4wLDEzNC45IEw0MzUuNSwxMzQuOSBMNDQyLjAsMTM0LjkgTDQ0OC41LDEzNS4wIEw0NTUuMCwxMzUuMCBMNDYxLjUsMTM1LjAgTDQ2OC4wLDEzNS4wIEw0NzQuNSwxMzUuMCBMNDgxLjAsMTM1LjAgTDQ4Ny41LDEzNS4wIEw0OTQuMCwxMzUuMCBMNTAwLjUsMTM1LjAgTDUwNy4wLDEzNS4wIEw1MTMuNSwxMzUuMCBMNTIwLjAsMTM1LjAgTDUyNi41LDEzNS4wIEw1MzMuMCwxMzUuMCBMNTM5LjUsMTM1LjAgTDU0Ni4wLDEzNS4wIEw1NTIuNSwxMzUuMCBMNTU5LjAsMTM1LjAgTDU2NS41LDEzNS4wIEw1NzIuMCwxMzUuMCBMNTc4LjUsMTM1LjAgTDU4NS4wLDEzNS4wIEw1OTEuNSwxMzUuMCBMNTk4LjAsMTM1LjAgTDYwNC41LDEzNS4wIEw2MTEuMCwxMzUuMCBMNjE3LjUsMTM1LjAgTDYyNC4wLDEzNS4wIEw2MzAuNSwxMzUuMCBMNjM3LjAsMTM1LjAgTDY0My41LDEzNS4wIEw2NTAuMCwxMzUuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDAwJyBzdHJva2Utd2lkdGg9JzIuNScgc3Ryb2tlLWRhc2hhcnJheT0nOCA2Jy8+PC9zdmc+"); mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCA2NTAgMTM1JyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBkPSdNMC4wLDEzNS4wIEw2LjUsMTM1LjAgTDEzLjAsMTM0LjkgTDE5LjUsMTM0LjkgTDI2LjAsMTM0LjggTDMyLjUsMTM0LjcgTDM5LjAsMTM0LjYgTDQ1LjUsMTM0LjQgTDUyLjAsMTM0LjEgTDU4LjUsMTMzLjcgTDY1LjAsMTMzLjIgTDcxLjUsMTMyLjQgTDc4LjAsMTMxLjUgTDg0LjUsMTMwLjIgTDkxLjAsMTI4LjUgTDk3LjUsMTI2LjQgTDEwNC4wLDEyMy44IEwxMTAuNSwxMjAuNiBMMTE3LjAsMTE2LjcgTDEyMy41LDExMi4wIEwxMzAuMCwxMDYuNyBMMTM2LjUsMTAwLjUgTDE0My4wLDkzLjUgTDE0OS41LDg1LjkgTDE1Ni4wLDc3LjYgTDE2Mi41LDY4LjkgTDE2OS4wLDYwLjAgTDE3NS41LDUxLjAgTDE4Mi4wLDQyLjIgTDE4OC41LDMzLjkgTDE5NS4wLDI2LjQgTDIwMS41LDIwLjAgTDIwOC4wLDE0LjkgTDIxNC41LDExLjMgTDIyMS4wLDkuMyBMMjI3LjUsOS4xIEwyMzQuMCwxMC43IEwyNDAuNSwxMy45IEwyNDcuMCwxOC43IEwyNTMuNSwyNC44IEwyNjAuMCwzMi4xIEwyNjYuNSw0MC4yIEwyNzMuMCw0OC45IEwyNzkuNSw1Ny45IEwyODYuMCw2Ni45IEwyOTIuNSw3NS43IEwyOTkuMCw4NC4wIEwzMDUuNSw5MS44IEwzMTIuMCw5OC45IEwzMTguNSwxMDUuMyBMMzI1LjAsMTEwLjkgTDMzMS41LDExNS43IEwzMzguMCwxMTkuNyBMMzQ0LjUsMTIzLjEgTDM1MS4wLDEyNS45IEwzNTcuNSwxMjguMSBMMzY0LjAsMTI5LjggTDM3MC41LDEzMS4yIEwzNzcuMCwxMzIuMiBMMzgzLjUsMTMzLjAgTDM5MC4wLDEzMy42IEwzOTYuNSwxMzQuMCBMNDAzLjAsMTM0LjMgTDQwOS41LDEzNC41IEw0MTYuMCwxMzQuNyBMNDIyLjUsMTM0LjggTDQyOS4wLDEzNC45IEw0MzUuNSwxMzQuOSBMNDQyLjAsMTM0LjkgTDQ0OC41LDEzNS4wIEw0NTUuMCwxMzUuMCBMNDYxLjUsMTM1LjAgTDQ2OC4wLDEzNS4wIEw0NzQuNSwxMzUuMCBMNDgxLjAsMTM1LjAgTDQ4Ny41LDEzNS4wIEw0OTQuMCwxMzUuMCBMNTAwLjUsMTM1LjAgTDUwNy4wLDEzNS4wIEw1MTMuNSwxMzUuMCBMNTIwLjAsMTM1LjAgTDUyNi41LDEzNS4wIEw1MzMuMCwxMzUuMCBMNTM5LjUsMTM1LjAgTDU0Ni4wLDEzNS4wIEw1NTIuNSwxMzUuMCBMNTU5LjAsMTM1LjAgTDU2NS41LDEzNS4wIEw1NzIuMCwxMzUuMCBMNTc4LjUsMTM1LjAgTDU4NS4wLDEzNS4wIEw1OTEuNSwxMzUuMCBMNTk4LjAsMTM1LjAgTDYwNC41LDEzNS4wIEw2MTEuMCwxMzUuMCBMNjE3LjUsMTM1LjAgTDYyNC4wLDEzNS4wIEw2MzAuNSwxMzUuMCBMNjM3LjAsMTM1LjAgTDY0My41LDEzNS4wIEw2NTAuMCwxMzUuMCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjMDAwJyBzdHJva2Utd2lkdGg9JzIuNScgc3Ryb2tlLWRhc2hhcnJheT0nOCA2Jy8+PC9zdmc+"); }
 
-/* Figures. A live figure is a {div} of class gs-figure, not a {figure}: MyST's figure accepts only images, tables, code and the like, and raw HTML can't hold maths.
-   A figure with maths is written as nested {div}s whose text sits in paragraphs of {span} roles; display: contents lets those spans lay out as if the paragraph weren't there. */
+/* Figures. A figure is a MyST {figure} with :no-subfigures:, its caption the directive's body, so it is numbered and referenced like any other.
+   An SVG figure holds its light and dark images; a live figure (class gs-figure) holds its HTML inside a one-column {grid}, since MyST's figure keeps only images, tables, code, grids and the like as content and would read a bare {div} as the caption.
+   A live figure's text sits in paragraphs of {span} roles; display: contents lets those spans lay out as if the paragraph weren't there, and the caption keeps its paragraph.
+   Older pages still write a figure as a {div} of class gs-figure with a gs-figcap caption. */
 .gs-figure { margin: 1.5rem 0; }
 .gs-figure p { display: contents; }
+.gs-figure figcaption p { display: block; }
 .gs-figcap { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.4; }
 .gs-figcap p { display: block; margin: 0; }
 .gs-scroll { overflow-x: auto; }
@@ -3124,4 +3127,66 @@ html:not(.dark) .gs-only-dark, html.dark .gs-only-light { display: none !importa
   .gs-kb-cols { grid-template-columns: 1fr; }
   .gs-kb-grid-3, .gs-kb-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gs-kb .gs-ahead { grid-column: 1 / -1; grid-row: auto; justify-self: start; }
+}
+
+/* The decision stack's loop: the modelling cycle of the hub, closed by a decide box (decision_stack.md).
+   Decide takes its own colour, as do the two rails that carry the action back: control into the real-world system, tasking into the observations. */
+:root { --gs-decide: #8a3b6e; --gs-decide-band: #f4e3ee; }
+html.dark { --gs-decide: #d98cc0; --gs-decide-band: #2e1626; }
+.gs-step-decide { border-left-color: var(--gs-decide); background: var(--gs-decide-band); }
+.gs-step-decide .gs-name { color: var(--gs-decide); }
+.gs-rail-decide, .gs-stub-decide { color: var(--gs-decide); }
+.gs-flow.gs-dt-loop { max-width: 760px; min-width: 620px; padding: 0 72px; }
+.gs-dt-loop .gs-arrow-l::before { left: calc(25% - 3px); }
+.gs-dt-loop .gs-arrow-l::after { left: calc(25% - 3px - 4.3px); }
+
+/* The Lexicon's introduction and its example (gs-lx-; what_is_the_lexicon.md, lexicon_example.md).
+   Two questions side by side, each with the methods that fit and the one turned down; they stack on a phone. */
+.gs-lx-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.gs-lx-ask { display: flex; flex-direction: column; padding: 14px 16px 6px; border: 1.4px solid var(--gs-line); border-radius: 10px; }
+.gs-lx-q { flex: 1; margin-bottom: 12px; font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.gs-lx-m { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; padding: 9px 0; border-top: 1px solid var(--gs-line); line-height: 1.4; }
+.gs-lx-mark { font-weight: 700; }
+.gs-lx-yes .gs-lx-mark { color: var(--gs-assemble); }
+.gs-lx-no .gs-lx-mark { color: var(--gs-flag); }
+.gs-lx-no .gs-name { text-decoration: line-through; text-decoration-color: var(--gs-flag); text-decoration-thickness: 2px; }
+
+/* The three projects, one loop: a role line under each name, and wider arrows for their labels. */
+.gs-flow.gs-lx-three { max-width: 640px; }
+.gs-lx-three .gs-step { grid-template-columns: 1fr; row-gap: 5px; padding: 12px 14px; }
+.gs-lx-three .gs-q { grid-column: 1; }
+.gs-lx-three .gs-name { font-size: 1.1rem; }
+.gs-lx-role { font-weight: 600; }
+.gs-lx-three .gs-arrow, .gs-lx-route .gs-arrow { height: 32px; }
+
+/* Bars: a label, the bar on its track, the number. */
+.gs-lx-bars { max-width: 640px; margin: 0 auto; }
+.gs-lx-bh { margin: 18px 0 6px; font-weight: 600; }
+.gs-lx-bh:first-child { margin-top: 0; }
+.gs-lx-bar { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 5.5rem; align-items: center; gap: 12px; padding: 4px 0; font-size: 0.9rem; line-height: 1.35; }
+.gs-lx-track, .gs-lx-fill { display: block; height: 16px; border-radius: 4px; }
+.gs-lx-fill { background: var(--gs-fit); }
+.gs-lx-bad .gs-lx-fill { background: var(--gs-flag); }
+.gs-lx-hits .gs-lx-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 2.5rem; }
+.gs-lx-hits .gs-lx-fill { background: var(--gs-describe); }
+
+/* The eight runs on a scale from 300 to 700 kg per hour: the allowed band, the runs, the true rate. */
+.gs-lx-scale { max-width: 640px; margin: 0 auto; font-size: 0.9rem; }
+.gs-lx-true-lab { text-align: center; font-weight: 600; }
+.gs-lx-axis { position: relative; height: 50px; margin: 4px 0 10px; }
+.gs-lx-axis > span { position: absolute; border-radius: 4px; }
+.gs-lx-ok { background: var(--gs-fit-band); border: 1px dashed var(--gs-fit); }
+.gs-lx-got { background: var(--gs-fit); }
+.gs-lx-axis .gs-lx-ok { top: 8px; height: 34px; }
+.gs-lx-axis .gs-lx-got { top: 16px; height: 18px; }
+.gs-lx-axis .gs-lx-true { top: 0; width: 3px; height: 50px; margin-left: -1.5px; background: currentColor; }
+.gs-lx-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; }
+.gs-lx-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.gs-lx-sw { width: 22px; height: 14px; border-radius: 3px; }
+
+@media (max-width: 520px) {
+  .gs-lx-asks { grid-template-columns: 1fr; }
+  .gs-lx-bar { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .gs-lx-hits .gs-lx-bar { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .gs-lx-lab { grid-column: 1 / -1; margin-bottom: -8px; }
 }

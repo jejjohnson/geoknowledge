@@ -36,6 +36,7 @@ ROLES = {
     "scale_of": "has the scale variant",
     "notation": "notation of",
     "contract": "contract of",
+    "see_also": "seen also from",
     "declares": "declared by",
     "asks": "asked about by",
     "precondition": "needed by a precondition of",

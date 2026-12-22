@@ -18,11 +18,11 @@ This page is the format, the notations a strategy is written in, the links that 
 
 Every word is one entry, stored once as YAML under `kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
-Seventeen parts exist: verb, question, requirement, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario, implementation, dim and carrier.
+Eighteen parts exist: verb, question, requirement, criterion, noun, property, connective, principle, strategy, contract, clause, sentence, platform, scenario, implementation, dim, carrier and symbol.
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
 :::{note} Built 15 Dec 2026 ([#40](https://github.com/jejjohnson/geoknowledge/issues/40))
-A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 245 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application (that one went inline again when the mass-enhancement method stopped reading the wind direction, so 37 are named today). The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
+A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 246 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application (that one went inline again when the mass-enhancement method stopped reading the wind direction, so 37 are named today). The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
 :::
 
 A strategy, as stored (shortened):
@@ -117,6 +117,7 @@ The other parts use fewer fields.
 | scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
 | principle | `statement`, and `reveals`: what its absence looks like from outside |
+| symbol | `topic`, `object`, `name`, `macro`, `unicode`, `shape`, `units`, `role`, `meaning`, `code`, `classic`, `avoid`, `see_also`, `source`, `open`: one symbol of the house notation ([Notation](#design-knowledge-base-notation)) |
 
 **Links to code.**
 An implementation entry ties a strategy to the function that implements it, at a fixed commit, and says how the code differs from the entry.

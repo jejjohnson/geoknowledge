@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, phrasebook, selection, symbols
+from geokb._src import atlas, evidence, notation, phrasebook, selection, symbols
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -40,26 +40,81 @@ WORDS = ("verb", "noun", "property", "question", "connective", "criterion", "pri
 INCLUDE = re.compile(r"\{include\}\s+shared/kb/([a-z0-9_]+)\.md")
 SHORT_TITLE = re.compile(r'^short_title:\s*"?(.*?)"?\s*$', re.MULTILINE)
 # The parts of speech: how concepts combine, as the grammar view introduces them.
+# Each starts from the Lexicon's everyday sentence, "the thermometer measured the
+# temperature of the cold morning air", then says what the part is here, on the
+# Kalman filter's problem, updating today's sea level map.
 PARTS = {
-    "verb": "what is done: the action a clause performs",
-    "noun": "what is computed on: data, with its parts",
-    "property": "a condition that holds of data, which a method may need",
-    "clause": "one verb with its nouns: what it acts on and what it produces",
-    "connective": "how clauses join: one after another, or once per element",
-    "question": "the kind of reply a sentence asks for: yes or no, how many, how much",
-    "requirement": "what the reply must be, from a closed list for each question kind",
+    "verb": (
+        "like measured in our sentence, the action. Here, what a step does: "
+        "the Kalman filter's step assimilates"
+    ),
+    "noun": (
+        "like thermometer, temperature or air, a thing. Here, the data a step "
+        "takes in or gives back: yesterday's map, today's satellite tracks"
+    ),
+    "property": (
+        "like cold, an adjective that describes. Here, a fact about the data "
+        "that a method may need: the Kalman filter's error bars need Gaussian "
+        "noise and a linear regime"
+    ),
+    "clause": (
+        "like “the thermometer measured the temperature”: one verb with what "
+        "it acts on. Here, one step: a verb, what it takes in, what it gives back"
+    ),
+    "connective": (
+        "like then or and between two clauses. Here, how steps join: one after "
+        "another, or once for each item"
+    ),
+    "question": (
+        "like asking how cold it was, rather than whether it was cold. Here, the "
+        "kind of answer wanted: yes or no, how many, how much, or a value with "
+        "its uncertainty, as the sea level map asks"
+    ),
+    "requirement": (
+        "like wanting the temperature to the nearest degree. Here, what the "
+        "answer must be, from a closed list for each kind of question: the sea "
+        "level map asks for an error bar on each cell that can be trusted"
+    ),
 }
-# The other parts are not grammar; each belongs with the book named here.
+# The other parts are not grammar; each belongs with the book named here. Like the
+# parts of speech, each starts from the everyday sentence, then the Kalman filter.
 NOT_GRAMMAR = {
-    "criterion": ("encyclopedia", "what a method is judged on: time, memory, accuracy"),
-    "principle": ("encyclopedia", "a statement true of the world that explains why"),
-    "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
-    "contract": ("dictionary", "the inputs and outputs two or more methods share"),
+    "criterion": (
+        "encyclopedia",
+        "like judging a thermometer by how fast it settles and how close it reads. "
+        "Here, what a method is judged on: time, memory, accuracy. The Kalman "
+        "filter's memory grows as the square of the number of map cells",
+    ),
+    "principle": (
+        "encyclopedia",
+        "like “cold air is denser than warm air”: true of the world, whoever "
+        "measures it. Here, a statement that explains why a method works or "
+        "fails: the Kalman filter rests on error propagation",
+    ),
+    "platform": (
+        "literature",
+        "like where the thermometer hangs: a balcony or a lab. Here, where a "
+        "problem is solved, with its memory and speed: today's sea level map "
+        "runs on one 16 GB workstation",
+    ),
+    "contract": (
+        "dictionary",
+        "like the thermometer taking in air and giving back degrees. Here, what "
+        "goes in and comes out of a method, which methods may share: the Kalman "
+        "filter takes a forecast and observations, and gives a map with its "
+        "error",
+    ),
     "dim": (
         "dictionary",
-        "a dim a contract may name, with the size symbol it stands for",
+        "like counting the readings in a morning. Here, a size a contract names, "
+        "with its symbol: the Kalman filter's map cells and its observations",
     ),
-    "carrier": ("dictionary", "a type that carries an array with what it means"),
+    "carrier": (
+        "dictionary",
+        "like the notebook the readings are written in. Here, a type that holds "
+        "an array with what it means: today's satellite tracks travel as "
+        "scattered points",
+    ),
 }
 
 
@@ -489,6 +544,7 @@ def browser_data(
     knowledge_base: KnowledgeBase,
     docs: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
@@ -496,6 +552,8 @@ def browser_data(
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory, read for which chapters teach what.
         bench: The mirror of the bench's metrics, from ``evidence.load``.
+        design: ``docs/design/knowledge_base_notation.md``, read for the notation
+            decisions; none shows no decisions.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -510,7 +568,8 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims`` and ``progress``.
+        (``field_guide``), the ``claims``, ``progress`` and the house
+        ``notation`` (its order, headings and decisions).
     """
     taught = taught_in(docs)
     # a block shows the steps of its strategy too, so a chapter teaches those as well
@@ -588,6 +647,8 @@ def browser_data(
         "field_guide": field_guide(knowledge_base),
         "claims": claims(knowledge_base, bench),
         "progress": progress(knowledge_base, taught, bench),
+        # the house notation: the symbols in order, their headings, the decisions
+        "notation": notation.lexicon_record(knowledge_base, design),
     }
 
 
@@ -622,6 +683,7 @@ def browser_page(
     knowledge_base: KnowledgeBase,
     docs: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> str:
     """The page: the template with the data written into it.
 
@@ -629,11 +691,14 @@ def browser_page(
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory.
         bench: The mirror of the bench's metrics, from ``evidence.load``.
+        design: ``docs/design/knowledge_base_notation.md``, for the decisions.
 
     Returns:
         One self-contained HTML document.
     """
-    data = json.dumps(browser_data(knowledge_base, docs, bench), ensure_ascii=False)
+    data = json.dumps(
+        browser_data(knowledge_base, docs, bench, design), ensure_ascii=False
+    )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
     template = TEMPLATE.read_text(encoding="utf-8")
@@ -645,10 +710,13 @@ def write_lexicon(
     docs: Path,
     path: Path,
     bench: dict[str, Entry] | None = None,
+    design: Path | None = None,
 ) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(browser_page(knowledge_base, docs, bench), encoding="utf-8")
+    temporary.write_text(
+        browser_page(knowledge_base, docs, bench, design), encoding="utf-8"
+    )
     temporary.replace(path)
     return path

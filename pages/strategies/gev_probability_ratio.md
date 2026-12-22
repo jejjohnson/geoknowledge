@@ -54,6 +54,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 ## Where it is used
 
 - `attribute_heatwave_to_warming`, clause `read_probability_ratio`: admitted. It is in the plan selection chose.
+- `chance_of_a_hot_year`, clause `read_exceedance_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `read_block_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `read_exceedance_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 

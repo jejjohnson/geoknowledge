@@ -4,6 +4,8 @@ Also called: MCMC, NUTS.
 
 Taught in: scientific ml (chapter 11), algorithms (chapter 22).
 
+Sits at: inference approximation (inference stack, spec tier), step samples.
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
@@ -59,8 +61,10 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 ## Where it is used
 
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: admitted. It is in the plan selection chose.
+- `chance_of_a_hot_year`, clause `fit_threshold_excesses`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
+- `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack

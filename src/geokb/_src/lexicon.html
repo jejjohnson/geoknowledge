@@ -369,6 +369,8 @@ details.gloss dt { color: var(--ink); font-weight: 600; }
 @media (max-width: 820px) { .vw-more { grid-template-columns: minmax(0, 1fr); } .vw { padding: 16px; } }
 .vw-lang { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; }
 .vw-lang p { color: var(--soft); font-style: italic; }
+.vw-lead { display: flex; flex-direction: column; gap: 16px; max-width: 72ch; margin: 4px 0 20px; }
+.vw-lead p { margin: 0; line-height: 1.6; }
 .gloss .nat { font-style: italic; color: var(--soft); }
 .hood h2 { margin: 0; }
 .hood p { margin: 0; line-height: 1.65; }
@@ -411,6 +413,44 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
 .ld-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
 .ld-layer { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } .ld-layer small { color: var(--soft); }
 .ld-arrow { font-size: 12.5px; color: var(--soft); padding: 4px 0 4px 8px; }
+.ps { display: flex; flex-direction: column; gap: 0; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.ps-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 20px; padding-bottom: 10px; }
+.ps-head b { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--soft); }
+.ps-head b:nth-child(2) { grid-column: 2; } .ps-head b:nth-child(3) { grid-column: 3; }
+.ps-stage { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 20px; position: relative; }
+.ps-stage:not(:last-of-type)::before { content: ""; position: absolute; left: 21px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
+.ps-literature { --c: var(--k-sentence); --cb: var(--k-sentence-b); } .ps-grammar { --c: var(--k-verb); --cb: var(--k-verb-b); }
+.ps-dictionary { --c: var(--k-method); --cb: var(--k-method-b); } .ps-encyclopedia { --c: var(--k-code); --cb: var(--k-code-b); }
+.ps-dot { width: 36px; height: 36px; margin: 2px 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--cb); border: 2px solid var(--c); color: var(--c); position: relative; }
+.ps-body { display: flex; flex-direction: column; gap: 8px; padding: 6px 0 26px; }
+.ps-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ps-name b { font-size: 16.5px; color: var(--c); } .ps-name span { font-size: 14px; color: var(--soft); }
+.ps-name a { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--cb); color: var(--c); text-decoration: none; font-weight: 600; }
+.ps-lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px 20px; align-items: start; font-size: 14.5px; }
+.ps-lanes p { margin: 0; line-height: 1.6; }
+.ps-lang { color: var(--soft); font-style: italic; border-left: 3px solid var(--line); padding-left: 12px; }
+.ps-here { display: flex; flex-direction: column; gap: 6px; }
+.ps-here .tok { white-space: normal; }
+.ps-quote { border-left: 3px solid var(--c); padding-left: 12px; }
+.ps-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ps-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ps figcaption, .vm figcaption { font-size: 13.5px; color: var(--soft); line-height: 1.55; }
+.vm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin: 6px 0; }
+.vm-col { display: flex; flex-direction: column; gap: 16px; }
+.vm figcaption { grid-column: 1 / -1; }
+.vm-book { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 12px; border: 1.5px solid var(--c); background: var(--card); }
+.vm-literature { --c: var(--k-sentence); --cb: var(--k-sentence-b); } .vm-grammar { --c: var(--k-verb); --cb: var(--k-verb-b); }
+.vm-dictionary { --c: var(--k-method); --cb: var(--k-method-b); } .vm-encyclopedia { --c: var(--k-code); --cb: var(--k-code-b); }
+.vm-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 8px 12px; margin: -6px -8px 0; border-radius: 8px; background: var(--cb); }
+.vm-head a { font-size: 17px; font-weight: 700; color: var(--c); text-decoration: none; } .vm-head span { font-size: 13px; color: var(--soft); }
+.vm ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.vm li { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--cb); }
+.vm li a { font-weight: 600; color: var(--ink); } .vm li i { font-size: 13.5px; color: var(--soft); } .vm li span { font-size: 14px; line-height: 1.5; }
+@media (max-width: 820px) {
+  .vm { grid-template-columns: minmax(0, 1fr); }
+  .ps-head { display: none; } .ps-lanes { grid-template-columns: minmax(0, 1fr); }
+  .ps { padding: 14px 12px 10px; } .ps-stage, .ps-head { gap: 0 12px; }
+}
 @media (max-width: 560px) {
   .ld-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ld-row > :first-child { grid-column: 1 / -1; }
   .ld-head > :first-child { display: none; }
@@ -433,6 +473,33 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
   table.sym td { border: 0; padding: 0; }
   table.sym td.n { grid-column: 1 / -1; }
   .brand span { display: none; }
+}
+/* The Notation view: one card per symbol, the symbol in a box on the left, its meaning on the right. */
+.symcard { border: 1px solid var(--line); border-radius: 10px; background: var(--card); display: grid; grid-template-columns: 150px minmax(0, 1fr); overflow: hidden; }
+.symcard .glyph { background: var(--k-word-b); display: grid; place-items: center; padding: 14px 8px; font-size: 21px; text-align: center; }
+.symcard .glyph .katex { white-space: nowrap; }
+.symcard .lns { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.symcard .ln { display: block; white-space: nowrap; overflow: hidden; line-height: 1.3; padding: 0 3px; }
+.symcard .body { padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; }
+.symcard .body h3 { font-size: 16px; margin: 0; }
+.symcard .sym-name { color: var(--ink); text-decoration: none; }
+.symcard .sym-name:hover { color: var(--accent); text-decoration: underline; }
+.symcard .tags a.chip { text-decoration: none; color: var(--accent); border-color: var(--accent); }
+.symcard .body p { margin: 0; }
+.symcard .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.symcard .tags .chip { white-space: normal; }
+.symcard .tags .chip b { font-weight: 500; margin-right: 4px; }
+.symcard.wide { grid-template-columns: minmax(0, 1fr); }
+.symcard.wide .glyph { place-items: center start; padding: 12px 16px; }
+.symcard.wide .ln { text-align: left; }
+.sym-list { display: flex; flex-direction: column; gap: 10px; }
+.sym-rows { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 14px; }
+.sym-rows > span:nth-child(odd) { color: var(--soft); }
+@media (max-width: 560px) {
+  .symcard { grid-template-columns: minmax(0, 1fr); }
+  .symcard .glyph { place-items: center start; padding: 12px 16px; }
+  .symcard .ln { text-align: left; }
+  .sym-rows { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 </style>
 </head>
@@ -461,7 +528,7 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["progress", "Coverage"]];
-const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["notation", "Notation"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
@@ -604,7 +671,7 @@ function viewProgress() {
     `<div class="tile"><b>${all("sentence").length}</b><span>sentences in the literature</span></div>` +
     `<div class="tile"><b>${G.verbs.length}</b><span>verbs in the grammar</span></div>` +
     `<div class="tile"><b>${claimTotal}</b><span>claims in the encyclopedia</span></div></div>`;
-  html += `<div class="card"><h3>Dictionary</h3><p class="soft">Each bar counts how many of the ${methods} methods have one piece filled in. A method is attested when a sentence uses it or a chapter teaches it; ${P.seeds} are seeds, which a course teaches and no sentence uses yet.</p>${bars(P.coverage, "methods")}`;
+  html += `<div class="card"><h3>Dictionary</h3><p class="soft">Each bar counts how many of the ${methods} methods have one piece filled in. Like a word that enters the dictionary once people write it, a method is attested when a problem uses it or a chapter teaches it; ${P.seeds} are seeds, taught in a course and not yet used by any problem.</p>${bars(P.coverage, "methods")}`;
   html += `<h3>Links to the stack</h3>${meter("linked to code", linked, linkTotal, "good")}${meter("searched for, not in the stack", links.not_found || 0, linkTotal, "miss")}`;
   html += `<h3>Links by library</h3>`;
   for (const [name, count] of Object.entries(P.links.library).sort((a, b) => b[1] - a[1])) html += meter(name === "nowhere" ? "searched for, not found" : name, count, linkTotal, name === "nowhere" ? "miss" : "");
@@ -618,14 +685,14 @@ function viewProgress() {
       Object.entries(layers).map(([layer, count]) => `<i class="${layer}" style="width:${100 * count / most}%" title="${esc(layer)} ${count}"></i>`).join("") + `</div></div>`;
   }
   html += `<div class="row">${["core", "general", "domain", "implementation"].map((layer) => chip(layer, layer)).join("")}</div></div>`;
-  html += `<div class="card"><h3>Literature</h3><p class="soft">What has been said in the language: sentences with their readings, and the chapters that teach the dictionary's blocks.</p><div class="tiles">` +
+  html += `<div class="card"><h3>Literature</h3><p class="soft">Like everything written in a language, sentences such as ours: here, the problems with their steps, and the course chapters that teach the methods.</p><div class="tiles">` +
     `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
     `<div class="tile"><b>${readings.accepted || 0}</b><span>readings accepted</span></div>` +
     `<div class="tile"><b>${readings.rejected || 0}</b><span>readings rejected</span></div>` +
     `<div class="tile"><b>${P.literature.chapters.length}</b><span>chapters that teach blocks</span></div></div>`;
   for (const [name, ids] of Object.entries(P.applications)) html += `<div class="stack"><b>${esc(name)}</b>${ids.map((id) => `<div>${link(id)}<div class="soft">${esc(E[id].text)}</div></div>`).join("")}</div>`;
-  html += `</div><div class="card"><h3>Grammar</h3><p class="soft">How much of the grammar the literature exercises. A word no sentence uses is either premature or a sign that the literature is missing.</p>${bars(P.grammar, "")}</div>`;
-  html += `<div class="card"><h3>Encyclopedia</h3><p class="soft">Every claim about a method (what it costs, how accurate it is, how it behaved), by where it comes from.</p>`;
+  html += `</div><div class="card"><h3>Grammar</h3><p class="soft">Like a grammar rule nobody writes a sentence with: how much of the grammar the problems use. A word no problem uses came too early, or a problem is still missing.</p>${bars(P.grammar, "")}</div>`;
+  html += `<div class="card"><h3>Encyclopedia</h3><p class="soft">Like facts about thermometers with their footnotes: every claim about a method (what it costs, how accurate it is, how it behaved), by where it comes from.</p>`;
   for (const [source, count] of Object.entries(P.encyclopedia.by_source).sort((a, b) => b[1] - a[1])) {
     const [kind, label] = SOURCES[source] || ["wait", source];
     html += meter(label, count, claimTotal, kind, "claims");
@@ -700,13 +767,13 @@ function viewStrategy(entry) {
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   const about = C.filter((claim) => claim.about === entry.id);
-  if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">From the encyclopedia: each claim with its source.</p>${about.map(claimRow).join("")}</div>`;
+  if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">As an encyclopedia says how accurate a thermometer is and who found it out: what is known about this method, each with its source.</p>${about.map(claimRow).join("")}</div>`;
   if (entry.symbols) html += viewCodeTabs(entry);
   else {
     html += viewRosettaRow(entry);
     if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
   }
-  if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">The sentences that use it.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
+  if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">As a word earns its place once people write it: the problems that use this method.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
   if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
   return html;
@@ -731,7 +798,7 @@ function viewGeneric(entry) {
 
 function viewEntry(entry) {
   let html = viewEntryHead(entry);
-  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : viewGeneric(entry);
+  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : viewGeneric(entry);
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
     const groups = {};
@@ -753,7 +820,7 @@ function viewRosettaRow(entry) {
     (Object.keys(cell.typed).length ? `<dl>${Object.entries(cell.typed).map(([noun, type]) => `<dt>${link(noun)}</dt><dd>${esc(type)}</dd>`).join("")}</dl>` : "") +
     (cell.code.length ? `<div class="row"><span class="soft">code:</span>${cell.code.map((id) => `<span class="id">${esc(id)}</span>`).join(" ")}</div>` : "") +
     cell.checked.map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("") + `</div>`;
-  return `<div class="card"><h3>In every notation</h3><p class="soft">The Rosetta Stone: the method written in each notation, its nouns typed as that notation types them, the stack's code under its notation, and the translations run against each other.</p>${variants}${cells.map(block).join("")}</div>`;
+  return `<div class="card"><h3>In every notation</h3><p class="soft">As our sentence reads the same in English, in Spanish and in a weather diary: this method in each notation it is written in, with the stack's code beside it, and ✓ where one form was checked against another.</p>${variants}${cells.map(block).join("")}</div>`;
 }
 
 function viewRosetta() {
@@ -762,7 +829,7 @@ function viewRosetta() {
   const has = state.filter["rosetta/has"] || "", lacks = state.filter["rosetta/lacks"] || "";
   const pick = (key, chosen, label) => `<div class="filters" role="group" aria-label="${label}"><span class="soft" style="align-self:center">${label}</span>` +
     [["", "any"], ...notations.map((id) => [id, id])].map(([id, text]) => `<button data-rosetta="${key}:${id}" aria-pressed="${chosen === id}">${esc(text)}</button>`).join("") + `</div>`;
-  const intro = `<p class="soft">Every method against every notation: a form written under the method's notations, or the stack's code linked to it. A method at another scale shares its row. Pick a notation it has and one it lacks to find what is missing.</p>`;
+  const intro = viewLead("dictionary", "rosetta");
   const mark = (id, name) => {
     const cell = ((E[id].rosetta || {}).notations || {})[name];
     if (!cell) return `<td class="soft">·</td>`;
@@ -789,7 +856,7 @@ function viewNeighbours(entry) {
   for (const item of found) (byRelation[item[1]] = byRelation[item[1]] || []).push(item);
   const label = (relation) => relation === "shares_principles" ? "shares" : relation === "near_rival" ? "answers" : relation === "alias" ? "name" : "differs on";
   const line = ([other, relation, differs]) => `<div class="row">${link(other)}${differs.length ? `<span class="soft">${label(relation)}</span>${differs.map((name) => E[name] ? link(name) : `<span class="id soft">${esc(name)}</span>`).join(" ")}` : ""}</div>`;
-  return `<div class="card"><h3>Neighbours</h3><p class="soft">The Thesaurus: methods like this one, how, and what tells them apart. Rivals give the same answer to the same question; a precondition or the contract is what selection can tell them apart by.</p>` +
+  return `<div class="card"><h3>Neighbours</h3><p class="soft">As you read the thermometer but measure the temperature: the methods close to this one, and the fact about your data, or what goes in and comes out, that tells them apart.</p>` +
     Object.keys(RELATIONS).filter((relation) => byRelation[relation]).map((relation) => `<details class="group"${relation !== "near_rival" && relation !== "shares_principles" ? " open" : ""}><summary><span>${esc(RELATIONS[relation])}</span><b>${byRelation[relation].length}</b></summary><div class="stack">${byRelation[relation].map(line).join("")}</div></details>`).join("") + `</div>`;
 }
 
@@ -799,7 +866,7 @@ const THESAURUS_GROUPS = {
 };
 
 function viewThesaurus() {
-  const intro = `<p class="soft">Every method's neighbours, by kind of likeness: rivals that one precondition tells apart (minimal pairs), several, or the contract; rivals nothing tells apart; the same method at another scale; near rivals that answer the same question with another requirement; and methods of the same verb resting on the same principles.</p>`;
+  const intro = viewLead("dictionary", "thesaurus");
   const pairs = DATA.unseparated || [];
   const card = pairs.length ? `<details class="group"><summary><span>Unseparated rivals: only cost can choose</span><b>${pairs.length}</b></summary><div class="stack">${pairs.map(([a, b]) => `<div class="row">${link(a)}<span class="soft">and</span>${link(b)}</div>`).join("")}<p class="soft">Each is either a trade-off that stays, with its claims grounded, or a pair to separate by writing what tells them apart; the list only shrinks.</p></div></details>` : "";
   const [pick, key] = groupBy(THESAURUS_GROUPS);
@@ -821,7 +888,7 @@ function viewUsage(entry) {
   if (u.caveats.length) parts.push(["Caveats on the plans that use it", u.caveats.length, u.caveats.map((line) => `<p>${esc(line)}</p>`).join("")]);
   if (u.at_risk.length) parts.push(["Principles at risk: what going wrong looks like", u.at_risk.length, u.at_risk.map(([principle, reveals]) => `<div class="row">${link(principle)}<span>${esc(reveals)}</span></div>`).join("")]);
   if (!parts.length) return "";
-  return `<div class="card"><h3>How it misleads or fails</h3><p class="soft">The Usage Guide, gathered from the code links, the sentences, selection's verdicts, the bench and the principles.</p>` +
+  return `<div class="card"><h3>How it misleads or fails</h3><p class="soft">As “the temperature of the morning air” hides that it was one balcony: where this method misleads, gathered from its code, the problems it serves, the bench and why it was passed over.</p>` +
     parts.map(([title, count, body]) => `<details class="group"><summary><span>${esc(title)}</span><b>${count}</b></summary><div class="stack">${body}</div></details>`).join("") + `</div>`;
 }
 
@@ -831,7 +898,7 @@ const USAGE_GROUPS = {
 };
 
 function viewUsageGuide() {
-  const intro = `<p class="soft">How each method misleads or fails: what its name hides, how the code differs, the misreadings of the sentences it serves, why selection passed it over (grouped by cause, so a page of wrong answers becomes a few lines), the caveats on the plans that use it, and the principles whose absence would show.</p>`;
+  const intro = viewLead("encyclopedia", "usage");
   const [pick, key] = groupBy(USAGE_GROUPS);
   return intro + pick + groups(grouped(all("strategy"), key), (entry) => {
     const u = entry.usage;
@@ -843,11 +910,11 @@ function viewUsageGuide() {
 
 function viewUsedIn(entry) {
   // the concordance: every use, by the role it plays, each in the sentence that reads it
-  if (!entry.used_in.length) return `<div class="card"><h3>Used in</h3><p class="soft">Nothing uses it yet: a candidate under rule 11, no entry without an attestation.</p></div>`;
+  if (!entry.used_in.length) return `<div class="card"><h3>Used in</h3><p class="soft">Nothing uses it yet. Like a new word, it earns its place once sentences start to use it.</p></div>`;
   const byRole = {};
   for (const [user, clause, role] of entry.used_in) (byRole[role] = byRole[role] || []).push([user, clause]);
   const line = ([user, clause]) => `<div class="row">${link(user)}${clause ? `<span class="soft">through</span>${link(clause)}` : ""}</div>`;
-  return `<div class="card"><h3>Used in</h3><p class="soft">The concordance: ${entry.used_in.length} uses, by the role the word plays.</p>` +
+  return `<div class="card"><h3>Used in</h3><p class="soft">As a concordance lists every sentence a word appears in: ${entry.used_in.length} uses, by the part the word plays in each.</p>` +
     Object.entries(byRole).sort((a, b) => b[1].length - a[1].length).map(([role, lines]) => `<details class="group"><summary><span>${esc(ROLES[role] || role)}</span><b>${lines.length}</b></summary><div class="stack">${lines.map(line).join("")}</div></details>`).join("") + `</div>`;
 }
 
@@ -856,7 +923,7 @@ function viewFoundWith(entry) {
   const kinds = Object.entries(entry.found_with || {});
   if (!kinds.length) return "";
   const other = ([name, count]) => `<span class="row" style="gap:4px">${E[name] ? link(name) : `<span class="id">${esc(name)}</span>`}<span class="soft">× ${count}</span></span>`;
-  return `<div class="card"><h3>Found with</h3><p class="soft">Counted over every reading of every sentence; a run of clauses never crosses a "for each" or "group by" phrase.</p>` +
+  return `<div class="card"><h3>Found with</h3><p class="soft">As thermometer keeps company with measured and temperature: the words this one turns up beside, counted over every problem.</p>` +
     kinds.map(([kind, pairs]) => `<details class="group"${kinds.length === 1 ? " open" : ""}><summary><span>${esc(KINDS[kind] || kind)}</span><b>${pairs.length}</b></summary><div class="row" style="flex-wrap:wrap;gap:6px 14px">${pairs.slice(0, 40).map(other).join("")}</div></details>`).join("") + `</div>`;
 }
 
@@ -934,10 +1001,146 @@ function subTabs(tab) {
   const options = SUBS[tab], chosen = state.sub[tab] || options[0][0];
   return [`<div class="filters subpills" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
 }
+function viewLead(tab, key) {
+  // the top of every view: the everyday sentence first, then what the view is here, then what you'll see
+  const [, what, see] = BOOKS[tab].views[key] || [];
+  return `<div class="vw-lead">` +
+    (NATURAL[key] ? `<div class="vw-lang"><span class="sl">In everyday language</span><p>${esc(NATURAL[key])}</p></div>` : "") +
+    (what ? `<div><span class="sl">Here</span><p>${esc(what)}</p></div>` : "") +
+    (see ? `<div><span class="sl">What you'll see</span><p>${esc(see)}</p></div>` : "") + `</div>`;
+}
+
+// ----- the notation -----
+const NOTATION_GROUPS = {topic: ["Topic"], letter: ["Letter"], papers: ["What papers write"], decision: ["Decisions"]};
+const LETTERLESS = ["macro", "convention", "decoration", "relation"];
+function symbolTopics() {
+  // the symbols in the notation page's order, one group per topic
+  const out = [];
+  for (const id of DATA.notation.order) {
+    const entry = E[id];
+    if (!entry) continue;
+    if (!out.length || out[out.length - 1][0] !== entry.topic) out.push([entry.topic, []]);
+    out[out.length - 1][1].push(entry);
+  }
+  return out;
+}
+function texPieces(macro) {
+  // a macro's forms at its top-level commas, one line each in the symbol's box
+  const out = []; let depth = 0, start = 0;
+  for (let i = 0; i < macro.length; i++) {
+    const c = macro[i];
+    if ("{([".includes(c)) depth++;
+    else if ("})]".includes(c)) depth--;
+    else if (c === "," && depth === 0 && macro[i + 1] === " " && macro[i - 1] !== "\\") { out.push(macro.slice(start, i)); start = i + 2; }
+  }
+  out.push(macro.slice(start));
+  return out.map((piece) => piece.trim()).filter(Boolean);
+}
+function fitLine(line) {
+  // shrink a line of a symbol's box until it fits; the size it needed, 99 when it fit already
+  line.style.fontSize = "";
+  const room = line.clientWidth, need = line.scrollWidth;
+  if (need <= room + 1) return 99;
+  const size = Math.floor(parseFloat(getComputedStyle(line).fontSize) * room / need);
+  line.style.fontSize = Math.max(11, size) + "px";
+  return size;
+}
+function fitGlyphs(root) {
+  // a symbol that would need less than 14px takes the card's whole width, above its text
+  if (!root) return;
+  root.querySelectorAll(".symcard").forEach((card) => {
+    card.classList.remove("wide");
+    const lines = [...card.querySelectorAll(".glyph .ln")];
+    if (lines.length && Math.min(...lines.map(fitLine)) < 14) { card.classList.add("wide"); lines.forEach(fitLine); }
+  });
+}
+function symbolTags(entry) {
+  const tags = [];
+  if (entry.shape) tags.push(`<span class="chip"><b>shape</b>${inlineMath(entry.shape)}</span>`);
+  if (entry.domain) tags.push(`<span class="chip"><b>on</b>${inlineMath(entry.domain)}</span>`);
+  if (entry.units) tags.push(`<span class="chip"><b>units</b>${esc(entry.units)}</span>`);
+  if (entry.code && entry.code.name) tags.push(`<span class="chip"><b>code</b><code>${esc(entry.code.name)}${entry.code.dims ? ` (${esc(entry.code.dims.join(", "))})` : ""}</code></span>`);
+  for (const number of entry.decided || []) tags.push(`<a class="chip" href="#/dictionary/notation" data-decision="${esc(number)}">decided ${esc(number)}</a>`);
+  for (const number of entry.open || []) tags.push(pill(`open ${number}`, "wait"));
+  return `<div class="tags">${tags.join("")}</div>`;
+}
+function symbolGlyph(entry) {
+  return `<div class="glyph"><span class="lns">${texPieces(entry.macro).map((piece) => `<span class="ln">${inlineMath(piece)}</span>`).join("")}</span></div>`;
+}
+function symbolCard(entry) {
+  return `<article class="symcard" id="card-${esc(entry.id)}">${symbolGlyph(entry)}<div class="body"><h3><a class="sym-name" href="#${esc(entry.id)}" data-go="${esc(entry.id)}">${esc(title(entry))}</a></h3><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>`;
+}
+function splitClassic(text) {
+  // "\\mathcal{H} (DA)" is the paper's form, then who writes it
+  const found = /^(.*?)\s*\(([^()]*)\)\s*$/.exec(text);
+  return found ? [found[1], found[2]] : [text, ""];
+}
+function viewNotation() {
+  const N = DATA.notation, chosen = NOTATION_GROUPS[state.by[view()]] ? state.by[view()] : "topic";
+  const pick = `<div class="filters" role="group" aria-label="Group by"><span class="soft" style="align-self:center">Group by</span>` +
+    Object.entries(NOTATION_GROUPS).map(([key, [label]]) => `<button data-by="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("") + `</div>`;
+  let html = viewLead("dictionary", "notation") + pick;
+  if (chosen === "topic") {
+    html += symbolTopics().map(([topic, items]) => {
+      const [name, line] = N.topics[topic] || [topic, ""];
+      let body = "", group = null;
+      for (const entry of items) {
+        if (entry.group && entry.group !== group) {
+          group = entry.group;
+          const [gName, gLine] = N.groups[group] || [group, ""];
+          body += `<h4>${esc(gName)}</h4><p class="soft">${esc(gLine)}</p>`;
+        }
+        body += symbolCard(entry);
+      }
+      return `<section class="grp" id="topic-${esc(topic)}"><h3>${esc(name)} <b>${items.length}</b></h3><p class="soft">${esc(line)}</p><div class="sym-list">${body}</div></section>`;
+    }).join("");
+  } else if (chosen === "letter") {
+    const byLetter = {};
+    for (const id of N.order) {
+      const entry = E[id];
+      if (!entry || LETTERLESS.includes(entry.object) || !entry.unicode) continue;
+      const letter = [...entry.unicode.normalize("NFC")][0];
+      (byLetter[letter] = byLetter[letter] || []).push(entry);
+    }
+    const letters = Object.keys(byLetter).sort((a, b) => a.localeCompare(b));
+    html += `<p class="soft">Each letter and every symbol written with it. A letter with several symbols is told apart by its subscript or its typeface; three or more is worth a look.</p>`;
+    html += letters.map((letter) => `<section class="grp"><h3>${esc(letter)} <b>${byLetter[letter].length}</b></h3><div class="sym-list">${byLetter[letter].map(symbolCard).join("")}</div></section>`).join("");
+  } else if (chosen === "papers") {
+    const rows = [];
+    for (const id of N.order) for (const text of E[id].classic || []) rows.push([text, E[id]]);
+    html += `<p class="soft">What other papers write, and the house symbol it becomes here. Read a paper with this beside it.</p><table class="grid wrap"><thead><tr><th>Papers write</th><th>Who</th><th>Here</th></tr></thead><tbody>` +
+      rows.map(([text, entry]) => { const [maths, who] = splitClassic(text); return `<tr><td>${inlineMath(maths)}</td><td class="soft">${esc(who)}</td><td>${inlineMath(texPieces(entry.macro)[0])} ${link(entry.id, title(entry))}</td></tr>`; }).join("") + `</tbody></table>`;
+  } else {
+    html += `<p class="soft">Each clash between letters, and how it was settled. The symbols each decision touched are listed with it.</p>`;
+    html += N.decisions.map((row) => {
+      const touched = N.order.filter((id) => (E[id].decided || []).includes(row.number));
+      return `<div class="card" id="decision-${esc(row.number)}"><h3>${esc(row.number)} · ${esc(row.what)}</h3><p>${esc(row.decided)}</p><p class="soft">Follows in: ${esc(row.follows.replace(/`/g, ""))}</p>${touched.length ? `<div class="row">${touched.map((id) => link(id, title(E[id]))).join(" ")}</div>` : ""}</div>`;
+    }).join("");
+  }
+  return html;
+}
+function viewSymbol(entry) {
+  // a symbol's own page: its box, then every field the notation keeps for it
+  const rows = [];
+  const add = (label, html) => { if (html) rows.push(`<span>${esc(label)}</span><span>${html}</span>`); };
+  add("LaTeX", `<code>${esc(entry.macro)}</code>`);
+  add("In comments", entry.unicode ? `<code>${esc(entry.unicode)}</code>` : "");
+  add("Shape", entry.shape ? inlineMath(entry.shape) : "");
+  add("Known on", entry.domain ? inlineMath(entry.domain) : "");
+  add("Units", entry.units ? esc(entry.units) : "");
+  add("Code", entry.code && entry.code.name ? `<code>${esc(entry.code.name)}</code>${entry.code.dims ? ` over <code>${esc(entry.code.dims.join(", "))}</code>` : ""}` : entry.code && entry.code.dims ? `dims <code>${esc(entry.code.dims.join(", "))}</code>` : "");
+  add("Papers write", (entry.classic || []).map((text) => { const [maths, who] = splitClassic(text); return `${inlineMath(maths)} <span class="soft">${esc(who)}</span>`; }).join("<br>"));
+  add("Never", (entry.avoid || []).map((text) => `<code>${esc(text)}</code>`).join("<br>"));
+  add("See also", (entry.see_also || []).filter((id) => E[id]).map((id) => `${inlineMath(texPieces(E[id].macro)[0])} ${link(id, title(E[id]))}`).join("<br>"));
+  add("Decided", (entry.decided || []).map((number) => { const row = DATA.notation.decisions.find((d) => d.number === number); return `<b>${esc(number)}</b>${row ? ` ${esc(row.what)}: ${esc(row.decided)}` : ""}`; }).join("<br>"));
+  add("Taken from", esc((entry.source || []).join("; ")));
+  return `<article class="symcard">${symbolGlyph(entry)}<div class="body"><p>${esc(entry.meaning)}</p>${symbolTags(entry)}</div></article>` +
+    `<div class="card"><div class="sym-rows">${rows.join("")}</div></div>`;
+}
 
 function viewRivals() {
   const R = DATA.rivals;
-  let html = `<p class="soft">Rival methods nothing a sentence can state tells apart: the same question and requirement, the same preconditions, the same contract, no quality a sentence budgets (sensitivity, approximation) declared differently, and no declared accuracies that differ, which a sentence's tolerance would decide. Selection keeps both and ranks them by time and memory alone. Each pair is offered what might separate it: properties and qualities that separate other rivals of the same verb and question, words of their own entries that name one, and, when neither finds one, the fields in which they differ, for a person to name the property. Adding one is a change to the knowledge base (the fill-gap skill).</p>`;
+  let html = viewLead("dictionary", "rivals");
   return html + R.map((pair) => {
     const s = pair.shares;
     let card = `<div class="card"><div class="row">${link(pair.first)} ${link(pair.second)}</div>`;
@@ -952,8 +1155,8 @@ function viewRivals() {
 
 function viewDictionary() {
   const [pick, chosen] = subTabs("dictionary");
-  const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
-  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
+  // methods and words lead here; the other views carry their own lead
+  return pick + (["methods", "words"].includes(chosen) ? viewLead("dictionary", chosen) : "") + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : chosen === "notation" ? viewNotation() : chosen === "thesaurus" ? viewThesaurus() : chosen === "rivals" ? viewRivals() : chosen === "rosetta" ? viewRosetta() : viewCode());
 }
 
 const CLAIM_GROUPS = {
@@ -967,7 +1170,7 @@ function viewEncyclopedia() {
   if (chosen === "usage") return sub + viewUsageGuide();
   if (chosen === "guide") return sub + viewFieldGuide();
   const [pick, key] = groupBy(CLAIM_GROUPS);
-  const intro = sub + `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
+  const intro = sub + viewLead("encyclopedia", "claims");
   const principles = all("principle");
   const card = principles.length ? `<details class="group"><summary><span>Principles: statements true of the world</span><b>${principles.length}</b></summary><div class="stack">${principles.map(row).join("")}</div></details>` : "";
   // one card per method in each group, its claims listed inside it (time and memory side by side, not two cards)
@@ -990,7 +1193,7 @@ function tree(node) {
 function viewAtlas() {
   const A = DATA.atlas, across = A.across;
   const parts = [...new Set(Object.values(across.layers).flatMap((p) => Object.keys(p)))].sort();
-  let html = `<p class="soft">The knowledge base seen whole. Across: what each layer and application holds, how many applications reach each general method, and how much of it the stack implements. Down: a sentence into its clauses, the method chosen for each, and its steps down to the primitives; a noun into its parts.</p>`;
+  let html = viewLead("grammar", "atlas");
   html += `<div class="card"><h3>Across: layers</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${parts.map((p) => `<th>${esc(p)}</th>`).join("")}</tr></thead><tbody>` +
     ["core", "general", "domain", "implementation"].filter((l) => across.layers[l]).map((layer) => `<tr><td>${chip(layer, layer)}</td>${parts.map((p) => `<td>${across.layers[layer][p] || '<span class="soft">·</span>'}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`;
   html += `<h3>Domain, by application</h3><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${["sentence", "clause", "noun", "strategy"].map((p) => `<th>${p}</th>`).join("")}</tr></thead><tbody>` +
@@ -1032,7 +1235,7 @@ function guideNode(node, depth) {
 function viewFieldGuide() {
   const G = DATA.field_guide, verbs = Object.keys(G);
   const chosen = verbs.includes(state.filter["guide"]) ? state.filter["guide"] : verbs[0];
-  let html = `<p class="soft">For each verb, a key from what you know about your problem to the methods that fit, asking the questions selection asks in the order it judges them: the kind of answer, what the answer must be, then each fact two or more remaining methods need. A fact only one method needs is shown beside it. A leaf lists the methods selection admits once a clause binds them, and what still tells them apart: the inputs one needs that the others do not, and what each costs.</p>`;
+  let html = viewLead("encyclopedia", "guide");
   html += `<div class="filters" role="group" aria-label="Verb">${verbs.map((verb) => `<button data-guide="${esc(verb)}" aria-pressed="${verb === chosen}">${esc(words(verb))}</button>`).join("")}</div>`;
   return html + `<div class="card guide">${guideNode(G[chosen], 0)}</div>`;
 }
@@ -1040,7 +1243,7 @@ function viewFieldGuide() {
 function viewSyllabus() {
   const S = DATA.atlas.syllabus, names = Object.keys(S);
   const chosen = names.includes(state.filter["syllabus"]) ? state.filter["syllabus"] : names[0];
-  let html = `<p class="soft">Each course's words in an order a learner can follow: a step before the method built from it, a principle before the methods and principles that need it, and within a step the course's chapter order. The sentences that use a method are its exercises.</p>`;
+  let html = viewLead("grammar", "syllabus");
   html += `<div class="filters" role="group" aria-label="Course">${names.map((name) => `<button data-syllabus="${esc(name)}" aria-pressed="${name === chosen}">${esc(words(name))}</button>`).join("")}</div>`;
   html += S[chosen].map((layer, index) => `<div class="card"><h3>Step ${index + 1}</h3><div class="stack">${layer.map((id) => {
     const entry = E[id], course = (entry.courses || []).find((c) => c.name === chosen);
@@ -1052,7 +1255,7 @@ function viewSyllabus() {
 
 function viewPhrasebook() {
   // binding idioms and phrases, each with its uses and the applications that share it
-  let html = `<p class="soft">Patterns bigger than a method and smaller than a sentence. How a clause fits a method to its nouns repeats across applications; naming the pattern once teaches it once. Chains are runs of verbs that recur in several sentences, each time with clauses of their own: a chain written twice is where a stored phrase would come from (#42).</p>`;
+  let html = viewLead("grammar", "phrasebook");
   for (const pattern of Object.keys(PATTERNS)) {
     const items = DATA.phrasebook.filter((idiom) => idiom.pattern === pattern);
     if (!items.length) continue;
@@ -1070,7 +1273,7 @@ function viewGrammar() {
   if (chosen === "phrasebook") return sub + viewPhrasebook();
   if (chosen === "atlas") return sub + viewAtlas();
   if (chosen === "syllabus") return sub + viewSyllabus();
-  let html = sub + `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;
+  let html = sub + viewLead("grammar", "grammar");
   html += `<div class="card"><h3>Parts of speech</h3><dl>${G.parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)}</dd>`).join("")}</dl>` +
     `<h3>Not grammar</h3><p class="soft">Words the dictionary holds that belong to another book.</p><dl>${G.other_parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)} <span class="soft">(${esc(part.book)})</span></dd>`).join("")}</dl></div>`;
   const verb = Object.fromEntries(G.verbs.map((v) => [v.id, v]));
@@ -1098,7 +1301,7 @@ const CONCORDANCE_GROUPS = {
 };
 
 function viewConcordance() {
-  const intro = `<p class="soft">Every noun, verb and property with the places it is used and the role it plays there, and the words it is found with. A word nothing uses is a candidate, not coverage.</p>`;
+  const intro = viewLead("literature", "concordance");
   const [pick, key] = groupBy(CONCORDANCE_GROUPS);
   const words_ = Object.values(E).filter((entry) => ["noun", "verb", "property"].includes(entry.part));
   return intro + pick + groups(grouped(words_, key), (entry) => `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span>` +
@@ -1107,9 +1310,9 @@ function viewConcordance() {
 
 function viewLiterature() {
   const [pick, chosen] = subTabs("literature");
-  let html = `<p class="soft">What has been said in the language. Each sentence is stored with its readings: the parse into clauses, the verdict on every method in every clause, and the plans that fit. Together they are the treebank that attests the dictionary.</p>` + pick;
+  let html = pick;
   if (chosen === "concordance") return html + viewConcordance();
-  html += viewSentences();
+  html += viewLead("literature", "sentences") + viewSentences();
   if (P.literature.chapters.length) html += `<div class="card"><h3>Chapters that teach blocks</h3>${P.literature.chapters.map((chapter) => `<div class="stack"><b>${esc(chapter.title)}</b><div class="row">${chapter.teaches.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   return html;
 }
@@ -1123,7 +1326,7 @@ function viewCode() {
   const pairs = [];
   for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item});
   const [pick, key] = groupBy(CODE_GROUPS);
-  return `<p class="soft">Every link from a method to code in the stack.</p>` + pick + groups(grouped(pairs, key), ({method, item}) => {
+  return viewLead("dictionary", "code") + pick + groups(grouped(pairs, key), ({method, item}) => {
     const [kind, label] = STATUS[item.status] || ["wait", item.status];
     return `<button class="item" data-go="${esc(method.id)}"><span class="id">${esc(method.id)}</span><span class="row">${pill(label, kind)}${item.library ? chip(item.library) : ""}${(item.symbols || []).slice(0, 3).map((symbol) => `<span class="id soft">${esc(symbol.name)}</span>`).join("")}</span></button>`;
   });
@@ -1143,8 +1346,8 @@ function viewSentences() {
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
 // "/search/<words>" the search results, and anything else an entry's id.
-const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature"};
-const title = (entry) => entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
+const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature", symbol: "dictionary"};
+const title = (entry) => entry.part === "symbol" ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
 const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
 const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part === "strategy" ? "method" : entry.part)}</span>`;
 const scrolls = {};
@@ -1170,7 +1373,7 @@ function go(id) { fresh = true; location.hash = encodeURIComponent(id).replace(/
 function viewEntryHead(entry) {
   const book = BOOK_OF[entry.part] || "dictionary";
   const label = (TABS.find(([key]) => key === book) || ["", ""])[1];
-  const verb = entry.core_verb ? ` › <a href="${bookHref("dictionary", "methods")}" data-verb="${esc(entry.core_verb)}">${words(entry.core_verb)}</a>${entry.verb && entry.verb !== entry.core_verb ? ` › ${link(entry.verb, words(entry.verb))}` : ""}` : entry.application ? ` › ${esc(words(entry.application))}` : ` › ${esc(entry.part)}`;
+  const verb = entry.part === "symbol" ? ` › <a href="${bookHref("dictionary", "notation")}">Notation</a> › ${esc(((DATA.notation.topics[entry.topic] || [entry.topic])[0]))}` : entry.core_verb ? ` › <a href="${bookHref("dictionary", "methods")}" data-verb="${esc(entry.core_verb)}">${words(entry.core_verb)}</a>${entry.verb && entry.verb !== entry.core_verb ? ` › ${link(entry.verb, words(entry.verb))}` : ""}` : entry.application ? ` › ${esc(words(entry.application))}` : ` › ${esc(entry.part)}`;
   const aliases = (entry.aliases || []).length ? ` · also called ${entry.aliases.map(esc).join(", ")}` : "";
   let tags = kind(entry) + chip(entry.layer, entry.layer);
   if (entry.links && entry.links.length) tags += entry.links.some((item) => STATUS[item.status] && STATUS[item.status][0] === "good") ? pill(`linked · ${[...new Set(entry.links.map((item) => item.library).filter(Boolean))].join(", ") || "stack"}`, "good") : pill("not in the stack", "miss");
@@ -1188,6 +1391,7 @@ function indexFor(r) {
   const entry = r.page === "entry" ? E[r.id] : null;
   if (entry && entry.part === "sentence") return "sentences";
   if (entry && WORDS.includes(entry.part)) return "words";
+  if ((entry && entry.part === "symbol") || (r.page === "book" && r.tab === "dictionary" && r.sub === "notation")) return "symbols";
   if (r.page === "book" && r.tab === "literature") return "sentences";
   if (r.page === "book" && r.tab === "dictionary" && (r.sub === "words")) return "words";
   if (r.page === "book" && r.tab === "grammar") return "words";
@@ -1195,6 +1399,7 @@ function indexFor(r) {
 }
 function indexGroups(which) {
   if (which === "sentences") return grouped(all("sentence"), (entry) => entry.application || "general");
+  if (which === "symbols") return symbolTopics().map(([topic, items]) => [DATA.notation.topics[topic][0], items]);
   if (which === "words") return grouped(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
   return grouped(all("strategy"), (entry) => entry.core_verb);
 }
@@ -1210,13 +1415,13 @@ function viewSide(r) {
       SUBS[tab].map(([key, label]) => `<a href="${bookHref(tab, key)}" aria-current="${chosen === key}">${esc(label)}</a>`).join("") + `</div>`;
   }
   const which = indexFor(r), open = r.page === "entry" ? E[r.id] : null;
-  const groupOf = (entry) => which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
-  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application"}[which];
+  const groupOf = (entry) => which === "symbols" ? (DATA.notation.topics[entry.topic] || [entry.topic])[0] : which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
+  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application", symbols: "Symbols by topic"}[which];
   html += `<div class="navhead">${heading}</div><input id="filter" type="search" placeholder="Filter the index" aria-label="Filter the index"><div class="idx" id="idx">` +
     indexGroups(which).map(([name, items]) => {
       const isOpen = open && groupOf(open) === name;
       return `<details data-name="${esc(name)}"${isOpen ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary>` +
-        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(entry.id)}</a>`).join("") + `</details>`;
+        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(which === "symbols" ? `${entry.unicode || ""}  ${entry.name}` : entry.id)}</a>`).join("") + `</details>`;
     }).join("") + `</div>`;
   return html;
 }
@@ -1224,7 +1429,7 @@ function filterIndex(text) {
   const needle = text.trim().toLowerCase();
   document.querySelectorAll("#idx details").forEach((group) => {
     let shown = 0;
-    group.querySelectorAll("a").forEach((a) => { const hit = !needle || a.dataset.id.toLowerCase().includes(needle); a.hidden = !hit; shown += hit; });
+    group.querySelectorAll("a").forEach((a) => { const hit = !needle || (a.dataset.id + " " + a.textContent).toLowerCase().includes(needle); a.hidden = !hit; shown += hit; });
     group.hidden = !shown;
     if (needle) group.open = shown > 0;
   });
@@ -1276,7 +1481,7 @@ const BOOK_SAYS = {
 };
 const GLOSSARY = [
   ["Sentence", "A problem stated in words, with what is given and what the answer must be. Example: update today's sea level map with today's satellite tracks, and give each cell's error.", "Like “the thermometer measured the temperature of the cold morning air”, it says something complete."],
-  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “when the sun comes out, the thermometer rises”: two clauses, two steps."],
+  ["Clause", "One step of a sentence: one verb, what it takes in and what it gives out.", "Like “the thermometer measured the temperature”: one verb and what it acts on. A longer sentence joins several."],
   ["Verb", "What a step does: detect, retrieve, assimilate, regrid… Narrow verbs sit under eleven core ones.", "Like measured, it is the action."],
   ["Noun", "What a step works on or produces: a scene, a column field, a detection.", "Like thermometer or temperature, it is a thing."],
   ["Property", "A fact about your data that a method may need, such as Gaussian noise or a linear regime.", "Like cold, an adjective, it describes."],
@@ -1389,8 +1594,8 @@ const BOOKS = {
         "update_todays_sea_level_map",
         "the problem the Kalman filter is chosen for."],
       concordance: ["Every word, with each sentence that uses it and the role it plays there.",
-        "Every noun, verb and property, with each place a sentence uses it and the role it plays there: what a step takes in, what it gives out, or what it is given. A word nothing uses yet is a candidate, not coverage.",
-        "One row per word, with how many uses it has, or a flag when it has none yet.",
+        "Every noun, verb and property, with each place it is used and the role it plays there: what a step takes in, what it gives back, or what it is given. Look up assimilate, the Kalman filter's verb, and you find it in both sea level problems, each time taking satellite tracks and giving back a sea level map.",
+        "One row per word, with how many uses it has. A word no sentence uses yet is flagged: it is waiting for its first real use.",
         "assimilate",
         "the Kalman filter's verb, and the sentences that use it."],
     },
@@ -1403,22 +1608,22 @@ const BOOKS = {
     views: {
       grammar: ["The parts of speech and the verbs, from the eleven core verbs down.",
         "The parts of speech: verbs (what a step does), nouns (what it works on), properties (facts about the data), clauses (one step), questions (the kind of answer wanted) and requirements (how good it must be). Then the verbs as a tree: eleven core verbs, with narrower verbs under them. Assimilate, the Kalman filter's verb, sits under inversion.",
-        "A card for the parts of speech, then one card per core verb with its narrower verbs and their methods.",
+        "A card for the parts of speech, each told with our sentence first. Then the verb tree, one core verb at a time with its narrower verbs and their methods, and the facts about data that methods need.",
         "assimilate",
         "it takes a forecast and observations and gives an updated map; three methods carry it out."],
       phrasebook: ["Patterns of steps that recur across applications.",
-        "Patterns bigger than a method and smaller than a sentence, which recur across applications, so that you learn them once. For example “grouped by”: summarise per eddy in the ocean, per heatwave in extremes. Chains are runs of verbs that come back in several sentences.",
-        "One card per pattern, with each place it is used and the applications that share it.",
+        "Patterns bigger than one method and smaller than a whole problem, which come back across applications, so you learn them once. Updating today's sea level map is a single step, the Kalman filter, so it needs no pattern. Longer problems do: map, then estimate is a chain that fills the gaps in a sea surface temperature map and then gives its error, and fills the gaps in a tide gauge record and then gives its spectrum.",
+        "One card per pattern, with each place it is used and the applications that share it. Open one to see the steps it joins.",
         "",
         ""],
       atlas: ["The whole knowledge base at once: across the layers, and down from a sentence to its primitives.",
         "The knowledge base seen whole. Across: how many entries each layer (core, general, domain, implementation) and each application holds, and how much the stack implements. Down: a sentence broken into clauses, then the method chosen for each, such as the Kalman filter, then the steps under it, down to the primitives.",
-        "Tables and trees rather than rows.",
+        "Across: a table of how many entries each layer and each application holds, and which general methods several applications share. Down: each problem opened into its steps, the method chosen for each, and what that method is built from.",
         "",
         ""],
       syllabus: ["Each course's methods in an order you can follow.",
         "For each course, its words in an order you can learn them: anything a method is built from comes before it. The Kalman filter comes after error propagation, which it is built on. The sentences that use a method are its exercises.",
-        "Pick a course. Each step lists what to learn, its chapter, and how many exercises it has.",
+        "Pick a course. Each step lists what to learn, its chapter, and how many exercises (sentences that use it) it has.",
         "",
         ""],
     },
@@ -1439,26 +1644,31 @@ const BOOKS = {
         "One row per word, with its definition. Group them by part of speech, by layer, or by application.",
         "linear_regime",
         "a property the Kalman filter needs before its error bars can be trusted."],
+      notation: ["The house notation: one letter, one meaning, for every symbol the maths uses.",
+        "Every symbol the maths of the methods is written in, with one meaning each: the letter, its shape, where it is known, its name in code, what papers write instead, and what never to write. The Kalman filter's update reads x̂ = x + K (y − h(x)): x the state, y the observations, h the observation operator, K the Kalman gain, each a symbol here. Each decision that settled a clash (λ for wavelength, not longitude, on a page with a spectrum) is listed with what it changed.",
+        "One card per symbol: the symbol in its box, its meaning, and chips for its shape, where it is known and its code name. Group them by topic, by letter, by what papers write, or see the decisions.",
+        "sym.gain",
+        "the K of the Kalman filter, what papers write for it, and what it never means."],
       thesaurus: ["Each method's neighbours, and what tells them apart.",
-        "For each method, the methods close to it and how: rivals that answer the same question and differ in one precondition (a minimal pair) or several, the same method at another scale, and near rivals that answer with a different requirement.",
-        "One row per method, with how many neighbours it has of each kind. Open it to see them and what tells them apart.",
+        "For each method, the methods close to it and what tells them apart. The Kalman filter's neighbour is Laplace 4D-Var: both assimilate and give the same kind of answer, and two facts about your data separate them, whether a forward model is available and whether the regime is linear. Two rivals that differ in only one fact are a minimal pair, like two words that differ in only one letter.",
+        "One row per method, with how many neighbours it has of each kind: rivals, the same method at another scale, near rivals that answer with a different requirement. Open it to see them and what tells them apart.",
         "kalman_update",
-        "its rival, Laplace 4D-Var, differs in what it needs: a forward model, and a linear regime."],
+        "its one neighbour, and the two facts that separate them."],
       rivals: ["Methods that nothing in a problem can tell apart, so only cost chooses.",
         "Pairs of methods that nothing you could say about your problem tells apart: the same question, the same requirement, the same preconditions, the same contract. Selection keeps both and ranks them by time and memory alone. The Kalman filter has no such twin, because something always separates it from 4D-Var; convolution and FFT convolution do.",
-        "One card per pair: what they share, and what might separate them.",
+        "One card per pair: what they share, and what might separate them. Naming the fact that tells a pair apart is a change to the knowledge base.",
         "convolution",
         "it and FFT convolution give the same answer; only the cost differs."],
       rosetta: ["Each method written in every notation: maths, Python, and more.",
-        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree in several scripts. An empty cell is a method with no form in that notation yet.",
-        "A grid: methods down, notations across. Pick a notation it has and one it lacks to find what is missing.",
+        "Every method against every notation it is written in: the maths, NumPy, JAX, Rust and so on, like the same decree carved in several scripts. The Kalman filter is written in four: TeX, NumPy, JAX and Rust. An empty cell is a method with no form in that notation yet.",
+        "A grid: methods down, notations across, ✓ where one form was checked against another. Pick a notation it has and one it lacks to find what is missing.",
         "kalman_update",
-        "written in TeX, NumPy, JAX and Rust."],
+        "one method, four notations, side by side."],
       code: ["Where each method lives in the GeoStack libraries.",
-        "Every link from a method to the code that implements it in the GeoStack libraries, with the state of that link.",
-        "One row per link: the method, the library, and the functions it points to.",
+        "Every link from a method to the code that carries it out in the GeoStack libraries, pinned to one version of that code, with the state of the link. The Kalman filter points to two functions in gaussx: kalman_gain, which weighs the forecast against the observations, and etkf_analysis, an ensemble form of the same update.",
+        "One row per link: the method, the library, and the functions it points to. Group them by library or by the state of the link.",
         "kalman_update",
-        "it points to kalman_gain and etkf_analysis in gaussx."],
+        "its two functions in gaussx."],
     },
   },
   encyclopedia: {
@@ -1468,18 +1678,18 @@ const BOOKS = {
     example: "kalman_update",
     views: {
       claims: ["Every claim, grouped by source, by criterion or by verb.",
-        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. A bench claim is true of the simulated world that produced it, not of real scenes.",
-        "One card per method, with its claims side by side. Group them by source, by criterion, or by verb.",
+        "A claim is one statement about a method, with its source: how its time or memory grows, how accurate it is, or how its code behaved when the bench ran it. The Kalman filter has three: its time, an illustrative figure; its memory, measured on the bench, which grows as the square of the number of map cells; and its accuracy, which depends on the data. A bench claim is true of the simulated world that produced it, not of real scenes.",
+        "One card per method, with its claims side by side. Group them by source, by criterion (time, memory, accuracy), or by verb.",
         "kalman_update",
-        "its memory, measured, grows as the square of the number of map cells."],
+        "three claims, each with where it comes from."],
       usage: ["How each method misleads or fails, and why selection passed it over.",
-        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it.",
-        "One row per method, with how many warnings of each kind it has.",
+        "How each method misleads or fails: what its name hides, where the code differs from the maths, how the problems it serves get misread, why selection passed it over, and the caveats on the plans that use it. For the Kalman filter: a sea level problem that never says what the noise is like is misread, and the plans for today's sea level map use it on more cells than it was ever timed on.",
+        "One row per method, with how many warnings of each kind it has. Group them by verb, or by why selection passed them over.",
         "kalman_update",
-        "a sea level problem that never says what the noise is like is misread, and its plans use it beyond the sizes it was timed at."],
+        "every warning about it, in one place."],
       guide: ["The questions that narrow a verb down to the methods that fit.",
         "A key, like a field guide. For each verb it asks what you know about your problem, in the order selection judges methods (the kind of answer, how good it must be, then facts about your data), until only the methods that fit remain. Assimilate, asking for a distribution with minimum variance, ends at the Kalman filter.",
-        "Pick a verb, then follow the questions down to the methods.",
+        "Pick a verb, then follow the questions down to the methods. Where only one method needs a fact, it is shown beside that method; at the end, what still tells the methods apart and what each costs.",
         "",
         ""],
     },
@@ -1487,20 +1697,21 @@ const BOOKS = {
 };
 const NATURAL = {
   sentences: "“The thermometer measured the temperature of the cold morning air” says something complete: a verb (measured), the things it acts on (the thermometer, the temperature), and details that pin it down (cold, morning).",
-  concordance: "A concordance lists every sentence a word appears in. Look up thermometer and you find it measuring, rising, falling, breaking: how the word is really used, not only how it is defined.",
+  concordance: "A concordance lists every sentence a word appears in, and the part it plays there. Look up measured and you find our sentence, with the thermometer doing the measuring and the temperature being measured: how the word is really used, not only how it is defined.",
   grammar: "In our sentence, thermometer, temperature and air are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the thermometer measured the temperature, but the temperature cannot measure the thermometer.",
-  phrasebook: "Some phrases come back whole: “in the shade” follows measured, read and recorded alike. You learn it once and reuse it.",
+  phrasebook: "Some phrases come back whole: “of the cold morning air” follows measured, read and recorded alike. You learn it once and reuse it.",
   atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",
   syllabus: "To read our sentence you first learn thermometer, temperature and measure, then how they combine. Each lesson uses only what came before.",
   methods: "Measure is a general verb. You can measure the temperature with a glass thermometer, with a digital one, or by putting your hand out of the window: all ways to measure, and which you pick depends on what you have and how exact you need to be.",
+  notation: "A weather diary writes the cold morning air as T = 3 °C: one letter for the temperature, declared once at the front, so nobody reads T as the time. A key of abbreviations at the front of a dictionary does the same for the whole book.",
   words: "Our sentence's words are nouns (thermometer, temperature, air), a verb (measured) and an adjective (cold). A dictionary defines each one and says which part of speech it is.",
   thesaurus: "Measured, read and checked are close in meaning but not the same: you read the thermometer, you measure the temperature. The difference decides which word fits.",
   rivals: "Sometimes two words really are interchangeable: the thermometer measured, or recorded, the temperature. Nothing in the sentence picks one, so you choose by taste.",
   rosetta: "Our sentence in English, in Spanish (“el termómetro midió la temperatura del aire frío de la mañana”) and as a line in a weather diary (“7:00, 3 °C”) says the same thing in three scripts. Reading one against the others checks each.",
   code: "A bilingual dictionary gives, for measure, its translation: medir. Here the other language is code.",
-  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate a kitchen one is, how a digital one works, who invented the scale.",
+  claims: "The dictionary says what a thermometer is. The encyclopedia states facts about thermometers, each with a reference: how accurate one is in cold morning air, how long it takes to settle, how a digital one works.",
   usage: "A usage guide warns where words mislead: “the temperature of the morning air” sounds like the air over the whole town, but the thermometer measured the air on one balcony, in the sun or in the shade.",
-  guide: "A field guide asks questions until one answer is left: is it glass or digital? does it go under your tongue or hang outside? Answer them and you know which thermometer you have.",
+  guide: "A field guide asks questions until one answer is left: is the thermometer glass or digital? does it hang in the sun or in the shade? Answer them and you know which one measured the cold morning air.",
 };
 const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
 const BOOK_COLOUR = {literature: "sentence", grammar: "verb", dictionary: "method", encyclopedia: "code"};
@@ -1541,7 +1752,8 @@ function viewBooks() {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#">Home</a> › The four books</div><h1>The four books</h1></div>` +
     `<p class="lead">Every language comes with four kinds of book. A <b>dictionary</b> says what each word means. A <b>grammar</b> says how words combine into sentences that make sense. Its <b>literature</b> is what people have actually written with it. And an <b>encyclopedia</b> says what is true of the world the words describe.</p>` +
     `<p class="lead">The Lexicon treats geoscience computing as a language. Its words are methods and the data they work on; a problem is a sentence. So it has the same four books, each the same knowledge seen a different way. Here is what each one means here, and how they lean on each other.</p>` +
-    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p></section>` +
+    `<section class="stack"><h2>How they fit together</h2>${booksMap()}<p class="soft">Take updating today's sea level map. The literature holds the problem as a sentence. The grammar parses it into a step whose verb is assimilate: correct yesterday's map with today's satellite tracks. The dictionary holds the method for that step, the Kalman filter, with what it assumes. The encyclopedia holds what it costs, how its memory grows with the size of the map, and where those numbers come from.</p><p class="soft">Step by step, with the numbers: <a href="${bookHref("literature")}">one problem, drawn</a>.</p></section>` +
+    `<section class="stack"><h2>What each book holds</h2><p>Each book is read in a few ways, called views. Here they all are on one map.</p>${viewsMap()}</section>` +
     BOOK_ORDER.map((tab) => `<section class="bk bk-${BOOK_COLOUR[tab]}"><div class="bk-head"><h2><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a></h2><span>${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</span></div>` +
       bookBody(tab) + `<div><span class="sl">Inside</span>${bookViews(tab)}</div></section>`).join("") +
     `<section class="stack"><h2>And one more: coverage</h2><p>Not a book but a progress report: how much of each book is filled in, what nothing uses yet, and how much of it the stack implements. <a href="${bookHref("progress")}">Open coverage</a>.</p><p>How the books are built, checked and grown: <a href="#/hood">under the hood</a>.</p></section>`;
@@ -1549,6 +1761,7 @@ function viewBooks() {
 function viewBookHome(tab) {
   return `<div class="stack" style="gap:4px"><div class="crumb"><a href="#/books">The four books</a> › ${esc(BOOK_NAME(tab))}</div><h1>The ${esc(BOOK_NAME(tab).toLowerCase())}</h1><div class="idline">${esc(BOOK_SAYS[tab][0])} · ${esc(bookCount(tab))}</div></div>` +
     `<section class="bk bk-${BOOK_COLOUR[tab]}">${bookBody(tab)}</section>` +
+    (tab === "literature" ? `<section class="stack"><h2>One problem, drawn</h2><p>A sentence here is a problem stated in full. The Lexicon turns it into a plan in five stages, each the work of one book. With today's sea level map:</p>${planStrip()}</section>` : "") +
     (tab === "dictionary" ? `<section class="stack"><h2>One entry, drawn</h2><p>The Kalman filter's entry says it corrects a forecast with an observation, weighting each by how sure it is. With a thermometer:</p>${kalmanBlend()}</section>` : "") +
     (tab === "encyclopedia" ? `<section class="stack"><h2>One choice, drawn</h2><p>Evidence matters most when more than one method fits. For today's sea level map, selection sorts every method of the step:</p>${selectionFunnel()}</section>` : "") +
     `<section class="stack"><h2>What's inside</h2>${bookViewsFull(tab)}</section>` +
@@ -1630,7 +1843,7 @@ sources: ["Kalman (1960), J. Basic Eng. 82, 35–45"]</pre>` +
       `<p>The <b>contract</b> is what goes in and what comes out, with dimensions and units. <b>Satisfies</b> lists each kind of answer it gives and the facts about your data that answer needs: the minimum-variance estimate needs nothing more, but reading its variance as an error bar needs a linear regime, a declared covariance and Gaussian noise. <b>Costs</b> say how time and memory grow, and where the numbers come from.</p>`) +
 
     hoodSection("How a problem is parsed",
-      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. “When the sun comes out, the thermometer rises” has two clauses, joined by when.",
+      "At school you diagram our sentence: measured is the verb, the thermometer does it, the temperature is what it measures, cold describes the air, and morning says when. It has one clause; a longer sentence joins several with words such as then or and.",
       `<p>A problem is stored as a sentence: what is given, what is known about the data, and the answer it asks for. Its parse breaks it into clauses, one verb each, with the noun it takes in and the noun it gives out, joined by connectives such as <i>then</i> or <i>for each</i>. Each clause's output must be the next clause's input, or the chain does not join.</p>` +
       `<p>Constraints are never words of their own. Each attaches to one place in the grammar:</p>` +
       table(["Constraint", "Like", "Example"], [
@@ -1758,6 +1971,69 @@ function layersLadder() {
     `<figcaption>Each layer builds only on the ones above it. A forecaster's jargon is made of everyday words, never of a surveyor's jargon; sea level anomaly is made of general words, never of methane words.</figcaption></figure>`;
 }
 
+function planStrip() {
+  // one problem becoming a plan, stage by stage; each stage is the work of one book
+  const sentence = E.update_todays_sea_level_map;
+  const parse = sentence && ((sentence.parses || []).find((p) => p.status === "accepted") || (sentence.parses || [])[0]);
+  if (!parse || !parse.clauses.length) return "";
+  const clause = E[parse.clauses[0].id] || {}, verdicts = parse.clauses[0].verdicts || [];
+  const link = (id) => E[id] ? `<a href="#${esc(id)}">${esc(title(E[id]))}</a>` : words(id);
+  const noun = (id) => `<span class="tok tok-noun">${link(id)}</span>`;
+  const bytes = (b) => b >= 1e9 ? `${+(b / 1e9).toFixed(1)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} kB`;
+  // where a plan's number comes from: the basis its methods share, or "mixed"
+  const basis = (plan, what) => {
+    const bases = new Set(plan.strategies.map((id) => ((((E[id] || {}).costs || {})[what]) || {}).basis || "unstated"));
+    return bases.size === 1 ? [...bases][0] : "mixed";
+  };
+  const time = (s) => s >= 90 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
+  const fits = verdicts.filter((v) => v.verdict === "admitted");
+  const plain = {wrong_answer: "gives the wrong kind of answer", undetermined: "needs a fact you didn't give", unbound: "nothing joins it to the step", infeasible: "too costly for the budget"};
+  const plans = (parse.plans || []).filter((p) => p.feasible).sort((a, b) => a.time_seconds - b.time_seconds);
+  const budget = (sentence.budgets || {}).time_seconds, machine = E[sentence.platform];
+  const facts = {linear_regime: "the problem is close to linear", noise: "the errors are Gaussian", prior_covariance_declared: "yesterday's map comes with its errors"};
+  const declared = Object.keys(sentence.declares || {}).filter((key) => facts[key] && sentence.declares[key] !== false).map((key) => facts[key]);
+  const stages = [
+    ["literature", "Say it", "The problem, as one sentence",
+      "“The thermometer measured the temperature of the cold morning air.” One sentence says it all: what was done, to what, and under which conditions.",
+      `<p class="ps-quote">${esc(sentence.text)}</p>`],
+    ["grammar", "Parse it", "Split into steps, one verb each",
+      "Measured is the verb. The thermometer does the measuring, the temperature is what comes out, and cold describes the air.",
+      `<p>One step, whose verb is <span class="tok tok-verb">${words(clause.verb || "assimilate")}</span>. It takes in ${noun(clause.input)}, is given ${(clause.given || []).map(noun).join(" and ")}, and gives back ${noun(clause.output)}.</p>` +
+      (declared.length ? `<p class="soft">It also says what is true of the data: ${esc(declared.join(", "))}.</p>` : "")],
+    ["dictionary", "Sort the methods", "Every method of the verb gets one verdict",
+      "A glass or a digital thermometer can do the measuring. Putting your hand out of the window cannot: it gives a feeling, not a number.",
+      `<ul class="ps-list">${fits.map((v) => `<li><span class="pill good">fits</span>${link(v.strategy)}</li>`).join("")}` +
+      verdicts.filter((v) => v.verdict !== "admitted").map((v) => `<li><span class="pill miss">out</span>${link(v.strategy)} <span class="soft">${esc(plain[v.verdict] || v.verdict)}</span></li>`).join("") + `</ul>`],
+    ["encyclopedia", "Cost them", "Time and memory, each marked with where its number comes from",
+      "The digital thermometer is quicker to read; the glass one is cheaper to buy. Both are good enough for a cold morning.",
+      `<ul class="ps-list">${plans.map((p) => `<li><b>${p.strategies.map(link).join(" then ")}</b><span class="soft">${esc(time(p.time_seconds))} (${esc(basis(p, "time"))}), ${esc(bytes(p.memory_bytes))} (${esc(basis(p, "memory"))}${(p.caveats || []).length ? ", used beyond the sizes timed" : ""})</span></li>`).join("")}</ul>` +
+      `<p class="soft">Against a budget of ${budget ? esc(time(budget)) : "no time limit"}${machine && machine.memory_bytes ? ` on one ${esc(bytes(machine.memory_bytes))} workstation` : ""}.</p>`],
+    ["literature", "The plan", "What to run, quickest first by those estimates",
+      "Read the digital thermometer on the balcony at 7:00. It says 3 °C.",
+      plans.length ? `<p>Run <b>${plans[0].strategies.map(link).join(" then ")}</b>, in ${esc(time(plans[0].time_seconds))}.` +
+        (plans.length > 1 ? ` If memory is short, ${plans.slice(1).map((p) => p.strategies.map(link).join(" then ")).join(" or ")} fits too, in ${esc(time(plans[1].time_seconds))} and far less memory.` : "") + `</p>` : `<p>No plan fits.</p>`],
+  ];
+  return `<figure class="ps"><div class="ps-head"><span></span><b>In everyday language</b><b>Here</b></div>` +
+    stages.map(([book, name, what, natural, here], i) => `<div class="ps-stage ps-${book}"><div class="ps-dot">${i + 1}</div>` +
+      `<div class="ps-body"><div class="ps-name"><b>${esc(name)}</b><span>${esc(what)}</span><a href="${bookHref(book)}">the ${esc(BOOK_NAME(book).toLowerCase())}</a></div>` +
+      `<div class="ps-lanes"><p class="ps-lang">${esc(natural)}</p><div class="ps-here">${here}</div></div></div></div>`).join("") +
+    `<figcaption>Updating today's sea level map, from the sentence to the plan. Each stage is the work of one book, coloured as that book: the literature states the problem, the grammar parses it, the dictionary sorts the methods, the encyclopedia costs them, and the plan goes back into the literature beside its sentence.</figcaption></figure>`;
+}
+// one short everyday version of each view, all from the thermometer sentence
+const VIEW_LIKE = {
+  sentences: "our sentence, whole", concordance: "every sentence that uses thermometer",
+  grammar: "measured is the verb, cold the adjective", phrasebook: "“in the shade”, learned once, reused", atlas: "the whole language at a glance", syllabus: "learn thermometer before measure",
+  methods: "ways to measure: glass, digital, a hand", words: "thermometer, defined", notation: "T is temperature, never time", thesaurus: "read the thermometer, measure the temperature", rivals: "measured or recorded: either will do", rosetta: "the sentence in English, Spanish and a diary", code: "measure → medir",
+  claims: "facts about thermometers, with sources", usage: "which morning air: the balcony, in the sun?", guide: "glass or digital? under the tongue or outside?",
+};
+function viewsMap() {
+  // every view of every book on one page, laid out as the books lean on each other
+  const book = (tab) => `<div class="vm-book vm-${tab}"><div class="vm-head"><a href="${bookHref(tab)}">The ${esc(BOOK_NAME(tab).toLowerCase())}</a><span>${esc(BOOK_SAYS[tab][0])}</span></div>` +
+    `<ul>${SUBS[tab].map(([key, label]) => `<li><a href="${bookHref(tab, key)}">${esc(label)}</a><i>${esc(VIEW_LIKE[key] || "")}</i><span>${esc((BOOKS[tab].views[key] || [""])[0])}</span></li>`).join("")}</ul></div>`;
+  return `<figure class="vm"><div class="vm-col">${book("literature")}${book("grammar")}</div><div class="vm-col">${book("dictionary")}${book("encyclopedia")}</div>` +
+    `<figcaption>Every view of the four books. Under each name: the view in everyday language, from our thermometer sentence, then what it shows here.</figcaption></figure>`;
+}
+
 // ----- search -----
 function rank(query) {
   // a name that starts with the words first, then one that holds them, then an alias, then the text
@@ -1820,6 +2096,8 @@ function render() {
       (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
   main.innerHTML = html;
+  fitGlyphs(main);
+  if (document.fonts) document.fonts.ready.then(() => fitGlyphs(main));
   document.getElementById("side").innerHTML = viewSide(r);
   document.getElementById("rail").innerHTML = r.page === "entry" ? viewRail(E[r.id]) : "";
   const filter = document.getElementById("filter");
@@ -1831,6 +2109,7 @@ function render() {
 }
 function draw() { render(); window.scrollTo(0, 0); }
 
+window.addEventListener("resize", () => fitGlyphs(document.getElementById("main")));
 window.addEventListener("hashchange", () => {
   scrolls[current] = window.scrollY;
   current = location.hash;
@@ -1842,7 +2121,7 @@ window.addEventListener("hashchange", () => {
 });
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
+  const target = event.target.closest("[data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
   if (!target) {
     if (event.target.id === "palette") closePalette();
     return;
@@ -1852,6 +2131,14 @@ document.addEventListener("click", (event) => {
     const box = target.closest(".codetabs");
     box.querySelectorAll("[data-code]").forEach((button) => button.setAttribute("aria-pressed", String(button === target)));
     box.querySelectorAll("[data-panel]").forEach((panel) => { panel.hidden = panel.dataset.panel !== target.dataset.code; });
+    return;
+  }
+  if (target.dataset.decision) {
+    event.preventDefault();
+    state.by["dictionary/notation"] = "decision";
+    const number = target.dataset.decision;
+    const show = () => { const there = document.getElementById(`decision-${number}`); if (there) there.scrollIntoView({block: "start"}); };
+    if (location.hash === "#/dictionary/notation") { render(); show(); } else { jumpTo = `decision-${number}`; fresh = true; location.hash = "/dictionary/notation"; }
     return;
   }
   if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }

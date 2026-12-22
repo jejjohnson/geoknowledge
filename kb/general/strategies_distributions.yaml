@@ -208,6 +208,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: laplace}, {level: inference_solve, step: gradient_descent}]
   verb: fit_distribution
   courses:
     - {name: scientific_ml, chapter: 8, family: estimation}
@@ -239,9 +240,14 @@
       requirement: calibrated_interval
       preconditions: {asymptotic_regime: true}
   costs:
-    # I iterations, each a pass over n values for each of p parameters.
-    time: {expr: "I*p*10*n", basis: illustrative}
-    memory: {expr: "p*n", basis: illustrative}
+    time:
+      expr: "I*p*10*n"
+      basis: derived
+      derivation: "I iterations, each a gradient by finite differences: one pass over the n values for each of the p parameters, about ten operations per log density"
+    memory:
+      expr: "p*n"
+      basis: derived
+      derivation: "the derivative of each of the n log densities in each of the p parameters"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, error_propagation]
@@ -301,6 +307,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_solve, step: mean_with_interval}]
   verb: fit_distribution
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -389,6 +396,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_solve, step: mean_with_interval}]
   verb: regress
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -489,6 +497,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: samples}]
   verb: fit_distribution
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}

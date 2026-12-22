@@ -4,6 +4,8 @@ Taught in: scientific ml (chapter 11), algorithms (chapter 22).
 
 Lives: in memory.
 
+Sits at: inference approximation (inference stack, spec tier), step samples.
+
 Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

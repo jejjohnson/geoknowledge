@@ -1,0 +1,257 @@
+# Core layer: the closed list of levels a method can sit at, from the mathematical modelling
+# lens's four stacks (docs/lenses/mathematical_modelling/three_stacks.md). A level is one
+# stack (model, inference, evaluation, decision) at one tier (spec: what is assumed before anything
+# runs; execute: the solve that runs every time; replace: what is learned or chosen once to
+# stand in for the solve). A strategy says where it sits with `places`, a list of
+# `{level, step}`, because one method can sit at several levels (4D-Var is a point
+# approximation driven by gradient descent).
+# `question`, `belongs_if` and `near_miss` are the level test of the membership-tests page
+# (membership_tests.md); `ladder` is the level's ladder of choices, from the coarsest to the
+# richest, as its level page draws it; `step` on a place names one rung of it. `page` is
+# the label of the level page.
+#
+# The tier test, asked in this order, places any method:
+#   1. Is it trained or chosen once on runs of a solve, and used in its place? replace.
+#   2. With unlimited compute at use time, would it still change the answer? spec; if not,
+#      execute.
+#   3. Is it about the system, about what we ask of the data, about how the result is
+#      judged, or about what is done with the belief? the model, inference, evaluation or
+#      decision stack.
+
+# The model stack: Gupta's four hypotheses, the solve, the emulator.
+- id: model_conservation
+  layer: core
+  part: level
+  stack: model
+  tier: spec
+  page: model-stack-conservation
+  question: What is the system, and what does it conserve?
+  belongs_if: it would hold for every closure, grid and parameter value we would consider
+  near_miss: "a conservation law that only one closure respects: that closure's property, so model_process_law"
+  ladder: [mass, energy, momentum, derived_invariants]
+- id: model_architecture
+  layer: core
+  part: level
+  stack: model
+  tier: spec
+  page: model-stack-architecture
+  question: How are space and time carved up?
+  belongs_if: "it decides what the state is: which variables, on which cells, at which times, and over which index a parameter is allowed to vary"
+  near_miss: "the time step: a choice of the solve unless the process lives at that step, so model_solve"
+  ladder: [lumped, layers, field_2d, field_3d]
+- id: model_process_law
+  layer: core
+  part: level
+  stack: model
+  tier: spec
+  page: model-stack-process-law
+  question: What form does the drift take where physics is silent?
+  belongs_if: "it reads the state, and its form is ours to choose"
+  near_miss: "a term that reads the state but whose form conservation fixes (advection): the resolved part of the drift, not the closure"
+  ladder: [constant, closed_form, fitted, learned, hybrid]
+- id: model_uncertainty
+  layer: core
+  part: level
+  stack: model
+  tier: spec
+  page: model-stack-uncertainty
+  question: What do we know we do not know?
+  belongs_if: it is a distribution over something we chose not to pin down
+  near_miss: "the shape of a state-dependent amplitude: a deterministic form, so model_process_law"
+  ladder: [deterministic, additive_noise, state_dependent_noise, integrate_unresolved, stochastic_closure]
+- id: model_solve
+  layer: core
+  part: level
+  stack: model
+  tier: execute
+  page: model-stack-solve
+  question: How is the model integrated in space and time?
+  belongs_if: "its error goes to zero as the step and the cells shrink, measured against the equations above"
+  near_miss: "a correction that survives that limit: it is modelling physics, so model_process_law"
+  ladder: [closed_form, explicit, implicit, adaptive]
+- id: model_emulator
+  layer: core
+  part: level
+  stack: model
+  tier: replace
+  page: model-stack-emulator
+  question: Can the solve be learned once and then skipped?
+  belongs_if: "it is trained on runs of the model solve, and keeps the spec of what it replaced"
+  near_miss: "a learned model that changes the spec (a coarser grid with a learned closure): a new rung of the spec, not a replacement"
+  ladder: [linear_or_gp, one_step, rollout, neural_operator]
+
+# The inference stack: what we ask of the data, the inference solve, the amortized posterior.
+- id: inference_target
+  layer: core
+  part: level
+  stack: inference
+  tier: spec
+  page: inference-stack-target
+  question: Which unknowns, and at which level of the model stack, does the data decide?
+  belongs_if: "it sits to the left of the bar: the data are asked to inform it, rather than it being fixed"
+  near_miss: "a parameter fixed at a value tuned elsewhere: model spec, at the level that holds it"
+  ladder: [state, shared_parameters, varying_parameters, model_error, model_level]
+- id: inference_score
+  layer: core
+  part: level
+  stack: inference
+  tier: spec
+  page: inference-stack-score
+  question: How is a candidate judged against the data?
+  belongs_if: it is the function of a candidate and the data that says how good the candidate is
+  near_miss: "the noise covariance inside it: written down by model_uncertainty, read by the score"
+  ladder: [diagonal_gaussian, correlated_gaussian, heavy_tail, non_gaussian, scoring_rule, simulator_only]
+- id: inference_approximation
+  layer: core
+  part: level
+  stack: inference
+  tier: spec
+  page: inference-stack-approximation
+  question: "How much of the posterior do we keep: its peak, its spread, its shape?"
+  belongs_if: "it says which family the answer lives in, and unlimited compute would not change that family"
+  near_miss: "the ensemble size or the chain length: these vanish in the limit, so inference_solve"
+  ladder: [point, laplace, gaussian_family, flow, samples]
+- id: inference_solve
+  layer: core
+  part: level
+  stack: inference
+  tier: execute
+  page: inference-stack-solve
+  question: How is the score driven down, or the posterior drawn from?
+  belongs_if: more compute brings the answer closer to the one the approximation defines
+  near_miss: "a fixed number of learned steps: they do not converge to anything, so inference_amortized"
+  ladder: [closed_form, gradient_descent, derivative_free_ensemble, gradient_sampler]
+- id: inference_amortized
+  layer: core
+  part: level
+  stack: inference
+  tier: replace
+  page: inference-stack-amortized
+  question: Can the inference be learned once and then skipped?
+  belongs_if: "it is trained once on simulated pairs, and scored against the posterior the solve would give"
+  near_miss: "a learned warm start the solve then refines: the solve keeps the last word, so inference_solve"
+  ladder: [warm_start, regression, conditional_density, conditional_flow]
+
+# The evaluation stack: how the result is judged, the evaluation solve, the proxy score.
+- id: evaluation_quantity
+  layer: core
+  part: level
+  stack: evaluation
+  tier: spec
+  page: evaluation-stack-quantity
+  question: Which quantity does the verdict rest on, and did the inference target it?
+  belongs_if: it is the functional of the answer that the verdict rests on
+  near_miss: "the quantity the inference fitted: that is the target, which the quantity is defined against"
+  ladder: [targeted_field, derived_variable, statistic, extremes, behaviour]
+- id: evaluation_condition
+  layer: core
+  part: level
+  stack: evaluation
+  tier: spec
+  page: evaluation-stack-condition
+  question: How far from the training conditions is the test?
+  belongs_if: "it says which cases are drawn, and how far they are from the training ones"
+  near_miss: "the number of cases: it vanishes in the limit, so evaluation_solve"
+  ladder: [random_split, blocked_in_time, held_out_region, new_regime, new_instrument]
+- id: evaluation_reference
+  layer: core
+  part: level
+  stack: evaluation
+  tier: spec
+  page: evaluation-stack-reference
+  question: What is the answer held against, and how wrong is that?
+  belongs_if: "it says what the answer is held against, and how that errs, fixed before the scores are run"
+  near_miss: "a reference made by the method's own model: still a reference, but the inverse crime, so only the computation is scored"
+  ladder: [identical_twin, fraternal_twin, hybrid, observed_intervention, independent_data]
+- id: evaluation_metric
+  layer: core
+  part: level
+  stack: evaluation
+  tier: spec
+  page: evaluation-stack-metric
+  question: Which errors does the score punish, and which does it forgive?
+  belongs_if: "it says, per case, what counts as wrong"
+  near_miss: "the loss the model was trained on: the inference stack's score, even when it is the same function"
+  ladder: [error, skill_score, score_by_scale, proper_scoring_rule, calibration, information_gained]
+- id: evaluation_attribution
+  layer: core
+  part: level
+  stack: evaluation
+  tier: spec
+  page: evaluation-stack-attribution
+  question: "Of what the data could tell us, how much did the model deliver, and which level lost the rest?"
+  belongs_if: "it says how the verdict is split across the levels of the model stack, fixed before the scores are run"
+  near_miss: "the maximum-entropy rule it uses as a probe: a rule for building a level, so model_uncertainty"
+  ladder: [total_loss, data_versus_model, per_level, per_process]
+- id: evaluation_solve
+  layer: core
+  part: level
+  stack: evaluation
+  tier: execute
+  page: evaluation-stack-solve
+  question: How is the score estimated, and how sure are we of it?
+  belongs_if: more test cases bring the estimate closer to the score its spec defines
+  near_miss: "a fixed short rollout used in place of a long one: evaluation_proxy"
+  ladder: [mean, mean_with_interval, paired_contrast]
+- id: evaluation_proxy
+  layer: core
+  part: level
+  stack: evaluation
+  tier: replace
+  page: evaluation-stack-proxy
+  question: Can a cheap score stand in for an expensive one?
+  belongs_if: "it stands in for the evaluation solve and is scored against it, by rank agreement"
+  near_miss: "an offline score used as the verdict itself, with no check against the online one: a metric choice, so evaluation_metric"
+  ladder: [offline_score, short_rollout, learned_critic]
+
+# The decision stack: what is done with the belief, the planning solve, the learned policy.
+- id: decision_utility
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-utility
+  question: What does a good outcome cost or earn, for whom, and over how long?
+  belongs_if: "it is the cost a plan minimises: the stage cost, the horizon, the discount and the risk measure"
+  near_miss: "the score that judges a policy after the fact: an evaluation metric, even when it is the same function"
+  ladder: [one_step, horizon, risk_measure, stated_weights, learned_from_choices]
+- id: decision_action
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-action
+  question: Which factor of the joint does the action enter, and when is it chosen?
+  belongs_if: "it is chosen by us, from the belief, and it enters the cost, the observation, the parameters or the transition"
+  near_miss: "an input we are given and cannot choose (the wind, a reanalysis): the model stack's forcing u"
+  ladder: [loss_only, observation, parameters, transition]
+- id: decision_approximation
+  layer: core
+  part: level
+  stack: decision
+  tier: spec
+  page: decision-stack-approximation
+  question: When the planner imagines the future, how much of the belief does it carry?
+  belongs_if: "it says what stands in for planning over beliefs, and unlimited compute at plan time would not change that"
+  near_miss: "the depth of the search or the number of sampled futures: these vanish in the limit, so decision_solve"
+  ladder: [certainty_equivalence, qmdp, one_step_information, receding_horizon, pomdp]
+- id: decision_solve
+  layer: core
+  part: level
+  stack: decision
+  tier: execute
+  page: decision-stack-solve
+  question: How is the expected cost over the horizon driven down?
+  belongs_if: more compute brings the plan closer to the one the approximation defines
+  near_miss: "a fixed map from belief to action used without search: decision_policy"
+  ladder: [closed_form, enumeration, tree_search, mpc_adjoint]
+- id: decision_policy
+  layer: core
+  part: level
+  stack: decision
+  tier: replace
+  page: decision-stack-policy
+  question: Can the planning be learned once and then skipped?
+  belongs_if: "it is trained once on simulated loops, and scored by regret against the planner it replaced"
+  near_miss: "a learned value estimate inside a search that still decides: the search keeps the last word, so decision_solve"
+  ladder: [table, feedback_law, policy_on_belief, policy_on_data]

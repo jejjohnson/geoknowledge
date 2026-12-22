@@ -897,6 +897,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `interpolate` | `map_xch4` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `interpolate` | `map_xch4` | `kalman_smoother` | unbound | no binding from the clause's nouns to its contract |
 | `interpolate` | `map_xch4` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
 | `interpolate` | `map_xch4` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |

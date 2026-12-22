@@ -4,6 +4,8 @@ Also called: kriging, objective analysis, Gaussian process regression.
 
 Taught in: scientific ml (chapter 3), numerical methods (chapter 7).
 
+Sits at: inference solve (inference stack, execute tier), step closed form.
+
 Verb: `map`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.
@@ -55,6 +57,7 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
+- `fill_florida_current_gaps`, clause `fill_transport_gaps`: unbound (no binding from the clause's nouns to its contract).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate, calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
 - `map_methane_column`, clause `map_xch4`: infeasible (declared time 3787 s is over the budget on its own).

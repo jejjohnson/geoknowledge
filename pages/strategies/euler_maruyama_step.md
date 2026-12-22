@@ -4,6 +4,8 @@ Taught in: numerical methods (chapter 22).
 
 Lives: in memory.
 
+Sits at: model solve (model stack, execute tier), step explicit.
+
 Verb: `forecast`, a kind of `simulation`.
 Rung: primitive.
 Layer: general.

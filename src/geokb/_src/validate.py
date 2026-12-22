@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any
 
-from geokb._src import costs, symbols
+from geokb._src import costs, house_notation, symbols
 from geokb._src.entries import (
     LAYERS,
     SEED,
@@ -45,6 +45,8 @@ PARTS = (
     "contract",
     "dim",
     "carrier",
+    "symbol",
+    "level",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -70,6 +72,11 @@ COURSES = (
 )
 # Where one word can live: one entry serves every scale it names.
 SCALES = ("in_memory", "at_rest", "distributed")
+# The four stacks of the mathematical modelling lens, and the tiers each has: what
+# is assumed before anything runs, the solve that runs every time, and what stands in
+# for it.
+STACKS = ("model", "inference", "evaluation", "decision")
+TIERS = ("spec", "execute", "replace")
 
 
 def validate(knowledge_base: KnowledgeBase) -> list[str]:
@@ -92,6 +99,11 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            sentence may budget says what a step that declares no cost on it counts.
         8. A strategy whose contract names its symbols colours them by role in its
            equations, and its code agrees with its contract (``symbols.check``).
+        9. A symbol of the house notation keeps its closed lists and the forms
+           ``style-math`` forbids (``house_notation.check``).
+        10. Every level names a stack, a tier and a ladder of distinct steps, and every
+            place a strategy sits names a level and, when it gives one, a step of that
+            level's ladder (``places``).
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -109,6 +121,10 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems += _check_requirements(knowledge_base)
     problems += _check_principle_order(knowledge_base)
     problems += _check_notations(knowledge_base)
+    for symbol in by_part(knowledge_base, "symbol"):
+        problems += house_notation.check(knowledge_base, symbol)
+    for level in by_part(knowledge_base, "level"):
+        problems += _check_level(level)
     for carrier in by_part(knowledge_base, "carrier"):
         problems += symbols.check_carrier(knowledge_base, carrier)
     for link in by_part(knowledge_base, "implementation"):
@@ -303,6 +319,7 @@ ROLES = (
     "scale_of",
     "notation",
     "contract",
+    "see_also",
     "declares",
     "asks",
 )
@@ -322,7 +339,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ``strategy`` (of an implementation link), ``clause`` (of a sentence's parse),
         ``supplies`` (a noun a sentence gives), ``sentence`` (of a scenario),
         ``scale_of``, ``notation`` (the one an implementation link's code is in),
-        ``contract`` (the named contract of a strategy), ``declares`` (a property a
+        ``contract`` (the named contract of a strategy), ``see_also`` (the symbols a
+        symbol of the house notation points to), ``declares`` (a property a
         sentence states) and ``asks`` (an entry a near miss asks about).
 
     Examples:
@@ -377,6 +395,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry["sentence"], "sentence"))
     found.append((entry.get("scale_of"), "scale_of"))
     found.append((entry.get("named_contract"), "contract"))
+    if entry.get("part") == "symbol":
+        found += [(name, "see_also") for name in entry.get("see_also", [])]
     return [(name, role) for name, role in found if name is not None]
 
 
@@ -526,6 +546,7 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
     for scale in strategy.get("scales", []):
         if scale not in SCALES:
             problems.append(f"{name}: unknown scale {scale!r}")
+    problems += _check_places(knowledge_base, strategy)
     if strategy.get("rung") not in ("primitive", "algorithm", "model"):
         problems.append(
             f"{name}: a strategy sits on rung primitive, algorithm or model"
@@ -544,6 +565,59 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
             costs.symbols(cost["expr"])
         except (SyntaxError, KnowledgeBaseError) as error:
             problems.append(f"{name}: cost {criterion} cannot be read ({error})")
+    return problems
+
+
+def _check_level(level: Entry) -> list[str]:
+    """Problems with one level of the three stacks.
+
+    Examples:
+        >>> _check_level({"id": "score", "stack": "inference", "tier": "spec",
+        ...               "ladder": ["point", "laplace"]})
+        []
+        >>> _check_level({"id": "x", "stack": "data", "tier": "spec",
+        ...               "ladder": ["a", "a"]})
+        ["x: unknown stack 'data'", "x: the ladder repeats 'a'"]
+    """
+    problems = []
+    name = level["id"]
+    if level.get("stack") not in STACKS:
+        problems.append(f"{name}: unknown stack {level.get('stack')!r}")
+    if level.get("tier") not in TIERS:
+        problems.append(f"{name}: unknown tier {level.get('tier')!r}")
+    ladder = level.get("ladder", [])
+    if not ladder:
+        problems.append(f"{name}: a level needs a ladder of steps")
+    for step in sorted({s for s in ladder if ladder.count(s) > 1}):
+        problems.append(f"{name}: the ladder repeats {step!r}")
+    return problems
+
+
+def _check_places(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
+    """Problems with where a strategy says it sits in the three stacks.
+
+    Examples:
+        >>> kb = {"score": {"id": "score", "part": "level", "ladder": ["a", "b"]}}
+        >>> _check_places(kb, {"id": "s", "places": [{"level": "score", "step": "b"}]})
+        []
+        >>> _check_places(kb, {"id": "s", "places": [{"level": "score", "step": "c"},
+        ...                                           {"level": "nope"}]})
+        ["s: 'c' is not a step of score's ladder", "s: place 'nope' is not a level"]
+    """
+    problems = []
+    name = strategy["id"]
+    seen = set()
+    for place in strategy.get("places", []):
+        level = knowledge_base.get(place.get("level") or "", {})
+        if level.get("part") != "level":
+            problems.append(f"{name}: place {place.get('level')!r} is not a level")
+            continue
+        if level["id"] in seen:
+            problems.append(f"{name}: sits at {level['id']} twice")
+        seen.add(level["id"])
+        step = place.get("step")
+        if step is not None and step not in level.get("ladder", []):
+            problems.append(f"{name}: {step!r} is not a step of {level['id']}'s ladder")
     return problems
 
 

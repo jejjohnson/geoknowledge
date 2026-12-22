@@ -1,0 +1,543 @@
+# General layer: the house notation, functions, linear maps, operators, derivatives,
+# integrals and neural operators (style-math references/functions-and-calculus.md).
+# The fields are described at the top of typography.yaml.
+
+# --- functions and linear maps ---
+
+- id: sym.dynamics
+  layer: general
+  part: symbol
+  topic: functions
+  object: function
+  name: dynamics
+  macro: 'f(\vect{x}_{t-1}, \vect{u}_t; \gvect{\theta})'
+  unicode: f(x_t-1, u_t; θ)
+  shape: 'f: \mathbb{R}^{D_x} \times \mathbb{R}^{D_u} \to \mathbb{R}^{D_x}'
+  meaning: The possibly nonlinear dynamics, lowercase italic with parentheses. Continuous, ẋ(t) = f(x(t), u(t); θ); one step, x_k = f_Δt_k(x_k−1, u_k; θ), the discretisation in the subscript; the solver is ODESolve(f, x_k−1, t_k−1, t_k; θ) when it matters.
+  classic: ['\mathcal{M} (DA)']
+  see_also: [sym.dynamics_matrix, sym.obs_function, sym.field_operator, sym.ode_solve]
+  decided: [N10, N23]
+  source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
+
+- id: sym.dynamics_matrix
+  layer: general
+  part: symbol
+  topic: functions
+  object: linear_map
+  name: linear dynamics (tangent linear)
+  macro: '\mat{F}'
+  unicode: F
+  shape: '\mathbb{R}^{D_x \times D_x}'
+  meaning: The dynamics as a linear map, stored or matrix-free; the linearisation at a point is F_k = J_f(x_k−1). Its Jacobian in code is dynamics_jacobian.
+  classic: ['\mathbf{M} (DA)']
+  code: {name: dynamics_jacobian, dims: [state, state]}
+  see_also: [sym.dynamics, sym.jacobian, sym.cdf]
+  source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.obs_function
+  layer: general
+  part: symbol
+  topic: functions
+  object: function
+  name: observation operator (forward model)
+  macro: 'h(\vect{x}; \vect{u})'
+  unicode: h(x; u)
+  shape: 'h: \mathbb{R}^{D_x} \to \mathbb{R}^{D_y}'
+  meaning: The possibly nonlinear map from the state to the observations. It keeps h because every alternative (g, A, F, K) collides with an agreed role. When the state and the observations live on different geometries it splits into physics and a change of geometry, h = Π_{y←x} ∘ h_phys.
+  classic: ['\mathcal{H} (DA)', 'F(\mathbf{x}, \mathbf{b}) (Rodgers)']
+  see_also: [sym.obs_matrix, sym.dynamics, sym.rule.obs_operator_split]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md]
+
+- id: sym.obs_matrix
+  layer: general
+  part: symbol
+  topic: functions
+  object: linear_map
+  name: linear observation operator
+  macro: '\mat{H}'
+  unicode: H
+  shape: '\mathbb{R}^{D_y \times D_x}'
+  meaning: The observation operator as a linear map, or the linearisation at a named point, H_k = J_h(x_k∣k−1). Its adjoint is Hᵀ.
+  code: {name: obs_operator, dims: [obs, state]}
+  classic: ['\mathbf{K} (Rodgers)']
+  see_also: [sym.obs_function, sym.jacobian, sym.transpose]
+  source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md, style-python §6]
+
+- id: sym.transfer_operator
+  layer: general
+  part: symbol
+  topic: functions
+  object: linear_map
+  name: geometry transfer (sample, regrid, aggregate)
+  macro: '\Pi_{y \leftarrow x}'
+  unicode: Π_{y←x}
+  shape: '\mathbb{R}^{D_y \times D_\text{phys}}'
+  meaning: 'Moves a field from one geometry to another and leaves its physics alone: Π_{y←x} takes what lives on the state''s geometry (Ω_x × 𝒯_x) to the observations'' (Ω_y × 𝒯_y × 𝒮_y). The subscript reads destination ← source, so a chain reads right to left like the composition it is, Π_{z←y} Π_{y←x}. It covers point sampling, footprint averaging with a point-spread function, regridding, time aggregation and band integration with a spectral response function. It is linear almost always, on vectors a sparse matrix of weights (rows sum to one when it averages): D_y rows, one per footprint, time and channel, and D_phys columns, one per value h_phys returns on the state''s geometry (each cell, model time and spectral sample). A transfer in space alone is ℝ^{N_Ωy × N_Ωx}, the factor the code holds as dims (obs, cell); time and band factors sit beside it. Its adjoint Π_{y←x}ᵀ spreads a residual back onto the state grid; it is not Π_{x←y}, the map back (downscaling), which a page names when it needs one. The arrow keeps it apart from the dimensionless groups Π_j of Buckingham''s theorem.'
+  code: {name: transfer, dims: [obs, cell]}
+  classic: ['\mathcal{I} (interpolation)', '\mat{W} (regridding weights)']
+  see_also: [sym.rule.obs_operator_split, sym.obs_function, sym.obs_matrix, sym.rule.sampled_on_geometry]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.rule.obs_operator_split
+  layer: general
+  part: symbol
+  topic: functions
+  object: convention
+  name: an observation operator is physics, then a change of geometry
+  macro: 'h = \Pi_{y \leftarrow x} \circ h_\text{phys}'
+  unicode: h = Π_{y←x} ∘ h_phys
+  meaning: 'h_phys computes what the instrument would see in each state cell and at each model time (the radiance through the methane column of each model cell, the sea-surface height of the model''s state); Π_{y←x} carries it to the footprints, observation times and channels. The Jacobian splits the same way, H = Π_{y←x} H_phys, so the adjoint is H_physᵀ Π_{y←x}ᵀ. A page whose h already holds the geometry writes h alone; an emulator trained on the observations learns the composite, ĥ.'
+  see_also: [sym.transfer_operator, sym.obs_function, sym.obs_matrix]
+  decided: [N22]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.encoder
+  layer: general
+  part: symbol
+  topic: functions
+  object: function
+  name: encoder and decoder
+  macro: '\vect{z} = g_\text{enc}(\vect{x}; \gvect{\nu}), \hat{\vect{x}} = g_\text{dec}(\vect{z}; \gvect{\theta})'
+  unicode: z = g_enc(x; ν), x̂ = g_dec(z; θ)
+  shape: '\mathbb{R}^{D_x} \to \mathbb{R}^{D_z}'
+  meaning: Learned maps with no other role take g with a word label.
+  see_also: [sym.learned_map, sym.latent, sym.basis_matrix]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.learned_map
+  layer: general
+  part: symbol
+  topic: functions
+  object: function
+  name: learned map with no role
+  macro: 'g_\text{label}(\vect{x}; \gvect{\theta})'
+  unicode: g_label(x; θ)
+  meaning: 'g and 𝒢 are only for learned maps and operators with no role; an emulator of a simulator f is f̂(x; θ_emu), and a learned operator on fields with a role keeps its role letter, ℱ[x; θ].'
+  see_also: [sym.encoder, sym.learned_operator, sym.field_operator]
+  decided: [N10]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.basis_function
+  layer: general
+  part: symbol
+  topic: functions
+  object: function
+  name: basis functions and feature vector
+  macro: '\phi_d(\vect{s}), \gvect{\phi}(\vect{x})'
+  unicode: φ_d(s), φ(x)
+  shape: '\Omega \to \mathbb{R}'
+  meaning: The d-th basis function, and the feature vector of D_z features; kernel features fit the same pattern, k(x, x′) ≈ φ(x)ᵀ φ(x′). φ is reserved for this, so variational parameters are ν and the standard normal density is 𝒩(y; 0, 1).
+  see_also: [sym.basis_matrix, sym.variational_params, sym.std_normal]
+  decided: [N1]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.basis_matrix
+  layer: general
+  part: symbol
+  topic: functions
+  object: matrix
+  name: basis (design) matrix
+  macro: '\gmat{\Phi}'
+  unicode: Φ
+  shape: '\mathbb{R}^{N_{\Omega_x} \times D_z}'
+  meaning: The linear decoder, x = Φ z with [Φ]_nd = φ_d(s_n); the linear encoder is Φᵀ for an orthonormal basis (EOFs, PCA) and Φ⁺ otherwise. Bases are never B, which a DA reader takes for the background covariance. Eigenvalues of a covariance are written as variances, Σ_x = Φ diag(σ²) Φᵀ.
+  see_also: [sym.basis_function, sym.diag]
+  source: [style-math references/functions-and-calculus.md, style-math references/crosswalks.md, style-math references/indices.md]
+
+- id: sym.eigenvalue
+  layer: general
+  part: symbol
+  topic: functions
+  object: scalar
+  name: eigenvalue
+  macro: '\gamma_d'
+  unicode: γ_d
+  shape: '\mathbb{R}'
+  meaning: 'The eigenvalues of a covariance are written as variances σ²_d; a general eigenvalue is declared on its page, γ_d only where no step size appears (γ is the step size). λ is wavelength and longitude.'
+  see_also: [sym.wavelength, sym.basis_matrix, sym.step_size_params]
+  decided: [N14]
+  source: [style-math references/indices.md]
+
+- id: sym.rule.signatures
+  layer: general
+  part: symbol
+  topic: functions
+  object: convention
+  name: signatures, rules and composition
+  macro: 'f: \mathbb{R}^{D_x} \to \mathbb{R}^{D_x}, x \mapsto f(x), h \circ f'
+  unicode: 'f: ℝ^D_x → ℝ^D_x, x ↦ f(x), h ∘ f'
+  meaning: Signatures use →, rules ↦, composition ∘.
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.ode_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: ODE solve
+  macro: '\op{ODESolve}(f, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: ODESolve(f, x_t0, t_0, t_1; θ)
+  meaning: 'The numerical solution of ẋ(t) = f(x(t), u(t); θ) from t_0 to t_1: what to integrate, where it starts, from when, to when, then the parameters. Over one model step it is the one-step map, x_k = f_Δt_k(x_k−1, u_k; θ) = ODESolve(f, x_k−1, t_k−1, t_k; θ). The name is upright, as diag and argmin are; the scheme (Euler, RK4, an adaptive Dormand–Prince) is named in words or as a subscript, ODESolve_RK4. It stands for the flow map, which takes no letter of its own (Φ is the basis matrix and the normal CDF).'
+  see_also: [sym.dynamics, sym.pde_solve, sym.sde_solve, sym.macro.op]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.pde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: PDE solve
+  macro: '\op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta})'
+  unicode: PDESolve(ℱ, x(·, t_0), t_0, t_1; θ)
+  meaning: 'The solution of a field equation ∂_t x = ℱ[x; θ] from t_0 to t_1, with the arguments in ODESolve''s order and the start a whole field, x(·, t_0). Once ℱ is discretised on the state''s grid Ω_x it becomes f on the state vector, and PDESolve becomes ODESolve (the method of lines): a quasi-geostrophic model is a PDE in x(s, t), and the code integrates x_t. Boundary conditions belong to ℱ, or are named after the parameters.'
+  see_also: [sym.ode_solve, sym.field_operator, sym.field]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.sde_solve
+  layer: general
+  part: symbol
+  topic: functions
+  object: operator
+  name: SDE solve
+  macro: '\op{SDESolve}(f, \mat{L}, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})'
+  unicode: SDESolve(f, L, x_t0, t_0, t_1; θ)
+  meaning: 'One path of the Itô SDE dx = f dt + L db from t_0 to t_1: the drift, the dispersion, then ODESolve''s order. It is random, so the code takes a key and a page says which draw of the Brownian path b it means; the scheme (Euler–Maruyama, Milstein) is named as for ODESolve. With L = 0 it is ODESolve.'
+  see_also: [sym.ode_solve, sym.sde, sym.brownian]
+  decided: [N23]
+  source: [style-math references/functions-and-calculus.md]
+
+# --- decorations ---
+
+- id: sym.decoration.bar
+  layer: general
+  part: symbol
+  topic: functions
+  object: decoration
+  name: sample average
+  macro: '\bar{\vect{x}}_k = \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} \vect{x}^{(e)}_k'
+  unicode: x̄_k
+  meaning: A bar is a sample average, never a distribution mean (μ) or a survival function.
+  see_also: [sym.prior_mean, sym.decoration.tilde, sym.cdf]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.decoration.hat
+  layer: general
+  part: symbol
+  topic: functions
+  object: decoration
+  name: estimate
+  macro: '\hat{\vect{x}}_{k \mid k}, \hat{\gmat{\Sigma}}_{x,k}, \hat{f}(\vect{x}; \gvect{\theta}_\text{emu})'
+  unicode: 'x̂_k∣k, Σ̂_x,k, f̂(x; θ_emu)'
+  meaning: 'A hat is an estimate from data, and the text names the estimator; a fitted function is one too, so f̂(x; θ_emu) is an emulator of the simulator f. It is never a Fourier transform (𝔉).'
+  see_also: [sym.fourier_transform, sym.decoration.bar]
+  decided: [N10]
+  source: [style-math §5, style-math references/functions-and-calculus.md, explainer §4]
+
+- id: sym.decoration.tilde
+  layer: general
+  part: symbol
+  topic: functions
+  object: decoration
+  name: perturbation or anomaly
+  macro: '\tilde{\vect{x}}^{(e)}_k = \vect{x}^{(e)}_k - \bar{\vect{x}}_k'
+  unicode: x̃⁽ᵉ⁾_k
+  meaning: A tilde is the anomaly from a sample mean; a linearised increment is δx instead.
+  see_also: [sym.decoration.bar, sym.increment]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.decoration.prime
+  layer: general
+  part: symbol
+  topic: functions
+  object: decoration
+  name: second argument
+  macro: 'k(\vect{x}, \vect{x}'')'
+  unicode: k(x, x′)
+  meaning: A prime marks a second argument only, never a derivative or a transpose.
+  see_also: [sym.kernel]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+# --- derivatives ---
+
+- id: sym.gradient
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: gradient
+  macro: '\nabla_{\gvect{\theta}} \mathcal{L}'
+  unicode: ∇_θ ℒ
+  shape: '\mathbb{R}^{D_\theta}'
+  meaning: The gradient always names its variable and is a column. A field page may declare ∇ := ∇_s once; bare ∇, ∇·, ∇× and ∇² are then spatial.
+  see_also: [sym.hessian, sym.laplacian, sym.total_derivative]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.hessian
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: Hessian
+  macro: '\nabla^2_{\gvect{\theta}} \mathcal{L}'
+  unicode: ∇²_θ ℒ
+  shape: '\mathbb{R}^{D_\theta \times D_\theta}'
+  meaning: A Hessian never gets a letter. Write it with its variable, or by its meaning (at a 3D-Var optimum, the posterior precision). The mixed second derivative ∇²_xθ 𝒥 has rows x and columns θ.
+  see_also: [sym.posterior_precision, sym.laplacian, sym.implicit_derivative]
+  source: [style-math references/functions-and-calculus.md, style-math references/optimisation.md]
+
+- id: sym.laplacian
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: divergence, curl and Laplacian
+  macro: '\nabla_{\vect{s}} \cdot \vect{v}, \nabla_{\vect{s}} \times \vect{v}, \nabla^2_{\vect{s}} x'
+  unicode: ∇_s · v, ∇_s × v, ∇²_s x
+  meaning: Bare ∇² is the Laplacian, never Δ, which is a difference.
+  avoid: ['\Delta x']
+  see_also: [sym.gradient, sym.difference]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.partial
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: partial and time derivatives
+  macro: '\partial_t x, \partial_{s_d} x, \dot{\vect{x}} = \mathrm{d}\vect{x} / \mathrm{d}t'
+  unicode: ∂_t x, ∂_s_d x, ẋ
+  meaning: ∂_t is allowed in PDEs; a dot is only ever a time derivative. Spatial directions are s_d, never ∂_x, which reads as a derivative with respect to the state.
+  avoid: ['\partial_x']
+  see_also: [sym.material_derivative, sym.coord_space]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.material_derivative
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: material derivative
+  macro: '\frac{\mathrm{D} x}{\mathrm{D} t} = \partial_t x + \vect{v} \cdot \nabla_{\vect{s}} x'
+  unicode: Dx/Dt = ∂_t x + v · ∇_s x
+  meaning: The derivative following the flow v.
+  see_also: [sym.partial]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.functional_derivative
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: functional derivative
+  macro: '\frac{\delta \mathcal{J}}{\delta x}(\vect{s})'
+  unicode: δ𝒥/δx(s)
+  shape: '\mathbb{R}'
+  meaning: The derivative of a functional with respect to a field, one value per point.
+  see_also: [sym.increment, sym.cost]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.increment
+  layer: general
+  part: symbol
+  topic: calculus
+  object: vector
+  name: linearised increment
+  macro: '\delta \vect{x}'
+  unicode: δx
+  shape: '\mathbb{R}^{D_x}'
+  meaning: The increment of incremental 4D-Var and the tangent linear model; x̃ stays the anomaly from a sample mean.
+  see_also: [sym.decoration.tilde, sym.adjoint_variable]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.adjoint_variable
+  layer: general
+  part: symbol
+  topic: calculus
+  object: vector
+  name: adjoint variable or Lagrange multiplier of a state
+  macro: '\vect{x}^\dagger_k'
+  unicode: x†_k
+  shape: '\mathbb{R}^{D_x}'
+  meaning: A multiplier has the shape of the variable it constrains. In strong-constraint 4D-Var, x†_k−1 = F_kᵀ x†_k + ∇_x_k−1 𝒥_k−1, and ∇_x_0 𝒥 = x†_0.
+  see_also: [sym.multiplier, sym.adjoint_operator]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.difference
+  layer: general
+  part: symbol
+  topic: calculus
+  object: decoration
+  name: difference or increment
+  macro: '\Delta t_k = t_k - t_{k-1}'
+  unicode: Δt_k
+  meaning: Δ is always a difference or an increment (Δt_k, Δτ), never the Laplacian.
+  see_also: [sym.laplacian, sym.timestamp]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.differential
+  layer: general
+  part: symbol
+  topic: calculus
+  object: differential
+  name: integral and differential
+  macro: '\int_\Omega x(\vect{s}) \mathrm{d}\vect{s}'
+  unicode: ∫_Ω x(s) ds
+  meaning: The differential is upright and last, with no spacing macro before it, and bold when its variable is a vector. The domain sits under the sign, using the axis domains (∫_Ω, ∫_𝒯, ∫_𝒮); nested integrals close innermost first.
+  see_also: [sym.quadrature, sym.domain_space]
+  source: [style-math §5, style-math references/functions-and-calculus.md]
+
+- id: sym.quadrature
+  layer: general
+  part: symbol
+  topic: calculus
+  object: vector
+  name: quadrature weights
+  macro: '\int_\Omega x(\vect{s}) \mathrm{d}\vect{s} \approx \sum_{n=1}^{N_{\Omega_x}} w_n x(\vect{s}_n)'
+  unicode: ∑_n w_n x(s_n)
+  shape: '\mathbb{R}^{N_{\Omega_x}}_{>0}'
+  meaning: The weights of a quadrature rule over the grid; never Δ, which is a difference.
+  code: {dims: [cell]}
+  see_also: [sym.differential, sym.monte_carlo]
+  source: [style-math references/functions-and-calculus.md, explainer §5]
+
+- id: sym.monte_carlo
+  layer: general
+  part: symbol
+  topic: calculus
+  object: convention
+  name: Monte Carlo and importance weights
+  macro: '\mathbb{E}_{p(\vect{x})}[g(\vect{x})] \approx \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} g(\vect{x}^{(e)})'
+  unicode: 𝔼_p(x)[g(x)] ≈ (1/N_ℰ) ∑_e g(x⁽ᵉ⁾)
+  meaning: A Monte Carlo average over the members; importance weights are w⁽ᵉ⁾. In Unicode the sum is ∑ (U+2211), never Σ.
+  see_also: [sym.expectation, sym.member, sym.quadrature]
+  source: [style-math references/functions-and-calculus.md, style-math references/targets.md]
+
+# --- operators and neural operators ---
+
+- id: sym.field_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: operator on a field
+  macro: '\mathcal{F}[x], \mathcal{H}[x]'
+  unicode: ℱ[x], ℋ[x]
+  meaning: 'An operator maps a function to a function, calligraphic with square brackets; ℱ and ℋ discretise to f and h. A learned operator on fields keeps the role letter, ℱ[x; θ], as does a learned observation operator, ℋ[x; θ]; an emulator of a vector map f is f̂(x; θ_emu).'
+  see_also: [sym.dynamics, sym.obs_function, sym.learned_operator, sym.fourier_transform]
+  decided: [N10]
+  source: [style-math §6, style-math references/functions-and-calculus.md]
+
+- id: sym.functional
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: functional
+  name: functional
+  macro: '\mathcal{J}[x] \in \mathbb{R}'
+  unicode: 𝒥[x] ∈ ℝ
+  meaning: A function to a scalar; on vectors it takes parentheses, 𝒥(x). Calligraphic letters cover sets, functionals, distributions and field operators, one role per letter.
+  see_also: [sym.cost, sym.field_operator]
+  source: [style-math §6, style-math references/functions-and-calculus.md]
+
+- id: sym.learned_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: learned operator with no role (neural operator)
+  macro: '\mathcal{G}[u; \gvect{\theta}](\vect{s})'
+  unicode: 𝒢[u; θ](s)
+  meaning: A neural operator 𝒢 from 𝒰 to 𝒳, evaluated at a point or on a grid, 𝒢[u; θ](S_x). A DeepONet branch is an encoder and its trunk a learned basis φ(s; θ).
+  see_also: [sym.learned_map, sym.operator_spaces, sym.layer_operator]
+  source: [style-math §6, style-math references/functions-and-calculus.md]
+
+- id: sym.kernel_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: kernel integral operator
+  macro: '\mathcal{K}[z](\vect{s}) = \int_\Omega k(\vect{s}, \vect{s}'') z(\vect{s}'') \mathrm{d}\vect{s}'''
+  unicode: 𝒦[z](s) = ∫_Ω k(s, s′) z(s′) ds′
+  meaning: The integral operator of a kernel; its adjoint is 𝒦†.
+  see_also: [sym.kernel, sym.adjoint_operator]
+  source: [style-math §6, style-math references/functions-and-calculus.md]
+
+- id: sym.fourier_transform
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: Fourier transform
+  macro: '\mathfrak{F}[z](\gvect{\kappa}), \mathfrak{F}^{-1}'
+  unicode: 𝔉[z](κ), 𝔉⁻¹
+  meaning: Fraktur, because ℱ is the field dynamics and a hat is an estimate. A kernel's spectral density is 𝔉[k](κ).
+  see_also: [sym.wavenumber, sym.decoration.hat, sym.field_operator]
+  source: [style-math §6, style-math references/functions-and-calculus.md, style-math references/kernels.md]
+
+- id: sym.adjoint_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: decoration
+  name: adjoint of a linear operator
+  macro: '\mathcal{K}^\dagger'
+  unicode: 𝒦†
+  meaning: The adjoint of a linear operator is a dagger, of a real matrix a transpose; never ^*.
+  avoid: ['\mathcal{K}^*']
+  see_also: [sym.transpose, sym.adjoint_variable]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.identity_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: identity operator
+  macro: '\op{Id}'
+  unicode: Id
+  meaning: The identity on functions is Id, since ℐ is the inducing set.
+  avoid: ['\mathcal{I}']
+  see_also: [sym.inducing_set, sym.identity]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.operator_spaces
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: space
+  name: function spaces of an operator, and sensors
+  macro: 'u \in \mathcal{U}, x \in \mathcal{X}, y \in \mathcal{Y}, z \in \mathcal{Z}, \Omega_u'
+  unicode: 𝒰, 𝒳, 𝒴, 𝒵, Ω_u
+  meaning: Function spaces are named after their variable. The sensors, where an input function is sampled, are a discrete set Ω_u with N_Ωu points.
+  see_also: [sym.learned_operator, sym.function_space]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.layer_operator
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: operator
+  name: layers, hidden fields and weights
+  macro: 'z^{(l)}(\vect{s}), \mathcal{G}^{(l)}, \mat{W}^{(l)}, \mat{R}^{(l)}(\gvect{\kappa})'
+  unicode: z⁽ˡ⁾(s), 𝒢⁽ˡ⁾, W⁽ˡ⁾, R⁽ˡ⁾(κ)
+  meaning: Hidden fields are latents with a layer superscript, l = 0 to N_layer, with N_𝒱z channels per point, so D_z = N_Ωx N_𝒱z on a grid; layer operators 𝒢⁽ˡ⁾, pointwise weights W⁽ˡ⁾ and, in a Fourier layer, spectral weights R⁽ˡ⁾ on the retained wavenumbers.
+  code: {dims: [layer]}
+  see_also: [sym.learned_operator, sym.activation, sym.index.level]
+  source: [style-math references/functions-and-calculus.md]
+
+- id: sym.activation
+  layer: general
+  part: symbol
+  topic: neural_operators
+  object: function
+  name: activation
+  macro: '\sigma'
+  unicode: σ
+  meaning: The activation of a layer, declared on each page that uses it, since σ is also a standard deviation, a GEV scale and a cross-section.
+  see_also: [sym.layer_operator, sym.kernel_hyperparameters]
+  source: [style-math references/functions-and-calculus.md]

@@ -18,7 +18,7 @@ Two cycles organise the modelling in the stack. The **modeling cycle** says how 
 - **The inner loop cannot repair a wrong model.** Here it fits model 1 as well as it can, and returns a spread coefficient of 0.58 with a confident error bar; the true value is 0.30. The misfit map still shows a pattern (χ² 2.41, where 1 means noise).
 - **One structural change fixes it.** Letting the wind direction be estimated gives χ² 0.95 and recovers all three parameters.
 - **Then make it fast, in steps.** The careful inference takes 67 s per scene; with an emulator, 3.2 s; with an amortized map, 0.46 ms.
-- **Every fast step has a slower one as its referee.** The emulator is scored against the simulator, emulator-based inference against the careful inference, the amortized map against emulator-based inference.
+- **Every fast step has a slower one as its referee.** The emulator is scored against the simulator, emulator-based inference against the careful inference, the amortized map against the careful inference and against the truth.
 - **Fast is not free.** The first amortized map was off by up to 9.1 posterior widths and said so with wide error bars; the improve step brought that to at most 3.4.
 - **Three examples show it on real code.** One facility, three questions: how much gas in each pixel (matched filter, 37 % of the true enhancement over dark ground until its sensitivity is modelled), how much is coming out (1.2 kg s⁻¹ from the mass enhancement against a true 2.0), and how often (a detection fraction of 20 % that is 9 % or 37 % depending on who looked). In each, a slow method or a held-out comparison exposes a systematic misfit, and a structural change removes it.
 :::
@@ -394,160 +394,7 @@ A systematic misfit means something is missing. The misfit map says what: positi
 
 Model 2 passes compare. The inference that established it takes about a minute per scene, which is fine for one plume and hopeless for a satellite archive. The six-step cycle makes it fast without losing track of whether it is still right.
 
-(fig-bg-modeling-cycle-7)=
-:::::::{div}
-:class: gs-figure gs-mc-fig
-
-::::::{div}
-:class: gs-scroll
-
-:::::{div}
-:class: gs-mc-six
-
-:::{div}
-:class: gs-mc-sixlab gs-mc-co
-
-oracle: step 2 is the trusted reference for steps 3 to 5
-:::
-
-:::{div}
-:class: gs-mc-gap
-
-<span class="gs-mc-gap"></span>
-:::
-
-:::{div}
-:class: gs-mc-or-t gs-mc-t-s gs-mc-co
-
-<span class="gs-mc-gap"></span>
-:::
-
-:::{div}
-:class: gs-mc-or-t gs-mc-co
-
-<span class="gs-mc-hd"></span>
-:::
-
-:::{div}
-:class: gs-mc-or-t gs-mc-co
-
-<span class="gs-mc-hd"></span>
-:::
-
-:::{div}
-:class: gs-mc-or-t gs-mc-t-e gs-mc-co
-
-<span class="gs-mc-hd"></span>
-:::
-
-:::{div}
-:class: gs-mc-box gs-mc-sea gs-mc-nx
-
-<span class="gs-mc-b">1 simple model</span>
-:::
-
-:::{div}
-:class: gs-mc-box gs-mc-or gs-mc-nx
-
-<span class="gs-mc-b">2 model-based</span>
-:::
-
-:::{div}
-:class: gs-mc-box gs-mc-ex gs-mc-nx
-
-<span class="gs-mc-b">3 emulator</span>
-:::
-
-:::{div}
-:class: gs-mc-box gs-mc-ex gs-mc-nx
-
-<span class="gs-mc-b">4 emulator-based</span>
-:::
-
-:::{div}
-:class: gs-mc-box gs-mc-ex
-
-<span class="gs-mc-b">5 amortized</span>
-:::
-
-:::{div}
-:class: gs-mc-tr-t gs-mc-t-s gs-mc-cs
-
-<span class="gs-mc-gap"></span>
-:::
-
-:::{div}
-:class: gs-mc-tr-t gs-mc-t-nv gs-mc-cs
-
-<span class="gs-mc-gap"></span>
-:::
-
-:::{div}
-:class: gs-mc-tr-t gs-mc-cs
-
-<span class="gs-mc-hu"></span>
-:::
-
-:::{div}
-:class: gs-mc-tr-t gs-mc-t-nv gs-mc-cs
-
-<span class="gs-mc-gap"></span>
-:::
-
-:::{div}
-:class: gs-mc-tr-t gs-mc-t-e gs-mc-cs
-
-<span class="gs-mc-hu"></span>
-:::
-
-:::{div}
-:class: gs-mc-sixlab2 gs-mc-cs
-
-{span .gs-mc-cs}`simulated $(\gvect{\theta}, \vect{y})$ pairs: the training data for steps 3 and 5`
-:::
-
-::::{div}
-:class: gs-mc-foot
-
-:::{div}
-:class: gs-mc-fc
-
-<span class="gs-mc-b">6 improve</span><span class="gs-mc-s">the outer loop</span>
-:::
-
-:::{div}
-:class: gs-mc-fc
-
-<span class="gs-mc-b gs-mc-fw">step 2</span><span class="gs-mc-s">against step 1</span>
-:::
-
-:::{div}
-:class: gs-mc-fc
-
-<span class="gs-mc-b gs-mc-fw">step 3</span><span class="gs-mc-s">against step 2</span>
-:::
-
-:::{div}
-:class: gs-mc-fc
-
-<span class="gs-mc-b gs-mc-fw">step 4</span><span class="gs-mc-s">against step 3</span>
-:::
-
-:::{div}
-:class: gs-mc-fc
-
-<span class="gs-mc-b gs-mc-fw">step 5</span><span class="gs-mc-s">against step 4</span>
-:::
-::::
-:::::
-::::::
-
-:::{div}
-:class: gs-figcap
-
-The six-step cycle of the overview. Arrows along the row are the order of work. Dashed arrows are the feedback: who trains whom (green) and who checks whom (orange).
-:::
-:::::::
+The [cost plane](#cost-plane) draws the six steps as moves on a plane of models against inference, with the two walls that force them and the cell each step is scored against. Here they are run in order on this plume.
 
 **1 · Simple model**
 
@@ -871,7 +718,7 @@ class Amortized:
 | First try | 16 000 | 2.0, 3.1, 9.1 | 5.8, 7.0, 14.1 | 96%, 92%, 93% | 7 s |
 | After the improve step | 48 000 | 1.6, 1.6, 3.4 | 2.6, 2.6, 4.6 | 93%, 94%, 88% | 50 s |
 
-Step 5's referee is step 4, on twenty fresh scenes. The first map is blunt: its best guess sits 2.0 to 9.1 posterior widths from where the sampler puts it, depending on the parameter. It is honest about that, though: its own error bars are several times wider, and they contain the truth as often as they claim. A larger network on three times the data closes most of the gap. It is still less sharp than the sampler, at 0.46 ms a scene.
+Step 5's referees are the careful inference and the truth. Here step 4 stands in for step 2, which is fair only because step 4 lands on step 2 (the table above); the map is trained on simulated scenes, never on step 4's answers. On twenty fresh scenes, the first map is blunt: its best guess sits 2.0 to 9.1 posterior widths from where the sampler puts it, depending on the parameter. It is honest about that, though: its own error bars are several times wider, and they contain the truth as often as they claim. A larger network on three times the data closes most of the gap. It is still less sharp than the sampler, at 0.46 ms a scene.
 
 (fig-bg-modeling-cycle-9)=
 ::::::{div}

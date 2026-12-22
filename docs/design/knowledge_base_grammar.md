@@ -45,6 +45,12 @@ A suffix that names the axis an answer is given over is not part of a requiremen
 No chosen plan changed; eleven verdicts on methods that are now rivals turned from wrong answer to undetermined or unbound.
 :::
 
+**A strategy can say where it sits in the three stacks.**
+The [three stacks](#three-stacks) of the mathematical modelling lens give a coordinate the other fields do not: whether a method states the model, asks something of the data or judges the result, and whether it is assumed, run every time, or learned once to stand in for the run.
+`kb/core/levels.yaml` holds the twenty-three levels of the four stacks, part `level`, each with its stack, its tier, the level test and near miss of the [membership tests](#membership-tests), and its ladder of choices.
+A strategy's `places` names the levels it sits at, each with the step of that level's ladder it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
+A method can sit at more than one level (4D-Var is a point approximation driven by gradient descent); `places` plays no part in selection yet, and thirty strategies carry it so far.
+
 ```yaml
 # clause detect_plume
 question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
@@ -74,7 +80,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
-| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, twelve criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, fourteen criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
@@ -288,7 +294,7 @@ Orchestration connectives (when new data arrives, retry, backfill) are named in 
 
 :::{note} Decided 14 Dec 2026, not built yet
 A **phrase** is the problem half of a sentence: a sentence with no run fields (budgets, platform, sizes) whose slots are typed by noun kind, which another sentence may use as one step.
-That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 143 run on the same platform, and 89 state no sizes, so their run half is already nearly empty.
+That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 149 run on the same platform, and 93 state no sizes, so their run half is already nearly empty.
 The first phrase is promoted on its second real use, when the Concordance finds a run of clauses that recurs ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), [#45](https://github.com/jejjohnson/geoknowledge/issues/45)).
 :::
 

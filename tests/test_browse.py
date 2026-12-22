@@ -12,6 +12,7 @@ from geokb._src import browse, entries
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 COURSES = REPOSITORY / "docs" / "courses"
+DESIGN = REPOSITORY / "docs" / "design" / "knowledge_base_notation.md"
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +22,7 @@ def knowledge_base() -> entries.KnowledgeBase:
 
 @pytest.fixture(scope="module")
 def data(knowledge_base) -> dict:
-    return browse.browser_data(knowledge_base, COURSES)
+    return browse.browser_data(knowledge_base, COURSES, design=DESIGN)
 
 
 def test_every_entry_is_in_the_data(knowledge_base, data):
@@ -68,7 +69,7 @@ def test_no_courses_teach_nothing(tmp_path):
 
 
 def test_the_page_holds_the_data_once(knowledge_base, data):
-    page = browse.browser_page(knowledge_base, COURSES)
+    page = browse.browser_page(knowledge_base, COURSES, design=DESIGN)
     assert browse.DATA_MARK not in page
     start = page.index("const DATA = ") + len("const DATA = ")
     end = page.index(";\nconst E = DATA.entries")
@@ -157,3 +158,15 @@ def test_the_page_draws_the_roles_and_the_code_tabs():
     assert ".codetabs [data-panel][hidden] { display: none; }" in page
     # one dark colour for each role, so the maths stays readable on a dark page
     assert page.count("--r-in: #6cb6ff") == 2
+
+
+def test_the_dictionary_has_a_notation_view(knowledge_base, data):
+    symbols = [key for key in knowledge_base if key.startswith("sym.")]
+    notation = data["notation"]
+    # every symbol once, in the order the Notation page lists them
+    assert sorted(notation["order"]) == sorted(symbols)
+    assert notation["decisions"]
+    assert all(row["number"].startswith("N") for row in notation["decisions"])
+    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    assert "function viewNotation()" in page
+    assert "function viewSymbol(entry)" in page

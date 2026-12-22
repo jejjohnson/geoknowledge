@@ -10,6 +10,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_solve, step: gradient_descent}]
   verb: regress
   courses:
     - {name: scientific_ml, chapter: 9, family: learning}
@@ -111,6 +112,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: samples}]
   verb: propagate_uncertainty
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}
@@ -168,6 +170,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_approximation, step: gaussian_family}]
   verb: fit_distribution
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}
@@ -263,6 +266,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_condition, step: blocked_in_time}]
   verb: estimate_statistics
   courses:
     - {name: scientific_ml, chapter: 16, family: data_labels_and_validation}
@@ -415,6 +419,7 @@
   layer: general
   part: strategy
   rung: primitive
+  places: [{level: evaluation_metric, step: proper_scoring_rule}, {level: inference_score, step: scoring_rule}]
   verb: combine
   courses:
     - {name: scientific_ml, chapter: 19, family: scores_and_benchmarks}

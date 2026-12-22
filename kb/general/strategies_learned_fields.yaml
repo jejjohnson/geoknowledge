@@ -7,6 +7,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: inference_solve, step: closed_form}]
   verb: regress
   scales: [in_memory]
   aliases: [GP regression, kriging in feature space]
@@ -378,6 +379,7 @@
   layer: general
   part: strategy
   rung: algorithm
+  places: [{level: evaluation_metric, step: score_by_scale}]
   verb: estimate_statistics
   scales: [in_memory]
   aliases: [effective resolution, resolved scale, PSD score]

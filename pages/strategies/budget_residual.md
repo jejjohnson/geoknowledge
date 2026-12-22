@@ -6,6 +6,8 @@ Taught in: modelling (chapter 3).
 
 Lives: in memory.
 
+Sits at: evaluation quantity (evaluation stack, spec tier), step behaviour.
+
 Verb: `integrate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
