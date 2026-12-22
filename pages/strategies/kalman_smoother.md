@@ -21,7 +21,7 @@ The filter alone (the forward pass) knows only the past, so in a gap it is a for
 ## In maths
 
 ```text
-a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s² (1 − a_k²);  G_k = P_k⁻ / (P_k⁻ + σ²), m_k = m_k⁻ + G_k (y_k − m_k⁻), P_k = (1 − G_k) P_k⁻, with G_k = 0 where nothing was read;  J_k = a_{k+1} P_k / P_{k+1}⁻, μ_k = m_k + J_k (μ_{k+1} − m_{k+1}⁻), v_k = P_k + J_k² (v_{k+1} − P_{k+1}⁻); equal to Gaussian process regression with the kernel s² exp(−|t − t′| / τ)
+a_k = exp(−Δ_k / τ);  m_k⁻ = a_k m_{k−1}, P_k⁻ = a_k² P_{k−1} + s² (1 − a_k²);  G_k = P_k⁻ / (P_k⁻ + σ²), m_k = m_k⁻ + G_k (y_k − μ_x − m_k⁻), P_k = (1 − G_k) P_k⁻, with G_k = 0 where nothing was read;  J_k = a_{k+1} P_k / P_{k+1}⁻, μ_k = m_k + J_k (μ_{k+1} − m_{k+1}⁻), v_k = P_k + J_k² (v_{k+1} − P_{k+1}⁻); the estimate is μ_x + μ_k, μ_x the mean of the series; equal to Gaussian process regression with the kernel s² exp(−|t − t′| / τ)
 ```
 
 ## Contract
@@ -82,9 +82,9 @@ A state of any size, with the transition and noise matrices passed in; the entry
 ```tex
 \rEst{t_k} \in \rIn{\vect{t}} \cup \rIn{\vect{t}_*}, \text{ in order, and } \rEst{a_k} = \exp(-(\rEst{t_k} - t_{k-1}) / \rPar{\tau})
 \rEst{m_k^-} = \rEst{a_k} m_{k-1}, \text{ and } \rEst{P_k^-} = \rEst{a_k}^2 P_{k-1} + \rPar{s^2} (1 - \rEst{a_k}^2)
-\rEst{m_k} = \rEst{m_k^-} + \frac{\rEst{P_k^-}}{\rEst{P_k^-} + \rPar{\sigma_\varepsilon^2}} (y_k - \rEst{m_k^-}), \text{ and } \rEst{P_k} = \frac{\rEst{P_k^-} \rPar{\sigma_\varepsilon^2}}{\rEst{P_k^-} + \rPar{\sigma_\varepsilon^2}}, \text{ where } \rIn{\vect{y}} \text{ has a reading } y_k
+\rEst{m_k} = \rEst{m_k^-} + \frac{\rEst{P_k^-}}{\rEst{P_k^-} + \rPar{\sigma_\varepsilon^2}} (y_k - \rPar{\mu_x} - \rEst{m_k^-}), \text{ and } \rEst{P_k} = \frac{\rEst{P_k^-} \rPar{\sigma_\varepsilon^2}}{\rEst{P_k^-} + \rPar{\sigma_\varepsilon^2}}, \text{ where } \rIn{\vect{y}} \text{ has a reading } y_k
 \rEst{J_k} = a_{k+1} \rEst{P_k} / P_{k+1}^-, \text{ with } \mu_k = \rEst{m_k} + \rEst{J_k} (\mu_{k+1} - m_{k+1}^-) \text{ and } v_k = \rEst{P_k} + \rEst{J_k}^2 (v_{k+1} - P_{k+1}^-)
-\rOut{\gvect{\mu}_*} = \mu_k \text{ and } \rOut{\gvect{\sigma}^2_*} = v_k \text{ at the times of } \rIn{\vect{t}_*}
+\rOut{\gvect{\mu}_*} = \rPar{\mu_x} + \mu_k \text{ and } \rOut{\gvect{\sigma}^2_*} = v_k \text{ at the times of } \rIn{\vect{t}_*}
 ```
 
 ```numpy
@@ -92,12 +92,13 @@ for k in range(times.size):
     decay = np.exp(-step[k] / time_scale)
     forecast[k], spread[k] = decay * m, decay**2 * P + variance * (1 - decay**2)
     gain = spread[k] / (spread[k] + noise) if seen[k] else 0.0
-    m = filtered[k] = forecast[k] + gain * (y[k] - forecast[k] if seen[k] else 0.0)
+    m = filtered[k] = forecast[k] + gain * (y[k] - series_mean - forecast[k] if seen[k] else 0.0)
     P = filtered_variance[k] = (1 - gain) * spread[k]
 for k in range(times.size - 2, -1, -1):
     back = np.exp(-step[k + 1] / time_scale) * filtered_variance[k] / spread[k + 1]
     mean[k] = filtered[k] + back * (mean[k + 1] - forecast[k + 1])
     var[k] = filtered_variance[k] + back**2 * (var[k + 1] - spread[k + 1])
+estimate = series_mean + mean
 ```
 
 ```jax
@@ -106,14 +107,16 @@ def kalman_smoother(
     values: Float[Array, "element"],
     queries: Float[Array, "query"],
     *,
+    series_mean: float,
     variance: float,
     time_scale: float,
     noise_variance: float,
 ) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
-    # every time in order; a query is a state without a reading, after a reading there
+    # every time in order; a query is a state without a reading, after a reading there;
+    # the state is the departure from the mean of the series
     times = jnp.concatenate([positions, queries])
     order = jnp.argsort(times, stable=True)
-    readings = jnp.concatenate([values, jnp.zeros_like(queries)])[order]
+    readings = jnp.concatenate([values - series_mean, jnp.zeros_like(queries)])[order]
     seen = (order < positions.size)
     # a_k = exp(−(t_k − t_{k−1}) / τ), and 0 at the first: its prior is stationary
     steps = jnp.diff(times[order])
@@ -149,7 +152,7 @@ def kalman_smoother(
     smoothed_spread = jnp.append(earlier[1], last[1])
     # back to the order the queries came in
     place = jnp.argsort(order)[positions.size :]
-    return smoothed[place], smoothed_spread[place]
+    return series_mean + smoothed[place], smoothed_spread[place]
 ```
 
 ```rust
@@ -157,6 +160,7 @@ fn kalman_smoother(
     positions: ArrayView1<f64>,
     values: ArrayView1<f64>,
     queries: ArrayView1<f64>,
+    series_mean: f64,
     variance: f64,
     time_scale: f64,
     noise_variance: f64,
@@ -167,7 +171,7 @@ fn kalman_smoother(
     let mut order: Vec<usize> = (0..read + queries.len()).collect();
     order.sort_by(|&a, &b| time(a).total_cmp(&time(b)));
     let count = order.len();
-    // per time: a, m⁻, P⁻, m, P
+    // per time: a, m⁻, P⁻, m, P, the state a departure from the mean of the series
     let mut passed = Vec::with_capacity(count);
     let (mut mean, mut spread) = (0.0, variance);
     for k in 0..count {
@@ -179,7 +183,7 @@ fn kalman_smoother(
         let ahead_spread = kept * kept * spread + variance * (1.0 - kept * kept);
         // G = P⁻ / (P⁻ + σ²), and 0 where nothing was read
         let (gain, reading) = if order[k] < read {
-            (ahead_spread / (ahead_spread + noise_variance), values[order[k]])
+            (ahead_spread / (ahead_spread + noise_variance), values[order[k]] - series_mean)
         } else {
             (0.0, ahead)
         };
@@ -199,7 +203,7 @@ fn kalman_smoother(
             spread = filtered_spread + back * back * (spread - ahead_spread);
         }
         if order[k] >= read {
-            estimate[order[k] - read] = mean;
+            estimate[order[k] - read] = series_mean + mean;
             estimate_variance[order[k] - read] = spread;
         }
     }
