@@ -17,7 +17,9 @@ process_law_widths, which draw process_law_runs.json (notebooks/background/proce
 and uncertainty_growth, uncertainty_tails, uncertainty_shares, uncertainty_memory,
 uncertainty_ssh and uncertainty_pixels, which draw uncertainty_runs.json
 (notebooks/background/uncertainty.py), and solve_work, solve_eddy and solve_angle,
-which draw solve_runs.json (notebooks/background/solve.py).
+which draw solve_runs.json (notebooks/background/solve.py), and emulator_runs,
+emulator_fade and emulator_winds, which draw emulator_runs.json
+(notebooks/background/emulator.py).
 """
 
 from __future__ import annotations
@@ -148,14 +150,6 @@ FIGURES["flux_three_ways"] = (
 
 FIGURES["keep_constraint"] = (
     r"""<svg viewBox="0 0 1000 300" role="img" aria-label="Three ways to keep a constraint, each with the same curve standing for the states that obey it. A penalty pulls a step towards the curve and ends near it. A projection takes a free step and then moves the state back onto the curve along the shortest path. By construction, the step moves along the curve and never leaves it."><defs><marker id="aick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="20" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="36" y="36" class="t">a penalty</text><text x="36" y="56" class="m">pulled towards $c_\text{eq}(\vect{x}) = \vect{0}$, ends near it</text><path d="M50 240 C 130 150, 220 150, 310 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="256" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="90" cy="202" r="6" fill="var(--ink)"/><text x="68" y="228" class="m">$\vect{x}_t$</text><line x1="96" y1="198" x2="200" y2="118" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="206" cy="114" r="6" fill="var(--orc)"/><text x="160" y="96" class="m">$\vect{x}_{t+1}$, near but off</text><rect x="350" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="366" y="36" class="t">a projection</text><text x="366" y="56" class="m">a free step, then back onto it</text><path d="M380 240 C 460 150, 550 150, 640 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="586" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="420" cy="202" r="6" fill="var(--ink)"/><text x="398" y="228" class="m">$\vect{x}_t$</text><line x1="426" y1="198" x2="528" y2="104" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#anck)"/><circle cx="534" cy="100" r="5" fill="none" stroke="var(--mut)" stroke-width="2"/><line x1="536" y1="106" x2="546" y2="137" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="548" cy="144" r="6" fill="var(--orc)"/><text x="556" y="176" class="m">$\vect{x}_{t+1}$</text><rect x="680" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="696" y="36" class="t">by construction</text><text x="696" y="56" class="m">every step stays on it</text><path d="M710 240 C 790 150, 880 150, 970 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="916" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="750" cy="202" r="6" fill="var(--ink)"/><text x="728" y="228" class="m">$\vect{x}_t$</text><path d="M758 197 C 790 173, 824 160, 859 148" fill="none" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#aock)"/><circle cx="868" cy="145" r="6" fill="var(--orc)"/><text x="880" y="176" class="m">$\vect{x}_{t+1}$</text></svg>"""
-)
-
-FIGURES["emulator_dials"] = (
-    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="The emulator as four dials. What it replaces: one step, a window of steps, a whole run, inputs to an output, latent dynamics. Its form: linear, a Gaussian process, a network, a neural operator. What it keeps of the model anatomy: nothing, a penalty, a projection, by construction. What it returns: a point, a mean and a spread, an ensemble, a generative model."><defs><marker id="aiem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anem4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2em4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="20" y="24" class="m">dial</text><text x="242" y="24" class="m">its ladder, simple → careful</text><rect x="20" y="40" width="204" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="62" class="t">what it replaces</text><text x="34" y="81" class="m">the span it stands in for</text><rect x="242" y="49" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="279" y="71" text-anchor="middle">one step</text><line x1="317" y1="66" x2="329" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="331" y="49" width="135" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="399" y="71" text-anchor="middle">a window of steps</text><line x1="468" y1="66" x2="480" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="482" y="49" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="529" y="71" text-anchor="middle">a whole run</text><line x1="578" y1="66" x2="590" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="592" y="49" width="149" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="667" y="71" text-anchor="middle">inputs to an output</text><line x1="744" y1="66" x2="756" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="758" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="818" y="71" text-anchor="middle">latent dynamics</text><rect x="20" y="104" width="204" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="126" class="t">its form</text><text x="34" y="145" class="m">the map that is learned</text><rect x="242" y="113" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="272" y="135" text-anchor="middle">linear</text><line x1="303" y1="130" x2="315" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="317" y="113" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="340" y="135" text-anchor="middle">a GP</text><line x1="365" y1="130" x2="377" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="379" y="113" width="80" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="419" y="135" text-anchor="middle">a network</text><line x1="461" y1="130" x2="473" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="475" y="113" width="135" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="543" y="135" text-anchor="middle">a neural operator</text><rect x="20" y="168" width="204" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="190" class="t">what it keeps</text><text x="34" y="209" class="m">the anatomy's other lines</text><rect x="242" y="177" width="66" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="275" y="199" text-anchor="middle">nothing</text><line x1="310" y1="194" x2="322" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="324" y="177" width="80" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="364" y="199" text-anchor="middle">a penalty</text><line x1="406" y1="194" x2="418" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="420" y="177" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="471" y="199" text-anchor="middle">a projection</text><line x1="523" y1="194" x2="535" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asem4)"/><rect x="537" y="177" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="598" y="199" text-anchor="middle">by construction</text><rect x="20" y="232" width="204" height="52" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="34" y="254" class="t">what it returns</text><text x="34" y="273" class="m">a point or a distribution</text><rect x="242" y="241" width="66" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="275" y="263" text-anchor="middle">a point</text><line x1="310" y1="258" x2="322" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoem4)"/><rect x="324" y="241" width="149" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="399" y="263" text-anchor="middle">a mean and a spread</text><line x1="475" y1="258" x2="487" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoem4)"/><rect x="489" y="241" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="536" y="263" text-anchor="middle">an ensemble</text><line x1="585" y1="258" x2="597" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoem4)"/><rect x="599" y="241" width="142" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="670" y="263" text-anchor="middle">a generative model</text></svg>"""
-)
-
-FIGURES["break_even"] = (
-    r"""<svg viewBox="0 0 1000 400" role="img" aria-label="When an emulator pays, drawn schematically: total cost against the number of times the model is called. The solve is a steep line from the origin. The emulator starts high, at the cost of its training runs and its training, and rises slowly. The two cross at the break-even number of calls; past it the emulator is cheaper. Retraining for a new regime starts the emulator line again."><defs><marker id="aieme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ameme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="aseme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoeme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="aweme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="aneme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2eme" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="120" y="30" width="760" height="300" fill="none" stroke="var(--line)"/><text x="500.0" y="366" text-anchor="middle" class="m">calls to the model (one inference, many inferences, many cases) →</text><text x="90" y="180.0" text-anchor="middle" class="m" transform="rotate(-90 90 180.0)">total cost →</text><line x1="120" y1="330" x2="591" y2="50" stroke="var(--model)" stroke-width="2.6"/><text x="575" y="54" text-anchor="end" class="m" fill="var(--model)">the solve: every call pays a run</text><line x1="120" y1="180" x2="880" y2="120" stroke="var(--orc)" stroke-width="2.6"/><line x1="122" y1="330" x2="122" y2="180" stroke="var(--orc)" stroke-width="1.4" stroke-dasharray="3 3"/><line x1="411" y1="157" x2="411" y2="330" stroke="var(--mut)" stroke-dasharray="4 4"/><circle cx="411" cy="157" r="5" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.6"/><text x="419" y="320" class="m">break-even</text><text x="160" y="320" class="m">solve wins</text><text x="730" y="320" class="m">emulator wins</text><text x="461" y="179" class="m" fill="var(--orc)">the emulator: runs and training first,</text><text x="461" y="197" class="m" fill="var(--orc)">then cheap calls</text><line x1="804" y1="126" x2="804" y2="56" stroke="var(--wall)" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#aseme)"/><text x="794" y="76" text-anchor="end" class="m" fill="var(--wall)">a new regime: new runs, retrain</text></svg>"""
 )
 
 FIGURES["nested_loops"] = (
@@ -1286,6 +1280,199 @@ FIGURES["solve_work"] = work_figure(
 FIGURES["solve_eddy"] = eddy_figure(SOLVE["curves"])
 FIGURES["solve_grid"] = solve_grid_figure()
 FIGURES["solve_angle"] = angle_figure(SOLVE["curves"])
+
+
+# --- the emulator page: builders, and curves from notebooks/background/emulator.py ---
+
+
+def standin_figure() -> str:
+    """Runs of the solve, once; a fit; and then the emulator, called many times."""
+    boxes = [
+        ("the solve, on chosen starts", r"$\op{ODESolve}(F, \vect{x}^{(i)}, t, t + \tau; \gvect{\theta}^{(i)})$", r"$N$ runs, paid once", "str"),
+        ("the fit", r"$\gvect{\theta}_\text{emu}^\star$", "the weights, and the loss", "orc"),
+        ("the emulator, on any start", r"$\hat{\mathcal{M}}_\tau(\vect{x}, \gvect{\theta}; \gvect{\theta}_\text{emu}^\star)$", "called thousands of times", "model"),
+    ]  # fmt: skip
+    links = [("pairs", "start, end"), ("weights", "kept fixed")]
+    widths, gap = (300, 200, 290), 95
+    parts = [
+        '<svg viewBox="0 0 1000 178" role="img" aria-label="How an emulator is made. The solve is run once from N chosen starts and parameters. The pairs of start and end are used to fit the weights. The emulator, with its weights fixed, is then called thousands of times in place of the solve. A dashed arrow goes back from the emulator to the solve: one more run of the solve, where the emulator was asked, checks it.">',
+        f"<defs>{_arrow('aem', 'mut')}{_arrow('aew', 'wall')}</defs>",
+    ]
+    x, lefts = 10, []
+    for (title, call, note, token), width in zip(boxes, widths, strict=True):
+        lefts.append(x)
+        parts.append(
+            f'<rect x="{x}" y="10" width="{width}" height="104" rx="6" fill="var(--{token}b)" stroke="var(--{token})" stroke-width="1.4"/>'
+            f'<text x="{x + width / 2}" y="36" text-anchor="middle" class="t">{title}</text>'
+            f'<text x="{x + width / 2}" y="66" text-anchor="middle">{call}</text>'
+            f'<text x="{x + width / 2}" y="96" text-anchor="middle" class="m">{note}</text>'
+        )
+        x += width + gap
+    for (name, note), left, width in zip(links, lefts, widths, strict=False):
+        x = left + width
+        parts.append(
+            f'<text x="{x + gap / 2}" y="46" text-anchor="middle">{name}</text>'
+            f'<line x1="{x + 8}" y1="62" x2="{x + gap - 8}" y2="62" stroke="var(--mut)" stroke-width="1.6" marker-end="url(#aem)"/>'
+            f'<text x="{x + gap / 2}" y="84" text-anchor="middle" class="m">{note}</text>'
+        )
+    right, home = lefts[2] + widths[2] / 2, lefts[0] + widths[0] / 2
+    parts.append(
+        f'<path d="M{right} 116 L{right} 146 L{home} 146 L{home} 120" fill="none" stroke="var(--wall)" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#aew)"/>'
+        f'<text x="{(right + home) / 2}" y="168" text-anchor="middle" class="lw">one more run, where the emulator was asked</text>'
+    )
+    return "".join(parts) + "</svg>"
+
+
+def runs_figure(curves: dict, structure: dict, model_error: float) -> str:
+    """The forecast error of three emulators against the number of training states."""
+    panel = Panel((70, 40, 640, 300), (math.log10(30), 4), (-2.2, 0.35))
+    runs = [
+        ("told nothing", "wall", "lw", "told nothing", -14),
+        ("local and shared", "orc", "lo", "local, and shared by the cells", 8),
+        ("keeps the dynamics", "model", "lm", "keeps the resolved dynamics", 4),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 400" role="img" aria-label="The forecast error of three emulators of the toy atmosphere against the number of training states, on logarithmic axes. An emulator that is told nothing needs about 1000 states to get below the error of the model itself, 14 percent of the climate\'s spread. One that is local and shared by the cells needs about 300. One that keeps the resolved dynamics is at 3 percent with 30 states and reaches about 1 percent.">',
+        panel.frame("error of the emulator after half a time unit, over the climate's spread", "training states, each one run of the solve", [], []),
+        _log_ticks(panel, [30, 100, 300, 1000, 3000, 10000]),
+    ]  # fmt: skip
+    for value in (1, 0.1, 0.01):
+        x, y = panel.at(panel.xlim[0], math.log10(value))
+        parts.append(
+            f'<line x1="{x}" y1="{y:.1f}" x2="{x + panel.w}" y2="{y:.1f}" stroke="var(--line)"/>'
+            f'<text x="{x - 8}" y="{y + 4:.1f}" text-anchor="end" class="m">{value:g}</text>'
+        )
+    x, y = panel.at(panel.xlim[0], math.log10(model_error))
+    parts.append(
+        f'<line x1="{x}" y1="{y:.1f}" x2="{x + panel.w}" y2="{y:.1f}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>'
+        f'<text x="722" y="{y - 22:.1f}" class="t">the model\'s own error</text>'
+    )
+    where = [math.log10(n) for n in curves["sizes"]]
+    for name, token, css, label, shift in runs:
+        heights = [math.log10(v) for v in structure[name]["forecast"]]
+        end = panel.at(4, heights[-1])[1]
+        if name == "told nothing":
+            end, shift = panel.at(4, math.log10(structure[name]["forecast"][-1]))[1], 26
+        parts.append(panel.curve(where, heights, token))
+        parts.append(
+            f'<text x="722" y="{end + shift:.1f}" class="{css}">{label}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+def trust_grid_figure() -> str:
+    """What the emulator stands in for, against how it earns our trust."""
+    columns = [
+        ("shown more runs", "where it will be asked"),
+        ("shown its own errors", "before we are"),
+        ("keeps what we know", "by its form"),
+        ("says when it is unsure", "a spread, not a point"),
+    ]
+    rows = [
+        ("a part", ("states from the whole climate", "trained inside the running model", "a flux, so nothing is lost", "a correction that is drawn"), ()),
+        ("a step", ("every forcing it may meet", "trained on ten steps", "the resolved dynamics", "twenty emulators that disagree"), (0, 1, 2, 3)),
+        ("a run", ("starts from every season", "one day, chained ten times", "waves that keep their height", "a draw in place of a mean"), (1, 3)),
+        ("an output", ("runs on calm days", "tested on the runs left out", "the same mass at every wind", "a Gaussian process"), (0, 1, 2, 3)),
+    ]  # fmt: skip
+    width, left, top, pitch = 200, 178, 74, 54
+    parts = [
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows)}" role="img" aria-label="What the emulator stands in for against how it earns our trust. Down, a part, a step, a run, an output. Across, shown more runs, shown its own errors, keeps what we know, says when it is unsure. '
+        + " ".join(f"{name}: {'; '.join(cells)}." for name, cells, _ in rows)
+        + '">',
+        '<text x="20" y="22" class="m">what it stands in for ↓</text>',
+        '<text x="178" y="16" class="m">how it earns our trust →</text>',
+    ]
+    for j, (name, note) in enumerate(columns):
+        x = left + j * (width + 5) + width / 2
+        parts.append(
+            f'<text x="{x}" y="40" text-anchor="middle" class="ls">{name}</text>'
+            f'<text x="{x}" y="59" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
+        )
+    for i, (name, cells, computed) in enumerate(rows):
+        y = top + i * pitch
+        parts.append(f'<text x="20" y="{y + 28}" class="t">{name}</text>')
+        for j, cell in enumerate(cells):
+            x = left + j * (width + 5)
+            fill, edge = ("orcb", "orc") if j in computed else ("strb", "str")
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{width}" height="46" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
+                f'<text x="{x + width / 2}" y="{y + 28}" text-anchor="middle" style="font-size:12px">{cell}</text>'
+            )
+    return "".join(parts) + "</svg>"
+
+
+def fade_figure(curves: dict) -> str:
+    """The height that an emulated map keeps, against the wavelength."""
+    panel = Panel((60, 40, 640, 250), (math.log10(60), math.log10(800)), (0, 1.1))
+    runs = [
+        ("a draw", "ink", "t", "the solve, or a draw", 'stroke-dasharray="6 4"'),
+        ("ten jumps of a day", "model", "lm", "ten jumps of one day", ""),
+        ("one jump of ten days", "wall", "lw", "one jump of ten days", ""),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="The height that an emulated sea-surface height map keeps after ten days, over the height in the solve, against the wavelength. One jump of ten days keeps 92 percent at 400 km, 73 percent at 200 km and 28 percent at 100 km. Ten jumps of one day keep 88 percent at 100 km and nearly everything above. A draw keeps the height at every wavelength.">',
+        panel.frame("height kept after ten days, over the solve's", "wavelength, km", [], [0, 0.5, 1]),
+        _log_ticks(panel, [100, 200, 400, 800]),
+    ]  # fmt: skip
+    pairs = [
+        (math.log10(lam), i)
+        for i, lam in enumerate(curves["wavelength_km"])
+        if 60 <= lam <= 800
+    ]
+    pairs.sort()
+    for i, (name, token, css, label, dash) in enumerate(runs):
+        parts.append(
+            panel.curve(
+                [u for u, _ in pairs],
+                [curves["kept"][name][k] for _, k in pairs],
+                token,
+                dash,
+            )
+        )
+        y = 70 + 26 * i
+        parts.append(
+            f'<line x1="722" y1="{y - 4}" x2="748" y2="{y - 4}" stroke="var(--{token})" stroke-width="2.4" {dash}/>'
+            f'<text x="758" y="{y}" class="{css}">{label}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+def winds_figure(curves: dict) -> str:
+    """The rate returned by an emulated template, against the wind speed."""
+    panel = Panel((60, 40, 640, 250), (1, 9), (800, 1500))
+    runs = [
+        ("16 runs", "wall", "lw", "16 runs, from 3 to 9 m/s"),
+        ("scaled by the wind", "orc", "lo", "the same runs, mass kept"),
+        ("3 calm runs added", "model", "lm", "three calm runs added"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="The estimated rate of a leak of 1000 kilograms per hour against the wind speed, for three emulated templates. The training runs cover winds from 3 to 9 metres per second, and there all three return 1000 within one percent. Below 3, the emulator of 16 runs rises to 1089 at 2 and 1470 at 1 metre per second. The one that keeps the mass falls to 842. With three calm runs added it stays within 4 percent.">',
+        panel.frame("estimated rate, kg per hour (the leak is 1000)", "wind speed, m/s", [1, 3, 5, 7, 9], [800, 1000, 1200, 1400]),
+    ]  # fmt: skip
+    left, _ = panel.at(3, 0)
+    parts.append(
+        f'<rect x="{left:.1f}" y="{panel.y}" width="{panel.x + panel.w - left:.1f}" height="{panel.h}" fill="var(--strb)" opacity="0.6"/>'
+        f'<text x="{left + 10:.1f}" y="{panel.y + 22}" class="ls">winds in the training runs</text>'
+    )
+    for i, (name, token, css, label) in enumerate(runs):
+        heights = [1000 * v for v in curves["rate"][name]]
+        parts.append(panel.curve(curves["wind"], heights, token))
+        y = 70 + 26 * i
+        parts.append(
+            f'<line x1="722" y1="{y - 4}" x2="748" y2="{y - 4}" stroke="var(--{token})" stroke-width="2.4"/>'
+            f'<text x="758" y="{y}" class="{css}">{label}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+EMULATOR = json.loads((HERE / "emulator_runs.json").read_text())
+FIGURES["emulator_standin"] = standin_figure()
+FIGURES["emulator_runs"] = runs_figure(
+    EMULATOR["curves"], EMULATOR["structure"], EMULATOR["model_error"]
+)
+FIGURES["emulator_grid"] = trust_grid_figure()
+FIGURES["emulator_fade"] = fade_figure(EMULATOR["curves"])
+FIGURES["emulator_winds"] = winds_figure(EMULATOR["curves"])
 
 
 # the size, weight and colour token of each text class, as STYLE sets them
