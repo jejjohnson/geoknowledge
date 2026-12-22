@@ -9,7 +9,7 @@ date: "2026-12-22"
 
 +++ {"part": "abstract"}
 
-The solve runs the model that the four rungs of [Gupta's hypothesis ladder](#model-stack-theory-first) wrote down. It is not a rung: a scheme is judged against the equations, not against the world. This page asks two questions on their own: what the solve cuts short, and how the error is held. Then it crosses them, tests the choices on a toy atmosphere, runs the model backwards for its gradient, and takes sea-surface height and a methane plume through the solve and back.
+The solve runs the model that the four rungs of [Gupta's hypothesis ladder](#model-stack-theory-first) wrote down. It is not a rung: a scheme is judged against the equations, not against the world. This page writes the solve as an operator (PDESolve, ODESolve, SDESolve), and then asks two questions on their own: what the solve cuts short, and how the error is held. Then it crosses them, tests the choices on a toy atmosphere, runs the model backwards for its gradient, and takes sea-surface height and a methane plume through the solve and back.
 
 +++
 
@@ -47,7 +47,7 @@ What the solve cuts short · then how the error is held
 
 :::{div}
 :class: gs-step gs-step-physics
-<span class="gs-name">The step</span>{span .gs-tags .gs-lvl}`$\Delta t$`<span class="gs-q">time moves in jumps</span><span class="gs-q">too long: it blows up, or it is quietly late</span>
+<span class="gs-name">The step</span>{span .gs-tags .gs-lvl}`$\Delta t$`<span class="gs-q">from ODESolve to a run: time moves in jumps</span><span class="gs-q">too long: it blows up, or it is quietly late</span>
 :::
 
 :::{div}
@@ -57,7 +57,7 @@ What the solve cuts short · then how the error is held
 
 :::{div}
 :class: gs-step gs-step-physics
-<span class="gs-name">The derivative</span>{span .gs-tags .gs-lvl}`$\Delta x$`<span class="gs-q">a gradient read from a few cells</span><span class="gs-q">too coarse: eddies fade, or fall behind</span>
+<span class="gs-name">The derivative</span>{span .gs-tags .gs-lvl}`$\Delta x$`<span class="gs-q">from PDESolve to ODESolve: a gradient read from a few cells</span><span class="gs-q">too coarse: eddies fade, or fall behind</span>
 :::
 
 :::{div}
@@ -95,22 +95,91 @@ What the solve cuts short · then how the error is held
 The solve, drawn conceptually: four things it cuts short, and how the error is held. A misfit that moves when only the solve is refined was never about the ocean. The [same choices in the stack's libraries](#model-stack-solve-the-ladder-in-the-stack) are further down.
 :::::::
 
+(model-stack-solve-the-solve-as-an-operator)=
+## The solve as an operator
+
+Before we cut anything, let us name the thing that is computed. A solve is a map: it takes an equation, a state to start from, a first time and a last time, and it returns the state at the last time. For the ocean the state is a field $x(\vect{s}, t)$, with a value at every place $\vect{s}$, and the equation is a partial differential equation:
+
+*The model we wrote is a PDESolve*
+
+$$
+\begin{aligned} \partial_t x &= \mathcal{F}[x; \gvect{\theta}] && \text{the equation, with its boundaries} \\ x(\cdot, t_1) &= \op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta}) && \text{a field in, a field out} \end{aligned}
+$$ (eq-model-stack-solve-pdesolve)
+
+The tendency $\mathcal{F}$ is an operator, because it takes derivatives in space: to know $\partial_t x$ here we need $x$ around here. Now we keep only $D_x$ values, one per cell, in a vector $\vect{x}_t \in \mathbb{R}^{D_x}$, and replace each derivative in space by differences between cells. Then $\mathcal{F}$ becomes an ordinary function $F: \mathbb{R}^{D_x} \to \mathbb{R}^{D_x}$, and what is left is an ordinary differential equation, a large one:
+
+*On a grid, it becomes an ODESolve*
+
+$$
+\begin{aligned} \frac{\mathrm{d} \vect{x}}{\mathrm{d} t} &= F(\vect{x}; \gvect{\theta}) && \text{one equation per cell} \\ \vect{x}_{t_1} &= \op{ODESolve}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta}) && \text{a vector in, a vector out} \end{aligned}
+$$ (eq-model-stack-solve-odesolve)
+
+This is called the method of lines, and it is what nearly every ocean model does. So the PDE is not another kind of solver in the code. It is the same ODESolve, with an $F$ that knows about neighbours. (The forcing $\vect{u}$ is inside $\mathcal{F}$ and $F$, to keep the lines short.)
+
+On this page, ODESolve without a subscript is the exact answer, and a subscript names the scheme that approximates it. A scheme only knows how to take one step, $\mathcal{M}_{\Delta t}$, so the whole run is that step applied $n$ times:
+
+*In a computer, it is one step, many times*
+
+$$
+\begin{aligned} \op{ODESolve}_\text{RK4}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta}) &= (\mathcal{M}_{\Delta t} \circ \dots \circ \mathcal{M}_{\Delta t})(\vect{x}_{t_0}) && n \text{ times} \\ n &= \frac{t_1 - t_0}{\Delta t} && \text{the number of steps} \end{aligned}
+$$ (eq-model-stack-solve-steps)
+
+:::{figure}
+:label: fig-model-stack-solve-operators
+:no-subfigures:
+
+```{image} ../../../images/lens_model_stack/solve_operators-light.svg
+:class: gs-only-light
+:alt: Three solves in a row. The equation we wrote is a PDESolve, which returns a field with a value at every point. Cutting the derivative, with a cell size, turns it into an ODESolve on a grid, which returns a vector with one value per cell. Cutting the step turns that into an ODESolve with a named scheme, here RK4, which is n steps.
+```
+
+```{image} ../../../images/lens_model_stack/solve_operators-dark.svg
+:class: gs-only-dark
+:alt: Three solves in a row. The equation we wrote is a PDESolve, which returns a field with a value at every point. Cutting the derivative, with a cell size, turns it into an ODESolve on a grid, which returns a vector with one value per cell. Cutting the step turns that into an ODESolve with a named scheme, here RK4, which is n steps.
+```
+
+From the equation to the computer, drawn generically. Each red arrow is a cut, and each cut has a size that we can refine.
+:::
+
+If the transition has a spread, there is noise in the equation, and the solve returns one random path instead of one answer:
+
+*With noise, it is an SDESolve*
+
+$$
+\begin{aligned} \mathrm{d} \vect{x} &= F(\vect{x}; \gvect{\theta}) \mathrm{d}t + \mat{L} \mathrm{d}\vect{b} && \text{drift and noise} \\ \vect{x}_{t_1} &= \op{SDESolve}(F, \mat{L}, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta}) && \text{one draw per call} \end{aligned}
+$$ (eq-model-stack-solve-sdesolve)
+
+with $\vect{b} \in \mathbb{R}^{D_w}$ a Brownian motion and $\mat{L} \in \mathbb{R}^{D_x \times D_w}$ the noise rate. With $\mat{L} = \mat{0}$ it is ODESolve again.
+
+Which of them a model needs was decided on the rungs above. The [architecture](#model-stack-architecture) chose what the state is, and that settles most of it:
+
+| The model | The state | What is run |
+|---|---|---|
+| a steady Gaussian plume | none | a formula, no solve |
+| a train of puffs, released at $\vect{s}_0$ at the times $t_k$ | the centre of each puff, $\vect{s}_k(t) \in \mathbb{R}^2$ | $\op{ODESolve}(\vect{v}, \vect{s}_0, t_k, t)$, one per puff |
+| the [toy atmosphere](#model-stack-process-law-the-forms-on-one-graph) | eight numbers | $\op{ODESolve}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})$ |
+| a plume on a grid | the methane column $c(\vect{s}, t)$ | $\op{PDESolve}(\mathcal{F}, c(\cdot, t_0), t_0, t_1; \gvect{\theta})$ |
+| a quasi-geostrophic ocean | the potential vorticity $q(\vect{s}, t)$ | $\op{PDESolve}(\mathcal{F}, q(\cdot, t_0), t_0, t_1; \gvect{\theta})$ |
+| the same ocean, when the step may err | the same | $\op{SDESolve}(F, \mat{L}, \vect{q}_{t_0}, t_0, t_1; \gvect{\theta})$, on the grid |
+
+The toy is an ODE from the start, so it has no $\Delta x$ to refine. The two PDEs have both cuts, and this is where the trouble in the two examples below comes from.
+
 (model-stack-solve-what-it-cuts-short)=
 ## What the solve cuts short
 
-Each cut has a size, and the error goes to zero with it. By the [membership tests](#membership-tests) that is what makes it a part of the solve. If the error does not go away when we pay more, it is an assumption, and it belongs to a rung.
+The derivative takes us from PDESolve to ODESolve, and the step from there to something a computer can run. Two more cuts sit inside: an equation to solve at every step, and the number of paths we draw. Each cut has a size, and the error goes to zero with it. By the [membership tests](#membership-tests) that is what makes it a part of the solve. If the error does not go away when we pay more, it is an assumption, and it belongs to a rung.
 
 The cheapest solve cuts nothing. A Gaussian plume is a formula, and running it is one evaluation. Everything below starts when there is no formula.
 
 (model-stack-solve-the-step)=
 ### The step
 
-Let $F(\vect{x})$ be the whole tendency (dynamics, closure and sources), and let a scheme $\mathcal{M}_{\Delta t}$ take the state from one time to the next. The simplest one, forward Euler, holds the tendency fixed over the step:
+The tendency $F$ holds everything the rungs wrote (dynamics, closure and sources), and a scheme $\mathcal{M}_{\Delta t}$ takes the state from one time to the next. The simplest one, forward Euler, holds the tendency fixed over the step:
 
 *One step, and what is left after many*
 
 $$
-\begin{aligned} \hat{\vect{x}}_{t + \Delta t} &= \mathcal{M}_{\Delta t}(\hat{\vect{x}}_t) && \text{one step of any scheme} \\ \mathcal{M}_{\Delta t}(\vect{x}) &= \vect{x} + \Delta t F(\vect{x}) && \text{forward Euler} \\ \Vert \hat{\vect{x}}_t - \vect{x}(t) \Vert &= \mathcal{O}(\Delta t^q) && \text{the error at a fixed time } t \end{aligned}
+\begin{aligned} \mathcal{M}_{\Delta t}(\vect{x}) &\approx \op{ODESolve}(F, \vect{x}, t, t + \Delta t; \gvect{\theta}) && \text{one step of any scheme} \\ \mathcal{M}_{\Delta t}(\vect{x}) &= \vect{x} + \Delta t F(\vect{x}) && \text{forward Euler} \\ \Vert \hat{\vect{x}}_t - \vect{x}(t) \Vert &= \mathcal{O}(\Delta t^q) && \text{the error at a fixed time } t \end{aligned}
 $$ (eq-model-stack-solve-step)
 
 The number $q$ is the order of the scheme. Euler has $q = 1$, so half the step gives half the error. The classical Runge–Kutta scheme (RK4) evaluates the tendency four times per step and has $q = 4$, so half the step gives a sixteenth.
@@ -182,9 +251,9 @@ The digits are cut short too. A number in single precision has seven of them, so
 
 When the [transition has a spread](#model-stack-uncertainty-the-step), the solve has to carry a distribution, and usually it does so with $N_e$ members. The error of a mean falls like $1 / \sqrt{N_e}$, so 40 members leave 16% of the spread as noise, and half of that costs four times as many. Localisation and inflation, in the [inference stack](#inference-stack-solve), are there because this cut is hard to make smaller.
 
-The noise also has to know the step. For a drift $F$ and a noise rate $\mat{L} \in \mathbb{R}^{D_x \times D_w}$ driven by $D_w$ independent sources, the simplest scheme is Euler–Maruyama:
+The noise also has to know the step. The simplest scheme for an SDESolve is Euler–Maruyama:
 
-*One step with noise*
+*One step of an SDESolve*
 
 $$
 \begin{aligned} \hat{\vect{x}}_{t + \Delta t} &= \hat{\vect{x}}_t + \Delta t F(\hat{\vect{x}}_t) && \text{the drift} \\ &+ \sqrt{\Delta t} \mat{L} \vect{z}_t && \text{the noise, } \vect{z}_t \sim \mathcal{N}(\vect{0}, \mat{I}) \end{aligned}
@@ -286,7 +355,7 @@ One backward run gives the gradient for every cell of the start, and costs a few
 
 **The transpose is not the transpose.** An adjoint written by hand can have a wrong sign in one boundary cell. The optimiser will still go down, only to the wrong place. The dot-product test finds it: for random $\delta \vect{x}$ and $\gvect{\lambda}$, the numbers $\langle \mat{F}_t \delta \vect{x}, \gvect{\lambda} \rangle$ and $\langle \delta \vect{x}, \mat{F}_t^\top \gvect{\lambda} \rangle$ have to agree to the last digits. For the toy's tendency they differ by 4 parts in $10^{15}$.
 
-**It is the gradient of another run.** We can differentiate the scheme, or write the adjoint of the *equations* and then discretise that. The two agree only when the step goes to zero. On the toy, with the midpoint rule, they differ by 3.8% at a step of 0.025 and by 0.23% at 0.00625. The first is the exact gradient of what the computer did, and it is what automatic differentiation gives. The second is easier to derive and it asks the optimiser to minimise one function with the slope of another.
+**It is the gradient of another run.** We can differentiate the scheme, or write the adjoint of the *equations* and then discretise that. The two agree only when the step goes to zero. On the toy, with the midpoint rule, they differ by 3.8% at a step of 0.025 and by 0.23% at 0.00625. The first is the exact gradient of what the computer did, and it is what automatic differentiation gives. The second is one more ODESolve, run from $t_1$ back to $t_0$. It is easier to derive, and it asks the optimiser to minimise one function with the slope of another.
 
 **It needs the past.** $\mat{F}_t$ depends on the state at $t$, and we need the states in reverse order. For the regional map this is nothing. For a global ocean at 1/12° (4320 by 2160 cells, 75 levels and four variables, in double precision) one state is 22 GB, and a window of ten days with a step of five minutes has 2880 of them, or 64 TB. **Checkpointing** stores a few states and runs the model again between them. With $s$ stored states, and each step run again at most $r$ times, one can go back through $\binom{s + r}{s}$ steps [@griewank2000]. So 10 states and 5 repetitions are enough for 3003 steps, and the 64 TB become 220 GB.
 
@@ -323,6 +392,7 @@ Three more tests need no observations either. A manufactured solution (we choose
 
 | Object | It cuts | The error is | Numbers to set |
 |---|---|---|---|
+| `integrix.march` `run`, `DiffraxForwardModel` | nothing yet: they are ODESolve | set by the scheme they are given | the scheme, $t_0$, and the steps or $t_1$ |
 | `integrix.march` `RK4Classic` | the step | kept small, order 4 | 1: $\Delta t$ |
 | `integrix.march` `RK3SSP` | the step | kept small, order 3, and no new extremes | 1: $\Delta t$ |
 | `integrix.march` `LeapfrogRAFSolver` | the step | kept small; a filter removes the mode that alternates between steps [@asselin1972] | 2: $\Delta t$, the filter |
@@ -344,7 +414,15 @@ Three more tests need no observations either. A manufactured solution (we choose
 (model-stack-solve-example-sea-surface-height)=
 ## Sea-surface height, through the solve and back
 
-**There: a safe choice.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure, chosen because it leaves a 200 km wave with 96% of its height after ten days. Now we run it. The step is easy, since the currents allow a few hours. For the advection of potential vorticity we take first-order upwind, which behaves well within that limit and never makes a new extreme.
+**There: a safe choice.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure, chosen because it leaves a 200 km wave with 96% of its height after ten days. Now we run it, one window between two passes at a time:
+
+*The map, from one pass to the next*
+
+$$
+\begin{aligned} \mathcal{F}[q; \gvect{\theta}] &= -J(\psi, q) && \text{advection, with } \psi \text{ from the inner solve} \\ &- \nu_4 \nabla^4 q && \text{the closure} \\ &+ S(\vect{u}; \vect{w}) && \text{the wind} \\ q(\cdot, t_1) &= \op{PDESolve}(\mathcal{F}, q(\cdot, t_0), t_0, t_1; \gvect{\theta}) && t_1 = t_0 + 10 \text{ days} \end{aligned}
+$$ (eq-model-stack-solve-ssh)
+
+The step is easy, since the currents allow a few hours. For the advection of potential vorticity we take first-order upwind, which behaves well within that limit and never makes a new extreme.
 
 **Back: the eddies are too weak again.** Every eddy has a residual with a single lobe, centred on it and with its sign. We have seen this face before, and it meant that the closure was too strong. So we do what that page taught us and reduce $\nu_4$. We halve it, then set it to zero, and the lobe is still there.
 
@@ -377,10 +455,10 @@ The revision is the fifth-order scheme, which reads four more cells and leaves t
 *The plume on a grid*
 
 $$
-\begin{aligned} \partial_t c &= -\vect{v} \cdot \nabla c && \text{carried by the wind} \\ &+ \nu_\text{turb} \nabla^2 c && \text{mixed by the turbulence} \\ &+ Q \delta(\vect{s} - \vect{s}_0) && \text{the leak at } \vect{s}_0 \end{aligned}
+\begin{aligned} \partial_t c &= -\vect{v} \cdot \nabla c && \text{carried by the wind} \\ &+ \nu_\text{turb} \nabla^2 c && \text{mixed by the turbulence} \\ &+ Q \delta(\vect{s} - \vect{s}_0) && \text{the leak at } \vect{s}_0 \\ c(\cdot, t_1) &= \op{PDESolve}(\mathcal{F}, c(\cdot, t_0), t_0, t_1; Q, \nu_\text{turb}) && \text{the image at } t_1 \end{aligned}
 $$ (eq-model-stack-solve-plume)
 
-with $c$ the column mass of methane, a wind of $U = \Vert \vect{v} \Vert = 5\ \mathrm{m\ s^{-1}}$ and $\nu_\text{turb} = 75\ \mathrm{m^2\ s^{-1}}$, as before. We use first-order upwind, since a concentration should never be negative and this scheme guarantees it. To test it, we keep the wind steady, because then there is an exact solution to compare with.
+with $\mathcal{F}$ the right-hand side of the first three lines, $c$ the column mass of methane, a wind of $U = \Vert \vect{v} \Vert = 5\ \mathrm{m\ s^{-1}}$ and $\nu_\text{turb} = 75\ \mathrm{m^2\ s^{-1}}$, as before. We use first-order upwind, since a concentration should never be negative and this scheme guarantees it. To test it, we keep the wind steady, because then there is an exact solution to compare with.
 
 **Back: the rate follows the wind direction.** Suppose the leak is steady at 1000 $\mathrm{kg\ h^{-1}}$ and that we see it on many days. On days with a westerly the estimate is 1007, and with a south-westerly it is 1197. The speed is the same, and so is the pixel noise. A wrong wind speed would show up against the speed. This residual follows an *angle*, and it repeats every 90 degrees.
 
@@ -444,4 +522,4 @@ Third order wins easily here. It can also go slightly negative on coarser cells 
 
 **[The emulator](#model-stack-emulator)** learns from runs of the solve, false diffusion included, and cannot be better than they are.
 
-**In the inference stack, this page is the inner loop.** Every iteration costs one run forwards and, for a gradient, one backwards. The [execute loop](#execute-loop) multiplies them.
+**In the inference stack, this page is the inner loop.** The [inference solve](#inference-stack-solve) looks for the $\vect{x}_{t_0}$ or the $\gvect{\theta}$ that fits the data, and to try one it calls ODESolve. Every iteration costs one run forwards and, for a gradient, one backwards. The [execute loop](#execute-loop) multiplies them.

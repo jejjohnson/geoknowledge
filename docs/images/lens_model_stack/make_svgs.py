@@ -1247,7 +1247,39 @@ def angle_figure(curves: dict) -> str:
     return "".join(parts) + "</svg>"
 
 
+def operators_figure() -> str:
+    """From a field equation to an array: which cut turns one solve into the next."""
+    boxes = [
+        ("the equation we wrote", r"$\op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta})$", "a field: a value at every point", "str"),
+        ("on a grid", r"$\op{ODESolve}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})$", "a vector: one value per cell", "str"),
+        ("in a computer", r"$\op{ODESolve}_\text{RK4}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})$", r"$n$ steps of $\mathcal{M}_{\Delta t}$", "orc"),
+    ]  # fmt: skip
+    cuts = [("the derivative", r"$\Delta x$"), ("the step", r"$\Delta t$")]
+    width, gap = 262, 97
+    parts = [
+        '<svg viewBox="0 0 1000 130" role="img" aria-label="Three solves in a row. The equation we wrote is a PDESolve, which returns a field with a value at every point. Cutting the derivative, with a cell size, turns it into an ODESolve on a grid, which returns a vector with one value per cell. Cutting the step turns that into an ODESolve with a named scheme, here RK4, which is n steps.">',
+        f"<defs>{_arrow('aso', 'wall')}</defs>",
+    ]
+    for i, (title, call, note, token) in enumerate(boxes):
+        x = 10 + i * (width + gap)
+        parts.append(
+            f'<rect x="{x}" y="10" width="{width}" height="104" rx="6" fill="var(--{token}b)" stroke="var(--{token})" stroke-width="1.4"/>'
+            f'<text x="{x + width / 2}" y="36" text-anchor="middle" class="t">{title}</text>'
+            f'<text x="{x + width / 2}" y="66" text-anchor="middle">{call}</text>'
+            f'<text x="{x + width / 2}" y="96" text-anchor="middle" class="m">{note}</text>'
+        )
+    for i, (name, size) in enumerate(cuts):
+        x = 10 + width + i * (width + gap)
+        parts.append(
+            f'<text x="{x + gap / 2}" y="46" text-anchor="middle" class="lw">{name}</text>'
+            f'<line x1="{x + 8}" y1="62" x2="{x + gap - 8}" y2="62" stroke="var(--wall)" stroke-width="1.6" marker-end="url(#aso)"/>'
+            f'<text x="{x + gap / 2}" y="84" text-anchor="middle" class="lw">{size}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
 SOLVE = json.loads((HERE / "solve_runs.json").read_text())
+FIGURES["solve_operators"] = operators_figure()
 FIGURES["solve_work"] = work_figure(
     SOLVE["curves"]["work"], SOLVE["toy"]["model_error"]
 )
