@@ -86,7 +86,7 @@ So we added them up. The first 11 problems on real data held **40 predictions ma
 :alt: Break a setting on purpose, 7 of 7 right. Ask where the method should be weak, 7 of 7. Will the method pass, 14 of 20. Learn from thin or lopsided data, 2 of 6.
 ```
 
-One dot per prediction, in the first 11 problems on real data, counted from GeoBench's [scenarios](https://github.com/jejjohnson/geobench/tree/main/configs/scenarios).
+One dot per prediction, in the first 11 problems on real data, counted from GeoBench's [scenarios](https://github.com/jejjohnson/geobench/tree/ae44c5e7fd227b156b49a5ec9844f77288945bcb/configs/scenarios). Every prediction, what was found and the group we put it in are in [`predictions.json`](https://github.com/jejjohnson/geoknowledge/blob/main/docs/images/method_loop/predictions.json).
 ::::
 
 Read as a forecaster would, that says three things.

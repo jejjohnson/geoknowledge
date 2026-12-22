@@ -358,7 +358,7 @@ There are three reasons, and they aren't special to this toy:
 (bg-self-improving-filter-homework)=
 ## The loop that marks its own homework
 
-Here is the same filter with the right drift and one knob left: the overall size of the model noise. Each generation it tries the knob a bit lower, the same, and a bit higher, and keeps whichever scores best. The only difference between the two panels is what gives the score.
+Here is the same filter with the right drift and one knob left: the overall size of the model noise. Each generation it makes its visits, replays that same record with the knob a bit lower, the same, and a bit higher, and keeps whichever scores best. The only difference between the two panels is what gives the score.
 
 ::::{figure}
 :label: fig-bg-self-improving-filter-examiners

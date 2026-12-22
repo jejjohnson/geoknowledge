@@ -4,7 +4,8 @@
 Run from anywhere, with Node on the path:
 pixi exec --spec python --spec fonttools --spec brotli python docs/images/method_loop/make_svgs.py
 The convergence figure draws ``results.json``, which notebooks/background/method_loop.py
-writes; the others hold no computed number except the counts named in COUNTS and GUESSES.
+writes, and the guesses figure counts ``predictions.json``; the others hold no
+computed number except the counts named in COUNTS.
 """
 
 from __future__ import annotations
@@ -30,12 +31,12 @@ COUNTS = {
     "real records": 5,
 }
 
-# (what we tried, an example, predictions right, predictions made), page how_the_loop_improves
-GUESSES = [
-    ("Break a setting on purpose", "a memory ten times too long", 7, 7),
-    ("Ask where the method should be weak", "along the Gulf Stream front", 7, 7),
-    ("Will the method pass?", "clouds in the Gulf Stream, rain over Spain", 14, 20),
-    ("Learn from thin or lopsided data", "winter days only, no station nearby", 2, 6),
+# (its key in predictions.json, what we tried, an example), page how_the_loop_improves
+KINDS = [
+    ("break", "Break a setting on purpose", "a memory ten times too long"),
+    ("weak", "Ask where the method should be weak", "along the Gulf Stream front"),
+    ("pass", "Will the method pass?", "clouds in the Gulf Stream, rain over Spain"),
+    ("thin", "Learn from thin or lopsided data", "winter days only, no station nearby"),
 ]
 
 # what arrived, and the parts it touches in order, page how_each_part_grows
@@ -412,7 +413,15 @@ def guesses() -> Figure:
     f.text(346, 21, "we were right", "note")
     f.dot(462, 16, 6.5, "flag", hollow=True)
     f.text(476, 21, "we were wrong", "note")
-    for i, (kind, example, right, made) in enumerate(GUESSES):
+    evidence = json.loads((HERE / "predictions.json").read_text())
+    rows = [
+        r
+        for r in evidence["predictions"]
+        if r["before_first_run"] and not r["scenario"].startswith("argo_")
+    ]
+    for i, (key, kind, example) in enumerate(KINDS):
+        guesses = [r["predicted"] == r["found"] for r in rows if r["kind"] == key]
+        right, made = sum(guesses), len(guesses)
         y = 68 + i * 60
         f.path(f"M6 {y - 28}H874", "line", width=1, head=False)
         f.text(6, y, kind, "strong")

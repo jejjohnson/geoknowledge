@@ -266,10 +266,22 @@ for name, r in results.items():
 # %% [markdown]
 # ## One knob, two examiners
 #
-# The filter knows the drift and the pattern of the noise. Each generation it tries the size of
-# the noise at three quarters, the same and four thirds, and keeps what its examiner scores best.
+# The filter knows the drift and the pattern of the noise. Each generation it makes its visits
+# with the size it has, then replays that one record with the size at three quarters, the same
+# and four thirds, and keeps what its examiner scores best.
 
 # %%
+def replay(mean, cov, sigma, boxes, ys):
+    """Cycle the filter over visits already made; the reported spread and log evidence of each."""
+    q = noise_cov(sigma)
+
+    def step(state, inputs):
+        mean, cov, evidence = analyse(*predict(*state, q, TRUE_DRIFT), *inputs)
+        return (mean, cov), (jnp.trace(cov) / D, evidence)
+
+    return jax.lax.scan(step, (mean, cov), (boxes, ys))[1]
+
+
 def tuned_by(examiner, generations=16, factor=0.75):
     """`own`: the smallest reported spread wins. `new data`: the largest log evidence does."""
 
@@ -282,16 +294,16 @@ def tuned_by(examiner, generations=16, factor=0.75):
         scores = []
         for g in range(generations):
             now = slice(g * CYCLES, (g + 1) * CYCLES)
+            args = (truth[now], errors[now], ties[now], g * CYCLES, 0)
+            start = (mean, cov)
+            (mean, cov), (boxes, ys, mse, spread, _) = run_generation(
+                *start, jnp.exp(log_size) * sigma_true, TRUE_DRIFT, *args
+            )
+            scores.append((mse.mean(), spread.mean()))
             tries = log_size + jnp.log(factor) * jnp.array([1.0, 0.0, -1.0])
-
-            def run(size, mean=mean, cov=cov, now=now, g=g):
-                args = (truth[now], errors[now], ties[now], g * CYCLES, 0)
-                return run_generation(mean, cov, jnp.exp(size) * sigma_true, TRUE_DRIFT, *args)
-
-            (means, covs), (_, _, mse, spread, evidence) = jax.vmap(run)(tries)
-            scores.append((mse[1].mean(), spread[1].mean()))
-            best = jnp.argmin(spread.mean(1)) if examiner == "own" else jnp.argmax(evidence.mean(1))
-            mean, cov, log_size = means[1], covs[1], tries[best]
+            replays = [replay(*start, jnp.exp(size) * sigma_true, boxes, ys) for size in tries]
+            spreads, evidences = (jnp.stack([r[i].mean() for r in replays]) for i in (0, 1))
+            log_size = tries[jnp.argmin(spreads) if examiner == "own" else jnp.argmax(evidences)]
         return jax.tree.map(lambda *a: jnp.stack(a), *scores)
 
     real, spread = jax.jit(jax.vmap(one))(jax.random.split(jax.random.key(11), SEEDS))
