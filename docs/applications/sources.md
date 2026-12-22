@@ -263,9 +263,9 @@ The chain starts upstream of the retrieval, with the two inputs every emission e
 | Forcing | `atm.met.wind`, `atm.met.stability`, `atm.turb.dispersion` | 0 | the effective wind, stability, turbulence $\sigma_{ij}$ and $\tau_\text{L}$ | `plumax.met` (`MetField`, `load_era5`, `load_wrf`, `MoninObukhov`); `plumax.lagrangian` (`HomogeneousTurbulence`, `HannaTurbulence`) |
 | Forward RT | `atm.rtm.forward`, `atm.rtm.emulate` | RT track | radiance and its Jacobian from a state | `radtrax` (`CrossSectionTable`, `BeerLambert`); `plumax.coupled` (`LinearisedRadianceOperator`, `linearise`) |
 | L1 → L2 | `atm.ch4.retrieve` | RT track | the enhancement per pixel | `radtrax.geo` and `geoops` `MatchedFilter`, `ColumnEnhancement` |
-| L2 → L3 | `atm.ch4.grid` | — | the plume mask | `geoops` `PlumeMask`, `PlumeContours` |
-| L3 → L4 | `atm.ch4.emission`, `atm.disp.emulate` | I to IV | the emission rate $Q$ per event | `plumax.gauss_plume` `infer_emission_rate`; `plumax.lagrangian`, `plumax.les_fvm`, `plumax.coupled` |
-| L4 → L5 | `atm.ch4.persistency`, `atm.ch4.inventory` | V | rate, size distribution, wait time, yearly total | `plumax.population` (`tmtpp_iw_model`, `expected_wait_time`, `total_emission`); see [Persistence](#app-sources-persist) |
+| L2 → plume | `atm.ch4.grid` | — | the plume mask | `geoops` `PlumeMask`, `PlumeContours` |
+| plume → event | `atm.ch4.emission`, `atm.disp.emulate` | I to IV | the emission rate $Q$ per event | `plumax.gauss_plume` `infer_emission_rate`; `plumax.lagrangian`, `plumax.les_fvm`, `plumax.coupled` |
+| source → L5 | `atm.ch4.persistency`, `atm.ch4.inventory` | V | rate, size distribution, wait time, yearly total | `plumax.population` (`tmtpp_iw_model`, `expected_wait_time`, `total_emission`); see [Persistence](#app-sources-persist) |
 
 The wind's error passes straight into $Q$. For the mass-balance estimate $\hat{Q} = U_\text{eff} \mathrm{IME} / L$, with $U_\text{eff}$ the effective wind, $\mathrm{IME}$ the integrated mass enhancement and $L$ the plume length, the relative errors add to first order:
 
@@ -703,11 +703,11 @@ One card per arrow, plus the forcing and the forward model that every arrow inhe
 | `atm.rtm.forward` | state → L1 | line-by-line → analytic optical depth and air-mass factor | none | unit optical depth; two-way path | card |
 | `atm.rtm.emulate` | state → L1 | line-by-line → a factorised LUT, a neural RTM | none | radiance error under 1% in the LUT box; Jacobian error under 5% in operator norm | card |
 | `atm.ch4.retrieve` | L1 → L2 | radtrax radiance with an injected plume → optimal estimation with the true forward model | TROPOMI, EMIT and GHGSat L2 on overlap pixels | bias; SBC stratified by SNR, solar zenith and aerosol; degrees of freedom | card |
-| `atm.ch4.grid` | L2 → L3 | a known footprint → threshold and opening | controlled releases | mask IoU; false-plume rate | card |
+| `atm.ch4.grid` | L2 → plume | a known footprint → threshold and opening | controlled releases | mask IoU; false-plume rate | card |
 | `atm.disp.emulate` | params → state | Lagrangian or FV runs → a footprint or FV emulator | none | relative Frobenius error of the footprint under 5% | card |
-| **`atm.ch4.emission`** | L3 → L4 | a Gaussian plume → NUTS at Tier I; the same task climbs Tiers II to IV | controlled releases | SBC, coverage, distance to the oracle, gap to IME | 3a, 3b |
-| `atm.ch4.persistency` | L4 → L5 | a known $(\rho, p(Q), P_d)$, thinned, with a bank of per-event posteriors → the same TMTPP by NUTS | repeat overpasses of monitored facilities | population SBC; coverage of wait time and visit probability; ESS of the weights | 4a |
-| `atm.ch4.inventory` | L4 → L5 | synthetic basins with known totals → total_emission | bottom-up inventories (GHGI, GHGRP) | total-mass coverage; missing-mass fraction; the same total under two sensors' detection curves | card |
+| **`atm.ch4.emission`** | plume → event | a Gaussian plume → NUTS at Tier I; the same task climbs Tiers II to IV | controlled releases | SBC, coverage, distance to the oracle, gap to IME | 3a, 3b |
+| `atm.ch4.persistency` | source → L5 | a known $(\rho, p(Q), P_d)$, thinned, with a bank of per-event posteriors → the same TMTPP by NUTS | repeat overpasses of monitored facilities | population SBC; coverage of wait time and visit probability; ESS of the weights | 4a |
+| `atm.ch4.inventory` | source → L5 | synthetic basins with known totals → total_emission | bottom-up inventories (GHGI, GHGRP) | total-mass coverage; missing-mass fraction; the same total under two sensors' detection curves | card |
 
 Status names the GeoBench build phase that writes the card's code; "card" means the contract is written and no code is planned yet. The emulator thresholds are plumax's own hard tests.
 
