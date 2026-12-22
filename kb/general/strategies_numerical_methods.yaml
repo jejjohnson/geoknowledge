@@ -276,6 +276,12 @@
       evidence: geobench/costs/second_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: el_nino_and_global_temperature_v1
+      realism: real_truth
+      evidence: geobench/el_nino_and_global_temperature_v1.json
+      sentence: how_much_el_nino_warms_the_globe
+      plan: [ordinary_least_squares]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
   notations:
