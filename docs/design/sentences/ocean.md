@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 60 sentences"
+subtitle: "Knowledge base · literature · 65 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 60 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 65 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 60 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 65 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -110,6 +110,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `cubic_spline_interpolation`: 4.12e-05 s, 1 920 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, argo_missing_depths_v1 (real truth rung): skill 0.03 (baseline), 0.03 (invented_extremes), 0.04 (upper_200), -0.01 (below_200), 0.23 (ten_levels), -0.12 (coarse_thermometer), -0.02 (against_a_monotone_curve)
+
 
 **Set aside by the parse:** `salinity_and_density`.
 
@@ -420,6 +425,38 @@ Beside it, as selection reports them:
 | `features` | `write_track_covariance_as_features` | `singular_value_decomposition` | wrong_answer | asked for covariance_as_a_product_of_features; it gives orthogonal_factors, condition_number |
 :::
 
+(sentence-fill-a-cloudy-season-in-the-gulf-stream)=
+## Fill a cloudy season in the gulf stream
+
+> Fill the cloud gaps in three months of daily sea surface temperature maps of a box in the Gulf Stream, with the best estimate for every hidden cell.
+
+```{include} parses/fill_a_cloudy_season_in_the_gulf_stream.md
+```
+
+**The chosen plan.** `eof_reconstruction`: 0.31 s, 9.92·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_cloud_gaps_v1 (real truth rung): skill -1.21 (baseline), -0.86 (along_the_front), -1.21 (slope_of_the_front), -6.94 (hidden_two_days_at_most), -0.88 (hidden_ten_days_or_more), -0.84 (one_pattern), -0.47 (season_taken_out), -0.69 (days_with_something_to_see), -0.65 (satellite_readings)
+
+
+**Set aside by the parse:** `error_along_the_front`, `cells_hidden_for_weeks`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
+| `fill` | `reconstruct_under_clouds` | `continuous_time_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
+| `fill` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill` | `reconstruct_under_clouds` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
+| `fill` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+:::
+
 (sentence-fill-cloud-gaps-sst)=
 ## Fill cloud gaps sst
 
@@ -641,6 +678,72 @@ Beside it, as selection reports them:
 | `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
 :::
 
+(sentence-forecast-climate-indices-together)=
+## Forecast climate indices together
+
+> Forecast Niño 3.4, the NAO, the AO, the PDO and the global mean temperature together three months ahead, from the monthly values since 1950.
+
+```{include} parses/forecast_climate_indices_together.md
+```
+
+**The chosen plan.** `linear_inverse_model`: 1.81e-05 s, 29 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, climate_indices_forecast_v1 (real truth rung): skill 0.20 (baseline), -0.15 (against_a_fading_departure), -0.04 (el_nino), -0.20 (pacific_decadal), -0.54 (global_temperature), -0.01 (north_atlantic_and_arctic), -0.08 (el_nino_across_spring), -0.25 (a_year_ahead), -0.72 (one_pattern), -0.25 (five_years_to_learn_from), -0.06 (fitted_at_three_months), -0.12 (global_temperature_at_three_months), -0.08 (pacific_decadal_at_three_months), -0.05 (the_other_four), -0.03 (without_global_temperature)
+
+
+**Set aside by the parse:** `the_rule_changes_with_the_season`, `other_leads`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `forecast_the_indices` | `forecast_climate_indices` | `linear_inverse_model` | admitted |  |
+| `forecast_the_indices` | `forecast_climate_indices` | `euler_maruyama_step` | wrong_answer | asked for state_at_lead; it gives one_draw_of_the_path |
+| `forecast_the_indices` | `forecast_climate_indices` | `explicit_euler_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `fourier_neural_operator` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `parallel_newton_integration` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
+| `forecast_the_indices` | `forecast_climate_indices` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+:::
+
+(sentence-forecast-gulf-stream-temperature)=
+## Forecast gulf stream temperature
+
+> Forecast the map of sea surface temperature in a box of the Gulf Stream ten days ahead, from the daily maps of the four years before it.
+
+```{include} parses/forecast_gulf_stream_temperature.md
+```
+
+**The chosen plan.** `linear_inverse_model`: 0.0702 s, 1.908·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): skill 0.11 (baseline), -0.10 (against_a_fading_departure), -0.09 (along_the_front), -2.40 (one_day_ahead), -0.61 (three_months_to_learn_from), -0.14 (ten_patterns), -0.20 (sixty_patterns)
+
+
+**Set aside by the parse:** `error_along_the_front`, `other_leads`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `forecast_the_map` | `forecast_sst_ten_days` | `linear_inverse_model` | admitted |  |
+| `forecast_the_map` | `forecast_sst_ten_days` | `euler_maruyama_step` | wrong_answer | asked for state_at_lead; it gives one_draw_of_the_path |
+| `forecast_the_map` | `forecast_sst_ten_days` | `explicit_euler_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `fourier_neural_operator` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `parallel_newton_integration` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
+| `forecast_the_map` | `forecast_sst_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+:::
+
 (sentence-forecast-sea-level-anomaly)=
 ## Forecast sea level anomaly
 
@@ -819,6 +922,37 @@ Beside it, as selection reports them:
 | `draw` | `draw_log_concentration` | `auxiliary_kalman_sampler` | admitted |  |
 | `draw` | `draw_log_concentration` | `exponential_smoothing` | wrong_answer | asked for approximate_posterior; it gives recency_weighted_mean |
 | `draw` | `draw_log_concentration` | `median_filter` | wrong_answer | asked for approximate_posterior; it gives robust_local_value |
+:::
+
+(sentence-how-much-el-nino-warms-the-globe)=
+## How much el nino warms the globe
+
+> How much warmer is the globe for each degree of Niño 3.4 a few months before, beside its steady warming, over the months since 1970?
+
+```{include} parses/how_much_el_nino_warms_the_globe.md
+```
+
+**The chosen plan.** `ordinary_least_squares`: 1.19e-05 s, 32 500 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, el_nino_and_global_temperature_v1 (real truth rung): skill 0.17 (baseline), 0.09 (no_delay), 0.00 (a_year_late), 0.17 (textbook_interval), 0.17 (textbook_interval_in_every_period); the 90% interval held 86%
+- memory of ordinary_least_squares used beyond the sizes timed: n = 660 (timed down to 8 000, 12×), p = 3 (timed down to 16, 5.3×)
+
+
+**Set aside by the parse:** `volcanic_eruptions`, `misfits_with_memory`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `ordinary_least_squares` | admitted |  |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -1213,6 +1347,36 @@ Beside it, as selection reports them:
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `shrinkage_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives invertible_covariance |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `split_conformal_interval` | wrong_answer | asked for rank_of_truth_uniform; it gives calibrated_interval |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `thinned_marked_point_process` | wrong_answer | asked for rank_of_truth_uniform; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-salinity-where-the-float-lost-its-sensor)=
+## Salinity where the float lost its sensor
+
+> An Argo float's salinity sensor drifted, and its later profiles have a good temperature only. Estimate their salinity, with its error, from the temperature and the pressure, learning from the profiles that have both.
+
+```{include} parses/salinity_where_the_float_lost_its_sensor.md
+```
+
+**The chosen plan.** `gaussian_process_regression`: 0.375 s, 6·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, argo_lost_salinity_v1 (real truth rung): skill -0.96 (baseline), -0.96 (interval_in_other_water), 0.21 (interval_in_the_same_water), -6.50 (length_scale_too_short), 0.61 (below_200), -1.24 (interval_in_the_upper_200); the 90% interval held 92%
+
+
+**Set aside by the parse:** `water_the_float_has_not_met`, `readings_of_one_profile_are_alike`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `regress` | `learn_salinity_from_temperature` | `gaussian_process_regression` | admitted |  |
+| `regress` | `learn_salinity_from_temperature` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_salinity_from_temperature` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_salinity_from_temperature` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
+| `regress` | `learn_salinity_from_temperature` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
 (sentence-score-an-ssh-ensemble-forecast)=

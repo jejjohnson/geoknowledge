@@ -272,6 +272,15 @@ Rungs and connectives are the syntax jejknowledge was missing.
 Settings are not a rung.
 A threshold has no meaning apart from the method it tunes, so settings are a field of the strategy.
 
+(kb-strategy-two-meanings)=
+:::{note} "Strategy" on the role ladder
+The [role ladder](#bg-role-ladder) uses the word for something smaller, and both uses stay.
+Here a strategy is a whole method, and its rung says how big that method is.
+On the ladder a ② strategy is the object a caller passes in to pick a method and carry its settings.
+So the method `conjugate_gradient` is a strategy on the algorithm rung, because it is several primitives joined by connectives, and gaussx's `CGSolver` is a ② strategy, because it holds a tolerance and a step limit and no data: `solve(A, b, solver=CGSolver())` picks the method.
+The two rungs answer different questions: how big the method is, and what job the object does in its library.
+:::
+
 **Connectives** build a rung out of lower rungs.
 
 | Connective | Symbol | What the validator checks at the join | Example |
@@ -294,7 +303,7 @@ Orchestration connectives (when new data arrives, retry, backfill) are named in 
 
 :::{note} Decided 14 Dec 2026, not built yet
 A **phrase** is the problem half of a sentence: a sentence with no run fields (budgets, platform, sizes) whose slots are typed by noun kind, which another sentence may use as one step.
-That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 157 run on the same platform, and 95 state no sizes, so their run half is already nearly empty.
+That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 162 run on the same platform, and 97 state no sizes, so their run half is already nearly empty.
 The first phrase is promoted on its second real use, when the Concordance finds a run of clauses that recurs ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), [#45](https://github.com/jejjohnson/geoknowledge/issues/45)).
 :::
 

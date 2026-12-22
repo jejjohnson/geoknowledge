@@ -642,6 +642,17 @@
     time: {expr: "T*E*N + E**3", basis: illustrative}
     memory: {expr: "E*N + T*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: gulf_stream_temperature_forecast_v1
+      realism: real_truth
+      evidence: geobench/gulf_stream_temperature_forecast_v1.json
+      sentence: forecast_gulf_stream_temperature
+      plan: [linear_inverse_model]
+    - scenario: climate_indices_forecast_v1
+      realism: real_truth
+      evidence: geobench/climate_indices_forecast_v1.json
+      sentence: forecast_climate_indices_together
+      plan: [linear_inverse_model]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [reference_forecast]
   notations:

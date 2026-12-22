@@ -49,6 +49,14 @@ The contract `weights_from_features`, shared with [`stochastic_gradient_descent`
 | memory | `2.05*(n*p)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 8000 to 2e+06, p from 16 to 40 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `el_nino_and_global_temperature_v1` | real truth | ordinary_least_squares | skill 0.17 (baseline), 0.09 (no_delay), 0.00 (a_year_late), 0.17 (textbook_interval), 0.17 (textbook_interval_in_every_period); the 90% interval held 86% | `evidence/geobench/el_nino_and_global_temperature_v1.json` |
+
 ## Where it is used
 
 A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
@@ -60,7 +68,9 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: infeasible (declared time 6400 s is over the budget on its own).
 - `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
+- `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: admitted. It is in the plan selection chose.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
+- `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: undetermined (needs independent_errors, which the sentence does not declare).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: undetermined (needs independent_errors, which the sentence does not declare).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: undetermined (needs independent_errors, which the sentence does not declare).
 

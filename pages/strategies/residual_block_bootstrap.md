@@ -69,7 +69,9 @@ Settings: `block_length` = `24`, `resamples` = `1000`.
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 - `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
+- `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives calibrated_interval).
+- `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: unbound (no binding from the clause's nouns to its contract).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: unbound (no binding from the clause's nouns to its contract).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: unbound (no binding from the clause's nouns to its contract).
 

@@ -1,0 +1,41 @@
+# Domain layer, geoscience, ocean: the clauses of the toy path's tests on the monthly
+# climate indices.
+- id: forecast_climate_indices
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the months of the indices before, forecast all of them three months later
+  input: climate_index_record
+  given: []
+  output: climate_indices_in_three_months
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    linear_inverse_model:
+      inputs: {history: climate_index_record}
+      outputs: {forecast: climate_indices_in_three_months}
+      units: {value: "1"}
+      # Every pattern of the five. The lag and the lead count the record's steps, which are
+      # months here.
+      settings: {modes: 5, fit_lag_days: 1, lead_days: 3}
+      sizes: {T: 720, E: 5, N: 5}
+- id: fit_warming_and_el_nino
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: find the steady warming and the response to Niño 3.4 that leave the smallest squared misfit to the monthly global temperature
+  input: global_monthly_temperature
+  given: [warming_and_el_nino_basis]
+  output: global_temperature_weights
+  preserves: []
+  question: {kind: point_value, requirement: least_squared_misfit}
+  bindings:
+    ordinary_least_squares:
+      inputs: {features: warming_and_el_nino_basis, targets: global_monthly_temperature}
+      outputs: {weights: global_temperature_weights}
+      units: {value: "1", signal: "K"}
+      dims: {sample: [month]}
+      # n: the months of 1970 to 2024; p: the columns of the basis.
+      sizes: {n: 660, p: 3}

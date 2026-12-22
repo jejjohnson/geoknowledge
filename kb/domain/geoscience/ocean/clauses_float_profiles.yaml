@@ -1,0 +1,22 @@
+# Domain layer, geoscience, ocean: the clause of the toy path's salinity test.
+- id: learn_salinity_from_temperature
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: learn the salinity from the temperature and the pressure of the readings that have one, then give it with its variance where it is missing
+  input: salinity_regression_inputs
+  given: []
+  output: missing_salinity_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    gaussian_process_regression:
+      inputs:
+        features: salinity_regression_inputs.features
+        targets: salinity_regression_inputs.salinity
+        queries: salinity_regression_inputs.places
+      outputs: {mean: missing_salinity_estimate.mean, variance: missing_salinity_estimate.variance}
+      units: {value: "psu"}
+      # 500 readings drawn from the 86 000 of the float, and the levels of one profile
+      sizes: {N: 500, M: 1000}

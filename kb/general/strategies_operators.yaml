@@ -437,6 +437,12 @@
     time: {expr: "I*r*T*N", basis: illustrative}
     memory: {expr: "2*T*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: gulf_stream_cloud_gaps_v1
+      realism: real_truth
+      evidence: geobench/gulf_stream_cloud_gaps_v1.json
+      sentence: fill_a_cloudy_season_in_the_gulf_stream
+      plan: [eof_reconstruction]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [missing_not_at_random, sampling_adequacy]
   notations:

@@ -49,6 +49,7 @@ The contract `gridded_mean_and_variance_from_observations`, shared with [`local_
 ## Where it is used
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives calibrated_interval).
+- `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval).

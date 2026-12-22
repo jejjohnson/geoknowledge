@@ -47,9 +47,18 @@ The contract `values_at_query_positions`, shared with [`linear_interpolation`](l
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `argo_missing_depths_v1` | real truth | cubic_spline_interpolation | skill 0.03 (baseline), 0.03 (invented_extremes), 0.04 (upper_200), -0.01 (below_200), 0.23 (ten_levels), -0.12 (coarse_thermometer), -0.02 (against_a_monotone_curve) | `evidence/geobench/argo_missing_depths_v1.json` |
+
 ## Where it is used
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.
+- `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives smooth_through_every_value).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives smooth_through_every_value).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives smooth_through_every_value).

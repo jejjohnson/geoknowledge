@@ -57,6 +57,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `spain_yearly_rain_v1` | real truth | gaussian_process_regression | skill 0.19 (baseline), 0.19 (interval_away), 0.28 (interval_nearby), 0.05 (temperature_against_none), -0.51 (length_scale_too_short); the 90% interval held 87% | `evidence/geobench/spain_yearly_rain_v1.json` |
+| `argo_lost_salinity_v1` | real truth | gaussian_process_regression | skill -0.96 (baseline), -0.96 (interval_in_other_water), 0.21 (interval_in_the_same_water), -6.50 (length_scale_too_short), 0.61 (below_200), -1.24 (interval_in_the_upper_200); the 90% interval held 92% | `evidence/geobench/argo_lost_salinity_v1.json` |
 
 ## Where it is used
 
@@ -67,7 +68,9 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 - `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
+- `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives calibrated_interval).
+- `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: admitted. It is in the plan selection chose.
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (needs input_noise_negligible = True; declared False).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: admitted. It is in the plan selection chose.
 

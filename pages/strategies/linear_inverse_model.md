@@ -52,11 +52,22 @@ Settings: `modes` = `30`, `fit_lag_days` = `1`, `lead_days` = `10`.
 | memory | `E*N + T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `gulf_stream_temperature_forecast_v1` | real truth | linear_inverse_model | skill 0.11 (baseline), -0.10 (against_a_fading_departure), -0.09 (along_the_front), -2.40 (one_day_ahead), -0.61 (three_months_to_learn_from), -0.14 (ten_patterns), -0.20 (sixty_patterns) | `evidence/geobench/gulf_stream_temperature_forecast_v1.json` |
+| `climate_indices_forecast_v1` | real truth | linear_inverse_model | skill 0.20 (baseline), -0.15 (against_a_fading_departure), -0.04 (el_nino), -0.20 (pacific_decadal), -0.54 (global_temperature), -0.01 (north_atlantic_and_arctic), -0.08 (el_nino_across_spring), -0.25 (a_year_ahead), -0.72 (one_pattern), -0.25 (five_years_to_learn_from), -0.06 (fitted_at_three_months), -0.12 (global_temperature_at_three_months), -0.08 (pacific_decadal_at_three_months), -0.05 (the_other_four), -0.03 (without_global_temperature) | `evidence/geobench/climate_indices_forecast_v1.json` |
+
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `forecast_an_ensemble_with_a_neural_operator`, clause `advance_qg_ensemble_a_day`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
+- `forecast_climate_indices_together`, clause `forecast_climate_indices`: admitted. It is in the plan selection chose.
+- `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: admitted. It is in the plan selection chose.
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: admitted. It is in the plan selection chose.
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives state_at_lead).

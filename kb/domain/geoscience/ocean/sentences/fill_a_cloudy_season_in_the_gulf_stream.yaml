@@ -1,0 +1,40 @@
+# The toy model path, the small temperature box (22 Dec 2026): do a few patterns see more
+# under a cloud than a straight line in time does?
+id: fill_a_cloudy_season_in_the_gulf_stream
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Fill the cloud gaps in three months of daily sea surface temperature maps of a box in
+  the Gulf Stream, with the best estimate for every hidden cell.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+
+declares:
+  # Cloud cover comes with the weather that also cools or warms the sea under it.
+  missing_at_random: false
+
+given:
+  sst_images: {}
+
+# What one number leaves out: the filled values along the front, where small features are.
+residue: [error_along_the_front, cells_hidden_for_weeks]
+
+# T days, N cells
+sizes: {T: 92, N: 1600}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fill
+    status: accepted
+    connective: then
+    clauses:
+      - reconstruct_under_clouds
+
+alternatives:
+  - Draw a straight line in time at each cell between the clear days on either side, which uses nothing the neighbours show.

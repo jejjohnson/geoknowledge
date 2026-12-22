@@ -15,11 +15,12 @@ paths:
 |---|---|
 | `docs/lenses/`, `docs/background/` | The five lenses and the background pages under them |
 | `docs/courses/` | The course hub, one page per course (a card per chapter), the built chapters (`course_<course>_ch<N>.md`), the glossary and the problem banks; `shared/kb/` holds the knowledge-base fragments some chapters include |
+| `docs/method_loop/` | The method loop: how a method travels through GeoKnowledge, GeoBench and GeoStack (a draft: each rule on it says whether it holds today, was decided, or is suggested) |
 | `docs/applications/` | The application stack, the applications and their campaigns, and GeoBench (`docs/lenses/geobench.md`) |
 | `docs/design/` | The knowledge base's design, hub, Lexicon, planning and sentences, and the courses' design (`courses_migration.md`, `course_built_chapters.md`) |
 | `docs/templates/built-chapter.md` | The template every built chapter starts from |
 | `docs/images/<page>/` | Each page's figures, with the `make_svgs.py` that draws them in light and dark |
-| `notebooks/background/`, `notebooks/courses/` | Jupytext notebooks that compute the numbers and draw the figures of the background pages (into `docs/images/background_<name>/`) and of the operators course's chapters; `notebooks/geomodels/synthetic_ch4.py` is the synthetic spectrum the operators notebooks share with geostack's radtrax notebooks. They import GeoStack libraries, so they run in geostack's pixi environments, from this repository's root: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py`, or `-e geomodels` for the course notebooks |
+| `notebooks/background/`, `notebooks/courses/` | Jupytext notebooks that compute the numbers and draw the figures of the background pages (into `docs/images/background_<name>/`) and of the operators course's chapters; `notebooks/geomodels/synthetic_ch4.py` is the synthetic spectrum the operators notebooks share with geostack's radtrax notebooks. They import GeoStack libraries, so they run in geostack's pixi environments, from this repository's root: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py`, or `-e geomodels` for the course notebooks. Two need no library and run here: `pixi run python notebooks/background/method_loop.py`, and `pixi run -e coordax python notebooks/background/self_improving_filter.py` for JAX |
 | `docs/assets/` | The site's stylesheet (`geostack.css`, the colour tokens and the `gs-` figure kit) and logos |
 | `myst.yml`, `references.bib` | The site: toc, maths macros, bibliography, and `references` to the GeoStack site |
 

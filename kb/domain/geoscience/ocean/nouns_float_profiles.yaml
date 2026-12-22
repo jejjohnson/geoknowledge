@@ -1,0 +1,49 @@
+# Domain layer, geoscience, ocean: nouns of the toy path's test on the salinity of one
+# Argo float.
+- id: float_reading_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, feature]
+  summary: The temperature and the pressure of each reading of an Argo float whose salinity is good, standardised.
+  declares: {units: "1"}
+- id: float_reading_salinity
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: The practical salinity of each of those readings, less their mean.
+  declares: {units: "psu"}
+- id: unsalted_reading_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query, feature]
+  summary: The same two numbers at readings whose salinity is missing.
+  declares: {units: "1"}
+- id: salinity_regression_inputs
+  layer: domain
+  part: noun
+  summary: The readings with a salinity to learn from, and those without one to ask about.
+  parts: {features: float_reading_features, salinity: float_reading_salinity, places: unsalted_reading_features}
+  main: places
+- id: missing_salinity_mean
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The estimate of the missing salinity, less the mean of the readings learnt from.
+  declares: {units: "psu"}
+- id: missing_salinity_variance
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The variance of that estimate.
+  declares: {units: "psu2"}
+- id: missing_salinity_estimate
+  layer: domain
+  part: noun
+  summary: The salinity at each reading that lacks one, less the mean of the readings learnt from, with its variance.
+  parts: {mean: missing_salinity_mean, variance: missing_salinity_variance}
+  main: mean

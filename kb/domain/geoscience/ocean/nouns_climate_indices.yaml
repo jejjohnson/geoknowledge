@@ -1,0 +1,44 @@
+# Domain layer, geoscience, ocean: nouns of the toy path's tests on the monthly climate
+# indices. The indices are numbers of one kind once each is divided by its spread, so a
+# month of them is read as a map with one cell per index.
+- id: climate_index_record
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time, cell]
+  summary: >-
+    The monthly climate indices up to the month a forecast starts, one column each: Niño 3.4,
+    the NAO, the AO, the PDO and the global mean temperature, each as its departure from the
+    mean of its calendar month, divided by its spread.
+  declares: {units: "1"}
+- id: climate_indices_in_three_months
+  layer: domain
+  part: noun
+  kind: set
+  dims: [cell]
+  summary: The same indices three months later, as forecast, in the same units.
+  declares: {units: "1"}
+- id: global_monthly_temperature
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [month]
+  summary: The mean surface temperature of the globe in each month, as its departure from the mean of its calendar month.
+  declares: {units: "K"}
+- id: warming_and_el_nino_basis
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [month, feature]
+  summary: >-
+    What the fit may use to explain each month: a constant, the time in decades from the
+    middle of the record, and the departure of Niño 3.4 a few months before, in degrees, as a
+    plain number.
+  declares: {units: "1"}
+- id: global_temperature_weights
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [feature]
+  summary: How much the global temperature changes with each column, so per decade and per degree of Niño 3.4.
+  declares: {units: "K"}
