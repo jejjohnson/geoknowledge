@@ -170,7 +170,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Front and failures.** Error against a reference solution per unit cost; a step too long for the fastest process, or a scheme that leaks what $H_\text{CL}$ conserves.
 
-**Level page.** [The solve: the model stack's Execute tier](#model-stack-solve) opens this level: four dials (time, space, draws from the transition, gradients), the stability limit, convergence, invariant and adjoint tests, checkpointed gradients, and numerical error as a distribution.
+**Level page.** [The solve: the model stack's Execute tier](#model-stack-solve) opens this level: what the solve cuts short (the step, the derivative, the inner solve, the draws) against how its error is held, how accurate is accurate enough, what a bad solve does to a parameter, the run backwards for a gradient, and how to tell an error of the solve from an error of the model.
 
 (model-stack-replace-the-emulator)=
 ## Replace: the emulator

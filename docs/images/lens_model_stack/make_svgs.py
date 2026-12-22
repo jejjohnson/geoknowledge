@@ -16,7 +16,8 @@ architecture_memory and architecture_carving, which draw architecture_runs.json
 process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py),
 and uncertainty_growth, uncertainty_tails, uncertainty_shares, uncertainty_memory,
 uncertainty_ssh and uncertainty_pixels, which draw uncertainty_runs.json
-(notebooks/background/uncertainty.py).
+(notebooks/background/uncertainty.py), and solve_work, solve_eddy and solve_angle,
+which draw solve_runs.json (notebooks/background/solve.py).
 """
 
 from __future__ import annotations
@@ -147,14 +148,6 @@ FIGURES["flux_three_ways"] = (
 
 FIGURES["keep_constraint"] = (
     r"""<svg viewBox="0 0 1000 300" role="img" aria-label="Three ways to keep a constraint, each with the same curve standing for the states that obey it. A penalty pulls a step towards the curve and ends near it. A projection takes a free step and then moves the state back onto the curve along the shortest path. By construction, the step moves along the curve and never leaves it."><defs><marker id="aick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="20" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="36" y="36" class="t">a penalty</text><text x="36" y="56" class="m">pulled towards $c_\text{eq}(\vect{x}) = \vect{0}$, ends near it</text><path d="M50 240 C 130 150, 220 150, 310 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="256" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="90" cy="202" r="6" fill="var(--ink)"/><text x="68" y="228" class="m">$\vect{x}_t$</text><line x1="96" y1="198" x2="200" y2="118" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="206" cy="114" r="6" fill="var(--orc)"/><text x="160" y="96" class="m">$\vect{x}_{t+1}$, near but off</text><rect x="350" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="366" y="36" class="t">a projection</text><text x="366" y="56" class="m">a free step, then back onto it</text><path d="M380 240 C 460 150, 550 150, 640 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="586" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="420" cy="202" r="6" fill="var(--ink)"/><text x="398" y="228" class="m">$\vect{x}_t$</text><line x1="426" y1="198" x2="528" y2="104" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#anck)"/><circle cx="534" cy="100" r="5" fill="none" stroke="var(--mut)" stroke-width="2"/><line x1="536" y1="106" x2="546" y2="137" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="548" cy="144" r="6" fill="var(--orc)"/><text x="556" y="176" class="m">$\vect{x}_{t+1}$</text><rect x="680" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="696" y="36" class="t">by construction</text><text x="696" y="56" class="m">every step stays on it</text><path d="M710 240 C 790 150, 880 150, 970 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="916" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="750" cy="202" r="6" fill="var(--ink)"/><text x="728" y="228" class="m">$\vect{x}_t$</text><path d="M758 197 C 790 173, 824 160, 859 148" fill="none" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#aock)"/><circle cx="868" cy="145" r="6" fill="var(--orc)"/><text x="880" y="176" class="m">$\vect{x}_{t+1}$</text></svg>"""
-)
-
-FIGURES["solve_dials"] = (
-    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="The solve as four dials. Time: closed form, explicit, strong-stability-preserving or leapfrog, implicit or IMEX, adaptive. Space: none, finite difference, finite volume, spectral, semi-Lagrangian. Draws from the transition: none, one per step, an ensemble, a probabilistic solver. Gradients: none, an adjoint by hand, automatic differentiation, a checkpointed adjoint."><defs><marker id="aisv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amsv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="assv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aosv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awsv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="ansv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2sv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="20" y="24" class="m">dial</text><text x="222" y="24" class="m">its ladder, simple → careful</text><rect x="20" y="40" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="62" class="t">time</text><text x="34" y="81" class="m">how a step is taken</text><rect x="222" y="49" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="269" y="71" text-anchor="middle">closed form</text><line x1="318" y1="66" x2="330" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="332" y="49" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="368" y="71" text-anchor="middle">explicit</text><line x1="407" y1="66" x2="419" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="421" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="482" y="71" text-anchor="middle">SSP or leapfrog</text><line x1="545" y1="66" x2="557" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="559" y="49" width="128" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="623" y="71" text-anchor="middle">implicit or IMEX</text><line x1="689" y1="66" x2="701" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="703" y="49" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="740" y="71" text-anchor="middle">adaptive</text><rect x="20" y="104" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="126" class="t">space</text><text x="34" y="145" class="m">how a derivative is taken</text><rect x="222" y="113" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="245" y="135" text-anchor="middle">none</text><line x1="270" y1="130" x2="282" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="284" y="113" width="135" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="351" y="135" text-anchor="middle">finite difference</text><line x1="421" y1="130" x2="433" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="435" y="113" width="108" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="489" y="135" text-anchor="middle">finite volume</text><line x1="545" y1="130" x2="557" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="559" y="113" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="595" y="135" text-anchor="middle">spectral</text><line x1="634" y1="130" x2="646" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="648" y="113" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="709" y="135" text-anchor="middle">semi-Lagrangian</text><rect x="20" y="168" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="190" class="t">draws</text><text x="34" y="209" class="m">from the transition</text><rect x="222" y="177" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="245" y="199" text-anchor="middle">none</text><line x1="270" y1="194" x2="282" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="284" y="177" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="334" y="199" text-anchor="middle">one per step</text><line x1="386" y1="194" x2="398" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="400" y="177" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="447" y="199" text-anchor="middle">an ensemble</text><line x1="496" y1="194" x2="508" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assv4)"/><rect x="510" y="177" width="170" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="595" y="199" text-anchor="middle">a probabilistic solver</text><rect x="20" y="232" width="180" height="52" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="34" y="254" class="t">gradients</text><text x="34" y="273" class="m">back through the run</text><rect x="222" y="241" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="245" y="263" text-anchor="middle">none</text><line x1="270" y1="258" x2="282" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aosv4)"/><rect x="284" y="241" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="344" y="263" text-anchor="middle">adjoint by hand</text><line x1="407" y1="258" x2="419" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aosv4)"/><rect x="421" y="241" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="458" y="263" text-anchor="middle">autodiff</text><line x1="496" y1="258" x2="508" y2="258" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aosv4)"/><rect x="510" y="241" width="156" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="588" y="263" text-anchor="middle">checkpointed adjoint</text></svg>"""
-)
-
-FIGURES["convergence"] = (
-    r"""<svg viewBox="0 0 1000 400" role="img" aria-label="A convergence test, drawn schematically on log axes: the error at a fixed time against the step. Three schemes fall along straight lines of slope one, two and four. At large steps every scheme blows up past the stability limit; at small steps the error flattens at the round-off floor."><defs><marker id="aisvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amsvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="assvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aosvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awsvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="ansvc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2svc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="120" y="30" width="760" height="300" fill="none" stroke="var(--line)"/><text x="500.0" y="366" text-anchor="middle" class="m">$\log \Delta t$ →</text><text x="90" y="180.0" text-anchor="middle" class="m" transform="rotate(-90 90 180.0)">log error at a fixed time →</text><rect x="758" y="30" width="122" height="300" fill="var(--wall)" opacity="0.12"/><line x1="758" y1="30" x2="758" y2="330" stroke="var(--wall)" stroke-width="2" stroke-dasharray="6 4"/><text x="766" y="260" class="m" fill="var(--wall)">unstable</text><text x="766" y="278" class="m" fill="var(--wall)">past the limit</text><line x1="120" y1="306" x2="880" y2="306" stroke="var(--mut)" stroke-dasharray="3 4"/><text x="130" y="298" class="m">round-off floor</text><polyline points="140,306 220,306 758,80" fill="none" stroke="var(--str)" stroke-width="2.4"/><line x1="758" y1="80" x2="868" y2="34" stroke="var(--str)" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="140" y1="56" x2="170" y2="56" stroke="var(--str)" stroke-width="2.4"/><text x="178" y="61" class="m">slope 1: forward Euler</text><polyline points="140,306 525,306 758,110" fill="none" stroke="var(--model)" stroke-width="2.4"/><line x1="758" y1="110" x2="849" y2="34" stroke="var(--model)" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="140" y1="78" x2="170" y2="78" stroke="var(--model)" stroke-width="2.4"/><text x="178" y="83" class="m">slope 2: Heun, leapfrog</text><polyline points="140,306 660,306 758,140" fill="none" stroke="var(--orc)" stroke-width="2.4"/><line x1="758" y1="140" x2="821" y2="34" stroke="var(--orc)" stroke-width="2.4" stroke-dasharray="4 3"/><line x1="140" y1="100" x2="170" y2="100" stroke="var(--orc)" stroke-width="2.4"/><text x="178" y="105" class="m">slope 4: classical RK4</text></svg>"""
 )
 
 FIGURES["emulator_dials"] = (
@@ -1110,6 +1103,189 @@ FIGURES["uncertainty_growth"] = growth_figure(UNCERTAINTY["curves"])
 FIGURES["uncertainty_grid"] = spread_grid_figure()
 FIGURES["uncertainty_ssh"] = misfit_figure(UNCERTAINTY["curves"], UNCERTAINTY["ssh"])
 FIGURES["uncertainty_pixels"] = pixels_figure(UNCERTAINTY["curves"])
+
+
+# --- the solve page: builders, and curves from notebooks/background/solve.py ---
+
+
+def work_figure(curves: dict, model_error: float) -> str:
+    """The error of four time steppers against their work, under the model's own error."""
+    panel = Panel((70, 40, 700, 330), (math.log10(16), math.log10(2000)), (-7, 0.3))
+    runs = [
+        ("Euler", "wall", "lw", "Euler, first order"),
+        ("midpoint", "orc", "lo", "midpoint, second"),
+        ("RK3", "inf", "li", "RK3, third"),
+        ("RK4", "model", "lm", "RK4, fourth"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 430" role="img" aria-label="The error of four time steppers after half a time unit of the toy atmosphere, against the number of tendency evaluations, on logarithmic axes. Each falls along a straight line, steeper for a higher order. A horizontal line marks the error of the model itself, 14 percent of the climate\'s spread. RK4 is below it from about 20 evaluations and Euler from about 80. In single precision RK4 stops falling near one part in a million.">',
+        panel.frame("error of the solve, over the climate's spread", "work: evaluations of the tendency", [], []),
+        _log_ticks(panel, [16, 32, 100, 300, 1000, 2000]),
+    ]  # fmt: skip
+    for power in (0, -2, -4, -6):
+        x, y = panel.at(panel.xlim[0], power)
+        label = {0: "1", -2: "0.01"}.get(power, f"$10^{{{power}}}$")
+        parts.append(
+            f'<line x1="{x}" y1="{y:.1f}" x2="{x + panel.w}" y2="{y:.1f}" stroke="var(--line)"/>'
+            f'<text x="{x - 8}" y="{y + 4:.1f}" text-anchor="end" class="m">{label}</text>'
+        )
+    x, y = panel.at(panel.xlim[0], math.log10(model_error))
+    parts.append(
+        f'<line x1="{x}" y1="{y:.1f}" x2="{x + panel.w}" y2="{y:.1f}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 4"/>'
+        f'<text x="782" y="{y - 4:.1f}" class="t">the model\'s own error</text>'
+        f'<text x="782" y="{y + 13:.1f}" class="m">below it, precision is wasted</text>'
+    )
+
+    def inside(run: dict, stop: float = 0.3) -> tuple[list[float], list[float]]:
+        points = [
+            (math.log10(w), math.log10(e))
+            for w, e in zip(run["work"], run["error"], strict=True)
+            if math.log10(e) < stop and w >= 16
+        ]
+        return [u for u, _ in points], [v for _, v in points]
+
+    ends = {"Euler": (782, 146), "midpoint": (782, 232), "RK3": (640, 306), "RK4": (300, 330)}  # fmt: skip
+    for name, token, css, label in runs:
+        parts.append(panel.curve(*inside(curves[name]), token))
+        px, py = ends[name]
+        anchor = ' text-anchor="end"' if name == "RK4" else ""
+        parts.append(f'<text x="{px}" y="{py}"{anchor} class="{css}">{label}</text>')
+    where, heights = inside(curves["RK4, single precision"], -5.8)
+    parts.append(panel.curve(where, heights, "mut", 'stroke-dasharray="5 4"'))
+    parts.append('<text x="782" y="322" class="m">RK4, single precision</text>')
+    return "".join(parts) + "</svg>"
+
+
+def eddy_figure(curves: dict) -> str:
+    """An eddy carried for ten days by four advection schemes, in section."""
+    panel = Panel((60, 40, 700, 260), (400, 900), (-0.15, 1.1))
+    runs = [
+        ("exact", "ink", "t", "carried exactly", 'stroke-dasharray="6 4"'),
+        ("first-order upwind", "wall", "lw", "first-order upwind", ""),
+        ("centred", "inf", "li", "centred", ""),
+        ("third-order upwind", "orc", "lo", "third-order upwind", ""),
+        ("fifth-order upwind", "model", "lm", "fifth-order upwind", ""),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 360" role="img" aria-label="A section through an eddy after a current has carried it for ten days, for four schemes. First-order upwind leaves it 40 percent lower and much wider. The centred scheme keeps most of its height, leaves it about 20 km behind, and makes a trough of the wrong sign in its wake. Third order loses 7 percent, and fifth order lies on the exact curve.">',
+        panel.frame("height of the eddy, over its first height", "distance along the current, km (one cell is 25 km)", [400, 500, 600, 700, 800, 900], [0, 0.5, 1]),
+    ]  # fmt: skip
+    first = next(i for i, x in enumerate(curves["line_km"]) if x >= 400)
+    for i, (name, token, css, label, dash) in enumerate(runs):
+        parts.append(
+            panel.curve(
+                curves["line_km"][first:], curves["profiles"][name][first:], token, dash
+            )
+        )
+        y = 70 + 26 * i
+        parts.append(
+            f'<line x1="782" y1="{y - 4}" x2="808" y2="{y - 4}" stroke="var(--{token})" stroke-width="2.4" {dash}/>'
+            f'<text x="818" y="{y}" class="{css}">{label}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+def solve_grid_figure() -> str:
+    """What the solve cuts short, against how the error is held."""
+    columns = [
+        ("kept small", "a finer cut"),
+        ("cannot blow up", "at any size"),
+        ("keeps a property", "exactly"),
+        ("measured as it runs", "and adjusted"),
+    ]
+    rows = [
+        ("the step", ("RK4 with a short step", "an implicit step", "RK3 that adds no new extremes", "a step set by its error"), (0,)),
+        ("the derivative", ("centred, on more cells", "first-order upwind", "the Arakawa Jacobian", "cells refined where it errs"), (0, 1)),
+        ("the inner solve", ("a fixed number of sweeps", "a direct solve", "a projection onto no divergence", "sweeps until it is small"), (0,)),
+        ("the draws", ("40 members", "noise that scales with the step", "members with the exact mean", "draws until the mean settles"), ()),
+    ]  # fmt: skip
+    width, left, top, pitch = 200, 178, 74, 54
+    parts = [
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows)}" role="img" aria-label="What the solve cuts short against how the error is held. Down, the step, the derivative, the inner solve, the draws. Across, kept small, cannot blow up, keeps a property, measured as it runs. '
+        + " ".join(f"{name}: {'; '.join(cells)}." for name, cells, _ in rows)
+        + '">',
+        '<text x="20" y="22" class="m">what is cut short ↓</text>',
+        '<text x="178" y="16" class="m">how the error is held →</text>',
+    ]
+    for j, (name, note) in enumerate(columns):
+        x = left + j * (width + 5) + width / 2
+        parts.append(
+            f'<text x="{x}" y="40" text-anchor="middle" class="ls">{name}</text>'
+            f'<text x="{x}" y="59" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
+        )
+    for i, (name, cells, computed) in enumerate(rows):
+        y = top + i * pitch
+        parts.append(f'<text x="20" y="{y + 28}" class="t">{name}</text>')
+        for j, cell in enumerate(cells):
+            x = left + j * (width + 5)
+            fill, edge = ("orcb", "orc") if j in computed else ("strb", "str")
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{width}" height="46" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
+                f'<text x="{x + width / 2}" y="{y + 28}" text-anchor="middle" style="font-size:12px">{cell}</text>'
+            )
+    return "".join(parts) + "</svg>"
+
+
+def angle_figure(curves: dict) -> str:
+    """The estimated rate of a steady leak against the angle of the wind to the grid."""
+    panel = Panel((60, 40, 700, 250), (0, 45), (900, 1250))
+    runs = [
+        ("first-order upwind", "wall", "lw", "first-order upwind"),
+        ("third-order upwind", "orc", "lo", "third-order upwind"),
+        ("centred", "inf", "li", "centred"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="The estimated rate of a leak of 1000 kilograms per hour against the angle between the wind and the grid. With first-order upwind it rises from 1007 when the wind follows the grid to 1197 on the diagonal. With third-order upwind and centred differences it stays within one percent of 1000.">',
+        panel.frame("estimated rate, kg per hour (the leak is 1000)", "angle between the wind and the grid, degrees", [0, 15, 30, 45], [900, 1000, 1100, 1200]),
+    ]  # fmt: skip
+    ends = [1000 * curves["rate"][name][-1] for name, *_ in runs]
+    slots = _spaced([panel.at(45, v)[1] for v in ends], 20)
+    for (name, token, css, label), y in zip(runs, slots, strict=True):
+        heights = [1000 * v for v in curves["rate"][name]]
+        parts.append(panel.curve(curves["angle"], heights, token))
+        parts.append(f'<text x="772" y="{y + 4:.1f}" class="{css}">{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
+def operators_figure() -> str:
+    """From a field equation to an array: which cut turns one solve into the next."""
+    boxes = [
+        ("the equation we wrote", r"$\op{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \gvect{\theta})$", "a field: a value at every point", "str"),
+        ("on a grid", r"$\op{ODESolve}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})$", "a vector: one value per cell", "str"),
+        ("in a computer", r"$\op{ODESolve}_\text{RK4}(F, \vect{x}_{t_0}, t_0, t_1; \gvect{\theta})$", r"$n$ steps of $\mathcal{M}_{\Delta t}$", "orc"),
+    ]  # fmt: skip
+    cuts = [("the derivative", r"$\Delta x$"), ("the step", r"$\Delta t$")]
+    width, gap = 262, 97
+    parts = [
+        '<svg viewBox="0 0 1000 130" role="img" aria-label="Three solves in a row. The equation we wrote is a PDESolve, which returns a field with a value at every point. Cutting the derivative, with a cell size, turns it into an ODESolve on a grid, which returns a vector with one value per cell. Cutting the step turns that into an ODESolve with a named scheme, here RK4, which is n steps.">',
+        f"<defs>{_arrow('aso', 'wall')}</defs>",
+    ]
+    for i, (title, call, note, token) in enumerate(boxes):
+        x = 10 + i * (width + gap)
+        parts.append(
+            f'<rect x="{x}" y="10" width="{width}" height="104" rx="6" fill="var(--{token}b)" stroke="var(--{token})" stroke-width="1.4"/>'
+            f'<text x="{x + width / 2}" y="36" text-anchor="middle" class="t">{title}</text>'
+            f'<text x="{x + width / 2}" y="66" text-anchor="middle">{call}</text>'
+            f'<text x="{x + width / 2}" y="96" text-anchor="middle" class="m">{note}</text>'
+        )
+    for i, (name, size) in enumerate(cuts):
+        x = 10 + width + i * (width + gap)
+        parts.append(
+            f'<text x="{x + gap / 2}" y="46" text-anchor="middle" class="lw">{name}</text>'
+            f'<line x1="{x + 8}" y1="62" x2="{x + gap - 8}" y2="62" stroke="var(--wall)" stroke-width="1.6" marker-end="url(#aso)"/>'
+            f'<text x="{x + gap / 2}" y="84" text-anchor="middle" class="lw">{size}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+SOLVE = json.loads((HERE / "solve_runs.json").read_text())
+FIGURES["solve_operators"] = operators_figure()
+FIGURES["solve_work"] = work_figure(
+    SOLVE["curves"]["work"], SOLVE["toy"]["model_error"]
+)
+FIGURES["solve_eddy"] = eddy_figure(SOLVE["curves"])
+FIGURES["solve_grid"] = solve_grid_figure()
+FIGURES["solve_angle"] = angle_figure(SOLVE["curves"])
 
 
 # the size, weight and colour token of each text class, as STYLE sets them
