@@ -71,6 +71,6 @@ pixi run kb-validate && pixi run kb-render
 pixi run python -c "from pathlib import Path; from geokb._src import entries, browse, evidence; kb = entries.load(Path('kb')); import collections; print(len(kb), {p: len(entries.by_part(kb, p)) for p in ('strategy', 'noun', 'verb', 'property', 'sentence')}); print(collections.Counter(c['source'] for c in browse.claims(kb, evidence.load(Path('evidence'))))); print(sum(1 for v in browse.attestations(kb).values() if v))"
 ```
 
-Update the counts the docs type by hand: the design page (batches table, the four books, what exists, the milestone line), the hub (count and the application's row), the worked sentences page (a section for the new sentences), `README.md`, `AGENTS.md` and `docs/api/reference.md`.
+Update the counts the docs type by hand: the design page (batches table, the four books, what exists, the milestone line), the hub (count and the application's row), the worked sentences page (a section for the new sentences), `README.md` and `docs/api/reference.md`.
 
 **Done when** every count in those files matches the command's output, and the design page's next steps say what was filled.
