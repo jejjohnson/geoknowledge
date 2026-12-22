@@ -60,6 +60,7 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: infeasible (declared time 6400 s is over the budget on its own).
 - `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
+- `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: admitted. It is in the plan selection chose.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: undetermined (needs independent_errors, which the sentence does not declare).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: undetermined (needs independent_errors, which the sentence does not declare).

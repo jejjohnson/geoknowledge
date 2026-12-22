@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 63 sentences"
+subtitle: "Knowledge base · literature · 65 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 63 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 65 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 63 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 65 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -678,6 +678,34 @@ Beside it, as selection reports them:
 | `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
 :::
 
+(sentence-forecast-climate-indices-together)=
+## Forecast climate indices together
+
+> Forecast Niño 3.4, the NAO, the AO, the PDO and the global mean temperature together three months ahead, from the monthly values since 1950.
+
+```{include} parses/forecast_climate_indices_together.md
+```
+
+**The chosen plan.** `linear_inverse_model`: 1.81e-05 s, 29 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_rule_changes_with_the_season`, `other_leads`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `forecast_the_indices` | `forecast_climate_indices` | `linear_inverse_model` | admitted |  |
+| `forecast_the_indices` | `forecast_climate_indices` | `euler_maruyama_step` | wrong_answer | asked for state_at_lead; it gives one_draw_of_the_path |
+| `forecast_the_indices` | `forecast_climate_indices` | `explicit_euler_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `fourier_neural_operator` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `parallel_newton_integration` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
+| `forecast_the_indices` | `forecast_climate_indices` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+:::
+
 (sentence-forecast-gulf-stream-temperature)=
 ## Forecast gulf stream temperature
 
@@ -889,6 +917,36 @@ Beside it, as selection reports them:
 | `draw` | `draw_log_concentration` | `auxiliary_kalman_sampler` | admitted |  |
 | `draw` | `draw_log_concentration` | `exponential_smoothing` | wrong_answer | asked for approximate_posterior; it gives recency_weighted_mean |
 | `draw` | `draw_log_concentration` | `median_filter` | wrong_answer | asked for approximate_posterior; it gives robust_local_value |
+:::
+
+(sentence-how-much-el-nino-warms-the-globe)=
+## How much el nino warms the globe
+
+> How much warmer is the globe for each degree of Niño 3.4 a few months before, beside its steady warming, over the months since 1970?
+
+```{include} parses/how_much_el_nino_warms_the_globe.md
+```
+
+**The chosen plan.** `ordinary_least_squares`: 1.19e-05 s, 32 500 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- memory of ordinary_least_squares used beyond the sizes timed: n = 660 (timed down to 8 000, 12×), p = 3 (timed down to 16, 5.3×)
+
+
+**Set aside by the parse:** `volcanic_eruptions`, `misfits_with_memory`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `ordinary_least_squares` | admitted |  |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-intervals-around-a-learned-map)=
