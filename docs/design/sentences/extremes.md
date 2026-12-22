@@ -155,6 +155,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `binned_detection_fraction`: 0.000354 s, 725 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, madrid_rain_tomorrow_v1 (real truth rung): skill 0.04 (binned)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `season`, `rain_today`, `pressure`, `dependence_between_consecutive_days`.
@@ -468,6 +473,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `maximum_likelihood`: 0.0008 s, 3 200 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, madrid_hottest_day_v1 (real truth rung): skill 0.36 (baseline), 0.17 (last_fifteen_years)
+
+
 **Set aside by the parse:** `warming_of_the_later_years`, `error_of_the_fitted_parameters`, `soil_moisture`, `station_moves`.
 
 :::{dropdown} Every verdict
@@ -512,6 +522,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `multilayer_perceptron_regression`: 16.5 s, 1.894·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, madrid_next_day_network_v1 (real truth rung): skill 0.01 (baseline), -0.04 (never_saw_heat)
+
 
 **Set aside by the parse:** `warming_since_the_training_years`, `day_of_the_year`, `weather_elsewhere`.
 
@@ -563,6 +578,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `split_conformal_interval`: 8.03e-05 s, 29 200 bytes at most, a relative error of 0.
+
+Beside it, as selection reports them:
+
+- bench, madrid_next_day_interval_v1 (real truth rung): skill 0.00 (baseline), 0.00 (each_season), 0.03 (calibrated_in_summer); the 90% interval held 90%
+
 
 **Set aside by the parse:** `coverage_in_each_season`, `warming_between_the_decades`.
 

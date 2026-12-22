@@ -75,6 +75,12 @@
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
+  exercised_in:
+    - scenario: madrid_hot_years_v1
+      realism: real_truth
+      evidence: geobench/madrid_hot_years_v1.json
+      sentence: chance_of_a_hot_year
+      plan: [empirical_quantile, exceeds_reference, runs_declustering]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [independence_of_extremes]
   notations:
@@ -249,6 +255,12 @@
       basis: derived
       derivation: "the derivative of each of the n log densities in each of the p parameters"
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: madrid_hottest_day_v1
+      realism: real_truth
+      evidence: geobench/madrid_hottest_day_v1.json
+      sentence: fit_hottest_day_of_the_year
+      plan: [maximum_likelihood]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, error_propagation]
   notations:

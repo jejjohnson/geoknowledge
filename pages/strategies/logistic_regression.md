@@ -52,6 +52,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `detection_curve_from_overpasses_v1` | referee | elementwise_ratio → logistic_regression | largest gap to the true curve 0.07 to 0.17 over 10 years | `evidence/geobench/detection_curve_from_overpasses_v1.json` |
+| `madrid_rain_tomorrow_v1` | real truth | logistic_regression | skill 0.04 (baseline), 0.04 (at_its_ends), 0.04 (fitted_in_winter) | `evidence/geobench/madrid_rain_tomorrow_v1.json` |
 
 ## Where it is used
 

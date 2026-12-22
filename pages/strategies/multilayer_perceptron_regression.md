@@ -44,6 +44,14 @@ Settings: `hidden_layers` = `2`, `width` = `64`.
 | memory | `P + n*(F + Z)` | derived: the P parameters and the n training pairs of F inputs and Z outputs |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `madrid_next_day_network_v1` | real truth | multilayer_perceptron_regression | skill 0.01 (baseline), -0.04 (never_saw_heat) | `evidence/geobench/madrid_next_day_network_v1.json` |
+
 ## Where it is used
 
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).

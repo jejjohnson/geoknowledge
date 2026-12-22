@@ -47,6 +47,14 @@ Settings: `separation` = `1`.
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `madrid_hot_years_v1` | real truth | empirical_quantile → exceeds_reference → runs_declustering | skill -0.30 (baseline), -0.72 (five_cooler_days), -2.00 (low_threshold) | `evidence/geobench/madrid_hot_years_v1.json` |
+
 ## Where it is used
 
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives one_per_cluster).

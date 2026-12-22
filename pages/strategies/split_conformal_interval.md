@@ -49,6 +49,14 @@ Settings: `alpha` = `0.1`.
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `madrid_next_day_interval_v1` | real truth | split_conformal_interval | skill 0.00 (baseline), 0.00 (each_season), 0.03 (calibrated_in_summer); the 90% interval held 90% | `evidence/geobench/madrid_next_day_interval_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives calibrated_interval).
