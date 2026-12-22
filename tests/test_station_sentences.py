@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, selection, validate
+from geokb._src import entries, evidence, selection, validate
 from tests.helpers import clause_verdicts, feasible_plans, first_feasible
 
 
@@ -95,3 +95,15 @@ def test_each_record_is_costed_at_its_own_days(knowledge_base):
     # 80 years of days against 40, for a step that reads each day once
     ratio = seconds("chance_of_a_hot_year") / seconds("estimate_heat_return_period")
     assert ratio == pytest.approx(29000 / 14610)
+
+
+def test_a_run_of_one_step_shows_beside_the_whole_plan(knowledge_base):
+    bench = evidence.load(ROOT.parent / "evidence")
+    name = "chance_of_a_hot_year"
+    (line,) = selection.caveats(knowledge_base, knowledge_base[name], BEST[name], bench)
+    assert line.startswith(
+        "bench, madrid_hot_years_v1 (real truth rung), testing runs_declustering: "
+        "skill -0.30 (baseline)"
+    )
+    without = tuple(step for step in BEST[name] if step != "runs_declustering")
+    assert selection.caveats(knowledge_base, knowledge_base[name], without, bench) == ()

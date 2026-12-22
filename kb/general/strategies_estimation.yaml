@@ -882,6 +882,11 @@
       evidence: geobench/detection_curve_from_overpasses_v1.json
       sentence: estimate_detection_probability
       plan: [elementwise_ratio, logistic_regression]
+    - scenario: madrid_rain_tomorrow_v1
+      realism: real_truth
+      evidence: geobench/madrid_rain_tomorrow_v1.json
+      sentence: chance_of_rain_tomorrow
+      plan: [logistic_regression]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [dimensionless_scaling, sampling_adequacy]
   notations:
@@ -1000,6 +1005,11 @@
       evidence: geobench/detection_curve_from_overpasses_v1.json
       sentence: estimate_detection_probability
       plan: [elementwise_ratio, binned_detection_fraction]
+    - scenario: madrid_rain_tomorrow_v1
+      realism: real_truth
+      evidence: geobench/madrid_rain_tomorrow_v1.json
+      sentence: chance_of_rain_tomorrow
+      plan: [binned_detection_fraction]
   guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
   requires: [sampling_adequacy]
   notations:

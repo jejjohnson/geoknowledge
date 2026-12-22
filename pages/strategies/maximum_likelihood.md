@@ -61,6 +61,14 @@ Settings: `family` = `gaussian`, `trend` = `none`.
 | memory | `p*n` | derived: the derivative of each of the n log densities in each of the p parameters |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `madrid_hottest_day_v1` | real truth | maximum_likelihood | skill 0.36 (baseline), 0.17 (last_fifteen_years) | `evidence/geobench/madrid_hottest_day_v1.json` |
+
 ## Where it is used
 
 A step of [`bootstrap_interval`](bootstrap_interval.md).

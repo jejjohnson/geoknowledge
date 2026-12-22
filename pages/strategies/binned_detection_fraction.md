@@ -52,6 +52,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `detection_curve_from_overpasses_v1` | referee | elementwise_ratio → binned_detection_fraction | largest gap to the true curve 0.29 to 0.50 over 10 years | `evidence/geobench/detection_curve_from_overpasses_v1.json` |
+| `madrid_rain_tomorrow_v1` | real truth | binned_detection_fraction | skill 0.04 (binned) | `evidence/geobench/madrid_rain_tomorrow_v1.json` |
 
 ## Where it is used
 

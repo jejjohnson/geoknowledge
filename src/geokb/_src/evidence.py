@@ -798,10 +798,11 @@ def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
     """Every pointer names a file that is there, of its scenario, at a known rung.
 
     A pointer of a strategy names the plan it ran, and its file must hold a
-    measurement of that plan's last strategy. A pointer of a code link names a file
-    in which every variant behaved as expected, or the link did not run as claimed.
-    A measured cost's constant must be the fit of its form to its file, and the form
-    must hold there (``fit``).
+    measurement of that plan's last strategy, or of the strategy that holds the
+    pointer when the bench tested a step inside the plan. A pointer of a code link
+    names a file in which every variant behaved as expected, or the link did not run
+    as claimed. A measured cost's constant must be the fit of its form to its file,
+    and the form must hold there (``fit``).
 
     Args:
         knowledge_base: The entries.
@@ -831,7 +832,9 @@ def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
                 problems.append(
                     f"{name}: not every variant in {target} behaved as expected"
                 )
-        elif not found(pointer["plan"][-1], metrics):
+        elif not found(pointer["plan"][-1], metrics) and not (
+            name in pointer["plan"] and found(name, metrics)
+        ):
             problems.append(
                 f"{name}: {target} holds no measurement of {pointer['plan'][-1]}"
             )

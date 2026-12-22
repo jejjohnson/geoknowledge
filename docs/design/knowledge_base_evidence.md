@@ -86,7 +86,7 @@ The bench is a separate task from the knowledge base, and lives in the [geobench
 A scenario named in a pointer is a name only.
 
 `evidence/geobench/` mirrors those files.
-`python -m geokb evidence --geobench <checkout>` copies each metrics file committed in a geobench checkout there, with the commit it came from, and then checks every pointer: its rung is one of `referee`, `independent_model` and `real_truth`, its file is there and is its scenario's, a strategy's file holds a measurement of the plan's last step, and a code link's file has every variant as expected.
+`python -m geokb evidence --geobench <checkout>` copies each metrics file committed in a geobench checkout there, with the commit it came from, and then checks every pointer: its rung is one of `referee`, `independent_model` and `real_truth`, its file is there and is its scenario's, a strategy's file holds a measurement of the plan's last step (or of the strategy itself, when the bench tested a step inside the plan), and a code link's file has every variant as expected.
 Without `--geobench` it only checks; a test runs the same check.
 Every page that shows what the bench found (a strategy page, a caveat in selection, a claim in the Lexicon) reads the numbers from the mirror at the moment it is written, so a number traces to a file, and the file to the geobench commit whose `dvc.lock` pins the code, the scenario, the libraries and the knowledge base it ran against.
 
