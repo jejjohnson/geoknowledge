@@ -272,6 +272,15 @@ Rungs and connectives are the syntax jejknowledge was missing.
 Settings are not a rung.
 A threshold has no meaning apart from the method it tunes, so settings are a field of the strategy.
 
+(kb-strategy-two-meanings)=
+:::{note} "Strategy" on the role ladder
+The [role ladder](#bg-role-ladder) uses the word for something smaller, and both uses stay.
+Here a strategy is a whole method, and its rung says how big that method is.
+On the ladder a ② strategy is the object a caller passes in to pick a method and carry its settings.
+So the method `conjugate_gradient` is a strategy on the algorithm rung, because it is several primitives joined by connectives, and gaussx's `CGSolver` is a ② strategy, because it holds a tolerance and a step limit and no data: `solve(A, b, solver=CGSolver())` picks the method.
+The two rungs answer different questions: how big the method is, and what job the object does in its library.
+:::
+
 **Connectives** build a rung out of lower rungs.
 
 | Connective | Symbol | What the validator checks at the join | Example |

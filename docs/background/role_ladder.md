@@ -215,6 +215,8 @@ Ask from the top. The first yes is the rung. What a name is called, or how much 
 | `GeoArray.crop` | ① primitive | a verb on a data noun; it moves data and georeference, and computes no new field |
 | An Airflow task that runs a recipe nightly | not a rung | orchestration: it decides when and on what |
 
+**"Strategy" is a bigger word in the knowledge base.** There it means a whole method, such as `conjugate_gradient`, whose rung (primitive, algorithm or model) says how big the method is. Here it means the object that picks a method and carries its settings, such as `CGSolver`, and it is always ②. So one link can join an algorithm there to a ② strategy here, and both are right; the [knowledge base's note](#kb-strategy-two-meanings) has the details.
+
 (bg-role-ladder-kinds)=
 ## The role fixes the kind
 
