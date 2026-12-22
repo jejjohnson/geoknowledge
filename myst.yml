@@ -111,6 +111,7 @@ project:
           - file: docs/background/cycle_persistency.md
         - file: docs/background/navier_stokes.md
         - file: docs/background/free_energy.md
+        - file: docs/background/self_improving_filter.md
     - file: docs/lenses/scientific_ml.md
       children:
       - file: docs/background/ak_kissgp.md
@@ -294,6 +295,12 @@ project:
         - file: docs/applications/campaign_land_extremes.md
       - file: docs/applications/calibration.md
     - file: docs/lenses/geobench.md
+  - title: The method loop
+    children:
+    - file: docs/method_loop/method_loop.md
+    - file: docs/method_loop/how_each_part_grows.md
+    - file: docs/method_loop/what_the_parts_produce.md
+    - file: docs/method_loop/how_the_loop_improves.md
   - title: API Reference
     children:
     - file: docs/api/reference.md

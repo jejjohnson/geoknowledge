@@ -1,0 +1,66 @@
+{
+ "cells": [
+  32,
+  64,
+  128,
+  256
+ ],
+ "versions": {
+  "right": {
+   "error_percent": [
+    0.535,
+    0.135,
+    0.034,
+    0.008
+   ],
+   "leak_percent": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "current one face off": {
+   "error_percent": [
+    13.417,
+    6.69,
+    3.344,
+    1.672
+   ],
+   "leak_percent": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "flux 10 % too small": {
+   "error_percent": [
+    10.443,
+    10.114,
+    10.029,
+    10.007
+   ],
+   "leak_percent": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "advective form": {
+   "error_percent": [
+    6.708,
+    3.345,
+    1.672,
+    0.836
+   ],
+   "leak_percent": [
+    7.686,
+    3.852,
+    1.927,
+    0.964
+   ]
+  }
+ }
+}
