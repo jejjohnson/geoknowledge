@@ -280,6 +280,23 @@
     - {path: packages/gaussx-infer/src/gaussx_infer/_ensemble/_etkf.py, name: etkf_analysis, line: 205}
   differs: ""
 
+- id: gaussx.kalman_smoother
+  layer: implementation
+  part: implementation
+  strategy: kalman_smoother
+  repo: jejjohnson/gaussx
+  commit: d4879241d13f78cbae24fa848257c7a26a44a0d3
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py, name: kalman_filter, line: 261}
+    - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py, name: rts_smoother, line: 602}
+    - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_matern.py, name: MaternSDE, line: 19}
+  differs: >-
+    A state of any size, with the transition and noise matrices passed in; the entry's
+    exponential kernel is MaternSDE of order 0.
+
 - id: gaussx.truncated_svd_solve
   layer: implementation
   part: implementation

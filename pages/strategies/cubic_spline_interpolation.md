@@ -51,6 +51,7 @@ The contract `values_at_query_positions`, shared with [`linear_interpolation`](l
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives smooth_through_every_value).
+- `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives smooth_through_every_value).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives smooth_through_every_value).

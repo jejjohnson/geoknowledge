@@ -126,8 +126,8 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     run its detection rate per source rate and its false alarms; a curve run the
     largest gap between the fitted curve and the true one, over its years; a test run
     its power and false rejections over its studies; a skill or error-ratio run one
-    number per variant. A file that measured nothing of the strategy says nothing of
-    it.
+    number per variant, with the coverage when the plan gives an interval. A file that
+    measured nothing of the strategy says nothing of it.
 
     Args:
         strategy: The strategy the bench measured.
@@ -152,6 +152,9 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
         >>> found("s", {"measure.s.skill.baseline": 0.75806,
         ...             "measure.s.skill.across": -31.2134})
         {'skill': {'baseline': 0.7581, 'across': -31.2134}}
+        >>> found("k", {"measure.k.skill.baseline": 0.04, "measure.k.coverage": 0.89,
+        ...             "measure.k.interval": 0.9})
+        {'skill': {'baseline': 0.04}, 'coverage': 0.89, 'interval': 0.9}
     """
     prefix = f"measure.{strategy}."
     for name, count in (
@@ -185,7 +188,11 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
             if variant.startswith(key)
         }
         if values:
-            return {name: values}
+            numbers = {name: values}
+            if prefix + "coverage" in metrics:
+                numbers["coverage"] = round(metrics[prefix + "coverage"], DIGITS)
+                numbers["interval"] = metrics[prefix + "interval"]
+            return numbers
     key = prefix + "detection_rate."
     rates = {
         int(float(name[len(key) :])): round(value, DIGITS)
@@ -218,6 +225,8 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
         'power 97.5%, false rejections 1.5%, over 200 studies'
         >>> summary({"ratio": {"baseline": 1.4815, "cold": 0.5363}})
         'error ratio 1.48 (baseline), 0.54 (cold)'
+        >>> summary({"skill": {"baseline": 0.04}, "coverage": 0.89, "interval": 0.9})
+        'skill 0.04 (baseline); the 90% interval held 89%'
         >>> summary({})
         'every variant as expected'
     """
@@ -245,7 +254,11 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
             values = ", ".join(
                 f"{value:.2f} ({variant})" for variant, value in numbers[name].items()
             )
-            return f"{words} {values}"
+            line = f"{words} {values}"
+            if "coverage" in numbers:
+                interval, coverage = numbers["interval"], numbers["coverage"]
+                line += f"; the {interval:.0%} interval held {coverage:.0%}"
+            return line
     if "detection_rate" in numbers:
         for rate, detected in sorted(numbers["detection_rate"].items()):
             if detected >= 0.9:

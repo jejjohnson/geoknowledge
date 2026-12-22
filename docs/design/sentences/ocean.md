@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 55 sentences"
+subtitle: "Knowledge base · literature · 56 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 55 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 56 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 55 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 56 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -118,6 +118,7 @@ Beside it, as selection reports them:
 | `spline` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
 | `spline` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
 | `spline` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
+| `spline` | `interpolate_profile_smoothly` | `kalman_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
 | `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
@@ -409,6 +410,7 @@ Beside it, as selection reports them:
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
@@ -440,6 +442,32 @@ Beside it, as selection reports them:
 | `fill_then_hold_out` | `estimate_gap_error` | `thinned_marked_point_process` | wrong_answer | asked for error_where_missing; it gives best_estimate, calibrated_interval |
 :::
 
+(sentence-fill-florida-current-gaps)=
+## Fill florida current gaps
+
+> Fill the missing days in a 40-year daily record of the Florida Current's transport, and give each day's error variance.
+
+```{include} parses/fill_florida_current_gaps.md
+```
+
+**The chosen plan.** `kalman_smoother`: 0.00056 s, 1.344·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `seasonal_cycle`, `slow_trend`, `cable_calibration_changes`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `fill_transport_gaps` | `kalman_smoother` | admitted |  |
+| `fill` | `fill_transport_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
+| `fill` | `fill_transport_gaps` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `fill` | `fill_transport_gaps` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `fill` | `fill_transport_gaps` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `fill` | `fill_transport_gaps` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
+| `fill` | `fill_transport_gaps` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_transport_gaps` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_transport_gaps` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+:::
+
 (sentence-find-dominant-tides)=
 ## Find dominant tides
 
@@ -458,6 +486,7 @@ Beside it, as selection reports them:
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for between_neighbours; it gives smooth_through_every_value |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `eof_reconstruction` | wrong_answer | asked for between_neighbours; it gives best_estimate |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `inverse_distance_weighting` | wrong_answer | asked for between_neighbours; it gives weighted_average |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `kalman_smoother` | wrong_answer | asked for between_neighbours; it gives calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `learned_interpolator` | wrong_answer | asked for between_neighbours; it gives calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `linear_interpolation` | wrong_answer | needs well_sampled = True; declared False |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
@@ -687,6 +716,7 @@ Beside it, as selection reports them:
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `kalman_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `learned_interpolator` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `linear_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives between_neighbours |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
@@ -827,6 +857,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `interpolate` | `map_sla` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `interpolate` | `map_sla` | `kalman_smoother` | unbound | no binding from the clause's nouns to its contract |
 | `interpolate` | `map_sla` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
 | `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
@@ -988,6 +1019,7 @@ Beside it, as selection reports them:
 | `coordinate_network` | `fit_neural_field_to_sla` | `cubic_spline_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives smooth_through_every_value |
 | `coordinate_network` | `fit_neural_field_to_sla` | `eof_reconstruction` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_estimate |
 | `coordinate_network` | `fit_neural_field_to_sla` | `inverse_distance_weighting` | wrong_answer | asked for field_with_smooth_derivatives; it gives weighted_average |
+| `coordinate_network` | `fit_neural_field_to_sla` | `kalman_smoother` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `learned_interpolator` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `linear_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives between_neighbours |
 | `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
