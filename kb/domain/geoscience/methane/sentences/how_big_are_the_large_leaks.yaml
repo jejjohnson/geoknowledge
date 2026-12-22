@@ -34,4 +34,4 @@ parses:
 
 alternatives:
   - Fit a lognormal cut off at the threshold, whose tail is lighter.
-  - Take the threshold from the leaks themselves, which leaves the likelihood without a maximum.
+  - Fit a lognormal whose lower end is free as well, whose likelihood has no maximum.
