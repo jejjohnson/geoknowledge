@@ -353,7 +353,7 @@ Later than one might think. Each tool on this page needs a little more than the 
 | The tool | What it assumes about the errors |
 |---|---|
 | the four lines, [the predictive distribution](#eq-model-stack-uncertainty-predictive), [propagation](#eq-model-stack-uncertainty-pushforward), [the score](#eq-model-stack-uncertainty-score) | nothing, only probabilities |
-| [checking the promise](#model-stack-uncertainty-the-whole-rung), by where each observation falls in it | nothing |
+| [checking the promise](#model-stack-uncertainty-the-whole-rung), by where each observation falls in it | a smooth distribution, or one more random draw where there are jumps |
 | [splitting a variance](#eq-model-stack-uncertainty-total) | finite variances |
 | [carrying a covariance](#eq-model-stack-uncertainty-propagation), adding variances in a misfit | finite variances, small errors, no correlation between the lines |
 | a weight for each datum, as in a Kalman filter | the same, and it is the best *linear* answer |
@@ -473,7 +473,7 @@ $$
 v_t = P(Y_t \le y_t) \text{ under the model, before } y_t \text{ was seen}
 $$ (eq-model-stack-uncertainty-pit)
 
-If the promise was right, the $v_t$ are spread evenly between 0 and 1, and none of them helps to guess the next. Too many near 0 and 1 means that the model was too sure, and too many in the middle that it was too vague. (With an ensemble this is the rank histogram.) The quick version is what the filter's table did: divide each misfit by its promised standard deviation, and look for a mean of zero, a variance of one and no correlation. If the size is wrong, the last column says which line to open. If the misfits lean to one side, it is not a spread at all. Something is missing, and the question goes back up the ladder. In the outer loop this is the [first step](#lens-mathematical-modelling-revise-data).
+If the promise was right, the $v_t$ are spread evenly between 0 and 1, and none of them helps to guess the next. (This needs a smooth distribution. If some values have a probability of their own, such as a rain of exactly zero, the distribution jumps there, and we draw $v_t$ at random between the bottom and the top of the jump. Tied ensemble members are handled in the same way.) Too many near 0 and 1 means that the model was too sure, and too many in the middle that it was too vague. (With an ensemble this is the rank histogram.) The quick version is what the filter's table did: divide each misfit by its promised standard deviation, and look for a mean of zero, a variance of one and no correlation. If the size is wrong, the last column says which line to open. If the misfits lean to one side, it is not a spread at all. Something is missing, and the question goes back up the ladder. In the outer loop this is the [first step](#lens-mathematical-modelling-revise-data).
 
 (model-stack-uncertainty-the-score-before-any-gaussian)=
 ### From the four lines to a score
