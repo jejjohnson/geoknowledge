@@ -1,0 +1,39 @@
+# The toy model path, one station (22 Dec 2026): a yes-or-no forecast from one number.
+id: chance_of_rain_tomorrow
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 80 years of days at a station, give the probability that it rains tomorrow as a
+  function of how far apart today's highest and lowest temperatures are.
+
+question:
+  kind: function
+  requirement: probability_of_an_outcome
+  needs: [day_temperature_range]
+
+declares:
+  # Thirty thousand days cover every range many times over.
+  well_sampled: true
+
+given:
+  rain_next_day_flags: {}
+  day_temperature_range: {}
+
+residue: [season, rain_today, pressure, dependence_between_consecutive_days]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: chance
+    status: accepted
+    connective: then
+    clauses:
+      - rain_chance_by_temperature_range
+
+alternatives:
+  - Add whether it rained today as a second predictor, for the persistence the range alone misses.

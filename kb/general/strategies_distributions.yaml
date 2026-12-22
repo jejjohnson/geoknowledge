@@ -240,9 +240,14 @@
       requirement: calibrated_interval
       preconditions: {asymptotic_regime: true}
   costs:
-    # I iterations, each a pass over n values for each of p parameters.
-    time: {expr: "I*p*10*n", basis: illustrative}
-    memory: {expr: "p*n", basis: illustrative}
+    time:
+      expr: "I*p*10*n"
+      basis: derived
+      derivation: "I iterations, each a gradient by finite differences: one pass over the n values for each of the p parameters, about ten operations per log density"
+    memory:
+      expr: "p*n"
+      basis: derived
+      derivation: "the derivative of each of the n log densities in each of the p parameters"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, error_propagation]

@@ -1,0 +1,87 @@
+# Domain layer, geoscience, extremes: the clauses of the station sentences of the toy
+# model path (22 Dec 2026). The hot-spell sentence has none here: it uses the return
+# period's.
+- id: interval_around_next_day
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: widen each forecast by the 90th percentile of the errors on days held out
+  input: next_day_forecasts
+  given: [held_out_day_errors]
+  output: next_day_intervals
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    split_conformal_interval:
+      inputs: {predicted: next_day_forecasts, calibration_errors: held_out_day_errors}
+      outputs: {lower: next_day_intervals.lower, upper: next_day_intervals.upper}
+      units: {value: "K"}
+      dims: {element: [day]}
+      # n: ten years of days to size the interval on; m: ten years to put it around.
+      sizes: {n: 3650, m: 3650}
+
+- id: rain_chance_by_temperature_range
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: fit the probability of rain the day after as a function of the day's temperature range
+  input: rain_next_day_flags
+  given: [day_temperature_range]
+  output: rain_given_range_curve
+  preserves: []
+  question: {kind: function, requirement: probability_of_an_outcome}
+  bindings:
+    logistic_regression: &range_binding
+      inputs: {predictor: day_temperature_range, outcome: rain_next_day_flags}
+      outputs: {weights: rain_given_range_curve}
+      units: {predictor: "K"}
+      dims: {sample: [day]}
+      sizes: {n: 30000, p: 2, I: 50}
+    binned_detection_fraction: *range_binding
+
+- id: learn_next_day_from_past_week
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: learn the next day's highest temperature from the seven days before it, then give it for every day asked
+  input: latest_weeks_temperatures
+  given: [past_weeks_and_day_after]
+  output: day_ahead_temperatures
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    multilayer_perceptron_regression:
+      inputs:
+        train_inputs: past_weeks_and_day_after.weeks
+        train_targets: past_weeks_and_day_after.day_after
+        inputs: latest_weeks_temperatures
+      outputs: {predictions: day_ahead_temperatures}
+      units: {target: "K"}
+      dims: {sample: [sample], feature: [feature], query: [day], output: [target]}
+      # n: 80 years of days, Q: ten; E passes over the days; P parameters of a network of
+      # two hidden layers of 64.
+      sizes: {n: 29000, Q: 3650, F: 7, Z: 1, E: 20, P: 4737}
+
+- id: fit_hottest_day_against_warming
+  layer: domain
+  part: clause
+  rung: step
+  verb: fit_distribution
+  text: find the distribution of the hottest day of the year that best fits the record, its location moving with global warming
+  input: hottest_day_by_year
+  given: []
+  output: gev_fit
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    maximum_likelihood:
+      inputs: {sample: hottest_day_by_year.values, covariate: hottest_day_by_year.covariate}
+      outputs: {draws: gev_fit}
+      units: {value: "K", covariate: "K", parameter: "one per parameter"}
+      settings: {family: generalised_extreme_value, trend: linear_in_covariate}
+      dims: {sample: [year]}
+      # n values, p parameters; I iterations of a fit.
+      sizes: {n: 100, p: 4, I: 200}

@@ -1,0 +1,91 @@
+# Domain layer, geoscience, extremes: nouns of the day-ahead station sentences, the toy
+# model path's tests on one long station record (22 Dec 2026).
+- id: next_day_forecasts
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [day]
+  summary: A forecast of each day's highest temperature at a station, made the day before.
+  declares: {units: "K"}
+- id: held_out_day_errors
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: What the same forecast got wrong on each day of ten earlier years it was not fitted to.
+  declares: {units: "K"}
+- id: next_day_lower
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [day]
+  summary: The lower end of the interval around each day's forecast.
+  declares: {units: "K"}
+- id: next_day_upper
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [day]
+  summary: The upper end of the interval around each day's forecast.
+  declares: {units: "K"}
+- id: next_day_intervals
+  layer: domain
+  part: noun
+  summary: A 90 % interval around the forecast of each day's highest temperature.
+  parts: {lower: next_day_lower, upper: next_day_upper}
+  main: lower
+- id: day_temperature_range
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [day]
+  summary: How far apart the highest and the lowest temperature of each day were at a station, small under cloud.
+  declares: {units: "K"}
+- id: rain_next_day_flags
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [day]
+  summary: One if it rained at the station on the day after, zero otherwise.
+  declares: {units: "1"}
+- id: rain_given_range_curve
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [param]
+  summary: The parameters of the probability of rain the day after as a function of the day's temperature range.
+  declares: {units: "one per parameter"}
+- id: past_weeks_temperatures
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, feature]
+  summary: The highest temperature of each of seven days in a row at a station, for every such week of the training years, standardised.
+  declares: {units: "1"}
+- id: day_after_temperatures
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, target]
+  summary: The highest temperature of the day after each of those weeks.
+  declares: {units: "K"}
+- id: past_weeks_and_day_after
+  layer: domain
+  part: noun
+  summary: Weeks of a station's highest temperatures, each with the day that followed.
+  parts: {weeks: past_weeks_temperatures, day_after: day_after_temperatures}
+  main: day_after
+- id: latest_weeks_temperatures
+  layer: domain
+  part: noun
+  kind: set
+  dims: [day, feature]
+  summary: The highest temperature of each of the seven days before every day to forecast, standardised as the training weeks are.
+  declares: {units: "1"}
+- id: day_ahead_temperatures
+  layer: domain
+  part: noun
+  kind: set
+  dims: [day, target]
+  summary: The forecast of the highest temperature of every day asked for.
+  declares: {units: "K"}

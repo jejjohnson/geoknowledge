@@ -88,7 +88,7 @@
       units: {value: "K"}
       settings: {q: 0.95}
       dims: {sample: [time]}
-      sizes: {n: 14610}
+      # n, the days of the record, is the sentence's to state.
 
 - id: mark_exceedances
   layer: domain
@@ -107,7 +107,7 @@
       outputs: {above: exceedance_mask}
       units: {value: "K"}
       dims: {element: [time]}
-      sizes: {n: 14610}
+      # n, the days of the record, is the sentence's to state.
 
 - id: keep_cluster_peaks
   layer: domain
@@ -129,7 +129,7 @@
       outputs: {peaks: cluster_peaks.values, positions: cluster_peaks.covariate}
       units: {value: "K", position: "yr"}
       dims: {step: [time], kept: [peak]}
-      sizes: {n: 14610}
+      # n, the days of the record, is the sentence's to state.
 
 - id: fit_threshold_excesses
   layer: domain

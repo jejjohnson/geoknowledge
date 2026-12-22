@@ -1,0 +1,39 @@
+# The toy model path, one station (22 Dec 2026): does a small network beat a line?
+id: forecast_next_day_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 80 years of daily highest temperatures at a station, forecast tomorrow's from the
+  last seven days, on every day of ten later years.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+  needs: [training_pairs]
+
+declares:
+  # The later days are taken to be drawn like the training ones.
+  exchangeable: true
+
+given:
+  latest_weeks_temperatures: {}
+  past_weeks_and_day_after: {}
+
+residue: [warming_since_the_training_years, day_of_the_year, weather_elsewhere]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: network
+    status: accepted
+    connective: then
+    clauses:
+      - learn_next_day_from_past_week
+
+alternatives:
+  - Fit a straight line to the seven days, which has eight numbers to learn in place of thousands.

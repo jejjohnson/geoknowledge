@@ -47,6 +47,7 @@ Settings: `tile_size` = `512`, `bimodality_test` = `ashman_d`, `minimum_d` = `2.
 
 ## Where it is used
 
+- `chance_of_a_hot_year`, clause `mark_exceedances`: wrong answer (asked for one_label; it gives probability).
 - `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (asked for one_label; it gives probability).
 - `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label; it gives probability).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label; it gives probability).

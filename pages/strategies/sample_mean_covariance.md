@@ -48,6 +48,7 @@ The contract `mean_and_covariance_of_samples`, shared with [`shrinkage_covarianc
 A step of [`matched_filter`](matched_filter.md).
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (needs samples_per_feature = {'min': 10}; declared 4.7).
+- `chance_of_a_hot_year`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance).
 - `effective_resolution_of_sla_maps`, clause `resolve_map_against_held_out_tracks`: wrong answer (asked for smallest_resolved_scale; it gives sample_statistics, invertible_covariance).
 - `ensemble_covariance_of_a_column`, clause `ensemble_covariance_over_levels`: wrong answer (needs samples_per_feature = {'min': 10}; declared 0.25).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives sample_statistics, invertible_covariance).
@@ -57,6 +58,7 @@ A step of [`matched_filter`](matched_filter.md).
 - `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance).
 - `intervals_around_a_learned_map`, clause `conformal_interval_per_cell`: wrong answer (asked for calibrated_interval; it gives sample_statistics, invertible_covariance).
+- `intervals_around_next_day_temperature`, clause `interval_around_next_day`: wrong answer (asked for calibrated_interval; it gives sample_statistics, invertible_covariance).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives sample_statistics, invertible_covariance).
 - `ranks_of_an_ssh_ensemble`, clause `rank_ssh_analysis_among_members`: wrong answer (asked for rank_of_truth_uniform; it gives sample_statistics, invertible_covariance).
 - `score_heatwave_days_of_a_reconstruction`, clause `score_heatwave_detection`: wrong answer (asked for event_detection_skill; it gives sample_statistics, invertible_covariance).

@@ -61,8 +61,10 @@ Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 ## Where it is used
 
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (needs stationary = True; declared False).
+- `chance_of_a_hot_year`, clause `fit_threshold_excesses`: wrong answer (needs stationary = True; declared False).
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (needs stationary = True; declared False).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs stationary = True; declared False).
+- `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives calibrated_interval).
 
 ## In GeoStack
