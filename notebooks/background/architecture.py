@@ -151,17 +151,21 @@ print(json.dumps(crossing, indent=1))
 
 # %% [markdown]
 # Two fine states with the same coarse means, one step apart: a patch near the left wall
-# of its cell, and its mirror image near the right wall.
+# of its cell, and its mirror image near the right wall. Each patch ends at the wall, so
+# all of it is in one cell and the two coarse states are equal, not just close.
 
 # %%
 WIDTH = 16
 centre = 3 * WIDTH + WIDTH / 2 - 0.5
 OFFSET = 4.5
+REACH = WIDTH / 2 - OFFSET  # from the middle of a patch to the nearest wall
 
 
 def patch(middle: float) -> np.ndarray:
-    """A patch of unit peak."""
-    return np.exp(-0.5 * ((cells - middle) / 1.6) ** 2)
+    """A patch of unit peak, zero from REACH fine cells away."""
+    away = np.abs(cells - middle)
+    # cos²(π d / 2r) for d < r
+    return np.where(away < REACH, np.cos(0.5 * np.pi * away / REACH) ** 2, 0.0)
 
 
 twins_now = np.stack([patch(centre - OFFSET), patch(centre + OFFSET)])
@@ -172,6 +176,7 @@ twins = {
     "means_now": twins_now @ cell_means(WIDTH).T,
     "means_next": twins_next @ cell_means(WIDTH).T,
 }
+assert np.allclose(*twins["means_now"], rtol=0, atol=1e-12)
 print(np.round(twins["means_now"], 3), np.round(twins["means_next"], 3), sep="\n")
 
 # %% [markdown]

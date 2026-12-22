@@ -174,7 +174,7 @@ We take the tracer from the [conservation page](#model-stack-conservation-the-bu
 One coarse state, two futures. Curves are the tracer on the fine cells, dashed lines the walls of the wide cells, and bars the means over them (drawn side by side, and three times larger). Left, now: the two patches have the same means. Right, one held step later: they do not. Computed.
 :::
 
-To the coarse model the two are one state. One step later, the first patch is still in its cell and 60% of the second has left. No function of the coarse state can give both answers, and that includes a neural network with all the data in the world.
+To the coarse model the two are one state. One step later, the first patch is still in its cell and 61% of the second has left. No function of the coarse state can give both answers, and that includes a neural network with all the data in the world.
 
 What would help is yesterday. If the cell filled up a moment ago, the patch is near the wall it came in through. If it has been full for a while, the patch is about to leave. The past of the means says where inside the cell the tracer is, and so the coarse model has a use for memory that the fine one never had.
 
