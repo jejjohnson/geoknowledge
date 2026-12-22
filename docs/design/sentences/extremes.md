@@ -611,9 +611,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `patterns` | `find_summer_patterns` | `principal_components` | admitted |  |
+| `patterns` | `find_summer_patterns` | `bayesian_fourier_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
 | `patterns` | `find_summer_patterns` | `dynamic_mode_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives modes_with_one_frequency_each |
 | `patterns` | `find_summer_patterns` | `eigen_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthonormal_modes, condition_number |
 | `patterns` | `find_summer_patterns` | `fast_fourier_transform` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives exact_change_of_basis |
+| `patterns` | `find_summer_patterns` | `hilbert_space_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
+| `patterns` | `find_summer_patterns` | `midpoint_fourier_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
 | `patterns` | `find_summer_patterns` | `singular_value_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number |
 :::
 
@@ -684,6 +687,7 @@ Beside it, as selection reports them:
 | `red_noise` | `draw_red_noise_records` | `lie_trotter_step` | wrong_answer | asked for one_draw_of_the_path; it gives first_order_in_the_step, state_after_the_steps |
 | `red_noise` | `draw_red_noise_records` | `linear_inverse_model` | wrong_answer | asked for one_draw_of_the_path; it gives state_at_lead |
 | `red_noise` | `draw_red_noise_records` | `operator_splitting_step` | wrong_answer | asked for one_draw_of_the_path; it gives second_order_in_the_step, state_after_the_steps |
+| `red_noise` | `draw_red_noise_records` | `parallel_newton_integration` | wrong_answer | asked for one_draw_of_the_path; it gives state_after_the_steps |
 | `red_noise` | `draw_red_noise_records` | `particle_advection` | wrong_answer | asked for one_draw_of_the_path; it gives path_of_each_parcel |
 | `red_noise` | `draw_red_noise_records` | `runge_kutta_step` | wrong_answer | asked for one_draw_of_the_path; it gives fourth_order_in_the_step, state_after_the_steps |
 | `red_noise` | `draw_red_noise_records` | `semi_lagrangian_advection` | wrong_answer | asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps |

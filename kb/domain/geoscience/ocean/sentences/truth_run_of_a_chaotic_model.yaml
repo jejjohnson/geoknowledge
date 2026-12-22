@@ -1,0 +1,44 @@
+# From Iacob, Razavi and Särkkä (arXiv:2511.01465), a parallel-in-time Newton's method for
+# ODEs, and Lorenz (1963), whose three-variable convection model is the usual first test of
+# an assimilation scheme. Said of the run such a test takes as its truth.
+id: truth_run_of_a_chaotic_model
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Step Lorenz's three-variable convection model through eight time units in steps of 0.005,
+  about seven times as long as an error in it takes to grow threefold, as the truth of an
+  assimilation test, to within a thousandth.
+
+question:
+  kind: point_value
+  requirement: state_after_the_steps
+  needs: [model_parameters]
+
+declares:
+  step_within_stability_limit: true
+  # The leading Lyapunov exponent is 0.9 per time unit, so an error grows by e^7 over the run.
+  nearby_trajectories_converge: false
+
+given:
+  convection_start_state: {}
+
+residue: [model_error]
+
+# h: the step over the time scale of the model, one time unit.
+sizes: {h: 0.005}
+
+budgets:
+  time_seconds: 60
+  relative_tolerance: 0.001
+platform: workstation_16gb
+
+parses:
+  - id: step
+    status: accepted
+    connective: then
+    clauses:
+      - step_convection_model
+
+alternatives:
+  - Cut the run into windows of one or two time units and solve each window's steps at once, one window after another.

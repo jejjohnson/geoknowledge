@@ -1,0 +1,41 @@
+# From Galvis-Florez et al. (AISTATS 2026), Bayesian Fourier Features: a covariance written
+# with few features, so that a long record can be mapped without its full matrix. Said here
+# of an altimeter track; the sizes are illustrative.
+id: features_of_a_repeated_track
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Write the covariance of sea level anomaly along a 1600 km altimeter track, repeated for a
+  year, with 32 features per point, so that every element of the covariance is within a
+  thousandth of the variance and the 8000 points can be mapped together.
+
+question:
+  kind: point_value
+  requirement: covariance_as_a_product_of_features
+  needs: [prior_covariance]
+
+given:
+  track_point_distances: {}
+
+# The covariance in time, which multiplies this one, and the fit of the length scale.
+residue: [covariance_in_time, length_scale_fit]
+
+# N points; the track is r = 16 length scales of 100 km long.
+sizes: {N: 8000, r: 16}
+
+budgets:
+  time_seconds: 60
+  relative_tolerance: 0.001
+platform: workstation_16gb
+
+parses:
+  - id: features
+    status: accepted
+    connective: then
+    clauses:
+      - write_track_covariance_as_features
+
+alternatives:
+  - Keep the exact covariance and use a Kalman smoother along the track, which costs the same per point for a covariance that has a state-space form.
+  - Place the frequencies by hand and weigh them by Bayesian quadrature, if an instrument or an earlier fit fixes where they are.

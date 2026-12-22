@@ -50,6 +50,7 @@ Settings: `modes` = `10`.
 
 ## Where it is used
 
+- `features_of_a_repeated_track`, clause `write_track_covariance_as_features`: wrong answer (asked for covariance_as_a_product_of_features; it gives most_variance_in_fewest_patterns).
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: wrong answer (asked for condition_number; it gives most_variance_in_fewest_patterns).
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: wrong answer (asked for condition_number; it gives most_variance_in_fewest_patterns).
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives most_variance_in_fewest_patterns).

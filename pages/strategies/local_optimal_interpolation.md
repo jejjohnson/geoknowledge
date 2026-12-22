@@ -68,6 +68,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 - `map_methane_column`, clause `map_xch4`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `map_sla`: admitted. It is in the plan selection chose.
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval).
+- `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

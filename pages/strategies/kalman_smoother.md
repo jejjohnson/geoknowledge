@@ -55,6 +55,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `florida_current_gaps_v1` | real truth | kalman_smoother | skill 0.04 (baseline), 0.00 (time_scale_ten_times_too_long); the 90% interval held 89% | `evidence/geobench/florida_current_gaps_v1.json` |
+| `fast_thermistor_v1` | referee | kalman_smoother | largest gap to the exact variance 1.7e-14 (baseline), 5.6e-13 (precise_readings) | `evidence/geobench/fast_thermistor_v1.json` |
 
 ## Where it is used
 
@@ -66,6 +67,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `map_methane_column`, clause `map_xch4`: unbound (no binding from the clause's nouns to its contract).
 - `map_sea_surface_height`, clause `map_sla`: unbound (no binding from the clause's nouns to its contract).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives calibrated_interval).
+- `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

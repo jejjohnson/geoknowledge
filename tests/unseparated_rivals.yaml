@@ -6,6 +6,11 @@
 # trade_offs: pairs that stay, since only cost or accuracy should choose between them;
 # each side's claims must be grounded or listed in tests/ungrounded_claims.yaml.
 trade_offs:
+  # the same posterior: what an independent draw costs chooses (cell_count_path_v1)
+  - [auxiliary_kalman_sampler, hamiltonian_path_sampler]
+  # a sentence that budgets the error of the covariance drops the quadrature
+  - [bayesian_fourier_features, hilbert_space_features]
+  - [bayesian_fourier_features, midpoint_fourier_features]
   - [bloom_filter_membership, exact_membership]
   # a sentence that budgets sensitivity picks the connected test (F6, #41)
   - [connected_excess_test, peak_exceedance_test]
@@ -13,6 +18,7 @@ trade_offs:
   - [content_addressed_cache, recompute_on_request]
   - [convolution, fft_convolution]
   - [count_distinct_sketch, exact_distinct_count]
+  - [hilbert_space_features, midpoint_fourier_features]
   - [histogram_total_correlation, rbig_total_correlation]
   - [local_optimal_interpolation, optimal_interpolation]
   - [ordinary_least_squares, stochastic_gradient_descent]

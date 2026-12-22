@@ -29,6 +29,15 @@ BENCH = "jejjohnson/geobench"
 METRICS = Path("results") / "metrics" / "kb"
 # Rounding of a number the bench found, when it is shown: enough to tell two runs apart.
 DIGITS = 4
+# What a run that puts rival methods to the same variants measures of each, by the name
+# in its metrics file: a number per variant that can span decades, so it keeps DIGITS
+# significant digits and not decimals.
+PER_VARIANT = {
+    "largest_error": "largest error",
+    "end_error": "error at the end of the run",
+    "variance_gap": "largest gap to the exact variance",
+    "draws_per_thousand_passes": "independent draws per 1000 passes",
+}
 # The folder of the cost files in the mirror, and the folder under it that keeps the
 # earlier runs of each, timed in rounds, which a measured time is judged on together.
 COSTS = "costs"
@@ -117,6 +126,11 @@ def load(folder: str | Path) -> dict[str, Entry]:
     }
 
 
+def _by_variant(metrics: dict[str, float], key: str) -> dict[str, float]:
+    # the metrics whose name starts with the key, by what follows it
+    return {name[len(key) :]: v for name, v in metrics.items() if name.startswith(key)}
+
+
 def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     """What a metrics file says of one strategy, as the bench measured it.
 
@@ -126,8 +140,9 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     run its detection rate per source rate and its false alarms; a curve run the
     largest gap between the fitted curve and the true one, over its years; a test run
     its power and false rejections over its studies; a skill or error-ratio run one
-    number per variant, with the coverage when the plan gives an interval. A file that
-    measured nothing of the strategy says nothing of it.
+    number per variant, with the coverage when the plan gives an interval; a run of
+    rival methods one of ``PER_VARIANT`` per variant. A file that measured nothing of
+    the strategy says nothing of it.
 
     Args:
         strategy: The strategy the bench measured.
@@ -155,6 +170,8 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
         >>> found("k", {"measure.k.skill.baseline": 0.04, "measure.k.coverage": 0.89,
         ...             "measure.k.interval": 0.9})
         {'skill': {'baseline': 0.04}, 'coverage': 0.89, 'interval': 0.9}
+        >>> found("r", {"measure.r.largest_error.baseline": 1.23456e-6})
+        {'largest_error': {'baseline': 1.235e-06}}
     """
     prefix = f"measure.{strategy}."
     for name, count in (
@@ -181,18 +198,19 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
             "studies": int(metrics[prefix + "studies"]),
         }
     for name in ("skill", "ratio"):
-        key = prefix + name + "."
-        values = {
-            variant[len(key) :]: round(value, DIGITS)
-            for variant, value in metrics.items()
-            if variant.startswith(key)
-        }
+        per_variant = _by_variant(metrics, prefix + name + ".")
+        values = {v: round(value, DIGITS) for v, value in per_variant.items()}
         if values:
             numbers = {name: values}
             if prefix + "coverage" in metrics:
                 numbers["coverage"] = round(metrics[prefix + "coverage"], DIGITS)
                 numbers["interval"] = metrics[prefix + "interval"]
             return numbers
+    for name in PER_VARIANT:
+        per_variant = _by_variant(metrics, prefix + name + ".")
+        values = {v: float(f"{x:.{DIGITS}g}") for v, x in per_variant.items()}
+        if values:
+            return {name: values}
     key = prefix + "detection_rate."
     rates = {
         int(float(name[len(key) :])): round(value, DIGITS)
@@ -227,6 +245,8 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
         'error ratio 1.48 (baseline), 0.54 (cold)'
         >>> summary({"skill": {"baseline": 0.04}, "coverage": 0.89, "interval": 0.9})
         'skill 0.04 (baseline); the 90% interval held 89%'
+        >>> summary({"largest_error": {"baseline": 1.235e-06, "rough": 0.0154}})
+        'largest error 1.2e-06 (baseline), 0.015 (rough)'
         >>> summary({})
         'every variant as expected'
     """
@@ -259,6 +279,12 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
                 interval, coverage = numbers["interval"], numbers["coverage"]
                 line += f"; the {interval:.0%} interval held {coverage:.0%}"
             return line
+    for name, words in PER_VARIANT.items():
+        if name in numbers:
+            values = ", ".join(
+                f"{value:.2g} ({variant})" for variant, value in numbers[name].items()
+            )
+            return f"{words} {values}"
     if "detection_rate" in numbers:
         for rate, detected in sorted(numbers["detection_rate"].items()):
             if detected >= 0.9:

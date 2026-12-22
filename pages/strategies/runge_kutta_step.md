@@ -27,7 +27,7 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 
 ## Contract
 
-The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md).
+The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`parallel_newton_integration`](parallel_newton_integration.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -49,6 +49,14 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 | memory | `5*N` | derived: the state and its four stages, N numbers each |
 | accuracy | `h**4` | cited: Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4, so the error after a fixed time falls like h⁴ |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `chaotic_trajectory_v1` | referee | runge_kutta_step | error at the end of the run 3.2e-05 (baseline), 0.0014 (twice_the_step) | `evidence/geobench/chaotic_trajectory_v1.json` |
+
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: undetermined (needs step_within_stability_limit, which the sentence does not declare).
@@ -58,6 +66,7 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (needs step_within_stability_limit = True; declared False).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives fourth_order_in_the_step, state_after_the_steps).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: admitted. It is in the plan selection chose.
+- `truth_run_of_a_chaotic_model`, clause `step_convection_model`: admitted. It is in the plan selection chose.
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps).
 
 ## In GeoStack

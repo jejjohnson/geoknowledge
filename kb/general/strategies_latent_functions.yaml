@@ -1,0 +1,706 @@
+# General layer: computing with a function that is not seen directly. A covariance written
+# as features, draws of a hidden path, and a smoother in continuous time. Read from the
+# papers of Särkkä's group (22 Dec 2026) and tested against their rivals in geobench; the
+# ones that lost stay here with what beat them, so the test need not be run again.
+
+# --- a covariance as a product of features ---
+- id: midpoint_fourier_features
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  scales: [in_memory]
+  aliases: [regular Fourier features, deterministic Fourier features]
+  summary: >-
+    Write a stationary covariance as a sum of cosines and sines at evenly spaced
+    frequencies, each weighted by how much of the covariance's variance lies there.
+  hides: >-
+    That a sum of evenly spaced waves repeats: past a separation of πP / B length scales
+    the covariance comes back, so the number of features grows with the length of the
+    record over its length scale. That the cut-off B trades the variance beyond it against
+    that return; the best B needs the length of the record. And that a rough covariance (a
+    Matérn) has variance at every frequency, so its error falls slowly whatever the rule.
+  math: "k(x, x′) ≈ Σ_m φ_m(x) φ_m(x′);  u_m = (m − ½) B / M, w_m = 2 (B / M) p(u_m), m = 1 … M = P/2, p the standard normal density (the squared-exponential kernel's spectrum);  φ = s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ)); B from B (B + r) = πP, r the length of the record over ℓ, which makes the two errors equal"
+  contract: features_of_a_covariance
+  sizes: {element: 'N', feature: 'P'}
+  where:
+    - {symbol: 's^2', means: "the variance of the function", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\ell', means: "the length scale", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: B, means: "the largest frequency kept, over 1/ℓ", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: M, means: "the number of frequencies, half the number of features", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'u_m', index: [m], means: "frequency m, over 1/ℓ", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: 'w_m', index: [m], means: "the share of the variance at frequency m", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: p, means: "the spectral density of the covariance over its variance: standard normal for a squared exponential", role: parameter, shape: '\mathbb{R} \to \mathbb{R}_{> 0}', units: "1"}
+  settings: {kernel: squared_exponential}
+  satisfies:
+    - {question: point_value, requirement: covariance_as_a_product_of_features}
+  costs:
+    time:
+      expr: "2*N*P"
+      basis: derived
+      derivation: "one phase and one cosine or sine for each of the N points and P features"
+    memory:
+      expr: "N*P"
+      basis: derived
+      derivation: "the N by P features"
+    accuracy:
+      expr: "2*2.71828**(0 - ((r**2 + 12.566*P)**0.5 - r)**2/8)"
+      basis: derived
+      derivation: "relative to s²: the variance beyond the cut-off B and the copy of the covariance that returns at the separation πP/B are both near exp(−B²/2) when B (B + r) = πP, with r the length of the record over the length scale"
+  exercised_in:
+    - &features_run
+      scenario: track_covariance_features_v1
+      realism: referee
+      evidence: geobench/track_covariance_features_v1.json
+      sentence: features_of_a_repeated_track
+      plan: [hilbert_space_features]
+  guarantees: {reproducibility: true, differentiability: true, splittability: [element]}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{u_m} = (m - \frac{1}{2}) \rPar{B} / \rPar{M}, \text{ and } \rEst{w_m} = 2 \frac{\rPar{B}}{\rPar{M}} \rPar{p}(\rEst{u_m})'
+      - '\rOut{\gmat{\Phi}}_{n, (m, M + m)} = \sqrt{\rPar{s^2} \rEst{w_m}} (\cos(\rEst{u_m} \rIn{x_n} / \rPar{\ell}), \sin(\rEst{u_m} \rIn{x_n} / \rPar{\ell}))'
+    numpy: |-
+      nodes = (np.arange(count) + 0.5) * half_width / count
+      weights = 2 * half_width / count * np.exp(-(nodes**2) / 2) / np.sqrt(2 * np.pi)
+      phases = np.outer(positions / length_scale, nodes)
+      features = np.sqrt(variance) * np.hstack([np.cos(phases), np.sin(phases)]) * np.sqrt(np.tile(weights, 2))
+    jax: |-
+      def midpoint_fourier_features(
+          positions: Float[Array, "element"],
+          *,
+          variance: float,
+          length_scale: float,
+          half_width: float,
+          frequencies: int,
+      ) -> Float[Array, "element feature"]:
+          # u_m = (m − ½) B / M, and w_m = 2 (B / M) p(u_m)
+          nodes = (jnp.arange(frequencies) + 0.5) * half_width / frequencies
+          weights = 2 * half_width / frequencies * jax.scipy.stats.norm.pdf(nodes)
+          # s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ))
+          phases = einx.multiply("n, m -> n m", positions / length_scale, nodes)
+          waves = jnp.concatenate([jnp.cos(phases), jnp.sin(phases)], axis=1)
+          return waves * jnp.sqrt(variance * jnp.tile(weights, 2))
+    rust: |-
+      fn midpoint_fourier_features(
+          positions: ArrayView1<f64>,
+          variance: f64,
+          length_scale: f64,
+          half_width: f64,
+          frequencies: usize,
+      ) -> Array2<f64> {
+          let spacing = half_width / frequencies as f64;
+          Array2::from_shape_fn((positions.len(), 2 * frequencies), |(n, column)| {
+              // u_m = (m − ½) B / M, and w_m = 2 (B / M) p(u_m)
+              let node = ((column % frequencies) as f64 + 0.5) * spacing;
+              let density = (-0.5 * node * node).exp() / (2.0 * std::f64::consts::PI).sqrt();
+              let scale = (variance * 2.0 * spacing * density).sqrt();
+              // s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ))
+              let phase = node * positions[n] / length_scale;
+              scale * if column < frequencies { phase.cos() } else { phase.sin() }
+          })
+      }
+  sources:
+    - "Rahimi and Recht (2007), Random features for large-scale kernel machines, NeurIPS 20 (the same features at random frequencies)"
+    - "Trefethen and Weideman (2014), The exponentially convergent trapezoidal rule, SIAM Review 56, 385–458"
+
+- id: hilbert_space_features
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  scales: [in_memory]
+  aliases: [HSGP, Hilbert-space Gaussian process, reduced-rank Gaussian process]
+  summary: >-
+    Write a stationary covariance as a sum of sine waves that vanish at the ends of a box
+    drawn wider than the data, each weighted by the covariance's spectral density.
+  hides: >-
+    The box: it must be wider than the data by several length scales, or the function is
+    pulled to zero at its ends, and a wider box needs more waves for the same detail. Both
+    choices move when the length scale is being fitted. And that a Matérn covariance needs
+    many more waves than a smooth one.
+  math: "k(x, x′) ≈ Σ_j φ_j(x) φ_j(x′);  ω_j = πj / (2L), φ_j(x) = √S(ω_j) sin(ω_j (x − x̄ + L)) / √L, j = 1 … P;  S(ω) = s² √(2π) ℓ exp(−ℓ²ω²/2) for the squared-exponential kernel, x̄ the middle of the data, L the half-width of the box"
+  contract: features_of_a_covariance
+  sizes: {element: 'N', feature: 'P'}
+  where:
+    - {symbol: 's^2', means: "the variance of the function", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\ell', means: "the length scale", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: L, means: "the half-width of the box, wider than half the record", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: '\bar{x}', means: "the middle of the record", role: estimated, shape: '\mathbb{R}', units: "{coordinate}"}
+    - {symbol: '\omega_j', index: [j], means: "the frequency of wave j, half a turn more in the box than the last", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{coordinate}-1"}
+    - {symbol: S, means: "the spectral density of the covariance", role: parameter, shape: '\mathbb{R} \to \mathbb{R}_{> 0}', units: "{value}2 {coordinate}"}
+  settings: {kernel: squared_exponential}
+  satisfies:
+    - {question: point_value, requirement: covariance_as_a_product_of_features}
+  costs:
+    time:
+      expr: "2*N*P"
+      basis: derived
+      derivation: "one phase and one sine for each of the N points and P features"
+    memory:
+      expr: "N*P"
+      basis: derived
+      derivation: "the N by P features"
+    accuracy:
+      expr: "2*2.71828**(0 - ((r**2 + 12.566*P)**0.5 - r)**2/8)"
+      basis: derived
+      derivation: "relative to s²: with a box c times the record, the waves stop at the frequency b = πP/(c r) over 1/ℓ, and the nearest mirror image is (c − 1) r length scales away; both errors are near exp(−b²/2) when (c − 1) r = b, that is b (b + r) = πP, with r the length of the record over the length scale"
+  exercised_in:
+    - *features_run
+  guarantees: {reproducibility: true, differentiability: true, splittability: [element]}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{\omega_j} = \frac{\pi j}{2 \rPar{L}}, \text{ and } \rEst{\bar{x}} = \frac{1}{2} (\min_n \rIn{x_n} + \max_n \rIn{x_n})'
+      - '\rOut{\Phi_{nj}} = \sqrt{\rPar{S}(\rEst{\omega_j})} \sin(\rEst{\omega_j} (\rIn{x_n} - \rEst{\bar{x}} + \rPar{L})) / \sqrt{\rPar{L}}, \text{ with } \rPar{S}(\omega) = \rPar{s^2} \sqrt{2 \pi} \rPar{\ell} \exp(-\rPar{\ell}^2 \omega^2 / 2)'
+    numpy: |-
+      frequencies = np.pi * np.arange(1, count + 1) / (2 * box)
+      density = variance * np.sqrt(2 * np.pi) * length_scale * np.exp(-((length_scale * frequencies) ** 2) / 2)
+      centred = positions - (positions.min() + positions.max()) / 2
+      features = np.sin(np.outer(centred + box, frequencies)) * np.sqrt(density / box)
+    jax: |-
+      def hilbert_space_features(
+          positions: Float[Array, "element"],
+          *,
+          variance: float,
+          length_scale: float,
+          box: float,
+          count: int,
+      ) -> Float[Array, "element feature"]:
+          # ω_j = πj / (2L), and S(ω) = s² √(2π) ℓ exp(−ℓ²ω²/2)
+          frequencies = jnp.pi * jnp.arange(1, count + 1) / (2 * box)
+          density = variance * jnp.sqrt(2 * jnp.pi) * length_scale
+          density = density * jnp.exp(-((length_scale * frequencies) ** 2) / 2)
+          # √S(ω_j) sin(ω_j (x − x̄ + L)) / √L
+          middle = (jnp.min(positions) + jnp.max(positions)) / 2
+          phases = einx.multiply("n, j -> n j", positions - middle + box, frequencies)
+          return jnp.sin(phases) * jnp.sqrt(density / box)
+    rust: |-
+      fn hilbert_space_features(
+          positions: ArrayView1<f64>,
+          variance: f64,
+          length_scale: f64,
+          box_half_width: f64,
+          count: usize,
+      ) -> Array2<f64> {
+          use std::f64::consts::PI;
+          let low = positions.iter().cloned().fold(f64::INFINITY, f64::min);
+          let high = positions.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+          let middle = 0.5 * (low + high);
+          Array2::from_shape_fn((positions.len(), count), |(n, j)| {
+              // ω_j = πj / (2L), and S(ω) = s² √(2π) ℓ exp(−ℓ²ω²/2)
+              let frequency = PI * (j + 1) as f64 / (2.0 * box_half_width);
+              let density = variance * (2.0 * PI).sqrt() * length_scale
+                  * (-0.5 * (length_scale * frequency).powi(2)).exp();
+              // √S(ω_j) sin(ω_j (x − x̄ + L)) / √L
+              let phase = frequency * (positions[n] - middle + box_half_width);
+              phase.sin() * (density / box_half_width).sqrt()
+          })
+      }
+  sources:
+    - "Solin and Särkkä (2020), Hilbert space methods for reduced-rank Gaussian process regression, Stat. Comput. 30, 419–446"
+    - "Riutort-Mayol et al. (2023), Practical Hilbert space approximate Bayesian Gaussian processes for probabilistic programming, Stat. Comput. 33, 17"
+
+- id: bayesian_fourier_features
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  scales: [in_memory]
+  aliases: [BFF, Bayesian quadrature Fourier features]
+  summary: >-
+    Write a stationary covariance as a sum of cosines and sines at chosen frequencies,
+    with weights from a Gaussian process fitted to the integrand of its Fourier integral.
+  hides: >-
+    That at the same number of features evenly spaced frequencies and sine waves in a box
+    are closer to the covariance: in geobench some hundreds of times closer for a smooth
+    covariance and two to three times for a rough one, each rule at its best setting (with
+    far too few features for the record, none of the three is of use): the weights are only as good as the frequencies, and the
+    crowding of Chebyshev nodes at the ends of the interval wastes them. That the variance
+    the quadrature states is the same at every separation and does not see how fast the
+    integrand turns, so with too few features it is far below the error. And two more
+    choices, the length scale of the quadrature's own kernel and its jitter, which sets a
+    floor on the error. It is worth another look when the frequencies cannot be placed
+    freely (given by an instrument or an earlier fit), which the bench has not tested.
+  math: "k(x, x′) ≈ Σ_m φ_m(x) φ_m(x′);  u_i = B cos(π (2i − 1) / (4M)), i = 1 … 2M, M = P/2;  b = K_Q⁻¹ z, K_Q,ij = exp(−(u_i − u_j)² / (2ℓ_Q²)) + ε 𝟙(i = j), z_i = ∫_{−B}^{B} exp(−(u − u_i)² / (2ℓ_Q²)) du;  w_m = 2 max(b_m, 0) p(u_m) for the M nodes above zero;  φ = s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ)); the variance stated is v = ∬ k_Q − zᵀ b"
+  contract: features_of_a_covariance
+  sizes: {element: 'N', feature: 'P'}
+  where:
+    - {symbol: 's^2', means: "the variance of the function", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\ell', means: "the length scale", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: B, means: "the largest frequency kept, over 1/ℓ", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: '\ell_Q', means: "the length scale of the quadrature's own kernel, over 1/ℓ", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: M, means: "the number of frequencies, half the number of features", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'u_i', index: [i], means: "Chebyshev node i on (−B, B), a frequency over 1/ℓ", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mat{K}_Q', means: "the quadrature's kernel between the nodes, with a jitter ε on its diagonal", role: estimated, shape: '\mathbb{R}^{2M \times 2M}', units: "1"}
+    - {symbol: '\vect{z}', means: "the integral of the quadrature's kernel from each node over (−B, B)", role: estimated, shape: '\mathbb{R}^{2M}', units: "1"}
+    - {symbol: '\vect{b}', means: "the weight of each node", role: estimated, shape: '\mathbb{R}^{2M}', units: "1"}
+    - {symbol: 'w_m', index: [m], means: "the share of the variance at frequency m, for the nodes above zero", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: p, means: "the spectral density of the covariance over its variance: standard normal for a squared exponential", role: parameter, shape: '\mathbb{R} \to \mathbb{R}_{> 0}', units: "1"}
+  settings: {kernel: squared_exponential, jitter: 1.0e-10}
+  satisfies:
+    - {question: point_value, requirement: covariance_as_a_product_of_features}
+  costs:
+    time:
+      expr: "2*N*P + P**3/3"
+      basis: derived
+      derivation: "the N by P features, and one Cholesky factor of the P by P kernel between the nodes"
+    memory:
+      expr: "N*P + P**2"
+      basis: derived
+      derivation: "the features, and the kernel between the nodes"
+    accuracy:
+      expr: "2*2.71828**(0 - ((r**2 + 8*P)**0.5 - r)**2/8)"
+      basis: derived
+      derivation: "relative to s², at best: P nodes crowded at the ends as a polynomial rule's are resolve the integrand up to a separation near 2P/B length scales, where even spacing reaches πP/B, so B (B + r) = 2P; the floor the jitter sets is left out, with r the length of the record over the length scale"
+  exercised_in:
+    - *features_run
+  guarantees: {reproducibility: true, differentiability: true, splittability: [element]}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{u_i} = \rPar{B} \cos(\frac{\pi (2 i - 1)}{4 \rPar{M}}), \text{ and } [\rEst{\mat{K}_Q}]_{ij} = \exp(-\frac{(\rEst{u_i} - \rEst{u_j})^2}{2 \rPar{\ell_Q}^2}) + \varepsilon \mathbb{1}(i = j)'
+      - '[\rEst{\vect{z}}]_i = \int_{-\rPar{B}}^{\rPar{B}} \exp(-\frac{(u - \rEst{u_i})^2}{2 \rPar{\ell_Q}^2}) \mathrm{d}u, \text{ and } \rEst{\vect{b}} = \rEst{\mat{K}_Q}^{-1} \rEst{\vect{z}}'
+      - '\rEst{w_m} = 2 \max([\rEst{\vect{b}}]_m, 0) \rPar{p}(\rEst{u_m}), \text{ and } \rOut{\gmat{\Phi}}_{n, (m, M + m)} = \sqrt{\rPar{s^2} \rEst{w_m}} (\cos(\rEst{u_m} \rIn{x_n} / \rPar{\ell}), \sin(\rEst{u_m} \rIn{x_n} / \rPar{\ell}))'
+    numpy: |-
+      gram = np.exp(-(np.subtract.outer(nodes, nodes) ** 2) / (2 * scale**2)) + jitter * np.eye(nodes.size)
+      means = scale * np.sqrt(np.pi / 2) * (erf((half_width - nodes) / (np.sqrt(2) * scale)) + erf((half_width + nodes) / (np.sqrt(2) * scale)))
+      weights = np.linalg.solve(gram, means)
+    jax: |-
+      def bayesian_fourier_features(
+          positions: Float[Array, "element"],
+          *,
+          variance: float,
+          length_scale: float,
+          half_width: float,
+          quadrature_scale: float,
+          frequencies: int,
+          jitter: float = 1e-10,
+      ) -> Float[Array, "element feature"]:
+          # u_i = B cos(π (2i − 1) / (4M)), the first M above zero
+          angles = jnp.pi * (2 * jnp.arange(2 * frequencies) + 1) / (4 * frequencies)
+          nodes = half_width * jnp.cos(angles)
+          # K_Q between the nodes, and z, its integral over (−B, B)
+          distance = einx.subtract("i, j -> i j", nodes, nodes)
+          gram = jnp.exp(-(distance**2) / (2 * quadrature_scale**2))
+          gram = gram + jitter * jnp.eye(nodes.size)
+          reach = jnp.sqrt(2) * quadrature_scale
+          ends = jax.scipy.special.erf((half_width - nodes) / reach)
+          ends = ends + jax.scipy.special.erf((half_width + nodes) / reach)
+          means = quadrature_scale * jnp.sqrt(jnp.pi / 2) * ends
+          # b = K_Q⁻¹ z, and w_m = 2 max(b_m, 0) p(u_m)
+          solved = jnp.linalg.solve(gram, means)[:frequencies]
+          kept = nodes[:frequencies]
+          weights = 2 * jnp.maximum(solved, 0.0) * jax.scipy.stats.norm.pdf(kept)
+          # s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ))
+          phases = einx.multiply("n, m -> n m", positions / length_scale, kept)
+          waves = jnp.concatenate([jnp.cos(phases), jnp.sin(phases)], axis=1)
+          return waves * jnp.sqrt(variance * jnp.tile(weights, 2))
+    rust: |-
+      fn bayesian_fourier_features(
+          positions: ArrayView1<f64>,
+          variance: f64,
+          length_scale: f64,
+          half_width: f64,
+          quadrature_scale: f64,
+          frequencies: usize,
+          jitter: f64,
+      ) -> Array2<f64> {
+          use std::f64::consts::PI;
+          let count = 2 * frequencies;
+          // u_i = B cos(π (2i − 1) / (4M)), the first M above zero
+          let nodes = Array1::from_shape_fn(count, |i| {
+              half_width * (PI * (2 * i + 1) as f64 / (4 * frequencies) as f64).cos()
+          });
+          // K_Q between the nodes, and z, its integral over (−B, B)
+          let gram = Array2::from_shape_fn((count, count), |(i, j)| {
+              let distance = (nodes[i] - nodes[j]) / quadrature_scale;
+              (-0.5 * distance * distance).exp() + if i == j { jitter } else { 0.0 }
+          });
+          let reach = 2.0_f64.sqrt() * quadrature_scale;
+          let means = nodes.mapv(|u| {
+              quadrature_scale * (PI / 2.0).sqrt()
+                  * (erf((half_width - u) / reach) + erf((half_width + u) / reach))
+          });
+          // b = K_Q⁻¹ z
+          let solved = gram.solve(&means).unwrap();
+          Array2::from_shape_fn((positions.len(), count), |(n, column)| {
+              let m = column % frequencies;
+              // w_m = 2 max(b_m, 0) p(u_m)
+              let density = (-0.5 * nodes[m] * nodes[m]).exp() / (2.0 * PI).sqrt();
+              let scale = (variance * 2.0 * solved[m].max(0.0) * density).sqrt();
+              // s √w_m (cos(u_m x / ℓ), sin(u_m x / ℓ))
+              let phase = nodes[m] * positions[n] / length_scale;
+              scale * if column < frequencies { phase.cos() } else { phase.sin() }
+          })
+      }
+  sources:
+    - "Galvis-Florez, Whittle, Osborne and Särkkä (2026), Bayesian Fourier Features, AISTATS, PMLR 300, https://openreview.net/forum?id=WVEVvwrUxx"
+
+# --- draws of a hidden path ---
+- id: hamiltonian_path_sampler
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_approximation, step: samples}]
+  verb: smooth
+  scales: [in_memory]
+  aliases: [NUTS on the innovations, whitened Markov Gaussian process sampling]
+  summary: >-
+    Draw whole hidden paths given readings that are not Gaussian, by sampling the
+    independent kicks that drive the path with Hamiltonian Monte Carlo.
+  hides: >-
+    The change of variables: the kicks are independent beforehand, which is what lets the
+    sampler take long steps; sampling the path itself is far slower. That very sharp
+    readings make the kicks depend on each other again and undo this. The warm-up, and
+    whether the chains have converged. That a draw takes more steps as the series gets
+    longer. As written a step runs through the series one time after another; the path is a
+    linear recursion of the kicks, so it could be split over time, which the bench has not
+    tried.
+  math: "z₁ = L_∞ ε₁, z_n = A z_{n−1} + L_Q ε_n, f_n = z_{n,1};  ε_n ~ 𝒩(0, I) beforehand;  ε⁽ᵏ⁾ ~ p(ε | y) ∝ 𝒩(ε; 0, I) Π_n p(y_n | f_n(ε)), k = 1 … K, by the no-U-turn sampler;  F_kn = f_n(ε⁽ᵏ⁾)"
+  contract: path_draws_given_readings
+  sizes: {element: 'N', draw: 'K'}
+  where:
+    - {symbol: 'p(y_n \mid f_n)', index: [n], means: "the density of a reading given the path there", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{reading}-1"}
+    - {symbol: '\gvect{\varepsilon}_n', index: [n], means: "the kick at time n, D independent standard normal numbers beforehand, D the size of the state (the path and its rates of change)", role: estimated, shape: '\mathbb{R}^{D}', units: "1"}
+    - {symbol: '\mat{A}', means: "how the state carries over one step", role: parameter, shape: '\mathbb{R}^{D \times D}', units: "1"}
+    - {symbol: '\mat{Q}', means: "the covariance of the kick at one step, with Cholesky factor L_Q", role: parameter, shape: '\mathbb{R}^{D \times D}', units: "{value}2"}
+    - {symbol: '\mat{P}_\infty', means: "the covariance of the state far from any reading, with Cholesky factor L_∞", role: parameter, shape: '\mathbb{R}^{D \times D}', units: "{value}2"}
+  absent: &no_gradient
+    rust: "the draws need the gradient of an arbitrary log density by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
+  settings: {draws: 1000, warmup: 300}
+  satisfies:
+    - {question: distribution, requirement: approximate_posterior}
+  costs:
+    time:
+      expr: "60*K*L*N*D**2"
+      basis: derived
+      derivation: "K draws of L leapfrog steps, each one pass over the N times with its gradient (three times the pass), about 20 D² operations a time; the warm-up is left out"
+    memory:
+      expr: "K*N"
+      basis: derived
+      derivation: "the K paths of N values"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - &path_run
+      scenario: cell_count_path_v1
+      realism: referee
+      evidence: geobench/cell_count_path_v1.json
+      sentence: hidden_bloom_from_cell_counts
+      plan: [hamiltonian_path_sampler]
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{\gvect{\varepsilon}_n} \sim \mathcal{N}(\vect{0}, \mat{I}), \text{ and } \vect{z}_n = \rPar{\mat{A}} \vect{z}_{n-1} + \mat{L}_Q \rEst{\gvect{\varepsilon}_n}, \text{ from } \vect{z}_1 = \mat{L}_\infty \gvect{\varepsilon}_1, \text{ with } \rPar{\mat{Q}} = \mat{L}_Q \mat{L}_Q^\top \text{ and } \rPar{\mat{P}_\infty} = \mat{L}_\infty \mat{L}_\infty^\top'
+      - '\rOut{F_{kn}} = z_{n,1}(\gvect{\varepsilon}^{(k)}), \text{ with } \gvect{\varepsilon}^{(k)} \sim p(\gvect{\varepsilon} \mid \rIn{\vect{y}}) \propto \mathcal{N}(\gvect{\varepsilon}; \vect{0}, \mat{I}) \prod_n \rPar{p(y_n \mid f_n)}'
+    numpyro: |-
+      def model(readings):
+          kicks = numpyro.sample("kicks", dist.Normal(0, 1).expand([readings.size, state_size]).to_event(2))
+          path = numpyro.deterministic("path", walk(kicks))
+          numpyro.factor("readings", log_density(readings, path).sum())
+      MCMC(NUTS(model), num_warmup=warmup, num_samples=draws).run(key, readings)
+    jax: |-
+      def hamiltonian_path_sampler(
+          readings: Float[Array, "element"],
+          *,
+          log_density: Callable,
+          transition: Float[Array, "state state"],
+          kick_covariance: Float[Array, "state state"],
+          stationary_covariance: Float[Array, "state state"],
+          draws: int = 1000,
+          warmup: int = 300,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw element"]:
+          kick_factor = jnp.linalg.cholesky(kick_covariance)
+          start_factor = jnp.linalg.cholesky(stationary_covariance)
+
+          def walk(kicks):
+              # z₁ = L_∞ ε₁, z_n = A z_{n−1} + L_Q ε_n, and f_n the first of z_n
+              def advance(state, kick):
+                  state = transition @ state + kick_factor @ kick
+                  return state, state[0]
+
+              first = start_factor @ kicks[0]
+              _, later = jax.lax.scan(advance, first, kicks[1:])
+              return jnp.concatenate([first[:1], later])
+
+          def model():
+              shape = (readings.size, transition.shape[0])
+              normal = dist.Normal(0.0, 1.0).expand(shape).to_event(2)
+              path = numpyro.deterministic("path", walk(numpyro.sample("kicks", normal)))
+              numpyro.factor("readings", jnp.sum(log_density(readings, path)))
+
+          sampler = MCMC(
+              NUTS(model), num_warmup=warmup, num_samples=draws, progress_bar=False
+          )
+          sampler.run(key)
+          return sampler.get_samples()["path"]
+  sources:
+    - "Hoffman and Gelman (2014), The No-U-Turn sampler, J. Mach. Learn. Res. 15, 1593–1623"
+    - "Papaspiliopoulos, Roberts and Sköld (2007), A general framework for the parametrization of hierarchical models, Statist. Sci. 22, 59–73"
+
+- id: auxiliary_kalman_sampler
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_approximation, step: samples}]
+  verb: smooth
+  scales: [in_memory]
+  aliases: [auxiliary Kalman MCMC]
+  summary: >-
+    Draw whole hidden paths given readings that are not Gaussian, by replacing the readings
+    with noisy copies of the current path, smoothing those exactly, and accepting or
+    refusing the new path.
+  hides: >-
+    That each new path stays close to the last: the step that keeps half the proposals
+    shrinks as the series gets longer, so tens to hundreds of steps make one independent
+    draw and the count grows with the series. In geobench it gave one and a half to two times fewer
+    independent draws than sampling the kicks for the same number of passes over the
+    series, at the median day, and seven to fifteen times fewer at the worst day, where one step
+    size for the whole series suits it least. Each of its passes is also dearer, a Kalman
+    filter's matrix products against one product with a vector. Its case is a series long
+    enough to fill a graphics card, since a pass can be split over time, or a density too
+    rough for long leapfrog paths; the bench has tried neither.
+  math: "one step from f: u = f + √(δ/2) ξ, ξ ~ 𝒩(0, I);  v(f) = u + (δ/2) ∇ log p(y | f);  f′ ~ q(· | v(f)) ∝ p(f′) 𝒩(v(f); f′, (δ/2) I), a Kalman filter and a backward draw;  accept f′ with chance min(1, [p(y | f′) 𝒩(u; f′, (δ/2) I) p(f′) q(f | v(f′))] / [p(y | f) 𝒩(u; f, (δ/2) I) p(f) q(f′ | v(f))]);  δ tuned to accept half during the warm-up"
+  contract: path_draws_given_readings
+  sizes: {element: 'N', draw: 'K'}
+  where:
+    - {symbol: '\delta', means: "the step size: how far a new path may go from the last", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\vect{u}', means: "the current path with noise added", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\vect{v}', means: "the stand-in readings the Kalman filter smooths", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: 'p(\vect{y} \mid \vect{f})', means: "the density of the readings given the path, a product over the times", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{reading}-1"}
+    - {symbol: 'p(\vect{f})', means: "the prior density of the path: a state of D numbers carried by A and kicked with covariance Q", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
+    - {symbol: q, means: "the exact Gaussian posterior of the path given the stand-in readings", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}-1"}
+  absent: *no_gradient
+  settings: {warmup: 2000, acceptance: 0.5}
+  satisfies:
+    - {question: distribution, requirement: approximate_posterior}
+  costs:
+    time:
+      expr: "60*K*I*N*D**3"
+      basis: derived
+      derivation: "K independent draws of I steps each, every step two Kalman filters and one backward draw over the N times, about 20 D³ operations a time in each; the warm-up is left out"
+    memory:
+      expr: "K*N"
+      basis: derived
+      derivation: "the K paths of N values"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - *path_run
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{\vect{u}} = \vect{f} + \sqrt{\rPar{\delta} / 2} \gvect{\xi}, \text{ and } \rEst{\vect{v}}(\vect{f}) = \rEst{\vect{u}} + \frac{\rPar{\delta}}{2} \nabla_{\vect{f}} \log \rPar{p(\vect{y} \mid \vect{f})}'
+      - '\vect{f}^{\prime} \sim \rEst{q}(\cdot \mid \rEst{\vect{v}}(\vect{f})) \propto \rPar{p(\vect{f})} \mathcal{N}(\rEst{\vect{v}}; \vect{f}, \frac{\rPar{\delta}}{2} \mat{I}) \text{ taken at } \vect{f}^{\prime}'
+      - '\rOut{\mat{F}} \text{ gains } \vect{f}^{\prime} \text{ with chance } \min(1, a(\vect{f}^{\prime}, \vect{f}) / a(\vect{f}, \vect{f}^{\prime})), \text{ and } \vect{f} \text{ again otherwise, with } a(\vect{f}^{\prime}, \vect{f}) = p(\vect{y} \mid \vect{f}^{\prime}) \mathcal{N}(\rEst{\vect{u}}; \vect{f}^{\prime}, \frac{\rPar{\delta}}{2} \mat{I}) p(\vect{f}^{\prime}) \rEst{q}(\vect{f} \mid \rEst{\vect{v}}(\vect{f}^{\prime})) \text{ for the readings } \rIn{\vect{y}}'
+    jax: |-
+      def auxiliary_kalman_sampler(
+          readings: Float[Array, "element"],
+          *,
+          log_density: Callable,
+          kalman_filter: Callable,
+          backward_draw: Callable,
+          draws: int,
+          warmup: int = 2000,
+          acceptance: float = 0.5,
+          key: PRNGKeyArray,
+      ) -> Float[Array, "draw element"]:
+          # kalman_filter(v, h): the filtered moments and log evidence of v = f + noise of
+          # variance h under the prior; backward_draw(moments, key): one path from them
+          likelihood = lambda path: jnp.sum(log_density(readings, path))
+          slope = jax.grad(likelihood)
+          normal = lambda x, mean, h: -jnp.sum((x - mean) ** 2) / (2 * h)
+
+          def step(carry, inputs):
+              path, log_h = carry
+              subkey, tuning = inputs
+              noise_key, path_key, accept_key = jax.random.split(subkey, 3)
+              h = jnp.exp(log_h)
+              # u = f + √h ξ and v(f) = u + h ∇ log p(y | f), with h = δ/2
+              near = path + jnp.sqrt(h) * jax.random.normal(noise_key, path.shape)
+              ahead = near + h * slope(path)
+              moments, evidence = kalman_filter(ahead, h)
+              proposal = backward_draw(moments, path_key)
+              back = near + h * slope(proposal)
+              _, back_evidence = kalman_filter(back, h)
+              # q(f′ | v) = p(f′) 𝒩(v; f′, h) / evidence(v), so the priors cancel
+              gain = likelihood(proposal) + normal(near, proposal, h) - likelihood(path)
+              gain = gain - normal(near, path, h) + normal(back, path, h) - back_evidence
+              gain = gain - normal(ahead, proposal, h) + evidence
+              accept = jnp.log(jax.random.uniform(accept_key)) < gain
+              path = jnp.where(accept, proposal, path)
+              log_h = log_h + jnp.where(tuning, 0.1 * (accept - acceptance), 0.0)
+              return (path, log_h), path
+
+          total = warmup + draws
+          inputs = (jax.random.split(key, total), jnp.arange(total) < warmup)
+          start = (jnp.zeros(readings.shape), jnp.log(0.25))
+          _, paths = jax.lax.scan(step, start, inputs)
+          return paths[warmup:]
+  sources:
+    - "Corenflos and Särkkä (2023), Auxiliary MCMC samplers for parallelisable inference in high-dimensional latent dynamical systems, arXiv:2303.00301"
+
+# --- a smoother in continuous time ---
+- id: continuous_time_smoother
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_solve, step: closed_form}]
+  verb: map
+  scales: [in_memory]
+  aliases: [Kalman–Bucy smoother, continuous-time MAP estimation]
+  summary: >-
+    Estimate a series from readings so frequent that they are treated as one unbroken
+    signal, by stepping the equations of the estimate and its error forward and then back.
+  hides: >-
+    That the readings must come so fast, or be so noisy, that no single one moves the
+    estimate much; otherwise the stepping goes unstable or the interval is wrong. That
+    for a linear model with a known covariance the ordinary Kalman smoother is exact at any
+    spacing and costs no more, so this is not the first choice. It is the one to consider
+    when the model is only written as a rate of change (nonlinear, or driven by a signal),
+    or when a long record must be cut into blocks solved side by side.
+  math: "r = σ² Δ, q = 2 s² / τ;  dm/dt = −m / τ + (P / r)(y − μ_x − m), dP/dt = −2P / τ + q − P² / r, from m = 0, P = s²;  then back from the end dμ/dt = −μ / τ + (q / P)(μ − m), dv/dt = 2 (q / P − 1 / τ) v − q; each stepped from reading to reading by Heun's rule; the estimate is μ_x + μ"
+  contract:
+    inputs:
+      positions: {dims: ['{element}'], units: "{coordinate}", symbol: '\vect{t}', element: 't_n', index: [n], role: input}
+      values: {dims: ['{element}'], units: "{value}", symbol: '\vect{y}', element: 'y_n', index: [n], role: input}
+    outputs:
+      mean: {dims: ['{element}'], units: "{value}", symbol: '\gvect{\mu}', element: '\mu_n', index: [n], role: output}
+      variance: {dims: ['{element}'], units: "{value}2", symbol: '\vect{v}', element: 'v_n', index: [n], role: output}
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\mu_x', means: "the mean of the series, taken off the readings and put back on the estimate", role: parameter, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 's^2', means: "the variance of the series about its mean", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\tau', means: "the time over which the series forgets", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the reading error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\Delta', means: "the time between two readings", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{coordinate}"}
+    - {symbol: r, means: "the noise of the signal per unit of time, σ² Δ", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}2 {coordinate}"}
+    - {symbol: q, means: "the variance the series gains per unit of time, 2 s² / τ", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}2 / {coordinate}"}
+    - {symbol: m, means: "the estimate given the readings so far, over the mean", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: P, means: "the variance of that estimate", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+  satisfies:
+    - question: distribution
+      requirement: calibrated_interval
+      preconditions: {prior_covariance_declared: true, noise: gaussian, near_continuous_record: true}
+  costs:
+    time:
+      expr: "50*N"
+      basis: derived
+      derivation: "one Heun step forward and one back per reading, each two evaluations of two rates, about fifty operations"
+    memory:
+      expr: "4*N"
+      basis: derived
+      derivation: "the forward and the smoothed mean and variance at every reading"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: fast_thermistor_v1
+      realism: referee
+      evidence: geobench/fast_thermistor_v1.json
+      sentence: smooth_a_fast_thermistor
+      plan: [continuous_time_smoother]
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation, sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{r} = \rPar{\sigma_\varepsilon^2} \rEst{\Delta}, \text{ and } \rEst{q} = 2 \rPar{s^2} / \rPar{\tau}, \text{ with } \rEst{\Delta} = t_{n+1} - t_n \text{ from } \rIn{\vect{t}}'
+      - '\frac{\mathrm{d} \rEst{m}}{\mathrm{d} t} = -\frac{\rEst{m}}{\rPar{\tau}} + \frac{\rEst{P}}{\rEst{r}} (y(t) - \rPar{\mu_x} - \rEst{m}), \text{ and } \frac{\mathrm{d} \rEst{P}}{\mathrm{d} t} = -\frac{2 \rEst{P}}{\rPar{\tau}} + \rEst{q} - \frac{\rEst{P}^2}{\rEst{r}}, \text{ with } y(t) \text{ the line through } \rIn{\vect{y}}'
+      - '\frac{\mathrm{d} \mu}{\mathrm{d} t} = -\frac{\mu}{\rPar{\tau}} + \frac{\rEst{q}}{\rEst{P}} (\mu - \rEst{m}), \text{ and } \frac{\mathrm{d} v}{\mathrm{d} t} = 2 (\frac{\rEst{q}}{\rEst{P}} - \frac{1}{\rPar{\tau}}) v - \rEst{q}, \text{ from the end back}'
+      - '\rOut{\gvect{\mu}} = \rPar{\mu_x} + \mu(t_n), \text{ and } \rOut{\vect{v}} = v(t_n)'
+    numpy: |-
+      ahead = lambda m, P, y: (-m / time_scale + P / noise_density * (y - m), -2 * P / time_scale + gain - P**2 / noise_density)
+      back = lambda mu, v, m, P: (-mu / time_scale + gain / P * (mu - m), 2 * (gain / P - 1 / time_scale) * v - gain)
+    jax: |-
+      def continuous_time_smoother(
+          positions: Float[Array, "element"],
+          values: Float[Array, "element"],
+          *,
+          series_mean: float,
+          variance: float,
+          time_scale: float,
+          noise_variance: float,
+      ) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          # r = σ² Δ, and q = 2 s² / τ
+          step = positions[1] - positions[0]
+          noise_density = noise_variance * step
+          gain = 2 * variance / time_scale
+          signal = values - series_mean
+
+          def ahead(state, reading):
+              # dm/dt = −m/τ + (P/r)(y − m), and dP/dt = −2P/τ + q − P²/r
+              mean, spread = state
+              pull = spread / noise_density
+              mean_rate = -mean / time_scale + pull * (reading - mean)
+              return jnp.stack([mean_rate, -2 * spread / time_scale + gain - pull * spread])
+
+          def back(state, filtered):
+              # dμ/dt = −μ/τ + (q/P)(μ − m), and dv/dt = 2 (q/P − 1/τ) v − q
+              (mean, spread), pull = state, gain / filtered[1]
+              mean_rate = -mean / time_scale + pull * (mean - filtered[0])
+              return jnp.stack([mean_rate, 2 * (pull - 1 / time_scale) * spread - gain])
+
+          def heun(rate, length):
+              # x + (h/2)(f(x, y₀) + f(x + h f(x, y₀), y₁))
+              def advance(state, ends):
+                  first = rate(state, ends[0])
+                  second = rate(state + length * first, ends[1])
+                  state = state + 0.5 * length * (first + second)
+                  return state, state
+
+              return advance
+
+          start = jnp.array([0.0, variance])
+          _, later = jax.lax.scan(heun(ahead, step), start, (signal[:-1], signal[1:]))
+          filtered = jnp.concatenate([start[None], later])
+          ends = (filtered[1:], filtered[:-1])
+          _, earlier = jax.lax.scan(heun(back, -step), filtered[-1], ends, reverse=True)
+          smoothed = jnp.concatenate([earlier, filtered[-1:]])
+          return series_mean + smoothed[:, 0], smoothed[:, 1]
+    rust: |-
+      fn continuous_time_smoother(
+          positions: ArrayView1<f64>,
+          values: ArrayView1<f64>,
+          series_mean: f64,
+          variance: f64,
+          time_scale: f64,
+          noise_variance: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          let count = values.len();
+          // r = σ² Δ, and q = 2 s² / τ
+          let step = positions[1] - positions[0];
+          let noise_density = noise_variance * step;
+          let gain = 2.0 * variance / time_scale;
+          // dm/dt = −m/τ + (P/r)(y − m), and dP/dt = −2P/τ + q − P²/r
+          let ahead = |m: f64, p: f64, y: f64| {
+              let pull = p / noise_density;
+              (-m / time_scale + pull * (y - m), -2.0 * p / time_scale + gain - pull * p)
+          };
+          // dμ/dt = −μ/τ + (q/P)(μ − m), and dv/dt = 2 (q/P − 1/τ) v − q
+          let back = |mu: f64, v: f64, m: f64, p: f64| {
+              let pull = gain / p;
+              (-mu / time_scale + pull * (mu - m), 2.0 * (pull - 1.0 / time_scale) * v - gain)
+          };
+          let mut filtered = vec![(0.0, variance); count];
+          for n in 1..count {
+              let (m, p) = filtered[n - 1];
+              let (dm, dp) = ahead(m, p, values[n - 1] - series_mean);
+              let (em, ep) = ahead(m + step * dm, p + step * dp, values[n] - series_mean);
+              filtered[n] = (m + 0.5 * step * (dm + em), p + 0.5 * step * (dp + ep));
+          }
+          let (mut mu, mut v) = filtered[count - 1];
+          let mut mean = Array1::from_elem(count, series_mean + mu);
+          let mut spread = Array1::from_elem(count, v);
+          for n in (0..count - 1).rev() {
+              let (dm, dv) = back(mu, v, filtered[n + 1].0, filtered[n + 1].1);
+              let (em, ev) = back(mu - step * dm, v - step * dv, filtered[n].0, filtered[n].1);
+              mu -= 0.5 * step * (dm + em);
+              v -= 0.5 * step * (dv + ev);
+              mean[n] = series_mean + mu;
+              spread[n] = v;
+          }
+          (mean, spread)
+      }
+  sources:
+    - "Kalman and Bucy (1961), J. Basic Eng. 83, 95–108"
+    - "Razavi, García-Fernández and Särkkä (2025), parallel continuous-time MAP estimation, arXiv:2512.13319"

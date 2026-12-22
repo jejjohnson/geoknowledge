@@ -1,0 +1,41 @@
+# From Corenflos and Särkkä (arXiv:2303.00301), samplers for the hidden path of a series
+# whose readings are not Gaussian. Said here of cell counts at a pier; sizes illustrative.
+id: hidden_bloom_from_cell_counts
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 500 daily counts of phytoplankton cells in a fixed volume of pier water, draw the
+  daily log concentration behind them, a series that wanders with a memory of ten days.
+
+question:
+  kind: distribution
+  requirement: approximate_posterior
+  needs: [prior_covariance, measurement_noise]
+
+declares:
+  # The counts are Poisson, and the covariance of the log concentration is given.
+  noise: non_gaussian
+  prior_covariance_declared: true
+
+given:
+  daily_cell_counts: {}
+
+residue: [seasonal_cycle, patchiness_between_samples, covariance_fit]
+
+sizes: {N: 500}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: draw
+    status: accepted
+    connective: then
+    clauses:
+      - draw_log_concentration
+
+alternatives:
+  - Take logs of the counts and smooth them with a Kalman smoother, which is quick and wrong where the counts are small.
+  - Find the most likely path and the curvature there (Laplace's method), if one Gaussian is close enough.

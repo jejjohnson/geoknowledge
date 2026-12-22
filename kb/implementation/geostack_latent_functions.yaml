@@ -1,0 +1,88 @@
+# Implementation layer: the methods on hidden functions of one variable (22 Dec 2026), read
+# at the commits geostack pins.
+- id: kernellib.midpoint_fourier_features
+  layer: implementation
+  part: implementation
+  strategy: midpoint_fourier_features
+  status: not_found
+  searched: >-
+    kernellib, gaussx, functax, integrix and pyrox at the commits geostack pins, for:
+    fourier features, midpoint, trapezoid, spectral quadrature. kernellib's
+    RandomFourierFeatures draws its frequencies at random; none takes them evenly spaced.
+    Planned in jejjohnson/kernellib#348.
+
+- id: kernellib.hilbert_space_features
+  layer: implementation
+  part: implementation
+  strategy: hilbert_space_features
+  repo: jejjohnson/kernellib
+  commit: 80e032af51e2f39528a3355318d2f0f09ccf84b3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/kernellib/_spectral/_laplace.py, name: LaplaceEigenfunctionFeatures, line: 37}
+  differs: >-
+    Any number of dimensions, and any kernel with a spectral density. The box is a factor
+    times the largest distance from zero, so the inputs must be centred first; the entry
+    centres them itself.
+
+- id: integrix.bayesian_fourier_features
+  layer: implementation
+  part: implementation
+  strategy: bayesian_fourier_features
+  status: not_found
+  searched: >-
+    kernellib, gaussx, functax, integrix and pyrox at the commits geostack pins, for:
+    bayesian fourier, bayesian quadrature, kernel mean. integrix's bayes_quad returns an
+    integral and its error, not the weights the features need, and kernellib has only the
+    kernel means. Planned as an option in jejjohnson/kernellib#347 and #348, with the open
+    question of when it wins in #349.
+
+- id: integrix.parallel_newton_integration
+  layer: implementation
+  part: implementation
+  strategy: parallel_newton_integration
+  status: not_found
+  searched: >-
+    integrix, gaussx, spectraldiffx and filterax at the commits geostack pins, for:
+    parallel in time, parareal, newton over the trajectory, associative scan. gaussx scans
+    Kalman filters over time this way; no time stepper does. Planned in
+    jejjohnson/integrix#165 and #166.
+
+- id: pyrox.hamiltonian_path_sampler
+  layer: implementation
+  part: implementation
+  strategy: hamiltonian_path_sampler
+  repo: jejjohnson/pyrox
+  commit: a17ed06f65066d3a95c74384a2f2db6fe24e7da3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-ssm/src/pyrox_ssm/_markov.py, name: markov_gp_from_innovations, line: 1022}
+    - {path: packages/pyrox-ssm/src/pyrox_ssm/_markov.py, name: markov_gp_innovations_sample, line: 1154}
+  differs: >-
+    The walk from the kicks to the path, as a NumPyro site; the sampler is NumPyro's, called
+    by the user, who can sample the covariance's parameters with it.
+
+- id: geostack.auxiliary_kalman_sampler
+  layer: implementation
+  part: implementation
+  strategy: auxiliary_kalman_sampler
+  status: not_found
+  searched: >-
+    pyrox, gaussx, filterax and argminax at the commits geostack pins, for: auxiliary,
+    Metropolis, particle Gibbs. gaussx's kalman_filter and rts_sample are the two passes it
+    needs; nothing joins them. Not planned: see what the bench found.
+
+- id: gaussx.continuous_time_smoother
+  layer: implementation
+  part: implementation
+  strategy: continuous_time_smoother
+  status: not_found
+  searched: >-
+    gaussx, pyrox, filterax and vardax at the commits geostack pins, for: bucy, continuous
+    time, riccati. Every filter there steps from reading to reading with the exact
+    transition. Planned in jejjohnson/gaussx#983 and #984, both left open until a problem
+    needs them.

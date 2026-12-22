@@ -1,0 +1,84 @@
+# Domain layer, geoscience, ocean: nouns of the four sentences on hidden functions of one
+# variable (a covariance along a track, a chaotic run, counted cells, a fast thermistor).
+- id: track_point_distances
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How far along its track each altimeter point lies, every repeat of the track one after another.
+  dims: [reading]
+  declares: {units: "km"}
+- id: track_covariance_features
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The features of each point of the track; the covariance of two points is the product of their rows.
+  dims: [reading, feature]
+  declares: {units: "m"}
+- id: convection_start_state
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The overturning and the two temperature contrasts of Lorenz's convection model when the run starts.
+  dims: [state]
+  declares: {units: "1"}
+- id: convection_end_state
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The same three variables when the run ends.
+  dims: [state]
+  declares: {units: "1"}
+- id: daily_cell_counts
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The number of phytoplankton cells counted in each day's sample of pier water.
+  dims: [time]
+  declares: {units: "1"}
+- id: log_concentration_draws
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Whole series of the daily log concentration, each as likely as the counts and its memory make it.
+  dims: [draw, time]
+  declares: {units: "1"}
+- id: thermistor_reading_times
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The time of each reading of the thermistor, from the start of the record.
+  dims: [reading]
+  declares: {units: "s"}
+- id: thermistor_readings
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The temperature the thermistor read, its electronic noise included.
+  dims: [reading]
+  declares: {units: "K"}
+- id: thermistor_record
+  layer: domain
+  part: noun
+  summary: The readings of a fast thermistor, evenly spaced in time.
+  parts: {times: thermistor_reading_times, temperatures: thermistor_readings}
+  main: temperatures
+- id: water_temperature_mean
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The estimated temperature of the water at each reading.
+  dims: [reading]
+  declares: {units: "K"}
+- id: water_temperature_variance
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The variance of the error of that estimate at each reading.
+  dims: [reading]
+  declares: {units: "K2"}
+- id: water_temperature_estimate
+  layer: domain
+  part: noun
+  summary: The estimated temperature at each reading, with the variance of its error.
+  parts: {mean: water_temperature_mean, variance: water_temperature_variance}
+  main: mean

@@ -887,3 +887,45 @@
       element: 'o_k'
       index: [k]
       role: output
+
+# midpoint_fourier_features, hilbert_space_features, bayesian_fourier_features
+- id: features_of_a_covariance
+  layer: general
+  part: contract
+  inputs:
+    positions:
+      dims: ['{element}']
+      units: '{coordinate}'
+      symbol: '\vect{x}'
+      element: 'x_n'
+      index: [n]
+      role: input
+  outputs:
+    features:
+      dims: ['{element}', feature]
+      units: '{value}'
+      symbol: '\gmat{\Phi}'
+      element: '\Phi_{nj}'
+      index: [n, j]
+      role: output
+
+# hamiltonian_path_sampler, auxiliary_kalman_sampler
+- id: path_draws_given_readings
+  layer: general
+  part: contract
+  inputs:
+    readings:
+      dims: ['{element}']
+      units: '{reading}'
+      symbol: '\vect{y}'
+      element: 'y_n'
+      index: [n]
+      role: input
+  outputs:
+    draws:
+      dims: [draw, '{element}']
+      units: '{value}'
+      symbol: '\mat{F}'
+      element: 'F_{kn}'
+      index: [k, n]
+      role: output

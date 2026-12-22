@@ -56,6 +56,7 @@ The contract `values_at_query_positions`, shared with [`cubic_spline_interpolati
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives between_neighbours).
+- `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 
 ## In GeoStack
 

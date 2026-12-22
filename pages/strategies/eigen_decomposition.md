@@ -46,6 +46,7 @@ A v_k = λ_k v_k, with the v_k orthonormal and λ₁ ≤ λ₂ ≤ …, for a sy
 
 ## Where it is used
 
+- `features_of_a_repeated_track`, clause `write_track_covariance_as_features`: wrong answer (asked for covariance_as_a_product_of_features; it gives orthonormal_modes, condition_number).
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: admitted. It is in the plan selection chose.
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: wrong answer (needs symmetric_positive_definite = True; declared False).
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives orthonormal_modes, condition_number).

@@ -1,0 +1,97 @@
+# Domain layer, geoscience, ocean: the clauses of the four sentences on hidden functions
+# of one variable.
+- id: write_track_covariance_as_features
+  layer: domain
+  part: clause
+  rung: step
+  verb: decompose
+  text: write the covariance between the points of the track as a product of 32 features each
+  input: track_point_distances
+  given: []
+  output: track_covariance_features
+  preserves: []
+  question: {kind: point_value, requirement: covariance_as_a_product_of_features}
+  bindings:
+    midpoint_fourier_features: &features_binding
+      inputs: {positions: track_point_distances}
+      outputs: {features: track_covariance_features}
+      units: {coordinate: "km", value: "m"}
+      dims: {element: [reading]}
+      # r: the track's 1600 km over the length scale of 100 km
+      sizes: {N: 8000, P: 32, r: 16}
+    hilbert_space_features: *features_binding
+    bayesian_fourier_features: *features_binding
+
+- id: step_convection_model
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: step the convection model from its start state to the end of the run
+  input: convection_start_state
+  given: []
+  output: convection_end_state
+  preserves: []
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    runge_kutta_step: &convection_binding
+      inputs: {state: convection_start_state}
+      outputs: {next_state: convection_end_state}
+      units: {value: "1"}
+      dims: {element: [state]}
+      # K: ten corrections, about what a window that converges takes
+      sizes: {T: 1600, F: 4, N: 3, K: 10}
+    explicit_euler_step: *convection_binding
+    parallel_newton_integration: *convection_binding
+
+- id: draw_log_concentration
+  layer: domain
+  part: clause
+  rung: step
+  verb: smooth
+  text: draw the daily log concentration given the counts of every day
+  input: daily_cell_counts
+  given: []
+  output: log_concentration_draws
+  preserves: []
+  question: {kind: distribution, requirement: approximate_posterior}
+  bindings:
+    hamiltonian_path_sampler: &path_binding
+      inputs: {readings: daily_cell_counts}
+      outputs: {draws: log_concentration_draws}
+      units: {reading: "1", value: "1"}
+      dims: {element: [time]}
+      # 1000 independent draws of a series and its rate of change; L leapfrog steps, or I
+      # auxiliary steps, for each, as geobench counted them on the median of 500 days
+      sizes: {K: 1000, N: 500, D: 2, L: 50, I: 45}
+    auxiliary_kalman_sampler: *path_binding
+
+- id: estimate_thermistor_temperature
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the temperature at every reading from the readings before and after it, and give the error
+  input: thermistor_record
+  given: []
+  output: water_temperature_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    kalman_smoother:
+      inputs:
+        positions: thermistor_record.times
+        values: thermistor_record.temperatures
+        # asked for at the readings themselves
+        queries: thermistor_record.times
+      outputs: {mean: water_temperature_estimate.mean, variance: water_temperature_estimate.variance}
+      units: {coordinate: "s", value: "K"}
+      dims: {element: [reading], query: [reading]}
+      # every time is a reading, so no other time is stepped through
+      sizes: {N: 4000, M: 0}
+    continuous_time_smoother:
+      inputs: {positions: thermistor_record.times, values: thermistor_record.temperatures}
+      outputs: {mean: water_temperature_estimate.mean, variance: water_temperature_estimate.variance}
+      units: {coordinate: "s", value: "K"}
+      dims: {element: [reading]}
+      sizes: {N: 4000}
