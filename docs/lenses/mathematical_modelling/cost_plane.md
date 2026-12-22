@@ -261,7 +261,7 @@ Each step down the model axis is one outer-loop move on the [hypothesis ladder](
 
 | Step | Methane plume | Sea-surface height |
 |---|---|---|
-| $f_0$ | steady flow ([$H_\text{SA}$](#model-stack-architecture)'s time dial at "steady"); dispersion widths from a stability class ([$H_\text{PP}$](#model-stack-process-law)) | no dynamics: nothing conserved, a field on a grid, and all the structure in a Gaussian covariance ([$H_\text{UN}$](#model-stack-uncertainty)) |
+| $f_0$ | steady flow ([$H_\text{SA}$](#model-stack-architecture) with no time in it); dispersion widths from a stability class ([$H_\text{PP}$](#model-stack-process-law)) | no dynamics: nothing conserved, a field on a grid, and all the structure in a Gaussian covariance ([$H_\text{UN}$](#model-stack-uncertainty)) |
 | $f_0 \to f_1$ | $H_\text{SA}$: steady to transient puffs, and the wind prescribed as a field $\vect{u}(\vect{s}, t)$ instead of one direction | [$H_\text{CL}$](#model-stack-conservation): potential vorticity is conserved; $H_\text{SA}$: one and a half layers; $H_\text{PP}$: drag and viscosity |
 | $f_1 \to f_K$ | $H_\text{CL}$: momentum joins the tracer's mass; $H_\text{SA}$: a fine 3-D grid instead of puffs; $H_\text{PP}$: turbulence resolved, only a subgrid closure left | $H_\text{CL}$: momentum, continuity, heat and salt; $H_\text{SA}$: many levels, with temperature and salinity prognostic; $H_\text{PP}$: mixing and convection closures |
 | $\hat{f}$ | Replace: an [emulator](#model-stack-emulator) of the LES's unit-source column | Replace: an emulator that steps the full state |

@@ -9,8 +9,10 @@ typesets each label's ``$...$`` maths with the site's macros (``svg_tex``), then
 writes <name>-light.svg and <name>-dark.svg beside it. The pages under
 docs/lenses/mathematical_modelling/model_stack/ show the one that matches the theme.
 Every figure is schematic (positions, slopes and bar lengths are drawn, not measured)
-except three_ensembles, conservation_four_ways and conservation_two_jacobians; the last
-two draw conservation_runs.json, from notebooks/background/conservation.py.
+except three_ensembles, conservation_four_ways and conservation_two_jacobians, which draw
+conservation_runs.json (notebooks/background/conservation.py), and architecture_twins,
+architecture_memory and architecture_carving, which draw architecture_runs.json
+(notebooks/background/architecture.py).
 """
 
 from __future__ import annotations
@@ -128,14 +130,6 @@ FIGURES["two_routes"] = (
 
 FIGURES["game_grid"] = (
     r"""<svg viewBox="0 0 1200 520" role="img" aria-label="Proposed game of dependencies grid. Down: what one sample is, from a point to a temporal block, a spatial block, a patch and a space-time cube. Across: parametric, latent, grouped, conditioned, dynamic in its general form."><defs><marker id="asgr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker></defs><text x="20" y="24" class="m">sample $n$ (what one draw is) ↓   dependency →</text><text x="341.0" y="58" text-anchor="middle" class="ls">parametric</text><text x="341.0" y="80" text-anchor="middle" class="m" style="font-size:12px">$p(\vect{y}_n \mid \gvect{\theta})$</text><text x="341.0" y="98" text-anchor="middle" class="m" style="font-size:11px">no hidden variable</text><text x="341.0" y="490" text-anchor="middle" class="lo" style="font-size:12px">$H_\text{UN}$</text><text x="531.0" y="58" text-anchor="middle" class="ls">latent</text><text x="531.0" y="80" text-anchor="middle" class="m" style="font-size:12px">$p(\vect{y}_n \mid \vect{x}_n) p(\vect{x}_n \mid \gvect{\theta})$</text><text x="531.0" y="98" text-anchor="middle" class="m" style="font-size:11px">truth apart from the instrument</text><text x="531.0" y="490" text-anchor="middle" class="lo" style="font-size:12px">$H_\text{UN}$</text><text x="721.0" y="58" text-anchor="middle" class="ls">grouped</text><text x="721.0" y="80" text-anchor="middle" class="m" style="font-size:12px">$p(\gvect{\theta}_g \mid \gvect{\theta}_\text{pop})$</text><text x="721.0" y="98" text-anchor="middle" class="m" style="font-size:11px">groups across samples</text><text x="721.0" y="490" text-anchor="middle" class="lo" style="font-size:12px">pooling: $H_\text{SA}$, $H_\text{UN}$</text><text x="911.0" y="58" text-anchor="middle" class="ls">conditioned</text><text x="911.0" y="80" text-anchor="middle" class="m" style="font-size:12px">$p(\vect{x}_n \mid t_n, \vect{s}_n, \vect{u}_n, \gvect{\theta})$</text><text x="911.0" y="98" text-anchor="middle" class="m" style="font-size:11px">other variables enter as u</text><text x="911.0" y="490" text-anchor="middle" class="lo" style="font-size:12px">inputs $U$; $H_\text{PP}$</text><text x="1101.0" y="58" text-anchor="middle" class="ls">dynamic</text><text x="1101.0" y="80" text-anchor="middle" class="m" style="font-size:12px">$p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}_{\le t}, \gvect{\theta})$</text><text x="1101.0" y="98" text-anchor="middle" class="m" style="font-size:11px">each state given its whole past</text><text x="1101.0" y="490" text-anchor="middle" class="lo" style="font-size:12px">$H_\text{SA}$, $H_\text{PP}$, $H_\text{UN}$</text><rect x="20" y="136" width="10" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><text x="72" y="134" class="t">point</text><text x="72" y="152" class="m" style="font-size:12px">$y_n$ at $(t_n, \vect{s}_n)$</text><text x="72" y="168" class="m" style="font-size:12px">a scalar</text><rect x="250" y="112" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="341.0" y="147" text-anchor="middle">one $\gvect{\theta}$, all points</text><rect x="440" y="112" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="531.0" y="147" text-anchor="middle">a true value per point</text><rect x="630" y="112" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="721.0" y="147" text-anchor="middle">$\gvect{\theta}_g$ per region or season</text><rect x="820" y="112" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="911.0" y="147" text-anchor="middle">point given $t$, $\vect{s}$, $\vect{u}$</text><rect x="1010" y="112" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="1101.0" y="147" text-anchor="middle">past points, same site</text><rect x="20" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="55" y="208" width="7" height="10" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><text x="72" y="206" class="t">temporal block</text><text x="72" y="224" class="m" style="font-size:12px">$\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(b)}}}$</text><text x="72" y="240" class="m" style="font-size:12px">one site, block b</text><rect x="250" y="184" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="341.0" y="219" text-anchor="middle">one $\gvect{\theta}$, all series</text><rect x="440" y="184" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="531.0" y="219" text-anchor="middle">a hidden series</text><rect x="630" y="184" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="721.0" y="219" text-anchor="middle">$\gvect{\theta}_g$ per group of sites</text><rect x="820" y="184" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="911.0" y="219" text-anchor="middle">series given $\vect{s}$, $\vect{u}$</text><rect x="1010" y="184" width="182" height="60" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.2"/><text x="1101.0" y="219" text-anchor="middle">past within the block</text><rect x="20" y="269" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="20" y="276" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="20" y="283" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="20" y="290" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="20" y="297" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="269" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="276" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="283" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="290" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="27" y="297" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="269" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="276" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="283" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="290" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="34" y="297" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="269" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="276" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="283" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="290" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="41" y="297" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="269" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="276" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="283" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="290" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="48" y="297" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><text x="72" y="278" class="t">spatial block</text><text x="72" y="296" class="m" style="font-size:12px">$\vect{y}_n \in \mathbb{R}^{N_{\Omega_y}}$</text><text x="72" y="312" class="m" style="font-size:12px">one time, the whole map</text><rect x="250" y="256" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="341.0" y="291" text-anchor="middle">one $\gvect{\theta}$, all maps</text><rect x="440" y="256" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="531.0" y="291" text-anchor="middle">a hidden map</text><rect x="630" y="256" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="721.0" y="291" text-anchor="middle">$\gvect{\theta}_g$ per group of times</text><rect x="820" y="256" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="911.0" y="291" text-anchor="middle">map given $t$, $\vect{u}$</text><rect x="1010" y="256" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="1101.0" y="291" text-anchor="middle">past maps</text><rect x="20" y="341" width="35" height="35" fill="none" stroke="var(--mut)" stroke-dasharray="3 2"/><rect x="30" y="351" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="30" y="358" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="37" y="351" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="37" y="358" width="7" height="7" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><text x="72" y="350" class="t">patch</text><text x="72" y="368" class="m" style="font-size:12px">$\vect{y}_n \in \mathbb{R}^{N_{\Omega^{(p)}}}$</text><text x="72" y="384" class="m" style="font-size:12px">one time, patch p</text><rect x="250" y="328" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="341.0" y="363" text-anchor="middle">one $\gvect{\theta}$, all patches</text><rect x="440" y="328" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="531.0" y="363" text-anchor="middle">a hidden patch</text><rect x="630" y="328" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="721.0" y="363" text-anchor="middle">$\gvect{\theta}_g$ per group of places</text><rect x="820" y="328" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="911.0" y="363" text-anchor="middle">patch given $t$, $\vect{s}$, $\vect{u}$</text><rect x="1010" y="328" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="1101.0" y="363" text-anchor="middle">past patches</text><rect x="35" y="413" width="20" height="20" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="30" y="418" width="20" height="20" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="25" y="423" width="20" height="20" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><rect x="20" y="428" width="20" height="20" fill="var(--strb)" stroke="var(--str)" stroke-width="1"/><text x="72" y="422" class="t">cube</text><text x="72" y="440" class="m" style="font-size:12px">$\vect{y}_n \in \mathbb{R}^{N_{\mathcal{T}^{(w)}} \times N_{\Omega^{(p)}}}$</text><text x="72" y="456" class="m" style="font-size:12px">patch p over window w</text><rect x="250" y="400" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="341.0" y="435" text-anchor="middle">one $\gvect{\theta}$, all cubes</text><rect x="440" y="400" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="531.0" y="435" text-anchor="middle">a hidden cube</text><rect x="630" y="400" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="721.0" y="435" text-anchor="middle">$\gvect{\theta}_g$ per group of places</text><rect x="820" y="400" width="182" height="60" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/><text x="911.0" y="435" text-anchor="middle">cube given $t$, $\vect{s}$, $\vect{u}$</text><rect x="1010" y="400" width="182" height="60" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.2"/><text x="1101.0" y="435" text-anchor="middle">past within the window</text><line x1="244" y1="510" x2="1194" y2="510" stroke="var(--str)" stroke-width="2" marker-end="url(#asgr)"/></svg>"""
-)
-
-FIGURES["architecture_dials"] = (
-    r"""<svg viewBox="0 0 1000 492" role="img" aria-label="The architecture level as seven dials, each a ladder from the coarsest choice to the richest. Dimension: lumped, a column, a 2-D field, layers or modes, 3-D. Resolution: coarse, eddy-permitting, eddy-resolving. Time: steady, a train of puffs, a run through time. Coupling: prescribed, one way, both ways. Domain: closed, open, nested, on the sphere. State: one prognostic field, a few, every field. Heterogeneity: fully pooled, partially pooled, non-pooled."><defs><marker id="aisa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amsa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="assa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aosa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awsa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="ansa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="20" y="24" class="m">dial</text><text x="222" y="24" class="m">its ladder, coarse → rich</text><rect x="20" y="40" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="62" class="t">dimension</text><text x="34" y="81" class="m">how many axes</text><rect x="222" y="49" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="252" y="71" text-anchor="middle">lumped</text><line x1="283" y1="66" x2="295" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="297" y="49" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="334" y="71" text-anchor="middle">a column</text><line x1="373" y1="66" x2="385" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="387" y="49" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="434" y="71" text-anchor="middle">a 2-D field</text><line x1="482" y1="66" x2="494" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="496" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="557" y="71" text-anchor="middle">layers or modes</text><line x1="620" y1="66" x2="632" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="634" y="49" width="39" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="653" y="71" text-anchor="middle">3-D</text><rect x="20" y="104" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="126" class="t">resolution</text><text x="34" y="145" class="m">$\Delta x$ and $\Delta t$</text><rect x="222" y="113" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="252" y="135" text-anchor="middle">coarse</text><line x1="283" y1="130" x2="295" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="297" y="113" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="358" y="135" text-anchor="middle">eddy-permitting</text><line x1="421" y1="130" x2="433" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="435" y="113" width="115" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="492" y="135" text-anchor="middle">eddy-resolving</text><rect x="20" y="168" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="190" class="t">time</text><text x="34" y="209" class="m">steady or transient</text><rect x="222" y="177" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="252" y="199" text-anchor="middle">steady</text><line x1="283" y1="194" x2="295" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="297" y="177" width="128" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="362" y="199" text-anchor="middle">a train of puffs</text><line x1="428" y1="194" x2="440" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="442" y="177" width="142" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="513" y="199" text-anchor="middle">a run through time</text><rect x="20" y="232" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="254" class="t">coupling</text><text x="34" y="273" class="m">who talks to whom</text><rect x="222" y="241" width="87" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="266" y="263" text-anchor="middle">prescribed</text><line x1="311" y1="258" x2="323" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="325" y="241" width="66" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="358" y="263" text-anchor="middle">one way</text><line x1="393" y1="258" x2="405" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="407" y="241" width="80" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="447" y="263" text-anchor="middle">both ways</text><rect x="20" y="296" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="318" class="t">domain</text><text x="34" y="337" class="m">where it ends</text><rect x="222" y="305" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="252" y="327" text-anchor="middle">closed</text><line x1="283" y1="322" x2="295" y2="322" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="297" y="305" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="320" y="327" text-anchor="middle">open</text><line x1="345" y1="322" x2="357" y2="322" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="359" y="305" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="389" y="327" text-anchor="middle">nested</text><line x1="420" y1="322" x2="432" y2="322" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="434" y="305" width="108" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="488" y="327" text-anchor="middle">on the sphere</text><rect x="20" y="360" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="382" class="t">state</text><text x="34" y="401" class="m">what is prognostic</text><rect x="222" y="369" width="80" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="262" y="391" text-anchor="middle">one field</text><line x1="304" y1="386" x2="316" y2="386" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="318" y="369" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="368" y="391" text-anchor="middle">a few fields</text><line x1="421" y1="386" x2="433" y2="386" stroke="var(--str)" stroke-width="1.5" marker-end="url(#assa)"/><rect x="435" y="369" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="482" y="391" text-anchor="middle">every field</text><rect x="20" y="424" width="180" height="52" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="34" y="446" class="t">heterogeneity</text><text x="34" y="465" class="m">what elements share</text><rect x="222" y="433" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="272" y="455" text-anchor="middle">fully pooled</text><line x1="325" y1="450" x2="337" y2="450" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aosa)"/><rect x="339" y="433" width="128" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="403" y="455" text-anchor="middle">partially pooled</text><line x1="469" y1="450" x2="481" y2="450" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aosa)"/><rect x="483" y="433" width="87" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="527" y="455" text-anchor="middle">non-pooled</text></svg>"""
-)
-
-FIGURES["partial_pooling"] = (
-    r"""<svg viewBox="0 0 1000 336" role="img" aria-label="Partial pooling drawn generically. Eight sites, each with an estimate from its own data alone, the no-pooling estimates, with error bars that are wide where a site has few data. A horizontal line marks the complete-pooling estimate, one value for every site. Arrows pull each site estimate towards the line, further where its error bar is wider: the partial-pooling estimates."><defs><marker id="aipo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ampo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="aspo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aopo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awpo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anpo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2po" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><line x1="90" y1="290" x2="700" y2="290" stroke="var(--line)"/><line x1="90" y1="40" x2="90" y2="290" stroke="var(--line)"/><text transform="translate(62 165) rotate(-90)" text-anchor="middle" class="m">estimate of $x_i$</text><text x="395" y="316" text-anchor="middle" class="m">sites $i = 1, \ldots, 8$, few data on the left, many on the right</text><line x1="90" y1="165" x2="700" y2="165" stroke="var(--str)" stroke-width="2" stroke-dasharray="6 4"/><text x="710" y="169" class="ls">fully pooled: one $x$</text><line x1="125" y1="40" x2="125" y2="160" stroke="var(--mut)" stroke-width="1.5"/><circle cx="125" cy="100" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="131" y1="100" x2="143" y2="146.0" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="145" cy="152" r="6" fill="var(--orc)"/><line x1="200" y1="188" x2="200" y2="288" stroke="var(--mut)" stroke-width="1.5"/><circle cx="200" cy="238" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="206" y1="238" x2="218" y2="190.3235294117647" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="220" cy="184" r="6" fill="var(--orc)"/><line x1="275" y1="65" x2="275" y2="155" stroke="var(--mut)" stroke-width="1.5"/><circle cx="275" cy="110" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="281" y1="110" x2="293" y2="142.07692307692307" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="295" cy="148" r="6" fill="var(--orc)"/><line x1="350" y1="187" x2="350" y2="263" stroke="var(--mut)" stroke-width="1.5"/><circle cx="350" cy="225" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="356" y1="225" x2="368" y2="194.03754266211604" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="370" cy="188" r="6" fill="var(--orc)"/><line x1="425" y1="70" x2="425" y2="130" stroke="var(--mut)" stroke-width="1.5"/><circle cx="425" cy="100" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="431" y1="100" x2="443" y2="126.5" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="445" cy="132" r="6" fill="var(--orc)"/><line x1="500" y1="181" x2="500" y2="229" stroke="var(--mut)" stroke-width="1.5"/><circle cx="500" cy="205" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><line x1="506" y1="205" x2="518" y2="195.390243902439" stroke="var(--orc)" stroke-width="1.6" marker-end="url(#aopo)"/><circle cx="520" cy="189" r="6" fill="var(--orc)"/><line x1="575" y1="122" x2="575" y2="158" stroke="var(--mut)" stroke-width="1.5"/><circle cx="575" cy="140" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="595" cy="147" r="6" fill="var(--orc)"/><line x1="650" y1="174" x2="650" y2="198" stroke="var(--mut)" stroke-width="1.5"/><circle cx="650" cy="186" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="670" cy="183" r="6" fill="var(--orc)"/><circle cx="720" cy="210" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="734" y="214" class="m">non-pooled: each site alone</text><circle cx="720" cy="240" r="6" fill="var(--orc)"/><text x="734" y="244" class="lo">partially pooled</text><text x="734" y="262" class="m">pulled furthest where the</text><text x="734" y="278" class="m">site knows least</text></svg>"""
 )
 
 FIGURES["closure_dials"] = (
@@ -547,6 +541,190 @@ FIGURES["conservation_budget"] = budget_figure()
 FIGURES["conservation_how_hard"] = how_hard_figure()
 FIGURES["conservation_four_ways"] = four_ways_figure(CURVES)
 FIGURES["conservation_two_jacobians"] = two_jacobians_figure(CURVES)
+
+
+# --- the architecture page: builders, and curves from notebooks/background/architecture.py ---
+
+
+def _dot(
+    panel: Panel,
+    u: float,
+    v: float,
+    token: str,
+    radius: float = 4,
+    hollow: bool = False,
+) -> str:
+    """A marker at data coordinates; hollow for a point apart from the curves."""
+    x, y = panel.at(u, v)
+    fill = "panel" if hollow else token
+    return (
+        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{radius}" fill="var(--{fill})" '
+        f'stroke="var(--{token})" stroke-width="2.2"/>'
+    )
+
+
+def twins_figure(twins: dict) -> str:
+    """Two fine states with one coarse state, now and one held step later."""
+    width, zoom, scale = 16, (32, 80), 3
+    parts = [
+        '<svg viewBox="0 0 1000 300" role="img" aria-label="Two tracer patches with the same coarse means, now and one step later. Left, one patch sits near the left wall of a wide cell and the other near its right wall; the means over the wide cells are the same. Right, after a drift of four fine cells, the first patch is still in the cell and the second has mostly crossed into the next, so the means differ.">',
+    ]
+    titles = [("now", "now: the same means"), ("next", "one step later: not the same")]
+    for left, (key, title) in zip((60, 540), titles, strict=True):
+        panel = Panel((left, 40, 430, 210), zoom, (0, 1.1))
+        parts.append(panel.frame(title, "fine cell", [32, 48, 64, 80], [0, 0.5, 1]))
+        for which, token in enumerate(("str", "orc")):
+            means = twins[f"means_{key}"][which]
+            for cell in range(zoom[0] // width, zoom[1] // width):
+                # the two bars of a cell stand side by side, and are drawn if visible
+                x0, y0 = panel.at(cell * width + 1 + 7 * which, scale * means[cell])
+                x1, y1 = panel.at(cell * width + 8 + 7 * which, 0)
+                if y1 - y0 > 1:
+                    parts.append(
+                        f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{x1 - x0:.1f}" height="{y1 - y0:.1f}" fill="var(--{token}b)" stroke="var(--{token})" stroke-width="1"/>'
+                    )
+        for wall in range(zoom[0], zoom[1] + 1, width):
+            x, top = panel.at(wall, 1.1)
+            parts.append(
+                f'<line x1="{x:.1f}" y1="{top:.1f}" x2="{x:.1f}" y2="250" stroke="var(--mut)" stroke-width="1.2" stroke-dasharray="4 4"/>'
+            )
+        cells = list(range(zoom[0], zoom[1] + 1))
+        for which, token in enumerate(("str", "orc")):
+            curve = twins[key][which][zoom[0] : zoom[1] + 1]
+            parts.append(panel.curve(cells, curve, token))
+    parts += [
+        '<text x="196" y="64" text-anchor="end" class="ls">by the left wall</text>',
+        '<text x="354" y="64" class="lo">by the right wall</text>',
+        "</svg>",
+    ]
+    return "".join(parts)
+
+
+def memory_figure(memory: dict) -> str:
+    """The best possible error of a coarse model, against how much past it reads."""
+    panel = Panel((60, 40, 900, 240), (0.8, 6.2), (-1.5, 40))
+    windows = [1, 2, 3, 4, 5, 6]
+    parts = [
+        '<svg viewBox="0 0 1000 340" role="img" aria-label="The error of the best possible prediction of the next coarse state, as a percentage of its spread, against how many past states it reads. On the fine cells the error is zero from one state on. With cells 8 wide it falls from 25 to near zero at two states. With cells 16 wide it falls from 37 to 15, 7 and under 1 at four states. An open dot at one state, for cells 16 wide with a slope carried beside each mean, sits at 8.">',
+        panel.frame(
+            "error of the next coarse state, % of its spread",
+            "past states read",
+            windows,
+            [0, 10, 20, 30, 40],
+        ),
+    ]
+    for width, token in (("1", "ink"), ("8", "str"), ("16", "orc")):
+        curve = [100 * v for v in memory[width]["by_window"]]
+        parts.append(panel.curve(windows, curve, token))
+        parts += [_dot(panel, w, v, token) for w, v in zip(windows, curve, strict=True)]
+    parts.append(
+        _dot(panel, 1, 100 * memory["16"]["with_slope"], "orc", radius=5.5, hollow=True)
+    )
+    parts += [
+        '<text x="156" y="78" class="lo">cells 16 wide</text>',
+        '<text x="68" y="180" class="ls">cells 8 wide</text>',
+        '<text x="106" y="214" class="lo">16 wide,</text>',
+        '<text x="106" y="231" class="lo">with a slope</text>',
+        '<text x="952" y="262" text-anchor="end" class="t" style="font-size:13px;font-weight:600">the fine cells: one state is enough</text>',
+    ]
+    return "".join(parts) + "</svg>"
+
+
+def sharing_figure() -> str:
+    """How the system is carved, against what the elements share."""
+    columns = [
+        ("fully pooled", "one value for all"),
+        ("partially pooled", "their own, from one population"),
+        ("non-pooled", "a value each"),
+    ]
+    rows = [
+        ("a grid cell", "one drag for the basin", "a drag field, alike nearby", "a drag per cell"),
+        ("a layer", "one viscosity for the column", "a profile, smooth in depth", "a viscosity per layer"),
+        ("a class", "the class does not matter", "six widths around one curve", "a width per class"),
+        ("a time", "a steady rate", "a rate that drifts", "a rate per overpass"),
+        ("a site", "one rate for every facility", "rates from one population", "a rate per facility"),
+    ]  # fmt: skip
+    width, left, top, pitch = 270, 170, 74, 50
+    parts = [
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows) + 34}" role="img" aria-label="How the system is carved against what the elements share. Down, a grid cell, a layer, a class, a time, a site. Across, fully pooled, partially pooled, non-pooled. Each cell says what that choice assumes.">',
+        f"<defs>{_arrow('aas', 'str')}</defs>",
+        '<text x="20" y="22" class="m">an element is ↓</text>',
+    ]
+    for j, (name, note) in enumerate(columns):
+        x = left + j * (width + 5) + width / 2
+        parts.append(
+            f'<text x="{x}" y="38" text-anchor="middle" class="ls">{name}</text>'
+        )
+        parts.append(
+            f'<text x="{x}" y="58" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
+        )
+    for i, (name, *cells) in enumerate(rows):
+        y = top + i * pitch
+        parts.append(f'<text x="20" y="{y + 26}" class="t">{name}</text>')
+        fill, edge = ("orcb", "orc") if i == 0 else ("strb", "str")
+        for j, cell in enumerate(cells):
+            x = left + j * (width + 5)
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{width}" height="42" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
+            )
+            parts.append(
+                f'<text x="{x + width / 2}" y="{y + 26}" text-anchor="middle">{cell}</text>'
+            )
+    y = top + pitch * len(rows) + 14
+    parts.append(
+        f'<line x1="{left}" y1="{y}" x2="{left + 3 * width + 10}" y2="{y}" stroke="var(--str)" stroke-width="1.6" marker-end="url(#aas)"/>'
+    )
+    parts.append(f'<text x="20" y="{y + 5}" class="m">shared less →</text>')
+    return "".join(parts) + "</svg>"
+
+
+def carving_figure(carving: dict) -> str:
+    """Error against how finely the section is carved, for four ways of sharing."""
+    elements = carving["elements"]
+    panel = Panel((60, 40, 760, 250), (0, math.log2(120)), (0.1, 0.5))
+    ways = [
+        ("non-pooled", "wall", "lw", "non-pooled", 0.485),
+        ("fully pooled", "ink", "t", "fully pooled", 0.455),
+        ("one population", "orc", "lo", "one population", 0.415),
+        ("neighbours alike", "model", "lm", "neighbours alike", 0.187),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="The error of an estimated drag against the number of elements the section is carved into, for four ways of sharing. Fully pooled stays flat at 0.46. Non-pooled falls to 0.25 at 8 elements and climbs back to 0.47 at 120. One population falls to 0.25 at 8 and climbs to 0.42. Neighbours alike falls to 0.20 at 20 elements and stays there.">',
+        panel.frame(
+            "error of the log drag",
+            "elements the section is carved into (60 measurements)",
+            [],
+            [0.1, 0.2, 0.3, 0.4, 0.5],
+        ),
+    ]
+    for n in (1, 2, 4, 8, 20, 60, 120):
+        x, y = panel.at(math.log2(n), 0.1)
+        parts.append(
+            f'<text x="{x:.1f}" y="{y + 18:.1f}" text-anchor="middle" class="m">{n}</text>'
+        )
+    where = [math.log2(n) for n in elements]
+    for name, token, css, label, height in ways:
+        curve = carving["rmse"][name]
+        dash = 'stroke-dasharray="6 5"' if name == "fully pooled" else ""
+        parts.append(panel.curve(where, curve, token, dash))
+        if not dash:
+            parts += [
+                _dot(panel, u, v, token, radius=3.2)
+                for u, v in zip(where, curve, strict=True)
+            ]
+        _, y = panel.at(0, height)
+        style = ' style="font-size:13px;font-weight:600"' if css == "t" else ""
+        parts.append(
+            f'<text x="832" y="{y + 4:.1f}" class="{css}"{style}>{label}</text>'
+        )
+    return "".join(parts) + "</svg>"
+
+
+ARCHITECTURE = json.loads((HERE / "architecture_runs.json").read_text())
+FIGURES["architecture_twins"] = twins_figure(ARCHITECTURE["twins"])
+FIGURES["architecture_memory"] = memory_figure(ARCHITECTURE["memory"])
+FIGURES["architecture_sharing"] = sharing_figure()
+FIGURES["architecture_carving"] = carving_figure(ARCHITECTURE["carving"])
 
 
 # the size, weight and colour token of each text class, as STYLE sets them
