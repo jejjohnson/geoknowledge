@@ -38,4 +38,4 @@ parses:
       - learn_yearly_rain_from_climate
 
 alternatives:
-  - Fit a straight line in the same four numbers, which gives one error for the whole country.
+  - Fit a straight line in the same four numbers, whose error does not follow the distance to the nearest gauge.
