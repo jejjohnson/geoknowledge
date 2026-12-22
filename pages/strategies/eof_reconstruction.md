@@ -52,6 +52,14 @@ Settings: `max_modes` = `20`, `tolerance` = `0.001`.
 | memory | `2*T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `gulf_stream_cloud_gaps_v1` | real truth | eof_reconstruction | skill -1.21 (baseline), -0.86 (along_the_front), -1.21 (slope_of_the_front), -6.94 (hidden_two_days_at_most), -0.88 (hidden_ten_days_or_more), -0.84 (one_pattern), -0.47 (season_taken_out), -0.69 (days_with_something_to_see), -0.65 (satellite_readings) | `evidence/geobench/gulf_stream_cloud_gaps_v1.json` |
+
 ## Where it is used
 
 A step of [`cloud_shaped_holdout`](cloud_shaped_holdout.md), [`random_holdout`](random_holdout.md).

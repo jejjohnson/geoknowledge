@@ -430,6 +430,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `eof_reconstruction`: 0.31 s, 9.92·10⁶ bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, gulf_stream_cloud_gaps_v1 (real truth rung): skill -1.21 (baseline), -0.86 (along_the_front), -1.21 (slope_of_the_front), -6.94 (hidden_two_days_at_most), -0.88 (hidden_ten_days_or_more), -0.84 (one_pattern), -0.47 (season_taken_out), -0.69 (days_with_something_to_see), -0.65 (satellite_readings)
+
+
 **Set aside by the parse:** `error_along_the_front`, `cells_hidden_for_weeks`.
 
 :::{dropdown} Every verdict
@@ -677,6 +682,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `linear_inverse_model`: 0.0702 s, 1.908·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): skill 0.11 (baseline), -0.10 (against_a_fading_departure), -0.09 (along_the_front), -2.40 (one_day_ahead), -0.61 (three_months_to_learn_from), -0.14 (ten_patterns), -0.20 (sixty_patterns)
+
 
 **Set aside by the parse:** `error_along_the_front`, `other_leads`.
 
