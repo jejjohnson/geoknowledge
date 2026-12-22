@@ -14,8 +14,9 @@ conservation_runs.json (notebooks/background/conservation.py), and architecture_
 architecture_memory and architecture_carving, which draw architecture_runs.json
 (notebooks/background/architecture.py), and process_law_closures, process_law_damping and
 process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py),
-and uncertainty_growth, uncertainty_tails, uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
-uncertainty_runs.json (notebooks/background/uncertainty.py).
+and uncertainty_growth, uncertainty_tails, uncertainty_shares, uncertainty_memory,
+uncertainty_ssh and uncertainty_pixels, which draw uncertainty_runs.json
+(notebooks/background/uncertainty.py).
 """
 
 from __future__ import annotations
