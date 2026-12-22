@@ -8,11 +8,15 @@ script replaces each token with its light or dark colour, adds the text styles,
 typesets each label's ``$...$`` maths with the site's macros (``svg_tex``), then
 writes <name>-light.svg and <name>-dark.svg beside it. The pages under
 docs/lenses/mathematical_modelling/model_stack/ show the one that matches the theme.
-Every figure is schematic: positions, slopes and bar lengths are drawn, not measured.
+Every figure is schematic (positions, slopes and bar lengths are drawn, not measured)
+except three_ensembles, conservation_four_ways and conservation_two_jacobians; the last
+two draw conservation_runs.json, from notebooks/background/conservation.py.
 """
 
 from __future__ import annotations
 
+import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -174,12 +178,8 @@ FIGURES["blame_budget"] = (
     r"""<svg viewBox="0 0 1000 322" role="img" aria-label="Who takes the blame for one misfit between model and data, as stacked bars. Strong constraint: the initial-state prior and the likelihood share it. Weak constraint: the transition takes part. With unknown parameters: the parameters take part too. With wide priors everywhere: the shares are equal and dashed, because the data cannot tell them apart."><defs><marker id="aiub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="230" y="24" class="m">one misfit between the model and the data, split by which term of the score pays for it</text><text x="20" y="60" class="t">strong constraint</text><text x="20" y="78" class="m">transition on the solve, $\gvect{\theta}$ fixed</text><rect x="230" y="40" width="393" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="426" y="68" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="627" y="40" width="239" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="746" y="68" text-anchor="middle" class="t">likelihood</text><text x="20" y="134" class="t">weak constraint</text><text x="20" y="152" class="m">a spread around each step</text><rect x="230" y="114" width="188" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="324" y="142" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="422" y="114" width="201" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="522" y="142" text-anchor="middle" class="t">transition</text><rect x="627" y="114" width="239" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="746" y="142" text-anchor="middle" class="t">likelihood</text><text x="20" y="208" class="t">weak, $\gvect{\theta}$ unknown</text><text x="20" y="226" class="m">priors on $\gvect{\theta}$ and $\vect{w}$</text><rect x="230" y="188" width="150" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="305" y="216" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="384" y="188" width="162" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="465" y="216" text-anchor="middle" class="t">transition</text><rect x="550" y="188" width="98" height="44" rx="5" fill="var(--modelb)" stroke="var(--model)" stroke-width="1.4"/><text x="599" y="216" text-anchor="middle" class="t">$\gvect{\theta}$</text><rect x="652" y="188" width="214" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="759" y="216" text-anchor="middle" class="t">likelihood</text><text x="20" y="282" class="t">nothing pinned</text><text x="20" y="300" class="m">wide distributions everywhere</text><rect x="230" y="262" width="156" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="308" y="290" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="390" y="262" width="156" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="468" y="290" text-anchor="middle" class="t">transition</text><rect x="550" y="262" width="156" height="44" rx="5" fill="var(--modelb)" stroke="var(--model)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="628" y="290" text-anchor="middle" class="t">$\gvect{\theta}$</text><rect x="710" y="262" width="156" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="788" y="290" text-anchor="middle" class="t">likelihood</text></svg>"""
 )
 
-FIGURES["conservation_dials"] = (
-    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="The conservation level as four dials. Processes: tracer mass, then momentum, heat and salt, chemistry or phase change. Constraints: ignored, a penalty, a projection, by construction. Invariants the solve keeps: none, mass, energy, enstrophy. Symmetries: none, translation, rotation, reflection."><defs><marker id="aic4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2c4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="20" y="24" class="m">dial</text><text x="222" y="24" class="m">its ladder, less → more that the model is made to obey</text><rect x="20" y="40" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="62" class="t">processes</text><text x="34" y="81" class="m">what $\vect{x}$ carries</text><rect x="222" y="49" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="269" y="71" text-anchor="middle">tracer mass</text><line x1="318" y1="66" x2="330" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="332" y="49" width="87" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="375" y="71" text-anchor="middle">+ momentum</text><line x1="421" y1="66" x2="433" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="435" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="496" y="71" text-anchor="middle">+ heat and salt</text><line x1="558" y1="66" x2="570" y2="66" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="572" y="49" width="156" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="650" y="71" text-anchor="middle">+ chemistry or phase</text><rect x="20" y="104" width="180" height="52" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="34" y="126" class="t">constraints</text><text x="34" y="145" class="m">how $c_\text{eq}(\vect{x}) = \vect{0}$ is kept</text><rect x="222" y="113" width="66" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="255" y="135" text-anchor="middle">ignored</text><line x1="290" y1="130" x2="302" y2="130" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoc4)"/><rect x="304" y="113" width="80" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="344" y="135" text-anchor="middle">a penalty</text><line x1="386" y1="130" x2="398" y2="130" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoc4)"/><rect x="400" y="113" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="451" y="135" text-anchor="middle">a projection</text><line x1="503" y1="130" x2="515" y2="130" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aoc4)"/><rect x="517" y="113" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="578" y="135" text-anchor="middle">by construction</text><rect x="20" y="168" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="190" class="t">invariants</text><text x="34" y="209" class="m">what the solve keeps</text><rect x="222" y="177" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="245" y="199" text-anchor="middle">none</text><line x1="270" y1="194" x2="282" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="284" y="177" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="306" y="199" text-anchor="middle">mass</text><line x1="331" y1="194" x2="343" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="345" y="177" width="73" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="382" y="199" text-anchor="middle">+ energy</text><line x1="420" y1="194" x2="432" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="434" y="177" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="481" y="199" text-anchor="middle">+ enstrophy</text><rect x="20" y="232" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="254" class="t">symmetries</text><text x="34" y="273" class="m">what it ignores</text><rect x="222" y="241" width="46" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="245" y="263" text-anchor="middle">none</text><line x1="270" y1="258" x2="282" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="284" y="241" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="331" y="263" text-anchor="middle">translation</text><line x1="380" y1="258" x2="392" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="394" y="241" width="87" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="437" y="263" text-anchor="middle">+ rotation</text><line x1="482" y1="258" x2="494" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asc4)"/><rect x="496" y="241" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="547" y="263" text-anchor="middle">+ reflection</text></svg>"""
-)
-
 FIGURES["keep_constraint"] = (
-    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="Three ways to keep a constraint, each with the same curve standing for the states that obey it. A penalty pulls a step towards the curve and ends near it. A projection takes a free step and then moves the state back onto the curve along the shortest path. By construction, the step moves along the curve and never leaves it."><defs><marker id="aick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="20" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="36" y="36" class="t">a penalty</text><text x="36" y="56" class="m">pulled towards $c_\text{eq}(\vect{x}) = \vect{0}$, ends near it</text><path d="M50 240 C 130 150, 220 150, 310 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="256" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="90" cy="202" r="6" fill="var(--ink)"/><text x="68" y="228" class="m">$\vect{x}_t$</text><line x1="96" y1="198" x2="200" y2="118" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="206" cy="114" r="6" fill="var(--orc)"/><text x="160" y="96" class="m">$\vect{x}_{t+1}$, near but off</text><rect x="350" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="366" y="36" class="t">a projection</text><text x="366" y="56" class="m">a free step, then back onto it</text><path d="M380 240 C 460 150, 550 150, 640 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="586" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="420" cy="202" r="6" fill="var(--ink)"/><text x="398" y="228" class="m">$\vect{x}_t$</text><line x1="426" y1="198" x2="528" y2="104" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#anck)"/><circle cx="534" cy="100" r="5" fill="none" stroke="var(--mut)" stroke-width="2"/><line x1="536" y1="106" x2="546" y2="137" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="548" cy="144" r="6" fill="var(--orc)"/><text x="556" y="176" class="m">$\vect{x}_{t+1}$</text><rect x="680" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="696" y="36" class="t">by construction</text><text x="696" y="56" class="m">every step stays on it</text><path d="M710 240 C 790 150, 880 150, 970 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="916" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="750" cy="202" r="6" fill="var(--ink)"/><text x="728" y="228" class="m">$\vect{x}_t$</text><path d="M754 196 C 800 170, 830 160, 868 152" fill="none" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#aock)"/><circle cx="876" cy="151" r="6" fill="var(--orc)"/><text x="880" y="176" class="m">$\vect{x}_{t+1}$</text></svg>"""
+    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="Three ways to keep a constraint, each with the same curve standing for the states that obey it. A penalty pulls a step towards the curve and ends near it. A projection takes a free step and then moves the state back onto the curve along the shortest path. By construction, the step moves along the curve and never leaves it."><defs><marker id="aick" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ck" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><rect x="20" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="36" y="36" class="t">a penalty</text><text x="36" y="56" class="m">pulled towards $c_\text{eq}(\vect{x}) = \vect{0}$, ends near it</text><path d="M50 240 C 130 150, 220 150, 310 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="256" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="90" cy="202" r="6" fill="var(--ink)"/><text x="68" y="228" class="m">$\vect{x}_t$</text><line x1="96" y1="198" x2="200" y2="118" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="206" cy="114" r="6" fill="var(--orc)"/><text x="160" y="96" class="m">$\vect{x}_{t+1}$, near but off</text><rect x="350" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="366" y="36" class="t">a projection</text><text x="366" y="56" class="m">a free step, then back onto it</text><path d="M380 240 C 460 150, 550 150, 640 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="586" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="420" cy="202" r="6" fill="var(--ink)"/><text x="398" y="228" class="m">$\vect{x}_t$</text><line x1="426" y1="198" x2="528" y2="104" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#anck)"/><circle cx="534" cy="100" r="5" fill="none" stroke="var(--mut)" stroke-width="2"/><line x1="536" y1="106" x2="546" y2="137" stroke="var(--orc)" stroke-width="2" marker-end="url(#aock)"/><circle cx="548" cy="144" r="6" fill="var(--orc)"/><text x="556" y="176" class="m">$\vect{x}_{t+1}$</text><rect x="680" y="10" width="310" height="280" rx="8" fill="var(--panel)" stroke="var(--line)"/><text x="696" y="36" class="t">by construction</text><text x="696" y="56" class="m">every step stays on it</text><path d="M710 240 C 790 150, 880 150, 970 110" fill="none" stroke="var(--str)" stroke-width="2.4"/><text x="916" y="156" class="m">$c_\text{eq}(\vect{x}) = \vect{0}$</text><circle cx="750" cy="202" r="6" fill="var(--ink)"/><text x="728" y="228" class="m">$\vect{x}_t$</text><path d="M758 197 C 790 173, 824 160, 859 148" fill="none" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#aock)"/><circle cx="868" cy="145" r="6" fill="var(--orc)"/><text x="880" y="176" class="m">$\vect{x}_{t+1}$</text></svg>"""
 )
 
 FIGURES["solve_dials"] = (
@@ -242,6 +242,311 @@ FIGURES["four_stacks"] = (
 FIGURES["decision_zoom"] = (
     r"""<svg viewBox="0 0 1000 570" role="img" aria-label="The decision stack with a zoom at every level. Utility: one step, then a horizon with discounting, then a risk measure, then weights stated for several objectives. Action: a loss-only action, then one that changes the observation, then the parameters, then the transition. Planning approximation: certainty equivalence, QMDP, one-step value of information, a receding horizon, then the full POMDP. Planning solve: closed form, enumeration, tree search, model-predictive control with the adjoint. Replace: the learned policy."><defs><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dec)"/></marker></defs><text x="20" y="24" class="m">level (given the ones above)</text><text x="222" y="24" class="m">its ladder of choices, less → more</text><text x="790" y="24" class="m">its learnable version</text><rect x="20" y="40" width="180" height="84" rx="6" fill="var(--decb)" stroke="var(--dec)" stroke-width="1.4"/><text x="36" y="72" class="t">$D_\text{utility}$</text><text x="36" y="96" class="m">utility</text><line x1="110" y1="124" x2="110" y2="148" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ai)"/><rect x="222" y="62" width="81" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="262" y="84" text-anchor="middle">one step</text><line x1="305" y1="79" x2="317" y2="79" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="319" y="62" width="110" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="374" y="84" text-anchor="middle">+ horizon, $\gamma$</text><line x1="431" y1="79" x2="443" y2="79" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="445" y="62" width="117" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="503" y="84" text-anchor="middle">+ risk (CVaR)</text><line x1="564" y1="79" x2="576" y2="79" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="578" y="62" width="139" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="647" y="84" text-anchor="middle">+ stated weights</text><text x="222" y="118" style="fill:var(--dec);font-weight:600">↳ the judgement lens is the first rung</text><rect x="790" y="50" width="196" height="60" rx="6" fill="none" stroke="var(--dec)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="888" y="74" text-anchor="middle">a utility learned from</text><text x="888" y="92" text-anchor="middle">choices (inverse RL)</text><rect x="20" y="150" width="180" height="84" rx="6" fill="var(--decb)" stroke="var(--dec)" stroke-width="1.4"/><text x="36" y="182" class="t">$D_\text{action}$</text><text x="36" y="206" class="m">action</text><line x1="110" y1="234" x2="110" y2="258" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ai)"/><rect x="222" y="172" width="88" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="266" y="194" text-anchor="middle">loss only</text><line x1="312" y1="189" x2="324" y2="189" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="326" y="172" width="103" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="377" y="194" text-anchor="middle">observation</text><line x1="431" y1="189" x2="443" y2="189" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="445" y="172" width="96" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="493" y="194" text-anchor="middle">parameters</text><line x1="543" y1="189" x2="555" y2="189" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="557" y="172" width="96" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="605" y="194" text-anchor="middle">transition</text><text x="222" y="228" style="fill:var(--dec);font-weight:600">↳ each rung puts $\vect{a}$ into one more factor</text><rect x="790" y="160" width="196" height="60" rx="6" fill="none" stroke="var(--dec)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="888" y="184" text-anchor="middle">a learned action space</text><text x="888" y="202" text-anchor="middle">(options, macro-actions)</text><rect x="20" y="260" width="180" height="84" rx="6" fill="var(--decb)" stroke="var(--dec)" stroke-width="1.4"/><text x="36" y="292" class="t">$D_\text{approx}$</text><text x="36" y="316" class="m">approximation</text><line x1="110" y1="344" x2="110" y2="368" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ai)"/><rect x="222" y="282" width="74" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="259" y="304" text-anchor="middle">plug-in</text><line x1="298" y1="299" x2="310" y2="299" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="312" y="282" width="62" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="343" y="304" text-anchor="middle">QMDP</text><line x1="376" y1="299" x2="388" y2="299" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="390" y="282" width="110" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="445" y="304" text-anchor="middle">one-step VOI</text><line x1="502" y1="299" x2="514" y2="299" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="516" y="282" width="81" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="556" y="304" text-anchor="middle">receding</text><line x1="599" y1="299" x2="611" y2="299" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="613" y="282" width="62" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="644" y="304" text-anchor="middle">POMDP</text><text x="222" y="338" style="fill:var(--dec);font-weight:600">↳ how much of $q_t$ the planner carries; plug-in is certainty equivalence</text><rect x="790" y="270" width="196" height="60" rx="6" fill="none" stroke="var(--dec)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="888" y="303" text-anchor="middle">a learned belief summary</text><rect x="20" y="370" width="180" height="84" rx="6" fill="var(--decb)" stroke="var(--dec)" stroke-width="1.4"/><text x="36" y="402" class="t">solve</text><text x="36" y="426" class="m">planning solve</text><line x1="110" y1="454" x2="110" y2="478" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#ai)"/><rect x="222" y="392" width="103" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="273" y="414" text-anchor="middle">closed form</text><line x1="327" y1="409" x2="339" y2="409" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="341" y="392" width="103" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="392" y="414" text-anchor="middle">enumeration</text><line x1="446" y1="409" x2="458" y2="409" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="460" y="392" width="103" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="511" y="414" text-anchor="middle">tree search</text><line x1="565" y1="409" x2="577" y2="409" stroke="var(--dec)" stroke-width="1.5" marker-end="url(#ad)"/><rect x="579" y="392" width="110" height="34" rx="17" fill="var(--panel)" stroke="var(--dec)"/><text x="634" y="414" text-anchor="middle">MPC, adjoint</text><text x="222" y="448" style="fill:var(--dec);font-weight:600">↳ MPC is 4D-Var run forwards</text><rect x="790" y="380" width="196" height="60" rx="6" fill="none" stroke="var(--dec)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="888" y="413" text-anchor="middle">learned search heuristics</text><rect x="20" y="480" width="180" height="84" rx="6" fill="none" stroke="var(--dec)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="36" y="512" class="t">Replace</text><text x="36" y="536" class="m">learned policy</text><text x="222" y="516">a table from value iteration → a feedback law → a policy on $q_t$ → a policy on $\vect{y}$ (end to end)</text><text x="222" y="540" class="m">trained once on simulated loops; scored by regret against the planner it replaced</text></svg>"""
 )
+
+
+# --- the conservation page: builders, and curves from notebooks/background/conservation.py ---
+
+
+def _arrow(name: str, token: str) -> str:
+    """An arrowhead marker in one colour."""
+    return (
+        f'<marker id="{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--{token})"/></marker>'
+    )
+
+
+def budget_figure() -> str:
+    """One control volume, then a row of cells whose shared walls cancel."""
+    parts = [
+        '<svg viewBox="0 0 1000 270" role="img" aria-label="The budget of a box. Left, one box: a flux in through one wall, a flux out through the other, a source inside, and the storage that changes to balance them. Right, the same box cut into five cells: each flux between two cells leaves one and enters the next, so only the two outer walls are left in the sum.">',
+        f"<defs>{_arrow('abo', 'orc')}{_arrow('abn', 'mut')}{_arrow('abm', 'model')}</defs>",
+        '<text x="20" y="24" class="t">one box</text>',
+        '<text x="520" y="24" class="t">the box, cut into cells</text>',
+        '<rect x="130" y="62" width="230" height="120" rx="4" fill="var(--strb)" stroke="var(--str)" stroke-width="1.6"/>',
+        '<text x="245" y="96" text-anchor="middle" class="ls">storage</text>',
+        r'<text x="245" y="122" text-anchor="middle">$\frac{\mathrm{d}}{\mathrm{d}t} \int_V x \mathrm{d}V$</text>',
+        '<line x1="50" y1="122" x2="126" y2="122" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#abo)"/>',
+        '<line x1="364" y1="122" x2="440" y2="122" stroke="var(--orc)" stroke-width="2.4" marker-end="url(#abo)"/>',
+        '<text x="86" y="108" text-anchor="middle" class="lo">flux in</text>',
+        '<text x="404" y="108" text-anchor="middle" class="lo">flux out</text>',
+        '<line x1="245" y1="232" x2="245" y2="164" stroke="var(--model)" stroke-width="2.4" marker-end="url(#abm)"/>',
+        '<text x="258" y="222" class="lm">source $S$</text>',
+    ]
+    for i in range(5):
+        x = 570 + 72 * i
+        parts.append(
+            f'<rect x="{x}" y="62" width="72" height="120" fill="var(--strb)" stroke="var(--str)" stroke-width="1.2"/>'
+        )
+        parts.append(
+            f'<text x="{x + 36}" y="88" text-anchor="middle" class="m">$x_{i + 1}$</text>'
+        )
+    for i in range(6):
+        x = 570 + 72 * i
+        token, head = ("orc", "abo") if i in (0, 5) else ("mut", "abn")
+        dash = "" if i in (0, 5) else ' stroke-dasharray="4 3"'
+        parts.append(
+            f'<line x1="{x - 24}" y1="130" x2="{x + 24}" y2="130" stroke="var(--{token})" stroke-width="2.2"{dash} marker-end="url(#{head})"/>'
+        )
+    parts += [
+        '<text x="750" y="212" text-anchor="middle" class="m">inner walls: out of one cell, into the next</text>',
+        '<text x="750" y="236" text-anchor="middle" class="lo">outer walls: all that is left in the sum</text>',
+        "</svg>",
+    ]
+    return "".join(parts)
+
+
+def how_hard_figure() -> str:
+    """What is kept, against how hard it is kept."""
+    columns = [
+        ("left out", r"no restriction"),
+        ("a penalty", "breaking it is charged"),
+        ("a projection", "broken, then repaired"),
+        ("by construction", "cannot be broken"),
+    ]
+    rows = [
+        (
+            "budget",
+            "the total",
+            [
+                "the total drifts",
+                "drift of the total is charged",
+                "the total is put back",
+                "every term is a flux",
+            ],
+            (0, 1, 2, 3),
+        ),
+        (
+            "relation",
+            r"$c_\text{eq}(\vect{x}) = \vect{0}$",
+            [
+                "the residual grows",
+                "the residual is charged",
+                "the nearest state that obeys",
+                "variables that always obey",
+            ],
+            (),
+        ),
+        (
+            "bound",
+            r"$c_\text{ineq}(\vect{x}) \le \vect{0}$",
+            [
+                "the bound is crossed",
+                "a crossing is charged",
+                "clipped at the bound",
+                "a map into the range",
+            ],
+            (),
+        ),
+        (
+            "invariant",
+            "energy, enstrophy",
+            [
+                "it drifts",
+                "its drift is charged",
+                "rescaled to its first value",
+                "the scheme cancels it exactly",
+            ],
+            (0, 3),
+        ),
+        (
+            "symmetry",
+            "shift, rotation",
+            [
+                "learned from data, if at all",
+                "disagreement is charged",
+                "averaged over the rotations",
+                "a form that turns with the flow",
+            ],
+            (),
+        ),
+    ]
+    width, left, top, pitch = 200, 178, 74, 58
+    parts = [
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows) + 34}" role="img" aria-label="What is kept against how hard it is kept. Down: the budget, a relation, a bound, an invariant, a symmetry. Across: left out, a penalty, a projection, by construction. Each cell says what that choice does to that law.">',
+        f"<defs>{_arrow('ahs', 'str')}</defs>",
+        '<text x="20" y="22" class="m">what is kept ↓</text>',
+    ]
+    for j, (name, note) in enumerate(columns):
+        x = left + j * (width + 5) + width / 2
+        parts.append(
+            f'<text x="{x}" y="38" text-anchor="middle" class="ls">{name}</text>'
+        )
+        parts.append(
+            f'<text x="{x}" y="58" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
+        )
+    for i, (name, note, cells, computed) in enumerate(rows):
+        y = top + i * pitch
+        parts.append(f'<text x="20" y="{y + 22}" class="t">{name}</text>')
+        parts.append(f'<text x="20" y="{y + 40}" class="m">{note}</text>')
+        for j, cell in enumerate(cells):
+            x = left + j * (width + 5)
+            fill, edge = ("orcb", "orc") if j in computed else ("strb", "str")
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{width}" height="50" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
+            )
+            parts.append(
+                f'<text x="{x + width / 2}" y="{y + 30}" text-anchor="middle">{cell}</text>'
+            )
+    y = top + pitch * len(rows) + 14
+    parts.append(
+        f'<line x1="{left}" y1="{y}" x2="{left + 4 * width + 15}" y2="{y}" stroke="var(--str)" stroke-width="1.6" marker-end="url(#ahs)"/>'
+    )
+    parts.append(f'<text x="20" y="{y + 5}" class="m">kept harder →</text>')
+    return "".join(parts) + "</svg>"
+
+
+class Panel:
+    """A plot area with its data limits; curves outside it are cut at its edge."""
+
+    def __init__(
+        self,
+        box: tuple[float, ...],
+        xlim: tuple[float, float],
+        ylim: tuple[float, float],
+    ):
+        self.x, self.y, self.w, self.h = box
+        self.xlim, self.ylim = xlim, ylim
+
+    def at(self, u: float, v: float) -> tuple[float, float]:
+        """Data coordinates to figure coordinates."""
+        (u0, u1), (v0, v1) = self.xlim, self.ylim
+        return (
+            self.x + self.w * (u - u0) / (u1 - u0),
+            self.y + self.h * (v1 - v) / (v1 - v0),
+        )
+
+    def frame(
+        self, title: str, xlabel: str, xticks: list[float], yticks: list[float]
+    ) -> str:
+        """Background, grid lines, tick labels and titles."""
+        out = [
+            f'<text x="{self.x}" y="{self.y - 14}" class="t">{title}</text>',
+            f'<rect x="{self.x}" y="{self.y}" width="{self.w}" height="{self.h}" fill="var(--panel)"/>',
+        ]
+        for v in yticks:
+            _, y = self.at(self.xlim[0], v)
+            out.append(
+                f'<line x1="{self.x}" y1="{y:.1f}" x2="{self.x + self.w}" y2="{y:.1f}" stroke="var(--line)"/>'
+            )
+            out.append(
+                f'<text x="{self.x - 8}" y="{y + 4:.1f}" text-anchor="end" class="m">{v:g}</text>'
+            )
+        for u in xticks:
+            x, _ = self.at(u, self.ylim[0])
+            out.append(
+                f'<text x="{x:.1f}" y="{self.y + self.h + 18}" text-anchor="middle" class="m">{u:g}</text>'
+            )
+        out.append(
+            f'<text x="{self.x + self.w / 2}" y="{self.y + self.h + 38}" text-anchor="middle" class="m">{xlabel}</text>'
+        )
+        return "".join(out)
+
+    def curve(
+        self, us: list[float], vs: list[float | None], token: str, extra: str = ""
+    ) -> str:
+        """A polyline, ended where it leaves the panel or blows up."""
+        points = []
+        for u, v in zip(us, vs, strict=True):
+            if v is None or not self.ylim[0] <= v <= self.ylim[1] or u > self.xlim[1]:
+                break
+            points.append("{:.1f},{:.1f}".format(*self.at(u, v)))
+        return f'<polyline points="{" ".join(points)}" fill="none" stroke="var(--{token})" stroke-width="2.2" {extra}/>'
+
+
+WAYS = {
+    "left_out": ("left out", "wall", "lw"),
+    "penalty": ("a penalty", "orc", "lo"),
+    "projection": ("a projection", "inf", "li"),
+    "construction": ("by construction", "model", "lm"),
+}
+
+
+def four_ways_figure(curves: dict) -> str:
+    """The learned tracer step: its total over the run, and the last state."""
+    total = Panel((60, 40, 380, 230), (0, 300), (0.8, 2.4))
+    last = Panel((560, 40, 420, 230), (0, 128), (-0.2, 0.7))
+    parts = [
+        '<svg viewBox="0 0 1000 330" role="img" aria-label="A learned tracer step with its budget kept in four ways, run for 300 steps. Left, the total mass over the start: left out, it grows to 2.4; with a penalty, to 1.6; with a projection or by construction it stays at one. Right, the last state against the truth: left out, the puff is too tall; the projection keeps the total but its background is negative everywhere away from the puff; by construction the background is zero and the puff is too flat.">',
+        total.frame(
+            "total mass, over its start", "step", [0, 100, 200, 300], [1, 1.5, 2]
+        ),
+        last.frame(
+            "concentration after 300 steps",
+            "cell",
+            [0, 32, 64, 96, 128],
+            [0, 0.2, 0.4, 0.6],
+        ),
+        last.curve(
+            list(range(128)),
+            curves["tracer_last"]["truth"],
+            "ink",
+            'stroke-dasharray="5 4"',
+        ),
+    ]
+    steps = [10 * i for i in range(31)]
+    for name, (_, token, _) in WAYS.items():
+        # the projected and the built-in totals lie on each other: dash the top one
+        dash = 'stroke-dasharray="8 8"' if name == "construction" else ""
+        parts.append(total.curve(steps, curves["tracer_total"][name], token, dash))
+        parts.append(last.curve(list(range(128)), curves["tracer_last"][name], token))
+    parts += [
+        '<text x="352" y="92" text-anchor="end" class="lw">left out</text>',
+        '<text x="432" y="196" text-anchor="end" class="lo">a penalty</text>',
+        '<text x="432" y="260" text-anchor="end" class="lm">by construction</text>',
+        '<text x="322" y="260" text-anchor="end" class="li">a projection,</text>',
+    ]
+    for i, (label, token, css) in enumerate(
+        [("the truth", "ink", "t"), *WAYS.values()]
+    ):
+        y = 62 + 20 * i
+        dash = ' stroke-dasharray="5 4"' if token == "ink" else ""
+        parts.append(
+            f'<line x1="820" y1="{y - 4}" x2="846" y2="{y - 4}" stroke="var(--{token})" stroke-width="2.4"{dash}/>'
+        )
+        style = ' style="font-size:13px;font-weight:600"' if css == "t" else ""
+        parts.append(f'<text x="854" y="{y}" class="{css}"{style}>{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
+def two_jacobians_figure(curves: dict) -> str:
+    """Energy and enstrophy of the same flow under two Jacobians, on one plot."""
+    crossing = 2 * math.pi / 5  # an eddy's wavelength over the rms velocity
+    times = [t / crossing for t in curves["jacobian_time"]]
+    panel = Panel((60, 40, 900, 250), (0, 24), (0, 4))
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="Energy (solid) and enstrophy (dashed) of the same quasi-geostrophic flow, over their starting values. With the centred Jacobian the enstrophy doubles within three eddy crossings, the energy follows, and the run blows up; with the Arakawa Jacobian both stay at one for the whole run.">',
+        panel.frame(
+            "energy and enstrophy, over their start",
+            "time, in eddy crossings",
+            [0, 6, 12, 18, 24],
+            [0, 1, 2, 3, 4],
+        ),
+    ]
+    # colour says which Jacobian, the dash says which quantity
+    for scheme, token in (("centred", "wall"), ("arakawa", "model")):
+        parts.append(panel.curve(times, curves["jacobian_energy"][scheme], token))
+        parts.append(
+            panel.curve(
+                times,
+                curves["jacobian_enstrophy"][scheme],
+                token,
+                'stroke-dasharray="7 5"',
+            )
+        )
+    parts += [
+        '<text x="152" y="64" text-anchor="end" class="lw">centred,</text>',
+        '<text x="152" y="82" text-anchor="end" class="lw">enstrophy</text>',
+        '<text x="286" y="64" class="lw">centred, energy</text>',
+        '<text x="950" y="217" text-anchor="end" class="lm">Arakawa, energy and enstrophy (one on the other)</text>',
+    ]
+    return "".join(parts) + "</svg>"
+
+
+CURVES = json.loads((HERE / "conservation_runs.json").read_text())["curves"]
+FIGURES["conservation_budget"] = budget_figure()
+FIGURES["conservation_how_hard"] = how_hard_figure()
+FIGURES["conservation_four_ways"] = four_ways_figure(CURVES)
+FIGURES["conservation_two_jacobians"] = two_jacobians_figure(CURVES)
 
 
 # the size, weight and colour token of each text class, as STYLE sets them
