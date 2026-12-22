@@ -13,7 +13,9 @@ except three_ensembles, conservation_four_ways and conservation_two_jacobians, w
 conservation_runs.json (notebooks/background/conservation.py), and architecture_twins,
 architecture_memory and architecture_carving, which draw architecture_runs.json
 (notebooks/background/architecture.py), and process_law_closures, process_law_damping and
-process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py).
+process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py),
+and uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
+uncertainty_runs.json (notebooks/background/uncertainty.py).
 """
 
 from __future__ import annotations
@@ -78,6 +80,7 @@ STYLE = (
     ".li{fill:var(--inf);font-weight:600}"
     ".ls{fill:var(--str);font-weight:600}"
     ".lo{fill:var(--orc);font-weight:600}"
+    ".ld{fill:var(--dec);font-weight:600}"
 )
 
 TOKEN = re.compile(r"var\(--([a-z]+)\)")
@@ -139,14 +142,6 @@ FIGURES["design_plane"] = (
 
 FIGURES["flux_three_ways"] = (
     r"""<svg viewBox="0 0 1000 360" role="img" aria-label="Three ways to write a flux Y = K X. Deterministic: one curve K of X. Maximum entropy: many random curves that obey 0 to 1 and never decrease. Free: any curve, including ones that leave 0 to 1 or decrease."><defs><marker id="aih" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="ash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs><text x="30" y="30" class="lw">Deterministic $K(X)$</text><line x1="30" y1="260" x2="310" y2="260" stroke="var(--line)"/><line x1="30" y1="260" x2="30" y2="50" stroke="var(--line)"/><line x1="30" y1="60" x2="310" y2="60" stroke="var(--line)" stroke-dasharray="3 4"/><text x="24" y="64" text-anchor="end" class="c">1</text><text x="24" y="264" text-anchor="end" class="c">0</text><text x="310" y="278" text-anchor="end" class="c">$X$ (gradient)</text><text x="24" y="160" text-anchor="end" class="c">$K$</text><polyline points="30,230 39,219 49,208 58,199 67,190 77,183 86,176 95,170 105,164 114,159 123,154 133,150 142,146 151,143 161,140 170,137 179,134 189,132 198,130 207,128 217,126 226,125 235,123 245,122 254,121 263,120 273,119 282,118 291,117 301,117 310,116" fill="none" stroke="var(--wall)" stroke-width="2.5"/><text x="30" y="306" class="m">one curve, fixed from small-scale studies:</text><text x="30" y="324" class="m">over-constrained at the model's scale</text><text x="360" y="30" class="lo">Maximum entropy: $K \sim p(K \mid X)$</text><line x1="360" y1="260" x2="640" y2="260" stroke="var(--line)"/><line x1="360" y1="260" x2="360" y2="50" stroke="var(--line)"/><line x1="360" y1="60" x2="640" y2="60" stroke="var(--line)" stroke-dasharray="3 4"/><text x="354" y="64" text-anchor="end" class="c">1</text><text x="354" y="264" text-anchor="end" class="c">0</text><text x="640" y="278" text-anchor="end" class="c">$X$ (gradient)</text><text x="354" y="160" text-anchor="end" class="c">$K$</text><polyline points="360,257 416,236 472,190 528,179 584,135 640,104" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,253 416,248 472,244 528,192 584,191 640,130" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,208 416,177 472,160 528,156 584,127 640,124" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,222 416,218 472,212 528,193 584,152 640,116" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,241 416,240 472,207 528,156 584,128 640,97" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,228 416,213 472,169 528,134 584,98 640,71" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,251 416,222 472,200 528,148 584,143 640,106" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,218 416,178 472,141 528,127 584,113 640,97" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,256 416,250 472,213 528,184 584,123 640,87" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,259 416,237 472,182 528,177 584,145 640,108" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,237 416,223 472,220 528,211 584,193 640,72" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,243 416,183 472,167 528,123 584,116 640,113" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,246 416,242 472,232 528,210 584,119 640,106" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><polyline points="360,203 416,152 472,131 528,121 584,92 640,88" fill="none" stroke="var(--orc)" stroke-width="1.4" opacity="0.75"/><text x="360" y="306" class="m">only what physics justifies: $0 \le K \le 1$,</text><text x="360" y="324" class="m">and $K$ never decreases as $X$ grows</text><text x="690" y="30" class="m">Free</text><line x1="690" y1="260" x2="970" y2="260" stroke="var(--line)"/><line x1="690" y1="260" x2="690" y2="50" stroke="var(--line)"/><line x1="690" y1="60" x2="970" y2="60" stroke="var(--line)" stroke-dasharray="3 4"/><text x="684" y="64" text-anchor="end" class="c">1</text><text x="684" y="264" text-anchor="end" class="c">0</text><text x="970" y="278" text-anchor="end" class="c">$X$ (gradient)</text><text x="684" y="160" text-anchor="end" class="c">$K$</text><polyline points="690,156 746,131 802,116 858,271 914,61 970,91" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,67 746,86 802,187 858,185 914,258 970,127" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,269 746,267 802,232 858,244 914,200 970,271" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,284 746,246 802,259 858,194 914,278 970,67" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,132 746,247 802,221 858,198 914,194 970,254" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,73 746,38 802,168 858,164 914,263 970,259" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,199 746,218 802,78 858,244 914,278 970,48" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,153 746,248 802,149 858,277 914,153 970,41" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><polyline points="690,70 746,111 802,219 858,193 914,243 970,93" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="0.45"/><text x="690" y="306" class="m">any curve, even one that breaks</text><text x="690" y="324" class="m">mass balance: under-constrained</text></svg>"""
-)
-
-FIGURES["uncertainty_dials"] = (
-    r"""<svg viewBox="0 0 1000 300" role="img" aria-label="The uncertainty level as four dials, each a ladder from no uncertainty to the richest. Transition: all its mass on the solve, additive white error, a space-time basis, state-dependent, a stochastic closure. Initial state: known, a Gaussian background, a kernel covariance, an ensemble, a learned prior. Parameters: fixed, a prior each, pooled, a field under a Gaussian process, a random form. Likelihood: Gaussian and diagonal, heteroscedastic, correlated, heavy-tailed, not built on an additive error."><defs><marker id="aiu4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amu4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asu4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aou4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awu4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anu4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2u4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="20" y="24" class="m">line of the model anatomy</text><text x="222" y="24" class="m">its ladder, certain → uncertain</text><rect x="20" y="40" width="180" height="52" rx="6" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="34" y="62" class="t">transition</text><text x="34" y="81" class="m">$p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta})$</text><rect x="222" y="49" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="272" y="71" text-anchor="middle">on the solve</text><line x1="325" y1="66" x2="337" y2="66" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aou4)"/><rect x="339" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="400" y="71" text-anchor="middle">additive, white</text><line x1="462" y1="66" x2="474" y2="66" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aou4)"/><rect x="476" y="49" width="142" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="547" y="71" text-anchor="middle">a space-time basis</text><line x1="620" y1="66" x2="632" y2="66" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aou4)"/><rect x="634" y="49" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="695" y="71" text-anchor="middle">state-dependent</text><line x1="758" y1="66" x2="770" y2="66" stroke="var(--orc)" stroke-width="1.5" marker-end="url(#aou4)"/><rect x="772" y="49" width="156" height="34" rx="17" fill="var(--panel)" stroke="var(--orc)"/><text x="850" y="71" text-anchor="middle">a stochastic closure</text><rect x="20" y="104" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="126" class="t">initial state</text><text x="34" y="145" class="m">$p(\vect{x}_0)$</text><rect x="222" y="113" width="52" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="248" y="135" text-anchor="middle">known</text><line x1="276" y1="130" x2="288" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="290" y="113" width="163" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="372" y="135" text-anchor="middle">a Gaussian background</text><line x1="455" y1="130" x2="467" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="469" y="113" width="149" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="544" y="135" text-anchor="middle">a kernel covariance</text><line x1="620" y1="130" x2="632" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="634" y="113" width="94" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="681" y="135" text-anchor="middle">an ensemble</text><line x1="730" y1="130" x2="742" y2="130" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="744" y="113" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="805" y="135" text-anchor="middle">a learned prior</text><rect x="20" y="168" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="190" class="t">parameters</text><text x="34" y="209" class="m">$p(\gvect{\theta})$, $p(\vect{w})$</text><rect x="222" y="177" width="52" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="248" y="199" text-anchor="middle">fixed</text><line x1="276" y1="194" x2="288" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="290" y="177" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="341" y="199" text-anchor="middle">a prior each</text><line x1="393" y1="194" x2="405" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="407" y="177" width="59" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="437" y="199" text-anchor="middle">pooled</text><line x1="469" y1="194" x2="481" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="483" y="177" width="142" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="554" y="199" text-anchor="middle">a field under a GP</text><line x1="627" y1="194" x2="639" y2="194" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="641" y="177" width="108" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="695" y="199" text-anchor="middle">a random form</text><rect x="20" y="232" width="180" height="52" rx="6" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="34" y="254" class="t">likelihood</text><text x="34" y="273" class="m">$p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta})$</text><rect x="222" y="241" width="142" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="293" y="263" text-anchor="middle">Gaussian, diagonal</text><line x1="366" y1="258" x2="378" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="380" y="241" width="122" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="441" y="263" text-anchor="middle">heteroscedastic</text><line x1="504" y1="258" x2="516" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="518" y="241" width="87" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="561" y="263" text-anchor="middle">correlated</text><line x1="607" y1="258" x2="619" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="621" y="241" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="671" y="263" text-anchor="middle">heavy-tailed</text><line x1="724" y1="258" x2="736" y2="258" stroke="var(--str)" stroke-width="1.5" marker-end="url(#asu4)"/><rect x="738" y="241" width="101" height="34" rx="17" fill="var(--panel)" stroke="var(--str)"/><text x="788" y="263" text-anchor="middle">not additive</text></svg>"""
-)
-
-FIGURES["blame_budget"] = (
-    r"""<svg viewBox="0 0 1000 322" role="img" aria-label="Who takes the blame for one misfit between model and data, as stacked bars. Strong constraint: the initial-state prior and the likelihood share it. Weak constraint: the transition takes part. With unknown parameters: the parameters take part too. With wide priors everywhere: the shares are equal and dashed, because the data cannot tell them apart."><defs><marker id="aiub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="amub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--model)"/></marker><marker id="asub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--str)"/></marker><marker id="aoub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--orc)"/></marker><marker id="awub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--wall)"/></marker><marker id="anub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="ai2ub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--inf)"/></marker></defs><text x="230" y="24" class="m">one misfit between the model and the data, split by which term of the score pays for it</text><text x="20" y="60" class="t">strong constraint</text><text x="20" y="78" class="m">transition on the solve, $\gvect{\theta}$ fixed</text><rect x="230" y="40" width="393" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="426" y="68" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="627" y="40" width="239" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="746" y="68" text-anchor="middle" class="t">likelihood</text><text x="20" y="134" class="t">weak constraint</text><text x="20" y="152" class="m">a spread around each step</text><rect x="230" y="114" width="188" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="324" y="142" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="422" y="114" width="201" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="522" y="142" text-anchor="middle" class="t">transition</text><rect x="627" y="114" width="239" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="746" y="142" text-anchor="middle" class="t">likelihood</text><text x="20" y="208" class="t">weak, $\gvect{\theta}$ unknown</text><text x="20" y="226" class="m">priors on $\gvect{\theta}$ and $\vect{w}$</text><rect x="230" y="188" width="150" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4"/><text x="305" y="216" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="384" y="188" width="162" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4"/><text x="465" y="216" text-anchor="middle" class="t">transition</text><rect x="550" y="188" width="98" height="44" rx="5" fill="var(--modelb)" stroke="var(--model)" stroke-width="1.4"/><text x="599" y="216" text-anchor="middle" class="t">$\gvect{\theta}$</text><rect x="652" y="188" width="214" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4"/><text x="759" y="216" text-anchor="middle" class="t">likelihood</text><text x="20" y="282" class="t">nothing pinned</text><text x="20" y="300" class="m">wide distributions everywhere</text><rect x="230" y="262" width="156" height="44" rx="5" fill="var(--strb)" stroke="var(--str)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="308" y="290" text-anchor="middle" class="t">$\vect{x}_0$</text><rect x="390" y="262" width="156" height="44" rx="5" fill="var(--orcb)" stroke="var(--orc)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="468" y="290" text-anchor="middle" class="t">transition</text><rect x="550" y="262" width="156" height="44" rx="5" fill="var(--modelb)" stroke="var(--model)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="628" y="290" text-anchor="middle" class="t">$\gvect{\theta}$</text><rect x="710" y="262" width="156" height="44" rx="5" fill="var(--infb)" stroke="var(--inf)" stroke-width="1.4" stroke-dasharray="6 4"/><text x="788" y="290" text-anchor="middle" class="t">likelihood</text></svg>"""
 )
 
 FIGURES["keep_constraint"] = (
@@ -874,6 +869,198 @@ FIGURES["process_law_damping"] = damping_figure(
 FIGURES["process_law_widths"] = widths_figure(PROCESS_LAW["curves"])
 
 
+# --- the uncertainty page: builders, and curves from notebooks/background/uncertainty.py ---
+
+
+def shares_figure(shares: dict) -> str:
+    """One miss of 8 cm, split between the terms each model has opened."""
+    accounts = {
+        "start": ("the start", "inf"),
+        "parameters": ("the parameters", "dec"),
+        "step": ("the step", "wall"),
+        "observation": ("the observation", "str"),
+    }
+    left, unit = 200, 97.0  # figure units per cm
+    parts = [
+        '<svg viewBox="0 0 1000 262" role="img" aria-label="Who pays for one miss of 8 cm, as stacked bars. When the step is exact, the start pays 5.5 cm and the observation 2.5. When the step may err, the start pays 1.8, the step 3.0 and the observation 3.2. With an uncertain parameter as well, the start pays 1.5, the parameters 1.3, the step 2.5 and the observation 2.7.">',
+        '<text x="20" y="24" class="t">who pays for a miss of 8 cm</text>',
+    ]
+    for i, (name, terms) in enumerate(shares.items()):
+        y = 46 + 62 * i
+        parts.append(f'<text x="20" y="{y + 28}">{name}</text>')
+        x = float(left)
+        for key, value in terms.items():
+            token = accounts[key][1]
+            parts.append(
+                f'<rect x="{x:.1f}" y="{y}" width="{value * unit - 3:.1f}" height="46" rx="4" fill="var(--{token})" fill-opacity="0.22" stroke="var(--{token})" stroke-width="1.2"/>'
+                f'<text x="{x + value * unit / 2:.1f}" y="{y + 28}" text-anchor="middle">{value:.1f} cm</text>'
+            )
+            x += value * unit
+    x = float(left)
+    for label, token in accounts.values():
+        parts.append(
+            f'<rect x="{x}" y="236" width="14" height="14" rx="3" fill="var(--{token})" fill-opacity="0.22" stroke="var(--{token})" stroke-width="1.2"/>'
+            f'<text x="{x + 22}" y="248" class="m">{label}</text>'
+        )
+        x += 170
+    return "".join(parts) + "</svg>"
+
+
+def spread_memory_figure(curves: dict) -> str:
+    """Spread over error of the toy's ensembles, against lead time."""
+    panel = Panel((60, 40, 700, 270), (0, 1), (0, 1.4))
+    runs = [
+        ("memory", "model", "lm", "right size, with memory"),
+        ("parameters", "dec", "ld", "a closure per member"),
+        ("no memory", "orc", "lo", "right size, no memory"),
+        ("start only", "wall", "lw", "the start only"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 370" role="img" aria-label="The spread of an ensemble over its error, against lead time, for four ensembles of the toy atmosphere. With noise of the right size and memory the ratio stays near one. With the same size and no memory, or with a spread at the start only, it falls to about a half. With a closure per member it starts below one and ends above it.">',
+        panel.frame(
+            "spread of the ensemble over its error",
+            "lead time, in the toy's units (one is about five days)",
+            [0, 0.25, 0.5, 0.75, 1],
+            [0, 0.5, 1],
+        ),
+    ]
+    x0, y0 = panel.at(0, 1)
+    parts.append(
+        f'<line x1="{x0}" y1="{y0:.1f}" x2="{x0 + panel.w}" y2="{y0:.1f}" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 4"/>'
+        f'<text x="{x0 + 8}" y="{y0 - 34:.1f}" class="m">above one: too vague</text>'
+        f'<text x="{x0 + 8}" y="{panel.at(0, 0.06)[1]:.1f}" class="m">below one: too sure</text>'
+    )
+    heights = [panel.at(1, curves["ratio"][key][-1])[1] for key, *_ in runs]
+    slots = _spaced(heights, 20)
+    for (key, token, css, label), y in zip(runs, slots, strict=True):
+        parts.append(panel.curve(curves["time"], curves["ratio"][key], token))
+        parts.append(f'<text x="772" y="{y + 4:.1f}" class="{css}">{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
+def _spaced(heights: list[float], gap: float) -> list[float]:
+    """Label heights moved apart, just enough that none is closer than ``gap``."""
+    order = sorted(range(len(heights)), key=heights.__getitem__)
+    placed = [heights[i] for i in order]
+    for _ in range(200):
+        for a in range(len(placed) - 1):
+            short = gap - (placed[a + 1] - placed[a])
+            if short > 0:
+                placed[a] -= short / 2
+                placed[a + 1] += short / 2
+    return [placed[order.index(i)] for i in range(len(heights))]
+
+
+def spread_grid_figure() -> str:
+    """Where the spread goes, against what shape it is given."""
+    columns = [
+        ("one width", "the same everywhere"),
+        ("a width that follows", "larger where it is harder"),
+        ("errors that go together", "in space or in time"),
+        ("a tail or a bound", "not a Gaussian"),
+    ]
+    rows = [
+        ("the observation", ("one variance per satellite", "a variance per pixel", "an orbit error on a track", "a Student-t for artefacts"), ()),
+        ("the parameters", ("a Gaussian on the drag", "a width per stability class", "a drag field, smooth in space", "a lognormal for the rates"), ()),
+        ("the start", ("one variance for the map", "larger far from a pass", "eddies as wide as eddies are", "a learned prior"), (0,)),
+        ("the step", ("fresh noise at each step", "noise that grows with the state", "noise that remembers", "a random closure curve"), (0, 1, 2)),
+    ]  # fmt: skip
+    width, left, top, pitch = 200, 178, 74, 54
+    parts = [
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows) + 34}" role="img" aria-label="Where the spread goes against what shape it has. Down, the observation, the parameters, the start, the step. Across, one width, a width that follows something, errors that go together, a tail or a bound. '
+        + " ".join(f"{name}: {'; '.join(cells)}." for name, cells, _ in rows)
+        + '">',
+        f"<defs>{_arrow('aun', 'str')}</defs>",
+        '<text x="20" y="22" class="m">the spread sits in ↓</text>',
+    ]
+    for j, (name, note) in enumerate(columns):
+        x = left + j * (width + 5) + width / 2
+        parts.append(
+            f'<text x="{x}" y="38" text-anchor="middle" class="ls">{name}</text>'
+            f'<text x="{x}" y="58" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
+        )
+    for i, (name, cells, computed) in enumerate(rows):
+        y = top + i * pitch
+        parts.append(f'<text x="20" y="{y + 28}" class="t">{name}</text>')
+        for j, cell in enumerate(cells):
+            x = left + j * (width + 5)
+            fill, edge = ("orcb", "orc") if j in computed else ("strb", "str")
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{width}" height="46" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
+                f'<text x="{x + width / 2}" y="{y + 28}" text-anchor="middle" style="font-size:12px">{cell}</text>'
+            )
+    y = top + pitch * len(rows) + 14
+    parts.append(
+        f'<line x1="{left}" y1="{y}" x2="{left + 4 * width + 15}" y2="{y}" stroke="var(--str)" stroke-width="1.6" marker-end="url(#aun)"/>'
+    )
+    parts.append(f'<text x="20" y="{y + 5}" class="m">more is claimed →</text>')
+    return "".join(parts) + "</svg>"
+
+
+def misfit_figure(curves: dict, ssh: dict) -> str:
+    """The SSH misfit's variance against days, and its covariance along the track."""
+    days = Panel((60, 40, 430, 250), (0, 10), (0, 60))
+    track = Panel((580, 40, 390, 250), (0, 250), (0, 30))
+    parts = [
+        '<svg viewBox="0 0 1000 350" role="img" aria-label="Left, the variance of the SSH misfit against days since the last pass: the model promised 13 square centimetres on every day, the misfits rise from 25 to 55, and a larger observation error gives a flat 41.5. Right, the covariance of two misfits on one track against their separation: 25 at zero, 21 just beside it, a fast fall over about 50 km, then a slow one.">',
+        days.frame("variance of the misfit, cm²", "days since the last pass", [0, 2, 4, 6, 8, 10], [0, 20, 40, 60]),
+        track.frame("covariance along the track, day 0, cm²", "separation, km", [0, 50, 100, 150, 200, 250], [0, 10, 20, 30]),
+        days.curve(curves["days"], curves["variance_found"], "model"),
+        days.curve([0, 10], [ssh["inflated"]] * 2, "orc", 'stroke-dasharray="7 5"'),
+        days.curve([0, 10], [ssh["first_promise"]] * 2, "wall", 'stroke-dasharray="7 5"'),
+        track.curve(curves["separation_km"], curves["covariance_both"], "model"),
+        track.curve(curves["separation_km"], curves["covariance_start"], "inf", 'stroke-dasharray="7 5"'),
+        _dot(track, 0, curves["variance_found"][0], "str"),
+    ]  # fmt: skip
+    x, y = days.at(0, ssh["first_promise"])
+    parts.append(f'<text x="{x + 10}" y="{y - 8:.1f}" class="lw">promised</text>')
+    x, y = days.at(0, ssh["inflated"])
+    parts.append(
+        f'<text x="{x + 10}" y="{y - 8:.1f}" class="lo">promised, observation error raised</text>'
+    )
+    x, y = days.at(4.6, 32)
+    parts.append(f'<text x="{x:.1f}" y="{y:.1f}" class="lm">found</text>')
+    for u, v, css, label in (
+        (9, 25, "ls", "the instrument: only at zero"),
+        (38, 15, "lm", "the grid: eddies it cannot hold"),
+        (108, 6.5, "li", "the start: errors as wide as eddies"),
+    ):
+        x, y = track.at(u, v)
+        parts.append(f'<text x="{x:.1f}" y="{y + 4:.1f}" class="{css}">{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
+def pixels_figure(curves: dict) -> str:
+    """The error of an emission rate against the number of pixels, for three beliefs."""
+    lo, hi = curves["num_pixels"][0], curves["num_pixels"][-1]
+    panel = Panel((60, 40, 660, 260), (math.log10(lo), math.log10(hi)), (0, 55))
+    where = [math.log10(v) for v in curves["num_pixels"]]
+    runs = [
+        ("error_total", "model", "lm", "and one wind for the scene"),
+        ("error_surface", "orc", "lo", "and a surface that varies smoothly"),
+        ("error_pixels", "wall", "lw", "pixels alone, independent"),
+    ]
+    parts = [
+        '<svg viewBox="0 0 1000 360" role="img" aria-label="The relative error of an emission rate against the number of pixels in the scene. If the pixels are independent the error falls from 34 percent towards 2. With a surface that varies smoothly it stops near 14. With one wind error for the whole scene it stops near 33.">',
+        panel.frame("error of the emission rate, %", "number of pixels over the plume", [], [0, 10, 20, 30, 40, 50]),
+        _log_ticks(panel, [100, 300, 1000, 3000, 9000]),
+    ]  # fmt: skip
+    for key, token, css, label in runs:
+        heights = [100 * v for v in curves[key]]
+        _, y = panel.at(0, heights[-1])
+        parts.append(panel.curve(where, heights, token))
+        parts.append(f'<text x="732" y="{y + 4:.1f}" class="{css}">{label}</text>')
+    return "".join(parts) + "</svg>"
+
+
+UNCERTAINTY = json.loads((HERE / "uncertainty_runs.json").read_text())
+FIGURES["uncertainty_shares"] = shares_figure(UNCERTAINTY["shares"])
+FIGURES["uncertainty_memory"] = spread_memory_figure(UNCERTAINTY["curves"])
+FIGURES["uncertainty_grid"] = spread_grid_figure()
+FIGURES["uncertainty_ssh"] = misfit_figure(UNCERTAINTY["curves"], UNCERTAINTY["ssh"])
+FIGURES["uncertainty_pixels"] = pixels_figure(UNCERTAINTY["curves"])
+
+
 # the size, weight and colour token of each text class, as STYLE sets them
 CLASSES = {
     "": (13.0, 400, "ink"),
@@ -885,6 +1072,7 @@ CLASSES = {
     "li": (13.0, 600, "inf"),
     "ls": (13.0, 600, "str"),
     "lo": (13.0, 600, "orc"),
+    "ld": (13.0, 600, "dec"),
 }
 
 
