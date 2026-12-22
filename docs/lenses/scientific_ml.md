@@ -489,7 +489,7 @@ The last part asks whether the result is good enough and what to do with it: sco
 Scores that compare a result with a reference, from point errors to distances between whole distributions.
 
 $$
-\mathrm{MMD}^2(p, q) = \mathbb{E}_{\vect{x}_p, \vect{x}_p' \sim p}[k(\vect{x}_p, \vect{x}_p')] - 2 \mathbb{E}_{\vect{x}_p \sim p, \vect{x}_q \sim q}[k(\vect{x}_p, \vect{x}_q)] + \mathbb{E}_{\vect{x}_q, \vect{x}_q' \sim q}[k(\vect{x}_q, \vect{x}_q')]
+\begin{aligned} \mathrm{MMD}^2(p, q) &= \mathbb{E}_{\vect{x}_p, \vect{x}_p' \sim p}[k(\vect{x}_p, \vect{x}_p')] && \text{similarity within } p \\ &- 2 \mathbb{E}_{\vect{x}_p \sim p, \vect{x}_q \sim q}[k(\vect{x}_p, \vect{x}_q)] && \text{similarity between } p \text{ and } q \\ &+ \mathbb{E}_{\vect{x}_q, \vect{x}_q' \sim q}[k(\vect{x}_q, \vect{x}_q')] && \text{similarity within } q \end{aligned}
 $$
 
 The maximum mean discrepancy is zero only when $p$ and $q$ agree, for a characteristic kernel $k$; it compares an emulator's outputs with the simulator's, or a synthetic world with the real one. `pipekit-evaluate` is the framework and `diagnostix` holds the scores; `kernellib` `mmd_squared`, `hsic` and `cka` compare distributions. Shelf: <span class="gs-k gs-orch">orchestrate</span> <span class="gs-badge gs-sml-flag">3</span>.

@@ -111,11 +111,11 @@ $$
 - *State.* The right-hand sides for the wind $\vect{u}$ and the concentration $c$, with $\gmat{\tau}_\text{sgs}$ and $\mat{K}_\text{sgs}$ the sub-grid stress and diffusivity, are stepped together on the grid:
 
 $$
-F_\vect{u}(\vect{u}) = -(\vect{u} \cdot \nabla) \vect{u} - \frac{1}{\rho_0} \nabla p + \nabla \cdot \gmat{\tau}_\text{sgs} + \vect{F}(\gvect{\theta}_\text{met})
+\begin{aligned} F_\vect{u}(\vect{u}) &= -(\vect{u} \cdot \nabla) \vect{u} && \text{advection} \\ &- \frac{1}{\rho_0} \nabla p && \text{pressure gradient} \\ &+ \nabla \cdot \gmat{\tau}_\text{sgs} && \text{sub-grid stress} \\ &+ \vect{F}(\gvect{\theta}_\text{met}) && \text{large-scale forcing} \end{aligned}
 $$
 
 $$
-F_c(c, \vect{u}) = -\vect{u} \cdot \nabla c + \nabla \cdot (\mat{K}_\text{sgs} \nabla c) + Q \delta(\vect{s} - \vect{s}_\text{src})
+\begin{aligned} F_c(c, \vect{u}) &= -\vect{u} \cdot \nabla c && \text{advection} \\ &+ \nabla \cdot (\mat{K}_\text{sgs} \nabla c) && \text{sub-grid diffusion} \\ &+ Q \delta(\vect{s} - \vect{s}_\text{src}) && \text{source} \end{aligned}
 $$
 
 $$
@@ -214,7 +214,7 @@ $$
 - *State.* The right-hand side stacks one tendency per variable (momentum, for one); a basin run costs hours to days, and its adjoint as much again.
 
 $$
-F_\vect{u}(\vect{x}) = -(\vect{u} \cdot \nabla) \vect{u} - f \hat{\vect{z}} \times \vect{u} - \frac{1}{\rho_0} \nabla p + \vect{F}
+\begin{aligned} F_\vect{u}(\vect{x}) &= -(\vect{u} \cdot \nabla) \vect{u} && \text{advection} \\ &- f \hat{\vect{z}} \times \vect{u} && \text{Coriolis} \\ &- \frac{1}{\rho_0} \nabla p && \text{pressure gradient} \\ &+ \vect{F} && \text{forcing} \end{aligned}
 $$
 
 $$

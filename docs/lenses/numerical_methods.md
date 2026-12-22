@@ -632,7 +632,7 @@ In the stack: `integrix.march`. Shelf: <span class="gs-k gs-describe">describe</
 Steps with a random increment; the bridge to Part III's filters.
 
 $$
-\vect{x}_{t+1} = \vect{x}_t + f(\vect{x}_t) \Delta t + \mat{L} \Delta \vect{b}_t \text{ with } \Delta \vect{b}_t \sim \mathcal{N}(\vect{0}, \Delta t \mat{I})
+\begin{aligned} \vect{x}_{t+1} &= \vect{x}_t && \text{current state} \\ &+ f(\vect{x}_t) \Delta t && \text{drift} \\ &+ \mat{L} \Delta \vect{b}_t && \text{noise} \\ \Delta \vect{b}_t &\sim \mathcal{N}(\vect{0}, \Delta t \mat{I}) && \text{Brownian increment} \end{aligned}
 $$
 
 where $\mat{L} \in \mathbb{R}^{D_x \times D_b}$ scales the Brownian increment $\Delta \vect{b}_t \in \mathbb{R}^{D_b}$ (Euler–Maruyama).
@@ -717,7 +717,7 @@ Estimating the state, all at once over a window or step by step.
 The state as the minimiser of a cost: OI, 3D-Var, 4D-Var.
 
 $$
-\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_{t} \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} \text{ with } \vect{x}_t = f(\vect{x}_{t-1})
+\begin{aligned} \mathcal{J}(\vect{x}_0) &= \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} && \text{background} \\ &+ \frac{1}{2} \sum_{t} \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} && \text{observations} \\ \vect{x}_t &= f(\vect{x}_{t-1}) && \text{model run} \end{aligned}
 $$
 
 where the sum runs over the $T$ observation times in the window, $\gvect{\mu}_x$ and $\gmat{\Sigma}_x$ are the background mean and covariance; 3D-Var is the case of a single observation time, with no model run.
@@ -730,7 +730,7 @@ In the stack: `vardax`. Shelf: <span class="gs-k gs-fit">fit</span>.
 The state step by step: Kalman and ensemble filters.
 
 $$
-\gvect{\mu}_{x,t \mid t} = \gvect{\mu}_{x,t \mid t-1} + \mat{G}_t (\vect{y}_t - \mat{H} \gvect{\mu}_{x,t \mid t-1}) \text{ with } \mat{G}_t = \gmat{\Sigma}_{xy,t} \gmat{\Sigma}_{y,t}^{-1}
+\begin{aligned} \gvect{\mu}_{x,t \mid t} &= \gvect{\mu}_{x,t \mid t-1} && \text{forecast} \\ &+ \mat{G}_t (\vect{y}_t - \mat{H} \gvect{\mu}_{x,t \mid t-1}) && \text{correction} \\ \mat{G}_t &= \gmat{\Sigma}_{xy,t} \gmat{\Sigma}_{y,t}^{-1} && \text{gain} \end{aligned}
 $$
 
 where the gain $\mat{G}_t \in \mathbb{R}^{D_x \times D_y}$ weighs the forecast against the observation $\vect{y}_t$; an ensemble filter estimates the two covariances from members.

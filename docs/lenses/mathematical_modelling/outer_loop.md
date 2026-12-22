@@ -131,7 +131,7 @@ $$
 $$
 
 $$
-\mathbb{E}_{p(\vect{y}_\text{obs})}[\vect{r}\vect{r}^\top] = \gmat{\Sigma}_y = \mat{J}_h \gmat{\Sigma}_x \mat{J}_h^\top + \gmat{\Sigma}_\varepsilon
+\begin{aligned} \mathbb{E}_{p(\vect{y}_\text{obs})}[\vect{r}\vect{r}^\top] &= \gmat{\Sigma}_y && \text{innovation covariance} \\ &= \mat{J}_h \gmat{\Sigma}_x \mat{J}_h^\top && \text{prior, seen by the instrument} \\ &+ \gmat{\Sigma}_\varepsilon && \text{observation error} \end{aligned}
 $$
 
 The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations $\vect{r}$ should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
