@@ -148,7 +148,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Front and failures.** Calibration and sharpness against cost; a deterministic closure over-constrains, a distribution with nothing to pin its shape under-constrains.
 
-**Level page.** [The uncertainty: a zoom on $H_\text{UN}$](#model-stack-uncertainty) opens this level: four dials (noise, initial state, parameters, observation error) that share one blame budget, strong and weak constraint as minus the log joint, and the maximum-entropy rule.
+**Level page.** [The uncertainty: a zoom on $H_\text{UN}$](#model-stack-uncertainty) opens this level: where the spread goes (the observation, the parameters, the start, the step) against what shape it has, who pays for a misfit, both tested on a toy in a forecast and in a filter, 4D-Var as one example of the score, and the maximum-entropy rule.
 
 (model-stack-execute-the-model-solve)=
 ## Execute: the model solve
