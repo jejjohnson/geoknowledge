@@ -18,15 +18,15 @@ The uncertainty is the last rung of [Gupta's hypothesis ladder](#model-stack-the
 
 **A model is never right, and this rung says by how much.** On the [process-law page](#model-stack-process-law) we fitted closures to a toy atmosphere, and the dots had [a spread that no curve could follow](#fig-model-stack-process-law-closures). A deterministic model pretends that this spread is zero. Here we write it down.
 
-We only ever see the errors added together. Let $y$ be one observation, say the sea-surface height (SSH) under an altimeter, and $h(\hat{\vect{x}})$ what the model predicted there, with $\hat{\vect{x}} \in \mathbb{R}^{D_x}$ its state and $h$ the observation operator. When the errors are small, their difference is a sum of four:
+We only ever see the errors added together. Let $y$ be one observation, say the sea-surface height (SSH) under an altimeter, and $h(\hat{\vect{x}})$ what the model predicted there, with $\hat{\vect{x}} \in \mathbb{R}^{D_x}$ its state and $h$ the observation operator. When the errors are small, we can write their difference as a sum of four, one for each line of the model that can hold a distribution:
 
-*One misfit, and the four places it can come from*
+*One misfit, and the four places we can put it*
 
 $$
 \begin{aligned} d &= y - h(\hat{\vect{x}}) && \text{the misfit} \\ &\approx \delta_\text{obs} && \text{the observation} \\ &+ \delta_\theta && \text{the parameters} \\ &+ \delta_0 && \text{the start} \\ &+ \delta_\eta && \text{the step} \end{aligned}
 $$ (eq-model-stack-uncertainty-misfit)
 
-Each $\delta$ is the effect of one error on this observation, in the units of $y$. The instrument can be wrong, a parameter can have the wrong value, the run can start from the wrong state, or the model can go wrong a little at every step. We measure $d$ and never the four parts. So this rung gives a distribution to each of them, and those distributions decide who takes the blame.
+Each $\delta$ is the effect of one error on this observation, in the units of $y$. The instrument can be wrong, a parameter can have the wrong value, the run can start from the wrong state, or the model can go wrong a little at every step. These are four places in the model and not a list of causes. The literature has many more names (epistemic, aleatoric, model inadequacy), and we [place them below](#model-stack-uncertainty-the-names-in-the-literature). We measure $d$ and never the four parts. So this rung gives a distribution to each of them, and those distributions decide who takes the blame.
 
 :::::::{figure}
 :label: fig-model-stack-uncertainty-questions
@@ -127,6 +127,37 @@ It is over-constrained when the start is a point, and under-constrained when it 
 The last place is the model itself. Each step adds what the closure missed, and the transition $p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w})$ says how much that can be, with $\vect{x}_{\lt t}$ the past states and $\vect{u}$ the forcing. In data assimilation a model with no error here is called strong constraint, and one with an error is called weak constraint.
 
 It is over-constrained when the model is taken as perfect. It is under-constrained when the step is allowed to be so wrong that it goes through every observation, and the physics no longer decides anything.
+
+(model-stack-uncertainty-the-names-in-the-literature)=
+### Epistemic, aleatoric and the other names
+
+There are many more sources of error than four. {cite:t}`kennedy2001` list six for a computer model, and data assimilation and climate science have their own. What this rung asks of each one is which line it is written on:
+
+| In the literature | An example | The line it goes on | Can we learn it away? |
+|---|---|---|---|
+| observation error | altimeter noise | the observation | no, only average it |
+| representativeness error | eddies smaller than the grid | the observation | with a finer grid |
+| parameter uncertainty | the drag | the parameters | with more data |
+| parametric variability, forcing error | the wind of the day | the parameters, one value per scene | with a better wind |
+| initial-condition error | yesterday's map | the start | with more tracks |
+| model inadequacy, structural error | a missing layer, a wrong closure | the step (or the observation, if the model is steady) | with a better model |
+| residual or internal variability | the weather inside a climate | the step | no |
+| code uncertainty, numerical error | an emulator, a coarse time step | the step | with more runs, smaller steps |
+| the choice of model | two closures that both fit | none of the four | with data that separate them |
+| the scenario | future emissions | none of the four, it is another forcing $\vect{u}$ | no |
+| approximate inference | 40 members instead of 4000 | none of the four, it belongs to the [inference stack](#inference-stack-approximation) | with more computing |
+
+**Epistemic and aleatoric are the last column.** They do not say where an error enters. They say whether we could reduce it by learning more (epistemic) or not (aleatoric), so they cut across the four lines. The variance of a prediction splits in this way exactly. Let $\mathcal{D}$ be the data, $H$ one candidate model, and $\gvect{\theta}$ here everything inside it that the data can teach us:
+
+*The law of total variance, used twice*
+
+$$
+\begin{aligned} \mathbb{V}[y \mid \mathcal{D}] &= \mathbb{E}_{H, \gvect{\theta}}[\mathbb{V}[y \mid \gvect{\theta}, H]] && \text{aleatoric: left when all is known} \\ &+ \mathbb{E}_H[\mathbb{V}_{\gvect{\theta}}[\mathbb{E}[y \mid \gvect{\theta}, H]]] && \text{epistemic: inside one model} \\ &+ \mathbb{V}_H[\mathbb{E}[y \mid H]] && \text{epistemic: between models} \end{aligned}
+$$ (eq-model-stack-uncertainty-total)
+
+with the outer means and variances taken over what we believe after seeing $\mathcal{D}$. The third line is the one to be careful with. The four lines of this page live inside one $H$, so none of them can hold it, and a single model reports it as zero. We need a second model to see it, which is what [Gupta's outer loop](#outer-loop) is for.
+
+**The label also depends on the model.** On the process-law page, a closure that reads one cell [misses 39% of the target's spread](#model-stack-process-law-the-front-what-each-dial-bought) however many pairs we give it, so for that closure the miss is aleatoric. Let it read the neighbours and the past and the miss drops to 26%. The difference was epistemic, and the first model had no way of knowing. {cite:t}`derkiureghian2009` make this point: the split is a choice of the modeller, and it matters because an epistemic error is shared. All the samples it touches are wrong together, as with the wind in the [methane example](#model-stack-uncertainty-example-the-emission-rate-of-a-methane-plume) below.
 
 (model-stack-uncertainty-who-pays)=
 ### Who pays for a misfit
