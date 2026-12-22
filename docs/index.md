@@ -32,5 +32,6 @@ The libraries live on the GeoStack site (dashed); this site holds what is built 
 - **To learn a subject**, start at the [course hub](#course-hub): from the maths and geospatial foundations to databases, orchestration and geo apps, with a card per chapter and, for the chapters built so far, a prose page with a build that runs.
 - **To find which method answers a question**, start at the [knowledge base](#knowledge-base-hub) and its [Lexicon](#design-knowledge-base-lexicon): a problem is a sentence, parsed into clauses, and a method is chosen for each clause from a small typed vocabulary. Its entries live in `kb/`, and the `geokb` package checks, selects and renders them.
 - **To see it all on one problem**, read the [applications](#app-application-stack), each run end to end with its own suite of benchmark cards in [GeoBench](#lens-geobench).
+- **To see how a new method gets in**, read [the method loop](#method-loop), a draft of how a method is taken apart, examined against a rival and built properly only if it earns its place, with a page each on how the parts grow, what they produce and how the loop improves itself.
 
 Links to the stack's own design pages and reports go to the GeoStack site.
