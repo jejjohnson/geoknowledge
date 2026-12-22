@@ -800,12 +800,15 @@ def form_grid_figure() -> str:
     return "".join(parts) + "</svg>"
 
 
-def damping_figure(curves: dict) -> str:
+def damping_figure(curves: dict, damping: dict) -> str:
     """What is left of a wave after ten days, under two dissipations."""
+    left = {
+        name: 100 * run["left_after_ten_days_200km"] for name, run in damping.items()
+    }
     panel = Panel((60, 40, 900, 230), (math.log10(50), math.log10(800)), (0, 100))
     where = [math.log10(v) for v in curves["wavelength_km"]]
     parts = [
-        '<svg viewBox="0 0 1000 330" role="img" aria-label="The amplitude of a wave left after ten days, against its wavelength. Under a Laplacian diffusion a 200 km wave keeps 54 percent; under a biharmonic one 96 percent. Both remove a 50 km wave completely.">',
+        f'<svg viewBox="0 0 1000 330" role="img" aria-label="The amplitude of a wave left after ten days, against its wavelength. Under a Laplacian diffusion a 200 km wave keeps {left["laplacian"]:.0f} percent; under a biharmonic one {left["biharmonic"]:.0f} percent. Both remove a 50 km wave completely.">',
         panel.frame(
             "amplitude left after ten days, %",
             "wavelength, km (the grid is 25 km)",
@@ -814,16 +817,13 @@ def damping_figure(curves: dict) -> str:
         ),
         _log_ticks(panel, [50, 100, 200, 400, 800]),
     ]
-    for key, power, token in (
-        ("left_laplacian", 2, "wall"),
-        ("left_biharmonic", 4, "model"),
-    ):
-        parts.append(panel.curve(where, [100 * v for v in curves[key]], token))
-        left = 100 * math.exp(-10 / 4**power)
-        parts.append(_dot(panel, math.log10(200), left, token))
+    for name, token in (("laplacian", "wall"), ("biharmonic", "model")):
+        heights = [100 * v for v in curves[f"left_{name}"]]
+        parts.append(panel.curve(where, heights, token))
+        parts.append(_dot(panel, math.log10(200), left[name], token))
     parts += [
-        '<text x="528" y="164" class="lw">Laplacian: 54% of a 200 km wave</text>',
-        '<text x="352" y="66" text-anchor="end" class="lm">biharmonic: 96%</text>',
+        f'<text x="528" y="164" class="lw">Laplacian: {left["laplacian"]:.0f}% of a 200 km wave</text>',
+        f'<text x="352" y="66" text-anchor="end" class="lm">biharmonic: {left["biharmonic"]:.0f}%</text>',
     ]
     return "".join(parts) + "</svg>"
 
@@ -868,7 +868,9 @@ FIGURES["process_law_closures"] = closures_figure(
     PROCESS_LAW["curves"], PROCESS_LAW["extremes"]["largest_state_seen"]
 )
 FIGURES["process_law_grid"] = form_grid_figure()
-FIGURES["process_law_damping"] = damping_figure(PROCESS_LAW["curves"])
+FIGURES["process_law_damping"] = damping_figure(
+    PROCESS_LAW["curves"], PROCESS_LAW["damping"]
+)
 FIGURES["process_law_widths"] = widths_figure(PROCESS_LAW["curves"])
 
 
