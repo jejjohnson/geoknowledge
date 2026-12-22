@@ -1,0 +1,40 @@
+# The toy model path, one station (22 Dec 2026): does a 90 % interval hold 90 % of days?
+id: intervals_around_next_day_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give a 90 % interval around a forecast of tomorrow's highest temperature at a station,
+  on every day of ten years, from the errors of the same forecast on the ten years before.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [held_out_errors]
+
+declares:
+  # One decade's errors are taken to be drawn like the next one's.
+  exchangeable: true
+
+given:
+  next_day_forecasts: {}
+  held_out_day_errors: {}
+
+# The promise is kept on average over the days, and may not be in any one season.
+residue: [coverage_in_each_season, warming_between_the_decades]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: conformal
+    status: accepted
+    connective: then
+    clauses:
+      - interval_around_next_day
+
+alternatives:
+  - Size one interval per season, so that the promise is kept in each.

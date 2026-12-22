@@ -1,0 +1,40 @@
+# The toy model path, one station (22 Dec 2026): the attribution sentence's fit, asked for
+# its best estimate, so that it can be scored on years the fit has not seen.
+id: fit_hottest_day_of_the_year
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 70 to 100 years of a station's hottest day each year and the global mean
+  temperature, say how hot the hottest day of each later year is likely to be.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+  needs: [warming_index]
+
+declares:
+  # The hottest days warm with the globe, so they are not draws from one distribution.
+  stationary: false
+
+given:
+  hottest_day_by_year: {}
+
+# The global mean temperature of the later years is taken as known.
+residue: [error_of_the_fitted_parameters, soil_moisture, station_moves]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fit
+    status: accepted
+    connective: then
+    clauses:
+      - fit_hottest_day_against_warming
+
+alternatives:
+  - Match the L-moments of the maxima, which is quicker and has no place for the warming.

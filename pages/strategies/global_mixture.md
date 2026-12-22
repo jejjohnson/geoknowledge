@@ -44,6 +44,7 @@ The contract `probability_on_cells`, shared with [`split_based_mixture`](split_b
 
 ## Where it is used
 
+- `chance_of_a_hot_year`, clause `mark_exceedances`: wrong answer (asked for one_label; it gives probability).
 - `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (asked for one_label; it gives probability).
 - `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label; it gives probability).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label; it gives probability).

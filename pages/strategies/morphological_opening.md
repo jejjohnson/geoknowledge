@@ -47,6 +47,7 @@ Settings: `shape` = `3x3`.
 ## Where it is used
 
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives pieces_that_hold_the_shape).
+- `chance_of_a_hot_year`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives pieces_that_hold_the_shape).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives pieces_that_hold_the_shape).
 - `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: admitted. It is in the plan selection chose.
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives pieces_that_hold_the_shape).

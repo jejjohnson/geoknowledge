@@ -47,6 +47,7 @@ for each key g, keep argmax_{i : k_i = g} t_i, the last of equal times; the rows
 ## Where it is used
 
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives one_row_per_key).
+- `chance_of_a_hot_year`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives one_row_per_key).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives one_row_per_key).
 - `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives one_row_per_key).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: admitted. It is in the plan selection chose.

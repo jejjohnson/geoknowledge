@@ -55,8 +55,10 @@ The contract `parameter_draws_with_a_covariate`, shared with [`bootstrap_interva
 ## Where it is used
 
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
+- `chance_of_a_hot_year`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
+- `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives closest_in_the_family, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

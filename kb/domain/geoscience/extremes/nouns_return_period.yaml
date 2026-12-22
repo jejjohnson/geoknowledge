@@ -5,7 +5,7 @@
   layer: domain
   part: noun
   is: scalar_series
-  summary: Daily maximum air temperature averaged over a region.
+  summary: Daily maximum air temperature, averaged over a region or read at one station.
   declares: {units: "K"}
 - id: calendar_year
   layer: domain

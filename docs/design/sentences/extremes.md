@@ -1,14 +1,14 @@
 ---
 title: "Extremes"
-subtitle: "Knowledge base · literature · 20 sentences"
+subtitle: "Knowledge base · literature · 25 sentences"
 short_title: "Extremes"
 label: "literature-extremes"
-description: "The 20 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 25 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 20 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 25 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-align-2022-with-2003)=
 ## Align 2022 with 2003
@@ -74,6 +74,102 @@ Beside it, as selection reports them:
 | `fit_then_compare_climates` | `read_probability_ratio` | `gev_probability_ratio` | admitted |  |
 | `fit_then_compare_climates` | `read_probability_ratio` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `fit_then_compare_climates` | `read_probability_ratio` | `gpd_poisson_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+:::
+
+(sentence-chance-of-a-hot-year)=
+## Chance of a hot year
+
+> From 80 years of daily maximum temperature at a station, mark the days above a high threshold, keep the hottest day of each run so that a hot spell counts once, fit how often such peaks occur and how far they pass the threshold, and say how many years pass between two peaks that reach a given temperature, in each later year.
+
+```{include} parses/chance_of_a_hot_year.md
+```
+
+**The chosen plan.** `empirical_quantile` → `exceeds_reference` → `runs_declustering` → `maximum_likelihood` → `gpd_poisson_return_period`: 0.00315 s, 234 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `season`, `global_mean_temperature`, `soil_moisture`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `peaks_over_threshold` | `set_high_threshold` | `empirical_quantile` | admitted |  |
+| `peaks_over_threshold` | `set_high_threshold` | `blocked_cross_validation` | wrong_answer | asked for quantile_of_a_sample; it gives error_on_unseen_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `cloud_shaped_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `peaks_over_threshold` | `set_high_threshold` | `cohens_kappa` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `peaks_over_threshold` | `set_high_threshold` | `critical_success_index` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `peaks_over_threshold` | `set_high_threshold` | `effective_resolution_from_spectra` | wrong_answer | asked for quantile_of_a_sample; it gives smallest_resolved_scale |
+| `peaks_over_threshold` | `set_high_threshold` | `empirical_variogram` | wrong_answer | asked for quantile_of_a_sample; it gives spatial_dependence |
+| `peaks_over_threshold` | `set_high_threshold` | `equitable_threat_score` | wrong_answer | asked for quantile_of_a_sample; it gives event_detection_skill |
+| `peaks_over_threshold` | `set_high_threshold` | `gaussian_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `gaussian_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
+| `peaks_over_threshold` | `set_high_threshold` | `histogram_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
+| `peaks_over_threshold` | `set_high_threshold` | `median_and_mad` | wrong_answer | asked for quantile_of_a_sample; it gives usual_level_and_spread |
+| `peaks_over_threshold` | `set_high_threshold` | `percent_agreement` | wrong_answer | asked for quantile_of_a_sample; it gives agreement_beyond_chance |
+| `peaks_over_threshold` | `set_high_threshold` | `periodogram` | wrong_answer | asked for quantile_of_a_sample; it gives variance |
+| `peaks_over_threshold` | `set_high_threshold` | `persistence_weighted_mean` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate |
+| `peaks_over_threshold` | `set_high_threshold` | `random_holdout` | wrong_answer | asked for quantile_of_a_sample; it gives error_where_missing |
+| `peaks_over_threshold` | `set_high_threshold` | `rank_histogram` | wrong_answer | asked for quantile_of_a_sample; it gives rank_of_truth_uniform |
+| `peaks_over_threshold` | `set_high_threshold` | `rbig_mutual_information` | wrong_answer | asked for quantile_of_a_sample; it gives information_between_blocks |
+| `peaks_over_threshold` | `set_high_threshold` | `rbig_total_correlation` | wrong_answer | asked for quantile_of_a_sample; it gives information_shared_by_features |
+| `peaks_over_threshold` | `set_high_threshold` | `running_statistics` | wrong_answer | asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `peaks_over_threshold` | `set_high_threshold` | `sample_mean_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance |
+| `peaks_over_threshold` | `set_high_threshold` | `shrinkage_covariance` | wrong_answer | asked for quantile_of_a_sample; it gives invertible_covariance |
+| `peaks_over_threshold` | `set_high_threshold` | `split_conformal_interval` | wrong_answer | asked for quantile_of_a_sample; it gives calibrated_interval |
+| `peaks_over_threshold` | `set_high_threshold` | `thinned_marked_point_process` | wrong_answer | asked for quantile_of_a_sample; it gives best_estimate, calibrated_interval |
+| `peaks_over_threshold` | `mark_exceedances` | `exceeds_reference` | admitted |  |
+| `peaks_over_threshold` | `mark_exceedances` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
+| `peaks_over_threshold` | `mark_exceedances` | `learned_segmentation` | wrong_answer | needs trained_model_available = True; declared False |
+| `peaks_over_threshold` | `mark_exceedances` | `split_based_mixture` | wrong_answer | asked for one_label; it gives probability |
+| `peaks_over_threshold` | `mark_exceedances` | `threshold_mask` | unbound | no binding from the clause's nouns to its contract |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `runs_declustering` | admitted |  |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `bloom_filter_membership` | wrong_answer | asked for one_per_cluster; it gives no_false_negatives |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `deduplicate_by_key` | wrong_answer | asked for one_per_cluster; it gives one_row_per_key |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `distance_anti_join` | wrong_answer | asked for one_per_cluster; it gives none_within_radius |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `exact_membership` | wrong_answer | asked for one_per_cluster; it gives no_false_negatives |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `flag_predicate` | wrong_answer | asked for one_per_cluster; it gives all_that_pass |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `index_range_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `minimum_run_length` | wrong_answer | asked for one_per_cluster; it gives all_that_pass |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for one_per_cluster; it gives depth_of_mixed_layer |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for one_per_cluster; it gives depth_of_mixed_layer |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `morphological_opening` | wrong_answer | asked for one_per_cluster; it gives pieces_that_hold_the_shape |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | admitted |  |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gpd_poisson_return_period` | admitted |  |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `read_exceedance_return_period` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+:::
+
+(sentence-chance-of-rain-tomorrow)=
+## Chance of rain tomorrow
+
+> From 80 years of days at a station, give the probability that it rains tomorrow as a function of how far apart today's highest and lowest temperatures are.
+
+```{include} parses/chance_of_rain_tomorrow.md
+```
+
+**The chosen plan.** `binned_detection_fraction`: 0.000354 s, 725 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `season`, `rain_today`, `pressure`, `dependence_between_consecutive_days`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `chance` | `rain_chance_by_temperature_range` | `binned_detection_fraction` | admitted |  |
+| `chance` | `rain_chance_by_temperature_range` | `logistic_regression` | admitted |  |
+| `chance` | `rain_chance_by_temperature_range` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `chance` | `rain_chance_by_temperature_range` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
 (sentence-climate-regions-of-stations)=
@@ -362,6 +458,28 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `summarise_heatwave` | `window_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
 :::
 
+(sentence-fit-hottest-day-of-the-year)=
+## Fit hottest day of the year
+
+> From 70 to 100 years of a station's hottest day each year and the global mean temperature, say how hot the hottest day of each later year is likely to be.
+
+```{include} parses/fit_hottest_day_of_the_year.md
+```
+
+**The chosen plan.** `maximum_likelihood`: 0.0008 s, 3 200 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_of_the_fitted_parameters`, `soil_moisture`, `station_moves`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit` | `fit_hottest_day_against_warming` | `maximum_likelihood` | admitted |  |
+| `fit` | `fit_hottest_day_against_warming` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit` | `fit_hottest_day_against_warming` | `l_moments_fit` | wrong_answer | needs stationary = True; declared False |
+| `fit` | `fit_hottest_day_against_warming` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
+| `fit` | `fit_hottest_day_against_warming` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
+:::
+
 (sentence-fit-many-stations-together)=
 ## Fit many stations together
 
@@ -383,6 +501,31 @@ Beside it, as selection reports them:
 | `hierarchical` | `fit_hierarchical_gev` | `bootstrap_interval` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `hierarchical` | `fit_hierarchical_gev` | `l_moments_fit` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `hierarchical` | `fit_hierarchical_gev` | `maximum_likelihood` | wrong_answer | asked for approximate_posterior; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-forecast-next-day-temperature)=
+## Forecast next day temperature
+
+> From 80 years of daily highest temperatures at a station, forecast tomorrow's from the last seven days, on every day of ten later years.
+
+```{include} parses/forecast_next_day_temperature.md
+```
+
+**The chosen plan.** `multilayer_perceptron_regression`: 16.5 s, 1.894·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `warming_since_the_training_years`, `day_of_the_year`, `weather_elsewhere`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `network` | `learn_next_day_from_past_week` | `multilayer_perceptron_regression` | admitted |  |
+| `network` | `learn_next_day_from_past_week` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `network` | `learn_next_day_from_past_week` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `network` | `learn_next_day_from_past_week` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
 (sentence-heatwave-chance-by-soil-moisture)=
@@ -409,6 +552,47 @@ Beside it, as selection reports them:
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
+(sentence-intervals-around-next-day-temperature)=
+## Intervals around next day temperature
+
+> Give a 90 % interval around a forecast of tomorrow's highest temperature at a station, on every day of ten years, from the errors of the same forecast on the ten years before.
+
+```{include} parses/intervals_around_next_day_temperature.md
+```
+
+**The chosen plan.** `split_conformal_interval`: 8.03e-05 s, 29 200 bytes at most, a relative error of 0.
+
+**Set aside by the parse:** `coverage_in_each_season`, `warming_between_the_decades`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `conformal` | `interval_around_next_day` | `split_conformal_interval` | admitted |  |
+| `conformal` | `interval_around_next_day` | `blocked_cross_validation` | wrong_answer | asked for calibrated_interval; it gives error_on_unseen_blocks |
+| `conformal` | `interval_around_next_day` | `cloud_shaped_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `conformal` | `interval_around_next_day` | `cohens_kappa` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `conformal` | `interval_around_next_day` | `critical_success_index` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `conformal` | `interval_around_next_day` | `effective_resolution_from_spectra` | wrong_answer | asked for calibrated_interval; it gives smallest_resolved_scale |
+| `conformal` | `interval_around_next_day` | `empirical_quantile` | wrong_answer | asked for calibrated_interval; it gives quantile_of_a_sample |
+| `conformal` | `interval_around_next_day` | `empirical_variogram` | wrong_answer | asked for calibrated_interval; it gives spatial_dependence |
+| `conformal` | `interval_around_next_day` | `equitable_threat_score` | wrong_answer | asked for calibrated_interval; it gives event_detection_skill |
+| `conformal` | `interval_around_next_day` | `gaussian_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `conformal` | `interval_around_next_day` | `gaussian_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
+| `conformal` | `interval_around_next_day` | `histogram_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
+| `conformal` | `interval_around_next_day` | `median_and_mad` | wrong_answer | asked for calibrated_interval; it gives usual_level_and_spread |
+| `conformal` | `interval_around_next_day` | `percent_agreement` | wrong_answer | asked for calibrated_interval; it gives agreement_beyond_chance |
+| `conformal` | `interval_around_next_day` | `periodogram` | wrong_answer | asked for calibrated_interval; it gives variance |
+| `conformal` | `interval_around_next_day` | `persistence_weighted_mean` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `conformal` | `interval_around_next_day` | `random_holdout` | wrong_answer | asked for calibrated_interval; it gives error_where_missing |
+| `conformal` | `interval_around_next_day` | `rank_histogram` | wrong_answer | asked for calibrated_interval; it gives rank_of_truth_uniform |
+| `conformal` | `interval_around_next_day` | `rbig_mutual_information` | wrong_answer | asked for calibrated_interval; it gives information_between_blocks |
+| `conformal` | `interval_around_next_day` | `rbig_total_correlation` | wrong_answer | asked for calibrated_interval; it gives information_shared_by_features |
+| `conformal` | `interval_around_next_day` | `running_statistics` | wrong_answer | asked for calibrated_interval; it gives mean_and_variance_so_far, usual_level_and_spread |
+| `conformal` | `interval_around_next_day` | `sample_mean_covariance` | wrong_answer | asked for calibrated_interval; it gives sample_statistics, invertible_covariance |
+| `conformal` | `interval_around_next_day` | `shrinkage_covariance` | wrong_answer | asked for calibrated_interval; it gives invertible_covariance |
+| `conformal` | `interval_around_next_day` | `thinned_marked_point_process` | undetermined | needs detection_probability_known, which the sentence does not declare |
 :::
 
 (sentence-patterns-of-european-summers)=
