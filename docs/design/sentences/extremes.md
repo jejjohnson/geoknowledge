@@ -302,6 +302,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `blocked_cross_validation`: 0.081 s, 1 200 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, spain_error_on_unseen_regions_v1 (real truth rung): skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares)
+
+
 **Set aside by the parse:** `other_countries_and_climates`.
 
 :::{dropdown} Every verdict
@@ -625,6 +630,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `empirical_variogram`: 4.44e-05 s, 178 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, spain_mean_high_map_v1 (real truth rung): skill 0.01 (against_likelihood)
+
+
 **Set aside by the parse:** `stations_crowded_in_one_region`, `a_sea_between_two_stations`.
 
 :::{dropdown} Every verdict
@@ -714,6 +724,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
+- bench, spain_mean_high_map_v1 (real truth rung): skill 0.54 (baseline), 0.78 (far_from_the_line), -0.06 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations)
 - time of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 - memory of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 
@@ -1032,6 +1043,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `gaussian_process_regression`: 0.424 s, 2.337·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, spain_yearly_rain_v1 (real truth rung): skill 0.19 (baseline), 0.19 (interval_away), 0.28 (interval_nearby), 0.05 (temperature_against_none), -0.51 (length_scale_too_short); the 90% interval held 87%
+
 
 **Set aside by the parse:** `which_slope_faces_the_wind`, `stations_crowded_in_one_region`.
 

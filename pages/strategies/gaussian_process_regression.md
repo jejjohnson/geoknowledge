@@ -50,6 +50,14 @@ Settings: `kernel` = `squared_exponential`.
 | memory | `N**2 + M*N` | derived: the kernel matrix and its factor, and the cross-kernel between the queries and the training samples |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `spain_yearly_rain_v1` | real truth | gaussian_process_regression | skill 0.19 (baseline), 0.19 (interval_away), 0.28 (interval_nearby), 0.05 (temperature_against_none), -0.51 (length_scale_too_short); the 90% interval held 87% | `evidence/geobench/spain_yearly_rain_v1.json` |
+
 ## Where it is used
 
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).

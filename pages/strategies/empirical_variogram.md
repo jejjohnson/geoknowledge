@@ -44,6 +44,14 @@ And that it is half the mean squared difference, a factor of two that goes missi
 | memory | `n**2` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `spain_mean_high_map_v1` | real truth | empirical_variogram | skill 0.01 (against_likelihood) | `evidence/geobench/spain_mean_high_map_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives spatial_dependence).

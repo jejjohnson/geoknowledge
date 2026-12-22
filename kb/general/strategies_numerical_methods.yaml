@@ -640,6 +640,12 @@
     time: {expr: "2*n**2", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: spain_mean_high_map_v1
+      realism: real_truth
+      evidence: geobench/spain_mean_high_map_v1.json
+      sentence: how_alike_are_nearby_stations
+      plan: [empirical_variogram]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:

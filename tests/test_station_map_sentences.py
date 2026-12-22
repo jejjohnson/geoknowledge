@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, validate
+from geokb._src import entries, evidence, selection, validate
 from tests.helpers import clause_verdicts, first_feasible
 
 
@@ -69,3 +69,20 @@ def test_a_random_holdout_does_not_answer_for_unseen_regions(knowledge_base):
     clause = "score_mean_high_map_on_unseen_blocks"
     verdicts = clause_verdicts(knowledge_base, sentence, clause)
     assert verdicts["random_holdout"] == "wrong_answer"
+
+
+@pytest.mark.parametrize(
+    ("name", "found"),
+    [
+        ("how_alike_are_nearby_stations", "skill 0.01 (against_likelihood)"),
+        ("map_the_mean_daytime_high", "skill 0.54 (baseline)"),
+        ("error_of_a_map_where_no_station_stands", "skill 0.05 (baseline)"),
+        ("yearly_rain_where_there_is_no_gauge", "the 90% interval held 87%"),
+    ],
+)
+def test_each_plan_shows_what_the_bench_found(knowledge_base, name, found):
+    bench = evidence.load(ROOT.parent / "evidence")
+    sentence = knowledge_base[name]
+    (line,) = selection.caveats(knowledge_base, sentence, (BEST[name],), bench)
+    assert line.startswith("bench, spain_")
+    assert found in line

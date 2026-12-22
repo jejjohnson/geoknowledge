@@ -45,6 +45,14 @@ score = (1 / B) Σ_b L(model fitted without block b; block b): each block held o
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `spain_error_on_unseen_regions_v1` | real truth | blocked_cross_validation | skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares) | `evidence/geobench/spain_error_on_unseen_regions_v1.json` |
+
 ## Where it is used
 
 - `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives error_on_unseen_blocks).
