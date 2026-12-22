@@ -343,7 +343,7 @@ In the [model anatomy](#model-stack-data-first-the-general-form-the-model-anatom
 *The model anatomy: what this rung fixes*
 
 $$
-\begin{aligned} \partial_t \underbrace{\vect{x}}_{\text{elements}} &= f(\vect{x}) + p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) + S(\vect{x}, \vect{u}; \vect{w}) + \underbrace{\int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau}_{\text{needed or not}} && \text{drift} \\ \underbrace{\vect{x}_t}_{\text{held when}} &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \underbrace{\partial \Omega}_{\text{the edge}} && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\underbrace{\gvect{\theta}}_{\text{shared how}}, \vect{w}) && \text{parameters} \end{aligned}
+\begin{aligned} \partial_t \underbrace{\vect{x}}_{\text{elements}} &= f(\vect{x}) && \text{drift: resolved dynamics} \\ &+ p(\vect{x}, \vect{x}_{\lt t}, \vect{u}; \gvect{\theta}) && \text{drift: closure} \\ &+ S(\vect{x}, \vect{u}; \vect{w}) && \text{drift: sources} \\ &+ \underbrace{\int_0^t K(\vect{x}(t - \tau), \tau) \mathrm{d}\tau}_{\text{needed or not}} && \text{drift: memory} \\ \underbrace{\vect{x}_t}_{\text{held when}} &\sim p(\vect{x}_t \mid \vect{x}_{\lt t}, \vect{u}, \gvect{\theta}, \vect{w}) && \text{transition} \\ c_\text{eq}(\vect{x}) &= \vect{0} && \text{constraints} \\ c_\text{ineq}(\vect{x}) &\le \vect{0} && \text{inequalities} \\ B(\vect{x}) &= b(\vect{u}) \text{ on } \underbrace{\partial \Omega}_{\text{the edge}} && \text{boundaries} \\ \vect{x}_0 &\sim p(\vect{x}_0) && \text{initial state} \\ \vect{y}_t &\sim p(\vect{y}_t \mid \vect{x}_t, \gvect{\theta}) && \text{observation} \\ (\gvect{\theta}, \vect{w}) &\sim p(\underbrace{\gvect{\theta}}_{\text{shared how}}, \vect{w}) && \text{parameters} \end{aligned}
 $$
 
 This is [the anatomy](#eq-model-stack-anatomy) with its symbols annotated, and they are defined there. Of the [assumption ladder](#model-stack-data-first-the-assumption-ladder) the rung owns three steps: parameters fixed in time (sharing across times), how much of the past the transition reads (the memory above), and continuous time (whether time is carved at all).
@@ -395,7 +395,7 @@ If they do, a drag per cell would be 14,400 unknowns. The run above says what to
 *A drag for every cell, held together by a prior*
 
 $$
-\begin{aligned} \partial_t q &= -J(\psi, q) \underbrace{- r(\vect{s}) \nabla^2 \psi}_{p(q; \gvect{\theta})} + S(\vect{u}; \vect{w}) && \text{drift} \\ \log r(\vect{s}) &\sim \mathcal{GP}(\log \bar{r}, k) && \text{the drag field} \end{aligned}
+\begin{aligned} \partial_t q &= -J(\psi, q) && \text{drift: advection} \\ &- r(\vect{s}) \nabla^2 \psi && \text{drift: bottom drag, the closure } p \\ &+ S(\vect{u}; \vect{w}) && \text{drift: wind, the source} \\ \log r(\vect{s}) &\sim \mathcal{GP}(\log \bar{r}, k) && \text{the drag field} \end{aligned}
 $$ (eq-model-stack-architecture-drag-field)
 
 Here $J$ is the Jacobian, $r(\vect{s})$ the drag at position $\vect{s}$ and $\bar{r}$ its typical value. The logarithm keeps the drag positive, and the length scale of the kernel $k$ is the sharing.
