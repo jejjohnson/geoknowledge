@@ -42,6 +42,8 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         "cubic_spline_interpolation": "wrong_answer",
         # The Gulf Stream's neural field gives smooth derivatives, and no error.
         "sine_activated_neural_field": "wrong_answer",
+        # The Florida Current's smoother fills one series, not a map.
+        "kalman_smoother": "unbound",
     }
 
 

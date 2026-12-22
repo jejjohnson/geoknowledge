@@ -16,7 +16,7 @@ This page says why, and what the parts are; the pages it links to say how each p
 +++
 
 The knowledge base is kept as [four books](#kb-four-books): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
-A hundred and forty-three sentences, in six applications, run on this design today; [the sentences pages](#design-knowledge-base-sentences) draw every one from the entries, and [seven of them are worked](#design-knowledge-base-worked) in full.
+A hundred and forty-four sentences, in six applications, run on this design today; [the sentences pages](#design-knowledge-base-sentences) draw every one from the entries, and [seven of them are worked](#design-knowledge-base-worked) in full.
 The entries and the tool are in this repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge#readme): the entries in `kb/`, the tool in `src/geokb/`.
 The bench that runs them against a truth it built is a separate experiment, in the geobench repository ([Evidence](#design-knowledge-base-evidence)).
 Where something is planned and not built, the text says so; a decision taken and not yet built is set apart in a note headed *Decided, not built yet*, with its issue.
@@ -106,8 +106,8 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Book | In the knowledge base on 14 Dec 2026 | Changed by |
 | --- | --- | --- |
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
-| Dictionary | 245 strategies, 507 nouns, 42 verbs, 44 properties, 36 principles; every strategy says what its name hides and has an equation and code | the maintainer |
-| Literature | 143 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
+| Dictionary | 246 strategies, 516 nouns, 42 verbs, 44 properties, 36 principles; every strategy says what its name hides and has an equation and code | the maintainer |
+| Literature | 144 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
 | Encyclopedia | 701 cost claims: 430 illustrative, 110 that depend on the data, 81 derived, 66 measured, 7 cited, 1 code default, 6 not said; and what the bench found, as caveats | evidence: papers and the bench, each with its scope |
 
 (fig-kb-four-books)=

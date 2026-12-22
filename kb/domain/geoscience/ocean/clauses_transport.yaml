@@ -1,0 +1,27 @@
+# Domain layer, geoscience, ocean: the clause of the Florida Current sentence.
+- id: fill_transport_gaps
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the transport on every day from the days that were measured, and give each day's error
+  input: florida_current_record
+  given: [transport_days]
+  output: daily_transport_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    kalman_smoother: &transport_binding
+      inputs:
+        positions: florida_current_record.days
+        values: florida_current_record.transports
+        queries: transport_days
+      outputs: {mean: daily_transport_estimate.mean, variance: daily_transport_estimate.variance}
+      units: {coordinate: "d", value: "Sv"}
+      dims: {element: [reading], query: [time]}
+    # Between two readings a straight line, which states no error.
+    linear_interpolation:
+      <<: *transport_binding
+      outputs: {estimate: daily_transport_estimate.mean}
+      # m: the days asked for, forty years of them.
+      sizes: {m: 15000}
