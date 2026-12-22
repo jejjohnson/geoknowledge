@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 60 sentences"
+subtitle: "Knowledge base · literature · 62 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 60 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 62 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 60 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 62 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -420,6 +420,33 @@ Beside it, as selection reports them:
 | `features` | `write_track_covariance_as_features` | `singular_value_decomposition` | wrong_answer | asked for covariance_as_a_product_of_features; it gives orthogonal_factors, condition_number |
 :::
 
+(sentence-fill-a-cloudy-season-in-the-gulf-stream)=
+## Fill a cloudy season in the gulf stream
+
+> Fill the cloud gaps in three months of daily sea surface temperature maps of a box in the Gulf Stream, with the best estimate for every hidden cell.
+
+```{include} parses/fill_a_cloudy_season_in_the_gulf_stream.md
+```
+
+**The chosen plan.** `eof_reconstruction`: 0.31 s, 9.92·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_along_the_front`, `cells_hidden_for_weeks`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
+| `fill` | `reconstruct_under_clouds` | `continuous_time_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
+| `fill` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill` | `reconstruct_under_clouds` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
+| `fill` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+:::
+
 (sentence-fill-cloud-gaps-sst)=
 ## Fill cloud gaps sst
 
@@ -639,6 +666,34 @@ Beside it, as selection reports them:
 | `ensemble` | `advance_qg_ensemble_a_day` | `parallel_newton_integration` | undetermined | needs nearby_trajectories_converge, which the sentence does not declare |
 | `ensemble` | `advance_qg_ensemble_a_day` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-forecast-gulf-stream-temperature)=
+## Forecast gulf stream temperature
+
+> Forecast the map of sea surface temperature in a box of the Gulf Stream ten days ahead, from the daily maps of the four years before it.
+
+```{include} parses/forecast_gulf_stream_temperature.md
+```
+
+**The chosen plan.** `linear_inverse_model`: 0.0702 s, 1.908·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_along_the_front`, `other_leads`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `forecast_the_map` | `forecast_sst_ten_days` | `linear_inverse_model` | admitted |  |
+| `forecast_the_map` | `forecast_sst_ten_days` | `euler_maruyama_step` | wrong_answer | asked for state_at_lead; it gives one_draw_of_the_path |
+| `forecast_the_map` | `forecast_sst_ten_days` | `explicit_euler_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `fourier_neural_operator` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `parallel_newton_integration` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
+| `forecast_the_map` | `forecast_sst_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
 :::
 
 (sentence-forecast-sea-level-anomaly)=

@@ -1,0 +1,18 @@
+# Domain layer, geoscience, ocean: the clause of the toy path's temperature forecast.
+- id: forecast_sst_ten_days
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the maps of the years before, forecast the map ten days later
+  input: sst_record
+  given: []
+  output: sst_in_ten_days
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    linear_inverse_model:
+      inputs: {history: sst_record}
+      outputs: {forecast: sst_in_ten_days}
+      units: {value: "K"}
+      sizes: {T: 1461, E: 30, N: 1600}

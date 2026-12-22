@@ -1,0 +1,14 @@
+# Domain layer, geoscience, ocean: nouns of the toy path's small sea surface temperature
+# box in the Gulf Stream.
+- id: sst_record
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The daily maps of sea surface temperature up to the day a forecast starts, the mean seasonal cycle taken out.
+  declares: {units: "K"}
+- id: sst_in_ten_days
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The map of sea surface temperature forecast ten days ahead, as a departure from the mean seasonal cycle.
+  declares: {units: "K"}
