@@ -53,10 +53,12 @@ The contract `weights_from_features`, shared with [`stochastic_gradient_descent`
 
 A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 
+- `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (needs independent_errors = True; declared False).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: admitted. It is in the plan selection chose.
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: infeasible (declared time 6400 s is over the budget on its own).
+- `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: undetermined (needs independent_errors, which the sentence does not declare).

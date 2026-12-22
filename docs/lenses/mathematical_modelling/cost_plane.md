@@ -111,11 +111,11 @@ $$
 - *State.* The right-hand sides for the wind $\vect{u}$ and the concentration $c$, with $\gmat{\tau}_\text{sgs}$ and $\mat{K}_\text{sgs}$ the sub-grid stress and diffusivity, are stepped together on the grid:
 
 $$
-F_\vect{u}(\vect{u}) = -(\vect{u} \cdot \nabla) \vect{u} - \frac{1}{\rho_0} \nabla p + \nabla \cdot \gmat{\tau}_\text{sgs} + \vect{F}(\gvect{\theta}_\text{met})
+\begin{aligned} F_\vect{u}(\vect{u}) &= -(\vect{u} \cdot \nabla) \vect{u} && \text{advection} \\ &- \frac{1}{\rho_0} \nabla p && \text{pressure gradient} \\ &+ \nabla \cdot \gmat{\tau}_\text{sgs} && \text{sub-grid stress} \\ &+ \vect{F}(\gvect{\theta}_\text{met}) && \text{large-scale forcing} \end{aligned}
 $$
 
 $$
-F_c(c, \vect{u}) = -\vect{u} \cdot \nabla c + \nabla \cdot (\mat{K}_\text{sgs} \nabla c) + Q \delta(\vect{s} - \vect{s}_\text{src})
+\begin{aligned} F_c(c, \vect{u}) &= -\vect{u} \cdot \nabla c && \text{advection} \\ &+ \nabla \cdot (\mat{K}_\text{sgs} \nabla c) && \text{sub-grid diffusion} \\ &+ Q \delta(\vect{s} - \vect{s}_\text{src}) && \text{source} \end{aligned}
 $$
 
 $$
@@ -214,7 +214,7 @@ $$
 - *State.* The right-hand side stacks one tendency per variable (momentum, for one); a basin run costs hours to days, and its adjoint as much again.
 
 $$
-F_\vect{u}(\vect{x}) = -(\vect{u} \cdot \nabla) \vect{u} - f \hat{\vect{z}} \times \vect{u} - \frac{1}{\rho_0} \nabla p + \vect{F}
+\begin{aligned} F_\vect{u}(\vect{x}) &= -(\vect{u} \cdot \nabla) \vect{u} && \text{advection} \\ &- f \hat{\vect{z}} \times \vect{u} && \text{Coriolis} \\ &- \frac{1}{\rho_0} \nabla p && \text{pressure gradient} \\ &+ \vect{F} && \text{forcing} \end{aligned}
 $$
 
 $$
@@ -261,7 +261,7 @@ Each step down the model axis is one outer-loop move on the [hypothesis ladder](
 
 | Step | Methane plume | Sea-surface height |
 |---|---|---|
-| $f_0$ | steady flow ([$H_\text{SA}$](#model-stack-architecture)'s time dial at "steady"); dispersion widths from a stability class ([$H_\text{PP}$](#model-stack-process-law)) | no dynamics: nothing conserved, a field on a grid, and all the structure in a Gaussian covariance ([$H_\text{UN}$](#model-stack-uncertainty)) |
+| $f_0$ | steady flow ([$H_\text{SA}$](#model-stack-architecture) with no time in it); dispersion widths from a stability class ([$H_\text{PP}$](#model-stack-process-law)) | no dynamics: nothing conserved, a field on a grid, and all the structure in a Gaussian covariance ([$H_\text{UN}$](#model-stack-uncertainty)) |
 | $f_0 \to f_1$ | $H_\text{SA}$: steady to transient puffs, and the wind prescribed as a field $\vect{u}(\vect{s}, t)$ instead of one direction | [$H_\text{CL}$](#model-stack-conservation): potential vorticity is conserved; $H_\text{SA}$: one and a half layers; $H_\text{PP}$: drag and viscosity |
 | $f_1 \to f_K$ | $H_\text{CL}$: momentum joins the tracer's mass; $H_\text{SA}$: a fine 3-D grid instead of puffs; $H_\text{PP}$: turbulence resolved, only a subgrid closure left | $H_\text{CL}$: momentum, continuity, heat and salt; $H_\text{SA}$: many levels, with temperature and salinity prognostic; $H_\text{PP}$: mixing and convection closures |
 | $\hat{f}$ | Replace: an [emulator](#model-stack-emulator) of the LES's unit-source column | Replace: an emulator that steps the full state |

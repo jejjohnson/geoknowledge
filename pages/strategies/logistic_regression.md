@@ -55,10 +55,12 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `estimate_detection_probability`, clause `fit_detection_curve`: admitted. It is in the plan selection chose.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
+- `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).

@@ -61,7 +61,7 @@ The score is minimised over $\vect{x}_0$ alone (strong constraint); its backgrou
 :::
 
 $$
-\underbrace{\gvect{\lambda}_t = \mat{F}_t^\top \gvect{\lambda}_{t+1} + \mat{H}_t^\top \gmat{\Sigma}_\varepsilon^{-1} (h(\vect{x}_t) - \vect{y}_t)}_{\text{A1, A2, A3}}, \text{ } \underbrace{\gvect{\lambda}_{T+1} = \vect{0}}_{\text{A2}}, \text{ } \underbrace{\nabla_{\vect{x}_0} \ell = \gvect{\lambda}_0}_{\text{A4}}
+\begin{aligned} \gvect{\lambda}_{T+1} &= \vect{0} && \text{start, at the end of the window: A2} \\ \gvect{\lambda}_t &= \mat{F}_t^\top \gvect{\lambda}_{t+1} + \mat{H}_t^\top \gmat{\Sigma}_\varepsilon^{-1} (h(\vect{x}_t) - \vect{y}_t) && \text{one step back: A1, A2, A3} \\ \nabla_{\vect{x}_0} \ell &= \gvect{\lambda}_0 && \text{gradient: A4} \end{aligned}
 $$
 
 The adjoint $\gvect{\lambda}_t$ runs backward from the end of the window, one step of $\mat{F}_t^\top$ per step of the model, so the whole gradient costs one backward run, about as much as the forward one. Here the misfit at time 0 is counted when there are data then; otherwise its term is zero. Drop A2 and the weak-constraint gradient adds a term per step for the model error; drop A3 and the adjoint cannot be written, which is where the ensembles come in.
@@ -84,7 +84,7 @@ $\gmat{\Sigma}_{xy}$ and $\gmat{\Sigma}_{yy}$ are the sample covariances of the 
 :::
 
 $$
-\mat{G} = \underbrace{\gmat{\Sigma}_{xy}}_{\text{A2}} (\underbrace{\gmat{\Sigma}_{yy}}_{\text{A2}} + \gmat{\Sigma}_\varepsilon)^{-1}, \text{ } \underbrace{\vect{x}^{(e)}_{t \mid t} = \vect{x}^{(e)}_{t \mid t-1} + \mat{G} (\vect{y} + \gvect{\varepsilon}^{(e)} - h(\vect{x}^{(e)}_{t \mid t-1}))}_{\text{A1}}
+\begin{aligned} \mat{G} &= \gmat{\Sigma}_{xy} (\gmat{\Sigma}_{yy} + \gmat{\Sigma}_\varepsilon)^{-1} && \text{gain: A2} \\ \vect{x}^{(e)}_{t \mid t} &= \vect{x}^{(e)}_{t \mid t-1} + \mat{G} (\vect{y} + \gvect{\varepsilon}^{(e)} - h(\vect{x}^{(e)}_{t \mid t-1})) && \text{update of member } e \text{: A1} \end{aligned}
 $$
 
 No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed observations $\gvect{\varepsilon}^{(e)} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$ keep the analysis spread right in the stochastic form. With few members, A2 is noisy; localisation and inflation repair it, and the [membership tests](#membership-tests-enkf-4d-var-and-nuts) sort which of those is Execute and which is model error in disguise. In the stack: `gaussx` `ensemble_kalman_gain`, and `filterax` for the filters and smoothers.

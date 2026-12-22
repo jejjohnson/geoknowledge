@@ -41,6 +41,7 @@ b_i = [a_i > r]
 
 ## Where it is used
 
+- `chance_of_a_hot_year`, clause `mark_exceedances`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `mark_exceedances`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `estimate_methane_flux`, clause `mask_plume`: unbound (no binding from the clause's nouns to its contract).
 - `find_heatwave_events`, clause `mark_hot_days`: admitted. It is in the plan selection chose.

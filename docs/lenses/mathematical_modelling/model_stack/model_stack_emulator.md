@@ -235,7 +235,7 @@ The data alone set the rate.
 :::
 
 $$
-\hat{Q} = \frac{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}}, \text{ } \mathrm{Var}(\hat{Q}) = \frac{1}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}}
+\begin{aligned} \hat{Q} &= \frac{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \vect{y}}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}} && \text{estimated rate} \\ \mathrm{Var}(\hat{Q}) &= \frac{1}{\hat{\vect{g}}^\top \gmat{\Sigma}_\varepsilon^{-1} \hat{\vect{g}}} && \text{its variance} \end{aligned}
 $$
 
 This is weighted least squares, the inference page's closed-form posterior with its prior made flat. It is "exact again" on the cost plane, and it holds only because the emulator replaced what multiplies the unknown, not the unknown. A1 is the assumption to drop first, and dropping it costs the closed form. With $\vect{g} = \hat{\vect{g}} + \delta\vect{g}$ and an independent Gaussian footprint error $\delta\vect{g} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_g)$, marginalising it gives $\vect{y} \mid Q \sim \mathcal{N}(Q \hat{\vect{g}}, \gmat{\Sigma}_\varepsilon + Q^2 \gmat{\Sigma}_g)$: the emulator's error is scaled by the unknown rate, so both the weighting and the log-determinant depend on $Q$, and the estimate above is the error-ignored case, not the answer once the error is carried. {cite:t}`fillola2023` built such an emulator for the NAME particle model's footprints; `emulator_relative_error` and `assert_emulator_calibrated` check ours against the particle model's maps.

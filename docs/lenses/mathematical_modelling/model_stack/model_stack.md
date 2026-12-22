@@ -103,7 +103,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **Front and failures.** Error against cost as processes are added; a process left out that matters, or one put in with nothing to constrain it.
 
-**Level page.** [The conservation laws: a zoom on $H_\text{CL}$](#model-stack-conservation) opens this level: four dials (processes, constraints, invariants, symmetries), the budget in flux form, three ways to keep a constraint, and the plume's flux budget as a law the inversion can use on its own.
+**Level page.** [The conservation laws: a zoom on $H_\text{CL}$](#model-stack-conservation) opens this level: the budget of a box, what is kept (a budget, a relation, a bound, an invariant, a symmetry) against how hard it is kept (left out, a penalty, a projection, by construction), two runs that show what a broken law does, and the plume's flux budget as a law the inversion can use on its own.
 
 (model-stack-hsa-architecture-and-resolution)=
 ### $H_\text{SA}$: architecture and resolution
@@ -122,7 +122,7 @@ The steady plume fails by over-constraining at $H_\text{SA}$ when the wind swing
 
 **From the data side.** jejjohnson's game lands here twice: its grouped move, and its sample axis, what one sample is (a point, a block of time, a map, a patch or a cube).
 
-**Level page.** [The architecture: a zoom on $H_\text{SA}$](#model-stack-architecture) opens this level, with the pooling move drawn as graphs.
+**Level page.** [The architecture: a zoom on $H_\text{SA}$](#model-stack-architecture) opens this level: how the system is carved (the state, space, time, the edge), what the carving leaves behind (a closure, a memory, a noise), what the elements share, and two runs, one on how much of the past a coarse cell needs and one on carving against sharing.
 
 (model-stack-hpp-the-process-law-beucler-s-zoom)=
 ### $H_\text{PP}$: the process law, Beucler's zoom

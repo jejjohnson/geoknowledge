@@ -69,10 +69,11 @@ def test_every_phrase_of_an_accepted_reading_is_listed(knowledge_base):
 
 def test_a_chain_recurs_in_two_sentences_with_clauses_of_its_own(knowledge_base):
     chains = {idiom.over: idiom for idiom in phrasebook.chain_idioms(knowledge_base)}
-    # fit, then summarise each draw: the extremes write it three times (#42)
+    # fit, then summarise each draw: three pairs of clauses in the extremes (#42)
     fit = chains["fit_distribution then summarise_distribution"]
     assert {sentence for sentence, _ in fit.uses} == {
         "attribute_heatwave_to_warming",
+        "chance_of_a_hot_year",
         "estimate_heat_return_period",
     }
     assert len({clauses for _, clauses in fit.uses}) == 3

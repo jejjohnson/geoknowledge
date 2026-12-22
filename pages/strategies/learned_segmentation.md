@@ -43,6 +43,7 @@ The contract `mask_on_a_field`, shared with [`threshold_mask`](threshold_mask.md
 
 ## Where it is used
 
+- `chance_of_a_hot_year`, clause `mark_exceedances`: wrong answer (needs trained_model_available = True; declared False).
 - `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (needs trained_model_available = True; declared False).
 - `estimate_methane_flux`, clause `mask_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (needs trained_model_available = True; declared False).

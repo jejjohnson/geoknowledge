@@ -57,8 +57,8 @@ Settings: `family` = `gaussian`, `trend` = `none`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `I*p*10*n` | illustrative |
-| memory | `p*n` | illustrative |
+| time | `I*p*10*n` | derived: I iterations, each a gradient by finite differences: one pass over the n values for each of the p parameters, about ten operations per log density |
+| memory | `p*n` | derived: the derivative of each of the n log densities in each of the p parameters |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -66,8 +66,10 @@ Settings: `family` = `gaussian`, `trend` = `none`.
 A step of [`bootstrap_interval`](bootstrap_interval.md).
 
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (needs asymptotic_regime = True; declared False).
+- `chance_of_a_hot_year`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (needs asymptotic_regime = True; declared False).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs asymptotic_regime = True; declared False).
+- `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: admitted. It is in the plan selection chose.
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
