@@ -54,6 +54,7 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: unbound (no binding from the clause's nouns to its contract).
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `forecast_an_ensemble_with_a_neural_operator`, clause `advance_qg_ensemble_a_day`: unbound (no binding from the clause's nouns to its contract).
+- `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: admitted. It is in the plan selection chose.
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps).

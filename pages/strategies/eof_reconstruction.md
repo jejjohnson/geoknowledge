@@ -57,6 +57,7 @@ Settings: `max_modes` = `20`, `tolerance` = `0.001`.
 A step of [`cloud_shaped_holdout`](cloud_shaped_holdout.md), [`random_holdout`](random_holdout.md).
 
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate).
+- `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate).

@@ -1,0 +1,35 @@
+# The toy model path, the small temperature box (22 Dec 2026): does a rhythm fitted to a
+# few patterns beat a map that stays as it is, where a front moves?
+id: forecast_gulf_stream_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Forecast the map of sea surface temperature in a box of the Gulf Stream ten days ahead,
+  from the daily maps of the four years before it.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+given:
+  sst_record: {}
+
+residue: [error_along_the_front, other_leads]
+
+# T days, N cells
+sizes: {T: 1461, N: 1600}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: forecast_the_map
+    status: accepted
+    connective: then
+    clauses:
+      - forecast_sst_ten_days
+
+alternatives:
+  - Keep today's departure from the season for ten days, which costs nothing and is hard to beat where the field changes slowly.
