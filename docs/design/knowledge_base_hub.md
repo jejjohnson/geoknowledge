@@ -80,7 +80,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 ## The literature
 
-A hundred and forty-four sentences, in six applications: 56 for the ocean, 40 for methane, 20 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue.
+A hundred and forty-eight sentences, in six applications: 60 for the ocean, 40 for methane, 20 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue.
 The Lexicon's literature tab lists every one, and [the sentences pages](#design-knowledge-base-sentences) draw each one from the entries.
 An application may not build on another: what two of them share has to be an entry of the general layer.
 

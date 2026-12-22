@@ -54,7 +54,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `chaotic_trajectory_v1` | referee | parallel_newton_integration | file not copied here | `evidence/geobench/chaotic_trajectory_v1.json` |
+| `chaotic_trajectory_v1` | referee | parallel_newton_integration | error at the end of the run 2.4e+02 (all_at_once), 2.2e+07 (all_at_once_from_a_coarse_run), 1.6e-07 (one_time_unit_at_once), 2.8e+04 (two_time_units_at_once), 5.8e-07 (four_time_units_from_a_coarse_run), 5.5e-10 (settling_oscillator_from_a_coarse_run), 45 (settling_oscillator) | `evidence/geobench/chaotic_trajectory_v1.json` |
 
 ## Where it is used
 

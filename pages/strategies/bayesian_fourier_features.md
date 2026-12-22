@@ -12,7 +12,7 @@ Write a stationary covariance as a sum of cosines and sines at chosen frequencie
 
 ## What the name hides
 
-That at the same number of features evenly spaced frequencies and sine waves in a box are closer to the covariance: in geobench some hundreds of times closer for a smooth covariance and three to four times for a rough one, each rule at its best setting (with far too few features for the record, none of the three is of use): the weights are only as good as the frequencies, and the crowding of Chebyshev nodes at the ends of the interval wastes them.
+That at the same number of features evenly spaced frequencies and sine waves in a box are closer to the covariance: in geobench some hundreds of times closer for a smooth covariance and two to three times for a rough one, each rule at its best setting (with far too few features for the record, none of the three is of use): the weights are only as good as the frequencies, and the crowding of Chebyshev nodes at the ends of the interval wastes them.
 That the variance the quadrature states is the same at every separation and does not see how fast the integrand turns, so with too few features it is far below the error.
 And two more choices, the length scale of the quadrature's own kernel and its jitter, which sets a floor on the error.
 It is worth another look when the frequencies cannot be placed freely (given by an instrument or an earlier fit), which the bench has not tested.
@@ -54,7 +54,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `track_covariance_features_v1` | referee | midpoint_fourier_features | file not copied here | `evidence/geobench/track_covariance_features_v1.json` |
+| `track_covariance_features_v1` | referee | hilbert_space_features | largest error 0.0026 (baseline), 1.1e-07 (twice_the_features), 0.32 (four_times_the_track), 0.0077 (rough_covariance) | `evidence/geobench/track_covariance_features_v1.json` |
 
 ## Where it is used
 

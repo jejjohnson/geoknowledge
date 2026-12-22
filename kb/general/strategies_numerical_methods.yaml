@@ -1258,6 +1258,12 @@
       expr: "h**4"
       basis: cited
       source: "Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4, so the error after a fixed time falls like h⁴"
+  exercised_in:
+    - scenario: chaotic_trajectory_v1
+      realism: referee
+      evidence: geobench/chaotic_trajectory_v1.json
+      sentence: truth_run_of_a_chaotic_model
+      plan: [runge_kutta_step]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -1989,6 +1995,11 @@
       realism: real_truth
       evidence: geobench/florida_current_gaps_v1.json
       sentence: fill_florida_current_gaps
+      plan: [kalman_smoother]
+    - scenario: fast_thermistor_v1
+      realism: referee
+      evidence: geobench/fast_thermistor_v1.json
+      sentence: smooth_a_fast_thermistor
       plan: [kalman_smoother]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy]

@@ -53,7 +53,7 @@
       realism: referee
       evidence: geobench/track_covariance_features_v1.json
       sentence: features_of_a_repeated_track
-      plan: [midpoint_fourier_features]
+      plan: [hilbert_space_features]
   guarantees: {reproducibility: true, differentiability: true, splittability: [element]}
   requires: []
   notations:
@@ -214,7 +214,7 @@
   hides: >-
     That at the same number of features evenly spaced frequencies and sine waves in a box
     are closer to the covariance: in geobench some hundreds of times closer for a smooth
-    covariance and three to four times for a rough one, each rule at its best setting (with
+    covariance and two to three times for a rough one, each rule at its best setting (with
     far too few features for the record, none of the three is of use): the weights are only as good as the frequencies, and the
     crowding of Chebyshev nodes at the ends of the interval wastes them. That the variance
     the quadrature states is the same at every separation and does not see how fast the
@@ -457,7 +457,7 @@
     shrinks as the series gets longer, so tens to hundreds of steps make one independent
     draw and the count grows with the series. In geobench it gave one and a half to two times fewer
     independent draws than sampling the kicks for the same number of passes over the
-    series, at the median day, and several times fewer at the worst day, where one step
+    series, at the median day, and seven to fifteen times fewer at the worst day, where one step
     size for the whole series suits it least. Each of its passes is also dearer, a Kalman
     filter's matrix products against one product with a vector. Its case is a series long
     enough to fill a graphics card, since a pass can be split over time, or a density too

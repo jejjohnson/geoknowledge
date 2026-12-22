@@ -398,6 +398,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `hilbert_space_features`: 0.000512 s, 2.048·10⁶ bytes at most, a relative error of 1.75e-05.
+
+Beside it, as selection reports them:
+
+- bench, track_covariance_features_v1 (referee rung): largest error 3e-06 (baseline), 3.4e-15 (twice_the_features), 0.17 (four_times_the_track), 0.0031 (rough_covariance)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `covariance_in_time`, `length_scale_fit`.
@@ -798,6 +803,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `hamiltonian_path_sampler`: 6 s, 4·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, cell_count_path_v1 (referee rung): independent draws per 1000 passes 10 (500_days), 4.8 (2000_days)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `seasonal_cycle`, `patchiness_between_samples`, `covariance_fit`.
@@ -1380,6 +1390,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `kalman_smoother`: 8e-05 s, 192 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, fast_thermistor_v1 (referee rung): largest gap to the exact variance 1.7e-14 (baseline), 5.6e-13 (precise_readings)
+
 1 more plan is feasible.
 
 **Set aside by the parse:** `sensor_lag`, `conductivity_mismatch`.
@@ -1704,6 +1719,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `runge_kutta_step`: 7.68e-05 s, 120 bytes at most, a relative error of 6.25e-10.
+
+Beside it, as selection reports them:
+
+- bench, chaotic_trajectory_v1 (referee rung): error at the end of the run 3.2e-05 (baseline), 0.0014 (twice_the_step)
+
 
 **Set aside by the parse:** `model_error`.
 

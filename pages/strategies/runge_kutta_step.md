@@ -49,6 +49,14 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 | memory | `5*N` | derived: the state and its four stages, N numbers each |
 | accuracy | `h**4` | cited: Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4, so the error after a fixed time falls like h⁴ |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `chaotic_trajectory_v1` | referee | runge_kutta_step | error at the end of the run 3.2e-05 (baseline), 0.0014 (twice_the_step) | `evidence/geobench/chaotic_trajectory_v1.json` |
+
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: undetermined (needs step_within_stability_limit, which the sentence does not declare).

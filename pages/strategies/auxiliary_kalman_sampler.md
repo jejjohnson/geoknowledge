@@ -15,7 +15,7 @@ Draw whole hidden paths given readings that are not Gaussian, by replacing the r
 ## What the name hides
 
 That each new path stays close to the last: the step that keeps half the proposals shrinks as the series gets longer, so tens to hundreds of steps make one independent draw and the count grows with the series.
-In geobench it gave one and a half to two times fewer independent draws than sampling the kicks for the same number of passes over the series, at the median day, and several times fewer at the worst day, where one step size for the whole series suits it least.
+In geobench it gave one and a half to two times fewer independent draws than sampling the kicks for the same number of passes over the series, at the median day, and seven to fifteen times fewer at the worst day, where one step size for the whole series suits it least.
 Each of its passes is also dearer, a Kalman filter's matrix products against one product with a vector.
 Its case is a series long enough to fill a graphics card, since a pass can be split over time, or a density too rough for long leapfrog paths; the bench has tried neither.
 
@@ -56,7 +56,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `cell_count_path_v1` | referee | hamiltonian_path_sampler | file not copied here | `evidence/geobench/cell_count_path_v1.json` |
+| `cell_count_path_v1` | referee | hamiltonian_path_sampler | independent draws per 1000 passes 7.3 (500_days), 2.2 (2000_days) | `evidence/geobench/cell_count_path_v1.json` |
 
 ## Where it is used
 

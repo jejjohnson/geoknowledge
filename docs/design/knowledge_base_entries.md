@@ -22,7 +22,7 @@ Eighteen parts exist: verb, question, requirement, criterion, noun, property, co
 No scenario is stored here: scenarios are entries of the bench (see [Evidence](#design-knowledge-base-evidence)).
 
 :::{note} Built 15 Dec 2026 ([#40](https://github.com/jejjohnson/geoknowledge/issues/40))
-A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 38 contracts for 86 of the 246 strategies, 37 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application (that one went inline again when the mass-enhancement method stopped reading the wind direction, so 37 are named today). The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
+A contract two or more strategies share is an entry of its own, part `contract`, and each strategy writes `contract: <id>`: 40 contracts for 92 of the 253 strategies, 39 in `kb/general/contracts.yaml` and one, the plume flux from column and wind, in the methane application (that one went inline again when the mass-enhancement method stopped reading the wind direction, so 39 are named today). The loader gives each strategy the named contract's inputs and outputs and keeps the name as `named_contract`, so every reader sees the same dict. The validator holds the rule both ways: a contract is named only when two strategies name it, and no two strategies write the same contract inline. Every plan is unchanged.
 :::
 
 A strategy, as stored (shortened):

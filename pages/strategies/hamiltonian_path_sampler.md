@@ -57,7 +57,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `cell_count_path_v1` | referee | hamiltonian_path_sampler | file not copied here | `evidence/geobench/cell_count_path_v1.json` |
+| `cell_count_path_v1` | referee | hamiltonian_path_sampler | independent draws per 1000 passes 10 (500_days), 4.8 (2000_days) | `evidence/geobench/cell_count_path_v1.json` |
 
 ## Where it is used
 

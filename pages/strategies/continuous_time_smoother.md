@@ -53,7 +53,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `fast_thermistor_v1` | referee | continuous_time_smoother | file not copied here | `evidence/geobench/fast_thermistor_v1.json` |
+| `fast_thermistor_v1` | referee | continuous_time_smoother | largest gap to the exact variance 0.018 (as_one_signal), 1e+03 (precise_readings_as_one_signal), 0.15 (slow_readings_as_one_signal) | `evidence/geobench/fast_thermistor_v1.json` |
 
 ## Where it is used
 

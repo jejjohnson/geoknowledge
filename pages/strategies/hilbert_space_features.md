@@ -53,7 +53,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `track_covariance_features_v1` | referee | midpoint_fourier_features | file not copied here | `evidence/geobench/track_covariance_features_v1.json` |
+| `track_covariance_features_v1` | referee | hilbert_space_features | largest error 3e-06 (baseline), 3.4e-15 (twice_the_features), 0.17 (four_times_the_track), 0.0031 (rough_covariance) | `evidence/geobench/track_covariance_features_v1.json` |
 
 ## Where it is used
 
