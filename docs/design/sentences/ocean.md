@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 62 sentences"
+subtitle: "Knowledge base · literature · 63 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 62 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 63 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 62 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 63 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -1278,6 +1278,31 @@ Beside it, as selection reports them:
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `shrinkage_covariance` | wrong_answer | asked for rank_of_truth_uniform; it gives invertible_covariance |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `split_conformal_interval` | wrong_answer | asked for rank_of_truth_uniform; it gives calibrated_interval |
 | `rank_histogram` | `rank_ssh_analysis_among_members` | `thinned_marked_point_process` | wrong_answer | asked for rank_of_truth_uniform; it gives best_estimate, calibrated_interval |
+:::
+
+(sentence-salinity-where-the-float-lost-its-sensor)=
+## Salinity where the float lost its sensor
+
+> An Argo float's salinity sensor drifted, and its later profiles have a good temperature only. Estimate their salinity, with its error, from the temperature and the pressure, learning from the profiles that have both.
+
+```{include} parses/salinity_where_the_float_lost_its_sensor.md
+```
+
+**The chosen plan.** `gaussian_process_regression`: 0.375 s, 6·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `water_the_float_has_not_met`, `readings_of_one_profile_are_alike`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `regress` | `learn_salinity_from_temperature` | `gaussian_process_regression` | admitted |  |
+| `regress` | `learn_salinity_from_temperature` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_salinity_from_temperature` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_salinity_from_temperature` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
+| `regress` | `learn_salinity_from_temperature` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
 (sentence-score-an-ssh-ensemble-forecast)=
