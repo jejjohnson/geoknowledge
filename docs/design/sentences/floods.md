@@ -73,7 +73,9 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | --- | --- | --- | --- | --- |
 | `patches` | `cut_mosaic_into_patches` | `split_into_patches` | admitted |  |
 | `patches` | `despeckle_each_patch` | `median_filter` | admitted |  |
+| `patches` | `despeckle_each_patch` | `auxiliary_kalman_sampler` | wrong_answer | asked for robust_local_value; it gives approximate_posterior |
 | `patches` | `despeckle_each_patch` | `exponential_smoothing` | wrong_answer | asked for robust_local_value; it gives recency_weighted_mean |
+| `patches` | `despeckle_each_patch` | `hamiltonian_path_sampler` | wrong_answer | asked for robust_local_value; it gives approximate_posterior |
 | `patches` | `stitch_despeckled_patches` | `stitch_patches` | admitted |  |
 | `patches` | `stitch_despeckled_patches` | `count_distinct_sketch` | wrong_answer | asked for weighted_blend; it gives approximate_count |
 | `patches` | `stitch_despeckled_patches` | `distributed_mean` | wrong_answer | asked for weighted_blend; it gives mean_of_a_sample |

@@ -50,6 +50,7 @@ A = U diag(σ) Vᵀ, with UᵀU = I, VᵀV = I and σ₁ ≥ σ₂ ≥ … ≥ 0
 
 A step of [`dynamic_mode_decomposition`](dynamic_mode_decomposition.md), [`eof_reconstruction`](eof_reconstruction.md), [`linear_inverse_model`](linear_inverse_model.md).
 
+- `features_of_a_repeated_track`, clause `write_track_covariance_as_features`: wrong answer (asked for covariance_as_a_product_of_features; it gives orthogonal_factors, condition_number).
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: admitted. It is in the plan selection chose.
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives orthogonal_factors, condition_number).

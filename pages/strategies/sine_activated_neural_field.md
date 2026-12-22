@@ -59,6 +59,7 @@ Settings: `layers` = `5`, `width` = `256`, `first_frequency` = `30.0`.
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: admitted. It is in the plan selection chose.
+- `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 
 ## In GeoStack
 

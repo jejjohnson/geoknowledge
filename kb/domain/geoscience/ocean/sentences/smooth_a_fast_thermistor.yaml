@@ -1,0 +1,43 @@
+# From Razavi, García-Fernández and Särkkä (arXiv:2512.13319), estimation from a signal in
+# continuous time. Said here of a fast thermistor on a slow profiler; sizes illustrative.
+id: smooth_a_fast_thermistor
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a thermistor read 100 times a second for 40 seconds, whose noise is twice the
+  temperature's own spread, estimate the temperature at every reading and give the error
+  variance there.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [prior_covariance, measurement_noise]
+
+declares:
+  prior_covariance_declared: true
+  noise: gaussian
+  # Two readings are a five-hundredth of the temperature's time scale of 5 s apart.
+  near_continuous_record: true
+
+given:
+  thermistor_record: {}
+
+residue: [sensor_lag, conductivity_mismatch]
+
+sizes: {N: 4000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: smooth
+    status: accepted
+    connective: then
+    clauses:
+      - estimate_thermistor_temperature
+
+alternatives:
+  - Average the readings over tenths of a second first, which loses little and leaves a tenth of the data.
+  - Treat the record as one signal and step the estimate's own equation, if the model of the temperature is nonlinear.

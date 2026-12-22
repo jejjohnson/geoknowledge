@@ -49,6 +49,7 @@ X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N), k = 0, …, ⌊N/2⌋, in O(N lo
 
 A step of [`fft_convolution`](fft_convolution.md).
 
+- `features_of_a_repeated_track`, clause `write_track_covariance_as_features`: wrong answer (asked for covariance_as_a_product_of_features; it gives exact_change_of_basis).
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: wrong answer (asked for condition_number; it gives exact_change_of_basis).
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: wrong answer (asked for condition_number; it gives exact_change_of_basis).
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives exact_change_of_basis).

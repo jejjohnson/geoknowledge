@@ -58,3 +58,5 @@
 - {id: input_noise_covariance_known, layer: core, part: property, type: boolean, summary: "the covariance of the errors of the inputs is known beforehand, from the instrument or its processing"}
 - {id: locally_linear_at_noise_scale, layer: core, part: property, type: boolean, summary: "over the spread of the input errors the fitted function is close to its tangent, so a first-order expansion carries the error"}
 - {id: spectral_gap, layer: core, part: property, type: boolean, summary: "the singular values of the operator fall off a cliff, so a truncation can cut between the directions the data determine and those it does not"}
+- {id: nearby_trajectories_converge, layer: core, part: property, type: boolean, summary: "over the time asked about, two runs of the model started close together stay close, as they do not once a chaotic model has run past its error-growth time"}
+- {id: near_continuous_record, layer: core, part: property, type: boolean, summary: "the readings come so fast, or are so noisy, that no single one moves the estimate much, so they can be treated as one unbroken signal"}

@@ -54,6 +54,7 @@ x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t, ξ_t standard normal, for T
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives one_draw_of_the_path).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: admitted. It is in the plan selection chose.
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives one_draw_of_the_path).
+- `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (asked for state_after_the_steps; it gives one_draw_of_the_path).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives one_draw_of_the_path).
 
 ## In GeoStack

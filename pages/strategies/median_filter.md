@@ -49,6 +49,7 @@ Settings: `size` = `5`.
 
 - `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: admitted. It is in the plan selection chose.
 - `follow_a_buoy_as_days_arrive`, clause `follow_buoy_sst`: wrong answer (asked for recency_weighted_mean; it gives robust_local_value).
+- `hidden_bloom_from_cell_counts`, clause `draw_log_concentration`: wrong answer (asked for approximate_posterior; it gives robust_local_value).
 
 ## In GeoStack
 

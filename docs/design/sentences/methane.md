@@ -32,6 +32,7 @@ The 40 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 | `split` | `advance_plume_an_hour` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `split` | `advance_plume_an_hour` | `implicit_euler_step` | unbound | no binding from the clause's nouns to its contract |
 | `split` | `advance_plume_an_hour` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `split` | `advance_plume_an_hour` | `parallel_newton_integration` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
 | `split` | `advance_plume_an_hour` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `split` | `advance_plume_an_hour` | `runge_kutta_step` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
 | `split` | `advance_plume_an_hour` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
@@ -769,8 +770,11 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `spectrum` | `spectrum_of_background_covariance` | `eigen_decomposition` | admitted |  |
 | `spectrum` | `spectrum_of_background_covariance` | `singular_value_decomposition` | admitted |  |
+| `spectrum` | `spectrum_of_background_covariance` | `bayesian_fourier_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_background_covariance` | `dynamic_mode_decomposition` | wrong_answer | asked for condition_number; it gives modes_with_one_frequency_each |
 | `spectrum` | `spectrum_of_background_covariance` | `fast_fourier_transform` | wrong_answer | asked for condition_number; it gives exact_change_of_basis |
+| `spectrum` | `spectrum_of_background_covariance` | `hilbert_space_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
+| `spectrum` | `spectrum_of_background_covariance` | `midpoint_fourier_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_background_covariance` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
 :::
 
@@ -790,9 +794,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spectrum` | `spectrum_of_unit_plumes` | `singular_value_decomposition` | admitted |  |
+| `spectrum` | `spectrum_of_unit_plumes` | `bayesian_fourier_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_unit_plumes` | `dynamic_mode_decomposition` | wrong_answer | asked for condition_number; it gives modes_with_one_frequency_each |
 | `spectrum` | `spectrum_of_unit_plumes` | `eigen_decomposition` | wrong_answer | needs symmetric_positive_definite = True; declared False |
 | `spectrum` | `spectrum_of_unit_plumes` | `fast_fourier_transform` | wrong_answer | asked for condition_number; it gives exact_change_of_basis |
+| `spectrum` | `spectrum_of_unit_plumes` | `hilbert_space_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
+| `spectrum` | `spectrum_of_unit_plumes` | `midpoint_fourier_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_unit_plumes` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
 :::
 
@@ -894,6 +901,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
 | `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared time 3787 s is over the budget on its own |
+| `interpolate` | `map_xch4` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `interpolate` | `map_xch4` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
@@ -943,9 +951,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `reduce` | `find_plume_patterns` | `principal_components` | admitted |  |
+| `reduce` | `find_plume_patterns` | `bayesian_fourier_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
 | `reduce` | `find_plume_patterns` | `dynamic_mode_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives modes_with_one_frequency_each |
 | `reduce` | `find_plume_patterns` | `eigen_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthonormal_modes, condition_number |
 | `reduce` | `find_plume_patterns` | `fast_fourier_transform` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives exact_change_of_basis |
+| `reduce` | `find_plume_patterns` | `hilbert_space_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
+| `reduce` | `find_plume_patterns` | `midpoint_fourier_features` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives covariance_as_a_product_of_features |
 | `reduce` | `find_plume_patterns` | `singular_value_decomposition` | wrong_answer | asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number |
 :::
 

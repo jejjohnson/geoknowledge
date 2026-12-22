@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 56 sentences"
+subtitle: "Knowledge base · literature · 60 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 56 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 60 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 56 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 60 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -39,6 +39,7 @@ Beside it, as selection reports them:
 | `advect` | `advect_sst_ten_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
 | `advect` | `advect_sst_ten_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
 | `advect` | `advect_sst_ten_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `advect` | `advect_sst_ten_days` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `advect` | `advect_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `advect` | `advect_sst_ten_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
 :::
@@ -116,6 +117,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spline` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
+| `spline` | `interpolate_profile_smoothly` | `continuous_time_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
 | `spline` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
 | `spline` | `interpolate_profile_smoothly` | `kalman_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
@@ -387,6 +389,32 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::
 
+(sentence-features-of-a-repeated-track)=
+## Features of a repeated track
+
+> Write the covariance of sea level anomaly along a 1600 km altimeter track, repeated for a year, with 32 features per point, so that every element of the covariance is within a thousandth of the variance and the 8000 points can be mapped together.
+
+```{include} parses/features_of_a_repeated_track.md
+```
+
+**The chosen plan.** `hilbert_space_features`: 0.000512 s, 2.048·10⁶ bytes at most, a relative error of 1.75e-05.
+1 more plan is feasible.
+
+**Set aside by the parse:** `covariance_in_time`, `length_scale_fit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `features` | `write_track_covariance_as_features` | `hilbert_space_features` | admitted |  |
+| `features` | `write_track_covariance_as_features` | `midpoint_fourier_features` | admitted |  |
+| `features` | `write_track_covariance_as_features` | `bayesian_fourier_features` | admitted |  |
+| `features` | `write_track_covariance_as_features` | `dynamic_mode_decomposition` | wrong_answer | asked for covariance_as_a_product_of_features; it gives modes_with_one_frequency_each |
+| `features` | `write_track_covariance_as_features` | `eigen_decomposition` | wrong_answer | asked for covariance_as_a_product_of_features; it gives orthonormal_modes, condition_number |
+| `features` | `write_track_covariance_as_features` | `fast_fourier_transform` | wrong_answer | asked for covariance_as_a_product_of_features; it gives exact_change_of_basis |
+| `features` | `write_track_covariance_as_features` | `principal_components` | wrong_answer | asked for covariance_as_a_product_of_features; it gives most_variance_in_fewest_patterns |
+| `features` | `write_track_covariance_as_features` | `singular_value_decomposition` | wrong_answer | asked for covariance_as_a_product_of_features; it gives orthogonal_factors, condition_number |
+:::
+
 (sentence-fill-cloud-gaps-sst)=
 ## Fill cloud gaps sst
 
@@ -408,6 +436,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `eof_reconstruction` | admitted |  |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `continuous_time_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -463,6 +492,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `fill` | `fill_transport_gaps` | `kalman_smoother` | admitted |  |
+| `fill` | `fill_transport_gaps` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `fill` | `fill_transport_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `fill` | `fill_transport_gaps` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `fill` | `fill_transport_gaps` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
@@ -488,6 +518,7 @@ Beside it, as selection reports them:
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `continuous_time_smoother` | wrong_answer | asked for between_neighbours; it gives calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `cubic_spline_interpolation` | wrong_answer | asked for between_neighbours; it gives smooth_through_every_value |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `eof_reconstruction` | wrong_answer | asked for between_neighbours; it gives best_estimate |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `inverse_distance_weighting` | wrong_answer | asked for between_neighbours; it gives weighted_average |
@@ -572,6 +603,8 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `follow` | `follow_buoy_sst` | `exponential_smoothing` | admitted |  |
+| `follow` | `follow_buoy_sst` | `auxiliary_kalman_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
+| `follow` | `follow_buoy_sst` | `hamiltonian_path_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
 | `follow` | `follow_buoy_sst` | `median_filter` | wrong_answer | asked for recency_weighted_mean; it gives robust_local_value |
 :::
 
@@ -598,6 +631,7 @@ Beside it, as selection reports them:
 | `ensemble` | `advance_qg_ensemble_a_day` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
 | `ensemble` | `advance_qg_ensemble_a_day` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
 | `ensemble` | `advance_qg_ensemble_a_day` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `parallel_newton_integration` | undetermined | needs nearby_trajectories_converge, which the sentence does not declare |
 | `ensemble` | `advance_qg_ensemble_a_day` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
 :::
@@ -624,6 +658,7 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `forecast_sla_ten_days` | `implicit_euler_step` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `lie_trotter_step` | wrong_answer | asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `operator_splitting_step` | wrong_answer | asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `parallel_newton_integration` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
@@ -719,6 +754,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `cubic_spline_interpolation` | admitted |  |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `continuous_time_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `eof_reconstruction` | wrong_answer | asked for smooth_through_every_value; it gives best_estimate |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `inverse_distance_weighting` | wrong_answer | asked for smooth_through_every_value; it gives weighted_average |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `kalman_smoother` | wrong_answer | asked for smooth_through_every_value; it gives calibrated_interval |
@@ -751,6 +787,28 @@ Beside it, as selection reports them:
 | `subtract` | `subtract_geoid` | `nondimensionalise` | wrong_answer | asked for height_above_the_geoid; it gives dimensionless_groups |
 | `subtract` | `subtract_geoid` | `scale_by_constant` | wrong_answer | asked for height_above_the_geoid; it gives physical_units |
 | `subtract` | `subtract_geoid` | `time_scale_conversion` | wrong_answer | asked for height_above_the_geoid; it gives same_instant_on_a_uniform_scale |
+:::
+
+(sentence-hidden-bloom-from-cell-counts)=
+## Hidden bloom from cell counts
+
+> From 500 daily counts of phytoplankton cells in a fixed volume of pier water, draw the daily log concentration behind them, a series that wanders with a memory of ten days.
+
+```{include} parses/hidden_bloom_from_cell_counts.md
+```
+
+**The chosen plan.** `hamiltonian_path_sampler`: 6 s, 4·10⁶ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `seasonal_cycle`, `patchiness_between_samples`, `covariance_fit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `draw` | `draw_log_concentration` | `hamiltonian_path_sampler` | admitted |  |
+| `draw` | `draw_log_concentration` | `auxiliary_kalman_sampler` | admitted |  |
+| `draw` | `draw_log_concentration` | `exponential_smoothing` | wrong_answer | asked for approximate_posterior; it gives recency_weighted_mean |
+| `draw` | `draw_log_concentration` | `median_filter` | wrong_answer | asked for approximate_posterior; it gives robust_local_value |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -859,6 +917,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
 | `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 47.4 GB is over the platform |
+| `interpolate` | `map_sla` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `interpolate` | `map_sla` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
@@ -943,6 +1002,7 @@ Beside it, as selection reports them:
 | `mix` | `mix_column_a_month` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
 | `mix` | `mix_column_a_month` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
 | `mix` | `mix_column_a_month` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `mix` | `mix_column_a_month` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `mix` | `mix_column_a_month` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `mix` | `mix_column_a_month` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `mix` | `mix_column_a_month` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
@@ -1021,6 +1081,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `coordinate_network` | `fit_neural_field_to_sla` | `sine_activated_neural_field` | admitted |  |
+| `coordinate_network` | `fit_neural_field_to_sla` | `continuous_time_smoother` | wrong_answer | asked for field_with_smooth_derivatives; it gives calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `cubic_spline_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives smooth_through_every_value |
 | `coordinate_network` | `fit_neural_field_to_sla` | `eof_reconstruction` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_estimate |
 | `coordinate_network` | `fit_neural_field_to_sla` | `inverse_distance_weighting` | wrong_answer | asked for field_with_smooth_derivatives; it gives weighted_average |
@@ -1047,8 +1108,11 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `dmd` | `find_oscillating_sst_modes` | `dynamic_mode_decomposition` | admitted |  |
+| `dmd` | `find_oscillating_sst_modes` | `bayesian_fourier_features` | wrong_answer | asked for modes_with_one_frequency_each; it gives covariance_as_a_product_of_features |
 | `dmd` | `find_oscillating_sst_modes` | `eigen_decomposition` | wrong_answer | asked for modes_with_one_frequency_each; it gives orthonormal_modes, condition_number |
 | `dmd` | `find_oscillating_sst_modes` | `fast_fourier_transform` | wrong_answer | asked for modes_with_one_frequency_each; it gives exact_change_of_basis |
+| `dmd` | `find_oscillating_sst_modes` | `hilbert_space_features` | wrong_answer | asked for modes_with_one_frequency_each; it gives covariance_as_a_product_of_features |
+| `dmd` | `find_oscillating_sst_modes` | `midpoint_fourier_features` | wrong_answer | asked for modes_with_one_frequency_each; it gives covariance_as_a_product_of_features |
 | `dmd` | `find_oscillating_sst_modes` | `principal_components` | wrong_answer | asked for modes_with_one_frequency_each; it gives most_variance_in_fewest_patterns |
 | `dmd` | `find_oscillating_sst_modes` | `singular_value_decomposition` | wrong_answer | asked for modes_with_one_frequency_each; it gives orthogonal_factors, condition_number |
 :::
@@ -1307,6 +1371,34 @@ Beside it, as selection reports them:
 | `variogram` | `sla_variogram` | `thinned_marked_point_process` | wrong_answer | asked for spatial_dependence; it gives best_estimate, calibrated_interval |
 :::
 
+(sentence-smooth-a-fast-thermistor)=
+## Smooth a fast thermistor
+
+> From a thermistor read 100 times a second for 40 seconds, whose noise is twice the temperature's own spread, estimate the temperature at every reading and give the error variance there.
+
+```{include} parses/smooth_a_fast_thermistor.md
+```
+
+**The chosen plan.** `kalman_smoother`: 8e-05 s, 192 000 bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `sensor_lag`, `conductivity_mismatch`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `smooth` | `estimate_thermistor_temperature` | `kalman_smoother` | admitted |  |
+| `smooth` | `estimate_thermistor_temperature` | `continuous_time_smoother` | admitted |  |
+| `smooth` | `estimate_thermistor_temperature` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
+| `smooth` | `estimate_thermistor_temperature` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `smooth` | `estimate_thermistor_temperature` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `smooth` | `estimate_thermistor_temperature` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `smooth` | `estimate_thermistor_temperature` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
+| `smooth` | `estimate_thermistor_temperature` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `smooth` | `estimate_thermistor_temperature` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `smooth` | `estimate_thermistor_temperature` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+:::
+
 (sentence-smooth-an-sst-map)=
 ## Smooth an sst map
 
@@ -1434,6 +1526,7 @@ Beside it, as selection reports them:
 | `step` | `step_qg_ten_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
 | `step` | `step_qg_ten_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
 | `step` | `step_qg_ten_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_qg_ten_days` | `parallel_newton_integration` | undetermined | needs nearby_trajectories_converge, which the sentence does not declare |
 | `step` | `step_qg_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `step` | `step_qg_ten_days` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
 :::
@@ -1602,6 +1695,34 @@ Beside it, as selection reports them:
 | `mark_label_link_summarise` | `summarise_eddy` | `window_aggregate` | wrong_answer | asked for records_with_attributes; it gives one_value_per_row |
 :::
 
+(sentence-truth-run-of-a-chaotic-model)=
+## Truth run of a chaotic model
+
+> Step Lorenz's three-variable convection model through eight time units in steps of 0.005, about seven times as long as an error in it takes to grow threefold, as the truth of an assimilation test, to within a thousandth.
+
+```{include} parses/truth_run_of_a_chaotic_model.md
+```
+
+**The chosen plan.** `runge_kutta_step`: 7.68e-05 s, 120 bytes at most, a relative error of 6.25e-10.
+
+**Set aside by the parse:** `model_error`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `step` | `step_convection_model` | `explicit_euler_step` | admitted |  |
+| `step` | `step_convection_model` | `runge_kutta_step` | admitted |  |
+| `step` | `step_convection_model` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `step` | `step_convection_model` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `step` | `step_convection_model` | `implicit_euler_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_convection_model` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_convection_model` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `step` | `step_convection_model` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_convection_model` | `parallel_newton_integration` | wrong_answer | needs nearby_trajectories_converge = True; declared False |
+| `step` | `step_convection_model` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `step` | `step_convection_model` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+:::
+
 (sentence-tune-an-analysis-by-its-hypergradient)=
 ## Tune an analysis by its hypergradient
 
@@ -1756,6 +1877,7 @@ Beside it, as selection reports them:
 | `drift` | `track_virtual_drifters` | `lie_trotter_step` | wrong_answer | asked for path_of_each_parcel; it gives first_order_in_the_step, state_after_the_steps |
 | `drift` | `track_virtual_drifters` | `linear_inverse_model` | wrong_answer | asked for path_of_each_parcel; it gives state_at_lead |
 | `drift` | `track_virtual_drifters` | `operator_splitting_step` | wrong_answer | asked for path_of_each_parcel; it gives second_order_in_the_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `parallel_newton_integration` | wrong_answer | asked for path_of_each_parcel; it gives state_after_the_steps |
 | `drift` | `track_virtual_drifters` | `runge_kutta_step` | wrong_answer | asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps |
 | `drift` | `track_virtual_drifters` | `semi_lagrangian_advection` | wrong_answer | asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps |
 :::

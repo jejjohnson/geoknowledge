@@ -56,6 +56,7 @@ The contract `gridded_mean_and_variance_from_observations`, shared with [`local_
 - `map_methane_column`, clause `map_xch4`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `map_sea_surface_height`, clause `map_sla`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives calibrated_interval).
+- `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: undetermined (needs trained_model_available, which the sentence does not declare).
 
 ## In GeoStack
 

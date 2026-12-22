@@ -44,6 +44,8 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         "sine_activated_neural_field": "wrong_answer",
         # The Florida Current's smoother fills one series, not a map.
         "kalman_smoother": "unbound",
+        # So does the thermistor's, which must also be told the record is one signal.
+        "continuous_time_smoother": "undetermined",
     }
 
 

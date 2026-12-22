@@ -2283,3 +2283,122 @@
       }
   sources:
     - "Sobol' (2001), Math. Comput. Simul. 55, 271–280"
+
+- id: parallel_newton_integration
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: model_solve, step: explicit}]
+  verb: forecast
+  scales: [in_memory]
+  aliases: [parallel-in-time Newton's method, all-at-once time stepping]
+  summary: >-
+    Guess every step of a run at once and correct all of them together until each follows
+    from the one before, so that the work of a run can be spread over time.
+  hides: >-
+    The guess, and that the correction multiplies the model's error growth over the whole
+    window: for a chaotic model it converges only while the window is short beside the time
+    in which errors grow, and past that it blows up and returns nothing of use. A guess
+    from a coarse run buys a window or two more, not a long one. That it lands on the same
+    numbers as stepping, no better, for several times the arithmetic, so without many
+    processors it is slower. And the Jacobians, a state-by-state matrix at every step,
+    which keep it to small models.
+  math: "find x_1 … x_T with x_t = Φ(x_{t−1}), Φ one Runge–Kutta step;  from a guess x̂, F_t = ∂Φ/∂x (x̂_{t−1}), c_t = Φ(x̂_{t−1}) − x̂_t, δ_t = F_t δ_{t−1} + c_t from δ_0 = 0, x̂_t ← x̂_t + δ_t, until max_t |c_t| < tol; δ by an associative scan: (F₂, c₂) ∘ (F₁, c₁) = (F₂ F₁, F₂ c₁ + c₂)"
+  contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: f, means: "the tendency: the time derivative of the state", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value} / s"}
+    - {symbol: '\Phi', means: "one step of the scheme, here the classical Runge–Kutta step of f", role: external, shape: '\mathbb{R}^{N} \to \mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: T, means: "the number of steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: '\hat{\vect{x}}_j', index: [j], means: "the state after j steps, as guessed so far", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\mat{F}_j', index: [j], means: "the Jacobian of step j", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "1"}
+    - {symbol: '\vect{c}_j', index: [j], means: "how far step j is from following the one before", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\gvect{\delta}_j', index: [j], means: "the correction of step j", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+  absent:
+    rust: "the correction needs the Jacobian of an arbitrary step by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
+  satisfies:
+    - question: point_value
+      requirement: state_after_the_steps
+      preconditions: {step_within_stability_limit: true, nearby_trajectories_converge: true}
+  costs:
+    # K corrections of T steps; the answer is the scheme's own, so the error is too.
+    time:
+      expr: "K*T*(4*F*N*(N + 1) + 4*N**3)"
+      basis: derived
+      derivation: "K corrections, each T steps of four stages with the Jacobian (N more evaluations of the tendency, F operations a cell), and a scan of about 2T products of N by N matrices, 2 N³ operations each"
+    memory:
+      expr: "T*(N**2 + 2*N)"
+      basis: derived
+      derivation: "the guess, the misfit and the Jacobian of every step"
+    accuracy:
+      expr: "h**4"
+      basis: cited
+      source: "Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4; the corrections end on that scheme's own trajectory"
+  exercised_in:
+    - scenario: chaotic_trajectory_v1
+      realism: referee
+      evidence: geobench/chaotic_trajectory_v1.json
+      sentence: truth_run_of_a_chaotic_model
+      plan: [parallel_newton_integration]
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{\mat{F}_j} = \frac{\partial \rExt{\Phi}}{\partial \vect{x}}(\rEst{\hat{\vect{x}}_{j-1}}), \text{ and } \rEst{\vect{c}_j} = \rExt{\Phi}(\rEst{\hat{\vect{x}}_{j-1}}) - \rEst{\hat{\vect{x}}_j}, \text{ with } \rEst{\hat{\vect{x}}_0} = \rIn{\vect{x}_t} \text{ and } \rExt{\Phi} \text{ one step } \rPar{\Delta t} \text{ of } \rExt{f}'
+      - '\rEst{\gvect{\delta}_j} = \rEst{\mat{F}_j} \rEst{\gvect{\delta}_{j-1}} + \rEst{\vect{c}_j}, \text{ and } \rEst{\hat{\vect{x}}_j} \leftarrow \rEst{\hat{\vect{x}}_j} + \rEst{\gvect{\delta}_j}, \text{ until every } \rEst{\vect{c}_j} \text{ vanishes}'
+      - '\rOut{\vect{x}_{t+1}} = \rEst{\hat{\vect{x}}_j} \text{ at } j = \rPar{T}'
+    numpy: |-
+      while np.abs(misfit := scheme(previous := np.vstack([start, guess[:-1]])) - guess).max() > tolerance:
+          correction = np.zeros(start.size)
+          for t, jacobian in enumerate(jacobians(previous)):
+              correction = jacobian @ correction + misfit[t]
+              guess[t] += correction
+    jax: |-
+      def parallel_newton_integration(
+          state: Float[Array, "element"],
+          *,
+          tendency: Callable,
+          step: float,
+          guess: Float[Array, "time element"],
+          tolerance: float = 1e-10,
+          most_updates: int = 30,
+      ) -> Float[Array, "element"]:
+          def scheme(x):
+              # Φ(x) = x + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
+              k1 = tendency(x)
+              k2 = tendency(x + 0.5 * step * k1)
+              k3 = tendency(x + 0.5 * step * k2)
+              k4 = tendency(x + step * k3)
+              return x + step / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+          def misfit(path):
+              # c_t = Φ(x̂_{t−1}) − x̂_t
+              previous = jnp.concatenate([state[None], path[:-1]])
+              return jax.vmap(scheme)(previous) - path, previous
+
+          def join(first, second):
+              # (F₂, c₂) ∘ (F₁, c₁) = (F₂ F₁, F₂ c₁ + c₂)
+              matrix = einx.dot("... i j, ... j k -> ... i k", second[0], first[0])
+              moved = einx.dot("... i j, ... j -> ... i", second[0], first[1])
+              return matrix, moved + second[1]
+
+          def correct(carry):
+              path, gap, updates = carry
+              previous = jnp.concatenate([state[None], path[:-1]])
+              slopes = jax.vmap(jax.jacfwd(scheme))(previous)
+              # δ_t = F_t δ_{t−1} + c_t for every t, by an associative scan
+              _, corrections = jax.lax.associative_scan(join, (slopes, gap))
+              path = path + corrections
+              return path, misfit(path)[0], updates + 1
+
+          def unfinished(carry):
+              # a gap that is not finite ends the loop: the corrections diverged
+              worst = jnp.max(jnp.abs(carry[1]))
+              return jnp.isfinite(worst) & (worst > tolerance) & (carry[2] < most_updates)
+
+          path, gap, _ = jax.lax.while_loop(unfinished, correct, (guess, misfit(guess)[0], 0))
+          # x_T, or no number at all where the corrections did not converge
+          return jnp.where(jnp.max(jnp.abs(gap)) <= tolerance, path[-1], jnp.nan)
+  sources:
+    - "Iacob, Razavi and Särkkä (2025), A parallel-in-time Newton's method for nonlinear ODEs, arXiv:2511.01465"

@@ -57,11 +57,13 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
+| [`auxiliary_kalman_sampler`](auxiliary_kalman_sampler.md) | algorithm | Draw whole hidden paths given readings that are not Gaussian, by replacing the readings with noisy copies of the current path, smoothing those exactly, and accepting or refusing the new path. |
 | [`binned_detection_fraction`](binned_detection_fraction.md) | primitive | Cut the predictor into bins and give, for each bin, the share of outcomes that were yes. |
 | [`blocked_cross_validation`](blocked_cross_validation.md) | algorithm | Estimate how a model will do on new data by holding out whole blocks, in space, in time or by site, and never single samples. |
 | [`bootstrap_interval`](bootstrap_interval.md) | algorithm | A name for a loop: draw a new sample from the sample, fit it, and repeat; the spread of the fits is the error. |
 | [`cloud_shaped_holdout`](cloud_shaped_holdout.md) | algorithm | Hide observed values in the shapes real gaps take (the cloud mask of another day laid over a clear one), fill them again, and take the misfit there as the error of the gaps. |
 | [`cohens_kappa`](cohens_kappa.md) | primitive | How far two raters agree beyond what they would by chance, given how often each uses each label, with an interval from resampling the scenes. |
+| [`continuous_time_smoother`](continuous_time_smoother.md) | algorithm | Estimate a series from readings so frequent that they are treated as one unbroken signal, by stepping the equations of the estimate and its error forward and then back. |
 | [`critical_success_index`](critical_success_index.md) | primitive | The share of the events either the forecast or the observation has that both have: hits over hits, misses and false alarms, leaving out the cases where neither has one. |
 | [`cubic_spline_interpolation`](cubic_spline_interpolation.md) | algorithm | Draw a smooth curve through known values with a cubic piece between each pair, joined so that slope and curvature have no jumps. |
 | [`effective_resolution_from_spectra`](effective_resolution_from_spectra.md) | algorithm | The shortest wavelength a map resolves: where the power spectrum of its error, along independent segments, reaches half that of the reference. |
@@ -77,6 +79,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`gaussian_process_regression`](gaussian_process_regression.md) | algorithm | Predict a target from features as the mean of a Gaussian process conditioned on the training pairs, with a predictive variance at every query. |
 | [`gaussian_total_correlation`](gaussian_total_correlation.md) | primitive | Fit one multivariate Gaussian and read the total correlation off its covariance: half the log of the product of the variances over the determinant. |
 | [`grid_convergence_test`](grid_convergence_test.md) | algorithm | Measure the order of a numerical scheme by running it on finer and finer grids against a known answer, and reading the slope of the error. |
+| [`hamiltonian_path_sampler`](hamiltonian_path_sampler.md) | algorithm | Draw whole hidden paths given readings that are not Gaussian, by sampling the independent kicks that drive the path with Hamiltonian Monte Carlo. |
 | [`histogram_total_correlation`](histogram_total_correlation.md) | primitive | Count the samples in a grid of bins over the joint space and over each variable alone, and take the difference of the plug-in entropies. |
 | [`importance_sampling`](importance_sampling.md) | algorithm | Estimate an average over one distribution from draws of another, by weighting each draw by how much more likely it is under the first. |
 | [`inverse_distance_weighting`](inverse_distance_weighting.md) | primitive | Average of the observations, each weighted by a power of its inverse distance to the cell. |
@@ -217,6 +220,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`model_trajectory`](model_trajectory.md) | model | The states a dynamical model passes through when started from a given initial state. |
 | [`one_box_model`](one_box_model.md) | model | Carry the burden of a well-mixed reservoir forward in time: what enters, minus the burden over its lifetime. |
 | [`operator_splitting_step`](operator_splitting_step.md) | algorithm | Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it. |
+| [`parallel_newton_integration`](parallel_newton_integration.md) | algorithm | Guess every step of a run at once and correct all of them together until each follows from the one before, so that the work of a run can be spread over time. |
 | [`particle_advection`](particle_advection.md) | algorithm | Follow parcels through a velocity field by moving each one with the velocity where it is. |
 | [`persistence_forecast`](persistence_forecast.md) | primitive | Forecast that the field at the lead is the field today. |
 | [`resample_with_replacement`](resample_with_replacement.md) | primitive | A new sample of the same size, drawn from the members of the sample with repeats allowed. |
@@ -231,6 +235,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`affine_georeference`](affine_georeference.md) | primitive | Go between the row and column of a raster cell and its map coordinates with six numbers. |
 | [`arrhenius_rate`](arrhenius_rate.md) | primitive | The rate constant of a reaction at a temperature, from the height of its energy barrier: a prefactor times the fraction of collisions energetic enough to cross it. |
 | [`backward_footprint`](backward_footprint.md) | algorithm | Build the matrix of how each observation responds to each unknown one observation at a time: run the model backwards from the observation, by its adjoint or by releasing particles back in time, and read off its sensitivity to every unknown at once. |
+| [`bayesian_fourier_features`](bayesian_fourier_features.md) | algorithm | Write a stationary covariance as a sum of cosines and sines at chosen frequencies, with weights from a Gaussian process fitted to the integrand of its Fourier integral. |
 | [`beer_lambert_transmittance`](beer_lambert_transmittance.md) | primitive | The fraction of light that crosses a medium without being absorbed: the exponential of minus the optical depth summed along the path. |
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
 | [`bit_packed_mask`](bit_packed_mask.md) | primitive | Store a yes-or-no mask as one bit per cell, eight cells to a byte. |
@@ -261,10 +266,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`gev_return_period`](gev_return_period.md) | primitive | How many blocks pass on average between two block maxima above a level, from the parameters of a generalised extreme value distribution. |
 | [`gpd_poisson_return_period`](gpd_poisson_return_period.md) | primitive | How long passes on average between two peaks above a level, from the rate of peaks over a threshold and a generalised Pareto distribution of their excess. |
 | [`green_function_superposition`](green_function_superposition.md) | algorithm | Get the response to many sources by adding up the response to each, when the response to one unit source is known. |
+| [`hilbert_space_features`](hilbert_space_features.md) | algorithm | Write a stationary covariance as a sum of sine waves that vanish at the ends of a box drawn wider than the data, each weighted by the covariance's spectral density. |
 | [`hillshade`](hillshade.md) | primitive | Shade a terrain as if lit from one side, from the slope and aspect of each cell. |
 | [`implicit_differentiation`](implicit_differentiation.md) | algorithm | Differentiate the minimiser of an inner cost with respect to its parameters from the condition that its gradient vanishes there, with one linear solve and no memory of the iterations. |
 | [`map_projection`](map_projection.md) | algorithm | Turn longitude and latitude on the ellipsoid into flat coordinates in metres. |
 | [`marching_squares_contours`](marching_squares_contours.md) | algorithm | Draw the lines along which a gridded field equals a given value, by finding where each cell edge crosses it. |
+| [`midpoint_fourier_features`](midpoint_fourier_features.md) | algorithm | Write a stationary covariance as a sum of cosines and sines at evenly spaced frequencies, each weighted by how much of the covariance's variance lies there. |
 | [`modal_analysis`](modal_analysis.md) | algorithm | The natural angular frequencies and mode shapes of a structure: the square roots of the generalized eigenvalues of its stiffness against its mass, and their eigenvectors. |
 | [`mse_skill_score`](mse_skill_score.md) | primitive | Score a set of forecasts by how much smaller their squared error is than that of a reference forecast on the same cases, and say whether it is smaller at all. |
 | [`nondimensionalise`](nondimensionalise.md) | primitive | Rewrite a problem in ratios that carry no units, so that fewer numbers describe it and their sizes say which terms matter. |

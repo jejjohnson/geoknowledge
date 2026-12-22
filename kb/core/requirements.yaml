@@ -108,6 +108,7 @@
 - {id: colour, layer: core, part: requirement, question: point_value}
 - {id: condition_number, layer: core, part: requirement, question: point_value}
 - {id: conserves_the_total, layer: core, part: requirement, question: point_value}
+- {id: covariance_as_a_product_of_features, layer: core, part: requirement, question: point_value}
 - {id: depth_of_mixed_layer, layer: core, part: requirement, question: point_value}
 - {id: derivative, layer: core, part: requirement, question: point_value}
 - {id: difference, layer: core, part: requirement, question: point_value}

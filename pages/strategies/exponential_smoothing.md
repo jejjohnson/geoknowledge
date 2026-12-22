@@ -49,6 +49,7 @@ Settings: `alpha` = `0.1`.
 
 - `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: wrong answer (asked for robust_local_value; it gives recency_weighted_mean).
 - `follow_a_buoy_as_days_arrive`, clause `follow_buoy_sst`: admitted. It is in the plan selection chose.
+- `hidden_bloom_from_cell_counts`, clause `draw_log_concentration`: wrong answer (asked for approximate_posterior; it gives recency_weighted_mean).
 
 ## In GeoStack
 
