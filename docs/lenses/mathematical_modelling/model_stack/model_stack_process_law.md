@@ -266,6 +266,59 @@ The design plane. The physical rungs sit on the top band, because a law is the m
 
 `LearnedViscosity` and `NeuralTendency` use the same kind of network and sit far apart, because the first is held up by the stress form and the second by nothing. Weights that are shared, as in a convolution, also move a closure up: they fix that the law is the same everywhere. An interpretable closure is usually near the top left and an expensive one to the right. Where the error is smallest is not fixed. It moves down and to the right with more data, and up when the structure is true, which is what the columns of the table did.
 
+(model-stack-process-law-the-plane-in-equations)=
+### The plane in equations
+
+Almost every family on the plane is the same sentence: an offset, plus a sum of weights times features. What changes is who chooses the features, and which weights are free. Let $y(\vect{s})$ be the output at a place $\vect{s}$ (the eddy tendency of a cell, say) and $x_d(\vect{s})$ the $D_x$ inputs there, for $d = 1, \dots, D_x$ (the SSH gradient, the shear, the wind). The offset is $\alpha$ and the weights are $\beta$.
+
+**The features are the inputs.** The simplest map weighs each input. We can then share the weights through a few patterns, or let the output read other places $\vect{s}'$ and times $t'$ of one input $x$:
+
+*Linear maps: along the left of the plane, from the bottom up*
+
+$$
+\begin{aligned} y(\vect{s}) &= \alpha + \sum_{d=1}^{D_x} \beta_d x_d(\vect{s}) && \text{linear regression} \\ y(\vect{s}) &= \alpha + \sum_{r=1}^{R} \beta_r \sum_{d=1}^{D_x} v_{rd} x_d(\vect{s}) && \text{low rank (EOF, DMD)} \\ y(\vect{s}, t) &= \alpha + \sum_{\vect{s}'} \sum_{t'} w_s(\vect{s}, \vect{s}') w_t(t, t') x(\vect{s}', t') && \text{separable} \end{aligned}
+$$ (eq-model-stack-process-law-tour-linear)
+
+The low-rank map has $R$ patterns $v_{rd}$ that every output shares, and only $R$ weights $\beta_r$ for each output. The separable one has a weight in space, $w_s$, times a weight in time, $w_t$.
+
+**The features are fixed functions of the inputs.** The map bends, and it is still linear in $\beta$, so the fit is still a linear solve:
+
+*Basis and kernel expansions: the middle of the plane*
+
+$$
+\begin{aligned} y(\vect{s}) &= \alpha + \sum_{b=1}^{N_b} \beta_b \phi_b(\vect{x}(\vect{s})) && \text{basis functions} \\ y(\vect{s}) &= \alpha + \sum_{b \in \mathcal{B}} \beta_b \phi_b(\vect{x}(\vect{s})) && \text{symbolic regression} \\ y(\vect{s}) &= \alpha + \sum_{n=1}^{N} \beta_n k(\vect{x}(\vect{s}), \vect{x}_n) && \text{GP predictive mean} \end{aligned}
+$$ (eq-model-stack-process-law-tour-basis)
+
+Here $\phi_b$ are $N_b$ functions we choose (powers, cosines) and $\mathcal{B}$ is a short list of them that the data picked, which is why the result can be read as an equation. For the Gaussian process (GP) there is one feature per training point $\vect{x}_n$: the kernel $k$ says how alike the new input and the old one are. Its weights are $\gvect{\beta} = (\mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I})^{-1} (\vect{y} - \alpha \vect{1})$, with $\mat{K}_{XX} \in \mathbb{R}^{N \times N}$ the kernel between training points, $\vect{y} \in \mathbb{R}^N$ the training outputs and $\sigma_\varepsilon^2$ the noise variance.
+
+**The features are learned.** Now the weights inside the features, $w$, and their offsets, $\gamma_b$, are fitted too. With $\sigma(\cdot)$ the activation, one hidden layer of each reads:
+
+*Networks and neural operators: along the right of the plane*
+
+$$
+\begin{aligned} y(\vect{s}) &= \alpha + \sum_{b=1}^{N_b} \beta_b \sigma \left( \gamma_b + \sum_{d=1}^{D_x} w_{bd} x_d(\vect{s}) \right) && \text{dense network (MLP)} \\ y(\vect{s}) &= \alpha + \sum_{b=1}^{N_b} \beta_b \sigma \left( \gamma_b + \sum_{\vect{r}} \sum_{d=1}^{D_x} w_{bd}(\vect{r}) x_d(\vect{s} + \vect{r}) \right) && \text{convolution (CNN)} \\ y(\vect{s}) &= \alpha + \sum_{\vect{s}' \in \mathcal{N}(\vect{s})} g(\vect{x}(\vect{s}), \vect{x}(\vect{s}'), \vect{s}' - \vect{s}) && \text{graph network} \\ y(\vect{s}) &= \alpha + \sum_{b=1}^{N_b} \beta_b \sigma \left( \gamma_b + \sum_{d=1}^{D_x} \int_\Omega k_{bd}(\vect{s}, \vect{s}') x_d(\vect{s}') \mathrm{d}\vect{s}' \right) && \text{neural operator} \end{aligned}
+$$ (eq-model-stack-process-law-tour-learned)
+
+The dense network is the basis expansion with a basis that moves. The convolution adds a sum over the offsets $\vect{r}$ of a small stencil and uses the same $w$ at every place. The graph network does this on neighbours $\mathcal{N}(\vect{s})$ that need no grid, such as altimeter points, with a small network $g$ for each pair. The neural operator replaces the sum over cells by an integral with a learned kernel $k_{bd}$, so it is not tied to one grid. If that kernel depends only on $\vect{s} - \vect{s}'$, the integral is a product in wavenumber $\gvect{\kappa}$, and that is the Fourier neural operator:
+
+*The integral of a Fourier neural operator*
+
+$$
+\int_\Omega k_{bd}(\vect{s} - \vect{s}') x_d(\vect{s}') \mathrm{d}\vect{s}' = \mathfrak{F}^{-1}[\mathfrak{F}[k_{bd}] \mathfrak{F}[x_d]](\vect{s})
+$$ (eq-model-stack-process-law-tour-fourier)
+
+where $\mathfrak{F}$ is the Fourier transform, and only the lowest wavenumbers are kept and learned.
+
+**The law comes back at the top.** Any of these can be put inside a form we are sure of. The hard-constrained network returns a flux instead of a tendency, and the physical law has no free features left:
+
+*The top of the plane*
+
+$$
+\begin{aligned} y(\vect{s}) &= -\nabla \cdot \mathcal{F}(\vect{s}; \gvect{\theta}) && \text{hard-constrained: } \mathcal{F} \text{ is any map above} \\ y(\vect{s}) &= \nu_2 \nabla^2 q(\vect{s}) && \text{a physical law: one weight, one known feature} \end{aligned}
+$$ (eq-model-stack-process-law-tour-law)
+
+So moving right gives the sum better features, and moving up ties its weights together. The [toy](#fig-model-stack-process-law-closures) stayed in the first two groups: the line is a linear regression, and the cubic, the curve that never rises and the free map are all basis functions. The free map had 300 cosines and nothing tied, and the curve that never rises had 14 steps and two end slopes whose weights all had to have the same sign.
+
 (model-stack-process-law-failures-and-maximum-entropy-at-this-level)=
 ### Fix only what you are sure of
 
