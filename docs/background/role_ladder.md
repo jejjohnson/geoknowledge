@@ -10,12 +10,12 @@ keywords: [role ladder, structure, primitive, strategy, model, algorithm, step, 
 
 +++ {"part": "abstract"}
 
-A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a ⓪ structure to a ⑥ recipe, with setup beside it and orchestration above it, and says what each rung may use. This page gives the ladder and its rules. Two worked examples climb it one rung at a time, on two different sciences: a [trace-gas source](#bg-role-ladder-trace-gas), from one scene to how often it leaks, and an [ocean data-assimilation window](#bg-role-ladder-ocean).
+A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a ⓪ structure to a ⑥ recipe, with setup and properties (the adjectives) beside it and orchestration above it, and says what each rung may use. This page gives the ladder and its rules. Two worked examples climb it one rung at a time, on two different sciences: a [trace-gas source](#bg-role-ladder-trace-gas), from one scene to how often it leaks, and an [ocean data-assimilation window](#bg-role-ladder-ocean).
 
 +++
 
 :::{important} TL;DR: Seven rungs, one direction
-- **The ladder is grammar.** ⓪ structures are nouns, ① primitives verbs, ② strategies adverbs, ③ models noun phrases, ④ algorithms sentences, ⑤ steps sentences with their own settings, ⑥ recipes paragraphs. Setup sits beside the ladder and orchestration above it; neither is a rung.
+- **The ladder is grammar.** ⓪ structures are nouns, ① primitives verbs, ② strategies adverbs, ③ models noun phrases, ④ algorithms sentences, ⑤ steps sentences with their own settings, ⑥ recipes paragraphs. Setup and properties, the adjectives, sit beside the ladder and orchestration above it; none of them is a rung.
 - **Calls go down only.** A rung is written with the rungs below it and knows nothing of those above, so the ladder is also the order to build, test and explain in.
 - **The role fixes the kind.** ① and ④ are functions, ⓪ ② ③ Modules, ⑤ ⑥ Operators. So rungs ⓪ to ④ trace under one `jit`, and the ⑤ step is the seam where a carrier is unwrapped and rewrapped.
 - **A name sits on one rung.** Answer from what it holds and does, not from a word in its name; a name that seems to sit on two is two things packaged together.
@@ -237,6 +237,8 @@ So the apply context is exactly rungs ⓪ to ④, and the step is the seam where
 (bg-role-ladder-beside)=
 ## Beside and above the ladder
 
+**A property** is the adjective: a fact about a noun that decides which strategies are allowed, cheap or valid, such as separable, low-rank, symmetric positive definite, stationary or divergence-free. It is not a rung because nothing is called: it is declared on a structure, by its type (gaussx `Kronecker` for separable) or by a tag, or assumed of the data (Gaussian noise). It is the same word as in the [knowledge base's grammar](#design-knowledge-base-grammar). "A structure" is an object and so a noun; a covariance that "has structure" has a property. In the ocean example the localised covariance is the noun, and banded and positive semi-definite are its adjectives.
+
 **Setup** builds state from data or geometry, once, outside `jit`: a model's state, or a structure such as a low-rank factor. It is not a rung because it is not called in the pipeline's flow; it runs before, and its output is shipped. It is the same thing as the setup execution context, under the same name. In the trace-gas example it fits each scene's background and loads the instruments' detection curves; in the ocean example it builds the observation plan and the regridding plans.
 
 **Orchestration** runs recipes over many items, on a schedule or behind an API, with retries and storage. It decides when, where and how often, never what is computed: the maths was finished at the recipe. Its unit of work is one scene, and then one facility, in the trace-gas example, and one 10-day window in the ocean example.
@@ -352,7 +354,7 @@ The correspondences in the middle column are analogies, not claims about how tho
 The ladder is also an order for explaining a method. Nouns before verbs, verbs before adverbs, then the model, then the sentence, and only then the rungs above, if the reader works there:
 
 1. **Start from the sentence.** Say in one line what the method does.
-2. **Name the nouns.** Each with its shape and unit.
+2. **Name the nouns.** Each with its shape and unit, and the properties the method relies on.
 3. **Name the verbs.** One equation each.
 4. **Name the adverbs.** Each as a family and a trade: what swapping it changes and what it leaves alone.
 5. **Name the noun phrases.** What each means, what state it holds, and what builds it.
