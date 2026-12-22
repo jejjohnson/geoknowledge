@@ -49,6 +49,14 @@ The contract `weights_from_features`, shared with [`stochastic_gradient_descent`
 | memory | `2.05*(n*p)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 8000 to 2e+06, p from 16 to 40 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `el_nino_and_global_temperature_v1` | real truth | ordinary_least_squares | skill 0.17 (baseline), 0.09 (no_delay), 0.00 (a_year_late), 0.17 (textbook_interval), 0.17 (textbook_interval_in_every_period); the 90% interval held 86% | `evidence/geobench/el_nino_and_global_temperature_v1.json` |
+
 ## Where it is used
 
 A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).

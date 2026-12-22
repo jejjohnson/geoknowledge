@@ -688,6 +688,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `linear_inverse_model`: 1.81e-05 s, 29 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, climate_indices_forecast_v1 (real truth rung): skill 0.20 (baseline), -0.15 (against_a_fading_departure), -0.04 (el_nino), -0.20 (pacific_decadal), -0.54 (global_temperature), -0.01 (north_atlantic_and_arctic), -0.08 (el_nino_across_spring), -0.25 (a_year_ahead), -0.72 (one_pattern), -0.25 (five_years_to_learn_from), -0.06 (fitted_at_three_months), -0.12 (global_temperature_at_three_months), -0.08 (pacific_decadal_at_three_months), -0.05 (the_other_four), -0.03 (without_global_temperature)
+
+
 **Set aside by the parse:** `the_rule_changes_with_the_season`, `other_leads`.
 
 :::{dropdown} Every verdict
@@ -931,6 +936,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
+- bench, el_nino_and_global_temperature_v1 (real truth rung): skill 0.17 (baseline), 0.09 (no_delay), 0.00 (a_year_late), 0.17 (textbook_interval), 0.17 (textbook_interval_in_every_period); the 90% interval held 86%
 - memory of ordinary_least_squares used beyond the sizes timed: n = 660 (timed down to 8 000, 12×), p = 3 (timed down to 16, 5.3×)
 
 

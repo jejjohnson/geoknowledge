@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, validate
+from geokb._src import entries, evidence, selection, validate
 from tests.helpers import clause_verdicts, first_feasible
 
 
@@ -34,3 +34,18 @@ def test_a_curve_through_the_months_does_not_give_the_response(knowledge_base):
     sentence = knowledge_base["how_much_el_nino_warms_the_globe"]
     verdicts = clause_verdicts(knowledge_base, sentence, "fit_warming_and_el_nino")
     assert verdicts["gaussian_process_regression"] == "wrong_answer"
+
+
+@pytest.mark.parametrize(
+    ("name", "found"),
+    [
+        ("forecast_climate_indices_together", "-0.15 (against_a_fading_departure)"),
+        ("how_much_el_nino_warms_the_globe", "the 90% interval held 86%"),
+    ],
+)
+def test_each_plan_shows_what_the_bench_found(knowledge_base, name, found):
+    bench = evidence.load(ROOT.parent / "evidence")
+    sentence = knowledge_base[name]
+    (line,) = selection.caveats(knowledge_base, sentence, (BEST[name],), bench)
+    assert line.startswith("bench, ")
+    assert found in line
