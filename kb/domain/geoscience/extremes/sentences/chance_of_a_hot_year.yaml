@@ -31,8 +31,9 @@ given:
 # The season a day falls in, and what drives the trend, are left out: time stands in for both.
 residue: [season, global_mean_temperature, soil_moisture]
 
-# T days.
-sizes: {T: 29000}
+# T days; n is what the steps that read every day call T. The fit is costed at the
+# clause's 150 peaks, not the 400 here: it takes a millisecond at either.
+sizes: {T: 29000, n: 29000}
 
 budgets:
   time_seconds: 60

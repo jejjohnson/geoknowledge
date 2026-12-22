@@ -84,7 +84,7 @@ Beside it, as selection reports them:
 ```{include} parses/chance_of_a_hot_year.md
 ```
 
-**The chosen plan.** `empirical_quantile` → `exceeds_reference` → `runs_declustering` → `maximum_likelihood` → `gpd_poisson_return_period`: 0.00315 s, 234 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `empirical_quantile` → `exceeds_reference` → `runs_declustering` → `maximum_likelihood` → `gpd_poisson_return_period`: 0.0035 s, 464 000 bytes at most, an error that depends on the data.
 1 more plan is feasible.
 
 **Set aside by the parse:** `season`, `global_mean_temperature`, `soil_moisture`.
@@ -461,14 +461,14 @@ Beside it, as selection reports them:
 (sentence-fit-hottest-day-of-the-year)=
 ## Fit hottest day of the year
 
-> From 70 to 100 years of a station's hottest day each year and the global mean temperature, say how hot the hottest day of each later year is likely to be.
+> From 70 to 100 years of a station's hottest day each year and the global mean temperature, find the distribution of the hottest day of a year that fits them best, its centre moving with the warming, so that it can be read at a later year's warming.
 
 ```{include} parses/fit_hottest_day_of_the_year.md
 ```
 
 **The chosen plan.** `maximum_likelihood`: 0.0008 s, 3 200 bytes at most, an error that depends on the data.
 
-**Set aside by the parse:** `error_of_the_fitted_parameters`, `soil_moisture`, `station_moves`.
+**Set aside by the parse:** `warming_of_the_later_years`, `error_of_the_fitted_parameters`, `soil_moisture`, `station_moves`.
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |

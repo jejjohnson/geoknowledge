@@ -6,7 +6,8 @@ part: sentence
 rung: recipe
 text: >-
   From 70 to 100 years of a station's hottest day each year and the global mean
-  temperature, say how hot the hottest day of each later year is likely to be.
+  temperature, find the distribution of the hottest day of a year that fits them best,
+  its centre moving with the warming, so that it can be read at a later year's warming.
 
 question:
   kind: point_value
@@ -20,8 +21,9 @@ declares:
 given:
   hottest_day_by_year: {}
 
-# The global mean temperature of the later years is taken as known.
-residue: [error_of_the_fitted_parameters, soil_moisture, station_moves]
+# The answer is the fitted distribution. Reading it at a later year needs that year's
+# global mean temperature, which is set aside with the rest.
+residue: [warming_of_the_later_years, error_of_the_fitted_parameters, soil_moisture, station_moves]
 
 sizes: {}
 

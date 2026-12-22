@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, validate
+from geokb._src import entries, selection, validate
 from tests.helpers import clause_verdicts, feasible_plans, first_feasible
 
 
@@ -82,3 +82,16 @@ def test_a_likelihood_fit_needs_enough_peaks_for_its_error(knowledge_base):
     sentence["declares"]["asymptotic_regime"] = False
     verdicts = clause_verdicts(knowledge_base, sentence, "fit_threshold_excesses")
     assert verdicts["maximum_likelihood"] == "wrong_answer"
+
+
+def test_each_record_is_costed_at_its_own_days(knowledge_base):
+    def seconds(name: str) -> float:
+        judged = selection.select_clause(
+            knowledge_base, knowledge_base[name], knowledge_base["mark_exceedances"]
+        )
+        (admitted,) = [v for v in judged if v.strategy == "exceeds_reference"]
+        return admitted.time_seconds
+
+    # 80 years of days against 40, for a step that reads each day once
+    ratio = seconds("chance_of_a_hot_year") / seconds("estimate_heat_return_period")
+    assert ratio == pytest.approx(29000 / 14610)
