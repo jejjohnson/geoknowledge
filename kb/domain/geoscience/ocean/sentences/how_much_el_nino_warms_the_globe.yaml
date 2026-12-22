@@ -1,0 +1,38 @@
+# The toy model path, the climate indices (22 Dec 2026): a plain fit on a record with a
+# volcanic eruption in it, which the basis knows nothing of.
+id: how_much_el_nino_warms_the_globe
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  How much warmer is the globe for each degree of Niño 3.4 a few months before, beside its
+  steady warming, over the months since 1970?
+
+question:
+  kind: point_value
+  requirement: least_squared_misfit
+
+given:
+  global_monthly_temperature: {}
+  warming_and_el_nino_basis: {}
+
+# Pinatubo (June 1991) cooled the globe for two years during an El Niño, and the misfit of
+# one month is like that of the next.
+residue: [volcanic_eruptions, misfits_with_memory]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fit_both_at_once
+    status: accepted
+    connective: then
+    clauses:
+      - fit_warming_and_el_nino
+
+alternatives:
+  - Add a column for the dust of volcanic eruptions, measured from the ground and from satellites.
+  - Leave out the two years after Pinatubo and fit the rest.

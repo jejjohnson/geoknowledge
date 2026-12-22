@@ -1,0 +1,36 @@
+# The toy model path, the climate indices (22 Dec 2026): does one linear rule carry five
+# indices of the climate together better than each carries itself?
+id: forecast_climate_indices_together
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Forecast Niño 3.4, the NAO, the AO, the PDO and the global mean temperature together three
+  months ahead, from the monthly values since 1950.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+given:
+  climate_index_record: {}
+
+# El Niño keeps to the calendar, and one rule serves every month of the year here.
+residue: [the_rule_changes_with_the_season, other_leads]
+
+# T months, N indices
+sizes: {T: 720, N: 5}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: forecast_the_indices
+    status: accepted
+    connective: then
+    clauses:
+      - forecast_climate_indices
+
+alternatives:
+  - Let each index fade towards its mean at its own rate, which costs nothing and knows nothing of the others.

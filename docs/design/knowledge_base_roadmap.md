@@ -20,7 +20,7 @@ On 14 December 2026.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 2172, of nineteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 253 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and sixty are sentences, in six applications; two platforms |
+| Entries | `kb/` | 2181, of nineteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 253 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and sixty-two are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 66 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -77,7 +77,7 @@ On 14 December 2026.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed a hundred and sixty times over. What is left, newest last; what was done is in the decisions below.
+The first milestone, one real problem end to end, is passed a hundred and sixty-two times over. What is left, newest last; what was done is in the decisions below.
 
 - [ ] Expose as settings the choices the code makes differently (plume length, threshold rule, groups kept).
 - [ ] Act on the code findings: plumax issues 484 and 485.
