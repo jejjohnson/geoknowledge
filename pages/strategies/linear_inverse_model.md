@@ -52,6 +52,14 @@ Settings: `modes` = `30`, `fit_lag_days` = `1`, `lead_days` = `10`.
 | memory | `E*N + T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `gulf_stream_temperature_forecast_v1` | real truth | linear_inverse_model | skill 0.11 (baseline), -0.10 (against_a_fading_departure), -0.09 (along_the_front), -2.40 (one_day_ahead), -0.61 (three_months_to_learn_from), -0.14 (ten_patterns), -0.20 (sixty_patterns) | `evidence/geobench/gulf_stream_temperature_forecast_v1.json` |
+
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
