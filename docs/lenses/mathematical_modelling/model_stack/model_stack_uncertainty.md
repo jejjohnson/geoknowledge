@@ -9,7 +9,7 @@ date: "2026-12-22"
 
 +++ {"part": "abstract"}
 
-The uncertainty is the last rung of [Gupta's hypothesis ladder](#model-stack-theory-first), $H_\text{UN}$: the distributions that say how wrong the three rungs above may be. This page asks two questions on their own: where the spread goes, and what shape it has. Then it crosses them, tests the choices on a toy atmosphere, first in a forecast and then in a filter, and takes sea-surface height and a methane plume through the rung and back.
+The uncertainty is the last rung of [Gupta's hypothesis ladder](#model-stack-theory-first), $H_\text{UN}$: the distributions that say how wrong the three rungs above may be. This page asks two questions on their own: where the spread goes (and what the model does to it on the way), and what shape it has. Then it crosses them, tests the choices on a toy atmosphere, first in a forecast and then in a filter, and takes sea-surface height and a methane plume through the rung and back.
 
 +++
 
@@ -117,7 +117,7 @@ It is over-constrained when a number from a table is taken as exact. It is under
 (model-stack-uncertainty-the-start)=
 ### The start
 
-The run begins from a state that nobody measured in full. For a map of SSH it is yesterday's map, good under the tracks and poor between them. The flow then carries this error, stretches it, and in a chaotic system makes it grow.
+The run begins from a state that nobody measured in full. For a map of SSH it is yesterday's map, good under the tracks and poor between them. The flow then carries this error along.
 
 It is over-constrained when the start is a point, and under-constrained when it allows states the ocean never visits, such as eddies one cell wide.
 
@@ -159,10 +159,48 @@ with the outer means and variances taken over what we believe after seeing $\mat
 
 **The label also depends on the model.** On the process-law page, a closure that reads one cell [misses 39% of the target's spread](#model-stack-process-law-the-front-what-each-dial-bought) however many pairs we give it, so for that closure the miss is aleatoric. Let it read the neighbours and the past and the miss drops to 26%. The difference was epistemic, and the first model had no way of knowing. {cite:t}`derkiureghian2009` make this point: the split is a choice of the modeller, and it matters because an epistemic error is shared. All the samples it touches are wrong together, as with the wind in the [methane example](#model-stack-uncertainty-example-the-emission-rate-of-a-methane-plume) below.
 
+(model-stack-uncertainty-propagation)=
+### How an error travels
+
+An error is made in one place and seen in another. An eddy is misplaced in today's map, and the altimeter finds out ten days later, when the eddy has drifted 40 km west. In between, the model carried the error, and it changed on the way. For small errors we can write this down, with $\mat{F}_t \in \mathbb{R}^{D_x \times D_x}$ the Jacobian of one step of the model, $\mat{H} \in \mathbb{R}^{D_y \times D_x}$ that of the observation operator, and $\gmat{\Sigma}_t \in \mathbb{R}^{D_x \times D_x}$ the covariance of the state's error at time $t$:
+
+*An error is carried, added to, and then seen*
+
+$$
+\begin{aligned} \gmat{\Sigma}_{t+1} &= \mat{F}_t \gmat{\Sigma}_t \mat{F}_t^\top && \text{carried by the model} \\ &+ \gmat{\Sigma}_\eta && \text{added by the step} \\ \mathbb{V}[\vect{d}_t] &= \mat{H} \gmat{\Sigma}_t \mat{H}^\top && \text{seen through } h \\ &+ \gmat{\Sigma}_\varepsilon && \text{added by the observation} \end{aligned}
+$$ (eq-model-stack-uncertainty-propagation)
+
+Here $\gmat{\Sigma}_\eta$ is the covariance of the step's error, $\gmat{\Sigma}_\varepsilon$ that of the observation, and $\vect{d}_t \in \mathbb{R}^{D_y}$ the misfits at time $t$. A parameter fits in the same equation, as a part of the state that never moves, and so does an error of the step that remembers. So this rung writes the covariances where the errors are born ($\gmat{\Sigma}_0$, $\gmat{\Sigma}_\eta$ and $\gmat{\Sigma}_\varepsilon$), and the three rungs above decide what becomes of them, because $\mat{F}_t$ is their model.
+
+**A model stretches some errors and forgets others.** The toy atmosphere of the process-law page has eight slow variables, so an error at the start can point in eight directions:
+
+:::{figure}
+:label: fig-model-stack-uncertainty-growth
+:no-subfigures:
+
+```{image} ../../../images/lens_model_stack/uncertainty_growth-light.svg
+:class: gs-only-light
+:alt: The factor by which an error at the start has grown, against time, on a logarithmic axis, for the eight directions of the toy atmosphere. Three directions grow: after half a time unit by 7, 3 and 1.3, and after one unit by 22, 4 and 1.3. Five shrink, the last to less than a hundredth.
+```
+
+```{image} ../../../images/lens_model_stack/uncertainty_growth-dark.svg
+:class: gs-only-dark
+:alt: The factor by which an error at the start has grown, against time, on a logarithmic axis, for the eight directions of the toy atmosphere. Three directions grow: after half a time unit by 7, 3 and 1.3, and after one unit by 22, 4 and 1.3. Five shrink, the last to less than a hundredth.
+```
+
+How much an error at the start has grown, in the eight directions of the toy atmosphere (the singular values of its Jacobian from time zero). Medians over 300 starts. Computed, with the cubic closure and an exact step.
+:::
+
+After half a time unit one direction has grown 7 times, and the last has shrunk to a hundredth. This is why a few directions carry most of the forecast error, and why an ensemble with far fewer members than unknowns can work at all. It is also why a start error that looks harmless is not: one of 2% of the climate's spread becomes 22% after one unit.
+
+**The linear formula has a limit.** It predicts a growth of 13.7 times after one unit. An ensemble of the full model agrees when the start error is very small (13.5), gives 11.2 for our 2%, and only 5.6 for an error of 10%, since an error cannot grow larger than the climate. How to carry a spread when the formula fails is a question of method, and it is on the [solve page of the inference stack](#inference-stack-solve-carrying-a-spread).
+
+**A steady plume carries errors too**, in one step from the input to the rate. The image fixes $Q / U$, so an error of 30% in the wind is an error of 30% in the rate. The width of the template only passes on half: from [its formula](#eq-model-stack-architecture-class-switch), a width that is wrong by a few percent moves the rate by half as many. So the wind deserves the effort before the width does.
+
 (model-stack-uncertainty-who-pays)=
 ### Who pays for a misfit
 
-Suppose the four errors are independent Gaussians with variances $\sigma_\text{obs}^2$, $\sigma_\theta^2$, $\sigma_0^2$ and $\sigma_\eta^2$, all measured at the observation. What we should believe about each one, once we have seen $d$, is simple:
+Suppose the four errors are independent Gaussians with variances $\sigma_\text{obs}^2$, $\sigma_\theta^2$, $\sigma_0^2$ and $\sigma_\eta^2$, all measured at the observation, after they have [travelled there](#model-stack-uncertainty-propagation). What we should believe about each one, once we have seen $d$, is simple:
 
 *The bill is split in proportion to the variances*
 
@@ -209,7 +247,7 @@ Now we fix the place and ask what the distribution looks like. There are four st
 (model-stack-uncertainty-noise-and-damping-come-in-pairs)=
 ### The shape in time
 
-The third stop is easy to forget when the errors go together in *time*. We can measure this in the toy atmosphere, eight slow variables coupled to many fast ones [@lorenz1996], where we know at every instant what the closure missed. We take the cubic closure from the process-law page. Its miss, $\eta$, has a standard deviation of 1.85, and it forgets itself in about 0.055 time units, which is 11 steps of the coarse model. The simplest process with a size and a memory is the Ornstein–Uhlenbeck one:
+The third stop is easy to forget when the errors go together in *time*. We can measure this in the toy atmosphere, eight slow variables coupled to many fast ones [@lorenz1996], where we know at every instant what the closure missed. The cubic closure misses the target by an amount that we call $\eta$. It has a standard deviation of 1.85 and forgets itself in about 0.055 time units, which is 11 steps of the coarse model. The simplest process with a size and a memory is the Ornstein–Uhlenbeck one:
 
 *An error with a size and a memory*
 
@@ -227,7 +265,7 @@ $$
 \begin{aligned} \mathbb{V}\left[ \int_0^t \eta \mathrm{d}t' \right] &\approx 2 \sigma_\eta^2 \tau t && \text{with memory} \\ \mathbb{V}\left[ \sum_n \eta_n \Delta t \right] &= \sigma_\eta^2 t \Delta t && \text{fresh at every step } \Delta t \end{aligned}
 $$ (eq-model-stack-uncertainty-integrated)
 
-The first line is [Taylor's plume](#eq-model-stack-process-law-taylor) again, with an error in place of the velocity. With $\tau = 11 \Delta t$ the fresh noise is 22 times too small in variance, because neighbouring kicks cancel. It is even worse than that, since halving the time step halves its effect, and a property of the atmosphere should not depend on our time step.
+The first line is [Taylor's plume](#eq-model-stack-process-law-taylor) again, with an error in place of the velocity. With $\tau = 11 \Delta t$ the fresh noise is 22 times too small in variance, because neighbouring kicks cancel. Halving the time step would halve it again, and a property of the atmosphere should not depend on our time step.
 
 :::{figure}
 :label: fig-model-stack-uncertainty-memory
@@ -270,7 +308,7 @@ Fresh noise is hardly better than no noise. Both ensembles claim about half of t
 Where the spread goes (down) against what shape it has (across), drawn generically. A model picks a cell in each row it opens, and can combine shapes. The orange cells have a counterpart in the [toy runs](#model-stack-uncertainty-the-front-calibration-against-cost) below.
 :::
 
-**One rule fills the grid: put the spread where the error is made, and claim only the shape you know.** The two mistakes are different. A spread in the wrong place can have the right size, and it corrects the wrong thing. A spread with the wrong shape is in the right place, and it counts the same evidence twice, or not at all.
+**One rule fills the grid: put the spread where the error is made, and claim only the shape you know.** A spread in the wrong place corrects the wrong thing, even when its size is right. A spread with the wrong shape counts the same evidence twice, or not at all.
 
 (model-stack-uncertainty-the-front-calibration-against-cost)=
 ### What each choice bought
@@ -287,9 +325,7 @@ A forecast that comes with a spread is judged on two things. The truth should fa
 
 The CRPS is in percent of the climate's spread. The band runs from the second lowest member to the second highest, so a perfect ensemble would have the truth inside it 90% of the time. The parameters' row also has the spread at the start.
 
-The error of the mean is 15% in every row. None of these choices made the forecast better, they only made it honest. The last row is also useful. The misses do grow with the state (from 1.6 at rest to 2.3 at $X_k = 15$, for a slow variable $X_k$), so the claim is true, and it bought nothing. We would leave it out.
-
-If the start is five times worse, the spread at the start alone gives a ratio of 0.97 after the same time. The step's error is still there, but it is small beside the other one. So which lines have to be opened depends on which error is the largest today.
+The error of the mean is 15% in every row. None of these choices made the forecast better, they only made it honest. The last row is also useful. The misses do grow with the state (from 1.6 at rest to 2.3 at $X_k = 15$, for a slow variable $X_k$), so the claim is true, and it bought nothing. We would leave it out. If the start is five times worse, the spread at the start alone is enough (a ratio of 0.97), because the step's error is small beside it.
 
 (model-stack-uncertainty-inside-a-filter)=
 ### Inside a filter
@@ -418,7 +454,7 @@ $$ (eq-model-stack-uncertainty-strong)
 (model-stack-uncertainty-example-sea-surface-height)=
 ## Sea-surface height, through the rung and back
 
-**There: choosing the spreads.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure. We make a daily map with it from the altimeter tracks, and start with the usual choice, strong constraint. The instrument has an error of 2 cm. The start has one of 3 cm, with a length scale of 100 km, about the size of an eddy. The step is exact and the parameters are fixed. So wherever a track crosses the map, the model promises a misfit with a variance of $4 + 9 = 13\ \mathrm{cm^2}$, or 3.6 cm. (We ignore for now what the flow does to the error of the start.)
+**There: choosing the spreads.** The [process-law page](#model-stack-process-law-example-the-eddy-closure-for-sea-surface-height) left us with a quasi-geostrophic model at 1/4° and a biharmonic closure. We make a daily map with it from the altimeter tracks, and start with the usual choice, strong constraint. The instrument has an error of 2 cm. The start has one of 3 cm, with a length scale of 100 km, about the size of an eddy. The step is exact and the parameters are fixed. So wherever a track crosses the map, the model promises a misfit with a variance of $4 + 9 = 13\ \mathrm{cm^2}$, or 3.6 cm. (We assume that the flow moves the start's error around and does not make it grow.)
 
 **Back: reading the misfits.** Suppose we collect a year of them and nothing is left to fix above: they average to zero, show no lobes around the eddies, and draw no curve against the flow. They are only too large. Sorted by the days $t$ since the last pass nearby, their variance is
 
@@ -449,7 +485,7 @@ The cheapest revision is to raise the observation error until the average is rig
 
 So we read the shape of the green line, in two parts.
 
-**The slope is the step.** An instrument does not get worse while we wait, and only the model's error grows with the time since the data. That gives the step 3 $\mathrm{cm^2}$ per day. If the start's error were being stretched by the flow instead, the growth would feed on itself and the line would bend upwards.
+**The slope is the step.** An instrument does not get worse while we wait, and only the model's error grows with the time since the data. That gives the step 3 $\mathrm{cm^2}$ per day. If the flow were [stretching the start's error](#fig-model-stack-uncertainty-growth) instead, the line would bend upwards.
 
 **The intercept is shared, and distance separates it.** Just after a pass we find 25 and promised 13. We take two misfits on the same track and ask how alike they are, against the distance between them. {cite:t}`hollingsworth1986` did this with radiosondes, and it works because each error has its own length. The instrument's noise is different at every point, so it only counts at zero distance (4 $\mathrm{cm^2}$). The error of the start is as wide as the eddies, and it is what remains at 100 km and beyond. It extrapolates back to 9, as we said. In between there are 12 $\mathrm{cm^2}$ that are almost gone by 60 km. These are the small eddies that the altimeter sees and the grid cannot hold.
 
@@ -461,7 +497,7 @@ $$
 \begin{aligned} \mathbb{V}[d] &= 4 && \text{the observation: instrument, independent} \\ &+ 12 && \text{the observation: grid, about 25 km} \\ &+ 9 && \text{the start, about 100 km} \\ &+ 3 t && \text{the step} \end{aligned}
 $$ (eq-model-stack-uncertainty-ssh-revised)
 
-in $\mathrm{cm^2}$, with $t$ in days. A new track now gets a weight of 0.43 one day after the last pass, when the model still knows a lot, and 0.71 after ten days. Neither the first choice nor the raised one could change its mind like this. In the stack this is `WeakFourDVar` with a `ModelErrorBasis`. The error of the step should be put on the fluxes or on the streamfunction, so that it [does not create water](#model-stack-conservation).
+in $\mathrm{cm^2}$, with $t$ in days. A new track now gets a weight of 0.43 one day after the last pass, when the model still knows a lot, and 0.71 after ten days. In the stack this is `WeakFourDVar` with a `ModelErrorBasis`. The error of the step should be put on the fluxes or on the streamfunction, so that it [does not create water](#model-stack-conservation).
 
 **When to go back up.** The step's error admits that something is missing, and does not say what. If its variance follows the eddy energy, there is a stochastic closure to write, and its size is a process law. If 30 $\mathrm{cm^2}$ per day were needed instead of 3, the spread after ten days would be larger than most eddies, and the model would be adding nothing. A step that has to be that wide says that the form is wrong, in the same way as a parameter that needs two values.
 
@@ -532,9 +568,7 @@ Here $\vect{y}_j \in \mathbb{R}^{N_y}$ is the image of day $j$, and $\vect{g}_j$
 (model-stack-uncertainty-from-the-data-side)=
 ## Where the uncertainty meets the game
 
-**The [game of dependencies](#model-stack-data-first) starts where this ladder ends.** Its first move writes a family and a prior, its second an observation around a hidden state. Those are the observation line and the parameter line, before there is any physics. Its choice between strong and weak constraint is the step. The grouped move is the shape: samples in one group share an error, as the pixels of one scene share a wind.
-
-So the two routes write the same four lines for different reasons. The game opens a line because samples depend on each other. Gupta's ladder opens it because something was left out, and it asks what that was. [Gupta's page](#model-stack-theory-first-where-the-ladder-meets-the-game) reads the meeting line by line.
+**The [game of dependencies](#model-stack-data-first) starts where this ladder ends.** Its first move writes a family and a prior, its second an observation around a hidden state. Those are the observation line and the parameter line, before there is any physics. Its choice between strong and weak constraint is the step. The grouped move is the shape: samples in one group share an error, as the pixels of one scene share a wind. Gupta's ladder opens the same lines because something was left out, and it asks what that was. [Gupta's page](#model-stack-theory-first-where-the-ladder-meets-the-game) reads the meeting line by line.
 
 (model-stack-uncertainty-where-this-page-meets-the-other-levels)=
 ## Where this rung meets the other levels

@@ -21,7 +21,8 @@
 # 1. **A spread for a toy atmosphere.** The two-scale model of Lorenz (1996), as in
 #    `process_law.py`, closed by the cubic that reads one cell. What the cubic misses is
 #    the model error. Ensembles that put it in different places, with different shapes,
-#    are scored on whether their spread matches their error.
+#    are scored on whether their spread matches their error. We also follow how the model
+#    itself stretches and damps an error at the start.
 # 2. **The same choices in a filter.** An ensemble Kalman filter cycles the toy with a
 #    synthetic instrument, and we ask which account it charges for a misfit.
 # 3. **One misfit, shared.** How a Gaussian model splits one miss between its terms.
@@ -244,6 +245,46 @@ forecast = {
 print(json.dumps(forecast, indent=1))
 
 # %% [markdown]
+# ### How the coarse model carries an error
+#
+# The Jacobian F of the run from 0 to t, by finite differences, from 300 starts. Its
+# singular values are the factors by which errors in eight directions have grown. A
+# covariance is carried as F Σ Fᵀ, which we compare with an ensemble of the full model.
+
+# %%
+NUDGE = 1e-5
+origins = test_states[[0, 300, 600]].reshape(-1, NUM_SLOW)
+bundle = np.concatenate([origins[:, None], origins[:, None] + NUDGE * np.eye(NUM_SLOW)], 1)
+still = np.zeros_like(bundle)
+stretch = [np.ones((len(origins), NUM_SLOW))]
+for n in range(1, 201):
+    bundle = coarse_step(bundle, still, "exact", cubic)
+    if n % 10 == 0:
+        jacobian = (bundle[:, 1:] - bundle[:, :1]) / NUDGE
+        stretch.append(np.linalg.svd(jacobian, compute_uv=False))
+growth = np.stack(stretch)  # (time, start, direction)
+linear = np.sqrt(np.mean(growth**2, axis=(1, 2)))
+
+
+def ensemble_growth(start: float) -> float:
+    """Spread after one time unit over the spread at the start, with the full model."""
+    rng = np.random.default_rng(0)
+    members = origins[:, None] + start * rng.normal(size=(len(origins), 200, NUM_SLOW))
+    none = np.zeros_like(members)
+    for _ in range(200):
+        members = coarse_step(members, none, "exact", cubic)
+    return float(np.sqrt(members.var(1, ddof=1).mean()) / start)
+
+
+propagation = {
+    "directions_half": np.median(growth[10], 0).tolist(),
+    "directions_one": np.median(growth[20], 0).tolist(),
+    "linear_one": float(linear[20]),
+    "ensemble_one": {f"{s:g}": ensemble_growth(s) for s in (0.01, 0.1, 0.5)},
+}
+print(json.dumps(propagation, indent=1))
+
+# %% [markdown]
 # ## 2. The same choices in a filter
 #
 # A stochastic ensemble Kalman filter observes all eight slow variables every 0.1 time
@@ -412,6 +453,7 @@ def rounded(values: np.ndarray | list[float], digits: int = 4) -> list[float]:
 results = {
     "miss": miss,
     "forecast": forecast,
+    "propagation": propagation,
     "filters": filters,
     "shares": shares,
     "ssh": ssh,
@@ -419,6 +461,8 @@ results = {
     "curves": {
         "time": rounded(ensembles["memory"]["time"], 3),
         "ratio": {name: rounded(run["ratio"], 3) for name, run in ensembles.items()},
+        "growth_time": rounded(np.arange(21) / 20, 3),
+        "growth": [rounded(np.median(growth[..., i], 1), 5) for i in range(NUM_SLOW)],
         "days": rounded(days),
         "variance_found": rounded(found),
         "separation_km": rounded(separation, 2),

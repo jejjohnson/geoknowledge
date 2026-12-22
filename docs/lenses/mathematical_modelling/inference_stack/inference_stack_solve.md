@@ -89,6 +89,24 @@ $$
 
 No adjoint and no tangent linear model: $h$ is only evaluated. The perturbed observations $\gvect{\varepsilon}^{(e)} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$ keep the analysis spread right in the stochastic form. With few members, A2 is noisy; localisation and inflation repair it, and the [membership tests](#membership-tests-enkf-4d-var-and-nuts) sort which of those is Execute and which is model error in disguise. In the stack: `gaussx` `ensemble_kalman_gain`, and `filterax` for the filters and smoothers.
 
+(inference-stack-solve-carrying-a-spread)=
+### Example: carrying a spread through the model
+
+*Four ways to propagate an error, from the cheapest to the most complete*
+
+A filter, a smoother or a forecast has to move a distribution through the model, and not only a state. The [uncertainty page](#model-stack-uncertainty-propagation) writes what happens to a small error, $\gmat{\Sigma}_{t+1} = \mat{F}_t \gmat{\Sigma}_t \mat{F}_t^\top + \gmat{\Sigma}_\eta$. For larger ones there is a choice, with $D_x$ the size of the state and $N_e$ the number of members:
+
+| Method | What it carries | Model runs per step | Where it fails |
+|---|---|---|---|
+| linearise | a mean and a covariance, through $\mat{F}_t$ | 1, and $D_x$ of the tangent model | when the error is large enough to feel the curvature |
+| sigma points | a mean and a covariance, through chosen states | $2 D_x + 1$ | large states; a distribution with two peaks |
+| an ensemble with a Gaussian update | $N_e$ members | $N_e$ | few members, so noisy covariances; a distribution with two peaks |
+| Monte Carlo with weights (a particle filter) | $N_e$ weighted samples | $N_e$, which has to be very large | large states, where one sample takes all the weight |
+
+For an ocean state of $10^6$ numbers the first two are out of reach unless they keep only a few directions, and this is why ensembles are so common. Keeping a few is not a bad idea, since [a model stretches some directions and forgets most of them](#fig-model-stack-uncertainty-growth).
+
+The toy atmosphere on that page shows the cost of linearising. For a start error of 0.2% of the climate's spread it gives the right growth after one time unit (13.7 times, against 13.5 for an ensemble). For an error of 10% it still says 13.7, and the ensemble says 5.6. More computing does not repair this, so by the [membership tests](#membership-tests) linearising is also a choice of the [approximation](#inference-stack-approximation), while the number of members belongs to the solve.
+
 (inference-stack-solve-checks)=
 ## Checked, not believed
 

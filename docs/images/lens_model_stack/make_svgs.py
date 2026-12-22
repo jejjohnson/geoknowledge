@@ -14,7 +14,7 @@ conservation_runs.json (notebooks/background/conservation.py), and architecture_
 architecture_memory and architecture_carving, which draw architecture_runs.json
 (notebooks/background/architecture.py), and process_law_closures, process_law_damping and
 process_law_widths, which draw process_law_runs.json (notebooks/background/process_law.py),
-and uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
+and uncertainty_growth, uncertainty_shares, uncertainty_memory, uncertainty_ssh and uncertainty_pixels, which draw
 uncertainty_runs.json (notebooks/background/uncertainty.py).
 """
 
@@ -938,6 +938,34 @@ def spread_memory_figure(curves: dict) -> str:
     return "".join(parts) + "</svg>"
 
 
+def growth_figure(curves: dict) -> str:
+    """How much an error at the start has grown, in each of the toy's eight directions."""
+    panel = Panel((60, 40, 700, 280), (0, 1), (-3, 1.7))
+    parts = [
+        '<svg viewBox="0 0 1000 380" role="img" aria-label="The factor by which an error at the start has grown, against time, on a logarithmic axis, for the eight directions of the toy atmosphere. Three directions grow: after half a time unit by 7, 3 and 1.3, and after one unit by 22, 4 and 1.3. Five shrink, the last to less than a hundredth.">',
+        panel.frame("size of an error over its size at the start", "time, in the toy's units (one is about five days)", [0, 0.25, 0.5, 0.75, 1], []),
+    ]  # fmt: skip
+    for value in (0.001, 0.01, 0.1, 1, 10):
+        x, y = panel.at(0, math.log10(value))
+        dash = 'stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="5 4"'
+        parts.append(
+            f'<line x1="{x}" y1="{y:.1f}" x2="{x + panel.w}" y2="{y:.1f}" {dash if value == 1 else 'stroke="var(--line)"'}/>'
+            f'<text x="{x - 8}" y="{y + 4:.1f}" text-anchor="end" class="m">{value:g}</text>'
+        )
+    for i, factors in enumerate(curves["growth"]):
+        token = "wall" if i < 3 else "model"
+        parts.append(
+            panel.curve(curves["growth_time"], [math.log10(v) for v in factors], token)
+        )
+    _, high = panel.at(1, 0.75)
+    _, low = panel.at(1, -1.3)
+    parts += [
+        f'<text x="772" y="{high:.1f}" class="lw">three directions grow</text>',
+        f'<text x="772" y="{low:.1f}" class="lm">five directions shrink</text>',
+    ]
+    return "".join(parts) + "</svg>"
+
+
 def _spaced(heights: list[float], gap: float) -> list[float]:
     """Label heights moved apart, just enough that none is closer than ``gap``."""
     order = sorted(range(len(heights)), key=heights.__getitem__)
@@ -1056,6 +1084,7 @@ def pixels_figure(curves: dict) -> str:
 UNCERTAINTY = json.loads((HERE / "uncertainty_runs.json").read_text())
 FIGURES["uncertainty_shares"] = shares_figure(UNCERTAINTY["shares"])
 FIGURES["uncertainty_memory"] = spread_memory_figure(UNCERTAINTY["curves"])
+FIGURES["uncertainty_growth"] = growth_figure(UNCERTAINTY["curves"])
 FIGURES["uncertainty_grid"] = spread_grid_figure()
 FIGURES["uncertainty_ssh"] = misfit_figure(UNCERTAINTY["curves"], UNCERTAINTY["ssh"])
 FIGURES["uncertainty_pixels"] = pixels_figure(UNCERTAINTY["curves"])
