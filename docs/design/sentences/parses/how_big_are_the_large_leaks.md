@@ -5,7 +5,7 @@
 
 <div class="gs-flow gs-kb" style="max-width: 560px"><div class="gs-step gs-step-none"><span class="gs-name">large leaks</span><span class="gs-q">kg h-1</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">fit large leaks</span><span class="gs-ahead">fit distribution</span><span class="gs-q">find the heavy-tailed distribution that best fits how far the large leaks are above the threshold</span><span class="gs-libs">fit_large_leaks → maximum_likelihood</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">fit large leaks</span><span class="gs-ahead">fit distribution</span><span class="gs-q">find the heavy-tailed distribution that best fits how far the large leaks are above 600 kg/h</span><span class="gs-libs">fit_large_leaks → maximum_likelihood</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">leak size fit</span><span class="gs-q">one per parameter</span></div></div>
 

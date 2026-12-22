@@ -27,7 +27,7 @@
   part: clause
   rung: step
   verb: fit_distribution
-  text: find the heavy-tailed distribution that best fits how far the large leaks are above the threshold
+  text: find the heavy-tailed distribution that best fits how far the large leaks are above 600 kg/h
   input: large_leaks
   given: []
   output: leak_size_fit
@@ -40,5 +40,6 @@
       units: {value: "kg h-1", covariate: "d", parameter: "one per parameter"}
       settings: {family: generalised_pareto, trend: none}
       dims: {sample: [source]}
-      # n values, p parameters; I iterations of a fit.
+      # n excesses, p parameters (the threshold is subtracted, so not one of them);
+      # I iterations of a fit.
       sizes: {n: 500, p: 2, I: 200}
