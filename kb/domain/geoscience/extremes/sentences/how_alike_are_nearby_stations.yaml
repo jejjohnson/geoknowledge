@@ -1,0 +1,36 @@
+# The toy model path, the Spanish network (22 Dec 2026): what the map below needs first.
+id: how_alike_are_nearby_stations
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the mean daytime high at 149 Spanish stations, once the effect of height is taken
+  out, give half the mean squared difference of two stations at each distance, to set the
+  covariance of a map.
+
+question:
+  kind: function
+  requirement: spatial_dependence
+  needs: [station_positions]
+
+given:
+  network_mean_highs: {}
+
+# Half the stations stand in one corner of the country, and supply most of the near pairs.
+residue: [stations_crowded_in_one_region, a_sea_between_two_stations]
+
+sizes: {n: 149}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: variogram
+    status: accepted
+    connective: then
+    clauses:
+      - mean_high_variogram
+
+alternatives:
+  - Fit the covariance by maximum likelihood instead, which uses every pair and needs a solve.

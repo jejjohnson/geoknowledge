@@ -63,6 +63,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: admitted. It is in the plan selection chose.
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 
 ## In GeoStack
 

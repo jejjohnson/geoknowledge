@@ -61,6 +61,7 @@ Settings: `kernel` = `squared_exponential`.
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (needs input_noise_negligible = True; declared False).
+- `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

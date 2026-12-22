@@ -1,0 +1,84 @@
+# Domain layer, geoscience, extremes: the clauses of the station map sentences of the toy
+# model path (22 Dec 2026).
+- id: mean_high_variogram
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: give half the mean squared difference of two stations' departures at each distance
+  input: network_mean_highs
+  given: []
+  output: mean_high_semivariance
+  preserves: []
+  question: {kind: function, requirement: spatial_dependence}
+  bindings:
+    empirical_variogram:
+      inputs: {positions: network_mean_highs.coordinates, values: network_mean_highs.values}
+      outputs: {semivariance: mean_high_semivariance}
+      units: {length: "m", value: "K"}
+      dims: {element: [obs], lag: [lag]}
+
+- id: map_mean_high
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the departure of the mean daytime high in every cell from the stations around it
+  input: network_mean_highs
+  given: [regional_grid]
+  output: mean_high_map_estimate
+  preserves: []
+  question: {kind: point_value, requirement: best_linear_estimate}
+  bindings:
+    optimal_interpolation:
+      inputs: &map_inputs
+        obs_values: network_mean_highs.values
+        obs_locations: network_mean_highs.coordinates
+        grid_locations: regional_grid
+      outputs: {mean: mean_high_map_estimate.mean, variance: mean_high_map_estimate.variance}
+      units: &map_units {value: "K", length: "m"}
+    inverse_distance_weighting:
+      inputs: *map_inputs
+      outputs: {mean: mean_high_map_estimate.mean}
+      units: *map_units
+
+- id: score_mean_high_map_on_unseen_blocks
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: map each square of the country from the stations outside it, for each square in turn, and average the errors
+  input: network_station_table
+  given: [station_blocks]
+  output: map_error_on_unseen_blocks
+  preserves: []
+  question: {kind: distribution, requirement: error_on_unseen_blocks}
+  bindings:
+    blocked_cross_validation:
+      inputs: {data: network_station_table, block: station_blocks}
+      outputs: {score: map_error_on_unseen_blocks}
+      units: {value: "K"}
+      # twenty-four squares; a map of 150 stations costs about 150³ operations
+      sizes: {B: 24, K: 3375000, F: 1, n: 150}
+
+- id: learn_yearly_rain_from_climate
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: learn how far the logarithm of the yearly rain departs from the network's mean, from position, height and temperature, then give it with its variance where there is no gauge
+  input: rain_regression_inputs
+  given: []
+  output: ungauged_rain_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    gaussian_process_regression:
+      inputs:
+        features: rain_regression_inputs.features
+        targets: rain_regression_inputs.log_rain
+        queries: rain_regression_inputs.places
+      outputs: {mean: ungauged_rain_estimate.mean, variance: ungauged_rain_estimate.variance}
+      units: {value: "ln mm"}
+      # N stations with a gauge, M cells of a 5 km map of Spain
+      sizes: {N: 145, M: 20000}

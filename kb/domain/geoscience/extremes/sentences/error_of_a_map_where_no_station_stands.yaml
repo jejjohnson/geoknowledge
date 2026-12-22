@@ -1,0 +1,36 @@
+# The toy model path, the Spanish network (22 Dec 2026): which way of holding stations out
+# tells the truth about the map?
+id: error_of_a_map_where_no_station_stands
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Estimate how far off the map of the mean daytime high is in a part of Spain with no
+  station, from 149 stations of which half stand in one corner of the country.
+
+question:
+  kind: distribution
+  requirement: error_on_unseen_blocks
+  needs: [blocks_of_stations]
+
+given:
+  network_station_table: {}
+  station_blocks: {}
+
+residue: [other_countries_and_climates]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: blocked
+    status: accepted
+    connective: then
+    clauses:
+      - score_mean_high_map_on_unseen_blocks
+
+alternatives:
+  - Hold out random stations instead, most of which keep a neighbour a few kilometres away.
