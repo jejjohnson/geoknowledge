@@ -1685,12 +1685,12 @@ const conv=()=>{const s=el('p-conv');if(!s)return;const W=s.clientWidth,H=230,L=
 // one axis of a Matern-5/2 spectrum is a Student-t with 5 degrees of freedom in (frequency x lengthscale)
 const spec=()=>{const s=el('p-spec');if(!s)return;const W=s.clientWidth,H=240,L=46,Y0=H-34,a=200,b=20000,X=w=>L+Math.log(w/a)/Math.log(b/a)*(W-L-14),Y=v=>Y0-v*(Y0-24);
  const F=(w,l)=>{const t=Math.atan(2*Math.PI/w*l/Math.sqrt(5)),c=Math.cos(t);return 2/Math.PI*(t+Math.sin(t)*(c+2/3*c**3))};
- const P=l=>'M'+Array.from({length:81},(_,i)=>{const w=a*Math.exp(i/80*Math.log(b/a));return X(w).toFixed(1)+','+Y(1-F(w,l/1000*1000)).toFixed(1)}).join('L');let h=base(W<500?[300,1000,10000]:[300,500,1000,2000,5000,10000],X,Y0);
+ const P=l=>'M'+Array.from({length:81},(_,i)=>{const w=a*Math.exp(i/80*Math.log(b/a));return X(w).toFixed(1)+','+Y(F(w,l)).toFixed(1)}).join('L');let h=base(W<500?[300,1000,10000]:[300,500,1000,2000,5000,10000],X,Y0);
  h+=`<rect x="${L}" y="24" width="${X(582)-L}" height="${Y0-24}" fill="var(--muted)" opacity=".13"/>`;
  for(const v of [0,.5,1])h+=`<line x1="${L}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v*100} %</text>`;
  for(const [k,c,m] of [['rells','--f4',641],['ells','--f1',493]]){for(const l of Q[k])h+=`<path d="${P(l)}" fill="none" stroke="var(${c})" stroke-width="1" opacity=".22"/>`;h+=`<path d="${P(m)}" fill="none" stroke="var(${c})" stroke-width="3"/>`}
  put(s,W,H,h+`<text x="${L+2}" y="16">${W<500?'not in the set':'shorter than any wave in the set'}</text><text x="${(L+W)/2}" y="${H-2}" text-anchor="middle">wavelength to the north, km (log scale)</text>`);
- probe(s,L,W-14,24,Y0,x=>a*Math.exp((x-L)/(W-L-14)*Math.log(b/a)),w=>`Waves longer than ${Math.round(w)} km hold ${(100*(1-F(w,493))).toFixed(1)} % of the sea level's variance and ${(100*(1-F(w,641))).toFixed(1)} % of the rain field's`)};
+ probe(s,L,W-14,24,Y0,x=>a*Math.exp((x-L)/(W-L-14)*Math.log(b/a)),w=>`Waves longer than ${Math.round(w)} km hold ${(100*F(w,493)).toFixed(1)} % of the sea level's variance and ${(100*F(w,641)).toFixed(1)} % of the rain field's`)};
 const all=()=>{conv();spec();const G=(n,c)=>[[c,Q.ns[n],0],[c,Q.ew[n],1]];dens('p-mean',[...G('mf','--f4'),...G('fr','--f3'),...G('nuts','--f2')],[['--f1',Q.ml[0]],['--f1',Q.ml[1]]]);dens('p-ex',[['--muted',Q.exns,0],['--muted',Q.exew,1],...G('nuts','--f2')])};
 new ResizeObserver(all).observe(document.querySelector('.ex-b'));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
 new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});all();
