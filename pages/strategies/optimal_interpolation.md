@@ -57,7 +57,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `spain_mean_high_map_v1` | real truth | optimal_interpolation | skill 0.54 (baseline), 0.78 (far_from_the_line), -0.06 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations) | `evidence/geobench/spain_mean_high_map_v1.json` |
+| `spain_mean_high_map_v1` | real truth | optimal_interpolation | skill 0.54 (baseline), 0.78 (far_from_the_line), -0.07 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations) | `evidence/geobench/spain_mean_high_map_v1.json` |
 
 ## Where it is used
 

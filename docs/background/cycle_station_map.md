@@ -109,7 +109,7 @@ The size of $\vect{r}$ is the score. Its pattern decides the next lap, and $\vec
 
 :::{admonition} Running example: ten years of daily highs at 149 stations
 :class: seealso
-The readings are from GHCN-Daily [@menne2012]. Each station's value is the mean of its daily highs from 2010 to 2019 (the mean of the twelve calendar months' means, so that a gap in one summer does not tilt it). The stations, the squares and the first two models are those of geobench's scenario `spain_mean_high_map_v1`, whose [results page](https://jejjohnson.github.io/geobench/results/) has the variants this page leaves out.
+The readings are from GHCN-Daily [@menne2012]. Each station's value is the mean of its daily highs from 2010 to 2019 (the mean of the twelve calendar months' means, so that a gap in one summer does not tilt it). Some dates of the record have day and month swapped, and geobench's reader puts them right. The stations, the squares and the first two models are those of geobench's scenario `spain_mean_high_map_v1`, whose [results page](https://jejjohnson.github.io/geobench/results/) has the variants this page leaves out.
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
@@ -196,7 +196,7 @@ Compare, three times. Each dot is a station, its misfit averaged over the four g
 (bg-cycle-station-map-lap-2)=
 ## Lap 2 · A line in height
 
-The change is one more feature, $\phi(h) = (1, h)$. The error falls to 1.14 °C, and the distance weights, given the same line, reach 1.68 °C. The model claims an error of 1.19 °C on average, which is close to what it makes. This is where geobench's scenario stands today, and by its score we could stop here.
+The change is one more feature, $\phi(h) = (1, h)$. The error falls to 1.14 °C, and the distance weights, given the same line, reach 1.68 °C. The model claims an error of 1.20 °C on average, which is close to what it makes. This is where geobench's scenario stands today, and by its score we could stop here.
 
 However, the pattern is not gone. The stations between 500 and 1 000 m are 0.6 °C warmer than the map, those below 200 m are 0.4 °C colder, and the ten above 2 000 m are 2.9 °C colder. The signs go minus, plus, minus with height, which is what a line leaves when the truth bends. The 90 % error bars hold 23 % of the readings of those ten stations.
 
@@ -213,7 +213,7 @@ $$
 
 so the temperature falls by 2.1 °C per km at the coast and by 5.9 °C per km at 1 000 m. The error falls to 0.93 °C. The curve does better than the line in 66 of the 95 squares and on each of the four grids, and the gain is not only at the top: over the stations below 2 000 m the error goes from 1.05 to 0.91 °C. The ten high stations are now 0.8 °C warmer than the map.
 
-We also tried other changes, and they were worse. Adding the distance north to the line gives 1.35 °C, north and east 1.35 °C, and north added to the curve 1.20 °C.
+We also tried other changes, and they were worse. Adding the distance north to the line gives 1.35 °C, north and east 1.34 °C, and north added to the curve 1.20 °C.
 
 :::{warning} Watch out: the curve describes these stations, it is not physics
 Its slope at 2 500 m is 11.6 °C per km, which is steeper than dry air cools when it rises (9.8 °C per km). A likely reason for the bend is that the sea keeps the daytime highs of the low stations down, and we did not test it. So the curve should not be used above the highest station: at the 3 479 m of Mulhacén it says −8.3 °C and the line says 1.6 °C, and the record cannot tell us which is closer.
