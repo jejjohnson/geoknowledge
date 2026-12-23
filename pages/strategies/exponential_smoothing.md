@@ -45,6 +45,14 @@ Settings: `alpha` = `0.1`.
 | memory | `T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `florida_current_days_ahead_v1` | real truth | exponential_smoothing | skill 0.08 (baseline), 0.00 (tomorrow), 0.20 (in_ten_days), 0.31 (in_thirty_days), -0.23 (against_a_fading_departure), -0.22 (season_apart), -0.00 (season_apart_and_fading), 0.20 (against_the_season), 0.06 (memory_of_ten_days), -0.18 (memory_of_a_hundred_days) | `evidence/geobench/florida_current_days_ahead_v1.json` |
+
 ## Where it is used
 
 - `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: wrong answer (asked for robust_local_value; it gives recency_weighted_mean).

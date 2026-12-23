@@ -639,6 +639,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `exponential_smoothing`: 2.6e-05 s, 104 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, florida_current_days_ahead_v1 (real truth rung): skill 0.08 (baseline), 0.00 (tomorrow), 0.20 (in_ten_days), 0.31 (in_thirty_days), -0.23 (against_a_fading_departure), -0.22 (season_apart), -0.00 (season_apart_and_fading), 0.20 (against_the_season), 0.06 (memory_of_ten_days), -0.18 (memory_of_a_hundred_days)
+
+
 **Set aside by the parse:** `seasonal_cycle`, `days_with_no_reading`, `error_of_the_forecast`.
 
 :::{dropdown} Every verdict

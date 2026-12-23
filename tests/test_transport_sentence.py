@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, validate
+from geokb._src import entries, evidence, selection, validate
 from tests.helpers import clause_verdicts, first_feasible
 
 
@@ -49,3 +49,12 @@ def test_the_days_ahead_come_from_an_average_that_forgets(knowledge_base):
     # a filter that keeps the middle value does not weigh the readings by their age
     verdicts = clause_verdicts(knowledge_base, sentence, "follow_transport")
     assert verdicts["median_filter"] == "wrong_answer"
+
+
+def test_the_days_ahead_show_what_the_bench_found(knowledge_base):
+    bench = evidence.load(ROOT.parent / "evidence")
+    sentence = knowledge_base["florida_current_in_the_days_ahead"]
+    plan = ("exponential_smoothing",)
+    (line,) = selection.caveats(knowledge_base, sentence, plan, bench)
+    assert line.startswith("bench, florida_current_days_ahead_v1 (real truth rung)")
+    assert "-0.23 (against_a_fading_departure)" in line
