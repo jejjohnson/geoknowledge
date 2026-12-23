@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (the long lines are SVG markup; splitting them would hide the drawing)
-"""Write the figures of the four pages on the method loop, as light and dark SVGs.
+"""Write the figures of the five pages on the method loop, as light and dark SVGs.
 
 Run from anywhere, with Node on the path:
 pixi exec --spec python --spec fonttools --spec brotli python docs/images/method_loop/make_svgs.py
@@ -175,6 +175,114 @@ def loop() -> Figure:
     f.path("M125 20V40")
     f.text(440, 14, "datasets", "note", anchor="middle")
     f.path("M440 20V40")
+    return f
+
+
+def evaluation() -> Figure:
+    """The evaluation track: from what would be wrong to the verdict, and back."""
+    f = Figure(880, 486)
+    left, middle, right, top, bottom, w, h = 10, 325, 640, 44, 276, 230, 122
+    f.box(
+        left,
+        top,
+        w,
+        h,
+        "A · Name the mistakes",
+        (
+            "What would make this answer",
+            "wrong for this question?",
+            "Beside step 1 of the loop",
+        ),
+        tone="describe",
+        over="GeoKnowledge",
+    )
+    f.box(
+        middle,
+        top,
+        w,
+        h,
+        "B · Choose the scores",
+        (
+            "One decides, a few explain,",
+            "all named before the run",
+            "Beside step 2",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        right,
+        top,
+        w,
+        h,
+        "C · Save the predictions",
+        (
+            "The method\N{RIGHT SINGLE QUOTATION MARK}s, the rival\N{RIGHT SINGLE QUOTATION MARK}s,",
+            "and the truth",
+            "Beside step 4",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        right,
+        bottom,
+        w,
+        h,
+        "D · Score them",
+        (
+            "A step of its own, so a new",
+            "score needs no new run",
+            "After step 4",
+        ),
+        tone="physics",
+        over="GeoBench, with diagnostix",
+    )
+    f.box(
+        middle,
+        bottom,
+        w,
+        h,
+        "E · Give the verdict",
+        (
+            "Win, tie or lose, by a rule",
+            "fixed in advance",
+            "Gate 1 of the loop",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        left,
+        bottom,
+        w,
+        h,
+        "F · Write down what it saw",
+        (
+            "Which mistakes each score",
+            "caught, and which it missed",
+            "Beside step 6",
+        ),
+        tone="describe",
+        over="GeoKnowledge",
+    )
+    f.path("M242 105H321")
+    f.path("M557 105H636")
+    f.path("M755 168V272")
+    f.path("M638 337H559")
+    f.path("M323 337H244")
+    f.path("M125 274V170", "flag", dash=True)
+    f.text(137, 208, "a mistake no score saw", "note", colour="flag")
+    f.text(137, 225, "asks for a new score", "note", colour="flag")
+    f.path("M125 400V446H440V402", "flag", dash=True)
+    f.text(
+        282,
+        468,
+        "a rule that picks the wrong winner has to change",
+        "note",
+        colour="flag",
+        anchor="middle",
+    )
     return f
 
 
@@ -440,6 +548,7 @@ def guesses() -> Figure:
 
 FIGURES = {
     "loop": loop,
+    "evaluation": evaluation,
     "feeds": feeds,
     "gaps": gaps,
     "convergence": convergence,

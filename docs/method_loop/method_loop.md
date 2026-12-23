@@ -11,7 +11,7 @@ keywords: [methods, benchmarks, testing, convergence, GeoBench]
 A new method is taken apart in GeoKnowledge, examined in GeoBench, and built properly in GeoStack only if it earns its place. Win or lose, the result is written down, and the winner becomes the one the next method is compared with.
 
 :::{note} A draft, with its state marked
-The loop is a proposal: we describe how we would like to work, on top of what the three projects already do. What was **decided** says so, with its date. What is **suggested** has not been agreed yet. Counts were read on 22 December 2026.
+The loop is a proposal: we describe how we would like to work, on top of what the three projects already do. What was **decided** says so, with its date. What is **suggested** has not been agreed yet. Counts were read on 22 December 2026. What counts as "better" was [opened again](#method-loop-better) on 23 December.
 :::
 
 ::::{figure}
@@ -30,6 +30,8 @@ The loop is a proposal: we describe how we would like to work, on top of what th
 
 The method loop. The colour says who does the step.
 ::::
+
+Beside the loop runs a second track, for the exam itself: which scores we use, and what counts as a win. It has [a page of its own](#method-loop-evaluation).
 
 Not everything goes all the way round. What arrived decides the route:
 
@@ -55,9 +57,9 @@ Suppose we have daily counts of phytoplankton cells and want the bloom hidden be
 | Step | What the step does | What happened to the sampler |
 | --- | --- | --- |
 | **1 · Take it apart** | Split the method into pieces. For each one, find the nearest thing already in GeoKnowledge. Stop here if it is something we have under another name. | Two of its pieces are already in gaussx: a Kalman filter, and drawing a path backwards from it. The new piece is the accept-or-refuse step that joins them. |
-| **2 · Set the exam** | Find a bench problem that asks the same question, or make one. Fix the pass mark, pick the rival, and include one case that *should* fail. | 500 days of simulated counts, where the true bloom is known. To pass, the 90 % band must hold 85 to 95 % of the days. The rival is a Hamiltonian Monte Carlo sampler. The case that should fail assumes the bloom remembers ten times too long. |
+| **2 · Set the exam** | Find a bench problem that asks the same question, or make one. Fix the pass mark, pick the rival, and include one case that *should* fail. Which score decides, and whether one is enough, is [open](#method-loop-better). | 500 days of simulated counts, where the true bloom is known. To pass, the 90 % band must hold 85 to 95 % of the days. The rival is a Hamiltonian Monte Carlo sampler. The case that should fail assumes the bloom remembers ten times too long. |
 | **3 · Build it cheaply** | Use GeoStack parts where they exist and plain code where they don't. Check it once against a known answer, so that a bug isn't mistaken for a bad idea. | Written from scratch in GeoBench. |
-| **4 · Run it against a rival** | Four results are possible: it wins, ties, loses, or wins only in some conditions. The last is the most useful, because it says when to pick which. A tie counts as a win only if the method is measured to be much faster. | It is right: its band holds 90 % of the days, like the rival's. But for the same work (1,000 passes through the series) it gives 7.3 independent draws on a typical day against 10.2, and 0.8 on its worst day against 5.8. **It loses.** |
+| **4 · Run it against a rival** | Four results are possible: it wins, ties, loses, or wins only in some conditions. The last is the most useful, because it says when to pick which. A tie counts as a win only if the method is measured to be much faster. What counts as a win is [open](#method-loop-better). | It is right: its band holds 90 % of the days, like the rival's. But for the same work (1,000 passes through the series) it gives 7.3 independent draws on a typical day against 10.2, and 0.8 on its worst day against 5.8. **It loses.** |
 | **5 · Build it properly** | Move the new piece into the library that owns the idea, with its tests. Then repeat step 4 with the library code. | Skipped. |
 | **6 · Write it down** | Record the scores, how realistic the test was, and what wasn't tested. | Filed as a method with no library code, "not planned", and one open door: it was made for graphics cards, and we haven't tested it on one. |
 :::
@@ -90,7 +92,7 @@ The loop only turns if new things keep arriving. An exam needs three of them at 
 The three things an exam needs, and how many we hold. Not all 134 questions need a dataset: many, such as turning longitude and latitude into map metres, have one exact answer, and an ordinary test covers them.
 ::::
 
-Three more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
+Four more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How we judge an answer is on [The evaluation track](#method-loop-evaluation). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
 
 (method-loop-convergence)=
 ## Does "correct" mean we can skip convergence?
@@ -180,6 +182,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 
 **Missing**
 
+- **A settled meaning of "better".** One score decides today, and a pilot will test whether that is right ([the evaluation track](#method-loop-better)).
 - **The rule for getting into GeoStack.** It was decided on 22 December 2026 (below), but it isn't a working rule in any of the repositories yet.
 - **A rival in every exam.** The GeoBench design asks for two, a floor (the cheapest thing that could work) and a bar (the best in use). A bench problem isn't required to name either.
 - **A rule for growing each part.** GeoBench now has one for small real problems. The rest is drafted on [How each part grows](#method-loop-growth).
@@ -188,7 +191,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 - **Coverage.** 34 of 253 methods have been through the bench, and only 8 links to library code have been run there.
 
 (method-loop-decisions)=
-## Two things decided, two still open
+## Two things decided, three still open
 
 **What earns a place in GeoStack? Decided, 22 December 2026.** There are two ways in. A method **beats today's method somewhere**, in at least one situation we can name. Or it **gives the same answer and error bars much faster**, within a set limit and at a measured lower cost. Being correct is not enough by itself. The second way is for fast copies of a slow method we trust, such as an emulator of an ocean model. How close is "the same", and how much is "much faster", still need numbers. Two details are suggested, not agreed: a method that answers something today's method can't also counts, and basic building blocks, such as a unit conversion, are exempt because they have no rival.
 
@@ -197,6 +200,8 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 **Three marks, or one label? Open.** We suggest three marks, with a one-word summary worked out from them for the Lexicon, so nobody types it by hand.
 
 **Where does from-scratch code live? Open.** We suggest it stays in GeoBench, where it is today, even after the library version exists. The two then check each other, as they did for the methane plume.
+
+**What counts as better? Open again, 23 December 2026.** One score decides today, and it can prefer a blurred map to a sharp one. A pilot on the Gulf Stream temperature forecast will compare [five rules for a win](#method-loop-better).
 
 :::{seealso}
 The [system map](xref:geostack#system-map) shows what each of the three projects holds, and the [testing strategy](https://jejjohnson.github.io/geostack/testing-strategy) describes the kinds of test in the libraries. The counts come from GeoKnowledge and from GeoBench's [scenarios](https://github.com/jejjohnson/geobench/tree/main/configs/scenarios) and [results](https://github.com/jejjohnson/geobench/blob/main/docs/kb/results.md).

@@ -93,7 +93,7 @@ The Argo float was the last empty shape when we drafted this page, and it has si
 
 This is the part with the most written down. GeoBench's [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md), merged on 22 December 2026, already covers it.
 
-- **One claim, one dataset, one rival, one score (rule today).** Two of any of these is two tests.
+- **One claim, one dataset, one rival, one score (rule today).** Two of any of these is two tests. The "one score" part was relaxed for a pilot on 23 December 2026, and is [open to challenge](#method-loop-better).
 - **Under a minute on a laptop (rule today),** with no graphics card. A test that won't fit is made smaller. If it still won't, the maintainer decides before anything is built.
 - **The prediction comes first (rule today).** A ten-line card says the claim, the rival, the pass mark and what we expect. Wrong predictions stay on the record.
 - **Something must fail (rule today).** At least one case breaks an assumption on purpose. If nothing fails, a pass means little.
@@ -164,7 +164,7 @@ One word is waiting now: a review of deep learning in oceanography asks to compa
 
 GeoStack is the last to grow. Its main rule was decided on 22 December 2026, and it gives a method two ways in:
 
-- **It beats today's method somewhere,** in a situation we can name.
+- **It beats today's method somewhere,** in a situation we can name. Which score, or scores, it has to win on is [open](#method-loop-better).
 - **It gives the same answer and error bars much faster,** within a set limit and at a measured lower cost. This is how a fast copy of a slow method we trust gets in, such as an emulator of an ocean model.
 
 "The same" and "much faster" have no numbers yet. They can be set when the first emulator comes along.
@@ -237,6 +237,7 @@ The Spanish weather stations went in on 22 December 2026. This is what each part
 (method-loop-growth-open)=
 ## Open questions
 
+- **What counts as better?** One score decides today. A pilot on the Gulf Stream temperature forecast will test [whether one is enough](#method-loop-better).
 - **May the weekly search start?** It is off, waiting for this protocol to be agreed. We suggest starting it with the toy test limits: 50 MB and one minute.
 - **How big is one size up?** We suggest 10 minutes and 1 GB, and only for a method that beat its rival on a small test.
 - **How strict should categories be?** We suggest two questions from two applications for a core word, and the maintainer's yes every time.
