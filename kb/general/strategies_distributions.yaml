@@ -261,6 +261,11 @@
       evidence: geobench/madrid_hottest_day_v1.json
       sentence: fit_hottest_day_of_the_year
       plan: [maximum_likelihood]
+    - scenario: large_leak_sizes_v1
+      realism: real_truth
+      evidence: geobench/large_leak_sizes_v1.json
+      sentence: how_big_are_the_large_leaks
+      plan: [maximum_likelihood]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, error_propagation]
   notations:
