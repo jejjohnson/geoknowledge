@@ -100,7 +100,7 @@ The bench doesn't apply the margin yet. That is a change of its own in GeoBench,
 
 The pilot tried six rules on copies of one method, on invented fronts where we know the better answer, and on the ten-day Gulf Stream forecast. The rules, their limits and the way to choose between them were written down before any result.
 
-:::{table} Six rules for a win. The first column of numbers should be low and the second high. From GeoBench's [results page](https://github.com/jejjohnson/geobench/blob/06925f8be6ae8fe1c716298c45403f9d223722fc/docs/kb/results.md) at commit `06925f8`, not merged yet.
+:::{table} Six rules for a win. The first column of numbers should be low and the second high. The numbers are in the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit `06925f8`, which is not merged yet.
 :label: tbl-method-loop-better-rules
 | Rule | A method wins when | A copy of the same method wins | The better answer wins | Verdict |
 | --- | --- | --- | --- | --- |
@@ -114,7 +114,7 @@ The pilot tried six rules on copies of one method, on invented fronts where we k
 
 **Why the margin.** Two copies of one method differ only in random noise, yet under today's rule one of them "beats" the other about half the time. With the margin that drops to 7 %, and the better answer still wins every time. It's the same check as asking whether a trend in sea level is larger than its year-to-year wobble.
 
-**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, and only a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it. The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
+**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, while a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it (from the [forecast's own scores](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json)). The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
 
 **Two suggestions,** not agreed yet:
 
