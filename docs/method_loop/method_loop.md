@@ -182,7 +182,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 
 **Missing**
 
-- **A finished meaning of "better".** The margin over luck is decided but not in the bench yet, and whether to refuse a blurred map is open ([the evaluation track](#method-loop-better)).
+- **A finished meaning of "better".** The margin over luck is decided and in the bench, but whether to refuse a blurred map is open ([the evaluation track](#method-loop-better)).
 - **The rule for getting into GeoStack.** It was decided on 22 December 2026 (below), but it isn't a working rule in any of the repositories yet.
 - **A rival in every exam.** The GeoBench design asks for two, a floor (the cheapest thing that could work) and a bar (the best in use). A bench problem isn't required to name either.
 - **A rule for growing each part.** GeoBench now has one for small real problems. The rest is drafted on [How each part grows](#method-loop-growth).
@@ -197,7 +197,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 
 **How do new things come in? Decided, 22 December 2026.** Once a week, a search looks for papers and data that would fill a gap, and papers that look interesting are added by hand, gap or no gap. Small data comes first. The search stays off until the rules on [How each part grows](#method-loop-growth) are agreed.
 
-**What counts as a win? Decided, 23 December 2026.** One score decides, and where a test has a few comparable parts, such as years or decades, the gain also has to be larger than its spread between them. The Spanish station maps keep today's rule for now. [The pilot](#method-loop-better) behind this left one thing open: whether a map that wins by being blurred should be refused.
+**What counts as a win? Decided, 23 December 2026.** One score decides, and where a test has a few comparable parts, such as years or decades, the gain also has to be larger than its spread between them. The Spanish station maps keep the old rule for now. [The pilot](#method-loop-better) behind this left one thing open: whether a map that wins by being blurred should be refused.
 
 **Three marks, or one label? Open.** We suggest three marks, with a one-word summary worked out from them for the Lexicon, so nobody types it by hand.
 

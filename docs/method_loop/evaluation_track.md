@@ -54,7 +54,7 @@ The error prefers the blurred map, and it can't say which of the two mistakes wa
 The evaluation track. The colour says which project holds the step, and the dashed paths are how the track corrects itself.
 ::::
 
-Here is the Gulf Stream forecast on its way along the track. It is the pilot, whose code and results wait in [GeoBench pull request 86](https://github.com/jejjohnson/geobench/pull/86). The last column is the state of the bench as a whole.
+Here is the Gulf Stream forecast on its way along the track. It is the pilot, whose code and results came in with [GeoBench pull request 86](https://github.com/jejjohnson/geobench/pull/86). The last column is the state of the bench as a whole.
 
 :::{table} The Gulf Stream temperature forecast on the evaluation track.
 :label: tbl-method-loop-evaluation-steps
@@ -64,7 +64,7 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, wh
 | **B · Choose the scores** | One score decides, and a few more explain. Each comes with a prediction, written before anyone sees a value. | RMSE decides. Front displacement, sharpness and error by scale explain | first half works today |
 | **C · Save the predictions** | Keep the method's maps, the rival's and the truth. | Ten-day forecasts for 2016 to 2019 | in the pilot only |
 | **D · Score them** | Compute the scores in a step after the run. The rival gets the same scores as the method. | Where the front is, how sharp the map is, and the error by wavelength | in the pilot only |
-| **E · Give the verdict** | Win, tie or lose, by a rule fixed in advance. | The lower RMSE wins, if the gain is larger than its spread between years | [the margin is decided](#method-loop-better), and not in the bench yet |
+| **E · Give the verdict** | Win, tie or lose, by a rule fixed in advance. | The lower RMSE wins, if the gain is larger than its spread between years | works today: [the margin](#method-loop-better) is in the bench |
 | **F · Write down what it saw** | Record which mistakes each score caught and which it missed, beside the method and beside the score. | The rival flattens the map as much as the method does | missing: only the scores are copied back |
 :::
 
@@ -87,24 +87,24 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, wh
 **Decided, 23 December 2026:**
 
 - **A win needs a margin over luck, where a problem is judged on a few comparable parts,** such as years or decades. The gain, averaged over the parts, has to be larger than its spread between them (one standard deviation).
-- **The maps of the Spanish stations keep today's rule for now,** where the lower score wins. They are judged on many small squares, and the margin was only tested on four years.
+- **The maps of the Spanish stations keep the old rule for now,** where the lower score wins. They are judged on many small squares, and the margin was only tested on four years.
 - **The scoring code may import diagnostix,** and no other GeoStack library, in one new folder of GeoBench.
 - **The rule of one score per test is relaxed,** and open to challenge. One score still decides, and others beside it explain why a method won or lost.
 
 **Still open:** whether a map that wins by being blurred should be refused.
 
-The bench doesn't apply the margin yet. That is a change of its own in GeoBench, because [eight old wins will no longer count](#method-loop-margin-verdicts).
+The bench applies the margin since [pull request 87](https://github.com/jejjohnson/geobench/pull/87), and [eight old wins no longer count](#method-loop-margin-verdicts).
 
 (method-loop-evaluation-pilot)=
 ### What the pilot found
 
 The pilot tried six rules on copies of one method, on invented fronts where we know the better answer, and on the ten-day Gulf Stream forecast. The rules, their limits and the way to choose between them were written down before any result. The maps, and all the scores, are on [the pilot's own page](#method-loop-scoring-pilot).
 
-:::{table} Six rules for a win. The first column of numbers should be low and the second high. The numbers are in the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit `06925f8`, which is not merged yet.
+:::{table} Six rules for a win. The first column of numbers should be low and the second high. The numbers are in the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit [`eb15a13`](https://github.com/jejjohnson/geobench/commit/eb15a138d01c7d52544523ab934e5b1e67c4bdd4).
 :label: tbl-method-loop-better-rules
 | Rule | A method wins when | A copy of the same method wins | The better answer wins | Verdict |
 | --- | --- | --- | --- | --- |
-| **One score** | it beats the rival on that score | 51 % | 100 % | today's rule, stays for the station maps |
+| **One score** | it beats the rival on that score | 51 % | 100 % | the old rule, stays for the station maps |
 | **With a margin** | its gain is also larger than its spread between years | **7 %** | **100 %** | **decided** |
 | **With a guard** | its map is also at most 10 % flatter than the rival's | 51 % | 100 % | open |
 | **With both** | it passes the margin and the guard | 7 % | 100 % | open, with the guard |
@@ -112,9 +112,9 @@ The pilot tried six rules on copies of one method, on invented fronts where we k
 | **Any one score** | it wins on whichever score it likes | 100 % | 100 % | everyone wins something |
 :::
 
-**Why the margin.** Two copies of one method differ only in random noise, yet under today's rule one of them "beats" the other about half the time. With the margin that drops to 7 %, and the better answer still wins every time. It's the same check as asking whether a trend in sea level is larger than its year-to-year wobble.
+**Why the margin.** Two copies of one method differ only in random noise, yet under the old rule one of them "beats" the other about half the time. With the margin that drops to 7 %, and the better answer still wins every time. It's the same check as asking whether a trend in sea level is larger than its year-to-year wobble.
 
-**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, while a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it (from the [forecast's own scores](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json)). The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
+**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, while a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it (from the [forecast's own scores](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json)). The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
 
 **Two suggestions,** not agreed yet:
 

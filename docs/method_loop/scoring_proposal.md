@@ -19,7 +19,7 @@ This is the proposal that started [the evaluation track](#method-loop-evaluation
 :label: tbl-method-loop-proposal-since
 | In the proposal | Since then |
 | --- | --- |
-| The pilot on the Gulf Stream forecast | **Built.** Its code and results wait in [GeoBench pull request 86](https://github.com/jejjohnson/geobench/pull/86), and [the pilot's page](#method-loop-scoring-pilot) shows what it found |
+| The pilot on the Gulf Stream forecast | **Built.** Its code and results came in with [GeoBench pull request 86](https://github.com/jejjohnson/geobench/pull/86), and [the pilot's page](#method-loop-scoring-pilot) shows what it found |
 | Four rules to compare | **Six were compared.** A margin was added, alone and with the guard, and "no single verdict" was tried as "any one score" |
 | Is one deciding score the right rule? | **Decided: one score, with a margin** larger than its spread between the held-out parts, where a problem has a few comparable parts |
 | Whether to change the old verdicts | **Eight wins become fails,** in [pull request 87](https://github.com/jejjohnson/geobench/pull/87), shown on [the page of verdicts](#method-loop-margin-verdicts) |

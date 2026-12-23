@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "06925f8be6ae8fe1c716298c45403f9d223722fc",
+    "commit": "eb15a138d01c7d52544523ab934e5b1e67c4bdd4",
     "path": "results/metrics/diagnostics/deciding_rules_v1.json"
   },
   "metrics": {

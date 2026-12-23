@@ -12,8 +12,8 @@ In GeoBench a method wins when it beats its rival. Since 23 December 2026 that i
 
 **No forecast, error or skill changes, only the verdict.** Of 43 wins over a rival, 28 still pass, 8 become fails, and 7 on the Spanish station maps [keep the old rule](#method-loop-scoring-pilot-spain).
 
-:::{note} Not merged yet
-The new verdicts are GeoBench commit `f0e450a`, in [pull request 87](https://github.com/jejjohnson/geobench/pull/87). It builds on [pull request 86](https://github.com/jejjohnson/geobench/pull/86), the pilot. The gains in the figures are read from [GeoKnowledge's evidence files](https://github.com/jejjohnson/geoknowledge/tree/main/evidence/geobench), which still show the eight as passes until the merged results are copied.
+:::{note} Where the numbers come from
+The new verdicts are GeoBench commit [`eb15a13`](https://github.com/jejjohnson/geobench/commit/eb15a138d01c7d52544523ab934e5b1e67c4bdd4), from [pull request 87](https://github.com/jejjohnson/geobench/pull/87). It builds on [pull request 86](https://github.com/jejjohnson/geobench/pull/86), the pilot. The gains in the figures are read from [GeoKnowledge's evidence files](https://github.com/jejjohnson/geoknowledge/tree/main/evidence/geobench), which now show the eight as fails.
 :::
 
 (method-loop-margin-verdicts-fails)=

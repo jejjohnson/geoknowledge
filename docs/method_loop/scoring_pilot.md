@@ -13,7 +13,7 @@ GeoBench asks two methods for the sea surface temperature ten days ahead, in a b
 This page is the pilot of [the scoring step](#method-loop-scoring-proposal). It looks at the maps themselves, adds scores that explain the error, and asks which rule should decide a win. The answer it led to is on [the evaluation track](#method-loop-better).
 
 :::{note} Where the numbers come from
-The scores come from two evidence files, [the forecast's own](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json) and [the rules'](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit `06925f8`. That commit waits in [pull request 86](https://github.com/jejjohnson/geobench/pull/86), and is not merged yet.
+The scores come from two evidence files, [the forecast's own](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json) and [the rules'](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit [`eb15a13`](https://github.com/jejjohnson/geobench/commit/eb15a138d01c7d52544523ab934e5b1e67c4bdd4). The pilot's code is [pull request 86](https://github.com/jejjohnson/geobench/pull/86).
 :::
 
 (method-loop-scoring-pilot-maps)=

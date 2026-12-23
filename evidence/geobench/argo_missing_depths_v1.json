@@ -1,11 +1,11 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "ae44c5e7fd227b156b49a5ec9844f77288945bcb",
+    "commit": "eb15a138d01c7d52544523ab934e5b1e67c4bdd4",
     "path": "results/metrics/kb/argo_missing_depths_v1.json"
   },
   "metrics": {
-    "baseline.passed": 1.0,
+    "baseline.passed": 0.0,
     "baseline.as_expected": 1.0,
     "baseline.error": 0.008706615283481652,
     "baseline.baseline_error": 0.008957619499634762,
@@ -33,7 +33,7 @@
     "invented_extremes.overshoot_share": 0.00384207612404619,
     "invented_extremes.largest_overshoot": 0.7076192013298339,
     "invented_extremes.profiles": 131.0,
-    "upper_200.passed": 1.0,
+    "upper_200.passed": 0.0,
     "upper_200.as_expected": 1.0,
     "upper_200.error": 0.0721567793911755,
     "upper_200.baseline_error": 0.07512412296994786,
