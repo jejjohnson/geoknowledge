@@ -524,7 +524,7 @@ rain_chance = einx.mean("s n -&gt; n", jax.nn.sigmoid(rain_nuts.get_samples()["f
 <p>A stationary covariance is positive definite exactly when it is the Fourier transform of a non-negative measure, so we will have:</p>
 \[ k_\theta(\tau) = \frac{1}{2\pi} \int_{-\infty}^{\infty} S_\theta(\omega) \, e^{i\omega\tau} \, \mathrm{d}\omega \]
 \[ S_{\text{SE}}(\omega) = \sigma^2 \ell \sqrt{2\pi} \, e^{-\ell^2\omega^2/2} \]
-<p>where the lengthscale sets the width of the spectrum and the variance its area. Two practical routes follow. On a regular grid of \(N\) points with periodic boundaries, the Gram is circulant and diagonalised by the FFT, its eigenvalues are \(S_\theta\) sampled at the grid's frequencies, and the evidence costs \(O(N \log N)\) (the Whittle likelihood is its large-\(N\) form); gaussx has this as <code>circulant_from_symbol</code>. For irregular inputs or extrapolation, which is the CO₂ case, we need a basis instead.</p>
+<p>where the lengthscale sets the width of the spectrum and the variance its area, which is \(2\pi\sigma^2\). In two dimensions, as for the sea level, the factor in front of the integral is \(1/(2\pi)^2\). Two practical routes follow. On a regular grid of \(N\) points with periodic boundaries, the Gram is circulant and diagonalised by the FFT, its eigenvalues are close to \(S_\theta\) sampled at the grid's frequencies and divided by the grid spacing, and the evidence costs \(O(N \log N)\) (the Whittle likelihood is its large-\(N\) form); gaussx has this as <code>circulant_from_symbol</code>. For irregular inputs or extrapolation, which is the CO₂ case, we need a basis instead.</p>
 
 <div class="step" id="step-2"><span class="sn">Step 2</span><h3>The Hilbert-space basis</h3><span class="uses">uses A3</span></div>
 <p>On \([-L, L]\) with zero boundary values, the Laplacian has sine eigenfunctions, and the kernel's operator is a function of the Laplacian whose eigenvalues are the spectral density at \(\sqrt{\lambda_j}\), so we will have:</p>
@@ -1137,7 +1137,7 @@ vff_fit = SVI(model_vff, empty_guide, optax.adam(step_size), Trace_ELBO()).run(
 <div class="uc">
   <div class="uc-h"><span class="tag">Units</span><strong>the spectral weights carry the units of the GP</strong></div>
   <div class="uc-rows">
-    <div class="uc-row"><div>\(S_\theta(\omega)\,\mathrm{d}\omega\)</div><div class="r">s_y² yr · rad yr⁻¹ = s_y²</div></div>
+    <div class="uc-row"><div>\(S_\theta(\omega)\,\mathrm{d}\omega / 2\pi\)</div><div class="r">s_y² yr · rad yr⁻¹ = s_y²</div></div>
     <div class="uc-row"><div>\(\phi_j(x)\phi_j(x')\)</div><div class="r">yr⁻¹, so \(S \phi\phi\) is s_y² ✓</div></div>
     <div class="uc-row"><div>\((\gmat{\Phi}_\theta)_{ij} = \sqrt{S}\phi_j\)</div><div class="r">s_y (with \(w\) dimensionless, \(f\) in s_y)</div></div>
     <div class="uc-row"><div>\(\mat{B} = \mat{I} + \sigma_n^{-2}\gmat{\Phi}^\top\gmat{\Phi}\)</div><div class="r">s_y⁻² · s_y² = dimensionless</div></div>
