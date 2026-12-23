@@ -57,6 +57,7 @@ x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path hol
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives path_of_each_parcel).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
+- `temperature_carried_for_three_days`, clause `carry_sst_three_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: admitted. It is in the plan selection chose.
 

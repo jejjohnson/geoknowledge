@@ -57,6 +57,7 @@ Settings: `layers` = `5`, `width` = `256`, `first_frequency` = `30.0`.
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives field_with_smooth_derivatives).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives field_with_smooth_derivatives).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives field_with_smooth_derivatives).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives field_with_smooth_derivatives).
 - `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives field_with_smooth_derivatives).

@@ -61,6 +61,7 @@ Settings: `modes` = `16`, `width` = `32`, `layers` = `4`.
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives state_after_the_steps).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `temperature_carried_for_three_days`, clause `carry_sst_three_days`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives state_after_the_steps).
 

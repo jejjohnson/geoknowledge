@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 66 sentences"
+subtitle: "Knowledge base · literature · 68 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 66 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 68 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 66 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 68 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -900,6 +900,33 @@ Beside it, as selection reports them:
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `trapezoid_integration` | admitted |  |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `gauss_quadrature` | wrong_answer | needs evaluable_anywhere = True; declared False |
+:::
+
+(sentence-height-with-the-help-of-temperature)=
+## Height with the help of temperature
+
+> Fill the holes in three months of daily sea surface height maps of a box in the Gulf Stream, with the help of the temperature maps of the same days, which have none.
+
+```{include} parses/height_with_the_help_of_temperature.md
+```
+
+**The chosen plan.** `eof_reconstruction`: 0.147 s, 4.71·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `error_inside_a_hole`, `holes_that_last_all_season`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `fill_height_from_shared_patterns` | `eof_reconstruction` | admitted |  |
+| `fill` | `fill_height_from_shared_patterns` | `continuous_time_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
+| `fill` | `fill_height_from_shared_patterns` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill` | `fill_height_from_shared_patterns` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
+| `fill` | `fill_height_from_shared_patterns` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
 :::
 
 (sentence-heights-above-the-geoid)=
@@ -1807,6 +1834,41 @@ Beside it, as selection reports them:
 | `ftle` | `stretching_of_surface_currents` | `implicit_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
 | `ftle` | `stretching_of_surface_currents` | `spectral_derivative` | wrong_answer | asked for stretching; it gives exact_for_resolved_waves, derivative |
 | `ftle` | `stretching_of_surface_currents` | `unrolled_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-temperature-carried-for-three-days)=
+## Temperature carried for three days
+
+> Carry today's map of sea surface temperature in a box of the Gulf Stream with the currents from altimetry, and give the map three days later, in steps of six hours.
+
+```{include} parses/temperature_carried_for_three_days.md
+```
+
+**The chosen plan.** `semi_lagrangian_advection`: 0.00136 s, 91 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×), T = 12 (timed up to 5, 2.4×)
+- memory of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×)
+
+1 more plan is feasible.
+
+**Set aside by the parse:** `mixing_and_air_sea_flux`, `wind_driven_current`, `water_entering_the_box`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `carry` | `carry_sst_three_days` | `semi_lagrangian_advection` | admitted |  |
+| `carry` | `carry_sst_three_days` | `implicit_euler_step` | admitted |  |
+| `carry` | `carry_sst_three_days` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `carry` | `carry_sst_three_days` | `explicit_euler_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `carry` | `carry_sst_three_days` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `carry` | `carry_sst_three_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `carry` | `carry_sst_three_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `carry` | `carry_sst_three_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `carry` | `carry_sst_three_days` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `carry` | `carry_sst_three_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `carry` | `carry_sst_three_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
 :::
 
 (sentence-tracer-gradient-spectrally)=

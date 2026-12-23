@@ -1,0 +1,36 @@
+# The toy model path, the box of height and temperature (23 Dec 2026): does a second
+# variable, seen everywhere, help to fill the holes in the first?
+id: height_with_the_help_of_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Fill the holes in three months of daily sea surface height maps of a box in the Gulf
+  Stream, with the help of the temperature maps of the same days, which have none.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+
+given:
+  height_and_temperature_maps: {}
+
+residue: [error_inside_a_hole, holes_that_last_all_season]
+
+# T days, N cells: the box twice over, once for each variable
+sizes: {T: 92, N: 3200}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fill
+    status: accepted
+    connective: then
+    clauses:
+      - fill_height_from_shared_patterns
+
+alternatives:
+  - Fill the height from its own patterns alone, which assumes nothing about how the two are linked.
+  - Draw a straight line in time at each cell across the hole.
