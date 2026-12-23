@@ -76,8 +76,8 @@
   summary: Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
   hides: >-
     The covariance of the field, whose form and length scale are chosen beforehand, and
-    that the solve grows as the cube of the number of observations, which is why a local
-    version exists.
+    that the solve grows as the cube of the number of observations and its memory as the
+    square, which is why a local version exists.
   math: "K_yy = [k(s_{y,i}, s_{y,j})];  k_c = [k(s_{x,c}, s_{y,i})]_i;  x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y;  v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c, with k Matérn-3/2: the gain form x⋆ = G y, G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹, with H picking the observed locations"
   contract: gridded_mean_and_variance_from_observations
   sizes: {}
@@ -108,10 +108,10 @@
       evidence: geobench/costs/third_batch.json
       notation: numpy
     memory:
-      expr: "7.4*(N*M)"
+      expr: "2*(M**2) + 7*(N*M)"
       basis: measured
-      form: "N*M"
-      source: "the M by N cross-covariance and the weights"
+      form: ["M**2", "N*M"]
+      source: "the M by M covariance between the observations, without its noise and with it, and the M by N cross-covariance and weights"
       evidence: geobench/costs/third_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}

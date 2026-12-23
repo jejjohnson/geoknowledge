@@ -355,10 +355,10 @@
       evidence: geobench/costs/second_batch.json
       notation: numpy
     memory:
-      expr: "1.32*(m*n)"
+      expr: "0.783*(m*n) + 3.38*(n**2)"
       basis: measured
-      form: "m*n"
-      source: "the matrix, and the normal matrix and right side it gives"
+      form: ["m*n", "n**2"]
+      source: "the m by n matrix, and the n by n normal matrix with its penalty and its factor"
       evidence: geobench/costs/second_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}

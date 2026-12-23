@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import statistics
 from pathlib import Path
 
@@ -353,3 +354,41 @@ def test_a_measured_cost_that_does_not_parse_is_reported():
     problems = validate._check_basis("f", "time", cost, {"numpy": "x"})
     assert problems
     assert "cannot be read" in problems[0]
+
+
+# --- a method that factors a matrix has to hold it ---
+
+
+# A solve whose time grows as X³ factors an X by X matrix. These leave X² out of their
+# memory, because what they do count is always larger.
+SMALL_SQUARES = {
+    "auxiliary_kalman_sampler": "D is the state of one time, far below the K paths",
+    "linear_inverse_model": "E patterns are at most the N cells, so E² ≤ E N",
+    "local_optimal_interpolation": "one m by m matrix at a time, below the N m indices",
+}
+
+
+def test_a_cubic_solve_counts_the_matrix_it_factors(knowledge_base):
+    missing = set()
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        stated = strategy.get("costs", {})
+        if "time" not in stated or "memory" not in stated:
+            continue
+        cubes = set(re.findall(r"(\w+)\*\*3", stated["time"]["expr"]))
+        squares = set(re.findall(r"(\w+)\*\*2", stated["memory"]["expr"]))
+        if cubes - squares:
+            missing.add(strategy["id"])
+    assert missing == set(SMALL_SQUARES)
+
+
+def test_the_methane_map_cannot_hold_every_sounding_at_once(knowledge_base):
+    sentence = knowledge_base["map_methane_column"]
+    # with no limit on time, the memory alone has to rule the method out
+    patient = {**sentence, "budgets": {**sentence["budgets"], "time_seconds": 1e12}}
+    verdicts, plans = selection.select_sentence(knowledge_base, patient)
+    judged = {v.strategy: v for v in verdicts["interpolate"]["map_xch4"]}
+    whole = judged["optimal_interpolation"]
+    assert (whole.verdict, whole.cause) == ("infeasible", ("budget", "memory"))
+    # (2 M² + 7 N M) numbers of 8 bytes, for M = 60 000 soundings and N = 1849 cells
+    assert whole.memory_bytes == pytest.approx(63.8e9, rel=0.001)
+    assert plans[0].strategies[-1] == "local_optimal_interpolation"

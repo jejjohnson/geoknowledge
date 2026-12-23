@@ -43,7 +43,7 @@ The contract `propagated_covariance`, shared with [`monte_carlo_propagation`](mo
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**2 * m` | illustrative |
-| memory | `n*m` | illustrative |
+| memory | `n**2 + n*m + m**2` | derived: the n by n covariance of the inputs, the m by n Jacobian and the m by m covariance of the outputs |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
