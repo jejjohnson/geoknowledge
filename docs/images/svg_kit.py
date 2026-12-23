@@ -9,8 +9,11 @@ goes in ``$...$`` and the widths are Inter's; a label wider than its box is an e
 
 from __future__ import annotations
 
+import base64
 import html
 import re
+import struct
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -188,6 +191,33 @@ class Figure:
         fill = "surface" if hollow else colour
         self.marks.append(
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{{{fill}}}" stroke="{{{colour}}}" stroke-width="2"/>'
+        )
+
+    def raster(
+        self,
+        x: float,
+        y: float,
+        size: float,
+        cells: bytes,
+        ramp: list[tuple[int, int, int]],
+    ) -> None:
+        """A square map, one byte a cell from its top left corner, coloured by a ramp of 256."""
+        n = int(len(cells) ** 0.5)
+        rows = b"".join(b"\0" + cells[i : i + n] for i in range(0, n * n, n))
+        png = b"\x89PNG\r\n\x1a\n" + b"".join(
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data))
+            for kind, data in [
+                (b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 3, 0, 0, 0)),
+                (b"PLTE", b"".join(bytes(c) for c in ramp)),
+                (b"IDAT", zlib.compress(rows, 9)),
+                (b"IEND", b""),
+            ]
+        )
+        self.marks.append(
+            f'<image x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" style="image-rendering:pixelated" href="data:image/png;base64,{base64.b64encode(png).decode()}"/>'
         )
 
     def badge(self, x: float, y: float, number: int, colour: str = "ink") -> None:

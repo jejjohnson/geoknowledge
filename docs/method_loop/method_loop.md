@@ -92,7 +92,7 @@ The loop only turns if new things keep arriving. An exam needs three of them at 
 The three things an exam needs, and how many we hold. Not all 134 questions need a dataset: many, such as turning longitude and latitude into map metres, have one exact answer, and an ordinary test covers them.
 ::::
 
-Four more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How we judge an answer is on [The evaluation track](#method-loop-evaluation). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
+Four more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How we judge an answer is on [The evaluation track](#method-loop-evaluation), with [the proposal](#method-loop-scoring-proposal) behind it, [the pilot](#method-loop-scoring-pilot) and [the verdicts it changed](#method-loop-margin-verdicts). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
 
 (method-loop-convergence)=
 ## Does "correct" mean we can skip convergence?

@@ -11,7 +11,7 @@ keywords: [evaluation, scores, benchmarks, double penalty, GeoBench, diagnostix]
 [The method loop](#method-loop) asks whether a method beats its rival. This page asks what "beats" means, and who decides. It is a second track that runs beside the loop: the loop tests the methods, and the track tests how we judge them.
 
 :::{note} A draft, with its state marked
-The page builds on a proposal of 23 December 2026, [a scoring step for GeoBench](https://claude.ai/artifact/V2J9TKMKsPs9xZet8Bopni) (a private draft, so the link opens only for people it is shared with). What was **decided** says so. Everything else, the order of the steps included, is **suggested** and has not been agreed yet.
+The page builds on a proposal of 23 December 2026, [a scoring step for GeoBench](#method-loop-scoring-proposal). What was **decided** says so. Everything else, the order of the steps included, is **suggested** and has not been agreed yet.
 :::
 
 (method-loop-evaluation-problem)=
@@ -21,7 +21,7 @@ GeoBench forecasts a map of Gulf Stream temperature ten days ahead. The method u
 
 But a fading departure is also a flatter map, and squared error rewards flat maps. A sharp front in slightly the wrong place is charged twice, once where it is missing and once where it appears, which is known as the double penalty. So from these two numbers we can't tell whether the rival forecasts the front better or only flattens it. [The pilot](#method-loop-evaluation-pilot) looked, and both maps turn out equally flat.
 
-The proposal tried this on 60 invented maps with a front, where we know what is wrong with each answer:
+[The proposal](#method-loop-scoring-proposal) tried this on 60 invented maps with a front, where we know what is wrong with each answer:
 
 :::{table} Two wrong answers under three scores. The numbers are the proposal's own trial, on invented maps.
 :label: tbl-method-loop-better
@@ -93,12 +93,12 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, wh
 
 **Still open:** whether a map that wins by being blurred should be refused.
 
-The bench doesn't apply the margin yet. That is a change of its own in GeoBench, because some old wins will no longer count.
+The bench doesn't apply the margin yet. That is a change of its own in GeoBench, because [eight old wins will no longer count](#method-loop-margin-verdicts).
 
 (method-loop-evaluation-pilot)=
 ### What the pilot found
 
-The pilot tried six rules on copies of one method, on invented fronts where we know the better answer, and on the ten-day Gulf Stream forecast. The rules, their limits and the way to choose between them were written down before any result.
+The pilot tried six rules on copies of one method, on invented fronts where we know the better answer, and on the ten-day Gulf Stream forecast. The rules, their limits and the way to choose between them were written down before any result. The maps, and all the scores, are on [the pilot's own page](#method-loop-scoring-pilot).
 
 :::{table} Six rules for a win. The first column of numbers should be low and the second high. The numbers are in the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/fdbf17e5756c0675f957d733017f571f0ea79caa/evidence/geobench/diagnostics/deciding_rules_v1.json), copied from GeoBench commit `06925f8`, which is not merged yet.
 :label: tbl-method-loop-better-rules
