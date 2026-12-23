@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 71 sentences"
+subtitle: "Knowledge base · literature · 73 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 71 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 73 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 71 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 73 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -155,6 +155,39 @@ Beside it, as selection reports them:
 | `datum` | `shift_benchmarks_to_itrf` | `map_projection` | wrong_answer | asked for same_point_in_the_other_datum; it gives planar_coordinates |
 | `datum` | `shift_benchmarks_to_itrf` | `solar_position` | wrong_answer | asked for same_point_in_the_other_datum; it gives sun_angles |
 | `datum` | `shift_benchmarks_to_itrf` | `terrain_parallax_correction` | wrong_answer | asked for same_point_in_the_other_datum; it gives ground_position |
+:::
+
+(sentence-choose-the-next-boxes-to-visit)=
+## Choose the next boxes to visit
+
+> I can visit three of the 24 boxes of an ocean section in the next ten days. Which three would sharpen my map of sea level the most?
+
+```{include} parses/choose_the_next_boxes_to_visit.md
+```
+
+**The chosen plan.** `visits_that_shrink_the_error`: 6.91e-06 s, 9 220 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_cost_of_the_trip`, `cycles_after_the_next`, `not_tested_in_geobench`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `one_step_ahead` | `choose_the_next_boxes` | `visits_that_shrink_the_error` | admitted |  |
+| `one_step_ahead` | `choose_the_next_boxes` | `bloom_filter_membership` | wrong_answer | asked for most_error_removed_by_the_visits; it gives no_false_negatives |
+| `one_step_ahead` | `choose_the_next_boxes` | `deduplicate_by_key` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_row_per_key |
+| `one_step_ahead` | `choose_the_next_boxes` | `distance_anti_join` | wrong_answer | asked for most_error_removed_by_the_visits; it gives none_within_radius |
+| `one_step_ahead` | `choose_the_next_boxes` | `exact_membership` | wrong_answer | asked for most_error_removed_by_the_visits; it gives no_false_negatives |
+| `one_step_ahead` | `choose_the_next_boxes` | `flag_predicate` | wrong_answer | asked for most_error_removed_by_the_visits; it gives all_that_pass |
+| `one_step_ahead` | `choose_the_next_boxes` | `index_range_scan` | wrong_answer | asked for most_error_removed_by_the_visits; it gives key_in_range |
+| `one_step_ahead` | `choose_the_next_boxes` | `minimum_run_length` | wrong_answer | asked for most_error_removed_by_the_visits; it gives all_that_pass |
+| `one_step_ahead` | `choose_the_next_boxes` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for most_error_removed_by_the_visits; it gives depth_of_mixed_layer |
+| `one_step_ahead` | `choose_the_next_boxes` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for most_error_removed_by_the_visits; it gives depth_of_mixed_layer |
+| `one_step_ahead` | `choose_the_next_boxes` | `morphological_opening` | wrong_answer | asked for most_error_removed_by_the_visits; it gives pieces_that_hold_the_shape |
+| `one_step_ahead` | `choose_the_next_boxes` | `pruned_scan` | wrong_answer | asked for most_error_removed_by_the_visits; it gives key_in_range |
+| `one_step_ahead` | `choose_the_next_boxes` | `range_pruning` | wrong_answer | asked for most_error_removed_by_the_visits; it gives may_hold_a_match |
+| `one_step_ahead` | `choose_the_next_boxes` | `reservoir_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives uniform_sample |
+| `one_step_ahead` | `choose_the_next_boxes` | `runs_declustering` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_per_cluster |
+| `one_step_ahead` | `choose_the_next_boxes` | `uncertainty_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives most_informative_within_budget |
 :::
 
 (sentence-close-a-gulf-stream-heat-budget)=
@@ -1180,6 +1213,29 @@ Beside it, as selection reports them:
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `two_proportion_z_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
 :::
 
+(sentence-learn-the-noise-of-an-ocean-section)=
+## Learn the noise of an ocean section
+
+> My filter assumes sea level is equally unpredictable everywhere along an ocean section. From how wrong its forecasts were over the last 200 cycles of ten days, learn how unpredictable each of the 24 boxes really is.
+
+```{include} parses/learn_the_noise_of_an_ocean_section.md
+```
+
+**The chosen plan.** `noise_from_misfits`: 2.35 s, 2.088·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `what_the_model_gets_wrong`, `observation_error_taken_as_known`, `not_tested_in_geobench`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `noise_from_misfits` | admitted |  |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `bootstrap_interval` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `l_moments_fit` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `maximum_likelihood` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate, calibrated_interval |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `posterior_sampling` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval, approximate_posterior |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `variational_inference` | wrong_answer | asked for noise_that_explains_the_misfits; it gives closest_in_the_family, approximate_posterior |
+:::
+
 (sentence-map-sea-surface-height)=
 ## Map sea surface height
 
@@ -1216,6 +1272,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
 | `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 51.2 GB is over the platform |
 | `interpolate` | `map_sla` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
@@ -1241,6 +1298,7 @@ Beside it, as selection reports them:
 | `assimilate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `assimilate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `assimilate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `assimilate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `assimilate` | `assimilate_sla` | `variational_assimilation_laplace` | infeasible | declared time 116160 s is over the budget on its own |
 | `assimilate` | `assimilate_sla` | `kalman_update` | undetermined | needs linear_regime, which the sentence does not declare |
 | `assimilate` | `assimilate_sla` | `variational_assimilation` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -1340,6 +1398,7 @@ Beside it, as selection reports them:
 | `density_threshold` | `find_mixed_layer_depth` | `reservoir_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives uniform_sample |
 | `density_threshold` | `find_mixed_layer_depth` | `runs_declustering` | wrong_answer | asked for depth_of_mixed_layer; it gives one_per_cluster |
 | `density_threshold` | `find_mixed_layer_depth` | `uncertainty_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives most_informative_within_budget |
+| `density_threshold` | `find_mixed_layer_depth` | `visits_that_shrink_the_error` | wrong_answer | asked for depth_of_mixed_layer; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-model-heights-at-the-tracks)=

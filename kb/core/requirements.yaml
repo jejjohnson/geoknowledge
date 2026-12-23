@@ -58,6 +58,7 @@
 - {id: first_crossing, layer: core, part: requirement, question: element_set}
 - {id: key_in_range, layer: core, part: requirement, question: element_set}
 - {id: may_hold_a_match, layer: core, part: requirement, question: element_set}
+- {id: most_error_removed_by_the_visits, layer: core, part: requirement, question: element_set}
 - {id: most_informative_within_budget, layer: core, part: requirement, question: element_set}
 - {id: none_within_radius, layer: core, part: requirement, question: element_set}
 - {id: one_per_cluster, layer: core, part: requirement, question: element_set}
@@ -150,6 +151,7 @@
 - {id: modes_with_one_frequency_each, layer: core, part: requirement, question: point_value}
 - {id: most_variance_in_fewest_patterns, layer: core, part: requirement, question: point_value}
 - {id: mostly_order_keeping, layer: core, part: requirement, question: point_value}
+- {id: noise_that_explains_the_misfits, layer: core, part: requirement, question: point_value}
 - {id: one_value_per_group, layer: core, part: requirement, question: point_value}
 - {id: one_value_per_row, layer: core, part: requirement, question: point_value}
 - {id: order_statistic, layer: core, part: requirement, question: point_value}

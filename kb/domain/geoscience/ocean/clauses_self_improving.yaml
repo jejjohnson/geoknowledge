@@ -1,0 +1,36 @@
+# Domain layer, geoscience, ocean: the clauses of the self-improving filter's sentences.
+- id: learn_unforeseen_sea_level
+  layer: domain
+  part: clause
+  rung: step
+  verb: fit_distribution
+  text: replay the filter over the past visits, and move the noise of each box until the readings were as probable as they can be
+  input: section_visit_record
+  given: []
+  output: unforeseen_sea_level_by_box
+  preserves: []
+  question: {kind: point_value, requirement: noise_that_explains_the_misfits}
+  bindings:
+    noise_from_misfits:
+      inputs: {observed: section_visit_record.readings, visited: section_visit_record.boxes}
+      outputs: {noise: unforeseen_sea_level_by_box}
+      units: {value: "cm"}
+      sizes: {T: 200, N: 24, M: 3, I: 50}
+
+- id: choose_the_next_boxes
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: take the box whose reading would shrink the total error of the map the most, then the next, until three are chosen
+  input: section_forecast_covariance
+  given: []
+  output: boxes_to_visit_next
+  preserves: []
+  question: {kind: element_set, requirement: most_error_removed_by_the_visits}
+  bindings:
+    visits_that_shrink_the_error:
+      inputs: {covariance: section_forecast_covariance}
+      outputs: {chosen: boxes_to_visit_next}
+      units: {value: "cm"}
+      sizes: {N: 24, k: 3}

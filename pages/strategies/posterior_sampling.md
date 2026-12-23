@@ -67,6 +67,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives calibrated_interval, approximate_posterior).
 
 ## In GeoStack
 

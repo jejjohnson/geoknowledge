@@ -303,7 +303,7 @@ Orchestration connectives (when new data arrives, retry, backfill) are named in 
 
 :::{note} Decided 14 Dec 2026, not built yet
 A **phrase** is the problem half of a sentence: a sentence with no run fields (budgets, platform, sizes) whose slots are typed by noun kind, which another sentence may use as one step.
-That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 170 run on the same platform, and 99 state no sizes, so their run half is already nearly empty.
+That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 172 run on the same platform, and 99 state no sizes, so their run half is already nearly empty.
 The first phrase is promoted on its second real use, when the Concordance finds a run of clauses that recurs ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), [#45](https://github.com/jejjohnson/geoknowledge/issues/45)).
 :::
 

@@ -1,0 +1,37 @@
+# From the background page on the self-improving filter: its third loop, a policy that
+# chooses where to look. Tried on a simulated ocean only, not in GeoBench.
+id: choose_the_next_boxes_to_visit
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  I can visit three of the 24 boxes of an ocean section in the next ten days. Which three
+  would sharpen my map of sea level the most?
+
+question:
+  kind: element_set
+  requirement: most_error_removed_by_the_visits
+  needs: [forecast_covariance]
+
+given:
+  section_forecast_covariance: {}
+
+residue: [the_cost_of_the_trip, cycles_after_the_next, not_tested_in_geobench]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: one_step_ahead
+    status: accepted
+    connective: then
+    clauses:
+      - choose_the_next_boxes
+
+alternatives:
+  - Learn how unpredictable each box is first, since the choice is only as good as the error map it reads.
+  - Tune the choice as well, by keeping some of the visits on a fixed rota as insurance against a wrong error map. Judge that setting on readings the choice did not pick; in the simulated ocean the insurance cost more than it saved.
+  - Plan several cycles ahead and plan again after each, which costs more and was not tried.

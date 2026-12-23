@@ -179,6 +179,11 @@
   statement: Of two equally good methods scored on the same cases, one is always slightly ahead, so being ahead is evidence only when the gain is larger than it varies from one held-out part to the next.
   reveals: [a win that changes sign from one year to the next, a copy of a method that beats the original]
   requires: [sampling_adequacy]
+- id: marking_its_own_work
+  layer: general
+  part: principle
+  statement: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet, and a rule that chooses the data is judged on data it did not choose; scored by its own error bars, a method learns to report small ones.
+  reveals: [a reported error that falls while the real one grows, a filter that stops listening to the observations]
 - id: coupled_hyperparameters
   layer: general
   part: principle

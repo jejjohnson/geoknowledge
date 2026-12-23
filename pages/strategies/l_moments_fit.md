@@ -52,6 +52,7 @@ Settings: `family` = `gaussian`.
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (needs stationary = True; declared False).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives best_estimate).
 - `how_big_are_the_large_leaks`, clause `fit_large_leaks`: undetermined (needs stationary, which the sentence does not declare).
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives best_estimate).
 
 ## In GeoStack
 

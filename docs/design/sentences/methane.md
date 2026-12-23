@@ -318,6 +318,7 @@ Beside it, as selection reports them:
 | `latest_per_key` | `keep_latest_version` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
 | `latest_per_key` | `keep_latest_version` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
 | `latest_per_key` | `keep_latest_version` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
+| `latest_per_key` | `keep_latest_version` | `visits_that_shrink_the_error` | wrong_answer | asked for one_row_per_key; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-detect-methane-plume)=
@@ -734,6 +735,7 @@ Beside it, as selection reports them:
 | `cluster_locate_flag` | `flag_new_sources` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
 | `cluster_locate_flag` | `flag_new_sources` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
 | `cluster_locate_flag` | `flag_new_sources` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
+| `cluster_locate_flag` | `flag_new_sources` | `visits_that_shrink_the_error` | wrong_answer | asked for none_within_radius; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-group-facilities-into-networks)=
@@ -779,6 +781,7 @@ Beside it, as selection reports them:
 | `fit_the_tail` | `fit_large_leaks` | `maximum_likelihood` | admitted |  |
 | `fit_the_tail` | `fit_large_leaks` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `fit_the_tail` | `fit_large_leaks` | `l_moments_fit` | undetermined | needs stationary, which the sentence does not declare |
+| `fit_the_tail` | `fit_large_leaks` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit_the_tail` | `fit_large_leaks` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
 | `fit_the_tail` | `fit_large_leaks` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
 :::
@@ -864,6 +867,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `select_jacobian_invert` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `select_jacobian_invert` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `select_jacobian_invert` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `select_jacobian_invert` | `build_transport_jacobian` | `perturbation_jacobian` | admitted |  |
 | `select_jacobian_invert` | `build_transport_jacobian` | `backward_footprint` | undetermined | needs adjoint_available, which the sentence does not declare |
 | `select_jacobian_invert` | `build_transport_jacobian` | `convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
@@ -930,6 +934,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
 | `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared memory 63.8 GB is over the platform |
 | `interpolate` | `map_xch4` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |

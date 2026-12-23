@@ -1,0 +1,43 @@
+# Domain layer, geoscience, ocean: the ocean section of the self-improving filter
+# (docs/background/self_improving_filter.md), 24 boxes of 50 km with three visited every
+# ten days.
+- id: section_sla_readings
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [time, obs]
+  summary: The sea level anomalies read in the boxes visited, three every ten days for five and a half years.
+  declares: {units: "cm"}
+- id: section_boxes_visited
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [time, obs]
+  summary: Which box of the ocean section each reading was taken in.
+  declares: {units: "1"}
+- id: section_visit_record
+  layer: domain
+  part: noun
+  summary: The readings of sea level along an ocean section and the boxes they were taken in, visit by visit.
+  parts: {readings: section_sla_readings, boxes: section_boxes_visited}
+  main: readings
+- id: unforeseen_sea_level_by_box
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: How much sea level that nobody could forecast appears in each box of the section in ten days.
+  declares: {units: "cm"}
+- id: section_forecast_covariance
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [cell, cell]
+  summary: How uncertain the forecast of sea level is in each box of the section, and how the errors of two boxes go together.
+  declares: {units: "cm2"}
+- id: boxes_to_visit_next
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [cell]
+  summary: Whether to visit each box of the section in the next ten days.
+  declares: {units: "1"}

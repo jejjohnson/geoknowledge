@@ -100,6 +100,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
 | [`monte_carlo_propagation`](monte_carlo_propagation.md) | algorithm | Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw through the function, and taking the spread of the outputs. |
 | [`multilayer_perceptron_regression`](multilayer_perceptron_regression.md) | model | Fit a network of a few dense layers to pairs of inputs and outputs by gradient descent on their misfit, then run it on new inputs. |
+| [`noise_from_misfits`](noise_from_misfits.md) | algorithm | Learn how unpredictable each part of a system is from the misfits of a Kalman filter. Run the filter over the record with a guess of the noise, score every forecast against the data before using them, and move the guess until the data were as probable as they can be. |
 | [`optimal_interpolation`](optimal_interpolation.md) | primitive | Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance. |
 | [`ordinary_least_squares`](ordinary_least_squares.md) | algorithm | Fit the weights of a linear model by making the sum of squared misfits as small as it can be. |
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
@@ -143,6 +144,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
 | [`runs_declustering`](runs_declustering.md) | primitive | From each run of marked steps, keep the one with the largest value. |
 | [`uncertainty_sampling`](uncertainty_sampling.md) | primitive | Pick for labelling the samples the current model is least sure about, as many as the labelling budget allows. |
+| [`visits_that_shrink_the_error`](visits_that_shrink_the_error.md) | algorithm | Choose where to look next from the error map of a filter: take the cell whose reading would shrink the total error variance the most, update the map as if it had been read, and choose again until the visits run out. |
 
 ## flow
 
