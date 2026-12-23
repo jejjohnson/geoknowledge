@@ -653,7 +653,8 @@
       evidence: geobench/gulf_stream_temperature_forecast_v1.json
       sentence: forecast_gulf_stream_temperature
       plan: [linear_inverse_model]
-    # the same forecasts, scored for how sharp their front is
+    # the same forecasts, scored for how sharp their front is: shown on the method's page,
+    # and in no plan, since the sentence starts from forecasts that are already made
     - scenario: gulf_stream_temperature_forecast_v1
       realism: real_truth
       evidence: geobench/diagnostics/gulf_stream_temperature_forecast_v1.json

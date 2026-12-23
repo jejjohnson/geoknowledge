@@ -18,6 +18,7 @@ Score both methods on a few held-out parts, such as four separate years, take th
 That a win can still be luck: with four separate years a copy of the rival passes about one time in fourteen.
 That a fail means not shown, and not that the methods are equal: with few parts a small but real gain fails.
 That the parts have to be separate tests: neighbouring squares of a map, or years that share one El Niño, wobble less than they should.
+That it inherits what the score behind the gain can't see: with squared error, a blurred front still beats a sharp one in the wrong place, every time in the scoring pilot's made-up cases.
 And that a gain as a share of the rival's error explodes where the rival is almost exactly right, so it does not suit many small parts.
 
 ## In maths
@@ -55,7 +56,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `deciding_rules_v1` | referee | gain_beyond_spread | passes a copy of the rival 7% of the time (51% without), the better one 100% | `evidence/geobench/diagnostics/deciding_rules_v1.json` |
+| `deciding_rules_v1` | referee | gain_beyond_spread | passes a copy of the rival 7% of the time (51% without), a better one 100% | `evidence/geobench/diagnostics/deciding_rules_v1.json` |
 
 ## Where it is used
 

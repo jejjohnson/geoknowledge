@@ -625,8 +625,10 @@
     about one time in fourteen. That a fail means not shown, and not that the methods are
     equal: with few parts a small but real gain fails. That the parts have to be separate
     tests: neighbouring squares of a map, or years that share one El Niño, wobble less
-    than they should. And that a gain as a share of the rival's error explodes where the
-    rival is almost exactly right, so it does not suit many small parts.
+    than they should. That it inherits what the score behind the gain can't see: with
+    squared error, a blurred front still beats a sharp one in the wrong place, every time
+    in the scoring pilot's made-up cases. And that a gain as a share of the rival's error
+    explodes where the rival is almost exactly right, so it does not suit many small parts.
   math: "b = [ḡ > k s], ḡ the mean of the gains over m held-out parts and s their standard deviation with m − 1; for independent normal parts this is Student's t = √m ḡ / s > k √m, so with m = 4 and k = 1 two equal methods pass with probability P(t₃ > 2) = 0.07"
   contract:
     inputs:
@@ -652,6 +654,7 @@
       derivation: "the gains themselves"
     accuracy: {expr: data_dependent, basis: data_dependent}
   # How often it passes a copy of the rival, and the better of two answers, on made-up fronts; read from the file, never typed here.
+  # The bench's rule also asks for a lower total error, which a mean gain above its spread nearly always brings.
   exercised_in:
     - scenario: deciding_rules_v1
       realism: referee

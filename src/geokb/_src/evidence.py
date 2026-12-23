@@ -304,7 +304,7 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
         'share of the true slope kept 0.70, its rival 1.00 (baseline)'
         >>> summary({"a_copy_passes": 0.067, "a_copy_passes_without_it": 0.514,
         ...          "the_better_answer_passes": 1.0})
-        'passes a copy of the rival 7% of the time (51% without), the better one 100%'
+        'passes a copy of the rival 7% of the time (51% without), a better one 100%'
         >>> summary({})
         'every variant as expected'
     """
@@ -321,7 +321,7 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
         return (
             f"passes a copy of the rival {numbers['a_copy_passes']:.0%} of the time "
             f"({numbers['a_copy_passes_without_it']:.0%} without), "
-            f"the better one {numbers['the_better_answer_passes']:.0%}"
+            f"a better one {numbers['the_better_answer_passes']:.0%}"
         )
     for name, words in (
         ("relative_error", "relative error"),

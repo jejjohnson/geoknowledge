@@ -1161,7 +1161,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, deciding_rules_v1 (referee rung): passes a copy of the rival 7% of the time (51% without), the better one 100%
+- bench, deciding_rules_v1 (referee rung): passes a copy of the rival 7% of the time (51% without), a better one 100%
 
 
 **Set aside by the parse:** `whether_squared_error_is_the_right_score`, `how_large_a_gain_is_worth_having`, `years_unlike_these_four`.
