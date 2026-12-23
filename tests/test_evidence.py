@@ -56,7 +56,8 @@ def test_every_copy_names_the_bench_commit_it_came_from():
             batch, _, kept = rest.partition("/")
             assert source["commit"].startswith(kept.removesuffix(".json")), name
             relative = f"{folder}{batch}.json"
-        assert source["path"] == "results/metrics/kb/" + relative
+        folder = "" if relative.startswith("diagnostics/") else "kb/"
+        assert source["path"] == f"results/metrics/{folder}{relative}"
 
 
 def test_a_link_that_ran_must_point_at_its_run(knowledge_base):
@@ -153,10 +154,16 @@ def test_only_committed_metrics_are_copied(tmp_path):
     (metrics / "s.json").write_text(json.dumps({"variants": 1.0}))
     (metrics / "geostack").mkdir()
     (metrics / "geostack" / "s.json").write_text(json.dumps({"variants": 3.0}))
+    diagnostics = metrics.parent / "diagnostics"
+    diagnostics.mkdir()
+    (diagnostics / "s.json").write_text(json.dumps({"sharpness": 0.7}))
     _git(bench, "init", "-q")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "m")
-    nested, copy = evidence.copy_metrics(bench, tmp_path / "out")
+    nested, copy, scored = evidence.copy_metrics(bench, tmp_path / "out")
+    # the scores of saved predictions stay apart from the run of the same name
+    assert scored == tmp_path / "out" / "diagnostics" / "s.json"
+    assert json.loads(scored.read_text())["metrics"] == {"sharpness": 0.7}
     # a run of another backend keeps its folder
     assert nested == tmp_path / "out" / "geostack" / "s.json"
     assert json.loads(nested.read_text())["source"]["path"].endswith("geostack/s.json")

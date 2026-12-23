@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "10ec2a11eaad2e49ef12a45f9ba0f26d72aff655",
+    "commit": "eb15a138d01c7d52544523ab934e5b1e67c4bdd4",
     "path": "results/metrics/kb/el_nino_and_global_temperature_v1.json"
   },
   "metrics": {
@@ -24,7 +24,7 @@
     "baseline.coverage": 0.8590909090909091,
     "baseline.least_coverage": 0.7444444444444445,
     "baseline.misfit_memory": 0.5778948392534831,
-    "no_delay.passed": 1.0,
+    "no_delay.passed": 0.0,
     "no_delay.as_expected": 1.0,
     "no_delay.error": 0.02138036381338547,
     "no_delay.baseline_error": 0.023439465607500157,
@@ -43,7 +43,7 @@
     "no_delay.coverage": 0.8545454545454545,
     "no_delay.least_coverage": 0.75,
     "no_delay.misfit_memory": 0.6430363668707626,
-    "a_year_late.passed": 1.0,
+    "a_year_late.passed": 0.0,
     "a_year_late.as_expected": 1.0,
     "a_year_late.error": 0.023331995213321136,
     "a_year_late.baseline_error": 0.023439465607500157,
@@ -62,7 +62,7 @@
     "a_year_late.coverage": 0.8696969696969697,
     "a_year_late.least_coverage": 0.7722222222222223,
     "a_year_late.misfit_memory": 0.6825149857453816,
-    "without_pinatubo.passed": 1.0,
+    "without_pinatubo.passed": 0.0,
     "without_pinatubo.as_expected": 1.0,
     "without_pinatubo.error": 0.016185831547588812,
     "without_pinatubo.baseline_error": 0.017689133420699953,

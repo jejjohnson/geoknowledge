@@ -1,22 +1,27 @@
 # ruff: noqa: E501  (the long lines are SVG markup; splitting them would hide the drawing)
-"""Write the figures of the four pages on the method loop, as light and dark SVGs.
+"""Write the figures of the pages on the method loop, as light and dark SVGs.
 
 Run from anywhere, with Node on the path:
 pixi exec --spec python --spec fonttools --spec brotli python docs/images/method_loop/make_svgs.py
 The convergence figure draws ``results.json``, which notebooks/background/method_loop.py
-writes, and the guesses figure counts ``predictions.json``; the others hold no
-computed number except the counts named in COUNTS.
+writes, and the guesses figure counts ``predictions.json``. The gains, fails and
+holds figures read the bench's results in evidence/geobench, and the slopes and
+temperatures figures draw ``gulf_stream_maps.json``. The others hold no computed
+number except the counts named in COUNTS.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import math
+import statistics
 import sys
 from pathlib import Path
 
 
 HERE = Path(__file__).parent
+EVIDENCE = HERE.parents[2] / "evidence" / "geobench"
 sys.path.insert(0, str(HERE.parent))
 
 from svg_kit import Figure
@@ -56,6 +61,115 @@ ARRIVALS = [
     ),
     ("A word that is missing", "Categories Methods"),
     ("A gap in a library", "Software Benches"),
+]
+
+
+# (scenario, variant, what it asks), page margin_verdicts: gains of tens of per cent,
+# then gains of a few per cent, which need a finer scale
+FAILS_WIDE = [
+    (
+        "madrid_hottest_day_v1",
+        "baseline",
+        "Madrid\N{RIGHT SINGLE QUOTATION MARK}s hottest day, moving with global warming",
+    ),
+    ("madrid_hottest_day_v1", "last_fifteen_years", "The same, from the last 15 years"),
+    (
+        "el_nino_and_global_temperature_v1",
+        "no_delay",
+        "Global temperature from El Niño of the same month",
+    ),
+    (
+        "el_nino_and_global_temperature_v1",
+        "a_year_late",
+        "The same, from El Niño a year before",
+    ),
+    (
+        "el_nino_and_global_temperature_v1",
+        "without_pinatubo",
+        "The same, without the Pinatubo years",
+    ),
+]
+FAILS_FINE = [
+    ("argo_missing_depths_v1", "baseline", "Argo profile, a spline between readings"),
+    ("argo_missing_depths_v1", "upper_200", "The same, in the upper 200 dbar"),
+    (
+        "same_leak_from_position_v1",
+        "a_radius_for_crowded_places",
+        "Permian plumes, a radius of their own where crowded",
+    ),
+]
+# the closest win of each question that keeps its pass, and how many wins it has
+HOLDS = [
+    (
+        "el_nino_and_global_temperature_v1",
+        "baseline",
+        "Global temperature from El Niño, three months before",
+        1,
+    ),
+    (
+        "large_leak_sizes_v1",
+        "against_a_light_tail",
+        "Sizes of large leaks, a heavy tail against a light one",
+        1,
+    ),
+    (
+        "madrid_next_day_network_v1",
+        "baseline",
+        "Madrid tomorrow, a small network against a line",
+        1,
+    ),
+    (
+        "florida_current_days_ahead_v1",
+        "memory_of_ten_days",
+        "Florida Current, days ahead",
+        5,
+    ),
+    ("argo_lost_salinity_v1", "below_200", "Argo salinity below 200 dbar", 1),
+    (
+        "climate_indices_forecast_v1",
+        "baseline",
+        "Five climate indices, against no change",
+        1,
+    ),
+    (
+        "gulf_stream_temperature_forecast_v1",
+        "baseline",
+        "Gulf Stream temperature, ten days ahead",
+        1,
+    ),
+    (
+        "temperature_carried_three_days_v1",
+        "a_share_of_the_move",
+        "Temperature carried by the currents",
+        2,
+    ),
+    (
+        "argo_missing_depths_v1",
+        "ten_levels",
+        "Argo profile, ten depths kept instead of sixty",
+        1,
+    ),
+    (
+        "same_leak_from_position_v1",
+        "sparse_places",
+        "Permian plumes, grouped by distance",
+        4,
+    ),
+    ("madrid_rain_tomorrow_v1", "baseline", "Rain in Madrid tomorrow", 3),
+    (
+        "currents_seen_by_buoys_v1",
+        "without_the_mean_current",
+        "Currents from sea surface height, against buoys",
+        7,
+    ),
+]
+
+# the forecasts of the maps, page scoring_pilot
+FORECASTS = [
+    ("truth", "What happened"),
+    ("kept", "Today\N{RIGHT SINGLE QUOTATION MARK}s, kept"),
+    ("patterns", "Thirty patterns"),
+    ("fading", "Fading"),
 ]
 
 
@@ -175,6 +289,114 @@ def loop() -> Figure:
     f.path("M125 20V40")
     f.text(440, 14, "datasets", "note", anchor="middle")
     f.path("M440 20V40")
+    return f
+
+
+def evaluation() -> Figure:
+    """The evaluation track: from what would be wrong to the verdict, and back."""
+    f = Figure(880, 486)
+    left, middle, right, top, bottom, w, h = 10, 325, 640, 44, 276, 230, 122
+    f.box(
+        left,
+        top,
+        w,
+        h,
+        "A · Name the mistakes",
+        (
+            "What would make this answer",
+            "wrong for this question?",
+            "Beside step 1 of the loop",
+        ),
+        tone="describe",
+        over="GeoKnowledge",
+    )
+    f.box(
+        middle,
+        top,
+        w,
+        h,
+        "B · Choose the scores",
+        (
+            "One decides, a few explain,",
+            "all named before the run",
+            "Beside step 2",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        right,
+        top,
+        w,
+        h,
+        "C · Save the predictions",
+        (
+            "The method\N{RIGHT SINGLE QUOTATION MARK}s, the rival\N{RIGHT SINGLE QUOTATION MARK}s,",
+            "and the truth",
+            "Beside step 4",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        right,
+        bottom,
+        w,
+        h,
+        "D · Score them",
+        (
+            "A step of its own, so a new",
+            "score needs no new run",
+            "After step 4",
+        ),
+        tone="physics",
+        over="GeoBench, with diagnostix",
+    )
+    f.box(
+        middle,
+        bottom,
+        w,
+        h,
+        "E · Give the verdict",
+        (
+            "Win, tie or lose, by a rule",
+            "fixed in advance",
+            "Gate 1 of the loop",
+        ),
+        tone="fit",
+        over="GeoBench",
+    )
+    f.box(
+        left,
+        bottom,
+        w,
+        h,
+        "F · Write down what it saw",
+        (
+            "Which mistakes each score",
+            "caught, and which it missed",
+            "Beside step 6",
+        ),
+        tone="describe",
+        over="GeoKnowledge",
+    )
+    f.path("M242 105H321")
+    f.path("M557 105H636")
+    f.path("M755 168V272")
+    f.path("M638 337H559")
+    f.path("M323 337H244")
+    f.path("M125 274V170", "flag", dash=True)
+    f.text(137, 208, "a mistake no score saw", "note", colour="flag")
+    f.text(137, 225, "asks for a new score", "note", colour="flag")
+    f.path("M125 400V446H440V402", "flag", dash=True)
+    f.text(
+        282,
+        468,
+        "a rule that picks the wrong winner has to change",
+        "note",
+        colour="flag",
+        anchor="middle",
+    )
     return f
 
 
@@ -438,8 +660,284 @@ def guesses() -> Figure:
     return f
 
 
+def scoring_step() -> Figure:
+    """The proposal's design: scoring as a step of its own, fed by saved maps."""
+    f = Figure(880, 400)
+    left, middle, right, w, h = 10, 315, 620, 250, 92
+    top, centre, bottom = 10, 150, 298
+    f.box(
+        left,
+        top,
+        w,
+        h,
+        "Scenario file",
+        ("Data, hold-out, rival, and the", "one deciding score"),
+    )
+    f.box(
+        right,
+        top,
+        w,
+        h,
+        "Scores file",
+        ("Up to three diagnostics, each", "with a prediction"),
+        tone="fit",
+    )
+    f.box(
+        left,
+        centre,
+        w,
+        h,
+        "Run stage",
+        ("Runs the method and its rival,", "and decides pass or fail"),
+    )
+    f.box(
+        middle,
+        centre,
+        w,
+        h,
+        "Saved fields",
+        ("Prediction, rival, reference:", "kept by DVC, not by git"),
+        tone="fit",
+    )
+    f.box(
+        right,
+        centre,
+        w,
+        h,
+        "Scoring stage",
+        ("Calls diagnostix on both the", "method and the rival"),
+        tone="fit",
+    )
+    f.box(
+        left,
+        bottom,
+        w,
+        h,
+        "Verdict",
+        ("results/metrics/kb/, copied by", "GeoKnowledge"),
+    )
+    f.box(
+        right,
+        bottom,
+        w,
+        h,
+        "Diagnostics",
+        ("results/metrics/diagnostics/,", "shown on the results page"),
+        tone="fit",
+    )
+    for x in (left + w / 2, right + w / 2):
+        f.path(f"M{x} {top + h + 3}V{centre - 3}")
+        f.path(f"M{x} {centre + h + 3}V{bottom - 3}")
+    for x in (left, middle):
+        f.path(f"M{x + w + 3} {centre + h / 2}H{x + 305 - 3}")
+    return f
+
+
+def split_gains(scenario: str, variant: str) -> list[float]:
+    """The gain over the rival in each held-out part, in per cent."""
+    metrics = json.loads((EVIDENCE / f"{scenario}.json").read_text())["metrics"]
+    gains = []
+    while (key := f"{variant}.skill_split_{len(gains) + 1}") in metrics:
+        gains.append(100 * metrics[key])
+    return gains
+
+
+def draw_gains(
+    f: Figure, y: float, label: str, gains: list[float], low: float, high: float
+) -> None:
+    """One row: the parts as dots, their average as a line, one spread either side as a band."""
+
+    def at(gain: float) -> float:
+        return 14 + (min(high, max(low, gain)) - low) / (high - low) * (f.width - 28)
+
+    mean, spread = statistics.mean(gains), statistics.stdev(gains)
+    colour = "physics" if mean > spread else "flag"
+    # a minus sign, as in the text of the pages
+    average = f"{mean:.0f}" if spread >= 10 else f"{mean:.1f}"
+    width = f"{spread:.0f}" if spread >= 10 else f"{spread:.1f}"
+    f.text(8, y, label, "strong")
+    f.text(
+        f.width - 8,
+        y,
+        f"{average} ± {width} %".replace("-", "\N{MINUS SIGN}"),
+        "note",
+        anchor="end",
+    )
+    middle = y + 21
+    left, right = at(mean - spread), at(mean + spread)
+    f.rect(
+        left,
+        middle - 8,
+        right - left,
+        16,
+        fill="physics_band" if mean > spread else "line",
+        rx=3,
+    )
+    f.path(f"M{at(0):.1f} {middle - 13}V{middle + 13}", "ink", width=1.2, head=False)
+    f.path(f"M{at(mean):.1f} {middle - 11}V{middle + 11}", colour, width=3, head=False)
+    for gain in gains:
+        if gain < low:
+            f.path(f"M22 {middle}H9", "ink", width=1.8)
+            f.text(
+                28,
+                middle + 5,
+                f"{gain:.0f} %".replace("-", "\N{MINUS SIGN}"),
+                "note",
+                colour="ink",
+            )
+        else:
+            f.dot(at(gain), middle, 3.8, "ink")
+
+
+def draw_scale(
+    f: Figure, y: float, ticks: tuple[int, ...], low: float, high: float
+) -> None:
+    """The numbers under a group of rows."""
+    for tick in ticks:
+        x = 14 + (tick - low) / (high - low) * (f.width - 28)
+        sign = "+" if tick > 0 else "\N{MINUS SIGN}"
+        f.text(
+            x,
+            y,
+            f"{sign}{abs(tick)} %" if tick else "no gain",
+            "note",
+            anchor="end" if tick == high else "middle",
+        )
+
+
+def gains() -> Figure:
+    """The pass that holds the margin beside the one that does not."""
+    f = Figure(560, 142)
+    rows = [
+        (
+            "gulf_stream_temperature_forecast_v1",
+            "baseline",
+            "Gulf Stream, thirty patterns: passes",
+        ),
+        (
+            "madrid_hottest_day_v1",
+            "baseline",
+            "Madrid, hottest day of the year: fails",
+        ),
+    ]
+    for i, (scenario, variant, label) in enumerate(rows):
+        draw_gains(f, 18 + i * 58, label, split_gains(scenario, variant), -30, 80)
+    draw_scale(f, 134, (-20, 0, 20, 40, 60, 80), -30, 80)
+    return f
+
+
+def fails() -> Figure:
+    """The eight wins that are within the margin, in two groups with a scale each."""
+    f = Figure(560, 526)
+    for i, (scenario, variant, label) in enumerate(FAILS_WIDE):
+        draw_gains(f, 18 + i * 58, label, split_gains(scenario, variant), -60, 100)
+    draw_scale(f, 308, (-50, 0, 50, 100), -60, 100)
+    f.path("M0 326H560", "line", width=1, head=False)
+    for i, (scenario, variant, label) in enumerate(FAILS_FINE):
+        draw_gains(f, 350 + i * 58, label, split_gains(scenario, variant), -6, 10)
+    draw_scale(f, 518, (-5, 0, 5, 10), -6, 10)
+    return f
+
+
+def holds() -> Figure:
+    """The closest win of each question that keeps its pass."""
+    f = Figure(560, 722)
+    for i, (scenario, variant, label, wins) in enumerate(HOLDS):
+        count = "1 win" if wins == 1 else f"{wins} wins"
+        draw_gains(
+            f,
+            18 + i * 58,
+            f"{label} ({count})",
+            split_gains(scenario, variant),
+            -20,
+            100,
+        )
+    draw_scale(f, 714, (0, 25, 50, 75, 100), -20, 100)
+    return f
+
+
+def colour_ramp(stops: tuple[str, ...]) -> list[tuple[int, int, int]]:
+    """256 colours through the stops, evenly spaced."""
+    points = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in stops]
+    ramp = []
+    for k in range(256):
+        t = k / 255 * (len(points) - 1)
+        i = min(int(t), len(points) - 2)
+        r, g, b = (
+            round(low + (high - low) * (t - i))
+            for low, high in zip(points[i], points[i + 1], strict=True)
+        )
+        ramp.append((r, g, b))
+    return ramp
+
+
+def draw_maps(
+    kind: str, stops: tuple[str, ...], low: int, high: int, unit: str
+) -> Figure:
+    """Four years of one field: what happened, then the three forecasts."""
+    f = Figure(560, 700)
+    ramp = colour_ramp(stops)
+    side, gap, left, top = 122, 7, 44, 26
+    # a byte of the file in the field's unit
+    scale, offset = (1 / 15, 0) if kind == "slope" else (1 / 7.5, -2)
+    for j, (_, name) in enumerate(FORECASTS):
+        x = left + j * (side + gap)
+        f.text(x + side / 2, 16, name, "strong", anchor="middle")
+    days = json.loads((HERE / "gulf_stream_maps.json").read_text())["days"]
+    for i, day in enumerate(days):
+        y = top + i * (side + 31)
+        f.text(0, y + side / 2 + 5, day["for_day"][:4], "strong")
+        for j, (key, _) in enumerate(FORECASTS):
+            x = left + j * (side + gap)
+            south_up = base64.b64decode(day[kind][key])
+            cells = bytes(
+                max(
+                    0,
+                    min(255, round(255 * (b * scale + offset - low) / (high - low))),
+                )
+                for r in range(39, -1, -1)
+                for b in south_up[40 * r : 40 * r + 40]
+            )
+            f.raster(x, y, side, cells, ramp)
+            if key == "truth":
+                note = "slope kept: 1"
+            else:
+                note = (
+                    f"{day['error_celsius'][key]:.2f} °C, {day['sharpness'][key]:.2f}"
+                )
+            f.text(x + side / 2, y + side + 16, note, "note", anchor="middle")
+    width = 200 / 32
+    for k in range(32):
+        r, g, b = ramp[round(k * 255 / 31)]
+        f.marks.append(
+            f'<rect x="{left + 24 + k * width:.2f}" y="654" width="{width + 0.5:.2f}" height="12" fill="#{r:02x}{g:02x}{b:02x}"/>'
+        )
+    f.text(left + 18, 665, str(low), "note", anchor="end")
+    f.text(left + 232, 665, f"{high} {unit}", "note")
+    f.text(
+        left,
+        690,
+        "Under a forecast: its error, and the share of the true slope it keeps.",
+        "note",
+    )
+    return f
+
+
+def slopes() -> Figure:
+    """How steep the temperature is, where the front shows as a bright line."""
+    stops = ("#0b2f3a", "#0f4a96", "#257de0", "#84b9f3", "#eaf4ff")
+    return draw_maps("slope", stops, 0, 9, "°C per 100 km")
+
+
+def temperatures() -> Figure:
+    """The same days, as temperature."""
+    stops = ("#2b1207", "#8a3208", "#e0642a", "#f8b48c", "#fff1e8")
+    return draw_maps("temperature", stops, 2, 28, "°C")
+
+
 FIGURES = {
     "loop": loop,
+    "evaluation": evaluation,
     "feeds": feeds,
     "gaps": gaps,
     "convergence": convergence,
@@ -447,6 +945,12 @@ FIGURES = {
     "products": products,
     "levels": levels,
     "guesses": guesses,
+    "scoring_step": scoring_step,
+    "gains": gains,
+    "fails": fails,
+    "holds": holds,
+    "slopes": slopes,
+    "temperatures": temperatures,
 }
 
 
