@@ -51,7 +51,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `spain_error_on_unseen_regions_v1` | real truth | blocked_cross_validation | skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares) | `evidence/geobench/spain_error_on_unseen_regions_v1.json` |
+| `spain_error_on_unseen_regions_v1` | real truth | blocked_cross_validation | skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.04 (small_squares) | `evidence/geobench/spain_error_on_unseen_regions_v1.json` |
 
 ## Where it is used
 

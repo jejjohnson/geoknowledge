@@ -304,7 +304,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, spain_error_on_unseen_regions_v1 (real truth rung): skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares)
+- bench, spain_error_on_unseen_regions_v1 (real truth rung): skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.04 (small_squares)
 
 
 **Set aside by the parse:** `other_countries_and_climates`.
@@ -724,7 +724,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, spain_mean_high_map_v1 (real truth rung): skill 0.54 (baseline), 0.78 (far_from_the_line), -0.06 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations)
+- bench, spain_mean_high_map_v1 (real truth rung): skill 0.54 (baseline), 0.78 (far_from_the_line), -0.07 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations)
 - time of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 - memory of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 
