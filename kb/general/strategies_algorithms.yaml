@@ -2372,6 +2372,12 @@
     time: {expr: "2*T", basis: illustrative}
     memory: {expr: "T", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: florida_current_days_ahead_v1
+      realism: real_truth
+      evidence: geobench/florida_current_days_ahead_v1.json
+      sentence: florida_current_in_the_days_ahead
+      plan: [exponential_smoothing]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
