@@ -1221,7 +1221,7 @@ Beside it, as selection reports them:
 ```{include} parses/learn_the_noise_of_an_ocean_section.md
 ```
 
-**The chosen plan.** `noise_from_misfits`: 1.25 s, 3.154·10⁶ bytes at most, an error that depends on the data.
+**The chosen plan.** `noise_from_misfits`: 2.35 s, 2.088·10⁶ bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `what_the_model_gets_wrong`, `observation_error_taken_as_known`, `not_tested_in_geobench`.
 

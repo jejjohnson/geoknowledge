@@ -24,7 +24,7 @@ Not yet tested in GeoBench.
 ## In maths
 
 ```text
-σ̂ = σ₀ exp(θ̂), θ̂ = argmin_θ 𝒥(θ) = ½ Σ_t (r_tᵀ Σ_{y,t}⁻¹ r_t + log|2π Σ_{y,t}|) + ½ θᵀ Λ θ, by BFGS from θ = 0; r_t = y_t − μ_t[a_t] and Σ_{y,t} = P_t[a_t, a_t] + σ_ε² I, at the cells a_t seen at time t, come from a Kalman filter run with Σ_η = diag(σ) C diag(σ)
+σ̂ = σ₀ exp(θ̂), θ̂ = argmin_θ 𝒥(θ) = ½ Σ_t (r_tᵀ Σ_{y,t}⁻¹ r_t + log|2π Σ_{y,t}|) + ½ θᵀ Λ θ, by BFGS from θ = 0; r_t = y_t − μ_t[a_t] and Σ_{y,t} = P_t[a_t, a_t] + σ_ε² I, at the cells a_t seen at time t, come from a Kalman filter run with the model F and the noise Σ_η = diag(σ) C diag(σ), C the correlation of the noise between cells, from a start covariance P₀
 ```
 
 ## Contract
@@ -47,8 +47,8 @@ Settings: `first_guess` = `4`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `4*I*T*(2*N**3 + 2*N**2*M + M**3)` | derived: I iterations, each a gradient by automatic differentiation, about four runs of the filter; a time step carries the covariance forward with two products of N by N matrices, updates it with the M columns seen and factors the M by M covariance of the misfits |
-| memory | `3*T*(N**2 + N*M + M**2)` | derived: the reverse sweep keeps every time step's covariance before and after the update, its M columns and its misfit covariance |
+| time | `4*I*T*(4*N**3 + 2*N**2*M + M**3)` | derived: I iterations, each a gradient by automatic differentiation, about four runs of the filter; a time step carries the covariance forward with two products of N by N matrices, 2 N³ operations each, takes the product of the M columns seen off it, 2 N² M, and factors the M by M covariance of the misfits |
+| memory | `T*(2*N**2 + 2*N*M + M**2)` | derived: the reverse sweep keeps, for every time step, the covariance before and after the update, its M columns as they are and divided by the factor, and that factor |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -65,7 +65,7 @@ Settings: `first_guess` = `4`.
 ## In GeoStack
 
 Searched for and not found.
-Searched: every GeoStack library at the pins of geostack 15a49f3, for "innovation", "desroziers", "evidence" and "adaptive". filterax has the pieces: desroziers_R_estimate and desroziers_innovation_cov check the size of the assumed errors from the misfits (src/filterax/_diagnostics.py), and its ensemble filters return each cycle's log likelihood.
+Searched: every GeoStack library at the pins of geostack 15a49f3, for "innovation", "desroziers", "evidence" and "adaptive". filterax has the pieces: desroziers_R_estimate and desroziers_innovation_cov check the size of the assumed errors from the misfits (src/filterax/_diagnostics.py), and its ensemble filters return each cycle's log likelihood. gaussx_infer's kalman_filter is nearest: an exact, differentiable filter that takes the process noise and returns the log likelihood, so the fit is an optimiser away.
 None fits the noise of a model to it.
 
 ## Other notations
@@ -133,7 +133,7 @@ def noise_from_misfits(
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
-- `marking_its_own_work`: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet and has not chosen; scored by its own error bars, it learns to report small ones.
+- `marking_its_own_work`: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet, and a rule that chooses the data is judged on data it did not choose; scored by its own error bars, a method learns to report small ones.
 
 ## Sources
 

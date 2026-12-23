@@ -15,7 +15,7 @@ Choose where to look next from the error map of a filter: take the cell whose re
 ## What the name hides
 
 That the error map is right, since that is all it goes by: with the same noise assumed in every cell the visits are close to ties and it does little better than a rota.
-In the simulated ocean of its background page, choosing the visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm.
+In the simulated ocean of its background page, once the drift was learned, choosing the visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm.
 That it looks one step ahead and takes one cell at a time, so another set can be better.
 That a cell the filter wrongly thinks it knows is never visited.
 And that the readings it brings home are no fair sample: their plain average misfit says how the interesting cells do.
@@ -138,7 +138,7 @@ fn visits_that_shrink_the_error(covariance: ArrayView2<f64>, visits: usize, nois
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `sampling_bias`: A sample chosen for being informative is not a sample of the population, so rates and errors measured on it do not hold for the population.
-- `marking_its_own_work`: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet and has not chosen; scored by its own error bars, it learns to report small ones.
+- `marking_its_own_work`: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet, and a rule that chooses the data is judged on data it did not choose; scored by its own error bars, a method learns to report small ones.
 
 ## Sources
 

@@ -442,7 +442,7 @@ The same four loops, with a method in place of an eddy. This mapping is a sugges
 
 It also sharpens the three levels on [How the loop improves itself](#method-loop-improves). "A better start" is loop 1, so it levels off, and with a wrong rule it can do harm. "A better way of working" is really three loops, 2, 3 and 4, and we would build them in that order. **Scoring the guesses comes before letting the record pick the next test**, because in the experiment a policy steering by an untested belief bought very little.
 
-Two of the loops are entries of the knowledge base, both marked as not yet tested in GeoBench: [learning the noise from the misfits](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/noise_from_misfits.md) and [choosing the visits that shrink the error](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/visits_that_shrink_the_error.md).
+Loop 3 and the noise half of loop 2 are entries of the knowledge base, both marked as not yet tested in GeoBench: [learning the noise from the misfits](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/noise_from_misfits.md) and [choosing the visits that shrink the error](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/visits_that_shrink_the_error.md).
 
 (bg-self-improving-filter-check)=
 ## Check yourself

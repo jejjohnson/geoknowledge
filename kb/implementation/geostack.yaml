@@ -1962,7 +1962,7 @@
   strategy: noise_from_misfits
   status: not_found
   searched: >-
-    every GeoStack library at the pins of geostack 15a49f3, for "innovation", "desroziers", "evidence" and "adaptive". filterax has the pieces: desroziers_R_estimate and desroziers_innovation_cov check the size of the assumed errors from the misfits (src/filterax/_diagnostics.py), and its ensemble filters return each cycle's log likelihood. None fits the noise of a model to it.
+    every GeoStack library at the pins of geostack 15a49f3, for "innovation", "desroziers", "evidence" and "adaptive". filterax has the pieces: desroziers_R_estimate and desroziers_innovation_cov check the size of the assumed errors from the misfits (src/filterax/_diagnostics.py), and its ensemble filters return each cycle's log likelihood. gaussx_infer's kalman_filter is nearest: an exact, differentiable filter that takes the process noise and returns the log likelihood, so the fit is an optimiser away. None fits the noise of a model to it.
 
 - id: geostack.visits_that_shrink_the_error
   layer: implementation
