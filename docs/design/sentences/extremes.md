@@ -53,11 +53,11 @@ The 29 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 ```{include} parses/attribute_heatwave_to_warming.md
 ```
 
-**The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0642 s, 130 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0574 s, 130 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
-- bench, heatwave_attribution_v1 (referee rung): error of the log ratio -1.24 to 4.15 over 60 records; the 90% interval held 87%
+- bench, heatwave_attribution_v1 (referee rung): error of the log ratio -1.24 to 3.90 over 60 records; the 90% interval held 85%
 - time of posterior_sampling used beyond the sizes timed: K = 4 000 (timed up to 500, 8×), L = 20 (timed down to 40, 2×), n = 70 (timed down to 40 000, 570×), p = 4 (timed down to 16, 4×)
 
 
@@ -159,7 +159,7 @@ Beside it, as selection reports them:
 ```{include} parses/chance_of_rain_tomorrow.md
 ```
 
-**The chosen plan.** `binned_detection_fraction`: 0.000354 s, 725 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `binned_detection_fraction`: 0.00036 s, 725 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -259,7 +259,7 @@ Beside it, as selection reports them:
 ```{include} parses/drought_at_each_heatwave_onset.md
 ```
 
-**The chosen plan.** `as_of_join`: 3.41e-05 s, 104 000 bytes at most, a relative error of 0.
+**The chosen plan.** `as_of_join`: 3.46e-05 s, 104 000 bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -346,7 +346,7 @@ Beside it, as selection reports them:
 ```{include} parses/estimate_heat_return_period.md
 ```
 
-**The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0374 s, 129 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0335 s, 129 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -602,7 +602,7 @@ Beside it, as selection reports them:
 ```{include} parses/heatwave_chance_by_soil_moisture.md
 ```
 
-**The chosen plan.** `binned_detection_fraction`: 0.000236 s, 483 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `binned_detection_fraction`: 0.00024 s, 483 000 bytes at most, an error that depends on the data.
 1 more plan is feasible.
 
 **Set aside by the parse:** `dependence_between_consecutive_days`.
@@ -720,7 +720,7 @@ Beside it, as selection reports them:
 ```{include} parses/map_the_mean_daytime_high.md
 ```
 
-**The chosen plan.** `optimal_interpolation`: 0.0351 s, 1.764·10⁸ bytes at most, an error that depends on the data.
+**The chosen plan.** `optimal_interpolation`: 0.0403 s, 1.764·10⁸ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -852,7 +852,7 @@ Beside it, as selection reports them:
 ```{include} parses/rolling_maximum_temperature.md
 ```
 
-**The chosen plan.** `window_aggregate`: 0.000255 s, 294 000 bytes at most, a relative error of 0.
+**The chosen plan.** `window_aggregate`: 0.000264 s, 294 000 bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `missing_days`, `station_moves`.
 
@@ -882,7 +882,7 @@ Beside it, as selection reports them:
 ```{include} parses/smooth_buoy_temperature.md
 ```
 
-**The chosen plan.** `running_window_by_prefix_sums`: 3.34e-05 s, 263 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `running_window_by_prefix_sums`: 3.68e-05 s, 263 000 bytes at most, an error that depends on the data.
 1 more plan is feasible.
 
 **Set aside by the parse:** `seasonal_cycle_by_calendar_day`, `missing_days`.

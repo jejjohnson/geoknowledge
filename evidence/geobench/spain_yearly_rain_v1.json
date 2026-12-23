@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "f14a2f1f53f8c123a71b61c15a6f7c113ac88382",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/spain_yearly_rain_v1.json"
   },
   "metrics": {

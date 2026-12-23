@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "42f69703c7a5a7498838bb2207a4332151b4b950",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/large_leak_sizes_v1.json"
   },
   "metrics": {

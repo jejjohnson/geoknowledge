@@ -52,7 +52,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `annual_emissions_from_overpasses_v1` | referee | thinned_marked_point_process | relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97% | `evidence/geobench/annual_emissions_from_overpasses_v1.json` |
+| `annual_emissions_from_overpasses_v1` | referee | thinned_marked_point_process | relative error -0.35 to 0.44 over 30 seeds; the 90% interval held 100% | `evidence/geobench/annual_emissions_from_overpasses_v1.json` |
 
 ## Where it is used
 

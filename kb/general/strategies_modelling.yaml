@@ -466,7 +466,7 @@
   costs:
     time: {expr: "40*N", basis: illustrative}
     memory:
-      expr: "17*N"
+      expr: "18.1*N"
       basis: measured
       form: "N"
       source: "the slopes, the curvatures, the weight and the currents, each a field of N cells"

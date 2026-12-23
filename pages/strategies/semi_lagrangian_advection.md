@@ -41,7 +41,7 @@ sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b}
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `70.9*(T*P)` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06, T from 2 to 5 |
+| time | `73.8*(T*P)` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06, T from 2 to 5 |
 | memory | `7.14*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06 |
 | accuracy | `data_dependent` | data dependent |
 

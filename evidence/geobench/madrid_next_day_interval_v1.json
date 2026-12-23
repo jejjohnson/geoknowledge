@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "6e3fb4672abdd94bf5a5f8ff663a8b19a18ccdd1",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/madrid_next_day_interval_v1.json"
   },
   "metrics": {

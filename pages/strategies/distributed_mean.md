@@ -50,7 +50,7 @@ The contract `mean_of_samples`, shared with [`sample_mean`](sample_mean.md).
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `6.14*n + 278000*(n/B)` | measured, `dask` notation, in `geobench/costs/fourth_batch.json`, timed at B from 10000 to 1e+06, n from 4e+06 to 4e+07 |
+| time | `6.55*n + 271000*(n/B)` | measured, `dask` notation, in `geobench/costs/fourth_batch.json`, timed at B from 10000 to 1e+06, n from 4e+06 to 4e+07 |
 | memory | `B` | derived: one block of B values on each worker |
 | accuracy | `0.0` | derived: no error of method: a sum of the blocks' sums and a division, exact but for rounding of order n u at worst (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out |
 

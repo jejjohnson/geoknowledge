@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "152f7636c99293e48c3fc82289d55211dfd5def8",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/height_helped_by_temperature_v1.json"
   },
   "metrics": {

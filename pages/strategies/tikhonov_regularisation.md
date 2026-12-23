@@ -46,7 +46,7 @@ Settings: `penalty` = `1.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.0124*(m*n**2) + 0.102*(n**3)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
+| time | `0.0121*(m*n**2) + 0.117*(n**3)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
 | memory | `1.32*(m*n)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
 | accuracy | `data_dependent` | data dependent |
 

@@ -48,7 +48,7 @@ Settings: `frame` = `31 days`, `reduction` = `mean`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3.05*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
+| time | `3.36*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
 | memory | `3*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
 | accuracy | `data_dependent` | data dependent |
 
