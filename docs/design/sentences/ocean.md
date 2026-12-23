@@ -210,6 +210,7 @@ Beside it, as selection reports them:
 Beside it, as selection reports them:
 
 - bench, geostrophic_currents_from_a_map_v1 (referee rung): skill 0.76 (baseline), -31.21 (across_the_equator)
+- bench, currents_seen_by_buoys_v1 (real truth rung): skill 0.43 (baseline), 0.45 (buoys_with_their_drogue), 0.42 (buoys_without_a_drogue), 0.42 (six_hours_at_a_time), 0.65 (the_fastest_tenth), 0.52 (where_the_height_says_fast), -0.43 (height_of_ten_days_before), -0.98 (height_of_thirty_days_before), 0.32 (without_the_mean_current)
 
 1 more plan is feasible.
 
@@ -911,6 +912,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `eof_reconstruction`: 0.147 s, 4.71·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, height_helped_by_temperature_v1 (real truth rung): skill 0.02 (baseline), 0.01 (temperature_of_another_day), 0.00 (temperature_counts_a_third), 0.00 (july_to_september), -0.87 (against_a_line_in_time), -0.32 (holes_of_sixty_days), 0.01 (against_the_temperature_of_another_day), -0.17 (patterns_chosen_on_the_day_before)
+
 
 **Set aside by the parse:** `error_inside_a_hole`, `holes_that_last_all_season`.
 
@@ -1848,6 +1854,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
+- bench, temperature_carried_three_days_v1 (real truth rung): skill -1.15 (baseline), -1.49 (along_the_front), -1.46 (against_a_fading_departure), -1.06 (only_the_departure_moved), -3.87 (one_long_step), -1.27 (hourly_steps), -0.63 (the_mean_current_alone), -1.56 (ten_days_ahead), -1.08 (the_height_of_each_day), -1.30 (currents_reversed), 0.06 (a_share_of_the_move), 0.03 (a_share_of_the_reversed_move), -0.25 (satellite_readings)
 - time of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×), T = 12 (timed up to 5, 2.4×)
 - memory of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×)
 

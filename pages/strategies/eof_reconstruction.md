@@ -59,6 +59,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `gulf_stream_cloud_gaps_v1` | real truth | eof_reconstruction | skill -1.21 (baseline), -0.86 (along_the_front), -1.21 (slope_of_the_front), -6.94 (hidden_two_days_at_most), -0.88 (hidden_ten_days_or_more), -0.84 (one_pattern), -0.47 (season_taken_out), -0.69 (days_with_something_to_see), -0.65 (satellite_readings) | `evidence/geobench/gulf_stream_cloud_gaps_v1.json` |
+| `height_helped_by_temperature_v1` | real truth | eof_reconstruction | skill 0.02 (baseline), 0.01 (temperature_of_another_day), 0.00 (temperature_counts_a_third), 0.00 (july_to_september), -0.87 (against_a_line_in_time), -0.32 (holes_of_sixty_days), 0.01 (against_the_temperature_of_another_day), -0.17 (patterns_chosen_on_the_day_before) | `evidence/geobench/height_helped_by_temperature_v1.json` |
 
 ## Where it is used
 

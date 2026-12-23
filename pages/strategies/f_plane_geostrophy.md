@@ -64,6 +64,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `geostrophic_currents_from_a_map_v1` | referee | f_plane_geostrophy | skill 0.76 (baseline), -31.21 (across_the_equator) | `evidence/geobench/geostrophic_currents_from_a_map_v1.json` |
+| `currents_seen_by_buoys_v1` | real truth | f_plane_geostrophy | skill 0.43 (baseline), 0.45 (buoys_with_their_drogue), 0.42 (buoys_without_a_drogue), 0.42 (six_hours_at_a_time), 0.65 (the_fastest_tenth), 0.52 (where_the_height_says_fast), -0.43 (height_of_ten_days_before), -0.98 (height_of_thirty_days_before), 0.32 (without_the_mean_current) | `evidence/geobench/currents_seen_by_buoys_v1.json` |
 
 ## Where it is used
 

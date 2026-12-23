@@ -443,6 +443,11 @@
       evidence: geobench/gulf_stream_cloud_gaps_v1.json
       sentence: fill_a_cloudy_season_in_the_gulf_stream
       plan: [eof_reconstruction]
+    - scenario: height_helped_by_temperature_v1
+      realism: real_truth
+      evidence: geobench/height_helped_by_temperature_v1.json
+      sentence: height_with_the_help_of_temperature
+      plan: [eof_reconstruction]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [missing_not_at_random, sampling_adequacy]
   notations:

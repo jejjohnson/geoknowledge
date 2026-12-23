@@ -45,6 +45,14 @@ sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b}
 | memory | `7.14*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06 |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `temperature_carried_three_days_v1` | real truth | semi_lagrangian_advection | skill -1.15 (baseline), -1.49 (along_the_front), -1.46 (against_a_fading_departure), -1.06 (only_the_departure_moved), -3.87 (one_long_step), -1.27 (hourly_steps), -0.63 (the_mean_current_alone), -1.56 (ten_days_ahead), -1.08 (the_height_of_each_day), -1.30 (currents_reversed), 0.06 (a_share_of_the_move), 0.03 (a_share_of_the_reversed_move), -0.25 (satellite_readings) | `evidence/geobench/temperature_carried_three_days_v1.json` |
+
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: unbound (no binding from the clause's nouns to its contract).
