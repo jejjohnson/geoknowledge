@@ -2,7 +2,7 @@
 title: "Gaussian-process tutorials: the contents tree"
 subtitle: "GeoStack · courses · a reference for planning other tutorial series"
 short_title: "Gaussian processes"
-description: "The contents tree of pyrox's Gaussian-process tutorials, 70 notebooks in 21 chapters and five parts, kept here as the reference for planning the other GeoStack tutorial series. The full page, with what each chapter teaches, lives in pyrox."
+description: "The contents tree of pyrox's Gaussian-process tutorials, 70 notebooks in 21 chapters and five parts, kept here as the reference for planning the other GeoStack tutorial series, with four worked pages on fully Bayesian GPs: moment, precision, spectral and state space. The full page, with what each chapter teaches, lives in pyrox."
 label: "tutorials-gaussian-processes"
 date: "2026-12-16"
 keywords: ["Gaussian processes", "tutorials", "contents", "pyrox"]
@@ -11,10 +11,41 @@ keywords: ["Gaussian processes", "tutorials", "contents", "pyrox"]
 +++ {"part": "abstract"}
 
 pyrox owns the Gaussian-process tutorials, and their contents are the model for the other tutorial series of the stack.
-This page keeps only the tree, as context for planning a new series.
+This page keeps the tree, as context for planning a new series, and four worked pages that take one method through the four forms of a Gaussian.
 [The full page in pyrox](https://jejjohnson.github.io/pyrox/tutorials/) is the source: it says what each chapter is, its objectives, its key equations, and which notebooks exist today.
 
 +++
+
+(tutorials-gaussian-processes-worked)=
+## Worked pages
+
+These four pages take one method, fully Bayesian GP regression (averaging the forecast over the plausible kernels instead of trusting the single best one), from the model to the numbers.
+Each page stores the same GP in a different form, so what changes from one to the next is the price of a score and how much structure we have to assume.
+All of them have the derivation, tested pyrox code, real data, and figures you can point at, and Mauna Loa's CO₂ record comes back as the shared example on the last three.
+
+::::{grid} 1 1 2 2
+
+:::{card} 1 · Moment form
+:link: https://jejjohnson.github.io/geoknowledge/tutorials/gp/moment.html
+The dense covariance, on 149 weather stations in Spain. It goes through every inference scheme in pyrox-gp: ML-II, MAP, ensembles, NUTS and VI for the kernel, then Laplace, posterior linearization and expectation propagation for rain and other non-Gaussian readings, and sparse GPs. Start here.
+:::
+
+:::{card} 2 · Precision form
+:link: https://jejjohnson.github.io/geoknowledge/tutorials/gp/precision.html
+The sparse precision of a Gaussian Markov random field, with SPDE lattices and INLA in pyrox-lgm. The data are one satellite pass of sea surface temperature over the Gulf Stream and thousands of US weather stations.
+:::
+
+:::{card} 3 · Spectral form
+:link: https://jejjohnson.github.io/geoknowledge/tutorials/gp/spectral.html
+A sum of waves weighted by the spectral density, which turns the GP into a Bayesian linear model. The data are the sea level of the tropical Pacific from Jason-2, during the El Niño of 2015.
+:::
+
+:::{card} 4 · State-space form
+:link: https://jejjohnson.github.io/geoknowledge/tutorials/gp/state-space.html
+A short state carried through time by a Kalman filter, so the cost grows in proportion to the length of the record. The data are forty years of daily transport in the Florida Current, with two daily weather records.
+:::
+
+::::
 
 (tutorials-gaussian-processes-order)=
 ## How it is ordered
