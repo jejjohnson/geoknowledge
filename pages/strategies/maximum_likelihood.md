@@ -81,6 +81,7 @@ A step of [`bootstrap_interval`](bootstrap_interval.md).
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: admitted. It is in the plan selection chose.
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives best_estimate, calibrated_interval).
 - `how_big_are_the_large_leaks`, clause `fit_large_leaks`: admitted. It is in the plan selection chose.
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
 

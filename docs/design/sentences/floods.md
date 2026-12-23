@@ -41,6 +41,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `open_each_mask_patch` | `reservoir_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives uniform_sample |
 | `patches` | `open_each_mask_patch` | `runs_declustering` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_per_cluster |
 | `patches` | `open_each_mask_patch` | `uncertainty_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_informative_within_budget |
+| `patches` | `open_each_mask_patch` | `visits_that_shrink_the_error` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_error_removed_by_the_visits |
 | `patches` | `stitch_mask_patches` | `stitch_patches` | admitted |  |
 | `patches` | `stitch_mask_patches` | `count_distinct_sketch` | wrong_answer | asked for weighted_blend; it gives approximate_count |
 | `patches` | `stitch_mask_patches` | `distributed_mean` | wrong_answer | asked for weighted_blend; it gives mean_of_a_sample |

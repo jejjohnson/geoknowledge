@@ -1,0 +1,210 @@
+# General layer: how a filter improves its own rules, from the background page on the
+# self-improving filter (docs/background/self_improving_filter.md): it learns how
+# unpredictable the system is from its own misfits, and it chooses where to look next.
+# Neither has been put to GeoBench, which each entry says until it has.
+- id: noise_from_misfits
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_target, step: model_error}, {level: model_uncertainty, step: additive_noise}]
+  verb: fit_distribution
+  scales: [in_memory]
+  aliases: [learning the model error, innovation likelihood, evidence maximisation, adaptive filtering]
+  summary: >-
+    Learn how unpredictable each part of a system is from the misfits of a Kalman filter.
+    Run the filter over the record with a guess of the noise, score every forecast against
+    the data before using them, and move the guess until the data were as probable as they
+    can be.
+  hides: >-
+    That everything else in the filter is right: whatever the model gets wrong is booked as
+    noise. In the simulated ocean of its background page, with a drift the model had wrong,
+    learning the noise bought nothing. That the score has to be the misfits of data not yet
+    used, and never the filter's own error bars: tuned on those, the filter reported an
+    error of 0.23 cm where the real one was 7.7 cm. And that a part seldom seen is set by
+    the prior. Not yet tested in GeoBench.
+  math: "σ̂ = σ₀ exp(θ̂), θ̂ = argmin_θ 𝒥(θ) = ½ Σ_t (r_tᵀ Σ_{y,t}⁻¹ r_t + log|2π Σ_{y,t}|) + ½ θᵀ Λ θ, by BFGS from θ = 0; r_t = y_t − μ_t[a_t] and Σ_{y,t} = P_t[a_t, a_t] + σ_ε² I, at the cells a_t seen at time t, come from a Kalman filter run with Σ_η = diag(σ) C diag(σ)"
+  contract:
+    inputs:
+      observed: {dims: [time, obs], units: "{value}", symbol: '\mat{Y}', element: '\vect{y}_t', index: [t], role: input}
+      visited: {dims: [time, obs], units: "1", dtype: int, symbol: '\mat{A}', element: '\vect{a}_t', index: [t], role: input}
+    outputs:
+      noise: {dims: [cell], units: "{value}", symbol: '\gvect{\sigma}_\eta', role: output}
+  sizes: {time: 'T', obs: 'M', cell: 'N'}
+  where:
+    - {symbol: '\vect{r}_t', index: [t], means: "the misfit of time t: the data less the forecast made before seeing them", role: estimated, shape: '\mathbb{R}^{M}', units: "{value}"}
+    - {symbol: '\gmat{\Sigma}_{y,t}', index: [t], means: "the covariance the filter expects of that misfit", role: estimated, shape: '\mathbb{R}^{M \times M}', units: "{value}2"}
+    - {symbol: '\gvect{\mu}_t(\gvect{\theta})', index: [t], means: "the forecast mean of the filter run with that noise", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\mat{P}_t(\gvect{\theta})', index: [t], means: "the forecast covariance of the filter run with that noise", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error, taken as known", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma_0', means: "the first guess of the noise, the same in every cell", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}"}
+    - {symbol: '\gmat{\Lambda}', means: "the prior precision of θ, which keeps the noise of neighbouring cells alike", role: parameter, shape: '\mathbb{R}^{N \times N}', units: "1"}
+    - {symbol: '\hat{\gvect{\theta}}', means: "the logarithm of the noise over its first guess, at the minimum", role: estimated, shape: '\mathbb{R}^{N}', units: "1"}
+    - {symbol: '\mathcal{J}(\gvect{\theta})', means: "the cost: minus the log probability of the data under the forecasts, less the log prior", role: estimated, shape: '\mathbb{R}', units: "1"}
+  absent:
+    rust: "the fit needs the gradient through a whole run of the filter by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
+  settings: {first_guess: 4}
+  satisfies:
+    - {question: point_value, requirement: noise_that_explains_the_misfits}
+  costs:
+    time:
+      expr: "4*I*T*(2*N**3 + 2*N**2*M + M**3)"
+      basis: derived
+      derivation: "I iterations, each a gradient by automatic differentiation, about four runs of the filter; a time step carries the covariance forward with two products of N by N matrices, updates it with the M columns seen and factors the M by M covariance of the misfits"
+    memory:
+      expr: "3*T*(N**2 + N*M + M**2)"
+      basis: derived
+      derivation: "the reverse sweep keeps every time step's covariance before and after the update, its M columns and its misfit covariance"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness, sampling_adequacy, marking_its_own_work]
+  notations:
+    tex:
+      - '\rEst{\vect{r}_t} = \rIn{\vect{y}_t} - \rEst{\gvect{\mu}_t(\gvect{\theta})}[\rIn{\vect{a}_t}], \ \rEst{\gmat{\Sigma}_{y,t}} = \rEst{\mat{P}_t(\gvect{\theta})}[\rIn{\vect{a}_t}, \rIn{\vect{a}_t}] + \rPar{\sigma_\varepsilon^2} \mat{I}'
+      - '\rEst{\mathcal{J}(\gvect{\theta})} = \frac{1}{2} \sum_t (\rEst{\vect{r}_t}^\top \rEst{\gmat{\Sigma}_{y,t}}^{-1} \rEst{\vect{r}_t} + \log \vert 2 \pi \rEst{\gmat{\Sigma}_{y,t}} \vert) + \frac{1}{2} \gvect{\theta}^\top \rPar{\gmat{\Lambda}} \gvect{\theta}'
+      - '\rOut{\gvect{\sigma}_\eta} = \rPar{\sigma_0} \exp(\rEst{\hat{\gvect{\theta}}}), \ \rEst{\hat{\gvect{\theta}}} = \mathrm{argmin}_{\gvect{\theta}} \rEst{\mathcal{J}(\gvect{\theta})}'
+    scipy: "noise = first_guess * np.exp(optimize.minimize(cost, np.zeros(N), args=(observed, visited), method='BFGS').x)"
+    jax: |-
+      def noise_from_misfits(
+          observed: Float[Array, "time obs"],
+          visited: Int[Array, "time obs"],
+          *,
+          model: Float[Array, "cell cell"],
+          correlation: Float[Array, "cell cell"],
+          prior_precision: Float[Array, "cell cell"],
+          start_covariance: Float[Array, "cell cell"],
+          noise_variance: float,
+          first_guess: float,
+      ) -> Float[Array, "cell"]:
+          identity = jnp.eye(observed.shape[1], dtype=observed.dtype)
+
+          def cost(theta, _):
+              # Σ_η = diag(σ) C diag(σ), σ = σ₀ exp(θ)
+              sigma = first_guess * jnp.exp(theta)
+              model_noise = einx.multiply("i, i j, j -> i j", sigma, correlation, sigma)
+
+              def cycle(belief, record):
+                  mean, covariance = belief
+                  data, cells = record
+                  # μ_t = F μ, P_t = F P Fᵀ + Σ_η
+                  mean = model @ mean
+                  covariance = model @ covariance @ model.T + model_noise
+                  # r_t = y_t − μ_t[a_t], Σ_y = P_t[a_t, a_t] + σ_ε² I, before the data are used
+                  misfit = data - mean[cells]
+                  cross = covariance[:, cells]
+                  factor = jnp.linalg.cholesky(cross[cells] + noise_variance * identity)
+                  white = jax.scipy.linalg.solve_triangular(factor, misfit, lower=True)
+                  half = jax.scipy.linalg.solve_triangular(factor, cross.T, lower=True)
+                  # −log 𝒩(r_t; 0, Σ_y) = ½ (rᵀ Σ_y⁻¹ r + log|2π Σ_y|)
+                  log_det = 2 * jnp.sum(jnp.log(jnp.diagonal(factor))) + data.size * jnp.log(2 * jnp.pi)
+                  surprise = 0.5 * (white @ white + log_det)
+                  # the analysis, from the same factor of Σ_y
+                  return (mean + half.T @ white, covariance - half.T @ half), surprise
+
+              start = (jnp.zeros(theta.shape), start_covariance)
+              _, surprise = jax.lax.scan(cycle, start, (observed, visited))
+              # 𝒥(θ) = Σ_t −log 𝒩(r_t; 0, Σ_y) + ½ θᵀ Λ θ
+              return jnp.sum(surprise) + 0.5 * theta @ prior_precision @ theta
+
+          # θ̂ = argmin 𝒥, from the first guess
+          start = jnp.zeros(model.shape[0], dtype=observed.dtype)
+          solution = optx.minimise(cost, optx.BFGS(rtol=1e-4, atol=1e-4), start)
+          noise = first_guess * jnp.exp(solution.value)
+          return noise
+  sources:
+    - "GeoKnowledge (2026), The filter that improves itself, docs/background/self_improving_filter.md"
+
+- id: visits_that_shrink_the_error
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: decision_action, step: observation}, {level: decision_approximation, step: one_step_information}]
+  verb: select
+  scales: [in_memory]
+  aliases: [targeted observations, adaptive sampling, one-step look-ahead, greedy A-optimal design]
+  summary: >-
+    Choose where to look next from the error map of a filter: take the cell whose reading
+    would shrink the total error variance the most, update the map as if it had been read,
+    and choose again until the visits run out.
+  hides: >-
+    That the error map is right, since that is all it goes by: with the same noise assumed
+    in every cell the visits are close to ties and it does little better than a rota. In the
+    simulated ocean of its background page, choosing the visits saved 0.11 cm alone, learning
+    the noise 0.11 cm alone, and both together 1.21 cm. That it looks one step ahead and takes
+    one cell at a time, so another set can be better. That a cell the filter wrongly thinks
+    it knows is never visited. And that the readings it brings home are no fair sample: their
+    plain average misfit says how the interesting cells do. Not yet tested in GeoBench.
+  math: "repeat k times: j* = argmax_j Σ_i P_ij² / (P_jj + σ_ε²) over the cells not yet chosen, the drop in tr P from one reading of cell j; c_{j*} = 1; P ← P − P_{:j*} P_{:j*}ᵀ / (P_{j*j*} + σ_ε²)"
+  contract:
+    inputs:
+      covariance: {dims: [cell, cell], units: "{value}2", symbol: '\mat{P}', element: 'P_{ij}', index: [i, j], role: input}
+    outputs:
+      chosen: {dims: [cell], units: "1", dtype: bool, symbol: '\vect{c}', element: 'c_j', index: [j], role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: 'g_j', index: [j], means: "how much the total error variance would drop if cell j were read", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: 'j^*', means: "the cell chosen in this turn; there are k turns, one a visit", role: estimated, shape: '\mathbb{N}', units: "1"}
+  settings: {visits: 3}
+  satisfies:
+    - {question: element_set, requirement: most_error_removed_by_the_visits}
+  costs:
+    time:
+      expr: "4*k*N**2"
+      basis: derived
+      derivation: "for each visit, the squares of the N² covariances summed by column, and one outer product taken off them"
+    memory:
+      expr: "2*N**2"
+      basis: derived
+      derivation: "the covariance and its update"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [error_propagation, sampling_bias, marking_its_own_work]
+  notations:
+    tex:
+      - '\rEst{g_j} = \frac{\sum_i \rIn{P_{ij}}^2}{\rIn{\mat{P}}_{jj} + \rPar{\sigma_\varepsilon^2}}, \ \rEst{j^*} = \mathrm{argmax}_{j : \rOut{c_j} = 0} \rEst{g_j}, \ \rOut{\vect{c}}_{\rEst{j^*}} = 1'
+      - '\rIn{\mat{P}} \leftarrow \rIn{\mat{P}} - \frac{\rIn{\mat{P}}_{: \rEst{j^*}} \rIn{\mat{P}}_{: \rEst{j^*}}^\top}{\rIn{\mat{P}}_{\rEst{j^*} \rEst{j^*}} + \rPar{\sigma_\varepsilon^2}}'
+    numpy: |-
+      P, chosen = covariance.copy(), np.zeros(len(covariance), bool)
+      for _ in range(visits):
+          drop = np.where(chosen, -np.inf, (P**2).sum(0) / (P.diagonal() + noise_variance))
+          j = drop.argmax()
+          chosen[j] = True
+          P -= np.outer(P[:, j], P[:, j]) / (P[j, j] + noise_variance)
+    jax: |-
+      def visits_that_shrink_the_error(
+          covariance: Float[Array, "cell cell"], *, visits: int, noise_variance: float
+      ) -> Bool[Array, "cell"]:
+          def visit(state, _):
+              covariance, chosen = state
+              # g_j = Σ_i P_ij² / (P_jj + σ_ε²), for the cells not yet chosen
+              expected = jnp.diagonal(covariance) + noise_variance
+              drop = einx.sum("[i] j", covariance**2) / expected
+              cell = jnp.argmax(jnp.where(chosen, -jnp.inf, drop))
+              # P ← P − p pᵀ / (P_jj + σ_ε²), as if the cell had been read
+              column = covariance[:, cell]
+              covariance = covariance - jnp.outer(column, column) / expected[cell]
+              return (covariance, chosen.at[cell].set(True)), None
+
+          nothing = jnp.zeros(covariance.shape[0], dtype=bool)
+          (_, chosen), _ = jax.lax.scan(visit, (covariance, nothing), length=visits)
+          return chosen
+    rust: |-
+      fn visits_that_shrink_the_error(covariance: ArrayView2<f64>, visits: usize, noise_variance: f64) -> Array1<bool> {
+          let mut p = covariance.to_owned();
+          let mut chosen = Array1::from_elem(p.ncols(), false);
+          for _ in 0..visits {
+              // g_j = Σ_i P_ij² / (P_jj + σ_ε²), for the cells not yet chosen
+              let drop = |j: usize| p.column(j).mapv(|v| v * v).sum() / (p[[j, j]] + noise_variance);
+              let free = (0..p.ncols()).filter(|&j| !chosen[j]);
+              let Some((j, _)) = free.map(|j| (j, drop(j))).reduce(|a, b| if b.1 > a.1 { b } else { a }) else { break };
+              chosen[j] = true;
+              // P ← P − p pᵀ / (P_jj + σ_ε²), as if the cell had been read
+              let (column, expected) = (p.column(j).to_owned(), p[[j, j]] + noise_variance);
+              for ((r, c), v) in p.indexed_iter_mut() {
+                  *v -= column[r] * column[c] / expected;
+              }
+          }
+          chosen
+      }
+  sources:
+    - "GeoKnowledge (2026), The filter that improves itself, docs/background/self_improving_filter.md"

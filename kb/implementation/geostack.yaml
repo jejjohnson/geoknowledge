@@ -1954,3 +1954,20 @@
   status: not_found
   searched: >-
     every GeoStack library at the pins of geostack 15a49f3, for "beyond_spread", "margin" and "gain". The nearest is diagnostix's diebold_mariano, which tests the errors of two forecasts case by case and needs a long run of cases, not a gain for each held-out part. The rule is in geobench (src/geobench/scores/rules.py, beyond_spread), which is not a library.
+
+# --- the self-improving filter (docs/background/self_improving_filter.md) ---
+- id: geostack.noise_from_misfits
+  layer: implementation
+  part: implementation
+  strategy: noise_from_misfits
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack 15a49f3, for "innovation", "desroziers", "evidence" and "adaptive". filterax has the pieces: desroziers_R_estimate and desroziers_innovation_cov check the size of the assumed errors from the misfits (src/filterax/_diagnostics.py), and its ensemble filters return each cycle's log likelihood. None fits the noise of a model to it.
+
+- id: geostack.visits_that_shrink_the_error
+  layer: implementation
+  part: implementation
+  strategy: visits_that_shrink_the_error
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack 15a49f3, for "optimal_design", "sensor_placement", "acquisition", "targeted" and "a_optimal". No function chooses where to observe from a covariance. The nearest is argminax's bayesopt, whose acquisition functions choose the next point of an expensive cost to find its minimum, not to shrink the error of a map.
