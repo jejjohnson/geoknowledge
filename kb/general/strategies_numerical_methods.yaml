@@ -1431,6 +1431,12 @@
       evidence: geobench/costs/second_batch.json
       notation: scipy
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: temperature_carried_three_days_v1
+      realism: real_truth
+      evidence: geobench/temperature_carried_three_days_v1.json
+      sentence: temperature_carried_for_three_days
+      plan: [semi_lagrangian_advection]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:

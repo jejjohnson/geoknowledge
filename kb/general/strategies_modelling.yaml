@@ -338,6 +338,11 @@
       evidence: geobench/geostrophic_currents_from_a_map_v1.json
       sentence: derive_geostrophic_currents
       plan: [f_plane_geostrophy]
+    - scenario: currents_seen_by_buoys_v1
+      realism: real_truth
+      evidence: geobench/currents_seen_by_buoys_v1.json
+      sentence: derive_geostrophic_currents
+      plan: [f_plane_geostrophy]
   guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
   requires: [dynamical_balance, error_propagation]
   notations:
