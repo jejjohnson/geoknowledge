@@ -705,10 +705,11 @@ def log_joint(log_params, batch_x, batch_y):
 
 <span class="c">    # → ()</span>
     log_lik = handlers.substitute(handlers.seed(evidence, 0), data=hypers)()
-<span class="c">    # log p(ψ) = Σⱼ log 𝒩(ψⱼ ∣ 0, 1)</span>
+<span class="c">    # log p(ψ) = Σⱼ log 𝒩(ψⱼ ∣ mⱼ, 1), m = -2 for the noise, else 0</span>
 <span class="c">    # → ()</span>
     log_prior = sum(
-        dist.Normal(0.0, 1.0).log_prob(value) for value in log_params.values()
+        dist.Normal(-2.0 if name == "noise_var" else 0.0, 1.0).log_prob(value)
+        for name, value in log_params.items()
     )
     return log_lik, log_prior
 
@@ -731,7 +732,7 @@ ensemble_params, ensemble_losses = ensemble_map(
     learning_rate=0.05,
 )</pre></details>
 
-<p>On a unimodal posterior every member lands on the same MAP (all eight do on the mean highs, at \(\ell\) = 300 km), so an ensemble adds nothing over MAP-II there. It earns its keep when the marginal likelihood is multimodal, which is exactly what we hit on the Airline series, where a 5-year start and a 20-year start of the seasonal decay find optima 30 nats apart. Practically speaking, it is a multi-start optimiser with a vmap, and the members are a crude but useful picture of the modes.</p>
+<p>On a unimodal posterior every member lands on the same MAP (all eight do on the mean highs, at \(\ell\) = 295 km), so an ensemble adds nothing over MAP-II there. It earns its keep when the marginal likelihood is multimodal, which is exactly what we hit on the Airline series, where a 5-year start and a 20-year start of the seasonal decay find optima 30 nats apart. Practically speaking, it is a multi-start optimiser with a vmap, and the members are a crude but useful picture of the modes.</p>
 
 <div class="step" id="step-7"><span class="sn">Step 7</span><h3>NUTS: samples</h3><span class="uses">uses A2</span></div>
 <p>HMC treats \(U(\gvect{\psi}) = -\log p(\gvect{\psi} \mid \vect{y})\) as a potential, adds a momentum \(\vect{r}\), and simulates the dynamics with leapfrog steps:</p>
