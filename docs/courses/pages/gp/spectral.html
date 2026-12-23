@@ -815,9 +815,9 @@ def summary_log_evidence(hypers, num_obs):
     return -0.5 * quad_form - 0.5 * log_det - 0.5 * num_obs * jnp.log(2 * jnp.pi)</pre></details>
 
 
-<div class="asm1"><p><span class="aid">A2</span><b>Positive hyperparameters in log space.</b> Let's assume each hyperparameter is positive with a log-normal prior centred on one for the sea level (and on \(e^{-2}\) for the noise variance), and on the Rasmussen and Williams values for CO₂. In the spectral form the prior needs to be tighter than on the other pages, \(\psi_j \sim \mathcal{N}(\log\theta_j^{(0)}, 1)\), because an extreme draw of a lengthscale pushes \(S_\theta(\omega_j)\) to underflow for every \(j\), and the features then return NaN.</p>
+<div class="asm1"><p><span class="aid">A2</span><b>Positive hyperparameters in log space.</b> Let's assume each hyperparameter is positive with a log-normal prior centred on one for the sea level (and on \(e^{-2}\) for the noise variance), and on the Rasmussen and Williams values for CO₂. In the spectral form the prior needs to be tighter than the paper's vague one, which has a standard deviation of 3 in log space, \(\psi_j \sim \mathcal{N}(\log\theta_j^{(0)}, 1)\), because an extreme draw of a lengthscale pushes \(S_\theta(\omega_j)\) to underflow for every \(j\), and the features then return NaN.</p>
 \[ \theta_j \sim \mathrm{LogNormal}(\log \theta_j^{(0)}, 1) \]
-<p><small>Breaks with the moment form's vague \(\mathrm{LogNormal}(\cdot, 3)\): the VI fits returned NaN on CO₂. Then tighten the prior, or bound the lengthscale by the box (\(\ell < L\)) and by the highest frequency (\(\ell > c/\omega_M\)).</small></p></div>
+<p><small>Breaks with the paper's vague \(\mathrm{LogNormal}(\cdot, 3)\): the VI fits returned NaN on CO₂. Then tighten the prior, or bound the lengthscale by the box (\(\ell < L\)) and by the highest frequency (\(\ell > c/\omega_M\)).</small></p></div>
 
 <h3>Points</h3>
 <div class="step" id="step-6"><span class="sn">Step 6</span><h3>ML-II</h3><span class="uses">uses A2</span></div>

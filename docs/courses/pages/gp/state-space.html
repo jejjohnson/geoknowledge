@@ -766,7 +766,7 @@ def model_bayes() -&gt; None:
         "y", MarkovGPPrior(co2_sde(hypers), train_t), train_y, hypers["noise_var"]
     )</pre></details>
 
-<div class="asm1"><p><span class="aid">A2</span><b>Positive hyperparameters live in log space.</b> Let's assume every hyperparameter is positive, with an independent vague log-normal prior, \(\psi_j = \log \theta_j \sim \mathcal{N}(\log \theta_j^{(0)}, 3^2)\), centred on the Rasmussen and Williams starting values. NumPyro samples in \(\gvect{\psi}\) and adds the Jacobian.</p>
+<div class="asm1"><p><span class="aid">A2</span><b>Positive hyperparameters live in log space.</b> Let's assume every hyperparameter is positive, with an independent vague log-normal prior, \(\psi_j = \log \theta_j \sim \mathcal{N}(\log \theta_j^{(0)}, 3^2)\), centred on the Rasmussen and Williams starting values. That is the prior for CO₂. The transport and the rain use a standard deviation of 1 instead of 3, around the starting values in their own code. NumPyro samples in \(\gvect{\psi}\) and adds the Jacobian.</p>
 \[ \theta_j \sim \mathrm{LogNormal}(\log \theta_j^{(0)}, 3) \]
 <p><small>Breaks for the period of the seasonal oscillator if its prior lets it wander far from one year: the evidence is then multimodal in \(p\), and a tight prior on the period is the practical fix.</small></p></div>
 
