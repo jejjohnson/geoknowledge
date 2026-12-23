@@ -17,7 +17,7 @@ The page builds on a proposal of 23 December 2026, [a scoring step for GeoBench]
 (method-loop-evaluation-problem)=
 ## Why one number is not enough
 
-GeoBench forecasts a map of Gulf Stream temperature ten days ahead. The method under test is off by 1.28 °C. A simple rival, where today's departure from the season fades at each spot's own rate, is off by 1.22 °C, so the rival wins.
+GeoBench forecasts a map of Gulf Stream temperature ten days ahead. The method under test is off by 1.28 °C. A simple rival, where today's departure from the season fades at each spot's own rate, is off by 1.22 °C, so the rival wins. The numbers come from the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/ec355d7a2279319116e0e53e6044a060176fa448/evidence/geobench/gulf_stream_temperature_forecast_v1.json), copied from GeoBench commit `eb27ba6`.
 
 But a fading departure is also a flatter map, and squared error rewards flat maps. A sharp front in slightly the wrong place is charged twice, once where it is missing and once where it appears, which is known as the double penalty. So from these two numbers we can't tell whether the rival forecasts the front better or only flattens it.
 
