@@ -1822,6 +1822,12 @@
     time: {expr: "40*n", basis: illustrative}
     memory: {expr: "4*n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: same_leak_from_position_v1
+      realism: real_truth
+      evidence: geobench/same_leak_from_position_v1.json
+      sentence: which_plumes_are_the_same_leak
+      plan: [density_clustering]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:

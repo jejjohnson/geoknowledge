@@ -68,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `madrid_hottest_day_v1` | real truth | maximum_likelihood | skill 0.36 (baseline), 0.17 (last_fifteen_years) | `evidence/geobench/madrid_hottest_day_v1.json` |
+| `large_leak_sizes_v1` | real truth | maximum_likelihood | skill -0.00 (baseline), 0.07 (against_a_light_tail), -0.06 (every_size), 0.00 (higher_threshold), -0.00 (mean_of_each_source), -0.00 (same_aircraft), -0.00 (same_season), -0.04 (ten_leaks), -0.01 (twenty_leaks) | `evidence/geobench/large_leak_sizes_v1.json` |
 
 ## Where it is used
 

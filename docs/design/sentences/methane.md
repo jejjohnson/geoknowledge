@@ -762,6 +762,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `maximum_likelihood`: 0.002 s, 8 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, large_leak_sizes_v1 (real truth rung): skill -0.00 (baseline), 0.07 (against_a_light_tail), -0.06 (every_size), 0.00 (higher_threshold), -0.00 (mean_of_each_source), -0.00 (same_aircraft), -0.00 (same_season), -0.04 (ten_leaks), -0.01 (twenty_leaks)
+
+
 **Set aside by the parse:** `error_of_each_rate`, `leaks_below_the_threshold`, `repeat_visits`, `changes_between_the_seasons`.
 
 :::{dropdown} Every verdict
@@ -1244,6 +1249,11 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `density_clustering`: 0.000123 s, 98 100 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, same_leak_from_position_v1 (real truth rung): skill 0.66 (baseline), 0.66 (crowded_places), 0.74 (sparse_places), -2.54 (radius_of_a_satellite), -1.01 (five_plumes_make_a_source), 0.72 (later_flights)
+
 
 **Set aside by the parse:** `facility_of_each_source`, `pictures_of_the_ground`, `time_between_the_plumes`.
 

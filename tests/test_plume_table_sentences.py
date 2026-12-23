@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, validate
+from geokb._src import entries, evidence, selection, validate
 from tests.helpers import clause_verdicts, first_feasible
 
 
@@ -48,3 +48,17 @@ def test_l_moments_need_leaks_that_do_not_change(knowledge_base):
     sentence["declares"] = {"stationary": True}
     after = clause_verdicts(knowledge_base, sentence, clause)
     assert after["l_moments_fit"] != "undetermined"
+
+
+@pytest.mark.parametrize(
+    ("name", "found"),
+    [
+        ("which_plumes_are_the_same_leak", "-2.54 (radius_of_a_satellite)"),
+        ("how_big_are_the_large_leaks", "0.07 (against_a_light_tail)"),
+    ],
+)
+def test_each_plan_shows_what_the_bench_found(knowledge_base, name, found):
+    bench = evidence.load(ROOT.parent / "evidence")
+    sentence = knowledge_base[name]
+    lines = selection.caveats(knowledge_base, sentence, (BEST[name],), bench)
+    assert any(line.startswith("bench, ") and found in line for line in lines)
