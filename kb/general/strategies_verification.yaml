@@ -361,3 +361,322 @@
       }
   sources:
     - "Hamill (2001), Mon. Weather Rev. 129, 550–560"
+
+# --- a front, and whether a win is one (docs/method_loop/scoring_pilot.md) ---
+- id: front_displacement
+  layer: general
+  part: strategy
+  rung: primitive
+  places: [{level: evaluation_metric, step: error}, {level: evaluation_quantity, step: derived_variable}]
+  verb: combine
+  scales: [in_memory]
+  aliases: [front position error, displacement error, phase shift error]
+  summary: >-
+    How far a predicted front lies from the true one, in kilometres: slide the predicted
+    map of slopes over the true one until they line up best, and read off how far it had
+    to slide. The middle value over many days is the score, and 0 is right.
+  hides: >-
+    That it says nothing of how sharp the front is: a blurred front in the right place
+    scores 0. That the whole map slides as one, so two meanders displaced in opposite
+    directions can cancel. That it moves in whole cells, so an error smaller than half a
+    cell reads as 0. And that the slopes have to be compared, not the temperatures, whose
+    contrast from one side of the box to the other hides the shift.
+  math: "d = median_t ‖s_t ⊙ Δ‖, s_t = argmax_s Σ_n ĝ_t(n + s) g_t(n), the whole-cell shift that best lines up ĝ = |∇x̂| with g = |∇y|, and Δ = (Δ_y, Δ_x) the size of a cell; the box is taken as periodic"
+  contract:
+    inputs:
+      predicted: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_t', index: [t], role: input}
+      observed: {dims: [time, cell], units: "{value}", symbol: '\mat{Y}', element: '\vect{y}_t', index: [t], role: input}
+    outputs:
+      displacement: {dims: [], units: "km", symbol: d, role: output}
+  sizes: {time: 'T', cell: 'H W'}
+  where:
+    - {symbol: '\vect{g}_t', index: [t], means: "the slope of the true map at every cell, by centred differences; ĝ_t that of the predicted map", role: estimated, shape: '\mathbb{R}^{H W}', units: "{value} km-1"}
+    - {symbol: '\vect{s}_t', index: [t], means: "the shift of day t, in cells north and east", role: estimated, shape: '\mathbb{Z}^2', units: "1"}
+    - {symbol: '\gvect{\Delta}', means: "the size of a cell, north and east", role: constant, shape: '\mathbb{R}^2_{> 0}', units: "km"}
+  satisfies:
+    - {question: point_value, requirement: distance_out_of_place}
+  costs:
+    time:
+      expr: "7.5*T*n*log2(n)"
+      basis: derived
+      derivation: "three real Fourier transforms a day, each about 2.5 n log₂ n operations"
+    memory:
+      expr: "7*T*n"
+      basis: derived
+      derivation: "the maps, their slopes and the transforms of those, two of each, and the correlation"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  # What the bench found with it on real maps; read from the file, never typed here.
+  exercised_in:
+    - scenario: gulf_stream_temperature_forecast_v1
+      realism: real_truth
+      evidence: geobench/diagnostics/gulf_stream_temperature_forecast_v1.json
+      sentence: gulf_stream_front_in_its_place
+      plan: [front_displacement]
+  guarantees: {reproducibility: true, differentiability: false, splittability: [time]}
+  requires: [double_penalty]
+  notations:
+    tex:
+      - '\rEst{\vect{g}_t} = \vert \nabla \rIn{\vect{y}_t} \vert, \ \hat{\vect{g}}_t = \vert \nabla \rIn{\vect{x}_t} \vert'
+      - '\rEst{\vect{s}_t} = \op{argmax}_{\vect{s}} \sum_n \hat{\vect{g}}_t(n + \vect{s}) \rEst{\vect{g}_t}(n)'
+      - '\rOut{d} = \op{median}_t \Vert \rEst{\vect{s}_t} \odot \rCon{\gvect{\Delta}} \Vert'
+    numpy: "displacement = np.median(np.linalg.norm(diagnostix.skill.phase_shift_error(slopes, true_slopes, axes=(-2, -1)).shift * cell_km, axis=-1))"
+    jax: |-
+      def front_displacement(
+          predicted: Float[Array, "time cell"], observed: Float[Array, "time cell"], *, shape: tuple[int, int], cell_km: tuple[float, float]
+      ) -> Float[Array, ""]:
+          def slopes(maps):
+              # g = |∇y|, by centred differences
+              north, east = jnp.gradient(maps.reshape(-1, *shape), *cell_km, axis=(1, 2))
+              return jnp.hypot(north, east)
+
+          # ∑ₙ ĝ(n + s) g(n) = F⁻¹(F(ĝ) F(g)*)
+          transform = jnp.fft.rfft2(slopes(predicted)) * jnp.conj(jnp.fft.rfft2(slopes(observed)))
+          correlation = jnp.fft.irfft2(transform, s=shape)
+          best = jnp.argmax(correlation.reshape(len(predicted), -1), axis=1)
+          # s_t in cells, each part in (−N/2, N/2]
+          shift = [
+              jnp.where(part > size // 2, part - size, part)
+              for part, size in zip(jnp.unravel_index(best, shape), shape, strict=True)
+          ]
+          # d = median_t ‖s_t ⊙ Δ‖
+          displacement = jnp.median(jnp.hypot(shift[0] * cell_km[0], shift[1] * cell_km[1]))
+          return displacement
+    rust: |-
+      fn front_displacement(
+          predicted: ArrayView2<f64>,
+          observed: ArrayView2<f64>,
+          shape: (usize, usize),
+          cell_km: (f64, f64),
+      ) -> f64 {
+          // |∇y| of one map, by centred differences, one-sided at the edges
+          let (rows, columns) = shape;
+          let slopes = |map: ArrayView1<f64>| -> Vec<f64> {
+              let at = |r: usize, c: usize| map[r * columns + c];
+              let mut found = Vec::with_capacity(rows * columns);
+              for r in 0..rows {
+                  for c in 0..columns {
+                      let (south, north) = (r.saturating_sub(1), (r + 1).min(rows - 1));
+                      let (west, east) = (c.saturating_sub(1), (c + 1).min(columns - 1));
+                      let along_y = (at(north, c) - at(south, c)) / ((north - south) as f64 * cell_km.0);
+                      let along_x = (at(r, east) - at(r, west)) / ((east - west) as f64 * cell_km.1);
+                      found.push(along_y.hypot(along_x));
+                  }
+              }
+              found
+          };
+          let mut planner = FftPlanner::<f64>::new();
+          let (along_rows, along_columns) = (planner.plan_fft_forward(columns), planner.plan_fft_forward(rows));
+          // F, a transform along the rows and then along the columns; it leaves the map transposed
+          let transform = |mut map: Vec<Complex<f64>>| -> Vec<Complex<f64>> {
+              along_rows.process(&mut map);
+              let mut turned: Vec<_> = (0..rows * columns).map(|n| map[(n % rows) * columns + n / rows]).collect();
+              along_columns.process(&mut turned);
+              turned
+          };
+          let spectrum = |map| transform(slopes(map).into_iter().map(|g| Complex::new(g, 0.0)).collect());
+          let mut distances: Vec<f64> = predicted
+              .rows()
+              .into_iter()
+              .zip(observed.rows())
+              .map(|(x, y)| {
+                  // ∑ₙ ĝ(n + s) g(n) = F⁻¹(F(ĝ) F(g)*), and F⁻¹(a) = F(a*)* up to a constant
+                  let product: Vec<_> = spectrum(x).iter().zip(spectrum(y)).map(|(a, b)| a.conj() * b).collect();
+                  let back: Vec<_> = (0..rows * columns).map(|n| product[(n % columns) * rows + n / columns]).collect();
+                  let correlation = transform(back);
+                  let best = (0..rows * columns)
+                      .max_by(|&a, &b| correlation[a].re.total_cmp(&correlation[b].re))
+                      .unwrap();
+                  // s_t in cells, each part in (−N/2, N/2]
+                  let signed = |part: usize, size: usize| part as f64 - if part > size / 2 { size as f64 } else { 0.0 };
+                  (signed(best % rows, rows) * cell_km.0).hypot(signed(best / rows, columns) * cell_km.1)
+              })
+              .collect();
+          // d = median_t ‖s_t ⊙ Δ‖
+          distances.sort_by(f64::total_cmp);
+          let middle = distances.len() / 2;
+          (distances[middle] + distances[(distances.len() - 1) / 2]) / 2.0
+      }
+  sources:
+    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"
+
+- id: sharpness_ratio
+  layer: general
+  part: strategy
+  rung: primitive
+  places: [{level: evaluation_quantity, step: statistic}]
+  verb: combine
+  scales: [in_memory]
+  aliases: [front sharpness, gradient ratio, share of the true slope]
+  summary: >-
+    How steep a predicted front is beside the true one: the slope that only one cell in
+    ten exceeds in the predicted maps, over the same slope in the true maps. 1 is right,
+    0.7 means the forecast kept 70 % of the slope, and more than 1 means too rough.
+  hides: >-
+    That it can't tell you where the front is: a front as sharp as the true one and 80 km
+    away scores 1. That noise is steep too, so a rough map can score 1 for the wrong
+    reason. And that the truth sets the scale: held against a satellite product that is
+    itself smooth, 1 means as sharp as the product and not as sharp as the sea.
+  math: "r = Q_q(|∇x̂|) / Q_q(|∇y|), Q_q the q-quantile over every cell and day, with q = 0.9"
+  contract:
+    inputs:
+      predicted: {dims: [time, cell], units: "{value}", symbol: '\mat{X}', role: input}
+      observed: {dims: [time, cell], units: "{value}", symbol: '\mat{Y}', role: input}
+    outputs:
+      ratio: {dims: [], units: "1", symbol: r, role: output}
+  sizes: {time: 'T', cell: 'H W'}
+  where:
+    - {symbol: q, means: "the share of cells that are less steep than the ones compared", role: parameter, shape: '(0, 1)', units: "1"}
+    - {symbol: 'Q_q', means: "the q-quantile over every cell of every day"}
+  settings: {quantile: 0.9}
+  satisfies:
+    - {question: point_value, requirement: share_of_the_true_slope}
+  costs:
+    time:
+      expr: "2*T*n*log2(T*n)"
+      basis: derived
+      derivation: "two sorts of the T n slopes, which cost more than taking the slopes"
+    memory:
+      expr: "4*T*n"
+      basis: derived
+      derivation: "the two sets of maps and the slopes of each"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  # What the bench found with it on real maps; read from the file, never typed here.
+  exercised_in:
+    - scenario: gulf_stream_temperature_forecast_v1
+      realism: real_truth
+      evidence: geobench/diagnostics/gulf_stream_temperature_forecast_v1.json
+      sentence: gulf_stream_front_kept_sharp
+      plan: [sharpness_ratio]
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [double_penalty]
+  notations:
+    tex:
+      - '\rOut{r} = \frac{Q_q(\vert \nabla \rIn{\mat{X}} \vert)}{Q_q(\vert \nabla \rIn{\mat{Y}} \vert)}, \ Q_q \text{ the } \rPar{q} \text{-quantile over every cell and day}'
+    numpy: "ratio = np.quantile(np.hypot(*np.gradient(predicted, *cell_km, axis=(1, 2))), 0.9) / np.quantile(np.hypot(*np.gradient(observed, *cell_km, axis=(1, 2))), 0.9)"
+    jax: |-
+      def sharpness_ratio(
+          predicted: Float[Array, "time cell"],
+          observed: Float[Array, "time cell"],
+          *,
+          shape: tuple[int, int],
+          cell_km: tuple[float, float],
+          quantile: float = 0.9,
+      ) -> Float[Array, ""]:
+          def steep(maps):
+              # Q_q(|∇y|), over every cell and day
+              north, east = jnp.gradient(maps.reshape(-1, *shape), *cell_km, axis=(1, 2))
+              return jnp.quantile(jnp.hypot(north, east), quantile)
+
+          # r = Q_q(|∇x̂|) / Q_q(|∇y|)
+          ratio = steep(predicted) / steep(observed)
+          return ratio
+    rust: |-
+      fn sharpness_ratio(
+          predicted: ArrayView2<f64>,
+          observed: ArrayView2<f64>,
+          shape: (usize, usize),
+          cell_km: (f64, f64),
+          quantile: f64,
+      ) -> f64 {
+          // |∇y| of one map, by centred differences, one-sided at the edges
+          let (rows, columns) = shape;
+          let slopes = |map: ArrayView1<f64>| -> Vec<f64> {
+              let at = |r: usize, c: usize| map[r * columns + c];
+              let mut found = Vec::with_capacity(rows * columns);
+              for r in 0..rows {
+                  for c in 0..columns {
+                      let (south, north) = (r.saturating_sub(1), (r + 1).min(rows - 1));
+                      let (west, east) = (c.saturating_sub(1), (c + 1).min(columns - 1));
+                      let along_y = (at(north, c) - at(south, c)) / ((north - south) as f64 * cell_km.0);
+                      let along_x = (at(r, east) - at(r, west)) / ((east - west) as f64 * cell_km.1);
+                      found.push(along_y.hypot(along_x));
+                  }
+              }
+              found
+          };
+          // Q_q(|∇y|), over every cell and day, between the two nearest ranks
+          let steep = |maps: ArrayView2<f64>| -> f64 {
+              let mut all: Vec<f64> = maps.rows().into_iter().flat_map(slopes).collect();
+              all.sort_by(f64::total_cmp);
+              let rank = quantile * (all.len() - 1) as f64;
+              let below = all[rank.floor() as usize];
+              below + rank.fract() * (all[rank.ceil() as usize] - below)
+          };
+          // r = Q_q(|∇x̂|) / Q_q(|∇y|)
+          steep(predicted) / steep(observed)
+      }
+  sources:
+    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"
+
+- id: gain_beyond_spread
+  layer: general
+  part: strategy
+  rung: primitive
+  places: [{level: evaluation_solve, step: paired_contrast}]
+  verb: detect
+  scales: [in_memory]
+  aliases: [margin test, margin for a win, win beyond luck]
+  summary: >-
+    Call a win real only when it is larger than it wobbles. Score both methods on a few
+    held-out parts, such as four separate years, take the gain in each, and ask that the
+    average gain exceeds the spread between the parts.
+  hides: >-
+    That a win can still be luck: with four separate years a copy of the rival passes
+    about one time in fourteen. That a fail means not shown, and not that the methods are
+    equal: with few parts a small but real gain fails. That the parts have to be separate
+    tests: neighbouring squares of a map, or years that share one El Niño, wobble less
+    than they should. That it inherits what the score behind the gain can't see: with
+    squared error, a blurred front still beats a sharp one in the wrong place, every time
+    in the scoring pilot's made-up cases. And that a gain as a share of the rival's error
+    explodes where the rival is almost exactly right, so it does not suit many small parts.
+  math: "b = [ḡ > k s], ḡ the mean of the gains over m held-out parts and s their standard deviation with m − 1; for independent normal parts this is Student's t = √m ḡ / s > k √m, so with m = 4 and k = 1 two equal methods pass with probability P(t₃ > 2) = 0.07"
+  contract:
+    inputs:
+      gains: {dims: ["{part}"], units: "1", symbol: '\vect{g}', element: 'g_i', index: [i], role: input}
+    outputs:
+      decision: {dims: [], units: "1", dtype: bool, symbol: b, role: output}
+  sizes: {part: 'm'}
+  where:
+    - {symbol: '\bar{g}', means: "the mean gain over the parts", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: s, means: "the standard deviation of the gains between parts, with m − 1", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "1"}
+    - {symbol: k, means: "how many spreads the mean gain has to exceed", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings: {spreads: 1}
+  satisfies:
+    - {question: boolean, requirement: gain_beyond_its_spread}
+  costs:
+    time:
+      expr: "4*m"
+      basis: derived
+      derivation: "one pass over the gains for the mean and one for the spread"
+    memory:
+      expr: "m"
+      basis: derived
+      derivation: "the gains themselves"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  # How often it passes a copy of the rival, and the better of two answers, on made-up fronts; read from the file, never typed here.
+  # The bench's rule also asks for a lower total error, which a mean gain above its spread nearly always brings.
+  exercised_in:
+    - scenario: deciding_rules_v1
+      realism: referee
+      evidence: geobench/diagnostics/deciding_rules_v1.json
+      sentence: is_this_win_real
+      plan: [gain_beyond_spread]
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{part}"]}
+  requires: [paired_comparison, one_copy_is_always_ahead, sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{\bar{g}} = \frac{1}{m} \sum_i \rIn{g_i}, \ \rEst{s}^2 = \frac{1}{m - 1} \sum_i (\rIn{g_i} - \rEst{\bar{g}})^2'
+      - '\rOut{b} = [\rEst{\bar{g}} > \rPar{k} \rEst{s}]'
+    numpy: "decision = gains.mean() > spreads * gains.std(ddof=1)"
+    jax: |-
+      def gain_beyond_spread(gains: Float[Array, "part"], *, spreads: float = 1.0) -> Bool[Array, ""]:
+          # b = [ḡ > k s], s with m − 1
+          decision = jnp.mean(gains) > spreads * jnp.std(gains, ddof=1)
+          return decision
+    rust: |-
+      fn gain_beyond_spread(gains: ArrayView1<f64>, spreads: f64) -> bool {
+          // b = [ḡ > k s], s with m − 1
+          gains.mean().unwrap() > spreads * gains.std(1.0)
+      }
+  sources:
+    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"

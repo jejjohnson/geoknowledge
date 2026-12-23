@@ -653,6 +653,13 @@
       evidence: geobench/gulf_stream_temperature_forecast_v1.json
       sentence: forecast_gulf_stream_temperature
       plan: [linear_inverse_model]
+    # the same forecasts, scored for how sharp their front is: shown on the method's page,
+    # and in no plan, since the sentence starts from forecasts that are already made
+    - scenario: gulf_stream_temperature_forecast_v1
+      realism: real_truth
+      evidence: geobench/diagnostics/gulf_stream_temperature_forecast_v1.json
+      sentence: gulf_stream_front_kept_sharp
+      plan: [linear_inverse_model, sharpness_ratio]
     - scenario: climate_indices_forecast_v1
       realism: real_truth
       evidence: geobench/climate_indices_forecast_v1.json
@@ -758,7 +765,9 @@
   hides: >-
     The reference, which decides what skill means: persistence at short leads,
     climatology at long ones. That the cases are the same for both and the verifying
-    field the same, which includes its own error.
+    field the same, which includes its own error. That squared error rewards blur: a front
+    slightly out of place is punished twice, so the forecast that wins can be the smoother
+    one. That is fine for the heat in a box, and not enough for where the front is.
   math: "SS = 1 − MSE(forecast) / MSE(reference), the reference persistence: case h issued at step t_h verifies against the record at t_h + τ and is compared with the record at t_h; the forecast beats the reference when SS > 0"
   steps: [persistence_forecast]
   connective: for_each
@@ -781,7 +790,7 @@
     memory: {expr: "2*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
-  requires: [reference_forecast]
+  requires: [reference_forecast, double_penalty]
   notations:
     tex:
       - '\rEst{SS} = 1 - \frac{\sum_h \Vert \rIn{\hat{\vect{x}}_h} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}{\sum_h \Vert \rIn{\vect{x}_{t_h}} - \rIn{\vect{x}_{t_h + \tau}} \Vert^2}, \text{ the cases issued at } \rPar{t_h} \text{ with lead } \rPar{\tau}'

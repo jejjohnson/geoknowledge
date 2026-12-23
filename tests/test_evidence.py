@@ -140,6 +140,30 @@ def test_detection_numbers_come_from_the_curve_and_the_empty_scenes():
     )
 
 
+def test_the_pilots_scores_are_read_for_the_method_and_its_rival(knowledge_base):
+    # the ten-day forecast that beat its rival kept 70 % of the front's slope
+    copies = evidence.load(EVIDENCE)
+    pointer = knowledge_base["linear_inverse_model"]["exercised_in"][1]
+    kept = evidence.reading(pointer, "linear_inverse_model", copies)
+    assert kept["sharpness_ratio"]["baseline"] == 0.7019
+    assert kept["of_the_rival"]["baseline"] == 0.9996
+    (pointer,) = knowledge_base["front_displacement"]["exercised_in"]
+    line = evidence.summary(evidence.reading(pointer, "front_displacement", copies))
+    assert line.startswith("front off by 22 km, its rival 0 km (baseline)")
+    # a file without the score, or without the rule, says nothing of it
+    assert evidence.found("sharpness_ratio", {"measure.f.skill.baseline": 1.0}) == {}
+    assert evidence.found("gain_beyond_spread", {}) == {}
+
+
+def test_the_margins_luck_is_that_of_a_t_test_over_four_years(knowledge_base):
+    # the mean over the spread of four gains is t₃ / 2, and P(t₃ > 2) = 0.0697
+    (pointer,) = knowledge_base["gain_beyond_spread"]["exercised_in"]
+    numbers = evidence.reading(pointer, "gain_beyond_spread", evidence.load(EVIDENCE))
+    # 1000 trials: a standard error of 0.008
+    assert numbers["a_copy_passes"] == pytest.approx(0.0697, abs=0.016)
+    assert numbers["the_better_answer_passes"] == 1.0
+
+
 def _git(folder: Path, *arguments: str) -> str:
     done = subprocess.run(
         ["git", "-C", str(folder), *arguments], capture_output=True, text=True

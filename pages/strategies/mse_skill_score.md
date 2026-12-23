@@ -14,6 +14,8 @@ Score a set of forecasts by how much smaller their squared error is than that of
 
 The reference, which decides what skill means: persistence at short leads, climatology at long ones.
 That the cases are the same for both and the verifying field the same, which includes its own error.
+That squared error rewards blur: a front slightly out of place is punished twice, so the forecast that wins can be the smoother one.
+That is fine for the heat in a box, and not enough for where the front is.
 
 ## Steps
 
@@ -58,6 +60,8 @@ Settings: `reference` = `persistence`, `lead_days` = `10`.
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives beats_reference).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives beats_reference).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: admitted. It is in the plan selection chose.
+- `gulf_stream_front_in_its_place`, clause `measure_front_offset`: wrong answer (asked for distance_out_of_place; it gives beats_reference).
+- `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: wrong answer (asked for share_of_the_true_slope; it gives beats_reference).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives beats_reference).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives beats_reference).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives beats_reference).
@@ -115,6 +119,7 @@ fn mse_skill_score(forecasts: ArrayView2<f64>, record: ArrayView2<f64>, issued: 
 ## Principles it rests on
 
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
+- `double_penalty`: A sharp feature placed slightly in the wrong place is penalised twice by a pointwise error, once where it is and once where it should have been, so a pointwise score prefers a smooth answer to a realistic one.
 
 ## Sources
 

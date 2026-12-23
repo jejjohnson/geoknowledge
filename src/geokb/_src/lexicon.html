@@ -1179,7 +1179,7 @@ function viewEncyclopedia() {
     for (const claim of claims) (methods[claim.about] = methods[claim.about] || []).push(claim);
     return [name, Object.entries(methods).map(([about, list]) => ({about, claims: list}))];
   });
-  const value = (claim) => typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : v}`).join("; ")) : esc(claim.value);
+  const value = (claim) => typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : typeof v === "object" ? Object.entries(v).map(([variant, x]) => `${x} (${variant.replace(/_/g, " ")})`).join(", ") : v}`).join("; ")) : esc(claim.value);
   return intro + card + pick + groups(byMethod, (method) => `<button class="item" data-go="${esc(method.about)}"><span class="id">${esc(method.about)}</span>` +
     method.claims.map((claim) => `<span class="row">${chip(words(claim.criterion))}${sourcePill(claim.source)}<span class="soft">${value(claim)}</span></span>`).join("") + `</button>`);
 }

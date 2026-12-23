@@ -923,6 +923,7 @@ Beside it, as selection reports them:
 | `check` | `check_generator_variance` | `standard_error_bound_test` | admitted |  |
 | `check` | `check_generator_variance` | `connected_excess_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `cusum_change_point` | wrong_answer | asked for within_sampling_error; it gives first_crossing |
+| `check` | `check_generator_variance` | `gain_beyond_spread` | wrong_answer | asked for within_sampling_error; it gives gain_beyond_its_spread |
 | `check` | `check_generator_variance` | `learned_scene_classifier` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `mcnemar_test` | wrong_answer | asked for within_sampling_error; it gives difference_at_significance |
 | `check` | `check_generator_variance` | `peak_exceedance_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |

@@ -50,6 +50,8 @@ SSR = √((E + 1)/E) · √(mean_i s_i²) / √(mean_i (x̄_i − y_i)²), s_i²
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives spread_matches_error).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives spread_matches_error).
+- `gulf_stream_front_in_its_place`, clause `measure_front_offset`: wrong answer (asked for distance_out_of_place; it gives spread_matches_error).
+- `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: wrong answer (asked for share_of_the_true_slope; it gives spread_matches_error).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives spread_matches_error).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives spread_matches_error).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives spread_matches_error).

@@ -1,0 +1,36 @@
+# The scoring pilot (23 Dec 2026): of two copies of one method, one is always ahead.
+id: is_this_win_real
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  My new forecast of the Gulf Stream's temperature beat the old one in the four years I
+  held out. Is this win real, or luck?
+
+question:
+  kind: boolean
+  requirement: gain_beyond_its_spread
+
+given:
+  gains_by_held_out_year: {}
+
+# What a yes leaves out: whether the score behind the gain is the right one to ask.
+residue: [whether_squared_error_is_the_right_score, how_large_a_gain_is_worth_having, years_unlike_these_four]
+
+# m held-out years
+sizes: {m: 4}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: hold_it_against_the_spread
+    status: accepted
+    connective: then
+    clauses:
+      - hold_the_gain_against_its_spread
+
+alternatives:
+  - With many separate cases and no years to hold out, test the difference of the two errors case by case, allowing for cases that follow each other.
+  - Hold out more years, which lets a small but real gain show.

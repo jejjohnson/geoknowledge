@@ -1,0 +1,37 @@
+# The scoring pilot (23 Dec 2026): the forecast that won on squared error had flattened
+# the front.
+id: gulf_stream_front_kept_sharp
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Did my ten-day forecast keep the Gulf Stream front as sharp as it is, or did it win by
+  blurring it?
+
+question:
+  kind: point_value
+  requirement: share_of_the_true_slope
+
+given:
+  sst_forecast_and_truth: {}
+
+# What the ratio leaves out: a sharp front in the wrong place scores 1.
+residue: [where_the_front_is, which_scales_were_lost, how_smooth_the_satellite_product_is]
+
+# T days, n cells
+sizes: {T: 1421, n: 1600}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: compare_the_steep_cells
+    status: accepted
+    connective: then
+    clauses:
+      - measure_front_sharpness
+
+alternatives:
+  - Score where the front is as well, since a sharp front in the wrong place scores 1 here.
+  - Split the error by wavelength, to see whether the small eddies were lost or the large meanders.

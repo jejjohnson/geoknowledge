@@ -23,6 +23,7 @@
 - {id: beats_reference, layer: core, part: requirement, question: boolean}
 - {id: difference_at_significance, layer: core, part: requirement, question: boolean}
 - {id: false_alarm_rate_at_most, layer: core, part: requirement, question: boolean}
+- {id: gain_beyond_its_spread, layer: core, part: requirement, question: boolean}
 - {id: no_false_negatives, layer: core, part: requirement, question: boolean}
 - {id: residuals_are_not_noise, layer: core, part: requirement, question: boolean}
 - {id: within_sampling_error, layer: core, part: requirement, question: boolean}
@@ -113,6 +114,7 @@
 - {id: derivative, layer: core, part: requirement, question: point_value}
 - {id: difference, layer: core, part: requirement, question: point_value}
 - {id: dimensionless_groups, layer: core, part: requirement, question: point_value}
+- {id: distance_out_of_place, layer: core, part: requirement, question: point_value}
 - {id: distance_to_nearest, layer: core, part: requirement, question: point_value}
 - {id: earth_centred_coordinates, layer: core, part: requirement, question: point_value}
 - {id: error_where_missing, layer: core, part: requirement, question: point_value}
@@ -176,6 +178,7 @@
 - {id: second_order_in_the_spacing, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: share_of_output_variance, layer: core, part: requirement, question: point_value}
+- {id: share_of_the_true_slope, layer: core, part: requirement, question: point_value}
 - {id: shortest_path_on_the_ellipsoid, layer: core, part: requirement, question: point_value}
 - {id: signal_over_noise, layer: core, part: requirement, question: point_value}
 - {id: smallest_resolved_scale, layer: core, part: requirement, question: point_value}

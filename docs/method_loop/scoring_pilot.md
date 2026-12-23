@@ -144,5 +144,5 @@ The margin was tested on four years. The maps of the Spanish stations are judged
 - **Letting a method claim any one score was expected to pass three copies in four.** It passes all of them.
 
 :::{seealso}
-What the margin does to GeoBench's old wins is on [Eight wins that were within luck](#method-loop-margin-verdicts). The steps the pilot followed are in [the proposal](#method-loop-scoring-proposal).
+What the margin does to GeoBench's old wins is on [Eight wins that were within luck](#method-loop-margin-verdicts). The steps the pilot followed are in [the proposal](#method-loop-scoring-proposal). The knowledge base has the scores and the margin as entries: [front displacement](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/front_displacement.md), [sharpness ratio](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/sharpness_ratio.md) and [gain beyond spread](https://github.com/jejjohnson/geoknowledge/blob/main/pages/strategies/gain_beyond_spread.md).
 :::

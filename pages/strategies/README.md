@@ -38,6 +38,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`expected_loss_decision`](expected_loss_decision.md) | primitive | Choose the action whose loss, averaged over what might be true, is smallest. |
 | [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
+| [`gain_beyond_spread`](gain_beyond_spread.md) | primitive | Call a win real only when it is larger than it wobbles. Score both methods on a few held-out parts, such as four separate years, take the gain in each, and ask that the average gain exceeds the spread between the parts. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
@@ -259,6 +260,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`flux_divergence`](flux_divergence.md) | algorithm | Change each cell by what crosses its faces, using one flux per face for the two cells that share it. |
 | [`footprint_emulator`](footprint_emulator.md) | model | Predict each observation's row of the Jacobian from the meteorology and where the observation is, with a network trained on rows that the transport model computed. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
+| [`front_displacement`](front_displacement.md) | primitive | How far a predicted front lies from the true one, in kilometres: slide the predicted map of slopes over the true one until they line up best, and read off how far it had to slide. The middle value over many days is the score, and 0 is right. |
 | [`geodesic_distance`](geodesic_distance.md) | algorithm | The length of the shortest path between two points on the ellipsoid, and the direction it leaves in. |
 | [`geodetic_to_ecef`](geodetic_to_ecef.md) | primitive | Turn longitude, latitude and height into Cartesian coordinates with their origin at the Earth's centre. |
 | [`geoid_height_correction`](geoid_height_correction.md) | primitive | Turn a height above the ellipsoid, as a satellite positioning system gives it, into a height above mean sea level by subtracting the geoid's height there. |
@@ -285,6 +287,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`run_length_encoding`](run_length_encoding.md) | primitive | Store a sequence as its values and how many times each repeats in a row. |
 | [`saturation_vapour_pressure`](saturation_vapour_pressure.md) | primitive | The pressure of water vapour in equilibrium with liquid water at a temperature, from an empirical fit to the Clausius–Clapeyron relation, about 7 % more per kelvin. |
 | [`scale_by_constant`](scale_by_constant.md) | primitive | Multiply every value by one conversion factor. |
+| [`sharpness_ratio`](sharpness_ratio.md) | primitive | How steep a predicted front is beside the true one: the slope that only one cell in ten exceeds in the predicted maps, over the same slope in the true maps. 1 is right, 0.7 means the forecast kept 70 % of the slope, and more than 1 means too rough. |
 | [`singular_value_decomposition`](singular_value_decomposition.md) | algorithm | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
 | [`solar_position`](solar_position.md) | algorithm | The Sun's zenith and azimuth angles at a place and an instant. |
 | [`space_filling_key`](space_filling_key.md) | primitive | Turn a position in two or more dimensions into one number, so that places close together mostly get numbers close together. |

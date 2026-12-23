@@ -117,6 +117,7 @@ Beside it, as selection reports them:
 | `paired_test` | `compare_detectors_on_same_scenes` | `mcnemar_test` | admitted |  |
 | `paired_test` | `compare_detectors_on_same_scenes` | `connected_excess_test` | wrong_answer | asked for difference_at_significance; it gives false_alarm_rate_at_most |
 | `paired_test` | `compare_detectors_on_same_scenes` | `cusum_change_point` | wrong_answer | asked for difference_at_significance; it gives first_crossing |
+| `paired_test` | `compare_detectors_on_same_scenes` | `gain_beyond_spread` | wrong_answer | asked for difference_at_significance; it gives gain_beyond_its_spread |
 | `paired_test` | `compare_detectors_on_same_scenes` | `learned_scene_classifier` | wrong_answer | asked for difference_at_significance; it gives false_alarm_rate_at_most |
 | `paired_test` | `compare_detectors_on_same_scenes` | `peak_exceedance_test` | wrong_answer | asked for difference_at_significance; it gives false_alarm_rate_at_most |
 | `paired_test` | `compare_detectors_on_same_scenes` | `residual_structure_test` | wrong_answer | asked for difference_at_significance; it gives residuals_are_not_noise |
