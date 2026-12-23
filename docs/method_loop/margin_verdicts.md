@@ -79,7 +79,7 @@ A small gain can be a clear win. Rain in Madrid gains only 3.6 %, but it gains i
 
 - **It means "not shown on this record",** and not "the method is wrong". Madrid's hottest day gains 37 % in total and still fails. More stations would be the way to find out.
 - **The margin is strict with few parts.** One bad decade out of four is enough to widen the spread past the average.
-- **Four questions keep their saved results.** NOAA's CoastWatch server was down, so the four that read its files could not be run again. Their saved gains were checked against the margin, and none of their verdicts changes.
+- **Four questions were run again later.** They read files from NOAA's CoastWatch server, which could not be reached at first. They were run again on 23 December from the project's own copy of the data. Every number came out the same, and none of their verdicts changes.
 
 :::{seealso}
 The rule itself, and what is still open about it, is on [the evaluation track](#method-loop-better).
