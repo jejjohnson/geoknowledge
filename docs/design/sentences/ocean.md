@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 68 sentences"
+subtitle: "Knowledge base · literature · 71 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 68 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 71 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 68 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 71 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -270,7 +270,9 @@ Beside it, as selection reports them:
 | `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio |
+| `geodesic` | `drifter_to_eddy_geodesics` | `front_displacement` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives distance_out_of_place |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
+| `geodesic` | `drifter_to_eddy_geodesics` | `sharpness_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
 | `geodesic` | `drifter_to_eddy_geodesics` | `structural_similarity_index` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity |
 :::
@@ -801,7 +803,9 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio |
+| `hindcast_then_score` | `score_against_persistence` | `front_displacement` | wrong_answer | asked for beats_reference; it gives distance_out_of_place |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
+| `hindcast_then_score` | `score_against_persistence` | `sharpness_ratio` | wrong_answer | asked for beats_reference; it gives share_of_the_true_slope |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
 | `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
 :::
@@ -871,6 +875,68 @@ Beside it, as selection reports them:
 | `ecef_then_enu` | `gnss_to_east_north_up` | `map_projection` | wrong_answer | asked for local_tangent_coordinates; it gives planar_coordinates |
 | `ecef_then_enu` | `gnss_to_east_north_up` | `solar_position` | wrong_answer | asked for local_tangent_coordinates; it gives sun_angles |
 | `ecef_then_enu` | `gnss_to_east_north_up` | `terrain_parallax_correction` | wrong_answer | asked for local_tangent_coordinates; it gives ground_position |
+:::
+
+(sentence-gulf-stream-front-in-its-place)=
+## Gulf stream front in its place
+
+> Did my ten-day forecast put the Gulf Stream front in the right place? Say how many kilometres off it was on a middling day of the four years I forecast.
+
+```{include} parses/gulf_stream_front_in_its_place.md
+```
+
+**The chosen plan.** `front_displacement`: 0.181 s, 1.273·10⁸ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): front off by 22 km, its rival 0 km (baseline); 22 km, its rival 0 km (against_a_fading_departure); 0 km, its rival 0 km (one_day_ahead); 88 km, its rival 0 km (three_months_to_learn_from); 22 km, its rival 0 km (ten_patterns); 22 km, its rival 0 km (sixty_patterns)
+
+
+**Set aside by the parse:** `how_sharp_the_front_is`, `meanders_that_moved_apart`, `shifts_within_a_cell`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `line_up_the_slopes` | `measure_front_offset` | `front_displacement` | admitted |  |
+| `line_up_the_slopes` | `measure_front_offset` | `continuous_ranked_probability_score` | wrong_answer | asked for distance_out_of_place; it gives proper_score |
+| `line_up_the_slopes` | `measure_front_offset` | `elementwise_difference` | wrong_answer | asked for distance_out_of_place; it gives difference |
+| `line_up_the_slopes` | `measure_front_offset` | `elementwise_ratio` | wrong_answer | asked for distance_out_of_place; it gives ratio |
+| `line_up_the_slopes` | `measure_front_offset` | `geodesic_distance` | wrong_answer | asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid |
+| `line_up_the_slopes` | `measure_front_offset` | `mse_skill_score` | wrong_answer | asked for distance_out_of_place; it gives beats_reference |
+| `line_up_the_slopes` | `measure_front_offset` | `sharpness_ratio` | wrong_answer | asked for distance_out_of_place; it gives share_of_the_true_slope |
+| `line_up_the_slopes` | `measure_front_offset` | `spread_skill_ratio` | wrong_answer | asked for distance_out_of_place; it gives spread_matches_error |
+| `line_up_the_slopes` | `measure_front_offset` | `structural_similarity_index` | wrong_answer | asked for distance_out_of_place; it gives pattern_similarity |
+:::
+
+(sentence-gulf-stream-front-kept-sharp)=
+## Gulf stream front kept sharp
+
+> Did my ten-day forecast keep the Gulf Stream front as sharp as it is, or did it win by blurring it?
+
+```{include} parses/gulf_stream_front_kept_sharp.md
+```
+
+**The chosen plan.** `sharpness_ratio`: 0.096 s, 7.276·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): share of the true slope kept 0.70, its rival 1.00 (baseline); 0.70, its rival 0.70 (against_a_fading_departure); 0.81, its rival 1.00 (one_day_ahead); 0.87, its rival 1.00 (three_months_to_learn_from); 0.67, its rival 0.70 (ten_patterns); 0.72, its rival 0.70 (sixty_patterns)
+
+
+**Set aside by the parse:** `where_the_front_is`, `which_scales_were_lost`, `how_smooth_the_satellite_product_is`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `sharpness_ratio` | admitted |  |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `continuous_ranked_probability_score` | wrong_answer | asked for share_of_the_true_slope; it gives proper_score |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_difference` | wrong_answer | asked for share_of_the_true_slope; it gives difference |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives ratio |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `front_displacement` | wrong_answer | asked for share_of_the_true_slope; it gives distance_out_of_place |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `geodesic_distance` | wrong_answer | asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `mse_skill_score` | wrong_answer | asked for share_of_the_true_slope; it gives beats_reference |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `spread_skill_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives spread_matches_error |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `structural_similarity_index` | wrong_answer | asked for share_of_the_true_slope; it gives pattern_similarity |
 :::
 
 (sentence-heat-content-of-a-profile)=
@@ -1075,11 +1141,43 @@ Beside it, as selection reports them:
 | `twin_then_test` | `test_twin_error_structure` | `residual_structure_test` | admitted |  |
 | `twin_then_test` | `test_twin_error_structure` | `connected_excess_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `cusum_change_point` | wrong_answer | asked for residuals_are_not_noise; it gives first_crossing |
+| `twin_then_test` | `test_twin_error_structure` | `gain_beyond_spread` | wrong_answer | asked for residuals_are_not_noise; it gives gain_beyond_its_spread |
 | `twin_then_test` | `test_twin_error_structure` | `learned_scene_classifier` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `mcnemar_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
 | `twin_then_test` | `test_twin_error_structure` | `peak_exceedance_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `standard_error_bound_test` | wrong_answer | asked for residuals_are_not_noise; it gives within_sampling_error |
 | `twin_then_test` | `test_twin_error_structure` | `two_proportion_z_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
+:::
+
+(sentence-is-this-win-real)=
+## Is this win real
+
+> My new forecast of the Gulf Stream's temperature beat the old one in the four years I held out. Is this win real, or luck?
+
+```{include} parses/is_this_win_real.md
+```
+
+**The chosen plan.** `gain_beyond_spread`: 1.6e-08 s, 32 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, deciding_rules_v1 (referee rung): passes a copy of the rival 7% of the time (51% without), the better one 100%
+
+
+**Set aside by the parse:** `whether_squared_error_is_the_right_score`, `how_large_a_gain_is_worth_having`, `years_unlike_these_four`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `gain_beyond_spread` | admitted |  |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `connected_excess_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `cusum_change_point` | wrong_answer | asked for gain_beyond_its_spread; it gives first_crossing |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `learned_scene_classifier` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `mcnemar_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `peak_exceedance_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `residual_structure_test` | wrong_answer | asked for gain_beyond_its_spread; it gives residuals_are_not_noise |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `standard_error_bound_test` | wrong_answer | asked for gain_beyond_its_spread; it gives within_sampling_error |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `two_proportion_z_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
 :::
 
 (sentence-map-sea-surface-height)=
@@ -1456,8 +1554,10 @@ Beside it, as selection reports them:
 | `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
 | `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
 | `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
+| `crps` | `score_ssh_ensemble` | `front_displacement` | wrong_answer | asked for proper_score; it gives distance_out_of_place |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
+| `crps` | `score_ssh_ensemble` | `sharpness_ratio` | wrong_answer | asked for proper_score; it gives share_of_the_true_slope |
 | `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
 | `crps` | `score_ssh_ensemble` | `structural_similarity_index` | wrong_answer | asked for proper_score; it gives pattern_similarity |
 :::
@@ -1687,8 +1787,10 @@ Beside it, as selection reports them:
 | `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `front_displacement` | wrong_answer | asked for spread_matches_error; it gives distance_out_of_place |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `sharpness_ratio` | wrong_answer | asked for spread_matches_error; it gives share_of_the_true_slope |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
 :::
 
@@ -1736,8 +1838,10 @@ Beside it, as selection reports them:
 | `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio |
+| `structural_similarity` | `compare_sst_patterns` | `front_displacement` | wrong_answer | asked for pattern_similarity; it gives distance_out_of_place |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
+| `structural_similarity` | `compare_sst_patterns` | `sharpness_ratio` | wrong_answer | asked for pattern_similarity; it gives share_of_the_true_slope |
 | `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |
 :::
 

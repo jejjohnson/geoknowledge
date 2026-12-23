@@ -20,14 +20,14 @@ On 14 December 2026.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 2203, of nineteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 253 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and sixty-seven are sentences, in six applications; two platforms |
+| Entries | `kb/` | 2226, of nineteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 256 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and seventy are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 65 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
-| Links to GeoStack code | `kb/implementation/` | 273: 177 read, 88 searched and not found, and eight that the bench in geobench runs |
+| Links to GeoStack code | `kb/implementation/` | 284: 181 read, 95 searched and not found, and eight that the bench in geobench runs |
 | Lexicon | `python -m geokb lexicon` | one HTML page in four books (dictionary, encyclopedia, grammar, literature) with a progress board for each |
 | Tests | `pytest` | 547 |
 
@@ -39,7 +39,7 @@ On 14 December 2026.
 | A clause that knows what comes next | the retrieval clause asks for physical units, which rules out an index that would have served detection | let a clause's answer depend on the clause that consumes it, or write a second clause |
 | Branching | "then" is a straight chain | a connective for steps that split and rejoin |
 | Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one criterion, or report ties |
-| Requirements | a requirement is free text, and two that mean the same thing do not match | **Built 15 Dec 2026** ([#39](https://github.com/jejjohnson/geoknowledge/issues/39)): 170 requirements in a closed list per question kind; suffixes naming an axis merged into the plain requirement |
+| Requirements | a requirement is free text, and two that mean the same thing do not match | **Built 15 Dec 2026** ([#39](https://github.com/jejjohnson/geoknowledge/issues/39)): 174 requirements in a closed list per question kind; suffixes naming an axis merged into the plain requirement |
 | A value in every cell | no question kind says "a value in every pixel"; a requirement stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
 | Gathering | `group by` gathers one result per group; after "for each satellite" the results are still treated as one set, and nothing says so | make `for each` gather as `group by` does |
 | The draw dim is a convention | lifting over a dim named `draw` is what turns a point answer into a distribution, and nothing declares which dims are samples | mark a dim as a sample on the noun that carries it |
@@ -77,7 +77,7 @@ On 14 December 2026.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed a hundred and sixty-seven times over. What is left, newest last; what was done is in the decisions below.
+The first milestone, one real problem end to end, is passed a hundred and seventy times over. What is left, newest last; what was done is in the decisions below.
 
 - [ ] Expose as settings the choices the code makes differently (plume length, threshold rule, groups kept).
 - [ ] Act on the code findings: plumax issues 484 and 485.

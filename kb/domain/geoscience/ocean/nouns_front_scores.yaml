@@ -1,0 +1,46 @@
+# Domain layer, geoscience, ocean: nouns of the scoring pilot, ten-day forecasts of the
+# Gulf Stream's temperature judged by their front and by whether their win is luck
+# (docs/method_loop/scoring_pilot.md).
+- id: sst_forecast_maps
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The maps of sea surface temperature forecast ten days ahead, one for every day of four years.
+  declares: {units: "K"}
+- id: sst_verifying_maps
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The maps of sea surface temperature of the days the forecasts were for.
+  declares: {units: "K"}
+- id: sst_forecast_and_truth
+  layer: domain
+  part: noun
+  summary: The forecast maps of sea surface temperature and what happened, day by day.
+  parts: {forecast: sst_forecast_maps, observed: sst_verifying_maps}
+  main: forecast
+- id: front_offset
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: How far the forecast front of the Gulf Stream lies from the true one, on a middling day.
+  declares: {units: "km"}
+- id: front_slope_share
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The share of the true front's slope that the forecast kept.
+  declares: {units: "1"}
+- id: gains_by_held_out_year
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [split]
+  summary: By what share the new forecast cut the rival's squared error, in each year held out.
+  declares: {units: "1"}
+- id: win_is_beyond_luck
+  layer: domain
+  part: noun
+  is: decision
+  summary: Whether the average gain is larger than it varies between the held-out years.
+  declares: {units: "1"}

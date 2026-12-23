@@ -1923,3 +1923,34 @@
     "null_space" and "conserved". The nullspaces found are of a graph Laplacian
     (kernellib's graph_null_space) and of a model's linear operator (pyrox-lgm), not of a
     stoichiometry.
+
+# --- the scoring pilot's scores (docs/method_loop/scoring_pilot.md) ---
+- id: diagnostix.front_displacement
+  layer: implementation
+  part: implementation
+  strategy: front_displacement
+  repo: jejjohnson/diagnostix
+  commit: 8459cab13aa779c9cd824416cd9204f0941f6ded
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/diagnostix/_src/skill/structural.py, name: phase_shift_error, line: 104}
+  differs: >-
+    It gives the shift of each map in cells, and the error left once the maps are lined up. The slopes it should be given, the size of a cell in kilometres and the median over the days are the caller's, as geobench's front_displacement does. It is written in the array API, so it runs on JAX too.
+
+- id: geostack.sharpness_ratio
+  layer: implementation
+  part: implementation
+  strategy: sharpness_ratio
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack 15a49f3, for "sharpness", "gradient_ratio" and "front_position". diagnostix's gradient_difference is the error of the slopes cell by cell, which punishes a displaced front twice. The two quantiles are in geobench (src/geobench/scores/fronts.py, sharpness_ratio), which is not a library.
+
+- id: geostack.gain_beyond_spread
+  layer: implementation
+  part: implementation
+  strategy: gain_beyond_spread
+  status: not_found
+  searched: >-
+    every GeoStack library at the pins of geostack 15a49f3, for "beyond_spread", "margin" and "gain". The nearest is diagnostix's diebold_mariano, which tests the errors of two forecasts case by case and needs a long run of cases, not a gain for each held-out part. The rule is in geobench (src/geobench/scores/rules.py, beyond_spread), which is not a library.

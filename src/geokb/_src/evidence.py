@@ -42,6 +42,16 @@ PER_VARIANT = {
     "variance_gap": "largest gap to the exact variance",
     "draws_per_thousand_passes": "independent draws per 1000 passes",
 }
+# The scores that explain an error, by the strategy that computes each: the bench writes
+# ``<variant>.<score>`` of a method and ``<variant>.baseline_<score>`` of its rival for
+# the predictions a scenario saved. How each reads, with the unit of its values.
+SCORES = {
+    "front_displacement": ("front off by", " km"),
+    "sharpness_ratio": ("share of the true slope kept", ""),
+}
+# A rule for a win that the bench put to made-up cases, by the strategy that states it:
+# the rule's name in the file, and the rule it is held against.
+RULES = {"gain_beyond_spread": ("one_score_with_a_margin", "one_score")}
 # The folder of the cost files in the mirror, and the folder under it that keeps the
 # earlier runs of each, timed in rounds, which a measured time is judged on together.
 COSTS = "costs"
@@ -138,6 +148,32 @@ def _by_variant(metrics: dict[str, float], key: str) -> dict[str, float]:
     return {name[len(key) :]: v for name, v in metrics.items() if name.startswith(key)}
 
 
+def _scored(score: str, metrics: dict[str, float]) -> dict[str, object]:
+    # the score of the method in each variant, and of its rival there
+    numbers: dict[str, object] = {}
+    for name, key in ((score, f".{score}"), ("of_the_rival", f".baseline_{score}")):
+        values = {
+            metric.removesuffix(key): round(value, DIGITS)
+            for metric, value in metrics.items()
+            if metric.endswith(key)
+        }
+        if values:
+            numbers[name] = values
+    return numbers
+
+
+def _passed(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
+    # how often the rule passes a copy of the rival and the better of two answers
+    rule, without = RULES[strategy]
+    if f"{rule}.chance" not in metrics:
+        return {}
+    return {
+        "a_copy_passes": round(metrics[f"{rule}.chance"], DIGITS),
+        "a_copy_passes_without_it": round(metrics[f"{without}.chance"], DIGITS),
+        "the_better_answer_passes": round(metrics[f"{rule}.right"], DIGITS),
+    }
+
+
 def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     """What a metrics file says of one strategy, as the bench measured it.
 
@@ -148,8 +184,9 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
     largest gap between the fitted curve and the true one, over its years; a test run
     its power and false rejections over its studies; a skill or error-ratio run one
     number per variant, with the coverage when the plan gives an interval; a run of
-    rival methods one of ``PER_VARIANT`` per variant. A file that measured nothing of
-    the strategy says nothing of it.
+    rival methods one of ``PER_VARIANT`` per variant. A file of diagnostics holds one
+    of ``SCORES`` per variant, of the method and of its rival, or how often one of
+    ``RULES`` passes. A file that measured nothing of the strategy says nothing of it.
 
     Args:
         strategy: The strategy the bench measured.
@@ -179,7 +216,15 @@ def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
         {'skill': {'baseline': 0.04}, 'coverage': 0.89, 'interval': 0.9}
         >>> found("r", {"measure.r.largest_error.baseline": 1.23456e-6})
         {'largest_error': {'baseline': 1.235e-06}}
+        >>> found("sharpness_ratio", {"baseline.sharpness_ratio": 0.70188,
+        ...                           "baseline.sharpness_ratio_split_1": 0.6,
+        ...                           "baseline.baseline_sharpness_ratio": 0.99957})
+        {'sharpness_ratio': {'baseline': 0.7019}, 'of_the_rival': {'baseline': 0.9996}}
     """
+    if strategy in SCORES:
+        return _scored(strategy, metrics)
+    if strategy in RULES:
+        return _passed(strategy, metrics)
     prefix = f"measure.{strategy}."
     for name, count in (
         ("relative_error", "seeds"),
@@ -254,9 +299,30 @@ def summary(numbers: dict[str, Any], units: str = "kg h⁻¹") -> str:
         'skill 0.04 (baseline); the 90% interval held 89%'
         >>> summary({"largest_error": {"baseline": 1.235e-06, "rough": 0.0154}})
         'largest error 1.2e-06 (baseline), 0.015 (rough)'
+        >>> summary({"sharpness_ratio": {"baseline": 0.7019},
+        ...          "of_the_rival": {"baseline": 0.9996}})
+        'share of the true slope kept 0.70, its rival 1.00 (baseline)'
+        >>> summary({"a_copy_passes": 0.067, "a_copy_passes_without_it": 0.514,
+        ...          "the_better_answer_passes": 1.0})
+        'passes a copy of the rival 7% of the time (51% without), the better one 100%'
         >>> summary({})
         'every variant as expected'
     """
+    for name, (words, unit) in SCORES.items():
+        if name in numbers:
+            rivals = numbers["of_the_rival"]
+            digits = 0 if unit else 2
+            return f"{words} " + "; ".join(
+                f"{value:.{digits}f}{unit}, its rival "
+                f"{rivals[variant]:.{digits}f}{unit} ({variant})"
+                for variant, value in numbers[name].items()
+            )
+    if "a_copy_passes" in numbers:
+        return (
+            f"passes a copy of the rival {numbers['a_copy_passes']:.0%} of the time "
+            f"({numbers['a_copy_passes_without_it']:.0%} without), "
+            f"the better one {numbers['the_better_answer_passes']:.0%}"
+        )
     for name, words in (
         ("relative_error", "relative error"),
         ("log_error", "error of the log ratio"),
@@ -335,11 +401,16 @@ def smallest_detected(
 def reading(
     pointer: Entry, strategy: str, copies: dict[str, Entry]
 ) -> dict[str, object] | None:
-    """What the file a pointer names says of a strategy, or ``None`` without it."""
+    """What the file a pointer names says of a strategy, or ``None`` without it.
+
+    A method whose predictions were scored again is told by the score at the end of the
+    pointer's plan, one of ``SCORES``.
+    """
     copy = copies.get(pointer["evidence"])
     if copy is None:
         return None
-    return found(strategy, copy["metrics"])
+    last = pointer.get("plan", [strategy])[-1]
+    return found(last if last in SCORES else strategy, copy["metrics"])
 
 
 def pointers(knowledge_base: KnowledgeBase) -> list[tuple[Entry, Entry]]:

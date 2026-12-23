@@ -352,6 +352,7 @@ Beside it, as selection reports them:
 | `retrieve_detect` | `detect_plume` | `peak_exceedance_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `connected_excess_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `cusum_change_point` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
+| `retrieve_detect` | `detect_plume` | `gain_beyond_spread` | wrong_answer | asked for false_alarm_rate_at_most; it gives gain_beyond_its_spread |
 | `retrieve_detect` | `detect_plume` | `learned_scene_classifier` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `retrieve_detect` | `detect_plume` | `mcnemar_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
 | `retrieve_detect` | `detect_plume` | `residual_structure_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives residuals_are_not_noise |
@@ -430,8 +431,10 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_ratio` | admitted |  |
 | `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
 | `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
+| `scale_then_fit` | `scale_rates_by_wind` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
 | `scale_then_fit` | `scale_rates_by_wind` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
 | `scale_then_fit` | `fit_detection_curve` | `logistic_regression` | admitted |  |
@@ -528,6 +531,7 @@ Beside it, as selection reports them:
 | `baseline_then_summed_excess` | `estimate_baseline_flux` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
 | `baseline_then_summed_excess` | `detect_flux_change` | `cusum_change_point` | admitted |  |
 | `baseline_then_summed_excess` | `detect_flux_change` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `baseline_then_summed_excess` | `detect_flux_change` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `baseline_then_summed_excess` | `detect_flux_change` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
 | `baseline_then_summed_excess` | `detect_flux_change` | `peak_exceedance_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
@@ -1159,8 +1163,10 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `structural_similarity_index` | wrong_answer | asked for difference; it gives pattern_similarity |
 | `attribute_total_compare_rank` | `rank_facilities` | `sort_by_key` | admitted |  |

@@ -1,0 +1,37 @@
+# The scoring pilot (23 Dec 2026): squared error alone does not say where a front is.
+id: gulf_stream_front_in_its_place
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Did my ten-day forecast put the Gulf Stream front in the right place? Say how many
+  kilometres off it was on a middling day of the four years I forecast.
+
+question:
+  kind: point_value
+  requirement: distance_out_of_place
+
+given:
+  sst_forecast_and_truth: {}
+
+# What the distance leaves out: a blurred front in the right place scores 0.
+residue: [how_sharp_the_front_is, meanders_that_moved_apart, shifts_within_a_cell]
+
+# T days, n cells
+sizes: {T: 1421, n: 1600}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: line_up_the_slopes
+    status: accepted
+    connective: then
+    clauses:
+      - measure_front_offset
+
+alternatives:
+  - Score how sharp the front is as well, since a blurred front in the right place scores 0 kilometres here.
+  - If the question is how much heat is in the box, squared error is enough, and the front's place matters little.
+  - Trace the front as a contour in both maps and measure the distance between the two lines, which follows each meander and needs a temperature chosen for the front.

@@ -173,6 +173,12 @@
   part: principle
   statement: Training the same network twice from different random seeds gives different models, so a change of setting is an improvement only when its gain exceeds that spread.
   reveals: [a tuned setting whose gain vanishes on a second seed]
+- id: one_copy_is_always_ahead
+  layer: general
+  part: principle
+  statement: Of two equally good methods scored on the same cases, one is always slightly ahead, so being ahead is evidence only when the gain is larger than it varies from one held-out part to the next.
+  reveals: [a win that changes sign from one year to the next, a copy of a method that beats the original]
+  requires: [sampling_adequacy]
 - id: coupled_hyperparameters
   layer: general
   part: principle

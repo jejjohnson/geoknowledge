@@ -49,6 +49,8 @@ s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: admitted. It is in the plan selection chose.
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives shortest_path_on_the_ellipsoid).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives shortest_path_on_the_ellipsoid).
+- `gulf_stream_front_in_its_place`, clause `measure_front_offset`: wrong answer (asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid).
+- `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: wrong answer (asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives shortest_path_on_the_ellipsoid).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives shortest_path_on_the_ellipsoid).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives shortest_path_on_the_ellipsoid).

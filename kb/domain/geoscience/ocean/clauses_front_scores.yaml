@@ -1,0 +1,55 @@
+# Domain layer, geoscience, ocean: the clauses of the scoring pilot's sentences.
+- id: measure_front_offset
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: slide each forecast map of slopes over the true one until they line up, and give how far it had to slide on a middling day
+  input: sst_forecast_and_truth
+  given: []
+  output: front_offset
+  preserves: []
+  question: {kind: point_value, requirement: distance_out_of_place}
+  bindings:
+    front_displacement:
+      inputs: {predicted: sst_forecast_and_truth.forecast, observed: sst_forecast_and_truth.observed}
+      outputs: {displacement: front_offset}
+      units: {value: "K"}
+      sizes: {T: 1421, n: 1600}
+
+- id: measure_front_sharpness
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: compare how steep the steepest tenth of the cells is in the forecast maps and in the true ones
+  input: sst_forecast_and_truth
+  given: []
+  output: front_slope_share
+  preserves: []
+  question: {kind: point_value, requirement: share_of_the_true_slope}
+  bindings:
+    sharpness_ratio:
+      inputs: {predicted: sst_forecast_and_truth.forecast, observed: sst_forecast_and_truth.observed}
+      outputs: {ratio: front_slope_share}
+      units: {value: "K"}
+      sizes: {T: 1421, n: 1600}
+
+- id: hold_the_gain_against_its_spread
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: say whether the average gain is larger than it varies from one held-out year to the next
+  input: gains_by_held_out_year
+  given: []
+  output: win_is_beyond_luck
+  preserves: []
+  question: {kind: boolean, requirement: gain_beyond_its_spread}
+  bindings:
+    gain_beyond_spread:
+      inputs: {gains: gains_by_held_out_year}
+      outputs: {decision: win_is_beyond_luck}
+      units: {}
+      dims: {part: [split]}
+      sizes: {m: 4}
