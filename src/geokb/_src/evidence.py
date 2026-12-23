@@ -1,7 +1,8 @@
 """Where the bench exercised a method, and what it found there.
 
 The bench (jejjohnson/geobench) writes one metrics file per scenario, and one per
-scenario it runs with the GeoStack backend (under ``geostack/``). A copy of each,
+scenario it runs with the GeoStack backend (under ``geostack/``); what it finds by
+scoring saved predictions again is under ``diagnostics/``. A copy of each,
 with the commit it came from, lives in ``evidence/geobench/``: a mirror
 of the bench's files, not an entry. An entry points at a file with an
 ``exercised_in`` record (the scenario, its realism and the file) and holds none of
@@ -27,6 +28,9 @@ from geokb._src.errors import EntryError
 
 BENCH = "jejjohnson/geobench"
 METRICS = Path("results") / "metrics" / "kb"
+# What the bench's scoring step finds in saved predictions, in a folder of its own there
+# and in the mirror.
+DIAGNOSTICS = "diagnostics"
 # Rounding of a number the bench found, when it is shown: enough to tell two runs apart.
 DIGITS = 4
 # What a run that puts rival methods to the same variants measures of each, by the name
@@ -75,11 +79,13 @@ def copy_metrics(geobench: str | Path, out: str | Path) -> list[Path]:
     """
     geobench = Path(geobench)
     files = sorted((geobench / METRICS).rglob("*.json"))
+    beside = geobench / METRICS.parent
+    scored = sorted((beside / DIAGNOSTICS).rglob("*.json"))
     if not files:
         raise EntryError(f"no metrics files under {geobench / METRICS}")
     commit = _git(geobench, "rev-parse", "HEAD")
     written = []
-    for path in files:
+    for path in files + scored:
         relative = path.relative_to(geobench).as_posix()
         if _git(geobench, "status", "--porcelain", "--", relative):
             raise EntryError(f"{relative} differs from the commit {commit[:7]}")
@@ -87,7 +93,8 @@ def copy_metrics(geobench: str | Path, out: str | Path) -> list[Path]:
             "source": {"repo": BENCH, "commit": commit, "path": relative},
             "metrics": json.loads(path.read_text()),
         }
-        target = Path(out) / path.relative_to(geobench / METRICS)
+        folder = beside if path in scored else geobench / METRICS
+        target = Path(out) / path.relative_to(folder)
         target.parent.mkdir(parents=True, exist_ok=True)
         _keep_run(target, copy)
         target.write_text(json.dumps(copy, indent=2) + "\n")
