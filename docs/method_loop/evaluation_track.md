@@ -19,7 +19,7 @@ The page builds on a proposal of 23 December 2026, [a scoring step for GeoBench]
 
 GeoBench forecasts a map of Gulf Stream temperature ten days ahead. The method under test is off by 1.28 °C. A simple rival, where today's departure from the season fades at each spot's own rate, is off by 1.22 °C, so the rival wins. The numbers come from the [evidence file](https://github.com/jejjohnson/geoknowledge/blob/ec355d7a2279319116e0e53e6044a060176fa448/evidence/geobench/gulf_stream_temperature_forecast_v1.json), copied from GeoBench commit `eb27ba6`.
 
-But a fading departure is also a flatter map, and squared error rewards flat maps. A sharp front in slightly the wrong place is charged twice, once where it is missing and once where it appears, which is known as the double penalty. So from these two numbers we can't tell whether the rival forecasts the front better or only flattens it.
+But a fading departure is also a flatter map, and squared error rewards flat maps. A sharp front in slightly the wrong place is charged twice, once where it is missing and once where it appears, which is known as the double penalty. So from these two numbers we can't tell whether the rival forecasts the front better or only flattens it. [The pilot](#method-loop-evaluation-pilot) looked, and both maps turn out equally flat.
 
 The proposal tried this on 60 invented maps with a front, where we know what is wrong with each answer:
 
@@ -54,7 +54,7 @@ The error prefers the blurred map, and it can't say which of the two mistakes wa
 The evaluation track. The colour says which project holds the step, and the dashed paths are how the track corrects itself.
 ::::
 
-Here is the Gulf Stream forecast on its way along the track. It is the pilot, so most of it is still ahead of us.
+Here is the Gulf Stream forecast on its way along the track. It is the pilot, whose code and results wait in [GeoBench pull request 86](https://github.com/jejjohnson/geobench/pull/86). The last column is the state of the bench as a whole.
 
 :::{table} The Gulf Stream temperature forecast on the evaluation track.
 :label: tbl-method-loop-evaluation-steps
@@ -62,13 +62,13 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, so
 | --- | --- | --- | --- |
 | **A · Name the mistakes** | Say what would make an answer wrong for this question. GeoKnowledge sorts mistakes into [five families](#lens-geobench-scores), such as scale and representation. | The front is in the wrong place, or it is too smooth, or the error sits at one size of eddy | by hand |
 | **B · Choose the scores** | One score decides, and a few more explain. Each comes with a prediction, written before anyone sees a value. | RMSE decides. Front displacement, sharpness and error by scale explain | first half works today |
-| **C · Save the predictions** | Keep the method's maps, the rival's and the truth. | Ten-day forecasts for 2016 to 2019 | missing: only the scores are kept |
-| **D · Score them** | Compute the scores in a step after the run. The rival gets the same scores as the method. | diagnostix already has the displacement and the error by scale | missing |
-| **E · Give the verdict** | Win, tie or lose, by a rule fixed in advance. | Today the lower RMSE wins | works today, and [the rule is open](#method-loop-better) |
-| **F · Write down what it saw** | Record which mistakes each score caught and which it missed, beside the method and beside the score. | Whether the rival forecasts the front or flattens it | missing: only the scores are copied back |
+| **C · Save the predictions** | Keep the method's maps, the rival's and the truth. | Ten-day forecasts for 2016 to 2019 | in the pilot only |
+| **D · Score them** | Compute the scores in a step after the run. The rival gets the same scores as the method. | Where the front is, how sharp the map is, and the error by wavelength | in the pilot only |
+| **E · Give the verdict** | Win, tie or lose, by a rule fixed in advance. | The lower RMSE wins, if the gain is larger than its spread between years | [the margin is decided](#method-loop-better), and not in the bench yet |
+| **F · Write down what it saw** | Record which mistakes each score caught and which it missed, beside the method and beside the score. | The rival flattens the map as much as the method does | missing: only the scores are copied back |
 :::
 
-**Why C and D are apart from the run.** Today each problem computes its own scores and throws the predictions away, so a new question about an old forecast means running the method again. With the predictions saved, it only means running step D again.
+**Why C and D are apart from the run.** Outside the pilot, each problem computes its own scores and throws the predictions away, so a new question about an old forecast means running the method again. With the predictions saved, it only means running step D again.
 
 ### What each project holds
 
@@ -86,31 +86,42 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, so
 
 **Decided, 23 December 2026:**
 
-- **A pilot goes ahead,** on the Gulf Stream temperature forecast only. There are no results yet.
+- **A win needs a margin over luck, where a problem is judged on a few comparable parts,** such as years or decades. The gain, averaged over the parts, has to be larger than its spread between them (one standard deviation).
+- **The maps of the Spanish stations keep today's rule for now,** where the lower score wins. They are judged on many small squares, and the margin was only tested on four years.
 - **The scoring code may import diagnostix,** and no other GeoStack library, in one new folder of GeoBench.
-- **The rule of one score per test is relaxed,** and open to challenge. The pilot starts with one score that decides, and up to three more that explain why a method won or lost.
+- **The rule of one score per test is relaxed,** and open to challenge. One score still decides, and others beside it explain why a method won or lost.
 
-The pilot compares rules for a win. Four come from the proposal, and the margin was added to the comparison the same day. All five are candidates, and none is agreed.
+**Still open:** whether a map that wins by being blurred should be refused.
 
-:::{table} Five candidate rules for a win. The margin can be added to any of the first three.
+The bench doesn't apply the margin yet. That is a change of its own in GeoBench, because some old wins will no longer count.
+
+(method-loop-evaluation-pilot)=
+### What the pilot found
+
+The pilot tried six rules on copies of one method, on invented fronts where we know the better answer, and on the ten-day Gulf Stream forecast. The rules, their limits and the way to choose between them were written down before any result.
+
+:::{table} Six rules for a win. The first column of numbers should be low and the second high. From GeoBench's [results page](https://github.com/jejjohnson/geobench/blob/06925f8be6ae8fe1c716298c45403f9d223722fc/docs/kb/results.md) at commit `06925f8`, not merged yet.
 :label: tbl-method-loop-better-rules
-| Rule | A method wins when | Main risk |
-| --- | --- | --- |
-| **One score** (today's) | it beats the rival on that score | it rewards a mistake the score can't see |
-| **One score with a guard** | it also stays within a limit on a second score, such as sharpness | the limit is arbitrary |
-| **Several scores, all required** | it beats the rival on each of them | good methods fail by chance |
-| **No single verdict** | there is no win, only a profile of scores | every method can claim one |
-| **A margin** | its gain is larger than the spread between the held-out years | with few years, a small real gain is missed |
+| Rule | A method wins when | A copy of the same method wins | The better answer wins | Verdict |
+| --- | --- | --- | --- | --- |
+| **One score** | it beats the rival on that score | 51 % | 100 % | today's rule, stays for the station maps |
+| **With a margin** | its gain is also larger than its spread between years | **7 %** | **100 %** | **decided** |
+| **With a guard** | its map is also at most 10 % flatter than the rival's | 51 % | 100 % | open |
+| **With both** | it passes the margin and the guard | 7 % | 100 % | open, with the guard |
+| **All three scores** | it beats the rival on error and on sharpness, and its front is no further off | 27 % | 63 % | refuses good answers |
+| **Any one score** | it wins on whichever score it likes | 100 % | 100 % | everyone wins something |
 :::
 
-The margin answers a worry about chance. Two copies of the same method that differ only in random noise will beat each other on one score about half the time. The [GeoBench design](#lens-geobench-a-contrast-with-its-interval) already says that a win must clear the noise and that anything less is a tie, but the bench doesn't require it yet.
+**Why the margin.** Two copies of one method differ only in random noise, yet under today's rule one of them "beats" the other about half the time. With the margin that drops to 7 %, and the better answer still wins every time. It's the same check as asking whether a trend in sea level is larger than its year-to-year wobble.
 
-**Two more suggestions,** also not agreed:
+**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, and only a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it. The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
+
+**Two suggestions,** not agreed yet:
 
 - **The question chooses the score.** For the heat held in a region, RMSE is fair and some blur does little harm. For finding the front, displacement matters more.
 - **"The same answer, much faster" needs the same scores.** That is the [second way into GeoStack](#method-loop-decisions). A fast copy of an ocean model could match its RMSE and still blur every front, so "the same" should mean the same on the explaining scores too.
 
-Until this is settled, one score decides, and "better" on these pages means better on that score.
+So on these pages "better" means better on the one deciding score, and by more than the margin where the margin applies.
 
 (method-loop-evaluation-new-score)=
 ## How a new score earns its place
@@ -135,7 +146,7 @@ The proposal's trial already failed two scores at step 2, which is a good reason
 
 ### And a new rule for "better"
 
-A rule decides every verdict, so its exam is harder. We suggest four checks:
+A rule decides every verdict, so its exam is harder. We suggest four checks, and the margin went through all of them:
 
 - **Do the scores disagree** about the winner? If they never do, there is no reason to change the rule.
 - **Is the disagreement real?** It should point the same way in most held-out years.
@@ -144,15 +155,16 @@ A rule decides every verdict, so its exam is harder. We suggest four checks:
 
 The first two need real data, and one problem with four held-out years can show that something is wrong but can't settle it for the whole bench. The last two use invented fields, and can be repeated as often as we need. The candidate rules and their limits are written down before the results, and "not enough evidence yet" is a valid answer.
 
-If another rule wins, a person says yes first. Then the old verdicts are worked out again under the new rule, in a change of their own, because GeoKnowledge copies them. This is the third level of [How the loop improves itself](#method-loop-improves): the results change how we judge the next one.
+If another rule wins, a person says yes first, as happened for the margin. Then the old verdicts are worked out again under the new rule, in a change of their own, because GeoKnowledge copies them. This is the third level of [How the loop improves itself](#method-loop-improves): the results change how we judge the next one.
 
 (method-loop-evaluation-open)=
 ## Open questions
 
-- **Which rule for a win?** The pilot reports what its evidence supports.
+- **Should blur be refused?** The pilot could not settle it. It needs a question that asks for the front, and a second record.
+- **Does the margin work on many small parts?** It was tested on four years, not on the squares of the Spanish station maps.
 - **Who chooses the deciding score?** We suggest that the question in GeoKnowledge names the mistakes that matter, and the test card picks the score from them.
-- **Do we go back to the old problems?** We suggest not before the pilot is done. The other problems keep their scores as they are.
+- **Do the other problems get explaining scores too?** The margin reaches them now. Front position and sharpness are only scored in the pilot.
 
 :::{seealso}
-The forecast's scores are on GeoBench's [results page](https://github.com/jejjohnson/geobench/blob/main/docs/kb/results.md), and its present rule is in the [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md). The rules for growing the benches are on [How each part grows](#method-loop-growth-benches).
+The forecast's scores are on GeoBench's [results page](https://github.com/jejjohnson/geobench/blob/main/docs/kb/results.md), and its rule today is in the [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md). The rules for growing the benches are on [How each part grows](#method-loop-growth-benches).
 :::

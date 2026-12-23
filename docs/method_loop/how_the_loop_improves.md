@@ -28,7 +28,7 @@ Think of a sea level forecast. Every day it takes in new altimeter tracks and co
 | **3. A better way of working** | Past misses show the error settings were wrong, so every later map improves | Past results change what we try next, and how we test it | **missing** for the most part |
 :::
 
-**Only the third one is "recursive self-improvement".** The first two make better maps. The third makes a better map-maker. What "better" means for a map is itself [an open question](#method-loop-better), and a change to it would be a change at the third level.
+**Only the third one is "recursive self-improvement".** The first two make better maps. The third makes a better map-maker. One such change came on 23 December 2026: a pilot showed that luck alone won half the time, so a win now needs [a margin](#method-loop-better).
 
 ::::{figure}
 :label: fig-method-loop-levels
@@ -136,7 +136,7 @@ One surprise stays a result. When the same surprise comes twice, it becomes a pr
 
 **The rule it suggests:** any test on a map that changes in time has a rival that follows each spot on its own.
 
-**Before it becomes a rule:** both came from the same box of ocean, so it should be tried on another one. The ten-day forecast was also decided by squared error, which favours flat maps, so that loss may say as much about [the score](#method-loop-better) as about the method.
+**Before it becomes a rule:** both came from the same box of ocean, so it should be tried on another one. The ten-day forecast was also decided by squared error, which favours flat maps. [The pilot](#method-loop-better) checked: both maps were equally flat, so flatness does not explain the loss.
 :::
 
 (method-loop-improves-traps)=
