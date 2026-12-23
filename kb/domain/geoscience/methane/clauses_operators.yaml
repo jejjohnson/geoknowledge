@@ -28,6 +28,10 @@
       costs:
         # a dense covariance: each product is n² multiplications and additions
         time: {expr: "2*K*n**2", basis: illustrative}
+        memory:
+          expr: "n**2 + 5*n"
+          basis: derived
+          derivation: "the n by n covariance, held whole, and the five vectors of n numbers of the iteration"
 
 - id: estimate_background_covariance
   layer: domain

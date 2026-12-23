@@ -225,7 +225,10 @@
       preconditions: {linear_regime: true, noise: gaussian}
   costs:
     time: {expr: "C**3 + 2*P*C", basis: illustrative}
-    memory: {expr: "P*C", basis: illustrative}
+    memory:
+      expr: "P*C + C**2"
+      basis: derived
+      derivation: "the P samples of C channels, and the C by C background covariance"
     accuracy: {expr: "0.10", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [linearisation]

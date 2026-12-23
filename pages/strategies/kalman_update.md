@@ -46,7 +46,7 @@ G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, H picking the observed cells;  μ⁺ = �
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M**3 + N*M**2` | illustrative |
-| memory | `0.902*(N**2) + 4.29*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 100 to 500, N from 1000 to 4000 |
+| memory | `1*(N**2) + 3*(N*M + M**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 100 to 500, N from 1000 to 4000 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

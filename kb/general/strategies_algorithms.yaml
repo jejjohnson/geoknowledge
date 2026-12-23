@@ -3146,7 +3146,10 @@
     - {question: distribution, requirement: spread_through_a_function}
   costs:
     time: {expr: "K*F", basis: illustrative}
-    memory: {expr: "K", basis: illustrative}
+    memory:
+      expr: "K*(n + m) + n**2 + m**2"
+      basis: derived
+      derivation: "K draws of the n inputs and of the m outputs, and the n by n and m by m covariances of the two"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: [draw]}
   requires: [error_propagation, sampling_adequacy]

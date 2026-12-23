@@ -14,7 +14,7 @@ Best linear unbiased estimate of a zero-mean field from noisy point observations
 
 ## What the name hides
 
-The covariance of the field, whose form and length scale are chosen beforehand, and that the solve grows as the cube of the number of observations, which is why a local version exists.
+The covariance of the field, whose form and length scale are chosen beforehand, and that the solve grows as the cube of the number of observations and its memory as the square, which is why a local version exists.
 
 ## In maths
 
@@ -48,7 +48,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `0.00397*(M**3) + 0.0907*(N*M**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
-| memory | `7.4*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
+| memory | `2*(M**2) + 7*(N*M)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at M from 500 to 2000, N from 2000 to 10000 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it
@@ -70,8 +70,8 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate, calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
 - `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
-- `map_methane_column`, clause `map_xch4`: admitted. A feasible plan uses it, but a faster one was chosen.
-- `map_sea_surface_height`, clause `map_sla`: infeasible (declared memory 47.4 GB is over the platform).
+- `map_methane_column`, clause `map_xch4`: infeasible (declared memory 63.8 GB is over the platform).
+- `map_sea_surface_height`, clause `map_sla`: infeasible (declared memory 51.2 GB is over the platform).
 - `map_the_mean_daytime_high`, clause `map_mean_high`: admitted. It is in the plan selection chose.
 - `neural_field_of_gulf_stream_sla`, clause `fit_neural_field_to_sla`: wrong answer (asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval).
 - `smooth_a_fast_thermistor`, clause `estimate_thermistor_temperature`: unbound (no binding from the clause's nouns to its contract).

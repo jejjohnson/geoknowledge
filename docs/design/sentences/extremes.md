@@ -720,7 +720,7 @@ Beside it, as selection reports them:
 ```{include} parses/map_the_mean_daytime_high.md
 ```
 
-**The chosen plan.** `optimal_interpolation`: 0.0403 s, 1.764·10⁸ bytes at most, an error that depends on the data.
+**The chosen plan.** `optimal_interpolation`: 0.0403 s, 1.672·10⁸ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -979,7 +979,7 @@ Beside it, as selection reports them:
 ```{include} parses/uncertainty_of_return_levels.md
 ```
 
-**The chosen plan.** `monte_carlo_propagation`: 0.0005 s, 80 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `monte_carlo_propagation`: 0.0005 s, 480 000 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `dependence_on_the_record_length`.
 

@@ -1891,10 +1891,10 @@
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
     memory:
-      expr: "0.902*(N**2) + 4.29*(N*M)"
+      expr: "1*(N**2) + 3*(N*M + M**2)"
       basis: measured
-      form: ["N**2", "N*M"]
-      source: "the N by N forecast covariance P, and the N by M columns P Hᵀ and the gain"
+      form: ["N**2", "N*M + M**2"]
+      source: "the N by N forecast covariance P, the N by M columns P Hᵀ and the gain, and the M by M innovation covariance the solve factors"
       evidence: geobench/costs/third_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
@@ -2190,7 +2190,10 @@
       preconditions: {linear_regime: true}
   costs:
     time: {expr: "n**2 * m", basis: illustrative}
-    memory: {expr: "n*m", basis: illustrative}
+    memory:
+      expr: "n**2 + n*m + m**2"
+      basis: derived
+      derivation: "the n by n covariance of the inputs, the m by n Jacobian and the m by m covariance of the outputs"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [linearisation, error_propagation]

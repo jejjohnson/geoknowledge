@@ -51,7 +51,7 @@ Settings: `draws` = `10000`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `K*F` | illustrative |
-| memory | `K` | illustrative |
+| memory | `K*(n + m) + n**2 + m**2` | derived: K draws of the n inputs and of the m outputs, and the n by n and m by m covariances of the two |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

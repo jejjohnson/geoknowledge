@@ -45,7 +45,7 @@ Settings: `ridge` = `0.0`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `C**3 + 2*P*C` | illustrative |
-| memory | `P*C` | illustrative |
+| memory | `P*C + C**2` | derived: the P samples of C channels, and the C by C background covariance |
 | accuracy | `0.10` | illustrative |
 
 ## Where it is used

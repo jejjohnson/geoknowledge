@@ -1119,7 +1119,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
-| `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 47.4 GB is over the platform |
+| `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 51.2 GB is over the platform |
 | `interpolate` | `map_sla` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -2055,7 +2055,7 @@ Beside it, as selection reports them:
 ```{include} parses/update_todays_sea_level_map.md
 ```
 
-**The chosen plan.** `kalman_update`: 168 s, 1.429·10¹⁰ bytes at most, an error that depends on the data.
+**The chosen plan.** `kalman_update`: 168 s, 1.482·10¹⁰ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 

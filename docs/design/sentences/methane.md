@@ -905,7 +905,6 @@ Beside it, as selection reports them:
 ```
 
 **The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.57 s, 1.05·10⁷ bytes at most, an error that depends on the data.
-1 more plan is feasible.
 
 **Set aside by the parse:** `wind_estimate`, `emission_inventory`, `surface_albedo`.
 
@@ -928,7 +927,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
-| `interpolate` | `map_xch4` | `optimal_interpolation` | admitted |  |
+| `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared memory 63.8 GB is over the platform |
 | `interpolate` | `map_xch4` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -1063,7 +1062,7 @@ Beside it, as selection reports them:
 ```{include} parses/propagate_wind_error_to_flux.md
 ```
 
-**The chosen plan.** `monte_carlo_propagation`: 0.0002 s, 80 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `monte_carlo_propagation`: 0.0002 s, 160 000 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `error_of_the_mass`, `error_of_the_length`.
 
@@ -1180,7 +1179,7 @@ Beside it, as selection reports them:
 ```{include} parses/recover_rates_from_pixels.md
 ```
 
-**The chosen plan.** `tikhonov_regularisation`: 0.0123 s, 1.056·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `tikhonov_regularisation`: 0.0123 s, 1.059·10⁷ bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `prior_knowledge_of_the_sources`.
 
