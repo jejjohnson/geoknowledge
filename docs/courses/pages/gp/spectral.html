@@ -412,7 +412,7 @@ rain_chance = einx.mean("s n -&gt; n", jax.nn.sigmoid(rain_nuts.get_samples()["f
 <section class="tldr" id="tutorial" aria-label="TL;DR">
   <span class="tag">TL;DR</span>
   <p>A stationary kernel is the Fourier transform of its spectral density (Bochner). On a bounded box, the eigenfunctions of the Laplacian give a basis whose weights are independent with variances set by that density, so a GP becomes a Bayesian linear model:</p>
-  <div class="key">\[ k_\theta(\tau) = \int S_\theta(\omega) \, e^{i\omega\tau} \, \mathrm{d}\omega \]
+  <div class="key">\[ k_\theta(\tau) = \frac{1}{2\pi} \int S_\theta(\omega) \, e^{i\omega\tau} \, \mathrm{d}\omega \]
   \[ f(x) \approx \sum_{j=1}^{M} \sqrt{S_\theta(\omega_j)} \, \phi_j(x) \, w_j, \quad w_j \sim \mathcal{N}(0, 1) \]
   \[ \log p(\vect{y} \mid \gvect{\theta}) = \log \mathcal{N}\left( \vect{y} \mid \vect{0}, \ \gmat{\Phi}_\theta \gmat{\Phi}_\theta^\top + \sigma_n^2 \mat{I} \right) \]</div>
   <p>The evidence needs only an \(M \times M\) Cholesky factor through the Woodbury identity. The hyperparameters enter through \(S_\theta\) alone, since the basis \(\phi_j\) does not depend on them, which is what makes gradients cheap and the non-centred weights a natural parameterisation for joint NUTS.</p>
@@ -522,8 +522,8 @@ rain_chance = einx.mean("s n -&gt; n", jax.nn.sigmoid(rain_nuts.get_samples()["f
 
 <div class="step" id="step-1"><span class="sn">Step 1</span><h3>Bochner: a stationary kernel is a spectrum</h3><span class="uses">uses A3</span></div>
 <p>A stationary covariance is positive definite exactly when it is the Fourier transform of a non-negative measure, so we will have:</p>
-\[ k_\theta(\tau) = \int_{-\infty}^{\infty} S_\theta(\omega) \, e^{i\omega\tau} \, \mathrm{d}\omega \]
-\[ S_{\text{SE}}(\omega) = \sigma^2 \frac{\ell}{\sqrt{2\pi}} \, e^{-\ell^2\omega^2/2} \]
+\[ k_\theta(\tau) = \frac{1}{2\pi} \int_{-\infty}^{\infty} S_\theta(\omega) \, e^{i\omega\tau} \, \mathrm{d}\omega \]
+\[ S_{\text{SE}}(\omega) = \sigma^2 \ell \sqrt{2\pi} \, e^{-\ell^2\omega^2/2} \]
 <p>where the lengthscale sets the width of the spectrum and the variance its area. Two practical routes follow. On a regular grid of \(N\) points with periodic boundaries, the Gram is circulant and diagonalised by the FFT, its eigenvalues are \(S_\theta\) sampled at the grid's frequencies, and the evidence costs \(O(N \log N)\) (the Whittle likelihood is its large-\(N\) form); gaussx has this as <code>circulant_from_symbol</code>. For irregular inputs or extrapolation, which is the CO₂ case, we need a basis instead.</p>
 
 <div class="step" id="step-2"><span class="sn">Step 2</span><h3>The Hilbert-space basis</h3><span class="uses">uses A3</span></div>
@@ -940,7 +940,7 @@ nuts.run(jr.key(3))</pre></details>
   <p>Here are the NUTS medians from the window, with the 90 % range in brackets:</p>
   <ul>
     <li><b>Lengthscale along the equator \(\ell_e\): 1,210 km [1,020, 1,450].</b> Two places 1,260 km apart from west to east still have a correlation of one half. That is about 11 degrees of longitude.</li>
-    <li><b>Lengthscale across the equator \(\ell_n\): 490 km [420, 600].</b> To the north, the same correlation is reached after 510 km, or 4.6 degrees of latitude. So a typical patch is 2.4 times [2.1, 2.9] longer than it is tall, which is the shape we expect from the equatorial waves and the currents that carry El Niño to the east.</li>
+    <li><b>Lengthscale across the equator \(\ell_n\): 490 km [420, 600].</b> To the north, the same correlation is reached after 510 km, or between 4 and 5 degrees of latitude. So a typical patch is 2.4 times [2.1, 2.9] longer than it is tall, which is the shape we expect from the equatorial waves and the currents that carry El Niño to the east.</li>
     <li><b>Size \(\sigma\): 10 cm [8, 14].</b> How far a patch sits above or below normal. El Niño itself is a 30 cm bump, so it is a three-sigma event under this kernel.</li>
     <li><b>Noise \(\sigma_n\): 4.3 cm.</b> Everything that the smooth map leaves out: the error of the altimeter, eddies narrower than a crest, and the changes over the two months, since we treat them as one moment.</li>
   </ul>
