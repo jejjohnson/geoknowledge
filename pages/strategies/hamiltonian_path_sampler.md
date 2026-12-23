@@ -62,6 +62,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 ## Where it is used
 
 - `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: wrong answer (asked for robust_local_value; it gives approximate_posterior).
+- `florida_current_in_the_days_ahead`, clause `follow_transport`: wrong answer (asked for recency_weighted_mean; it gives approximate_posterior).
 - `follow_a_buoy_as_days_arrive`, clause `follow_buoy_sst`: wrong answer (asked for recency_weighted_mean; it gives approximate_posterior).
 - `hidden_bloom_from_cell_counts`, clause `draw_log_concentration`: admitted. It is in the plan selection chose.
 
