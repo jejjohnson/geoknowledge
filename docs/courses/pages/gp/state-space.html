@@ -946,7 +946,7 @@ vi_draws = guide.sample_posterior(jr.key(3), vi_fit.params, sample_shape=(50,))<
   </figure>
   <p>Here is what the settings mean, with ML-II first and full-rank VI in brackets:</p>
   <ul>
-    <li><b>Trend: lengthscale 78 years [51, 263].</b> It is longer than the 45-year record, so the data never see the trend turn around. What they do pin down is its slope, which went from 0.7 ppm per year around 1960 to 1.9 in 2003. That is why the settings can disagree by a factor of five while the forecasts stay within 2 ppm of each other.</li>
+    <li><b>Trend: lengthscale 78 years [51, 263].</b> It is longer than the 45-year record, so the data never see the trend turn around. What they do pin down is its slope, which went from 0.7 ppm per year around 1960 to 1.9 in 2003. That is why the settings can disagree by a factor of five while the forecasts stay within 3 ppm of each other.</li>
     <li><b>Period: 365.1 days [361, 367].</b> The land plants of the northern hemisphere breathe in every summer, so we know this should be one year. The posterior is only sure to about 0.8 %, and after 15 years that moves the cycle by up to a month and a half.</li>
     <li><b>Yearly cycle: ±3 ppm, and it hardly drifts.</b> Its memory is 1,900 years for ML-II and 434 years [345, 550] for VI, which both mean "nearly the same shape every year". It still grows a little, from 5.6 ppm peak to trough in the first year to 6.2 in the last.</li>
     <li><b>Swings: 0.5 ppm over 1.2 years [1.0, 1.6].</b> These are the years when land and ocean took up more or less carbon than usual. The high years around 1973 and 1988 come with El Niño, and the low of 1993 comes after the eruption of Pinatubo.</li>
@@ -1056,7 +1056,7 @@ for strategy in strategies:
 <h3>Collapse the path</h3>
 <div class="step" id="step-15"><span class="sn">Step 15</span><h3>Laplace evidence inside NUTS</h3><span class="uses">uses A5</span></div>
 <p>The Laplace evidence at the mode \(\hat{\vect{f}}\) replaces the exact one, and its gradient with respect to \(\gvect{\theta}\) is implicit at the fixed point, so we will have:</p>
-\[ \log p(\vect{y} \mid \gvect{\theta}) \approx \log p(\vect{y} \mid \hat{\vect{f}}) + \log p(\hat{\vect{f}} \mid \gvect{\theta}) - \frac{1}{2} \log \det (\mat{I} + \gmat{\Lambda} \mat{K}_\theta) \]
+\[ \log p(\vect{y} \mid \gvect{\theta}) \approx \log p(\vect{y} \mid \hat{\vect{f}}) - \frac{1}{2} \hat{\vect{f}}^\top \mat{K}_\theta^{-1} \hat{\vect{f}} - \frac{1}{2} \log \det (\mat{I} + \gmat{\Lambda} \mat{K}_\theta) \]
 <p>where every term comes from the Kalman smoother at the mode, so the whole thing stays \(O(N d^3)\). This is the INLA recipe on a Markov prior, and <code>markov_laplace_factor</code> registers it as a NumPyro factor that NUTS, SVI or an ensemble can use.</p>
 <details class="code"><summary>Code <span class="what">· Laplace evidence inside NUTS</span></summary><pre><span class="c"># Shapes: N_obs = 730 days of 2009 and 2010; d = 7; J = 5</span>
 

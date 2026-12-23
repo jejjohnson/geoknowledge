@@ -815,7 +815,7 @@ nuts.run(jr.key(2))</pre></details>
     <li><b>Noise \(\sigma_n\): 0.146 °C.</b> How far one pixel sits from the field: the error of the sensor, plus anything narrower than the 10 km between nodes. It is known to within 0.002 °C, because every one of the 31,644 pixels tells us about it.</li>
     <li><b>The ratio \(\sigma / r\) is what the data really knows.</b> In the window, NUTS pins the ratio down to 6 %, but the range itself only to 24 % (one standard deviation). A tall wide hill and a small narrow one have the same slope, and the pixels mostly see slopes. This is the ridge in the figure.</li>
   </ul>
-  <p>The window sits on the front and prefers a shorter range (134 km) than the whole pass (302 km), although its brackets are wide. This makes sense, since the front is sharp, while the water south of it is smooth for hundreds of kilometres. One kernel for the whole map has to compromise between the two. In the averaged map the temperature changes by up to 2.5 °C from one node to the next along the front, which is 10 km.</p>
+  <p>The window sits on the front and prefers a shorter range (134 km) than the whole pass (302 km), although its brackets are wide. This makes sense, since the front is sharp, while the water south of it is smooth for hundreds of kilometres. One kernel for the whole map has to compromise between the two. In the averaged map the temperature changes by up to 3.9 °C from one node to the next along the front, which is 10 km.</p>
   <p>Does the average over settings change the map? Barely. Between the best settings and the average, no place in the box moves by more than 0.1 °C, and the error bars grow by at most 13 %, where there is no data. With this many pixels the map is decided by the data. The average matters more when the data is short, as with the CO₂ record.</p>
   </div>
 </div>
@@ -1095,7 +1095,7 @@ joint_nuts.run(jr.key(3))</pre></details>
   <div class="tbl"><table>
     <thead><tr><th>Question</th><th>Likelihood</th><th>What the settings mean</th></tr></thead>
     <tbody>
-      <tr><td>Heavy-rain days</td><td>Poisson, rate \(e^{\eta}\)</td><td>Range 452 km. A size of 1.58 on the log scale is a factor of 4.9 between a typical wet region and the average one. The map goes from almost 0 to 24 days</td></tr>
+      <tr><td>Heavy-rain days</td><td>Poisson, rate \(e^{\eta}\)</td><td>Range 452 km. A size of 1.58 on the log scale is a factor of 4.9 between a typical wet region and the average one. The map goes from almost 0 to 28 days</td></tr>
       <tr><td>Hottest reading</td><td>GEV, location \(\eta\)</td><td>Scale 1.12 °C and shape −0.14. A negative shape means that there is a hottest possible reading, here 8.2 °C above the location. On average the hottest reading drops by 2.2 °C per km of height</td></tr>
       <tr><td>High of one day</td><td>Student-t, 4 degrees of freedom</td><td>Range 1,787 km: a winter day is set by air masses as large as half the country. The scale of a normal station is 1.3 °C</td></tr>
     </tbody>
