@@ -108,7 +108,7 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
 | Dictionary | 253 strategies, 584 nouns, 42 verbs, 47 properties, 36 principles; every strategy says what its name hides and has an equation and code | the maintainer |
 | Literature | 167 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
-| Encyclopedia | 733 cost claims: 432 illustrative, 114 that depend on the data, 102 derived, 66 measured, 10 cited, 2 read off code, 1 code default, 6 not said; and what the bench found, as caveats | evidence: papers and the bench, each with its scope |
+| Encyclopedia | 733 cost claims: 433 illustrative, 114 that depend on the data, 102 derived, 65 measured, 10 cited, 2 read off code, 1 code default, 6 not said; and what the bench found, as caveats | evidence: papers and the bench, each with its scope |
 
 (fig-kb-four-books)=
 ::::{div}

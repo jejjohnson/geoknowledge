@@ -5,6 +5,8 @@
 # delete its line. It grows only when evidence takes a grounding back: on 12 Dec 2026
 # five measured times that did not hold in every round of a rerun came back, and
 # binary search's time came back after the rerun for the third batch the same day.
+# On 23 Dec 2026 the radix sort's time came back: over four runs pooled, its form holds
+# in 5 of 12 rounds.
 ungrounded:
   - blended_beta_plane_geostrophy.time
   - conjugate_gradient.accuracy
@@ -31,6 +33,7 @@ ungrounded:
   - matched_filter.accuracy
   - ordinary_least_squares.time
   - overlap_tracking.time
+  - radix_sort.time
   - recompute_on_request.memory
   - sample_mean.time
   - singular_value_decomposition.time

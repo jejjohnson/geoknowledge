@@ -42,7 +42,7 @@ The contract `derivative_of_a_field`, shared with [`spectral_derivative`](spectr
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.1*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
+| time | `1.21*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | memory | `3*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | accuracy | `data_dependent` | data dependent |
 

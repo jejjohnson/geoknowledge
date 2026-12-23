@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "ae44c5e7fd227b156b49a5ec9844f77288945bcb",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/argo_lost_salinity_v1.json"
   },
   "metrics": {

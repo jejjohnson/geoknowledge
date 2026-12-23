@@ -312,7 +312,7 @@ Beside it, as selection reports them:
 ```{include} parses/store_a_label_mask_as_runs.md
 ```
 
-**The chosen plan.** `run_length_encoding`: 0.00112 s, 3.4·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `run_length_encoding`: 0.0012 s, 3.4·10⁶ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 

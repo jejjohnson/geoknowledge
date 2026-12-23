@@ -48,7 +48,7 @@ The 5 sentences filed under `catalogue`, by id. Each is drawn from its entry, se
 ```{include} parses/find_new_offered_scenes.md
 ```
 
-**The chosen plan.** `bloom_filter_membership`: 2.79 s, 2.5·10⁹ bytes at most, a relative error of 0.0082.
+**The chosen plan.** `bloom_filter_membership`: 2.83 s, 2.5·10⁹ bytes at most, a relative error of 0.0082.
 
 Beside it, as selection reports them:
 
@@ -178,11 +178,10 @@ Beside it, as selection reports them:
 ```{include} parses/order_an_archive_along_a_curve.md
 ```
 
-**The chosen plan.** `space_filling_key` → `radix_sort`: 5.14 s, 2.6·10⁹ bytes at most, a relative error of 0.
+**The chosen plan.** `space_filling_key` → `radix_sort`: 4.8 s, 2.6·10⁹ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
-- time of radix_sort used beyond the sizes timed: n = 1·10⁸ (timed up to 1.6·10⁷, 6.2×)
 - memory of radix_sort used beyond the sizes timed: n = 1·10⁸ (timed up to 1.6·10⁷, 6.2×)
 
 1 more plan is feasible.

@@ -18,7 +18,7 @@ The 68 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```{include} parses/advect_sst_with_long_steps.md
 ```
 
-**The chosen plan.** `semi_lagrangian_advection`: 2.84 s, 5.712·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `semi_lagrangian_advection`: 2.95 s, 5.712·10⁷ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -73,7 +73,7 @@ Beside it, as selection reports them:
 ```{include} parses/argo_floats_near_crossovers.md
 ```
 
-**The chosen plan.** `grid_index_search`: 0.0209 s, 2.141·10⁷ bytes at most, a relative error of 0.
+**The chosen plan.** `grid_index_search`: 0.0208 s, 2.141·10⁷ bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `floats_under_ice`.
@@ -1090,7 +1090,7 @@ Beside it, as selection reports them:
 ```{include} parses/map_sea_surface_height.md
 ```
 
-**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 54 s, 2.272·10⁸ bytes at most, an error that depends on the data.
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 55.5 s, 2.272·10⁸ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -1156,7 +1156,7 @@ Beside it, as selection reports them:
 ```{include} parses/mean_of_a_forty_year_sst_archive.md
 ```
 
-**The chosen plan.** `distributed_mean`: 1 280 s, 8·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `distributed_mean`: 1 360 s, 8·10⁶ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -1616,7 +1616,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, fast_thermistor_v1 (referee rung): largest gap to the exact variance 1.7e-14 (baseline), 5.6e-13 (precise_readings)
+- bench, fast_thermistor_v1 (referee rung): largest gap to the exact variance 1.6e-14 (baseline), 4.5e-13 (precise_readings)
 
 1 more plan is feasible.
 
@@ -1645,7 +1645,7 @@ Beside it, as selection reports them:
 ```{include} parses/smooth_an_sst_map.md
 ```
 
-**The chosen plan.** `fft_convolution`: 0.528 s, 3.878·10⁸ bytes at most, a relative error of 0.
+**The chosen plan.** `fft_convolution`: 0.532 s, 3.878·10⁸ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -1811,7 +1811,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `conjugate_gradient` | admitted |  |
-| `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16000000 s is over the budget on its own |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16300000 s is over the budget on its own |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
 :::
@@ -1850,7 +1850,7 @@ Beside it, as selection reports them:
 ```{include} parses/temperature_carried_for_three_days.md
 ```
 
-**The chosen plan.** `semi_lagrangian_advection`: 0.00136 s, 91 400 bytes at most, an error that depends on the data.
+**The chosen plan.** `semi_lagrangian_advection`: 0.00142 s, 91 400 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 

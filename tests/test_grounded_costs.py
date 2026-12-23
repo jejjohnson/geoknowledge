@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import statistics
 from pathlib import Path
 
 import pytest
@@ -61,7 +62,7 @@ def test_measured_claims_fit_their_files(knowledge_base):
     measured = evidence.measured_costs(knowledge_base)
     # the first batch: eight times (three of two terms) and fifteen memories; the
     # second batch: seven times (one of two terms) and fourteen memories
-    assert len(measured) == 66
+    assert len(measured) == 65
     assert evidence.check(knowledge_base, copies) == []
 
 
@@ -115,7 +116,7 @@ def test_a_form_that_fails_in_most_rounds_is_reported(knowledge_base):
     problems = evidence.check(knowledge_base, copies)
     assert any(
         line.startswith(
-            "run_length_encoding: measured time: the form n holds in 0 of 9"
+            "run_length_encoding: measured time: the form n holds in 0 of 12"
         )
         for line in problems
     )
@@ -124,15 +125,15 @@ def test_a_form_that_fails_in_most_rounds_is_reported(knowledge_base):
 def test_the_rounds_of_every_run_are_pooled():
     copies = evidence.load(ROOT / "evidence")
     metrics = evidence.pooled(copies, "geobench/costs/first_batch.json")
-    # three runs mirrored, each timed in three rounds
+    # four runs mirrored, each timed in three rounds
     rounds = evidence.round_spreads(metrics, "run_length_encoding", "n", "operations")
-    assert len(rounds) == 9
-    # q_k = median_r q_{k,r} over the nine
+    assert len(rounds) == 12
+    # q_k = median_r q_{k,r} over the twelve
     values = [
         metrics[f"run_length_encoding.size0.round{number}.operations"]
-        for number in range(9)
+        for number in range(12)
     ]
-    expected = sorted(values)[4]
+    expected = statistics.median(values)
     assert metrics["run_length_encoding.size0.operations"] == expected
 
 
@@ -188,8 +189,8 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
     constants, spread = evidence.fit(
         metrics, "cholesky_solve", ["1", "n**3"], "operations"
     )
-    # the committed claim, 20500 + 0.016*(n**3), within the 0.5 % of the check
-    assert constants == pytest.approx((20500, 0.016), rel=0.005)
+    # the committed claim, 22500 + 0.0163*(n**3), within the 0.5 % of the check
+    assert constants == pytest.approx((22500, 0.0163), rel=0.005)
     assert spread < evidence.MAX_SPREAD
     # without the fixed cost the same file does not hold n³
     _, alone = evidence.fit(metrics, "cholesky_solve", "n**3", "operations")
@@ -198,7 +199,7 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
 
 def test_a_wrong_constant_of_two_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.016*(n**3)"
+    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.0163*(n**3)"
     problems = evidence.check(changed, evidence.load(ROOT / "evidence"))
     assert any(
         line.startswith("cholesky_solve: measured time: states 5000 for 1")

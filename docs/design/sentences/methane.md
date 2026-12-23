@@ -46,7 +46,7 @@ The 42 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 ```{include} parses/attach_wind_to_detections.md
 ```
 
-**The chosen plan.** `as_of_join`: 0.000189 s, 578 000 bytes at most, a relative error of 0.
+**The chosen plan.** `as_of_join`: 0.000191 s, 578 000 bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `wind_at_the_plume_height`, `interpolation_between_steps`.
 
@@ -81,7 +81,7 @@ The 42 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 ```{include} parses/average_basin_column_over_a_decade.md
 ```
 
-**The chosen plan.** `distributed_mean`: 642 s, 8·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `distributed_mean`: 682 s, 8·10⁶ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -330,7 +330,7 @@ Beside it, as selection reports them:
 
 A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" as "is the flux above zero". Two checks reject it: the flux clause is given a wind the sentence does not supply, and its answer is a rate with an interval, not a yes or no with a false-alarm rate. A mask always marks something, so a flux can be computed from an empty scene.
 
-**The chosen plan.** `matched_filter` → `peak_exceedance_test`: 25.1 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
+**The chosen plan.** `matched_filter` → `peak_exceedance_test`: 26.8 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -371,7 +371,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, annual_emissions_from_overpasses_v1 (referee rung): relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97%
+- bench, annual_emissions_from_overpasses_v1 (referee rung): relative error -0.35 to 0.44 over 30 seeds; the 90% interval held 100%
 
 
 **Set aside by the parse:** `night_and_cloud`, `error_of_each_rate`.
@@ -413,7 +413,7 @@ Beside it, as selection reports them:
 ```{include} parses/estimate_detection_probability.md
 ```
 
-**The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.00043 s, 18 700 bytes at most, an error that depends on the data.
+**The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.000463 s, 18 700 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -454,7 +454,7 @@ Beside it, as selection reports them:
 
 A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first parse. The join check rejects it: retrieve_column outputs a column enhancement in ppm m and mask_plume takes a column mass in kg m-2. The unit conversion is its own clause, with its own assumption about air temperature and pressure.
 
-**The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 25.1 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
+**The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 26.8 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
 
 Beside it, as selection reports them:
 
@@ -544,7 +544,7 @@ Beside it, as selection reports them:
 ```{include} parses/find_facilities_near_soundings.md
 ```
 
-**The chosen plan.** `ball_tree_radius_query`: 0.0409 s, 9.6·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `ball_tree_radius_query`: 0.0411 s, 9.6·10⁶ bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `sounding_footprint`, `plume_transport`.
 
@@ -614,7 +614,7 @@ Beside it, as selection reports them:
 ```{include} parses/fit_a_background_model_by_minibatches.md
 ```
 
-**The chosen plan.** `stochastic_gradient_descent`: 10.2 s, 328 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `stochastic_gradient_descent`: 9.41 s, 328 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -787,7 +787,7 @@ Beside it, as selection reports them:
 ```{include} parses/how_ill_conditioned_is_the_background.md
 ```
 
-**The chosen plan.** `eigen_decomposition`: 0.000472 s, 294 000 bytes at most, a relative error of 0.
+**The chosen plan.** `eigen_decomposition`: 0.000473 s, 294 000 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `how_the_covariance_was_estimated`.
@@ -904,7 +904,8 @@ Beside it, as selection reports them:
 ```{include} parses/map_methane_column.md
 ```
 
-**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.49 s, 1.05·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.57 s, 1.05·10⁷ bytes at most, an error that depends on the data.
+1 more plan is feasible.
 
 **Set aside by the parse:** `wind_estimate`, `emission_inventory`, `surface_albedo`.
 
@@ -927,7 +928,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
-| `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared time 3787 s is over the budget on its own |
+| `interpolate` | `map_xch4` | `optimal_interpolation` | admitted |  |
 | `interpolate` | `map_xch4` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -1084,7 +1085,7 @@ Beside it, as selection reports them:
 ```{include} parses/radiance_at_instrument_resolution.md
 ```
 
-**The chosen plan.** `fft_convolution`: 6.78e-05 s, 99 300 bytes at most, a relative error of 0.
+**The chosen plan.** `fft_convolution`: 6.83e-05 s, 99 300 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `line_shape_that_varies_across_the_detector`.
@@ -1179,7 +1180,7 @@ Beside it, as selection reports them:
 ```{include} parses/recover_rates_from_pixels.md
 ```
 
-**The chosen plan.** `tikhonov_regularisation`: 0.0115 s, 1.056·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `tikhonov_regularisation`: 0.0123 s, 1.056·10⁷ bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `prior_knowledge_of_the_sources`.
 
@@ -1273,7 +1274,7 @@ Beside it, as selection reports them:
 ```{include} parses/whiten_matched_filter_target.md
 ```
 
-**The chosen plan.** `cholesky_solve`: 3.03e-05 s, 175 000 bytes at most, a relative error of 0.
+**The chosen plan.** `cholesky_solve`: 3.25e-05 s, 175 000 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `where_the_background_was_taken`.

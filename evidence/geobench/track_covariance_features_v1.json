@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "59978ab0517e7d8252f3cc5703bf83a8aba340c4",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/track_covariance_features_v1.json"
   },
   "metrics": {

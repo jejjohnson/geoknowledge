@@ -33,7 +33,7 @@
       preconditions: {noise: gaussian}
   costs:
     time:
-      expr: "18.9*P"
+      expr: "19.4*P"
       basis: measured
       form: "P"
       source: "the field's maximum, and its median by selection, each one pass over the P cells (Blum, Floyd, Pratt, Rivest and Tarjan (1973), Time bounds for selection, JCSS 7(4), 448–461)"

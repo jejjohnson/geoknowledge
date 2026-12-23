@@ -183,7 +183,7 @@ Beside it, as selection reports them:
 ```{include} parses/keep_a_speckled_flood_mask.md
 ```
 
-**The chosen plan.** `bit_packed_mask`: 0.0174 s, 2.128·10⁸ bytes at most, a relative error of 0.
+**The chosen plan.** `bit_packed_mask`: 0.017 s, 2.128·10⁸ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 

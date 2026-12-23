@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "eb15a138d01c7d52544523ab934e5b1e67c4bdd4",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/el_nino_and_global_temperature_v1.json"
   },
   "metrics": {

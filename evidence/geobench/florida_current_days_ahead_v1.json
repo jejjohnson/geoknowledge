@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "4dc622f8569b55d5ae7ea82b353890c36843e328",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/florida_current_days_ahead_v1.json"
   },
   "metrics": {

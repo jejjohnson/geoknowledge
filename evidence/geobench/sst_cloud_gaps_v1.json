@@ -1,25 +1,25 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "74b102ba9c846f663104d144d678526213a9ccfc",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/sst_cloud_gaps_v1.json"
   },
   "metrics": {
     "baseline.passed": 1.0,
     "baseline.as_expected": 1.0,
-    "baseline.true_error": 0.3336358911897304,
-    "baseline.estimated_error": 0.494275165612677,
-    "baseline.ratio": 1.4814807958763496,
+    "baseline.true_error": 0.3336358911897301,
+    "baseline.estimated_error": 0.49427516561268203,
+    "baseline.ratio": 1.4814807958763663,
     "clouds_over_cold_water.passed": 0.0,
     "clouds_over_cold_water.as_expected": 1.0,
-    "clouds_over_cold_water.true_error": 0.7559777778988784,
-    "clouds_over_cold_water.estimated_error": 0.4053995422197315,
-    "clouds_over_cold_water.ratio": 0.5362585436657621,
+    "clouds_over_cold_water.true_error": 0.7559777778988789,
+    "clouds_over_cold_water.estimated_error": 0.4053995422197325,
+    "clouds_over_cold_water.ratio": 0.5362585436657631,
     "variants": 2.0,
     "as_expected": 2.0,
-    "measure.cloud_shaped_holdout.ratio.baseline": 1.4814807958763496,
-    "measure.cloud_shaped_holdout.ratio.clouds_over_cold_water": 0.5362585436657621,
-    "measure.random_holdout.ratio.baseline": 0.7874623987456588,
-    "measure.random_holdout.ratio.clouds_over_cold_water": 0.34994487914544314
+    "measure.cloud_shaped_holdout.ratio.baseline": 1.4814807958763663,
+    "measure.cloud_shaped_holdout.ratio.clouds_over_cold_water": 0.5362585436657631,
+    "measure.random_holdout.ratio.baseline": 0.7874623987456559,
+    "measure.random_holdout.ratio.clouds_over_cold_water": 0.3499448791454446
   }
 }
