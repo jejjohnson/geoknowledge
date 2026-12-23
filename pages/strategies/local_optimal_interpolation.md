@@ -66,6 +66,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: unbound (no binding from the clause's nouns to its contract).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate, calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `map_methane_column`, clause `map_xch4`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `map_sla`: admitted. It is in the plan selection chose.
 - `map_the_mean_daytime_high`, clause `map_mean_high`: unbound (no binding from the clause's nouns to its contract).
