@@ -1,4 +1,4 @@
-# Domain layer, geoscience, ocean: the nouns of the Florida Current sentence.
+# Domain layer, geoscience, ocean: the nouns of the Florida Current sentences.
 # The record has gaps, so it carries the day of each reading; the filled series has none.
 - id: transport_reading_days
   layer: domain
@@ -45,3 +45,15 @@
   summary: The estimated transport on every day, with the variance of its error.
   parts: {mean: daily_transport_mean, variance: daily_transport_variance}
   main: mean
+- id: transport_as_it_arrives
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The cable's readings in the order they came, one step each, with the days it missed left out.
+  declares: {units: "Sv"}
+- id: expected_transport
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The transport to expect in the days after each reading, the same for every one of them.
+  declares: {units: "Sv"}

@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 65 sentences"
+subtitle: "Knowledge base · literature · 66 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 65 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 66 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 65 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 66 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -627,6 +627,27 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `rank_tides` | `radix_sort` | wrong_answer | asked for largest_k; it gives ascending_by_key |
 | `fit_listed_tides_then_rank` | `rank_tides` | `sort_by_key` | wrong_answer | asked for largest_k; it gives descending_by_key, ascending_by_key |
 | `fit_listed_tides_then_rank` | `rank_tides` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
+:::
+
+(sentence-florida-current-in-the-days-ahead)=
+## Florida current in the days ahead
+
+> Say what transport of the Florida Current to expect over the next ten days, from an average of its daily readings that gives each older one less weight.
+
+```{include} parses/florida_current_in_the_days_ahead.md
+```
+
+**The chosen plan.** `exponential_smoothing`: 2.6e-05 s, 104 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `seasonal_cycle`, `days_with_no_reading`, `error_of_the_forecast`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `follow` | `follow_transport` | `exponential_smoothing` | admitted |  |
+| `follow` | `follow_transport` | `auxiliary_kalman_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
+| `follow` | `follow_transport` | `hamiltonian_path_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
+| `follow` | `follow_transport` | `median_filter` | wrong_answer | asked for recency_weighted_mean; it gives robust_local_value |
 :::
 
 (sentence-follow-a-buoy-as-days-arrive)=

@@ -1,4 +1,5 @@
-"""The Florida Current sentence: a daily record filled with an error for every day."""
+"""The Florida Current sentences: a daily record filled with an error for every day, and
+followed to say what to expect in the days ahead."""
 
 from __future__ import annotations
 
@@ -38,3 +39,13 @@ def test_the_smoother_needs_its_covariance(knowledge_base):
     del sentence["declares"]["prior_covariance_declared"]
     verdicts = clause_verdicts(knowledge_base, sentence, CLAUSE)
     assert verdicts["kalman_smoother"] == "undetermined"
+
+
+def test_the_days_ahead_come_from_an_average_that_forgets(knowledge_base):
+    sentence = knowledge_base["florida_current_in_the_days_ahead"]
+    for parse in sentence["parses"]:
+        assert validate.check_parse(knowledge_base, sentence, parse) == []
+    assert first_feasible(knowledge_base, sentence) == ("exponential_smoothing",)
+    # a filter that keeps the middle value does not weigh the readings by their age
+    verdicts = clause_verdicts(knowledge_base, sentence, "follow_transport")
+    assert verdicts["median_filter"] == "wrong_answer"

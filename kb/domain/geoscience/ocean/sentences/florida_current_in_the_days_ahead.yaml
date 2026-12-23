@@ -1,0 +1,38 @@
+# The toy model path, the Florida Current again (23 Dec 2026): is an average that forgets a
+# better forecast than the last reading?
+id: florida_current_in_the_days_ahead
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Say what transport of the Florida Current to expect over the next ten days, from an
+  average of its daily readings that gives each older one less weight.
+
+question:
+  kind: point_value
+  requirement: recency_weighted_mean
+  needs: [time_scale]
+
+given:
+  transport_as_it_arrives: {}
+
+# The average knows no season, skips the days the cable missed, and states no error.
+residue: [seasonal_cycle, days_with_no_reading, error_of_the_forecast]
+
+# T readings
+sizes: {T: 13000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: follow
+    status: accepted
+    connective: then
+    clauses:
+      - follow_transport
+
+alternatives:
+  - Expect the last reading again, which has no setting to choose and keeps all of the last day's chance.
+  - Let the last departure from the season fade at its own rate, which needs the season first.
