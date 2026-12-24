@@ -15,6 +15,8 @@ A walkthrough takes one form of a method (a GP stored as a covariance, as a prec
 
 Use a Component page when there is one call to open. Use a walkthrough when there are many variants that share one model.
 
+**On the site, prefer `myst-tutorial`:** the same content on a few short MyST pages, with previews and links. Use this skill when the tutorial has to be one finished HTML file.
+
 **Load these skills before writing, not after:** `overview-page` for the contract layout, the code rules, the budget rules and the rules on data, figures and results, which all hold here unchanged; `code-sketch` and `python-style` for code; `derivation` for assumptions, steps and checks; `derivation-artifact` for the class names; `eman-style-math` for symbols; `eman-prose-tech` for prose.
 
 ## Start from
@@ -25,7 +27,7 @@ pixi run python docs/templates/method-pages/check_page.py page.html        # wha
 node docs/templates/method-pages/look.js page.html out                     # the page wide and on a phone
 ```
 
-The parts are in `docs/templates/method-pages/`, described in `overview-page`. The filled example is [Fully Bayesian GPs 1 · Moment](https://jejjohnson.github.io/geoknowledge/tutorials/gp/moment.html). Three more have the same shape: [Precision](https://jejjohnson.github.io/geoknowledge/tutorials/gp/precision.html), [Spectral](https://jejjohnson.github.io/geoknowledge/tutorials/gp/spectral.html) and [State space](https://jejjohnson.github.io/geoknowledge/tutorials/gp/state-space.html). Read them for how a form with maps, waves or a time series is told, and never change any of the four without asking.
+The parts are in `docs/templates/method-pages/`, described in `overview-page`. A filled example is [Fully Bayesian GPs 1 · Moment](https://github.com/jejjohnson/geoknowledge/blob/c4fa5d0e185b16f97ae9c0e06b7788947e575d43/docs/courses/pages/gp/moment.html), and [Precision](https://github.com/jejjohnson/geoknowledge/blob/c4fa5d0e185b16f97ae9c0e06b7788947e575d43/docs/courses/pages/gp/precision.html), [Spectral](https://github.com/jejjohnson/geoknowledge/blob/c4fa5d0e185b16f97ae9c0e06b7788947e575d43/docs/courses/pages/gp/spectral.html) and [State space](https://github.com/jejjohnson/geoknowledge/blob/c4fa5d0e185b16f97ae9c0e06b7788947e575d43/docs/courses/pages/gp/state-space.html) show how a form with maps, waves or a time series is told. They are kept in this repository's history only: download one to open it. Their content is now in [pyrox's docs](https://jejjohnson.github.io/pyrox/gp-moment/), as MyST tutorials.
 
 Fill every `{{blank}}`, and keep the class names and the order. Never edit the template itself for a new page.
 

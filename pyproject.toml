@@ -224,7 +224,7 @@ gh-show = { cmd = "bash .github/scripts/link-issues.sh show {{ issue }}", args =
 # --- Docs and notebooks environments -------------------------------------------
 
 [tool.pixi.feature.docs.tasks]
-docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && (test ! -d gallery/published || (mkdir -p _build/html/figures && cp gallery/published/* _build/html/figures/)) && mkdir -p _build/html/tutorials/gp && cp docs/courses/pages/gp/*.html _build/html/tutorials/gp/", description = "Build the docs into _build/html, with the finished pages at fixed addresses: lexicon.html, figures/ and tutorials/gp/ (what pages.yml runs)" }
+docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && (test ! -d gallery/published || (mkdir -p _build/html/figures && cp gallery/published/* _build/html/figures/))", description = "Build the docs into _build/html, with the lexicon and the Gallery's pictures at fixed addresses, lexicon.html and figures/ (what pages.yml runs)" }
 docs-serve = { cmd = "myst start", description = "Serve the docs with live preview" }
 
 [tool.pixi.feature.figures.tasks]

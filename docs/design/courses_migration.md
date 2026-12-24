@@ -301,7 +301,7 @@ Every element below was checked to build with mystmd 1.15.
 | `{mermaid}` | a small flow nobody would style, inside a `{figure}` |
 | Roles `{abbr}`, `{kbd}`, `{sub}`, `{sup}`, `{si}`, `{cite:t}`, `{cite:p}` | inline abbreviations, keys, sub- and superscripts, units, citations |
 
-Not used in the courses: `{anywidget}`, since figures stay in the page and need no script (the [moment-form pages](#gp-moment) use it for their maps); `{iframe}`, since nothing is embedded from another site; `{code-cell}` and execution, since notebooks are not rendered into the site; and PDF or Typst exports, whose templates come from a server this build cannot always reach.
+Not used: `{anywidget}`, since figures stay in the page and need no script; `{iframe}`, since nothing is embedded from another site; `{code-cell}` and execution, since notebooks are not rendered into the site; and PDF or Typst exports, whose templates come from a server this build cannot always reach.
 
 (cm-convert)=
 ## Converting each kind of source element
