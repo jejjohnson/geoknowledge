@@ -31,7 +31,11 @@ def swap(text: str, old: str, new: str) -> str:
 def widget() -> tuple[str, str]:
     """The module and its stylesheet, as text."""
     html = SOURCE.read_text(encoding="utf-8")
-    *_, data, viewer, plots = re.findall(r"<script.*?>(.*?)</script>", html, re.S)
+    # The last three scripts, each from the end of its opening tag to its closing one.
+    data, viewer, plots = (
+        part.partition(">")[2].partition("</script>")[0]
+        for part in html.split("<script")[-3:]
+    )
     css = html[html.index("<style>") : html.index("</style>")]
 
     # The maps: the body of the viewer's (() => { ... })(), up to its loader.
