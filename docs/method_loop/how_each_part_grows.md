@@ -3,15 +3,15 @@ title: "How each part grows"
 subtitle: "GeoKnowledge · the method loop"
 short_title: "How each part grows"
 label: "method-loop-growth"
-description: "What a new dataset, bench problem, method, category or piece of software must show before it enters GeoKnowledge, GeoBench or GeoStack, how big it may be, and which of those rules exist today."
+description: "What a new dataset, bench problem, method, category or piece of software must show before it enters GeoKnowledge, GeoBench or GeoStack, how big it may be, and which of those rules are already written in a repository."
 date: "2026-12-22"
 keywords: [protocol, datasets, benchmarks, categories, testing]
 ---
 
 [The method loop](#method-loop) follows one method around GeoKnowledge, GeoBench and GeoStack. This page is about the parts it passes through: what a new dataset, bench problem, method, category or piece of software must show before it comes in, and who says yes.
 
-:::{note} A draft, with its state marked
-Some of these rules are already written down in the repositories, and some are proposals. Each one below says which: **(rule today)** or **(suggested)**, and a suggested rule has not been agreed. Counts were read on 22 December 2026.
+:::{note} Where each rule stands
+Each rule below carries one of three tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 24 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. **(suggested, still open)** has not been agreed. Counts were read on 22 December 2026.
 :::
 
 (method-loop-growth-routes)=
@@ -42,7 +42,7 @@ What each kind of arrival touches, in order.
 - **A word that is missing.** Look for the nearest word we have. If two questions really need a new one, the maintainer decides, and then the entries that need it can be written.
 - **A gap in a library.** Search the four lists of public functions, add only what is missing, with its tests, then rerun the bench problems that use it. The scores must match.
 
-:::{table} The whole protocol in one table. It mixes today's rules and suggested ones; the sections below say which is which.
+:::{table} The whole protocol in one table. It mixes rules that hold today with rules that are agreed but not yet written into a repository; the sections below say which is which.
 :label: tbl-method-loop-growth-protocol
 | Part | It comes in when | Start no bigger than | The maintainer says yes to |
 | --- | --- | --- | --- |
@@ -72,8 +72,8 @@ A dataset belongs in GeoBench only if some of it can be hidden from the method a
 - **A product is not a truth (rule today).** ERA5, or a gridded sea level map, was itself made by fitting. It can be a rival or an input, but it can't mark the answer.
 - **Pin it (rule today).** The record keeps the address, a fingerprint of each file, the licence and the citation.
 - **Look before you trust (rule today).** In the Spanish network, six stations on the coast had the wrong sign on their longitude, which put them in the sea.
-- **Say what it can examine (suggested).** Two new fields on each record: what plays the truth, and which questions it suits. Then a new method can find its exam, and a new dataset can find the old methods due a fresh one.
-- **Fill an empty shape before adding to a full one (suggested).** The table shows where that leads.
+- **Say what it can examine (agreed).** Two new fields on each record: what plays the truth, and which questions it suits. Then a new method can find its exam, and a new dataset can find the old methods due a fresh one.
+- **Fill an empty shape before adding to a full one (agreed).** The table shows where that leads.
 
 :::{table} The shapes of small real data, and what has run.
 :label: tbl-method-loop-growth-shapes
@@ -117,11 +117,11 @@ A test can be complex, expensive or difficult, and those are different things. G
 
 A neural field trained for one map scores 4 on inference and breaks the one-minute limit, so it waits. A pretrained one may fit.
 
-### What we would add
+### Rules the protocol does not have yet
 
-- **Note whether there is room to win (suggested).** Mapping temperature over Spain leaves room: kriging's error score is 54 % lower than its simple rival's. Filling gaps in the Florida Current leaves little: 3.6 % lower than a straight line. A better method could hardly show it there.
-- **Climb one reason at a time (suggested).** Raise one of the five ratings by one step, so that when a method breaks we know why.
-- **One size up from small is 10 minutes and 1 GB (suggested).** Only for a method that beat its rival on a small test. The protocol says such a method may move to a larger problem, but not how large.
+- **Note whether there is room to win (agreed).** Mapping temperature over Spain leaves room: kriging's error score is 54 % lower than its simple rival's. Filling gaps in the Florida Current leaves little: 3.6 % lower than a straight line. A better method could hardly show it there.
+- **Climb one reason at a time (agreed).** Raise one of the five ratings by one step, so that when a method breaks we know why.
+- **One size up from small is 10 minutes and 1 GB (suggested, still open).** Only for a method that beat its rival on a small test. The protocol says such a method may move to a larger problem, but not how large.
 
 (method-loop-growth-methods)=
 ## Methods
@@ -133,8 +133,8 @@ A method enters GeoKnowledge as a claim: what it computes, what it assumes, and 
 - **The question comes before the method (rule today).** Write what someone would ask, such as "how much does it rain where there is no gauge?", then the methods that could answer it.
 - **Bring its rivals (rule today).** The ones the paper compares with, or rules out.
 - **Say where the code is (rule today),** or record that we looked and found none.
-- **Bring a test card too (suggested).** 219 of the 253 methods have never been on the bench. A newcomer should arrive with its ten-line card, even if the test runs later.
-- **Methods from the weekly search answer a gap (suggested).** At most three papers a week, each naming the question it helps. Papers picked by hand need no gap.
+- **Bring a test card too (agreed).** 219 of the 253 methods have never been on the bench. A newcomer should arrive with its ten-line card, even if the test runs later.
+- **Methods from the weekly search answer a gap (agreed).** The search itself is agreed too. It brings at most three papers and one dataset a week, and each paper names the question it helps. It keeps to the toy test limits, 50 MB and one minute, and nothing is filed without the maintainer's yes. Papers picked by hand need no gap.
 
 (method-loop-growth-categories)=
 ## Categories
@@ -153,9 +153,9 @@ Categories are the words everything else is filed under. They should grow slowes
 - **Second use (rule today).** A word comes in when two questions need it. Until then it stays inside the one question that uses it.
 - **It must change something (rule today).** A property counts only if it changes which methods are allowed.
 - **Prefer a narrower word (rule today).** A heatwave is an event with extra properties, not a new kind of thing.
-- **For the core, two questions from two different applications (suggested).** If only the ocean needs a word, it is an ocean word.
-- **Show the nearest word we have, and a question it gets wrong (suggested).** That is the whole case for a new one.
-- **A new application needs three questions (suggested)** that the six we have can't hold.
+- **For the core, two questions from two different applications (suggested, still open).** If only the ocean needs a word, it is an ocean word.
+- **Show the nearest word we have, and a question it gets wrong (agreed).** That is the whole case for a new one.
+- **A new application needs three questions (agreed)** that the six we have can't hold.
 
 One word is waiting now: a review of deep learning in oceanography asks to compare methods by the **energy** they use. None of the 14 ways does that. It has one use so far, so by the second-use rule it waits.
 
@@ -172,16 +172,16 @@ GeoStack is the last to grow. Its main rule was decided on 22 December 2026, and
 - **Search first (rule today).** Four lists hold every public function in the stack. What we are about to write often exists.
 - **Put it with the library that owns the idea (rule today),** as low in the stack as it can go. A gradient on a grid belongs in gridax, even if a plume model asked for it.
 - **It comes with its tests (rule today),** in the same change.
-- **Only the missing piece (suggested).** If two of three pieces exist, the change holds the third.
-- **Run the bench again with the library's version (suggested).** The scores must match the plain version, or the difference must be explained.
-- **A new library is the last resort (suggested):** only when no library owns the idea and two of them would use it.
+- **Only the missing piece (agreed).** If two of three pieces exist, the change holds the third.
+- **Run the bench again with the library's version (agreed).** The scores must match the plain version, or the difference must be explained.
+- **A new library is the last resort (agreed):** only when no library owns the idea and two of them would use it.
 
 (method-loop-growth-tests)=
 ### Which tests does it need?
 
 One question decides about convergence: **is there a knob that should bring us closer to the truth as we turn it?** If so, test the knob. If not, there is nothing to converge.
 
-:::{table} What to converge and what to prove, by kind of method (suggested).
+:::{table} What to converge and what to prove, by kind of method (agreed).
 :label: tbl-method-loop-growth-kinds
 | Kind of method | Convergence in what? | Worth proving in Lean |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ One question decides about convergence: **is there a knob that should bring us c
 
 **The order to run them in** is cheapest first, so that a silly mistake never costs a bench run. A failure at any row stops the ones below it.
 
-:::{table} The checks, cheapest first (suggested).
+:::{table} The checks, cheapest first (agreed).
 :label: tbl-method-loop-growth-order
 | Check | The question | Where it lives | Skip it when |
 | --- | --- | --- | --- |
@@ -208,7 +208,7 @@ One question decides about convergence: **is there a knob that should bring us c
 | **6. The bench** | Does it work, and better or much faster than what we have? | GeoBench | It is a building block with no question of its own |
 :::
 
-**Three rules keep it small** (suggested):
+**Three rules keep it small** (agreed):
 
 - **Test each claim once, at the lowest place it can fail.** The bench doesn't recheck that dye is conserved, and gridax doesn't check whether a map beats another map.
 - **Old pieces bring their tests with them.** A new arrangement of tested pieces needs tests of the joins and a bench run, not the whole list again.
@@ -238,10 +238,9 @@ The Spanish weather stations went in on 22 December 2026. This is what each part
 ## Open questions
 
 - **Should a blurred map be refused?** A win now needs a margin over luck, but a flat map can still win on squared error. [The pilot](#method-loop-better) could not settle that.
-- **May the weekly search start?** It is off, waiting for this protocol to be agreed. We suggest starting it with the toy test limits: 50 MB and one minute.
 - **How big is one size up?** We suggest 10 minutes and 1 GB, and only for a method that beat its rival on a small test.
 - **How strict should categories be?** We suggest two questions from two applications for a core word, and the maintainer's yes every time.
 
 :::{seealso}
-The rules marked "rule today" come from GeoBench's [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md), GeoKnowledge's [rules for entries](#design-knowledge-base-entries) and its skills, and GeoStack's [working rules](https://github.com/jejjohnson/geostack/blob/main/AGENTS.md). What comes out of these parts is on [What the parts produce](#method-loop-products).
+The rules marked "rule today" come from GeoBench's [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md), GeoKnowledge's [rules for entries](#design-knowledge-base-entries) and its skills, and GeoStack's [working rules](https://github.com/jejjohnson/geostack/blob/main/AGENTS.md). The rules marked "agreed" are not in those places yet. What comes out of these parts is on [What the parts produce](#method-loop-products).
 :::

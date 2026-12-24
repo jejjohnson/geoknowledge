@@ -63,7 +63,7 @@ Level 3 isn't empty: two small pieces of it are there, the first two rows.
 | **Scores sit beside a method** | GeoKnowledge shows them as a note. They don't move a method up or down, on purpose: a score is only true of the data it came from | works today |
 | **Predictions are written first** | Each test on real data says beforehand what should pass and fail. A wrong guess stays in the file, with the reason | works today |
 | **The predictions are scored** | Nobody adds them up. The saved results count every one "as expected", because a wrong guess is corrected before it is counted | missing |
-| **The next test is chosen from the record** | A person chooses, from a list of candidates. The weekly search for gaps is off until the protocol is agreed | by hand |
+| **The next test is chosen from the record** | A person chooses, from a list of candidates. The weekly search for gaps was off when this was checked, and was agreed on 24 December 2026 | by hand |
 | **A repeated mistake changes a rule** | The rule for code reviews has no twin for the bench | missing |
 :::
 
