@@ -47,6 +47,8 @@ A short state carried through time by a Kalman filter, so the cost grows in prop
 
 ::::
 
+The moment form is also here as [five short MyST pages](#gp-moment), a trial of a plainer layout: point at a step, an equation or a word to read it where you are.
+
 (tutorials-gaussian-processes-order)=
 ## How it is ordered
 

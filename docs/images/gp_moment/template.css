@@ -1,0 +1,8 @@
+:host { --display: ui-sans-serif, system-ui, sans-serif; }
+*, *::before { box-sizing: border-box; }
+@@RULES@@
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.plot svg { display: block; width: 100%; }
+.plot svg text { font-family: var(--display); font-size: 12px; fill: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin-bottom: 0.5rem; font: 0.84rem var(--display); color: var(--ink); }
+.key span::before { content: ""; display: inline-block; width: 1.4em; height: 2.5px; vertical-align: middle; margin-right: 0.4em; background: var(--k); }
