@@ -431,6 +431,7 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-features-of-a-repeated-track)=
@@ -681,6 +682,7 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `group_by_aggregate` | admitted |  |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
@@ -1152,6 +1154,7 @@ Beside it, as selection reports them:
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -1545,6 +1548,7 @@ Beside it, as selection reports them:
 | `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `learn_then_fill` | `learn_profile_from_surface` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 :::
 
 (sentence-rank-qg-parameter-sensitivity)=
@@ -1640,6 +1644,7 @@ Beside it, as selection reports them:
 | `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
 | `regress` | `learn_salinity_from_temperature` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_salinity_from_temperature` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `regress` | `learn_salinity_from_temperature` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-score-an-ssh-ensemble-forecast)=
@@ -1926,6 +1931,7 @@ Beside it, as selection reports them:
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-sst-patterns-of-a-reconstruction)=

@@ -67,6 +67,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
 
 ## In GeoStack

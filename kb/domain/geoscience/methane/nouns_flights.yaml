@@ -28,3 +28,24 @@
   is: parameter_draws
   summary: The parameters of a generalised Pareto distribution of how far a leak's rate is above 600 kg/h, the scale and the shape, with draws of their error.
   declares: {units: "one per parameter"}
+- id: hours_since_sighting
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: For each overpass of a source that comes right after one that saw its plume, the hours between the two.
+  declares: {units: "h"}
+- id: seen_again_flags
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: Whether each of those overpasses saw a plume of the source again, one or zero.
+  declares: {units: "1"}
+- id: still_on_curve
+  layer: domain
+  part: noun
+  kind: set
+  dims: [param]
+  summary: The parameters of the curve that gives the probability of seeing a source again so many hours after it was seen.
+  declares: {units: "one per parameter"}

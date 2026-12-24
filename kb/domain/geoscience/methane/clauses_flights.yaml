@@ -43,3 +43,30 @@
       # n excesses, p parameters (the threshold is subtracted, so not one of them);
       # I iterations of a fit.
       sizes: {n: 500, p: 2, I: 200}
+
+- id: chance_seen_again_by_wait
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: fit the probability of seeing a leak again as a function of the hours since it was last seen
+  input: seen_again_flags
+  given: [hours_since_sighting]
+  output: still_on_curve
+  preserves: []
+  question: {kind: function, requirement: probability_of_an_outcome}
+  bindings:
+    # n overpasses that follow a sighting, I iterations of a fit, p parameters.
+    two_state_markov_chain:
+      inputs: {predictor: hours_since_sighting, outcome: seen_again_flags}
+      outputs: {weights: still_on_curve}
+      units: {predictor: "h"}
+      dims: {sample: [overpass]}
+      sizes: {n: 1000, p: 3, I: 50}
+    logistic_regression: &wait_binding
+      inputs: {predictor: hours_since_sighting, outcome: seen_again_flags}
+      outputs: {weights: still_on_curve}
+      units: {predictor: "h"}
+      dims: {sample: [overpass]}
+      sizes: {n: 1000, p: 2, I: 50}
+    binned_detection_fraction: *wait_binding

@@ -123,6 +123,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`stochastic_gradient_descent`](stochastic_gradient_descent.md) | algorithm | Fit the parameters of a model to a large dataset by stepping downhill on the loss of a small random batch at a time. |
 | [`thinned_marked_point_process`](thinned_marked_point_process.md) | model | Model the emissions as events in time, each with a rate (its mark), seen only with the probability the detection curve gives for that rate; the posterior of how often events happen and how strong they are gives the total with an interval. |
 | [`twin_experiment`](twin_experiment.md) | algorithm | Test a method where the truth is known: make a truth with a model, make observations of it, run the method on those, and compare with the truth. |
+| [`two_state_markov_chain`](two_state_markov_chain.md) | algorithm | Fit how the chance of seeing a thing again falls with the time since it was last seen, for a thing that switches on and off at random: from the chance of seeing it while it is on, down to that chance times the share of the time it is on. |
 | [`variance_based_sensitivity`](variance_based_sensitivity.md) | algorithm | Say what share of an output's variance each uncertain input accounts for, alone and together with the others. |
 | [`variational_inference`](variational_inference.md) | algorithm | Approximate a posterior by the member of a simple family that is closest to it, found by optimisation. |
 
