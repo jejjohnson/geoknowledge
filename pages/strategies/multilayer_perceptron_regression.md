@@ -141,5 +141,5 @@ def multilayer_perceptron_regression(
 
 ## Sources
 
-- Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, doi:10.1002/2015JC011408
-- Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, doi:10.5194/isprs-annals-V-2-2020-949-2020
+- Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, [doi:10.1002/2015JC011408](https://doi.org/10.1002/2015JC011408)
+- Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, [doi:10.5194/isprs-annals-V-2-2020-949-2020](https://doi.org/10.5194/isprs-annals-V-2-2020-949-2020)

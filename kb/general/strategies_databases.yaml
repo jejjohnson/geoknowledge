@@ -54,6 +54,9 @@
     polars: 'groups = rows.group_by("key").agg(pl.col("values").sum().alias("reduced"))'
     pandas: "t.groupby('key')['value'].sum()"
     sql_rollup: "SELECT region, basin, sum(volume) FROM stations GROUP BY ROLLUP (region, basin)"
+  sources:
+    - "Graefe (1993), Query evaluation techniques for large databases, ACM Computing Surveys 25, 73–169, doi:10.1145/152610.152611"
+    - "Gray et al. (1997), Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals, Data Mining and Knowledge Discovery 1, 29–53, doi:10.1023/A:1009726021843"
 
 - id: as_of_join
   layer: general
@@ -147,6 +150,8 @@
               }
           })
       }
+  sources:
+    - "DuckDB, AsOf join, DuckDB documentation, https://duckdb.org/docs/1.5/guides/sql_features/asof_join.html (each row paired with the nearest one before it)"
 
 - id: sort_merge_join
   layer: general
@@ -240,6 +245,8 @@
           }
           partner
       }
+  sources:
+    - "Blasgen and Eswaran (1977), Storage and access in relational data bases, IBM Systems Journal 16, 363–377, doi:10.1147/sj.164.0363"
 
 - id: r_tree_search
   layer: general
@@ -371,6 +378,9 @@
           }
           candidates
       }
+  sources:
+    - "Guttman (1984), R-trees: a dynamic index structure for spatial searching, Proc. ACM SIGMOD, 47–57, doi:10.1145/602259.602266"
+    - "Leutenegger, Lopez and Edgington (1997), STR: a simple and efficient algorithm for R-tree packing, Proc. 13th International Conference on Data Engineering, 497–506, doi:10.1109/ICDE.1997.582015"
 
 - id: window_aggregate
   layer: general
@@ -477,6 +487,8 @@
               }
           })
       }
+  sources:
+    - "Leis et al. (2015), Efficient processing of window functions in analytical SQL queries, Proceedings of the VLDB Endowment 8, 1058–1069, doi:10.14778/2794367.2794375"
 
 - id: index_range_scan
   layer: general
@@ -546,6 +558,9 @@
           }
           rows
       }
+  sources:
+    - "Bayer and McCreight (1972), Organization and maintenance of large ordered indexes, Acta Informatica 1, 173–189, doi:10.1007/BF00288683"
+    - "Comer (1979), Ubiquitous B-Tree, ACM Computing Surveys 11, 121–137, doi:10.1145/356770.356776"
 
 - id: pruned_scan
   layer: general
@@ -626,6 +641,8 @@
               read[piece_of[i]] && key[i] >= low && key[i] <= high
           })
       }
+  sources:
+    - "Moerkotte (1998), Small materialized aggregates: a light weight index structure for data warehousing, Proc. VLDB, 476–487, https://www.vldb.org/conf/1998/p476.pdf (pieces skipped by their smallest and largest values, which works on data written in order)"
 - id: deduplicate_by_key
   layer: general
   part: strategy
@@ -693,3 +710,5 @@
           // the kept rows in order of key
           latest.into_values().collect()
       }
+  sources:
+    - "Bitton and DeWitt (1983), Duplicate record elimination in large data files, ACM Transactions on Database Systems 8, 255–265, doi:10.1145/319983.319987"

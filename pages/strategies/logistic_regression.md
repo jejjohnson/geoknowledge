@@ -161,4 +161,4 @@ fn logistic_regression(
 
 ## Sources
 
-- Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases
+- Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499, [doi:10.1016/j.rse.2023.113499](https://doi.org/10.1016/j.rse.2023.113499) (continuous probability-of-detection functions from controlled releases)

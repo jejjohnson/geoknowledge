@@ -124,3 +124,7 @@ fn binary_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) -> Ar
     })
 }
 ```
+
+## Sources
+
+- Khuong and Morin (2017), Array Layouts for Comparison-Based Searching, ACM Journal of Experimental Algorithmics 22, 1–39, [doi:10.1145/3053370](https://doi.org/10.1145/3053370)

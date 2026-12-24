@@ -72,6 +72,8 @@
               }
           })
       }
+  sources:
+    - "Shamos and Hoey (1975), Closest-point problems, 16th Annual Symposium on Foundations of Computer Science (sfcs 1975), 151–162, doi:10.1109/SFCS.1975.8"
 
 - id: containment_join
   layer: general
@@ -167,6 +169,9 @@
                   .map_or(-1, |j| j as isize)
           })
       }
+  sources:
+    - "Shimrat (1962), Algorithm 112: position of point relative to polygon, Communications of the ACM 5, 434, doi:10.1145/368637.368653"
+    - "Hormann and Agathos (2001), The point in polygon problem for arbitrary polygons, Computational Geometry 20, 131–144, doi:10.1016/S0925-7721(01)00012-8"
 
 - id: upwind_weighted_match
   layer: general
@@ -282,6 +287,7 @@
                   .map_or(-1, |j| j as isize)
           })
       }
+  unsourced: "the score, which weighs distance against the angle off the wind, is this project's own and has not been compared with a published one"
 
 - id: sample_mean
   layer: general
@@ -327,6 +333,8 @@
           // x̄ = (1/n) Σ_i x_i
           values.sum() / values.len() as f64
       }
+  sources:
+    - "Plackett (1958), Studies in the history of probability and statistics: VII. The principle of the arithmetic mean, Biometrika 45, 130–135, doi:10.1093/biomet/45.1-2.130 (how the mean came to be used)"
 
 - id: elementwise_difference
   layer: general
@@ -367,6 +375,7 @@
           // d_i = a_i − b_i
           &minuend - &subtrahend
       }
+  unsourced: "subtraction is arithmetic"
 
 - id: sort_by_key
   layer: general
@@ -419,6 +428,8 @@
           order.sort_by(|&a, &b| keys[b].partial_cmp(&keys[a]).unwrap());
           order
       }
+  sources:
+    - "Auger et al. (2018), On the worst-case complexity of TimSort, ESA 2018, LIPIcs 112, 4:1–4:13, doi:10.4230/LIPIcs.ESA.2018.4 (the stable sort that Python uses)"
 
 - id: top_k_selection
   layer: general
@@ -474,6 +485,8 @@
           order.sort_by(rank);
           order
       }
+  sources:
+    - "Hoare (1961), Algorithm 65: find, Communications of the ACM 4, 321–322, doi:10.1145/366622.366647 (the selection step)"
 
 - id: elementwise_ratio
   layer: general
@@ -517,3 +530,4 @@
           // r_i = a_i / b_i
           &numerator / &denominator
       }
+  unsourced: "division is arithmetic"

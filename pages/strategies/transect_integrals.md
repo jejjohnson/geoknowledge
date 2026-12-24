@@ -135,3 +135,8 @@ fn transect_integrals(
     })
 }
 ```
+
+## Sources
+
+- Varon et al. (2018), Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes, Atmospheric Measurement Techniques 11, 5673–5686, [doi:10.5194/amt-11-5673-2018](https://doi.org/10.5194/amt-11-5673-2018) (the cross-sectional flux method)
+- Krings et al. (2011), MAMAP – a new spectrometer system for column-averaged methane and carbon dioxide observations from aircraft, Atmospheric Measurement Techniques 4, 1735–1758, [doi:10.5194/amt-4-1735-2011](https://doi.org/10.5194/amt-4-1735-2011) (the Gaussian integral method, on two coal-fired power plants)

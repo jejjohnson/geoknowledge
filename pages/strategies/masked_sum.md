@@ -79,3 +79,7 @@ fn masked_sum(field: &GeoArray<f64>, mask: &GeoArray<bool>) -> f64 {
     cell_area * inside
 }
 ```
+
+## Sources
+
+- Varon et al. (2018), Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes, Atmospheric Measurement Techniques 11, 5673–5686, [doi:10.5194/amt-11-5673-2018](https://doi.org/10.5194/amt-11-5673-2018) (the integrated mass enhancement: the plume's mass summed over its mask)

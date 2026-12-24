@@ -137,3 +137,7 @@ fn monte_carlo_propagation(
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- JCGM (2008), Evaluation of measurement data: Supplement 1 to the "Guide to the expression of uncertainty in measurement", propagation of distributions using a Monte Carlo method, JCGM 101:2008, [doi:10.59161/JCGM101-2008](https://doi.org/10.59161/JCGM101-2008)

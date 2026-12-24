@@ -146,4 +146,4 @@ fn matched_filter(samples: ArrayView2<f64>, target: ArrayView1<f64>) -> Array1<f
 
 ## Sources
 
-- Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397
+- Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397, [doi:10.5194/amt-8-4383-2015](https://doi.org/10.5194/amt-8-4383-2015)

@@ -136,3 +136,7 @@ def bootstrap_interval(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Efron (1979), Bootstrap Methods: Another Look at the Jackknife, The Annals of Statistics 7, 1–26, [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)

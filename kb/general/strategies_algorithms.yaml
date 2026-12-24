@@ -96,6 +96,8 @@
           }
           Array1::from(order)
       }
+  sources:
+    - "Satish, Harris and Garland (2009), Designing efficient sorting algorithms for manycore GPUs, 2009 IEEE International Symposium on Parallel & Distributed Processing, 1–10, doi:10.1109/IPDPS.2009.5161005"
 
 - id: quickselect
   layer: general
@@ -187,6 +189,8 @@
               }
           }
       }
+  sources:
+    - "Hoare (1961), Algorithm 65: find, Communications of the ACM 4, 321–322, doi:10.1145/366622.366647"
 
 - id: binary_search
   layer: general
@@ -276,6 +280,8 @@
               low
           })
       }
+  sources:
+    - "Khuong and Morin (2017), Array Layouts for Comparison-Based Searching, ACM Journal of Experimental Algorithmics 22, 1–39, doi:10.1145/3053370"
 
 - id: predecessor_search
   layer: general
@@ -364,6 +370,8 @@
               low as isize - 1
           })
       }
+  sources:
+    - "Pătraşcu and Thorup (2006), Time-space trade-offs for predecessor search, Proceedings of the thirty-eighth annual ACM symposium on Theory of Computing, 232–240, doi:10.1145/1132516.1132551"
 
 - id: kd_tree_search
   layer: general
@@ -465,6 +473,9 @@
               })
               .collect()
       }
+  sources:
+    - "Bentley (1975), Multidimensional binary search trees used for associative searching, Communications of the ACM 18, 509–517, doi:10.1145/361002.361007"
+    - "Friedman, Bentley and Finkel (1977), An Algorithm for Finding Best Matches in Logarithmic Expected Time, ACM Transactions on Mathematical Software 3, 209–226, doi:10.1145/355744.355745"
 
 - id: grid_index_search
   layer: general
@@ -622,6 +633,8 @@
           }
           neighbours
       }
+  sources:
+    - "Bentley, Stanat and Williams (1977), The complexity of finding fixed-radius near neighbors, Information Processing Letters 6, 209–212, doi:10.1016/0020-0190(77)90070-9"
 
 - id: morphological_opening
   layer: general
@@ -716,6 +729,8 @@
               square().any(|(dy, dx)| at(&eroded, r + dy, c + dx))
           })
       }
+  sources:
+    - "Haralick, Sternberg and Zhuang (1987), Image Analysis Using Mathematical Morphology, IEEE Transactions on Pattern Analysis and Machine Intelligence PAMI-9, 532–550, doi:10.1109/TPAMI.1987.4767941"
 
 - id: median_filter
   layer: general
@@ -801,6 +816,8 @@
               window[window.len() / 2]
           })
       }
+  sources:
+    - "Huang, Yang and Tang (1979), A fast two-dimensional median filtering algorithm, IEEE Transactions on Acoustics, Speech, and Signal Processing 27, 13–18, doi:10.1109/TASSP.1979.1163188"
 
 - id: distance_transform
   layer: general
@@ -923,6 +940,8 @@
           // d = h √g
           Array1::from_iter(squared.iter().map(|g| spacing * g.sqrt()))
       }
+  sources:
+    - "Felzenszwalb and Huttenlocher (2012), Distance transforms of sampled functions, Theory of Computing 8, 415–428, doi:10.4086/toc.2012.v008a019"
 
 - id: breadth_first_search
   layer: general
@@ -1010,6 +1029,8 @@
           // the nodes never reached are marked −1
           Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
       }
+  sources:
+    - "Lee (1961), An Algorithm for Path Connections and Its Applications, IEEE Transactions on Electronic Computers EC-10, 346–365, doi:10.1109/TEC.1961.5219222"
 
 - id: depth_first_search
   layer: general
@@ -1101,6 +1122,8 @@
           // the nodes never reached are marked −1
           Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
       }
+  sources:
+    - "Tarjan (1972), Depth-First Search and Linear Graph Algorithms, SIAM Journal on Computing 1, 146–160, doi:10.1137/0201010"
 
 - id: dijkstra_shortest_path
   layer: general
@@ -1192,7 +1215,7 @@
           least
       }
   sources:
-    - "Dijkstra (1959), Numerische Mathematik 1, 269–271"
+    - "Dijkstra (1959), Numerische Mathematik 1, 269–271, doi:10.1007/bf01386390"
 
 - id: max_flow
   layer: general
@@ -1387,6 +1410,8 @@
               })
               .sum()
       }
+  sources:
+    - "Edmonds and Karp (1972), Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems, Journal of the ACM 19, 248–264, doi:10.1145/321694.321699"
 
 - id: min_cost_flow
   layer: general
@@ -1623,6 +1648,8 @@
           );
           Array1::from(flow[..count].to_vec())
       }
+  sources:
+    - "Edmonds and Karp (1972), Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems, Journal of the ACM 19, 248–264, doi:10.1145/321694.321699"
 
 - id: k_means
   layer: general
@@ -1781,6 +1808,8 @@
           }
           (0..n).map(|i| nearest_centre(&centres, i)).collect()
       }
+  sources:
+    - "Lloyd (1982), Least squares quantization in PCM, IEEE Transactions on Information Theory 28, 129–137, doi:10.1109/TIT.1982.1056489"
 
 - id: density_clustering
   layer: general
@@ -2049,6 +2078,8 @@
           }
           partner
       }
+  sources:
+    - "Sakoe and Chiba (1978), Dynamic programming algorithm optimization for spoken word recognition, IEEE Transactions on Acoustics, Speech, and Signal Processing 26, 43–49, doi:10.1109/TASSP.1978.1163055"
 
 - id: cusum_change_point
   layer: general
@@ -2136,7 +2167,7 @@
           })
       }
   sources:
-    - "Page (1954), Biometrika 41, 100–115"
+    - "Page (1954), Biometrika 41, 100–115, doi:10.1093/biomet/41.1-2.100"
 
 - id: prefix_sum
   layer: general
@@ -2186,6 +2217,8 @@
               total
           })
       }
+  sources:
+    - "Ladner and Fischer (1980), Parallel Prefix Computation, Journal of the ACM 27, 831–838, doi:10.1145/322217.322232"
 
 - id: running_statistics
   layer: general
@@ -2267,7 +2300,7 @@
           (mean, squares / (count - 1) as f64)
       }
   sources:
-    - "Welford (1962), Technometrics 4, 419–420"
+    - "Welford (1962), Technometrics 4, 419–420, doi:10.1080/00401706.1962.10490022"
 
 - id: median_and_mad
   layer: general
@@ -2335,7 +2368,7 @@
           (centre, spread * spread)
       }
   sources:
-    - "Hampel (1974), J. Am. Stat. Assoc. 69, 383–393"
+    - "Hampel (1974), J. Am. Stat. Assoc. 69, 383–393, doi:10.1080/01621459.1974.10482962"
 - id: exponential_smoothing
   layer: general
   part: strategy
@@ -2408,6 +2441,9 @@
               previous
           })
       }
+  sources:
+    - "Holt (2004), Forecasting seasonals and trends by exponentially weighted moving averages, International Journal of Forecasting 20, 5–10, doi:10.1016/j.ijforecast.2003.09.015"
+    - "Gardner (2006), Exponential smoothing: The state of the art—Part II, International Journal of Forecasting 22, 637–666, doi:10.1016/j.ijforecast.2006.03.005"
 
 - id: conjugate_gradient
   layer: general
@@ -2528,7 +2564,7 @@
           solution
       }
   sources:
-    - "Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436"
+    - "Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436, doi:10.6028/jres.049.044"
 
 - id: linear_interpolation
   layer: general
@@ -2599,6 +2635,8 @@
               values[interval] + (values[interval + 1] - values[interval]) * share
           })
       }
+  sources:
+    - "Meijering (2002), A chronology of interpolation: from ancient astronomy to modern signal and image processing, Proceedings of the IEEE 90, 319–342, doi:10.1109/5.993400"
 
 - id: monte_carlo_estimate
   layer: general
@@ -2659,6 +2697,8 @@
           let standard_error = draws.std(1.0) / (draws.len() as f64).sqrt();
           (estimate, standard_error)
       }
+  sources:
+    - "Metropolis and Ulam (1949), The Monte Carlo Method, Journal of the American Statistical Association 44, 335–341, doi:10.1080/01621459.1949.10483310"
 
 - id: count_distinct_sketch
   layer: general
@@ -2771,7 +2811,7 @@
           estimate.round() as u64
       }
   sources:
-    - "Flajolet et al. (2007), Proc. AofA, 137–156"
+    - "Flajolet et al. (2007), Proc. AofA, 137–156, doi:10.46298/dmtcs.3545"
 
 - id: reservoir_sampling
   layer: general
@@ -2846,6 +2886,8 @@
           }
           sample
       }
+  sources:
+    - "Vitter (1985), Random sampling with a reservoir, ACM Transactions on Mathematical Software 11, 37–57, doi:10.1145/3147.3165"
 
 # Choosing what a person labels next.
 - id: uncertainty_sampling
@@ -3058,6 +3100,9 @@
               children: Some(children),
           }
       }
+  sources:
+    - "Fukunaga and Narendra (1975), A Branch and Bound Algorithm for Computing k-Nearest Neighbors, IEEE Transactions on Computers C-24, 750–753, doi:10.1109/T-C.1975.224297"
+    - "Omohundro (1989), Five balltree construction algorithms, ICSI Technical Report TR-89-063, https://www1.icsi.berkeley.edu/ftp/pub/techreports/1989/tr-89-063.pdf"
 
 - id: exact_distinct_count
   layer: general
@@ -3113,6 +3158,8 @@
           ordered.dedup();
           ordered.len()
       }
+  sources:
+    - "Bitton and DeWitt (1983), Duplicate record elimination in large data files, ACM Transactions on Database Systems 8, 255–265, doi:10.1145/319983.319987"
 
 - id: monte_carlo_propagation
   layer: general
@@ -3210,6 +3257,8 @@
                   / (draws - 1) as f64
           })
       }
+  sources:
+    - "JCGM (2008), Evaluation of measurement data: Supplement 1 to the \"Guide to the expression of uncertainty in measurement\", propagation of distributions using a Monte Carlo method, JCGM 101:2008, doi:10.59161/JCGM101-2008"
 - id: running_window_by_prefix_sums
   layer: general
   part: strategy
@@ -3298,3 +3347,5 @@
               (total[end] - total[start]) / (end - start) as f64
           })
       }
+  sources:
+    - "Crow (1984), Summed-area tables for texture mapping, Proceedings of the 11th annual conference on Computer graphics and interactive techniques, 207–212, doi:10.1145/800031.808600"

@@ -138,3 +138,7 @@ def posterior_sampling(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Duane et al. (1987), Hybrid Monte Carlo, Physics Letters B 195, 216–222, [doi:10.1016/0370-2693(87)91197-X](https://doi.org/10.1016/0370-2693%2887%2991197-X) (Hamiltonian Monte Carlo, first published as hybrid Monte Carlo)

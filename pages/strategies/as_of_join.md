@@ -133,3 +133,7 @@ fn as_of_join(
     })
 }
 ```
+
+## Sources
+
+- DuckDB, AsOf join, DuckDB documentation, https://duckdb.org/docs/1.5/guides/sql_features/asof_join.html (each row paired with the nearest one before it)

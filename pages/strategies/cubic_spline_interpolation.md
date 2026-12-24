@@ -171,3 +171,7 @@ fn cubic_spline_interpolation(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Holladay (1957), A smoothest curve approximation, Mathematics of Computation 11, 233–243, [doi:10.1090/S0025-5718-1957-0093894-6](https://doi.org/10.1090/S0025-5718-1957-0093894-6)

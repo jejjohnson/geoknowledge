@@ -131,3 +131,7 @@ fn gpd_poisson_return_period(
 
 - `extreme_value_limit`: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
 - `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
+
+## Sources
+
+- Davison and Smith (1990), Models for Exceedances Over High Thresholds, Journal of the Royal Statistical Society B 52, 393–425, [doi:10.1111/j.2517-6161.1990.tb01796.x](https://doi.org/10.1111/j.2517-6161.1990.tb01796.x)

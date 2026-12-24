@@ -103,3 +103,8 @@ fn residual_structure_test(residuals: ArrayView1<f64>, lags: usize, level: f64) 
 ## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
+
+## Sources
+
+- Box and Pierce (1970), Distribution of Residual Autocorrelations in Autoregressive-Integrated Moving Average Time Series Models, Journal of the American Statistical Association 65, 1509–1526, [doi:10.1080/01621459.1970.10481180](https://doi.org/10.1080/01621459.1970.10481180)
+- Bartlett (1946), On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series, Journal of the Royal Statistical Society B 8, 27–41, [doi:10.2307/2983611](https://doi.org/10.2307/2983611) (tests on the autocorrelation of what is left)

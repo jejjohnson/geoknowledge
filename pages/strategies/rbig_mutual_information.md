@@ -306,5 +306,5 @@ fn rbig_total_correlation(
 
 ## Sources
 
-- Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807
-- Johnson et al. (2021), Gaussianizing the Earth: multidimensional information measures for Earth data analysis, arXiv:2010.06476
+- Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, [arXiv:2010.03807](https://arxiv.org/abs/2010.03807)
+- Johnson et al. (2021), Gaussianizing the Earth: multidimensional information measures for Earth data analysis, [arXiv:2010.06476](https://arxiv.org/abs/2010.06476)

@@ -90,3 +90,7 @@ fn terrain_parallax_correction(height: ArrayView1<f64>, view_zenith: ArrayView1<
 ## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Vicente, Davenport and Scofield (2002), The role of orographic and parallax corrections on real time high resolution satellite rainfall rate distribution, International Journal of Remote Sensing 23, 221–230, [doi:10.1080/01431160010006935](https://doi.org/10.1080/01431160010006935)

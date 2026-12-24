@@ -123,4 +123,4 @@ fn mse_skill_score(forecasts: ArrayView2<f64>, record: ArrayView2<f64>, issued: 
 
 ## Sources
 
-- Murphy (1988), Mon. Weather Rev. 116(12), 2417–2424
+- Murphy (1988), Mon. Weather Rev. 116(12), 2417–2424, [doi:10.1175/1520-0493(1988)116<2417:SSBOTM>2.0.CO;2](https://doi.org/10.1175/1520-0493%281988%29116%3C2417%3ASSBOTM%3E2.0.CO%3B2)

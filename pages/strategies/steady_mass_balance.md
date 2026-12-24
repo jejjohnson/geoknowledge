@@ -93,3 +93,7 @@ fn steady_mass_balance(mass: f64, length: f64, speed: f64) -> f64 {
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Varon et al. (2018), Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes, Atmospheric Measurement Techniques 11, 5673–5686, [doi:10.5194/amt-11-5673-2018](https://doi.org/10.5194/amt-11-5673-2018) (the source rate from the plume's mass, its length and the wind)

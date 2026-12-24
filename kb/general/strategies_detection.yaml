@@ -109,6 +109,9 @@
               values[middle]
           }
       }
+  sources:
+    - "Šidák (1967), Rectangular Confidence Regions for the Means of Multivariate Normal Distributions, Journal of the American Statistical Association 62, 626–633, doi:10.1080/01621459.1967.10482935 (the threshold for many cells at once)"
+    - "Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, doi:10.1080/01621459.1993.10476408 (a robust estimate of the background spread)"
 
 - id: connected_excess_test
   layer: general
@@ -323,6 +326,9 @@
               values[middle]
           }
       }
+  sources:
+    - "Friston et al. (1994), Assessing the significance of focal activations using their spatial extent, Human Brain Mapping 1, 210–220, doi:10.1002/hbm.460010306"
+    - "Forman et al. (1995), Improved Assessment of Significant Activation in Functional Magnetic Resonance Imaging (fMRI): Use of a Cluster-Size Threshold, Magnetic Resonance in Medicine 33, 636–647, doi:10.1002/mrm.1910330508"
 
 - id: learned_scene_classifier
   layer: general
@@ -370,6 +376,8 @@
           # d = [g_θ(a) > τ]
           decision = score > threshold
           return decision
+  sources:
+    - "Schuit et al. (2023), Automated detection and monitoring of methane super-emitters using satellite data, Atmospheric Chemistry and Physics 23, 9071–9098, doi:10.5194/acp-23-9071-2023"
 
 # Comparing two classifiers. The same labelled scenes score both, so the evidence is in
 # the scenes where they disagree.
@@ -469,7 +477,7 @@
                   .inverse_cdf(1.0 - significance)
       }
   sources:
-    - "Dietterich (1998), Neural Comput. 10(7), 1895–1923"
+    - "Dietterich (1998), Neural Comput. 10(7), 1895–1923, doi:10.1162/089976698300017197"
 
 - id: two_proportion_z_test
   layer: general
@@ -566,6 +574,8 @@
                   .unwrap()
                   .inverse_cdf(1.0 - significance / 2.0)
       }
+  sources:
+    - "Dietterich (1998), Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms, Neural Computation 10, 1895–1923, doi:10.1162/089976698300017197 (the test, and why it should not be used on the same samples)"
 
 # Two classes in one histogram: water and land in the change of radar backscatter.
 - id: split_based_mixture
@@ -832,7 +842,7 @@
           [(first - total).exp(), (second - total).exp()]
       }
   sources:
-    - "Martinis, Twele and Voigt (2009), Nat. Hazards Earth Syst. Sci. 9, 303–314"
+    - "Martinis, Twele and Voigt (2009), Nat. Hazards Earth Syst. Sci. 9, 303–314, doi:10.5194/nhess-9-303-2009"
 
 - id: global_mixture
   layer: general
@@ -1020,3 +1030,6 @@
           let total = largest + ((first - largest).exp() + (second - largest).exp()).ln();
           [(first - total).exp(), (second - total).exp()]
       }
+  sources:
+    - "Dempster, Laird and Rubin (1977), Maximum Likelihood from Incomplete Data Via the EM Algorithm, Journal of the Royal Statistical Society B 39, 1–22, doi:10.1111/j.2517-6161.1977.tb01600.x"
+    - "Bruzzone and Prieto (2000), Automatic analysis of the difference image for unsupervised change detection, IEEE Transactions on Geoscience and Remote Sensing 38, 1171–1182, doi:10.1109/36.843009"

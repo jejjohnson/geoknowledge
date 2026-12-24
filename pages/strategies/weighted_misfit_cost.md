@@ -111,3 +111,7 @@ fn weighted_misfit_cost(
     background + observation
 }
 ```
+
+## Sources
+
+- Lorenc (1986), Analysis methods for numerical weather prediction, Quarterly Journal of the Royal Meteorological Society 112, 1177–1194, [doi:10.1002/qj.49711247414](https://doi.org/10.1002/qj.49711247414)

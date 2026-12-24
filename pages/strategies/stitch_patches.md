@@ -150,3 +150,7 @@ fn stitch_patches(
     total / norm
 }
 ```
+
+## Sources
+
+- Huang et al. (2018), Tiling and Stitching Segmentation Output for Remote Sensing: Basic Challenges and Recommendations, [arXiv:1805.12219](https://arxiv.org/abs/1805.12219)

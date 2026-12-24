@@ -144,3 +144,8 @@ fn runs_declustering(marked: ArrayView1<bool>, values: ArrayView1<f64>, position
 ## Principles it rests on
 
 - `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
+
+## Sources
+
+- Smith and Weissman (1994), Estimating the Extremal Index, Journal of the Royal Statistical Society B 56, 515–528, [doi:10.1111/j.2517-6161.1994.tb01997.x](https://doi.org/10.1111/j.2517-6161.1994.tb01997.x)
+- Ferro and Segers (2003), Inference for Clusters of Extreme Values, Journal of the Royal Statistical Society B 65, 545–556, [doi:10.1111/1467-9868.00401](https://doi.org/10.1111/1467-9868.00401)

@@ -109,3 +109,7 @@ fn cholesky_solve(right_side: ArrayView1<f64>, matrix: ArrayView2<f64>) -> Array
     solution
 }
 ```
+
+## Sources
+
+- Higham (2009), Cholesky factorization, WIREs Computational Statistics 1, 251–254, [doi:10.1002/wics.18](https://doi.org/10.1002/wics.18)

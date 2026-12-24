@@ -159,3 +159,8 @@ def thinned_marked_point_process(
 - `intermittency`: A source that emits only part of the time has a total set by how often it is on as much as by how strongly, so a mean over the times it was seen overstates it.
 - `detection_bias`: An observation that saw nothing is not an observation of zero when the instrument misses weak signals, so the detected values are a biased sample of the true ones.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Daley and Vere-Jones (2003), An Introduction to the Theory of Point Processes, vol. I, 2nd ed., Springer, [doi:10.1007/b97277](https://doi.org/10.1007/b97277) (marks and thinning)
+- Lewis and Shedler (1979), Simulation of nonhomogeneous Poisson processes by thinning, Naval Research Logistics Quarterly 26, 403–413, [doi:10.1002/nav.3800260304](https://doi.org/10.1002/nav.3800260304) (thinning a Poisson process)

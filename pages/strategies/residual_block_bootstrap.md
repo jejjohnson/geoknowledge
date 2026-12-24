@@ -154,4 +154,4 @@ fn residual_block_bootstrap(
 
 ## Sources
 
-- Künsch (1989), Ann. Statist. 17, 1217–1241
+- Künsch (1989), Ann. Statist. 17, 1217–1241, [doi:10.1214/aos/1176347265](https://doi.org/10.1214/aos/1176347265)

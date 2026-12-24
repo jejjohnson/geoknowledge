@@ -140,3 +140,8 @@ fn kd_tree_search(points: ArrayView2<f64>, queries: ArrayView2<f64>) -> Array1<u
         .collect()
 }
 ```
+
+## Sources
+
+- Bentley (1975), Multidimensional binary search trees used for associative searching, Communications of the ACM 18, 509–517, [doi:10.1145/361002.361007](https://doi.org/10.1145/361002.361007)
+- Friedman, Bentley and Finkel (1977), An Algorithm for Finding Best Matches in Logarithmic Expected Time, ACM Transactions on Mathematical Software 3, 209–226, [doi:10.1145/355744.355745](https://doi.org/10.1145/355744.355745)

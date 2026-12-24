@@ -137,4 +137,6 @@ def noise_from_misfits(
 
 ## Sources
 
-- GeoKnowledge (2026), The filter that improves itself, docs/background/self_improving_filter.md
+- Schweppe (1965), Evaluation of likelihood functions for Gaussian signals, IEEE Transactions on Information Theory 11, 61–70, [doi:10.1109/TIT.1965.1053737](https://doi.org/10.1109/TIT.1965.1053737) (the likelihood of a record from the one-step misfits)
+- Dee (1995), On-line Estimation of Error Covariance Parameters for Atmospheric Data Assimilation, Monthly Weather Review 123, 1128–1145, [doi:10.1175/1520-0493(1995)123<1128:OLEOEC>2.0.CO;2](https://doi.org/10.1175/1520-0493%281995%29123%3C1128%3AOLEOEC%3E2.0.CO%3B2) (the noise of a model fitted to the misfits by maximum likelihood)
+- Tandeo et al. (2020), A Review of Innovation-Based Methods to Jointly Estimate Model and Observation Error Covariance Matrices in Ensemble Data Assimilation, Monthly Weather Review 148, 3973–3994, [doi:10.1175/MWR-D-19-0240.1](https://doi.org/10.1175/MWR-D-19-0240.1) (a review of ways to learn the model and observation errors)

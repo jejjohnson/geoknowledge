@@ -143,4 +143,4 @@ def parallel_newton_integration(
 
 ## Sources
 
-- Iacob, Razavi and Särkkä (2025), A parallel-in-time Newton's method for nonlinear ODEs, arXiv:2511.01465
+- Iacob, Razavi and Särkkä (2025), A parallel-in-time Newton's method-based ODE solver, [arXiv:2511.01465](https://arxiv.org/abs/2511.01465)

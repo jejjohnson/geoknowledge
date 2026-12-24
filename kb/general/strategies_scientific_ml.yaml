@@ -107,6 +107,9 @@
           }
           weights
       }
+  sources:
+    - "Robbins and Monro (1951), A Stochastic Approximation Method, The Annals of Mathematical Statistics 22, 400–407, doi:10.1214/aoms/1177729586"
+    - "Bottou, Curtis and Nocedal (2018), Optimization Methods for Large-Scale Machine Learning, SIAM Review 60, 223–311, doi:10.1137/16M1080173"
 
 - id: importance_sampling
   layer: general
@@ -165,6 +168,8 @@
           // Î = Σ_i w_i f_i / Σ_i w_i
           weights.dot(&draws) / weights.sum()
       }
+  sources:
+    - "Hesterberg (1995), Weighted Average Importance Sampling and Defensive Mixture Distributions, Technometrics 37, 185–194, doi:10.1080/00401706.1995.10484303"
 
 - id: variational_inference
   layer: general
@@ -261,6 +266,9 @@
           mean, log_scale = nu
           parameter_draws = mean + jnp.exp(log_scale) * jax.random.normal(draw_key, (draws, mean.size))
           return parameter_draws
+  sources:
+    - "Blei, Kucukelbir and McAuliffe (2017), Variational Inference: A Review for Statisticians, Journal of the American Statistical Association 112, 859–877, doi:10.1080/01621459.2017.1285773"
+    - "Kingma and Welling (2013), Auto-Encoding Variational Bayes, arXiv:1312.6114"
 
 - id: blocked_cross_validation
   layer: general
@@ -347,6 +355,8 @@
           // s = (1/B) Σ_b L(θ̂_{−b}; block b)
           total / blocks as f64
       }
+  sources:
+    - "Roberts et al. (2017), Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure, Ecography 40, 913–929, doi:10.1111/ecog.02881"
 
 - id: split_conformal_interval
   layer: general
@@ -489,7 +499,7 @@
           })
       }
   sources:
-    - "Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378"
+    - "Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378, doi:10.1198/016214506000001437"
 
 - id: expected_loss_decision
   layer: general
@@ -542,6 +552,9 @@
               (0..risk.ncols()).fold(0, |best, a| if risk[[i, a]] < risk[[i, best]] { a } else { best })
           })
       }
+  sources:
+    - "Berger (1985), Statistical Decision Theory and Bayesian Analysis, Springer, doi:10.1007/978-1-4757-4286-2"
+    - "Murphy (1977), The Value of Climatological, Categorical and Probabilistic Forecasts in the Cost-Loss Ratio Situation, Monthly Weather Review 105, 803–816, doi:10.1175/1520-0493(1977)105<0803:TVOCCA>2.0.CO;2 (the case of a cost and a loss)"
 
 - id: fixed_threshold_decision
   layer: general
@@ -589,6 +602,8 @@
           // a_i = [p_i(event) > ½], the event the second state
           probability.column(1).mapv(|p| p > 0.5)
       }
+  sources:
+    - "Murphy (1977), The Value of Climatological, Categorical and Probabilistic Forecasts in the Cost-Loss Ratio Situation, Monthly Weather Review 105, 803–816, doi:10.1175/1520-0493(1977)105<0803:TVOCCA>2.0.CO;2 (the threshold follows from the ratio of cost to loss)"
 
 # A network fitted to pairs and run on new inputs: the method of Sauzède et al. (2016,
 # 2020), which learns a backscattering profile from the surface and the physics (intake,

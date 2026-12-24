@@ -141,4 +141,4 @@ fn mcnemar_test(
 
 ## Sources
 
-- Dietterich (1998), Neural Comput. 10(7), 1895–1923
+- Dietterich (1998), Neural Comput. 10(7), 1895–1923, [doi:10.1162/089976698300017197](https://doi.org/10.1162/089976698300017197)

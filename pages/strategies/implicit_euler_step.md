@@ -144,3 +144,8 @@ fn implicit_euler_step(
     solution
 }
 ```
+
+## Sources
+
+- Curtiss and Hirschfelder (1952), Integration of Stiff Equations, Proceedings of the National Academy of Sciences 38, 235–243, [doi:10.1073/pnas.38.3.235](https://doi.org/10.1073/pnas.38.3.235)
+- van der Vorst (1992), Bi-CGSTAB: A Fast and Smoothly Converging Variant of Bi-CG for the Solution of Nonsymmetric Linear Systems, SIAM Journal on Scientific and Statistical Computing 13, 631–644, [doi:10.1137/0913035](https://doi.org/10.1137/0913035) (the linear solver used here)

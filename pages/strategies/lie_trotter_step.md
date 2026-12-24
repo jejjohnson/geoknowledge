@@ -97,4 +97,4 @@ fn lie_trotter_step(
 
 ## Sources
 
-- Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551
+- Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551, [doi:10.1090/s0002-9939-1959-0108732-6](https://doi.org/10.1090/s0002-9939-1959-0108732-6)

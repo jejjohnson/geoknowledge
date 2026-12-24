@@ -88,3 +88,7 @@ fn bit_packed_mask(values: ArrayView1<bool>) -> Vec<u8> {
     packed
 }
 ```
+
+## Sources
+
+- Apache Arrow, Arrow columnar format: validity bitmaps, https://arrow.apache.org/docs/format/Columnar.html (one bit per element, eight to a byte)

@@ -162,3 +162,8 @@ fn iterative_least_squares(
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Dennis and Schnabel (1996), Numerical Methods for Unconstrained Optimization and Nonlinear Equations, SIAM, [doi:10.1137/1.9781611971200](https://doi.org/10.1137/1.9781611971200)
+- Rodgers (2000), Inverse Methods for Atmospheric Sounding, World Scientific, [doi:10.1142/3171](https://doi.org/10.1142/3171)

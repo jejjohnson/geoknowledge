@@ -206,4 +206,4 @@ fn local_optimal_interpolation(
 
 ## Sources
 
-- Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534
+- Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534, [doi:10.1175/1520-0426(1998)015<0522:AIMMOM>2.0.CO;2](https://doi.org/10.1175/1520-0426%281998%29015%3C0522%3AAIMMOM%3E2.0.CO%3B2)

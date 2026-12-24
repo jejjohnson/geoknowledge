@@ -230,3 +230,9 @@ fn grow(mask: &Array2<bool>) -> Array2<bool> {
 
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, [doi:10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408) (the median absolute deviation as a robust spread)
+- Rosenfeld and Pfaltz (1966), Sequential Operations in Digital Picture Processing, Journal of the ACM 13, 471–494, [doi:10.1145/321356.321357](https://doi.org/10.1145/321356.321357) (the groups of cells that touch)
+- Haralick, Sternberg and Zhuang (1987), Image Analysis Using Mathematical Morphology, IEEE Transactions on Pattern Analysis and Machine Intelligence PAMI-9, 532–550, [doi:10.1109/TPAMI.1987.4767941](https://doi.org/10.1109/TPAMI.1987.4767941) (the dilation)

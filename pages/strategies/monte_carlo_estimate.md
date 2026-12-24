@@ -96,3 +96,7 @@ fn monte_carlo_estimate(draws: ArrayView1<f64>) -> (f64, f64) {
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Metropolis and Ulam (1949), The Monte Carlo Method, Journal of the American Statistical Association 44, 335–341, [doi:10.1080/01621459.1949.10483310](https://doi.org/10.1080/01621459.1949.10483310)

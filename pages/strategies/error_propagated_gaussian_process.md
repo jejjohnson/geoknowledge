@@ -171,4 +171,4 @@ fn error_propagated_gaussian_process(
 ## Sources
 
 - McHutchon and Rasmussen (2011), Gaussian process training with input noise, NeurIPS 24
-- Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, arXiv:2005.09907
+- Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, [arXiv:2005.09907](https://arxiv.org/abs/2005.09907)

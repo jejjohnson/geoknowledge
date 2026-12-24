@@ -127,5 +127,5 @@ fn buoyancy_frequency_squared(
 
 ## Sources
 
-- Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge
-- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469
+- Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge, [doi:10.1017/9781107588417](https://doi.org/10.1017/9781107588417)
+- Alvera-Azcárate et al. (2026), EGUsphere, [doi:10.5194/egusphere-2026-7469](https://doi.org/10.5194/egusphere-2026-7469)

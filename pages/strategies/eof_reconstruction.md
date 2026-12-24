@@ -163,4 +163,4 @@ fn eof_reconstruction(
 
 ## Sources
 
-- Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856
+- Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856, [doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2](https://doi.org/10.1175/1520-0426%282003%29020%3C1839%3AECADFF%3E2.0.CO%3B2)

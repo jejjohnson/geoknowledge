@@ -113,4 +113,4 @@ fn backward_footprint(
 
 ## Sources
 
-- Lin et al. (2003), J. Geophys. Res. 108(D16), 4493
+- Lin et al. (2003), J. Geophys. Res. 108(D16), 4493, [doi:10.1029/2002JD003161](https://doi.org/10.1029/2002JD003161)

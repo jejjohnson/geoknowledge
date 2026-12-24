@@ -200,4 +200,4 @@ fn optimal_interpolation(
 ## Sources
 
 - Gandin (1963), Objective Analysis of Meteorological Fields
-- Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582
+- Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582, [doi:10.1016/0011-7471(76)90001-2](https://doi.org/10.1016/0011-7471%2876%2990001-2)

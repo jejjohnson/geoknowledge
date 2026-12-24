@@ -63,6 +63,8 @@
           // q̂ = x_(k) + (h − k)(x_(k+1) − x_(k))
           ordered[below] + (place - below as f64) * (ordered[above] - ordered[below])
       }
+  sources:
+    - "Hyndman and Fan (1996), Sample Quantiles in Statistical Packages, The American Statistician 50, 361–365, doi:10.1080/00031305.1996.10473566"
 
 - id: exceeds_reference
   layer: general
@@ -103,6 +105,7 @@
           // b_i = [a_i > r]
           field.mapv(|value| value > reference)
       }
+  unsourced: "comparing a value with a reference is a definition"
 
 - id: minimum_run_length
   layer: general
@@ -166,6 +169,8 @@
           }
           kept
       }
+  sources:
+    - "Hobday et al. (2016), A hierarchical approach to defining marine heatwaves, Progress in Oceanography 141, 227–238, doi:10.1016/j.pocean.2015.12.014 (a marine heatwave lasts at least five days)"
 
 - id: region_summary
   layer: general
@@ -230,6 +235,8 @@
           let peak = values.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
           (first_step, steps, extent, peak)
       }
+  sources:
+    - "Hobday et al. (2016), A hierarchical approach to defining marine heatwaves, Progress in Oceanography 141, 227–238, doi:10.1016/j.pocean.2015.12.014 (onset, duration and largest anomaly of each event)"
 
 # Tracking: the same feature on consecutive frames gets the same label.
 - id: overlap_tracking
@@ -334,7 +341,7 @@
           tracks
       }
   sources:
-    - "Chelton, Schlax and Samelson (2011), Prog. Oceanogr. 91, 167–216"
+    - "Chelton, Schlax and Samelson (2011), Prog. Oceanogr. 91, 167–216, doi:10.1016/j.pocean.2011.01.002"
 
 - id: nearest_centroid_tracking
   layer: general
@@ -450,3 +457,5 @@
           }
           tracks
       }
+  sources:
+    - "Crocker and Grier (1996), Methods of Digital Video Microscopy for Colloidal Studies, Journal of Colloid and Interface Science 179, 298–310, doi:10.1006/jcis.1996.0217"

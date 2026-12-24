@@ -161,3 +161,7 @@ fn upwind_weighted_match(
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+No published source: the score, which weighs distance against the angle off the wind, is this project's own and has not been compared with a published one.

@@ -57,7 +57,7 @@
           hits as f64 / either as f64
       }
   sources:
-    - "Schaefer (1990), Weather and Forecasting 5, 570–575"
+    - "Schaefer (1990), Weather and Forecasting 5, 570–575, doi:10.1175/1520-0434(1990)005<0570:TCSIAA>2.0.CO;2"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
 
 - id: equitable_threat_score
@@ -235,7 +235,7 @@
           })
       }
   sources:
-    - "Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612"
+    - "Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612, doi:10.1109/TIP.2003.819861"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
 
 # --- ensembles ---
@@ -301,7 +301,7 @@
           ((size + 1.0) / size).sqrt() * variance.mean().unwrap().sqrt() / error.sqrt()
       }
   sources:
-    - "Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713"
+    - "Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713, doi:10.1175/jhm-d-14-0008.1"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
 
 - id: rank_histogram
@@ -360,7 +360,7 @@
           counts
       }
   sources:
-    - "Hamill (2001), Mon. Weather Rev. 129, 550–560"
+    - "Hamill (2001), Mon. Weather Rev. 129, 550–560, doi:10.1175/1520-0493(2001)129<0550:IORHFV>2.0.CO;2"
 
 # --- a front, and whether a win is one (docs/method_loop/scoring_pilot.md) ---
 - id: front_displacement
@@ -497,7 +497,9 @@
           (distances[middle] + distances[(distances.len() - 1) / 2]) / 2.0
       }
   sources:
-    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"
+    - "Hoffman et al. (1995), Distortion Representation of Forecast Errors, Monthly Weather Review 123, 2758–2770, doi:10.1175/1520-0493(1995)123<2758:DROFE>2.0.CO;2 (forecast error split into a displacement and the rest)"
+    - "Ebert and McBride (2000), Verification of precipitation in weather systems: determination of systematic errors, Journal of Hydrology 239, 179–202, doi:10.1016/S0022-1694(00)00343-7 (the forecast shifted until it best matches the observations)"
+    - "Guizar-Sicairos, Thurman and Fienup (2008), Efficient subpixel image registration algorithms, Optics Letters 33, 156–158, doi:10.1364/OL.33.000156 (the shift read off the peak of a cross-correlation by Fourier transforms)"
 
 - id: sharpness_ratio
   layer: general
@@ -606,7 +608,7 @@
           steep(predicted) / steep(observed)
       }
   sources:
-    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"
+    - "Ebert-Uphoff et al. (2025), Measuring Sharpness of AI-Generated Meteorological Imagery, Artificial Intelligence for the Earth Systems 4, e240083, doi:10.1175/AIES-D-24-0083.1 (a review of sharpness measures for predicted weather maps; the ratio of two 90th-percentile slopes is this project's own choice)"
 
 - id: gain_beyond_spread
   layer: general
@@ -627,7 +629,8 @@
     tests: neighbouring squares of a map, or years that share one El Niño, wobble less
     than they should. That it inherits what the score behind the gain can't see: with
     squared error, a blurred front still beats a sharp one in the wrong place, every time
-    in the scoring pilot's made-up cases. And that a gain as a share of the rival's error
+    in the scoring pilot's made-up cases (docs/method_loop/scoring_pilot.md).
+    And that a gain as a share of the rival's error
     explodes where the rival is almost exactly right, so it does not suit many small parts.
   math: "b = [ḡ > k s], ḡ the mean of the gains over m held-out parts and s their standard deviation with m − 1; for independent normal parts this is Student's t = √m ḡ / s > k √m, so with m = 4 and k = 1 two equal methods pass with probability P(t₃ > 2) = 0.07"
   contract:
@@ -679,4 +682,6 @@
           gains.mean().unwrap() > spreads * gains.std(1.0)
       }
   sources:
-    - "GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md"
+    - "Student (1908), The probable error of a mean, Biometrika 6, 1–25, doi:10.1093/biomet/6.1.1 (the t test)"
+    - "Hamill (1999), Hypothesis Tests for Evaluating Numerical Precipitation Forecasts, Weather and Forecasting 14, 155–167, doi:10.1175/1520-0434(1999)014<0155:HTFENP>2.0.CO;2 (paired tests of two forecasts, one value per independent case)"
+    - "Nadeau and Bengio (2003), Inference for the Generalization Error, Machine Learning 52, 239–281, doi:10.1023/A:1024068626366 (why the spread between overlapping training sets is too small)"

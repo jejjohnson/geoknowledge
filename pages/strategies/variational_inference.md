@@ -134,3 +134,8 @@ def variational_inference(
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Blei, Kucukelbir and McAuliffe (2017), Variational Inference: A Review for Statisticians, Journal of the American Statistical Association 112, 859–877, [doi:10.1080/01621459.2017.1285773](https://doi.org/10.1080/01621459.2017.1285773)
+- Kingma and Welling (2013), Auto-Encoding Variational Bayes, [arXiv:1312.6114](https://arxiv.org/abs/1312.6114)

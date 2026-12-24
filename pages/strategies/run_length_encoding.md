@@ -101,3 +101,7 @@ fn run_length_encoding(values: ArrayView1<f64>) -> (Vec<f64>, Vec<usize>) {
     (run_value, run_length)
 }
 ```
+
+## Sources
+
+- Golomb (1966), Run-length encodings, IEEE Transactions on Information Theory 12, 399–401, [doi:10.1109/TIT.1966.1053907](https://doi.org/10.1109/TIT.1966.1053907)

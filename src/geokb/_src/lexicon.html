@@ -558,6 +558,14 @@ const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", und
 let state = {tab: "dictionary", filter: {}, by: {}, sub: {}, finder: {core: "", verb: "", path: []}};
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+// a citation, with its DOI, arXiv number or address as a link
+const cite = (text) => String(text).split(/(doi:10\.\S+|arXiv:\d{4}\.\d+|https:\/\/\S+)/).map((piece, index) => {
+  if (index % 2 === 0) return esc(piece);
+  const url = piece.startsWith("doi:") ? `https://doi.org/${encodeURI(piece.slice(4))}` : piece.startsWith("arXiv:") ? `https://arxiv.org/abs/${piece.slice(6)}` : piece;
+  return `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">${esc(piece)}</a>`;
+}).join("");
+const viewSources = (entry) => (entry.sources || []).length ? `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${cite(text)}</p>`).join("")}</div>`
+  : entry.unsourced ? `<div class="card"><h3>Sources</h3><p>No published source: ${esc(entry.unsourced)}.</p></div>` : "";
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
 const link = (id, label) => E[id] ? `<a class="link" href="#${esc(id)}" data-go="${esc(id)}">${esc(label || id)}</a>` : `<span class="id">${esc(label || id)}</span>`;
 const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;
@@ -775,8 +783,7 @@ function viewStrategy(entry) {
   }
   if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">As a word earns its place once people write it: the problems that use this method.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
-  if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
-  return html;
+  return html + viewSources(entry);
 }
 
 function codeLink(item) {
@@ -789,11 +796,11 @@ function codeLink(item) {
 }
 
 function viewGeneric(entry) {
-  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours", "rosetta"]);
+  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement", "used_in", "found_with", "usage", "neighbours", "rosetta", "sources", "unsourced"]);
   const keys = Object.keys(entry).filter((key) => !skip.has(key));
   let html = entry.text && entry.summary && entry.text !== entry.summary ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
   if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
-  return html;
+  return html + viewSources(entry);
 }
 
 function viewEntry(entry) {

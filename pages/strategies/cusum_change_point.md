@@ -126,4 +126,4 @@ fn cusum_change_point(
 
 ## Sources
 
-- Page (1954), Biometrika 41, 100–115
+- Page (1954), Biometrika 41, 100–115, [doi:10.1093/biomet/41.1-2.100](https://doi.org/10.1093/biomet/41.1-2.100)

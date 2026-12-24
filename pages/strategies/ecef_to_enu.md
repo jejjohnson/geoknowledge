@@ -118,3 +118,7 @@ fn ecef_to_enu(position: ArrayView2<f64>, origin: ArrayView1<f64>, semi_major: f
     (&position - &origin).dot(&rotation.t())
 }
 ```
+
+## Sources
+
+- Hofmann-Wellenhof, Lichtenegger and Wasle (2008), GNSS: Global Navigation Satellite Systems, Springer, [doi:10.1007/978-3-211-73017-1](https://doi.org/10.1007/978-3-211-73017-1)

@@ -147,4 +147,4 @@ fn sharpness_ratio(
 
 ## Sources
 
-- GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md
+- Ebert-Uphoff et al. (2025), Measuring Sharpness of AI-Generated Meteorological Imagery, Artificial Intelligence for the Earth Systems 4, e240083, [doi:10.1175/AIES-D-24-0083.1](https://doi.org/10.1175/AIES-D-24-0083.1) (a review of sharpness measures for predicted weather maps; the ratio of two 90th-percentile slopes is this project's own choice)

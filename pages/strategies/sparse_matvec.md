@@ -102,3 +102,7 @@ fn sparse_matvec(
     })
 }
 ```
+
+## Sources
+
+- Bell and Garland (2009), Implementing sparse matrix-vector multiplication on throughput-oriented processors, Proceedings of the Conference on High Performance Computing Networking, Storage and Analysis, 1–11, [doi:10.1145/1654059.1654078](https://doi.org/10.1145/1654059.1654078)

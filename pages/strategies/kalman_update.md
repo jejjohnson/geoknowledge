@@ -136,4 +136,4 @@ fn kalman_update(
 
 ## Sources
 
-- Kalman (1960), J. Basic Eng. 82, 35–45
+- Kalman (1960), J. Basic Eng. 82, 35–45, [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)

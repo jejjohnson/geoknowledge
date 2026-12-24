@@ -94,3 +94,7 @@ fn time_scale_conversion(utc: ArrayView1<f64>) -> Array1<f64> {
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Nelson et al. (2001), The leap second: its history and possible future, Metrologia 38, 509–529, [doi:10.1088/0026-1394/38/6/6](https://doi.org/10.1088/0026-1394/38/6/6)

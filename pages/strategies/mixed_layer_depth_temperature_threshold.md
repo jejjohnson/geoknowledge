@@ -127,4 +127,4 @@ fn mixed_layer_depth_temperature_threshold(
 
 ## Sources
 
-- de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003
+- de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003, [doi:10.1029/2004JC002378](https://doi.org/10.1029/2004JC002378)

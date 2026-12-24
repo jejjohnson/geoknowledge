@@ -99,3 +99,7 @@ fn explicit_euler_step(
     &state + &(step * &tendency(state))
 }
 ```
+
+## Sources
+
+- Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I: Nonstiff Problems, 2nd ed., Springer, [doi:10.1007/978-3-540-78862-1](https://doi.org/10.1007/978-3-540-78862-1)

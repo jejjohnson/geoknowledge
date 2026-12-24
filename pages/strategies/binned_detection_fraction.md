@@ -132,3 +132,7 @@ fn binned_detection_fraction(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Sherwin et al. (2021), Single-blind test of airplane-based hyperspectral methane detection via controlled releases, Elementa: Science of the Anthropocene 9, 00063, [doi:10.1525/elementa.2021.00063](https://doi.org/10.1525/elementa.2021.00063) (detection rates read in ranges of emission over wind speed)

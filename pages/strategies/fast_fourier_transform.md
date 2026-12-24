@@ -106,3 +106,7 @@ fn fast_fourier_transform(samples: ArrayView1<f64>) -> Array1<Complex<f64>> {
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series, Mathematics of Computation 19, 297–301, [doi:10.1090/S0025-5718-1965-0178586-1](https://doi.org/10.1090/S0025-5718-1965-0178586-1)

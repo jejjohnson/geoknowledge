@@ -101,3 +101,7 @@ fn nondimensionalise(quantities: ArrayView1<f64>, dimensions: ArrayView2<f64>, r
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Buckingham (1914), On Physically Similar Systems; Illustrations of the Use of Dimensional Equations, Physical Review 4, 345–376, [doi:10.1103/PhysRev.4.345](https://doi.org/10.1103/PhysRev.4.345)

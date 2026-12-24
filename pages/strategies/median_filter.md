@@ -125,3 +125,7 @@ fn median_filter(field: ArrayView1<f64>, shape: (usize, usize), size: usize) -> 
     })
 }
 ```
+
+## Sources
+
+- Huang, Yang and Tang (1979), A fast two-dimensional median filtering algorithm, IEEE Transactions on Acoustics, Speech, and Signal Processing 27, 13–18, [doi:10.1109/TASSP.1979.1163188](https://doi.org/10.1109/TASSP.1979.1163188)

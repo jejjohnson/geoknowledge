@@ -156,5 +156,5 @@ fn structural_similarity_index(
 
 ## Sources
 
-- Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612
-- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469
+- Wang et al. (2004), IEEE Trans. Image Process. 13, 600–612, [doi:10.1109/TIP.2003.819861](https://doi.org/10.1109/TIP.2003.819861)
+- Alvera-Azcárate et al. (2026), EGUsphere, [doi:10.5194/egusphere-2026-7469](https://doi.org/10.5194/egusphere-2026-7469)

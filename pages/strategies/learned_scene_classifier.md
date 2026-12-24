@@ -84,3 +84,7 @@ def learned_scene_classifier(
 ## Principles it rests on
 
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
+
+## Sources
+
+- Schuit et al. (2023), Automated detection and monitoring of methane super-emitters using satellite data, Atmospheric Chemistry and Physics 23, 9071–9098, [doi:10.5194/acp-23-9071-2023](https://doi.org/10.5194/acp-23-9071-2023)

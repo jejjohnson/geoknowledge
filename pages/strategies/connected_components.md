@@ -138,3 +138,8 @@ fn connected_components(above: ArrayViewD<bool>) -> ArrayD<i64> {
     labels
 }
 ```
+
+## Sources
+
+- Rosenfeld and Pfaltz (1966), Sequential Operations in Digital Picture Processing, Journal of the ACM 13, 471–494, [doi:10.1145/321356.321357](https://doi.org/10.1145/321356.321357)
+- Hopcroft and Tarjan (1973), Algorithm 447: efficient algorithms for graph manipulation, Communications of the ACM 16, 372–378, [doi:10.1145/362248.362272](https://doi.org/10.1145/362248.362272)

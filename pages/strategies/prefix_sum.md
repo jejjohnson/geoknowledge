@@ -110,3 +110,7 @@ fn prefix_sum(values: ArrayView1<f64>) -> Array1<f64> {
     })
 }
 ```
+
+## Sources
+
+- Ladner and Fischer (1980), Parallel Prefix Computation, Journal of the ACM 27, 831–838, [doi:10.1145/322217.322232](https://doi.org/10.1145/322217.322232)

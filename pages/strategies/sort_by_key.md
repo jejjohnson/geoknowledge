@@ -88,3 +88,7 @@ fn sort_by_key(keys: ArrayView1<f64>) -> Vec<usize> {
     order
 }
 ```
+
+## Sources
+
+- Auger et al. (2018), On the worst-case complexity of TimSort, ESA 2018, LIPIcs 112, 4:1–4:13, [doi:10.4230/LIPIcs.ESA.2018.4](https://doi.org/10.4230/LIPIcs.ESA.2018.4) (the stable sort that Python uses)

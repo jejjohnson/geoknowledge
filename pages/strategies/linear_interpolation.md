@@ -120,3 +120,7 @@ fn linear_interpolation(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Meijering (2002), A chronology of interpolation: from ancient astronomy to modern signal and image processing, Proceedings of the IEEE 90, 319–342, [doi:10.1109/5.993400](https://doi.org/10.1109/5.993400)

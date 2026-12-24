@@ -108,4 +108,4 @@ fn continuous_ranked_probability_score(members: ArrayView2<f64>, observed: Array
 
 ## Sources
 
-- Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378
+- Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378, [doi:10.1198/016214506000001437](https://doi.org/10.1198/016214506000001437)

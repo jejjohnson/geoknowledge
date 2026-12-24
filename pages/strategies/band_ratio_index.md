@@ -83,3 +83,7 @@ fn band_ratio_index(samples: ArrayView2<f64>, absorbing: usize, reference: usize
     &samples.column(absorbing) / &samples.column(reference)
 }
 ```
+
+## Sources
+
+- Bradley et al. (2011), Detection of marine methane emissions with AVIRIS band ratios, Geophysical Research Letters 38, L10702, [doi:10.1029/2011GL046729](https://doi.org/10.1029/2011GL046729)

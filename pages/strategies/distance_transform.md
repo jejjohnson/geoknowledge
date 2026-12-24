@@ -154,3 +154,7 @@ fn distance_transform(mask: ArrayView1<bool>, shape: (usize, usize), spacing: f6
     Array1::from_iter(squared.iter().map(|g| spacing * g.sqrt()))
 }
 ```
+
+## Sources
+
+- Felzenszwalb and Huttenlocher (2012), Distance transforms of sampled functions, Theory of Computing 8, 415–428, [doi:10.4086/toc.2012.v008a019](https://doi.org/10.4086/toc.2012.v008a019)

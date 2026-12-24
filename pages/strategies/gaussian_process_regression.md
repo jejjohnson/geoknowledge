@@ -162,4 +162,4 @@ fn gaussian_process_regression(
 
 ## Sources
 
-- Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press
+- Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press, [doi:10.7551/mitpress/3206.001.0001](https://doi.org/10.7551/mitpress/3206.001.0001)

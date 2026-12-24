@@ -135,4 +135,4 @@ def hamiltonian_path_sampler(
 ## Sources
 
 - Hoffman and Gelman (2014), The No-U-Turn sampler, J. Mach. Learn. Res. 15, 1593–1623
-- Papaspiliopoulos, Roberts and Sköld (2007), A general framework for the parametrization of hierarchical models, Statist. Sci. 22, 59–73
+- Papaspiliopoulos, Roberts and Sköld (2007), A general framework for the parametrization of hierarchical models, Statist. Sci. 22, 59–73, [doi:10.1214/088342307000000014](https://doi.org/10.1214/088342307000000014)

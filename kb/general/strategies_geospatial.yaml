@@ -51,6 +51,8 @@
           // H = h − N
           &ellipsoidal_height - &geoid_height
       }
+  sources:
+    - "Pavlis et al. (2012), The development and evaluation of the Earth Gravitational Model 2008 (EGM2008), Journal of Geophysical Research: Solid Earth 117, B04406, doi:10.1029/2011JB008916"
 
 - id: datum_shift
   layer: general
@@ -116,6 +118,8 @@
           let rotated = position.dot(&rotation.t()) * (1.0 + scale_ppm * 1e-6);
           rotated + &Array1::from(translation.to_vec())
       }
+  sources:
+    - "Altamimi et al. (2016), ITRF2014: A new release of the International Terrestrial Reference Frame modeling nonlinear station motions, Journal of Geophysical Research: Solid Earth 121, 6109–6131, doi:10.1002/2016JB013098 (the shifts, rotations and scale between reference frames)"
 
 - id: map_projection
   layer: general
@@ -230,6 +234,8 @@
           }
           xy
       }
+  sources:
+    - "Karney (2011), Transverse Mercator with an accuracy of a few nanometers, Journal of Geodesy 85, 475–485, doi:10.1007/s00190-011-0445-3"
 
 - id: geodesic_distance
   layer: general
@@ -373,7 +379,7 @@
           (distance, azimuth)
       }
   sources:
-    - "Karney (2013), J. Geod. 87, 43–55"
+    - "Karney (2013), J. Geod. 87, 43–55, doi:10.1007/s00190-012-0578-z"
 
 - id: geodetic_to_ecef
   layer: general
@@ -445,6 +451,8 @@
           }
           position
       }
+  sources:
+    - "Hofmann-Wellenhof and Moritz (2006), Physical Geodesy, 2nd ed., Springer, doi:10.1007/978-3-211-33545-1"
 
 - id: ecef_to_enu
   layer: general
@@ -533,6 +541,8 @@
           // e = R (x − x₀)
           (&position - &origin).dot(&rotation.t())
       }
+  sources:
+    - "Hofmann-Wellenhof, Lichtenegger and Wasle (2008), GNSS: Global Navigation Satellite Systems, Springer, doi:10.1007/978-3-211-73017-1"
 
 - id: affine_georeference
   layer: general
@@ -593,6 +603,8 @@
               if k == 0 { a * col + b * row + c } else { d * col + e * row + f }
           })
       }
+  sources:
+    - "GDAL contributors, Geotransform tutorial, GDAL documentation, https://gdal.org/en/stable/tutorials/geotransforms_tut.html"
 
 - id: terrain_parallax_correction
   layer: general
@@ -640,6 +652,8 @@
           // Δ = h tan θ_v
           Zip::from(&height).and(&view_zenith).map_collect(|&h, &zenith| h * zenith.to_radians().tan())
       }
+  sources:
+    - "Vicente, Davenport and Scofield (2002), The role of orographic and parallax corrections on real time high resolution satellite rainfall rate distribution, International Journal of Remote Sensing 23, 221–230, doi:10.1080/01431160010006935"
 
 - id: reproject_resample
   layer: general
@@ -726,6 +740,8 @@
               (1.0 - t) * ((1.0 - s) * at(i, j) + s * at(i, j + 1)) + t * ((1.0 - s) * at(i + 1, j) + s * at(i + 1, j + 1))
           })
       }
+  sources:
+    - "Parker, Kenyon and Troxel (1983), Comparison of Interpolating Methods for Image Resampling, IEEE Transactions on Medical Imaging 2, 31–39, doi:10.1109/TMI.1983.4307610"
 
 - id: time_scale_conversion
   layer: general
@@ -784,6 +800,8 @@
               if in_force == 0 { f64::NAN } else { t + 9.0 + in_force as f64 }
           })
       }
+  sources:
+    - "Nelson et al. (2001), The leap second: its history and possible future, Metrologia 38, 509–529, doi:10.1088/0026-1394/38/6/6"
 
 - id: solar_position
   layer: general
@@ -907,6 +925,8 @@
           }
           (zenith, azimuth)
       }
+  sources:
+    - "Reda and Andreas (2004), Solar position algorithm for solar radiation applications, Solar Energy 76, 577–589, doi:10.1016/j.solener.2003.12.003"
 
 # Keep what is not already known: points with nothing within a radius in a reference set.
 - id: distance_anti_join
@@ -969,3 +989,4 @@
               nearest > radius * radius
           })
       }
+  unsourced: "it is a definition, the points a radius search finds nothing for; the search itself has its sources under ball_tree_radius_query"

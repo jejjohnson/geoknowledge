@@ -122,3 +122,7 @@ fn topological_sort(depends_on: ArrayView2<usize>, nodes: usize) -> Result<Vec<u
     Ok(order)
 }
 ```
+
+## Sources
+
+- Kahn (1962), Topological sorting of large networks, Communications of the ACM 5, 558–562, [doi:10.1145/368996.369025](https://doi.org/10.1145/368996.369025)

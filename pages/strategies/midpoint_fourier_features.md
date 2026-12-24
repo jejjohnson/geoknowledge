@@ -126,4 +126,4 @@ fn midpoint_fourier_features(
 ## Sources
 
 - Rahimi and Recht (2007), Random features for large-scale kernel machines, NeurIPS 20 (the same features at random frequencies)
-- Trefethen and Weideman (2014), The exponentially convergent trapezoidal rule, SIAM Review 56, 385–458
+- Trefethen and Weideman (2014), The exponentially convergent trapezoidal rule, SIAM Review 56, 385–458, [doi:10.1137/130932132](https://doi.org/10.1137/130932132)

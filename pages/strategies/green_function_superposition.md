@@ -117,3 +117,8 @@ fn green_function_superposition(
 ## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
+
+## Sources
+
+- Stockie (2011), The Mathematics of Atmospheric Dispersion Modeling, SIAM Review 53, 349–372, [doi:10.1137/10080991X](https://doi.org/10.1137/10080991X)
+- Enting (2002), Inverse Problems in Atmospheric Constituent Transport, Cambridge University Press, [doi:10.1017/CBO9780511535741](https://doi.org/10.1017/CBO9780511535741)

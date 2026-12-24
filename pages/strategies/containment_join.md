@@ -131,3 +131,8 @@ fn containment_join(left: ArrayView2<f64>, right: ArrayView3<f64>) -> Array1<isi
     })
 }
 ```
+
+## Sources
+
+- Shimrat (1962), Algorithm 112: position of point relative to polygon, Communications of the ACM 5, 434, [doi:10.1145/368637.368653](https://doi.org/10.1145/368637.368653)
+- Hormann and Agathos (2001), The point in polygon problem for arbitrary polygons, Computational Geometry 20, 131–144, [doi:10.1016/S0925-7721(01)00012-8](https://doi.org/10.1016/S0925-7721%2801%2900012-8)

@@ -124,3 +124,7 @@ fn predecessor_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) 
     })
 }
 ```
+
+## Sources
+
+- Pătraşcu and Thorup (2006), Time-space trade-offs for predecessor search, Proceedings of the thirty-eighth annual ACM symposium on Theory of Computing, 232–240, [doi:10.1145/1132516.1132551](https://doi.org/10.1145/1132516.1132551)

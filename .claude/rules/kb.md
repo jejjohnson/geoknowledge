@@ -23,6 +23,7 @@ An application builds on the core, the general layer and the field's shared noun
 
 - A YAML file under `kb/` is a list of entries of one part (nouns, clauses, strategies), in the layer and application it belongs to, and each sentence has its own file under `sentences/`; every reference names an entry that exists, and every stored parse of a sentence joins (`pixi run kb-validate`).
 - Every strategy has an implementation link to GeoStack code at a fixed commit, or a recorded search that found none.
+- Every strategy and principle cites published work in `sources`, looked up and not from memory, or says in `unsourced` why there is none; a page or a bench run of our own is evidence, never a source (`tests/test_completeness.py`).
 - Evidence is copied, never typed: `evidence/geobench/` holds the bench's metrics files with their commit, and every `exercised_in` pointer names a copy that holds what it claims.
 - Generated files are regenerated, never edited: `pages/strategies/` (`pixi run kb-render`, checked by `tests/test_render.py`), the fragments in `docs/courses/shared/kb/` (checked by `tests/test_render.py`), the literature pages (`knowledge_base_sentences.md` and `docs/design/sentences/`, `pixi run kb-sentences`, checked by `tests/test_literature.py`), the Notation page and its index (`docs/design/notation.md`, `notation.tsv`, `pixi run kb-notation`, checked by `tests/test_notation.py`), the Lexicon (written by the docs build, not committed).
 

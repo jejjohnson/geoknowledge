@@ -56,3 +56,32 @@ def test_equations_use_the_site_macros_and_no_banned_spacing(strategies):
             used = set(re.findall(r"\\(vect|gvect|mat|gmat|op)\{", equation))
             assert used <= set(MACROS)
     assert problems == []
+
+
+# A citation of this project's own repositories, sites or pages.
+OWN = re.compile(
+    r"geo(knowledge|bench|stack)\b|jejjohnson(\.github\.io|/)|(?<![\w/])docs/",
+    re.IGNORECASE,
+)
+
+
+def test_a_citation_of_our_own_pages_is_recognised():
+    own = "GeoKnowledge (2026), The filter that improves itself, docs/background/x.md"
+    assert OWN.search(own)
+    assert OWN.search("https://jejjohnson.github.io/geostack/reports")
+    # a published paper by the maintainer, and another project's documentation
+    assert not OWN.search("Johnson et al. (2023), OceanBench, arXiv:2309.15599")
+    assert not OWN.search("Arrow columnar format, https://arrow.apache.org/docs/format")
+
+
+@pytest.mark.parametrize("part", ["strategy", "principle"])
+def test_every_claim_cites_published_work_or_says_there_is_none(part):
+    claims = entries.by_part(entries.load(ROOT), part)
+    # one or the other, never both and never neither
+    assert [c["id"] for c in claims if ("sources" in c) == ("unsourced" in c)] == []
+    assert [
+        c["id"] for c in claims if not (c.get("sources") or c.get("unsourced"))
+    ] == []
+    # our own pages hold evidence (exercised_in, hides), never the source of a method
+    own = [(c["id"], s) for c in claims for s in c.get("sources", []) if OWN.search(s)]
+    assert own == []

@@ -148,3 +148,7 @@ fn window_aggregate(
     })
 }
 ```
+
+## Sources
+
+- Leis et al. (2015), Efficient processing of window functions in analytical SQL queries, Proceedings of the VLDB Endowment 8, 1058–1069, [doi:10.14778/2794367.2794375](https://doi.org/10.14778/2794367.2794375)

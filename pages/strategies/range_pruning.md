@@ -117,3 +117,7 @@ fn range_pruning(
     })
 }
 ```
+
+## Sources
+
+- Moerkotte (1998), Small materialized aggregates: a light weight index structure for data warehousing, Proc. VLDB, 476–487, https://www.vldb.org/conf/1998/p476.pdf (a smallest and a largest value kept for each piece)

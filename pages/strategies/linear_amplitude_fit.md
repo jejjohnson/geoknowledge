@@ -122,3 +122,8 @@ fn linear_amplitude_fit(
 ## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
+
+## Sources
+
+- Aitken (1936), On Least Squares and Linear Combination of Observations, Proceedings of the Royal Society of Edinburgh 55, 42–48, [doi:10.1017/S0370164600014346](https://doi.org/10.1017/S0370164600014346) (least squares weighted with a covariance)
+- Thompson et al. (2015), Real-time remote detection and measurement for airborne imaging spectroscopy: a case study with methane, Atmospheric Measurement Techniques 8, 4383–4397, [doi:10.5194/amt-8-4383-2015](https://doi.org/10.5194/amt-8-4383-2015) (the same fit for methane in imaging spectroscopy)

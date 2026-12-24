@@ -115,7 +115,7 @@
           residual.dot(&filter_direction) / normalisation
       }
   sources:
-    - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"
+    - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397, doi:10.5194/amt-8-4383-2015"
 
 # The two steps "matched filter" stands for.
   checked:
@@ -190,6 +190,8 @@
           let covariance = residual.t().dot(&residual) / (num_samples - 1.0);
           (mean, covariance)
       }
+  sources:
+    - "Ledoit and Wolf (2004), A well-conditioned estimator for large-dimensional covariance matrices, Journal of Multivariate Analysis 88, 365–411, doi:10.1016/S0047-259X(03)00096-4 (the sample covariance and why it is poor when there are many channels)"
 
 - id: linear_amplitude_fit
   layer: general
@@ -273,6 +275,9 @@
           // α̂ₙ = wᵀ (yₙ − μ_y) / (wᵀ J_h)
           residual.dot(&filter_direction) / normalisation
       }
+  sources:
+    - "Aitken (1936), On Least Squares and Linear Combination of Observations, Proceedings of the Royal Society of Edinburgh 55, 42–48, doi:10.1017/S0370164600014346 (least squares weighted with a covariance)"
+    - "Thompson et al. (2015), Real-time remote detection and measurement for airborne imaging spectroscopy: a case study with methane, Atmospheric Measurement Techniques 8, 4383–4397, doi:10.5194/amt-8-4383-2015 (the same fit for methane in imaging spectroscopy)"
 
 - id: band_ratio_index
   layer: general
@@ -320,6 +325,8 @@
           // rₙ = y_{n, j_abs} / y_{n, j_ref}
           &samples.column(absorbing) / &samples.column(reference)
       }
+  sources:
+    - "Bradley et al. (2011), Detection of marine methane emissions with AVIRIS band ratios, Geophysical Research Letters 38, L10702, doi:10.1029/2011GL046729"
 
 - id: iterative_least_squares
   layer: general
@@ -444,6 +451,9 @@
           };
           samples.rows().into_iter().map(retrieve).collect()
       }
+  sources:
+    - "Dennis and Schnabel (1996), Numerical Methods for Unconstrained Optimization and Nonlinear Equations, SIAM, doi:10.1137/1.9781611971200"
+    - "Rodgers (2000), Inverse Methods for Atmospheric Sounding, World Scientific, doi:10.1142/3171"
 
 - id: threshold_mask
   layer: general
@@ -618,6 +628,10 @@
               mask[(row, col)] || faces(row, col, shape).into_iter().any(|next| mask[next])
           })
       }
+  sources:
+    - "Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, doi:10.1080/01621459.1993.10476408 (the median absolute deviation as a robust spread)"
+    - "Rosenfeld and Pfaltz (1966), Sequential Operations in Digital Picture Processing, Journal of the ACM 13, 471–494, doi:10.1145/321356.321357 (the groups of cells that touch)"
+    - "Haralick, Sternberg and Zhuang (1987), Image Analysis Using Mathematical Morphology, IEEE Transactions on Pattern Analysis and Machine Intelligence PAMI-9, 532–550, doi:10.1109/TPAMI.1987.4767941 (the dilation)"
 
 
 - id: learned_segmentation
@@ -666,6 +680,9 @@
           # mₙ = [g_θ(a)ₙ > τ]
           mask = probability > threshold
           return geoops.carrier.wrap_like(field, mask)
+  sources:
+    - "Ronneberger, Fischer and Brox (2015), U-Net: Convolutional Networks for Biomedical Image Segmentation, Medical Image Computing and Computer-Assisted Intervention – MICCAI 2015, 234–241, doi:10.1007/978-3-319-24574-4_28"
+    - "Vaughan et al. (2024), CH4Net: a deep learning model for monitoring methane super-emitters with Sentinel-2 imagery, Atmospheric Measurement Techniques 17, 2583–2593, doi:10.5194/amt-17-2583-2024"
 
 - id: scale_by_constant
   layer: general
@@ -724,3 +741,4 @@
         test: tests/kb/test_methane_geostack.py::test_plumax_converts_with_the_clause_factor
       tolerance: >-
         plumax's conversion and the clause's factor within 0.1 %
+  unsourced: "multiplying by a factor is arithmetic; what a factor carries is said in what it hides"

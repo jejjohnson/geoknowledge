@@ -124,3 +124,7 @@ fn reproject_resample(field: ArrayView1<f64>, shape: (usize, usize), transform: 
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Parker, Kenyon and Troxel (1983), Comparison of Interpolating Methods for Image Resampling, IEEE Transactions on Medical Imaging 2, 31–39, [doi:10.1109/TMI.1983.4307610](https://doi.org/10.1109/TMI.1983.4307610)

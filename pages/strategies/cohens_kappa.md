@@ -176,4 +176,4 @@ fn cohens_kappa(
 
 ## Sources
 
-- Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46
+- Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46, [doi:10.1177/001316446002000104](https://doi.org/10.1177/001316446002000104)

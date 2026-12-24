@@ -118,4 +118,4 @@ fn rank_histogram(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> Array1
 
 ## Sources
 
-- Hamill (2001), Mon. Weather Rev. 129, 550–560
+- Hamill (2001), Mon. Weather Rev. 129, 550–560, [doi:10.1175/1520-0493(2001)129<0550:IORHFV>2.0.CO;2](https://doi.org/10.1175/1520-0493%282001%29129%3C0550%3AIORHFV%3E2.0.CO%3B2)

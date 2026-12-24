@@ -118,4 +118,4 @@ fn voigt_line_shape(wavenumber: ArrayView1<f64>, centre: f64, doppler_width: f64
 
 ## Sources
 
-- Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88
+- Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88, [doi:10.1016/0022-4073(67)90057-x](https://doi.org/10.1016/0022-4073%2867%2990057-x)

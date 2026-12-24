@@ -130,4 +130,4 @@ fn variance_based_sensitivity(
 
 ## Sources
 
-- Sobol' (2001), Math. Comput. Simul. 55, 271–280
+- Sobol' (2001), Math. Comput. Simul. 55, 271–280, [doi:10.1016/s0378-4754(00)00270-6](https://doi.org/10.1016/s0378-4754%2800%2900270-6)

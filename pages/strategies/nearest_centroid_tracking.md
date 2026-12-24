@@ -147,3 +147,7 @@ fn nearest_centroid_tracking(labels: ArrayView2<usize>, positions: ArrayView2<f6
 ## Principles it rests on
 
 - `identity_through_time`: A feature seen at two times is the same feature only if it moved less than the distance to its neighbours, so the time between frames sets what can be tracked.
+
+## Sources
+
+- Crocker and Grier (1996), Methods of Digital Video Microscopy for Colloidal Studies, Journal of Colloid and Interface Science 179, 298–310, [doi:10.1006/jcis.1996.0217](https://doi.org/10.1006/jcis.1996.0217)

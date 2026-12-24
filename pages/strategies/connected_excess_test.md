@@ -248,3 +248,8 @@ fn median(mut values: Vec<f64>) -> f64 {
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
+
+## Sources
+
+- Friston et al. (1994), Assessing the significance of focal activations using their spatial extent, Human Brain Mapping 1, 210–220, [doi:10.1002/hbm.460010306](https://doi.org/10.1002/hbm.460010306)
+- Forman et al. (1995), Improved Assessment of Significant Activation in Functional Magnetic Resonance Imaging (fMRI): Use of a Cluster-Size Threshold, Magnetic Resonance in Medicine 33, 636–647, [doi:10.1002/mrm.1910330508](https://doi.org/10.1002/mrm.1910330508)

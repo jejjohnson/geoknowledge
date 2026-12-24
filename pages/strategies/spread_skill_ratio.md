@@ -109,5 +109,5 @@ fn spread_skill_ratio(members: ArrayView2<f64>, observed: ArrayView1<f64>) -> f6
 
 ## Sources
 
-- Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713
-- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469
+- Fortin et al. (2014), J. Hydrometeorol. 15, 1708–1713, [doi:10.1175/jhm-d-14-0008.1](https://doi.org/10.1175/jhm-d-14-0008.1)
+- Alvera-Azcárate et al. (2026), EGUsphere, [doi:10.5194/egusphere-2026-7469](https://doi.org/10.5194/egusphere-2026-7469)

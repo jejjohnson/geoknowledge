@@ -155,3 +155,9 @@ def maximum_likelihood(
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Fisher (1922), On the mathematical foundations of theoretical statistics, Philosophical Transactions of the Royal Society A 222, 309–368, [doi:10.1098/rsta.1922.0009](https://doi.org/10.1098/rsta.1922.0009)
+- Efron and Hinkley (1978), Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information, Biometrika 65, 457–483, [doi:10.1093/biomet/65.3.457](https://doi.org/10.1093/biomet/65.3.457)
+- Liu and Nocedal (1989), On the limited memory BFGS method for large scale optimization, Mathematical Programming 45, 503–528, [doi:10.1007/BF01589116](https://doi.org/10.1007/BF01589116)

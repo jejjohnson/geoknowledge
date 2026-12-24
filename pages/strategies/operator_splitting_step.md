@@ -100,3 +100,7 @@ fn operator_splitting_step(
     step_a(full.view(), step / 2.0)
 }
 ```
+
+## Sources
+
+- Strang (1968), On the Construction and Comparison of Difference Schemes, SIAM Journal on Numerical Analysis 5, 506–517, [doi:10.1137/0705041](https://doi.org/10.1137/0705041)

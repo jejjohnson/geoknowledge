@@ -111,3 +111,8 @@ fn tikhonov_regularisation(
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Phillips (1962), A Technique for the Numerical Solution of Certain Integral Equations of the First Kind, Journal of the ACM 9, 84–97, [doi:10.1145/321105.321114](https://doi.org/10.1145/321105.321114)
+- Hansen (1998), Rank-Deficient and Discrete Ill-Posed Problems, SIAM, [doi:10.1137/1.9780898719697](https://doi.org/10.1137/1.9780898719697)

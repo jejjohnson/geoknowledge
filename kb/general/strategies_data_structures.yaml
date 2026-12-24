@@ -72,6 +72,8 @@
                   .sum()
           })
       }
+  sources:
+    - "Bell and Garland (2009), Implementing sparse matrix-vector multiplication on throughput-oriented processors, Proceedings of the Conference on High Performance Computing Networking, Storage and Analysis, 1–11, doi:10.1145/1654059.1654078"
 
 - id: hash_lookup
   layer: general
@@ -169,6 +171,8 @@
           // r_j, −1 when q_j is absent
           queries.mapv(|query| table.get(&query).map_or(-1, |&row| row as isize))
       }
+  sources:
+    - "Peterson (1957), Addressing for Random-Access Storage, IBM Journal of Research and Development 1, 130–146, doi:10.1147/rd.12.0130 (open addressing)"
 
 - id: bloom_filter_membership
   layer: general
@@ -295,7 +299,7 @@
           hashed ^ (hashed >> 33)
       }
   sources:
-    - "Bloom (1970), Commun. ACM 13, 422–426"
+    - "Bloom (1970), Commun. ACM 13, 422–426, doi:10.1145/362686.362692"
 
 - id: interval_tree_query
   layer: general
@@ -408,6 +412,8 @@
           }
           overlapping
       }
+  sources:
+    - "de Berg et al. (2008), Computational Geometry: Algorithms and Applications, 3rd ed., Springer, doi:10.1007/978-3-540-77974-2"
 
 - id: heap_select
   layer: general
@@ -503,6 +509,8 @@
           // i* = H_0, the item of least priority
           heap[0]
       }
+  sources:
+    - "Floyd (1964), Algorithm 245: Treesort, Communications of the ACM 7, 701, doi:10.1145/355588.365103"
 
 - id: space_filling_key
   layer: general
@@ -593,6 +601,8 @@
               })
           })
       }
+  sources:
+    - "Orenstein and Merrett (1984), A class of data structures for associative searching, Proceedings of the 3rd ACM SIGACT-SIGMOD symposium on Principles of database systems, 181–190, doi:10.1145/588011.588037"
 
 - id: union_find
   layer: general
@@ -686,6 +696,8 @@
               number[root]
           })
       }
+  sources:
+    - "Tarjan (1975), Efficiency of a Good But Not Linear Set Union Algorithm, Journal of the ACM 22, 215–225, doi:10.1145/321879.321884"
 
 - id: pyramid_downsample
   layer: general
@@ -748,6 +760,8 @@
                   / 4.0
           })
       }
+  sources:
+    - "Tanimoto and Pavlidis (1975), A hierarchical data structure for picture processing, Computer Graphics and Image Processing 4, 104–119, doi:10.1016/S0146-664X(75)80003-7"
 
 - id: run_length_encoding
   layer: general
@@ -832,6 +846,8 @@
           }
           (run_value, run_length)
       }
+  sources:
+    - "Golomb (1966), Run-length encodings, IEEE Transactions on Information Theory 12, 399–401, doi:10.1109/TIT.1966.1053907"
 
 - id: range_pruning
   layer: general
@@ -899,6 +915,8 @@
               piece_min[p] <= high && piece_max[p] >= low
           })
       }
+  sources:
+    - "Moerkotte (1998), Small materialized aggregates: a light weight index structure for data warehousing, Proc. VLDB, 476–487, https://www.vldb.org/conf/1998/p476.pdf (a smallest and a largest value kept for each piece)"
 
 - id: exact_membership
   layer: general
@@ -957,6 +975,8 @@
           // p_j = [q_j ∈ K]
           queries.mapv(|query| stored.contains(&query))
       }
+  sources:
+    - "Bloom (1970), Space/time trade-offs in hash coding with allowable errors, Communications of the ACM 13, 422–426, doi:10.1145/362686.362692 (exact hash storage, the baseline of the Bloom filter)"
 
 # Storage and I/O (11 Dec 2026): the rival run-length encoding had none. Both answer
 # lossless_recoding; what separates them is the bytes they leave, n/8 against 8 r.
@@ -1030,3 +1050,5 @@
           }
           packed
       }
+  sources:
+    - "Apache Arrow, Arrow columnar format: validity bitmaps, https://arrow.apache.org/docs/format/Columnar.html (one bit per element, eight to a byte)"

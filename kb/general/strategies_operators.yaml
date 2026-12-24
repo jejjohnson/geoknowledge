@@ -75,6 +75,8 @@
                   .sum()
           })
       }
+  sources:
+    - "Savitzky and Golay (1964), Smoothing and Differentiation of Data by Simplified Least Squares Procedures, Analytical Chemistry 36, 1627–1639, doi:10.1021/ac60214a047 (a fixed set of weights slid along the data)"
 
 - id: green_function_superposition
   layer: general
@@ -149,6 +151,9 @@
                   .sum()
           })
       }
+  sources:
+    - "Stockie (2011), The Mathematics of Atmospheric Dispersion Modeling, SIAM Review 53, 349–372, doi:10.1137/10080991X"
+    - "Enting (2002), Inverse Problems in Atmospheric Constituent Transport, Cambridge University Press, doi:10.1017/CBO9780511535741"
 
 - id: principal_components
   layer: general
@@ -242,6 +247,9 @@
           });
           (patterns, amplitudes)
       }
+  sources:
+    - "Pearson (1901), On lines and planes of closest fit to systems of points in space, Philosophical Magazine 2, 559–572, doi:10.1080/14786440109462720"
+    - "Hannachi, Jolliffe and Stephenson (2007), Empirical orthogonal functions and related techniques in atmospheric science: A review, International Journal of Climatology 27, 1119–1152, doi:10.1002/joc.1499"
 
 - id: truncated_svd_solve
   layer: general
@@ -317,7 +325,7 @@
           })
       }
   sources:
-    - "Hansen (2010), Discrete Inverse Problems, SIAM"
+    - "Hansen (2010), Discrete Inverse Problems, SIAM, doi:10.1137/1.9780898718836"
 
 - id: tikhonov_regularisation
   layer: general
@@ -398,6 +406,9 @@
               .solvec(&matrix.t().dot(&observed))
               .unwrap()
       }
+  sources:
+    - "Phillips (1962), A Technique for the Numerical Solution of Certain Integral Equations of the First Kind, Journal of the ACM 9, 84–97, doi:10.1145/321105.321114"
+    - "Hansen (1998), Rank-Deficient and Discrete Ill-Posed Problems, SIAM, doi:10.1137/1.9780898719697"
 
 # Filling gaps in a stack of images from the patterns the observed part repeats.
 - id: eof_reconstruction
@@ -509,7 +520,7 @@
           filled
       }
   sources:
-    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
+    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856, doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2"
 
 # An inversion over a grid of sources: the Jacobian, one transport run per unknown, and
 # the Gaussian posterior it gives in closed form.
@@ -595,7 +606,7 @@
           jacobian
       }
   sources:
-    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
+    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805, doi:10.5194/gmd-15-5787-2022"
 
 - id: analytical_bayesian_inversion
   layer: general
@@ -714,8 +725,8 @@
           )
       }
   sources:
-    - "Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396"
-    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
+    - "Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396, doi:10.5194/acp-16-14371-2016"
+    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805, doi:10.5194/gmd-15-5787-2022"
 
 # --- methods the operators course teaches that its sentences needed (11 Dec 2026) ---
 - id: fft_convolution
@@ -815,7 +826,7 @@
           Array1::from_shape_fn(field.len(), |i| full[start + i].re / length as f64)
       }
   sources:
-    - "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301"
+    - "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301, doi:10.1090/s0025-5718-1965-0178586-1"
 
 - id: lie_trotter_step
   layer: general
@@ -881,7 +892,7 @@
           step_b(step_a(state, step).view(), step)
       }
   sources:
-    - "Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551"
+    - "Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551, doi:10.1090/s0002-9939-1959-0108732-6"
 
 - id: backward_footprint
   layer: general
@@ -954,7 +965,7 @@
           jacobian
       }
   sources:
-    - "Lin et al. (2003), J. Geophys. Res. 108(D16), 4493"
+    - "Lin et al. (2003), J. Geophys. Res. 108(D16), 4493, doi:10.1029/2002JD003161"
 
 - id: footprint_emulator
   layer: general
@@ -1025,7 +1036,7 @@
           Array2::from_shape_fn((rows.len(), rows[0].len()), |(i, j)| rows[i][j])
       }
   sources:
-    - "Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009"
+    - "Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009, doi:10.5194/gmd-16-1997-2023"
 
 - id: shrinkage_covariance
   layer: general
@@ -1142,7 +1153,7 @@
           (mean, covariance)
       }
   sources:
-    - "Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411"
+    - "Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411, doi:10.1016/s0047-259x(03)00096-4"
 
 - id: dynamic_mode_decomposition
   layer: general
@@ -1256,7 +1267,7 @@
           )
       }
   sources:
-    - "Schmid (2010), J. Fluid Mech. 656, 5–28"
+    - "Schmid (2010), J. Fluid Mech. 656, 5–28, doi:10.1017/s0022112010001217"
 
 # --- the operators course's chapters 12 and 15, which had no sentence (11 Dec 2026) ---
 - id: fourier_neural_operator
@@ -1527,3 +1538,6 @@
           }
           gradient
       }
+  sources:
+    - "Gilbert (1992), Automatic differentiation and iterative processes, Optimization Methods and Software 1, 13–21, doi:10.1080/10556789208805503"
+    - "Franceschi et al. (2017), Forward and Reverse Gradient-Based Hyperparameter Optimization, arXiv:1703.01785"

@@ -126,3 +126,7 @@ fn reservoir_sampling(values: impl IntoIterator<Item = f64>, k: usize, seed: u64
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Vitter (1985), Random sampling with a reservoir, ACM Transactions on Mathematical Software 11, 37–57, [doi:10.1145/3147.3165](https://doi.org/10.1145/3147.3165)

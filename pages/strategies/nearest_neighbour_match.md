@@ -129,3 +129,7 @@ fn nearest_neighbour_match(
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Shamos and Hoey (1975), Closest-point problems, 16th Annual Symposium on Foundations of Computer Science (sfcs 1975), 151–162, [doi:10.1109/SFCS.1975.8](https://doi.org/10.1109/SFCS.1975.8)
