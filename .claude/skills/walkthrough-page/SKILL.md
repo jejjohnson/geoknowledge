@@ -15,6 +15,8 @@ A walkthrough takes one form of a method (a GP stored as a covariance, as a prec
 
 Use a Component page when there is one call to open. Use a walkthrough when there are many variants that share one model.
 
+**On the site, prefer `myst-tutorial`:** the same content on a few short MyST pages, with previews and links. Use this skill when the tutorial has to be one finished HTML file.
+
 **Load these skills before writing, not after:** `overview-page` for the contract layout, the code rules, the budget rules and the rules on data, figures and results, which all hold here unchanged; `code-sketch` and `python-style` for code; `derivation` for assumptions, steps and checks; `derivation-artifact` for the class names; `eman-style-math` for symbols; `eman-prose-tech` for prose.
 
 ## Start from
