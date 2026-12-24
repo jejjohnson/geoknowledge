@@ -22,7 +22,7 @@ The data it was trained on: a field unlike those, or observations laid out anoth
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`local_optimal_interpolation`](local_optimal_interpolation.md), [`optimal_interpolation`](optimal_interpolation.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`local_optimal_interpolation`](local_optimal_interpolation.md), [`optimal_interpolation`](optimal_interpolation.md), [`sparse_precision_mapping`](sparse_precision_mapping.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -52,6 +52,7 @@ The contract `gridded_mean_and_variance_from_observations`, shared with [`local_
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives calibrated_interval).
 - `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives calibrated_interval).

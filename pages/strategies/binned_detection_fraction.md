@@ -56,6 +56,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives probability_of_an_outcome).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: admitted. It is in the plan selection chose.
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (needs well_sampled = True; declared False).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).

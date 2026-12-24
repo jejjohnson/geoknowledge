@@ -105,6 +105,8 @@ pytest-cov = ">=5"
 pre-commit = ">=3.7"
 ruff = ">=0.9"
 jupytext = ">=1.16"
+# scripts/pack_figures.py
+pillow = ">=11"
 # scripts/review_guidelines.py
 cyclopts = ">=3"
 loguru = ">=0.7"
@@ -198,6 +200,7 @@ check = { depends-on = ["lint", "format-check", "typecheck", "test"], descriptio
 precommit = { cmd = "pre-commit run --all-files", description = "Run every pre-commit hook on every file" }
 capabilities = { cmd = "python scripts/capabilities.py", description = "Regenerate docs/api/capabilities.md (every public name, for reuse)" }
 review-guidelines = { cmd = "python scripts/review_guidelines.py", description = "Copy AGENTS.md's Review guidelines into Copilot's review instructions" }
+pack-figures = { cmd = "python scripts/pack_figures.py", description = "Pack the Gallery's pictures from a geobench checkout for a release: pixi run pack-figures ../geobench --tag figures-2" }
 notebooks-to-ipynb = { cmd = "python scripts/convert_notebooks.py --verbose", description = "Convert notebooks/*.py to .ipynb (local only, never committed)" }
 
 # --- The knowledge base ---------------------------------------------------------
@@ -208,6 +211,7 @@ kb-render = { cmd = "python -m geokb render", description = "Write one Markdown 
 kb-sentences = { cmd = "python -m geokb sentences", description = "Write the literature pages under docs/design/: the index, a page per application, a parse figure per sentence" }
 kb-notation = { cmd = "python -m geokb notation", description = "Write the Notation page and the agents' index (docs/design/notation.md, notation.tsv) from the symbol entries" }
 kb-lexicon = { cmd = "python -m geokb lexicon", description = "Write the Lexicon page (docs/design/pages/lexicon.html)" }
+kb-figures = { cmd = "python -m geokb figures", description = "Download the Gallery's pictures into gallery/published/ (not committed)" }
 kb-reuse = { cmd = "python -m geokb reuse", description = "For each sentence, how much of what it reaches was already general" }
 
 # --- GitHub housekeeping ------------------------------------------------------
@@ -220,7 +224,7 @@ gh-show = { cmd = "bash .github/scripts/link-issues.sh show {{ issue }}", args =
 # --- Docs and notebooks environments -------------------------------------------
 
 [tool.pixi.feature.docs.tasks]
-docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && mkdir -p _build/html/tutorials/gp && cp docs/courses/pages/gp/*.html _build/html/tutorials/gp/", description = "Build the docs into _build/html, with the finished pages at fixed addresses: lexicon.html and tutorials/gp/ (what pages.yml runs)" }
+docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && (test ! -d gallery/published || (mkdir -p _build/html/figures && cp gallery/published/* _build/html/figures/)) && mkdir -p _build/html/tutorials/gp && cp docs/courses/pages/gp/*.html _build/html/tutorials/gp/", description = "Build the docs into _build/html, with the finished pages at fixed addresses: lexicon.html, figures/ and tutorials/gp/ (what pages.yml runs)" }
 docs-serve = { cmd = "myst start", description = "Serve the docs with live preview" }
 
 [tool.pixi.feature.figures.tasks]

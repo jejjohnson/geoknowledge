@@ -1,0 +1,34 @@
+# Domain layer, geoscience: figures that belong to no single application.
+- id: fig.mauna_loa_co2
+  layer: domain
+  part: figure
+  title: Carbon dioxide at Mauna Loa, carried on for twelve years
+  teaches: >
+    A forecast is only as good as the pattern the kernel holds: a trend and a yearly cycle
+    carry on, and the band widens with the distance from the data.
+  shows: >
+    Two charts of weekly carbon dioxide at Mauna Loa: the whole record with the forecast from
+    1990, and a close view of its last six years with the band.
+  methods: [kalman_smoother]
+  data: {dataset: Mauna Loa CO₂, variable: carbon dioxide mole fraction, structure: time_series}
+  captions:
+    intro: >
+      The model saw the readings up to 1989, then had to guess the next twelve years. It
+      carries on the rise and the yearly swing, and grows less sure each year.
+    working: >
+      Weekly readings, fitted up to 1989 and carried on to 2001. The typical error (RMSE) over
+      the twelve years is 1.0 ppm, against 1.2 ppm for last year's value plus the usual
+      growth. The band is meant to hold nine new readings in ten.
+    deep: >
+      A smooth trend, a yearly cycle that may change slowly and a short-term part add up as
+      one state-space model, so filter and forecast are the same recursion with the updates
+      switched off. The trend's kernel is stationary: carried far enough, the forecast would
+      return to the mean level, so trust it over a fraction of the trend's length scale
+      (76 years here) and no further.
+  source:
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-state-space-toys/draw_html.py
+    html: reports/gp-state-space-toys/html/co2.html
+    png: reports/gp-state-space-toys/figures/co2.png
+    fits: [reports/gp-state-space-toys/fits/co2.future.0.npz]

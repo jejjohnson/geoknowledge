@@ -170,6 +170,26 @@ h1 { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.1; margin: 2px 0 0; fon
 .shelf span { color: var(--soft); font-size: 14px; }
 .shelf.d { border-top-color: var(--k-method); } .shelf.l { border-top-color: var(--k-sentence); } .shelf.g { border-top-color: var(--k-verb); } .shelf.e { border-top-color: var(--k-code); }
 
+/* the gallery: cards of small previews; the full pictures open outside this page */
+.galfind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.galfind label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--soft); }
+.galfind label.wide { grid-column: 1 / -1; }
+.galfind input, .galfind select { width: 100%; min-height: 42px; font: 16px var(--body); padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+@media (min-width: 820px) { .galfind { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.filters button[data-level] { min-height: 38px; }
+.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.figcard { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); color: var(--ink); text-decoration: none; }
+.figcard:hover { border-color: var(--accent); }
+.figcard img { display: block; width: 100%; height: auto; aspect-ratio: 640 / 420; background: #fff; color: #5b6b74; font-size: 13px; }
+.figcard .in { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+.figcard b { font-size: 15.5px; line-height: 1.3; }
+.figcard .cap { font-size: 14px; color: var(--soft); }
+.figrow { display: grid; grid-auto-flow: column; grid-auto-columns: 220px; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.figfull img { display: block; width: 100%; height: auto; background: #fff; color: #5b6b74; border: 1px solid var(--line); border-radius: 10px; }
+.act { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--paper); text-decoration: none; font-weight: 600; cursor: pointer; }
+.act.plain { background: var(--card); color: var(--accent); }
+.kind.figure { background: var(--k-method-b); color: var(--k-method); }
+
 /* the palette */
 #palette { position: fixed; inset: 0; z-index: 10; background: color-mix(in srgb, var(--ink) 35%, transparent); display: none; align-items: flex-start; justify-content: center; padding: 8vh 12px 12px; }
 #palette.open { display: flex; }
@@ -527,7 +547,7 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
 <script>
 const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
-const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["progress", "Coverage"]];
+const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["gallery", "Gallery"], ["progress", "Coverage"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["notation", "Notation"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
   literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
@@ -804,8 +824,8 @@ function viewGeneric(entry) {
 }
 
 function viewEntry(entry) {
-  let html = viewEntryHead(entry);
-  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : viewGeneric(entry);
+  let html = viewEntryHead(entry) + viewFiguresOf(entry);
+  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : entry.part === "figure" ? viewFigure(entry) : viewGeneric(entry);
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
     const groups = {};
@@ -1350,11 +1370,77 @@ function viewSentences() {
 }
 
 
+// ---------- The Gallery: figures to reuse, each one record; the pictures stay outside this page ----------
+// Beside the published lexicon.html the pictures are in figures/; anywhere else, on the site.
+const FIGURES_AT = "https://jejjohnson.github.io/geoknowledge/figures/";
+const FIGURES = location.protocol !== "file:" && location.pathname.endsWith("/lexicon.html") ? "figures/" : FIGURES_AT;
+const LEVELS = {intro: ["Intro", "for someone new to it"], working: ["Working", "for someone using the method"], deep: ["Deep", "for someone choosing or changing the method"]};
+const GALLERY_FILTERS = {
+  method: ["Method", (entry) => entry.methods],
+  structure: ["Shape of the data", (entry) => [entry.data.structure]],
+  dataset: ["Dataset", (entry) => [entry.data.dataset]],
+  variable: ["What was measured", (entry) => [entry.data.variable]],
+};
+const gallery = {q: "", level: "intro", method: "", structure: "", dataset: "", variable: ""};
+const levelButtons = () => `<div class="filters" role="group" aria-label="Level of the caption">${Object.entries(LEVELS).map(([key, [label]]) => `<button data-level="${key}" aria-pressed="${gallery.level === key}">${label}</button>`).join("")}</div>`;
+
+function figCard(entry, caption) {
+  return `<a class="figcard" href="#${esc(entry.id)}"><img src="${FIGURES}${esc(entry.pictures[0])}.webp" alt="${esc(entry.shows)}" width="640" height="420" loading="lazy" decoding="async">` +
+    `<span class="in"><b>${esc(entry.title)}</b>${caption ? `<span class="cap">${esc(caption)}</span><span class="row">${chip(entry.data.dataset)}${chip(words(entry.data.structure))}</span>` : ""}</span></a>`;
+}
+
+function galleryHits() {
+  // every word of the search must be somewhere in the record: its title, captions, methods, aliases or data
+  const wanted = gallery.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return all("figure").filter((entry) => {
+    const said = [entry.title, entry.teaches, entry.shows, ...Object.values(entry.captions), ...Object.values(entry.data), entry.application || "",
+      ...entry.methods.flatMap((id) => [id, id.replace(/_/g, " "), ...(E[id].aliases || [])])].join(" ").toLowerCase().replace(/_/g, " ");
+    return wanted.every((word) => said.includes(word.replace(/_/g, " "))) && Object.entries(GALLERY_FILTERS).every(([key, [, of]]) => !gallery[key] || of(entry).includes(gallery[key]));
+  });
+}
+function galleryResults() {
+  const hits = galleryHits(), total = all("figure").length;
+  return `<p class="soft" role="status">${hits.length} of ${total} figures</p>` +
+    (hits.length ? `<div class="gal">${hits.map((entry) => figCard(entry, entry.captions[gallery.level])).join("")}</div>` : `<p class="empty">No figure matches. Clear a filter or try fewer words.</p>`);
+}
+function viewGallery() {
+  const pick = ([key, [label, of]]) => {
+    const names = [...new Set(all("figure").flatMap(of))].sort();
+    return `<label>${label}<select data-gallery="${key}"><option value="">Any</option>${names.map((name) => `<option value="${esc(name)}"${gallery[key] === name ? " selected" : ""}>${words(name)}</option>`).join("")}</select></label>`;
+  };
+  return `<p class="lead">Figures to reuse in any course, tutorial or guide. Each has one record: the idea it teaches, a caption for every level, and the data and code it came from.</p>` +
+    `<div class="galfind"><label class="wide">Search<input type="search" data-gallery="q" value="${esc(gallery.q)}" placeholder="clouds, extremes, Kalman…" autocomplete="off"></label>${Object.entries(GALLERY_FILTERS).map(pick).join("")}</div>` +
+    `<div class="row"><span class="soft">Captions for the level</span>${levelButtons()}</div><div class="stack" id="galleryhits">${galleryResults()}</div>`;
+}
+
+function viewFigure(entry) {
+  const name = entry.pictures[0], at = (file) => `${FIGURES}${esc(file)}`;
+  const base = `https://github.com/${entry.source.repo}/blob/${entry.source.commit}/`;
+  const code = `:::{iframe} ${FIGURES_AT}${name}.html\n:width: 100%\n:placeholder: ${FIGURES_AT}${name}.png\n${entry.captions[gallery.level]}\n:::`;
+  let html = `<div class="figfull"><a href="${at(name)}.html" target="_blank" rel="noopener"><img src="${at(name)}.png" alt="${esc(entry.shows)}"></a></div>` +
+    `<div class="row"><a class="act" href="${at(name)}.html" target="_blank" rel="noopener">Open the interactive figure</a><a class="act plain" href="${at(name)}.png" target="_blank" rel="noopener">Open the image</a></div>`;
+  if (entry.pictures.length > 1) html += `<div class="card"><h3>Simpler versions</h3>${entry.variants.map((item, index) => `<p><a href="${at(entry.pictures[index + 1])}.html" target="_blank" rel="noopener">${words(item.name)}</a>: ${esc(item.shows)}</p>`).join("")}</div>`;
+  html += `<div class="card"><h3>What to say about it</h3>${Object.entries(LEVELS).map(([key, [label, who]]) => `<div class="stack" style="gap:2px"><b>${label} <span class="soft" style="font-weight:400">${who}</span></b><p>${esc(entry.captions[key])}</p></div>`).join("")}</div>`;
+  html += `<div class="card"><h3>What it shows</h3><dl><dt>methods</dt><dd>${entry.methods.map((id) => link(id)).join(", ")}</dd>${(entry.about || []).length ? `<dt>problem</dt><dd>${entry.about.map((id) => link(id)).join(", ")}</dd>` : ""}` +
+    `<dt>dataset</dt><dd>${esc(entry.data.dataset)}</dd><dt>measured</dt><dd>${esc(entry.data.variable)}</dd><dt>shape</dt><dd>${words(entry.data.structure)}</dd></dl></div>`;
+  html += `<div class="card"><h3>Used in</h3>${entry.shown_in.length ? entry.shown_in.map((page) => `<p><a href="${REPO}docs/${esc(page)}" target="_blank" rel="noopener">${esc(page)}</a></p>`).join("") : `<p class="soft">No page uses it yet.</p>`}</div>`;
+  html += `<div class="card"><h3>Put it on a page</h3><p class="soft">For a MyST page, with the caption of the level you choose. The page then shows up under “Used in”.</p>${levelButtons()}<pre id="figcode">${esc(code)}</pre><div class="row"><button class="act plain" type="button" data-copy="figcode">Copy</button></div></div>`;
+  html += `<div class="card"><h3>Where it comes from</h3><p>Drawn by <a class="id" href="${esc(base + entry.source.script)}" target="_blank" rel="noopener">${esc(entry.source.script)}</a> in ${esc(entry.source.repo)}${(entry.source.fits || []).length ? `, from the saved fit${entry.source.fits.length > 1 ? "s" : ""}, so nothing has to be fitted again:` : ", from the observations alone."}</p>${(entry.source.fits || []).map((fit) => `<span class="id soft">${esc(fit)}</span>`).join("")}</div>`;
+  return html;
+}
+
+function viewFiguresOf(entry) {
+  // on a method's or a problem's page: the figures whose record names it
+  const found = all("figure").filter((figure) => figure.points_at.includes(entry.id));
+  if (!found.length) return "";
+  return `<div class="card"><h3>Figures of this ${entry.part === "strategy" ? "method" : "problem"}</h3><div class="figrow">${found.map((figure) => figCard(figure)).join("")}</div></div>`;
+}
+
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
 // "/search/<words>" the search results, and anything else an entry's id.
-const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature", symbol: "dictionary"};
-const title = (entry) => entry.part === "symbol" ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
+const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature", symbol: "dictionary", figure: "gallery"};
+const title = (entry) => entry.part === "figure" ? entry.title : entry.part === "symbol" ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
 const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
 const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part === "strategy" ? "method" : entry.part)}</span>`;
 const scrolls = {};
@@ -1397,6 +1483,7 @@ function indexFor(r) {
   // which list the index holds: the book's own, or the one the open entry belongs to
   const entry = r.page === "entry" ? E[r.id] : null;
   if (entry && entry.part === "sentence") return "sentences";
+  if ((entry && entry.part === "figure") || (r.page === "book" && r.tab === "gallery")) return "figures";
   if (entry && WORDS.includes(entry.part)) return "words";
   if ((entry && entry.part === "symbol") || (r.page === "book" && r.tab === "dictionary" && r.sub === "notation")) return "symbols";
   if (r.page === "book" && r.tab === "literature") return "sentences";
@@ -1405,6 +1492,7 @@ function indexFor(r) {
   return "methods";
 }
 function indexGroups(which) {
+  if (which === "figures") return grouped(all("figure"), (entry) => entry.data.structure);
   if (which === "sentences") return grouped(all("sentence"), (entry) => entry.application || "general");
   if (which === "symbols") return symbolTopics().map(([topic, items]) => [DATA.notation.topics[topic][0], items]);
   if (which === "words") return grouped(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
@@ -1422,13 +1510,13 @@ function viewSide(r) {
       SUBS[tab].map(([key, label]) => `<a href="${bookHref(tab, key)}" aria-current="${chosen === key}">${esc(label)}</a>`).join("") + `</div>`;
   }
   const which = indexFor(r), open = r.page === "entry" ? E[r.id] : null;
-  const groupOf = (entry) => which === "symbols" ? (DATA.notation.topics[entry.topic] || [entry.topic])[0] : which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
-  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application", symbols: "Symbols by topic"}[which];
+  const groupOf = (entry) => which === "figures" ? entry.data.structure : which === "symbols" ? (DATA.notation.topics[entry.topic] || [entry.topic])[0] : which === "sentences" ? (entry.application || "general") : which === "words" ? entry.part : entry.core_verb;
+  const heading = {methods: "Methods by verb", words: "Words by part", sentences: "Sentences by application", symbols: "Symbols by topic", figures: "Figures by shape of the data"}[which];
   html += `<div class="navhead">${heading}</div><input id="filter" type="search" placeholder="Filter the index" aria-label="Filter the index"><div class="idx" id="idx">` +
     indexGroups(which).map(([name, items]) => {
       const isOpen = open && groupOf(open) === name;
       return `<details data-name="${esc(name)}"${isOpen ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary>` +
-        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(which === "symbols" ? `${entry.unicode || ""}  ${entry.name}` : entry.id)}</a>`).join("") + `</details>`;
+        items.map((entry) => `<a href="#${esc(entry.id)}" title="${esc(entry.id)}" data-id="${esc(entry.id)}" aria-current="${open && open.id === entry.id}">${esc(which === "symbols" ? `${entry.unicode || ""}  ${entry.name}` : which === "figures" ? entry.title : entry.id)}</a>`).join("") + `</details>`;
     }).join("") + `</div>`;
   return html;
 }
@@ -1537,6 +1625,7 @@ function viewIntro(full) {
     ["I know what I'm looking for", "Search any method, word or problem by name.", "search"],
     ["I want to understand a method", "Browse every method by what it does.", bookHref("dictionary", "methods")],
     ["I want to see real examples", "Problems from methane, ocean, floods and more, broken into steps.", bookHref("literature", "sentences")],
+    ["I need a figure", "Pictures to reuse, by method, data and level, with captions ready.", bookHref("gallery")],
     ["I want to know how it's organised", "What the four books are here, and how they fit together.", "#/books"],
     ["I want to see how it works", "How it is built, organised, grown and checked.", "#/hood"],
     ["I want to learn it in order", "Each course's methods in an order you can follow.", bookHref("grammar", "syllabus")],
@@ -2050,7 +2139,7 @@ function rank(query) {
   const scored = [];
   for (const entry of Object.values(E)) {
     const id = entry.id.toLowerCase();
-    let score = id === needle ? 0 : id.startsWith(needle) ? 1 : id.includes(needle) ? 2 : (entry.aliases || []).some((a) => a.toLowerCase().includes(plain)) ? 3 : (summaryOf(entry) + " " + (entry.text || "")).toLowerCase().includes(plain) ? 4 : -1;
+    let score = id === needle ? 0 : id.startsWith(needle) ? 1 : id.includes(needle) ? 2 : (entry.aliases || []).some((a) => a.toLowerCase().includes(plain)) ? 3 : (summaryOf(entry) + " " + (entry.text || "") + " " + (entry.part === "figure" ? entry.title : "")).toLowerCase().includes(plain) ? 4 : -1;
     if (score < 0) continue;
     if (entry.part === "strategy") score -= 0.5;
     scored.push([score, entry.id.length, entry]);
@@ -2100,7 +2189,7 @@ function render() {
     const label = (TABS.find(([key]) => key === r.tab) || ["", ""])[1];
     const subLabel = SUBS[r.tab] ? (SUBS[r.tab].find(([key]) => key === state.sub[r.tab]) || ["", ""])[1] : "";
     html = `<div class="stack" style="gap:4px"><div class="crumb">${esc(label)}</div><h1>${esc(subLabel || label)}</h1></div>` +
-      (r.tab === "progress" ? viewProgress() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
+      (r.tab === "progress" ? viewProgress() : r.tab === "gallery" ? viewGallery() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
   main.innerHTML = html;
   fitGlyphs(main);
@@ -2127,10 +2216,31 @@ window.addEventListener("hashchange", () => {
   if (jumpTo) { const id = jumpTo; jumpTo = ""; setTimeout(() => { const there = document.getElementById(id); if (there) there.scrollIntoView({block: "start"}); }, 0); }
 });
 
+document.addEventListener("input", (event) => {
+  // the search and the filters of the Gallery redraw its cards and leave the form alone
+  const key = event.target.dataset.gallery;
+  if (!key) return;
+  gallery[key] = event.target.value;
+  document.getElementById("galleryhits").innerHTML = galleryResults();
+});
+
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb]");
+  const target = event.target.closest("[data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb], [data-level], [data-copy]");
   if (!target) {
     if (event.target.id === "palette") closePalette();
+    return;
+  }
+  if (target.dataset.level) {
+    gallery.level = target.dataset.level;
+    const at = window.scrollY;
+    render();
+    window.scrollTo(0, at);
+    const again = document.querySelector(`[data-level="${gallery.level}"]`);
+    if (again) again.focus({preventScroll: true});
+    return;
+  }
+  if (target.dataset.copy) {
+    navigator.clipboard.writeText(document.getElementById(target.dataset.copy).textContent).then(() => { target.textContent = "Copied"; }, () => { target.textContent = "Select the text to copy it"; });
     return;
   }
   if (target.dataset.code !== undefined) {

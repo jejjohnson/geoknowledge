@@ -10,8 +10,9 @@ import json
 import re
 from typing import Any
 
-from geokb._src import costs, house_notation, symbols
+from geokb._src import costs, figures, house_notation, symbols
 from geokb._src.entries import (
+    FULL_COMMIT,
     LAYERS,
     SEED,
     Entry,
@@ -47,6 +48,7 @@ PARTS = (
     "carrier",
     "symbol",
     "level",
+    "figure",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -104,6 +106,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         10. Every level names a stack, a tier and a ladder of distinct steps, and every
             place a strategy sits names a level and, when it gives one, a step of that
             level's ladder (``places``).
+        11. A figure has a caption for every level, known data and methods, and a
+            source at a full commit (``figures.check``).
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -125,6 +129,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += house_notation.check(knowledge_base, symbol)
     for level in by_part(knowledge_base, "level"):
         problems += _check_level(level)
+    for figure in by_part(knowledge_base, "figure"):
+        problems += figures.check(knowledge_base, figure)
     for carrier in by_part(knowledge_base, "carrier"):
         problems += symbols.check_carrier(knowledge_base, carrier)
     for link in by_part(knowledge_base, "implementation"):
@@ -320,6 +326,7 @@ ROLES = (
     "notation",
     "contract",
     "see_also",
+    "illustrates",
     "declares",
     "asks",
 )
@@ -340,7 +347,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ``supplies`` (a noun a sentence gives), ``sentence`` (of a scenario),
         ``scale_of``, ``notation`` (the one an implementation link's code is in),
         ``contract`` (the named contract of a strategy), ``see_also`` (the symbols a
-        symbol of the house notation points to), ``declares`` (a property a
+        symbol of the house notation points to), ``illustrates`` (a method or a problem
+        a figure shows), ``declares`` (a property a
         sentence states) and ``asks`` (an entry a near miss asks about).
 
     Examples:
@@ -397,6 +405,9 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     found.append((entry.get("named_contract"), "contract"))
     if entry.get("part") == "symbol":
         found += [(name, "see_also") for name in entry.get("see_also", [])]
+    if entry.get("part") == "figure":
+        shown = [*entry.get("methods", []), *entry.get("about", [])]
+        found += [(name, "illustrates") for name in shown]
     return [(name, role) for name, role in found if name is not None]
 
 
@@ -1028,9 +1039,8 @@ def _check_notations(knowledge_base: KnowledgeBase) -> list[str]:
     return problems
 
 
-#: the repository a checked translation's test may live in, and a commit's form
+#: the repository a checked translation's test may live in
 CHECKED_REPOS = ("jejjohnson/geobench",)
-_COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 def _check_checked(
@@ -1053,7 +1063,7 @@ def _check_checked(
         by = record.get("by", {})
         if by.get("repo") not in CHECKED_REPOS:
             problems.append(f"{name}: checked by {by.get('repo')!r}, not the bench")
-        if not _COMMIT.fullmatch(str(by.get("commit", ""))):
+        if not FULL_COMMIT.fullmatch(str(by.get("commit", ""))):
             problems.append(f"{name}: a checked translation names a full commit")
         test = str(by.get("test", ""))
         if not (test.startswith("tests/") and "::" in test):

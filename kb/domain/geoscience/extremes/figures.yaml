@@ -1,0 +1,544 @@
+# Domain layer, geoscience, extremes: figures to reuse in any course, tutorial or guide.
+# The picture of `fig.<slug>` is published as figures/<slug>.html and figures/<slug>.png
+# (see `python -m geokb figures`); its record says what it teaches and at which levels.
+# ---- 149 stations in Spain, a dense covariance (the moment form) ----
+- id: fig.spain_five_targets
+  layer: domain
+  part: figure
+  title: Same stations, five kinds of measurement
+  teaches: >
+    What you measure decides the likelihood: an average, a yes or no, a count, a maximum and a
+    reading that may be wrong each need their own.
+  shows: >
+    Five maps of the same Spanish stations, coloured by an average temperature, rain or no
+    rain, a count of rainy days, a yearly maximum, and one day's high with a faulty reading.
+  methods: [gaussian_process_regression, laplace_latent_field, expectation_propagation]
+  data: {dataset: GHCN-Daily, variable: temperature and rain, structure: point_network}
+  captions:
+    intro: >
+      One set of weather stations can answer five different questions. How warm is it on
+      average? Did it rain? On how many days did it pour? What was the hottest reading? What
+      was one day's high, when one thermometer is wrong?
+    working: >
+      Up to 149 stations with a Gaussian, Bernoulli, Poisson, generalised extreme value (GEV)
+      and Student-t target. Half the stations are in the north-east, so test by hiding whole
+      squares: a station hidden at random nearly always keeps a close neighbour.
+    deep: >
+      The latent field and its kernel are the same in all five cases and only p(y | f) changes.
+      The Gaussian case has an exact posterior; the others need an approximation (Laplace, or
+      expectation propagation for the Student-t), and that choice is part of the model.
+  source: &moment
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-likelihood-toys/draw_html.py
+    html: reports/gp-likelihood-toys/html/five_targets.html
+    png: reports/gp-likelihood-toys/five_targets.png
+- id: fig.spain_mean_high
+  layer: domain
+  part: figure
+  title: Mean daytime high over Spain
+  teaches: >
+    A Gaussian process turns scattered stations into a map with its own uncertainty, and is
+    judged at stations it did not see.
+  shows: >
+    Three maps of Spain: the predicted mean daytime high with stations as dots, its
+    uncertainty, and the error at stations that were hidden.
+  methods: [gaussian_process_regression]
+  data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
+  captions:
+    intro: >
+      Thermometers stand at a few places, and we want the temperature everywhere. The map is
+      the best guess between them, and the purple map says where that guess is shaky.
+    working: >
+      The mean daytime high of 2010 to 2019 at 149 stations. With whole 200 km squares hidden,
+      the typical error (RMSE) is 1.4 °C, against 2.0 °C for the average of the 12 nearest
+      stations. Height above sea level is an input, so the mountains show between stations.
+    deep: >
+      A Matérn-5/2 kernel on position and height, with a mean that is a line in height and a
+      Gaussian likelihood, so the posterior is exact at cubic cost in the 149 stations. The
+      uncertainty is largest on high ground, where the model extrapolates in height even if a
+      station is near on the map.
+  source:
+    <<: *moment
+    html: reports/gp-likelihood-toys/html/gaussian.html
+    png: reports/gp-likelihood-toys/maps/gaussian.png
+    fits: [reports/gp-likelihood-toys/fits/gaussian.all.0.npz]
+- id: fig.spain_rain_day
+  layer: domain
+  part: figure
+  title: Chance of rain between the stations
+  teaches: >
+    Yes or no readings give a map of chances, which is sharp where stations agree and near a
+    half where they do not.
+  shows: >
+    Three maps of Spain on 25 April 2017: the predicted chance of rain with wet and dry
+    stations as dots, its uncertainty, and the error at stations that were hidden.
+  methods: [laplace_latent_field]
+  about: [chance_of_rain_between_the_stations]
+  data: {dataset: GHCN-Daily, variable: rain or no rain, structure: point_network}
+  captions:
+    intro: >
+      Each station says only whether it rained. The map gives the chance of rain everywhere:
+      high in the north, low in the south, and in between along the edge of the rain.
+    working: >
+      145 stations on 25 April 2017, where 1 mm or more counts as wet. With 200 km squares
+      hidden, the error of the chance (RMSE) is 0.35, against 0.41 for the share of wet
+      stations among the 12 nearest.
+    deep: >
+      A latent field with a Bernoulli likelihood; the posterior is not Gaussian, and Laplace's
+      method replaces it by a Gaussian at its peak. An RMSE between a chance and a 0 or 1 is
+      the square root of the Brier score, so it cannot reach zero for a chance that is right.
+  source:
+    <<: *moment
+    html: reports/gp-likelihood-toys/html/bernoulli.html
+    png: reports/gp-likelihood-toys/maps/bernoulli.png
+    fits: [reports/gp-likelihood-toys/fits/bernoulli.all.0.npz]
+- id: fig.spain_heavy_rain_days
+  layer: domain
+  part: figure
+  title: Days of heavy rain over Spain in 2017
+  teaches: >
+    Counts need a likelihood that knows they are never negative and scatter more where they
+    are large.
+  shows: >
+    Three maps of Spain: the predicted number of days with 20 mm of rain or more in 2017, its
+    uncertainty, and the error at stations that were hidden.
+  methods: [laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: point_network}
+  captions:
+    intro: >
+      How many days of heavy rain did each place have in a year? Most of Spain had a few, the
+      north coast and the mountains many, and the model is least sure where it counts most.
+    working: >
+      Days with 20 mm or more in 2017 at 118 stations. With 200 km squares hidden, the typical
+      error (RMSE) is 3.5 days, against 5.6 for the average of the 12 nearest stations.
+    deep: >
+      The log of the rate is a Gaussian process and the counts are Poisson given the rate, so
+      the uncertainty on the map grows with the rate. A Poisson variance equals its mean;
+      check for extra spread, since rainy days cluster and a negative binomial may fit better.
+  source:
+    <<: *moment
+    html: reports/gp-likelihood-toys/html/heavy_poisson.html
+    png: reports/gp-likelihood-toys/maps/heavy_poisson.png
+    fits: [reports/gp-likelihood-toys/fits/heavy_poisson.all.0.npz]
+- id: fig.spain_hottest_2017
+  layer: domain
+  part: figure
+  title: The hottest reading of 2017 over Spain
+  teaches: >
+    A yearly maximum has its own distribution, but one maximum per station is too little to
+    make that distribution pay off.
+  shows: >
+    Three maps of Spain: the predicted hottest reading of 2017, its uncertainty, and the error
+    at stations that were hidden.
+  methods: [laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: point_network}
+  captions:
+    intro: >
+      The map shows the hottest temperature each place is expected to have reached in 2017: well
+      above 40 °C in the south-west, and much less in the mountains.
+    working: >
+      One maximum per station at 148 stations, with a generalised extreme value (GEV)
+      likelihood. With 200 km squares hidden, the typical error (RMSE) is 2.7 °C, against
+      4.6 °C for the 12 nearest stations.
+    deep: >
+      The GEV predicts no better here than plain Gaussian noise (2.7 against 2.6 °C), since one
+      maximum per station says almost nothing about the shape of the tail. The uncertainty map
+      is that of the GEV's location, not the spread of a single year's maximum. Use several
+      years per station before reading return levels from such a map.
+  source:
+    <<: *moment
+    html: reports/gp-likelihood-toys/html/gev.html
+    png: reports/gp-likelihood-toys/maps/gev.png
+    fits: [reports/gp-likelihood-toys/fits/gev.all.0.npz]
+- id: fig.spain_misdated_reading
+  layer: domain
+  part: figure
+  title: One wrong reading, two noise models
+  teaches: >
+    With Gaussian noise one wrong reading bends the map; with Student-t noise the map ignores
+    it.
+  shows: >
+    Three maps of Spain on 8 March 2016: the daytime high with Gaussian noise, with Student-t
+    noise, and the warm patch between them, circled at the wrong station.
+  methods: [gaussian_process_regression, expectation_propagation]
+  data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
+  captions:
+    intro: >
+      One mountain station reports a summer temperature in March. The first map believes it and
+      shows a warm patch around it. The second map decides that the station must be wrong.
+    working: >
+      The station at 2,247 m reports 20.8 °C on 8 March 2016. It is the reading of 3 August,
+      with day and month swapped. Gaussian noise bends the map by up to about 8 °C near it;
+      Student-t noise leaves no patch.
+    deep: >
+      A Gaussian penalty grows with the square of the misfit, so a far reading pulls without
+      limit; the Student-t's pull fades. Its likelihood is not log-concave, which makes
+      Laplace's method unreliable, so expectation propagation is used. The wrong date is left in
+      on purpose: once the cause is known, correct the record instead.
+  source:
+    <<: *moment
+    html: reports/gp-likelihood-toys/html/student_t.html
+    png: reports/gp-likelihood-toys/maps/student_t.png
+    fits:
+      - reports/gp-likelihood-toys/fits/fault_gaussian.all.0.npz
+      - reports/gp-likelihood-toys/fits/fault_student_ep.all.0.npz
+# ---- thousands of stations in the United States, a sparse precision (the precision form) ----
+- id: fig.us_rain_day
+  layer: domain
+  part: figure
+  title: A wet day at 14,861 stations
+  teaches: >
+    A sparse precision matrix makes a map from many thousands of yes or no readings feasible.
+  shows: >
+    Four maps of the United States on 23 May 2017: wet and dry stations, the predicted chance
+    of rain, its uncertainty, and the error at stations that were hidden.
+  methods: [sparse_precision_mapping, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: rain or no rain, structure: point_network}
+  captions:
+    intro: >
+      Nearly fifteen thousand rain gauges say wet or dry. The model turns them into one smooth
+      map of the chance of rain that day.
+    working: >
+      14,861 stations on 23 May 2017. With 200 km squares hidden, the error of the chance (RMSE)
+      is 0.34, the same as the share of wet stations among the 12 nearest. With this many
+      gauges, the gain is the map and its uncertainty, not a smaller error.
+    deep: >
+      A Matérn field on a 50 km lattice through its sparse precision, with Laplace's method for
+      the Bernoulli likelihood. The faint grid in the uncertainty is that lattice
+      showing through, and says nothing about the rain.
+  source: &precision
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-precision-toys/draw_html.py
+    html: reports/gp-precision-toys/html/wet_bernoulli.html
+    png: reports/gp-precision-toys/maps/wet_bernoulli.png
+    fits: [reports/gp-precision-toys/fits/wet_bernoulli.all.0.npz]
+- id: fig.us_heavy_rain_days
+  layer: domain
+  part: figure
+  title: Days of very heavy rain in the United States
+  teaches: >
+    A model can lose on the typical error and still win once its uncertainty is scored too.
+  shows: >
+    Four maps of the United States: the counted days with 50 mm of rain or more in 2017, the
+    prediction, its uncertainty, and the error at stations that were hidden.
+  methods: [sparse_precision_mapping, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: point_network}
+  captions:
+    intro: >
+      How many days in 2017 brought very heavy rain? The Gulf Coast and the mountains near
+      the Pacific had many, the dry interior nearly none, and the map says how sure it is at each place.
+    working: >
+      Days with 50 mm or more at 10,888 stations. With 200 km squares hidden, the typical error
+      (RMSE) is 2.04 days, slightly worse than the 1.95 of the 12 nearest stations. On the log
+      score, which also judges the uncertainty, the model wins (-1.59 against -1.72).
+    deep: >
+      A Poisson likelihood on the log of the rate, with Laplace's method on a 50 km lattice.
+      Squared error is ruled by the few stations with the largest counts; the log score asks
+      whether each count was given a fair chance. Decide which one your question needs before
+      comparing.
+  source:
+    <<: *precision
+    html: reports/gp-precision-toys/html/heavy_poisson.html
+    png: reports/gp-precision-toys/maps/heavy_poisson.png
+    fits: [reports/gp-precision-toys/fits/heavy_poisson.all.0.npz]
+- id: fig.us_hottest_2017
+  layer: domain
+  part: figure
+  title: The hottest reading of 2017 in the United States
+  teaches: >
+    Letting the effect of height change from place to place can matter more than the choice of
+    likelihood.
+  shows: >
+    Four maps of the United States: the hottest reading of 2017 at each station, the
+    prediction, its uncertainty, and the error at stations that were hidden.
+  methods: [sparse_precision_mapping, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: point_network}
+  captions:
+    intro: >
+      The map shows how hot it got in 2017. Mountains stay cooler, and the model learns how much
+      cooler in each region.
+    working: >
+      6,485 stations. With 200 km squares hidden, the typical error (RMSE) is 1.5 °C, against
+      2.3 °C for the 12 nearest stations. A model with a single line in height for the whole
+      country only ties with the neighbours.
+    deep: >
+      The location of a generalised extreme value (GEV) distribution is one Gaussian field plus
+      a second field times station height, so the lapse rate varies in space. Gaussian noise in
+      place of the GEV gives the same error (1.45 °C): the second field earns the gain. The
+      uncertainty covers the location only.
+  source:
+    <<: *precision
+    html: reports/gp-precision-toys/html/hottest_gev.html
+    png: reports/gp-precision-toys/maps/hottest_gev.png
+    fits: [reports/gp-precision-toys/fits/hottest_gev.all.0.npz]
+- id: fig.us_broken_thermometers
+  layer: domain
+  part: figure
+  title: Broken thermometers on one winter day
+  teaches: >
+    Robust noise removes the spots that broken instruments leave, at the price of trusting odd
+    but honest stations less.
+  shows: >
+    Four maps of the United States on 15 January 2017: the observed highs with failed readings
+    circled, the robust prediction, and how each noise model differs from a map without faults.
+  methods: [sparse_precision_mapping, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
+  captions:
+    intro: >
+      A few thermometers were broken that day. One model lets them stain the map; the other
+      notices that they do not fit their neighbours and passes over them.
+    working: >
+      3,978 stations on 15 January 2017, with the 10 readings that failed NOAA's checks left in.
+      Against a map made without them, Gaussian noise leaves spots at the circles and Student-t
+      noise leaves none.
+    deep: >
+      The Student-t also discounts honest stations that differ from their neighbours, so its map
+      differs from the clean one away from the faults too, most of all at two red patches in
+      the West. Its gain is local: it predicts better within about 100 km of a fault, and
+      not beyond.
+  source:
+    <<: *precision
+    html: reports/gp-precision-toys/html/faults_student.html
+    png: reports/gp-precision-toys/maps/faults_student.png
+    fits:
+      - reports/gp-precision-toys/fits/faults_gaussian.all.0.npz
+      - reports/gp-precision-toys/fits/faults_student.all.0.npz
+      - reports/gp-precision-toys/fits/faults_good_only.all.0.npz
+# ---- tropical and subtropical seas, a few hundred basis functions (the spectral form) ----
+- id: fig.pacific_rain_chance
+  layer: domain
+  part: figure
+  title: Where the radar meets rain in the tropical Pacific
+  teaches: >
+    A rare yes or no event cannot be predicted reading by reading, but its chance can be mapped
+    and checked over boxes.
+  shows: >
+    Three maps of the tropical Pacific in late 2015: the predicted chance of rain with the
+    share of rainy readings as dots, its uncertainty, and the error where passes were hidden.
+  methods: [hilbert_space_features, laplace_latent_field]
+  data: {dataset: Jason-2 altimetry, variable: rain flag, structure: track}
+  captions:
+    intro: >
+      A satellite notes whether it meets rain as it passes. Collected over two months, those
+      notes draw the band of rain north of the equator.
+    working: >
+      14,268 rain flags from 11 October to 9 December 2015. With whole passes hidden, the share
+      of rainy readings in boxes of 6° by 4° is predicted with a typical error (RMSE) of 0.03.
+    deep: >
+      Laplace's method on the weights of the basis functions, with a Bernoulli likelihood. For
+      single flags the model barely beats the overall share (RMSE 0.230 against 0.233): most of
+      the scatter is chance. Averaging over boxes shows the skill that single flags hide.
+  source: &spectral
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-spectral-toys/draw_html.py
+    html: reports/gp-spectral-toys/html/rain_bernoulli.html
+    png: reports/gp-spectral-toys/maps/rain_bernoulli.png
+    fits: [reports/gp-spectral-toys/fits/rain_bernoulli.all.0.npz]
+- id: fig.pacific_storm_births
+  layer: domain
+  part: figure
+  title: Where tropical storms are born
+  teaches: >
+    Points in space become a smooth map of rates once they are counted in cells.
+  shows: >
+    Three maps of the western Pacific: the predicted rate of storm births from 1980 to 2024
+    with counted births as dots, its uncertainty, and the error where squares were hidden.
+  methods: [hilbert_space_features, laplace_latent_field]
+  data: {dataset: IBTrACS, variable: tropical storm births, structure: events}
+  captions:
+    intro: >
+      Each tropical storm is born somewhere. Counting births over 45 years and smoothing the
+      counts shows the stretch of warm sea where most of them start.
+    working: >
+      Births of 1980 to 2024 counted in one-degree cells of sea, with a Poisson likelihood. With
+      10° squares hidden, the number of births in a 5° box is predicted with a typical error
+      (RMSE) of 4.8.
+    deep: >
+      A log-Gaussian Cox process on cells: a Poisson count per cell whose log rate is a Gaussian
+      process, here with 24 by 16 basis functions. The cells must be small against the length
+      scale, and each cell's area of sea enters the count, so that a coast is not read as calm.
+  source:
+    <<: *spectral
+    html: reports/gp-spectral-toys/html/births_poisson.html
+    png: reports/gp-spectral-toys/maps/births_poisson.png
+    fits: [reports/gp-spectral-toys/fits/births_poisson.all.0.npz]
+- id: fig.atlantic_hottest_day
+  layer: domain
+  part: figure
+  title: The hottest day of the year at the sea surface
+  teaches: >
+    Twenty yearly maxima at each place are enough to map a smooth extreme closely.
+  shows: >
+    Three maps of the subtropical Atlantic: the predicted hottest day of the year at the sea
+    surface, its uncertainty, and the error where squares were hidden.
+  methods: [hilbert_space_features, laplace_latent_field]
+  data: {dataset: OISST, variable: yearly maximum sea surface temperature, structure: spatial_field}
+  captions:
+    intro: >
+      Every year the sea has a hottest day. The map shows how warm that day usually is across
+      the subtropical Atlantic.
+    working: >
+      The hottest day of each year from 2005 to 2024 at 448 places. With 5° squares hidden, the
+      20-year average is predicted with a typical error (RMSE) of 0.10 °C.
+    deep: >
+      A generalised extreme value (GEV) likelihood whose location is a smooth field plus a
+      constant for each year, fitted to 20 maxima per place. For a single year at a hidden place
+      the error is 0.40 °C, four times that of the average: one summer's patches of warm water
+      are noise to this model.
+  source:
+    <<: *spectral
+    html: reports/gp-spectral-toys/html/hottest_gev.html
+    png: reports/gp-spectral-toys/maps/hottest_gev.png
+    fits: [reports/gp-spectral-toys/fits/hottest_gev.all.0.npz]
+# ---- long station records, a state-space model (the Kalman form) ----
+- id: fig.madrid_wet_days
+  layer: domain
+  part: figure
+  title: Chance of a wet day in Madrid
+  teaches: >
+    Where the weather has a short memory, a filled gap can say no more than the season does.
+  shows: >
+    Two charts of the daily chance of rain in Madrid: two years with wet and dry days, and a
+    close view of ten-day blocks that were hidden.
+  methods: [kalman_smoother, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: rain or no rain, structure: time_series}
+  captions:
+    intro: >
+      Days are wet or dry. The curve is the chance of rain each day: it jumps up in wet spells,
+      and falls back to what is usual for the season when days are missing.
+    working: >
+      Rain of 1 mm or more, with a tenth of the days hidden in blocks of ten. The error of the
+      chance (RMSE) is 0.36, a tie with the share of wet days in that month. With single days
+      hidden it does better (0.34 against 0.36).
+    deep: >
+      A state-space model with a short-memory part and a yearly cycle, and Laplace's method for
+      the Bernoulli likelihood: a few Kalman smoothers in a row, linear in the number of days.
+      The tie is the finding: ten days is beyond the memory of rain in Madrid.
+  source: &state_space
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-state-space-toys/draw_html.py
+    html: reports/gp-state-space-toys/html/wet_day.html
+    png: reports/gp-state-space-toys/figures/wet_day.png
+    fits: [reports/gp-state-space-toys/fits/wet_day.blocks10.0.npz]
+- id: fig.madrid_hot_days
+  layer: domain
+  part: figure
+  title: Very hot days a year in Madrid since 1920
+  teaches: >
+    A smooth curve fills a hidden decade, and fails as a forecast when the climate is warming.
+  shows: >
+    Two charts of the number of days at 35 °C or more in Madrid each year: fitted to every
+    year, and with each decade hidden in turn.
+  methods: [kalman_smoother, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: days of extreme heat, structure: time_series}
+  captions:
+    intro: >
+      Each dot is a year's number of very hot days in Madrid. The curve follows the slow change,
+      which rises steeply in recent decades.
+    working: >
+      Days at 35 °C or more, 1920 to 2024. With each decade hidden in turn, the typical error
+      (RMSE) is 8.3 days, against 7.8 for the nearest years. Carried on from 2010, it predicts
+      17 hot days a year too few on average.
+    deep: >
+      Poisson counts whose log rate is a slow part plus a jump for each year, which keeps the
+      band honest about the extra spread. The slow part returns to its mean after the last
+      reading, so without a term for the warming it forecasts too few hot days.
+  source:
+    <<: *state_space
+    html: reports/gp-state-space-toys/html/hot_days.html
+    png: reports/gp-state-space-toys/figures/hot_days.png
+    fits: [reports/gp-state-space-toys/fits/hot_days.all.0.npz]
+- id: fig.madrid_hottest_day
+  layer: domain
+  part: figure
+  title: The hottest reading of each year in Madrid
+  teaches: >
+    The level of an extreme can drift over a century, so one fixed distribution for all years
+    misleads.
+  shows: >
+    Two charts of the hottest reading of each year in Madrid: fitted to every year, and with
+    each decade hidden in turn.
+  methods: [kalman_smoother, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: time_series}
+  captions:
+    intro: >
+      Each dot is the hottest reading of a year. The curve shows what was usual at the time, and
+      the usual has moved up since the 1970s.
+    working: >
+      Yearly maxima from 1920 to 2024 with a generalised extreme value (GEV) likelihood. With
+      each decade hidden in turn, the typical error (RMSE) is 1.5 °C, a little worse than the
+      1.4 °C of the nearest years.
+    deep: >
+      The GEV's location is a Gaussian process in time, and its scale and shape are constant. A
+      return level then belongs to a year and not to the station. Gaussian noise predicts just
+      as well (1.5 °C); the GEV matters for the tail, not for the middle.
+  source:
+    <<: *state_space
+    html: reports/gp-state-space-toys/html/hottest.html
+    png: reports/gp-state-space-toys/figures/hottest.png
+    fits: [reports/gp-state-space-toys/fits/hottest.all.0.npz]
+- id: fig.madrid_heavy_rain
+  layer: domain
+  part: figure
+  title: Days of heavy rain each month in Madrid
+  teaches: >
+    The band of a rate is not the band of the counts, and a model may find the season and
+    nothing else.
+  shows: >
+    A chart of five years of monthly counts of days with 10 mm of rain or more in Madrid, with
+    the predicted rate and its band.
+  methods: [kalman_smoother, laplace_latent_field]
+  data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: time_series}
+  captions:
+    intro: >
+      Heavy rain in Madrid comes mostly in autumn and spring. The curve is the usual number of
+      such days in each month, and the dots are what really happened.
+    working: >
+      Monthly counts of days with 10 mm or more. The band holds nine rates in ten, not nine
+      counts, so many dots lie outside it and nothing is wrong. With decades hidden the model
+      ties with the average of each calendar month (RMSE 1.34 against 1.32 days).
+    deep: >
+      A Poisson likelihood with a yearly cycle and a slow part, and the slow part finds almost
+      nothing: heavy rain in one month says little about the next. For a band that holds counts,
+      add the Poisson spread to that of the rate.
+  source:
+    <<: *state_space
+    html: reports/gp-state-space-toys/html/heavy_rain.html
+    png: reports/gp-state-space-toys/figures/heavy_rain.png
+    fits: [reports/gp-state-space-toys/fits/heavy_rain.all.0.npz]
+- id: fig.pyrenees_misdated_station
+  layer: domain
+  part: figure
+  title: A station with wrong dates against its neighbours
+  teaches: >
+    The difference between a station and its neighbours exposes bad records, and robust noise
+    keeps them out of the curve.
+  shows: >
+    Two charts of a Pyrenees station minus its neighbours, with 36 misdated readings marked:
+    the curve with Gaussian noise follows them, and with Student-t noise it does not.
+  methods: [kalman_smoother, expectation_propagation]
+  data: {dataset: GHCN-Daily, variable: temperature difference from neighbours, structure: time_series}
+  captions:
+    intro: >
+      A mountain station usually agrees with its neighbours. For half a year some of its readings
+      are up to 29 °C off. One curve chases them, and the other stays with the good days.
+    working: >
+      Daily highs of the station minus its neighbours, with 36 readings of 2016 whose day and
+      month were swapped. Both curves use the same kernel and noise level; only the likelihood
+      differs, and only the Student-t curve stays close to the fit without the wrong days.
+    deep: >
+      Student-t noise with 4 degrees of freedom, and expectation propagation inside a Kalman
+      smoother. The bad readings come in clusters of days, which is the hard case for a robust
+      likelihood. It holds here with a kernel and a noise level fitted without the wrong days;
+      compare it with the cloudy pixels of the Gulf Stream, where it fails.
+  source:
+    <<: *state_space
+    html: reports/gp-state-space-toys/html/station_gap.html
+    png: reports/gp-state-space-toys/figures/station_gap.png
+    fits:
+      - reports/gp-state-space-toys/fits/gap_gaussian_fixed.all.0.npz
+      - reports/gp-state-space-toys/fits/gap_student_ep.all.0.npz

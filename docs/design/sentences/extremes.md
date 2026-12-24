@@ -1,14 +1,14 @@
 ---
 title: "Extremes"
-subtitle: "Knowledge base · literature · 29 sentences"
+subtitle: "Knowledge base · literature · 30 sentences"
 short_title: "Extremes"
 label: "literature-extremes"
-description: "The 29 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 30 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 29 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 30 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-align-2022-with-2003)=
 ## Align 2022 with 2003
@@ -154,6 +154,34 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 :::
 
+(sentence-chance-of-rain-between-the-stations)=
+## Chance of rain between the stations
+
+> From which of 145 Spanish stations were wet and which were dry on 25 April 2017, map the chance of rain between them, as log odds with their variance, given how alike two places are at each distance and height.
+
+```{include} parses/chance_of_rain_between_the_stations.md
+```
+
+**The chosen plan.** `laplace_latent_field`: 0.512 s, 2.337·10⁷ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `covariance_fit`, `stations_crowded_in_one_region`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `map_odds` | `map_the_odds_of_rain` | `laplace_latent_field` | admitted |  |
+| `map_odds` | `map_the_odds_of_rain` | `expectation_propagation` | admitted |  |
+| `map_odds` | `map_the_odds_of_rain` | `binned_detection_fraction` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `error_propagated_gaussian_process` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `gaussian_process_regression` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `logistic_regression` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `multilayer_perceptron_regression` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
+| `map_odds` | `map_the_odds_of_rain` | `ordinary_least_squares` | wrong_answer | asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `residual_block_bootstrap` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `stochastic_gradient_descent` | wrong_answer | asked for approximate_posterior; it gives low_loss_on_held_out_data, least_squared_misfit |
+:::
+
 (sentence-chance-of-rain-tomorrow)=
 ## Chance of rain tomorrow
 
@@ -178,7 +206,9 @@ Beside it, as selection reports them:
 | `chance` | `rain_chance_by_temperature_range` | `binned_detection_fraction` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `logistic_regression` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `rain_chance_by_temperature_range` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -596,7 +626,9 @@ Beside it, as selection reports them:
 | `network` | `learn_next_day_from_past_week` | `multilayer_perceptron_regression` | admitted |  |
 | `network` | `learn_next_day_from_past_week` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -622,7 +654,9 @@ Beside it, as selection reports them:
 | `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -753,6 +787,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_mean_high` | `linear_interpolation` | wrong_answer | asked for best_linear_estimate; it gives between_neighbours |
 | `interpolate` | `map_mean_high` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `interpolate` | `map_mean_high` | `sine_activated_neural_field` | wrong_answer | asked for best_linear_estimate; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_mean_high` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-patterns-of-european-summers)=
@@ -1067,6 +1102,8 @@ Beside it, as selection reports them:
 | `regress` | `learn_yearly_rain_from_climate` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_yearly_rain_from_climate` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
+| `regress` | `learn_yearly_rain_from_climate` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_yearly_rain_from_climate` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_yearly_rain_from_climate` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |

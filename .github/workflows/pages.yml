@@ -28,6 +28,8 @@ jobs:
           cache: true
       - name: Write the Lexicon page the docs link to
         run: pixi run kb-lexicon
+      - name: Download the pictures the Gallery shows
+        run: pixi run kb-figures
       - name: Build docs
         run: pixi run docs
         env:

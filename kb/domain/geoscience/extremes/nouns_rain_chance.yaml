@@ -1,0 +1,48 @@
+# Domain layer, geoscience, extremes: nouns of the rain chance sentence (24 Dec 2026).
+- id: station_place_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [sample, feature]
+  summary: The position and the height of each station that reported the day, each over its own length scale.
+  declares: {units: "1"}
+- id: station_wet_flags
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: Whether each of those stations measured 1 mm of rain or more that day, one or zero.
+  declares: {units: "1"}
+- id: unvisited_place_features
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query, feature]
+  summary: The same three numbers at the places of the map.
+  declares: {units: "1"}
+- id: wet_day_reports
+  layer: domain
+  part: noun
+  summary: One day's wet and dry reports, and the places to ask about.
+  parts: {features: station_place_features, flags: station_wet_flags, places: unvisited_place_features}
+  main: places
+- id: rain_log_odds_mean
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The estimate of the log odds of rain at each place of the map.
+  declares: {units: "ln odds"}
+- id: rain_log_odds_variance
+  layer: domain
+  part: noun
+  kind: set
+  dims: [query]
+  summary: The variance of that estimate.
+  declares: {units: "(ln odds)2"}
+- id: rain_log_odds_estimate
+  layer: domain
+  part: noun
+  summary: The log odds of rain at each place of the map, with their variance.
+  parts: {mean: rain_log_odds_mean, variance: rain_log_odds_variance}
+  main: mean

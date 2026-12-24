@@ -11,6 +11,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 | `kb/` | The entries, as YAML: `core/` (closed lists), `general/` (what any scientific computing uses), `domain/geoscience/` (shared nouns, then a folder per application), `platforms/`, `implementation/` |
 | `src/geokb/` | The tool, `python -m geokb <command>`; its logic is in `_src/` |
 | `evidence/geobench/`, `pages/strategies/` | Copies of the bench's metrics files; the generated strategy pages |
+| `gallery/release.yaml` | Which release holds the pictures of the Gallery's figures; the pictures are never in git |
 | `tests/` | The stored sentences, the generated files, and the intake cases (`tests/intake/`) |
 | `docs/` | The site: `lenses/`, `background/`, `courses/`, `applications/`, `design/` |
 | `notebooks/` | Jupytext notebooks that compute the numbers and figures of the background pages and the operators course |
@@ -58,6 +59,7 @@ pixi run kb-render                    # regenerate pages/strategies/
 pixi run kb-sentences                 # regenerate the literature pages under docs/design/
 pixi run kb-notation                  # regenerate the Notation page and notation.tsv
 pixi run kb-lexicon                   # write the Lexicon page the docs link to
+pixi run kb-figures                   # download the pictures the Gallery shows (not committed)
 pixi run kb-reuse                     # how much of each sentence was already general
 pixi run python -m geokb fragment <strategy>   # a course page's knowledge-base block
 pixi run python -m geokb lookup <words>        # the entries a request's words point at

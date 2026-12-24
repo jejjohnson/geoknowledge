@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import re
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,8 @@ _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 LAYERS = ("core", "general", "domain", "implementation")
 # The status of a strategy that a course teaches and no clause has bound.
 SEED = "seed"
+# A commit an entry points at, written in full so that it cannot move.
+FULL_COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 def load(root: Path) -> KnowledgeBase:

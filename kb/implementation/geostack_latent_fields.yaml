@@ -1,0 +1,52 @@
+# Implementation layer: the methods on latent Gaussian fields (24 Dec 2026), read at the
+# commit of pyrox that geostack pins.
+- id: pyrox.laplace_latent_field
+  layer: implementation
+  part: implementation
+  strategy: laplace_latent_field
+  repo: jejjohnson/pyrox
+  commit: a17ed06f65066d3a95c74384a2f2db6fe24e7da3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-gp/src/pyrox_gp/_inference_nongauss.py, name: LaplaceInference, line: 616}
+    - {path: packages/pyrox-ssm/src/pyrox_ssm/_inference_nongauss_markov.py, name: LaplaceMarkovInference, line: 390}
+  differs: >-
+    Any kernel and any likelihood object, with damped steps, a stopping rule instead of a
+    fixed count, and the evidence for fitting the kernel. The second class is the same
+    method on a time series, through a Kalman filter.
+
+- id: pyrox.expectation_propagation
+  layer: implementation
+  part: implementation
+  strategy: expectation_propagation
+  repo: jejjohnson/pyrox
+  commit: a17ed06f65066d3a95c74384a2f2db6fe24e7da3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-gp/src/pyrox_gp/_inference_nongauss.py, name: ExpectationPropagation, line: 1188}
+    - {path: packages/pyrox-ssm/src/pyrox_ssm/_inference_nongauss_markov.py, name: ExpectationPropagationMarkov, line: 926}
+  differs: >-
+    Any kernel and any likelihood object, 20 quadrature nodes by default against the
+    entry's 40, a stopping rule, and an evidence. The second class is the same method on a
+    time series, through a Kalman filter.
+
+- id: pyrox.sparse_precision_mapping
+  layer: implementation
+  part: implementation
+  strategy: sparse_precision_mapping
+  repo: jejjohnson/pyrox
+  commit: a17ed06f65066d3a95c74384a2f2db6fe24e7da3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-lgm/src/pyrox_lgm/_components/_spde.py, name: SPDE, line: 38}
+    - {path: packages/pyrox-lgm/src/pyrox_lgm/_model.py, name: LGM, line: 742}
+  differs: >-
+    On a triangle mesh as well as a lattice, at any whole order, with the readings
+    interpolated between nodes instead of given to the nearest, and with any likelihood
+    through Laplace's method. The range and the variance are fitted, not given.

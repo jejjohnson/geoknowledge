@@ -1,0 +1,31 @@
+# The archive that holds the Gallery's pictures, attached to a release of
+# this repository. Written by scripts/pack_figures.py, never by hand.
+repo: jejjohnson/geoknowledge
+tag: figures-1
+file: figures-1.zip
+sha256: 57cf630fdc9774da173d0961f4426be8e40fe3c12f7a5999647e0cf0dec58d8a
+pictures:
+- atlantic_hottest_day
+- florida_current_gaps
+- gulf_stream_clouds
+- gulf_stream_cloudy_pixels
+- madrid_heavy_rain
+- madrid_hot_days
+- madrid_hottest_day
+- madrid_wet_days
+- mauna_loa_co2
+- pacific_rain_chance
+- pacific_sea_level
+- pacific_storm_births
+- pacific_unchecked_sea_level
+- pyrenees_misdated_station
+- spain_five_targets
+- spain_heavy_rain_days
+- spain_hottest_2017
+- spain_mean_high
+- spain_misdated_reading
+- spain_rain_day
+- us_broken_thermometers
+- us_heavy_rain_days
+- us_hottest_2017
+- us_rain_day
