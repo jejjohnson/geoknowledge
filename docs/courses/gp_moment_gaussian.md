@@ -407,7 +407,7 @@ $$ (gp-moment-eq-variance)
 
 The second term is zero for ML-II and MAP-II. So the fully Bayesian band is the point-estimate band plus the disagreement between plausible kernels, which grows exactly where the data stop constraining the function, in extrapolation.
 
-RMSE uses $\bar{\mu}$, and the NLPD of a test point is $-\log \frac{1}{S} \sum_s \mathcal{N}(y_* \mid \mu_s, \sigma_s^2 + \sigma_{n,s}^2)$, with a log-sum-exp; the mixture is not Gaussian, so the paper's 95 % band (its Algorithm 1) is built by sampling. 
+RMSE uses $\bar{\mu}$, and the NLPD of a test point is $-\log \frac{1}{S} \sum_s \mathcal{N}(y_* \mid \mu_s, \sigma_s^2 + \sigma_{n,s}^2)$, with a log-sum-exp; the mixture is not Gaussian, so the paper's 95 % band (its Algorithm 1) is built by sampling.
 
 :::{aside}
 **In practice:** draws from a multi-chain NUTS run sit on several devices. Move them to one array (`np.asarray`) before the jitted predictive, or the map runs replicated and very slowly.
