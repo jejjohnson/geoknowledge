@@ -49,4 +49,5 @@ def test_every_link_between_the_pages_has_a_target() -> None:
     labels = [label for kind in kinds for label in re.findall(f"^{kind}$", text, re.M)]
     assert len(labels) == len(set(labels))
     linked = set(re.findall(r"\]\(#((?:fig-)?gp-moment[\w-]*)\)", text))
+    linked |= set(re.findall(r"\{embed\} #([\w-]+)", text))
     assert linked and linked <= set(labels)

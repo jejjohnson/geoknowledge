@@ -155,6 +155,19 @@ $$
 p(\gvect{\psi} \mid \vect{y}) \approx \frac{1}{E} \sum_{e=1}^{E} \delta(\gvect{\psi} - \hat{\gvect{\psi}}_e)
 $$
 
+:::{prf:algorithm} An ensemble of MAP fits
+:label: gp-moment-alg-ensemble
+
+**Input:** stations $\mat{X}$, readings $\vect{y}$, a kernel with priors, the number of members $E$.
+
+1. Draw $E$ random starts, $\hat{\gvect{\psi}}_e \sim \mathcal{N}(\vect{0}, \mat{I}_J)$.
+2. For all members at once (a `vmap`), repeat for a fixed number of epochs:
+   1. Score the member, $\log p(\vect{y} \mid \exp(\hat{\gvect{\psi}}_e)) + \log p(\hat{\gvect{\psi}}_e)$.
+   2. Move $\hat{\gvect{\psi}}_e$ one gradient step uphill.
+
+**Output:** $E$ settings of the kernel with equal weights, and the loss of each.
+:::
+
 :::{dropdown} Code: an ensemble of MAPs
 
 ```python
@@ -211,7 +224,7 @@ ensemble_params, ensemble_losses = ensemble_map(
 ```
 :::
 
-On a unimodal posterior every member lands on the same MAP (all eight do on the mean highs, at $\ell$ = 296 km), so an ensemble adds nothing over a single MAP fit there. It is not the 240 km of [Step 5](#gp-moment-step-5), because the members maximise the density in $\gvect{\psi}$ and `AutoDelta` the one in $\gvect{\theta}$. It earns its keep when the marginal likelihood is multimodal, which is exactly what we hit on the Airline series, where a 5-year start and a 20-year start of the seasonal decay find optima 30 nats apart. Practically speaking, it is a multi-start optimiser with a vmap, and the members are a crude but useful picture of the modes.
+On a unimodal posterior every member lands on the same MAP (all eight do on the mean highs, at $\ell$ = 296 km), so an ensemble adds nothing over a single MAP fit there. It is not the 240 km of [Step 5](#gp-moment-step-5), because the members maximise the density in $\gvect{\psi}$ and `AutoDelta` the one in $\gvect{\theta}$. It earns its keep when the marginal likelihood is multimodal, which is exactly what we hit on the Airline series, where a 5-year start and a 20-year start of the seasonal decay find optima 30 nats apart. There, the members are a crude but useful picture of the modes.
 
 (gp-moment-step-7)=
 ### Step 7: NUTS: samples
@@ -366,9 +379,19 @@ $$
 p(f_* \mid \vect{y}) \approx \frac{1}{S} \sum_{s=1}^{S} \mathcal{N}(f_* \mid \mu_s, \sigma_s^2)
 $$ (gp-moment-eq-mixture)
 
-$$
-\bar{\mu} = \frac{1}{S} \sum_{s=1}^{S} \mu_s
-$$
+:::{prf:algorithm} The averaged prediction
+:label: gp-moment-alg-average
+
+**Input:** draws $\gvect{\theta}_1, \dots, \gvect{\theta}_S$, stations $\mat{X}$, readings $\vect{y}$, new places $\mat{X}_*$.
+
+1. For each draw $\gvect{\theta}_s$:
+   1. Build $\mat{C}_{\theta_s}$ and factor it once.
+   2. Predict $\mu_s$ and $\sigma_s^2$ at every new place.
+2. Average the means, $\bar{\mu} = \frac{1}{S} \sum_{s=1}^{S} \mu_s$.
+3. Average the variances, and add the spread of the means around $\bar{\mu}$ ([Eq. %s](#gp-moment-eq-variance)).
+
+**Output:** one mean $\bar{\mu}$ and one variance $\bar{\sigma}^2$ per new place.
+:::
 
 :::{dropdown} Code: the predictive mixture
 

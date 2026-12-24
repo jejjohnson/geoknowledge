@@ -75,11 +75,10 @@ The days were not picked by looking at a map. 25 April is the day of 2017 closes
 
 **ELI5: why average over kernels?** Imagine you are forecasting sea-surface temperature from a buoy record, and you have to decide how quickly the signal forgets the past (the **lengthscale**). ML-II asks one expert for their single best guess and trusts it completely. The fully Bayesian approach asks a whole **committee of experts**, each with a different but plausible lengthscale, and averages their forecasts. Near the data they all agree; far from it they **disagree**, and that disagreement is honest uncertainty that the single expert never reports.
 
-Standard GP regression picks one set of hyperparameters by maximising the marginal likelihood (ML-II) and predicts as if they were known. The fully Bayesian alternative averages the GP prediction over the hyperparameter posterior, so the predictive becomes a mixture of Gaussians whose variance is the average GP variance plus the spread of the GP means:
+Standard GP regression picks one set of hyperparameters by maximising the marginal likelihood (ML-II) and predicts as if they were known. The fully Bayesian alternative averages the GP prediction over the hyperparameter posterior, so the predictive becomes a mixture of Gaussians whose variance is the average GP variance plus the spread of the GP means. This is [Eq. %s](#gp-moment-eq-mixture) of Part 2, where we derive it:
 
-$$
-p(f_* \mid \vect{y}) \approx \frac{1}{S} \sum_{s=1}^{S} \mathcal{N}(f_* \mid \mu_s(\vect{x}_*), \sigma_s^2(\vect{x}_*))
-$$
+:::{embed} #gp-moment-eq-mixture
+:::
 
 Every scheme answers two questions. The inner one is what to do with $\vect{f}$ given $\gvect{\theta}$: integrate it exactly (Gaussian likelihood), replace the likelihood with Gaussian sites (Laplace, Gauss–Newton, quasi-Newton, posterior linearisation, EP), sample it ({term}`whitened <Whitening>` NUTS), or compress it into {term}`inducing variables <Inducing points>` (SVGP, conjugate VI). The outer one is what to do with $\gvect{\theta}$: a point (ML-II, {term}`MAP-II <MAP-II>`), several points (an ensemble), samples (NUTS) or a Gaussian in log space ({term}`mean-field <Mean-field>` or {term}`full-rank <Full-rank>` VI), all maximising or exploring
 

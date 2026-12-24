@@ -27,9 +27,19 @@ Now the kernel's settings move again. We use the approximate score of Part 3 ins
 (gp-moment-step-17)=
 ### Step 17: Laplace evidence inside NUTS (or ML-II, or VI)
 
-Uses [A5](#gp-moment-a5).
+Uses [A5](#gp-moment-a5), and so does [Step 21](#gp-moment-step-21).
 
-Replacing the exact {term}`marginal likelihood <Marginal likelihood>` with the Laplace evidence of [Step 12](#gp-moment-step-12), [Eq. %s](#gp-moment-eq-laplace-evidence), gives an approximate hyperparameter posterior that every outer scheme can use:
+:::::{dropdown} Assumption A5, from Part 3
+::::{embed} #gp-moment-a5
+::::
+:::::
+
+Replacing the exact {term}`marginal likelihood <Marginal likelihood>` with the Laplace evidence of [Step 12](#gp-moment-step-12), [Eq. %s](#gp-moment-eq-laplace-evidence), gives an approximate hyperparameter posterior that every outer scheme can use. This is the evidence, from Part 3:
+
+:::{embed} #gp-moment-eq-laplace-evidence
+:::
+
+Adding the log prior gives:
 
 $$
 \log \tilde{p}(\gvect{\theta} \mid \vect{y}) = \log q_{\text{Laplace}}(\vect{y} \mid \gvect{\theta}) + \log p(\gvect{\theta}) + \mathrm{const}
@@ -65,19 +75,26 @@ Each NUTS gradient now runs a Newton loop to convergence and differentiates the 
 (gp-moment-step-18)=
 ### Step 18: Joint NUTS with whitening
 
-The exact alternative is to sample $\vect{f}$ too. Sampling $\vect{f}$ directly hits the funnel, so pyrox samples {term}`whitened <Whitening>` values $\vect{u}$ and maps them through the Cholesky factor of the current kernel (the non-centred parameterisation of @murray2010):
+The exact alternative is to sample $\vect{f}$ too. Sampling $\vect{f}$ directly hits the funnel, so pyrox samples {term}`whitened <Whitening>` values $\vect{u}$ and maps them through $\mat{L}_\theta$, the Cholesky factor of the current $\mat{K}_\theta$ (the non-centred parameterisation of @murray2010):
 
 $$
 \vect{u} \sim \mathcal{N}(\vect{0}, \mat{I}_N)
 $$ (gp-moment-eq-whitening)
 
-$$
-\vect{f} = \mat{L}_\theta \vect{u}
-$$
+:::{prf:algorithm} Joint NUTS with whitening
+:label: gp-moment-alg-joint
 
-$$
-\mat{L}_\theta \mat{L}_\theta^\top = \mat{K}_\theta
-$$
+**Input:** stations $\mat{X}$, observations $\vect{y}$, a kernel with priors, the likelihood.
+
+1. At every point $(\vect{u}, \gvect{\psi})$ that NUTS visits:
+   1. Build $\mat{K}_\theta$ at $\gvect{\theta} = \exp(\gvect{\psi})$ and factor it, $\mat{L}_\theta \mat{L}_\theta^\top = \mat{K}_\theta$.
+   2. Map the whitened values to the signal, $\vect{f} = \mat{L}_\theta \vect{u}$.
+   3. Score them, $\sum_n \log p(y_n \mid f_n) + \log \mathcal{N}(\vect{u} \mid \vect{0}, \mat{I}_N) + \log p(\gvect{\psi})$.
+   4. Move $\vect{u}$ and $\gvect{\psi}$ together along the gradient of that score ([Step 7](#gp-moment-step-7)).
+2. After warm-up, keep $\vect{f}$ and $\gvect{\theta}$ from each draw.
+
+**Output:** draws of $(\vect{f}, \gvect{\theta})$ from the posterior, with no Gaussian approximation.
+:::
 
 :::{dropdown} Code: joint NUTS on whitened f
 
@@ -106,7 +123,7 @@ joint_nuts = MCMC(
 ```
 :::
 
-In the whitened space the prior is isotropic and the coupling with $\gvect{\theta}$ moves into the deterministic map, which is far easier for NUTS. It is the gold standard (no Gaussian assumption anywhere) and the reference to check the others against, but each gradient needs a Cholesky of $\mat{K}_\theta$ and the sampler works in $N + J$ dimensions, so it is limited to a few hundred points. On the rainy day, 1,000 draws after 500 warm-up steps took about 2 minutes on one core. Joint NUTS gives a lengthscale of 120 ± 39 km, close to the Laplace evidence of [Step 17](#gp-moment-step-17). The chances of rain at the stations differ by 0.05 (RMS) and by 0.09 at most, which is what the Laplace approximation costs us here.
+In the whitened space the prior is isotropic and the coupling with $\gvect{\theta}$ moves into $\mat{L}_\theta$, which is far easier for NUTS. It is the gold standard (no Gaussian assumption anywhere) and the reference to check the others against, but each gradient needs a Cholesky of $\mat{K}_\theta$ and the sampler works in $N + J$ dimensions, so it is limited to a few hundred points. On the rainy day, 1,000 draws after 500 warm-up steps took about 2 minutes on one core. Joint NUTS gives a lengthscale of 120 ± 39 km, close to the Laplace evidence of [Step 17](#gp-moment-step-17). The chances of rain at the stations differ by 0.05 (RMS) and by 0.09 at most, which is what the Laplace approximation costs us here.
 
 ::::{figure}
 :label: fig-gp-moment-rain-lengthscale
@@ -178,6 +195,21 @@ $$
 \mathcal{L}(\vect{m}, \mat{S}, \gvect{\theta}) = \sum_{n=1}^{N} \mathbb{E}_{q(f_n)}\left[\log p(y_n \mid f_n)\right] - \mathrm{KL}\left(q(\vect{u}) \Vert p(\vect{u} \mid \gvect{\theta})\right)
 $$ (gp-moment-eq-svgp)
 
+:::{prf:algorithm} Sparse variational GP
+:label: gp-moment-alg-svgp
+
+**Input:** stations $\mat{X}$, observations $\vect{y}$, the likelihood, $M$ inducing inputs $\mat{Z}$, first values of $\vect{m}$, $\mat{S}$ and $\gvect{\theta}$.
+
+1. Repeat for a fixed number of steps:
+   1. Build $\mat{K}_{ZZ}$ at the current $\gvect{\theta}$ and factor it.
+   2. Compute the mean and variance of each $q(f_n)$.
+   3. Average $\log p(y_n \mid f_n)$ over $q(f_n)$ by Gauss–Hermite quadrature, sum over $n$, and subtract the KL ([Eq. %s](#gp-moment-eq-svgp)).
+   4. Move $\vect{m}$, $\mat{S}$ and $\gvect{\theta}$ together, one gradient step uphill.
+2. Predict at new places from $q(\vect{u})$.
+
+**Output:** $q(\vect{u})$, one $\gvect{\theta}$, and the ELBO.
+:::
+
 :::{dropdown} Code: sparse variational GP
 
 ```python
@@ -247,6 +279,20 @@ $$
 \mat{S}^{-1} \vect{m} \leftarrow (1 - \rho) \mat{S}^{-1} \vect{m} + \rho \sum_{n=1}^{N} \vect{a}_n \left(\bar{g}_n - \bar{h}_n \mathbb{E}_q[f_n]\right)
 $$
 
+:::{prf:algorithm} Conjugate-computation VI
+:label: gp-moment-alg-cvi
+
+**Input:** a fixed $\gvect{\theta}$, the likelihood, $\vect{y}$, inducing inputs $\mat{Z}$, a first $q(\vect{u})$, a damping $\rho$.
+
+1. Factor $\mat{K}_{ZZ}$ and compute the weights $\vect{a}_n$; they stay the same throughout.
+2. Repeat until $q(\vect{u})$ stops changing:
+   1. Compute the mean and variance of each $q(f_n)$ ([Step 19](#gp-moment-step-19)).
+   2. Average the slope and curvature of $\log p(y_n \mid f_n)$ over $q(f_n)$, which gives $\bar{g}_n$ and $\bar{h}_n$.
+   3. Move $\mat{S}^{-1}$ and $\mat{S}^{-1} \vect{m}$ a fraction $\rho$ of the way, by the two updates above.
+
+**Output:** $q(\vect{u})$, and the ELBO at this $\gvect{\theta}$.
+:::
+
 :::{dropdown} Code: conjugate-computation VI
 
 ```python
@@ -279,7 +325,7 @@ with handlers.seed(rng_seed=0):
 ```
 :::
 
-With $\rho = 1$ and a Gaussian likelihood one step lands on the optimum, the sparse analogue of [Step 3](#gp-moment-step-3). The $\bar{g}_n$, $\bar{h}_n$ here are the same expected derivatives as in posterior linearisation ([Step 15](#gp-moment-step-15)), taken under $q(f_n)$ instead of the {term}`cavity <Cavity>`, which is the precise sense in which CVI is the sparse sibling of the site methods.
+With $\rho = 1$ and a Gaussian likelihood one step lands on the optimum, the sparse analogue of [Step 3](#gp-moment-step-3). CVI is the sparse sibling of the site methods: posterior linearisation ([Step 15](#gp-moment-step-15)) uses the same $\bar{g}_n$ and $\bar{h}_n$, averaged over the {term}`cavity <Cavity>` instead of $q(f_n)$.
 
 (gp-moment-step-21)=
 ### Step 21: A likelihood with its own settings: the hottest reading of the year
