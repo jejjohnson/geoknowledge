@@ -221,6 +221,12 @@ project:
       - file: docs/courses/tutorials_linear_algebra.md
       - file: docs/courses/tutorials_kernels.md
       - file: docs/courses/tutorials_gaussian_processes.md
+        children:
+        - file: docs/courses/gp_moment.md
+        - file: docs/courses/gp_moment_gaussian.md
+        - file: docs/courses/gp_moment_sites.md
+        - file: docs/courses/gp_moment_joint.md
+        - file: docs/courses/gp_moment_reference.md
       - file: docs/courses/tutorials_gaussianization.md
       - file: docs/courses/tutorials_maps.md
       - file: docs/courses/tutorials_data_assimilation.md
