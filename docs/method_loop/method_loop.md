@@ -185,7 +185,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 - **A finished meaning of "better".** The margin over luck is decided and in the bench, but whether to refuse a blurred map is open ([the evaluation track](#method-loop-better)).
 - **The rule for getting into GeoStack.** It was decided on 22 December 2026 (below), but it isn't a working rule in any of the repositories yet.
 - **A rival in every exam.** The GeoBench design asks for two, a floor (the cheapest thing that could work) and a bar (the best in use). A bench problem isn't required to name either.
-- **A rule for growing each part.** GeoBench now has one for small real problems. The rules for the other parts are on [How each part grows](#method-loop-growth). Those that were only suggested there were agreed on 24 December 2026, all but two, and are not yet written into the repositories.
+- **A rule for growing each part.** GeoBench now has one for small real problems. The rules for the other parts are on [How each part grows](#method-loop-growth). Those that were only suggested there were agreed on 25 December 2026, and are not yet written into the repositories.
 - **A way to find the exam.** Each problem names the question it answers, but step 1 doesn't look it up for us.
 - **The three marks** on each entry.
 - **Coverage.** 34 of 253 methods have been through the bench, and only 8 links to library code have been run there.
@@ -195,7 +195,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 
 **What earns a place in GeoStack? Decided, 22 December 2026.** There are two ways in. A method **beats today's method somewhere**, in at least one situation we can name. Or it **gives the same answer and error bars much faster**, within a set limit and at a measured lower cost. Being correct is not enough by itself. The second way is for fast copies of a slow method we trust, such as an emulator of an ocean model. How close is "the same", and how much is "much faster", still need numbers. Two details are suggested, not agreed: a method that answers something today's method can't also counts, and basic building blocks, such as a unit conversion, are exempt because they have no rival.
 
-**How do new things come in? Decided, 22 December 2026.** Once a week, a search looks for papers and data that would fill a gap, and papers that look interesting are added by hand, gap or no gap. Small data comes first. The search was waiting for the rules on [How each part grows](#method-loop-growth), and was agreed with them on 24 December 2026.
+**How do new things come in? Decided, 22 December 2026.** Once a week, a search looks for papers and data that would fill a gap, and papers that look interesting are added by hand, gap or no gap. Small data comes first. The search was waiting for the rules on [How each part grows](#method-loop-growth), and was agreed with them on 25 December 2026.
 
 **What counts as a win? Decided, 23 December 2026.** One score decides, and where a test has a few comparable parts, such as years or decades, the gain also has to be larger than its spread between them. The Spanish station maps keep the old rule for now. [The pilot](#method-loop-better) behind this left one thing open: whether a map that wins by being blurred should be refused.
 

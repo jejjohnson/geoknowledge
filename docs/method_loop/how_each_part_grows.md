@@ -11,7 +11,7 @@ keywords: [protocol, datasets, benchmarks, categories, testing]
 [The method loop](#method-loop) follows one method around GeoKnowledge, GeoBench and GeoStack. This page is about the parts it passes through: what a new dataset, bench problem, method, category or piece of software must show before it comes in, and who says yes.
 
 :::{note} Where each rule stands
-Each rule below carries one of three tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 24 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. **(suggested, still open)** has not been agreed. Counts were read on 22 December 2026.
+Each rule below carries one of two tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 25 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. What nobody has settled is under [Open questions](#method-loop-growth-open). Counts were read on 22 December 2026.
 :::
 
 (method-loop-growth-routes)=
@@ -121,7 +121,7 @@ A neural field trained for one map scores 4 on inference and breaks the one-minu
 
 - **Note whether there is room to win (agreed).** Mapping temperature over Spain leaves room: kriging's error score is 54 % lower than its simple rival's. Filling gaps in the Florida Current leaves little: 3.6 % lower than a straight line. A better method could hardly show it there.
 - **Climb one reason at a time (agreed).** Raise one of the five ratings by one step, so that when a method breaks we know why.
-- **One size up from small is 10 minutes and 1 GB (suggested, still open).** Only for a method that beat its rival on a small test. The protocol says such a method may move to a larger problem, but not how large.
+- **One size up from small is 10 minutes and 1 GB (agreed).** Only for a method that beat its rival on a small test. The protocol says such a method may move to a larger problem, but not how large.
 
 (method-loop-growth-methods)=
 ## Methods
@@ -153,7 +153,7 @@ Categories are the words everything else is filed under. They should grow slowes
 - **Second use (rule today).** A word comes in when two questions need it. Until then it stays inside the one question that uses it.
 - **It must change something (rule today).** A property counts only if it changes which methods are allowed.
 - **Prefer a narrower word (rule today).** A heatwave is an event with extra properties, not a new kind of thing.
-- **For the core, two questions from two different applications (suggested, still open).** If only the ocean needs a word, it is an ocean word.
+- **For the core, two questions from two different applications (agreed).** If only the ocean needs a word, it is an ocean word.
 - **Show the nearest word we have, and a question it gets wrong (agreed).** That is the whole case for a new one.
 - **A new application needs three questions (agreed)** that the six we have can't hold.
 
@@ -238,8 +238,7 @@ The Spanish weather stations went in on 22 December 2026. This is what each part
 ## Open questions
 
 - **Should a blurred map be refused?** A win now needs a margin over luck, but a flat map can still win on squared error. [The pilot](#method-loop-better) could not settle that.
-- **How big is one size up?** We suggest 10 minutes and 1 GB, and only for a method that beat its rival on a small test.
-- **How strict should categories be?** We suggest two questions from two applications for a core word, and the maintainer's yes every time.
+- **How close is "the same answer", and how much is "much faster"?** Neither has a number yet. They can be set when the first emulator comes along.
 
 :::{seealso}
 The rules marked "rule today" come from GeoBench's [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md), GeoKnowledge's [rules for entries](#design-knowledge-base-entries) and its skills, and GeoStack's [working rules](https://github.com/jejjohnson/geostack/blob/main/AGENTS.md). The rules marked "agreed" are not in those places yet. What comes out of these parts is on [What the parts produce](#method-loop-products).
