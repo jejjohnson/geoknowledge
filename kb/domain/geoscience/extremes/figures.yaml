@@ -1,6 +1,6 @@
 # Domain layer, geoscience, extremes: figures to reuse in any course, tutorial or guide.
 # The picture of `fig.<slug>` is published as figures/<slug>.html and figures/<slug>.png
-# (see `python -m geokb figures`); its record says what it teaches and at which levels.
+# (see `gallery/published.dvc`); its record says what it teaches and at which levels.
 # ---- 149 stations in Spain, a dense covariance (the moment form) ----
 - id: fig.spain_five_targets
   layer: domain

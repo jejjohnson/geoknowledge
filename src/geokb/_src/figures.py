@@ -3,25 +3,17 @@
 A figure is one record (``part: figure``) with one id, ``fig.<slug>``: the one idea it
 teaches, the methods and the data it shows, a caption for each level, and the script and
 saved fits it was drawn from. The pictures are not in git and not in the Lexicon page:
-they are one archive, attached to a release of this repository, that ``fetch`` checks
-and unpacks beside the site. For every slug it holds the interactive page
-(``<slug>.html``), the still (``<slug>.png``) and a small preview (``<slug>.webp``).
+DVC tracks them in ``gallery/published/``, and the docs build pulls them and serves them
+beside the site. For every slug there are the interactive page (``<slug>.html``), the
+still (``<slug>.png``) and a small preview (``<slug>.webp``).
 """
 
 from __future__ import annotations
 
-import hashlib
-import io
 import re
-import urllib.request
-import zipfile
-from pathlib import Path, PurePosixPath
-from typing import Any
+from pathlib import Path
 
-import yaml
-
-from geokb._src.entries import FULL_COMMIT, Entry, KnowledgeBase, by_part
-from geokb._src.errors import EntryError
+from geokb._src.entries import FULL_COMMIT, Entry, KnowledgeBase
 
 
 PREFIX = "fig."
@@ -40,7 +32,7 @@ STRUCTURES = (
     "patches",
     "events",
 )
-# The files each picture has in the archive.
+# The files each picture has in ``gallery/published/``.
 SUFFIXES = (".html", ".png", ".webp")
 
 _SLUG = re.compile(r"[a-z][a-z0-9_]*")
@@ -145,87 +137,3 @@ def shown_in(docs: Path) -> dict[str, list[str]]:
         for name in sorted(set(_SHOWN.findall(page.read_text(encoding="utf-8")))):
             found.setdefault(name, []).append(page.relative_to(docs).as_posix())
     return found
-
-
-def read_release(path: Path) -> dict[str, Any]:
-    """The archive the pictures are published in.
-
-    Args:
-        path: ``gallery/release.yaml``.
-
-    Returns:
-        ``repo``, ``tag`` and ``file`` of the release's archive, its ``sha256``, and
-        the names of the ``pictures`` it holds.
-    """
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
-
-
-def unpublished(knowledge_base: KnowledgeBase, release: dict[str, Any]) -> list[str]:
-    """The pictures the records name and the published archive lacks.
-
-    Examples:
-        >>> kb = {"fig.a": {"id": "fig.a", "part": "figure"}}
-        >>> unpublished(kb, {"pictures": []})
-        ['a']
-    """
-    named = {
-        name for entry in by_part(knowledge_base, "figure") for name in pictures(entry)
-    }
-    return sorted(named - set(release["pictures"]))
-
-
-def unpack(archive: bytes, release: dict[str, Any], out: Path) -> list[Path]:
-    """Check an archive against the release's checksum and write its files.
-
-    Args:
-        archive: The bytes of the zip file.
-        release: What ``read_release`` returns.
-        out: Where the files go; made if it is missing.
-
-    Returns:
-        The files written, in name order.
-
-    Raises:
-        EntryError: If the checksum differs, or the archive holds anything but the
-            files of the pictures the release lists.
-    """
-    digest = hashlib.sha256(archive).hexdigest()
-    if digest != release["sha256"]:
-        raise EntryError(
-            f"{release['file']}: checksum {digest} is not the one in "
-            "gallery/release.yaml, so it was changed after it was published"
-        )
-    expected = {
-        f"{name}{suffix}" for name in release["pictures"] for suffix in SUFFIXES
-    }
-    out.mkdir(parents=True, exist_ok=True)
-    written = []
-    with zipfile.ZipFile(io.BytesIO(archive)) as files:
-        names = files.namelist()
-        if set(names) != expected or any(PurePosixPath(n).name != n for n in names):
-            stray = sorted(set(names) ^ expected)
-            raise EntryError(f"{release['file']}: does not match its list: {stray}")
-        for name in sorted(names):
-            (out / name).write_bytes(files.read(name))
-            written.append(out / name)
-    return written
-
-
-def fetch(release: dict[str, Any], out: Path) -> list[Path]:
-    """Download the archive from its release and unpack it.
-
-    The archive is public, so no login is needed.
-
-    Args:
-        release: What ``read_release`` returns.
-        out: Where the files go.
-
-    Returns:
-        The files written, in name order.
-    """
-    address = (
-        f"https://github.com/{release['repo']}/releases/download/"
-        f"{release['tag']}/{release['file']}"
-    )
-    with urllib.request.urlopen(address, timeout=120) as response:
-        return unpack(response.read(), release, out)

@@ -27,7 +27,7 @@ paths:
 | **PyYAML**, **cyclopts**, **loguru** | Loading the entries, the command line, its output | Entries are plain YAML; the CLI is cyclopts and reports with loguru, never `print` or argparse. |
 | **MyST** (`mystmd`, `myst.yml`) | The site, with citations from `references.bib` and cross-site references to GeoStack | Pages are MyST Markdown listed in the toc; cite with `[@key]`; labels are unique across the site. |
 | **pytest**, **ruff**, **ty** | Tests (with doctests in `src/geokb`), lint and format (line length 88), type checks | See "Before every commit". |
-| **DVC** (`dvc.yaml`, `.dvc/`) | Kept from the template for data the knowledge base may track later | The pipeline has no stages; nothing reads DVC today. |
+| **DVC** (`dvc.yaml`, `.dvc/`) | Tracks the Gallery's pictures (`gallery/published.dvc`), on Azure | The pipeline has no stages. The store is geobench's, so never run `dvc gc --cloud` here. |
 
 ## What enforces the rules
 

@@ -14,7 +14,6 @@ from geokb._src import (
     check as checking,
     entries,
     evidence as evidencing,
-    figures as figuring,
     literature,
     lookup as looking,
     notation as notating,
@@ -29,7 +28,6 @@ app = cyclopts.App(help="Check and exercise the knowledge base under kb/.")
 REPOSITORY = Path(__file__).resolve().parents[2]
 DEFAULT_ROOT = REPOSITORY / "kb"
 DEFAULT_EVIDENCE = REPOSITORY / "evidence"
-FIGURES = REPOSITORY / "gallery"
 
 
 @app.command
@@ -174,19 +172,6 @@ def lexicon(
         knowledge_base, courses, out, bench, design, REPOSITORY / "docs"
     )
     logger.info(f"{path}")
-
-
-@app.command
-def figures(
-    release: Path = FIGURES / "release.yaml", out: Path = FIGURES / "published"
-) -> None:
-    """Download the Gallery's pictures from the release that holds them.
-
-    The archive is checked against the sum in ``gallery/release.yaml``. The docs build
-    copies what this writes to ``figures/`` on the site; none of it is committed.
-    """
-    written = figuring.fetch(figuring.read_release(release), out)
-    logger.info(f"{len(written)} files in {out}")
 
 
 @app.command

@@ -127,7 +127,3 @@ _build/
 
 # The Lexicon, written from kb/ by every docs build (pixi run kb-lexicon)
 docs/design/pages/lexicon.html
-
-# The Gallery's pictures: a release holds them (pixi run kb-figures downloads them)
-gallery/published/
-gallery/*.zip

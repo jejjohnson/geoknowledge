@@ -1,19 +1,17 @@
-"""The Gallery: its records, its published pictures, and where the site shows them."""
+"""The Gallery: its records, its pictures, and where the site shows them."""
 
 from __future__ import annotations
 
-import hashlib
 import importlib.util
 import io
-import zipfile
 from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 from PIL import Image
 
 from geokb._src import browse, concordance, entries, figures
-from geokb._src.errors import EntryError
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -52,20 +50,6 @@ def _figure(**changes) -> entries.Entry:
     return figure | changes
 
 
-def _release(files: dict[str, str]) -> tuple[bytes, dict]:
-    """An archive with these files, and the record that publishes it."""
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        for name, text in files.items():
-            archive.writestr(name, text)
-    packed = buffer.getvalue()
-    digest = hashlib.sha256(packed).hexdigest()
-    return packed, {"file": "f.zip", "sha256": digest, "pictures": ["rain"]}
-
-
-RAIN = {"rain.html": "page", "rain.png": "still", "rain.webp": "preview"}
-
-
 @pytest.mark.parametrize(
     ("changes", "said"),
     [
@@ -86,10 +70,31 @@ def test_a_wrong_record_is_reported(changes, said):
     assert any(said in line for line in figures.check(known, _figure(**changes)))
 
 
-def test_every_figure_has_its_pictures_in_the_release(knowledge_base):
-    release = figures.read_release(REPOSITORY / "gallery" / "release.yaml")
-    assert len(entries.by_part(knowledge_base, "figure")) >= 24
-    assert figures.unpublished(knowledge_base, release) == []
+def test_dvc_tracks_the_files_of_every_picture(knowledge_base):
+    # DVC's pointer holds a count and one hash, not the names
+    pointer = yaml.safe_load((REPOSITORY / "gallery" / "published.dvc").read_text())
+    records = entries.by_part(knowledge_base, "figure")
+    assert len(records) >= 24
+    expected = sum(len(figures.pictures(entry)) for entry in records) * 3
+    assert pointer["outs"][0]["nfiles"] == expected
+
+
+def test_the_pictures_are_gathered_from_a_geobench_checkout(knowledge_base, tmp_path):
+    names = []
+    for entry in entries.by_part(knowledge_base, "figure"):
+        for name, where in figures.pictures(entry).items():
+            names.append(name)
+            for kind in ("html", "png"):
+                (tmp_path / where[kind]).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / where["html"]).write_text(name)
+            Image.new("RGB", (64, 42)).save(tmp_path / where["png"])
+    out = tmp_path / "published"
+    out.mkdir()
+    (out / "removed_figure.png").write_text("old")
+    pack.main(tmp_path, out)
+    expected = {f"{name}.{kind}" for name in names for kind in ("html", "png", "webp")}
+    assert {path.name for path in out.iterdir()} == expected
+    assert (out / f"{names[0]}.html").read_text() == names[0]
 
 
 def test_the_pages_that_show_a_figure_are_found(tmp_path):
@@ -98,24 +103,6 @@ def test_the_pages_that_show_a_figure_are_found(tmp_path):
     (tmp_path / "pages" / "b.html").write_text('<img src="../figures/rain_day.png">')
     (tmp_path / "pages" / "lexicon.html").write_text('<a href="figures/rain_day.png">')
     assert figures.shown_in(tmp_path) == {"rain_day": ["a.md", "pages/b.html"]}
-
-
-def test_an_archive_is_checked_before_it_is_unpacked(tmp_path):
-    packed, release = _release(RAIN)
-    written = figures.unpack(packed, release, tmp_path / "out")
-    assert [path.name for path in written] == sorted(RAIN)
-    assert (tmp_path / "out" / "rain.png").read_text() == "still"
-    with pytest.raises(EntryError, match="checksum"):
-        figures.unpack(packed, release | {"sha256": "0" * 64}, tmp_path / "changed")
-    assert not (tmp_path / "changed").exists()
-
-
-@pytest.mark.parametrize("stray", ["../rain.txt", "snow.png"])
-def test_an_archive_holds_only_what_it_lists(tmp_path, stray):
-    packed, release = _release(RAIN | {stray: "x"})
-    with pytest.raises(EntryError, match="does not match its list"):
-        figures.unpack(packed, release, tmp_path / "out")
-    assert not list(tmp_path.rglob("*.*"))
 
 
 def test_the_lexicon_shows_a_figure_and_does_not_count_it_as_a_use(

@@ -1,23 +1,20 @@
-"""Pack the Gallery's pictures into the archive that a release of this repository holds.
+"""Gather the Gallery's pictures into ``gallery/published/``, which DVC tracks.
 
-    pixi run pack-figures ../geobench --tag figures-2
+    pixi run pack-figures ../geobench
 
 reads every figure's record, copies its page and its still from a geobench checkout that
-has them (``pixi run data-pull`` there), makes a small preview, and writes
-``gallery/<tag>.zip`` and ``gallery/release.yaml``. Attach the archive to a release with
-that tag; the docs build downloads it from there and checks its sum.
+has them (``pixi run data-pull`` there), and makes a small preview. Then
+``pixi run data-add`` tracks the folder and ``pixi run data-push`` uploads it.
 """
 
 from __future__ import annotations
 
-import hashlib
 import io
-import zipfile
+import shutil
 from pathlib import Path
 
 import cyclopts
 import numpy as np
-import yaml
 from loguru import logger
 from PIL import Image
 
@@ -52,8 +49,8 @@ def preview(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def main(geobench: Path, tag: str, out: Path = ROOT / "gallery") -> None:
-    """Write the archive and the record of what is in it."""
+def main(geobench: Path, out: Path = ROOT / "gallery" / "published") -> None:
+    """Write the three files of every picture, and nothing else, into ``out``."""
     knowledge_base = entries.load(ROOT / "kb")
     files: dict[str, bytes] = {}
     for entry in entries.by_part(knowledge_base, "figure"):
@@ -64,34 +61,14 @@ def main(geobench: Path, tag: str, out: Path = ROOT / "gallery") -> None:
             files[f"{name}.webp"] = preview(
                 Image.open(io.BytesIO(still)).convert("RGB")
             )
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name in sorted(files):
-            # a fixed date, so the same pictures always give the same bytes
-            archive.writestr(
-                zipfile.ZipInfo(name, (2000, 1, 1, 0, 0, 0)),
-                files[name],
-                compress_type=zipfile.ZIP_DEFLATED,
-            )
-    packed = buffer.getvalue()
-    release = {
-        "repo": "jejjohnson/geoknowledge",
-        "tag": tag,
-        "file": f"{tag}.zip",
-        "sha256": hashlib.sha256(packed).hexdigest(),
-        "pictures": sorted({Path(name).stem for name in files}),
-    }
-    # what the docs build does with the archive, so a bad one is refused here
-    figures.unpack(packed, release, out / "published")
-    (out / f"{tag}.zip").write_bytes(packed)
-    header = (
-        "# The archive that holds the Gallery's pictures, attached to a release of\n"
-        "# this repository. Written by scripts/pack_figures.py, never by hand.\n"
-    )
-    (out / "release.yaml").write_text(
-        header + yaml.safe_dump(release, sort_keys=False), encoding="utf-8"
-    )
-    logger.info(f"{len(files)} files, {len(packed) / 1e6:.1f} MB: {out / tag}.zip")
+    # every source was read, so the old folder can go, and a removed figure with it
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    for name, content in files.items():
+        (out / name).write_bytes(content)
+    size = sum(map(len, files.values())) / 1e6
+    logger.info(f"{len(files)} files, {size:.1f} MB, in {out}")
 
 
 if __name__ == "__main__":

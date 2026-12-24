@@ -100,15 +100,18 @@ So a figure is an entry of its own, `fig.<slug>`, and a page reuses it instead o
 - **A figure is not a use.** It does not attest a word or a method: only a sentence or a chapter does.
 
 **The pictures are outside this page and outside git.** The Lexicon holds the records; a card loads its small preview when it comes into view, and the image and the interactive version open on a tap.
-All of them are one archive attached to a release of this repository, and `gallery/release.yaml` holds the release's tag, the archive's checksum and the names in it.
-The docs workflow downloads the archive, checks it, and publishes the files at fixed addresses: `https://jejjohnson.github.io/geoknowledge/figures/<slug>.html`, with `.png` for the image and `.webp` for the preview.
+DVC tracks them in `gallery/published/`: git holds only the pointer, `gallery/published.dvc`, and the files are in the same Azure store as geobench's results, so a picture geobench already tracks takes no extra space.
+The docs workflow pulls them and publishes them at fixed addresses: `https://jejjohnson.github.io/geoknowledge/figures/<slug>.html`, with `.png` for the image and `.webp` for the preview.
 
 To add or redraw a figure:
 
 1. Write or change its record in the `figures.yaml` beside its application's entries, and run `pixi run kb-validate`.
 2. In a geobench checkout with its data (`pixi run data-pull`), have the page and the still where `source` says.
-3. Run `pixi run pack-figures <geobench checkout> --tag figures-<n>` with a new number: an archive that is published never changes.
-4. Attach `gallery/figures-<n>.zip` to a release with that tag, not marked as the latest, and publish it before the pull request is merged. Commit `gallery/release.yaml`.
+3. Run `pixi run pack-figures <geobench checkout>`, which gathers the pictures and makes the previews, then `pixi run data-add` and `pixi run data-push`. Commit `gallery/published.dvc`.
+
+`data-push` and `data-pull` read the store's address and its token from the `AZURE_STORAGE_*` variables (`.env.example`), and the docs workflow reads them from the repository's Actions secrets of the same names.
+The workflow keeps the pictures it pulled in its cache, so it needs the token again only when the figures change or the cache is dropped (GitHub drops one that is unused for a week).
+If the token has expired by then, the site is still deployed, with the last pictures in the cache if there are any, and the run carries a warning that says what to replace.
 
 ## How it is made
 
@@ -134,7 +137,7 @@ It writes that record into a template (`src/geokb/_src/lexicon.html`) whose scri
 Only the maths typesetting (KaTeX), the fonts and the Gallery's pictures are fetched from the web.
 
 **The page is deterministic.** Entries, keys and lists are written in a fixed order and nothing reads the clock, so the same entries give the same bytes.
-That is what lets the site build it and not keep it: the docs workflow runs `pixi run kb-lexicon` and `pixi run kb-figures` before `myst build`, at every push to `main`, and the file is not committed (`.gitignore`).
+That is what lets the site build it and not keep it: the docs workflow runs `pixi run kb-lexicon` and, when its cache lacks the pictures, `pixi run data-pull` before `myst build`, at every push to `main`, and the file is not committed (`.gitignore`).
 A change to an entry therefore reaches the page with the next deploy, and the page cannot fall behind the entries the way a committed copy could.
 
 The build then copies it to `lexicon.html` at the root of the site, so its address stays the same however often the page changes. A file a page links to directly would be published by MyST under a name with a hash of its content, a new address at every change, so the pages link to the fixed one.
@@ -147,7 +150,7 @@ A verdict on the page is the verdict `python -m geokb select` prints, and a clai
 ```bash
 pixi run kb-lexicon                                    # docs/design/pages/lexicon.html
 pixi run python -m geokb lexicon --out /tmp/lexicon.html   # anywhere else
-pixi run kb-figures                                    # the Gallery's pictures, into gallery/published/
+pixi run data-pull                                     # the Gallery's pictures, into gallery/published/
 ```
 
 Run `pixi run kb-lexicon` before `pixi run docs` or `pixi run docs-serve`, so the button above works in a local build too.

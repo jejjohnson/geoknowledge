@@ -1,6 +1,6 @@
 # Domain layer, geoscience, ocean: figures to reuse in any course, tutorial or guide.
 # The picture of `fig.<slug>` is published as figures/<slug>.html and figures/<slug>.png
-# (see `python -m geokb figures`); its record says what it teaches and at which levels.
+# (see `gallery/published.dvc`); its record says what it teaches and at which levels.
 - id: fig.gulf_stream_clouds
   layer: domain
   part: figure

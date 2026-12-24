@@ -200,7 +200,7 @@ check = { depends-on = ["lint", "format-check", "typecheck", "test"], descriptio
 precommit = { cmd = "pre-commit run --all-files", description = "Run every pre-commit hook on every file" }
 capabilities = { cmd = "python scripts/capabilities.py", description = "Regenerate docs/api/capabilities.md (every public name, for reuse)" }
 review-guidelines = { cmd = "python scripts/review_guidelines.py", description = "Copy AGENTS.md's Review guidelines into Copilot's review instructions" }
-pack-figures = { cmd = "python scripts/pack_figures.py", description = "Pack the Gallery's pictures from a geobench checkout for a release: pixi run pack-figures ../geobench --tag figures-2" }
+pack-figures = { cmd = "python scripts/pack_figures.py", description = "Gather the Gallery's pictures from a geobench checkout into gallery/published/: pixi run pack-figures ../geobench" }
 notebooks-to-ipynb = { cmd = "python scripts/convert_notebooks.py --verbose", description = "Convert notebooks/*.py to .ipynb (local only, never committed)" }
 
 # --- The knowledge base ---------------------------------------------------------
@@ -211,8 +211,15 @@ kb-render = { cmd = "python -m geokb render", description = "Write one Markdown 
 kb-sentences = { cmd = "python -m geokb sentences", description = "Write the literature pages under docs/design/: the index, a page per application, a parse figure per sentence" }
 kb-notation = { cmd = "python -m geokb notation", description = "Write the Notation page and the agents' index (docs/design/notation.md, notation.tsv) from the symbol entries" }
 kb-lexicon = { cmd = "python -m geokb lexicon", description = "Write the Lexicon page (docs/design/pages/lexicon.html)" }
-kb-figures = { cmd = "python -m geokb figures", description = "Download the Gallery's pictures into gallery/published/ (not committed)" }
 kb-reuse = { cmd = "python -m geokb reuse", description = "For each sentence, how much of what it reaches was already general" }
+
+# --- The Gallery's pictures, tracked by DVC on Azure ----------------------------
+
+# the Azure plugin runs on its own (pixi exec), so it moves no package of the lock
+data-remote = { cmd = "python scripts/data_remote.py", description = "Point DVC at the Azure folder the AZURE_STORAGE_* variables name" }
+data-add = { cmd = "dvc add gallery/published", description = "Track gallery/published/ with DVC (commit gallery/published.dvc)" }
+data-push = { depends-on = ["data-remote"], cmd = "pixi exec --spec 'dvc=3.67' --spec 'dvc-azure=3.1' dvc push", description = "Upload the Gallery's pictures to the Azure folder" }
+data-pull = { depends-on = ["data-remote"], cmd = "pixi exec --spec 'dvc=3.67' --spec 'dvc-azure=3.1' dvc pull", description = "Download the Gallery's pictures from the Azure folder" }
 
 # --- GitHub housekeeping ------------------------------------------------------
 
@@ -224,7 +231,7 @@ gh-show = { cmd = "bash .github/scripts/link-issues.sh show {{ issue }}", args =
 # --- Docs and notebooks environments -------------------------------------------
 
 [tool.pixi.feature.docs.tasks]
-docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && (test ! -d gallery/published || (mkdir -p _build/html/figures && cp gallery/published/* _build/html/figures/))", description = "Build the docs into _build/html, with the lexicon and the Gallery's pictures at fixed addresses, lexicon.html and figures/ (what pages.yml runs)" }
+docs = { cmd = "myst build --html && (test ! -f docs/design/pages/lexicon.html || cp docs/design/pages/lexicon.html _build/html/lexicon.html) && (test ! -d gallery/published || (rm -rf _build/html/figures && cp -r gallery/published _build/html/figures))", description = "Build the docs into _build/html, with the lexicon and the Gallery's pictures at fixed addresses, lexicon.html and figures/ (what pages.yml runs)" }
 docs-serve = { cmd = "myst start", description = "Serve the docs with live preview" }
 
 [tool.pixi.feature.figures.tasks]
