@@ -82,7 +82,7 @@ kb/
   implementation/     where GeoStack implements each strategy, by repository, commit, file and line
 evidence/geobench/    GeoBench metrics files, copied with the commit they came from
 pages/strategies/     one page per strategy, generated from the entries
-src/geokb/            the tool: validate, select, render, lexicon, reuse, fragment, evidence
+src/geokb/            the tool: validate, select, render, lexicon, figures, reuse, fragment, evidence
 tests/                the sentences end to end, and the tool
 docs/                 the site: lenses, courses, applications, the knowledge base's design
 notebooks/            the builds behind the background pages and course chapters

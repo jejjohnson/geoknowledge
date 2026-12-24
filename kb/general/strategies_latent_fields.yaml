@@ -1,0 +1,340 @@
+# General layer: Gaussian fields read through noise that is not Gaussian, and a Gaussian
+# field written by its sparse precision (24 Dec 2026). They came in with the first figures
+# of the gallery (kb/domain/geoscience/*/figures.yaml), which draw what each one gives.
+
+# --- noise that is not Gaussian ---
+- id: laplace_latent_field
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_approximation, step: laplace}, {level: inference_solve, step: gradient_descent}]
+  verb: regress
+  courses:
+    - {name: scientific_ml, chapter: 11, family: approximate_inference}
+  scales: [in_memory]
+  aliases: [Laplace approximation, Laplace's method, GP classification, latent Gaussian model]
+  summary: >-
+    Map a hidden Gaussian field from readings that are wet or dry, counts, yearly maxima or
+    otherwise not Gaussian: find the most likely field, and read its uncertainty from how
+    sharply the probability falls away around it.
+  hides: >-
+    That one peak and its curvature stand for the whole posterior. That is good for counts
+    and for many wet or dry readings, and poor when the posterior leans to one side. With
+    noise that allows outliers, such as the Student-t, the curvature of a reading far from
+    the field points the wrong way, so the steps can leave the peak and the answer has to
+    be damped or found by another method. And that the kernel is taken as known.
+  math: "f̂ = argmax_f log p(y | f) − ½ fᵀ K_XX⁻¹ f, by Newton steps f ← K_XX (K_XX + W⁻¹)⁻¹ (f + W⁻¹ ∇ log p(y | f)), W = −∇∇ log p(y | f);  μ_* = K_*X ∇ log p(y | f̂), σ²_* = s² − diag(K_*X (K_XX + W⁻¹)⁻¹ K_X*), with the squared-exponential kernel"
+  contract: latent_field_from_readings
+  sizes: {sample: 'N', query: 'M', feature: 'D'}
+  where: &latent_where
+    - {symbol: 'p(\vect{y} \mid \vect{f})', means: "the density of the readings given the field, a product over the readings", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{reading}-1"}
+    - {symbol: '\mat{K}_{XX}', means: "the kernel between the readings' places: s² exp(−‖x − x′‖² / (2ℓ²))", role: parameter, shape: '\mathbb{R}^{N \times N}', units: "{value}2"}
+    - {symbol: '\mat{K}_{*X}', means: "the kernel between the queries and the readings' places", role: parameter, shape: '\mathbb{R}^{M \times N}', units: "{value}2"}
+    - {symbol: 's^2', means: "the prior variance of the field", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\hat{\vect{f}}', means: "the most likely field at the readings", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+    - {symbol: '\mat{W}', means: "how sharply each reading pins the field down: minus the curvature of its log density, a diagonal matrix", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "{value}-2"}
+  absent: &no_density_gradient
+    rust: "the steps need the derivatives of an arbitrary log density by automatic differentiation, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) has"
+  settings: {kernel: squared_exponential, steps: 30}
+  satisfies:
+    - question: distribution
+      requirement: approximate_posterior
+      preconditions: {input_noise_negligible: true, prior_covariance_declared: true}
+  costs:
+    time:
+      expr: "I*N**3 + M*N**2"
+      basis: derived
+      derivation: "one factorisation of an N × N matrix in each of the I Newton steps, then one triangular solve of N² per query for its variance"
+    memory:
+      expr: "N**2 + M*N"
+      basis: derived
+      derivation: "the kernel matrix and its factor, and the kernel between the queries and the readings"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{\hat{\vect{f}}} = \arg\max_{\vect{f}} \log \rPar{p(\vect{y} \mid \vect{f})} - \frac{1}{2} \vect{f}^\top \rPar{\mat{K}_{XX}}^{-1} \vect{f}, \text{ for the readings } \rIn{\vect{y}} \text{ at } \rIn{\mat{X}}'
+      - '\rEst{\mat{W}} = -\nabla \nabla \log \rPar{p(\vect{y} \mid \vect{f})} \text{ at } \rEst{\hat{\vect{f}}}'
+      - '\rOut{\gvect{\mu}_*} = \rPar{\mat{K}_{*X}} \nabla \log \rPar{p(\vect{y} \mid \vect{f})} \text{ at } \rEst{\hat{\vect{f}}}, \text{ for the queries } \rIn{\mat{X}_*}'
+      - '\rOut{\gvect{\sigma}^2_*} = \rPar{s^2} - \op{diag}(\rPar{\mat{K}_{*X}} (\rPar{\mat{K}_{XX}} + \rEst{\mat{W}}^{-1})^{-1} \rPar{\mat{K}_{*X}}^\top)'
+    jax: |-
+      def laplace_latent_field(
+          features: Float[Array, "sample feature"],
+          readings: Float[Array, "sample"],
+          queries: Float[Array, "query feature"],
+          *,
+          log_density: Callable,
+          lengthscale: float,
+          amplitude: float,
+          steps: int = 30,
+      ) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+          # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²)), with s² the amplitude
+          def kernel(left, right):
+              offset = einx.subtract("i d, j d -> i j d", left, right)
+              distance = einx.sum("i j [d]", offset**2)
+              return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+          # log_density(y, f) is log p(y | f) of one reading
+          slope = jax.vmap(jax.grad(log_density, argnums=1))
+          bend = jax.vmap(jax.grad(jax.grad(log_density, argnums=1), argnums=1))
+          gram = kernel(features, features)
+
+          def curvature(field):
+              # W^½ and the factor of B = I + W^½ K W^½, never K⁻¹
+              weight = jnp.maximum(-bend(readings, field), 1e-9)
+              root = jnp.sqrt(weight)
+              inner = jnp.eye(readings.size) + root[:, None] * gram * root
+              return weight, root, jnp.linalg.cholesky(inner)
+
+          def newton(field, _):
+              weight, root, factor = curvature(field)
+              # b = W f + ∇ log p, and f ← K (b − W^½ B⁻¹ W^½ K b)
+              pull = weight * field + slope(readings, field)
+              solved = jax.scipy.linalg.cho_solve((factor, True), root * (gram @ pull))
+              return gram @ (pull - root * solved), None
+
+          field, _ = jax.lax.scan(newton, jnp.zeros(readings.size), None, length=steps)
+          _, root, factor = curvature(field)
+          cross = kernel(queries, features)
+          # μ_* = K_*X ∇ log p(y | f̂)
+          mean = cross @ slope(readings, field)
+          # σ²_* = s² − diag(K_*X (K_XX + W⁻¹)⁻¹ K_X*)
+          half = jax.scipy.linalg.solve_triangular(factor, (cross * root).T, lower=True)
+          variance = amplitude - einx.sum("[n] m", half**2)
+          return mean, variance
+  sources:
+    - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press, §3.4, doi:10.7551/mitpress/3206.001.0001"
+    - "Rue, Martino and Chopin (2009), Approximate Bayesian inference for latent Gaussian models by using integrated nested Laplace approximations, J. R. Stat. Soc. B 71, 319–392, doi:10.1111/j.1467-9868.2008.00700.x"
+
+- id: expectation_propagation
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_approximation, step: gaussian_family}]
+  verb: regress
+  courses:
+    - {name: scientific_ml, chapter: 11, family: approximate_inference}
+  scales: [in_memory]
+  aliases: [EP, moment matching]
+  summary: >-
+    Map a hidden Gaussian field from readings that are not Gaussian, by replacing each
+    reading with the Gaussian one that would move the rest of the field's estimate in the
+    same way, one reading after another until they agree.
+  hides: >-
+    That nothing promises it settles: with noise that allows outliers it can go round in
+    circles, and it has to be damped. That each pass needs the variance at every reading
+    and an integral per reading, so it is dearer than Laplace's method for the same size.
+    What that buys is an answer that matches the mean and the spread and not only the peak,
+    which is why it is the safer of the two with Student-t noise. And that the kernel is
+    taken as known.
+  math: "each reading's density is replaced by exp(ν_n f_n − ½ τ_n f_n²);  Σ = (K_XX⁻¹ + diag(τ))⁻¹, m = Σ ν;  leave reading n out: v₋ₙ = (1/Σ_nn − τ_n)⁻¹, m₋ₙ = v₋ₙ (m_n/Σ_nn − ν_n);  the mean and variance (m̂, v̂) of p(y_n | f) 𝒩(f; m₋ₙ, v₋ₙ), by Gauss–Hermite quadrature;  τ_n = 1/v̂ − 1/v₋ₙ, ν_n = m̂/v̂ − m₋ₙ/v₋ₙ, damped by half;  then μ_* = K_*X (K_XX + diag(τ)⁻¹)⁻¹ (ν/τ), σ²_* = s² − diag(K_*X (K_XX + diag(τ)⁻¹)⁻¹ K_X*)"
+  contract: latent_field_from_readings
+  sizes: {sample: 'N', query: 'M', feature: 'D'}
+  where:
+    - {symbol: 'p(y_n \mid f_n)', index: [n], means: "the density of one reading given the field there", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "{reading}-1"}
+    - {symbol: '\mat{K}_{XX}', means: "the kernel between the readings' places: s² exp(−‖x − x′‖² / (2ℓ²))", role: parameter, shape: '\mathbb{R}^{N \times N}', units: "{value}2"}
+    - {symbol: '\mat{K}_{*X}', means: "the kernel between the queries and the readings' places", role: parameter, shape: '\mathbb{R}^{M \times N}', units: "{value}2"}
+    - {symbol: 's^2', means: "the prior variance of the field", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\gvect{\tau}', means: "the precision of the Gaussian stand-in for each reading", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}-2"}
+    - {symbol: '\gvect{\nu}', means: "the precision of each stand-in times its value", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}-1"}
+    - {symbol: 'q_{-n}', index: [n], means: "the estimate of the field at reading n from every other reading, a Gaussian", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{value}-1"}
+  absent: *no_density_gradient
+  settings: {kernel: squared_exponential, passes: 100, nodes: 40, damping: 0.5}
+  satisfies:
+    - question: distribution
+      requirement: approximate_posterior
+      preconditions: {input_noise_negligible: true, prior_covariance_declared: true}
+  costs:
+    time:
+      expr: "2*I*N**3 + M*N**2"
+      basis: derived
+      derivation: "in each of the I passes one factorisation and one triangular solve with N right-hand sides, for the variance at every reading, then one triangular solve of N² per query"
+    memory:
+      expr: "2*N**2 + M*N"
+      basis: derived
+      derivation: "the kernel matrix and the solved N × N matrix, and the kernel between the queries and the readings"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - 'q(\vect{f}) \propto \mathcal{N}(\vect{f}; \vect{0}, \rPar{\mat{K}_{XX}}) \prod_n \exp(\nu_n f_n - \frac{1}{2} \tau_n f_n^2), \text{ with } \rEst{\gvect{\tau}} \text{ and } \rEst{\gvect{\nu}} \text{ standing in for the readings } \rIn{\vect{y}} \text{ at } \rIn{\mat{X}}'
+      - '\tau_n, \nu_n \text{ such that } \rEst{q_{-n}}(f_n) \exp(\nu_n f_n - \frac{1}{2} \tau_n f_n^2) \text{ has the mean and variance of } \rPar{p(y_n \mid f_n)} \rEst{q_{-n}}(f_n)'
+      - '\rOut{\gvect{\mu}_*} = \rPar{\mat{K}_{*X}} (\rPar{\mat{K}_{XX}} + \op{diag}(\rEst{\gvect{\tau}})^{-1})^{-1} (\rEst{\gvect{\nu}} / \rEst{\gvect{\tau}}), \text{ for the queries } \rIn{\mat{X}_*}'
+      - '\rOut{\gvect{\sigma}^2_*} = \rPar{s^2} - \op{diag}(\rPar{\mat{K}_{*X}} (\rPar{\mat{K}_{XX}} + \op{diag}(\rEst{\gvect{\tau}})^{-1})^{-1} \rPar{\mat{K}_{*X}}^\top)'
+    jax: |-
+      def expectation_propagation(
+          features: Float[Array, "sample feature"],
+          readings: Float[Array, "sample"],
+          queries: Float[Array, "query feature"],
+          *,
+          log_density: Callable,
+          lengthscale: float,
+          amplitude: float,
+          passes: int = 100,
+          nodes: int = 40,
+          damping: float = 0.5,
+      ) -> tuple[Float[Array, "query"], Float[Array, "query"]]:
+          # k(x, x′) = s² exp(−‖x − x′‖² / (2ℓ²)), with s² the amplitude
+          def kernel(left, right):
+              offset = einx.subtract("i d, j d -> i j d", left, right)
+              distance = einx.sum("i j [d]", offset**2)
+              return amplitude * jnp.exp(-distance / (2 * lengthscale**2))
+
+          gram = kernel(features, features)
+          points, weights = np.polynomial.hermite_e.hermegauss(nodes)
+
+          def half_solve(precision, right):
+              # L⁻¹ T^½ right, with L Lᵀ = I + T^½ K T^½ and T = diag(τ)
+              root = jnp.sqrt(precision)
+              inner = jnp.eye(readings.size) + root[:, None] * gram * root
+              factor = jnp.linalg.cholesky(inner)
+              return jax.scipy.linalg.solve_triangular(factor, root[:, None] * right, lower=True)
+
+          def match(reading, mean, variance):
+              # the mean and variance of p(y | f) 𝒩(f; mean, variance), by quadrature
+              field = mean + jnp.sqrt(variance) * points
+              log_weight = jnp.log(weights) + jax.vmap(log_density, (None, 0))(reading, field)
+              share = jax.nn.softmax(log_weight)
+              centre = jnp.sum(share * field)
+              return centre, jnp.sum(share * (field - centre) ** 2)
+
+          def one_pass(sites, _):
+              precision, shift = sites
+              # Σ = K − K T^½ B⁻¹ T^½ K, and m = Σ ν
+              half = half_solve(precision, gram)
+              covariance = gram - half.T @ half
+              marginal, mean = jnp.diag(covariance), covariance @ shift
+              # leave each reading out
+              left_precision = 1 / marginal - precision
+              left_shift = mean / marginal - shift
+              centre, spread = jax.vmap(match)(readings, left_shift / left_precision, 1 / left_precision)
+              # τ_n and ν_n that give the matched mean and variance
+              new_precision = jnp.maximum(1 / spread - left_precision, 1e-9)
+              new_shift = centre * (new_precision + left_precision) - left_shift
+              precision = (1 - damping) * precision + damping * new_precision
+              return (precision, (1 - damping) * shift + damping * new_shift), None
+
+          start = (jnp.full(readings.size, 1e-9), jnp.zeros(readings.size))
+          (precision, shift), _ = jax.lax.scan(one_pass, start, None, length=passes)
+          cross = kernel(queries, features)
+          half = half_solve(precision, cross.T)
+          # μ_* = K_*X (ν − T^½ B⁻¹ T^½ K ν), and σ²_* = s² − diag(…)
+          mean = cross @ shift - half.T @ half_solve(precision, (gram @ shift)[:, None])[:, 0]
+          variance = amplitude - einx.sum("[n] m", half**2)
+          return mean, variance
+  sources:
+    - "Minka (2001), Expectation propagation for approximate Bayesian inference, UAI, arXiv:1301.2294"
+    - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press, §3.6, doi:10.7551/mitpress/3206.001.0001"
+
+# --- the field written by its precision ---
+- id: sparse_precision_mapping
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: inference_solve, step: closed_form}]
+  verb: map
+  courses:
+    - {name: scientific_ml, chapter: 5, family: gaussian_forms}
+    - {name: numerical_methods, chapter: 7, family: random_fields}
+  scales: [in_memory]
+  aliases: [Gaussian Markov random field, GMRF, SPDE approach, precision-form Gaussian process]
+  summary: >-
+    Map a field from tens of thousands of scattered readings, by writing a Matérn covariance
+    as the equation it solves on a lattice, where each cell depends only on its neighbours,
+    so the matrix to solve is almost all zeros.
+  hides: >-
+    The lattice: a field that varies over less than a few cells cannot be drawn, and its
+    print can show in the map of the uncertainty. The edge, where the field varies more than
+    it should, so the lattice must run past the data by about one range. And the smoothness,
+    fixed at the Matérn covariance whose equation is a whole number of diffusion steps. A
+    single term that touches every cell, such as an unknown mean, fills the matrix in and
+    takes the speed away.
+  math: "τ (κ² − ∇²) x = 𝒲, with κ = √8 / ρ, τ² = 1 / (4π κ² σ_x²);  on cells of side h, Q = τ² h² (κ² I − L)², L the five-point Laplacian;  P = Q + σ_ε⁻² AᵀA;  x̂ = σ_ε⁻² P⁻¹ Aᵀ y, v = diag(P⁻¹), with A picking the cell of each reading"
+  contract: gridded_mean_and_variance_from_observations
+  sizes: {}
+  where:
+    - {symbol: '\rho', means: "the range: the distance at which two values are correlated by about a tenth", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: '\sigma_x^2', means: "the prior variance of the field, about a mean of zero", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the observation error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{value}2"}
+    - {symbol: '\kappa', means: "one over the length the field remembers, √8 over the range", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{length}-1"}
+    - {symbol: h, means: "the side of a cell of the lattice", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: '\mat{L}', means: "the five-point Laplacian on the lattice, no flux through its edge", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{length}-2"}
+    - {symbol: '\mat{Q}', means: "the prior precision, thirteen numbers a row", role: estimated, shape: '\mathbb{R}^{N_{\Omega_x} \times N_{\Omega_x}}', units: "{value}-2"}
+    - {symbol: '\mat{A}', means: "which cell each reading falls in", role: estimated, shape: '\{0, 1\}^{N_{\Omega_y} \times N_{\Omega_x}}', units: "1"}
+  absent:
+    rust: "the solve needs a sparse factorisation, and the libraries of the Rust notation (ndarray, nalgebra, statrs, rand) hold dense matrices only"
+  settings: {smoothness: 1, range: null, prior_variance: null, noise_variance: null}
+  satisfies:
+    - question: point_value
+      requirement: best_linear_estimate
+      preconditions: {prior_covariance_declared: true}
+    - question: distribution
+      requirement: calibrated_interval
+      preconditions: {prior_covariance_declared: true, noise: gaussian}
+  costs:
+    time:
+      expr: "10*N**1.5 + M"
+      basis: derived
+      derivation: "a sparse Cholesky factorisation of a two-dimensional lattice of N cells in nested-dissection order, whose operations grow as N to the power 3/2 (George (1973), doi:10.1137/0710032); the constant of ten is the order of magnitude and was not measured; the readings only add to its diagonal"
+    memory:
+      expr: "100*N + M"
+      basis: derived
+      derivation: "the factor, which grows as N times the logarithm of N, written here as a hundred numbers a cell, and the cell of each reading"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation, sampling_adequacy, representativeness_error]
+  notations:
+    tex:
+      - '\rEst{\mat{Q}} = \frac{\rPar{h}^2}{4 \pi \rEst{\kappa}^2 \rPar{\sigma_x^2}} (\rEst{\kappa}^2 \mat{I} - \rEst{\mat{L}})^2, \text{ with } \rEst{\kappa} = \sqrt{8} / \rPar{\rho} \text{ on the cells } \rIn{\mat{S}_x}'
+      - '\mat{P} = \rEst{\mat{Q}} + \rEst{\mat{A}}^\top \rEst{\mat{A}} / \rPar{\sigma_\varepsilon^2}, \text{ with } \rEst{\mat{A}} \text{ from the places } \rIn{\mat{S}_y}'
+      - '\rOut{\hat{\vect{x}}} = \mat{P}^{-1} \rEst{\mat{A}}^\top \rIn{\vect{y}} / \rPar{\sigma_\varepsilon^2}, \text{ and } \rOut{\vect{v}} = \op{diag}(\mat{P}^{-1})'
+    scipy: |-
+      kappa = np.sqrt(8) / field_range
+      operator = kappa**2 * sparse.eye(cells) - laplacian
+      precision = spacing**2 / (4 * np.pi * kappa**2 * prior_variance) * operator.T @ operator
+      factor = splu((precision + pick.T @ pick / noise_variance).tocsc())
+      mean = factor.solve(pick.T @ obs_values / noise_variance)
+    jax: |-
+      def sparse_precision_mapping(
+          obs_values: Float[Array, "obs"],
+          obs_locations: Float[Array, "obs coord"],
+          grid_locations: Float[Array, "cell coord"],
+          *,
+          shape: tuple[int, int],
+          spacing: float,
+          field_range: float,
+          prior_variance: float,
+          noise_variance: float,
+      ) -> tuple[Float[Array, "cell"], Float[Array, "cell"]]:
+          # κ = √8 / ρ, and τ² h² = h² / (4π κ² σ_x²)
+          kappa = jnp.sqrt(8.0) / field_range
+          weight = spacing**2 / (4 * jnp.pi * kappa**2 * prior_variance)
+          # A: the cell of each reading, the cells in row order from the first corner
+          steps = jnp.round((obs_locations - grid_locations[0]) / spacing).astype(int)
+          index = steps[:, 0] * shape[1] + steps[:, 1]
+          counts = jnp.zeros(grid_locations.shape[0]).at[index].add(1.0)
+
+          def diffuse(field):
+              # (κ² I − L) x, five points a cell, no flux through the edge
+              grid = jnp.pad(field.reshape(shape), 1, mode="edge")
+              around = grid[2:, 1:-1] + grid[:-2, 1:-1] + grid[1:-1, 2:] + grid[1:-1, :-2]
+              laplacian = (around - 4 * grid[1:-1, 1:-1]) / spacing**2
+              return kappa**2 * field - laplacian.reshape(-1)
+
+          def precision(field):
+              # P x = Q x + Aᵀ A x / σ_ε²
+              return weight * diffuse(diffuse(field)) + counts * field / noise_variance
+
+          solve = lambda right: jax.scipy.sparse.linalg.cg(precision, right, tol=1e-8, maxiter=5000)[0]
+          # x̂ = P⁻¹ Aᵀ y / σ_ε²
+          pulled = jnp.zeros(grid_locations.shape[0]).at[index].add(obs_values)
+          mean = solve(pulled / noise_variance)
+          # v = diag(P⁻¹), one cell at a time
+          one_cell = lambda cell: solve(jnp.zeros_like(mean).at[cell].set(1.0))[cell]
+          variance = jax.lax.map(one_cell, jnp.arange(mean.size))
+          return mean, variance
+  sources:
+    - "Lindgren, Rue and Lindström (2011), An explicit link between Gaussian fields and Gaussian Markov random fields: the stochastic partial differential equation approach, J. R. Stat. Soc. B 73, 423–498, doi:10.1111/j.1467-9868.2011.00777.x"
+    - "Rue and Held (2005), Gaussian Markov Random Fields: Theory and Applications, Chapman & Hall/CRC, doi:10.1201/9780203492024"

@@ -61,6 +61,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives calibrated_interval).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: undetermined (needs input_noise_negligible, which the sentence does not declare).

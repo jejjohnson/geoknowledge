@@ -24,7 +24,7 @@ K_yy = [k(s_{y,i}, s_{y,j})];  k_c = [k(s_{x,c}, s_{y,i})]_i;  x̂_c = k_cᵀ (K
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`local_optimal_interpolation`](local_optimal_interpolation.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`local_optimal_interpolation`](local_optimal_interpolation.md), [`sparse_precision_mapping`](sparse_precision_mapping.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: unbound (no binding from the clause's nouns to its contract).
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: infeasible (declared time 211 s is over the budget on its own).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate, calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
 - `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).

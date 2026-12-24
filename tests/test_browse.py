@@ -32,6 +32,8 @@ def test_every_entry_is_in_the_data(knowledge_base, data):
 
 def test_references_run_both_ways(data):
     for name, record in data["entries"].items():
+        if record["part"] == "figure":
+            continue  # a method's page shows its figures as pictures instead
         for target in record["points_at"]:
             if target != name:
                 assert name in data["entries"][target]["pointed_at_by"], (name, target)

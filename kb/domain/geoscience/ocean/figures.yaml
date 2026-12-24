@@ -1,0 +1,167 @@
+# Domain layer, geoscience, ocean: figures to reuse in any course, tutorial or guide.
+# The picture of `fig.<slug>` is published as figures/<slug>.html and figures/<slug>.png
+# (see `gallery/published.dvc`); its record says what it teaches and at which levels.
+- id: fig.gulf_stream_clouds
+  layer: domain
+  part: figure
+  title: Filling the clouds of one Gulf Stream pass
+  teaches: >
+    A Gaussian process fills the holes that clouds leave in a satellite image, and says how
+    far to trust each filled pixel.
+  shows: >
+    Four maps of Gulf Stream surface temperature: the clear pixels, the filled map, its
+    uncertainty, and the error at the pixels that were hidden.
+  methods: [sparse_precision_mapping]
+  about: [fill_the_clouds_of_one_pass]
+  data: {dataset: AVHRR Pathfinder, variable: sea surface temperature, structure: swath_scene}
+  captions:
+    intro: >
+      Clouds hide the sea from a satellite. From the pixels it did see, the model guesses the
+      temperature under the clouds, and it is less sure in the middle of a large hole.
+    working: >
+      The clearest pass of 2018 over the Gulf Stream (25 May) keeps 11,568 readings after
+      another day's clouds hide 63% of them. At the hidden pixels the typical error (RMSE) is
+      0.38 °C, and the uncertainty grows with the distance to the nearest clear pixel.
+    deep: >
+      A Matérn field on a lattice, written through its sparse precision matrix, so the solve
+      uses only neighbouring lattice points instead of a dense 11,568 by 11,568 covariance.
+      Hiding pixels with a real cloud mask matters: pixels removed at random would leave a
+      clear neighbour beside each one, and the error would look far too small.
+  source: &precision
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-precision-toys/draw_html.py
+    html: reports/gp-precision-toys/html/sst_gaussian.html
+    png: reports/gp-precision-toys/maps/sst_gaussian.png
+    fits: [reports/gp-precision-toys/fits/sst_gaussian.blocks.2.npz]
+- id: fig.gulf_stream_cloudy_pixels
+  layer: domain
+  part: figure
+  title: Cloudy pixels that a robust likelihood cannot reject
+  teaches: >
+    A heavy-tailed likelihood rejects a lone bad reading, not a whole patch of bad readings
+    that agree with each other.
+  shows: >
+    Six maps of Gulf Stream surface temperature: the readings with cloudy pixels left in, the
+    maps with Gaussian and with Student-t noise, the good readings that were hidden, and the
+    error of each map there.
+  methods: [sparse_precision_mapping, laplace_latent_field]
+  data: {dataset: AVHRR Pathfinder, variable: sea surface temperature, structure: swath_scene}
+  captions:
+    intro: >
+      Some of these pixels show the cold top of a cloud and not the sea. The second
+      model was told to expect a few bad readings, and it is still fooled, because the
+      cloudy pixels come in patches and back each other up.
+    working: >
+      31,644 readings of 14 April 2018 with the cloudy pixels left in, checked against 5,998
+      good readings that were hidden. Student-t noise does not help: the typical error (RMSE)
+      is 0.36 °C against 0.34 °C with Gaussian noise. Mask the clouds before the fit.
+    deep: >
+      The Student-t likelihood assumes that errors are independent given the field. Cloud
+      errors are correlated in space, so the field itself explains them and no reading looks
+      like an outlier. The cure is a model of the cloud (a mask, or a second field for the
+      bias), not a heavier tail.
+  source:
+    <<: *precision
+    html: reports/gp-precision-toys/html/sst_student.html
+    png: reports/gp-precision-toys/maps/sst_student.png
+    fits:
+      - reports/gp-precision-toys/fits/sst_cloudy_gaussian.blocks.0.npz
+      - reports/gp-precision-toys/fits/sst_cloudy_student.blocks.0.npz
+- id: fig.pacific_sea_level
+  layer: domain
+  part: figure
+  title: The 2015 El Niño from one altimeter
+  teaches: >
+    A few hundred smooth waves are enough to turn the thin tracks of one altimeter into a
+    map of a whole ocean basin.
+  shows: >
+    Three maps of the tropical Pacific: sea level above normal with the satellite's readings
+    as dots, the uncertainty, and the error along passes that were hidden.
+  methods: [hilbert_space_features]
+  data: {dataset: Jason-2 altimetry, variable: sea level anomaly, structure: track}
+  captions:
+    intro: >
+      A satellite measures the height of the sea only along thin lines. The map fills in the
+      rest, and shows the raised water along the equator during the El Niño of 2015.
+    working: >
+      12,345 readings from 11 October to 9 December 2015 are fitted with 792 waves and a
+      constant. With whole passes hidden, the two-month average at a place is predicted with
+      a typical error (RMSE) of 2.0 cm.
+    deep: >
+      The kernel is replaced by 36 by 22 eigenfunctions of the Laplacian on a box, weighted by
+      the kernel's spectral density. The cost grows with the number of readings times the
+      square of the number of waves, not with the cube of the readings. The waves set the
+      shortest scale the map can hold, so this suits a smooth basin and not single eddies.
+  source: &spectral
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-spectral-toys/draw_html.py
+    html: reports/gp-spectral-toys/html/sla_gaussian.html
+    png: reports/gp-spectral-toys/maps/sla_gaussian.png
+    fits: [reports/gp-spectral-toys/fits/sla_gaussian.all.0.npz]
+- id: fig.pacific_unchecked_sea_level
+  layer: domain
+  part: figure
+  title: Sea level from readings that no one has checked
+  teaches: >
+    With lone bad readings, the choice of noise decides whether the map bends to them.
+  shows: >
+    Three maps of the tropical Pacific: sea level with Gaussian noise, with Student-t noise,
+    and the difference, where rings mark the wildest readings.
+  methods: [hilbert_space_features, laplace_latent_field]
+  data: {dataset: Jason-2 altimetry, variable: sea level anomaly, structure: track}
+  captions:
+    intro: >
+      A few of the satellite's raw readings are badly wrong. One model believes every
+      reading, and its map has dents near the wrong ones. The other expects a few mistakes
+      and mostly ignores them.
+    working: >
+      14,156 single readings of late 2015, with 58 of them more than 60 cm from the middle
+      value (rings). The Gaussian and the Student-t maps differ by up to about 10 cm, mostly
+      in dents close to rings.
+    deep: >
+      On hidden passes both models have the same error against the raw readings (RMSE 15.4 cm),
+      because the bad readings that were hidden dominate it. Compare the maps, or score against
+      checked readings, before saying that a robust likelihood does or does not help.
+  source:
+    <<: *spectral
+    html: reports/gp-spectral-toys/html/raw_student.html
+    png: reports/gp-spectral-toys/maps/raw_student.png
+    fits:
+      - reports/gp-spectral-toys/fits/raw_gaussian.all.0.npz
+      - reports/gp-spectral-toys/fits/raw_student.all.0.npz
+- id: fig.florida_current_gaps
+  layer: domain
+  part: figure
+  title: Thirty missing days of the Florida Current
+  teaches: >
+    A filled gap goes back towards the usual value and its band widens, because what the model
+    knows fades with the time since the last reading.
+  shows: >
+    Two charts of the transport of the Florida Current: forty years of daily readings, and a
+    close view of thirty hidden days with the prediction, its band and a straight line.
+  methods: [kalman_smoother]
+  about: [fill_florida_current_gaps]
+  data: {dataset: Florida Current cable, variable: volume transport, structure: time_series}
+  captions:
+    intro: >
+      A cable under the sea measures how much water the Florida Current carries each day. When
+      thirty days are missing, the model draws the most likely curve and a band around it, and
+      most of the hidden days fall inside the band.
+    working: >
+      Blocks of thirty days were hidden from 14,899 daily readings (1982 to 2022). The
+      prediction beats a straight line across the gap by 7% (RMSE 2.56 against 2.75 Sv), and
+      by 16% when only single days are missing.
+    deep: >
+      The Gaussian process is written as a state-space model, so the Kalman filter and
+      smoother give the exact posterior in time linear in the number of days. The gain over a
+      line is small at thirty days because most of the current's changes last only days;
+      further from the readings the prediction can only return to the mean and the season.
+  source:
+    repo: jejjohnson/geobench
+    commit: 71ad67f6dc70a000dd7538cddfd88445bf31cbcc
+    script: reports/gp-state-space-toys/draw_html.py
+    html: reports/gp-state-space-toys/html/transport.html
+    png: reports/gp-state-space-toys/figures/transport.png
+    fits: [reports/gp-state-space-toys/fits/transport.blocks30.0.npz]

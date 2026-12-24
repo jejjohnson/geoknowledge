@@ -161,14 +161,16 @@ def lexicon(
     design: Path = DESIGN / "knowledge_base_notation.md",
 ) -> None:
     """Write the Lexicon: one HTML page of the dictionary, encyclopedia, grammar
-    and literature, with a progress board for each.
+    and literature, and the gallery of figures, with a progress board for each.
 
     The page is written where the docs link to it, and the docs build writes it
     again each time; it is not committed. The same entries give the same bytes.
     """
     knowledge_base = entries.load(DEFAULT_ROOT)
     bench = evidencing.load(DEFAULT_EVIDENCE)
-    path = browsing.write_lexicon(knowledge_base, courses, out, bench, design)
+    path = browsing.write_lexicon(
+        knowledge_base, courses, out, bench, design, REPOSITORY / "docs"
+    )
     logger.info(f"{path}")
 
 

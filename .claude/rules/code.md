@@ -11,8 +11,8 @@ paths:
 
 | Path | Owns |
 |---|---|
-| `src/geokb/` | The tool, `python -m geokb <command>`: `validate`, `select`, `lookup`, `check`, `render`, `sentences`, `notation`, `symbol`, `lexicon`, `reuse`, `fragment`, `evidence`; the logic lives in `src/geokb/_src/` (one module per command or concern; `docs/api/capabilities.md` lists its names) and nothing is exported yet |
-| `scripts/` | `capabilities.py` (the capability index), `review_guidelines.py` (Copilot's copy of "Review guidelines"), `convert_notebooks.py` |
+| `src/geokb/` | The tool, `python -m geokb <command>`: `validate`, `select`, `lookup`, `check`, `render`, `sentences`, `notation`, `symbol`, `lexicon`, `figures`, `reuse`, `fragment`, `evidence`; the logic lives in `src/geokb/_src/` (one module per command or concern; `docs/api/capabilities.md` lists its names) and nothing is exported yet |
+| `scripts/` | `capabilities.py` (the capability index), `review_guidelines.py` (Copilot's copy of "Review guidelines"), `convert_notebooks.py`, `pack_figures.py` (the Gallery's pictures, for a release) |
 
 ## The contract
 
@@ -27,7 +27,7 @@ paths:
 | **PyYAML**, **cyclopts**, **loguru** | Loading the entries, the command line, its output | Entries are plain YAML; the CLI is cyclopts and reports with loguru, never `print` or argparse. |
 | **MyST** (`mystmd`, `myst.yml`) | The site, with citations from `references.bib` and cross-site references to GeoStack | Pages are MyST Markdown listed in the toc; cite with `[@key]`; labels are unique across the site. |
 | **pytest**, **ruff**, **ty** | Tests (with doctests in `src/geokb`), lint and format (line length 88), type checks | See "Before every commit". |
-| **DVC** (`dvc.yaml`, `.dvc/`) | Kept from the template for data the knowledge base may track later | The pipeline has no stages; nothing reads DVC today. |
+| **DVC** (`dvc.yaml`, `.dvc/`) | Tracks the Gallery's pictures (`gallery/published.dvc`), on Azure | The pipeline has no stages. The store is geobench's, so never run `dvc gc --cloud` here. |
 
 ## What enforces the rules
 
@@ -40,7 +40,7 @@ paths:
 | `tests/test_review_guidelines.py` | Copilot's review instructions carry the current "Review guidelines" of `AGENTS.md` |
 | ruff (`pixi run lint`), ty (`pixi run typecheck`) | Lint (`E F I UP B SIM RUF`) on the repo, types on `src/` |
 | `.pre-commit-config.yaml` (`pixi run precommit`, and in `lint.yml`) | ruff, ruff-format, whitespace, a final newline, YAML / JSON syntax, files over 5 MB |
-| `pages.yml` | the site builds and deploys on every push to `main`, with the Lexicon written first |
+| `pages.yml` | the site builds and deploys on every push to `main`, with the Lexicon written and the Gallery's pictures downloaded first |
 | `conventional-commits.yml` | PR titles are Conventional Commits with a lowercase subject |
 
 ## Tests

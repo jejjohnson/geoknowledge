@@ -14,7 +14,15 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import atlas, evidence, notation, phrasebook, selection, symbols
+from geokb._src import (
+    atlas,
+    evidence,
+    figures,
+    notation,
+    phrasebook,
+    selection,
+    symbols,
+)
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
     Entry,
@@ -124,7 +132,7 @@ CONCORDANCE_PARTS = ("noun", "verb", "property", "clause")
 
 def _text(entry: Entry) -> str:
     """The one line that says what an entry is, whatever its part calls it."""
-    for key in ("summary", "intent", "statement", "text"):
+    for key in ("summary", "intent", "statement", "text", "teaches"):
         if entry.get(key):
             return " ".join(str(entry[key]).split())
     return ""
@@ -545,6 +553,7 @@ def browser_data(
     docs: Path,
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
+    site: Path | None = None,
 ) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
@@ -554,6 +563,8 @@ def browser_data(
         bench: The mirror of the bench's metrics, from ``evidence.load``.
         design: ``docs/design/knowledge_base_notation.md``, read for the notation
             decisions; none shows no decisions.
+        site: The ``docs`` directory, read for which pages show which figure; none
+            says no page does.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -562,7 +573,8 @@ def browser_data(
         ``usage``, its neighbours in the Thesaurus, ``neighbours``, and its
         row of the Rosetta Stone, ``rosetta``; a
         noun, verb, property or clause also with its concordance lines,
-        ``used_in``, and its collocations, ``found_with``), the ``grammar``,
+        ``used_in``, and its collocations, ``found_with``; a figure also with the
+        names of its ``pictures`` and the pages it is ``shown_in``), the ``grammar``,
         the rival pairs nothing tells apart (``unseparated``) and those no quality
         budget tells apart either, with what might (``rivals``), the Rosetta
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
@@ -579,9 +591,13 @@ def browser_data(
             known += [chapter for chapter in chapters if chapter not in known]
     pointed: dict[str, list[str]] = {}
     for entry in knowledge_base.values():
+        # a method's page shows its figures as pictures, not among its uses
+        if entry["part"] == "figure":
+            continue
         for name in references(entry):
             if name in knowledge_base and name != entry["id"]:
                 pointed.setdefault(name, []).append(entry["id"])
+    shown = figures.shown_in(site) if site else {}
     attested = attestations(knowledge_base)
     used_in = concordance_index(knowledge_base)
     found_with = collocations_index(knowledge_base)
@@ -621,6 +637,11 @@ def browser_data(
                 kind: [list(pair) for pair in pairs]
                 for kind, pairs in found_with.get(name, {}).items()
             }
+        if entry["part"] == "figure":
+            record["pictures"] = list(figures.pictures(entry))
+            record["shown_in"] = sorted(
+                {page for name_ in record["pictures"] for page in shown.get(name_, [])}
+            )
         if entry["part"] == "sentence":
             record.update(_sentence(knowledge_base, entry, bench or {}))
         records[name] = record
@@ -684,6 +705,7 @@ def browser_page(
     docs: Path,
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
+    site: Path | None = None,
 ) -> str:
     """The page: the template with the data written into it.
 
@@ -692,12 +714,13 @@ def browser_page(
         docs: The ``docs/courses`` directory.
         bench: The mirror of the bench's metrics, from ``evidence.load``.
         design: ``docs/design/knowledge_base_notation.md``, for the decisions.
+        site: The ``docs`` directory, for the pages that show each figure.
 
     Returns:
         One self-contained HTML document.
     """
     data = json.dumps(
-        browser_data(knowledge_base, docs, bench, design), ensure_ascii=False
+        browser_data(knowledge_base, docs, bench, design, site), ensure_ascii=False
     )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
@@ -711,12 +734,13 @@ def write_lexicon(
     path: Path,
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
+    site: Path | None = None,
 ) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
-        browser_page(knowledge_base, docs, bench, design), encoding="utf-8"
+        browser_page(knowledge_base, docs, bench, design, site), encoding="utf-8"
     )
     temporary.replace(path)
     return path

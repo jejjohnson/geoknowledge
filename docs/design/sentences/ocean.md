@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 73 sentences"
+subtitle: "Knowledge base · literature · 74 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 73 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 74 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 73 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 74 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -131,6 +131,7 @@ Beside it, as selection reports them:
 | `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+| `spline` | `interpolate_profile_smoothly` | `sparse_precision_mapping` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-benchmarks-in-itrf)=
@@ -423,7 +424,9 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `residual_block_bootstrap` | admitted |  |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | undetermined | needs input_noise_negligible, which the sentence does not declare |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
@@ -491,6 +494,7 @@ Beside it, as selection reports them:
 | `fill` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill` | `reconstruct_under_clouds` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-fill-cloud-gaps-sst)=
@@ -523,6 +527,7 @@ Beside it, as selection reports them:
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `estimate_gap_error` | `cloud_shaped_holdout` | admitted |  |
 | `fill_then_hold_out` | `estimate_gap_error` | `blocked_cross_validation` | wrong_answer | asked for error_where_missing; it gives error_on_unseen_blocks |
 | `fill_then_hold_out` | `estimate_gap_error` | `cohens_kappa` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
@@ -579,6 +584,35 @@ Beside it, as selection reports them:
 | `fill` | `fill_transport_gaps` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `fill` | `fill_transport_gaps` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `fill` | `fill_transport_gaps` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `fill` | `fill_transport_gaps` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-fill-the-clouds-of-one-pass)=
+## Fill the clouds of one pass
+
+> From the 11,568 clear pixels of one satellite pass over the Gulf Stream, estimate the temperature under the clouds on a lattice of 16,898 cells of 10 km, with an interval for each cell that can be trusted.
+
+```{include} parses/fill_the_clouds_of_one_pass.md
+```
+
+**The chosen plan.** `sparse_precision_mapping`: 0.022 s, 1.361·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `clouds_taken_for_cold_water`, `covariance_fit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `fill_one_pass_under_clouds` | `sparse_precision_mapping` | admitted |  |
+| `fill` | `fill_one_pass_under_clouds` | `optimal_interpolation` | infeasible | declared time 211 s is over the budget on its own |
+| `fill` | `fill_one_pass_under_clouds` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
+| `fill` | `fill_one_pass_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
+| `fill` | `fill_one_pass_under_clouds` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `fill` | `fill_one_pass_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `fill` | `fill_one_pass_under_clouds` | `kalman_smoother` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_one_pass_under_clouds` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `fill` | `fill_one_pass_under_clouds` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
+| `fill` | `fill_one_pass_under_clouds` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_one_pass_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
 :::
 
 (sentence-find-dominant-tides)=
@@ -606,6 +640,7 @@ Beside it, as selection reports them:
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sine_activated_neural_field` | wrong_answer | asked for between_neighbours; it gives field_with_smooth_derivatives |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sparse_precision_mapping` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `periodogram` | admitted |  |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `blocked_cross_validation` | wrong_answer | asked for variance; it gives error_on_unseen_blocks |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cloud_shaped_holdout` | wrong_answer | asked for variance; it gives error_where_missing |
@@ -639,7 +674,9 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `ordinary_least_squares` | admitted |  |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -997,6 +1034,7 @@ Beside it, as selection reports them:
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `sparse_precision_mapping` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `trapezoid_integration` | admitted |  |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `gauss_quadrature` | wrong_answer | needs evaluable_anywhere = True; declared False |
@@ -1032,6 +1070,7 @@ Beside it, as selection reports them:
 | `fill` | `fill_height_from_shared_patterns` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `fill_height_from_shared_patterns` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `fill_height_from_shared_patterns` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill` | `fill_height_from_shared_patterns` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-heights-above-the-geoid)=
@@ -1106,7 +1145,9 @@ Beside it, as selection reports them:
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `ordinary_least_squares` | admitted |  |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -1283,6 +1324,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_sla` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
 | `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_sla` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 | `assimilate` | `select_valid_tracks` | `flag_predicate` | admitted |  |
 | `assimilate` | `select_valid_tracks` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
 | `assimilate` | `select_valid_tracks` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
@@ -1450,6 +1492,7 @@ Beside it, as selection reports them:
 | `coordinate_network` | `fit_neural_field_to_sla` | `linear_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives between_neighbours |
 | `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
+| `coordinate_network` | `fit_neural_field_to_sla` | `sparse_precision_mapping` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-oscillating-sst-modes)=
@@ -1495,7 +1538,9 @@ Beside it, as selection reports them:
 | `learn_then_fill` | `learn_profile_from_surface` | `multilayer_perceptron_regression` | admitted |  |
 | `learn_then_fill` | `learn_profile_from_surface` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -1588,6 +1633,8 @@ Beside it, as selection reports them:
 | `regress` | `learn_salinity_from_temperature` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_salinity_from_temperature` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_salinity_from_temperature` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
+| `regress` | `learn_salinity_from_temperature` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_salinity_from_temperature` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_salinity_from_temperature` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
@@ -1794,6 +1841,7 @@ Beside it, as selection reports them:
 | `smooth` | `estimate_thermistor_temperature` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `smooth` | `estimate_thermistor_temperature` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `smooth` | `estimate_thermistor_temperature` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `smooth` | `estimate_thermistor_temperature` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-smooth-an-sst-map)=
@@ -1870,7 +1918,9 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `error_propagated_gaussian_process` | admitted |  |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `gaussian_process_regression` | wrong_answer | needs input_noise_negligible = True; declared False |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |

@@ -503,7 +503,8 @@
       element: '\hat{x}_c'
       role: output
 
-# learned_interpolator, local_optimal_interpolation, optimal_interpolation
+# learned_interpolator, local_optimal_interpolation, optimal_interpolation,
+# sparse_precision_mapping
 - id: gridded_mean_and_variance_from_observations
   layer: general
   part: contract
@@ -928,4 +929,46 @@
       symbol: '\mat{F}'
       element: 'F_{kn}'
       index: [k, n]
+      role: output
+
+# laplace_latent_field, expectation_propagation
+- id: latent_field_from_readings
+  layer: general
+  part: contract
+  inputs:
+    features:
+      dims: [sample, feature]
+      units: '1'
+      symbol: '\mat{X}'
+      element: '\vect{x}_n'
+      index: [n]
+      role: input
+    readings:
+      dims: [sample]
+      units: '{reading}'
+      symbol: '\vect{y}'
+      element: 'y_n'
+      index: [n]
+      role: input
+    queries:
+      dims: [query, feature]
+      units: '1'
+      symbol: '\mat{X}_*'
+      element: '\vect{x}_{*m}'
+      index: [m]
+      role: input
+  outputs:
+    mean:
+      dims: [query]
+      units: '{value}'
+      symbol: '\gvect{\mu}_*'
+      element: '\mu_m'
+      index: [m]
+      role: output
+    variance:
+      dims: [query]
+      units: '{value}2'
+      symbol: '\gvect{\sigma}^2_*'
+      element: '\sigma^2_m'
+      index: [m]
       role: output
