@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Overview page template</title>
+<meta name="description" content="A blank page to copy and fill in when giving the overarching description of one method. It opens with the method in one sentence, then a picture, when to use it, its pieces as nouns, verbs, adverbs and noun phrases, its contract, how to call it, its budget (time, memory, smallest and largest problem), and links to detailed pages. Also known as a level 1 page or method overview skeleton.">
+<!-- include head.html -->
+<style>
+/* include page.css */
+/* include figures.css */
+</style>
+</head><body><main>
+<!-- HOW TO FILL THIS PAGE (level 1: the overarching description of one method)
+  1. Every blank is written {{like this}}. Replace all of them; the finished page contains no double braces.
+  2. Keep the class names and the order. Blocks marked OPTIONAL can go; blocks marked REPEAT can repeat.
+  3. Role classes, also used for colour: n noun, v verb, a adverb, m noun phrase.
+  4. No derivations, no numbered steps or assumptions: those belong on the level 2 pages this one links to.
+  5. Every number, picture and "today" snippet comes from a script that was run.
+  6. Delete this comment, the .howto box and its CSS line at the end.
+  FIGURES are interactive: a reader points at them or taps them to read a value, pinches to zoom and drags to move.
+    Write <div class="gb" data-gb="{{name}}"></div> where one goes, then fill it with figures.py: put("page.html", {"name": {...}}).
+    The docstring there lists maps and series; a posterior density or a correlation curve is a series. Keep the scripts at the end of the page.
+    A still drawing is only for a sketch with no values to read. The placeholder figures here are made up.
+  DATA BEFORE RESULTS: show the readings and their facts first, and the solved picture only after the maths.
+  SHARED DATA: if the project keeps shared examples, take the data set and its saved fits from there and run only what is missing.
+    Never write a storage address, a key or a token into a page.
+  THE METHOD, NOT A CONTEST: no hidden stations, cross-validation or score tables. Compare the answers the variants give instead.
+  The rules behind each block are in the skill `overview-page`.
+-->
+<div class="howto"><b>Blank overview page (level 1).</b> Every blank is in double braces. Fill them, then delete this box.</div>
+
+<!-- OPTIONAL: only when level 2 pages exist. The overview is number 0. -->
+<nav class="series" aria-label="Series"><span>{{Series name}}</span><span>›</span><span><b>0 Overview</b></span><span><a href="{{url}}">1 {{Short name}}</a></span></nav>
+<div class="eyebrow">Overview · the method and its pieces</div>
+<h1>0 · Overview</h1>
+<p class="subtitle">{{The method's full name}}, in one sentence and the pieces it is made of</p>
+
+<!-- THE SENTENCE: do this, to that, this way. One sentence, plain words, every key word coloured by its role. -->
+<section class="sentence" aria-label="The method in one sentence">
+  <p><span class="v">{{Do this}}</span> to <span class="n">{{that}}</span> <span class="a">{{this way}}</span>, using <span class="m">{{what holds the state}}</span>.</p>
+  <div class="key4"><span class="n">noun: what it acts on</span><span class="v">verb: what is done</span><span class="a">adverb: how, and swappable</span><span class="m">noun phrase: what holds state</span></div>
+</section>
+
+<p class="lede">{{What people usually do, what that ignores, and what this method does instead. Three sentences, no symbols.}}</p>
+
+<div class="eli5"><span class="tag">ELI5 · {{the idea as a question?}}</span>
+<p>Imagine {{a field picture: a tide gauge, a buoy, a satellite pass}}. {{What the usual method does}}, with the <b>{{key word}}</b>. {{What this one does}}, with the <b>{{key word}}</b>.</p></div>
+
+<h2 id="data">The data</h2>
+<p>{{What we want to know, and why the readings alone don't say it. No result yet: only the problem.}}</p>
+<div class="ex">
+  <div class="ex-h"><span class="tag">Running example</span><strong>{{The data set: how many readings, of what, where}}</strong></div>
+  <div class="ex-b"><p>{{What was measured, by which instrument, and what the reader should look for.}}</p>
+  <figure class="pic">
+    <div class="gb" data-gb="data"></div>
+    <figcaption>{{What one mark is. Say that it can be pointed at or tapped. Then what to notice: a gap, a crowded corner, a bad reading.}}</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Fact</th><th style="text-align:right">Value</th><th>Unit</th></tr></thead>
+    <tbody>
+      <tr><td>Readings, {{symbol}}</td><td class="num">{{count}}</td><td>—</td></tr>
+      <tr><td>Extent, in space or time</td><td class="num">{{from the first to the last}}</td><td>{{km, days}}</td></tr>
+      <tr><td>Spacing to the nearest other reading, median and largest</td><td class="num">{{two numbers}}</td><td>{{km, days}}</td></tr>
+      <tr><td>What is measured: range, mean and spread, {{symbol}}</td><td class="num">{{numbers}}</td><td>{{°C, cm}}</td></tr>
+      <tr><td>Where we predict, {{symbol}}</td><td class="num">{{count and spacing}}</td><td>{{km, days}}</td></tr>
+    </tbody>
+  </table></div>
+  <p>{{Where the data come from, with a link to the public source, and how this period or place was picked. What was left out.}}</p>
+  </div>
+</div>
+
+<h2>When to reach for it</h2>
+<div class="tbl"><table>
+  <thead><tr><th></th><th>Good fit</th><th>Poor fit</th></tr></thead>
+  <tbody>
+    <tr><td><b>Data</b></td><td>{{size, sampling, a real instrument}}</td><td>{{the data it cannot handle}}</td></tr>
+    <tr><td><b>Question</b></td><td>{{what it answers well}}</td><td>{{where something simpler does as well}}</td></tr>
+  </tbody>
+</table></div>
+
+<h2>The pieces</h2>
+<p>Now the same sentence, one kind of word at a time. We treat <b>{{the floor: the calls taken as given}}</b> as given, and this page does not open them.</p>
+
+<section class="rung n"><h3>The nouns <span class="hint">what it acts on</span></h3>
+<p><b>{{The data}}</b> is {{what it is}}, {{symbol, shape, unit}}. <b>{{The other noun}}</b> is {{what it is and the one fact it records}}; <code>{{Name}}</code> is the simplest one.</p></section>
+
+<!-- One equation per verb at most, two or three on the whole page. -->
+<section class="rung v"><h3>The verbs <span class="hint">what is done</span></h3>
+<p><b>{{Verb.}}</b> {{The question it answers, in words.}} <code>{{name}}</code> {{what goes in and what comes out}}:</p>
+\[ \text{ {{its equation}} } \]
+<p>{{What to notice in the equation.}}</p></section>
+
+<!-- A true adverb leaves the target unchanged when swapped: only cost, accuracy or stability moves. Name near misses. -->
+<section class="rung a"><h3>The adverbs <span class="hint">how, and what you can swap</span></h3>
+<p><b>{{What is being chosen.}}</b> {{The family, and the trade between its members.}} <code>{{Option}}</code> {{is exact and costs this}}; <code>{{Option}}</code> {{is cheaper and gives up that}}.</p></section>
+
+<section class="rung m"><h3>The noun phrases <span class="hint">what holds state between calls</span></h3>
+<p><b><code>{{Model}}</code></b> is {{what it means}}. Its state is {{what it remembers}}, built by {{a fit, a setup call, or the caller}}, so {{who reuses it}}.</p></section>
+
+<h2>Back to the sentence</h2>
+<p>With every word in place, the method is {{three to five}} moves:</p>
+<ol class="flow">
+  <li class="v"><b>{{Move}}</b><span>{{what to what}}</span></li>
+  <li class="a"><b>{{Move}}</b><span>{{what, and how}}</span></li>
+  <li class="m"><b>{{Move}}</b><span>{{what is built}}</span></li>
+</ol>
+
+<!-- CODE ON A LEVEL 1 PAGE is the contract and the API usage, both visible. Nothing else. -->
+<h2>The contract</h2>
+<p>Seen from outside, the method is one function: {{what goes in}} and {{what comes out}}. {{Which library call it is, or that it is a function the reader writes from library calls.}} Read the block from top to bottom: the shapes each have a name, and each equation sits above the line it describes.</p>
+<details class="sym"><summary>Symbols in the code <span class="hint">what each one means, and its shape</span></summary>
+<div class="tbl"><table>
+  <thead><tr><th>Symbol</th><th>Meaning</th><th>Shape</th></tr></thead>
+  <tbody>
+    <tr><td>{{every symbol a comment uses}}</td><td>{{meaning}}</td><td>{{shape}}</td></tr>
+  </tbody>
+</table></div>
+</details>
+<pre class="contract"><span class="c"># Shapes: {{size, and what it counts}}; {{size, and what it counts}}</span>
+
+<span class="sec"># Types</span>
+<span class="c"># {{symbol}} ∈ ℝ^{{shape}}</span>
+{{DataType}} = Float[Array, "{{dims}}"]
+<span class="c"># {{symbol}} ∈ ℝ^{{shape}}</span>
+{{ResultType}} = Float[Array, "{{dims}}"]
+
+
+<span class="sec"># Input</span>
+<span class="c"># {{how the data arise, as an equation, with units}}</span>
+{{data}}: {{DataType}}
+<span class="c"># {{the equation the model stands for}}</span>
+{{model}}: {{Model}} = {{Model}}({{data}})
+
+
+<span class="sec"># Parameters</span>
+<span class="c"># {{what it chooses, as an equation}}, the adverb</span>
+{{strategy}}: {{Strategy}} = {{Default}}
+<span class="c"># {{symbol, and where it enters}}</span>
+{{setting}}: {{type}} = {{default}}
+
+
+<span class="sec"># Output</span>
+@dataclass
+class {{Result}}:
+    <span class="c"># {{symbol = equation, unit}}</span>
+    {{field}}: {{ResultType}}
+
+
+<span class="sec"># Function</span>
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{the exact quantity, as an equation}}</span>
+<span class="c">#   ≈ {{what is computed instead, if it is approximate}}</span>
+{{algorithm_name}}: Callable[
+    <span class="c"># inputs: {{names, in order}}</span>
+    <span class="c"># parameters: {{names, in order}}</span>
+    [{{Model}}, {{DataType}}, {{Strategy}}, {{type}}],
+    <span class="c"># output: {{symbols}}</span>
+    {{Result}},
+] = ...
+
+
+<span class="sec"># Use</span>
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{input symbols → output symbols}}</span>
+{{result}}: {{Result}} = {{algorithm_name}}(
+    {{model}}, {{data}}, {{strategy}}, {{setting}}
+)</pre>
+<div class="tbl"><table class="terms">
+  <tbody>
+    <tr><th>Takes</th><td>{{each input, with its unit and what must already be true of it}}</td></tr>
+    <tr><th>Gives</th><td>{{each output, with its unit, and what it is not}}</td></tr>
+    <tr><th>Needs</th><td>{{the assumptions, in words, and what happens when one is broken}}</td></tr>
+    <tr><th>Promises</th><td>{{what always holds, and could be a test}}</td></tr>
+    <tr><th>Does not promise</th><td>{{what readers wrongly expect}}</td></tr>
+    <tr><th>Costs</th><td>{{how time or memory grows, in terms of which call}}</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Calling it</h2>
+<p>{{What to set up, then the one call. Which argument swaps the adverb.}}</p>
+<pre class="usage">import {{package}}
+
+<span class="c"># Shapes: {{size, and what it counts}}</span>
+
+<span class="mk"># today ({{package}})</span>
+<span class="c"># {{the equation this builds}}</span>
+{{model}} = {{Model}}({{arguments}})
+
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{its equation}}</span>
+<span class="c"># {{→ output shape}}</span>
+{{result}} = {{algorithm_name}}({{model}}, {{data}}, {{strategy}}, {{setting}})</pre>
+<!-- OPTIONAL: only when the library has no single call for the method. -->
+<details class="code"><summary>Code <span class="what">· the body of the function, in library calls</span></summary><pre><span class="c"># Shapes: {{size, and what it counts}}</span>
+{{the body, following code-sketch: the shapes header, then above every line that computes its marker, equation and shape; einx for sums, means and products of plain arrays; one operation per line}}</pre></details>
+
+<!-- BUDGET: one row for EVERY form or variant this page names, none left out. If a form can't be put on the same unit, keep its row and say why. If a form's cost depends on the problem, give it two rows: the running example and the favourable case. Count the work in one unit, then turn it into problem sizes. Measure at three or more sizes; mark everything else with ≈. -->
+<!-- The solved picture comes here, once the reader knows what the method takes and gives. -->
+<h2 id="result">What it gives</h2>
+<div class="ex">
+  <div class="ex-h"><span class="tag">Running example</span><strong>{{The question from the top, answered}}</strong></div>
+  <div class="ex-b"><p>{{Which steps we now have, and what was run on the readings above.}}</p>
+  <figure class="pic">
+    <div class="gb" data-gb="result"></div>
+    <figcaption>{{Each panel in one sentence, with two computed numbers. Say where the method does badly too.}}</figcaption>
+  </figure>
+  <!-- Every fitted setting goes back into kilometres, days or °C, and is held against something the reader knows. -->
+  <h3>What these numbers say about {{the place}}</h3>
+  <p>{{How each setting shows in the data above. Which ones the data pin down, which ones they leave open, and why.}}</p>
+  <figure class="pic">
+    <div class="gb" data-gb="settings"></div>
+    <figcaption>{{One fitted setting drawn in physical units, against the spacing of the readings. What to see in it.}}</figcaption>
+  </figure>
+  <ul>
+    <li><b>{{Setting, symbol}}: {{value with its unit}} [{{range}}].</b> {{What it means there. For example: 300 km is the size of a Gulf Stream meander, so one mooring speaks for the whole meander.}}</li>
+    <li><b>{{Setting, symbol}}: {{value with its unit}} [{{range}}].</b> {{The size of a typical swing, compared with a known one such as the seasonal cycle.}}</li>
+    <li><b>{{Noise, symbol}}: {{value with its unit}} [{{range}}].</b> {{What one reading does on its own: the instrument, a small eddy, a sea breeze.}}</li>
+  </ul>
+  </div>
+</div>
+
+<h2>The budget</h2>
+<p>The unit of work is <b>{{the one call that dominates}}</b>. {{Default strategy}} takes {{how many}} of them, and {{the expensive strategy}} takes {{how many}}.</p>
+<!-- OPTIONAL: time against problem size on log axes, one line per form, dots where measured and dashes where extrapolated. -->
+<figure class="pic">{{The cost picture}}
+  <figcaption>{{What was timed, on which machine, and where the lines cross.}}</figcaption>
+</figure>
+<div class="tbl"><table class="budget">
+  <thead><tr><th>Largest problem</th><th class="num">Memory for one {{unit}}</th><th class="num">Time on {{the running example}}</th><th class="num">1 hour</th><th class="num">12 hours</th><th class="num">{{Small machine}} holds</th><th class="num">{{Large machine or GPU}} holds</th></tr></thead>
+  <tbody>
+    <!-- REPEAT for every form -->
+    <tr><td><b>{{Form}}</b></td><td class="num">{{growth with N}}</td><td class="num">{{time}}</td><td class="num">{{size}}</td><td class="num">≈ {{size}}</td><td class="num">≈ {{size}}</td><td class="num">≈ {{size}}</td></tr>
+  </tbody>
+</table></div>
+<p>Numbers with ≈ are extrapolated from the measured growth. {{What was not measured.}}</p>
+<p><b>The ceiling.</b> {{Whether time or memory runs out first, what doubling each one buys, and what to change instead of buying a bigger machine.}}</p>
+<p><b>The floor.</b> {{The smallest problem the method says anything about, why, and the size past which something simpler does as well. Then where the example sits.}}</p>
+
+<!-- OPTIONAL: one row per level 2 page. -->
+<h2>One method, {{number}} ways to {{what differs}}</h2>
+<p>{{What all the versions share, and the one piece that differs.}}</p>
+<div class="tbl"><table>
+  <thead><tr><th>Level 2 page</th><th>{{What differs}}</th><th>Cost</th><th>Suits</th><th>{{One computed number}}</th></tr></thead>
+  <tbody><tr><td><a href="{{url}}">1 {{Short name}}</a></td><td>{{value}}</td><td>{{cost}}</td><td>{{data}}</td><td class="num">{{number, or not run}}</td></tr></tbody>
+</table></div>
+<p>{{What the numbers do and do not show.}}</p>
+
+<h2>Every piece in one table</h2>
+<p>Colours as in the opening sentence: <span class="rg n">noun</span> <span class="rg v">verb</span> <span class="rg a">adverb</span> <span class="rg m">noun phrase</span>. The whole <span class="rg s">sentence</span> is filled in, and setup is dashed.</p>
+<!-- The Piece column holds names from the code only: a type, class, method or function. Never a description such as "the record". -->
+<div class="tbl"><table class="pieces">
+  <thead><tr><th>Piece</th><th>Rung</th><th>Kind</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr class="n"><td><code>{{Name}}</code></td><td><span class="rg n">⓪ structure</span></td><td>{{array type, or class}}</td><td>{{the pieces above it}}</td></tr>
+    <tr class="v"><td><code>{{name, or Class.method}}</code></td><td><span class="rg v">① primitive</span></td><td>{{function, or method}}</td><td>{{the algorithm}}</td></tr>
+    <tr class="a"><td><code>{{Option}}</code></td><td><span class="rg a">② strategy</span></td><td>class</td><td>{{who takes it}}; swap freely</td></tr>
+    <tr class="m"><td><code>{{Model}}</code></td><td><span class="rg m">③ model</span></td><td>class</td><td>{{the algorithms that share it}}</td></tr>
+    <tr class="s"><td><code>{{algorithm_name}}</code></td><td><span class="rg s">④ algorithm</span></td><td>function</td><td>{{the caller}}</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Where to go next</h2>
+<ul>
+  <li><b>{{To do this,}}</b> read <a href="{{url}}">{{the level 2 page}}</a>.</li>
+  <li><b>For the source,</b> see <a href="{{url}}">{{paper}}</a>.</li>
+</ul>
+
+<footer>Level 1 draft {{n}} · the picture and the code were run on {{package}} <code>{{branch}}</code> ({{commit}}); {{where every other number comes from}}.</footer>
+</main>

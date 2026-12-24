@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Component page template</title>
+<meta name="description" content="A blank page to copy and fill in when opening one component of a method in full. The top half says what it does: one sentence, where it sits in the parent page, a picture, its pieces, its contract and how to call it. The bottom half says why: assumptions, numbered steps with equations and folded code, checks, a time and memory budget, and which pieces open into further pages. Also known as a level 2 page, algorithm page or derivation page skeleton.">
+<!-- include head.html -->
+<style>
+/* include page.css */
+/* include figures.css */
+sup { line-height: 0; font-size: 0.72em; }
+sup { line-height: 0; font-size: 0.72em; }
+.where li:not(.here) { --c: var(--rule); --cs: transparent; color: var(--muted); } .where li:not(.here) b { color: var(--muted); }
+.where .here { border-width: 2.5px; }
+.inside { font-size: 1.9rem; border-top: 2px solid var(--ink); padding-top: 1.4rem; }
+.inside + .tldr { border-top: 0; margin-top: 0; padding-top: 0; }
+.read { font-family: var(--display); font-size: 0.84rem; color: var(--muted); margin: 0.3rem 0 0; min-height: 1.6em; }
+.op, .fl { font-family: var(--display); font-size: 0.76rem; font-weight: 700; } .op { color: var(--oracle); } .op::before { content: "▸ "; } .fl { color: var(--muted); } .fl::before { content: "▪ "; }
+.pieces td:last-child { min-width: 8.5rem; }
+</style>
+</head><body><main>
+<!-- HOW TO FILL THIS PAGE (level 2 and deeper: one component, opened)
+  1. Every blank is written {{like this}}. Replace all of them; the finished page contains no double braces.
+  2. The top half has the same shape as a level 1 page. The bottom half, "The inside", is what a level 1 page leaves out.
+  3. Keep the class names and the order. Blocks marked OPTIONAL can go; blocks marked REPEAT can repeat.
+  4. Role classes, also used for colour: n noun, v verb, a adverb, m noun phrase, s the whole sentence, o setup.
+  5. Open only pieces that need it. A piece that is one library call is the floor: mark it so in the last table and write no page.
+  6. Opening a class instead of a function? Its contract has one Callable per method, and the page says what the methods share.
+     A rung with nothing in it can go. Say so in one line.
+  7. Going deeper can overturn a number on the parent page. Then correct the parent too.
+  8. Every number and picture comes from a script that was run, and every "today" snippet was run as written.
+  9. Delete this comment, the .howto box and its CSS line at the end.
+  FIGURES are interactive: a reader points at them or taps them to read a value, pinches to zoom and drags to move.
+    Write <div class="gb" data-gb="{{name}}"></div> where one goes, then fill it with figures.py: put("page.html", {"name": {...}}).
+    The docstring there lists maps and series; a posterior density or a correlation curve is a series. Keep the scripts at the end of the page.
+    A still drawing is only for a sketch with no values to read. The placeholder figures here are made up.
+  DATA BEFORE RESULTS: show the readings and their facts first, and the solved picture only after the maths.
+  SHARED DATA: if the project keeps shared examples, take the data set and its saved fits from there and run only what is missing.
+    Never write a storage address, a key or a token into a page.
+  THE METHOD, NOT A CONTEST: no hidden stations, cross-validation or score tables. Compare the answers the variants give instead.
+  The rules behind each block are in the skill `algorithm-page`.
+-->
+<div class="howto"><b>Blank component page (level 2 and deeper).</b> Use it to open one row of a parent page's table. Every blank is in double braces. Fill them, then delete this box.</div>
+
+<!-- The trail back up. Number the page after its parent: 0 opens into 0.1, and 0.1 into 0.1.1. Link EVERY page above this one: REPEAT the linked item. -->
+<nav class="series" aria-label="Series"><span>{{Series name}}</span><span>›</span><span><a href="{{url of the parent page}}">{{parent number and name}}</a></span><span>›</span><span><b>{{number}} {{This page}}</b></span></nav>
+<div class="eyebrow">Component · one row of {{the parent page}}'s table, opened</div>
+<h1>{{number}} · {{Short title}}</h1>
+<p class="subtitle">What happens inside <code>{{this component}}</code>, from {{what goes in}} to {{what comes out}}</p>
+
+<!-- THE SENTENCE: the parent's one word is a whole sentence here. Colour every key word by its role on THIS page. -->
+<section class="sentence" aria-label="The component in one sentence">
+  <p><span class="v">{{Do this}}</span> to <span class="n">{{that}}</span> <span class="a">{{this way}}</span>, using <span class="m">{{what holds the state}}</span>.</p>
+  <div class="key4"><span class="n">noun: what it acts on</span><span class="v">verb: what is done</span><span class="a">adverb: how, and swappable</span><span class="m">noun phrase: what holds state</span></div>
+</section>
+
+<p class="lede">{{What the parent page says about this piece and then skips, what the piece gives you, and why it is worth opening. Three sentences.}}</p>
+
+<h2>Where it sits</h2>
+<p>{{The parent's moves again, which one this is, how often it runs, and what the caller does with the result.}}</p>
+<!-- The parent page's own flow, with this move marked "here" and the others muted. A piece can replace two moves at once; then draw one box for both. -->
+<ol class="flow where">
+  <li class="v here"><b>{{This move}}</b><span>this page</span></li>
+  <li><b>{{Next move}}</b><span>{{what to what}}</span></li>
+</ol>
+
+<div class="eli5"><span class="tag">ELI5 · {{the idea as a question?}}</span>
+<p>Imagine {{a field picture: a tide gauge, a buoy, a satellite pass}}. {{What happens in that picture}}, with the <b>{{key word}}</b>. {{Why it matters}}, with the <b>{{key word}}</b>.</p></div>
+
+<h2 id="data">The data</h2>
+<p>{{The parent page's data set again, and what this component does with it. No result yet.}}</p>
+<div class="ex">
+  <div class="ex-h"><span class="tag">Running example</span><strong>{{The data set: how many readings, of what, where}}</strong></div>
+  <div class="ex-b"><p>{{What was measured, by which instrument, and what the reader should look for.}}</p>
+  <figure class="pic">
+    <div class="gb" data-gb="data"></div>
+    <figcaption>{{What one mark is. Say that it can be pointed at or tapped. Then what to notice: a gap, a crowded corner, a bad reading.}}</figcaption>
+  </figure>
+  <div class="tbl"><table>
+    <thead><tr><th>Fact</th><th style="text-align:right">Value</th><th>Unit</th></tr></thead>
+    <tbody>
+      <tr><td>Readings, {{symbol}}</td><td class="num">{{count}}</td><td>—</td></tr>
+      <tr><td>Extent, in space or time</td><td class="num">{{from the first to the last}}</td><td>{{km, days}}</td></tr>
+      <tr><td>Spacing to the nearest other reading, median and largest</td><td class="num">{{two numbers}}</td><td>{{km, days}}</td></tr>
+      <tr><td>What is measured: range, mean and spread, {{symbol}}</td><td class="num">{{numbers}}</td><td>{{°C, cm}}</td></tr>
+      <tr><td>Where we predict, {{symbol}}</td><td class="num">{{count and spacing}}</td><td>{{km, days}}</td></tr>
+    </tbody>
+  </table></div>
+  <p>{{Where the data come from, with a link to the public source, and how this period or place was picked. What was left out.}}</p>
+  </div>
+</div>
+
+<h2>The pieces</h2>
+<p>The same sentence, one kind of word at a time. We take <b>{{the floor: the calls taken as given}}</b> as given, {{because nothing below them is ours to change}}.</p>
+
+<section class="rung n"><h3>The nouns <span class="hint">what it acts on</span></h3>
+<p><b>{{The input}}</b> is {{what it is}}, {{symbol, shape, unit}}. <b>{{What is made inside and thrown away}}</b> is {{symbol, shape}}. <b>{{The output}}</b> is {{what it is, unit}}.</p></section>
+
+<section class="rung v"><h3>The verbs <span class="hint">what is done</span></h3>
+<p><b>{{Verb}}</b> {{what to what}}. <b>{{Verb}}</b> {{what to what}}, with <code>{{name}}</code>. {{No equations here: they are in the inside.}}</p></section>
+
+<!-- A true adverb leaves the target unchanged when swapped: only cost, accuracy or stability moves. -->
+<section class="rung a"><h3>The adverbs <span class="hint">how, and what you can swap</span></h3>
+<p><b>{{What is being chosen.}}</b> <code>{{Option}}</code> {{is exact and costs this}}; <code>{{Option}}</code> {{is lighter and gives up that}}.</p></section>
+
+<section class="rung m"><h3>The noun phrases <span class="hint">what holds state between calls</span></h3>
+<p><b><code>{{Model}}</code></b> holds {{its fields}}. {{What it remembers between calls, and what is computed again every time.}}</p></section>
+
+<h2>Back to the sentence</h2>
+<ol class="flow">
+  <li class="v"><b>{{Move}}</b><span>{{what to what}}</span></li>
+  <li class="a"><b>{{Move}}</b><span>{{what, and how}}</span></li>
+  <li class="n"><b>{{Move}}</b><span>{{into the output}}</span></li>
+</ol>
+
+<h2>The contract</h2>
+<p>Seen from outside, this component is one function: {{what goes in}} and {{what comes out}}. {{Which library call it is, or that it is a function the reader writes from library calls.}} Read the block from top to bottom: the shapes each have a name, and each equation sits above the line it describes.</p>
+<details class="sym"><summary>Symbols on this page <span class="hint">what each one means, and its shape</span></summary>
+<div class="tbl"><table>
+  <thead><tr><th>Symbol</th><th>Meaning</th><th>Shape</th></tr></thead>
+  <tbody>
+    <tr><td>{{every symbol an equation or a comment uses}}</td><td>{{meaning}}</td><td>{{shape}}</td></tr>
+  </tbody>
+</table></div>
+</details>
+<pre class="contract"><span class="c"># Shapes: {{size, and what it counts}}; {{size, and what it counts}}</span>
+
+<span class="sec"># Types</span>
+<span class="c"># {{symbol}} ∈ ℝ^{{shape}}</span>
+{{DataType}} = Float[Array, "{{dims}}"]
+<span class="c"># {{symbol}} ∈ ℝ^{{shape}}</span>
+{{ResultType}} = Float[Array, "{{dims}}"]
+
+
+<span class="sec"># Input</span>
+<span class="c"># {{how the data arise, as an equation, with units}}</span>
+{{data}}: {{DataType}}
+<span class="c"># {{the equation the model stands for}}</span>
+{{model}}: {{Model}} = {{Model}}({{data}})
+
+
+<span class="sec"># Parameters</span>
+<span class="c"># {{what it chooses, as an equation}}, the adverb</span>
+{{strategy}}: {{Strategy}} = {{Default}}
+<span class="c"># {{symbol, and where it enters}}</span>
+{{setting}}: {{type}} = {{default}}
+
+
+<span class="sec"># Output</span>
+<span class="c"># one number or array needs no class: write {{result}}: {{ResultType}} instead</span>
+@dataclass
+class {{Result}}:
+    <span class="c"># {{symbol = equation, unit}}</span>
+    {{field}}: {{ResultType}}
+
+
+<!-- REPEAT the Callable for every public method when the component is an object, and say in the prose what they share. -->
+<span class="sec"># Function</span>
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{the exact quantity, as an equation}}</span>
+<span class="c">#   ≈ {{what is computed instead, if it is approximate}}</span>
+{{algorithm_name}}: Callable[
+    <span class="c"># inputs: {{names, in order}}</span>
+    <span class="c"># parameters: {{names, in order}}</span>
+    [{{Model}}, {{DataType}}, {{Strategy}}, {{type}}],
+    <span class="c"># output: {{symbols}}</span>
+    {{Result}},
+] = ...
+
+
+<span class="sec"># Use</span>
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{input symbols → output symbols}}</span>
+{{result}}: {{Result}} = {{algorithm_name}}(
+    {{model}}, {{data}}, {{strategy}}, {{setting}}
+)</pre>
+<div class="tbl"><table class="terms">
+  <tbody>
+    <tr><th>Takes</th><td>{{each input, with its unit and what must already be true of it}}</td></tr>
+    <tr><th>Gives</th><td>{{each output, with its unit, and what it is not}}</td></tr>
+    <tr><th>Needs</th><td>{{the assumptions, in words, and what happens when one is broken}}</td></tr>
+    <tr><th>Promises</th><td>{{what always holds, and could be a test}}</td></tr>
+    <tr><th>Does not promise</th><td>{{what readers wrongly expect}}</td></tr>
+    <tr><th>Costs</th><td>{{how time or memory grows, in terms of which call}}</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Calling it</h2>
+<p>{{What to set up, then the one call. Which argument swaps the adverb.}}</p>
+<pre class="usage">import {{package}}
+
+<span class="c"># Shapes: {{size, and what it counts}}</span>
+
+<span class="mk"># today ({{package}})</span>
+<span class="c"># {{the equation this builds}}</span>
+{{model}} = {{Model}}({{arguments}})
+
+<span class="mk"># {{today (package), or user}}</span>
+<span class="c"># {{its equation}}</span>
+<span class="c"># {{→ output shape}}</span>
+{{result}} = {{algorithm_name}}({{model}}, {{data}}, {{strategy}}, {{setting}})</pre>
+<!-- OPTIONAL: only when the library has no single call for this component: its body, folded, as on the level 1 template. -->
+
+<!-- THE INSIDE: everything above says what the component does. From here on, why that is right. -->
+<h2 class="inside">The inside</h2>
+<section class="tldr" aria-label="TL;DR">
+  <span class="tag">TL;DR</span>
+  <p>{{The main result in words, ending with a colon that leads into the equation}}:</p>
+  <div class="key">\[ \text{ {{key result, as an equation}} } \]</div>
+  <p>We need {{how many}} assumptions: 1) {{A1}}, 2) {{A2}}, and 3) {{A3}}. {{What this means in practice, in words. The numbers for the running example come after the steps.}}</p>
+</section>
+
+<div class="ex">
+  <div class="ex-h"><span class="tag">Running example</span><strong>What we give the component</strong></div>
+  <div class="ex-b"><div class="tbl"><table><tbody>
+    <tr><td>{{A setting that is held fixed, and where its value comes from}}</td><td>{{value with unit}}</td></tr>
+  </tbody></table></div></div>
+</div>
+
+<!-- PART, REPEAT two to four times, each with one purpose. Step numbers run on across parts. Usual order: what is assumed, how it is computed, its slope, the cheaper adverb. -->
+<section class="part">
+<span class="pn">Part 1</span>
+<h2>{{From X to Y}}</h2>
+<p>{{In words, before any symbol: what this part's equations will do, and why, in three to five sentences.}}</p>
+
+<div class="step start"><span class="sn">Start</span><h3>{{The general law}}</h3></div>
+\[ \text{ {{the starting equation, one per display}} } \]
+<p>where {{every symbol the reader has not met yet}}.</p>
+
+<!-- ASSUMPTION: right before the first step that uses it. -->
+<div class="asm1"><p><span class="aid">A1</span><b>{{Name.}}</b> Let's assume that {{the assumption}}. {{Why it is fair for the running example.}}</p>
+\[ \text{ {{the assumption as an equation}} } \]
+<p><small>Breaks when {{condition}}; then {{what to use instead}}.</small></p></div>
+
+<!-- STEP, REPEAT: words, equations, folded code, nuance. A step that computes something has code; a step that only rearranges has none. -->
+<div class="step"><span class="sn">Step 1</span><h3>{{Verb phrase}}</h3><span class="uses">uses A1</span></div>
+<p>{{One sentence on the move about to be made}}, so we will have:</p>
+\[ \text{ {{equation}} } \]
+<details class="code"><summary>Code <span class="what">· {{what the snippet computes}}</span></summary><pre><span class="c"># Shapes: {{size, and what it counts}}</span>
+
+<span class="mk"># today ({{package}})</span>
+<span class="c"># {{the equation of this step, in Unicode}}</span>
+<span class="c"># {{(N,) → (N, N) operator}}</span>
+{{result}} = {{library_call}}({{arguments}})
+<span class="c"># {{its equation; einx for plain arrays, the operator's own method for operators}}</span>
+<span class="c"># {{(N,), (N,) → ()}}</span>
+{{number}} = einx.dot("{{dim}}, {{dim}} ->", {{left}}, {{right}})</pre></details>
+<p>{{The nuance: why the move is allowed, what it hides or costs, and what it gives on the running example.}}</p>
+
+<div class="result"><span class="tag">Result · {{name}}</span>
+\[ \text{ {{the result}} } \]
+<p>{{One sentence on what it means.}}</p></div>
+</section>
+
+<!-- The solved picture, after the maths. A component that fits nothing drops the list of settings and says "this piece fits no settings". -->
+<h2 id="result">What it gives</h2>
+<div class="ex">
+  <div class="ex-h"><span class="tag">Running example</span><strong>{{What the component computed, on the readings above}}</strong></div>
+  <div class="ex-b"><p>{{Which steps we now have, and what was run on the readings above.}}</p>
+  <figure class="pic">
+    <div class="gb" data-gb="result"></div>
+    <figcaption>{{Each panel in one sentence, with two computed numbers. Say where the method does badly too.}}</figcaption>
+  </figure>
+  <!-- Every fitted setting goes back into kilometres, days or °C, and is held against something the reader knows. -->
+  <h3>What these numbers say about {{the place}}</h3>
+  <p>{{How each setting shows in the data above. Which ones the data pin down, which ones they leave open, and why.}}</p>
+  <ul>
+    <li><b>{{Setting, symbol}}: {{value with its unit}} [{{range}}].</b> {{What it means there. For example: 300 km is the size of a Gulf Stream meander, so one mooring speaks for the whole meander.}}</li>
+    <li><b>{{Setting, symbol}}: {{value with its unit}} [{{range}}].</b> {{The size of a typical swing, compared with a known one such as the seasonal cycle.}}</li>
+    <li><b>{{Noise, symbol}}: {{value with its unit}} [{{range}}].</b> {{What one reading does on its own: the instrument, a small eddy, a sea breeze.}}</li>
+  </ul>
+  </div>
+</div>
+
+<h2>Check</h2>
+<div class="uc">
+  <div class="uc-h"><span class="tag">Units</span><strong>{{what has to close}}</strong></div>
+  <div class="uc-rows">
+    <div class="uc-row"><div>{{expression}}</div><div class="r">{{unit · unit = unit}}</div></div>
+    <div class="uc-row ok"><div>{{final expression}}</div><div class="r">{{dimensionless, or the reporting unit}} ✓</div></div>
+  </div>
+</div>
+<div class="uc">
+  <div class="uc-h"><span class="tag">Numbers</span><strong>{{the running example, with package and commit}}</strong></div>
+  <div class="uc-rows">
+    <div class="uc-row"><div>{{quantity}}</div><div class="r">{{computed value, unit}}</div></div>
+    <div class="uc-row ok"><div>{{the steps on this page against the library's own call}}</div><div class="r">{{a vs b}} ✓</div></div>
+  </div>
+</div>
+<p>Lastly, the limits behave. {{Two limits, each with what the equations then say.}}</p>
+
+<!-- BUDGET: one row for EVERY adverb this page names, by its code name, none left out. If a form can't be put on the same unit, keep its row and say why. If a form's cost depends on the problem, give it two rows: the running example and the favourable case. Count in the parent page's unit, then turn it into problem sizes. Measure at three or more sizes; mark everything else with ≈.
+     When the choice on this page is a setting (a rank, a number of samples) and not a size, put the settings in the rows, an easy and a hard case in the columns, and the error beside each time. -->
+<h2>The budget</h2>
+<p>The unit of work is <b>{{the one call that dominates}}</b>. {{Default strategy}} takes {{how many}} of them, and {{the expensive strategy}} takes {{how many}}.</p>
+<!-- OPTIONAL: time against problem size on log axes, one line per form, dots where measured and dashes where extrapolated. -->
+<figure class="pic">{{The cost picture}}
+  <figcaption>{{What was timed, on which machine, and where the lines cross.}}</figcaption>
+</figure>
+<div class="tbl"><table class="budget">
+  <thead><tr><th>Largest problem</th><th class="num">Memory for one {{unit}}</th><th class="num">Time on {{the running example}}</th><th class="num">1 hour</th><th class="num">12 hours</th><th class="num">{{Small machine}} holds</th><th class="num">{{Large machine or GPU}} holds</th></tr></thead>
+  <tbody>
+    <!-- REPEAT for every form -->
+    <tr><td><b>{{Form}}</b></td><td class="num">{{growth with N}}</td><td class="num">{{time}}</td><td class="num">{{size}}</td><td class="num">≈ {{size}}</td><td class="num">≈ {{size}}</td><td class="num">≈ {{size}}</td></tr>
+  </tbody>
+</table></div>
+<p>Numbers with ≈ are extrapolated from the measured growth. {{What was not measured.}}</p>
+<p><b>The ceiling.</b> {{Whether time or memory runs out first, what doubling each one buys, and what to change instead of buying a bigger machine.}}</p>
+<p><b>The floor.</b> {{The smallest problem the method says anything about, why, and the size past which something simpler does as well. Then where the example sits.}}</p>
+
+<h2>Which one to use</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Situation</th><th>Use</th><th>Why</th></tr></thead>
+  <tbody><tr><td>{{data and size}}</td><td><code>{{object}}</code></td><td>{{reason, with its cost}}</td></tr></tbody>
+</table></div>
+
+<h2>When the assumptions break</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Assumption</th><th>Fails when</th><th>Then use</th></tr></thead>
+  <tbody><tr><td>A1 {{name}}</td><td>{{condition}}</td><td>{{alternative, or the page that covers it}}</td></tr></tbody>
+</table></div>
+
+<!-- The parent's row for this component is the last row here, now the whole sentence. The last column decides which pages get written next. -->
+<h2>Every piece in one table</h2>
+<p>Colours as in the opening sentence: <span class="rg n">noun</span> <span class="rg v">verb</span> <span class="rg a">adverb</span> <span class="rg m">noun phrase</span> <span class="rg s">sentence</span>. The last column says whether a piece deserves a page like this one. A piece that is a single library call is the floor, and we stop there.</p>
+<div class="tbl"><table class="pieces">
+  <thead><tr><th>Piece</th><th>Rung</th><th>Kind</th><th>Used by</th><th>Open it?</th></tr></thead>
+  <tbody>
+    <tr class="n"><td><code>{{Type}}</code></td><td><span class="rg n">⓪ structure</span></td><td>{{array type or class}}</td><td><code>{{name}}</code></td><td><span class="fl">floor</span> {{what it is}}</td></tr>
+    <tr class="v"><td><code>{{function}}</code></td><td><span class="rg v">① primitive</span></td><td>{{function or method}}</td><td><code>{{name}}</code></td><td><span class="fl">floor</span> {{the one call}}</td></tr>
+    <tr class="a"><td><code>{{Strategy}}</code></td><td><span class="rg a">② strategy</span></td><td>{{class}}</td><td><code>{{name}}</code>; swap freely</td><td><span class="op">opens</span> {{what its page would explain}}</td></tr>
+    <!-- OPTIONAL: the alternatives to this whole component, which live on the parent page. They need a budget row too. -->
+    <tr class="a"><td><code>{{Sibling}}</code></td><td><span class="rg a">② strategy</span></td><td>{{class}}</td><td><code>{{name}}</code>, instead of this page</td><td>on <a href="{{url of the parent page}}">{{parent number}}</a></td></tr>
+    <tr class="m"><td><code>{{Model}}</code></td><td><span class="rg m">③ model</span></td><td>{{class}}</td><td><code>{{name}}</code></td><td>{{floor or opens}}</td></tr>
+    <tr class="s"><td><code>{{this component}}</code></td><td><span class="rg s">④ algorithm</span></td><td>{{function or method}}</td><td><code>{{the parent}}</code>, where it is one {{verb}}</td><td>this page</td></tr>
+  </tbody>
+</table></div>
+
+<h2>Where to go next</h2>
+<ul>
+  <li><b>Back up,</b> to what this is for: <a href="{{url}}">{{the parent page}}</a>.</li>
+  <li><b>Sideways,</b> {{to the same component done another way}}: <a href="{{url}}">{{page}}</a>.</li>
+  <li><b>Further down,</b> {{the rows marked "opens"}}.</li>
+</ul>
+
+<footer>Level {{n}} draft {{n}} · {{every code block was run on which data, against which package and commit, and how closely the steps agree with the library}}. {{Machine for the timings.}} Source: {{paper or book}}.</footer>
+</main>
