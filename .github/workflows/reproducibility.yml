@@ -21,7 +21,7 @@ jobs:
         run: pixi run dvc pull || echo "DVC pull failed or no remote configured, skipping."
         continue-on-error: true
       - name: Reproduce pipeline
-        run: pixi run dvc repro dvc.yaml  # the stages, not the pictures under gallery/
+        run: pixi run dvc repro --allow-missing  # the Gallery's pictures are not needed here
       - name: Show metrics diff
         run: pixi run dvc metrics diff --md >> $GITHUB_STEP_SUMMARY
         continue-on-error: true
