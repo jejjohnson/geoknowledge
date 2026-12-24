@@ -17,6 +17,7 @@ paths:
 | `docs/courses/` | The course hub, one page per course (a card per chapter), the built chapters (`course_<course>_ch<N>.md`), the glossary and the problem banks; `shared/kb/` holds the knowledge-base fragments some chapters include |
 | `docs/method_loop/` | The method loop: how a method travels through GeoKnowledge, GeoBench and GeoStack (a draft: each rule on it says whether it holds today, was decided, or is suggested) |
 | `docs/applications/` | The application stack, the applications and their campaigns, and GeoBench (`docs/lenses/geobench.md`) |
+| `docs/courses/pages/gp/` | The four worked Gaussian-process pages, finished HTML that MyST does not touch: `pixi run docs` copies them to `tutorials/gp/` in the site, and the cards on `docs/courses/tutorials_gaussian_processes.md` link them there. Edit the HTML itself |
 | `docs/design/` | The knowledge base's design, hub, Lexicon, planning and sentences, and the courses' design (`courses_migration.md`, `course_built_chapters.md`) |
 | `docs/templates/built-chapter.md` | The template every built chapter starts from |
 | `docs/images/<page>/` | Each page's figures, with the `make_svgs.py` that draws them in light and dark |
