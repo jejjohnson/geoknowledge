@@ -119,3 +119,7 @@ fn runge_kutta_step(
     &state + &(step / 6.0 * (first + 2.0 * second + 2.0 * third + fourth))
 }
 ```
+
+## Sources
+
+- Butcher (1996), A history of Runge-Kutta methods, Applied Numerical Mathematics 20, 247–260, [doi:10.1016/0168-9274(95)00108-5](https://doi.org/10.1016/0168-9274%2895%2900108-5)

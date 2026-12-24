@@ -186,4 +186,4 @@ fn geodesic_distance(first: ArrayView2<f64>, second: ArrayView2<f64>, semi_major
 
 ## Sources
 
-- Karney (2013), J. Geod. 87, 43–55
+- Karney (2013), J. Geod. 87, 43–55, [doi:10.1007/s00190-012-0578-z](https://doi.org/10.1007/s00190-012-0578-z)

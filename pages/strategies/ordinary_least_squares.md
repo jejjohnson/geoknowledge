@@ -117,3 +117,7 @@ fn ordinary_least_squares(features: ArrayView2<f64>, targets: ArrayView1<f64>) -
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Golub (1965), Numerical methods for solving linear least squares problems, Numerische Mathematik 7, 206–216, [doi:10.1007/BF01436075](https://doi.org/10.1007/BF01436075)

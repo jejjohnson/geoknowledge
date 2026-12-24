@@ -164,4 +164,4 @@ fn fmix64(value: i64) -> u64 {
 
 ## Sources
 
-- Bloom (1970), Commun. ACM 13, 422–426
+- Bloom (1970), Commun. ACM 13, 422–426, [doi:10.1145/362686.362692](https://doi.org/10.1145/362686.362692)

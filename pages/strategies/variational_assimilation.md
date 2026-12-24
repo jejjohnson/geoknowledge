@@ -171,4 +171,4 @@ def variational_assimilation(
 
 ## Sources
 
-- Le Dimet and Talagrand (1986), Tellus A 38, 97–110
+- Le Dimet and Talagrand (1986), Tellus A 38, 97–110, [doi:10.3402/tellusa.v38i2.11706](https://doi.org/10.3402/tellusa.v38i2.11706)

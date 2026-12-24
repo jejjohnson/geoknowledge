@@ -192,5 +192,5 @@ fn continuous_time_smoother(
 
 ## Sources
 
-- Kalman and Bucy (1961), J. Basic Eng. 83, 95–108
-- Razavi, García-Fernández and Särkkä (2025), parallel continuous-time MAP estimation, arXiv:2512.13319
+- Kalman and Bucy (1961), J. Basic Eng. 83, 95–108, [doi:10.1115/1.3658902](https://doi.org/10.1115/1.3658902)
+- Razavi, García-Fernández and Särkkä (2025), Temporal parallelisation of continuous-time maximum-a-posteriori trajectory estimation, [arXiv:2512.13319](https://arxiv.org/abs/2512.13319)

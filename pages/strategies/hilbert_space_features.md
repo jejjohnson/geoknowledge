@@ -132,5 +132,5 @@ fn hilbert_space_features(
 
 ## Sources
 
-- Solin and Särkkä (2020), Hilbert space methods for reduced-rank Gaussian process regression, Stat. Comput. 30, 419–446
-- Riutort-Mayol et al. (2023), Practical Hilbert space approximate Bayesian Gaussian processes for probabilistic programming, Stat. Comput. 33, 17
+- Solin and Särkkä (2020), Hilbert space methods for reduced-rank Gaussian process regression, Stat. Comput. 30, 419–446, [doi:10.1007/s11222-019-09886-w](https://doi.org/10.1007/s11222-019-09886-w)
+- Riutort-Mayol et al. (2023), Practical Hilbert space approximate Bayesian Gaussian processes for probabilistic programming, Stat. Comput. 33, 17, [doi:10.1007/s11222-022-10167-2](https://doi.org/10.1007/s11222-022-10167-2)

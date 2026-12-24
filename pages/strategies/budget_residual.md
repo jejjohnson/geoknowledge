@@ -96,3 +96,7 @@ fn budget_residual(storage_change: f64, terms: ArrayView1<f64>) -> f64 {
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Stevenson and Niiler (1983), Upper Ocean Heat Budget During the Hawaii-to-Tahiti Shuttle Experiment, Journal of Physical Oceanography 13, 1894–1907, [doi:10.1175/1520-0485(1983)013<1894:UOHBDT>2.0.CO;2](https://doi.org/10.1175/1520-0485%281983%29013%3C1894%3AUOHBDT%3E2.0.CO%3B2)

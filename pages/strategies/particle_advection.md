@@ -151,3 +151,7 @@ fn particle_advection(
     path
 }
 ```
+
+## Sources
+
+- van Sebille et al. (2018), Lagrangian ocean analysis: Fundamentals and practices, Ocean Modelling 121, 49–75, [doi:10.1016/j.ocemod.2017.11.008](https://doi.org/10.1016/j.ocemod.2017.11.008)

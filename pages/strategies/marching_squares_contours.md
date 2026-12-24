@@ -145,3 +145,8 @@ fn marching_squares_contours(field: ArrayView1<f64>, shape: (usize, usize), leve
     lines
 }
 ```
+
+## Sources
+
+- Lorensen and Cline (1987), Marching cubes: A high resolution 3D surface construction algorithm, Proceedings of the 14th annual conference on Computer graphics and interactive techniques, 163–169, [doi:10.1145/37401.37422](https://doi.org/10.1145/37401.37422)
+- Maple (None), Geometric design and space planning using the marching squares and marching cube algorithms, 2003 International Conference on Geometric Modeling and Graphics, 2003. Proceedings, 90–95, [doi:10.1109/GMAG.2003.1219671](https://doi.org/10.1109/GMAG.2003.1219671)

@@ -118,3 +118,7 @@ fn space_filling_key(
     })
 }
 ```
+
+## Sources
+
+- Orenstein and Merrett (1984), A class of data structures for associative searching, Proceedings of the 3rd ACM SIGACT-SIGMOD symposium on Principles of database systems, 181–190, [doi:10.1145/588011.588037](https://doi.org/10.1145/588011.588037)

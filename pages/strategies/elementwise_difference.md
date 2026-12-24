@@ -85,3 +85,7 @@ fn elementwise_difference(minuend: ArrayView1<f64>, subtrahend: ArrayView1<f64>)
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+No published source: subtraction is arithmetic.

@@ -169,3 +169,8 @@ fn build_ball(points: ArrayView2<f64>, mut members: Vec<usize>, leaf_size: usize
     }
 }
 ```
+
+## Sources
+
+- Fukunaga and Narendra (1975), A Branch and Bound Algorithm for Computing k-Nearest Neighbors, IEEE Transactions on Computers C-24, 750–753, [doi:10.1109/T-C.1975.224297](https://doi.org/10.1109/T-C.1975.224297)
+- Omohundro (1989), Five balltree construction algorithms, ICSI Technical Report TR-89-063, https://www1.icsi.berkeley.edu/ftp/pub/techreports/1989/tr-89-063.pdf

@@ -197,3 +197,7 @@ fn k_means(points: ArrayView2<f64>, k: usize, iterations: usize, seed: u64) -> A
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Lloyd (1982), Least squares quantization in PCM, IEEE Transactions on Information Theory 28, 129–137, [doi:10.1109/TIT.1982.1056489](https://doi.org/10.1109/TIT.1982.1056489)

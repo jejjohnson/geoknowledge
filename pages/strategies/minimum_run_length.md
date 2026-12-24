@@ -114,3 +114,7 @@ fn minimum_run_length(marked: ArrayView1<bool>, min_length: usize) -> Array1<boo
     kept
 }
 ```
+
+## Sources
+
+- Hobday et al. (2016), A hierarchical approach to defining marine heatwaves, Progress in Oceanography 141, 227–238, [doi:10.1016/j.pocean.2015.12.014](https://doi.org/10.1016/j.pocean.2015.12.014) (a marine heatwave lasts at least five days)

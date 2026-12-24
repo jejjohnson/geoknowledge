@@ -63,3 +63,5 @@
           // pass when |m̂ − m| ≤ z s / √n
           (mean - expected).abs() <= z * spread / (draws.len() as f64).sqrt()
       }
+  sources:
+    - "Geweke (2004), Getting it right: joint distribution tests of posterior simulators, Journal of the American Statistical Association 99, 799–804, doi:10.1198/016214504000001132 (tests that compare simulated means within their standard errors)"

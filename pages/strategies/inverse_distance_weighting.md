@@ -150,3 +150,7 @@ fn inverse_distance_weighting(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Shepard (1968), A two-dimensional interpolation function for irregularly-spaced data, Proceedings of the 1968 23rd ACM national conference, 517–524, [doi:10.1145/800186.810616](https://doi.org/10.1145/800186.810616)

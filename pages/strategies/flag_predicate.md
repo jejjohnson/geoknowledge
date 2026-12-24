@@ -107,3 +107,7 @@ fn flag_predicate(values: ArrayView1<f64>, flags: ArrayView1<i64>, good: i64) ->
         .into()
 }
 ```
+
+## Sources
+
+No published source: keeping what a flag passes is a filter; what a flag means is in the documentation of the product it came with.

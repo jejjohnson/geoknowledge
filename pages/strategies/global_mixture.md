@@ -230,3 +230,8 @@ fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2])
 ## Principles it rests on
 
 - `bimodality`: A single threshold separates two classes only where the values of both are present and well separated; where one class is rare its peak is lost in the other.
+
+## Sources
+
+- Dempster, Laird and Rubin (1977), Maximum Likelihood from Incomplete Data Via the EM Algorithm, Journal of the Royal Statistical Society B 39, 1–22, [doi:10.1111/j.2517-6161.1977.tb01600.x](https://doi.org/10.1111/j.2517-6161.1977.tb01600.x)
+- Bruzzone and Prieto (2000), Automatic analysis of the difference image for unsupervised change detection, IEEE Transactions on Geoscience and Remote Sensing 38, 1171–1182, [doi:10.1109/36.843009](https://doi.org/10.1109/36.843009)

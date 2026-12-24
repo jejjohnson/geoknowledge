@@ -128,3 +128,7 @@ fn hillshade(
     })
 }
 ```
+
+## Sources
+
+- Horn (1981), Hill shading and the reflectance map, Proceedings of the IEEE 69, 14–47, [doi:10.1109/PROC.1981.11918](https://doi.org/10.1109/PROC.1981.11918)

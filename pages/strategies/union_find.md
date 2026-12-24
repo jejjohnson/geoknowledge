@@ -124,3 +124,7 @@ fn union_find(pairs: ArrayView2<usize>, elements: usize) -> Array1<usize> {
     })
 }
 ```
+
+## Sources
+
+- Tarjan (1975), Efficiency of a Good But Not Linear Set Union Algorithm, Journal of the ACM 22, 215–225, [doi:10.1145/321879.321884](https://doi.org/10.1145/321879.321884)

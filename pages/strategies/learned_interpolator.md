@@ -99,4 +99,4 @@ def learned_interpolator(
 
 ## Sources
 
-- Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572
+- Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572, [doi:10.1029/2021MS002572](https://doi.org/10.1029/2021MS002572)

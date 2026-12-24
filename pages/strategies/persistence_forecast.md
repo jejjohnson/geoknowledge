@@ -75,3 +75,7 @@ fn persistence_forecast(history: ArrayView2<f64>) -> Array1<f64> {
 ## Principles it rests on
 
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
+
+## Sources
+
+- Murphy (1992), Climatology, Persistence, and Their Linear Combination as Standards of Reference in Skill Scores, Weather and Forecasting 7, 692–698, [doi:10.1175/1520-0434(1992)007<0692:CPATLC>2.0.CO;2](https://doi.org/10.1175/1520-0434%281992%29007%3C0692%3ACPATLC%3E2.0.CO%3B2)

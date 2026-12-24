@@ -123,3 +123,8 @@ fn distributed_mean(values: ArrayView1<f64>, piece: usize) -> f64 {
     total / count as f64
 }
 ```
+
+## Sources
+
+- Dean and Ghemawat (2008), MapReduce: simplified data processing on large clusters, Communications of the ACM 51, 107–113, [doi:10.1145/1327452.1327492](https://doi.org/10.1145/1327452.1327492)
+- Gray et al. (1997), Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals, Data Mining and Knowledge Discovery 1, 29–53, [doi:10.1023/A:1009726021843](https://doi.org/10.1023/A%3A1009726021843) (a mean rebuilt from partial sums and counts)

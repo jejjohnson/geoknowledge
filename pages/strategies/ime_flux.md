@@ -154,4 +154,4 @@ wind_speed * (column_mass[mask].sum() * cell_area) / plume_length
 
 ## Sources
 
-- Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686
+- Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686, [doi:10.5194/amt-11-5673-2018](https://doi.org/10.5194/amt-11-5673-2018)

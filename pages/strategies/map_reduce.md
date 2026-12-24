@@ -112,4 +112,4 @@ fn map_reduce(
 
 ## Sources
 
-- Dean and Ghemawat (2008), Commun. ACM 51, 107–113
+- Dean and Ghemawat (2008), Commun. ACM 51, 107–113, [doi:10.1145/1327452.1327492](https://doi.org/10.1145/1327452.1327492)

@@ -81,3 +81,7 @@ fn exceeds_reference(field: ArrayView1<f64>, reference: f64) -> Array1<bool> {
     field.mapv(|value| value > reference)
 }
 ```
+
+## Sources
+
+No published source: comparing a value with a reference is a definition.

@@ -72,6 +72,8 @@
               log_group.exp()
           })
       }
+  sources:
+    - "Buckingham (1914), On Physically Similar Systems; Illustrations of the Use of Dimensional Equations, Physical Review 4, 345–376, doi:10.1103/PhysRev.4.345"
 
 - id: budget_residual
   layer: general
@@ -136,6 +138,8 @@
           // r = dM/dt − 1ᵀ q
           storage_change - explained
       }
+  sources:
+    - "Stevenson and Niiler (1983), Upper Ocean Heat Budget During the Hawaii-to-Tahiti Shuttle Experiment, Journal of Physical Oceanography 13, 1894–1907, doi:10.1175/1520-0485(1983)013<1894:UOHBDT>2.0.CO;2"
 
 - id: residual_structure_test
   layer: general
@@ -202,6 +206,9 @@
               rho.abs() > bound
           })
       }
+  sources:
+    - "Box and Pierce (1970), Distribution of Residual Autocorrelations in Autoregressive-Integrated Moving Average Time Series Models, Journal of the American Statistical Association 65, 1509–1526, doi:10.1080/01621459.1970.10481180"
+    - "Bartlett (1946), On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series, Journal of the Royal Statistical Society B 8, 27–41, doi:10.2307/2983611 (tests on the autocorrelation of what is left)"
 
 - id: twin_experiment
   layer: general
@@ -274,6 +281,8 @@
           // x̂ = method(y), and e = x̂ − x
           method(observations.view()) - &truth
       }
+  sources:
+    - "Arnold and Dey (1986), Observing-Systems Simulation Experiments: Past, Present, and Future, Bulletin of the American Meteorological Society 67, 687–695, doi:10.1175/1520-0477(1986)067<0687:OSSEPP>2.0.CO;2"
 
 # Currents from sea level: a diagnostic balance, not a model run. Each is a derivative of
 # the height scaled by a balance, so its verb is differentiate and its step the difference.
@@ -428,7 +437,7 @@
           (velocity, velocity_variance)
       }
   sources:
-    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326"
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, doi:10.1029/1999jc900197"
 
 - id: blended_beta_plane_geostrophy
   layer: general
@@ -612,7 +621,7 @@
           (flat(velocity), flat(velocity_variance))
       }
   sources:
-    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326"
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, doi:10.1029/1999jc900197"
 
 # Forecasting a field from its own past, and the reference it must beat.
 - id: linear_inverse_model
@@ -717,6 +726,8 @@
           }
           mean + patterns.t().dot(&advanced)
       }
+  sources:
+    - "Penland and Sardeshmukh (1995), The Optimal Growth of Tropical Sea Surface Temperature Anomalies, Journal of Climate 8, 1999–2024, doi:10.1175/1520-0442(1995)008<1999:TOGOTS>2.0.CO;2"
 
 - id: persistence_forecast
   layer: general
@@ -751,6 +762,8 @@
           // x̂_{T+τ} = x_T
           history.row(history.nrows() - 1).to_owned()
       }
+  sources:
+    - "Murphy (1992), Climatology, Persistence, and Their Linear Combination as Standards of Reference in Skill Scores, Weather and Forecasting 7, 692–698, doi:10.1175/1520-0434(1992)007<0692:CPATLC>2.0.CO;2"
 
 - id: mse_skill_score
   layer: general
@@ -821,4 +834,4 @@
           1.0 - forecast_error / reference_error > 0.0
       }
   sources:
-    - "Murphy (1988), Mon. Weather Rev. 116(12), 2417–2424"
+    - "Murphy (1988), Mon. Weather Rev. 116(12), 2417–2424, doi:10.1175/1520-0493(1988)116<2417:SSBOTM>2.0.CO;2"

@@ -93,3 +93,8 @@ fn singular_value_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
     singular_values
 }
 ```
+
+## Sources
+
+- Golub and Kahan (1965), Calculating the Singular Values and Pseudo-Inverse of a Matrix, SIAM Journal on Numerical Analysis B 2, 205–224, [doi:10.1137/0702016](https://doi.org/10.1137/0702016)
+- Stewart (1993), On the Early History of the Singular Value Decomposition, SIAM Review 35, 551–566, [doi:10.1137/1035134](https://doi.org/10.1137/1035134)

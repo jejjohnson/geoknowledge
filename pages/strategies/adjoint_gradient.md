@@ -138,3 +138,9 @@ fn adjoint_gradient(
     prior_covariance.to_owned().solve(&departure).unwrap() - adjoint
 }
 ```
+
+## Sources
+
+- Le Dimet and Talagrand (1986), Variational algorithms for analysis and assimilation of meteorological observations: theoretical aspects, Tellus A 38, 97–110, [doi:10.3402/tellusa.v38i2.11706](https://doi.org/10.3402/tellusa.v38i2.11706)
+- Giering and Kaminski (1998), Recipes for adjoint code construction, ACM Transactions on Mathematical Software 24, 437–474, [doi:10.1145/293686.293695](https://doi.org/10.1145/293686.293695)
+- Griewank and Walther (2000), Algorithm 799: revolve, ACM Transactions on Mathematical Software 26, 19–45, [doi:10.1145/347837.347846](https://doi.org/10.1145/347837.347846) (recomputing the trajectory from saved states)

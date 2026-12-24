@@ -123,4 +123,4 @@ fn gev_probability_ratio(parameters: ArrayView1<f64>, level: f64, covariate: Arr
 
 ## Sources
 
-- Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203
+- Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203, [doi:10.5194/ascmo-6-177-2020](https://doi.org/10.5194/ascmo-6-177-2020)

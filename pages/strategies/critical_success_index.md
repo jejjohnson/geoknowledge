@@ -118,5 +118,5 @@ fn critical_success_index(forecast: ArrayView1<bool>, observed: ArrayView1<bool>
 
 ## Sources
 
-- Schaefer (1990), Weather and Forecasting 5, 570–575
-- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469
+- Schaefer (1990), Weather and Forecasting 5, 570–575, [doi:10.1175/1520-0434(1990)005<0570:TCSIAA>2.0.CO;2](https://doi.org/10.1175/1520-0434%281990%29005%3C0570%3ATCSIAA%3E2.0.CO%3B2)
+- Alvera-Azcárate et al. (2026), EGUsphere, [doi:10.5194/egusphere-2026-7469](https://doi.org/10.5194/egusphere-2026-7469)

@@ -131,4 +131,4 @@ def auxiliary_kalman_sampler(
 
 ## Sources
 
-- Corenflos and Särkkä (2023), Auxiliary MCMC samplers for parallelisable inference in high-dimensional latent dynamical systems, arXiv:2303.00301
+- Corenflos and Särkkä (2023), Auxiliary MCMC and particle Gibbs samplers for parallelisable inference in latent dynamical systems, [arXiv:2303.00301](https://arxiv.org/abs/2303.00301)

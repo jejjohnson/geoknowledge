@@ -146,3 +146,7 @@ fn linear_inverse_model(history: ArrayView2<f64>, modes: usize, lag: usize, lead
 ## Principles it rests on
 
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
+
+## Sources
+
+- Penland and Sardeshmukh (1995), The Optimal Growth of Tropical Sea Surface Temperature Anomalies, Journal of Climate 8, 1999–2024, [doi:10.1175/1520-0442(1995)008<1999:TOGOTS>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1999%3ATOGOTS%3E2.0.CO%3B2)

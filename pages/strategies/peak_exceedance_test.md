@@ -141,3 +141,8 @@ fn median(mut values: Vec<f64>) -> f64 {
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
+
+## Sources
+
+- Šidák (1967), Rectangular Confidence Regions for the Means of Multivariate Normal Distributions, Journal of the American Statistical Association 62, 626–633, [doi:10.1080/01621459.1967.10482935](https://doi.org/10.1080/01621459.1967.10482935) (the threshold for many cells at once)
+- Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, [doi:10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408) (a robust estimate of the background spread)

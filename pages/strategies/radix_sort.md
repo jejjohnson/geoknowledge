@@ -114,3 +114,7 @@ fn radix_sort(keys: ArrayView1<u16>, digits: usize) -> Array1<usize> {
     Array1::from(order)
 }
 ```
+
+## Sources
+
+- Satish, Harris and Garland (2009), Designing efficient sorting algorithms for manycore GPUs, 2009 IEEE International Symposium on Parallel & Distributed Processing, 1–10, [doi:10.1109/IPDPS.2009.5161005](https://doi.org/10.1109/IPDPS.2009.5161005)

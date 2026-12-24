@@ -90,3 +90,7 @@ fn laplace_covariance(
     })
 }
 ```
+
+## Sources
+
+- Tierney and Kadane (1986), Accurate Approximations for Posterior Moments and Marginal Densities, Journal of the American Statistical Association 81, 82–86, [doi:10.1080/01621459.1986.10478240](https://doi.org/10.1080/01621459.1986.10478240)

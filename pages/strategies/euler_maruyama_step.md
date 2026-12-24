@@ -117,3 +117,7 @@ fn euler_maruyama_step(
     path
 }
 ```
+
+## Sources
+
+- Higham (2001), An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations, SIAM Review 43, 525–546, [doi:10.1137/S0036144500378302](https://doi.org/10.1137/S0036144500378302)

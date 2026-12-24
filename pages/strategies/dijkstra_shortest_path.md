@@ -125,4 +125,4 @@ fn dijkstra_shortest_path(
 
 ## Sources
 
-- Dijkstra (1959), Numerische Mathematik 1, 269–271
+- Dijkstra (1959), Numerische Mathematik 1, 269–271, [doi:10.1007/bf01386390](https://doi.org/10.1007/bf01386390)

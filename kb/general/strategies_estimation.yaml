@@ -62,6 +62,7 @@
               })
               .into()
       }
+  unsourced: "keeping what a flag passes is a filter; what a flag means is in the documentation of the product it came with"
 
 - id: optimal_interpolation
   layer: general
@@ -200,7 +201,7 @@
       }
   sources:
     - "Gandin (1963), Objective Analysis of Meteorological Fields"
-    - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582"
+    - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582, doi:10.1016/0011-7471(76)90001-2"
 
 - id: local_optimal_interpolation
   layer: general
@@ -366,7 +367,7 @@
           (mean, variance)
       }
   sources:
-    - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
+    - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534, doi:10.1175/1520-0426(1998)015<0522:AIMMOM>2.0.CO;2"
   checked:
     - notation: numpy
       against: jax
@@ -471,6 +472,8 @@
               }
           })
       }
+  sources:
+    - "Shepard (1968), A two-dimensional interpolation function for irregularly-spaced data, Proceedings of the 1968 23rd ACM national conference, 517–524, doi:10.1145/800186.810616"
 
 - id: learned_interpolator
   layer: general
@@ -519,7 +522,7 @@
           mean, variance = network(obs_values, obs_locations, grid_locations)
           return mean, variance
   sources:
-    - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572"
+    - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572, doi:10.1029/2021MS002572"
 
 - id: variational_assimilation
   layer: general
@@ -662,7 +665,7 @@
           return analysis
 
   sources:
-    - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
+    - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110, doi:10.3402/tellusa.v38i2.11706"
 
 - id: variational_assimilation_laplace
   layer: general
@@ -840,6 +843,9 @@
           # v = (1/P) Σ_p (H⁻¹ ξ_p)², the mean square of the draws, never negative
           variance = einx.mean("[probe] cell", draws**2)
           return analysis, variance
+  sources:
+    - "Thacker (1989), The role of the Hessian matrix in fitting models to measurements, Journal of Geophysical Research: Oceans 94, 6177–6196, doi:10.1029/JC094iC05p06177"
+    - "Le Dimet and Talagrand (1986), Variational algorithms for analysis and assimilation of meteorological observations: theoretical aspects, Tellus A 38, 97–110, doi:10.3402/tellusa.v38i2.11706"
 - id: logistic_regression
   layer: general
   part: strategy
@@ -961,7 +967,7 @@
           weights
       }
   sources:
-    - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases"
+    - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499, doi:10.1016/j.rse.2023.113499 (continuous probability-of-detection functions from controlled releases)"
 
 - id: binned_detection_fraction
   layer: general
@@ -1060,6 +1066,8 @@
           // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
           hits / counts
       }
+  sources:
+    - "Sherwin et al. (2021), Single-blind test of airplane-based hyperspectral methane detection via controlled releases, Elementa: Science of the Anthropocene 9, 00063, doi:10.1525/elementa.2021.00063 (detection rates read in ranges of emission over wind speed)"
 
 # What a year of overpasses says about a source that is not always on.
 - id: persistence_weighted_mean
@@ -1117,7 +1125,7 @@
           seen / detected.len() as f64
       }
   sources:
-    - "Cusworth et al. (2022), PNAS 119(38), e2202338119: persistence from repeated overpasses"
+    - "Cusworth et al. (2022), PNAS 119(38), e2202338119, doi:10.1073/pnas.2202338119 (persistence from repeated overpasses)"
 
 - id: thinned_marked_point_process
   layer: general
@@ -1234,6 +1242,9 @@
           sampler.run(key)
           total = sampler.get_samples()["total"]
           return total
+  sources:
+    - "Daley and Vere-Jones (2003), An Introduction to the Theory of Point Processes, vol. I, 2nd ed., Springer, doi:10.1007/b97277 (marks and thinning)"
+    - "Lewis and Shedler (1979), Simulation of nonhomogeneous Poisson processes by thinning, Naval Research Logistics Quarterly 26, 403–413, doi:10.1002/nav.3800260304 (thinning a Poisson process)"
 # How large the error of a gap-filling is where the gaps are: hold out values and refill.
 - id: cloud_shaped_holdout
   layer: general
@@ -1384,7 +1395,7 @@
     # to cover, whatever the share).
     numpy: "clouds = observed & np.roll(~observed, -shift, axis=0); order = rng.permutation(len(observed)); per_day = clouds[order].sum(axis=1); laid = order[np.cumsum(per_day) - per_day < held_out_share * observed.sum()]; held = np.zeros_like(observed); held[laid] = clouds[laid]; error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))"
   sources:
-    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
+    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856, doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2"
 
 - id: random_holdout
   layer: general
@@ -1495,6 +1506,8 @@
           // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
           (squares / count).sqrt()
       }
+  sources:
+    - "Beckers and Rixen (2003), EOF Calculations and Data Filling from Incomplete Oceanographic Datasets, Journal of Atmospheric and Oceanic Technology 20, 1839–1856, doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2 (values set aside to choose the number of modes)"
 
 # Agreement between two raters.
 - id: cohens_kappa
@@ -1615,7 +1628,7 @@
           })
       }
   sources:
-    - "Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46"
+    - "Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46, doi:10.1177/001316446002000104"
 
 - id: percent_agreement
   layer: general
@@ -1696,6 +1709,8 @@
               same as f64 / total as f64
           })
       }
+  sources:
+    - "Cohen (1960), A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20, 37–46, doi:10.1177/001316446002000104 (agreement, and the part of it that is chance)"
 
 # How much a set of variables share (their total correlation), three ways: the joint
 # space binned, one Gaussian fitted, or the variables Gaussianized one dimension at a
@@ -1926,7 +1941,7 @@
           total
       }
   sources:
-    - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks"
+    - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks, doi:10.1109/TNN.2011.2106511"
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
 
 - id: gaussian_total_correlation
@@ -2129,3 +2144,6 @@
           // T = Σ_d Ĥ_d − Ĥ
           marginal - entropy(&joint)
       }
+  sources:
+    - "Watanabe (1960), Information Theoretical Analysis of Multivariate Correlation, IBM Journal of Research and Development 4, 66–82, doi:10.1147/rd.41.0066"
+    - "Paninski (2003), Estimation of Entropy and Mutual Information, Neural Computation 15, 1191–1253, doi:10.1162/089976603321780272"

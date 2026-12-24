@@ -91,3 +91,7 @@ fn elementwise_ratio(numerator: ArrayView1<f64>, denominator: ArrayView1<f64>) -
 
 - `dimensionless_scaling`: When an outcome depends on several quantities only through their ratio, the ratio is the variable to fit on, and data from different conditions line up along it.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+No published source: division is arithmetic.

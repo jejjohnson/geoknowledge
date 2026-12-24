@@ -42,6 +42,8 @@
           // m = max_i x_i
           values.fold(f64::NEG_INFINITY, |a, &b| a.max(b))
       }
+  sources:
+    - "Coles (2001), An Introduction to Statistical Modeling of Extreme Values, Springer, doi:10.1007/978-1-4471-3675-0 (how maxima behave)"
 
 - id: runs_declustering
   layer: general
@@ -130,6 +132,9 @@
           }
           (peaks, kept)
       }
+  sources:
+    - "Smith and Weissman (1994), Estimating the Extremal Index, Journal of the Royal Statistical Society B 56, 515–528, doi:10.1111/j.2517-6161.1994.tb01997.x"
+    - "Ferro and Segers (2003), Inference for Clusters of Extreme Values, Journal of the Royal Statistical Society B 65, 545–556, doi:10.1111/1467-9868.00401"
 
 # --- step of every likelihood method ---
 - id: negative_log_likelihood
@@ -172,6 +177,8 @@
           // 𝒥(θ) = − Σ_i log p(x_i; θ)
           -sample.iter().map(|&x| log_density(x, parameters)).sum::<f64>()
       }
+  sources:
+    - "Fisher (1922), On the mathematical foundations of theoretical statistics, Philosophical Transactions of the Royal Society A 222, 309–368, doi:10.1098/rsta.1922.0009"
 
 - id: resample_with_replacement
   layer: general
@@ -209,6 +216,8 @@
           // J_i uniform on the n members, and x*_i = x_{J_i}
           Array1::from_shape_fn(sample.len(), |_| sample[rng.gen_range(0..sample.len())])
       }
+  sources:
+    - "Efron (1979), Bootstrap Methods: Another Look at the Jackknife, The Annals of Statistics 7, 1–26, doi:10.1214/aos/1176344552"
 
 - id: maximum_likelihood
   layer: general
@@ -319,6 +328,10 @@
           offsets = jax.scipy.linalg.solve_triangular(factor.T, noise.T, lower=False).T
           parameter_draws = estimate + offsets
           return parameter_draws
+  sources:
+    - "Fisher (1922), On the mathematical foundations of theoretical statistics, Philosophical Transactions of the Royal Society A 222, 309–368, doi:10.1098/rsta.1922.0009"
+    - "Efron and Hinkley (1978), Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information, Biometrika 65, 457–483, doi:10.1093/biomet/65.3.457"
+    - "Liu and Nocedal (1989), On the limited memory BFGS method for large scale optimization, Mathematical Programming 45, 503–528, doi:10.1007/BF01589116"
 
 - id: bootstrap_interval
   layer: general
@@ -408,6 +421,8 @@
 
           parameter_draws = jax.vmap(refit)(jax.random.split(key, resamples))
           return parameter_draws
+  sources:
+    - "Efron (1979), Bootstrap Methods: Another Look at the Jackknife, The Annals of Statistics 7, 1–26, doi:10.1214/aos/1176344552"
 
 - id: residual_block_bootstrap
   layer: general
@@ -509,7 +524,7 @@
           (weights, draws)
       }
   sources:
-    - "Künsch (1989), Ann. Statist. 17, 1217–1241"
+    - "Künsch (1989), Ann. Statist. 17, 1217–1241, doi:10.1214/aos/1176347265"
 - id: posterior_sampling
   layer: general
   part: strategy
@@ -613,6 +628,8 @@
           warmup = draws // 4
           _, chain = jax.lax.scan(transition, initial, jax.random.split(key, warmup + draws))
           return chain[warmup:]
+  sources:
+    - "Duane et al. (1987), Hybrid Monte Carlo, Physics Letters B 195, 216–222, doi:10.1016/0370-2693(87)91197-X (Hamiltonian Monte Carlo, first published as hybrid Monte Carlo)"
 
 - id: l_moments_fit
   layer: general
@@ -703,6 +720,8 @@
           // ξ = −k, positive for a heavy upper tail
           array![location, scale, -k]
       }
+  sources:
+    - "Hosking (1990), L-Moments: Analysis and Estimation of Distributions Using Linear Combinations of Order Statistics, Journal of the Royal Statistical Society B 52, 105–124, doi:10.1111/j.2517-6161.1990.tb01775.x"
 
 # --- reading a fitted distribution ---
 - id: gev_return_period
@@ -796,6 +815,9 @@
               1.0 / exceedance
           })
       }
+  sources:
+    - "Jenkinson (1955), The frequency distribution of the annual maximum (or minimum) values of meteorological elements, Quarterly Journal of the Royal Meteorological Society 81, 158–171, doi:10.1002/qj.49708134804"
+    - "Coles (2001), An Introduction to Statistical Modeling of Extreme Values, Springer, doi:10.1007/978-1-4471-3675-0"
 
 - id: gpd_poisson_return_period
   layer: general
@@ -882,6 +904,8 @@
               1.0 / (rate * excess_survival)
           })
       }
+  sources:
+    - "Davison and Smith (1990), Models for Exceedances Over High Thresholds, Journal of the Royal Statistical Society B 52, 393–425, doi:10.1111/j.2517-6161.1990.tb01796.x"
 
 # How much more likely an event became: the same fitted distribution, read at two values
 # of its covariate.
@@ -968,4 +992,4 @@
           exceedance(location0 + slope * covariate[1]) / exceedance(location0 + slope * covariate[0])
       }
   sources:
-    - "Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203"
+    - "Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203, doi:10.5194/ascmo-6-177-2020"

@@ -88,6 +88,8 @@
           }
           patches
       }
+  sources:
+    - "Huang et al. (2018), Tiling and Stitching Segmentation Output for Remote Sensing: Basic Challenges and Recommendations, arXiv:1805.12219"
 
 - id: stitch_patches
   layer: general
@@ -196,6 +198,8 @@
           // y_i
           total / norm
       }
+  sources:
+    - "Huang et al. (2018), Tiling and Stitching Segmentation Output for Remote Sensing: Basic Challenges and Recommendations, arXiv:1805.12219"
 
 - id: map_reduce
   layer: general
@@ -265,7 +269,7 @@
           pieces.rows().into_iter().map(apply).fold(identity, combine)
       }
   sources:
-    - "Dean and Ghemawat (2008), Commun. ACM 51, 107–113"
+    - "Dean and Ghemawat (2008), Commun. ACM 51, 107–113, doi:10.1145/1327452.1327492"
 
 - id: topological_sort
   layer: general
@@ -351,6 +355,8 @@
           }
           Ok(order)
       }
+  sources:
+    - "Kahn (1962), Topological sorting of large networks, Communications of the ACM 5, 558–562, doi:10.1145/368996.369025"
 
 - id: content_addressed_cache
   layer: general
@@ -427,6 +433,9 @@
               .collect();
           Array1::from(results)
       }
+  sources:
+    - "Michie (1968), “Memo” Functions and Machine Learning, Nature 218, 19–22, doi:10.1038/218019a0"
+    - "Mokhov, Mitchell and Peyton Jones (2018), Build systems à la carte, Proceedings of the ACM on Programming Languages 2, 1–29, doi:10.1145/3236774"
 
 # Storage and I/O (11 Dec 2026): the cache's rival. It keeps nothing and asks the store
 # for nothing; it pays in arithmetic instead, c for each request.
@@ -477,6 +486,7 @@
           // r_j = step(q_j), for every request
           request.mapv(step)
       }
+  unsourced: "it is the plain baseline that caches are compared with; the caches have theirs under content_addressed_cache"
 
 - id: incremental_recompute
   layer: general
@@ -544,6 +554,9 @@
           }
           stale
       }
+  sources:
+    - "Feldman (1979), Make: a program for maintaining computer programs, Software: Practice and Experience 9, 255–265, doi:10.1002/spe.4380090402"
+    - "Mokhov, Mitchell and Peyton Jones (2018), Build systems à la carte, Proceedings of the ACM on Programming Languages 2, 1–29, doi:10.1145/3236774"
 
 - id: distributed_mean
   layer: general
@@ -622,3 +635,6 @@
               .fold((0.0, 0), |(s, n), &(sp, np)| (s + sp, n + np));
           total / count as f64
       }
+  sources:
+    - "Dean and Ghemawat (2008), MapReduce: simplified data processing on large clusters, Communications of the ACM 51, 107–113, doi:10.1145/1327452.1327492"
+    - "Gray et al. (1997), Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals, Data Mining and Knowledge Discovery 1, 29–53, doi:10.1023/A:1009726021843 (a mean rebuilt from partial sums and counts)"

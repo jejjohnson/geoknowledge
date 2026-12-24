@@ -132,3 +132,7 @@ fn sample_mean_covariance(samples: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>
 ## Principles it rests on
 
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
+
+## Sources
+
+- Ledoit and Wolf (2004), A well-conditioned estimator for large-dimensional covariance matrices, Journal of Multivariate Analysis 88, 365–411, [doi:10.1016/S0047-259X(03)00096-4](https://doi.org/10.1016/S0047-259X%2803%2900096-4) (the sample covariance and why it is poor when there are many channels)

@@ -131,3 +131,7 @@ fn running_window_by_prefix_sums(
     })
 }
 ```
+
+## Sources
+
+- Crow (1984), Summed-area tables for texture mapping, Proceedings of the 11th annual conference on Computer graphics and interactive techniques, 207–212, [doi:10.1145/800031.808600](https://doi.org/10.1145/800031.808600)

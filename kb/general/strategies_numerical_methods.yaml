@@ -97,6 +97,8 @@
           }
           solution
       }
+  sources:
+    - "Higham (2009), Cholesky factorization, WIREs Computational Statistics 1, 251–254, doi:10.1002/wics.18"
 
 - id: singular_value_decomposition
   layer: general
@@ -165,6 +167,9 @@
           let (_, singular_values, _) = matrix.to_owned().svd(false, false).unwrap();
           singular_values
       }
+  sources:
+    - "Golub and Kahan (1965), Calculating the Singular Values and Pseudo-Inverse of a Matrix, SIAM Journal on Numerical Analysis B 2, 205–224, doi:10.1137/0702016"
+    - "Stewart (1993), On the Early History of the Singular Value Decomposition, SIAM Review 35, 551–566, doi:10.1137/1035134"
 
 - id: eigen_decomposition
   layer: general
@@ -235,6 +240,8 @@
           let (eigenvalues, _) = matrix.to_owned().eigh(UPLO::Lower).unwrap();
           eigenvalues
       }
+  sources:
+    - "Golub and van der Vorst (2000), Eigenvalue computation in the 20th century, Journal of Computational and Applied Mathematics 123, 35–65, doi:10.1016/S0377-0427(00)00413-1"
 
 - id: ordinary_least_squares
   layer: general
@@ -306,6 +313,8 @@
               .unwrap();
           fit.solution
       }
+  sources:
+    - "Golub (1965), Numerical methods for solving linear least squares problems, Numerische Mathematik 7, 206–216, doi:10.1007/BF01436075"
 
 - id: cubic_spline_interpolation
   layer: general
@@ -426,6 +435,8 @@
                   + (values[i + 1] / width - second[i + 1] * width / 6.0) * before
           })
       }
+  sources:
+    - "Holladay (1957), A smoothest curve approximation, Mathematics of Computation 11, 233–243, doi:10.1090/S0025-5718-1957-0093894-6"
 - id: trapezoid_integration
   layer: general
   part: strategy
@@ -478,6 +489,8 @@
               .map(|i| 0.5 * (values[i] + values[i + 1]) * (positions[i + 1] - positions[i]))
               .sum()
       }
+  sources:
+    - "Trefethen and Weideman (2014), The Exponentially Convergent Trapezoidal Rule, SIAM Review 56, 385–458, doi:10.1137/130932132"
 
 - id: gauss_quadrature
   layer: general
@@ -559,6 +572,8 @@
               })
               .sum()
       }
+  sources:
+    - "Golub and Welsch (1969), Calculation of Gauss quadrature rules, Mathematics of Computation 23, 221–230, doi:10.1090/S0025-5718-69-99647-1"
 
 - id: fast_fourier_transform
   layer: general
@@ -615,6 +630,8 @@
           // k = 0, …, ⌊N/2⌋: the rest are their conjugates
           Array1::from(buffer[..count / 2 + 1].to_vec())
       }
+  sources:
+    - "Cooley and Tukey (1965), An algorithm for the machine calculation of complex Fourier series, Mathematics of Computation 19, 297–301, doi:10.1090/S0025-5718-1965-0178586-1"
 
 - id: empirical_variogram
   layer: general
@@ -716,7 +733,7 @@
           Array1::from_shape_fn(bins, |k| sums[k] / (2.0 * counts[k]))
       }
   sources:
-    - "Matheron (1963), Economic Geology 58, 1246–1266"
+    - "Matheron (1963), Economic Geology 58, 1246–1266, doi:10.2113/gsecongeo.58.8.1246"
 
 - id: finite_difference_derivative
   layer: general
@@ -789,7 +806,7 @@
           })
       }
   sources:
-    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326: centred differences of altimetric sea level for surface currents"
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, doi:10.1029/1999jc900197 (centred differences of altimetric sea level for surface currents)"
 
 - id: flux_divergence
   layer: general
@@ -863,6 +880,9 @@
           // ∂cᵢ/∂t = −(F_{i+½} − F_{i−½}) / h
           Array1::from_shape_fn(cells, |i| -(flux[i + 1] - flux[i]) / spacing)
       }
+  sources:
+    - "Courant, Isaacson and Rees (1952), On the solution of nonlinear hyperbolic differential equations by finite differences, Communications on Pure and Applied Mathematics 5, 243–255, doi:10.1002/cpa.3160050303"
+    - "LeVeque (2002), Finite Volume Methods for Hyperbolic Problems, Cambridge University Press, doi:10.1017/CBO9780511791253"
 
 - id: spectral_derivative
   layer: general
@@ -945,6 +965,8 @@
           planner.plan_fft_inverse(count).process(&mut buffer);
           Array1::from_shape_fn(count, |i| buffer[i].re / count as f64)
       }
+  sources:
+    - "Trefethen (2000), Spectral Methods in MATLAB, SIAM, doi:10.1137/1.9780898719598"
 - id: particle_advection
   layer: general
   part: strategy
@@ -1054,6 +1076,8 @@
           }
           path
       }
+  sources:
+    - "van Sebille et al. (2018), Lagrangian ocean analysis: Fundamentals and practices, Ocean Modelling 121, 49–75, doi:10.1016/j.ocemod.2017.11.008"
 - id: periodogram
   layer: general
   part: strategy
@@ -1166,7 +1190,7 @@
           })
       }
   sources:
-    - "Welch (1967), IEEE Trans. Audio Electroacoust. 15, 70–73"
+    - "Welch (1967), IEEE Trans. Audio Electroacoust. 15, 70–73, doi:10.1109/tau.1967.1161901"
 
 - id: explicit_euler_step
   layer: general
@@ -1232,6 +1256,8 @@
           // x_{t+1} = x_t + Δt f(x_t)
           &state + &(step * &tendency(state))
       }
+  sources:
+    - "Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I: Nonstiff Problems, 2nd ed., Springer, doi:10.1007/978-3-540-78862-1"
 
 - id: runge_kutta_step
   layer: general
@@ -1316,6 +1342,8 @@
           // x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
           &state + &(step / 6.0 * (first + 2.0 * second + 2.0 * third + fourth))
       }
+  sources:
+    - "Butcher (1996), A history of Runge-Kutta methods, Applied Numerical Mathematics 20, 247–260, doi:10.1016/0168-9274(95)00108-5"
 
 - id: operator_splitting_step
   layer: general
@@ -1384,6 +1412,8 @@
           let full = step_b(half.view(), step);
           step_a(full.view(), step / 2.0)
       }
+  sources:
+    - "Strang (1968), On the Construction and Comparison of Difference Schemes, SIAM Journal on Numerical Analysis 5, 506–517, doi:10.1137/0705041"
 - id: semi_lagrangian_advection
   layer: general
   part: strategy
@@ -1601,6 +1631,8 @@
               value
           })
       }
+  sources:
+    - "Staniforth and Côté (1991), Semi-Lagrangian Integration Schemes for Atmospheric Models—A Review, Monthly Weather Review 119, 2206–2223, doi:10.1175/1520-0493(1991)119<2206:SLISFA>2.0.CO;2"
 
 - id: euler_maruyama_step
   layer: general
@@ -1685,6 +1717,8 @@
           }
           path
       }
+  sources:
+    - "Higham (2001), An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations, SIAM Review 43, 525–546, doi:10.1137/S0036144500378302"
 - id: implicit_euler_step
   layer: general
   part: strategy
@@ -1791,6 +1825,9 @@
           );
           solution
       }
+  sources:
+    - "Curtiss and Hirschfelder (1952), Integration of Stiff Equations, Proceedings of the National Academy of Sciences 38, 235–243, doi:10.1073/pnas.38.3.235"
+    - "van der Vorst (1992), Bi-CGSTAB: A Fast and Smoothly Converging Variant of Bi-CG for the Solution of Nonsymmetric Linear Systems, SIAM Journal on Scientific and Statistical Computing 13, 631–644, doi:10.1137/0913035 (the linear solver used here)"
 - id: grid_convergence_test
   layer: general
   part: strategy
@@ -1851,6 +1888,8 @@
           // p, the least-squares slope of log e against log h
           centred_spacing.dot(&centred_error) / centred_spacing.dot(&centred_spacing)
       }
+  sources:
+    - "Roache (1994), Perspective: A Method for Uniform Reporting of Grid Refinement Studies, Journal of Fluids Engineering 116, 405–413, doi:10.1115/1.2910291"
 - id: kalman_update
   layer: general
   part: strategy
@@ -1959,7 +1998,7 @@
           (analysis_mean, analysis_variance)
       }
   sources:
-    - "Kalman (1960), J. Basic Eng. 82, 35–45"
+    - "Kalman (1960), J. Basic Eng. 82, 35–45, doi:10.1115/1.3662552"
 
 - id: kalman_smoother
   layer: general
@@ -2155,8 +2194,8 @@
           (estimate, estimate_variance)
       }
   sources:
-    - "Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450"
-    - "Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP"
+    - "Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450, doi:10.2514/3.3166"
+    - "Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP, doi:10.1109/MLSP.2010.5589113"
 
 - id: linear_error_propagation
   layer: general
@@ -2226,6 +2265,8 @@
           // Σ_y ≈ J Σ_x Jᵀ
           derivative.dot(&input_covariance).dot(&derivative.t())
       }
+  sources:
+    - "Ku (1966), Notes on the use of propagation of error formulas, Journal of Research of the National Bureau of Standards 70C, 263–273, doi:10.6028/jres.070C.025 (the formula and when it holds)"
 - id: variance_based_sensitivity
   layer: general
   part: strategy
@@ -2320,7 +2361,7 @@
           })
       }
   sources:
-    - "Sobol' (2001), Math. Comput. Simul. 55, 271–280"
+    - "Sobol' (2001), Math. Comput. Simul. 55, 271–280, doi:10.1016/s0378-4754(00)00270-6"
 
 - id: parallel_newton_integration
   layer: general
@@ -2439,4 +2480,4 @@
           # x_T, or no number at all where the corrections did not converge
           return jnp.where(jnp.max(jnp.abs(gap)) <= tolerance, path[-1], jnp.nan)
   sources:
-    - "Iacob, Razavi and Särkkä (2025), A parallel-in-time Newton's method for nonlinear ODEs, arXiv:2511.01465"
+    - "Iacob, Razavi and Särkkä (2025), A parallel-in-time Newton's method-based ODE solver, arXiv:2511.01465"

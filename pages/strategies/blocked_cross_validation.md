@@ -139,3 +139,7 @@ fn blocked_cross_validation<M>(
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `assimilated_data_not_independent`: Observations a reanalysis has assimilated are part of it, so a model trained on the reanalysis and scored against those observations is not tested on independent data.
+
+## Sources
+
+- Roberts et al. (2017), Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure, Ecography 40, 913–929, [doi:10.1111/ecog.02881](https://doi.org/10.1111/ecog.02881)

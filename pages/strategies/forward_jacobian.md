@@ -87,3 +87,7 @@ fn forward_jacobian(
     ndarray::stack(Axis(1), &views).unwrap()
 }
 ```
+
+## Sources
+
+- Griewank and Walther (2008), Evaluating Derivatives: Principles and Techniques of Algorithmic Differentiation, second edition, SIAM, [doi:10.1137/1.9780898717761](https://doi.org/10.1137/1.9780898717761)

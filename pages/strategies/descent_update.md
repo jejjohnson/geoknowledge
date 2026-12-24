@@ -86,3 +86,7 @@ fn descent_update(
     &initial_state - &precondition(gradient)
 }
 ```
+
+## Sources
+
+- Liu and Nocedal (1989), On the limited memory BFGS method for large scale optimization, Mathematical Programming 45, 503–528, [doi:10.1007/BF01589116](https://doi.org/10.1007/BF01589116)

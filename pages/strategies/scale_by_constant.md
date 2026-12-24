@@ -93,3 +93,7 @@ fn scale_by_constant(field: ArrayView1<f64>, factor: f64) -> Array1<f64> {
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+No published source: multiplying by a factor is arithmetic; what a factor carries is said in what it hides.

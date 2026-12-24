@@ -152,4 +152,4 @@ def sine_activated_neural_field(
 ## Sources
 
 - Sitzmann et al. (2020), Implicit neural representations with periodic activation functions, NeurIPS 33
-- Johnson et al. (2022), Neural fields for fast and scalable interpolation of geophysical ocean variables, NeurIPS ML4PS workshop, arXiv:2211.10444
+- Johnson et al. (2022), Neural fields for fast and scalable interpolation of geophysical ocean variables, NeurIPS ML4PS workshop, [arXiv:2211.10444](https://arxiv.org/abs/2211.10444)

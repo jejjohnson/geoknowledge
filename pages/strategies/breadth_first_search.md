@@ -128,3 +128,7 @@ fn breadth_first_search(start: usize, edges: ArrayView2<usize>, nodes: usize) ->
     Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
 }
 ```
+
+## Sources
+
+- Lee (1961), An Algorithm for Path Connections and Its Applications, IEEE Transactions on Electronic Computers EC-10, 346–365, [doi:10.1109/TEC.1961.5219222](https://doi.org/10.1109/TEC.1961.5219222)

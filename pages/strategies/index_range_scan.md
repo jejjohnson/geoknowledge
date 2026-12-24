@@ -112,3 +112,8 @@ fn index_range_scan(key: ArrayView1<f64>, low: f64, high: f64) -> Array1<bool> {
     rows
 }
 ```
+
+## Sources
+
+- Bayer and McCreight (1972), Organization and maintenance of large ordered indexes, Acta Informatica 1, 173–189, [doi:10.1007/BF00288683](https://doi.org/10.1007/BF00288683)
+- Comer (1979), Ubiquitous B-Tree, ACM Computing Surveys 11, 121–137, [doi:10.1145/356770.356776](https://doi.org/10.1145/356770.356776)

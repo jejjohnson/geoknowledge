@@ -106,3 +106,8 @@ fn incremental_recompute(depends_on: ArrayView2<usize>, changed: ArrayView1<bool
     stale
 }
 ```
+
+## Sources
+
+- Feldman (1979), Make: a program for maintaining computer programs, Software: Practice and Experience 9, 255–265, [doi:10.1002/spe.4380090402](https://doi.org/10.1002/spe.4380090402)
+- Mokhov, Mitchell and Peyton Jones (2018), Build systems à la carte, Proceedings of the ACM on Programming Languages 2, 1–29, [doi:10.1145/3236774](https://doi.org/10.1145/3236774)

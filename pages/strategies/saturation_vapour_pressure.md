@@ -77,4 +77,4 @@ fn saturation_vapour_pressure(temperature: ArrayView1<f64>) -> Array1<f64> {
 
 ## Sources
 
-- Bolton (1980), Mon. Weather Rev. 108, 1046–1053
+- Bolton (1980), Mon. Weather Rev. 108, 1046–1053, [doi:10.1175/1520-0493(1980)108<1046:TCOEPT>2.0.CO;2](https://doi.org/10.1175/1520-0493%281980%29108%3C1046%3ATCOEPT%3E2.0.CO%3B2)

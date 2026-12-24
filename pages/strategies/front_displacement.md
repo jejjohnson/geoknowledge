@@ -177,4 +177,6 @@ fn front_displacement(
 
 ## Sources
 
-- GeoKnowledge (2026), The forecast that wins has flattened the Gulf Stream front, docs/method_loop/scoring_pilot.md
+- Hoffman et al. (1995), Distortion Representation of Forecast Errors, Monthly Weather Review 123, 2758–2770, [doi:10.1175/1520-0493(1995)123<2758:DROFE>2.0.CO;2](https://doi.org/10.1175/1520-0493%281995%29123%3C2758%3ADROFE%3E2.0.CO%3B2) (forecast error split into a displacement and the rest)
+- Ebert and McBride (2000), Verification of precipitation in weather systems: determination of systematic errors, Journal of Hydrology 239, 179–202, [doi:10.1016/S0022-1694(00)00343-7](https://doi.org/10.1016/S0022-1694%2800%2900343-7) (the forecast shifted until it best matches the observations)
+- Guizar-Sicairos, Thurman and Fienup (2008), Efficient subpixel image registration algorithms, Optics Letters 33, 156–158, [doi:10.1364/OL.33.000156](https://doi.org/10.1364/OL.33.000156) (the shift read off the peak of a cross-correlation by Fourier transforms)

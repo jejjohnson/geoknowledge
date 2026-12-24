@@ -145,3 +145,8 @@ fn stochastic_gradient_descent(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Robbins and Monro (1951), A Stochastic Approximation Method, The Annals of Mathematical Statistics 22, 400–407, [doi:10.1214/aoms/1177729586](https://doi.org/10.1214/aoms/1177729586)
+- Bottou, Curtis and Nocedal (2018), Optimization Methods for Large-Scale Machine Learning, SIAM Review 60, 223–311, [doi:10.1137/16M1080173](https://doi.org/10.1137/16M1080173)

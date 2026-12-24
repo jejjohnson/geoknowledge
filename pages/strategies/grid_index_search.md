@@ -188,3 +188,7 @@ fn grid_index_search(
     neighbours
 }
 ```
+
+## Sources
+
+- Bentley, Stanat and Williams (1977), The complexity of finding fixed-radius near neighbors, Information Processing Letters 6, 209–212, [doi:10.1016/0020-0190(77)90070-9](https://doi.org/10.1016/0020-0190%2877%2990070-9)

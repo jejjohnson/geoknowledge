@@ -149,4 +149,4 @@ fn fft_convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f6
 
 ## Sources
 
-- Cooley and Tukey (1965), Math. Comp. 19(90), 297–301
+- Cooley and Tukey (1965), Math. Comp. 19(90), 297–301, [doi:10.1090/s0025-5718-1965-0178586-1](https://doi.org/10.1090/s0025-5718-1965-0178586-1)

@@ -186,3 +186,7 @@ fn dynamic_time_warping(first: ArrayView1<f64>, second: ArrayView1<f64>) -> Arra
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Sakoe and Chiba (1978), Dynamic programming algorithm optimization for spoken word recognition, IEEE Transactions on Acoustics, Speech, and Signal Processing 26, 43–49, [doi:10.1109/TASSP.1978.1163055](https://doi.org/10.1109/TASSP.1978.1163055)

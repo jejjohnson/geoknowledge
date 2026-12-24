@@ -83,3 +83,7 @@ fn eigen_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
     eigenvalues
 }
 ```
+
+## Sources
+
+- Golub and van der Vorst (2000), Eigenvalue computation in the 20th century, Journal of Computational and Applied Mathematics 123, 35–65, [doi:10.1016/S0377-0427(00)00413-1](https://doi.org/10.1016/S0377-0427%2800%2900413-1)

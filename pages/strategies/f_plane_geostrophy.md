@@ -185,4 +185,4 @@ fn f_plane_geostrophy(
 
 ## Sources
 
-- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326
+- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, [doi:10.1029/1999jc900197](https://doi.org/10.1029/1999jc900197)

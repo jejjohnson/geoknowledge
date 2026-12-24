@@ -166,4 +166,4 @@ fn periodogram(series: ArrayView1<f64>, segment_length: usize, overlap: f64) -> 
 
 ## Sources
 
-- Welch (1967), IEEE Trans. Audio Electroacoust. 15, 70–73
+- Welch (1967), IEEE Trans. Audio Electroacoust. 15, 70–73, [doi:10.1109/tau.1967.1161901](https://doi.org/10.1109/tau.1967.1161901)

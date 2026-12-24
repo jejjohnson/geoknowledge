@@ -112,4 +112,4 @@ fn footprint_emulator(
 
 ## Sources
 
-- Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009
+- Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009, [doi:10.5194/gmd-16-1997-2023](https://doi.org/10.5194/gmd-16-1997-2023)

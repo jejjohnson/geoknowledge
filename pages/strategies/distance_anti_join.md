@@ -112,3 +112,7 @@ fn distance_anti_join(left: ArrayView2<f64>, right: ArrayView2<f64>, radius: f64
 ## Principles it rests on
 
 - `localisation_error`: Each instrument places a signal with its own error, so detections of one source by different instruments scatter by the coarsest of those errors.
+
+## Sources
+
+No published source: it is a definition, the points a radius search finds nothing for; the search itself has its sources under ball_tree_radius_query.

@@ -135,3 +135,7 @@ fn two_proportion_z_test(
 ## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
+
+## Sources
+
+- Dietterich (1998), Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms, Neural Computation 10, 1895–1923, [doi:10.1162/089976698300017197](https://doi.org/10.1162/089976698300017197) (the test, and why it should not be used on the same samples)

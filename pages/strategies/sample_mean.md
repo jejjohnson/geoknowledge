@@ -107,3 +107,7 @@ fn sample_mean(values: ArrayView1<f64>) -> f64 {
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
+
+## Sources
+
+- Plackett (1958), Studies in the history of probability and statistics: VII. The principle of the arithmetic mean, Biometrika 45, 130–135, [doi:10.1093/biomet/45.1-2.130](https://doi.org/10.1093/biomet/45.1-2.130) (how the mean came to be used)

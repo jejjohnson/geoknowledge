@@ -91,3 +91,7 @@ fn binary_dilation(mask: &GeoArray<bool>, iterations: usize) -> GeoArray<bool> {
     }
 }
 ```
+
+## Sources
+
+- Haralick, Sternberg and Zhuang (1987), Image Analysis Using Mathematical Morphology, IEEE Transactions on Pattern Analysis and Machine Intelligence 9, 532–550, [doi:10.1109/TPAMI.1987.4767941](https://doi.org/10.1109/TPAMI.1987.4767941)

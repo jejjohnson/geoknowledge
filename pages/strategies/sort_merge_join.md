@@ -136,3 +136,7 @@ fn sort_merge_join(left_key: ArrayView1<i64>, right_key: ArrayView1<i64>) -> Arr
     partner
 }
 ```
+
+## Sources
+
+- Blasgen and Eswaran (1977), Storage and access in relational data bases, IBM Systems Journal 16, 363–377, [doi:10.1147/sj.164.0363](https://doi.org/10.1147/sj.164.0363)

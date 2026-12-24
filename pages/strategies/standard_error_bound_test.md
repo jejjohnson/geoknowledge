@@ -96,3 +96,7 @@ fn standard_error_bound_test(draws: ArrayView1<f64>, expected: f64, z: f64) -> b
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
+
+## Sources
+
+- Geweke (2004), Getting it right: joint distribution tests of posterior simulators, Journal of the American Statistical Association 99, 799–804, [doi:10.1198/016214504000001132](https://doi.org/10.1198/016214504000001132) (tests that compare simulated means within their standard errors)

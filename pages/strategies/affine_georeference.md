@@ -105,3 +105,7 @@ fn affine_georeference(rowcol: ArrayView2<i64>, transform: [f64; 6]) -> Array2<f
     })
 }
 ```
+
+## Sources
+
+- GDAL contributors, Geotransform tutorial, GDAL documentation, https://gdal.org/en/stable/tutorials/geotransforms_tut.html

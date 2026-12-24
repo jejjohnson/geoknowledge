@@ -96,3 +96,7 @@ fn exact_distinct_count(values: ArrayView1<i64>) -> usize {
     ordered.len()
 }
 ```
+
+## Sources
+
+- Bitton and DeWitt (1983), Duplicate record elimination in large data files, ACM Transactions on Database Systems 8, 255–265, [doi:10.1145/319983.319987](https://doi.org/10.1145/319983.319987)

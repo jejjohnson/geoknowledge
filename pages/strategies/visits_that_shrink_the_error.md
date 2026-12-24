@@ -15,7 +15,7 @@ Choose where to look next from the error map of a filter: take the cell whose re
 ## What the name hides
 
 That the error map is right, since that is all it goes by: with the same noise assumed in every cell the visits are close to ties and it does little better than a rota.
-In the simulated ocean of its background page, once the drift was learned, choosing the visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm.
+In the simulated ocean of its background page (docs/background/self_improving_filter.md), once the drift was learned, choosing the visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm.
 That it looks one step ahead and takes one cell at a time, so another set can be better.
 That a cell the filter wrongly thinks it knows is never visited.
 And that the readings it brings home are no fair sample: their plain average misfit says how the interesting cells do.
@@ -142,4 +142,6 @@ fn visits_that_shrink_the_error(covariance: ArrayView2<f64>, visits: usize, nois
 
 ## Sources
 
-- GeoKnowledge (2026), The filter that improves itself, docs/background/self_improving_filter.md
+- Berliner, Lu and Snyder (1999), Statistical Design for Adaptive Weather Observations, Journal of the Atmospheric Sciences 56, 2536–2552, [doi:10.1175/1520-0469(1999)056<2536:SDFAWO>2.0.CO;2](https://doi.org/10.1175/1520-0469%281999%29056%3C2536%3ASDFAWO%3E2.0.CO%3B2) (where to observe as a problem of statistical design)
+- Bishop, Etherton and Majumdar (2001), Adaptive Sampling with the Ensemble Transform Kalman Filter. Part I: Theoretical Aspects, Monthly Weather Review 129, 420–436, [doi:10.1175/1520-0493(2001)129<0420:ASWTET>2.0.CO;2](https://doi.org/10.1175/1520-0493%282001%29129%3C0420%3AASWTET%3E2.0.CO%3B2) (the drop in forecast error variance predicted for each candidate observation)
+- Krause, Singh and Guestrin (2008), Near-optimal sensor placements in Gaussian processes: theory, efficient algorithms and empirical studies, J. Mach. Learn. Res. 9, 235–284, https://jmlr.org/papers/v9/krause08a.html (sensors chosen one at a time)

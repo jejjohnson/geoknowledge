@@ -245,3 +245,7 @@ fn semi_lagrangian_advection(
     })
 }
 ```
+
+## Sources
+
+- Staniforth and Côté (1991), Semi-Lagrangian Integration Schemes for Atmospheric Models—A Review, Monthly Weather Review 119, 2206–2223, [doi:10.1175/1520-0493(1991)119<2206:SLISFA>2.0.CO;2](https://doi.org/10.1175/1520-0493%281991%29119%3C2206%3ASLISFA%3E2.0.CO%3B2)

@@ -102,3 +102,7 @@ fn exact_membership(queries: ArrayView1<i64>, keys: ArrayView1<i64>) -> Array1<b
     queries.mapv(|query| stored.contains(&query))
 }
 ```
+
+## Sources
+
+- Bloom (1970), Space/time trade-offs in hash coding with allowable errors, Communications of the ACM 13, 422–426, [doi:10.1145/362686.362692](https://doi.org/10.1145/362686.362692) (exact hash storage, the baseline of the Bloom filter)

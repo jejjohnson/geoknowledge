@@ -62,3 +62,7 @@ fn resample_with_replacement(sample: ArrayView1<f64>, rng: &mut impl Rng) -> Arr
     Array1::from_shape_fn(sample.len(), |_| sample[rng.gen_range(0..sample.len())])
 }
 ```
+
+## Sources
+
+- Efron (1979), Bootstrap Methods: Another Look at the Jackknife, The Annals of Statistics 7, 1–26, [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)

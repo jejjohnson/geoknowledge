@@ -108,3 +108,8 @@ fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
     })
 }
 ```
+
+## Sources
+
+- Holt (2004), Forecasting seasonals and trends by exponentially weighted moving averages, International Journal of Forecasting 20, 5–10, [doi:10.1016/j.ijforecast.2003.09.015](https://doi.org/10.1016/j.ijforecast.2003.09.015)
+- Gardner (2006), Exponential smoothing: The state of the art—Part II, International Journal of Forecasting 22, 637–666, [doi:10.1016/j.ijforecast.2006.03.005](https://doi.org/10.1016/j.ijforecast.2006.03.005)

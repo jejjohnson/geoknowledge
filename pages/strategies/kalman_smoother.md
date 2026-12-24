@@ -225,5 +225,5 @@ fn kalman_smoother(
 
 ## Sources
 
-- Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450
-- Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP
+- Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450, [doi:10.2514/3.3166](https://doi.org/10.2514/3.3166)
+- Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP, [doi:10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113)
