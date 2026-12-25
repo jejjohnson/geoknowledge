@@ -21,7 +21,7 @@ That every bin has to hold enough outcomes for its share to mean anything, which
 
 ## Contract
 
-The contract `weights_from_outcomes`, shared with [`logistic_regression`](logistic_regression.md).
+The contract `weights_from_outcomes`, shared with [`logistic_regression`](logistic_regression.md), [`two_state_markov_chain`](two_state_markov_chain.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: undetermined (needs well_sampled, which the sentence does not declare).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 
 ## In GeoStack

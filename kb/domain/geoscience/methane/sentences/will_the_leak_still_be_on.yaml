@@ -1,0 +1,50 @@
+# The toy model path, the Permian flights (24 Dec 2026). The flights are those of Cusworth
+# et al. (2026), Nature Communications, doi:10.1038/s41467-026-68804-7, who bound how long
+# each leak lasts from the looks before and after it. The question here is ours: what a
+# sighting says about the next look.
+id: will_the_leak_still_be_on
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  A methane leak was seen from an aircraft over the Permian Basin. Give the probability that
+  the next flight over it sees it again, as a function of the hours between the two, from
+  18 days of repeated flights that also list the looks that saw nothing.
+
+question:
+  kind: function
+  requirement: probability_of_an_outcome
+  needs: [hours_since_sighting]
+
+declares:
+  # Only looks that follow a sighting are used. The list holds a source because it was seen
+  # at least once, so its looks before the first sighting would count too many as empty.
+  waits_from_a_yes: true
+
+given:
+  seen_again_flags: {}
+  hours_since_sighting: {}
+
+residue:
+  - rate_of_the_leak
+  - wind_at_each_look
+  - hour_of_the_day
+  - looks_before_the_last_one
+  - differences_between_sources
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: chance
+    status: accepted
+    connective: then
+    clauses:
+      - chance_seen_again_by_wait
+
+alternatives:
+  - Use the share of a source's own looks that saw it, whatever the time between them.
+  - Bound the length of each leak by the looks before and after it, which the time between the flights then sets.

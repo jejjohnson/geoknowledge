@@ -1971,3 +1971,35 @@
   status: not_found
   searched: >-
     every GeoStack library at the pins of geostack 15a49f3, for "optimal_design", "sensor_placement", "acquisition", "targeted" and "a_optimal". No function chooses where to observe from a covariance. The nearest is argminax's bayesopt, whose acquisition functions choose the next point of an expensive cost to find its minimum, not to shrink the error of a map.
+
+# --- the leaks seen again (24 Dec 2026): read at the commits geostack pins ---
+- id: pyrox_xtreme.two_state_markov_chain
+  layer: implementation
+  part: implementation
+  strategy: two_state_markov_chain
+  repo: jejjohnson/pyrox
+  commit: a17ed06f65066d3a95c74384a2f2db6fe24e7da3
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/operators/onoff.py, name: OnOffRateSource, line: 50}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/operators/onoff.py, name: OnOffRateSource.transition_matrix, line: 144}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/operators/onoff.py, name: OnOffRateSource.log_prob, line: 193}
+  differs: >-
+    The same chain, with a rate of emission held while the source is on. Its likelihood is that of a whole record of looks through a forward filter, not of each look given only the one before, and the chance of a sighting is given to it look by look instead of being fitted.
+
+- id: plumax.two_state_markov_chain
+  layer: implementation
+  part: implementation
+  strategy: two_state_markov_chain
+  repo: jejjohnson/plumax
+  commit: 1876f2c4d7ad680208200c34a08e9be4ad38748a
+  stack_layer: GeoModels
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/plumax/population/_src/persistence_fit.py, name: fit_persistence, line: 110}
+    - {path: src/plumax/population/_src/selection.py, name: log_prob_given_discovery, line: 85}
+  differs: >-
+    It samples the two switching rates of each source on its own, with log-normal priors, and conditions on the overpass that found the source. The entry fits one pair of rates for every source by maximum likelihood, and one chance of a sighting with them.

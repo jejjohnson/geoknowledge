@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 42 sentences"
+subtitle: "Knowledge base · literature · 43 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 42 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 43 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 42 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 43 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -448,6 +448,7 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `fit_detection_curve` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `scale_then_fit` | `fit_detection_curve` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-estimate-methane-flux)=
@@ -643,6 +644,7 @@ Beside it, as selection reports them:
 | `fit` | `fit_background_model` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit` | `fit_background_model` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit` | `fit_background_model` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit` | `fit_background_model` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
 
 (sentence-footprints-for-a-week-at-a-tower)=
@@ -1301,4 +1303,39 @@ Beside it, as selection reports them:
 | `whiten` | `whiten_target_against_background` | `conjugate_gradient` | admitted |  |
 | `whiten` | `whiten_target_against_background` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `whiten` | `whiten_target_against_background` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
+:::
+
+(sentence-will-the-leak-still-be-on)=
+## Will the leak still be on
+
+> A methane leak was seen from an aircraft over the Permian Basin. Give the probability that the next flight over it sees it again, as a function of the hours between the two, from 18 days of repeated flights that also list the looks that saw nothing.
+
+```{include} parses/will_the_leak_still_be_on.md
+```
+
+**The chosen plan.** `logistic_regression`: 0.00154 s, 62 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+- memory of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+
+1 more plan is feasible.
+
+**Set aside by the parse:** `rate_of_the_leak`, `wind_at_each_look`, `hour_of_the_day`, `looks_before_the_last_one`, `differences_between_sources`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `chance` | `chance_seen_again_by_wait` | `logistic_regression` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `two_state_markov_chain` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `binned_detection_fraction` | undetermined | needs well_sampled, which the sentence does not declare |
+| `chance` | `chance_seen_again_by_wait` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `chance` | `chance_seen_again_by_wait` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent / "kb"
 BEST = {
     "which_plumes_are_the_same_leak": "density_clustering",
     "how_big_are_the_large_leaks": "maximum_likelihood",
+    "will_the_leak_still_be_on": "logistic_regression",
 }
 
 
@@ -48,6 +49,19 @@ def test_l_moments_need_leaks_that_do_not_change(knowledge_base):
     sentence["declares"] = {"stationary": True}
     after = clause_verdicts(knowledge_base, sentence, clause)
     assert after["l_moments_fit"] != "undetermined"
+
+
+def test_the_on_off_chain_needs_waits_that_start_at_a_sighting(knowledge_base):
+    # equal bins of the wait, from minutes to weeks, are not known to be filled
+    sentence = copy.deepcopy(knowledge_base["will_the_leak_still_be_on"])
+    clause = "chance_seen_again_by_wait"
+    before = clause_verdicts(knowledge_base, sentence, clause)
+    assert before["two_state_markov_chain"] == "admitted"
+    assert before["binned_detection_fraction"] == "undetermined"
+    sentence["declares"] = {"waits_from_a_yes": False}
+    after = clause_verdicts(knowledge_base, sentence, clause)
+    assert after["two_state_markov_chain"] == "wrong_answer"
+    assert after["logistic_regression"] == "admitted"
 
 
 @pytest.mark.parametrize(
