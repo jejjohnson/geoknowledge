@@ -35,3 +35,7 @@ alternatives:
   - Score how sharp the front is as well, since a blurred front in the right place scores 0 kilometres here.
   - If the question is how much heat is in the box, squared error is enough, and the front's place matters little.
   - Trace the front as a contour in both maps and measure the distance between the two lines, which follows each meander and needs a temperature chosen for the front.
+
+read_more:
+  - title: "Ocean events: find, pair and score fronts"
+    url: https://jejjohnson.github.io/geotoolz/ocean-events/

@@ -47,3 +47,7 @@ parses:
 alternatives:
   - Find each eddy as the outermost closed contour of sea level around an extremum, as Chelton and colleagues do, rather than by a threshold.
   - Keep only the eddies that lived four weeks or more, and report each one's path as positions.
+
+read_more:
+  - title: "Ocean events: find, pair and score eddies"
+    url: https://jejjohnson.github.io/geotoolz/ocean-events/

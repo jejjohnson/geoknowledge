@@ -966,6 +966,8 @@ Beside it, as selection reports them:
 
 **Set aside by the parse:** `how_sharp_the_front_is`, `meanders_that_moved_apart`, `shifts_within_a_cell`.
 
+**Read more:** [Ocean events: find, pair and score fronts](https://jejjohnson.github.io/geotoolz/ocean-events/).
+
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
@@ -1685,6 +1687,8 @@ Beside it, as selection reports them:
 
 **Set aside by the parse:** `where_the_misses_fall`, `heatwave_intensity`, `cloudy_days`.
 
+**Read more:** [Ocean events: find, pair and score heatwaves](https://jejjohnson.github.io/geotoolz/ocean-events/).
+
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
@@ -2140,6 +2144,8 @@ Beside it, as selection reports them:
 1 more plan is feasible.
 
 **Set aside by the parse:** `centroid_path`, `eddy_shape`, `submesoscale_eddies`.
+
+**Read more:** [Ocean events: find, pair and score eddies](https://jejjohnson.github.io/geotoolz/ocean-events/).
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
