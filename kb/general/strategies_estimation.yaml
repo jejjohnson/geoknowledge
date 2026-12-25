@@ -1114,6 +1114,12 @@
       basis: derived
       derivation: "the n by p derivatives, beside the waits, the outcomes and the probabilities"
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: leak_seen_again_v1
+      realism: real_truth
+      evidence: geobench/leak_seen_again_v1.json
+      sentence: will_the_leak_still_be_on
+      plan: [two_state_markov_chain]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [intermittency, detection_bias, sampling_adequacy]
   notations:

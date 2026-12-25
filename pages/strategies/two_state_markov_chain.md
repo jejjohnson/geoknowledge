@@ -48,6 +48,14 @@ Settings: `misses` = `fitted`.
 | memory | `n*(p + 3)` | derived: the n by p derivatives, beside the waits, the outcomes and the probabilities |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `leak_seen_again_v1` | real truth | two_state_markov_chain | skill 0.03 (baseline), 0.00 (against_the_s_shaped_curve), -0.03 (against_its_own_record), 0.01 (never_missed), -0.14 (fitted_within_six_hours), 0.03 (grouped_within_500_m), 0.03 (from_south_to_north), 0.03 (half_an_hour_apart) | `evidence/geobench/leak_seen_again_v1.json` |
+
 ## Where it is used
 
 - `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives probability_of_an_outcome).
