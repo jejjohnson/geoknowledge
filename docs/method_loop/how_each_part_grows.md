@@ -11,7 +11,7 @@ keywords: [protocol, datasets, benchmarks, categories, testing]
 [The method loop](#method-loop) follows one method around GeoKnowledge, GeoBench and GeoStack. This page is about the parts it passes through: what a new dataset, bench problem, method, category or piece of software must show before it comes in, and who says yes.
 
 :::{note} Where each rule stands
-Each rule below carries one of two tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 25 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. What nobody has settled is under [Open questions](#method-loop-growth-open). Counts were read on 22 December 2026.
+Each rule below carries one of two tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 25 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. What nobody has settled is under [Open question](#method-loop-growth-open). Counts were read on 22 December 2026.
 :::
 
 (method-loop-growth-routes)=
@@ -36,7 +36,7 @@ There are five parts. GeoKnowledge holds the **categories** (the words everythin
 What each kind of arrival touches, in order.
 ::::
 
-- **A paper with a new method.** File the method with its question and its rivals, and test it on small real data. Only if it wins, or gives the same answer much faster, does the missing piece go into a library.
+- **A paper with a new method.** File the method with its question and its rivals, and test it on small real data. Only if it wins, or gives the same answer in less time, does the missing piece go into a library.
 - **A dataset.** Check what can play the truth, and pin it. Then write a test card for each question it can examine. Old methods sit the new exam.
 - **A question we can't answer.** Write the question first, and see if a method we have already answers it. If so, find data to test that. If not, the question becomes something to search for.
 - **A word that is missing.** Look for the nearest word we have. If two questions really need a new one, the maintainer decides, and then the entries that need it can be written.
@@ -50,7 +50,7 @@ What each kind of arrival touches, in order.
 | **Benches** | it tests one claim against one simple rival | 1 minute on a laptop | anything that won't fit |
 | **Methods** | a source uses it, and it isn't here under another name | one entry, its rival and one question | what the weekly search brings |
 | **Categories** | two questions need it, and no existing word will do | one word | every one |
-| **Software** | it beat today's method somewhere, or gave the same answer much faster | the missing piece only | a new library |
+| **Software** | it beat today's method somewhere, or gave the same answer in less time | the missing piece only | a new library |
 :::
 
 (method-loop-growth-data)=
@@ -165,9 +165,9 @@ One word is waiting now: a review of deep learning in oceanography asks to compa
 GeoStack is the last to grow. Its main rule was decided on 22 December 2026, and it gives a method two ways in:
 
 - **It beats today's method somewhere,** in a situation we can name. Where the test has a few comparable parts, such as years, it has to win by more than [a margin over luck](#method-loop-better).
-- **It gives the same answer and error bars much faster,** within a set limit and at a measured lower cost. This is how a fast copy of a slow method we trust gets in, such as an emulator of an ocean model.
+- **It gives the same answer and error bars in less time.** The score is the same, and the measured time to fit, train or predict is lower. This is how a fast copy of a slow method we trust gets in, such as an emulator of an ocean model.
 
-"The same" and "much faster" have no numbers yet. They can be set when the first emulator comes along.
+What "the same" and "faster" mean was decided on 25 December 2026. Two scores rarely agree to the last digit, so we suggest calling them the same when they differ by less than their spread between the held-out parts.
 
 - **Search first (rule today).** Four lists hold every public function in the stack. What we are about to write often exists.
 - **Put it with the library that owns the idea (rule today),** as low in the stack as it can go. A gradient on a grid belongs in gridax, even if a plume model asked for it.
@@ -205,7 +205,7 @@ One question decides about convergence: **is there a knob that should bring us c
 | **3. Rounding** | Does it survive real computer arithmetic? | Library, every pull request | Never, and above all not beside a proof |
 | **4. Convergence** | Does turning the knob help, at the expected rate? | Library, after the merge (slow) | There is no knob, or the same formula was already checked |
 | **5. The joins** | Do the pieces fit together? | Library, after the merge | It is a single piece |
-| **6. The bench** | Does it work, and better or much faster than what we have? | GeoBench | It is a building block with no question of its own |
+| **6. The bench** | Does it work, and better than what we have, or as good in less time? | GeoBench | It is a building block with no question of its own |
 :::
 
 **Three rules keep it small** (agreed):
@@ -235,10 +235,11 @@ The Spanish weather stations went in on 22 December 2026. This is what each part
 **One piece may have earned its place.** Holding out random stations claimed an error of 1.02 °C, when the real one was 1.56 °C. Holding out squares as large as the empty region claimed 1.54 °C. We searched GeoStack for a function that holds out squares and found none.
 
 (method-loop-growth-open)=
-## Open questions
+## Open question
 
-- **Should a blurred map be refused?** A win now needs a margin over luck, but a flat map can still win on squared error. [The pilot](#method-loop-better) could not settle that.
-- **How close is "the same answer", and how much is "much faster"?** Neither has a number yet. They can be set when the first emulator comes along.
+- **When are two scores the same?** We suggest when they differ by less than their spread between the held-out parts, which is the margin a win already has to clear.
+
+A question that stood here is closed. A map that wins by being blurred is never refused, as [the evaluation track](#method-loop-better) explains.
 
 :::{seealso}
 The rules marked "rule today" come from GeoBench's [toy test protocol](https://github.com/jejjohnson/geobench/blob/main/docs/toy/protocol.md), GeoKnowledge's [rules for entries](#design-knowledge-base-entries) and its skills, and GeoStack's [working rules](https://github.com/jejjohnson/geostack/blob/main/AGENTS.md). The rules marked "agreed" are not in those places yet. What comes out of these parts is on [What the parts produce](#method-loop-products).

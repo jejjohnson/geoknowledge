@@ -84,14 +84,14 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, wh
 (method-loop-better)=
 ## What counts as better?
 
-**Decided, 23 December 2026:**
+**Decided, 23 and 25 December 2026:**
 
 - **A win needs a margin over luck, where a problem is judged on a few comparable parts,** such as years or decades. The gain, averaged over the parts, has to be larger than its spread between them (one standard deviation).
 - **The maps of the Spanish stations keep the old rule for now,** where the lower score wins. They are judged on many small squares, and the margin was only tested on four years.
 - **The scoring code may import diagnostix,** and no other GeoStack library, in one new folder of GeoBench.
 - **The rule of one score per test is relaxed,** and open to challenge. One score still decides, and others beside it explain why a method won or lost.
-
-**Still open:** whether a map that wins by being blurred should be refused.
+- **A map that wins by being blurred is never refused** (25 December). Its flatness is reported beside the win.
+- **"The same answer, faster" means the same score in less time** (25 December), where the time is what it takes to fit, train or predict. That is the [second way into GeoStack](#method-loop-decisions).
 
 The bench applies the margin since [pull request 87](https://github.com/jejjohnson/geobench/pull/87), and [eight old wins no longer count](#method-loop-margin-verdicts).
 
@@ -106,20 +106,17 @@ The pilot tried six rules on copies of one method, on invented fronts where we k
 | --- | --- | --- | --- | --- |
 | **One score** | it beats the rival on that score | 51 % | 100 % | the old rule, stays for the station maps |
 | **With a margin** | its gain is also larger than its spread between years | **7 %** | **100 %** | **decided** |
-| **With a guard** | its map is also at most 10 % flatter than the rival's | 51 % | 100 % | open |
-| **With both** | it passes the margin and the guard | 7 % | 100 % | open, with the guard |
+| **With a guard** | its map is also at most 10 % flatter than the rival's | 51 % | 100 % | not used |
+| **With both** | it passes the margin and the guard | 7 % | 100 % | not used |
 | **All three scores** | it beats the rival on error and on sharpness, and its front is no further off | 27 % | 63 % | refuses good answers |
 | **Any one score** | it wins on whichever score it likes | 100 % | 100 % | everyone wins something |
 :::
 
 **Why the margin.** Two copies of one method differ only in random noise, yet under the old rule one of them "beats" the other about half the time. With the margin that drops to 7 %, and the better answer still wins every time. It's the same check as asking whether a trend in sea level is larger than its year-to-year wobble.
 
-**Why the guard is still open.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, while a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it (from the [forecast's own scores](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json)). The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. Whether that price is fair depends on the question: it is for the heat in the box, and it isn't for finding the front. The guard waits for a question that asks for the front, and for a second record.
+**What leaving out the guard means.** The margin does nothing about blur. When the invented choice is a front moved by 83 km or a blurred one, the blur still wins every time, while a guard refuses it. The real forecast shows the same trade. The method beats keeping today's departure from the season by 11 % in squared error, but its map keeps only 70 % of the true slope, while the kept one has all of it (from the [forecast's own scores](https://github.com/jejjohnson/geoknowledge/blob/main/evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json)). The fading rival of the first section has a lower error still, and it keeps 70 % too. So a flat map is the price of a low error. We accept that price: the deciding score decides, and sharpness and front position stay beside it to say how the method won. If a question is about finding the front, the way to ask it is a score that measures the front.
 
-**Two suggestions,** not agreed yet:
-
-- **The question chooses the score.** For the heat held in a region, RMSE is fair and some blur does little harm. For finding the front, displacement matters more.
-- **"The same answer, much faster" needs the same scores.** That is the [second way into GeoStack](#method-loop-decisions). A fast copy of an ocean model could match its RMSE and still blur every front, so "the same" should mean the same on the explaining scores too.
+**One suggestion,** not agreed yet: **the question chooses the score.** For the heat held in a region, RMSE is fair and some blur does little harm. For finding the front, displacement matters more.
 
 So on these pages "better" means better on the one deciding score, and by more than the margin where the margin applies.
 
@@ -160,7 +157,6 @@ If another rule wins, a person says yes first, as happened for the margin. Then 
 (method-loop-evaluation-open)=
 ## Open questions
 
-- **Should blur be refused?** The pilot could not settle it. It needs a question that asks for the front, and a second record.
 - **Does the margin work on many small parts?** It was tested on four years, not on the squares of the Spanish station maps.
 - **Who chooses the deciding score?** We suggest that the question in GeoKnowledge names the mistakes that matter, and the test card picks the score from them.
 - **Do the other problems get explaining scores too?** The margin reaches them now. Front position and sharpness are only scored in the pilot.

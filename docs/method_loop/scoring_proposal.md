@@ -15,7 +15,7 @@ This is the proposal that started [the evaluation track](#method-loop-evaluation
 (method-loop-scoring-proposal-since)=
 ## What has happened since
 
-:::{table} The proposal's open points, and where they stand on 23 December 2026.
+:::{table} The proposal's open points, and where they stand on 25 December 2026.
 :label: tbl-method-loop-proposal-since
 | In the proposal | Since then |
 | --- | --- |
@@ -23,7 +23,7 @@ This is the proposal that started [the evaluation track](#method-loop-evaluation
 | Four rules to compare | **Six were compared.** A margin was added, alone and with the guard, and "no single verdict" was tried as "any one score" |
 | Is one deciding score the right rule? | **Decided: one score, with a margin** larger than its spread between the held-out parts, where a problem has a few comparable parts |
 | Whether to change the old verdicts | **Eight wins become fails,** in [pull request 87](https://github.com/jejjohnson/geobench/pull/87), shown on [the page of verdicts](#method-loop-margin-verdicts) |
-| A guard against blur | **Still open.** It needs a question that asks for the front, and a second record |
+| A guard against blur | **Decided: no guard.** A map that wins by being blurred is never refused, and its sharpness is reported beside the win |
 | The next scenario, `temperature_carried_three_days_v1` | Not started. The scenario itself is on GeoBench's main branch now |
 :::
 
