@@ -53,6 +53,22 @@ def test_every_sentence_is_on_its_application_page(knowledge_base, written):
         assert f"parses/{sentence['id']}.md" in page
 
 
+def test_a_sentence_links_the_pages_that_explain_it(knowledge_base, written):
+    linked = [
+        sentence
+        for sentence in entries.by_part(knowledge_base, "sentence")
+        if "read_more" in sentence
+    ]
+    assert linked
+    for sentence in linked:
+        page = written[f"sentences/{entries.application(sentence)}.md"]
+        label = f"(sentence-{sentence['id'].replace('_', '-')})="
+        section = page.split(label)[1].split("\n(sentence-")[0]
+        for target in sentence["read_more"]:
+            assert target["url"].startswith("https://")
+            assert f"[{target['title']}]({target['url']})" in section
+
+
 def test_the_flux_parse_draws_its_four_clauses_in_order(written):
     figure = written["sentences/parses/estimate_methane_flux.md"]
     order = ["retrieve column", "convert column units", "mask plume", "quantify flux"]
