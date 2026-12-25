@@ -23,7 +23,7 @@ This is the proposal that started [the evaluation track](#method-loop-evaluation
 | Four rules to compare | **Six were compared.** A margin was added, alone and with the guard, and "no single verdict" was tried as "any one score" |
 | Is one deciding score the right rule? | **Decided: one score, with a margin** larger than its spread between the held-out parts, where a problem has a few comparable parts |
 | Whether to change the old verdicts | **Eight wins become fails,** in [pull request 87](https://github.com/jejjohnson/geobench/pull/87), shown on [the page of verdicts](#method-loop-margin-verdicts) |
-| A guard against blur | **Decided: no guard.** A map that wins by being blurred is never refused, and its sharpness is reported beside the win |
+| A guard against blur | **Decided: no guard.** A map that wins by being blurred is never refused. Where a test scores sharpness too, that is shown beside the win |
 | The next scenario, `temperature_carried_three_days_v1` | Not started. The scenario itself is on GeoBench's main branch now |
 :::
 

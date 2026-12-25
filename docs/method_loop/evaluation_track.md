@@ -90,7 +90,7 @@ Here is the Gulf Stream forecast on its way along the track. It is the pilot, wh
 - **The maps of the Spanish stations keep the old rule for now,** where the lower score wins. They are judged on many small squares, and the margin was only tested on four years.
 - **The scoring code may import diagnostix,** and no other GeoStack library, in one new folder of GeoBench.
 - **The rule of one score per test is relaxed,** and open to challenge. One score still decides, and others beside it explain why a method won or lost.
-- **A map that wins by being blurred is never refused** (25 December). Its flatness is reported beside the win.
+- **A map that wins by being blurred is never refused** (25 December). Where a test scores sharpness too, that is shown beside the win.
 - **"The same answer, faster" means the same score in less time** (25 December), where the time is what it takes to fit, train or predict. That is the [second way into GeoStack](#method-loop-decisions).
 
 The bench applies the margin since [pull request 87](https://github.com/jejjohnson/geobench/pull/87), and [eight old wins no longer count](#method-loop-margin-verdicts).
