@@ -1375,13 +1375,17 @@ function viewSentences() {
 const FIGURES_AT = "https://jejjohnson.github.io/geoknowledge/figures/";
 const FIGURES = location.protocol !== "file:" && location.pathname.endsWith("/lexicon.html") ? "figures/" : FIGURES_AT;
 const LEVELS = {intro: ["Intro", "for someone new to it"], working: ["Working", "for someone using the method"], deep: ["Deep", "for someone choosing or changing the method"]};
+// the standard plots are described on geobench's site
+const PLOTS_AT = "https://jejjohnson.github.io/geobench/standard-plots";
+const plotNames = (entry) => entry.plots.map((name) => name.replace(/-/g, " "));
 const GALLERY_FILTERS = {
+  plot: ["Standard plot", plotNames],
   method: ["Method", (entry) => entry.methods],
   structure: ["Shape of the data", (entry) => [entry.data.structure]],
   dataset: ["Dataset", (entry) => [entry.data.dataset]],
   variable: ["What was measured", (entry) => [entry.data.variable]],
 };
-const gallery = {q: "", level: "intro", method: "", structure: "", dataset: "", variable: ""};
+const gallery = {q: "", level: "intro", plot: "", method: "", structure: "", dataset: "", variable: ""};
 const levelButtons = () => `<div class="filters" role="group" aria-label="Level of the caption">${Object.entries(LEVELS).map(([key, [label]]) => `<button data-level="${key}" aria-pressed="${gallery.level === key}">${label}</button>`).join("")}</div>`;
 
 function figCard(entry, caption) {
@@ -1393,7 +1397,7 @@ function galleryHits() {
   // every word of the search must be somewhere in the record: its title, captions, methods, aliases or data
   const wanted = gallery.q.toLowerCase().split(/\s+/).filter(Boolean);
   return all("figure").filter((entry) => {
-    const said = [entry.title, entry.teaches, entry.shows, ...Object.values(entry.captions), ...Object.values(entry.data), entry.application || "",
+    const said = [entry.title, entry.teaches, entry.shows, ...Object.values(entry.captions), ...Object.values(entry.data), entry.application || "", ...entry.plots, ...plotNames(entry),
       ...entry.methods.flatMap((id) => [id, id.replace(/_/g, " "), ...(E[id].aliases || [])])].join(" ").toLowerCase().replace(/_/g, " ");
     return wanted.every((word) => said.includes(word.replace(/_/g, " "))) && Object.entries(GALLERY_FILTERS).every(([key, [, of]]) => !gallery[key] || of(entry).includes(gallery[key]));
   });
@@ -1422,7 +1426,7 @@ function viewFigure(entry) {
   if (entry.pictures.length > 1) html += `<div class="card"><h3>Simpler versions</h3>${entry.variants.map((item, index) => `<p><a href="${at(entry.pictures[index + 1])}.html" target="_blank" rel="noopener">${words(item.name)}</a>: ${esc(item.shows)}</p>`).join("")}</div>`;
   html += `<div class="card"><h3>What to say about it</h3>${Object.entries(LEVELS).map(([key, [label, who]]) => `<div class="stack" style="gap:2px"><b>${label} <span class="soft" style="font-weight:400">${who}</span></b><p>${esc(entry.captions[key])}</p></div>`).join("")}</div>`;
   html += `<div class="card"><h3>What it shows</h3><dl><dt>methods</dt><dd>${entry.methods.map((id) => link(id)).join(", ")}</dd>${(entry.about || []).length ? `<dt>problem</dt><dd>${entry.about.map((id) => link(id)).join(", ")}</dd>` : ""}` +
-    `<dt>dataset</dt><dd>${esc(entry.data.dataset)}</dd><dt>measured</dt><dd>${esc(entry.data.variable)}</dd><dt>shape</dt><dd>${words(entry.data.structure)}</dd></dl></div>`;
+    `<dt>dataset</dt><dd>${esc(entry.data.dataset)}</dd><dt>measured</dt><dd>${esc(entry.data.variable)}</dd><dt>shape</dt><dd>${words(entry.data.structure)}</dd><dt><a href="${PLOTS_AT}" target="_blank" rel="noopener">standard plots</a></dt><dd>${entry.plots.length ? entry.plots.map((name, index) => `${esc(plotNames(entry)[index])}: ${esc(entry.answers[name])}`).join("<br>") : "none of them fits"}</dd></dl></div>`;
   html += `<div class="card"><h3>Used in</h3>${entry.shown_in.length ? entry.shown_in.map((page) => `<p><a href="${REPO}docs/${esc(page)}" target="_blank" rel="noopener">${esc(page)}</a></p>`).join("") : `<p class="soft">No page uses it yet.</p>`}</div>`;
   html += `<div class="card"><h3>Put it on a page</h3><p class="soft">For a MyST page, with the caption of the level you choose. The page then shows up under “Used in”.</p>${levelButtons()}<pre id="figcode">${esc(code)}</pre><div class="row"><button class="act plain" type="button" data-copy="figcode">Copy</button></div></div>`;
   html += `<div class="card"><h3>Where it comes from</h3><p>Drawn by <a class="id" href="${esc(base + entry.source.script)}" target="_blank" rel="noopener">${esc(entry.source.script)}</a> in ${esc(entry.source.repo)}${(entry.source.fits || []).length ? `, from the saved fit${entry.source.fits.length > 1 ? "s" : ""}, so nothing has to be fitted again:` : ", from the observations alone."}</p>${(entry.source.fits || []).map((fit) => `<span class="id soft">${esc(fit)}</span>`).join("")}</div>`;

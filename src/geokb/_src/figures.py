@@ -1,11 +1,12 @@
 """The figures of the Lexicon's Gallery: what a record holds and where it is published.
 
 A figure is one record (``part: figure``) with one id, ``fig.<slug>``: the one idea it
-teaches, the methods and the data it shows, a caption for each level, and the script and
-saved fits it was drawn from. The pictures are not in git and not in the Lexicon page:
-DVC tracks them in ``gallery/published/``, and the docs build pulls them and serves them
-beside the site. For every slug there are the interactive page (``<slug>.html``), the
-still (``<slug>.png``) and a small preview (``<slug>.webp``).
+teaches, the methods and the data it shows, the standard plots it holds, a caption for
+each level, and the script and saved fits it was drawn from. The pictures are not in git
+and not in the Lexicon page: DVC tracks them in ``gallery/published/``, and the docs
+build pulls them and serves them beside the site. For every slug there are the
+interactive page (``<slug>.html``), the still (``<slug>.png``) and a small preview
+(``<slug>.webp``).
 """
 
 from __future__ import annotations
@@ -32,6 +33,34 @@ STRUCTURES = (
     "patches",
     "events",
 )
+# The standard plots a figure can hold, and the question each answers. The names of the
+# default ones are the keys of geobench's `geobench.figures.standard.DEFAULTS`.
+PLOTS = {
+    "calibration-curve": "Do the intervals hold as much truth as they say?",
+    "gappy-series": "How does it change, and what is missing?",
+    "forecast-band": "How sure is the forecast?",
+    "scores-by-lead": "How far ahead is it useful?",
+    "coverage-series": "When do the bands fail?",
+    "field-map": "What does the field look like?",
+    "mean-and-spread": "Where can we trust the map?",
+    "difference-maps": "Where do two maps differ?",
+    "wavenumber-spectrum": "Which scales does the map hold?",
+    "hovmoller": "Does the feature move?",
+    "error-map": "Where does it fail?",
+    "space-time-score": "At which sizes and periods is it right?",
+    "coverage-map": "Where do the bands fail?",
+    "depth-section": "What is below the surface?",
+    "ts-diagram": "Which water is it?",
+    "density-scatter": "Does it match what was observed?",
+    "error-by-depth": "At which depth is it wrong, and does it know?",
+    "source-map": "Where are the emitters, and how big?",
+    "exceedance": "Do a few sources dominate?",
+    "roc": "How many are caught, at what cost?",
+    # not defaults: a report adds them when its question needs them
+    "track-map": "Where are the readings?",
+    "cloud-gaps": "What did the satellite really see?",
+    "filled-gap": "What happened while nobody was measuring?",
+}
 # The files each picture has in ``gallery/published/``.
 SUFFIXES = (".html", ".png", ".webp")
 
@@ -81,7 +110,9 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
         2. There is a caption for every level, and for no other.
         3. The data names a dataset, a variable and a known structure.
         4. Every method is a strategy, and there is at least one.
-        5. The source names a repository, a full commit and a script, and every
+        5. The plots are named, each a standard one; an empty list says that no
+           standard plot fits.
+        6. The source names a repository, a full commit and a script, and every
            picture names its page and its still.
 
     Examples:
@@ -109,6 +140,11 @@ def check(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     for method in entry.get("methods", []):
         if knowledge_base.get(method, {}).get("part") != "strategy":
             problems.append(f"{name}: {method!r} is not a method")
+    if "plots" not in entry:
+        problems.append(f"{name}: a figure names its standard plots, or none: []")
+    for plot in entry.get("plots", []):
+        if plot not in PLOTS:
+            problems.append(f"{name}: {plot!r} is not a standard plot")
     source = entry.get("source", {})
     if not source.get("repo") or not source.get("script"):
         problems.append(f"{name}: the source needs a repo and a script")

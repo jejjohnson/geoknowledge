@@ -13,6 +13,7 @@
     uncertainty, and the error at the pixels that were hidden.
   methods: [sparse_precision_mapping]
   about: [fill_the_clouds_of_one_pass]
+  plots: [cloud-gaps, mean-and-spread, error-map]
   data: {dataset: AVHRR Pathfinder, variable: sea surface temperature, structure: swath_scene}
   captions:
     intro: >
@@ -46,6 +47,7 @@
     maps with Gaussian and with Student-t noise, the good readings that were hidden, and the
     error of each map there.
   methods: [sparse_precision_mapping, laplace_latent_field]
+  plots: [cloud-gaps, field-map, error-map]
   data: {dataset: AVHRR Pathfinder, variable: sea surface temperature, structure: swath_scene}
   captions:
     intro: >
@@ -79,6 +81,7 @@
     Three maps of the tropical Pacific: sea level above normal with the satellite's readings
     as dots, the uncertainty, and the error along passes that were hidden.
   methods: [hilbert_space_features]
+  plots: [mean-and-spread, error-map]
   data: {dataset: Jason-2 altimetry, variable: sea level anomaly, structure: track}
   captions:
     intro: >
@@ -110,6 +113,7 @@
     Three maps of the tropical Pacific: sea level with Gaussian noise, with Student-t noise,
     and the difference, where rings mark the wildest readings.
   methods: [hilbert_space_features, laplace_latent_field]
+  plots: [field-map, difference-maps]
   data: {dataset: Jason-2 altimetry, variable: sea level anomaly, structure: track}
   captions:
     intro: >
@@ -143,6 +147,7 @@
     close view of thirty hidden days with the prediction, its band and a straight line.
   methods: [kalman_smoother]
   about: [fill_florida_current_gaps]
+  plots: [gappy-series, filled-gap]
   data: {dataset: Florida Current cable, variable: volume transport, structure: time_series}
   captions:
     intro: >

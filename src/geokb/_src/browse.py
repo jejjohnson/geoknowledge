@@ -574,7 +574,8 @@ def browser_data(
         row of the Rosetta Stone, ``rosetta``; a
         noun, verb, property or clause also with its concordance lines,
         ``used_in``, and its collocations, ``found_with``; a figure also with the
-        names of its ``pictures`` and the pages it is ``shown_in``), the ``grammar``,
+        names of its ``pictures``, the question each of its standard plots ``answers``
+        and the pages it is ``shown_in``), the ``grammar``,
         the rival pairs nothing tells apart (``unseparated``) and those no quality
         budget tells apart either, with what might (``rivals``), the Rosetta
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
@@ -639,6 +640,7 @@ def browser_data(
             }
         if entry["part"] == "figure":
             record["pictures"] = list(figures.pictures(entry))
+            record["answers"] = {plot: figures.PLOTS[plot] for plot in entry["plots"]}
             record["shown_in"] = sorted(
                 {page for name_ in record["pictures"] for page in shown.get(name_, [])}
             )
