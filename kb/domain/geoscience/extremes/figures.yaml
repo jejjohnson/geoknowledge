@@ -508,7 +508,7 @@
     A chart of five years of monthly counts of days with 10 mm of rain or more in Madrid, with
     the predicted rate and its band.
   methods: [kalman_smoother, laplace_latent_field]
-  plots: []
+  plots: [fitted-curve]
   data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: time_series}
   captions:
     intro: >
@@ -538,7 +538,7 @@
     Two charts of a Pyrenees station minus its neighbours, with 36 misdated readings marked:
     the curve with Gaussian noise follows them, and with Student-t noise it does not.
   methods: [kalman_smoother, expectation_propagation]
-  plots: []
+  plots: [fitted-curve]
   data: {dataset: GHCN-Daily, variable: temperature difference from neighbours, structure: time_series}
   captions:
     intro: >
