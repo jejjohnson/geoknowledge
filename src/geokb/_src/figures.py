@@ -38,6 +38,7 @@ STRUCTURES = (
 PLOTS = {
     "calibration-curve": "Do the intervals hold as much truth as they say?",
     "gappy-series": "How does it change, and what is missing?",
+    "fitted-curve": "What does the method make of the record?",
     "forecast-band": "How sure is the forecast?",
     "scores-by-lead": "How far ahead is it useful?",
     "coverage-series": "When do the bands fail?",
