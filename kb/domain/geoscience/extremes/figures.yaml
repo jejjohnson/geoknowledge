@@ -13,6 +13,7 @@
     Five maps of the same Spanish stations, coloured by an average temperature, rain or no
     rain, a count of rainy days, a yearly maximum, and one day's high with a faulty reading.
   methods: [gaussian_process_regression, laplace_latent_field, expectation_propagation]
+  plots: [track-map]
   data: {dataset: GHCN-Daily, variable: temperature and rain, structure: point_network}
   captions:
     intro: >
@@ -44,6 +45,7 @@
     Three maps of Spain: the predicted mean daytime high with stations as dots, its
     uncertainty, and the error at stations that were hidden.
   methods: [gaussian_process_regression]
+  plots: [mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
   captions:
     intro: >
@@ -75,6 +77,7 @@
     stations as dots, its uncertainty, and the error at stations that were hidden.
   methods: [laplace_latent_field]
   about: [chance_of_rain_between_the_stations]
+  plots: [mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: rain or no rain, structure: point_network}
   captions:
     intro: >
@@ -104,6 +107,7 @@
     Three maps of Spain: the predicted number of days with 20 mm of rain or more in 2017, its
     uncertainty, and the error at stations that were hidden.
   methods: [laplace_latent_field]
+  plots: [mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: point_network}
   captions:
     intro: >
@@ -132,6 +136,7 @@
     Three maps of Spain: the predicted hottest reading of 2017, its uncertainty, and the error
     at stations that were hidden.
   methods: [laplace_latent_field]
+  plots: [mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: point_network}
   captions:
     intro: >
@@ -162,6 +167,7 @@
     Three maps of Spain on 8 March 2016: the daytime high with Gaussian noise, with Student-t
     noise, and the warm patch between them, circled at the wrong station.
   methods: [gaussian_process_regression, expectation_propagation]
+  plots: [field-map, difference-maps]
   data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
   captions:
     intro: >
@@ -194,6 +200,7 @@
     Four maps of the United States on 23 May 2017: wet and dry stations, the predicted chance
     of rain, its uncertainty, and the error at stations that were hidden.
   methods: [sparse_precision_mapping, laplace_latent_field]
+  plots: [track-map, mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: rain or no rain, structure: point_network}
   captions:
     intro: >
@@ -224,6 +231,7 @@
     Four maps of the United States: the counted days with 50 mm of rain or more in 2017, the
     prediction, its uncertainty, and the error at stations that were hidden.
   methods: [sparse_precision_mapping, laplace_latent_field]
+  plots: [track-map, mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: point_network}
   captions:
     intro: >
@@ -254,6 +262,7 @@
     Four maps of the United States: the hottest reading of 2017 at each station, the
     prediction, its uncertainty, and the error at stations that were hidden.
   methods: [sparse_precision_mapping, laplace_latent_field]
+  plots: [track-map, mean-and-spread, error-map]
   data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: point_network}
   captions:
     intro: >
@@ -284,6 +293,7 @@
     Four maps of the United States on 15 January 2017: the observed highs with failed readings
     circled, the robust prediction, and how each noise model differs from a map without faults.
   methods: [sparse_precision_mapping, laplace_latent_field]
+  plots: [track-map, field-map, difference-maps]
   data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
   captions:
     intro: >
@@ -318,6 +328,7 @@
     Three maps of the tropical Pacific in late 2015: the predicted chance of rain with the
     share of rainy readings as dots, its uncertainty, and the error where passes were hidden.
   methods: [hilbert_space_features, laplace_latent_field]
+  plots: [mean-and-spread, error-map]
   data: {dataset: Jason-2 altimetry, variable: rain flag, structure: track}
   captions:
     intro: >
@@ -347,6 +358,7 @@
     Three maps of the western Pacific: the predicted rate of storm births from 1980 to 2024
     with counted births as dots, its uncertainty, and the error where squares were hidden.
   methods: [hilbert_space_features, laplace_latent_field]
+  plots: [mean-and-spread, error-map]
   data: {dataset: IBTrACS, variable: tropical storm births, structure: events}
   captions:
     intro: >
@@ -375,6 +387,7 @@
     Three maps of the subtropical Atlantic: the predicted hottest day of the year at the sea
     surface, its uncertainty, and the error where squares were hidden.
   methods: [hilbert_space_features, laplace_latent_field]
+  plots: [mean-and-spread, error-map]
   data: {dataset: OISST, variable: yearly maximum sea surface temperature, structure: spatial_field}
   captions:
     intro: >
@@ -404,6 +417,7 @@
     Two charts of the daily chance of rain in Madrid: two years with wet and dry days, and a
     close view of ten-day blocks that were hidden.
   methods: [kalman_smoother, laplace_latent_field]
+  plots: [filled-gap]
   data: {dataset: GHCN-Daily, variable: rain or no rain, structure: time_series}
   captions:
     intro: >
@@ -434,6 +448,7 @@
     Two charts of the number of days at 35 °C or more in Madrid each year: fitted to every
     year, and with each decade hidden in turn.
   methods: [kalman_smoother, laplace_latent_field]
+  plots: [filled-gap]
   data: {dataset: GHCN-Daily, variable: days of extreme heat, structure: time_series}
   captions:
     intro: >
@@ -463,6 +478,7 @@
     Two charts of the hottest reading of each year in Madrid: fitted to every year, and with
     each decade hidden in turn.
   methods: [kalman_smoother, laplace_latent_field]
+  plots: [filled-gap]
   data: {dataset: GHCN-Daily, variable: yearly maximum temperature, structure: time_series}
   captions:
     intro: >
@@ -492,6 +508,7 @@
     A chart of five years of monthly counts of days with 10 mm of rain or more in Madrid, with
     the predicted rate and its band.
   methods: [kalman_smoother, laplace_latent_field]
+  plots: []
   data: {dataset: GHCN-Daily, variable: days of heavy rain, structure: time_series}
   captions:
     intro: >
@@ -521,6 +538,7 @@
     Two charts of a Pyrenees station minus its neighbours, with 36 misdated readings marked:
     the curve with Gaussian noise follows them, and with Student-t noise it does not.
   methods: [kalman_smoother, expectation_propagation]
+  plots: []
   data: {dataset: GHCN-Daily, variable: temperature difference from neighbours, structure: time_series}
   captions:
     intro: >

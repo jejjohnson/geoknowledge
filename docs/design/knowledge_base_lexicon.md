@@ -57,7 +57,7 @@ The four books are set out in the design; in short:
 | Encyclopedia | two lists: **claims** about each method, grouped by source, by criterion (time, memory, accuracy and the rest) or by verb; and the **usage guide**, every method grouped by verb or by why selection passed it over | the method it is about; its page shows "How it misleads or fails" (the Usage Guide) |
 | Grammar | four views: **parts and verbs** (the parts of speech; the verb tree, with the core verbs, the narrower verbs under them, the nouns each takes in the literature and the methods that carry it out; the properties, with who needs and who declares them; the words nothing uses yet, in any role); the **Phrasebook**, every binding idiom and phrase with its uses; the **Atlas**, across (entries by layer and application, the reuse of general methods, the stack's coverage) and down (each sentence's chosen plan unfolded to its primitives, each compound noun into its parts); and the **syllabus** of each course, its words in learning order | the verbs, nouns, properties and sentences it names |
 | Literature | two lists: **sentences**, grouped by application or by question, each with its parse tree, the verdict on every method in every clause, and its plans, with the chapters of the courses that include a generated block; and the **concordance**, every noun, verb and property grouped by part or by the role it plays where it is used | the words and methods in each parse; a word's page, with its uses by role ("Used in") and what it is found with ("Found with") |
-| Gallery | every figure as a small preview with its caption, searched by any word and filtered by method, shape of the data, dataset and what was measured; a switch chooses the caption's level (intro, working or deep) | the figure's page: the image, the interactive version, the three captions, its methods and data, the pages that use it, a MyST block to paste, and the script and saved fits it was drawn from |
+| Gallery | every figure as a small preview with its caption, searched by any word and filtered by standard plot, method, shape of the data, dataset and what was measured; a switch chooses the caption's level (intro, working or deep) | the figure's page: the image, the interactive version, the three captions, its methods and data, the pages that use it, a MyST block to paste, and the script and saved fits it was drawn from |
 
 Every name on an entry page that is an entry is a link, so the page can be read as a graph as well as a list.
 
@@ -89,12 +89,14 @@ So a figure is an entry of its own, `fig.<slug>`, and a page reuses it instead o
   shows: >                         # what the picture holds, for a reader who cannot see it
     Three maps of Spain on 8 March 2016: …
   methods: [gaussian_process_regression, expectation_propagation]
+  plots: [field-map, difference-maps]
   data: {dataset: GHCN-Daily, variable: daily maximum temperature, structure: point_network}
   captions: {intro: …, working: …, deep: …}
   source: {repo: …, commit: …, script: …, html: …, png: …, fits: [ … ]}
 ```
 
-- **Tags, not folders.** A figure is found by its methods, dataset, variable and shape of the data, so it can be found from several sides and moves nowhere.
+- **Tags, not folders.** A figure is found by its methods, standard plots, dataset, variable and shape of the data, so it can be found from several sides and moves nowhere.
+- **Plots are named by the question they answer.** `plots` lists the [standard plots](https://jejjohnson.github.io/geobench/standard-plots) that the figure's panels hold, so the same plot can be compared across methods: `mean-and-spread` finds every map drawn beside its uncertainty. It says what a panel is for, not that geobench's function drew it. Three names are the Gallery's own and not among geobench's defaults: `track-map` (where the readings are), `cloud-gaps` (what the satellite really saw) and `filled-gap` (a hidden stretch of a series, predicted). An empty list says that no plot of the list fits.
 - **Levels are captions.** The picture is the same for a newcomer and an expert; what is said about it changes. A simpler version of the picture is a `variants` item of the same id, with its own `name`, `shows`, `html` and `png`.
 - **Used in is read, not typed.** The docs pages are searched for the figure's address, `figures/<slug>.html` or `.png`, each time the Lexicon is written.
 - **A figure is not a use.** It does not attest a word or a method: only a sentence or a chapter does.

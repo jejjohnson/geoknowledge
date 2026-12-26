@@ -10,6 +10,7 @@
     Two charts of weekly carbon dioxide at Mauna Loa: the whole record with the forecast from
     1990, and a close view of its last six years with the band.
   methods: [kalman_smoother]
+  plots: [forecast-band]
   data: {dataset: Mauna Loa CO₂, variable: carbon dioxide mole fraction, structure: time_series}
   captions:
     intro: >
