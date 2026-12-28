@@ -617,6 +617,10 @@ coef = Ridge(alpha=1e-2, fit_intercept=False).fit(design, sla).coef_
 
 Things close together tend to be alike. A kernel says how alike, as a function of distance, and a Gaussian process turns that sentence into a full prediction with error bars.
 
+:::{seealso}
+The overview page of this chapter is drafted: [a map of sea level from two satellites](#course-scientific-ml-ch3-built) maps one day of the Gulf Stream by optimal interpolation, shows what each setting does on its own, checks the error bar, and says what the method costs, with exercises.
+:::
+
 Builds on
 : [2 · Bases: fixed expansions](#course-scientific-ml-ch2)
 

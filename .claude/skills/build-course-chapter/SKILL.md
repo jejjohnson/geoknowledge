@@ -11,6 +11,8 @@ format, its reasons and the order chapters are built in are in
 `docs/design/course_built_chapters.md`; the worked example to read before
 writing is `docs/courses/course_databases_ch18.md`.
 
+For a chapter that teaches a method (interpolation, a filter, a solver), use the `course-page` skill: an overview page and a component page per piece.
+
 ## 1. Gather before writing
 
 1. Read the chapter's card in full (its gist, builds-on, concepts,
