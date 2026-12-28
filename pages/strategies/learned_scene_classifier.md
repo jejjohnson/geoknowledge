@@ -49,6 +49,7 @@ Settings: `false_alarm_rate` = `None`.
 - `detect_methane_plume`, clause `detect_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives false_alarm_rate_at_most).
+- `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives false_alarm_rate_at_most).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
@@ -83,3 +84,7 @@ def learned_scene_classifier(
 ## Principles it rests on
 
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
+
+## Sources
+
+- Schuit et al. (2023), Automated detection and monitoring of methane super-emitters using satellite data, Atmospheric Chemistry and Physics 23, 9071–9098, [doi:10.5194/acp-23-9071-2023](https://doi.org/10.5194/acp-23-9071-2023)

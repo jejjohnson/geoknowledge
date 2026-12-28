@@ -175,3 +175,8 @@ fn histogram_total_correlation(samples: ArrayView2<f64>, bins: usize) -> f64 {
 ## Principles it rests on
 
 - `curse_of_dimensionality`: The samples needed to fill a space grow exponentially with its dimension, so a method that bins or counts in the joint space starves long before one that works on one dimension at a time.
+
+## Sources
+
+- Watanabe (1960), Information Theoretical Analysis of Multivariate Correlation, IBM Journal of Research and Development 4, 66–82, [doi:10.1147/rd.41.0066](https://doi.org/10.1147/rd.41.0066)
+- Paninski (2003), Estimation of Entropy and Mutual Information, Neural Computation 15, 1191–1253, [doi:10.1162/089976603321780272](https://doi.org/10.1162/089976603321780272)

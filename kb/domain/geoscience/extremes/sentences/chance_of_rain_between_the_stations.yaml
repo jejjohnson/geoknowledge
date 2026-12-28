@@ -1,0 +1,43 @@
+# The figures of the gallery (24 Dec 2026): a wet or dry report is not a Gaussian reading.
+id: chance_of_rain_between_the_stations
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From which of 145 Spanish stations were wet and which were dry on 25 April 2017, map the
+  chance of rain between them, as log odds with their variance, given how alike two places
+  are at each distance and height.
+
+question:
+  kind: distribution
+  requirement: approximate_posterior
+  needs: [station_heights]
+
+declares:
+  # Where a station stands is known exactly.
+  input_noise_negligible: true
+  # The covariance of the log odds, fitted beforehand.
+  prior_covariance_declared: true
+  noise: non_gaussian
+
+given:
+  wet_day_reports: {}
+
+# The chance itself is the logistic function of the log odds.
+residue: [covariance_fit, stations_crowded_in_one_region]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: map_odds
+    status: accepted
+    connective: then
+    clauses:
+      - map_the_odds_of_rain
+
+alternatives:
+  - Give each place the share of wet stations among its twelve nearest, which says nothing of how sure it is.

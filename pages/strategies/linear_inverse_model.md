@@ -59,6 +59,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `gulf_stream_temperature_forecast_v1` | real truth | linear_inverse_model | skill 0.11 (baseline), -0.10 (against_a_fading_departure), -0.09 (along_the_front), -2.40 (one_day_ahead), -0.61 (three_months_to_learn_from), -0.14 (ten_patterns), -0.20 (sixty_patterns) | `evidence/geobench/gulf_stream_temperature_forecast_v1.json` |
+| `gulf_stream_temperature_forecast_v1` | real truth | linear_inverse_model → sharpness_ratio | share of the true slope kept 0.70, its rival 1.00 (baseline); 0.70, its rival 0.70 (against_a_fading_departure); 0.81, its rival 1.00 (one_day_ahead); 0.87, its rival 1.00 (three_months_to_learn_from); 0.67, its rival 0.70 (ten_patterns); 0.72, its rival 0.70 (sixty_patterns) | `evidence/geobench/diagnostics/gulf_stream_temperature_forecast_v1.json` |
 | `climate_indices_forecast_v1` | real truth | linear_inverse_model | skill 0.20 (baseline), -0.15 (against_a_fading_departure), -0.04 (el_nino), -0.20 (pacific_decadal), -0.54 (global_temperature), -0.01 (north_atlantic_and_arctic), -0.08 (el_nino_across_spring), -0.25 (a_year_ahead), -0.72 (one_pattern), -0.25 (five_years_to_learn_from), -0.06 (fitted_at_three_months), -0.12 (global_temperature_at_three_months), -0.08 (pacific_decadal_at_three_months), -0.05 (the_other_four), -0.03 (without_global_temperature) | `evidence/geobench/climate_indices_forecast_v1.json` |
 
 ## Where it is used
@@ -72,6 +73,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives state_at_lead).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
+- `temperature_carried_for_three_days`, clause `carry_sst_three_days`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives state_at_lead).
 
@@ -144,3 +146,7 @@ fn linear_inverse_model(history: ArrayView2<f64>, modes: usize, lag: usize, lead
 ## Principles it rests on
 
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
+
+## Sources
+
+- Penland and Sardeshmukh (1995), The Optimal Growth of Tropical Sea Surface Temperature Anomalies, Journal of Climate 8, 1999–2024, [doi:10.1175/1520-0442(1995)008<1999:TOGOTS>2.0.CO;2](https://doi.org/10.1175/1520-0442%281995%29008%3C1999%3ATOGOTS%3E2.0.CO%3B2)

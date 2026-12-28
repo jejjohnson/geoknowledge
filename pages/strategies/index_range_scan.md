@@ -50,6 +50,7 @@ And every index is paid for at every write.
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives key_in_range).
 - `chance_of_a_hot_year`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives key_in_range).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives key_in_range).
+- `choose_the_next_boxes_to_visit`, clause `choose_the_next_boxes`: wrong answer (asked for most_error_removed_by_the_visits; it gives key_in_range).
 - `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives key_in_range).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives key_in_range).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives key_in_range).
@@ -111,3 +112,8 @@ fn index_range_scan(key: ArrayView1<f64>, low: f64, high: f64) -> Array1<bool> {
     rows
 }
 ```
+
+## Sources
+
+- Bayer and McCreight (1972), Organization and maintenance of large ordered indexes, Acta Informatica 1, 173–189, [doi:10.1007/BF00288683](https://doi.org/10.1007/BF00288683)
+- Comer (1979), Ubiquitous B-Tree, ACM Computing Surveys 11, 121–137, [doi:10.1145/356770.356776](https://doi.org/10.1145/356770.356776)

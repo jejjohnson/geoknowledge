@@ -11,7 +11,7 @@ keywords: [methods, benchmarks, testing, convergence, GeoBench]
 A new method is taken apart in GeoKnowledge, examined in GeoBench, and built properly in GeoStack only if it earns its place. Win or lose, the result is written down, and the winner becomes the one the next method is compared with.
 
 :::{note} A draft, with its state marked
-The loop is a proposal: we describe how we would like to work, on top of what the three projects already do. What was **decided** says so, with its date. What is **suggested** has not been agreed yet. Counts were read on 22 December 2026.
+The loop is a proposal: we describe how we would like to work, on top of what the three projects already do. What was **decided** says so, with its date. What is **suggested** has not been agreed yet. Counts were read on 22 December 2026. What counts as "better" was [reopened, and partly settled](#method-loop-better), on 23 December.
 :::
 
 ::::{figure}
@@ -30,6 +30,8 @@ The loop is a proposal: we describe how we would like to work, on top of what th
 
 The method loop. The colour says who does the step.
 ::::
+
+Beside the loop runs a second track, for the exam itself: which scores we use, and what counts as a win. It has [a page of its own](#method-loop-evaluation).
 
 Not everything goes all the way round. What arrived decides the route:
 
@@ -55,9 +57,9 @@ Suppose we have daily counts of phytoplankton cells and want the bloom hidden be
 | Step | What the step does | What happened to the sampler |
 | --- | --- | --- |
 | **1 · Take it apart** | Split the method into pieces. For each one, find the nearest thing already in GeoKnowledge. Stop here if it is something we have under another name. | Two of its pieces are already in gaussx: a Kalman filter, and drawing a path backwards from it. The new piece is the accept-or-refuse step that joins them. |
-| **2 · Set the exam** | Find a bench problem that asks the same question, or make one. Fix the pass mark, pick the rival, and include one case that *should* fail. | 500 days of simulated counts, where the true bloom is known. To pass, the 90 % band must hold 85 to 95 % of the days. The rival is a Hamiltonian Monte Carlo sampler. The case that should fail assumes the bloom remembers ten times too long. |
+| **2 · Set the exam** | Find a bench problem that asks the same question, or make one. Fix the pass mark, pick the rival, and include one case that *should* fail. One score [decides](#method-loop-better), and others may explain it. | 500 days of simulated counts, where the true bloom is known. To pass, the 90 % band must hold 85 to 95 % of the days. The rival is a Hamiltonian Monte Carlo sampler. The case that should fail assumes the bloom remembers ten times too long. |
 | **3 · Build it cheaply** | Use GeoStack parts where they exist and plain code where they don't. Check it once against a known answer, so that a bug isn't mistaken for a bad idea. | Written from scratch in GeoBench. |
-| **4 · Run it against a rival** | Four results are possible: it wins, ties, loses, or wins only in some conditions. The last is the most useful, because it says when to pick which. A tie counts as a win only if the method is measured to be much faster. | It is right: its band holds 90 % of the days, like the rival's. But for the same work (1,000 passes through the series) it gives 7.3 independent draws on a typical day against 10.2, and 0.8 on its worst day against 5.8. **It loses.** |
+| **4 · Run it against a rival** | Four results are possible: it wins, ties, loses, or wins only in some conditions. The last is the most useful, because it says when to pick which. A tie counts as a win only if the method is measured to be much faster. Where the test has a few comparable parts, such as years, a win also has to clear [a margin over luck](#method-loop-better). | It is right: its band holds 90 % of the days, like the rival's. But for the same work (1,000 passes through the series) it gives 7.3 independent draws on a typical day against 10.2, and 0.8 on its worst day against 5.8. **It loses.** |
 | **5 · Build it properly** | Move the new piece into the library that owns the idea, with its tests. Then repeat step 4 with the library code. | Skipped. |
 | **6 · Write it down** | Record the scores, how realistic the test was, and what wasn't tested. | Filed as a method with no library code, "not planned", and one open door: it was made for graphics cards, and we haven't tested it on one. |
 :::
@@ -90,7 +92,7 @@ The loop only turns if new things keep arriving. An exam needs three of them at 
 The three things an exam needs, and how many we hold. Not all 134 questions need a dataset: many, such as turning longitude and latitude into map metres, have one exact answer, and an ordinary test covers them.
 ::::
 
-Three more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
+Four more pages follow from here, each its own line of thought. What a newcomer has to show before it comes in is on [How each part grows](#method-loop-growth). What comes out for other people is on [What the parts produce](#method-loop-products). How we judge an answer is on [The evaluation track](#method-loop-evaluation), with [the proposal](#method-loop-scoring-proposal) behind it, [the pilot](#method-loop-scoring-pilot) and [the verdicts it changed](#method-loop-margin-verdicts). How each trip round could make the next one better is on [How the loop improves itself](#method-loop-improves).
 
 (method-loop-convergence)=
 ## Does "correct" mean we can skip convergence?
@@ -180,6 +182,7 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 
 **Missing**
 
+- **A finished meaning of "better".** The margin over luck is decided and in the bench, but whether to refuse a blurred map is open ([the evaluation track](#method-loop-better)).
 - **The rule for getting into GeoStack.** It was decided on 22 December 2026 (below), but it isn't a working rule in any of the repositories yet.
 - **A rival in every exam.** The GeoBench design asks for two, a floor (the cheapest thing that could work) and a bar (the best in use). A bench problem isn't required to name either.
 - **A rule for growing each part.** GeoBench now has one for small real problems. The rest is drafted on [How each part grows](#method-loop-growth).
@@ -188,11 +191,13 @@ The first and last marks mostly exist already: GeoKnowledge records whether code
 - **Coverage.** 34 of 253 methods have been through the bench, and only 8 links to library code have been run there.
 
 (method-loop-decisions)=
-## Two things decided, two still open
+## Three things decided, two still open
 
 **What earns a place in GeoStack? Decided, 22 December 2026.** There are two ways in. A method **beats today's method somewhere**, in at least one situation we can name. Or it **gives the same answer and error bars much faster**, within a set limit and at a measured lower cost. Being correct is not enough by itself. The second way is for fast copies of a slow method we trust, such as an emulator of an ocean model. How close is "the same", and how much is "much faster", still need numbers. Two details are suggested, not agreed: a method that answers something today's method can't also counts, and basic building blocks, such as a unit conversion, are exempt because they have no rival.
 
 **How do new things come in? Decided, 22 December 2026.** Once a week, a search looks for papers and data that would fill a gap, and papers that look interesting are added by hand, gap or no gap. Small data comes first. The search stays off until the rules on [How each part grows](#method-loop-growth) are agreed.
+
+**What counts as a win? Decided, 23 December 2026.** One score decides, and where a test has a few comparable parts, such as years or decades, the gain also has to be larger than its spread between them. The Spanish station maps keep the old rule for now. [The pilot](#method-loop-better) behind this left one thing open: whether a map that wins by being blurred should be refused.
 
 **Three marks, or one label? Open.** We suggest three marks, with a one-word summary worked out from them for the Lexicon, so nobody types it by hand.
 

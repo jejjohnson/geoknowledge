@@ -1,0 +1,21 @@
+# Domain layer, geoscience, ocean: the clause of the single satellite pass sentence (24 Dec 2026).
+- id: fill_one_pass_under_clouds
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the temperature and its error in every cell of the map from the clear pixels of the pass
+  input: sst_pass
+  given: [regional_grid]
+  output: sst_pass_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    sparse_precision_mapping: &pass_binding
+      inputs:
+        obs_values: sst_pass.values
+        obs_locations: sst_pass.coordinates
+        grid_locations: regional_grid
+      outputs: {mean: sst_pass_estimate.mean, variance: sst_pass_estimate.variance}
+      units: {value: "K", length: "m"}
+    optimal_interpolation: *pass_binding

@@ -46,8 +46,8 @@ Settings: `penalty` = `1.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.0124*(m*n**2) + 0.102*(n**3)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
-| memory | `1.32*(m*n)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
+| time | `0.0121*(m*n**2) + 0.117*(n**3)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
+| memory | `0.783*(m*n) + 3.38*(n**2)` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at m from 500 to 5000, n from 100 to 800 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -111,3 +111,8 @@ fn tikhonov_regularisation(
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Phillips (1962), A Technique for the Numerical Solution of Certain Integral Equations of the First Kind, Journal of the ACM 9, 84–97, [doi:10.1145/321105.321114](https://doi.org/10.1145/321105.321114)
+- Hansen (1998), Rank-Deficient and Discrete Ill-Posed Problems, SIAM, [doi:10.1137/1.9780898719697](https://doi.org/10.1137/1.9780898719697)

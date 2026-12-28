@@ -72,3 +72,8 @@ fn empirical_null_quantile(statistics: ArrayView1<f64>, false_alarm_rate: f64) -
     sorted[below] + fraction * (sorted[above] - sorted[below])
 }
 ```
+
+## Sources
+
+- Theiler et al. (1992), Testing for nonlinearity in time series: the method of surrogate data, Physica D 58, 77–94, [doi:10.1016/0167-2789(92)90102-S](https://doi.org/10.1016/0167-2789%2892%2990102-S) (draws without the signal that keep the noise of the record)
+- Phipson and Smyth (2010), Permutation P-values Should Never Be Zero, Statistical Applications in Genetics and Molecular Biology 9, [doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585) (what a finite number of draws can say about a tail)

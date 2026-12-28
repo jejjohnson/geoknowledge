@@ -84,3 +84,8 @@ fn median(mut values: Vec<f64>) -> f64 {
     }
 }
 ```
+
+## Sources
+
+- Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, [doi:10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408) (the spread as 1.4826 times the median absolute deviation)
+- Leys et al. (2013), Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median, Journal of Experimental Social Psychology 49, 764–766, [doi:10.1016/j.jesp.2013.03.013](https://doi.org/10.1016/j.jesp.2013.03.013)

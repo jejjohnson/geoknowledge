@@ -977,6 +977,8 @@ The three examples are one chain. Each page runs the modeling cycle on its own l
 *[Example 1](#bg-cycle-retrieval) · [Example 2](#bg-cycle-quantification) · [Example 3](#bg-cycle-persistency)*
 :::
 
+The facility in the three examples is illustrative, so the truth is known and the misfit can be checked against it. A fourth page takes [a real record through the same cycle](#bg-cycle-station-map): the mean daytime high at 149 Spanish stations, where the only truth is the stations held out. It is also the shortest to copy, and it ends with what to fill in for another problem.
+
 (bg-modeling-cycle-stack)=
 ## Where each piece lives
 

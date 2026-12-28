@@ -114,3 +114,7 @@ fn region_summary(values: ArrayView1<f64>, steps_of: &[i64], cells_of: &[i64]) -
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Hobday et al. (2016), A hierarchical approach to defining marine heatwaves, Progress in Oceanography 141, 227–238, [doi:10.1016/j.pocean.2015.12.014](https://doi.org/10.1016/j.pocean.2015.12.014) (onset, duration and largest anomaly of each event)

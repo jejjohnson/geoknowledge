@@ -51,6 +51,7 @@ Settings: `z` = `4.0`.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives within_sampling_error).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives within_sampling_error).
+- `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives within_sampling_error).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: admitted. It is in the plan selection chose.
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 
@@ -95,3 +96,7 @@ fn standard_error_bound_test(draws: ArrayView1<f64>, expected: f64, z: f64) -> b
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
+
+## Sources
+
+- Geweke (2004), Getting it right: joint distribution tests of posterior simulators, Journal of the American Statistical Association 99, 799–804, [doi:10.1198/016214504000001132](https://doi.org/10.1198/016214504000001132) (tests that compare simulated means within their standard errors)

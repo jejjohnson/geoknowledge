@@ -40,7 +40,7 @@ Settings: `false_alarm_rate` = `None`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `18.9*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
+| time | `19.4*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
 | memory | `3*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 6.4e+06 |
 | accuracy | `data_dependent` | data dependent |
 | sensitivity | `60` | read from `geobench/empty_and_leaking_scenes_v1.json` (smallest_detected 0.9) |
@@ -65,6 +65,7 @@ On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 0 of 200 
 - `detect_methane_plume`, clause `detect_plume`: admitted. It is in the plan selection chose.
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives false_alarm_rate_at_most).
+- `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives false_alarm_rate_at_most).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
@@ -140,3 +141,8 @@ fn median(mut values: Vec<f64>) -> f64 {
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
+
+## Sources
+
+- Šidák (1967), Rectangular Confidence Regions for the Means of Multivariate Normal Distributions, Journal of the American Statistical Association 62, 626–633, [doi:10.1080/01621459.1967.10482935](https://doi.org/10.1080/01621459.1967.10482935) (the threshold for many cells at once)
+- Rousseeuw and Croux (1993), Alternatives to the Median Absolute Deviation, Journal of the American Statistical Association 88, 1273–1283, [doi:10.1080/01621459.1993.10476408](https://doi.org/10.1080/01621459.1993.10476408) (a robust estimate of the background spread)

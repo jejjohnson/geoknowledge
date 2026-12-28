@@ -1,4 +1,4 @@
-# Domain layer, geoscience, ocean: the clause of the Florida Current sentence.
+# Domain layer, geoscience, ocean: the clauses of the Florida Current sentences.
 - id: fill_transport_gaps
   layer: domain
   part: clause
@@ -25,3 +25,21 @@
       outputs: {estimate: daily_transport_estimate.mean}
       # m: the days asked for, forty years of them.
       sizes: {m: 15000}
+- id: follow_transport
+  layer: domain
+  part: clause
+  rung: step
+  verb: smooth
+  text: follow the readings with an average that gives each older one less weight, and expect that level in the days ahead
+  input: transport_as_it_arrives
+  given: []
+  output: expected_transport
+  preserves: []
+  question: {kind: point_value, requirement: recency_weighted_mean}
+  bindings:
+    exponential_smoothing:
+      inputs: {series: transport_as_it_arrives}
+      outputs: {smoothed: expected_transport}
+      units: {value: "Sv"}
+      # The weight is chosen on the years before; this one forgets in about three days.
+      settings: {alpha: 0.3}

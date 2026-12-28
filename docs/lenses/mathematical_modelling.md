@@ -90,7 +90,7 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 | [The inference stack](#inference-stack) | The levels of an inference: target, score, approximation, then the solve and the amortized posterior |
 | [The evaluation stack](#evaluation-stack) | The levels of an evaluation: quantity, condition, reference, metric, attribution, then the solve and the proxy score |
 | [The decision stack](#decision-stack) | What is done with the belief, as in a digital twin: utility, action, planning approximation, then the planning solve and the learned policy |
-| Background | The [modeling cycle](#bg-modeling-cycle) worked on one methane plume, with three worked cycles; [Navier–Stokes, nine ways](#bg-navier-stokes); and [the cycle as free-energy minimisation](#lens-mathematical-modelling-free-energy) |
+| Background | The [modeling cycle](#bg-modeling-cycle) worked on one methane plume, with three worked cycles and one [on real station data](#bg-cycle-station-map); [Navier–Stokes, nine ways](#bg-navier-stokes); and [the cycle as free-energy minimisation](#lens-mathematical-modelling-free-energy) |
 
 :::{admonition} Sources and status
 :class: dropdown

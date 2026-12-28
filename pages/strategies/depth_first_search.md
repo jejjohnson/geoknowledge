@@ -130,3 +130,7 @@ fn depth_first_search(start: usize, edges: ArrayView2<usize>, nodes: usize) -> A
     Array1::from_shape_fn(nodes, |k| order.get(k).map_or(-1, |&node| node as isize))
 }
 ```
+
+## Sources
+
+- Tarjan (1972), Depth-First Search and Linear Graph Algorithms, SIAM Journal on Computing 1, 146–160, [doi:10.1137/0201010](https://doi.org/10.1137/0201010)

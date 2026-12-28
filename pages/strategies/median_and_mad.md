@@ -131,4 +131,4 @@ fn median_and_mad(values: ArrayView1<f64>) -> (f64, f64) {
 
 ## Sources
 
-- Hampel (1974), J. Am. Stat. Assoc. 69, 383–393
+- Hampel (1974), J. Am. Stat. Assoc. 69, 383–393, [doi:10.1080/01621459.1974.10482962](https://doi.org/10.1080/01621459.1974.10482962)

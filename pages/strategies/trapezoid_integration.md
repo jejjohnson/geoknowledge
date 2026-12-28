@@ -91,3 +91,7 @@ fn trapezoid_integration(positions: ArrayView1<f64>, values: ArrayView1<f64>) ->
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Trefethen and Weideman (2014), The Exponentially Convergent Trapezoidal Rule, SIAM Review 56, 385–458, [doi:10.1137/130932132](https://doi.org/10.1137/130932132)

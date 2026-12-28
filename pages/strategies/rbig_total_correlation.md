@@ -276,5 +276,5 @@ fn rbig_total_correlation(
 
 ## Sources
 
-- Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks
-- Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807
+- Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks, [doi:10.1109/TNN.2011.2106511](https://doi.org/10.1109/TNN.2011.2106511)
+- Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, [arXiv:2010.03807](https://arxiv.org/abs/2010.03807)

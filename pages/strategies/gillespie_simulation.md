@@ -161,4 +161,4 @@ fn gillespie_simulation(
 
 ## Sources
 
-- Gillespie (1977), J. Phys. Chem. 81, 2340–2361
+- Gillespie (1977), J. Phys. Chem. 81, 2340–2361, [doi:10.1021/j100540a008](https://doi.org/10.1021/j100540a008)

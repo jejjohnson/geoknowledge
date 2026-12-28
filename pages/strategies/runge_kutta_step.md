@@ -68,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (needs step_within_stability_limit = True; declared False).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives fourth_order_in_the_step, state_after_the_steps).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: admitted. It is in the plan selection chose.
+- `temperature_carried_for_three_days`, clause `carry_sst_three_days`: wrong answer (needs step_within_stability_limit = True; declared False).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: admitted. It is in the plan selection chose.
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps).
 
@@ -118,3 +119,7 @@ fn runge_kutta_step(
     &state + &(step / 6.0 * (first + 2.0 * second + 2.0 * third + fourth))
 }
 ```
+
+## Sources
+
+- Butcher (1996), A history of Runge-Kutta methods, Applied Numerical Mathematics 20, 247–260, [doi:10.1016/0168-9274(95)00108-5](https://doi.org/10.1016/0168-9274%2895%2900108-5)

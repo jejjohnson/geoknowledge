@@ -74,3 +74,7 @@ fn extent_along_direction(mask: &GeoArray<bool>) -> f64 {
     b.hypot(e) * rows as f64
 }
 ```
+
+## Sources
+
+- Walton (1948), Feret's Statistical Diameter as a Measure of Particle Size, Nature 162, 329–330, [doi:10.1038/162329b0](https://doi.org/10.1038/162329b0) (the length of a shape measured along one fixed direction)

@@ -1,0 +1,39 @@
+# Domain layer, geoscience, ocean: nouns of the single satellite pass sentence (24 Dec 2026).
+- id: sst_pass_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: The sea surface temperature of each clear pixel of one satellite pass, less their mean.
+  declares: {units: "K"}
+- id: sst_pass_locations
+  layer: domain
+  part: noun
+  kind: set
+  dims: [obs, coord]
+  summary: Where each of those pixels lies, east and north on a flat map.
+  declares: {units: "m"}
+- id: sst_pass
+  layer: domain
+  part: noun
+  summary: The clear pixels of one satellite pass over the sea, and where each lies.
+  parts: {values: sst_pass_values, coordinates: sst_pass_locations}
+  main: values
+- id: sst_pass_mean_map
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The estimated temperature in every cell, clouded or clear, less the same mean.
+  declares: {units: "K"}
+- id: sst_pass_variance_map
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The error variance of that estimate in every cell.
+  declares: {units: "K2"}
+- id: sst_pass_estimate
+  layer: domain
+  part: noun
+  summary: One pass's temperature map without holes, with its error variance.
+  parts: {mean: sst_pass_mean_map, variance: sst_pass_variance_map}
+  main: mean

@@ -41,7 +41,7 @@ The contract `position_in_sorted_values`, shared with [`predecessor_search`](pre
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `5.32*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at m from 1000 to 100000, n from 100000 to 1e+07 |
+| time | `5.52*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at m from 1000 to 100000, n from 100000 to 1e+07 |
 | memory | `1.01*(n + m)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at m from 1000 to 100000, n from 100000 to 1e+07 |
 | accuracy | `0.0` | derived: it only compares keys, and returns the exact position of each query in the sorted keys |
 
@@ -124,3 +124,7 @@ fn binary_search(sorted_values: ArrayView1<f64>, queries: ArrayView1<f64>) -> Ar
     })
 }
 ```
+
+## Sources
+
+- Khuong and Morin (2017), Array Layouts for Comparison-Based Searching, ACM Journal of Experimental Algorithmics 22, 1–39, [doi:10.1145/3053370](https://doi.org/10.1145/3053370)

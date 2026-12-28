@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from geokb._src import evidence, selection
 from geokb._src.entries import (
@@ -59,6 +60,23 @@ def _table(header: list[str], rows: list[list[str]]) -> str:
 
 def _link(name: str) -> str:
     return f"[`{name}`]({name}.md)"
+
+
+def _cited(source: str) -> str:
+    """A citation with its DOI or arXiv number as a Markdown link.
+
+    Examples:
+        >>> _cited("Kalman (1960), J. Basic Eng. 82, 35–45, doi:10.1115/1.3662552")
+        'Kalman (1960), J. Basic Eng. 82, 35–45, [doi:10.1115/1.3662552](https://doi.org/10.1115/1.3662552)'
+    """
+    source = re.sub(
+        r"doi:(10\.\S+)",
+        lambda found: f"[{found[0]}](https://doi.org/{quote(found[1])})",
+        source,
+    )
+    return re.sub(
+        r"arXiv:(\d{4}\.\d+)", r"[arXiv:\1](https://arxiv.org/abs/\1)", source
+    )
 
 
 def _dims(spec: Entry) -> str:
@@ -439,8 +457,15 @@ def strategy_page(
         parts.append("")
     if strategy.get("sources"):
         parts += ["## Sources", ""]
-        parts += [f"- {source}" for source in strategy["sources"]]
+        parts += [f"- {_cited(source)}" for source in strategy["sources"]]
         parts.append("")
+    elif strategy.get("unsourced"):
+        parts += [
+            "## Sources",
+            "",
+            f"No published source: {strategy['unsourced']}.",
+            "",
+        ]
     return "\n".join(parts).rstrip("\n") + "\n"
 
 

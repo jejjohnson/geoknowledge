@@ -126,3 +126,7 @@ fn histogram(values: ArrayView1<f64>, bins: usize) -> Array1<usize> {
     counts
 }
 ```
+
+## Sources
+
+- Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610, [doi:10.1093/biomet/66.3.605](https://doi.org/10.1093/biomet/66.3.605) (how to choose the width of the bins)

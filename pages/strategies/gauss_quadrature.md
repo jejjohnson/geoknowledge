@@ -117,3 +117,7 @@ fn gauss_quadrature(values_at_nodes: ArrayView1<f64>) -> f64 {
         .sum()
 }
 ```
+
+## Sources
+
+- Golub and Welsch (1969), Calculation of Gauss quadrature rules, Mathematics of Computation 23, 221–230, [doi:10.1090/S0025-5718-69-99647-1](https://doi.org/10.1090/S0025-5718-69-99647-1)

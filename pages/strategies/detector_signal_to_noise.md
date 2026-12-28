@@ -82,4 +82,4 @@ fn detector_signal_to_noise(signal: ArrayView1<f64>, dark_current: f64, integrat
 
 ## Sources
 
-- Janesick (2007), Photon Transfer, SPIE Press
+- Janesick (2007), Photon Transfer, SPIE Press, [doi:10.1117/3.725073](https://doi.org/10.1117/3.725073)

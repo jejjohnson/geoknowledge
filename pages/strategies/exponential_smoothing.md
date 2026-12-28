@@ -45,9 +45,18 @@ Settings: `alpha` = `0.1`.
 | memory | `T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `florida_current_days_ahead_v1` | real truth | exponential_smoothing | skill 0.08 (baseline), 0.00 (tomorrow), 0.20 (in_ten_days), 0.31 (in_thirty_days), -0.23 (against_a_fading_departure), -0.22 (season_apart), -0.00 (season_apart_and_fading), 0.20 (against_the_season), 0.06 (memory_of_ten_days), -0.18 (memory_of_a_hundred_days) | `evidence/geobench/florida_current_days_ahead_v1.json` |
+
 ## Where it is used
 
 - `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: wrong answer (asked for robust_local_value; it gives recency_weighted_mean).
+- `florida_current_in_the_days_ahead`, clause `follow_transport`: admitted. It is in the plan selection chose.
 - `follow_a_buoy_as_days_arrive`, clause `follow_buoy_sst`: admitted. It is in the plan selection chose.
 - `hidden_bloom_from_cell_counts`, clause `draw_log_concentration`: wrong answer (asked for approximate_posterior; it gives recency_weighted_mean).
 
@@ -99,3 +108,8 @@ fn exponential_smoothing(series: ArrayView1<f64>, alpha: f64) -> Array1<f64> {
     })
 }
 ```
+
+## Sources
+
+- Holt (2004), Forecasting seasonals and trends by exponentially weighted moving averages, International Journal of Forecasting 20, 5–10, [doi:10.1016/j.ijforecast.2003.09.015](https://doi.org/10.1016/j.ijforecast.2003.09.015)
+- Gardner (2006), Exponential smoothing: The state of the art—Part II, International Journal of Forecasting 22, 637–666, [doi:10.1016/j.ijforecast.2006.03.005](https://doi.org/10.1016/j.ijforecast.2006.03.005)

@@ -1,0 +1,45 @@
+# Domain layer, geoscience, ocean: clauses of the toy path's box of sea surface height and
+# temperature.
+- id: carry_sst_three_days
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: carry the temperature with the currents for three days in steps of six hours
+  input: sst_map_today
+  given: [surface_currents_grid]
+  output: sst_in_three_days
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    semi_lagrangian_advection:
+      inputs: {field: sst_map_today, velocity: surface_currents_grid}
+      outputs: {next_field: sst_in_three_days}
+      units: {value: "K"}
+      sizes: {T: 12, P: 1600}
+    implicit_euler_step: &carried_binding
+      inputs: {state: sst_map_today}
+      outputs: {next_state: sst_in_three_days}
+      units: {value: "K"}
+      dims: {element: [cell]}
+      sizes: {T: 12, F: 50, N: 1600, K: 20}
+    runge_kutta_step: *carried_binding
+
+- id: fill_height_from_shared_patterns
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: fill the holes in the height from the patterns that height and temperature repeat together
+  input: height_and_temperature_maps
+  given: []
+  output: height_and_temperature_filled
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    eof_reconstruction:
+      inputs: {values: height_and_temperature_maps.values, observed: height_and_temperature_maps.observed}
+      outputs: {filled: height_and_temperature_filled}
+      units: {value: "1"}
+      # I iterations of r patterns over T days and N cells, the box twice over
+      sizes: {I: 50, r: 10, T: 92, N: 3200}

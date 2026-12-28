@@ -1,0 +1,41 @@
+# The figures of the gallery (24 Dec 2026): too many pixels for a dense covariance.
+id: fill_the_clouds_of_one_pass
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the 11,568 clear pixels of one satellite pass over the Gulf Stream, estimate the
+  temperature under the clouds on a lattice of 16,898 cells of 10 km, with an interval for each cell
+  that can be trusted.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [prior_covariance, measurement_noise]
+
+declares:
+  prior_covariance_declared: true
+  noise: gaussian
+
+given:
+  sst_pass: {}
+  regional_grid: {}
+
+residue: [clouds_taken_for_cold_water, covariance_fit]
+
+# M clear pixels, N cells
+sizes: {M: 11568, N: 16898}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fill
+    status: accepted
+    connective: then
+    clauses:
+      - fill_one_pass_under_clouds
+
+alternatives:
+  - Average the twelve nearest clear pixels, which blurs the front and gives no error.

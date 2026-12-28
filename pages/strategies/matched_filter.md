@@ -51,7 +51,7 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `0.194*(P*C**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at C from 100 to 285, P from 10000 to 200000 |
+| time | `0.207*(P*C**2)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at C from 100 to 285, P from 10000 to 200000 |
 | memory | `4.04*(P*C)` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at C from 100 to 285, P from 10000 to 200000 |
 | accuracy | `0.10` | illustrative |
 
@@ -146,4 +146,4 @@ fn matched_filter(samples: ArrayView2<f64>, target: ArrayView1<f64>) -> Array1<f
 
 ## Sources
 
-- Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397
+- Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397, [doi:10.5194/amt-8-4383-2015](https://doi.org/10.5194/amt-8-4383-2015)

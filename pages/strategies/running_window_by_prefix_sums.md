@@ -48,7 +48,7 @@ Settings: `frame` = `31 days`, `reduction` = `mean`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3.05*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
+| time | `3.36*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
 | memory | `3*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 10000 to 1e+06 |
 | accuracy | `data_dependent` | data dependent |
 
@@ -131,3 +131,7 @@ fn running_window_by_prefix_sums(
     })
 }
 ```
+
+## Sources
+
+- Crow (1984), Summed-area tables for texture mapping, Proceedings of the 11th annual conference on Computer graphics and interactive techniques, 207–212, [doi:10.1145/800031.808600](https://doi.org/10.1145/800031.808600)

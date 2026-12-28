@@ -111,3 +111,8 @@ fn flux_divergence(field: ArrayView1<f64>, velocity: ArrayView1<f64>, spacing: f
     Array1::from_shape_fn(cells, |i| -(flux[i + 1] - flux[i]) / spacing)
 }
 ```
+
+## Sources
+
+- Courant, Isaacson and Rees (1952), On the solution of nonlinear hyperbolic differential equations by finite differences, Communications on Pure and Applied Mathematics 5, 243–255, [doi:10.1002/cpa.3160050303](https://doi.org/10.1002/cpa.3160050303)
+- LeVeque (2002), Finite Volume Methods for Hyperbolic Problems, Cambridge University Press, [doi:10.1017/CBO9780511791253](https://doi.org/10.1017/CBO9780511791253)

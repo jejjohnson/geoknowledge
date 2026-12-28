@@ -168,3 +168,8 @@ fn r_tree_search(boxes: ArrayView2<f64>, query: ArrayView1<f64>, capacity: usize
     candidates
 }
 ```
+
+## Sources
+
+- Guttman (1984), R-trees: a dynamic index structure for spatial searching, Proc. ACM SIGMOD, 47–57, [doi:10.1145/602259.602266](https://doi.org/10.1145/602259.602266)
+- Leutenegger, Lopez and Edgington (1997), STR: a simple and efficient algorithm for R-tree packing, Proc. 13th International Conference on Data Engineering, 497–506, [doi:10.1109/ICDE.1997.582015](https://doi.org/10.1109/ICDE.1997.582015)

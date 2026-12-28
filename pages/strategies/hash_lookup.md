@@ -141,3 +141,7 @@ fn hash_lookup(keys: ArrayView1<i64>, queries: ArrayView1<i64>) -> Array1<isize>
     queries.mapv(|query| table.get(&query).map_or(-1, |&row| row as isize))
 }
 ```
+
+## Sources
+
+- Peterson (1957), Addressing for Random-Access Storage, IBM Journal of Research and Development 1, 130–146, [doi:10.1147/rd.12.0130](https://doi.org/10.1147/rd.12.0130) (open addressing)

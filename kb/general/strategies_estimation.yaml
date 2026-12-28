@@ -62,6 +62,7 @@
               })
               .into()
       }
+  unsourced: "keeping what a flag passes is a filter; what a flag means is in the documentation of the product it came with"
 
 - id: optimal_interpolation
   layer: general
@@ -76,8 +77,8 @@
   summary: Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
   hides: >-
     The covariance of the field, whose form and length scale are chosen beforehand, and
-    that the solve grows as the cube of the number of observations, which is why a local
-    version exists.
+    that the solve grows as the cube of the number of observations and its memory as the
+    square, which is why a local version exists.
   math: "K_yy = [k(s_{y,i}, s_{y,j})];  k_c = [k(s_{x,c}, s_{y,i})]_i;  x̂_c = k_cᵀ (K_yy + σ_ε² I)⁻¹ y;  v_c = σ_x² − k_cᵀ (K_yy + σ_ε² I)⁻¹ k_c, with k Matérn-3/2: the gain form x⋆ = G y, G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹, with H picking the observed locations"
   contract: gridded_mean_and_variance_from_observations
   sizes: {}
@@ -101,17 +102,17 @@
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
-      expr: "0.0151*(M**3) + 0.079*(N*M**2)"
+      expr: "0.00397*(M**3) + 0.0907*(N*M**2)"
       basis: measured
       form: ["M**3", "N*M**2"]
       source: "an LU factorisation of the M by M covariance, 2M³/3 flops, and a pair of triangular solves of 2M² flops for each of the N cells (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2)"
       evidence: geobench/costs/third_batch.json
       notation: numpy
     memory:
-      expr: "7.4*(N*M)"
+      expr: "2*(M**2) + 7*(N*M)"
       basis: measured
-      form: "N*M"
-      source: "the M by N cross-covariance and the weights"
+      form: ["M**2", "N*M"]
+      source: "the M by M covariance between the observations, without its noise and with it, and the M by N cross-covariance and weights"
       evidence: geobench/costs/third_batch.json
       notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
@@ -200,7 +201,7 @@
       }
   sources:
     - "Gandin (1963), Objective Analysis of Meteorological Fields"
-    - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582"
+    - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582, doi:10.1016/0011-7471(76)90001-2"
 
 - id: local_optimal_interpolation
   layer: general
@@ -242,7 +243,7 @@
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time:
-      expr: "221000*N + 0.141*(N*m**3)"
+      expr: "228000*N + 0.145*(N*m**3)"
       basis: measured
       form: ["N", "N*m**3"]
       source: "an m by m factorisation for each of the N cells, 2m³/3 flops (Golub and Van Loan (2013), Matrix Computations, 4th ed., §3.2), and a cost per cell for its tree query and its loop"
@@ -366,7 +367,7 @@
           (mean, variance)
       }
   sources:
-    - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
+    - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534, doi:10.1175/1520-0426(1998)015<0522:AIMMOM>2.0.CO;2"
   checked:
     - notation: numpy
       against: jax
@@ -471,6 +472,8 @@
               }
           })
       }
+  sources:
+    - "Shepard (1968), A two-dimensional interpolation function for irregularly-spaced data, Proceedings of the 1968 23rd ACM national conference, 517–524, doi:10.1145/800186.810616"
 
 - id: learned_interpolator
   layer: general
@@ -519,7 +522,7 @@
           mean, variance = network(obs_values, obs_locations, grid_locations)
           return mean, variance
   sources:
-    - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572"
+    - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572, doi:10.1029/2021MS002572"
 
 - id: variational_assimilation
   layer: general
@@ -662,7 +665,7 @@
           return analysis
 
   sources:
-    - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
+    - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110, doi:10.3402/tellusa.v38i2.11706"
 
 - id: variational_assimilation_laplace
   layer: general
@@ -840,6 +843,9 @@
           # v = (1/P) Σ_p (H⁻¹ ξ_p)², the mean square of the draws, never negative
           variance = einx.mean("[probe] cell", draws**2)
           return analysis, variance
+  sources:
+    - "Thacker (1989), The role of the Hessian matrix in fitting models to measurements, Journal of Geophysical Research: Oceans 94, 6177–6196, doi:10.1029/JC094iC05p06177"
+    - "Le Dimet and Talagrand (1986), Variational algorithms for analysis and assimilation of meteorological observations: theoretical aspects, Tellus A 38, 97–110, doi:10.3402/tellusa.v38i2.11706"
 - id: logistic_regression
   layer: general
   part: strategy
@@ -867,7 +873,7 @@
     - {question: function, requirement: probability_of_an_outcome}
   costs:
     time:
-      expr: "14.5*(I*n) + 7.07*(I*n*p)"
+      expr: "16.8*(I*n) + 7.03*(I*n*p)"
       basis: measured
       form: ["I*n", "I*n*p"]
       source: "each of the I Newton steps evaluates the n linear predictors and their weights, and the gradient and Hessian over the n by p design (McCullagh and Nelder 1989, Generalized Linear Models, 2nd ed., §2.5); at p up to 32 the Hessian's n p² products are small beside these"
@@ -961,7 +967,7 @@
           weights
       }
   sources:
-    - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases"
+    - "Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499, doi:10.1016/j.rse.2023.113499 (continuous probability-of-detection functions from controlled releases)"
 
 - id: binned_detection_fraction
   layer: general
@@ -990,7 +996,7 @@
       preconditions: {well_sampled: true}
   costs:
     time:
-      expr: "11.8*n"
+      expr: "12*n"
       basis: measured
       form: "n"
       source: "two histograms, one pass over the n predictors each"
@@ -1060,6 +1066,138 @@
           // β_k = P̂_k = (1 / n_k) Σ dᵢ, not a number where a bin is empty
           hits / counts
       }
+  sources:
+    - "Sherwin et al. (2021), Single-blind test of airplane-based hyperspectral methane detection via controlled releases, Elementa: Science of the Anthropocene 9, 00063, doi:10.1525/elementa.2021.00063 (detection rates read in ranges of emission over wind speed)"
+
+- id: two_state_markov_chain
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  aliases: [on-off process, random telegraph process, two-state continuous-time Markov model]
+  summary: >-
+    Fit how the chance of seeing a thing again falls with the time since it was last seen,
+    for a thing that switches on and off at random: from the chance of seeing it while it
+    is on, down to that chance times the share of the time it is on.
+  hides: >-
+    That every member of the sample shares one pair of switching rates. Where some are
+    nearly always on and others rarely, the curve falls and levels off for that reason
+    too, and the memory it gives is not that of any one of them. That the switching has
+    no clock: neither how long it has been on nor the hour of the day matters. That only
+    the last look counts, though the looks before it say more. And that a look that saw
+    nothing is either a miss or a thing that is off, which only looks much closer
+    together than the memory can tell apart.
+  math: "Pᵢ = p [π + (1 − π) exp(−rᵢ / T)], T = 1 / (a + b), π = a / (a + b), a and b the rates of switching on and off;  β = (p, π, T) = argmax Σᵢ [dᵢ log Pᵢ + (1 − dᵢ) log(1 − Pᵢ)], by Fisher scoring on (logit p, logit π, log T)"
+  contract: weights_from_outcomes
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\gvect{\beta}', means: "the chance of a sighting while on, the share of the time on, and the memory", role: output, shape: '\mathbb{R}^3', units: "one per parameter"}
+    - {symbol: '\beta_j', index: [j], means: "one of the three weights, p, π and T in that order", role: output, shape: '\mathbb{R}', units: "one per parameter"}
+    - {symbol: P_i, means: "the probability of the outcome at element i", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\gvect{\theta}', means: "the weights without their limits, (logit p, logit π, log T)", role: estimated, shape: '\mathbb{R}^3', units: "one per parameter"}
+    - {symbol: '\theta_j', index: [j], means: "one of the three parameters θ", role: estimated, shape: '\mathbb{R}', units: "one per parameter"}
+    - {symbol: '\vect{P}', means: "the probability of the outcome at every element", role: estimated, shape: '[0, 1]^N', units: "1"}
+    - {symbol: '\mat{J}', means: "the derivative of every probability in the three parameters θ", role: estimated, shape: '\mathbb{R}^{N \times 3}', units: "one per parameter"}
+    - {symbol: '\mat{W}', means: "the diagonal matrix of 1 / (Pᵢ (1 − Pᵢ)), the precision of each outcome", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "1"}
+  settings: {misses: fitted}
+  satisfies:
+    - question: function
+      requirement: probability_of_an_outcome
+      preconditions: {waits_from_a_yes: true}
+  costs:
+    time:
+      expr: "I*n*(10 + 6*p + 2*p**2)"
+      basis: derived
+      derivation: "each of the I scoring steps evaluates n probabilities with one exponential, about ten operations, their p derivatives, about six each, and the p by p information, a product and a sum for each of its entries"
+    memory:
+      expr: "n*(p + 3)"
+      basis: derived
+      derivation: "the n by p derivatives, beside the waits, the outcomes and the probabilities"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [intermittency, detection_bias, sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{P_i} = \rOut{\beta_1} \left[ \rOut{\beta_2} + (1 - \rOut{\beta_2}) \exp(-\rIn{r_i} / \rOut{\beta_3}) \right]'
+      - '\rEst{\gvect{\theta}} \leftarrow \rEst{\gvect{\theta}} + (\rEst{\mat{J}}^\top \rEst{\mat{W}} \rEst{\mat{J}})^{-1} \rEst{\mat{J}}^\top \rEst{\mat{W}} (\rIn{\vect{d}} - \rEst{\vect{P}}), \text{ then } \rOut{\gvect{\beta}} = (\sigma(\rEst{\theta_1}), \sigma(\rEst{\theta_2}), \exp \rEst{\theta_3})'
+    scipy: "optimize.curve_fit(lambda r, p, share, memory: p * (share + (1 - share) * np.exp(-r / memory)), predictor, outcome, p0=(0.7, 0.5, np.median(predictor)), bounds=(0, [1, 1, np.inf]))[0]  # least squares, not likelihood"
+    jax: |-
+      def two_state_markov_chain(
+          predictor: Float[Array, "sample"],
+          outcome: Bool[Array, "sample"],
+          *,
+          iterations: int = 50,
+      ) -> Float[Array, "param"]:
+          hits = outcome.astype(predictor.dtype)
+
+          def natural(theta):
+              # β = (σ(θ₁), σ(θ₂), exp θ₃), so that no step leaves the limits
+              return jax.nn.sigmoid(theta[0]), jax.nn.sigmoid(theta[1]), jnp.exp(theta[2])
+
+          def chance(theta):
+              # Pᵢ = p [π + (1 − π) exp(−rᵢ / T)]
+              seen, share, memory = natural(theta)
+              return seen * (share + (1 - share) * jnp.exp(-predictor / memory))
+
+          def scoring(_, theta):
+              probability = chance(theta)
+              slopes = jax.jacfwd(chance)(theta)
+              # W = diag(1 / (Pᵢ (1 − Pᵢ)))
+              precision = 1 / (probability * (1 - probability))
+              weighted = einx.multiply("sample a, sample -> sample a", slopes, precision)
+              # ∇ = Jᵀ W (d − P) and the information Jᵀ W J
+              gradient = einx.dot("sample a, sample -> a", weighted, hits - probability)
+              information = einx.dot("sample a, sample b -> a b", weighted, slopes)
+              operator = lx.MatrixLinearOperator(information, lx.positive_semidefinite_tag)
+              # θ ← θ + (Jᵀ W J)⁻¹ ∇
+              return theta + lx.linear_solve(operator, gradient).value
+
+          start = jnp.array([1.0, 0.0, 0.0], dtype=predictor.dtype)
+          start = start.at[2].set(jnp.log(jnp.median(predictor)))
+          theta = jax.lax.fori_loop(0, iterations, scoring, start)
+          weights = jnp.stack(natural(theta))
+          return weights
+    rust: |-
+      fn two_state_markov_chain(
+          predictor: ArrayView1<f64>,
+          outcome: ArrayView1<bool>,
+          iterations: usize,
+      ) -> Array1<f64> {
+          let sigmoid = |x: f64| 1.0 / (1.0 + (-x).exp());
+          // θ = (logit p, logit π, log T), started at the mean wait
+          let mut theta = array![1.0, 0.0, predictor.mean().unwrap().ln()];
+          for _ in 0..iterations {
+              let (seen, share, memory) = (sigmoid(theta[0]), sigmoid(theta[1]), theta[2].exp());
+              let mut gradient = Array1::<f64>::zeros(3);
+              let mut information = Array2::<f64>::zeros((3, 3));
+              for (&wait, &hit) in predictor.iter().zip(outcome.iter()) {
+                  let kept = (-wait / memory).exp();
+                  // Pᵢ = p [π + (1 − π) exp(−rᵢ / T)]
+                  let probability = seen * (share + (1.0 - share) * kept);
+                  // the row of J: ∂Pᵢ/∂θ
+                  let slopes = [
+                      (1.0 - seen) * probability,
+                      seen * share * (1.0 - share) * (1.0 - kept),
+                      seen * (1.0 - share) * kept * wait / memory,
+                  ];
+                  let precision = 1.0 / (probability * (1.0 - probability));
+                  let residual = if hit { 1.0 } else { 0.0 } - probability;
+                  for a in 0..3 {
+                      // Jᵀ W (d − P) and Jᵀ W J
+                      gradient[a] += precision * residual * slopes[a];
+                      for b in 0..3 {
+                          information[[a, b]] += precision * slopes[a] * slopes[b];
+                      }
+                  }
+              }
+              // θ ← θ + (Jᵀ W J)⁻¹ ∇
+              theta = &theta + &information.solve(&gradient).unwrap();
+          }
+          array![sigmoid(theta[0]), sigmoid(theta[1]), theta[2].exp()]
+      }
+  sources:
+    - "Kalbfleisch and Lawless (1985), The Analysis of Panel Data under a Markov Assumption, Journal of the American Statistical Association 80(392), 863–871, doi:10.1080/01621459.1985.10478195 (continuous-time Markov models fitted to states seen only at some times)"
+    - "Jackson (2011), Multi-State Models for Panel Data: The msm Package for R, Journal of Statistical Software 38(8), doi:10.18637/jss.v038.i08 (the same models when a state can be misread, as a leak that was missed)"
 
 # What a year of overpasses says about a source that is not always on.
 - id: persistence_weighted_mean
@@ -1117,7 +1255,7 @@
           seen / detected.len() as f64
       }
   sources:
-    - "Cusworth et al. (2022), PNAS 119(38), e2202338119: persistence from repeated overpasses"
+    - "Cusworth et al. (2022), PNAS 119(38), e2202338119, doi:10.1073/pnas.2202338119 (persistence from repeated overpasses)"
 
 - id: thinned_marked_point_process
   layer: general
@@ -1234,6 +1372,9 @@
           sampler.run(key)
           total = sampler.get_samples()["total"]
           return total
+  sources:
+    - "Daley and Vere-Jones (2003), An Introduction to the Theory of Point Processes, vol. I, 2nd ed., Springer, doi:10.1007/b97277 (marks and thinning)"
+    - "Lewis and Shedler (1979), Simulation of nonhomogeneous Poisson processes by thinning, Naval Research Logistics Quarterly 26, 403–413, doi:10.1002/nav.3800260304 (thinning a Poisson process)"
 # How large the error of a gap-filling is where the gaps are: hold out values and refill.
 - id: cloud_shaped_holdout
   layer: general
@@ -1384,7 +1525,7 @@
     # to cover, whatever the share).
     numpy: "clouds = observed & np.roll(~observed, -shift, axis=0); order = rng.permutation(len(observed)); per_day = clouds[order].sum(axis=1); laid = order[np.cumsum(per_day) - per_day < held_out_share * observed.sum()]; held = np.zeros_like(observed); held[laid] = clouds[laid]; error = np.sqrt(np.mean((refill(values, observed & ~held) - values)[held] ** 2))"
   sources:
-    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
+    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856, doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2"
 
 - id: random_holdout
   layer: general
@@ -1495,6 +1636,8 @@
           // ε² = Σ_r Σ h (x̂ − x)² / Σ_r Σ h
           (squares / count).sqrt()
       }
+  sources:
+    - "Beckers and Rixen (2003), EOF Calculations and Data Filling from Incomplete Oceanographic Datasets, Journal of Atmospheric and Oceanic Technology 20, 1839–1856, doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2 (values set aside to choose the number of modes)"
 
 # Agreement between two raters.
 - id: cohens_kappa
@@ -1615,7 +1758,7 @@
           })
       }
   sources:
-    - "Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46"
+    - "Cohen (1960), Educ. Psychol. Meas. 20(1), 37–46, doi:10.1177/001316446002000104"
 
 - id: percent_agreement
   layer: general
@@ -1696,6 +1839,8 @@
               same as f64 / total as f64
           })
       }
+  sources:
+    - "Cohen (1960), A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20, 37–46, doi:10.1177/001316446002000104 (agreement, and the part of it that is chance)"
 
 # How much a set of variables share (their total correlation), three ways: the joint
 # space binned, one Gaussian fitted, or the variables Gaussianized one dimension at a
@@ -1926,7 +2071,7 @@
           total
       }
   sources:
-    - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks"
+    - "Laparra, Camps-Valls and Malo (2011), Iterative Gaussianization: from ICA to random rotations, IEEE Transactions on Neural Networks, doi:10.1109/TNN.2011.2106511"
     - "Laparra et al. (2020), Information theory measures via multidimensional Gaussianization, arXiv:2010.03807"
 
 - id: gaussian_total_correlation
@@ -2129,3 +2274,6 @@
           // T = Σ_d Ĥ_d − Ĥ
           marginal - entropy(&joint)
       }
+  sources:
+    - "Watanabe (1960), Information Theoretical Analysis of Multivariate Correlation, IBM Journal of Research and Development 4, 66–82, doi:10.1147/rd.41.0066"
+    - "Paninski (2003), Estimation of Entropy and Mutual Information, Neural Computation 15, 1191–1253, doi:10.1162/089976603321780272"

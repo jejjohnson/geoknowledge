@@ -86,4 +86,4 @@ fn pareto_front(objectives: ArrayView2<f64>) -> Array1<bool> {
 
 ## Sources
 
-- Kung, Luccio and Preparata (1975), J. ACM 22, 469–476
+- Kung, Luccio and Preparata (1975), J. ACM 22, 469–476, [doi:10.1145/321906.321910](https://doi.org/10.1145/321906.321910)

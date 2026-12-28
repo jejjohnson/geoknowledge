@@ -41,9 +41,17 @@ sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b}
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `70.9*(T*P)` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06, T from 2 to 5 |
+| time | `73.8*(T*P)` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06, T from 2 to 5 |
 | memory | `7.14*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json`, timed at P from 100000 to 1e+06 |
 | accuracy | `data_dependent` | data dependent |
+
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `temperature_carried_three_days_v1` | real truth | semi_lagrangian_advection | skill -1.15 (baseline), -1.49 (along_the_front), -1.46 (against_a_fading_departure), -1.06 (only_the_departure_moved), -3.87 (one_long_step), -1.27 (hourly_steps), -0.63 (the_mean_current_alone), -1.56 (ten_days_ahead), -1.08 (the_height_of_each_day), -1.30 (currents_reversed), 0.06 (a_share_of_the_move), 0.03 (a_share_of_the_reversed_move), -0.25 (satellite_readings) | `evidence/geobench/temperature_carried_three_days_v1.json` |
 
 ## Where it is used
 
@@ -56,6 +64,7 @@ sᵢ* = sᵢ − Δt u(sᵢ), held inside the grid;  c(sᵢ, t + Δt) = Σ_{a,b}
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: unbound (no binding from the clause's nouns to its contract).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: unbound (no binding from the clause's nouns to its contract).
+- `temperature_carried_for_three_days`, clause `carry_sst_three_days`: admitted. It is in the plan selection chose.
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: unbound (no binding from the clause's nouns to its contract).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps).
 
@@ -236,3 +245,7 @@ fn semi_lagrangian_advection(
     })
 }
 ```
+
+## Sources
+
+- Staniforth and Côté (1991), Semi-Lagrangian Integration Schemes for Atmospheric Models—A Review, Monthly Weather Review 119, 2206–2223, [doi:10.1175/1520-0493(1991)119<2206:SLISFA>2.0.CO;2](https://doi.org/10.1175/1520-0493%281991%29119%3C2206%3ASLISFA%3E2.0.CO%3B2)

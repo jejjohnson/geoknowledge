@@ -101,3 +101,8 @@ SELECT region, basin, sum(volume) FROM stations GROUP BY ROLLUP (region, basin)
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Graefe (1993), Query evaluation techniques for large databases, ACM Computing Surveys 25, 73–169, [doi:10.1145/152610.152611](https://doi.org/10.1145/152610.152611)
+- Gray et al. (1997), Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals, Data Mining and Knowledge Discovery 1, 29–53, [doi:10.1023/A:1009726021843](https://doi.org/10.1023/A%3A1009726021843)

@@ -103,3 +103,7 @@ fn twin_experiment(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Arnold and Dey (1986), Observing-Systems Simulation Experiments: Past, Present, and Future, Bulletin of the American Meteorological Society 67, 687–695, [doi:10.1175/1520-0477(1986)067<0687:OSSEPP>2.0.CO;2](https://doi.org/10.1175/1520-0477%281986%29067%3C0687%3AOSSEPP%3E2.0.CO%3B2)

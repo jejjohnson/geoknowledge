@@ -128,6 +128,9 @@ def concordance_index(
     in_sentences = clause_sentences(knowledge_base)
     lines: dict[str, list[tuple[str, str, str]]] = {}
     for entry in sorted(knowledge_base.values(), key=lambda e: e["id"]):
+        # a figure shows a word, which attests nothing: the Gallery lists it instead
+        if entry["part"] == "figure":
+            continue
         read = (
             {c for p in accepted_parses(entry) for c in _clause_ids(walk(p))}
             if entry["part"] == "sentence"

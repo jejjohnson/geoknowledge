@@ -151,4 +151,4 @@ fn conjugate_gradient(
 
 ## Sources
 
-- Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436
+- Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436, [doi:10.6028/jres.049.044](https://doi.org/10.6028/jres.049.044)

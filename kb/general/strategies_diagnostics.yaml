@@ -90,7 +90,7 @@
           })
       }
   sources:
-    - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge"
+    - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge, doi:10.1017/9781107588417"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
 
 - id: mixed_layer_depth_density_threshold
@@ -199,7 +199,7 @@
           upper_depth
       }
   sources:
-    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003, doi:10.1029/2004JC002378"
 
 - id: mixed_layer_depth_temperature_threshold
   layer: general
@@ -287,7 +287,7 @@
               .unwrap_or(deepest)
       }
   sources:
-    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003"
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003, doi:10.1029/2004JC002378"
 
 # --- the flow ---
 - id: finite_time_lyapunov_exponent
@@ -454,5 +454,5 @@
           })
       }
   sources:
-    - "Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162"
+    - "Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162, doi:10.1146/annurev-fluid-010313-141322"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"

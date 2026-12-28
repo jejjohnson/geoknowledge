@@ -31,7 +31,7 @@ The name stands for these steps, joined by `for_each`.
 
 ## Contract
 
-The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`optimal_interpolation`](optimal_interpolation.md).
+The contract `gridded_mean_and_variance_from_observations`, shared with [`learned_interpolator`](learned_interpolator.md), [`optimal_interpolation`](optimal_interpolation.md), [`sparse_precision_mapping`](sparse_precision_mapping.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `221000*N + 0.141*(N*m**3)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
+| time | `228000*N + 0.145*(N*m**3)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
 | memory | `3.55*(N*m)` | measured, `scipy` notation, in `geobench/costs/third_batch.json`, timed at N from 500 to 2000, m from 50 to 200 |
 | accuracy | `data_dependent` | data dependent |
 
@@ -64,8 +64,10 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: unbound (no binding from the clause's nouns to its contract).
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: unbound (no binding from the clause's nouns to its contract).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate, calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives best_linear_estimate, calibrated_interval).
 - `map_methane_column`, clause `map_xch4`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `map_sla`: admitted. It is in the plan selection chose.
 - `map_the_mean_daytime_high`, clause `map_mean_high`: unbound (no binding from the clause's nouns to its contract).
@@ -205,4 +207,4 @@ fn local_optimal_interpolation(
 
 ## Sources
 
-- Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534
+- Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534, [doi:10.1175/1520-0426(1998)015<0522:AIMMOM>2.0.CO;2](https://doi.org/10.1175/1520-0426%281998%29015%3C0522%3AAIMMOM%3E2.0.CO%3B2)

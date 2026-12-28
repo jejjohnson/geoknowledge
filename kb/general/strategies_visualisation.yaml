@@ -77,6 +77,8 @@
           }
           colour
       }
+  sources:
+    - "Crameri, Shephard and Heron (2020), The misuse of colour in science communication, Nature Communications 11, 5444, doi:10.1038/s41467-020-19160-7"
 
 - id: marching_squares_contours
   layer: general
@@ -195,6 +197,9 @@
           }
           lines
       }
+  sources:
+    - "Lorensen and Cline (1987), Marching cubes: A high resolution 3D surface construction algorithm, Proceedings of the 14th annual conference on Computer graphics and interactive techniques, 163–169, doi:10.1145/37401.37422"
+    - "Maple (None), Geometric design and space planning using the marching squares and marching cube algorithms, 2003 International Conference on Geometric Modeling and Graphics, 2003. Proceedings, 90–95, doi:10.1109/GMAG.2003.1219671"
 
 - id: hillshade
   layer: general
@@ -293,6 +298,8 @@
               s.clamp(0.0, 1.0)
           })
       }
+  sources:
+    - "Horn (1981), Hill shading and the reflectance map, Proceedings of the IEEE 69, 14–47, doi:10.1109/PROC.1981.11918"
 
 - id: histogram
   layer: general
@@ -361,3 +368,5 @@
           }
           counts
       }
+  sources:
+    - "Scott (1979), On optimal and data-based histograms, Biometrika 66, 605–610, doi:10.1093/biomet/66.3.605 (how to choose the width of the bins)"

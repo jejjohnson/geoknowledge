@@ -1,0 +1,38 @@
+# From the background page on the self-improving filter: its second loop, the filter's own
+# settings learned from its misfits. Tried on a simulated ocean only, not in GeoBench.
+id: learn_the_noise_of_an_ocean_section
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  My filter assumes sea level is equally unpredictable everywhere along an ocean section.
+  From how wrong its forecasts were over the last 200 cycles of ten days, learn how
+  unpredictable each of the 24 boxes really is.
+
+question:
+  kind: point_value
+  requirement: noise_that_explains_the_misfits
+  needs: [readings_not_used_before_they_are_forecast]
+
+given:
+  section_visit_record: {}
+
+residue: [what_the_model_gets_wrong, observation_error_taken_as_known, not_tested_in_geobench]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: replay_the_filter
+    status: accepted
+    connective: then
+    clauses:
+      - learn_unforeseen_sea_level
+
+alternatives:
+  - Correct the model first where the misfits keep the same shape, such as eddies that always arrive early, since the noise will otherwise take the blame.
+  - Compare the misfits before and after the analysis (Desroziers), which needs no optimiser and checks the size of the assumed errors.
+  - Don't tune on the filter's own error bars, which are smallest when the model is assumed perfect and the readings are ignored.

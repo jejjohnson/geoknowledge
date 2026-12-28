@@ -52,8 +52,10 @@ The contract `values_at_query_positions`, shared with [`cubic_spline_interpolati
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives between_neighbours).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives between_neighbours).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (needs well_sampled = True; declared False).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives between_neighbours).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives between_neighbours).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives between_neighbours).
@@ -119,3 +121,7 @@ fn linear_interpolation(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Meijering (2002), A chronology of interpolation: from ancient astronomy to modern signal and image processing, Proceedings of the IEEE 90, 319–342, [doi:10.1109/5.993400](https://doi.org/10.1109/5.993400)

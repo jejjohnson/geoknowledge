@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 65 sentences"
+subtitle: "Knowledge base · literature · 74 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 65 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 74 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 65 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 74 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -18,7 +18,7 @@ The 65 sentences filed under `ocean`, by id. Each is drawn from its entry, selec
 ```{include} parses/advect_sst_with_long_steps.md
 ```
 
-**The chosen plan.** `semi_lagrangian_advection`: 2.84 s, 5.712·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `semi_lagrangian_advection`: 2.95 s, 5.712·10⁷ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -73,7 +73,7 @@ Beside it, as selection reports them:
 ```{include} parses/argo_floats_near_crossovers.md
 ```
 
-**The chosen plan.** `grid_index_search`: 0.0209 s, 2.141·10⁷ bytes at most, a relative error of 0.
+**The chosen plan.** `grid_index_search`: 0.0208 s, 2.141·10⁷ bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `floats_under_ice`.
@@ -131,6 +131,7 @@ Beside it, as selection reports them:
 | `spline` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+| `spline` | `interpolate_profile_smoothly` | `sparse_precision_mapping` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-benchmarks-in-itrf)=
@@ -155,6 +156,39 @@ Beside it, as selection reports them:
 | `datum` | `shift_benchmarks_to_itrf` | `map_projection` | wrong_answer | asked for same_point_in_the_other_datum; it gives planar_coordinates |
 | `datum` | `shift_benchmarks_to_itrf` | `solar_position` | wrong_answer | asked for same_point_in_the_other_datum; it gives sun_angles |
 | `datum` | `shift_benchmarks_to_itrf` | `terrain_parallax_correction` | wrong_answer | asked for same_point_in_the_other_datum; it gives ground_position |
+:::
+
+(sentence-choose-the-next-boxes-to-visit)=
+## Choose the next boxes to visit
+
+> I can visit three of the 24 boxes of an ocean section in the next ten days. Which three would sharpen my map of sea level the most?
+
+```{include} parses/choose_the_next_boxes_to_visit.md
+```
+
+**The chosen plan.** `visits_that_shrink_the_error`: 6.91e-06 s, 9 220 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_cost_of_the_trip`, `cycles_after_the_next`, `not_tested_in_geobench`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `one_step_ahead` | `choose_the_next_boxes` | `visits_that_shrink_the_error` | admitted |  |
+| `one_step_ahead` | `choose_the_next_boxes` | `bloom_filter_membership` | wrong_answer | asked for most_error_removed_by_the_visits; it gives no_false_negatives |
+| `one_step_ahead` | `choose_the_next_boxes` | `deduplicate_by_key` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_row_per_key |
+| `one_step_ahead` | `choose_the_next_boxes` | `distance_anti_join` | wrong_answer | asked for most_error_removed_by_the_visits; it gives none_within_radius |
+| `one_step_ahead` | `choose_the_next_boxes` | `exact_membership` | wrong_answer | asked for most_error_removed_by_the_visits; it gives no_false_negatives |
+| `one_step_ahead` | `choose_the_next_boxes` | `flag_predicate` | wrong_answer | asked for most_error_removed_by_the_visits; it gives all_that_pass |
+| `one_step_ahead` | `choose_the_next_boxes` | `index_range_scan` | wrong_answer | asked for most_error_removed_by_the_visits; it gives key_in_range |
+| `one_step_ahead` | `choose_the_next_boxes` | `minimum_run_length` | wrong_answer | asked for most_error_removed_by_the_visits; it gives all_that_pass |
+| `one_step_ahead` | `choose_the_next_boxes` | `mixed_layer_depth_density_threshold` | wrong_answer | asked for most_error_removed_by_the_visits; it gives depth_of_mixed_layer |
+| `one_step_ahead` | `choose_the_next_boxes` | `mixed_layer_depth_temperature_threshold` | wrong_answer | asked for most_error_removed_by_the_visits; it gives depth_of_mixed_layer |
+| `one_step_ahead` | `choose_the_next_boxes` | `morphological_opening` | wrong_answer | asked for most_error_removed_by_the_visits; it gives pieces_that_hold_the_shape |
+| `one_step_ahead` | `choose_the_next_boxes` | `pruned_scan` | wrong_answer | asked for most_error_removed_by_the_visits; it gives key_in_range |
+| `one_step_ahead` | `choose_the_next_boxes` | `range_pruning` | wrong_answer | asked for most_error_removed_by_the_visits; it gives may_hold_a_match |
+| `one_step_ahead` | `choose_the_next_boxes` | `reservoir_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives uniform_sample |
+| `one_step_ahead` | `choose_the_next_boxes` | `runs_declustering` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_per_cluster |
+| `one_step_ahead` | `choose_the_next_boxes` | `uncertainty_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives most_informative_within_budget |
 :::
 
 (sentence-close-a-gulf-stream-heat-budget)=
@@ -210,6 +244,7 @@ Beside it, as selection reports them:
 Beside it, as selection reports them:
 
 - bench, geostrophic_currents_from_a_map_v1 (referee rung): skill 0.76 (baseline), -31.21 (across_the_equator)
+- bench, currents_seen_by_buoys_v1 (real truth rung): skill 0.43 (baseline), 0.45 (buoys_with_their_drogue), 0.42 (buoys_without_a_drogue), 0.42 (six_hours_at_a_time), 0.65 (the_fastest_tenth), 0.52 (where_the_height_says_fast), -0.43 (height_of_ten_days_before), -0.98 (height_of_thirty_days_before), 0.32 (without_the_mean_current)
 
 1 more plan is feasible.
 
@@ -269,7 +304,9 @@ Beside it, as selection reports them:
 | `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio |
+| `geodesic` | `drifter_to_eddy_geodesics` | `front_displacement` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives distance_out_of_place |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
+| `geodesic` | `drifter_to_eddy_geodesics` | `sharpness_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
 | `geodesic` | `drifter_to_eddy_geodesics` | `structural_similarity_index` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity |
 :::
@@ -387,11 +424,14 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `residual_block_bootstrap` | admitted |  |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | undetermined | needs input_noise_negligible, which the sentence does not declare |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-features-of-a-repeated-track)=
@@ -455,6 +495,7 @@ Beside it, as selection reports them:
 | `fill` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill` | `reconstruct_under_clouds` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-fill-cloud-gaps-sst)=
@@ -487,6 +528,7 @@ Beside it, as selection reports them:
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `reconstruct_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill_then_hold_out` | `reconstruct_under_clouds` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_hold_out` | `estimate_gap_error` | `cloud_shaped_holdout` | admitted |  |
 | `fill_then_hold_out` | `estimate_gap_error` | `blocked_cross_validation` | wrong_answer | asked for error_where_missing; it gives error_on_unseen_blocks |
 | `fill_then_hold_out` | `estimate_gap_error` | `cohens_kappa` | wrong_answer | asked for error_where_missing; it gives agreement_beyond_chance |
@@ -543,6 +585,35 @@ Beside it, as selection reports them:
 | `fill` | `fill_transport_gaps` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `fill` | `fill_transport_gaps` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `fill` | `fill_transport_gaps` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `fill` | `fill_transport_gaps` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
+:::
+
+(sentence-fill-the-clouds-of-one-pass)=
+## Fill the clouds of one pass
+
+> From the 11,568 clear pixels of one satellite pass over the Gulf Stream, estimate the temperature under the clouds on a lattice of 16,898 cells of 10 km, with an interval for each cell that can be trusted.
+
+```{include} parses/fill_the_clouds_of_one_pass.md
+```
+
+**The chosen plan.** `sparse_precision_mapping`: 0.022 s, 1.361·10⁷ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `clouds_taken_for_cold_water`, `covariance_fit`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `fill_one_pass_under_clouds` | `sparse_precision_mapping` | admitted |  |
+| `fill` | `fill_one_pass_under_clouds` | `optimal_interpolation` | infeasible | declared time 211 s is over the budget on its own |
+| `fill` | `fill_one_pass_under_clouds` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
+| `fill` | `fill_one_pass_under_clouds` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
+| `fill` | `fill_one_pass_under_clouds` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `fill` | `fill_one_pass_under_clouds` | `inverse_distance_weighting` | wrong_answer | asked for calibrated_interval; it gives weighted_average |
+| `fill` | `fill_one_pass_under_clouds` | `kalman_smoother` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_one_pass_under_clouds` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `fill` | `fill_one_pass_under_clouds` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
+| `fill` | `fill_one_pass_under_clouds` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
+| `fill` | `fill_one_pass_under_clouds` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
 :::
 
 (sentence-find-dominant-tides)=
@@ -570,6 +641,7 @@ Beside it, as selection reports them:
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `local_optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `optimal_interpolation` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sine_activated_neural_field` | wrong_answer | asked for between_neighbours; it gives field_with_smooth_derivatives |
+| `fill_then_spectrum_then_rank` | `fill_gauge_gaps` | `sparse_precision_mapping` | wrong_answer | asked for between_neighbours; it gives best_linear_estimate, calibrated_interval |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `periodogram` | admitted |  |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `blocked_cross_validation` | wrong_answer | asked for variance; it gives error_on_unseen_blocks |
 | `fill_then_spectrum_then_rank` | `estimate_sea_level_spectrum` | `cloud_shaped_holdout` | wrong_answer | asked for variance; it gives error_where_missing |
@@ -603,11 +675,14 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `ordinary_least_squares` | admitted |  |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `group_by_aggregate` | admitted |  |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `count_distinct_sketch` | wrong_answer | asked for one_value_per_group; it gives approximate_count |
 | `fit_listed_tides_then_rank` | `combine_harmonic_pairs` | `distributed_mean` | wrong_answer | asked for one_value_per_group; it gives mean_of_a_sample |
@@ -627,6 +702,32 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `rank_tides` | `radix_sort` | wrong_answer | asked for largest_k; it gives ascending_by_key |
 | `fit_listed_tides_then_rank` | `rank_tides` | `sort_by_key` | wrong_answer | asked for largest_k; it gives descending_by_key, ascending_by_key |
 | `fit_listed_tides_then_rank` | `rank_tides` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
+:::
+
+(sentence-florida-current-in-the-days-ahead)=
+## Florida current in the days ahead
+
+> Say what transport of the Florida Current to expect over the next ten days, from an average of its daily readings that gives each older one less weight.
+
+```{include} parses/florida_current_in_the_days_ahead.md
+```
+
+**The chosen plan.** `exponential_smoothing`: 2.6e-05 s, 104 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, florida_current_days_ahead_v1 (real truth rung): skill 0.08 (baseline), 0.00 (tomorrow), 0.20 (in_ten_days), 0.31 (in_thirty_days), -0.23 (against_a_fading_departure), -0.22 (season_apart), -0.00 (season_apart_and_fading), 0.20 (against_the_season), 0.06 (memory_of_ten_days), -0.18 (memory_of_a_hundred_days)
+
+
+**Set aside by the parse:** `seasonal_cycle`, `days_with_no_reading`, `error_of_the_forecast`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `follow` | `follow_transport` | `exponential_smoothing` | admitted |  |
+| `follow` | `follow_transport` | `auxiliary_kalman_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
+| `follow` | `follow_transport` | `hamiltonian_path_sampler` | wrong_answer | asked for recency_weighted_mean; it gives approximate_posterior |
+| `follow` | `follow_transport` | `median_filter` | wrong_answer | asked for recency_weighted_mean; it gives robust_local_value |
 :::
 
 (sentence-follow-a-buoy-as-days-arrive)=
@@ -774,7 +875,9 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio |
+| `hindcast_then_score` | `score_against_persistence` | `front_displacement` | wrong_answer | asked for beats_reference; it gives distance_out_of_place |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
+| `hindcast_then_score` | `score_against_persistence` | `sharpness_ratio` | wrong_answer | asked for beats_reference; it gives share_of_the_true_slope |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
 | `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
 :::
@@ -846,6 +949,70 @@ Beside it, as selection reports them:
 | `ecef_then_enu` | `gnss_to_east_north_up` | `terrain_parallax_correction` | wrong_answer | asked for local_tangent_coordinates; it gives ground_position |
 :::
 
+(sentence-gulf-stream-front-in-its-place)=
+## Gulf stream front in its place
+
+> Did my ten-day forecast put the Gulf Stream front in the right place? Say how many kilometres off it was on a middling day of the four years I forecast.
+
+```{include} parses/gulf_stream_front_in_its_place.md
+```
+
+**The chosen plan.** `front_displacement`: 0.181 s, 1.273·10⁸ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): front off by 22 km, its rival 0 km (baseline); 22 km, its rival 0 km (against_a_fading_departure); 0 km, its rival 0 km (one_day_ahead); 88 km, its rival 0 km (three_months_to_learn_from); 22 km, its rival 0 km (ten_patterns); 22 km, its rival 0 km (sixty_patterns)
+
+
+**Set aside by the parse:** `how_sharp_the_front_is`, `meanders_that_moved_apart`, `shifts_within_a_cell`.
+
+**Read more:** [Ocean events: find, pair and score fronts](https://jejjohnson.github.io/geotoolz/ocean-events/).
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `line_up_the_slopes` | `measure_front_offset` | `front_displacement` | admitted |  |
+| `line_up_the_slopes` | `measure_front_offset` | `continuous_ranked_probability_score` | wrong_answer | asked for distance_out_of_place; it gives proper_score |
+| `line_up_the_slopes` | `measure_front_offset` | `elementwise_difference` | wrong_answer | asked for distance_out_of_place; it gives difference |
+| `line_up_the_slopes` | `measure_front_offset` | `elementwise_ratio` | wrong_answer | asked for distance_out_of_place; it gives ratio |
+| `line_up_the_slopes` | `measure_front_offset` | `geodesic_distance` | wrong_answer | asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid |
+| `line_up_the_slopes` | `measure_front_offset` | `mse_skill_score` | wrong_answer | asked for distance_out_of_place; it gives beats_reference |
+| `line_up_the_slopes` | `measure_front_offset` | `sharpness_ratio` | wrong_answer | asked for distance_out_of_place; it gives share_of_the_true_slope |
+| `line_up_the_slopes` | `measure_front_offset` | `spread_skill_ratio` | wrong_answer | asked for distance_out_of_place; it gives spread_matches_error |
+| `line_up_the_slopes` | `measure_front_offset` | `structural_similarity_index` | wrong_answer | asked for distance_out_of_place; it gives pattern_similarity |
+:::
+
+(sentence-gulf-stream-front-kept-sharp)=
+## Gulf stream front kept sharp
+
+> Did my ten-day forecast keep the Gulf Stream front as sharp as it is, or did it win by blurring it?
+
+```{include} parses/gulf_stream_front_kept_sharp.md
+```
+
+**The chosen plan.** `sharpness_ratio`: 0.096 s, 7.276·10⁷ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, gulf_stream_temperature_forecast_v1 (real truth rung): share of the true slope kept 0.70, its rival 1.00 (baseline); 0.70, its rival 0.70 (against_a_fading_departure); 0.81, its rival 1.00 (one_day_ahead); 0.87, its rival 1.00 (three_months_to_learn_from); 0.67, its rival 0.70 (ten_patterns); 0.72, its rival 0.70 (sixty_patterns)
+
+
+**Set aside by the parse:** `where_the_front_is`, `which_scales_were_lost`, `how_smooth_the_satellite_product_is`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `sharpness_ratio` | admitted |  |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `continuous_ranked_probability_score` | wrong_answer | asked for share_of_the_true_slope; it gives proper_score |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_difference` | wrong_answer | asked for share_of_the_true_slope; it gives difference |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives ratio |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `front_displacement` | wrong_answer | asked for share_of_the_true_slope; it gives distance_out_of_place |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `geodesic_distance` | wrong_answer | asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `mse_skill_score` | wrong_answer | asked for share_of_the_true_slope; it gives beats_reference |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `spread_skill_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives spread_matches_error |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `structural_similarity_index` | wrong_answer | asked for share_of_the_true_slope; it gives pattern_similarity |
+:::
+
 (sentence-heat-content-of-a-profile)=
 ## Heat content of a profile
 
@@ -871,9 +1038,43 @@ Beside it, as selection reports them:
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `local_optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `optimal_interpolation` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `interpolate_profile_smoothly` | `sine_activated_neural_field` | wrong_answer | asked for smooth_through_every_value; it gives field_with_smooth_derivatives |
+| `spline_then_integrate` | `interpolate_profile_smoothly` | `sparse_precision_mapping` | wrong_answer | asked for smooth_through_every_value; it gives best_linear_estimate, calibrated_interval |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `trapezoid_integration` | admitted |  |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `budget_residual` | wrong_answer | asked for integral_of_a_profile; it gives what_the_terms_do_not_explain |
 | `spline_then_integrate` | `integrate_temperature_over_depth` | `gauss_quadrature` | wrong_answer | needs evaluable_anywhere = True; declared False |
+:::
+
+(sentence-height-with-the-help-of-temperature)=
+## Height with the help of temperature
+
+> Fill the holes in three months of daily sea surface height maps of a box in the Gulf Stream, with the help of the temperature maps of the same days, which have none.
+
+```{include} parses/height_with_the_help_of_temperature.md
+```
+
+**The chosen plan.** `eof_reconstruction`: 0.147 s, 4.71·10⁶ bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, height_helped_by_temperature_v1 (real truth rung): skill 0.02 (baseline), 0.01 (temperature_of_another_day), 0.00 (temperature_counts_a_third), 0.00 (july_to_september), -0.87 (against_a_line_in_time), -0.32 (holes_of_sixty_days), 0.01 (against_the_temperature_of_another_day), -0.17 (patterns_chosen_on_the_day_before)
+
+
+**Set aside by the parse:** `error_inside_a_hole`, `holes_that_last_all_season`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fill` | `fill_height_from_shared_patterns` | `eof_reconstruction` | admitted |  |
+| `fill` | `fill_height_from_shared_patterns` | `continuous_time_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `cubic_spline_interpolation` | wrong_answer | asked for best_estimate; it gives smooth_through_every_value |
+| `fill` | `fill_height_from_shared_patterns` | `inverse_distance_weighting` | wrong_answer | asked for best_estimate; it gives weighted_average |
+| `fill` | `fill_height_from_shared_patterns` | `kalman_smoother` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `learned_interpolator` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `linear_interpolation` | wrong_answer | asked for best_estimate; it gives between_neighbours |
+| `fill` | `fill_height_from_shared_patterns` | `local_optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `optimal_interpolation` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
+| `fill` | `fill_height_from_shared_patterns` | `sine_activated_neural_field` | wrong_answer | asked for best_estimate; it gives field_with_smooth_derivatives |
+| `fill` | `fill_height_from_shared_patterns` | `sparse_precision_mapping` | wrong_answer | asked for best_estimate; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-heights-above-the-geoid)=
@@ -948,11 +1149,14 @@ Beside it, as selection reports them:
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `ordinary_least_squares` | admitted |  |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -1016,11 +1220,66 @@ Beside it, as selection reports them:
 | `twin_then_test` | `test_twin_error_structure` | `residual_structure_test` | admitted |  |
 | `twin_then_test` | `test_twin_error_structure` | `connected_excess_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `cusum_change_point` | wrong_answer | asked for residuals_are_not_noise; it gives first_crossing |
+| `twin_then_test` | `test_twin_error_structure` | `gain_beyond_spread` | wrong_answer | asked for residuals_are_not_noise; it gives gain_beyond_its_spread |
 | `twin_then_test` | `test_twin_error_structure` | `learned_scene_classifier` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `mcnemar_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
 | `twin_then_test` | `test_twin_error_structure` | `peak_exceedance_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `standard_error_bound_test` | wrong_answer | asked for residuals_are_not_noise; it gives within_sampling_error |
 | `twin_then_test` | `test_twin_error_structure` | `two_proportion_z_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
+:::
+
+(sentence-is-this-win-real)=
+## Is this win real
+
+> My new forecast of the Gulf Stream's temperature beat the old one in the four years I held out. Is this win real, or luck?
+
+```{include} parses/is_this_win_real.md
+```
+
+**The chosen plan.** `gain_beyond_spread`: 1.6e-08 s, 32 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, deciding_rules_v1 (referee rung): passes a copy of the rival 7% of the time (51% without), a better one 100%
+
+
+**Set aside by the parse:** `whether_squared_error_is_the_right_score`, `how_large_a_gain_is_worth_having`, `years_unlike_these_four`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `gain_beyond_spread` | admitted |  |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `connected_excess_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `cusum_change_point` | wrong_answer | asked for gain_beyond_its_spread; it gives first_crossing |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `learned_scene_classifier` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `mcnemar_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `peak_exceedance_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `residual_structure_test` | wrong_answer | asked for gain_beyond_its_spread; it gives residuals_are_not_noise |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `standard_error_bound_test` | wrong_answer | asked for gain_beyond_its_spread; it gives within_sampling_error |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `two_proportion_z_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
+:::
+
+(sentence-learn-the-noise-of-an-ocean-section)=
+## Learn the noise of an ocean section
+
+> My filter assumes sea level is equally unpredictable everywhere along an ocean section. From how wrong its forecasts were over the last 200 cycles of ten days, learn how unpredictable each of the 24 boxes really is.
+
+```{include} parses/learn_the_noise_of_an_ocean_section.md
+```
+
+**The chosen plan.** `noise_from_misfits`: 2.35 s, 2.088·10⁶ bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `what_the_model_gets_wrong`, `observation_error_taken_as_known`, `not_tested_in_geobench`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `noise_from_misfits` | admitted |  |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `bootstrap_interval` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `l_moments_fit` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `maximum_likelihood` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate, calibrated_interval |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `posterior_sampling` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval, approximate_posterior |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `variational_inference` | wrong_answer | asked for noise_that_explains_the_misfits; it gives closest_in_the_family, approximate_posterior |
 :::
 
 (sentence-map-sea-surface-height)=
@@ -1031,7 +1290,7 @@ Beside it, as selection reports them:
 ```{include} parses/map_sea_surface_height.md
 ```
 
-**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 54 s, 2.272·10⁸ bytes at most, an error that depends on the data.
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 55.5 s, 2.272·10⁸ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -1059,8 +1318,9 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
-| `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 47.4 GB is over the platform |
+| `interpolate` | `map_sla` | `optimal_interpolation` | infeasible | declared memory 51.2 GB is over the platform |
 | `interpolate` | `map_sla` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_sla` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_sla` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -1069,6 +1329,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_sla` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `interpolate` | `map_sla` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
 | `interpolate` | `map_sla` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_sla` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 | `assimilate` | `select_valid_tracks` | `flag_predicate` | admitted |  |
 | `assimilate` | `select_valid_tracks` | `bloom_filter_membership` | wrong_answer | asked for all_that_pass; it gives no_false_negatives |
 | `assimilate` | `select_valid_tracks` | `deduplicate_by_key` | wrong_answer | asked for all_that_pass; it gives one_row_per_key |
@@ -1084,6 +1345,7 @@ Beside it, as selection reports them:
 | `assimilate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `assimilate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `assimilate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `assimilate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `assimilate` | `assimilate_sla` | `variational_assimilation_laplace` | infeasible | declared time 116160 s is over the budget on its own |
 | `assimilate` | `assimilate_sla` | `kalman_update` | undetermined | needs linear_regime, which the sentence does not declare |
 | `assimilate` | `assimilate_sla` | `variational_assimilation` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -1097,7 +1359,7 @@ Beside it, as selection reports them:
 ```{include} parses/mean_of_a_forty_year_sst_archive.md
 ```
 
-**The chosen plan.** `distributed_mean`: 1 280 s, 8·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `distributed_mean`: 1 360 s, 8·10⁶ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -1183,6 +1445,7 @@ Beside it, as selection reports them:
 | `density_threshold` | `find_mixed_layer_depth` | `reservoir_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives uniform_sample |
 | `density_threshold` | `find_mixed_layer_depth` | `runs_declustering` | wrong_answer | asked for depth_of_mixed_layer; it gives one_per_cluster |
 | `density_threshold` | `find_mixed_layer_depth` | `uncertainty_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives most_informative_within_budget |
+| `density_threshold` | `find_mixed_layer_depth` | `visits_that_shrink_the_error` | wrong_answer | asked for depth_of_mixed_layer; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-model-heights-at-the-tracks)=
@@ -1234,6 +1497,7 @@ Beside it, as selection reports them:
 | `coordinate_network` | `fit_neural_field_to_sla` | `linear_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives between_neighbours |
 | `coordinate_network` | `fit_neural_field_to_sla` | `local_optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
 | `coordinate_network` | `fit_neural_field_to_sla` | `optimal_interpolation` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
+| `coordinate_network` | `fit_neural_field_to_sla` | `sparse_precision_mapping` | wrong_answer | asked for field_with_smooth_derivatives; it gives best_linear_estimate, calibrated_interval |
 :::
 
 (sentence-oscillating-sst-modes)=
@@ -1279,11 +1543,14 @@ Beside it, as selection reports them:
 | `learn_then_fill` | `learn_profile_from_surface` | `multilayer_perceptron_regression` | admitted |  |
 | `learn_then_fill` | `learn_profile_from_surface` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `learn_then_fill` | `learn_profile_from_surface` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 :::
 
 (sentence-rank-qg-parameter-sensitivity)=
@@ -1372,11 +1639,14 @@ Beside it, as selection reports them:
 | `regress` | `learn_salinity_from_temperature` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_salinity_from_temperature` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_salinity_from_temperature` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
+| `regress` | `learn_salinity_from_temperature` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_salinity_from_temperature` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_salinity_from_temperature` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
 | `regress` | `learn_salinity_from_temperature` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_salinity_from_temperature` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `regress` | `learn_salinity_from_temperature` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-score-an-ssh-ensemble-forecast)=
@@ -1397,8 +1667,10 @@ Beside it, as selection reports them:
 | `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
 | `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
 | `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
+| `crps` | `score_ssh_ensemble` | `front_displacement` | wrong_answer | asked for proper_score; it gives distance_out_of_place |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
+| `crps` | `score_ssh_ensemble` | `sharpness_ratio` | wrong_answer | asked for proper_score; it gives share_of_the_true_slope |
 | `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
 | `crps` | `score_ssh_ensemble` | `structural_similarity_index` | wrong_answer | asked for proper_score; it gives pattern_similarity |
 :::
@@ -1414,6 +1686,8 @@ Beside it, as selection reports them:
 **The chosen plan.** `equitable_threat_score`: 0.584 s, 4.672·10⁹ bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `where_the_misses_fall`, `heatwave_intensity`, `cloudy_days`.
+
+**Read more:** [Ocean events: find, pair and score heatwaves](https://jejjohnson.github.io/geotoolz/ocean-events/).
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
@@ -1557,7 +1831,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, fast_thermistor_v1 (referee rung): largest gap to the exact variance 1.7e-14 (baseline), 5.6e-13 (precise_readings)
+- bench, fast_thermistor_v1 (referee rung): largest gap to the exact variance 1.6e-14 (baseline), 4.5e-13 (precise_readings)
 
 1 more plan is feasible.
 
@@ -1576,6 +1850,7 @@ Beside it, as selection reports them:
 | `smooth` | `estimate_thermistor_temperature` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `smooth` | `estimate_thermistor_temperature` | `optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `smooth` | `estimate_thermistor_temperature` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `smooth` | `estimate_thermistor_temperature` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-smooth-an-sst-map)=
@@ -1586,7 +1861,7 @@ Beside it, as selection reports them:
 ```{include} parses/smooth_an_sst_map.md
 ```
 
-**The chosen plan.** `fft_convolution`: 0.528 s, 3.878·10⁸ bytes at most, a relative error of 0.
+**The chosen plan.** `fft_convolution`: 0.532 s, 3.878·10⁸ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -1628,8 +1903,10 @@ Beside it, as selection reports them:
 | `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `front_displacement` | wrong_answer | asked for spread_matches_error; it gives distance_out_of_place |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `sharpness_ratio` | wrong_answer | asked for spread_matches_error; it gives share_of_the_true_slope |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
 :::
 
@@ -1650,12 +1927,15 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `error_propagated_gaussian_process` | admitted |  |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `gaussian_process_regression` | wrong_answer | needs input_noise_negligible = True; declared False |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
 
 (sentence-sst-patterns-of-a-reconstruction)=
@@ -1677,8 +1957,10 @@ Beside it, as selection reports them:
 | `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio |
+| `structural_similarity` | `compare_sst_patterns` | `front_displacement` | wrong_answer | asked for pattern_similarity; it gives distance_out_of_place |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
+| `structural_similarity` | `compare_sst_patterns` | `sharpness_ratio` | wrong_answer | asked for pattern_similarity; it gives share_of_the_true_slope |
 | `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |
 :::
 
@@ -1752,7 +2034,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `conjugate_gradient` | admitted |  |
-| `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16000000 s is over the budget on its own |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16300000 s is over the budget on its own |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
 :::
@@ -1781,6 +2063,42 @@ Beside it, as selection reports them:
 | `ftle` | `stretching_of_surface_currents` | `implicit_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
 | `ftle` | `stretching_of_surface_currents` | `spectral_derivative` | wrong_answer | asked for stretching; it gives exact_for_resolved_waves, derivative |
 | `ftle` | `stretching_of_surface_currents` | `unrolled_differentiation` | wrong_answer | asked for stretching; it gives gradient_through_a_minimiser |
+:::
+
+(sentence-temperature-carried-for-three-days)=
+## Temperature carried for three days
+
+> Carry today's map of sea surface temperature in a box of the Gulf Stream with the currents from altimetry, and give the map three days later, in steps of six hours.
+
+```{include} parses/temperature_carried_for_three_days.md
+```
+
+**The chosen plan.** `semi_lagrangian_advection`: 0.00142 s, 91 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, temperature_carried_three_days_v1 (real truth rung): skill -1.15 (baseline), -1.49 (along_the_front), -1.46 (against_a_fading_departure), -1.06 (only_the_departure_moved), -3.87 (one_long_step), -1.27 (hourly_steps), -0.63 (the_mean_current_alone), -1.56 (ten_days_ahead), -1.08 (the_height_of_each_day), -1.30 (currents_reversed), 0.06 (a_share_of_the_move), 0.03 (a_share_of_the_reversed_move), -0.25 (satellite_readings)
+- time of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×), T = 12 (timed up to 5, 2.4×)
+- memory of semi_lagrangian_advection used beyond the sizes timed: P = 1 600 (timed down to 100 000, 62×)
+
+1 more plan is feasible.
+
+**Set aside by the parse:** `mixing_and_air_sea_flux`, `wind_driven_current`, `water_entering_the_box`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `carry` | `carry_sst_three_days` | `semi_lagrangian_advection` | admitted |  |
+| `carry` | `carry_sst_three_days` | `implicit_euler_step` | admitted |  |
+| `carry` | `carry_sst_three_days` | `euler_maruyama_step` | wrong_answer | asked for state_after_the_steps; it gives one_draw_of_the_path |
+| `carry` | `carry_sst_three_days` | `explicit_euler_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `carry` | `carry_sst_three_days` | `fourier_neural_operator` | undetermined | needs trained_model_available, which the sentence does not declare |
+| `carry` | `carry_sst_three_days` | `lie_trotter_step` | unbound | no binding from the clause's nouns to its contract |
+| `carry` | `carry_sst_three_days` | `linear_inverse_model` | wrong_answer | asked for state_after_the_steps; it gives state_at_lead |
+| `carry` | `carry_sst_three_days` | `operator_splitting_step` | unbound | no binding from the clause's nouns to its contract |
+| `carry` | `carry_sst_three_days` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `carry` | `carry_sst_three_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
+| `carry` | `carry_sst_three_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
 :::
 
 (sentence-tracer-gradient-spectrally)=
@@ -1826,6 +2144,8 @@ Beside it, as selection reports them:
 1 more plan is feasible.
 
 **Set aside by the parse:** `centroid_path`, `eddy_shape`, `submesoscale_eddies`.
+
+**Read more:** [Ocean events: find, pair and score eddies](https://jejjohnson.github.io/geotoolz/ocean-events/).
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
@@ -1960,7 +2280,7 @@ Beside it, as selection reports them:
 ```{include} parses/update_todays_sea_level_map.md
 ```
 
-**The chosen plan.** `kalman_update`: 168 s, 1.429·10¹⁰ bytes at most, an error that depends on the data.
+**The chosen plan.** `kalman_update`: 168 s, 1.482·10¹⁰ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 

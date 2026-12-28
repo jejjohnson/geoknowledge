@@ -158,5 +158,5 @@ fn effective_resolution_from_spectra(estimate: ArrayView2<f64>, reference: Array
 
 ## Sources
 
-- Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109
-- Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, arXiv:2309.15599
+- Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109, [doi:10.5194/os-15-1091-2019](https://doi.org/10.5194/os-15-1091-2019)
+- Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, [arXiv:2309.15599](https://arxiv.org/abs/2309.15599)

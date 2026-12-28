@@ -118,4 +118,4 @@ fn perturbation_jacobian(
 
 ## Sources
 
-- Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805
+- Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805, [doi:10.5194/gmd-15-5787-2022](https://doi.org/10.5194/gmd-15-5787-2022)

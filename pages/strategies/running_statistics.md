@@ -138,4 +138,4 @@ fn running_statistics(values: impl IntoIterator<Item = f64>) -> (f64, f64) {
 
 ## Sources
 
-- Welford (1962), Technometrics 4, 419–420
+- Welford (1962), Technometrics 4, 419–420, [doi:10.1080/00401706.1962.10490022](https://doi.org/10.1080/00401706.1962.10490022)

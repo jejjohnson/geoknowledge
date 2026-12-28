@@ -40,3 +40,7 @@ parses:
 alternatives:
   - Match heatwaves as events, by their start, duration and area, and score the events, not the days.
   - Score each cell's days separately and map where the reconstruction misses heatwaves.
+
+read_more:
+  - title: "Ocean events: find, pair and score heatwaves"
+    url: https://jejjohnson.github.io/geotoolz/ocean-events/

@@ -43,4 +43,5 @@ parses:
 
 alternatives:
   - Update with an ensemble, whose covariance has the rank of the ensemble and needs localising.
+  - Learn the size of the model error from the misfits of past forecasts first, since the update is only as good as its covariances.
   - Assimilate a window of days through the model, which uses the dynamics the single update ignores.

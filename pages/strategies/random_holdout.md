@@ -171,3 +171,7 @@ fn random_holdout(
 ## Principles it rests on
 
 - `missing_not_at_random`: When whether a value is missing depends on the value itself or on what causes it, the observed values are not a sample of the missing ones, and errors measured where data exist understate those where they do not.
+
+## Sources
+
+- Beckers and Rixen (2003), EOF Calculations and Data Filling from Incomplete Oceanographic Datasets, Journal of Atmospheric and Oceanic Technology 20, 1839–1856, [doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2](https://doi.org/10.1175/1520-0426%282003%29020%3C1839%3AECADFF%3E2.0.CO%3B2) (values set aside to choose the number of modes)

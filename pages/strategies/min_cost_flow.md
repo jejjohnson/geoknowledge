@@ -264,3 +264,7 @@ fn min_cost_flow(
     Array1::from(flow[..count].to_vec())
 }
 ```
+
+## Sources
+
+- Edmonds and Karp (1972), Theoretical Improvements in Algorithmic Efficiency for Network Flow Problems, Journal of the ACM 19, 248–264, [doi:10.1145/321694.321699](https://doi.org/10.1145/321694.321699)

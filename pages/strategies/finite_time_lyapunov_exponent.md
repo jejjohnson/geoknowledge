@@ -203,5 +203,5 @@ fn finite_time_lyapunov_exponent(
 
 ## Sources
 
-- Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162
-- Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469
+- Haller (2015), Annu. Rev. Fluid Mech. 47, 137–162, [doi:10.1146/annurev-fluid-010313-141322](https://doi.org/10.1146/annurev-fluid-010313-141322)
+- Alvera-Azcárate et al. (2026), EGUsphere, [doi:10.5194/egusphere-2026-7469](https://doi.org/10.5194/egusphere-2026-7469)

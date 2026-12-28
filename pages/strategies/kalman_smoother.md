@@ -55,7 +55,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `florida_current_gaps_v1` | real truth | kalman_smoother | skill 0.04 (baseline), 0.00 (time_scale_ten_times_too_long); the 90% interval held 89% | `evidence/geobench/florida_current_gaps_v1.json` |
-| `fast_thermistor_v1` | referee | kalman_smoother | largest gap to the exact variance 1.7e-14 (baseline), 5.6e-13 (precise_readings) | `evidence/geobench/fast_thermistor_v1.json` |
+| `fast_thermistor_v1` | referee | kalman_smoother | largest gap to the exact variance 1.6e-14 (baseline), 4.5e-13 (precise_readings) | `evidence/geobench/fast_thermistor_v1.json` |
 
 ## Where it is used
 
@@ -63,8 +63,10 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: admitted. It is in the plan selection chose.
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: unbound (no binding from the clause's nouns to its contract).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives calibrated_interval).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `map_methane_column`, clause `map_xch4`: unbound (no binding from the clause's nouns to its contract).
 - `map_sea_surface_height`, clause `map_sla`: unbound (no binding from the clause's nouns to its contract).
 - `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives calibrated_interval).
@@ -224,5 +226,5 @@ fn kalman_smoother(
 
 ## Sources
 
-- Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450
-- Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP
+- Rauch, Tung and Striebel (1965), AIAA J. 3, 1445–1450, [doi:10.2514/3.3166](https://doi.org/10.2514/3.3166)
+- Hartikainen and Särkkä (2010), Kalman filtering and smoothing solutions to temporal Gaussian process regression models, IEEE MLSP, [doi:10.1109/MLSP.2010.5589113](https://doi.org/10.1109/MLSP.2010.5589113)

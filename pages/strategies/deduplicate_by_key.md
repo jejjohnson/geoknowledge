@@ -49,6 +49,7 @@ for each key g, keep argmax_{i : k_i = g} t_i, the last of equal times; the rows
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives one_row_per_key).
 - `chance_of_a_hot_year`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives one_row_per_key).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives one_row_per_key).
+- `choose_the_next_boxes_to_visit`, clause `choose_the_next_boxes`: wrong answer (asked for most_error_removed_by_the_visits; it gives one_row_per_key).
 - `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives one_row_per_key).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives one_row_per_key).
@@ -122,3 +123,7 @@ fn deduplicate_by_key(key: ArrayView1<i64>, updated: ArrayView1<f64>) -> Vec<usi
     latest.into_values().collect()
 }
 ```
+
+## Sources
+
+- Bitton and DeWitt (1983), Duplicate record elimination in large data files, ACM Transactions on Database Systems 8, 255–265, [doi:10.1145/319983.319987](https://doi.org/10.1145/319983.319987)

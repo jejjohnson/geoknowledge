@@ -59,6 +59,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `gulf_stream_cloud_gaps_v1` | real truth | eof_reconstruction | skill -1.21 (baseline), -0.86 (along_the_front), -1.21 (slope_of_the_front), -6.94 (hidden_two_days_at_most), -0.88 (hidden_ten_days_or_more), -0.84 (one_pattern), -0.47 (season_taken_out), -0.69 (days_with_something_to_see), -0.65 (satellite_readings) | `evidence/geobench/gulf_stream_cloud_gaps_v1.json` |
+| `height_helped_by_temperature_v1` | real truth | eof_reconstruction | skill 0.02 (baseline), 0.01 (temperature_of_another_day), 0.00 (temperature_counts_a_third), 0.00 (july_to_september), -0.87 (against_a_line_in_time), -0.32 (holes_of_sixty_days), 0.01 (against_the_temperature_of_another_day), -0.17 (patterns_chosen_on_the_day_before) | `evidence/geobench/height_helped_by_temperature_v1.json` |
 
 ## Where it is used
 
@@ -68,8 +69,10 @@ A step of [`cloud_shaped_holdout`](cloud_shaped_holdout.md), [`random_holdout`](
 - `fill_a_cloudy_season_in_the_gulf_stream`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
 - `fill_florida_current_gaps`, clause `fill_transport_gaps`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `fill_the_clouds_of_one_pass`, clause `fill_one_pass_under_clouds`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate).
 - `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate).
+- `height_with_the_help_of_temperature`, clause `fill_height_from_shared_patterns`: admitted. It is in the plan selection chose.
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `map_the_mean_daytime_high`, clause `map_mean_high`: wrong answer (asked for best_linear_estimate; it gives best_estimate).
@@ -161,4 +164,4 @@ fn eof_reconstruction(
 
 ## Sources
 
-- Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856
+- Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856, [doi:10.1175/1520-0426(2003)020<1839:ECADFF>2.0.CO;2](https://doi.org/10.1175/1520-0426%282003%29020%3C1839%3AECADFF%3E2.0.CO%3B2)

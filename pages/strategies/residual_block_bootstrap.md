@@ -62,6 +62,7 @@ Settings: `block_length` = `24`, `resamples` = `1000`.
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives calibrated_interval).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: admitted. It is in the plan selection chose.
@@ -73,6 +74,7 @@ Settings: `block_length` = `24`, `resamples` = `1000`.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: unbound (no binding from the clause's nouns to its contract).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: unbound (no binding from the clause's nouns to its contract).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
@@ -154,4 +156,4 @@ fn residual_block_bootstrap(
 
 ## Sources
 
-- Künsch (1989), Ann. Statist. 17, 1217–1241
+- Künsch (1989), Ann. Statist. 17, 1217–1241, [doi:10.1214/aos/1176347265](https://doi.org/10.1214/aos/1176347265)

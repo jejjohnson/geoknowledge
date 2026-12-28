@@ -52,7 +52,7 @@ Settings: `gravity` = `9.81`, `blend_width_degrees` = `2.2`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*N` | illustrative |
-| memory | `17*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at N from 10000 to 2.56e+06 |
+| memory | `18.1*N` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at N from 10000 to 2.56e+06 |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it
@@ -227,4 +227,4 @@ fn blended_beta_plane_geostrophy(
 
 ## Sources
 
-- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326
+- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, [doi:10.1029/1999jc900197](https://doi.org/10.1029/1999jc900197)

@@ -1,14 +1,14 @@
 ---
 title: "Extremes"
-subtitle: "Knowledge base · literature · 29 sentences"
+subtitle: "Knowledge base · literature · 30 sentences"
 short_title: "Extremes"
 label: "literature-extremes"
-description: "The 29 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 30 sentences of the extremes application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 29 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 30 sentences filed under `extremes`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-align-2022-with-2003)=
 ## Align 2022 with 2003
@@ -53,11 +53,11 @@ The 29 sentences filed under `extremes`, by id. Each is drawn from its entry, se
 ```{include} parses/attribute_heatwave_to_warming.md
 ```
 
-**The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0642 s, 130 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `posterior_sampling` → `gev_probability_ratio`: 0.0574 s, 130 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
-- bench, heatwave_attribution_v1 (referee rung): error of the log ratio -1.24 to 4.15 over 60 records; the 90% interval held 87%
+- bench, heatwave_attribution_v1 (referee rung): error of the log ratio -1.24 to 3.90 over 60 records; the 90% interval held 85%
 - time of posterior_sampling used beyond the sizes timed: K = 4 000 (timed up to 500, 8×), L = 20 (timed down to 40, 2×), n = 70 (timed down to 40 000, 570×), p = 4 (timed down to 16, 4×)
 
 
@@ -70,6 +70,7 @@ Beside it, as selection reports them:
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
 | `fit_then_compare_climates` | `read_probability_ratio` | `gev_probability_ratio` | admitted |  |
 | `fit_then_compare_climates` | `read_probability_ratio` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -141,14 +142,45 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gpd_poisson_return_period` | admitted |  |
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gev_return_period` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+:::
+
+(sentence-chance-of-rain-between-the-stations)=
+## Chance of rain between the stations
+
+> From which of 145 Spanish stations were wet and which were dry on 25 April 2017, map the chance of rain between them, as log odds with their variance, given how alike two places are at each distance and height.
+
+```{include} parses/chance_of_rain_between_the_stations.md
+```
+
+**The chosen plan.** `laplace_latent_field`: 0.512 s, 2.337·10⁷ bytes at most, an error that depends on the data.
+1 more plan is feasible.
+
+**Set aside by the parse:** `covariance_fit`, `stations_crowded_in_one_region`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `map_odds` | `map_the_odds_of_rain` | `laplace_latent_field` | admitted |  |
+| `map_odds` | `map_the_odds_of_rain` | `expectation_propagation` | admitted |  |
+| `map_odds` | `map_the_odds_of_rain` | `binned_detection_fraction` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `error_propagated_gaussian_process` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `gaussian_process_regression` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `logistic_regression` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `multilayer_perceptron_regression` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
+| `map_odds` | `map_the_odds_of_rain` | `ordinary_least_squares` | wrong_answer | asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `residual_block_bootstrap` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `stochastic_gradient_descent` | wrong_answer | asked for approximate_posterior; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `map_odds` | `map_the_odds_of_rain` | `two_state_markov_chain` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
 :::
 
 (sentence-chance-of-rain-tomorrow)=
@@ -159,7 +191,7 @@ Beside it, as selection reports them:
 ```{include} parses/chance_of_rain_tomorrow.md
 ```
 
-**The chosen plan.** `binned_detection_fraction`: 0.000354 s, 725 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `binned_detection_fraction`: 0.00036 s, 725 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -175,11 +207,14 @@ Beside it, as selection reports them:
 | `chance` | `rain_chance_by_temperature_range` | `binned_detection_fraction` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `logistic_regression` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `rain_chance_by_temperature_range` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `chance` | `rain_chance_by_temperature_range` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-climate-regions-of-stations)=
@@ -259,7 +294,7 @@ Beside it, as selection reports them:
 ```{include} parses/drought_at_each_heatwave_onset.md
 ```
 
-**The chosen plan.** `as_of_join`: 3.41e-05 s, 104 000 bytes at most, a relative error of 0.
+**The chosen plan.** `as_of_join`: 3.46e-05 s, 104 000 bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -304,7 +339,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, spain_error_on_unseen_regions_v1 (real truth rung): skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares)
+- bench, spain_error_on_unseen_regions_v1 (real truth rung): skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.04 (small_squares)
 
 
 **Set aside by the parse:** `other_countries_and_climates`.
@@ -346,7 +381,7 @@ Beside it, as selection reports them:
 ```{include} parses/estimate_heat_return_period.md
 ```
 
-**The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0374 s, 129 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `sample_maximum` → `posterior_sampling` → `gev_return_period`: 0.0335 s, 129 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -376,6 +411,7 @@ Beside it, as selection reports them:
 | `block_maxima` | `fit_annual_maxima` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
 | `block_maxima` | `fit_annual_maxima` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `block_maxima` | `fit_annual_maxima` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `block_maxima` | `fit_annual_maxima` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `block_maxima` | `fit_annual_maxima` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
 | `block_maxima` | `read_block_return_period` | `gev_return_period` | admitted |  |
 | `block_maxima` | `read_block_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -424,10 +460,12 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gpd_poisson_return_period` | admitted |  |
 | `peaks_over_threshold` | `read_exceedance_return_period` | `gev_probability_ratio` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -493,6 +531,7 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `connected_components` | admitted |  |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `breadth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_hops_from_start |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `depth_first_search` | wrong_answer | asked for one_group_per_connected_region; it gives by_discovery |
@@ -537,6 +576,7 @@ Beside it, as selection reports them:
 | `fit` | `fit_hottest_day_against_warming` | `maximum_likelihood` | admitted |  |
 | `fit` | `fit_hottest_day_against_warming` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `fit` | `fit_hottest_day_against_warming` | `l_moments_fit` | wrong_answer | needs stationary = True; declared False |
+| `fit` | `fit_hottest_day_against_warming` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit` | `fit_hottest_day_against_warming` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
 | `fit` | `fit_hottest_day_against_warming` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
 :::
@@ -562,6 +602,7 @@ Beside it, as selection reports them:
 | `hierarchical` | `fit_hierarchical_gev` | `bootstrap_interval` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `hierarchical` | `fit_hierarchical_gev` | `l_moments_fit` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `hierarchical` | `fit_hierarchical_gev` | `maximum_likelihood` | wrong_answer | asked for approximate_posterior; it gives best_estimate, calibrated_interval |
+| `hierarchical` | `fit_hierarchical_gev` | `noise_from_misfits` | wrong_answer | asked for approximate_posterior; it gives noise_that_explains_the_misfits |
 :::
 
 (sentence-forecast-next-day-temperature)=
@@ -587,11 +628,14 @@ Beside it, as selection reports them:
 | `network` | `learn_next_day_from_past_week` | `multilayer_perceptron_regression` | admitted |  |
 | `network` | `learn_next_day_from_past_week` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `network` | `learn_next_day_from_past_week` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 :::
 
 (sentence-heatwave-chance-by-soil-moisture)=
@@ -602,7 +646,7 @@ Beside it, as selection reports them:
 ```{include} parses/heatwave_chance_by_soil_moisture.md
 ```
 
-**The chosen plan.** `binned_detection_fraction`: 0.000236 s, 483 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `binned_detection_fraction`: 0.00024 s, 483 000 bytes at most, an error that depends on the data.
 1 more plan is feasible.
 
 **Set aside by the parse:** `dependence_between_consecutive_days`.
@@ -613,11 +657,14 @@ Beside it, as selection reports them:
 | `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `chance` | `heatwave_chance_by_deficit` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-how-alike-are-nearby-stations)=
@@ -720,11 +767,11 @@ Beside it, as selection reports them:
 ```{include} parses/map_the_mean_daytime_high.md
 ```
 
-**The chosen plan.** `optimal_interpolation`: 0.0351 s, 1.764·10⁸ bytes at most, an error that depends on the data.
+**The chosen plan.** `optimal_interpolation`: 0.0403 s, 1.672·10⁸ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
-- bench, spain_mean_high_map_v1 (real truth rung): skill 0.54 (baseline), 0.78 (far_from_the_line), -0.06 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations)
+- bench, spain_mean_high_map_v1 (real truth rung): skill 0.54 (baseline), 0.78 (far_from_the_line), -0.07 (range_ten_times_too_short), -3.70 (height_left_in), 0.34 (against_nearest_stations)
 - time of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 - memory of optimal_interpolation used beyond the sizes timed: M = 149 (timed down to 500, 3.4×), N = 20 000 (timed up to 10 000, 2×)
 
@@ -744,6 +791,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_mean_high` | `linear_interpolation` | wrong_answer | asked for best_linear_estimate; it gives between_neighbours |
 | `interpolate` | `map_mean_high` | `local_optimal_interpolation` | unbound | no binding from the clause's nouns to its contract |
 | `interpolate` | `map_mean_high` | `sine_activated_neural_field` | wrong_answer | asked for best_linear_estimate; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_mean_high` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-patterns-of-european-summers)=
@@ -852,7 +900,7 @@ Beside it, as selection reports them:
 ```{include} parses/rolling_maximum_temperature.md
 ```
 
-**The chosen plan.** `window_aggregate`: 0.000255 s, 294 000 bytes at most, a relative error of 0.
+**The chosen plan.** `window_aggregate`: 0.000264 s, 294 000 bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `missing_days`, `station_moves`.
 
@@ -882,7 +930,7 @@ Beside it, as selection reports them:
 ```{include} parses/smooth_buoy_temperature.md
 ```
 
-**The chosen plan.** `running_window_by_prefix_sums`: 3.34e-05 s, 263 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `running_window_by_prefix_sums`: 3.68e-05 s, 263 000 bytes at most, an error that depends on the data.
 1 more plan is feasible.
 
 **Set aside by the parse:** `seasonal_cycle_by_calendar_day`, `missing_days`.
@@ -923,6 +971,7 @@ Beside it, as selection reports them:
 | `check` | `check_generator_variance` | `standard_error_bound_test` | admitted |  |
 | `check` | `check_generator_variance` | `connected_excess_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `cusum_change_point` | wrong_answer | asked for within_sampling_error; it gives first_crossing |
+| `check` | `check_generator_variance` | `gain_beyond_spread` | wrong_answer | asked for within_sampling_error; it gives gain_beyond_its_spread |
 | `check` | `check_generator_variance` | `learned_scene_classifier` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `mcnemar_test` | wrong_answer | asked for within_sampling_error; it gives difference_at_significance |
 | `check` | `check_generator_variance` | `peak_exceedance_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
@@ -979,7 +1028,7 @@ Beside it, as selection reports them:
 ```{include} parses/uncertainty_of_return_levels.md
 ```
 
-**The chosen plan.** `monte_carlo_propagation`: 0.0005 s, 80 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `monte_carlo_propagation`: 0.0005 s, 480 000 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `dependence_on_the_record_length`.
 
@@ -1057,9 +1106,12 @@ Beside it, as selection reports them:
 | `regress` | `learn_yearly_rain_from_climate` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_yearly_rain_from_climate` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
+| `regress` | `learn_yearly_rain_from_climate` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_yearly_rain_from_climate` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_yearly_rain_from_climate` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
 | `regress` | `learn_yearly_rain_from_climate` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_yearly_rain_from_climate` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `regress` | `learn_yearly_rain_from_climate` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::

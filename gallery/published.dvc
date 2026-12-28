@@ -1,0 +1,6 @@
+outs:
+- md5: 98e1918132dc488b2d01d50cb082b411.dir
+  size: 10990041
+  nfiles: 72
+  hash: md5
+  path: published

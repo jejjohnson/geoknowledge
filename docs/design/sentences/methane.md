@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 40 sentences"
+subtitle: "Knowledge base · literature · 43 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 40 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 43 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 40 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 43 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -46,7 +46,7 @@ The 40 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 ```{include} parses/attach_wind_to_detections.md
 ```
 
-**The chosen plan.** `as_of_join`: 0.000189 s, 578 000 bytes at most, a relative error of 0.
+**The chosen plan.** `as_of_join`: 0.000191 s, 578 000 bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `wind_at_the_plume_height`, `interpolation_between_steps`.
 
@@ -81,7 +81,7 @@ The 40 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 ```{include} parses/average_basin_column_over_a_decade.md
 ```
 
-**The chosen plan.** `distributed_mean`: 642 s, 8·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `distributed_mean`: 682 s, 8·10⁶ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -318,6 +318,7 @@ Beside it, as selection reports them:
 | `latest_per_key` | `keep_latest_version` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
 | `latest_per_key` | `keep_latest_version` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
 | `latest_per_key` | `keep_latest_version` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
+| `latest_per_key` | `keep_latest_version` | `visits_that_shrink_the_error` | wrong_answer | asked for one_row_per_key; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-detect-methane-plume)=
@@ -330,7 +331,7 @@ Beside it, as selection reports them:
 
 A reading kept as rejected, `quantify_then_report`: Reading "is there a plume" as "is the flux above zero". Two checks reject it: the flux clause is given a wind the sentence does not supply, and its answer is a rate with an interval, not a yes or no with a false-alarm rate. A mask always marks something, so a flux can be computed from an empty scene.
 
-**The chosen plan.** `matched_filter` → `peak_exceedance_test`: 25.1 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
+**The chosen plan.** `matched_filter` → `peak_exceedance_test`: 26.8 s, 1.464·10¹⁰ bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -352,6 +353,7 @@ Beside it, as selection reports them:
 | `retrieve_detect` | `detect_plume` | `peak_exceedance_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `connected_excess_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `cusum_change_point` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
+| `retrieve_detect` | `detect_plume` | `gain_beyond_spread` | wrong_answer | asked for false_alarm_rate_at_most; it gives gain_beyond_its_spread |
 | `retrieve_detect` | `detect_plume` | `learned_scene_classifier` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `retrieve_detect` | `detect_plume` | `mcnemar_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
 | `retrieve_detect` | `detect_plume` | `residual_structure_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives residuals_are_not_noise |
@@ -371,7 +373,7 @@ Beside it, as selection reports them:
 
 Beside it, as selection reports them:
 
-- bench, annual_emissions_from_overpasses_v1 (referee rung): relative error -0.38 to 0.37 over 30 seeds; the 90% interval held 97%
+- bench, annual_emissions_from_overpasses_v1 (referee rung): relative error -0.35 to 0.44 over 30 seeds; the 90% interval held 100%
 
 
 **Set aside by the parse:** `night_and_cloud`, `error_of_each_rate`.
@@ -413,7 +415,7 @@ Beside it, as selection reports them:
 ```{include} parses/estimate_detection_probability.md
 ```
 
-**The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.00043 s, 18 700 bytes at most, an error that depends on the data.
+**The chosen plan.** `elementwise_ratio` → `logistic_regression`: 0.000463 s, 18 700 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -430,18 +432,23 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_ratio` | admitted |  |
 | `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
 | `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
+| `scale_then_fit` | `scale_rates_by_wind` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
 | `scale_then_fit` | `scale_rates_by_wind` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
 | `scale_then_fit` | `fit_detection_curve` | `logistic_regression` | admitted |  |
 | `scale_then_fit` | `fit_detection_curve` | `binned_detection_fraction` | wrong_answer | needs well_sampled = True; declared False |
 | `scale_then_fit` | `fit_detection_curve` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `scale_then_fit` | `fit_detection_curve` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `scale_then_fit` | `fit_detection_curve` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-estimate-methane-flux)=
@@ -454,7 +461,7 @@ Beside it, as selection reports them:
 
 A reading kept as rejected, `retrieve_mask_quantify`: The design doc's first parse. The join check rejects it: retrieve_column outputs a column enhancement in ppm m and mask_plume takes a column mass in kg m-2. The unit conversion is its own clause, with its own assumption about air temperature and pressure.
 
-**The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 25.1 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
+**The chosen plan.** `matched_filter` → `scale_by_constant` → `threshold_mask` → `cross_sectional_flux`: 26.8 s, 1.464·10¹⁰ bytes at most, a relative error of 0.247.
 
 Beside it, as selection reports them:
 
@@ -528,6 +535,7 @@ Beside it, as selection reports them:
 | `baseline_then_summed_excess` | `estimate_baseline_flux` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
 | `baseline_then_summed_excess` | `detect_flux_change` | `cusum_change_point` | admitted |  |
 | `baseline_then_summed_excess` | `detect_flux_change` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `baseline_then_summed_excess` | `detect_flux_change` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `baseline_then_summed_excess` | `detect_flux_change` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
 | `baseline_then_summed_excess` | `detect_flux_change` | `peak_exceedance_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
@@ -544,7 +552,7 @@ Beside it, as selection reports them:
 ```{include} parses/find_facilities_near_soundings.md
 ```
 
-**The chosen plan.** `ball_tree_radius_query`: 0.0409 s, 9.6·10⁶ bytes at most, a relative error of 0.
+**The chosen plan.** `ball_tree_radius_query`: 0.0411 s, 9.6·10⁶ bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `sounding_footprint`, `plume_transport`.
 
@@ -614,7 +622,7 @@ Beside it, as selection reports them:
 ```{include} parses/fit_a_background_model_by_minibatches.md
 ```
 
-**The chosen plan.** `stochastic_gradient_descent`: 10.2 s, 328 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `stochastic_gradient_descent`: 9.41 s, 328 000 bytes at most, an error that depends on the data.
 
 Beside it, as selection reports them:
 
@@ -630,10 +638,13 @@ Beside it, as selection reports them:
 | `fit` | `fit_background_model` | `ordinary_least_squares` | infeasible | declared time 6400 s is over the budget on its own |
 | `fit` | `fit_background_model` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit` | `fit_background_model` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit` | `fit_background_model` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit` | `fit_background_model` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit` | `fit_background_model` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `fit` | `fit_background_model` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit` | `fit_background_model` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
 
 (sentence-footprints-for-a-week-at-a-tower)=
@@ -730,6 +741,7 @@ Beside it, as selection reports them:
 | `cluster_locate_flag` | `flag_new_sources` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
 | `cluster_locate_flag` | `flag_new_sources` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
 | `cluster_locate_flag` | `flag_new_sources` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
+| `cluster_locate_flag` | `flag_new_sources` | `visits_that_shrink_the_error` | wrong_answer | asked for none_within_radius; it gives most_error_removed_by_the_visits |
 :::
 
 (sentence-group-facilities-into-networks)=
@@ -752,6 +764,34 @@ Beside it, as selection reports them:
 | `merge_pairs` | `group_by_pipelines` | `k_means` | wrong_answer | asked for same_group; it gives nearest_centre |
 :::
 
+(sentence-how-big-are-the-large-leaks)=
+## How big are the large leaks
+
+> From the leaks seen by aircraft over the Permian Basin in one autumn, find the heavy-tailed distribution that best fits the sizes of those above 600 kg of methane an hour, so that it can be compared with the leaks of later flights.
+
+```{include} parses/how_big_are_the_large_leaks.md
+```
+
+**The chosen plan.** `maximum_likelihood`: 0.002 s, 8 000 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, large_leak_sizes_v1 (real truth rung): skill -0.00 (baseline), 0.07 (against_a_light_tail), -0.06 (every_size), 0.00 (higher_threshold), -0.00 (mean_of_each_source), -0.00 (same_aircraft), -0.00 (same_season), -0.04 (ten_leaks), -0.01 (twenty_leaks)
+
+
+**Set aside by the parse:** `error_of_each_rate`, `leaks_below_the_threshold`, `repeat_visits`, `changes_between_the_seasons`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fit_the_tail` | `fit_large_leaks` | `maximum_likelihood` | admitted |  |
+| `fit_the_tail` | `fit_large_leaks` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit_the_tail` | `fit_large_leaks` | `l_moments_fit` | undetermined | needs stationary, which the sentence does not declare |
+| `fit_the_tail` | `fit_large_leaks` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
+| `fit_the_tail` | `fit_large_leaks` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
+| `fit_the_tail` | `fit_large_leaks` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
+:::
+
 (sentence-how-ill-conditioned-is-the-background)=
 ## How ill conditioned is the background
 
@@ -760,7 +800,7 @@ Beside it, as selection reports them:
 ```{include} parses/how_ill_conditioned_is_the_background.md
 ```
 
-**The chosen plan.** `eigen_decomposition`: 0.000472 s, 294 000 bytes at most, a relative error of 0.
+**The chosen plan.** `eigen_decomposition`: 0.000473 s, 294 000 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `how_the_covariance_was_estimated`.
@@ -833,6 +873,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `select_jacobian_invert` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `select_jacobian_invert` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `select_jacobian_invert` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `select_jacobian_invert` | `build_transport_jacobian` | `perturbation_jacobian` | admitted |  |
 | `select_jacobian_invert` | `build_transport_jacobian` | `backward_footprint` | undetermined | needs adjoint_available, which the sentence does not declare |
 | `select_jacobian_invert` | `build_transport_jacobian` | `convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
@@ -877,7 +918,7 @@ Beside it, as selection reports them:
 ```{include} parses/map_methane_column.md
 ```
 
-**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.49 s, 1.05·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `flag_predicate` → `local_optimal_interpolation`: 2.57 s, 1.05·10⁷ bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `wind_estimate`, `emission_inventory`, `surface_albedo`.
 
@@ -899,8 +940,9 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
+| `interpolate` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
-| `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared time 3787 s is over the budget on its own |
+| `interpolate` | `map_xch4` | `optimal_interpolation` | infeasible | declared memory 63.8 GB is over the platform |
 | `interpolate` | `map_xch4` | `continuous_time_smoother` | undetermined | needs near_continuous_record, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `cubic_spline_interpolation` | wrong_answer | asked for calibrated_interval; it gives smooth_through_every_value |
 | `interpolate` | `map_xch4` | `eof_reconstruction` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
@@ -909,6 +951,7 @@ Beside it, as selection reports them:
 | `interpolate` | `map_xch4` | `learned_interpolator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `interpolate` | `map_xch4` | `linear_interpolation` | wrong_answer | asked for calibrated_interval; it gives between_neighbours |
 | `interpolate` | `map_xch4` | `sine_activated_neural_field` | wrong_answer | asked for calibrated_interval; it gives field_with_smooth_derivatives |
+| `interpolate` | `map_xch4` | `sparse_precision_mapping` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-parallax-of-an-oblique-scene)=
@@ -1035,7 +1078,7 @@ Beside it, as selection reports them:
 ```{include} parses/propagate_wind_error_to_flux.md
 ```
 
-**The chosen plan.** `monte_carlo_propagation`: 0.0002 s, 80 000 bytes at most, an error that depends on the data.
+**The chosen plan.** `monte_carlo_propagation`: 0.0002 s, 160 000 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `error_of_the_mass`, `error_of_the_length`.
 
@@ -1057,7 +1100,7 @@ Beside it, as selection reports them:
 ```{include} parses/radiance_at_instrument_resolution.md
 ```
 
-**The chosen plan.** `fft_convolution`: 6.78e-05 s, 99 300 bytes at most, a relative error of 0.
+**The chosen plan.** `fft_convolution`: 6.83e-05 s, 99 300 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `line_shape_that_varies_across_the_detector`.
@@ -1132,8 +1175,10 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `structural_similarity_index` | wrong_answer | asked for difference; it gives pattern_similarity |
 | `attribute_total_compare_rank` | `rank_facilities` | `sort_by_key` | admitted |  |
@@ -1152,7 +1197,7 @@ Beside it, as selection reports them:
 ```{include} parses/recover_rates_from_pixels.md
 ```
 
-**The chosen plan.** `tikhonov_regularisation`: 0.0115 s, 1.056·10⁷ bytes at most, an error that depends on the data.
+**The chosen plan.** `tikhonov_regularisation`: 0.0123 s, 1.059·10⁷ bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `prior_knowledge_of_the_sources`.
 
@@ -1213,6 +1258,31 @@ Beside it, as selection reports them:
 | `project` | `project_soundings_to_utm` | `terrain_parallax_correction` | wrong_answer | asked for planar_coordinates; it gives ground_position |
 :::
 
+(sentence-which-plumes-are-the-same-leak)=
+## Which plumes are the same leak
+
+> Of the plumes seen from aircraft over the Permian Basin on 31 days of one autumn, which come from the same source, going by position alone?
+
+```{include} parses/which_plumes_are_the_same_leak.md
+```
+
+**The chosen plan.** `density_clustering`: 0.000123 s, 98 100 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- bench, same_leak_from_position_v1 (real truth rung): skill 0.66 (baseline), 0.66 (crowded_places), 0.74 (sparse_places), -2.54 (radius_of_a_satellite), -1.01 (five_plumes_make_a_source), 0.72 (later_flights)
+
+
+**Set aside by the parse:** `facility_of_each_source`, `pictures_of_the_ground`, `time_between_the_plumes`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `density_clustering` | admitted |  |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `k_means` | wrong_answer | asked for density_connected; it gives nearest_centre |
+| `link_by_short_steps` | `cluster_airborne_plumes` | `union_find` | wrong_answer | asked for density_connected; it gives same_group |
+:::
+
 (sentence-whiten-matched-filter-target)=
 ## Whiten matched filter target
 
@@ -1221,7 +1291,7 @@ Beside it, as selection reports them:
 ```{include} parses/whiten_matched_filter_target.md
 ```
 
-**The chosen plan.** `cholesky_solve`: 3.03e-05 s, 175 000 bytes at most, a relative error of 0.
+**The chosen plan.** `cholesky_solve`: 3.25e-05 s, 175 000 bytes at most, a relative error of 0.
 1 more plan is feasible.
 
 **Set aside by the parse:** `where_the_background_was_taken`.
@@ -1233,4 +1303,39 @@ Beside it, as selection reports them:
 | `whiten` | `whiten_target_against_background` | `conjugate_gradient` | admitted |  |
 | `whiten` | `whiten_target_against_background` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `whiten` | `whiten_target_against_background` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
+:::
+
+(sentence-will-the-leak-still-be-on)=
+## Will the leak still be on
+
+> A methane leak was seen from an aircraft over the Permian Basin. Give the probability that the next flight over it sees it again, as a function of the hours between the two, from 18 days of repeated flights that also list the looks that saw nothing.
+
+```{include} parses/will_the_leak_still_be_on.md
+```
+
+**The chosen plan.** `logistic_regression`: 0.00154 s, 62 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+- memory of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+
+1 more plan is feasible.
+
+**Set aside by the parse:** `rate_of_the_leak`, `wind_at_each_look`, `hour_of_the_day`, `looks_before_the_last_one`, `differences_between_sources`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `chance` | `chance_seen_again_by_wait` | `logistic_regression` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `two_state_markov_chain` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `binned_detection_fraction` | undetermined | needs well_sampled, which the sentence does not declare |
+| `chance` | `chance_seen_again_by_wait` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `chance` | `chance_seen_again_by_wait` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::

@@ -111,4 +111,4 @@ fn persistence_weighted_mean(detected: ArrayView1<bool>, rates: ArrayView1<f64>)
 
 ## Sources
 
-- Cusworth et al. (2022), PNAS 119(38), e2202338119: persistence from repeated overpasses
+- Cusworth et al. (2022), PNAS 119(38), e2202338119, [doi:10.1073/pnas.2202338119](https://doi.org/10.1073/pnas.2202338119) (persistence from repeated overpasses)

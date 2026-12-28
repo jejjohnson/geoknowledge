@@ -1,0 +1,42 @@
+# The toy model path, the box of height and temperature (23 Dec 2026): do the currents
+# that the height gives say where the temperature will be?
+id: temperature_carried_for_three_days
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Carry today's map of sea surface temperature in a box of the Gulf Stream with the
+  currents from altimetry, and give the map three days later, in steps of six hours.
+
+question:
+  kind: point_value
+  requirement: state_after_the_steps
+  needs: [surface_currents]
+
+declares:
+  # The fastest currents of the box cross a quarter-degree cell in under three hours.
+  step_within_stability_limit: false
+
+given:
+  sst_map_today: {}
+  surface_currents_grid: {}
+
+# What moving the map leaves out: heat gained and lost, the wind's own current, and the
+# water that enters the box.
+residue: [mixing_and_air_sea_flux, wind_driven_current, water_entering_the_box]
+
+sizes: {h: 0.25}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: carry
+    status: accepted
+    connective: then
+    clauses:
+      - carry_sst_three_days
+
+alternatives:
+  - Keep today's map for three days, which costs nothing and is hard to beat where the field changes slowly.

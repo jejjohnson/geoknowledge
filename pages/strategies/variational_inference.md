@@ -60,6 +60,8 @@ The contract `parameter_draws_with_a_covariate`, shared with [`bootstrap_interva
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives closest_in_the_family, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. It is in the plan selection chose.
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives closest_in_the_family, approximate_posterior).
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives closest_in_the_family, approximate_posterior).
 
 ## In GeoStack
 
@@ -132,3 +134,8 @@ def variational_inference(
 ## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+
+## Sources
+
+- Blei, Kucukelbir and McAuliffe (2017), Variational Inference: A Review for Statisticians, Journal of the American Statistical Association 112, 859–877, [doi:10.1080/01621459.2017.1285773](https://doi.org/10.1080/01621459.2017.1285773)
+- Kingma and Welling (2013), Auto-Encoding Variational Bayes, [arXiv:1312.6114](https://arxiv.org/abs/1312.6114)

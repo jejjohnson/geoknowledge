@@ -46,7 +46,7 @@ For each method, and for each rival the source compares or rules out (a rival ma
 - at least one line of code in another notation (`numpy`, `scipy`, `sklearn`, …);
 - `contract` with placeholder dims and units; `satisfies` with the requirement the clause asks for and the `preconditions` that rule it in or out (a new property goes in `kb/core/nouns.yaml`, a new principle in `kb/general/principles.yaml`);
 - `costs` for time, memory and accuracy, each with a basis: `derived` with its derivation, `cited` with its source, `illustrative` otherwise, `data_dependent` for an accuracy only the data decide; never `measured` without the bench;
-- `requires` (principles), `guarantees`, `sources` (only what you read).
+- `requires` (principles), `guarantees`, `sources` (published work by others that you looked up and read, never our own pages; `unsourced` with the reason where there is none).
 
 **Done when** `pixi run python -m geokb select --sentence <id>` gives the plan the source used, and every rival's verdict has the reason the source would give.
 

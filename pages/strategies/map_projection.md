@@ -148,3 +148,7 @@ fn map_projection(lonlat: ArrayView2<f64>, zone: u32, north: bool, semi_major: f
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Karney (2011), Transverse Mercator with an accuracy of a few nanometers, Journal of Geodesy 85, 475–485, [doi:10.1007/s00190-011-0445-3](https://doi.org/10.1007/s00190-011-0445-3)

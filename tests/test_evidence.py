@@ -56,7 +56,8 @@ def test_every_copy_names_the_bench_commit_it_came_from():
             batch, _, kept = rest.partition("/")
             assert source["commit"].startswith(kept.removesuffix(".json")), name
             relative = f"{folder}{batch}.json"
-        assert source["path"] == "results/metrics/kb/" + relative
+        folder = "" if relative.startswith("diagnostics/") else "kb/"
+        assert source["path"] == f"results/metrics/{folder}{relative}"
 
 
 def test_a_link_that_ran_must_point_at_its_run(knowledge_base):
@@ -139,6 +140,30 @@ def test_detection_numbers_come_from_the_curve_and_the_empty_scenes():
     )
 
 
+def test_the_pilots_scores_are_read_for_the_method_and_its_rival(knowledge_base):
+    # the ten-day forecast that beat its rival kept 70 % of the front's slope
+    copies = evidence.load(EVIDENCE)
+    pointer = knowledge_base["linear_inverse_model"]["exercised_in"][1]
+    kept = evidence.reading(pointer, "linear_inverse_model", copies)
+    assert kept["sharpness_ratio"]["baseline"] == 0.7019
+    assert kept["of_the_rival"]["baseline"] == 0.9996
+    (pointer,) = knowledge_base["front_displacement"]["exercised_in"]
+    line = evidence.summary(evidence.reading(pointer, "front_displacement", copies))
+    assert line.startswith("front off by 22 km, its rival 0 km (baseline)")
+    # a file without the score, or without the rule, says nothing of it
+    assert evidence.found("sharpness_ratio", {"measure.f.skill.baseline": 1.0}) == {}
+    assert evidence.found("gain_beyond_spread", {}) == {}
+
+
+def test_the_margins_luck_is_that_of_a_t_test_over_four_years(knowledge_base):
+    # the mean over the spread of four gains is t₃ / 2, and P(t₃ > 2) = 0.0697
+    (pointer,) = knowledge_base["gain_beyond_spread"]["exercised_in"]
+    numbers = evidence.reading(pointer, "gain_beyond_spread", evidence.load(EVIDENCE))
+    # 1000 trials: a standard error of 0.008
+    assert numbers["a_copy_passes"] == pytest.approx(0.0697, abs=0.016)
+    assert numbers["the_better_answer_passes"] == 1.0
+
+
 def _git(folder: Path, *arguments: str) -> str:
     done = subprocess.run(
         ["git", "-C", str(folder), *arguments], capture_output=True, text=True
@@ -153,10 +178,16 @@ def test_only_committed_metrics_are_copied(tmp_path):
     (metrics / "s.json").write_text(json.dumps({"variants": 1.0}))
     (metrics / "geostack").mkdir()
     (metrics / "geostack" / "s.json").write_text(json.dumps({"variants": 3.0}))
+    diagnostics = metrics.parent / "diagnostics"
+    diagnostics.mkdir()
+    (diagnostics / "s.json").write_text(json.dumps({"sharpness": 0.7}))
     _git(bench, "init", "-q")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "m")
-    nested, copy = evidence.copy_metrics(bench, tmp_path / "out")
+    nested, copy, scored = evidence.copy_metrics(bench, tmp_path / "out")
+    # the scores of saved predictions stay apart from the run of the same name
+    assert scored == tmp_path / "out" / "diagnostics" / "s.json"
+    assert json.loads(scored.read_text())["metrics"] == {"sharpness": 0.7}
     # a run of another backend keeps its folder
     assert nested == tmp_path / "out" / "geostack" / "s.json"
     assert json.loads(nested.read_text())["source"]["path"].endswith("geostack/s.json")

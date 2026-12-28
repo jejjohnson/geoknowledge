@@ -101,3 +101,7 @@ fn pyramid_downsample(field: ArrayView1<f64>, shape: (usize, usize)) -> Array1<f
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Tanimoto and Pavlidis (1975), A hierarchical data structure for picture processing, Computer Graphics and Image Processing 4, 104–119, [doi:10.1016/S0146-664X(75)80003-7](https://doi.org/10.1016/S0146-664X%2875%2980003-7)

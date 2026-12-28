@@ -49,7 +49,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `heatwave_attribution_v1` | referee | posterior_sampling → gev_probability_ratio | error of the log ratio -1.24 to 4.15 over 60 records; the 90% interval held 87% | `evidence/geobench/heatwave_attribution_v1.json` |
+| `heatwave_attribution_v1` | referee | posterior_sampling → gev_probability_ratio | error of the log ratio -1.24 to 3.90 over 60 records; the 90% interval held 85% | `evidence/geobench/heatwave_attribution_v1.json` |
 
 ## Where it is used
 
@@ -123,4 +123,4 @@ fn gev_probability_ratio(parameters: ArrayView1<f64>, level: f64, covariate: Arr
 
 ## Sources
 
-- Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203
+- Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203, [doi:10.5194/ascmo-6-177-2020](https://doi.org/10.5194/ascmo-6-177-2020)

@@ -21,7 +21,7 @@ Pᵢ = σ(β₀ + β₁ log rᵢ);  β = argmax_β Σᵢ [dᵢ log Pᵢ + (1 −
 
 ## Contract
 
-The contract `weights_from_outcomes`, shared with [`binned_detection_fraction`](binned_detection_fraction.md).
+The contract `weights_from_outcomes`, shared with [`binned_detection_fraction`](binned_detection_fraction.md), [`two_state_markov_chain`](two_state_markov_chain.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Settings: `link` = `logistic`, `transform` = `log`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `14.5*(I*n) + 7.07*(I*n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json`, timed at I from 10 to 50, n from 20000 to 200000, p from 2 to 32 |
+| time | `16.8*(I*n) + 7.03*(I*n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json`, timed at I from 10 to 50, n from 20000 to 200000, p from 2 to 32 |
 | memory | `3.9*(n*p)` | measured, `statsmodels` notation, in `geobench/costs/fourth_batch.json`, timed at n from 20000 to 200000, p from 2 to 32 |
 | accuracy | `data_dependent` | data dependent |
 
@@ -56,6 +56,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives probability_of_an_outcome).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `estimate_detection_probability`, clause `fit_detection_curve`: admitted. It is in the plan selection chose.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
@@ -67,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: admitted. It is in the plan selection chose.
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 
 ## In GeoStack
@@ -161,4 +163,4 @@ fn logistic_regression(
 
 ## Sources
 
-- Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499: continuous probability-of-detection functions from controlled releases
+- Conrad, Tyner and Johnson (2023), Remote Sens. Environ. 288, 113499, [doi:10.1016/j.rse.2023.113499](https://doi.org/10.1016/j.rse.2023.113499) (continuous probability-of-detection functions from controlled releases)

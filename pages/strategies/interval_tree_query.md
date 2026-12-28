@@ -147,3 +147,7 @@ fn interval_tree_query(
     overlapping
 }
 ```
+
+## Sources
+
+- de Berg et al. (2008), Computational Geometry: Algorithms and Applications, 3rd ed., Springer, [doi:10.1007/978-3-540-77974-2](https://doi.org/10.1007/978-3-540-77974-2)

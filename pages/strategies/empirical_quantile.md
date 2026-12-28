@@ -122,3 +122,7 @@ fn empirical_quantile(values: ArrayView1<f64>, q: f64) -> f64 {
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Hyndman and Fan (1996), Sample Quantiles in Statistical Packages, The American Statistician 50, 361–365, [doi:10.1080/00031305.1996.10473566](https://doi.org/10.1080/00031305.1996.10473566)

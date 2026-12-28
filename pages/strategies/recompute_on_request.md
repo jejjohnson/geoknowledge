@@ -90,3 +90,7 @@ fn recompute_on_request(request: ArrayView1<f64>, step: impl Fn(f64) -> f64) -> 
     request.mapv(step)
 }
 ```
+
+## Sources
+
+No published source: it is the plain baseline that caches are compared with; the caches have theirs under content_addressed_cache.

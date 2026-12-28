@@ -42,7 +42,7 @@ The contract `derivative_of_a_field`, shared with [`spectral_derivative`](spectr
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.1*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
+| time | `1.21*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | memory | `3*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 16384 to 262144 |
 | accuracy | `data_dependent` | data dependent |
 
@@ -107,4 +107,4 @@ fn finite_difference_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<
 
 ## Sources
 
-- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326: centred differences of altimetric sea level for surface currents
+- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, [doi:10.1029/1999jc900197](https://doi.org/10.1029/1999jc900197) (centred differences of altimetric sea level for surface currents)

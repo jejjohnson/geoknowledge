@@ -43,7 +43,7 @@ The contract `propagated_covariance`, shared with [`monte_carlo_propagation`](mo
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**2 * m` | illustrative |
-| memory | `n*m` | illustrative |
+| memory | `n**2 + n*m + m**2` | derived: the n by n covariance of the inputs, the m by n Jacobian and the m by m covariance of the outputs |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -101,3 +101,7 @@ fn linear_error_propagation(
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Ku (1966), Notes on the use of propagation of error formulas, Journal of Research of the National Bureau of Standards 70C, 263–273, [doi:10.6028/jres.070C.025](https://doi.org/10.6028/jres.070C.025) (the formula and when it holds)

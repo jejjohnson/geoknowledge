@@ -113,3 +113,7 @@ fn split_into_patches(field: ArrayView1<f64>, shape: (usize, usize), size: usize
     patches
 }
 ```
+
+## Sources
+
+- Huang et al. (2018), Tiling and Stitching Segmentation Output for Remote Sensing: Basic Challenges and Recommendations, [arXiv:1805.12219](https://arxiv.org/abs/1805.12219)

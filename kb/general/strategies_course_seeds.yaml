@@ -207,7 +207,7 @@
           })
       }
   sources:
-    - "Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88"
+    - "Armstrong (1967), J. Quant. Spectrosc. Radiat. Transfer 7, 61–88, doi:10.1016/0022-4073(67)90057-x"
 
 - id: saturation_vapour_pressure
   layer: general
@@ -256,7 +256,7 @@
           temperature.mapv(|t| 6.112 * (17.67 * (t - 273.15) / (t - 29.65)).exp())
       }
   sources:
-    - "Bolton (1980), Mon. Weather Rev. 108, 1046–1053"
+    - "Bolton (1980), Mon. Weather Rev. 108, 1046–1053, doi:10.1175/1520-0493(1980)108<1046:TCOEPT>2.0.CO;2"
 
 - id: potential_temperature
   layer: general
@@ -368,7 +368,7 @@
           signal.mapv(|s| s / (s + dark_current * integration_time + read_noise * read_noise).sqrt())
       }
   sources:
-    - "Janesick (2007), Photon Transfer, SPIE Press"
+    - "Janesick (2007), Photon Transfer, SPIE Press, doi:10.1117/3.725073"
 
 - id: pid_controller
   layer: general
@@ -516,7 +516,7 @@
           Array1::from_shape_fn(objectives.nrows(), |x| !(0..objectives.nrows()).any(|y| dominates(y, x)))
       }
   sources:
-    - "Kung, Luccio and Preparata (1975), J. ACM 22, 469–476"
+    - "Kung, Luccio and Preparata (1975), J. ACM 22, 469–476, doi:10.1145/321906.321910"
 
 - id: modal_analysis
   layer: general
@@ -863,8 +863,8 @@
           mean_delta - covariance / variance * mean_inverse
       }
   sources:
-    - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334"
-    - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022"
+    - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334, doi:10.1016/0016-7037(58)90033-4"
+    - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022, doi:10.1029/2001GB001850"
 
 - id: gillespie_simulation
   layer: general
@@ -999,7 +999,7 @@
           (path, times)
       }
   sources:
-    - "Gillespie (1977), J. Phys. Chem. 81, 2340–2361"
+    - "Gillespie (1977), J. Phys. Chem. 81, 2340–2361, doi:10.1021/j100540a008"
 
 - id: one_box_model
   layer: general

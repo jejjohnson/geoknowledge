@@ -50,7 +50,7 @@ The contract `mean_of_samples`, shared with [`sample_mean`](sample_mean.md).
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `6.14*n + 278000*(n/B)` | measured, `dask` notation, in `geobench/costs/fourth_batch.json`, timed at B from 10000 to 1e+06, n from 4e+06 to 4e+07 |
+| time | `6.55*n + 271000*(n/B)` | measured, `dask` notation, in `geobench/costs/fourth_batch.json`, timed at B from 10000 to 1e+06, n from 4e+06 to 4e+07 |
 | memory | `B` | derived: one block of B values on each worker |
 | accuracy | `0.0` | derived: no error of method: a sum of the blocks' sums and a division, exact but for rounding of order n u at worst (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out |
 
@@ -123,3 +123,8 @@ fn distributed_mean(values: ArrayView1<f64>, piece: usize) -> f64 {
     total / count as f64
 }
 ```
+
+## Sources
+
+- Dean and Ghemawat (2008), MapReduce: simplified data processing on large clusters, Communications of the ACM 51, 107–113, [doi:10.1145/1327452.1327492](https://doi.org/10.1145/1327452.1327492)
+- Gray et al. (1997), Data Cube: A Relational Aggregation Operator Generalizing Group-By, Cross-Tab, and Sub-Totals, Data Mining and Knowledge Discovery 1, 29–53, [doi:10.1023/A:1009726021843](https://doi.org/10.1023/A%3A1009726021843) (a mean rebuilt from partial sums and counts)

@@ -52,7 +52,7 @@ The contract `smoothing_by_a_kernel`, shared with [`convolution`](convolution.md
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.38*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 4096 to 4e+06 |
+| time | `1.39*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 4096 to 4e+06 |
 | memory | `3.03*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at P from 4096 to 4e+06 |
 | accuracy | `0.0` | derived: no error of method: padded so nothing wraps, the transforms give the direct convolution exactly in exact arithmetic; rounding grows like u log₂ P relative to the result's norm (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed.), which the claim leaves out |
 
@@ -149,4 +149,4 @@ fn fft_convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f6
 
 ## Sources
 
-- Cooley and Tukey (1965), Math. Comp. 19(90), 297–301
+- Cooley and Tukey (1965), Math. Comp. 19(90), 297–301, [doi:10.1090/s0025-5718-1965-0178586-1](https://doi.org/10.1090/s0025-5718-1965-0178586-1)

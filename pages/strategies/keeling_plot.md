@@ -91,5 +91,5 @@ fn keeling_plot(concentration: ArrayView1<f64>, delta: ArrayView1<f64>) -> f64 {
 
 ## Sources
 
-- Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334
-- Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022
+- Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334, [doi:10.1016/0016-7037(58)90033-4](https://doi.org/10.1016/0016-7037%2858%2990033-4)
+- Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022, [doi:10.1029/2001GB001850](https://doi.org/10.1029/2001GB001850)

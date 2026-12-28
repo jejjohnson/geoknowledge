@@ -49,6 +49,7 @@ With many residuals a tiny, harmless pattern is found significant.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives residuals_are_not_noise).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives residuals_are_not_noise).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: admitted. It is in the plan selection chose.
+- `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives residuals_are_not_noise).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives residuals_are_not_noise).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives residuals_are_not_noise).
 
@@ -102,3 +103,8 @@ fn residual_structure_test(residuals: ArrayView1<f64>, lags: usize, level: f64) 
 ## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
+
+## Sources
+
+- Box and Pierce (1970), Distribution of Residual Autocorrelations in Autoregressive-Integrated Moving Average Time Series Models, Journal of the American Statistical Association 65, 1509–1526, [doi:10.1080/01621459.1970.10481180](https://doi.org/10.1080/01621459.1970.10481180)
+- Bartlett (1946), On the Theoretical Specification and Sampling Properties of Autocorrelated Time-Series, Journal of the Royal Statistical Society B 8, 27–41, [doi:10.2307/2983611](https://doi.org/10.2307/2983611) (tests on the autocorrelation of what is left)

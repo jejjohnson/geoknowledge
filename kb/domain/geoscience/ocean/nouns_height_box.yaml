@@ -1,0 +1,38 @@
+# Domain layer, geoscience, ocean: nouns of the toy path's small box of sea surface height
+# and temperature in the Gulf Stream.
+- id: sst_map_today
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Today's map of sea surface temperature in the box.
+  declares: {units: "K"}
+- id: sst_in_three_days
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The same map three days later, moved by the currents.
+  declares: {units: "K"}
+- id: height_and_temperature_values
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: Each day's height map with the temperature map of the same day beside it, as more cells of one row, both in units of their own spread.
+  declares: {units: "1"}
+- id: height_and_temperature_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day holds a value; every cell of the temperature does.
+  declares: {units: "1"}
+- id: height_and_temperature_maps
+  layer: domain
+  part: noun
+  summary: A season of daily maps of height, with holes, and of temperature, without.
+  parts: {values: height_and_temperature_values, observed: height_and_temperature_mask}
+  main: values
+- id: height_and_temperature_filled
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The same maps with a value in every cell, the holes in the height filled.
+  declares: {units: "1"}

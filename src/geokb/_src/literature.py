@@ -257,6 +257,10 @@ def sentence_section(
     if residue:
         dropped = ", ".join(f"`{item}`" for item in residue)
         lines += [f"**Set aside by the parse:** {dropped}.", ""]
+    pages = sentence.get("read_more") or []
+    if pages:
+        links = ", ".join(f"[{page['title']}]({page['url']})" for page in pages)
+        lines += [f"**Read more:** {links}.", ""]
     rows = _verdict_rows(verdicts)
     if rows:
         lines += [

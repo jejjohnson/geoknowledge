@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "10ec2a11eaad2e49ef12a45f9ba0f26d72aff655",
+    "commit": "4b2213d2ddd2f77dadaa703fee19a796bc03de89",
     "path": "results/metrics/kb/climate_indices_forecast_v1.json"
   },
   "metrics": {

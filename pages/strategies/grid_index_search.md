@@ -43,7 +43,7 @@ Settings: `cell_size` = `1000.0`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `58.3*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
+| time | `57.9*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
 | memory | `8.22*n + 88.1*m` | measured, `numpy` notation, in `geobench/costs/third_batch.json`, timed at m from 30000 to 300000, n from 4000 to 400000 |
 | accuracy | `0.0` | derived: the grid only narrows the candidates; every candidate's distance is computed in full, so the answer is the one an exhaustive search gives |
 
@@ -188,3 +188,7 @@ fn grid_index_search(
     neighbours
 }
 ```
+
+## Sources
+
+- Bentley, Stanat and Williams (1977), The complexity of finding fixed-radius near neighbors, Information Processing Letters 6, 209–212, [doi:10.1016/0020-0190(77)90070-9](https://doi.org/10.1016/0020-0190%2877%2990070-9)

@@ -199,3 +199,8 @@ def variational_assimilation_laplace(
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Thacker (1989), The role of the Hessian matrix in fitting models to measurements, Journal of Geophysical Research: Oceans 94, 6177–6196, [doi:10.1029/JC094iC05p06177](https://doi.org/10.1029/JC094iC05p06177)
+- Le Dimet and Talagrand (1986), Variational algorithms for analysis and assimilation of meteorological observations: theoretical aspects, Tellus A 38, 97–110, [doi:10.3402/tellusa.v38i2.11706](https://doi.org/10.3402/tellusa.v38i2.11706)

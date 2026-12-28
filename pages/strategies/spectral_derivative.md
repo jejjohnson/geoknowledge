@@ -112,3 +112,7 @@ fn spectral_derivative(field: ArrayView1<f64>, spacing: f64) -> Array1<f64> {
     Array1::from_shape_fn(count, |i| buffer[i].re / count as f64)
 }
 ```
+
+## Sources
+
+- Trefethen (2000), Spectral Methods in MATLAB, SIAM, [doi:10.1137/1.9780898719598](https://doi.org/10.1137/1.9780898719598)

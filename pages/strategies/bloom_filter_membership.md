@@ -43,7 +43,7 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `559*m` | measured, `python` notation, in `geobench/costs/second_batch.json`, timed at m from 10000 to 1e+06 |
+| time | `567*m` | measured, `python` notation, in `geobench/costs/second_batch.json`, timed at m from 10000 to 1e+06 |
 | memory | `10*n/64` | derived: ten bits per stored key, 10 n bits, counted in 8-byte numbers |
 | accuracy | `0.0082` | cited: Bloom (1970), Space/time trade-offs in hash coding with allowable errors, CACM 13(7), 422–426, and Broder and Mitzenmacher (2004), Network applications of Bloom filters: a survey, Internet Mathematics 1(4), 485–509: with ten bits per key and the best number of hashes, k = 7, the false-positive rate is (1 − e^(−k/10))^k = 0.0082 |
 
@@ -52,6 +52,7 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 - `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives no_false_negatives).
 - `chance_of_a_hot_year`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives no_false_negatives).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives no_false_negatives).
+- `choose_the_next_boxes_to_visit`, clause `choose_the_next_boxes`: wrong answer (asked for most_error_removed_by_the_visits; it gives no_false_negatives).
 - `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives no_false_negatives).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives no_false_negatives).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives no_false_negatives).
@@ -163,4 +164,4 @@ fn fmix64(value: i64) -> u64 {
 
 ## Sources
 
-- Bloom (1970), Commun. ACM 13, 422–426
+- Bloom (1970), Commun. ACM 13, 422–426, [doi:10.1145/362686.362692](https://doi.org/10.1145/362686.362692)

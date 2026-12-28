@@ -98,3 +98,7 @@ fn datum_shift(position: ArrayView2<f64>, translation: [f64; 3], scale_ppm: f64,
     rotated + &Array1::from(translation.to_vec())
 }
 ```
+
+## Sources
+
+- Altamimi et al. (2016), ITRF2014: A new release of the International Terrestrial Reference Frame modeling nonlinear station motions, Journal of Geophysical Research: Solid Earth 121, 6109–6131, [doi:10.1002/2016JB013098](https://doi.org/10.1002/2016JB013098) (the shifts, rotations and scale between reference frames)

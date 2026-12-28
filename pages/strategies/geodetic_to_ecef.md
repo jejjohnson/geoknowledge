@@ -106,3 +106,7 @@ fn geodetic_to_ecef(lonlat: ArrayView2<f64>, height: ArrayView1<f64>, semi_major
     position
 }
 ```
+
+## Sources
+
+- Hofmann-Wellenhof and Moritz (2006), Physical Geodesy, 2nd ed., Springer, [doi:10.1007/978-3-211-33545-1](https://doi.org/10.1007/978-3-211-33545-1)

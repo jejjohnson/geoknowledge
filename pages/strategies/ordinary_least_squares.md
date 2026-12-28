@@ -61,6 +61,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (needs independent_errors = True; declared False).
@@ -72,6 +73,7 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: undetermined (needs independent_errors, which the sentence does not declare).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: undetermined (needs independent_errors, which the sentence does not declare).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: undetermined (needs independent_errors, which the sentence does not declare).
 
 ## In GeoStack
@@ -117,3 +119,7 @@ fn ordinary_least_squares(features: ArrayView2<f64>, targets: ArrayView1<f64>) -
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Golub (1965), Numerical methods for solving linear least squares problems, Numerische Mathematik 7, 206–216, [doi:10.1007/BF01436075](https://doi.org/10.1007/BF01436075)

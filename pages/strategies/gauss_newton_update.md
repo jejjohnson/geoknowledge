@@ -109,3 +109,8 @@ fn gauss_newton_update(
     &state + &normal_matrix.solve(&gradient).unwrap()
 }
 ```
+
+## Sources
+
+- Rodgers (2000), Inverse Methods for Atmospheric Sounding: Theory and Practice, World Scientific, [doi:10.1142/3171](https://doi.org/10.1142/3171)
+- Björck (1996), Numerical Methods for Least Squares Problems, SIAM, [doi:10.1137/1.9781611971484](https://doi.org/10.1137/1.9781611971484)

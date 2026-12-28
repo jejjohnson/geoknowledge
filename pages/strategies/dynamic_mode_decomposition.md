@@ -152,4 +152,4 @@ fn dynamic_mode_decomposition(
 
 ## Sources
 
-- Schmid (2010), J. Fluid Mech. 656, 5–28
+- Schmid (2010), J. Fluid Mech. 656, 5–28, [doi:10.1017/s0022112010001217](https://doi.org/10.1017/s0022112010001217)

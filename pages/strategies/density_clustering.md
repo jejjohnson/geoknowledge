@@ -47,12 +47,21 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `same_leak_from_position_v1` | real truth | density_clustering | skill 0.66 (baseline), 0.66 (crowded_places), 0.74 (sparse_places), -2.54 (radius_of_a_satellite), -1.01 (five_plumes_make_a_source), 0.72 (later_flights) | `evidence/geobench/same_leak_from_position_v1.json` |
+
 ## Where it is used
 
 - `climate_regions_of_stations`, clause `cluster_stations_by_climate`: wrong answer (asked for nearest_centre; it gives density_connected).
 - `group_detections_into_sources`, clause `cluster_plumes_into_sources`: admitted. It is in the plan selection chose.
 - `group_facilities_into_networks`, clause `group_by_pipelines`: wrong answer (asked for same_group; it gives density_connected).
 - `river_systems_of_a_basin`, clause `group_reaches_into_systems`: wrong answer (asked for same_group; it gives density_connected).
+- `which_plumes_are_the_same_leak`, clause `cluster_airborne_plumes`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

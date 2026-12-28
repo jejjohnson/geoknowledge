@@ -107,3 +107,8 @@ fn content_addressed_cache(
     Array1::from(results)
 }
 ```
+
+## Sources
+
+- Michie (1968), “Memo” Functions and Machine Learning, Nature 218, 19–22, [doi:10.1038/218019a0](https://doi.org/10.1038/218019a0)
+- Mokhov, Mitchell and Peyton Jones (2018), Build systems à la carte, Proceedings of the ACM on Programming Languages 2, 1–29, [doi:10.1145/3236774](https://doi.org/10.1145/3236774)

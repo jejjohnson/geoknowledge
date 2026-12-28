@@ -48,6 +48,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         # engineering course's test of random code: each a yes or no
         "residual_structure_test": "wrong_answer",
         "standard_error_bound_test": "wrong_answer",
+        # The margin asks whether a win is luck, not whether a plume is there.
+        "gain_beyond_spread": "wrong_answer",
     }
 
 

@@ -151,4 +151,4 @@ fn empirical_variogram(
 
 ## Sources
 
-- Matheron (1963), Economic Geology 58, 1246–1266
+- Matheron (1963), Economic Geology 58, 1246–1266, [doi:10.2113/gsecongeo.58.8.1246](https://doi.org/10.2113/gsecongeo.58.8.1246)

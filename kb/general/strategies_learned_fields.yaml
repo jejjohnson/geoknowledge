@@ -130,7 +130,7 @@
           (mean, variance)
       }
   sources:
-    - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press"
+    - "Rasmussen and Williams (2006), Gaussian Processes for Machine Learning, MIT Press, doi:10.7551/mitpress/3206.001.0001"
 
 - id: error_propagated_gaussian_process
   layer: general
@@ -492,7 +492,7 @@
           }
       }
   sources:
-    - "Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109"
+    - "Ballarotta et al. (2019), On the resolutions of ocean altimetry maps, Ocean Science 15, 1091–1109, doi:10.5194/os-15-1091-2019"
     - "Johnson et al. (2023), OceanBench: the sea surface height edition, NeurIPS Datasets and Benchmarks, arXiv:2309.15599"
 
 # --- information between blocks ---

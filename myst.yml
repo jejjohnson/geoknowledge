@@ -109,6 +109,7 @@ project:
           - file: docs/background/cycle_retrieval.md
           - file: docs/background/cycle_quantification.md
           - file: docs/background/cycle_persistency.md
+          - file: docs/background/cycle_station_map.md
         - file: docs/background/navier_stokes.md
         - file: docs/background/free_energy.md
         - file: docs/background/self_improving_filter.md
@@ -298,6 +299,11 @@ project:
   - title: The method loop
     children:
     - file: docs/method_loop/method_loop.md
+    - file: docs/method_loop/evaluation_track.md
+      children:
+      - file: docs/method_loop/scoring_proposal.md
+      - file: docs/method_loop/scoring_pilot.md
+      - file: docs/method_loop/margin_verdicts.md
     - file: docs/method_loop/how_each_part_grows.md
     - file: docs/method_loop/what_the_parts_produce.md
     - file: docs/method_loop/how_the_loop_improves.md

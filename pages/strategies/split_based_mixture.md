@@ -304,4 +304,4 @@ fn posterior(value: f64, means: [f64; 2], variances: [f64; 2], shares: [f64; 2])
 
 ## Sources
 
-- Martinis, Twele and Voigt (2009), Nat. Hazards Earth Syst. Sci. 9, 303–314
+- Martinis, Twele and Voigt (2009), Nat. Hazards Earth Syst. Sci. 9, 303–314, [doi:10.5194/nhess-9-303-2009](https://doi.org/10.5194/nhess-9-303-2009)

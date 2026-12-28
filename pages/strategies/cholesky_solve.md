@@ -41,14 +41,14 @@ The contract `solution_of_a_linear_system`, shared with [`conjugate_gradient`](c
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `20500 + 0.016*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
+| time | `22500 + 0.0163*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | accuracy | `0.0` | derived: no error of method: in exact arithmetic it solves A x = b exactly; in floating point it is backward stable, so the relative error is of order κ(A) u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10), which the claim leaves out |
 
 ## Where it is used
 
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system).
-- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 16000000 s is over the budget on its own).
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 16300000 s is over the budget on its own).
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
@@ -109,3 +109,7 @@ fn cholesky_solve(right_side: ArrayView1<f64>, matrix: ArrayView2<f64>) -> Array
     solution
 }
 ```
+
+## Sources
+
+- Higham (2009), Cholesky factorization, WIREs Computational Statistics 1, 251–254, [doi:10.1002/wics.18](https://doi.org/10.1002/wics.18)

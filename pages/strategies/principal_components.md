@@ -130,3 +130,8 @@ fn principal_components(samples: ArrayView2<f64>, components: usize) -> (Array2<
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Pearson (1901), On lines and planes of closest fit to systems of points in space, Philosophical Magazine 2, 559–572, [doi:10.1080/14786440109462720](https://doi.org/10.1080/14786440109462720)
+- Hannachi, Jolliffe and Stephenson (2007), Empirical orthogonal functions and related techniques in atmospheric science: A review, International Journal of Climatology 27, 1119–1152, [doi:10.1002/joc.1499](https://doi.org/10.1002/joc.1499)

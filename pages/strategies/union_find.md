@@ -50,6 +50,7 @@ find(a) = find(b) exactly when a and b have been joined: each pair joins the roo
 - `group_detections_into_sources`, clause `cluster_plumes_into_sources`: wrong answer (asked for density_connected; it gives same_group).
 - `group_facilities_into_networks`, clause `group_by_pipelines`: admitted. It is in the plan selection chose.
 - `river_systems_of_a_basin`, clause `group_reaches_into_systems`: admitted. It is in the plan selection chose.
+- `which_plumes_are_the_same_leak`, clause `cluster_airborne_plumes`: wrong answer (asked for density_connected; it gives same_group).
 
 ## In GeoStack
 
@@ -123,3 +124,7 @@ fn union_find(pairs: ArrayView2<usize>, elements: usize) -> Array1<usize> {
     })
 }
 ```
+
+## Sources
+
+- Tarjan (1975), Efficiency of a Good But Not Linear Set Union Algorithm, Journal of the ACM 22, 215–225, [doi:10.1145/321879.321884](https://doi.org/10.1145/321879.321884)

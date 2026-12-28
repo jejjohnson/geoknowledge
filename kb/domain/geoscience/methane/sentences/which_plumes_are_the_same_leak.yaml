@@ -1,0 +1,41 @@
+# The toy model path, the Permian flights (22 Dec 2026): the watchlist sentence's grouping
+# on its own, for an instrument that places a plume far better than a satellite does.
+id: which_plumes_are_the_same_leak
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Of the plumes seen from aircraft over the Permian Basin on 31 days of one autumn, which
+  come from the same source, going by position alone?
+
+question:
+  kind: assignment
+  requirement: density_connected
+
+declares:
+  # Where wells are crowded, two sources can sit closer together than two plumes of one.
+  sources_well_separated: false
+
+given:
+  plume_detections: {}
+
+# The pictures of the ground, which show what each plume rises from, and the time each was
+# seen are not used.
+residue: [facility_of_each_source, pictures_of_the_ground, time_between_the_plumes]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: link_by_short_steps
+    status: accepted
+    connective: then
+    clauses:
+      - cluster_airborne_plumes
+
+alternatives:
+  - Round each position to a fixed grid cell, which cuts in two every source on a cell's edge.
+  - Attribute each plume to the nearest facility of a register, and group the plumes by facility.

@@ -143,4 +143,4 @@ fn overlap_tracking(labels: ArrayView2<usize>, kmax: usize) -> Array2<usize> {
 
 ## Sources
 
-- Chelton, Schlax and Samelson (2011), Prog. Oceanogr. 91, 167–216
+- Chelton, Schlax and Samelson (2011), Prog. Oceanogr. 91, 167–216, [doi:10.1016/j.pocean.2011.01.002](https://doi.org/10.1016/j.pocean.2011.01.002)

@@ -110,4 +110,4 @@ fn truncated_svd_solve(
 
 ## Sources
 
-- Hansen (2010), Discrete Inverse Problems, SIAM
+- Hansen (2010), Discrete Inverse Problems, SIAM, [doi:10.1137/1.9780898718836](https://doi.org/10.1137/1.9780898718836)

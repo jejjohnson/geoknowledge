@@ -51,7 +51,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `spain_error_on_unseen_regions_v1` | real truth | blocked_cross_validation | skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.05 (small_squares) | `evidence/geobench/spain_error_on_unseen_regions_v1.json` |
+| `spain_error_on_unseen_regions_v1` | real truth | blocked_cross_validation | skill 0.05 (baseline), 0.01 (as_large_as_the_region), 0.04 (small_squares) | `evidence/geobench/spain_error_on_unseen_regions_v1.json` |
 
 ## Where it is used
 
@@ -139,3 +139,7 @@ fn blocked_cross_validation<M>(
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `assimilated_data_not_independent`: Observations a reanalysis has assimilated are part of it, so a model trained on the reanalysis and scored against those observations is not tested on independent data.
+
+## Sources
+
+- Roberts et al. (2017), Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure, Ecography 40, 913–929, [doi:10.1111/ecog.02881](https://doi.org/10.1111/ecog.02881)

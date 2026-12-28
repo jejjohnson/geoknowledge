@@ -41,6 +41,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `open_each_mask_patch` | `reservoir_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives uniform_sample |
 | `patches` | `open_each_mask_patch` | `runs_declustering` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_per_cluster |
 | `patches` | `open_each_mask_patch` | `uncertainty_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_informative_within_budget |
+| `patches` | `open_each_mask_patch` | `visits_that_shrink_the_error` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_error_removed_by_the_visits |
 | `patches` | `stitch_mask_patches` | `stitch_patches` | admitted |  |
 | `patches` | `stitch_mask_patches` | `count_distinct_sketch` | wrong_answer | asked for weighted_blend; it gives approximate_count |
 | `patches` | `stitch_mask_patches` | `distributed_mean` | wrong_answer | asked for weighted_blend; it gives mean_of_a_sample |
@@ -183,7 +184,7 @@ Beside it, as selection reports them:
 ```{include} parses/keep_a_speckled_flood_mask.md
 ```
 
-**The chosen plan.** `bit_packed_mask`: 0.0174 s, 2.128·10⁸ bytes at most, a relative error of 0.
+**The chosen plan.** `bit_packed_mask`: 0.017 s, 2.128·10⁸ bytes at most, a relative error of 0.
 
 Beside it, as selection reports them:
 
@@ -219,8 +220,10 @@ Beside it, as selection reports them:
 | `change_then_mixture` | `difference_backscatter` | `elementwise_difference` | admitted |  |
 | `change_then_mixture` | `difference_backscatter` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `change_then_mixture` | `difference_backscatter` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `change_then_mixture` | `difference_backscatter` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `change_then_mixture` | `difference_backscatter` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
 | `change_then_mixture` | `difference_backscatter` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
+| `change_then_mixture` | `difference_backscatter` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `change_then_mixture` | `difference_backscatter` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |
 | `change_then_mixture` | `difference_backscatter` | `structural_similarity_index` | wrong_answer | asked for difference; it gives pattern_similarity |
 | `change_then_mixture` | `classify_flooded_cells` | `split_based_mixture` | admitted |  |
@@ -312,6 +315,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `rise` | `flag_the_rise` | `cusum_change_point` | admitted |  |
 | `rise` | `flag_the_rise` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `rise` | `flag_the_rise` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `rise` | `flag_the_rise` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `rise` | `flag_the_rise` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
 | `rise` | `flag_the_rise` | `peak_exceedance_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |

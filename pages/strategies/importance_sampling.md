@@ -95,3 +95,7 @@ fn importance_sampling(draws: ArrayView1<f64>, log_weights: ArrayView1<f64>) -> 
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Hesterberg (1995), Weighted Average Importance Sampling and Defensive Mixture Distributions, Technometrics 37, 185–194, [doi:10.1080/00401706.1995.10484303](https://doi.org/10.1080/00401706.1995.10484303)

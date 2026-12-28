@@ -54,6 +54,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives best_estimate).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives best_estimate).
@@ -65,6 +66,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: admitted. It is in the plan selection chose.
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives best_estimate).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 
 ## In GeoStack
@@ -141,5 +143,5 @@ def multilayer_perceptron_regression(
 
 ## Sources
 
-- Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, doi:10.1002/2015JC011408
-- Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, doi:10.5194/isprs-annals-V-2-2020-949-2020
+- Sauzède et al. (2016), J. Geophys. Res. Oceans 121(4), 2552–2571, [doi:10.1002/2015JC011408](https://doi.org/10.1002/2015JC011408)
+- Sauzède et al. (2020), ISPRS Annals V-2-2020, 949–956, [doi:10.5194/isprs-annals-V-2-2020-949-2020](https://doi.org/10.5194/isprs-annals-V-2-2020-949-2020)

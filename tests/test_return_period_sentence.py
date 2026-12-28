@@ -113,8 +113,9 @@ def test_a_fit_takes_two_steps_from_the_assimilation(knowledge_base):
     assert "laplace_covariance" in with_errors
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
     # The third is the resampling, which the sea level trend also loops over, and the
-    # fourth the threshold mark, which the eddy sentence uses.
-    assert rows[SENTENCE].shared_strategies == 4
+    # fourth the threshold mark, which the eddy sentence uses. The last two are the fit
+    # and its likelihood, which the sizes of the methane leaks use.
+    assert rows[SENTENCE].shared_strategies == 6
 
 
 def test_the_annual_maxima_carry_their_years_along(knowledge_base):

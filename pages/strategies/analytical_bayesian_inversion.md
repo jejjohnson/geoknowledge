@@ -155,5 +155,5 @@ fn analytical_bayesian_inversion(
 
 ## Sources
 
-- Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396
-- Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805
+- Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396, [doi:10.5194/acp-16-14371-2016](https://doi.org/10.5194/acp-16-14371-2016)
+- Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805, [doi:10.5194/gmd-15-5787-2022](https://doi.org/10.5194/gmd-15-5787-2022)

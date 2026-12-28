@@ -49,12 +49,13 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `118*K + 0.246*(K*B*p)` | measured, `optax` notation, in `geobench/costs/fourth_batch.json`, timed at B from 64 to 1024, K from 2000 to 8000, p from 8 to 64 |
+| time | `115*K + 0.227*(K*B*p)` | measured, `optax` notation, in `geobench/costs/fourth_batch.json`, timed at B from 64 to 1024, K from 2000 to 8000, p from 8 to 64 |
 | memory | `B*p + p` | derived: a batch of B samples of p features, and the p parameters |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
@@ -66,6 +67,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
 
 ## In GeoStack
@@ -145,3 +147,8 @@ fn stochastic_gradient_descent(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Robbins and Monro (1951), A Stochastic Approximation Method, The Annals of Mathematical Statistics 22, 400–407, [doi:10.1214/aoms/1177729586](https://doi.org/10.1214/aoms/1177729586)
+- Bottou, Curtis and Nocedal (2018), Optimization Methods for Large-Scale Machine Learning, SIAM Review 60, 223–311, [doi:10.1137/16M1080173](https://doi.org/10.1137/16M1080173)

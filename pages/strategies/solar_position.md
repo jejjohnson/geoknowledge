@@ -160,3 +160,7 @@ fn solar_position(lonlat: ArrayView2<f64>, time: ArrayView1<f64>) -> (Array1<f64
     (zenith, azimuth)
 }
 ```
+
+## Sources
+
+- Reda and Andreas (2004), Solar position algorithm for solar radiation applications, Solar Energy 76, 577–589, [doi:10.1016/j.solener.2003.12.003](https://doi.org/10.1016/j.solener.2003.12.003)

@@ -176,4 +176,4 @@ fn shrinkage_covariance(samples: ArrayView2<f64>) -> (Array1<f64>, Array2<f64>) 
 
 ## Sources
 
-- Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411
+- Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411, [doi:10.1016/s0047-259x(03)00096-4](https://doi.org/10.1016/s0047-259x%2803%2900096-4)

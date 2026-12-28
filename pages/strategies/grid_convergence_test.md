@@ -90,3 +90,7 @@ fn grid_convergence_test(errors: ArrayView1<f64>, spacings: ArrayView1<f64>) -> 
     centred_spacing.dot(&centred_error) / centred_spacing.dot(&centred_spacing)
 }
 ```
+
+## Sources
+
+- Roache (1994), Perspective: A Method for Uniform Reporting of Grid Refinement Studies, Journal of Fluids Engineering 116, 405–413, [doi:10.1115/1.2910291](https://doi.org/10.1115/1.2910291)

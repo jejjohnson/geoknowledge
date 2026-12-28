@@ -126,3 +126,7 @@ fn quickselect(values: ArrayView1<f64>, k: usize, seed: u64) -> f64 {
     }
 }
 ```
+
+## Sources
+
+- Hoare (1961), Algorithm 65: find, Communications of the ACM 4, 321–322, [doi:10.1145/366622.366647](https://doi.org/10.1145/366622.366647)

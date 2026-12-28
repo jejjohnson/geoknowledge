@@ -138,3 +138,7 @@ fn percent_agreement(
 ## Principles it rests on
 
 - `chance_agreement`: Two raters who label at random still agree often when one label is common, so agreement means something only beyond what chance gives.
+
+## Sources
+
+- Cohen (1960), A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20, 37–46, [doi:10.1177/001316446002000104](https://doi.org/10.1177/001316446002000104) (agreement, and the part of it that is chance)

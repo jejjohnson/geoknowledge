@@ -68,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 | Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
 | `madrid_hottest_day_v1` | real truth | maximum_likelihood | skill 0.36 (baseline), 0.17 (last_fifteen_years) | `evidence/geobench/madrid_hottest_day_v1.json` |
+| `large_leak_sizes_v1` | real truth | maximum_likelihood | skill -0.00 (baseline), 0.07 (against_a_light_tail), -0.06 (every_size), 0.00 (higher_threshold), -0.00 (mean_of_each_source), -0.00 (same_aircraft), -0.00 (same_season), -0.04 (ten_leaks), -0.01 (twenty_leaks) | `evidence/geobench/large_leak_sizes_v1.json` |
 
 ## Where it is used
 
@@ -79,6 +80,8 @@ A step of [`bootstrap_interval`](bootstrap_interval.md).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs asymptotic_regime = True; declared False).
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: admitted. It is in the plan selection chose.
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives best_estimate, calibrated_interval).
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: admitted. It is in the plan selection chose.
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
 
@@ -152,3 +155,9 @@ def maximum_likelihood(
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.
+
+## Sources
+
+- Fisher (1922), On the mathematical foundations of theoretical statistics, Philosophical Transactions of the Royal Society A 222, 309–368, [doi:10.1098/rsta.1922.0009](https://doi.org/10.1098/rsta.1922.0009)
+- Efron and Hinkley (1978), Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information, Biometrika 65, 457–483, [doi:10.1093/biomet/65.3.457](https://doi.org/10.1093/biomet/65.3.457)
+- Liu and Nocedal (1989), On the limited memory BFGS method for large scale optimization, Mathematical Programming 45, 503–528, [doi:10.1007/BF01589116](https://doi.org/10.1007/BF01589116)

@@ -45,6 +45,8 @@ r_i = a_i / b_i
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives ratio).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: admitted. It is in the plan selection chose.
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives ratio).
+- `gulf_stream_front_in_its_place`, clause `measure_front_offset`: wrong answer (asked for distance_out_of_place; it gives ratio).
+- `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: wrong answer (asked for share_of_the_true_slope; it gives ratio).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives ratio).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives ratio).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives ratio).
@@ -89,3 +91,7 @@ fn elementwise_ratio(numerator: ArrayView1<f64>, denominator: ArrayView1<f64>) -
 
 - `dimensionless_scaling`: When an outcome depends on several quantities only through their ratio, the ratio is the variable to fit on, and data from different conditions line up along it.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+No published source: division is arithmetic.

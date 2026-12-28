@@ -72,3 +72,7 @@ fn negative_log_likelihood(sample: ArrayView1<f64>, parameters: ArrayView1<f64>,
     -sample.iter().map(|&x| log_density(x, parameters)).sum::<f64>()
 }
 ```
+
+## Sources
+
+- Fisher (1922), On the mathematical foundations of theoretical statistics, Philosophical Transactions of the Royal Society A 222, 309–368, [doi:10.1098/rsta.1922.0009](https://doi.org/10.1098/rsta.1922.0009)

@@ -136,3 +136,8 @@ fn gev_return_period(
 ## Principles it rests on
 
 - `extreme_value_limit`: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
+
+## Sources
+
+- Jenkinson (1955), The frequency distribution of the annual maximum (or minimum) values of meteorological elements, Quarterly Journal of the Royal Meteorological Society 81, 158–171, [doi:10.1002/qj.49708134804](https://doi.org/10.1002/qj.49708134804)
+- Coles (2001), An Introduction to Statistical Modeling of Extreme Values, Springer, [doi:10.1007/978-1-4471-3675-0](https://doi.org/10.1007/978-1-4471-3675-0)

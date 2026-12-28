@@ -125,3 +125,8 @@ fn unrolled_differentiation(
     gradient
 }
 ```
+
+## Sources
+
+- Gilbert (1992), Automatic differentiation and iterative processes, Optimization Methods and Software 1, 13–21, [doi:10.1080/10556789208805503](https://doi.org/10.1080/10556789208805503)
+- Franceschi et al. (2017), Forward and Reverse Gradient-Based Hyperparameter Optimization, [arXiv:1703.01785](https://arxiv.org/abs/1703.01785)

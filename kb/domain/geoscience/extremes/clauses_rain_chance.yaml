@@ -1,0 +1,25 @@
+# Domain layer, geoscience, extremes: the clause of the rain chance sentence (24 Dec 2026).
+- id: map_the_odds_of_rain
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: map the log odds of rain and their variance from the stations that were wet and those that were dry
+  input: wet_day_reports
+  given: []
+  output: rain_log_odds_estimate
+  preserves: []
+  question: {kind: distribution, requirement: approximate_posterior}
+  bindings:
+    laplace_latent_field: &odds_binding
+      inputs:
+        features: wet_day_reports.features
+        readings: wet_day_reports.flags
+        queries: wet_day_reports.places
+      outputs: {mean: rain_log_odds_estimate.mean, variance: rain_log_odds_estimate.variance}
+      units: {value: "ln odds", reading: "1"}
+      # N stations that reported, M cells of a map of Spain, I Newton steps
+      sizes: {N: 145, M: 20000, I: 30}
+    expectation_propagation:
+      <<: *odds_binding
+      sizes: {N: 145, M: 20000, I: 100}

@@ -85,3 +85,8 @@ fn expected_loss_decision(probability: ArrayView2<f64>, loss: ArrayView2<f64>) -
     })
 }
 ```
+
+## Sources
+
+- Berger (1985), Statistical Decision Theory and Bayesian Analysis, Springer, [doi:10.1007/978-1-4757-4286-2](https://doi.org/10.1007/978-1-4757-4286-2)
+- Murphy (1977), The Value of Climatological, Categorical and Probabilistic Forecasts in the Cost-Loss Ratio Situation, Monthly Weather Review 105, 803–816, [doi:10.1175/1520-0493(1977)105<0803:TVOCCA>2.0.CO;2](https://doi.org/10.1175/1520-0493%281977%29105%3C0803%3ATVOCCA%3E2.0.CO%3B2) (the case of a cost and a loss)

@@ -51,6 +51,7 @@ Settings: `kernel` = `squared_exponential`, `order` = `1`.
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives calibrated_interval).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: undetermined (needs input_noise_covariance_known, which the sentence does not declare).
@@ -62,6 +63,7 @@ Settings: `kernel` = `squared_exponential`, `order` = `1`.
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: undetermined (needs input_noise_covariance_known, which the sentence does not declare).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: admitted. It is in the plan selection chose.
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: wrong answer (asked for probability_of_an_outcome; it gives calibrated_interval).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: undetermined (needs input_noise_covariance_known, which the sentence does not declare).
 
 ## In GeoStack
@@ -171,4 +173,4 @@ fn error_propagated_gaussian_process(
 ## Sources
 
 - McHutchon and Rasmussen (2011), Gaussian process training with input noise, NeurIPS 24
-- Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, arXiv:2005.09907
+- Johnson, Laparra and Camps-Valls (2020), Accounting for input noise in Gaussian process parameter retrieval, IEEE GRSL 17(3), 391–395, [arXiv:2005.09907](https://arxiv.org/abs/2005.09907)

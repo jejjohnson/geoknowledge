@@ -108,3 +108,7 @@ fn convolution(field: ArrayView1<f64>, kernel: ArrayView1<f64>) -> Array1<f64> {
     })
 }
 ```
+
+## Sources
+
+- Savitzky and Golay (1964), Smoothing and Differentiation of Data by Simplified Least Squares Procedures, Analytical Chemistry 36, 1627–1639, [doi:10.1021/ac60214a047](https://doi.org/10.1021/ac60214a047) (a fixed set of weights slid along the data)

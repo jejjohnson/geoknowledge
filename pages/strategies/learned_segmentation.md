@@ -81,3 +81,8 @@ def learned_segmentation(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Ronneberger, Fischer and Brox (2015), U-Net: Convolutional Networks for Biomedical Image Segmentation, Medical Image Computing and Computer-Assisted Intervention – MICCAI 2015, 234–241, [doi:10.1007/978-3-319-24574-4_28](https://doi.org/10.1007/978-3-319-24574-4_28)
+- Vaughan et al. (2024), CH4Net: a deep learning model for monitoring methane super-emitters with Sentinel-2 imagery, Atmospheric Measurement Techniques 17, 2583–2593, [doi:10.5194/amt-17-2583-2024](https://doi.org/10.5194/amt-17-2583-2024)

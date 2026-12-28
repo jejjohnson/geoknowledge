@@ -158,4 +158,4 @@ fn count_distinct_sketch(values: ArrayView1<i64>, register_bits: u32) -> u64 {
 
 ## Sources
 
-- Flajolet et al. (2007), Proc. AofA, 137–156
+- Flajolet et al. (2007), Proc. AofA, 137–156, [doi:10.46298/dmtcs.3545](https://doi.org/10.46298/dmtcs.3545)

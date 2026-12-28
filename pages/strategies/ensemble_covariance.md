@@ -70,3 +70,8 @@ fn ensemble_covariance(analyses: ArrayView2<f64>) -> Array1<f64> {
     analyses.var_axis(Axis(0), 1.0)
 }
 ```
+
+## Sources
+
+- Evensen (1994), Sequential data assimilation with a nonlinear quasi-geostrophic model using Monte Carlo methods to forecast error statistics, Journal of Geophysical Research: Oceans 99, 10143–10162, [doi:10.1029/94JC00572](https://doi.org/10.1029/94JC00572)
+- Houtekamer and Mitchell (1998), Data Assimilation Using an Ensemble Kalman Filter Technique, Monthly Weather Review 126, 796–811, [doi:10.1175/1520-0493(1998)126<0796:DAUAEK>2.0.CO;2](https://doi.org/10.1175/1520-0493%281998%29126%3C0796%3ADAUAEK%3E2.0.CO%3B2) (a small ensemble estimates distant correlations badly)

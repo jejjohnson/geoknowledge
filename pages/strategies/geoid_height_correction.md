@@ -87,3 +87,7 @@ fn geoid_height_correction(ellipsoidal_height: ArrayView1<f64>, geoid_height: Ar
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+
+## Sources
+
+- Pavlis et al. (2012), The development and evaluation of the Earth Gravitational Model 2008 (EGM2008), Journal of Geophysical Research: Solid Earth 117, B04406, [doi:10.1029/2011JB008916](https://doi.org/10.1029/2011JB008916)

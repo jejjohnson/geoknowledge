@@ -75,6 +75,7 @@ On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 2 of 200 
 - `detect_methane_plume`, clause `detect_plume`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives false_alarm_rate_at_most).
+- `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives false_alarm_rate_at_most).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
@@ -247,3 +248,8 @@ fn median(mut values: Vec<f64>) -> f64 {
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
+
+## Sources
+
+- Friston et al. (1994), Assessing the significance of focal activations using their spatial extent, Human Brain Mapping 1, 210–220, [doi:10.1002/hbm.460010306](https://doi.org/10.1002/hbm.460010306)
+- Forman et al. (1995), Improved Assessment of Significant Activation in Functional Magnetic Resonance Imaging (fMRI): Use of a Cluster-Size Threshold, Magnetic Resonance in Medicine 33, 636–647, [doi:10.1002/mrm.1910330508](https://doi.org/10.1002/mrm.1910330508)

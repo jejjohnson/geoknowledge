@@ -39,7 +39,7 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …): a run starts where a 
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.12*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 4e+06 to 6.4e+07 |
+| time | `1.2*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 4e+06 to 6.4e+07 |
 | memory | `0.425*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 4e+06 to 6.4e+07 |
 | accuracy | `0.0` | derived: lossless: the run values and lengths give back every element |
 | storage | `16*r` | derived: each run keeps its value and its length, 8 bytes each as the notation computes them (a float64 value, an int64 length) |
@@ -101,3 +101,7 @@ fn run_length_encoding(values: ArrayView1<f64>) -> (Vec<f64>, Vec<usize>) {
     (run_value, run_length)
 }
 ```
+
+## Sources
+
+- Golomb (1966), Run-length encodings, IEEE Transactions on Information Theory 12, 399–401, [doi:10.1109/TIT.1966.1053907](https://doi.org/10.1109/TIT.1966.1053907)

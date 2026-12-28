@@ -38,6 +38,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`expected_loss_decision`](expected_loss_decision.md) | primitive | Choose the action whose loss, averaged over what might be true, is smallest. |
 | [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
+| [`gain_beyond_spread`](gain_beyond_spread.md) | primitive | Call a win real only when it is larger than it wobbles. Score both methods on a few held-out parts, such as four separate years, take the gain in each, and ask that the average gain exceeds the spread between the parts. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
@@ -74,6 +75,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`eof_reconstruction`](eof_reconstruction.md) | algorithm | Fill the gaps of a stack of images with a few patterns in space and time: start the gaps at the mean, take the leading patterns of the whole stack, put back what they give in the gaps, and repeat until the gaps stop changing; the number of patterns is the one that best predicts values held out. |
 | [`equitable_threat_score`](equitable_threat_score.md) | primitive | The critical success index with the hits a random forecast of the same frequency would make taken away, so that flagging more cells is not rewarded for itself. |
 | [`error_propagated_gaussian_process`](error_propagated_gaussian_process.md) | algorithm | A Gaussian process regression whose predictive variance adds the known noise of the inputs, carried through the slope of the fitted mean to first order. |
+| [`expectation_propagation`](expectation_propagation.md) | algorithm | Map a hidden Gaussian field from readings that are not Gaussian, by replacing each reading with the Gaussian one that would move the rest of the field's estimate in the same way, one reading after another until they agree. |
 | [`exponential_smoothing`](exponential_smoothing.md) | primitive | Follow a series with an average that gives each older value a fixed fraction less weight. |
 | [`gaussian_mutual_information`](gaussian_mutual_information.md) | primitive | How much two blocks of variables tell each other if together they are Gaussian: half the logarithm of the product of the blocks' covariance determinants over that of the whole. |
 | [`gaussian_process_regression`](gaussian_process_regression.md) | algorithm | Predict a target from features as the mean of a Gaussian process conditioned on the training pairs, with a predictive variance at every query. |
@@ -87,6 +89,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`keeling_plot`](keeling_plot.md) | algorithm | The isotopic signature of the source that adds to a background: the intercept of the measured δ against the reciprocal of the concentration. |
 | [`l_moments_fit`](l_moments_fit.md) | primitive | Parameters chosen so that the family's first few L-moments equal those of the sample. |
 | [`laplace_covariance`](laplace_covariance.md) | primitive | Error covariance of an estimate, from the curvature of the cost at its minimum. |
+| [`laplace_latent_field`](laplace_latent_field.md) | algorithm | Map a hidden Gaussian field from readings that are wet or dry, counts, yearly maxima or otherwise not Gaussian: find the most likely field, and read its uncertainty from how sharply the probability falls away around it. |
 | [`learned_interpolator`](learned_interpolator.md) | model | A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet. |
 | [`linear_error_propagation`](linear_error_propagation.md) | primitive | Carry the uncertainty of inputs to an output through the slope of the function that joins them. |
 | [`linear_interpolation`](linear_interpolation.md) | primitive | Estimate a value between two known ones by drawing a straight line between them. |
@@ -99,6 +102,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
 | [`monte_carlo_propagation`](monte_carlo_propagation.md) | algorithm | Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw through the function, and taking the spread of the outputs. |
 | [`multilayer_perceptron_regression`](multilayer_perceptron_regression.md) | model | Fit a network of a few dense layers to pairs of inputs and outputs by gradient descent on their misfit, then run it on new inputs. |
+| [`noise_from_misfits`](noise_from_misfits.md) | algorithm | Learn how unpredictable each part of a system is from the misfits of a Kalman filter. Run the filter over the record with a guess of the noise, score every forecast against the data before using them, and move the guess until the data were as probable as they can be. |
 | [`optimal_interpolation`](optimal_interpolation.md) | primitive | Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance. |
 | [`ordinary_least_squares`](ordinary_least_squares.md) | algorithm | Fit the weights of a linear model by making the sum of squared misfits as small as it can be. |
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
@@ -114,10 +118,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`sample_mean_covariance`](sample_mean_covariance.md) | primitive | Mean and covariance of a set of samples, taken as an estimate of the population they come from. |
 | [`shrinkage_covariance`](shrinkage_covariance.md) | algorithm | Estimate a covariance from few samples by pulling the sample covariance part of the way towards a scaled identity, by an amount estimated from the same samples. |
 | [`sine_activated_neural_field`](sine_activated_neural_field.md) | model | Fit a network with sine activations that maps coordinates (space and time) to the field, on the observations alone, then evaluate it anywhere; its derivatives are smooth and exact, so gradients of the map are usable. |
+| [`sparse_precision_mapping`](sparse_precision_mapping.md) | algorithm | Map a field from tens of thousands of scattered readings, by writing a Matérn covariance as the equation it solves on a lattice, where each cell depends only on its neighbours, so the matrix to solve is almost all zeros. |
 | [`split_conformal_interval`](split_conformal_interval.md) | algorithm | Wrap any predictor in an interval that covers the truth with a chosen frequency, sized from the predictor's errors on held-out data. |
 | [`stochastic_gradient_descent`](stochastic_gradient_descent.md) | algorithm | Fit the parameters of a model to a large dataset by stepping downhill on the loss of a small random batch at a time. |
 | [`thinned_marked_point_process`](thinned_marked_point_process.md) | model | Model the emissions as events in time, each with a rate (its mark), seen only with the probability the detection curve gives for that rate; the posterior of how often events happen and how strong they are gives the total with an interval. |
 | [`twin_experiment`](twin_experiment.md) | algorithm | Test a method where the truth is known: make a truth with a model, make observations of it, run the method on those, and compare with the truth. |
+| [`two_state_markov_chain`](two_state_markov_chain.md) | algorithm | Fit how the chance of seeing a thing again falls with the time since it was last seen, for a thing that switches on and off at random: from the chance of seeing it while it is on, down to that chance times the share of the time it is on. |
 | [`variance_based_sensitivity`](variance_based_sensitivity.md) | algorithm | Say what share of an output's variance each uncertain input accounts for, alone and together with the others. |
 | [`variational_inference`](variational_inference.md) | algorithm | Approximate a posterior by the member of a simple family that is closest to it, found by optimisation. |
 
@@ -142,6 +148,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
 | [`runs_declustering`](runs_declustering.md) | primitive | From each run of marked steps, keep the one with the largest value. |
 | [`uncertainty_sampling`](uncertainty_sampling.md) | primitive | Pick for labelling the samples the current model is least sure about, as many as the labelling budget allows. |
+| [`visits_that_shrink_the_error`](visits_that_shrink_the_error.md) | algorithm | Choose where to look next from the error map of a filter: take the cell whose reading would shrink the total error variance the most, update the map as if it had been read, and choose again until the visits run out. |
 
 ## flow
 
@@ -259,6 +266,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`flux_divergence`](flux_divergence.md) | algorithm | Change each cell by what crosses its faces, using one flux per face for the two cells that share it. |
 | [`footprint_emulator`](footprint_emulator.md) | model | Predict each observation's row of the Jacobian from the meteorology and where the observation is, with a network trained on rows that the transport model computed. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
+| [`front_displacement`](front_displacement.md) | primitive | How far a predicted front lies from the true one, in kilometres: slide the predicted map of slopes over the true one until they line up best, and read off how far it had to slide. The middle value over many days is the score, and 0 is right. |
 | [`geodesic_distance`](geodesic_distance.md) | algorithm | The length of the shortest path between two points on the ellipsoid, and the direction it leaves in. |
 | [`geodetic_to_ecef`](geodetic_to_ecef.md) | primitive | Turn longitude, latitude and height into Cartesian coordinates with their origin at the Earth's centre. |
 | [`geoid_height_correction`](geoid_height_correction.md) | primitive | Turn a height above the ellipsoid, as a satellite positioning system gives it, into a height above mean sea level by subtracting the geoid's height there. |
@@ -285,6 +293,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`run_length_encoding`](run_length_encoding.md) | primitive | Store a sequence as its values and how many times each repeats in a row. |
 | [`saturation_vapour_pressure`](saturation_vapour_pressure.md) | primitive | The pressure of water vapour in equilibrium with liquid water at a temperature, from an empirical fit to the Clausius–Clapeyron relation, about 7 % more per kelvin. |
 | [`scale_by_constant`](scale_by_constant.md) | primitive | Multiply every value by one conversion factor. |
+| [`sharpness_ratio`](sharpness_ratio.md) | primitive | How steep a predicted front is beside the true one: the slope that only one cell in ten exceeds in the predicted maps, over the same slope in the true maps. 1 is right, 0.7 means the forecast kept 70 % of the slope, and more than 1 means too rough. |
 | [`singular_value_decomposition`](singular_value_decomposition.md) | algorithm | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
 | [`solar_position`](solar_position.md) | algorithm | The Sun's zenith and azimuth angles at a place and an instant. |
 | [`space_filling_key`](space_filling_key.md) | primitive | Turn a position in two or more dimensions into one number, so that places close together mostly get numbers close together. |

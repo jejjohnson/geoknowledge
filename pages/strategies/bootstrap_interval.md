@@ -66,6 +66,8 @@ Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs stationary = True; declared False).
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: wrong answer (asked for approximate_posterior; it gives calibrated_interval).
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives calibrated_interval).
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives calibrated_interval).
 
 ## In GeoStack
 
@@ -134,3 +136,7 @@ def bootstrap_interval(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Efron (1979), Bootstrap Methods: Another Look at the Jackknife, The Annals of Statistics 7, 1–26, [doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552)

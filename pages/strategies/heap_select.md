@@ -132,3 +132,7 @@ fn heap_select(priority: ArrayView1<f64>) -> usize {
     heap[0]
 }
 ```
+
+## Sources
+
+- Floyd (1964), Algorithm 245: Treesort, Communications of the ACM 7, 701, [doi:10.1145/355588.365103](https://doi.org/10.1145/355588.365103)

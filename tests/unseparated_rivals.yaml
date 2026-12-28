@@ -18,9 +18,14 @@ trade_offs:
   - [content_addressed_cache, recompute_on_request]
   - [convolution, fft_convolution]
   - [count_distinct_sketch, exact_distinct_count]
+  # the same posterior approximated: Laplace is cheaper, EP safer when noise has outliers
+  - [expectation_propagation, laplace_latent_field]
   - [hilbert_space_features, midpoint_fourier_features]
   - [histogram_total_correlation, rbig_total_correlation]
   - [local_optimal_interpolation, optimal_interpolation]
+  # the same map: the lattice is cheaper with many readings, and pays for its nodes
+  - [local_optimal_interpolation, sparse_precision_mapping]
+  - [optimal_interpolation, sparse_precision_mapping]
   - [ordinary_least_squares, stochastic_gradient_descent]
   # a sentence that budgets approximation keeps only the sampler (F6, #41)
   - [posterior_sampling, variational_inference]

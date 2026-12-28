@@ -41,7 +41,7 @@ Settings: `radius_m` = `5000.0`, `leaf_size` = `40`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `62.1*(m*log2(n))` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json`, timed at m from 30000 to 300000, n from 2000 to 200000 |
+| time | `62.4*(m*log2(n))` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json`, timed at m from 30000 to 300000, n from 2000 to 200000 |
 | memory | `20*m` | measured, `sklearn` notation, in `geobench/costs/fourth_batch.json`, timed at m from 30000 to 300000 |
 | accuracy | `0.0` | derived: the tree skips only balls that lie wholly outside the radius; every point in a ball it opens is tested in full, so the answer is the one an exhaustive search gives |
 
@@ -169,3 +169,8 @@ fn build_ball(points: ArrayView2<f64>, mut members: Vec<usize>, leaf_size: usize
     }
 }
 ```
+
+## Sources
+
+- Fukunaga and Narendra (1975), A Branch and Bound Algorithm for Computing k-Nearest Neighbors, IEEE Transactions on Computers C-24, 750–753, [doi:10.1109/T-C.1975.224297](https://doi.org/10.1109/T-C.1975.224297)
+- Omohundro (1989), Five balltree construction algorithms, ICSI Technical Report TR-89-063, https://www1.icsi.berkeley.edu/ftp/pub/techreports/1989/tr-89-063.pdf

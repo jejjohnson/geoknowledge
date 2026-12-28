@@ -32,4 +32,5 @@ parses:
       - forecast_sst_ten_days
 
 alternatives:
+  - Judge it by the question it is for. Squared error is enough for how much heat is in the box, and not for where the front is, since the map with the lowest squared error can be a blurred one; score the front's place and sharpness beside it.
   - Keep today's departure from the season for ten days, which costs nothing and is hard to beat where the field changes slowly.

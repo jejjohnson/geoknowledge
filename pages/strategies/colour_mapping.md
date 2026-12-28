@@ -99,3 +99,7 @@ fn colour_mapping(field: ArrayView1<f64>, ramp: ArrayView2<f64>, vmin: f64, vmax
     colour
 }
 ```
+
+## Sources
+
+- Crameri, Shephard and Heron (2020), The misuse of colour in science communication, Nature Communications 11, 5444, [doi:10.1038/s41467-020-19160-7](https://doi.org/10.1038/s41467-020-19160-7)

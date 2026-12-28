@@ -77,3 +77,7 @@ fn fixed_threshold_decision(probability: ArrayView2<f64>) -> Array1<bool> {
     probability.column(1).mapv(|p| p > 0.5)
 }
 ```
+
+## Sources
+
+- Murphy (1977), The Value of Climatological, Categorical and Probabilistic Forecasts in the Cost-Loss Ratio Situation, Monthly Weather Review 105, 803–816, [doi:10.1175/1520-0493(1977)105<0803:TVOCCA>2.0.CO;2](https://doi.org/10.1175/1520-0493%281977%29105%3C0803%3ATVOCCA%3E2.0.CO%3B2) (the threshold follows from the ratio of cost to loss)

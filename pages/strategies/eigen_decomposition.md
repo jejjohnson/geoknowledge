@@ -40,7 +40,7 @@ A v_k = λ_k v_k, with the v_k orthonormal and λ₁ ≤ λ₂ ≤ …, for a sy
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `60.2*(n**2) + 0.06*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
+| time | `60.2*(n**2) + 0.0625*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | memory | `5.09*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json`, timed at n from 50 to 400 |
 | accuracy | `0.0` | derived: no error of method: the symmetric QR algorithm is backward stable (Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.3), so an eigenvalue's error is of order u ‖A‖, which the claim leaves out; an eigenvector's grows as its eigenvalue's gap shrinks |
 
@@ -83,3 +83,7 @@ fn eigen_decomposition(matrix: ArrayView2<f64>) -> Array1<f64> {
     eigenvalues
 }
 ```
+
+## Sources
+
+- Golub and van der Vorst (2000), Eigenvalue computation in the 20th century, Journal of Computational and Applied Mathematics 123, 35–65, [doi:10.1016/S0377-0427(00)00413-1](https://doi.org/10.1016/S0377-0427%2800%2900413-1)

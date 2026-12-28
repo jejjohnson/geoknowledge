@@ -21,7 +21,7 @@ That every bin has to hold enough outcomes for its share to mean anything, which
 
 ## Contract
 
-The contract `weights_from_outcomes`, shared with [`logistic_regression`](logistic_regression.md).
+The contract `weights_from_outcomes`, shared with [`logistic_regression`](logistic_regression.md), [`two_state_markov_chain`](two_state_markov_chain.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Settings: `bins` = `10`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `11.8*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
+| time | `12*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
 | memory | `3.02*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json`, timed at n from 2000 to 2e+06 |
 | accuracy | `data_dependent` | data dependent |
 
@@ -56,6 +56,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives probability_of_an_outcome).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: admitted. It is in the plan selection chose.
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (needs well_sampled = True; declared False).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
@@ -67,6 +68,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: undetermined (needs well_sampled, which the sentence does not declare).
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 
 ## In GeoStack
@@ -132,3 +134,7 @@ fn binned_detection_fraction(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Sherwin et al. (2021), Single-blind test of airplane-based hyperspectral methane detection via controlled releases, Elementa: Science of the Anthropocene 9, 00063, [doi:10.1525/elementa.2021.00063](https://doi.org/10.1525/elementa.2021.00063) (detection rates read in ranges of emission over wind speed)

@@ -96,7 +96,7 @@ For now this is a list of contents. **Ready when** every line names its data and
 | **Benches** | The card, the score and the pass mark |
 | **Software** | A scorer that doesn't need GeoStack |
 
-**Ready when** someone outside can hand in an answer and get the score we would give.
+**Ready when** someone outside can hand in an answer and get the score we would give, and the [margin for a win](#method-loop-better) is in the bench.
 
 **What it sends back:** other people's methods. The best source of new rivals.
 :::

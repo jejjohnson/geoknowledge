@@ -26,7 +26,7 @@ def test_principles_require_principles_in_an_order(knowledge_base):
         for principle in principles
         for required in principle.get("requires", [])
     ]
-    assert len(edges) == 13
+    assert len(edges) == 14
     assert ("detection_bias", "detection_limit") in edges
     assert validate._check_principle_order(knowledge_base) == []
 

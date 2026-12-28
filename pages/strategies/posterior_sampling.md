@@ -53,7 +53,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `10.8*(K*L*n) + 0.0929*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json`, timed at K from 250 to 500, L from 40 to 80, n from 40000 to 80000, p from 16 to 64 |
+| time | `9.38*(K*L*n) + 0.144*(K*L*n*p)` | measured, `numpyro` notation, in `geobench/costs/fourth_batch.json`, timed at K from 250 to 500, L from 40 to 80, n from 40000 to 80000, p from 16 to 64 |
 | memory | `K*p + p*n` | derived: the K draws of p parameters, and the n by p data |
 | accuracy | `data_dependent` | data dependent |
 | approximation | `0` | cited: Robert and Casella (2004), Monte Carlo Statistical Methods, 2nd ed.: averages over an ergodic chain converge to the posterior's expectations as the draws grow, so more draws bring it as close as asked |
@@ -66,6 +66,8 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives calibrated_interval, approximate_posterior).
+- `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives calibrated_interval, approximate_posterior).
 
 ## In GeoStack
 
@@ -136,3 +138,7 @@ def posterior_sampling(
 ## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Duane et al. (1987), Hybrid Monte Carlo, Physics Letters B 195, 216–222, [doi:10.1016/0370-2693(87)91197-X](https://doi.org/10.1016/0370-2693%2887%2991197-X) (Hamiltonian Monte Carlo, first published as hybrid Monte Carlo)

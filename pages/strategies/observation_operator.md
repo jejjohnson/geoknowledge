@@ -75,3 +75,8 @@ fn observation_operator(
     observe(state)
 }
 ```
+
+## Sources
+
+- Ide et al. (1997), Unified Notation for Data Assimilation: Operational, Sequential and Variational, Journal of the Meteorological Society of Japan 75, 181–189, [doi:10.2151/jmsj1965.75.1B_181](https://doi.org/10.2151/jmsj1965.75.1B_181)
+- Rodgers and Connor (2003), Intercomparison of remote sounding instruments, Journal of Geophysical Research: Atmospheres 108, [doi:10.1029/2002JD002299](https://doi.org/10.1029/2002JD002299) (why the averaging kernel belongs in the comparison)

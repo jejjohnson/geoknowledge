@@ -94,3 +94,8 @@ fn model_trajectory(
     trajectory
 }
 ```
+
+## Sources
+
+- Courant, Friedrichs and Lewy (1928), Über die partiellen Differenzengleichungen der mathematischen Physik, Mathematische Annalen 100, 32–74, [doi:10.1007/BF01448839](https://doi.org/10.1007/BF01448839) (the limit on the step size)
+- Smolarkiewicz (1983), A Simple Positive Definite Advection Scheme with Small Implicit Diffusion, Monthly Weather Review 111, 479–486, [doi:10.1175/1520-0493(1983)111<0479:ASPDAS>2.0.CO;2](https://doi.org/10.1175/1520-0493%281983%29111%3C0479%3AASPDAS%3E2.0.CO%3B2) (the diffusion an advection scheme adds)
