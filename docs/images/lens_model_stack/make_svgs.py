@@ -1179,27 +1179,21 @@ def eddy_figure(curves: dict) -> str:
     return "".join(parts) + "</svg>"
 
 
-def solve_grid_figure() -> str:
-    """What the solve cuts short, against how the error is held."""
-    columns = [
-        ("kept small", "a finer cut"),
-        ("cannot blow up", "at any size"),
-        ("keeps a property", "exactly"),
-        ("measured as it runs", "and adjusted"),
-    ]
-    rows = [
-        ("the step", ("RK4 with a short step", "an implicit step", "RK3 that adds no new extremes", "a step set by its error"), (0,)),
-        ("the derivative", ("centred, on more cells", "first-order upwind", "the Arakawa Jacobian", "cells refined where it errs"), (0, 1)),
-        ("the inner solve", ("a fixed number of sweeps", "a direct solve", "a projection onto no divergence", "sweeps until it is small"), (0,)),
-        ("the draws", ("40 members", "noise that scales with the step", "members with the exact mean", "draws until the mean settles"), ()),
-    ]  # fmt: skip
+def _choice_grid(
+    columns: list[tuple[str, str]],
+    rows: list[tuple[str, tuple[str, ...], tuple[int, ...]]],
+    down: str,
+    across: str,
+    label: str,
+) -> str:
+    """Two questions crossed: a cell per pair, orange where the page computes it."""
     width, left, top, pitch = 200, 178, 74, 54
     parts = [
-        f'<svg viewBox="0 0 1000 {top + pitch * len(rows)}" role="img" aria-label="What the solve cuts short against how the error is held. Down, the step, the derivative, the inner solve, the draws. Across, kept small, cannot blow up, keeps a property, measured as it runs. '
+        f'<svg viewBox="0 0 1000 {top + pitch * len(rows)}" role="img" aria-label="{label} '
         + " ".join(f"{name}: {'; '.join(cells)}." for name, cells, _ in rows)
         + '">',
-        '<text x="20" y="22" class="m">what is cut short ↓</text>',
-        '<text x="178" y="16" class="m">how the error is held →</text>',
+        f'<text x="20" y="22" class="m">{down} ↓</text>',
+        f'<text x="178" y="16" class="m">{across} →</text>',
     ]
     for j, (name, note) in enumerate(columns):
         x = left + j * (width + 5) + width / 2
@@ -1218,6 +1212,26 @@ def solve_grid_figure() -> str:
                 f'<text x="{x + width / 2}" y="{y + 28}" text-anchor="middle" style="font-size:12px">{cell}</text>'
             )
     return "".join(parts) + "</svg>"
+
+
+def solve_grid_figure() -> str:
+    """What the solve cuts short, against how the error is held."""
+    columns = [
+        ("kept small", "a finer cut"),
+        ("cannot blow up", "at any size"),
+        ("keeps a property", "exactly"),
+        ("measured as it runs", "and adjusted"),
+    ]
+    rows = [
+        ("the step", ("RK4 with a short step", "an implicit step", "RK3 that adds no new extremes", "a step set by its error"), (0,)),
+        ("the derivative", ("centred, on more cells", "first-order upwind", "the Arakawa Jacobian", "cells refined where it errs"), (0, 1)),
+        ("the inner solve", ("a fixed number of sweeps", "a direct solve", "a projection onto no divergence", "sweeps until it is small"), (0,)),
+        ("the draws", ("40 members", "noise that scales with the step", "members with the exact mean", "draws until the mean settles"), ()),
+    ]  # fmt: skip
+    label = "What the solve cuts short against how the error is held. Down, the step, the derivative, the inner solve, the draws. Across, kept small, cannot blow up, keeps a property, measured as it runs."
+    return _choice_grid(
+        columns, rows, "what is cut short", "how the error is held", label
+    )
 
 
 def angle_figure(curves: dict) -> str:
@@ -1374,31 +1388,10 @@ def trust_grid_figure() -> str:
         ("a run", ("starts from every season", "one day, chained ten times", "waves that keep their height", "a draw in place of a mean"), (1, 3)),
         ("an output", ("runs on calm days", "tested on the runs left out", "the same mass at every wind", "a Gaussian process"), (0, 1, 2, 3)),
     ]  # fmt: skip
-    width, left, top, pitch = 200, 178, 74, 54
-    parts = [
-        f'<svg viewBox="0 0 1000 {top + pitch * len(rows)}" role="img" aria-label="What the emulator stands in for against how it earns our trust. Down, a part, a step, a run, an output. Across, shown more runs, shown its own errors, keeps what we know, says when it is unsure. '
-        + " ".join(f"{name}: {'; '.join(cells)}." for name, cells, _ in rows)
-        + '">',
-        '<text x="20" y="22" class="m">what it stands in for ↓</text>',
-        '<text x="178" y="16" class="m">how it earns our trust →</text>',
-    ]
-    for j, (name, note) in enumerate(columns):
-        x = left + j * (width + 5) + width / 2
-        parts.append(
-            f'<text x="{x}" y="40" text-anchor="middle" class="ls">{name}</text>'
-            f'<text x="{x}" y="59" text-anchor="middle" class="m" style="font-size:12px">{note}</text>'
-        )
-    for i, (name, cells, computed) in enumerate(rows):
-        y = top + i * pitch
-        parts.append(f'<text x="20" y="{y + 28}" class="t">{name}</text>')
-        for j, cell in enumerate(cells):
-            x = left + j * (width + 5)
-            fill, edge = ("orcb", "orc") if j in computed else ("strb", "str")
-            parts.append(
-                f'<rect x="{x}" y="{y}" width="{width}" height="46" rx="5" fill="var(--{fill})" stroke="var(--{edge})" stroke-width="1.2"/>'
-                f'<text x="{x + width / 2}" y="{y + 28}" text-anchor="middle" style="font-size:12px">{cell}</text>'
-            )
-    return "".join(parts) + "</svg>"
+    label = "What the emulator stands in for against how it earns our trust. Down, a part, a step, a run, an output. Across, shown more runs, shown its own errors, keeps what we know, says when it is unsure."
+    return _choice_grid(
+        columns, rows, "what it stands in for", "how it earns our trust", label
+    )
 
 
 def fade_figure(curves: dict) -> str:
