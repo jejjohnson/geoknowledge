@@ -692,7 +692,7 @@ Draw a box. Whatever is inside can change only because something crossed the wal
 :::
 
 :::{seealso}
-This chapter has a page of its own, in draft: [the heat budget of a marine heatwave](#course-physics-ch3-built) opens the walls of the box one at a time on real data from summer 2022, writes the law for a box and for a point, checks the Péclet number against the maps, and shows where the budget fails, with exercises.
+This chapter has a page of its own, in draft: [the conservation law, from a bucket to a marine heatwave](#course-physics-ch3-built) builds the law one step at a time for someone meeting it for the first time, and ends by working out where the heat of summer 2022 came from, with things to try and exercises.
 :::
 
 Builds on

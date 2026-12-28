@@ -13,7 +13,7 @@ if not BLANKS.is_dir():
 STYLES = ROOT / "docs/assets/geostack.css"
 
 
-@pytest.mark.parametrize("name", ["law", "overview", "component"])
+@pytest.mark.parametrize("name", ["lesson", "overview", "component"])
 def test_a_blank_uses_styles_that_exist_and_labels_of_its_own(name: str) -> None:
     text = (BLANKS / f"{name}.md").read_text(encoding="utf-8")
     styles = STYLES.read_text(encoding="utf-8")

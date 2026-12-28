@@ -28,7 +28,8 @@
 # just over a minute on a cloud machine. After that the run takes a few seconds.
 #
 # It writes `runs.json` (the numbers the page quotes), `figures.mjs` and `figures.css`
-# (its live figures) into `docs/images/course_physics_ch3/`. It needs numpy, scipy, einx
+# (its live figures) into `docs/images/course_physics_ch3/`, and the daily numbers into
+# `tries.mjs` there. It needs numpy, scipy, einx
 # and numcodecs, and is run from the root of this repository:
 #
 #     PYTHONPATH=docs/templates/method-pages:docs/templates/myst-tutorial \
@@ -36,6 +37,7 @@
 
 # %%
 import json
+import re
 import tempfile
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -319,6 +321,13 @@ summary = {
     },
     "fits": fits,
     "within_1_K": [float(min(close)), float(max(close))],
+    "thinner_layers": {
+        str(thick): float(
+            q_sun.mean() * (sunlight_left(5) - sunlight_left(5 + thick)) / thick
+        )
+        for thick in (10, 1, 0.1, 0.01)
+    },
+    "light_at": {str(d): float(q_sun.mean() * sunlight_left(d)) for d in (5, 6, 15)},
     "top_only_ends": {
         str(h): float(warming(h)["top"][-1]) for h in (5, 10, 15, 17, 30, 50)
     },
@@ -459,31 +468,6 @@ pictures = {
             )
         ],
     },
-    "depth": dated
-    | {
-        "panels": [
-            panel(
-                "Three depths of the box, with the same heat",
-                "A 5 m box warms far too much, a 50 m box too little, 15 m follows the sea",
-                *[
-                    line(
-                        temperature[0] + sum(warming(h, walls=False).values()),
-                        f"{h} m deep",
-                        colour,
-                        dash,
-                    )
-                    for h, colour, dash in [
-                        (5, "f2", (6, 3)),
-                        (15, "f4", ()),
-                        (50, "f3", (2, 3)),
-                    ]
-                ],
-                line(temperature, "the sea", "f1"),
-                unit="°C",
-                digits=1,
-            )
-        ]
-    },
     "sides": frame
     | {
         "columns": 2,
@@ -556,3 +540,22 @@ with tempfile.TemporaryDirectory() as folder:
     module, styles = pack(page.read_text(encoding="utf-8"))
 (OUT / "figures.mjs").write_text(module, encoding="utf-8")
 (OUT / "figures.css").write_text(styles, encoding="utf-8")
+
+# %% [markdown]
+# ## The numbers behind the slider of the page
+#
+# `tries.mjs` is written by hand, except for one line: the daily numbers it adds up.
+
+# %%
+daily_numbers = {
+    "sea": temperature.round(3).tolist(),
+    "net": q_net.round(1).tolist(),
+    "sun": q_sun.round(1).tolist(),
+    # In billionths of a degree a second.
+    "sides": (sides * 1e9).round(2).tolist(),
+}
+tries = OUT / "tries.mjs"
+numbers = f"const SEA = {json.dumps(daily_numbers, separators=(',', ':'))};"
+text, found = re.subn(r"^const SEA = .*;$", numbers, tries.read_text(), flags=re.M)
+assert found == 1
+tries.write_text(text)
