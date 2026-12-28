@@ -691,6 +691,10 @@ Heat, salt, momentum, methane and water vapour all obey one equation: the rate o
 Draw a box. Whatever is inside can change only because something crossed the walls or was made inside. That is the whole law; the rest is saying how things cross the walls.
 :::
 
+:::{seealso}
+This chapter has a page of its own, in draft: [the heat budget of a marine heatwave](#course-physics-ch3-built) opens the walls of the box one at a time on real data from summer 2022, writes the law for a box and for a point, checks the Péclet number against the maps, and shows where the budget fails, with exercises.
+:::
+
 Builds on
 : [1 · Units, dimensions and Buckingham Π](#course-physics-ch1)
 

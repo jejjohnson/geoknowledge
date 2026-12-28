@@ -141,3 +141,4 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 22 · Lakehouse | `course_databases_ch22.md` | built, in review |
 | Databases 23 · Catalogues and discovery | `course_databases_ch23.md` | built, in review |
 | Scientific ML 3 · Kernels and Gaussian processes | `course_scientific_ml_ch3.md` | overview drafted, in review; the first page from the course-page blanks (`docs/templates/course-pages/`, the `course-page` skill), for chapters that teach a method |
+| Physics 3 · The conservation template | `course_physics_ch3.md` | drafted, in review; the first page from `law.md`, the course-page blank for chapters that teach a law |

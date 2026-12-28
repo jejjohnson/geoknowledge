@@ -19,7 +19,7 @@ paths:
 | `docs/applications/` | The application stack, the applications and their campaigns, and GeoBench (`docs/lenses/geobench.md`) |
 | `docs/design/` | The knowledge base's design, hub, Lexicon, planning and sentences, and the courses' design (`courses_migration.md`, `course_built_chapters.md`) |
 | `docs/templates/built-chapter.md` | The template every built chapter starts from |
-| `docs/templates/course-pages/` | The MyST blanks of a chapter that teaches a method: its overview page and one component page per piece; the skill `course-page` says how to fill them |
+| `docs/templates/course-pages/` | The MyST blanks of a course page: a chapter that teaches a law, and a chapter that teaches a method (its overview page and one component page per piece); the skill `course-page` says how to fill them |
 | `docs/templates/method-pages/` | The blanks of the three kinds of method page (overview, component, walkthrough), the style and figures they share, and the script that checks a filled page; the skills `overview-page`, `algorithm-page` and `walkthrough-page` say how to fill them |
 | `docs/templates/myst-tutorial/` | The blanks of a tutorial split over a few MyST pages (start, part, reference), the script that checks a filled one and the one that packs live figures for it. The skill `myst-tutorial` says how to fill them; the tutorial itself goes in the docs of the library it teaches |
 | `docs/images/<page>/` | Each page's figures, with the `make_svgs.py` that draws them in light and dark |
@@ -35,7 +35,7 @@ paths:
 
 ## The contract for a built chapter
 
-- A chapter that teaches a method follows the blanks in `docs/templates/course-pages/` and the `course-page` skill instead; the rest of this list holds for it too.
+- A chapter that teaches a law or a method follows the blanks in `docs/templates/course-pages/` and the `course-page` skill instead; the rest of this list holds for it too.
 - A built chapter follows `docs/templates/built-chapter.md` and the `build-course-chapter` skill: a concrete problem on the course's running example, a build that ran (illustrative data, said to be illustrative), every number from that build, prose in the maintainer's voice, exercises with worked solutions.
 - Its card on the course page carries a `:::{seealso}` note pointing at it, and its row in `docs/design/course_built_chapters.md` says where it stands.
 

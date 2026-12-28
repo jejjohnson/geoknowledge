@@ -13,7 +13,7 @@ if not BLANKS.is_dir():
 STYLES = ROOT / "docs/assets/geostack.css"
 
 
-@pytest.mark.parametrize("name", ["overview", "component"])
+@pytest.mark.parametrize("name", ["law", "overview", "component"])
 def test_a_blank_uses_styles_that_exist_and_labels_of_its_own(name: str) -> None:
     text = (BLANKS / f"{name}.md").read_text(encoding="utf-8")
     styles = STYLES.read_text(encoding="utf-8")
@@ -31,6 +31,6 @@ def test_the_skill_names_files_that_exist() -> None:
     text = skill.read_text(encoding="utf-8")
     paths = set(re.findall(r"(?:docs|notebooks)/[\w/-]+\.(?:md|py)", text))
     # The command that makes a component names a page that the reader chooses.
-    assert len(paths) == 5
+    assert len(paths) == 8
     for path in paths:
         assert (ROOT / path).is_file(), path

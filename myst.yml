@@ -153,6 +153,8 @@ project:
       - file: docs/courses/course_maths.md
       - file: docs/courses/course_geospatial.md
       - file: docs/courses/course_physics.md
+        children:
+        - file: docs/courses/course_physics_ch3.md
       - file: docs/courses/course_chemistry_biology.md
     - title: Theory
       children:
