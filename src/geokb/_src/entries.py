@@ -21,7 +21,9 @@ KnowledgeBase = dict[str, Entry]
 # it has only the Python one.
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
-LAYERS = ("core", "general", "domain", "implementation")
+# A link sits above the systems it joins, so that it may name two of them, and below
+# the implementation layer, which may name anything.
+LAYERS = ("core", "general", "domain", "links", "implementation")
 # The status of a strategy that a course teaches and no clause has bound.
 SEED = "seed"
 # A commit an entry points at, written in full so that it cannot move.

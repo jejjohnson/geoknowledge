@@ -16,6 +16,7 @@ from geokb._src import (
     check as checking,
     entries,
     evidence as evidencing,
+    links as links_,
     literature,
     lookup as looking,
     models as modelling,
@@ -296,6 +297,22 @@ def allowed(root: Path = DEFAULT_ROOT) -> None:
             print(f"  {seen}: {said['may_use']}, {said['about_people']}, {keep}")
         for lever, said in card["decision"].items():
             print(f"  {lever}, if wrong: {said['harm']}")
+
+
+@app.command()
+def links(root: Path = DEFAULT_ROOT) -> None:
+    """List the links between systems, and for each what the watched system's rates
+    carry to what the link sees, and what stays hidden from it."""
+    knowledge_base = entries.load(root)
+    for link in entries.by_part(knowledge_base, "link"):
+        print(f"{link['id']}  {link['from']} {link['kind']} {link['to']}")
+        if link["kind"] != "observes":
+            continue
+        seen, hidden = links_.reaches(knowledge_base, link)
+        print(f"  read directly: {', '.join(sorted(link['of']))}")
+        carried = ", ".join(sorted(seen - set(link["of"]))) or "nothing"
+        print(f"  reached through the rates: {carried}")
+        print(f"  hidden from it: {', '.join(sorted(hidden)) or 'nothing'}")
 
 
 @app.command(name="evidence")

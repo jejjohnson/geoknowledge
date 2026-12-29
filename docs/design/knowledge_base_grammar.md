@@ -96,6 +96,8 @@ A system is a real thing with a state, a boundary, and flows in and out: the Ear
 The implementation layer stands beside them: it says which code runs a method, and may point at any level.
 
 ```text
+5  links         the satellite observes the ocean  ·  links/
+                              ↓                    ↓   (the one entry that names two systems)
 4  application   methane · ocean · extremes · …    │  another system's applications
                  domain/earth/<application>/       │  domain/<system>/<application>/
                               ↓                    │           ↓
@@ -113,10 +115,16 @@ An entry builds on its own level or one below it, and never sideways:
 
 | An entry of… | may build on | may not build on |
 | --- | --- | --- |
+| a link | the two cards it joins, and the levels below them | nothing is built on it: no card, law or method may name a link |
 | an application | itself, its own system, the universal level, the grammar | another application, another system |
 | a system | itself, the universal level, the grammar | its own applications, another system |
 | the universal level | itself, the grammar | any system |
 | the grammar | itself | anything else |
+
+A link is the one place two systems meet, and it meets them from above: it names their two cards, and neither card knows it exists.
+Delete a link and both systems still stand, which is what keeps a system a plugin.
+There are three kinds, in `kb/core/links.yaml`: an instrument `observes` what another system is doing, two systems `exchanges_with` each other, and someone with a lever `acts_on` a system.
+The first one written is the satellite observing the ocean (`kb/links/`).
 
 The first two levels are the core that every problem shares; a system, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another system.
 There are four systems so far: the Earth, a population, which came with the epidemic, one person's body, which came with a drug in the blood, and observing, which came with a satellite watching the sea and is the one system we build rather than find.
