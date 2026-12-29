@@ -1,5 +1,6 @@
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
+// "/systems/<place>" a system or an application, "/rules/<name>" a kind of rule,
 // "/search/<words>" the search results, and anything else an entry's id.
 // Any address but an entry's can end in "?in=<place>", the system or application the reader is in.
 const AT_MARK = /\?in=([\w/]*)$/;
@@ -10,10 +11,12 @@ const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part 
 const scrolls = {};
 let current = "", fresh = false, jumpTo = "";
 
+// The pages with no index beside them.
+const HOMELIKE = ["home", "help", "books", "hood", "place", "rule"];
 function placeAddress() {
-  // the address of this page from where the reader is; an entry opens the same for everyone, so it carries no place
+  // the address of this page from where the reader is; an entry, a system and a rule open the same for everyone, so they carry no place
   const bare = location.hash.replace(/\?in=.*$/, "") || "#";
-  return AT && !["entry", "missing"].includes(route().page) ? `${bare}?in=${AT}` : bare;
+  return AT && !["entry", "place", "rule", "missing"].includes(route().page) ? `${bare}?in=${AT}` : bare;
 }
 function readPlace() {
   // an address that names no place leaves the choice as it was
@@ -33,7 +36,7 @@ function choosePlace(place) {
 const WHOLE = ["grammar", "progress"];
 function viewPlaceNote(r) {
   // what the choice leaves out of this page, so that nothing goes missing unseen
-  if (!AT || ["home", "books", "help", "missing"].includes(r.page)) return "";
+  if (!AT || ["home", "books", "help", "place", "rule", "missing"].includes(r.page)) return "";
   const at = `You are in <b>${esc(placeName(AT))}</b>`;
   if (r.page === "entry") return here(E[r.id]) ? "" : `<p class="placenote">${at}, and this entry belongs to <b>${esc(placeName(E[r.id].place))}</b>. ${everything()}</p>`;
   if (r.page === "hood" || WHOLE.includes(r.tab)) return `<p class="placenote">${at}. This page covers the whole knowledge base, so nothing is left out.</p>`;
@@ -45,6 +48,8 @@ function route() {
   if (!hash) return {page: "home"};
   if (hash.startsWith("/search/")) return {page: "search", query: hash.slice(8)};
   if (hash === "/help") return {page: "help"};
+  if (hash.startsWith("/systems/") && TREE.reads[hash.slice(9)]) return {page: "place", id: hash.slice(9)};
+  if (hash.startsWith("/rules/") && TREE.rules.some((kind) => kind.id === "rule." + hash.slice(7))) return {page: "rule", id: "rule." + hash.slice(7)};
   if (hash === "/books") return {page: "books"};
   if (hash === "/hood") return {page: "hood"};
   if (hash.startsWith("/")) {
@@ -69,7 +74,8 @@ function viewEntryHead(entry) {
   return `<div class="stack" style="gap:6px"><div class="crumb"><a href="${bookHref(book)}">${esc(label)}</a>${verb}</div>` +
     `<h1>${esc(title(entry))}</h1><div class="idline">${esc(entry.id)}${aliases}</div><div class="row">${tags}</div></div>` +
     (summaryOf(entry) && entry.part !== "sentence" ? `<p class="lead">${esc(summaryOf(entry))}</p>` : "") +
-    (entry.hides ? `<div class="hides"><b>What the name hides</b>${esc(entry.hides)}</div>` : "");
+    (entry.hides ? `<div class="hides"><b>What the name hides</b>${esc(entry.hides)}</div>` : "") +
+    (entry.part === "strategy" ? viewWhereUsed(entry) : "");
 }
 
 // ----- the index on the left -----
@@ -97,7 +103,7 @@ function viewSide(r) {
   // the menu opens this drawer at every width: the books first, then this book's views, then the index
   let html = `<div class="drawerbooks"><div class="navhead">Books</div><div class="subnav"><a href="#" aria-current="${r.page === "home"}">Home</a><a href="#/books" aria-current="${r.page === "books"}">The four books</a>` +
     TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${esc(label)}</a>`).join("") + `<a href="#/hood" aria-current="${r.page === "hood"}">Under the hood</a><a href="#/help" aria-current="${r.page === "help"}">Help</a></div></div>`;
-  if (["home", "help", "books", "hood"].includes(r.page)) return html;
+  if (HOMELIKE.includes(r.page)) return html;
   if (tab && SUBS[tab]) {
     const chosen = r.page === "book" ? (r.sub || "") : null;
     html += `<div class="navhead">${esc((TABS.find(([key]) => key === tab) || ["", ""])[1])}${BOOK_SAYS[tab] ? ` · ${esc(BOOK_SAYS[tab][0])}` : ""}</div><div class="subnav"><a href="${bookHref(tab)}" aria-current="${chosen === ""}">Overview</a>` +

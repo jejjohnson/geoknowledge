@@ -5,11 +5,13 @@ function render() {
   const r = route(), main = document.getElementById("main"), shell = document.getElementById("shell");
   const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
   document.getElementById("books").innerHTML = TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${label}</a>`).join("");
-  shell.className = "shell" + (["home", "help", "books", "hood"].includes(r.page) ? " home" : r.page === "entry" ? "" : " wide");
+  shell.className = "shell" + (HOMELIKE.includes(r.page) ? " home" : r.page === "entry" ? "" : " wide");
   let html;
   if (r.page === "home") html = viewHome();
   else if (r.page === "help") html = viewHelp();
   else if (r.page === "books") html = viewBooks();
+  else if (r.page === "place") html = viewPlace(r.id);
+  else if (r.page === "rule") html = viewRule(r.id);
   else if (r.page === "hood") html = viewHood();
   else if (SUBS[r.tab] && !r.sub) { state.tab = r.tab; html = viewBookHome(r.tab); }
   else if (r.page === "search") html = viewSearch(r.query);
@@ -34,7 +36,7 @@ function render() {
   if (filter) filter.addEventListener("input", () => filterIndex(filter.value));
   const mark = document.querySelector('#idx a[aria-current="true"]'), side = document.getElementById("side");
   if (mark) side.scrollTop = mark.offsetTop - side.clientHeight / 2;
-  document.title = r.page === "entry" ? `${title(E[r.id])} · Lexicon` : "Lexicon · GeoStack knowledge base";
+  document.title = r.page === "entry" ? `${title(E[r.id])} · Lexicon` : ["place", "rule"].includes(r.page) ? `${placeName(r.id)} · Lexicon` : "Lexicon · GeoStack knowledge base";
   document.body.classList.remove("drawer");
 }
 function draw() { render(); window.scrollTo(0, 0); }

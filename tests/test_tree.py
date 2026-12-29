@@ -69,3 +69,11 @@ def test_the_page_has_the_chooser():
     page = browse.page_template()
     assert '<select id="at"' in page
     assert "?in=" in page
+
+
+def test_a_system_on_the_map_is_not_also_planned(drawn):
+    """A system that has entries leaves the list of those that wait for one."""
+    script = (browse.TEMPLATE_PARTS / "places.js").read_text(encoding="utf-8")
+    planned = script.split("const PLANNED = ", 1)[1].split("\n", 1)[0].lower()
+    for system in drawn["systems"]:
+        assert f'["{system["place"].replace("_", " ")}"' not in planned
