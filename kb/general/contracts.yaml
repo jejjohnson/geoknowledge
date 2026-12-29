@@ -350,7 +350,7 @@
       index: [k]
       role: output
 
-# explicit_euler_step, fourier_neural_operator, implicit_euler_step, runge_kutta_step
+# crank_nicolson_step, explicit_euler_step, fourier_neural_operator, implicit_euler_step, runge_kutta_step
 - id: one_step_of_a_state
   layer: general
   part: contract
@@ -963,4 +963,30 @@
       symbol: '\vect{x}'
       element: 'x_j'
       index: [j]
+      role: output
+
+# simpson_integration, trapezoid_integration
+- id: integral_of_samples
+  layer: general
+  part: contract
+  inputs:
+    positions:
+      dims: ['{element}']
+      units: '{length}'
+      symbol: '\vect{x}'
+      element: 'x_i'
+      index: [i]
+      role: input
+    values:
+      dims: ['{element}']
+      units: '{density}'
+      symbol: '\vect{f}'
+      element: 'f_i'
+      index: [i]
+      role: input
+  outputs:
+    integral:
+      dims: []
+      units: '{total}'
+      symbol: I
       role: output

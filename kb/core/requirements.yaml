@@ -103,6 +103,7 @@
 
 # point_value
 - {id: actuation_that_holds_a_setpoint, layer: core, part: requirement, question: point_value}
+- {id: area_under_parabolas, layer: core, part: requirement, question: point_value}
 - {id: area_under_straight_segments, layer: core, part: requirement, question: point_value}
 - {id: best_estimate, layer: core, part: requirement, question: point_value}
 - {id: best_linear_estimate, layer: core, part: requirement, question: point_value}
@@ -173,6 +174,7 @@
 - {id: relative_index, layer: core, part: requirement, question: point_value}
 - {id: residual_below_tolerance, layer: core, part: requirement, question: point_value}
 - {id: robust_local_value, layer: core, part: requirement, question: point_value}
+- {id: root_within_a_range, layer: core, part: requirement, question: point_value}
 - {id: same_in_any_order, layer: core, part: requirement, question: point_value}
 - {id: same_instant_on_a_uniform_scale, layer: core, part: requirement, question: point_value}
 - {id: same_point_in_the_other_datum, layer: core, part: requirement, question: point_value}

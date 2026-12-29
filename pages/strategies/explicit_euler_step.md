@@ -27,7 +27,7 @@ x_{t+1} = x_t + Δt f(x_t)
 
 ## Contract
 
-The contract `one_step_of_a_state`, shared with [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
+The contract `one_step_of_a_state`, shared with [`crank_nicolson_step`](crank_nicolson_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ The contract `one_step_of_a_state`, shared with [`fourier_neural_operator`](four
 | accuracy | `h` | cited: Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: Euler's method has order 1, so the error after a fixed time falls like h |
 
 ## Where it is used
+
+A step of [`crank_nicolson_step`](crank_nicolson_step.md).
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: undetermined (needs step_within_stability_limit, which the sentence does not declare).
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: wrong answer (needs step_within_stability_limit = True; declared False).

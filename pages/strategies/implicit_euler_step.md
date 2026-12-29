@@ -27,7 +27,7 @@ The solve, linear or not, is the cost and usually the method.
 
 ## Contract
 
-The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
+The contract `one_step_of_a_state`, shared with [`crank_nicolson_step`](crank_nicolson_step.md), [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit
 | accuracy | `h` | cited: Hairer and Wanner (1996), Solving Ordinary Differential Equations II, 2nd ed.: the implicit Euler method has order 1, so the error after a fixed time falls like h |
 
 ## Where it is used
+
+A step of [`crank_nicolson_step`](crank_nicolson_step.md).
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: unbound (no binding from the clause's nouns to its contract).
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: admitted. A feasible plan uses it, but a faster one was chosen.

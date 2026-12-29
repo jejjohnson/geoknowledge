@@ -454,12 +454,7 @@
     of the spacing, and a peak between samples is missed whole. On unevenly spaced samples
     the spacings must be given, or a spacing of one is assumed.
   math: "I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)"
-  contract:
-    inputs:
-      positions: {dims: ["{element}"], units: "{length}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
-      values: {dims: ["{element}"], units: "{density}", symbol: '\vect{f}', element: 'f_i', index: [i], role: input}
-    outputs:
-      integral: {dims: [], units: "{total}", symbol: I, role: output}
+  contract: integral_of_samples
   sizes: {element: 'N'}
   satisfies:
     - {question: point_value, requirement: area_under_straight_segments}
@@ -491,6 +486,87 @@
       }
   sources:
     - "Trefethen and Weideman (2014), The Exponentially Convergent Trapezoidal Rule, SIAM Review 56, 385–458, doi:10.1137/130932132"
+
+- id: simpson_integration
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  status: seed
+  courses:
+    - {name: maths, chapter: 7, family: accumulation_and_subsurface}
+  scales: [in_memory]
+  aliases: [Simpson's rule, composite Simpson rule]
+  summary: >-
+    Integrate sampled values by laying a parabola through each three neighbours and adding
+    the areas under them.
+  hides: >-
+    That the curve is smooth between samples: on evenly spaced samples of a smooth curve
+    the error falls with the fourth power of the spacing, but a kink or noise takes that
+    gain away. That the samples come in pairs of intervals, so there must be an odd number
+    of them. And that where two neighbouring intervals differ more than twofold in width, a
+    sample gets a negative weight.
+  math: "I = Σⱼ (h₀ + h₁)/6 · [(2 − h₁/h₀) f₀ + (h₀ + h₁)²/(h₀ h₁) f₁ + (2 − h₀/h₁) f₂], over pairs j of neighbouring intervals of widths h₀ and h₁ with the values f₀, f₁, f₂ at their ends"
+  contract: integral_of_samples
+  sizes: {element: 'N'}
+  where:
+    - {symbol: 'h_i', means: "the width of interval i, from sample i to the next", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: 'h_{i+1}', means: "the width of the interval after it, the other of the pair", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+  satisfies:
+    - {question: point_value, requirement: area_under_parabolas}
+    - {question: point_value, requirement: integral_of_a_profile}
+  costs:
+    time:
+      expr: "10*n"
+      basis: derived
+      derivation: "for each of the n / 2 pairs of intervals, two widths, three weights and the weighted sum, about twenty operations"
+    memory:
+      expr: "3*n"
+      basis: derived
+      derivation: "the positions, the values and the widths of the intervals"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy, units_bookkeeping]
+  notations:
+    tex:
+      - '\rEst{h_i} = \rIn{x_{i+1}} - \rIn{x_i}'
+      - '\rOut{I} = \sum_{i = 1, 3, \ldots}^{N-2} \frac{\rEst{h_i} + \rEst{h_{i+1}}}{6} \left[ \left(2 - \frac{\rEst{h_{i+1}}}{\rEst{h_i}}\right) \rIn{f_i} + \frac{(\rEst{h_i} + \rEst{h_{i+1}})^2}{\rEst{h_i} \rEst{h_{i+1}}} \rIn{f_{i+1}} + \left(2 - \frac{\rEst{h_i}}{\rEst{h_{i+1}}}\right) \rIn{f_{i+2}} \right]'
+    scipy: "integral = scipy.integrate.simpson(values, x=positions)"
+    jax: |-
+      def simpson_integration(
+          positions: Float[Array, "element"], values: Float[Array, "element"]
+      ) -> Float[Array, ""]:
+          # an odd number of samples: the intervals go in pairs of widths h₀, h₁
+          widths = jnp.diff(positions)
+          left, right = widths[0::2], widths[1::2]
+          both = left + right
+          # the parabola through three samples, integrated over the pair
+          areas = (both / 6.0) * (
+              (2.0 - right / left) * values[0:-2:2]
+              + both**2 / (left * right) * values[1:-1:2]
+              + (2.0 - left / right) * values[2::2]
+          )
+          integral = jnp.sum(areas)
+          return integral
+    rust: |-
+      fn simpson_integration(positions: ArrayView1<f64>, values: ArrayView1<f64>) -> f64 {
+          assert!(positions.len() % 2 == 1, "Simpson's rule needs an odd number of samples");
+          // the parabola through three samples, integrated over the pair of intervals
+          (0..positions.len() - 1)
+              .step_by(2)
+              .map(|i| {
+                  let left = positions[i + 1] - positions[i];
+                  let right = positions[i + 2] - positions[i + 1];
+                  let both = left + right;
+                  both / 6.0
+                      * ((2.0 - right / left) * values[i]
+                          + both * both / (left * right) * values[i + 1]
+                          + (2.0 - left / right) * values[i + 2])
+              })
+              .sum()
+      }
+  sources:
+    - "Quarteroni, Sacco and Saleri (2007), Numerical Mathematics, 2nd ed., Springer, ch. 9, doi:10.1007/978-0-387-22750-4_9"
 
 - id: gauss_quadrature
   layer: general
@@ -1828,6 +1904,169 @@
   sources:
     - "Curtiss and Hirschfelder (1952), Integration of Stiff Equations, Proceedings of the National Academy of Sciences 38, 235–243, doi:10.1073/pnas.38.3.235"
     - "van der Vorst (1992), Bi-CGSTAB: A Fast and Smoothly Converging Variant of Bi-CG for the Solution of Nonsymmetric Linear Systems, SIAM Journal on Scientific and Statistical Computing 13, 631–644, doi:10.1137/0913035 (the linear solver used here)"
+- id: crank_nicolson_step
+  layer: general
+  part: strategy
+  rung: algorithm
+  places: [{level: model_solve, step: implicit}]
+  verb: forecast
+  status: seed
+  courses:
+    - {name: maths, chapter: 14, family: heat_and_diffusion}
+  scales: [in_memory]
+  aliases: [Crank–Nicolson scheme, trapezoidal rule in time]
+  summary: >-
+    Advance a state by one step using the average of its rates of change at the start and
+    at the end of the step, which means solving a system at every step.
+  hides: >-
+    That it is stable at any step for diffusion, and that stable is not smooth: past a long
+    step the fastest motions hardly fade and change sign at every step, so a sharp front
+    rings where backward Euler would blur it. The solve is the cost, as for backward
+    Euler, and buys an error that falls with the square of the step.
+  math: "(I − ½ Δt L) x_{t+1} = (I + ½ Δt L) x_t for a linear tendency f = L: half a step of forward Euler, then half a step of backward Euler"
+  steps: [explicit_euler_step, implicit_euler_step]
+  connective: then
+  contract: one_step_of_a_state
+  sizes: {element: 'N'}
+  where:
+    - {symbol: '\mat{L}', means: "the tendency, linear, given as its product with a vector", role: external, shape: '\mathbb{R}^{N \times N}', units: "1 / s"}
+    - {symbol: '\Delta t', means: "the time step", role: parameter, shape: '\mathbb{R}_{> 0}', units: s}
+    - {symbol: '\vect{x}_{t+1/2}', means: "the state half a step on, by the rate at the start", role: estimated, shape: '\mathbb{R}^{N}', units: "{value}"}
+  satisfies:
+    - {question: point_value, requirement: stable_at_any_step}
+    - {question: point_value, requirement: second_order_in_the_step}
+    - {question: point_value, requirement: state_after_the_steps}
+  costs:
+    # T steps, each a solve of K iterations and one more product with the operator, which
+    # the solve hides.
+    time: {expr: "30*K*T*N", basis: illustrative}
+    memory:
+      expr: "5*N"
+      basis: derived
+      derivation: "the half-step state, and the solution, residual, search direction and operator product of the iterative solve, N numbers each"
+    accuracy:
+      expr: "h**2"
+      basis: cited
+      source: "Hairer and Wanner (1996), Solving Ordinary Differential Equations II, 2nd ed.: the trapezoidal rule has order 2, so the error after a fixed time falls like h²"
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{\vect{x}_{t+1/2}} = (\mat{I} + \tfrac{1}{2} \rPar{\Delta t} \rExt{\mat{L}}) \rIn{\vect{x}_t}'
+      - '(\mat{I} - \tfrac{1}{2} \rPar{\Delta t} \rExt{\mat{L}}) \rOut{\vect{x}_{t+1}} = \rEst{\vect{x}_{t+1/2}}'
+    jax: |-
+      def crank_nicolson_step(
+          state: Float[Array, "element"], *, operator: Callable, step: float
+      ) -> Float[Array, "element"]:
+          # x_{t+1/2} = (I + ½ Δt L) x_t, by the rate at the start
+          halfway = explicit_euler_step(state, tendency=operator, step=0.5 * step)
+          # (I − ½ Δt L) x_{t+1} = x_{t+1/2}, by the rate at the end
+          next_state = implicit_euler_step(halfway, operator=operator, step=0.5 * step)
+          return next_state
+    rust: |-
+      fn crank_nicolson_step(
+          state: ArrayView1<f64>,
+          operator: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          step: f64,
+          rtol: f64,
+          max_steps: usize,
+      ) -> Array1<f64> {
+          // x_{t+1/2} = (I + ½ Δt L) x_t, by the rate at the start
+          let halfway = explicit_euler_step(state, &operator, 0.5 * step);
+          // (I − ½ Δt L) x_{t+1} = x_{t+1/2}, by the rate at the end
+          implicit_euler_step(halfway.view(), &operator, 0.5 * step, rtol, max_steps)
+      }
+  sources:
+    - "Crank and Nicolson (1947), A practical method for numerical evaluation of solutions of partial differential equations of the heat-conduction type, Mathematical Proceedings of the Cambridge Philosophical Society 43, 50–67, doi:10.1017/S0305004100023197"
+    - "Østerby (2003), Five Ways of Reducing the Crank–Nicolson Oscillations, BIT Numerical Mathematics 43, 811–822, doi:10.1023/B:BITN.0000009942.00540.94"
+
+- id: bisection
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: solve
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [interval halving, binary search for a root]
+  summary: >-
+    Find where a function crosses zero between two ends of opposite sign, by halving the
+    range and keeping the half where the sign still changes.
+  hides: >-
+    That the two ends have opposite signs, which has to be checked, and that the function
+    is continuous between them: a jump through zero is reported as a root. That it finds
+    one root when there are several, and none where the curve only touches zero. That each
+    halving adds one binary digit however smooth the function is, so a method that uses
+    the values as well as their signs needs fewer evaluations. And that the gradient
+    through the halvings is not the gradient of the root.
+  math: "g(x*) = 0 with g(a) g(b) < 0: m = (a + b)/2 replaces the end whose sign it shares, I times over; x* is the middle of the last range"
+  contract:
+    inputs:
+      low: {dims: [], units: "{value}", symbol: a, role: input}
+      high: {dims: [], units: "{value}", symbol: b, role: input}
+    outputs:
+      root: {dims: [], units: "{value}", symbol: 'x_\star', role: output}
+  sizes: {}
+  where:
+    - {symbol: g, means: "the function whose zero is wanted", role: external, shape: '\mathbb{R} \to \mathbb{R}', units: "{residual}"}
+    - {symbol: I, means: "how many times the range is halved", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings: {halvings: 50}
+  satisfies:
+    - {question: point_value, requirement: root_within_a_range}
+  costs:
+    time:
+      expr: "I*F"
+      basis: derived
+      derivation: "one evaluation of the function, F operations, at the middle of each of the I ranges"
+    memory: {expr: "4", basis: derived, derivation: "the two ends of the range, its middle and the sign at the low end"}
+    accuracy:
+      expr: "1.0 / 2**(I + 1)"
+      basis: derived
+      derivation: "I halvings leave a range 1 / 2**I of the first one, and the root is at most half of that from its middle; a share of the first range"
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rExt{g}(\rOut{x_\star}) = 0, \text{ with } \rIn{a} \leq \rOut{x_\star} \leq \rIn{b} \text{ and } \rExt{g}(\rIn{a}) \rExt{g}(\rIn{b}) < 0'
+      - '\text{at each of } \rPar{I} \text{ halvings, } m = \tfrac{1}{2}(a + b), \text{ and } a \leftarrow m \text{ if } \rExt{g}(m) \text{ has the sign of } \rExt{g}(a), \text{ else } b \leftarrow m'
+    scipy: "root = scipy.optimize.bisect(function, low, high)"
+    jax: |-
+      def bisection(
+          low: Float[Array, ""],
+          high: Float[Array, ""],
+          *,
+          function: Callable,
+          halvings: int = 50,
+      ) -> Float[Array, ""]:
+          # the sign at the low end, which that end keeps throughout
+          sign = jnp.sign(function(low))
+
+          def halve(ends, _):
+              low, high = ends
+              middle = 0.5 * (low + high)
+              same = jnp.sign(function(middle)) == sign
+              return (jnp.where(same, middle, low), jnp.where(same, high, middle)), None
+
+          (low, high), _ = jax.lax.scan(halve, (low, high), None, length=halvings)
+          root = 0.5 * (low + high)
+          return root
+    rust: |-
+      fn bisection(low: f64, high: f64, function: impl Fn(f64) -> f64, halvings: usize) -> f64 {
+          let (mut low, mut high) = (low, high);
+          // the sign at the low end, which that end keeps throughout
+          let below = function(low) < 0.0;
+          assert!(below != (function(high) < 0.0), "the two ends have the same sign");
+          for _ in 0..halvings {
+              let middle = 0.5 * (low + high);
+              if (function(middle) < 0.0) == below { low = middle } else { high = middle }
+          }
+          0.5 * (low + high)
+      }
+  sources:
+    - "Press, Teukolsky, Vetterling and Flannery (1992), Numerical Recipes in C, 2nd ed., Cambridge University Press, section 9.1"
+    - "Brent (1971), An algorithm with guaranteed convergence for finding a zero of a function, The Computer Journal 14, 422–425, doi:10.1093/comjnl/14.4.422 (the usual faster choice, which falls back on halving)"
+
 - id: grid_convergence_test
   layer: general
   part: strategy

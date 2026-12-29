@@ -27,7 +27,7 @@ v₀ = P x_t;  v_{l+1} = σ(W_l v_l + 𝔉⁻¹(R_l · 𝔉v_l)), R_l acting on 
 
 ## Contract
 
-The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`implicit_euler_step`](implicit_euler_step.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
+The contract `one_step_of_a_state`, shared with [`crank_nicolson_step`](crank_nicolson_step.md), [`explicit_euler_step`](explicit_euler_step.md), [`implicit_euler_step`](implicit_euler_step.md), [`parallel_newton_integration`](parallel_newton_integration.md), [`runge_kutta_step`](runge_kutta_step.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |

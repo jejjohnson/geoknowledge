@@ -36,7 +36,9 @@ trade_offs:
 # sensitivity budget), then delete its line.
 to_separate:
   # quality nobody states: order or stability
+  - [crank_nicolson_step, implicit_euler_step]
   - [explicit_euler_step, runge_kutta_step]
   - [lie_trotter_step, operator_splitting_step]
+  - [simpson_integration, trapezoid_integration]
   # a property not yet written, declared by the sentences that need it
   - [gev_return_period, gpd_poisson_return_period]
