@@ -90,7 +90,6 @@ details.card > summary { cursor: pointer; }
 details.card > summary h3 { display: inline; }
 details.card > summary h3::after { content: " +"; color: var(--accent); }
 details.card[open] > summary h3::after { content: " −"; }
-.narrow { font: inherit; border: 1px solid var(--accent); color: var(--accent); background: var(--card); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
 @media (max-width: 700px) {
   .tband { grid-template-columns: minmax(0, 1fr); }
   .tarrow { padding-left: 0; }

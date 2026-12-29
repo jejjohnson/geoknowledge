@@ -15,6 +15,7 @@ function tile(kindOf, href, name, says, holds) {
   const inside = `<b>${esc(name)}</b><span>${esc(says)}</span><i>${esc(holds)}</i>`;
   return href ? `<a class="tn ${kindOf}" href="${href}">${inside}</a>` : `<span class="tn none">${inside}</span>`;
 }
+const systemTile = (place, says) => tile("sys", placeHref(place), placeName(place), says, count(inPlace("sentence", place).length, "worked problem"));
 function ruleTile(kind) {
   const methods = inPlace("strategy", kind.id).length, principles = inPlace("principle", kind.id).length;
   const by = applications.filter((each) => obeyed(each).includes(kind.id));
@@ -22,7 +23,7 @@ function ruleTile(kind) {
 }
 function viewMap() {
   const band = (name, says, tiles) => `<div class="tband"><div class="tl"><b>${name}</b><span>${says}</span></div><div class="tc">${tiles.join("")}</div></div>`;
-  const systems = TREE.systems.map((system) => tile("sys", placeHref(system.place), placeName(system.place), system.applications.map((each) => placeName(each.place)).join(", "), count(inPlace("sentence", system.place).length, "worked problem")));
+  const systems = TREE.systems.map((system) => systemTile(system.place, system.applications.map((each) => placeName(each.place)).join(", ")));
   return `<section class="stack tree" id="map"><h2>Everything on one map</h2><p class="soft">The same thermometer works in the sea, under your tongue and in the oven. How it works is a <b>rule</b>. Where you put it is a <b>system</b>.</p>` +
     band("Systems", "what you are looking at", [...systems, ...PLANNED.map(([name, says]) => tile("", "", name, says, "nothing yet"))]) + `<div class="tarrow">obey ↓</div>` +
     band("Rules", "true in any system", TREE.rules.map(ruleTile)) + `<div class="tarrow">are written in ↓</div>` +
@@ -39,8 +40,8 @@ function viewPlace(place) {
   const elsewhere = (method) => { const others = usedAt(method).filter(([at]) => at.split("/")[0] !== name).map(([at]) => placeName(at)); return others.length ? `<span class="soft">also used in ${esc(others.join(", "))}</span>` : ""; };
   let html = `<div class="stack" style="gap:6px"><div class="crumb"><a href="#">Home</a> › ${place === name ? "Systems" : `<a href="${placeHref(name)}">${esc(placeName(name))}</a>`}</div><h1>${esc(placeName(place))}</h1></div>`;
   html += `<p class="lead">${esc(place === name ? system.summary : `One part of ${placeName(name)}, with ${count(problems.length, "worked problem")}.`)}</p>`;
-  html += AT === place ? `<p class="placenote">Every book, the search and the finder show what can be used here. ${everything()}</p>` : `<div class="row"><button class="narrow" data-at="${esc(place)}">Show only what can be used for ${esc(placeName(place))}</button></div>`;
-  if (place === name) html += `<div class="card"><h3>Its parts</h3><div class="tc">${parts.map((each) => tile("sys", placeHref(each.place), placeName(each.place), each.obeys.map(placeName).join(", "), count(inPlace("sentence", each.place).length, "worked problem"))).join("")}</div></div>`;
+  html += AT === place ? `<p class="placenote">Every book, the search and the finder show what can be used here. ${everything()}</p>` : `<div class="row"><button class="act plain" data-at="${esc(place)}">Show only what can be used for ${esc(placeName(place))}</button></div>`;
+  if (place === name) html += `<div class="card"><h3>Its parts</h3><div class="tc">${parts.map((each) => systemTile(each.place, each.obeys.map(placeName).join(", "))).join("")}</div></div>`;
   html += `<div class="card"><h3>The rules it obeys</h3><div class="tc">${rules.map(ruleTile).join("")}</div></div>`;
   html += `<div class="card"><h3>Where its methods come from</h3><div class="share">${borrowed.length ? `<i style="flex:${borrowed.length}">${borrowed.length} shared</i>` : ""}${own.length ? `<u style="flex:${own.length}">${own.length} its own</u>` : ""}</div><p class="soft">Shared methods come from the rules${place === name ? "" : ` or from ${esc(placeName(name))}`}, and are counted when a worked problem here uses them. Many methods of its own can mean that a rule is missing.</p></div>`;
   return html + foldable("Its worked problems", problems, methodList) + foldable("Its own methods", own, methodList) + foldable("Shared methods it uses", borrowed, (items) => methodList(items, elsewhere));
@@ -49,7 +50,7 @@ function viewRule(id) {
   const kind = TREE.rules.find((each) => each.id === id), by = applications.filter((each) => obeyed(each).includes(id));
   const principles = inPlace("principle", id), methods = inPlace("strategy", id);
   return `<div class="stack" style="gap:6px"><div class="crumb"><a href="#">Home</a> › Rules</div><h1>${esc(placeName(id))}</h1></div><p class="lead">${esc(kind.summary)}</p>` +
-    `<div class="card"><h3>What obeys it</h3>${by.length ? `<div class="tc">${by.map((each) => tile("sys", placeHref(each.place), placeName(each.place), placeName(each.place.split("/")[0]), count(inPlace("sentence", each.place).length, "worked problem"))).join("")}</div>` : `<p class="soft">No system obeys it yet.</p>`}</div>` +
+    `<div class="card"><h3>What obeys it</h3>${by.length ? `<div class="tc">${by.map((each) => systemTile(each.place, placeName(each.place.split("/")[0]))).join("")}</div>` : `<p class="soft">No system obeys it yet.</p>`}</div>` +
     foldable("Its principles", principles, methodList) + foldable("Its methods", methods, methodList) +
     (principles.length + methods.length ? "" : `<p class="soft">Nothing is filed under this rule yet. It is here because a system says that it obeys it.</p>`);
 }
