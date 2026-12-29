@@ -5,11 +5,12 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 
 | Command | pixi task | What it does |
 | --- | --- | --- |
-| `validate` | `kb-validate` | Checks references, layers, applications, bindings and the joins of every stored parse; exits non-zero on any problem |
+| `validate` | `kb-validate` | Checks references, layers, applications, bindings the joins of every stored parse and the tags of every practice problem; exits non-zero on any problem |
 | `select` | `kb-select` | One verdict per strategy per clause, then the joint plans |
 | `render` | `kb-render` | Writes one Markdown page per strategy under `pages/strategies/` |
 | `sentences` | `kb-sentences` | Writes the literature pages under `docs/design/`: an index, a page per application and a parse figure per sentence |
 | `notation` | `kb-notation` | Writes the [Notation page](../design/notation.md), one table per topic of every `symbol` entry, and `docs/design/notation.tsv`, one tab-separated line per symbol for agents |
+| `practice` | `kb-practice` | Writes the coverage grid and the list of [the Problem Bank](../courses/course_problem_bank.md) from the practice problems in `kb/**/practice/` |
 | `lexicon` | `kb-lexicon` | Writes the Lexicon, one HTML page of the four books and their progress, to `docs/design/pages/lexicon.html` (not committed; the docs build writes it) |
 | `reuse` | `kb-reuse` | For each sentence, how much of what it reaches was already general |
 | `lookup <words>… [--part <part>…] [--limit n]` | | The entries a request's words point at, best first: each entry scored by the rare words it shares with the request, cut to their stems (twice for a word in its id or aliases), ties by id, so the same words give the same list |
