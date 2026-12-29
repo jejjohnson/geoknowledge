@@ -1,0 +1,9 @@
+# General layer, biology: principles, each a law of living things.
+
+- id: contagion_needs_both
+  layer: general
+  part: principle
+  statement: What spreads by contact spreads at a rate set by those who have it and those who can still catch it together, so it slows by itself once either is scarce.
+  reveals: [an epidemic carried on at last week's growth until it passes the whole town]
+  sources:
+    - "Kermack and McKendrick (1927), A contribution to the mathematical theory of epidemics, Proceedings of the Royal Society of London A 115, 700–721, doi:10.1098/rspa.1927.0118"

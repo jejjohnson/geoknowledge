@@ -54,6 +54,7 @@ x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path hol
 - `forecast_climate_indices_together`, clause `forecast_climate_indices`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives path_of_each_parcel).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).

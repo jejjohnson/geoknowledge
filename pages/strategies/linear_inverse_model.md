@@ -29,7 +29,7 @@ z_{t+τ} = exp(L τ) z_t, exp(L τ₀) = C(τ₀) C(0)⁻¹, z_t = Eᵀ (x_t −
 
 ## Contract
 
-The contract `forecast_from_history`, shared with [`persistence_forecast`](persistence_forecast.md).
+The contract `forecast_from_history`, shared with [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md), [`persistence_forecast`](persistence_forecast.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `forecast_climate_indices_together`, clause `forecast_climate_indices`: admitted. It is in the plan selection chose.
 - `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: admitted. It is in the plan selection chose.
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: admitted. It is in the plan selection chose.
+- `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: unbound (no binding from the clause's nouns to its contract).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives state_at_lead).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).

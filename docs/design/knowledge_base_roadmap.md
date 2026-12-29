@@ -20,14 +20,14 @@ On 14 December 2026.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 2300, of nineteen parts (scenarios are in geobench; notations joined on 14 Dec 2026); 262 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and seventy-five are sentences, in six applications; two platforms |
+| Entries | `kb/` | 2339, of twenty-two parts (scenarios are in geobench; notations joined on 14 Dec 2026); 269 are strategies, fifteen of them seeds of the three courses outlined on 14 Dec 2026; a hundred and seventy-eight are sentences, in seven applications of two systems; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 65 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
-| Links to GeoStack code | `kb/implementation/` | 286: 181 read, 97 searched and not found, and eight that the bench in geobench runs |
+| Links to GeoStack code | `kb/implementation/` | 293: 182 read, 103 searched and not found, and eight that the bench in geobench runs |
 | Lexicon | `python -m geokb lexicon` | one HTML page in four books (dictionary, encyclopedia, grammar, literature) with a progress board for each |
 | Tests | `pytest` | 547 |
 
@@ -77,7 +77,7 @@ On 14 December 2026.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed a hundred and seventy-five times over. What is left, newest last; what was done is in the decisions below.
+The first milestone, one real problem end to end, is passed a hundred and seventy-eight times over. What is left, newest last; what was done is in the decisions below.
 
 - [ ] Expose as settings the choices the code makes differently (plume length, threshold rule, groups kept).
 - [ ] Act on the code findings: plumax issues 484 and 485.
@@ -191,4 +191,6 @@ Every decision is already written into the pages above as the design itself; thi
 | 22 Dec 2026 | "Strategy" keeps both meanings: a whole method in the knowledge base, and on the role ladder the object that picks a method and carries its settings ([#220](https://github.com/jejjohnson/geoknowledge/issues/220)) | the two are close enough to join with a note, and a rename would touch every strategy entry or every library's `_strategies` |
 | 23 Dec 2026 | The mirror is copied again from geobench 4b2213d, and every measured constant is refitted to the pooled runs; the radix sort's time goes back to illustrative | the four cost files had been a run behind since 14 Dec. A key costs the radix sort 1.5 to 2.4 times as much at 16 million keys as at 1 million, depending on the run, so its flat form holds in 5 of 12 rounds. No chosen plan changes; optimal interpolation of the methane column becomes a second feasible plan (1 461 s of 1 800 s), on a cubic term that the three runs, fitted alone, put at 0.0037 to 0.028 |
 | 29 Dec 2026 | Four levels, grammar, universal, field and application, and an entry builds only on its own or one below, never on another field or application ([the levels](#design-knowledge-base-levels)); fourteen strategies and one contract that hold only on the Earth move from the general layer to geoscience | a second field could use geoscience's shared nouns, and a universal method has to stay true with the ocean swapped for a bar |
+| 29 Dec 2026 | The epidemic is the first application of a second field, health: three sentences, seven strategies and no new word in the grammar. Three of the strategies are universal (undoing a delay, moving by the mean delay, correcting an ensemble) and four are the epidemic's own | a second field tests whether the core is really shared; the three sentences come from published work on influenza and on planning for beds |
+| 29 Dec 2026 | Systems in place of fields: the Earth (`domain/earth/`) and a population (`domain/population/`), and five kinds of rule, computation, physics, chemistry, biology and behaviour, of which each application says what it obeys and is offered no other ([the rules](#design-knowledge-base-rules)) | a field is a school subject, while a system has a state and a boundary: a drug moves through one body and an epidemic through a population, which the word health hid |
 :::

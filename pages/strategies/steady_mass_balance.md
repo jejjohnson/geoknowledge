@@ -47,6 +47,7 @@ A step of [`cross_sectional_flux`](cross_sectional_flux.md), [`ime_flux`](ime_fl
 
 - `estimate_methane_flux`, clause `quantify_flux`: unbound (no binding from the clause's nouns to its contract).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: undetermined (needs wind_uncertainty_declared, which the sentence does not declare).
+- `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 
@@ -93,6 +94,7 @@ fn steady_mass_balance(mass: f64, length: f64, speed: f64) -> f64 {
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+- `what_enters_less_what_leaves`: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
 
 ## Sources
 

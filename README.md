@@ -51,7 +51,7 @@ Take a question asked of every new methane detection:
 
 > Estimate the methane flux of a point source from one hyperspectral scene, given the wind.
 
-The knowledge base stores it as a sentence ([`estimate_methane_flux.yaml`](kb/domain/geoscience/methane/sentences/estimate_methane_flux.yaml)) that says what is known (Gaussian noise, a wind estimate with 10 % uncertainty, a forward model), what is asked (a flux with a calibrated interval) and what the answer may cost (an hour on a 16 GB workstation, 25 % error).
+The knowledge base stores it as a sentence ([`estimate_methane_flux.yaml`](kb/domain/earth/methane/sentences/estimate_methane_flux.yaml)) that says what is known (Gaussian noise, a wind estimate with 10 % uncertainty, a forward model), what is asked (a flux with a calibrated interval) and what the answer may cost (an hour on a 16 GB workstation, 25 % error).
 The sentence is parsed into a chain of four clauses, and every clause has a few rival methods, called strategies.
 Running `pixi run python -m geokb select estimate_methane_flux` checks each rival against what the sentence declares:
 
@@ -68,7 +68,7 @@ The first parse we wrote skipped the unit conversion, and the knowledge base rej
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
 Where [GeoBench](https://github.com/jejjohnson/geobench) has run the plan, selection prints the result beside it: over eight seeds of a synthetic Permian point source, the chain as the knowledge base states it (NumPy) came within −18 % to −6 % of the true rate, and the same chain through radtrax and plumax within −22 % to −9 % (geobench `74b102b`, [`evidence/geobench/`](evidence/geobench/) and its `geostack/` copy).
 
-There are 175 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 2,300 entries in all, and one generated page per strategy (262 of them) under [`pages/strategies/`](pages/strategies/).
+There are 178 sentences like this one across seven applications (methane, ocean, extremes, floods, the data catalogue and geo apps, and an epidemic, the first that is not about the Earth), 2,339 entries in all, and one generated page per strategy (269 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence is drawn from the entries in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md) and its pages, and seven are worked in full in [knowledge_base_worked.md](docs/design/knowledge_base_worked.md).
 
 ## Layout
@@ -77,7 +77,9 @@ The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence
 kb/
   core/               closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
   general/            nouns, strategies and principles any scientific computing uses
-  domain/geoscience/  a field: what its applications share, then one folder per application
+                      (physics/, chemistry/, biology/ and behaviour/ hold what only some systems obey)
+  domain/earth/       a system: the rules it obeys, what its applications share, then one folder per application
+  domain/population/  a second system, with one application so far, the epidemic
   platforms/          where a sentence runs: memory, speed, languages
   implementation/     where GeoStack implements each strategy, by repository, commit, file and line
 evidence/geobench/    GeoBench metrics files, copied with the commit they came from
@@ -88,8 +90,8 @@ docs/                 the site: lenses, courses, applications, the knowledge bas
 notebooks/            the builds behind the background pages and course chapters
 ```
 
-Its problems are written on four levels: the grammar (`core/`), what is universal (`general/`), a field (`domain/geoscience/`) and an application (`domain/geoscience/ocean/`).
-An entry builds on its own level or one below it, never on another field or another application, and the validator enforces it ([the four levels](docs/design/knowledge_base_grammar.md#the-four-levels)).
+Its problems are written on four levels: the grammar (`core/`), what is universal (`general/`), a system (`domain/earth/`) and an application (`domain/earth/ocean/`).
+An entry builds on its own level or one below it, never on another system or another application, and an application is offered only the kinds of rule it obeys; the validator enforces both ([the four levels](docs/design/knowledge_base_grammar.md#the-four-levels)).
 
 ## Running it
 

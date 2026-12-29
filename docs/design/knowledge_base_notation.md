@@ -31,7 +31,7 @@ The plan has three steps; this page was the first, and the other two are done.
 ## What an entry holds
 
 A symbol is an entry of its own part, `symbol`, with an id that starts `sym.`.
-It is filed with the other entries of its layer: the maths in `kb/general/symbols/`, one file per topic of `style-math`'s references, the physical symbols in `kb/domain/geoscience/symbols.yaml`, and the methane retrieval's in `kb/domain/geoscience/methane/symbols.yaml`.
+It is filed with the other entries of its layer: the maths in `kb/general/symbols/`, one file per topic of `style-math`'s references, the physical symbols in `kb/domain/earth/symbols.yaml`, and the methane retrieval's in `kb/domain/earth/methane/symbols.yaml`.
 
 ```yaml
 - id: sym.prior_cov

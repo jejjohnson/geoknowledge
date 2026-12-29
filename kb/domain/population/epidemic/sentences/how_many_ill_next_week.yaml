@@ -1,0 +1,39 @@
+# From Shaman and Karspeck (2012), who forecast the influenza of New York City with a model
+# of the epidemic corrected each week. Sizes illustrative: six weeks of days, one town.
+id: how_many_ill_next_week
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Forecast what share of a town will be ill a week from today, from the share ill on each of
+  the 42 days since the outbreak began.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+declares:
+  # people who can catch it, have it and had it, in three boxes
+  forward_model_available: true
+
+given:
+  share_ill_record: {}
+
+residue: [ages_and_households, humidity_and_season, error_of_the_forecast]
+
+sizes: {T: 42, N: 1}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: forecast_it
+    status: accepted
+    connective: then
+    clauses:
+      - forecast_the_ill_next_week
+
+alternatives:
+  - Say next week will be like today, which costs nothing, and is the forecast any other has to beat.
+  - Carry on the growth of the last week, which is close early on and far too high near the peak.

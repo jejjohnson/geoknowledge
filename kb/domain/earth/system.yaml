@@ -1,0 +1,13 @@
+# Domain layer, Earth: the system, and the rules each of its applications obeys.
+
+- id: system.earth
+  layer: domain
+  part: system
+  summary: "The planet as satellites and stations see it: its sea, its air and its land."
+  applications:
+    catalogue: {within: observing, obeys: [rule.physics]}
+    extremes: {within: land, obeys: [rule.physics]}
+    floods: {within: land, obeys: [rule.physics]}
+    geoapps: {within: observing, obeys: [rule.physics]}
+    methane: {within: atmosphere, obeys: [rule.physics, rule.chemistry]}
+    ocean: {within: ocean, obeys: [rule.physics]}

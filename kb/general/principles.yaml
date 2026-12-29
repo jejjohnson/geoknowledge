@@ -111,14 +111,6 @@
   reveals: [one source counted as several, or two sources merged]
   sources:
     - "Budavári and Szalay (2008), Probabilistic Cross-Identification of Astronomical Sources, The Astrophysical Journal 679, 301–309, doi:10.1086/587156 (matching sky catalogues, each with its own position error)"
-- id: dynamical_balance
-  layer: general
-  part: principle
-  statement: A diagnostic relation between fields, such as geostrophy, holds only where the terms it drops are small, and fails where its leading term vanishes.
-  reveals: [currents that grow without bound near the equator]
-  requires: [dimensionless_scaling]
-  sources:
-    - "Lagerloef et al. (1999), Tropical Pacific near-surface currents estimated from altimeter, wind, and drifter data, Journal of Geophysical Research: Oceans 104, 23313–23326, doi:10.1029/1999JC900197 (geostrophy near the equator, where it fails)"
 - id: identity_through_time
   layer: general
   part: principle
@@ -288,3 +280,12 @@
   requires: [error_propagation, linearisation]
   sources:
     - "Johnson, Laparra and Camps-Valls (2020), Accounting for Input Noise in Gaussian Process Parameter Retrieval, IEEE Geoscience and Remote Sensing Letters 17, 391–395, doi:10.1109/LGRS.2019.2921476"
+
+- id: what_enters_less_what_leaves
+  layer: general
+  part: principle
+  statement: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
+  reveals: [a budget with a gap no error bar covers, people or tonnes that appear from nowhere]
+  sources:
+    - "Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press (box models)"
+    - "Stevenson and Niiler (1983), Upper Ocean Heat Budget During the Hawaii-to-Tahiti Shuttle Experiment, Journal of Physical Oceanography 13, 1894–1907, doi:10.1175/1520-0485(1983)013<1894:UOHBDT>2.0.CO;2 (what a closed budget leaves over)"

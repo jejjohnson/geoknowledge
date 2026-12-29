@@ -491,6 +491,8 @@ Beside it, as selection reports them:
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `ime_flux` | admitted |  |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `cross_sectional_flux` | admitted |  |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `analytical_bayesian_inversion` | undetermined | needs prior_covariance_declared, which the sentence does not declare |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `mean_delay_shift` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `richardson_lucy_deconvolution` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `steady_mass_balance` | unbound | no binding from the clause's nouns to its contract |
 :::
 
@@ -884,6 +886,8 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `invert_emissions_analytically` | `analytical_bayesian_inversion` | admitted |  |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `cross_sectional_flux` | undetermined | needs wind_direction_known, which the sentence does not declare |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `mean_delay_shift` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `richardson_lucy_deconvolution` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `steady_mass_balance` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
 :::
 
