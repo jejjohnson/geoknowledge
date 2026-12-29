@@ -6,7 +6,7 @@ courses:
 difficulty: core
 kind: running example
 subfield: Methane & Remote Sensing
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [thinned_marked_point_process]
 leads_to: [estimate_annual_emissions_from_overpasses]
 solved_in: course-maths-m15-c1

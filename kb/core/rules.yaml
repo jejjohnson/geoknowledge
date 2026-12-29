@@ -1,26 +1,46 @@
-# Core layer: the closed list of the kinds of rule a system can obey. Rules are universal:
-# each kind is a folder of the general layer (`general/physics/`), and computation is
-# what is filed in `general/` itself. Computation holds for every system; a system says
-# which of the others each of its applications obeys (`obeys`, in its `system.yaml`), and
-# an application is offered only the methods of the rules it obeys.
+# Core layer: the closed list of the kinds of rule. Each kind is a folder of the general
+# layer (`general/physics/`), and computation is what is filed in `general/` itself.
+# What happens when a rule is broken gives its family:
+#   formal     you cannot: the sum is simply wrong
+#   reasoning  the sum is right, and the conclusion does not follow from it
+#   natural    you have left the range where the law holds
+#   made       a fine, or people change the rule
+# Formal rules and reasoning hold for every system. A system says which natural and made
+# kinds each of its applications obeys (`obeys`, in its `system.yaml`), and an application is
+# offered only the methods of the rules it obeys.
 
 - id: rule.computation
   layer: core
   part: rule
+  family: formal
   summary: "What holds for any numbers, whatever they count: estimation, numerics, algorithms, data, evaluation, and the counting of what enters and leaves."
+- id: rule.evidence
+  layer: core
+  part: rule
+  family: reasoning
+  summary: "What a result lets us conclude: what was sampled, what was compared, and what else could have given the same numbers."
 - id: rule.physics
   layer: core
   part: rule
+  family: natural
   summary: Laws of matter, motion, heat and light.
 - id: rule.chemistry
   layer: core
   part: rule
+  family: natural
   summary: How substances react and mix, and at what rate.
 - id: rule.biology
   layer: core
   part: rule
+  family: natural
   summary: How living things grow, feed and infect each other.
 - id: rule.behaviour
   layer: core
   part: rule
+  family: natural
   summary: "How people choose and react. These are habits, not laws: they can change once people have a reason to change them."
+- id: rule.made
+  layer: core
+  part: rule
+  family: made
+  summary: "What people agreed on: standards, calendars, definitions and laws of the land. Each has a maker, a place and dates."

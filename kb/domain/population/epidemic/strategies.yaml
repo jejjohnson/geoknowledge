@@ -56,6 +56,39 @@
           // ds/dt = −β s i, and di/dt = β s i − γ i
           array![-caught, caught - gamma * state[1]]
       }
+  model:
+    card: card.epidemic
+    keeps:
+      - {kept: people, as: budget, held: by_construction}
+    architecture:
+      space: one_box
+      time: undecided  # it gives a tendency; whoever steps it decides
+      edge: closed
+      differences: ignored
+      sharing: one_for_all
+    processes:
+      - process: meeting
+        flow: infection
+        law: contagion_needs_both
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: C
+      - process: decay
+        flow: recovery
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: C
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: undecided
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [nothing_given]
+      memory: one_step
   sources:
     - "Kermack and McKendrick (1927), A contribution to the mathematical theory of epidemics, Proceedings of the Royal Society of London A 115, 700–721, doi:10.1098/rspa.1927.0118"
 
@@ -87,6 +120,41 @@
     - {symbol: '\tau', means: "the lead, in steps", role: parameter, shape: '\mathbb{N}', units: "1"}
   # Shaman and Karspeck (2012): 200 members, their variance widened by 1.02 at each reading
   settings: {members: 200, inflation: 1.02}
+  model:
+    card: card.epidemic
+    keeps:
+      - {kept: people, as: budget, held: by_construction}
+    architecture:
+      space: one_box
+      time: at_steps
+      edge: closed
+      differences: ignored
+      sharing: one_for_all
+    processes:
+      - process: meeting
+        flow: infection
+        law: contagion_needs_both
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: C
+      - process: decay
+        flow: recovery
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: C
+    uncertainty:
+      - {sits_in: the_observation, shape: one_width}
+      - {sits_in: the_start, shape: one_width}
+      - {sits_in: the_parameters, shape: one_width}
+    data:
+      sample: a_series
+      family: bell_shaped
+      hidden: a_noisy_truth
+      grouped_by: ungrouped
+      given: [nothing_given]
+      memory: one_step
   satisfies:
     - question: function
       requirement: state_at_lead
@@ -178,6 +246,9 @@
           // x̂ = (1/M) Σₑ iₑ
           array![members.column(1).mean().unwrap()]
       }
+  retire_if: >-
+    On real weekly records it has not seen, it forecasts the coming weeks no better than
+    saying they will be like this week.
   sources:
     - "Shaman and Karspeck (2012), Forecasting seasonal outbreaks of influenza, PNAS 109, 20425–20430, doi:10.1073/pnas.1208772109 (with people becoming susceptible again and humidity changing the rate, both left out here)"
 

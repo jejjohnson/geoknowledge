@@ -44,6 +44,42 @@ The contract `forecast_from_history`, shared with [`linear_inverse_model`](linea
 
 Settings: `members` = `200`, `inflation` = `1.02`.
 
+## What it assumes as a model
+
+It answers `card.epidemic`.
+
+| Slot | Says |
+| --- | --- |
+| people kept: as | budget |
+| people kept: held | by construction |
+| space | one box |
+| time | at steps |
+| edge | closed |
+| differences | ignored |
+| sharing | one for all |
+| infection: process | meeting |
+| infection: law | contagion needs both |
+| infection: reads | own element |
+| infection: form | constant |
+| infection: enters | added term |
+| infection: grade | C |
+| recovery: process | decay |
+| recovery: reads | own element |
+| recovery: form | constant |
+| recovery: enters | added term |
+| recovery: grade | C |
+| doubt in the observation | one width |
+| doubt in the start | one width |
+| doubt in the parameters | one width |
+| data: sample | a series |
+| data: family | bell shaped |
+| data: hidden | a noisy truth |
+| data: grouped by | ungrouped |
+| data: given | nothing given |
+| data: memory | one step |
+
+Read by the script from what is said above: each step: exact.
+
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
@@ -157,6 +193,10 @@ fn epidemic_ensemble_forecast(
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
 - `under_dispersion`: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
 - `people_react_to_what_they_see`: People change what they do when they learn of a danger or are told a forecast, so a rate fitted before they knew does not hold after.
+
+## What would retire it
+
+On real weekly records it has not seen, it forecasts the coming weeks no better than saying they will be like this week.
 
 ## Sources
 

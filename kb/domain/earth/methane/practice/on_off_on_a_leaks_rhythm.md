@@ -6,7 +6,7 @@ courses:
 difficulty: core
 kind: running example
 subfield: Methane & Remote Sensing
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [two_state_markov_chain]
 solved_in: course-maths-m13-c1
 ---

@@ -36,6 +36,22 @@ The contract `gridded_mean_and_variance_from_observations`, shared with [`learne
 
 Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `None`, `noise_variance` = `None`.
 
+## What it assumes as a model
+
+It holds no physics, so it is described from the data alone.
+
+| Slot | Says |
+| --- | --- |
+| data: sample | a point |
+| data: family | undecided |
+| data: hidden | a noisy truth |
+| data: grouped by | ungrouped |
+| data: given | place |
+| data: joined | nearby samples inform |
+| data: memory | no past |
+
+Read by the script from what is said above: sits in: the observation.
+
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |

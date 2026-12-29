@@ -6,7 +6,7 @@ courses:
 difficulty: core
 kind: classic
 subfield: Oceans
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [ordinary_least_squares]
 leads_to: [estimate_sea_level_trend]
 solved_in: course-maths-m8-c2

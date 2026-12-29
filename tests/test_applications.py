@@ -197,6 +197,42 @@ def test_a_system_lists_its_applications_and_their_rules(knowledge_base):
     ]
 
 
+def test_what_holds_everywhere_is_not_declared(knowledge_base):
+    kinds = entries.by_part(knowledge_base, "rule")
+    everywhere = {k["id"] for k in kinds if k["family"] in ("formal", "reasoning")}
+    assert everywhere == entries.EVERYWHERE
+    changed = copy.deepcopy(knowledge_base)
+    listed = changed["system.earth"]["applications"]
+    listed["floods"]["obeys"].append("rule.evidence")
+    assert validate._check_systems(changed) == [
+        "system.earth: floods declares rule.evidence, which holds everywhere"
+    ]
+
+
+def test_a_made_rule_has_a_maker_a_place_and_dates(knowledge_base):
+    leap_seconds = copy.deepcopy(knowledge_base["leap_seconds_are_announced"])
+    assert validate._check_made(leap_seconds) == []
+    assert validate._check_made(knowledge_base["detection_limit"]) == []
+    # filed with an application, a made rule is known by its fields
+    leap_seconds["_file"] = "domain/earth/ocean/principles.yaml"
+    del leap_seconds["made_by"]
+    leap_seconds["from"] = "last year"
+    assert validate._check_made(leap_seconds) == [
+        "leap_seconds_are_announced: a made rule states made_by",
+        "leap_seconds_are_announced: from is not a day in quotes, as '1972-01-01'",
+    ]
+
+
+def test_only_what_obeys_made_rules_uses_the_leap_seconds(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    obeys = changed["system.earth"]["applications"]["ocean"]["obeys"]
+    assert validate._check_references(changed, changed["utc_to_tai"]) == []
+    obeys.remove("rule.made")
+    assert validate._check_references(changed, changed["utc_to_tai"]) == [
+        "utc_to_tai (earth/ocean) builds on time_scale_conversion (general/made)"
+    ]
+
+
 def test_what_holds_only_on_the_earth_is_not_universal(knowledge_base):
     # The test of a universal method: swap the ocean for a bar, is it still true? These
     # need the Earth's shape, its rotation, its sun, or a column of its sea or air.

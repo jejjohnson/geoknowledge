@@ -48,7 +48,8 @@ No chosen plan changed; eleven verdicts on methods that are now rivals turned fr
 **A strategy can say where it sits in the three stacks.**
 The [three stacks](#three-stacks) of the mathematical modelling lens give a coordinate the other fields do not: whether a method states the model, asks something of the data or judges the result, and whether it is assumed, run every time, or learned once to stand in for the run.
 `kb/core/levels.yaml` holds the twenty-three levels of the four stacks, part `level`, each with its stack, its tier, the level test and near miss of the [membership tests](#membership-tests), and its ladder of choices.
-A strategy's `places` names the levels it sits at, each with the step of that level's ladder it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
+The four levels of a model's assumptions hold several choices each, so they have [slots](#design-knowledge-base-models) in place of a ladder.
+A strategy's `places` names the levels it sits at, each with the step of that level's ladder (or the word of a slot) it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
 A method can sit at more than one level (4D-Var is a point approximation driven by gradient descent); `places` plays no part in selection yet, and thirty strategies carry it so far.
 
 ```yaml
@@ -101,8 +102,8 @@ The implementation layer stands beside them: it says which code runs a method, a
 3  system        Earth                             │  another system
                  domain/earth/                     │  domain/<system>/
                               ↓                    ↓
-2  universal     computation   physics · chemistry · biology · behaviour
-                 general/      general/physics/ …
+2  universal     computation · evidence      physics · chemistry · biology · behaviour · made
+                 general/ general/evidence/  general/physics/ …
                               ↓
 1  grammar       verbs, noun kinds, kinds of question, kinds of rule         core/
 ```
@@ -135,20 +136,35 @@ So do the distances on the ellipsoid, the height above the geoid, the position o
 (design-knowledge-base-rules)=
 ### The rules a system obeys
 
-What is universal comes in five kinds of rule, a closed list in `kb/core/rules.yaml`.
-**Computation** is what holds for any numbers, whatever they count, and every system uses it.
-Counting what enters and what leaves a store is part of it: that is a law of physics for the heat of the ocean and bookkeeping for the people of a town, and the same sum.
-The other four hold only where the thing itself is of that kind, so each application says which it obeys, in its system's `system.yaml`:
+What is universal comes in seven kinds of rule, a closed list in `kb/core/rules.yaml`.
+What happens when a rule is broken puts each kind in one of four families:
 
-| | Physics | Chemistry | Biology | Behaviour |
-| --- | --- | --- | --- | --- |
-| ocean, extremes, floods, catalogue, geoapps | ✓ | | | |
-| methane | ✓ | ✓ | | |
-| epidemic | | | ✓ | ✓ |
+| Family | If you break it | Kinds | Example |
+| --- | --- | --- | --- |
+| formal | you cannot: the sum is simply wrong | computation | a 10 km grid cannot show a 2 km eddy |
+| reasoning | the sum is right, and the conclusion does not follow | evidence | "no plume seen" is not "no leak" |
+| natural | you have left the range where it holds | physics, chemistry, biology, behaviour | currents stop following the slope of the sea at the equator |
+| made | a fine, or people change the rule | made | civil time gains a second when a committee says so |
+
+**Computation** is what holds for any numbers, whatever they count, and **evidence** is what a result lets us conclude; every system uses both, so none declares them.
+Counting what enters and what leaves a store is computation: that is a law of physics for the heat of the ocean and bookkeeping for the people of a town, and the same sum.
+The other five hold only where the thing itself is of that kind, so each application says which it obeys, in its system's `system.yaml`:
+
+| | Physics | Chemistry | Biology | Behaviour | Made |
+| --- | --- | --- | --- | --- | --- |
+| extremes, floods, catalogue, geoapps | ✓ | | | | |
+| ocean | ✓ | | | | ✓ |
+| methane | ✓ | ✓ | | | |
+| epidemic | | | ✓ | ✓ | |
 
 A law is filed in the folder of its kind: Planck's law in `general/physics/`, the Arrhenius rate in `general/chemistry/`, contagion in `general/biology/`, and how people react to a forecast in `general/behaviour/`.
-It may build on its own kind and on computation, and computation builds on no law.
-Behaviour is the weakest of the five: it holds habits, not laws, so a rate fitted to it can change as soon as people have a reason to change it.
+It may build on its own kind, on computation and on evidence, and neither of those builds on a law.
+Behaviour is the weakest of the natural kinds: it holds habits, not laws, so a rate fitted to it can change as soon as people have a reason to change it.
+
+A made rule is true because people agreed on it, so its entry says what a law need not: who made it (`made_by`), where it holds (`where`), since when (`from`) and, when an end is known, the first day it no longer holds (`until`).
+The first is the leap second, `leap_seconds_are_announced`: the ocean needs it to put altimeter times on a steady clock, and it ends on 20 May 2027, when UTC becomes continuous.
+A made rule sits at the lowest level where it holds: clocks in `general/made/`, a rule for one application with that application.
+`validate` checks that the maker, the place and the dates are there; whether a rule is still in force is for a person to look up.
 
 `validate` reads the level and the kind of an entry from the folder it is filed in, and refuses what this section refuses.
 `select` reads them too: a clause is offered only the methods it may build on.
@@ -194,6 +210,110 @@ With the six applications of 11 Dec 2026:
 | catalogue | 5 | 12 | 4 |
 
 Across the whole general layer, 61 of 208 strategies serve two or more applications; 50 serve only the ocean, 36 only methane, 22 only extremes, 12 only geoapps, eight only floods and eight only the catalogue, and 11 are reached by no plan.
+
+(design-knowledge-base-cards)=
+### The card of an application
+
+The nouns, clauses and sentences of an application say what can be asked and how to answer it. Its **card**, `card.yaml` in the same folder, says what the application is about: the problem, before any choice of model.
+
+| Field | What it says | The ocean |
+| --- | --- | --- |
+| `state` | what is followed, each with its units | temperature, salinity, height of the sea, currents |
+| `balance` | what is conserved, and over what | in each patch of sea, the change of heat is the heat in minus the heat out |
+| `rates` | each flow, what it changes, whether it feeds itself (`loop`) and how late it acts (`delay`) | sunlight, exchange with the air, transport by currents, stirring by eddies |
+| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from floats, gliders and ships |
+| `boundary` | what is given, and not followed | wind, sun, rain, the coast |
+| `decision` | each lever: what it touches, its goal and its limit | which boxes of a section to visit next |
+| `scale` | the smallest and largest size and time, and what is left out | 10 to 1,000 km, a day to a season |
+
+The card names no law, no grid and no noise: those belong to a model, and one card may have many models.
+
+A lever touches one of four things, the steps of the `decision_action` ladder: the `observation` (send a glider), the `rates` (stay home), the `state` (vaccinate) or `nothing` (issue a warning).
+The ladder decides how much of the machinery of planning a question needs, so the card says it once for every question that uses the lever.
+
+`validate` checks that every field is there, that every state has units, that rates, observations and levers name what the card holds, that every lever has a goal, and that every sentence of the application asking for a `plan` is named by a lever (`asked_in`).
+It cannot check that the card is a fair picture, nor that an estimate is of something on the card; a person reads for that.
+
+(design-knowledge-base-allowed)=
+#### What we are allowed to do
+
+A licence and a privacy law are made rules, and avoiding harm is a value, so this is not another kind of rule.
+But it has to be asked every time, so the card has a place for each answer.
+
+| Field | On | Says |
+| --- | --- | --- |
+| `may_use` | each observation | what the owner of the data allows: `open`, `with_credit`, `link_only` or `unknown` |
+| `terms` | each observation | whose record was looked up, and the page with its terms; needed unless `may_use` is `unknown` |
+| `about_people` | each observation | whether it is about `nobody`, people `counted` together, or people `named` one by one |
+| `harm` | each lever | who could be hurt if the choice is wrong, and how |
+
+A copy of the data may be kept in a public place only if its owner allows it (`open` or `with_credit`) and it names no one, however open it is.
+This repository keeps no data, and a test refuses a data file; the rule is for the bench and the apps, which do.
+`python -m geokb allowed` lists the answers of every card.
+`validate` checks that every answer is there and uses these words. It cannot check that the terms were read well, nor say whether a harm is acceptable; that is for a person.
+
+The ocean and the epidemic have a card; the other five applications do not yet, and a new application arrives with its own.
+
+(design-knowledge-base-models)=
+### The models that answer a card
+
+A model is one answer to a card, so a card can have many. It is stored as a strategy, with a `model` field that says what it assumes, in the slots of four levels of `kb/core/levels.yaml`. These are Gupta's hypotheses, used here as a vocabulary: the slots can be filled in any order, and one nobody has thought about says `undecided`.
+
+| Level | In `model` | Slots |
+| --- | --- | --- |
+| conservation | `keeps`, one per thing kept | `kept`, `as`, `held` |
+| architecture | `architecture` | `space`, `time`, `edge`, `differences`, `sharing` |
+| process law | `processes`, one per process | `process`, `reads`, `form`, `enters` |
+| uncertainty | `uncertainty`, one per place the doubt sits | `sits_in`, `shape` |
+
+Each slot has a short bank of words. A new word needs two questions from two applications and the maintainer's yes.
+A process also names the `flow` of the card it stands for, the stored `law` it uses if there is one, and a `grade`: A for a law, B for a measured curve, C for a habit. The grade belongs to this use of the law, not to the law.
+A flow the model does not run is listed in `leaves_out`.
+
+`validate` checks that every slot is filled with a word of its bank, that the processes and `leaves_out` cover every flow of the card, that a process with no law has grade C, that its law is of a rule the application obeys, and that no two words contradict each other, such as diffusion in one box.
+It cannot check that the words are true of the code; a person reads for that.
+
+`python -m geokb compare <one> <another>` lists the slots in which two models of one card differ. The epidemic has two: the equations alone, and the ensemble that forecasts with them. They share every slot of the physics and differ in where the doubt sits.
+The ocean has one so far, a single layer pushed by the weather and pulled back by the air.
+
+(design-knowledge-base-models-data)=
+#### The same model, seen from the data
+
+The slots above ask what the physics does. `model.data` asks what the numbers look like: what one sample is, and what it depends on. It is the maintainer's game of dependencies, and it describes the same model a second time, not another model.
+
+| Level | Slot | Asks |
+| --- | --- | --- |
+| architecture | `sample` | what one sample is: a point, a series, a map |
+| architecture | `grouped_by` | which samples belong together |
+| architecture | `joined` | how the value follows what is given |
+| architecture | `memory` | how much of the past it uses |
+| process law | `given` | what the value follows, as a list |
+| uncertainty | `family` | what the values look like |
+| uncertainty | `hidden` | what sits behind the measurement |
+
+`joined` is left out when nothing is given. How far a parameter is shared is the `sharing` slot of the architecture, and whether a step is exact is read from where the doubt sits, so neither is asked twice. Conservation has no slot here: data can never show that something had to be conserved.
+
+A method that knows no physics names no card and fills only `data`. Optimal interpolation is the first: a point of sea level is estimated from its noisy neighbours, whatever moves the water.
+
+`validate` refuses two views that contradict each other, such as a model with no memory that doubts where it started, or a steady one that remembers. What one view already says about an undecided slot of the other is written on the strategy's page as read by the script, and never into the entry.
+`compare` lays a model with no card beside any other.
+
+(design-knowledge-base-ageing)=
+### How an entry ages
+
+What was true when an entry was written may stop being true, so any entry may say how it ages:
+
+| Field | Says |
+| --- | --- |
+| `looked_up` | the day someone last went back to its sources |
+| `retire_if` | the result that would make us drop it, written before anyone has that result |
+| `replaced_by` | the entry that took over |
+| `disagrees_with` | another entry that says otherwise, each with where the two hold |
+
+An entry that was replaced stays readable and keeps its links to code and figures, but `validate` lets nothing build on it: no clause binds it, no method takes it as a step, and so no plan can choose it. What took over is of the same part and has not been replaced itself.
+A disagreement is written on one of the two entries and shown on both pages. Which of them is right is for a person to say, not a script.
+
+`python -m geokb looked-up` lists the entries by the day they were looked up, the longest ago first, and counts those that name a source and no day.
 
 (design-knowledge-base-practice)=
 ### Practice problems

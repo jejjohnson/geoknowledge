@@ -6,7 +6,7 @@ courses:
 difficulty: practice
 kind: problem
 subfield: Volcanoes & Hazards
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 within: solid_earth
 collection: iceland
 ---

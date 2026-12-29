@@ -6,7 +6,7 @@ courses:
 difficulty: practice
 kind: problem
 subfield: Resources & Storage
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 within: solid_earth
 practises: [gaussian_process_regression, empirical_variogram]
 ---

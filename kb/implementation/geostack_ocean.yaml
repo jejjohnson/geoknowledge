@@ -1,0 +1,12 @@
+# Implementation layer: the models of the ocean's card (29 Dec 2026), looked for in the
+# capability indexes geostack holds.
+- id: geostack.slab_ocean_temperature_model
+  layer: implementation
+  part: implementation
+  strategy: slab_ocean_temperature_model
+  status: not_found
+  searched: >-
+    The four capability indexes of geostack and that of sesmax, for: slab, mixed layer,
+    Hasselmann, surface heat, Newtonian, Rayleigh relaxation. sesmax-param has
+    `RayleighRelaxation`, the pull back towards a normal value; nothing joins it to a heat
+    flux and the heat a layer holds.
