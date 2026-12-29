@@ -80,6 +80,20 @@ def test_the_page_holds_the_data_once(knowledge_base, data):
     assert json.loads(page[start:end]) == json.loads(json.dumps(data))
 
 
+def test_a_method_s_code_is_held_once(knowledge_base, data):
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        for cell in data["entries"][strategy["id"]]["rosetta"]["notations"].values():
+            # the Rosetta Stone names the entry and the key, and the page looks there
+            for name, key in cell["forms"].values():
+                assert data["entries"][name]["notations"][key]
+
+
+def test_the_page_stays_small_enough_to_open(knowledge_base):
+    page = browse.browser_page(knowledge_base, COURSES, design=DESIGN)
+    # 5.8 MB on 29 December 2026; past the limit, look for text held twice first
+    assert len(page.encode()) < 7_000_000
+
+
 def test_the_courses_are_counted_in_one_order(knowledge_base, data):
     names = []
     for strategy in entries.by_part(knowledge_base, "strategy"):
