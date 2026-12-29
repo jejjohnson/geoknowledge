@@ -4,6 +4,7 @@ id: forecast_gulf_stream_temperature
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Forecast the map of sea surface temperature in a box of the Gulf Stream ten days ahead,
   from the daily maps of the four years before it.

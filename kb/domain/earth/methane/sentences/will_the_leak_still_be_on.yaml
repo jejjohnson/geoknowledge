@@ -6,6 +6,7 @@ id: will_the_leak_still_be_on
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   A methane leak was seen from an aircraft over the Permian Basin. Give the probability that
   the next flight over it sees it again, as a function of the hours between the two, from

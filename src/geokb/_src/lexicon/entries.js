@@ -72,6 +72,7 @@ function chain(parse) {
 
 function viewSentence(entry) {
   let html = `<div class="card"><p>${esc(entry.text)}</p><dl>` +
+    (entry.activity ? `<dt>activity</dt><dd><a href="${activityHref(entry.activity)}">${esc(placeName(entry.activity))}</a>${entry.attribution ? ` <span class="soft">· ${words(entry.attribution)}</span>` : ""}</dd>` : "") +
     `<dt>question</dt><dd>${value(entry.question)}</dd><dt>given</dt><dd>${value(Object.keys(entry.given || {}))}</dd>` +
     `<dt>sizes</dt><dd>${value(entry.sizes)}</dd><dt>budgets</dt><dd>${value(entry.budgets)}</dd></dl></div>`;
   for (const parse of entry.parses) {

@@ -4,6 +4,7 @@ id: how_much_el_nino_warms_the_globe
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   How much warmer is the globe for each degree of Niño 3.4 a few months before, beside its
   steady warming, over the months since 1970?

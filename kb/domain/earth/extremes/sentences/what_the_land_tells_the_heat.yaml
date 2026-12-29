@@ -4,6 +4,7 @@ id: what_the_land_tells_the_heat
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Over twenty summers at one site, how much do soil moisture and vegetation greenness tell
   about the land surface temperature, without assuming that they depend on each other

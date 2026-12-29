@@ -49,7 +49,7 @@ const here = (entry) => !AT || !entry || !entry.place || TREE.reads[AT].includes
 // keeps the items whose entry can be read from here, and remembers the entries it leaves out
 const narrow = (items, entryOf = (item) => item) => items.filter((item) => here(entryOf(item)) || !leftOut.add(entryOf(item).id));
 const local = (part) => narrow(all(part));
-const placeName = (place) => { const name = place.replace(/^rule\./, "").split("/").pop().replace(/_/g, " "); return name.charAt(0).toUpperCase() + name.slice(1); };
+const placeName = (place) => { const name = place.replace(/^(rule|activity)\./, "").split("/").pop().replace(/_/g, " "); return name.charAt(0).toUpperCase() + name.slice(1); };
 const everything = () => `<button class="linkish" data-at="">Show everything</button>`;
 const link = (id, label) => E[id] ? `<a class="link" href="#${esc(id)}" data-go="${esc(id)}">${esc(label || id)}</a>` : `<span class="id">${esc(label || id)}</span>`;
 const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;

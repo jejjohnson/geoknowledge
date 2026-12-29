@@ -3,6 +3,7 @@ id: count_summer_maxima_by_bin
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Count the summer maxima of every station and year in each 1 K bin from 25 to 50 °C.
 

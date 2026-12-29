@@ -1,6 +1,7 @@
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
 // "/systems/<place>" a system or an application, "/rules/<name>" a kind of rule,
+// "/activities/<name>" what people ask of any system,
 // "/search/<words>" the search results, and anything else an entry's id.
 // Any address but an entry's can end in "?in=<place>", the system or application the reader is in.
 const AT_MARK = /\?in=([\w/]*)$/;
@@ -12,7 +13,7 @@ const scrolls = {};
 let current = "", fresh = false, jumpTo = "";
 
 // The pages with no index beside them.
-const HOMELIKE = ["home", "help", "books", "hood", "place", "rule"];
+const HOMELIKE = ["home", "help", "books", "hood", "place", "rule", "activity"];
 function placeAddress() {
   // the address of this page from where the reader is; an entry, a system and a rule open the same for everyone, so they carry no place
   const bare = location.hash.replace(/\?in=.*$/, "") || "#";
@@ -50,13 +51,14 @@ function route() {
   if (hash === "/help") return {page: "help"};
   if (hash.startsWith("/systems/") && TREE.reads[hash.slice(9)]) return {page: "place", id: hash.slice(9)};
   if (hash.startsWith("/rules/") && TREE.rules.some((kind) => kind.id === "rule." + hash.slice(7))) return {page: "rule", id: "rule." + hash.slice(7)};
+  if (hash.startsWith("/activities/") && E["activity." + hash.slice(12)]) return {page: "activity", id: "activity." + hash.slice(12)};
   if (hash === "/books") return {page: "books"};
   if (hash === "/hood") return {page: "hood"};
   if (hash.startsWith("/")) {
     const [tab, sub] = hash.slice(1).split("/");
     if (TABS.some(([key]) => key === tab)) return {page: "book", tab, sub};
   }
-  if (E[hash]) return {page: "entry", id: hash};
+  if (E[hash]) return {page: E[hash].part === "activity" ? "activity" : "entry", id: hash};
   return {page: "missing", id: hash};
 }
 const bookHref = (tab, sub) => `#/${tab}${sub ? `/${sub}` : ""}`;

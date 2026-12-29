@@ -5,6 +5,8 @@ id: find_facilities_near_soundings
 layer: domain
 part: sentence
 rung: recipe
+activity: attribution
+attribution: source
 text: >-
   For each of 60 000 soundings over a basin, list the facilities within five kilometres
   of it.

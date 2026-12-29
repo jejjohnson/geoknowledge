@@ -4,6 +4,7 @@ id: neural_field_of_gulf_stream_sla
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Turn a year of along-track altimetry over the Gulf Stream into daily gap-free maps of sea
   level anomaly, smooth enough that their gradients give the currents and the vorticity.

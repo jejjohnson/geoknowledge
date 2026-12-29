@@ -4,6 +4,7 @@ id: follow_a_buoy_as_days_arrive
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Follow a buoy's daily sea surface temperature with an average that forgets with a time
   scale of a month, updated as each day arrives.

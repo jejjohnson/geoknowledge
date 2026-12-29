@@ -12,6 +12,7 @@ function render() {
   else if (r.page === "books") html = viewBooks();
   else if (r.page === "place") html = viewPlace(r.id);
   else if (r.page === "rule") html = viewRule(r.id);
+  else if (r.page === "activity") html = viewActivity(E[r.id]);
   else if (r.page === "hood") html = viewHood();
   else if (SUBS[r.tab] && !r.sub) { state.tab = r.tab; html = viewBookHome(r.tab); }
   else if (r.page === "search") html = viewSearch(r.query);
@@ -36,7 +37,7 @@ function render() {
   if (filter) filter.addEventListener("input", () => filterIndex(filter.value));
   const mark = document.querySelector('#idx a[aria-current="true"]'), side = document.getElementById("side");
   if (mark) side.scrollTop = mark.offsetTop - side.clientHeight / 2;
-  document.title = r.page === "entry" ? `${title(E[r.id])} · Lexicon` : ["place", "rule"].includes(r.page) ? `${placeName(r.id)} · Lexicon` : "Lexicon · GeoStack knowledge base";
+  document.title = r.page === "entry" ? `${title(E[r.id])} · Lexicon` : ["place", "rule", "activity"].includes(r.page) ? `${placeName(r.id)} · Lexicon` : "Lexicon · GeoStack knowledge base";
   document.body.classList.remove("drawer");
 }
 function draw() { render(); window.scrollTo(0, 0); }

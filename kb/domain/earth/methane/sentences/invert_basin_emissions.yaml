@@ -4,6 +4,7 @@ id: invert_basin_emissions
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a month of TROPOMI-like soundings over a basin and a prior inventory, estimate the
   emissions of each 25 km cell with its posterior error, and say how many independent

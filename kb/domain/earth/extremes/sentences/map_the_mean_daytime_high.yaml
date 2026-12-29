@@ -4,6 +4,7 @@ id: map_the_mean_daytime_high
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Map the mean daytime high of ten years over Spain from 149 stations, once the effect of
   height is taken out, as the best linear estimate in every cell.

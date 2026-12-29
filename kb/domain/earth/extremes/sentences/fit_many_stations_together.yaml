@@ -6,6 +6,7 @@ id: fit_many_stations_together
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Fit the distribution of annual maximum temperature at 2000 European stations together,
   with a location that moves with warming and regional parameters they share, and give

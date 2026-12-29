@@ -4,6 +4,7 @@ id: sst_from_iasi_with_input_noise
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Retrieve the SST at every pixel of a new IASI granule from its principal components,
   learning from two thousand match-ups with buoys, with error bars that carry the

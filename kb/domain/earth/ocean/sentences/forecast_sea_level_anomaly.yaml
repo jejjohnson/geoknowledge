@@ -4,6 +4,7 @@ id: forecast_sea_level_anomaly
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Forecast the sea level anomaly map ten days ahead from the maps of the last month, and
   say whether such forecasts, made from each day of the past year, beat persisting the

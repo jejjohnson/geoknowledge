@@ -4,6 +4,7 @@ id: estimate_sea_level_trend
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 30 years of hourly sea level at a tide gauge, say how fast the sea has been
   rising there, in metres per year, and how sure that is.

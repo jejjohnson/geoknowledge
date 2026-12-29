@@ -4,6 +4,7 @@ id: heatwave_chance_by_soil_moisture
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 20 000 summer days at a station, give the probability that a day is a heatwave
   day as a function of the soil moisture deficit.

@@ -5,6 +5,7 @@ id: update_todays_sea_level_map
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Update today's forecast of sea level anomaly on 40 000 cells with today's 2000 along-
   track points, and give each cell's error variance.

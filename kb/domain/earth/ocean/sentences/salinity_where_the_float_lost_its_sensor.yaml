@@ -4,6 +4,7 @@ id: salinity_where_the_float_lost_its_sensor
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   An Argo float's salinity sensor drifted, and its later profiles have a good temperature
   only. Estimate their salinity, with its error, from the temperature and the pressure,

@@ -4,6 +4,7 @@ id: stratification_under_a_float
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From an Argo float's density at its 60 levels, say how strongly the column resists
   vertical stirring at each level, and where it is unstable.

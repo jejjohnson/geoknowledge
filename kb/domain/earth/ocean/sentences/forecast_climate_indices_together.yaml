@@ -4,6 +4,7 @@ id: forecast_climate_indices_together
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Forecast Niño 3.4, the NAO, the AO, the PDO and the global mean temperature together three
   months ahead, from the monthly values since 1950.

@@ -4,6 +4,7 @@ id: mean_of_a_forty_year_sst_archive
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Give the mean of every value of a 40-year daily sea surface temperature analysis, two
   hundred billion values, within an hour.

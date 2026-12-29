@@ -4,6 +4,7 @@ id: track_ocean_eddies
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   From a year of daily sea level anomaly maps, find every mesoscale eddy: when it was
   first seen, how long it lived, how large it grew and its peak anomaly, whose sign is its

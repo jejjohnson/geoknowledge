@@ -3,6 +3,7 @@ id: intervals_around_next_day_temperature
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Give a 90 % interval around a forecast of tomorrow's highest temperature at a station,
   on every day of ten years, from the errors of the same forecast on the ten years before.

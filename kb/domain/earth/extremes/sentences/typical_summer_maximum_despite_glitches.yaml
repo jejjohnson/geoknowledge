@@ -4,6 +4,7 @@ id: typical_summer_maximum_despite_glitches
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a station's 60 summer maxima, a few of them sensor glitches tens of degrees off,
   give the typical summer maximum and its spread.

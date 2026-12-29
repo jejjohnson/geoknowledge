@@ -4,6 +4,7 @@ id: group_detections_into_sources
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   From a month of plume detections over a basin by several satellites, group them into
   sources, one per emitting location, and within a day of the last overpass list the

@@ -4,6 +4,7 @@ id: estimate_methane_flux
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: Estimate the methane flux of a point source from one hyperspectral scene, given the wind.
 
 # What is asked of the whole sentence. `needs` are the facts the answer consumes;

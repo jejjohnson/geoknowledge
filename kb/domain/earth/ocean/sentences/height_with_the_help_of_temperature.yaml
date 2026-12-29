@@ -4,6 +4,7 @@ id: height_with_the_help_of_temperature
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Fill the holes in three months of daily sea surface height maps of a box in the Gulf
   Stream, with the help of the temperature maps of the same days, which have none.

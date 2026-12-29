@@ -4,6 +4,7 @@ id: how_big_are_the_large_leaks
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From the leaks seen by aircraft over the Permian Basin in one autumn, find the
   heavy-tailed distribution that best fits the sizes of those above 600 kg of methane an

@@ -4,6 +4,7 @@ id: map_flood_extent
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   From a SAR scene taken after a flood and one taken before, map the newly flooded area,
   and say how sure each cell is.

@@ -5,6 +5,7 @@ id: estimate_heat_return_period
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 40 years of daily maximum temperature averaged over a region, say how often a
   given temperature is reached, at the start of the record and now, with an interval.

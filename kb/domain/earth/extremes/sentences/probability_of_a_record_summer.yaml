@@ -4,6 +4,7 @@ id: probability_of_a_record_summer
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 10 000 summers drawn by a weather generator pushed towards heat, give the
   probability in the present climate of a summer hotter than any on record, about one in

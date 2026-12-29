@@ -4,6 +4,7 @@ id: florida_current_in_the_days_ahead
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Say what transport of the Florida Current to expect over the next ten days, from an
   average of its daily readings that gives each older one less weight.
