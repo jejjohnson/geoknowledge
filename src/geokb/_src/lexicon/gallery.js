@@ -38,6 +38,8 @@ function galleryResults() {
 function viewGallery() {
   const pick = ([key, [label, of]]) => {
     const names = [...new Set(local("figure").flatMap(of))].sort();
+    // a choice that the place no longer offers would filter unseen
+    if (!names.includes(gallery[key])) gallery[key] = "";
     return `<label>${label}<select data-gallery="${key}"><option value="">Any</option>${names.map((name) => `<option value="${esc(name)}"${gallery[key] === name ? " selected" : ""}>${words(name)}</option>`).join("")}</select></label>`;
   };
   return `<p class="lead">Figures to reuse in any course, tutorial or guide. Each has one record: the idea it teaches, a caption for every level, and the data and code it came from.</p>` +

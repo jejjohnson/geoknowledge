@@ -79,10 +79,11 @@ function guideNode(node, depth) {
   if (node.admitted) {
     const fits = narrow(node.admitted, (id) => E[id]);
     let html = fits.length ? `<div class="row">${fits.map((id) => link(id)).join(" ")}</div>` : `<p class="soft">No method fits.</p>`;
-    const conditions = Object.entries(node.conditions || {}).filter(([id]) => here(E[id]));
+    const conditions = narrow(Object.entries(node.conditions || {}), ([id]) => E[id]);
     if (conditions.length) html += `<p class="soft">Each fits once what only it needs holds: ${conditions.map(([id, facts]) => `${link(id)} needs ${facts.map(([fact, value]) => `${link(fact, words(fact))} = ${esc(value)}`).join(", ")}`).join("; ")}.</p>`;
-    if (node.waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${node.waiting.map((id) => link(id)).join(" ")}</p>`;
-    const apart = Object.entries(node.apart || {});
+    const waiting = narrow(node.waiting, (id) => E[id]);
+    if (waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${waiting.map((id) => link(id)).join(" ")}</p>`;
+    const apart = narrow(Object.entries(node.apart || {}), ([id]) => E[id]);
     if (apart.length) html += `<table class="grid"><thead><tr><th>Method</th><th>Needs that the others do not</th><th>Costs</th></tr></thead><tbody>${apart.map(([id, a]) => `<tr><td>${link(id)}</td><td>${a.needs.length ? a.needs.map(words).join(", ") : "nothing more"}</td><td>${Object.entries(a.costs).map(([criterion, [expr, basis]]) => `${esc(words(criterion))} <code>${esc(expr)}</code> <span class="soft">${esc(words(basis))}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
     return html;
   }
