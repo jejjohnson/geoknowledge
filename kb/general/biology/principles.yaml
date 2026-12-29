@@ -7,3 +7,12 @@
   reveals: [an epidemic carried on at last week's growth until it passes the whole town]
   sources:
     - "Kermack and McKendrick (1927), A contribution to the mathematical theory of epidemics, Proceedings of the Royal Society of London A 115, 700–721, doi:10.1098/rspa.1927.0118"
+
+- id: trained_gains_fade_when_unused
+  layer: general
+  part: principle
+  statement: What a living body builds in answer to repeated effort it keeps only while the effort continues, losing it over weeks once the effort stops, while the tiredness that the same effort causes is lost over days.
+  reveals: [a plan that counts the training done and never the weeks since it was done]
+  sources:
+    - "Coyle, Martin, Sinacore, Joyner, Hagberg and Holloszy (1984), Time course of loss of adaptations after stopping prolonged intense endurance training, Journal of Applied Physiology 57(6), 1857-1864, doi:10.1152/jappl.1984.57.6.1857"
+    - "Mujika and Padilla (2000), Detraining: loss of training-induced physiological and performance adaptations. Part I, Sports Medicine 30(2), 79-87, doi:10.2165/00007256-200030020-00002"

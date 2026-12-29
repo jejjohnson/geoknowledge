@@ -98,6 +98,7 @@
 # plan
 - {id: least_expected_loss, layer: core, part: requirement, question: plan}
 - {id: least_total_cost, layer: core, part: requirement, question: plan}
+- {id: most_within_a_limit, layer: core, part: requirement, question: plan}
 
 # point_value
 - {id: actuation_that_holds_a_setpoint, layer: core, part: requirement, question: point_value}

@@ -1,0 +1,105 @@
+# Domain layer, the body, exercise: the things its three sentences are about. One person's
+# own training diary and test results, which are about a named person and nobody else.
+- id: session_loads
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: >-
+    How hard each session of this person's season was, one number a day, zero on the days
+    they did nothing.
+  dims: [time]
+  declares: {units: "1"}
+- id: test_powers
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The power this person held in each time trial of the season.
+  dims: [test]
+  declares: {units: W}
+- id: test_days
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Which day of the season each time trial was on, counted from the first.
+  dims: [test]
+  declares: {units: d}
+- id: straight_line_in_time
+  layer: domain
+  part: noun
+  kind: set
+  summary: A column of ones and the day of each test, to fit a level and a slope against.
+  dims: [test, feature]
+  declares: {units: "1"}
+- id: power_trend
+  layer: domain
+  part: noun
+  summary: >-
+    The fitted level and slope of this person's test powers against the day, with draws
+    that say how far each could be from its fitted value.
+  parts: {weights: power_trend_weights, draws: power_trend_draws}
+  main: weights
+- id: power_trend_weights
+  layer: domain
+  part: noun
+  kind: set
+  summary: The fitted level and slope of this person's test powers against the day.
+  dims: [feature]
+  declares: {units: W}
+- id: power_trend_draws
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    Resampled level and slope, one row per resample, which say how far the slope could be
+    from its fitted value.
+  dims: [draw, feature]
+  declares: {units: W}
+- id: race_day_result
+  layer: domain
+  part: noun
+  summary: >-
+    What the model says about race day: the power this person will hold, and the fatigue
+    they will carry into it.
+  parts: {power: race_day_power, fatigue: race_day_fatigue}
+  main: power
+- id: race_day_power
+  layer: domain
+  part: noun
+  kind: set
+  summary: The power this person is predicted to hold in the time trial on race day.
+  dims: []
+  declares: {units: W}
+- id: hardest_week_that_keeps_the_limit
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The largest share of their hardest week this person may train now and still be under
+    their fatigue limit on race day.
+  dims: []
+  declares: {units: "1"}
+- id: fatigue_limit
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The fatigue this person has raced well with before, which a plan is not allowed to
+    exceed on race day.
+  dims: []
+  declares: {units: W}
+- id: response_parameters
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much a unit of training adds to each store, and how fast each fades: the two gains
+    and the two fading times of this person.
+  dims: [param]
+  declares: {units: mixed}
+- id: race_day_fatigue
+  layer: domain
+  part: noun
+  kind: set
+  summary: The fatigue this person is predicted to carry into the time trial on race day.
+  dims: []
+  declares: {units: W}

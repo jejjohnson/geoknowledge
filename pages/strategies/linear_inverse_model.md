@@ -72,6 +72,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: admitted. It is in the plan selection chose.
 - `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: unbound (no binding from the clause's nouns to its contract).
 - `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: unbound (no binding from the clause's nouns to its contract).
+- `how_they_will_do_on_race_day`, clause `power_on_race_day`: wrong answer (asked for sum_of_unit_responses; it gives state_at_lead).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives state_at_lead).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).

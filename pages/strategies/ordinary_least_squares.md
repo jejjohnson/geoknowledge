@@ -71,6 +71,7 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `how_fast_does_this_person_clear_it`, clause `fit_the_persons_rates`: wrong answer (asked for penalised_least_squares; it gives least_squared_misfit, calibrated_interval).
 - `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: admitted. It is in the plan selection chose.
+- `is_this_person_getting_stronger`, clause `fit_the_power_trend`: undetermined (needs independent_errors, which the sentence does not declare).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives least_squared_misfit, calibrated_interval).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: undetermined (needs independent_errors, which the sentence does not declare).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: undetermined (needs independent_errors, which the sentence does not declare).
