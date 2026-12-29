@@ -1,7 +1,7 @@
 // ---------- The map of systems and rules, a page for each, and where a method is used ----------
 // A system or an application's page is "/systems/<place>", a kind of rule's "/rules/<name>".
 // Systems that are agreed and have no entry yet, with what they would hold first.
-const PLANNED = [["Economy", "prices, a bar"], ["Kitchen", "cooking"]];
+const PLANNED = [["Economy", "prices, a bar"]];
 const placeHref = (place) => place.startsWith("rule.") ? `#/rules/${place.slice(5)}` : `#/systems/${place}`;
 const applications = TREE.systems.flatMap((system) => system.applications);
 // the rules that hold everywhere, such as computation, are declared by no application

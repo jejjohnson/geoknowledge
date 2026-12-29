@@ -3349,3 +3349,90 @@
       }
   sources:
     - "Crow (1984), Summed-area tables for texture mapping, Proceedings of the 11th annual conference on Computer graphics and interactive techniques, 207–212, doi:10.1145/800031.808600"
+
+- id: first_crossing_of_a_level
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: detect
+  scales: [in_memory]
+  aliases: [threshold crossing, first exceedance]
+  summary: >-
+    The first place a series reaches a level, as the position between the last sample
+    below it and the first sample at or above it, found by a straight line between the two.
+  hides: >-
+    That a series which crosses more than once has only its first crossing reported, so a
+    series that wanders across the level reads as one crossing. That the position between
+    two samples is a straight line, which is wrong by half the curvature of whatever runs
+    between them, so the answer is no better than the spacing of the samples where the
+    series is turning. And that a series which never reaches the level has no answer at
+    all, which a caller has to handle and not read as the last sample.
+  math: "i = min{ i : y_i ≥ c }, then x = x_{i-1} + (x_i − x_{i-1}) (c − y_{i-1}) / (y_i − y_{i-1})"
+  contract:
+    inputs:
+      positions: {dims: ["{sample}"], units: "{position}", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
+      values: {dims: ["{sample}"], units: "{value}", symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
+      level: {dims: [], units: "{value}", symbol: c, role: input}
+    outputs:
+      crossing: {dims: [], units: "{position}", symbol: x_c, role: output}
+  sizes: {sample: 'n'}
+  where: []
+  settings: {}
+  satisfies:
+    - {question: element_set, requirement: first_crossing}
+  costs:
+    time:
+      expr: "n"
+      basis: derived
+      derivation: "one comparison a sample until the first that passes, then one straight line between two"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "the index found and the two samples around it"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rOut{x_c} = \rIn{x_{i - 1}} + \left(\rIn{x_i} - \rIn{x_{i - 1}}\right) \frac{\rIn{c} - \rIn{y_{i - 1}}}{\rIn{y_i} - \rIn{y_{i - 1}}}'
+      - 'i = \min \{ k : \rIn{y_k} \geq \rIn{c} \}'
+    numpy: |-
+      # the first sample at or above the level; none means the series never reaches it
+      past = np.flatnonzero(values >= level)
+      if past.size == 0 or past[0] == 0:
+          crossing = positions[0] if past.size and past[0] == 0 else None
+      else:
+          i = past[0]
+          # a straight line between the sample below and the sample at or above
+          share = (level - values[i - 1]) / (values[i] - values[i - 1])
+          crossing = positions[i - 1] + share * (positions[i] - positions[i - 1])
+    jax: |-
+      def first_crossing_of_a_level(
+          positions: Float[Array, "sample"],
+          values: Float[Array, "sample"],
+          level: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          past = values >= level
+          # the first index at or above the level; n if it never reaches it
+          first = jnp.argmax(past)
+          # the straight line between the sample below and the sample at or above it
+          lower = jnp.maximum(first - 1, 0)
+          gap = values[first] - values[lower]
+          share = jnp.where(gap == 0.0, 0.0, (level - values[lower]) / jnp.where(gap == 0.0, 1.0, gap))
+          crossed = positions[lower] + share * (positions[first] - positions[lower])
+          # no sample reaches the level: there is no crossing to report
+          return jnp.where(jnp.any(past), crossed, jnp.nan)
+    rust: |-
+      fn first_crossing_of_a_level(positions: ArrayView1<f64>, values: ArrayView1<f64>, level: f64) -> Option<f64> {
+          // the first sample at or above the level
+          let first = values.iter().position(|&y| y >= level)?;
+          if first == 0 {
+              return Some(positions[0]);
+          }
+          // a straight line between the sample below and the sample at or above it
+          let share = (level - values[first - 1]) / (values[first] - values[first - 1]);
+          Some(positions[first - 1] + share * (positions[first] - positions[first - 1]))
+      }
+  sources:
+    - "de Boyer Montégut, Madec, Fischer, Lazar and Iudicone (2004), Mixed layer depth over the global ocean: an examination of profile data and a profile-based climatology, J. Geophys. Res. Oceans 109, C12003, doi:10.1029/2004jc002378 (the first crossing of a threshold, read between the two samples around it)"

@@ -1,0 +1,8 @@
+# Domain layer, the kitchen: the system, and the rules each of its applications obeys.
+
+- id: system.kitchen
+  layer: domain
+  part: system
+  summary: A kitchen, as heat moving into food and changing it.
+  applications:
+    cooking: {obeys: [rule.physics, rule.chemistry]}

@@ -63,6 +63,8 @@ x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path hol
 - `temperature_carried_for_three_days`, clause `carry_sst_three_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: admitted. It is in the plan selection chose.
+- `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 
 ## In GeoStack
 

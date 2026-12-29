@@ -41,6 +41,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "learned_scene_classifier": "undetermined",
         # A change in a series over time, not a signal in one scene.
         "cusum_change_point": "wrong_answer",
+        # The first time a series passes a level, likewise not a signal in one scene.
+        "first_crossing_of_a_level": "wrong_answer",
         # Tests of a difference between two detectors, not of a signal in a scene.
         "mcnemar_test": "wrong_answer",
         "two_proportion_z_test": "wrong_answer",

@@ -1,0 +1,50 @@
+# The same model, read for when rather than how warm. The safe temperature is the food
+# safety authority's: 74 °C for whole poultry, 63 °C for roasts with a three-minute rest
+# (USDA FSIS, Is It Done Yet?). Sizes illustrative: a minute at a time over eight hours.
+id: when_will_it_be_done
+layer: domain
+part: sentence
+rung: recipe
+# asked to watch something we already follow, and say when it reaches a level
+activity: monitoring
+text: >-
+  Say when this piece of food will be done, as the first minute its centre reaches the safe
+  temperature for food of its kind.
+
+question:
+  kind: element_set
+  requirement: first_crossing
+
+declares:
+  forward_model_available: true
+
+given:
+  food_and_oven: {}
+  minutes_in: {}
+  safe_centre_temperature: {}
+
+# what the answer leaves out: the surface's own resistance, the rest after it comes out,
+# during which the centre keeps rising, and how wide the answer's own error is
+residue: [surface_resistance, rest_after_the_oven, error_of_the_done_time]
+
+sizes: {M: 481, n: 481, p: 4}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: run_then_cross
+    status: accepted
+    connective: then
+    clauses:
+      - centre_over_the_cook
+      - first_minute_it_is_safe
+
+alternatives:
+  - >-
+    Minutes a kilogram from a chart, which needs no model and cannot answer for a piece
+    that went in from the fridge rather than the counter.
+  - >-
+    Watch the probe and wait, which is the true answer and is no use to anyone deciding
+    when to put the rest of the dinner on.

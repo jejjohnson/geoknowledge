@@ -1,0 +1,55 @@
+# The card of a piece of food in an oven: the problem only. Which law each flow follows,
+# and how sure we are of it, belong to a model of it.
+- id: card.cooking
+  layer: domain
+  part: card
+  summary: One piece of food in a hot oven, warming from the outside in and browning at its surface.
+  state:
+    centre_temperature: {what: "the temperature at the middle of the food, the last part to warm", units: K}
+    surface_temperature: {what: "the temperature of the food's outer surface, where the crust forms", units: K}
+    crust_colour: {what: "how far the browning of the surface has gone, counted up over the cook", units: "1"}
+  balance: >-
+    the heat that crosses the surface is the heat the food gains, as long as nothing leaves
+    as steam; a real oven does dry the surface, and the water that leaves carries heat with
+    it, which this card counts as a loss it does not follow
+  rates:
+    heat_enters_at_the_surface:
+      what: the oven warms the outside of the food
+      changes: [surface_temperature]
+      loop: balancing
+    heat_spreads_inward:
+      what: the warm outside warms what is next to it, and so on to the middle
+      changes: [surface_temperature, centre_temperature]
+      loop: balancing
+    browning:
+      what: the sugars and proteins at the hot, dry surface react and darken it
+      changes: [crust_colour]
+      loop: reinforcing
+  observation:
+    probe_thermometer:
+      what: the temperature read by a probe pushed into the middle of the food
+      of: [centre_temperature]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+  boundary: >-
+    one piece of food in one oven held at one temperature, which went in at the same
+    temperature throughout and is turned by nobody
+  decision:
+    oven_setting:
+      what: how hot to set the oven for this piece of food
+      touches: rates
+      which: [heat_enters_at_the_surface, browning]
+      goal: the centre reaches the safe temperature as soon as possible
+      limit: the crust is not burnt by the time the centre is done
+      harm: >-
+        whoever eats it, if the model says the centre is safe before it is; and the cook,
+        if a hotter setting it recommends burns what they were making
+      asked_in: [which_oven_setting_avoids_a_burnt_crust]
+  scale:
+    size: [1 cm, 30 cm]
+    time: [1 minute, 8 hours]
+    leaves_out: >-
+      the water that leaves the surface and the crust that forms as it does, the fat and
+      bone inside the food, the air moving in the oven, and the food's own shape beyond one
+      size

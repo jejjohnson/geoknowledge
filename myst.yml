@@ -280,6 +280,7 @@ project:
         - file: docs/design/sentences/drug.md
         - file: docs/design/sentences/satellite.md
         - file: docs/design/sentences/exercise.md
+        - file: docs/design/sentences/cooking.md
       - file: docs/design/knowledge_base_worked.md
   - title: Applications
     children:

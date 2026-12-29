@@ -67,6 +67,8 @@ Settings: `modes` = `16`, `width` = `32`, `layers` = `4`.
 - `temperature_carried_for_three_days`, clause `carry_sst_three_days`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives state_after_the_steps).
+- `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
+- `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 
 ## In GeoStack
 
