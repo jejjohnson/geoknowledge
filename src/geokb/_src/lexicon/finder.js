@@ -1,26 +1,26 @@
 // ----- the home page: a search and the finder, which walks the field guide -----
+const askBlock = (step, question, buttons) => `<div class="ask"><b><i>${step}</i>${esc(question)}</b><div class="choices">${buttons.join("")}</div></div>`;
 function viewLookingAt() {
   // the finder's first question, and the same choice as the one in the top bar
   const button = (place, label, chosen) => `<button data-at="${place}" aria-pressed="${chosen}">${esc(label)}</button>`;
   const system = TREE.systems.find((each) => each.place === AT.split("/")[0]);
-  const ask = (step, question, buttons) => `<div class="ask"><b><i>${step}</i>${question}</b><div class="choices">${buttons.join("")}</div></div>`;
-  return ask("1", "What are you looking at?", [button("", "Everything", !AT), ...TREE.systems.map((each) => button(each.place, placeName(each.place), each === system))]) +
-    (system ? ask("·", "Which part of it?", [button(system.place, "All of it", AT === system.place), ...system.applications.map((each) => button(each.place, placeName(each.place), AT === each.place))]) : "");
+  return askBlock("1", "What are you looking at?", [button("", "Everything", !AT), ...TREE.systems.map((each) => button(each.place, placeName(each.place), each === system))]) +
+    (system ? askBlock("·", "Which part of it?", [button(system.place, "All of it", AT === system.place), ...system.applications.map((each) => button(each.place, placeName(each.place), AT === each.place))]) : "");
 }
 function viewFinder() {
   const FG = DATA.field_guide, f = state.finder;
   const cores = G.verbs.filter((v) => !v.is && FG[v.id]);
   let html = `<section class="finder" id="finder"><h2>Find a method from what you know</h2>${viewLookingAt()}`;
-  html += `<div class="ask"><b><i>2</i>What are you doing?</b><div class="choices">${cores.map((v) => `<button class="core" data-verb-pick="${esc(v.id)}" aria-pressed="${f.core === v.id}">${words(v.id)}</button>`).join("")}</div></div>`;
+  html += askBlock("2", "What are you doing?", cores.map((v) => `<button class="core" data-verb-pick="${esc(v.id)}" aria-pressed="${f.core === v.id}">${words(v.id)}</button>`));
   if (!f.core) return html + `<p class="soft">Pick a verb. Each step asks what selection asks, in the order it judges methods: the kind of answer, what the answer must be, then each fact about your data that tells the remaining methods apart.</p></section>`;
   const core = G.verbs.find((v) => v.id === f.core);
   const narrower = core.narrower.filter((id) => FG[id]);
-  if (narrower.length) html += `<div class="ask"><b><i>·</i>More precisely?</b><div class="choices"><button data-verb-narrow="" aria-pressed="${!f.verb || f.verb === f.core}">any ${words(f.core)}</button>${narrower.map((id) => `<button data-verb-narrow="${esc(id)}" aria-pressed="${f.verb === id}">${words(id)}</button>`).join("")}</div></div>`;
+  if (narrower.length) html += askBlock("·", "More precisely?", [`<button data-verb-narrow="" aria-pressed="${!f.verb || f.verb === f.core}">any ${words(f.core)}</button>`, ...narrower.map((id) => `<button data-verb-narrow="${esc(id)}" aria-pressed="${f.verb === id}">${words(id)}</button>`)]);
   let node = FG[f.verb || f.core], step = 3;
   for (let depth = 0; node && !node.admitted; depth++) {
     const ask = node.asks === "property" ? `Is ${words(node.subject)}…?` : GUIDE_ASKS[node.asks];
     const picked = f.path[depth];
-    html += `<div class="ask"><b><i>${step++}</i>${esc(ask)}</b><div class="choices">${Object.keys(node.answers).map((answer) => `<button data-answer="${depth}" data-value="${esc(answer)}" aria-pressed="${picked === answer}">${esc(node.asks === "property" ? words(answer) : words(answer))}</button>`).join("")}</div></div>`;
+    html += askBlock(step++, ask, Object.keys(node.answers).map((answer) => `<button data-answer="${depth}" data-value="${esc(answer)}" aria-pressed="${picked === answer}">${esc(node.asks === "property" ? words(answer) : words(answer))}</button>`));
     if (picked === undefined || !node.answers[picked]) return html + `</section>`;
     node = node.answers[picked];
   }
