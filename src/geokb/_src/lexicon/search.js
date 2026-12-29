@@ -12,21 +12,22 @@ function rank(query) {
     if (entry.part === "strategy") score -= 0.5;
     scored.push([score, entry.id.length, entry]);
   }
-  return scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , entry]) => entry);
+  return narrow(scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , entry]) => entry));
 }
 function viewSearch(query) {
   const hits = rank(query);
-  return `<h2>${hits.length} entries match “${esc(query)}”</h2>` + (hits.length ? `<div class="items">${hits.slice(0, 200).map(row).join("")}</div>` : `<p class="empty">Nothing matches. Try fewer words.</p>`);
+  return `<h2>${hits.length} entries match “${esc(query)}”</h2>` + (hits.length ? `<div class="items">${hits.slice(0, 200).map(row).join("")}</div>` : `<p class="empty">Nothing matches${AT ? ` in ${placeName(AT)}` : ""}. Try fewer words.</p>`);
 }
 let palHits = [], palAt = 0;
 function openPalette() { const box = document.getElementById("palette"); box.classList.add("open"); const q = document.getElementById("q"); q.value = ""; drawHits(); q.focus(); }
 function closePalette() { document.getElementById("palette").classList.remove("open"); }
 function drawHits() {
   const query = document.getElementById("q").value;
+  leftOut = new Set();
   palHits = rank(query).slice(0, 30); palAt = 0;
-  document.getElementById("hits").innerHTML = query.trim() ? (palHits.length ? palHits.map((entry, index) => `<button class="ph" role="option" data-hit="${index}" aria-selected="${index === 0}">${kind(entry)}<span class="id">${esc(entry.id)}</span><small>${esc(summaryOf(entry))}</small></button>`).join("") : `<p class="empty">Nothing matches.</p>`) : `<p class="soft" style="padding:10px">Type a name, part of one, or words from what it does.</p>`;
+  document.getElementById("hits").innerHTML = query.trim() ? (palHits.length ? palHits.map((entry, index) => `<button class="ph" role="option" data-hit="${index}" aria-selected="${index === 0}">${kind(entry)}<span class="id">${esc(entry.id)}</span><small>${esc(summaryOf(entry))}</small></button>`).join("") : `<p class="empty">Nothing matches${AT ? ` in ${placeName(AT)}` : ""}.</p>`) : `<p class="soft" style="padding:10px">Type a name, part of one, or words from what it does.</p>`;
   const all_ = document.getElementById("allhits");
-  all_.textContent = query.trim() ? "All results" : "";
+  all_.textContent = query.trim() ? "All results" + (leftOut.size ? ` · ${leftOut.size} more outside ${placeName(AT)}` : "") : "";
   all_.href = `#/search/${encodeURIComponent(query.trim())}`;
 }
 function moveHit(step) {

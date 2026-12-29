@@ -1,6 +1,8 @@
 // ---------- The shell: routes, the index, the rail, the home page and the search palette ----------
 // A route is the page's address after #: nothing is the home page, "/<book>/<view>" a view of a book,
 // "/search/<words>" the search results, and anything else an entry's id.
+// Any address but an entry's can end in "?in=<place>", the system or application the reader is in.
+const AT_MARK = /\?in=([\w/]*)$/;
 const BOOK_OF = {strategy: "dictionary", sentence: "literature", clause: "literature", symbol: "dictionary", figure: "gallery"};
 const title = (entry) => entry.part === "figure" ? entry.title : entry.part === "symbol" ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1) : entry.part === "implementation" || entry.part === "dim" ? entry.id : (entry.id.charAt(0).toUpperCase() + entry.id.slice(1)).replace(/[_]/g, " ").replace(/\./g, " · ");
 const summaryOf = (entry) => entry.summary || entry.text || entry.intent || entry.statement || "";
@@ -8,8 +10,38 @@ const kind = (entry) => `<span class="kind ${esc(entry.part)}">${esc(entry.part 
 const scrolls = {};
 let current = "", fresh = false, jumpTo = "";
 
+function placeAddress() {
+  // the address of this page from where the reader is; an entry opens the same for everyone, so it carries no place
+  const bare = location.hash.replace(/\?in=.*$/, "") || "#";
+  return AT && !["entry", "missing"].includes(route().page) ? `${bare}?in=${AT}` : bare;
+}
+function readPlace() {
+  // an address that names no place leaves the choice as it was
+  const found = AT_MARK.exec(location.hash);
+  if (found) AT = TREE.reads[found[1]] ? found[1] : "";
+  if (placeAddress() !== (location.hash || "#")) history.replaceState(null, "", placeAddress());
+}
+function choosePlace(place) {
+  const scroll = window.scrollY;
+  AT = place;
+  history.replaceState(null, "", placeAddress());
+  render();
+  current = location.hash;
+  window.scrollTo(0, scroll);
+}
+// The books that tell of the whole knowledge base, whatever is chosen.
+const WHOLE = ["grammar", "progress"];
+function viewPlaceNote(r) {
+  // what the choice leaves out of this page, so that nothing goes missing unseen
+  if (!AT || ["home", "books", "help", "missing"].includes(r.page)) return "";
+  const at = `You are in <b>${esc(placeName(AT))}</b>`;
+  if (r.page === "entry") return here(E[r.id]) ? "" : `<p class="placenote">${at}, and this entry belongs to <b>${esc(placeName(E[r.id].place))}</b>. ${everything()}</p>`;
+  if (r.page === "hood" || WHOLE.includes(r.tab)) return `<p class="placenote">${at}. This page covers the whole knowledge base, so nothing is left out.</p>`;
+  const count = leftOut.size === 1 ? "1 entry from elsewhere is" : `${leftOut.size} entries from elsewhere are`;
+  return `<p class="placenote">${at}. ${leftOut.size ? `${count} left out.` : "Nothing is left out of this page."} ${everything()}</p>`;
+}
 function route() {
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = decodeURIComponent(location.hash.slice(1)).replace(AT_MARK, "");
   if (!hash) return {page: "home"};
   if (hash.startsWith("/search/")) return {page: "search", query: hash.slice(8)};
   if (hash === "/help") return {page: "help"};
@@ -54,11 +86,11 @@ function indexFor(r) {
   return "methods";
 }
 function indexGroups(which) {
-  if (which === "figures") return grouped(all("figure"), (entry) => entry.data.structure);
-  if (which === "sentences") return grouped(all("sentence"), (entry) => entry.application || "general");
+  if (which === "figures") return grouped(local("figure"), (entry) => entry.data.structure);
+  if (which === "sentences") return grouped(local("sentence"), (entry) => entry.application || "general");
   if (which === "symbols") return symbolTopics().map(([topic, items]) => [DATA.notation.topics[topic][0], items]);
-  if (which === "words") return grouped(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
-  return grouped(all("strategy"), (entry) => entry.core_verb);
+  if (which === "words") return grouped(narrow(Object.values(E).filter((entry) => WORDS.includes(entry.part))), (entry) => entry.part);
+  return grouped(local("strategy"), (entry) => entry.core_verb);
 }
 function viewSide(r) {
   const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";

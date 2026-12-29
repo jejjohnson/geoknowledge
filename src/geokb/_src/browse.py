@@ -22,6 +22,7 @@ from geokb._src import (
     phrasebook,
     selection,
     symbols,
+    tree,
 )
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
@@ -615,6 +616,7 @@ def browser_data(
         record["file"] = entry["_file"]
         record["text"] = _text(entry)
         record["application"] = application(entry)
+        record["place"] = tree.place(knowledge_base, entry)
         record["points_at"] = sorted(
             {name_ for name_ in references(entry) if name_ in knowledge_base}
         )
@@ -653,6 +655,7 @@ def browser_data(
         records[name] = record
     return {
         "entries": records,
+        "tree": tree.tree(knowledge_base),
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
         "rivals": as_records(unseparated_rivals(knowledge_base)),

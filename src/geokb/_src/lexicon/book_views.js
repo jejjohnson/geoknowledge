@@ -1,5 +1,5 @@
 function viewRivals() {
-  const R = DATA.rivals;
+  const R = DATA.rivals.filter((pair) => narrow([E[pair.first], E[pair.second]]).length === 2);
   let html = viewLead("dictionary", "rivals");
   return html + R.map((pair) => {
     const s = pair.shares;
@@ -31,10 +31,10 @@ function viewEncyclopedia() {
   if (chosen === "guide") return sub + viewFieldGuide();
   const [pick, key] = groupBy(CLAIM_GROUPS);
   const intro = sub + viewLead("encyclopedia", "claims");
-  const principles = all("principle");
+  const principles = local("principle");
   const card = principles.length ? `<details class="group"><summary><span>Principles: statements true of the world</span><b>${principles.length}</b></summary><div class="stack">${principles.map(row).join("")}</div></details>` : "";
   // one card per method in each group, its claims listed inside it (time and memory side by side, not two cards)
-  const byMethod = grouped(C, key).map(([name, claims]) => {
+  const byMethod = grouped(narrow(C, (claim) => E[claim.about]), key).map(([name, claims]) => {
     const methods = {};
     for (const claim of claims) (methods[claim.about] = methods[claim.about] || []).push(claim);
     return [name, Object.entries(methods).map(([about, list]) => ({about, claims: list}))];
@@ -77,11 +77,13 @@ function viewAtlas() {
 const GUIDE_ASKS = {answer_kind: "What kind of answer?", requirement: "What must the answer be?", property: "What do you know about your data?"};
 function guideNode(node, depth) {
   if (node.admitted) {
-    let html = node.admitted.length ? `<div class="row">${node.admitted.map((id) => link(id)).join(" ")}</div>` : `<p class="soft">No method fits.</p>`;
-    const conditions = Object.entries(node.conditions || {});
+    const fits = narrow(node.admitted, (id) => E[id]);
+    let html = fits.length ? `<div class="row">${fits.map((id) => link(id)).join(" ")}</div>` : `<p class="soft">No method fits.</p>`;
+    const conditions = narrow(Object.entries(node.conditions || {}), ([id]) => E[id]);
     if (conditions.length) html += `<p class="soft">Each fits once what only it needs holds: ${conditions.map(([id, facts]) => `${link(id)} needs ${facts.map(([fact, value]) => `${link(fact, words(fact))} = ${esc(value)}`).join(", ")}`).join("; ")}.</p>`;
-    if (node.waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${node.waiting.map((id) => link(id)).join(" ")}</p>`;
-    const apart = Object.entries(node.apart || {});
+    const waiting = narrow(node.waiting, (id) => E[id]);
+    if (waiting.length) html += `<p class="soft">Would also fit once you know what they wait on: ${waiting.map((id) => link(id)).join(" ")}</p>`;
+    const apart = narrow(Object.entries(node.apart || {}), ([id]) => E[id]);
     if (apart.length) html += `<table class="grid"><thead><tr><th>Method</th><th>Needs that the others do not</th><th>Costs</th></tr></thead><tbody>${apart.map(([id, a]) => `<tr><td>${link(id)}</td><td>${a.needs.length ? a.needs.map(words).join(", ") : "nothing more"}</td><td>${Object.entries(a.costs).map(([criterion, [expr, basis]]) => `${esc(words(criterion))} <code>${esc(expr)}</code> <span class="soft">${esc(words(basis))}</span>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`;
     return html;
   }
@@ -163,7 +165,7 @@ const CONCORDANCE_GROUPS = {
 function viewConcordance() {
   const intro = viewLead("literature", "concordance");
   const [pick, key] = groupBy(CONCORDANCE_GROUPS);
-  const words_ = Object.values(E).filter((entry) => ["noun", "verb", "property"].includes(entry.part));
+  const words_ = narrow(Object.values(E).filter((entry) => ["noun", "verb", "property"].includes(entry.part)));
   return intro + pick + groups(grouped(words_, key), (entry) => `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span>` +
     `<span class="row">${chip(entry.part)}${entry.used_in.length ? chip(`${entry.used_in.length} uses`) : pill("not used yet", "wait")}</span></button>`);
 }
@@ -179,12 +181,12 @@ function viewLiterature() {
 
 function viewMethods() {
   const [pick, key] = groupBy(METHOD_GROUPS);
-  return pick + list(all("strategy"), key);
+  return pick + list(local("strategy"), key);
 }
 
 function viewCode() {
   const pairs = [];
-  for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item});
+  for (const method of local("strategy")) for (const item of method.links) pairs.push({method, item});
   const [pick, key] = groupBy(CODE_GROUPS);
   return viewLead("dictionary", "code") + pick + groups(grouped(pairs, key), ({method, item}) => {
     const [kind, label] = STATUS[item.status] || ["wait", item.status];
@@ -194,10 +196,10 @@ function viewCode() {
 
 function viewWords() {
   const [pick, key] = groupBy(WORD_GROUPS);
-  return pick + list(Object.values(E).filter((entry) => WORDS.includes(entry.part)), key);
+  return pick + list(narrow(Object.values(E).filter((entry) => WORDS.includes(entry.part))), key);
 }
 
 function viewSentences() {
   const [pick, key] = groupBy(SENTENCE_GROUPS);
-  return pick + list(all("sentence"), key);
+  return pick + list(local("sentence"), key);
 }
