@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from geokb._src import evidence, models, selection
+from geokb._src import ageing, evidence, models, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -424,6 +424,8 @@ def strategy_page(
         _sentences(strategy["summary"]),
         "",
     ]
+    if strategy.get("replaced_by"):
+        parts += [f"**Replaced by {_link(strategy['replaced_by'])}.**", ""]
     if strategy.get("hides"):
         parts += ["## What the name hides", "", _sentences(strategy["hides"]), ""]
     if strategy.get("steps"):
@@ -500,10 +502,19 @@ def strategy_page(
             entry = knowledge_base[principle]
             parts.append(f"- `{principle}`: {entry['statement']}{_in_force(entry)}")
         parts.append("")
+    against = ageing.disagreements(knowledge_base, name)
+    if against:
+        parts += ["## What says otherwise", ""]
+        parts += [f"- `{other}`: {why}" for other, why in against.items()]
+        parts.append("")
+    if strategy.get("retire_if"):
+        parts += ["## What would retire it", "", _sentences(strategy["retire_if"]), ""]
     if strategy.get("sources"):
         parts += ["## Sources", ""]
         parts += [f"- {_cited(source)}" for source in strategy["sources"]]
         parts.append("")
+        if strategy.get("looked_up"):
+            parts += [f"Last looked up on {strategy['looked_up']}.", ""]
     elif strategy.get("unsourced"):
         parts += [
             "## Sources",

@@ -124,6 +124,13 @@ fn slab_ocean_temperature_model(
 
 - `what_enters_less_what_leaves`: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
 
+## What would retire it
+
+On records it has not seen, from the open ocean away from strong currents, it forecasts the departure from normal no better than saying that today's departure will last.
+
 ## Sources
 
 - Frankignoul and Hasselmann (1977), Stochastic climate models, Part II: Application to sea-surface temperature anomalies and thermocline variability, Tellus 29(4), 289–305, [doi:10.3402/tellusa.v29i4.11362](https://doi.org/10.3402/tellusa.v29i4.11362)
+- Deser, Alexander and Timlin (2003), Understanding the persistence of sea surface temperature anomalies in midlatitudes, J. Climate 16, 57–72 (from one winter to the next it takes the depth of the winter layer to match the records)
+
+Last looked up on 2026-12-29.

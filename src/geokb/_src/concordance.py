@@ -37,6 +37,8 @@ ROLES = {
     "notation": "notation of",
     "contract": "contract of",
     "see_also": "seen also from",
+    "replaced_by": "took over from",
+    "disagrees_with": "disagreed with by",
     "declares": "declared by",
     "asks": "asked about by",
     "precondition": "needed by a precondition of",

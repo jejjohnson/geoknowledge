@@ -10,6 +10,7 @@ import yaml
 from loguru import logger
 
 from geokb._src import (
+    ageing,
     browse as browsing,
     check as checking,
     entries,
@@ -261,6 +262,20 @@ def compare(first: str, second: str, root: Path = DEFAULT_ROOT) -> None:
     print(f"slots that differ ({first} | {second}):")
     for slot, here, there in modelling.differences(one, two):
         print(f"  {slot}: {here} | {there}")
+
+
+@app.command(name="looked-up")
+def looked_up(root: Path = DEFAULT_ROOT) -> None:
+    """List the entries by when their sources were last read, the longest ago first."""
+    knowledge_base = entries.load(root)
+    for day, name in ageing.oldest_first(knowledge_base):
+        print(f"{day}  {name}")
+    never = sum(
+        "looked_up" not in entry
+        for entry in knowledge_base.values()
+        if entry.get("sources")
+    )
+    print(f"{never} more entries name a source and no day it was read")
 
 
 @app.command(name="evidence")

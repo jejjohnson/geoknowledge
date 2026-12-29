@@ -8,11 +8,10 @@ import dataclasses
 import itertools
 import json
 import re
-from datetime import date
 from pathlib import Path
 from typing import Any
 
-from geokb._src import cards, costs, figures, house_notation, models, symbols
+from geokb._src import ageing, cards, costs, figures, house_notation, models, symbols
 from geokb._src.entries import (
     COMPUTATION,
     EVERYWHERE,
@@ -103,6 +102,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            Every made rule says who made it, where it holds and since when.
            Every card has all its fields, and its parts name each other
            (``cards.check``).
+           No entry builds on one that was replaced (``ageing.check``).
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
@@ -133,6 +133,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_fields(entry)
         problems += _check_home(entry)
         problems += _check_references(knowledge_base, entry)
+        problems += ageing.check(knowledge_base, entry, uses(entry))
     problems += _check_systems(knowledge_base)
     for principle in by_part(knowledge_base, "principle"):
         problems += _check_made(principle)
@@ -352,9 +353,13 @@ ROLES = (
     "asked_in",
     "answers_card",
     "law",
+    "replaced_by",
+    "disagrees_with",
     "declares",
     "asks",
 )
+# Uses that point across the tree without building on what they point at.
+LINKS = ("see_also", "replaced_by", "disagrees_with")
 _NOT_REFERENCES = ("declares", "asks")
 
 
@@ -376,6 +381,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         a figure shows), ``obeys`` (a kind of rule an application of a system
         obeys), ``asked_in`` (a sentence that uses a lever of a card),
         ``answers_card`` (the card a model answers), ``law`` (of a process of a model),
+        ``replaced_by`` and ``disagrees_with`` (of any entry, see ``ageing``),
         ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
         asks about).
 
@@ -431,6 +437,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry["sentence"], "sentence"))
     found.append((entry.get("scale_of"), "scale_of"))
     found.append((entry.get("named_contract"), "contract"))
+    found.append((entry.get("replaced_by"), "replaced_by"))
+    found += [(name, "disagrees_with") for name in entry.get("disagrees_with") or {}]
     if entry.get("part") == "symbol":
         found += [(name, "see_also") for name in entry.get("see_also", [])]
     if entry.get("part") == "figure":
@@ -564,10 +572,10 @@ def _check_made(principle: Entry) -> list[str]:
     for key in ("from", "until"):
         if key not in principle:
             continue
-        try:
-            dates[key] = date.fromisoformat(principle[key])
-        except (TypeError, ValueError):
-            problems.append(f"{name}: {key} is not a day in quotes, as '1972-01-01'")
+        read, wrong = ageing.day(name, key, principle[key])
+        problems += wrong
+        if read:
+            dates[key] = read
     if len(dates) == 2 and dates["until"] <= dates["from"]:
         problems.append(f"{name}: ends on {dates['until']}, before it starts")
     return problems
@@ -576,11 +584,11 @@ def _check_made(principle: Entry) -> list[str]:
 def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     """Every entry one entry points at exists, and sits where it may build on it.
 
-    A symbol's ``see_also`` is a link, not something the symbol is built from, so it
-    may go across to another system or application.
+    A symbol's ``see_also``, what replaced an entry and what disagrees with it are
+    links, not something the entry is built from, so they may go across to another
+    system or application.
     """
     problems = []
-    links = {name for name, role in uses(entry) if role == "see_also"}
     # a binding names a noun, or a part of one (``plume.mask``)
     bound = [
         noun.partition(".")[0]
@@ -588,6 +596,9 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
         for side in ("inputs", "outputs", "passes")
         for noun in binding.get(side, {}).values()
     ]
+    # an entry both linked to and built on follows the rule for what it is built on
+    built_on = {name for name, role in uses(entry) if role not in LINKS} | set(bound)
+    links = {name for name, role in uses(entry) if role in LINKS} - built_on
     # dict.fromkeys: once each, in order
     for name in dict.fromkeys([*references(entry), *bound]):
         target = knowledge_base.get(name)
