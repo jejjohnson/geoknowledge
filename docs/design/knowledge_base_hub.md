@@ -58,6 +58,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 - [The Lexicon](#design-knowledge-base-lexicon): the entries read as four books, each with a progress board; [open it](https://jejjohnson.github.io/geoknowledge/lexicon.html).
 - [The design](#design-knowledge-base): why a grammar, the four books, the four uses and how the design improves with use.
 - [The grammar](#design-knowledge-base-grammar): parts of speech, layers, rungs and connectives, grain.
+- [The shapes that come back](#design-knowledge-base-patterns): a behaviour seen in more than one system, stored as maths, with the one number that decides what it does.
 - [Entries](#design-knowledge-base-entries): the entry format, notations, links to code and the rules against bloat.
 - [Selection](#design-knowledge-base-selection): constraints, verdicts per clause, plans for the chain.
 - [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts.

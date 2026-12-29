@@ -76,7 +76,8 @@ The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence
 ```text
 kb/
   core/               closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
-  general/            nouns, strategies and principles any scientific computing uses
+  general/            nouns, strategies and principles any scientific computing uses,
+                      and the shapes that come back in more than one system
                       (physics/, chemistry/, biology/, behaviour/ and made/ hold what only some systems
                       obey, evidence/ what a result lets us conclude)
   domain/earth/       a system: the rules it obeys, what its applications share, then one folder per application
