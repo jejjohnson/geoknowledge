@@ -6,3 +6,4 @@
   summary: One person's body, as a few stores a substance moves between.
   applications:
     drug: {obeys: [rule.physics, rule.chemistry, rule.biology]}
+    exercise: {obeys: [rule.physics, rule.biology, rule.behaviour]}

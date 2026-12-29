@@ -1,0 +1,271 @@
+# Domain layer, the body, exercise: the methods its sentences bind. The trend and its
+# interval are general methods, bound in the clauses; these two are this application's own.
+- id: fitness_fatigue_model
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  scales: [in_memory]
+  aliases: [Banister impulse-response model, fitness-fatigue model]
+  summary: >-
+    The power this person can hold on a chosen day: every session so far leaves a gain that
+    fades over weeks and a tiredness that fades over days, and the power is their baseline
+    plus the one less the other.
+  hides: >-
+    That one number stands for a session, so an easy hour and a hard interval set of the
+    same load are the same session here. That both stores answer the same training in the
+    same proportion every time, which is what lets the sessions be added: a body that
+    answers less once it is already trained is not followed. That the two fading times and
+    the two gains are fitted to the tests, so a season with few tests can trade a large
+    gain that fades fast against a small one that fades slowly and fit them equally well.
+    And that nothing in it knows about sleep, food, illness, heat or altitude, so a bad
+    race day it did not predict is as likely to be one of those as a wrong fit.
+  math: "p(t) = p_0 + F(t) - H(t), with F(t) = k_1 Σ_{i<t} w_i e^{-(t-i)/τ_1} and H(t) = k_2 Σ_{i<t} w_i e^{-(t-i)/τ_2}; stepped a day at a time as F_t = F_{t-1} e^{-1/τ_1} + k_1 w_{t-1}, which is the same sum and never holds more than one day of it"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      loads: {dims: [time], units: '{load}', symbol: '\vect{w}', element: 'w_t', index: [t], role: input}
+      parameters: {dims: [param], units: '{parameter}', symbol: '\gvect{\theta}', element: '\theta_j', index: [j], role: input}
+    outputs:
+      performance: {dims: [], units: '{value}', symbol: p, role: output}
+      fatigue: {dims: [], units: '{value}', symbol: H, role: output}
+  sizes: {time: 'T', param: 'p'}
+  where:
+    - {symbol: 'p_0', means: "the power this person held before any of this season's training", role: estimated, shape: '\mathbb{R}_{> 0}', units: "W"}
+    - {symbol: 'k_1', means: "what one unit of training adds to the lasting gain", role: estimated, shape: '\mathbb{R}_{> 0}', units: "W"}
+    - {symbol: 'k_2', means: "what one unit of training adds to the tiredness, larger than the gain it adds", role: estimated, shape: '\mathbb{R}_{> 0}', units: "W"}
+    - {symbol: '\tau_1', means: "how many days the lasting gain takes to fall to a share 1/e of itself", role: estimated, shape: '\mathbb{R}_{> 0}', units: "d"}
+    - {symbol: '\tau_2', means: "the same for the tiredness, shorter than the gain's", role: estimated, shape: '\mathbb{R}_{> 0}', units: "d"}
+    - {symbol: n, means: "the day the power is wanted on, counted from the first of the season", role: parameter, shape: '\mathbb{N}', units: "d"}
+  settings: {}
+  satisfies:
+    - question: point_value
+      requirement: sum_of_unit_responses
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "6*T"
+      basis: derived
+      derivation: "each day fades both stores and adds the session to each: two products, two sums and the two fadings, then one subtraction at the end"
+    memory:
+      expr: "T + 7"
+      basis: derived
+      derivation: "the season's loads, the five parameters and the two stores"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [trained_gains_fade_when_unused, units_bookkeeping]
+  retire_if: >-
+    a season of tests on which a model whose answer to training falls as the person gets
+    fitter has a lower error out of sample, or a fit whose two fading times swap when a
+    single test is left out.
+  looked_up: "2026-12-29"
+  model:
+    card: card.exercise
+    keeps:
+      # the body does conserve energy; this model counts none of it, only what the tests show
+      - {kept: energy, as: budget, held: left_out}
+    architecture:
+      space: one_box
+      time: at_steps
+      edge: closed
+      differences: ignored
+      # each person is fitted their own gains and fading times
+      sharing: one_each
+    processes:
+      - process: input
+        flow: training
+        law: trained_gains_fade_when_unused
+        reads: the_past
+        form: constant
+        enters: added_term
+        # the two gains are fitted to this person's tests, not derived from any physiology
+        grade: C
+      - process: decay
+        flow: fitness_fades
+        law: trained_gains_fade_when_unused
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: B
+      - process: decay
+        flow: fatigue_fades
+        law: trained_gains_fade_when_unused
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: B
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [moment]
+      joined: the_average_follows
+      memory: the_whole_past
+  notations:
+    tex:
+      - '(\rEst{p_0}, \rEst{k_1}, \rEst{k_2}, \rEst{\tau_1}, \rEst{\tau_2}) = \rIn{\gvect{\theta}}'
+      - '\rOut{H} = \rEst{k_2} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - t) / \rEst{\tau_2}}'
+      - '\rOut{p} = \rEst{p_0} + \rEst{k_1} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - t) / \rEst{\tau_1}} - \rOut{H}'
+    numpy: |-
+      baseline, gain, cost, slow_days, fast_days = parameters
+      fitness = fatigue = 0.0
+      for load in loads:
+          # each day: what is left of yesterday, plus what yesterday's session added
+          fitness = fitness * np.exp(-1.0 / slow_days) + gain * load
+          fatigue = fatigue * np.exp(-1.0 / fast_days) + cost * load
+      performance = baseline + fitness - fatigue
+    jax: |-
+      def fitness_fatigue_model(
+          loads: Float[Array, "time"], parameters: Float[Array, "param"]
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          baseline, gain, cost, slow_days, fast_days = parameters
+          # the two stores fade by a fixed share a day, so one day's step is a multiply
+          keep = jnp.stack([jnp.exp(-1.0 / slow_days), jnp.exp(-1.0 / fast_days)])
+          add = jnp.stack([gain, cost])
+
+          def day(stores, load):
+              # what is left of yesterday's stores, plus what yesterday's session added
+              return stores * keep + add * load, None
+
+          stores, _ = jax.lax.scan(day, jnp.zeros(2, dtype=loads.dtype), loads)
+          fitness, fatigue = stores
+          performance = baseline + fitness - fatigue
+          return performance, fatigue
+    rust: |-
+      fn fitness_fatigue_model(loads: ArrayView1<f64>, parameters: ArrayView1<f64>) -> (f64, f64) {
+          let (baseline, gain, cost) = (parameters[0], parameters[1], parameters[2]);
+          let (keep_slow, keep_fast) = ((-1.0 / parameters[3]).exp(), (-1.0 / parameters[4]).exp());
+          let (mut fitness, mut fatigue) = (0.0, 0.0);
+          for &load in loads {
+              // what is left of yesterday's stores, plus what yesterday's session added
+              fitness = fitness * keep_slow + gain * load;
+              fatigue = fatigue * keep_fast + cost * load;
+          }
+          (baseline + fitness - fatigue, fatigue)
+      }
+  sources:
+    - "Banister, Calvert, Savage and Bach (1975), A systems model of training for athletic performance, Australian Journal of Science and Medicine in Sport 7(3), 57-61"
+    - "Calvert, Banister, Savage and Bach (1976), A systems model of the effects of training on physical performance, IEEE Transactions on Systems, Man, and Cybernetics SMC-6(2), 94-102, doi:10.1109/tsmc.1976.5409179"
+    - "Busso (2003), Variable dose-response relationship between exercise training and performance, Medicine and Science in Sports and Exercise 35(7), 1188-1195, doi:10.1249/01.mss.0000074465.13621.37"
+
+- id: hardest_week_within_the_fatigue_limit
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: decide
+  scales: [in_memory]
+  aliases: [hardest allowed week, week load from the fatigue limit]
+  summary: >-
+    The hardest week this person may train and still be under their fatigue limit on race
+    day: halve the range of weeks, from nothing to their hardest, keeping the lower end
+    under the limit and the upper end over it, and answer with the lower end.
+  hides: >-
+    That the fatigue on race day rises with the week's load and never falls, which is what
+    lets halving find the one crossing. That the answer is the lower end after the halvings,
+    so it is at or inside the limit and never beyond it. That it plans the week as one
+    number and says nothing about which days are hard, though the model would answer that
+    too. And that the limit is a fatigue this person has raced well with before, not a
+    threshold anyone has measured: it is as good as the fit that produced it.
+  math: "find s* = max {s ∈ [0, 1] : H(s) ≤ H_limit} with H(s) the fatigue on race day after a week scaled by s, which rises with s; bisect, keeping the lower end within the limit and the upper end over it, and answer with the lower end after I halvings, so the limit is never exceeded"
+  steps: [fitness_fatigue_model]
+  connective: then
+  contract:
+    inputs:
+      parameters: {dims: [param], units: '{parameter}', symbol: '\gvect{\theta}', element: '\theta_j', index: [j], role: input}
+      done: {dims: [time], units: '{load}', symbol: '\vect{w}', element: 'w_t', index: [t], role: input}
+      limit: {dims: [], units: '{value}', symbol: 'H_\text{limit}', role: input}
+    outputs:
+      share: {dims: [], units: '{load}', symbol: 's^\star', role: output}
+  sizes: {param: 'p', time: 'T'}
+  where:
+    - {symbol: 'H', means: "the fatigue on race day after a week of training scaled by a share of this person's hardest week", role: external, shape: '[0, 1] \to \mathbb{R}_{\ge 0}', units: "W"}
+    - {symbol: 'I', means: "how many times the range of shares is halved", role: parameter, shape: '\mathbb{N}', units: "1"}
+  # a week of seven days, eleven days of taper after it, and halvings enough to place the
+  # share to a billionth
+  settings: {week_days: 7, days_to_race: 11, halvings: 30}
+  satisfies:
+    - {question: plan, requirement: most_within_a_limit}
+  costs:
+    time:
+      expr: "6*(T + 18)*I"
+      basis: derived
+      derivation: "each of the I halvings runs the model over the season done, the seven days planned and the eleven to race day"
+    memory:
+      expr: "T + 25"
+      basis: derived
+      derivation: "the season's loads with the planned week and the taper after it, and the two ends of the range"
+    accuracy:
+      expr: "1.0 / 2**I"
+      basis: derived
+      derivation: "each halving halves the share of their hardest week that the answer is still known only to lie in"
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  retire_if: >-
+    a fit in which a harder week leaves less fatigue on race day than an easier one, which
+    would mean the crossing is not the only one and halving can miss it.
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rExt{H}(s) = \text{the fatigue on race day after the season } \rIn{\vect{w}} \text{, a week at } s \text{ of its hardest day, and the taper, from } \rIn{\gvect{\theta}}'
+      - '\rOut{s^\star} = \max \{ s \in [0, 1] : \rExt{H}(s) \le \rIn{H_\text{limit}} \}'
+      - '\text{at each halving, } s_\text{mid} = \tfrac{1}{2}(s_\text{lo} + s_\text{hi}), \text{ and } s_\text{lo} \leftarrow s_\text{mid} \text{ if } \rExt{H}(s_\text{mid}) \le \rIn{H_\text{limit}}, \text{ else } s_\text{hi} \leftarrow s_\text{mid}, \text{ repeated } \rPar{I} \text{ times}'
+    numpy: |-
+      low, high = 0.0, 1.0
+      for _ in range(halvings):
+          middle = 0.5 * (low + high)
+          week = np.full(week_days, middle) * done.max()
+          plan = np.concatenate([done, week, np.zeros(days_to_race)])
+          _, fatigue = fitness_fatigue_model(plan, parameters)
+          low, high = (middle, high) if fatigue <= limit else (low, middle)
+      share = low
+    jax: |-
+      def hardest_week_within_the_fatigue_limit(
+          parameters: Float[Array, "param"],
+          done: Float[Array, "time"],
+          limit: Float[Array, ""],
+          *,
+          week_days: int = 7,
+          days_to_race: int = 11,
+          halvings: int = 30,
+      ) -> Float[Array, ""]:
+          hardest = done.max()
+          taper = jnp.zeros(days_to_race, dtype=done.dtype)
+
+          def halve(ends, _):
+              low, high = ends
+              middle = 0.5 * (low + high)
+              week = jnp.full(week_days, middle * hardest, dtype=done.dtype)
+              _, fatigue = fitness_fatigue_model(jnp.concatenate([done, week, taper]), parameters)
+              # the fatigue rises with the load, so one crossing, and the lower end keeps it
+              within = fatigue <= limit
+              return (jnp.where(within, middle, low), jnp.where(within, high, middle)), None
+
+          start = (jnp.zeros_like(limit), jnp.ones_like(limit))
+          # s* is the lower end after the halvings, so the limit is never exceeded
+          (share, _), _ = jax.lax.scan(halve, start, None, length=halvings)
+          return share
+    rust: |-
+      fn hardest_week_within_the_fatigue_limit(
+          parameters: ArrayView1<f64>, done: ArrayView1<f64>, limit: f64,
+          week_days: usize, days_to_race: usize, halvings: usize,
+      ) -> f64 {
+          let hardest = done.iter().cloned().fold(f64::MIN, f64::max);
+          let (mut low, mut high) = (0.0, 1.0);
+          for _ in 0..halvings {
+              let middle = 0.5 * (low + high);
+              let mut plan = done.to_owned().to_vec();
+              plan.extend(std::iter::repeat(middle * hardest).take(week_days));
+              plan.extend(std::iter::repeat(0.0).take(days_to_race));
+              let (_, fatigue) = fitness_fatigue_model(ArrayView1::from(&plan), parameters);
+              // the fatigue rises with the load, so one crossing, and the lower end keeps it
+              if fatigue <= limit { low = middle } else { high = middle }
+          }
+          low
+      }
+  sources:
+    - "Busso (2003), Variable dose-response relationship between exercise training and performance, Medicine and Science in Sports and Exercise 35(7), 1188-1195, doi:10.1249/01.mss.0000074465.13621.37 (the training that maximises performance, found by searching the model)"
+    - "Mujika and Padilla (2003), Scientific bases for precompetition tapering strategies, Medicine and Science in Sports and Exercise 35(7), 1182-1187, doi:10.1249/01.mss.0000074448.73931.11"

@@ -41,6 +41,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
 | [`gain_beyond_spread`](gain_beyond_spread.md) | primitive | Call a win real only when it is larger than it wobbles. Score both methods on a few held-out parts, such as four separate years, take the gain in each, and ask that the average gain exceeds the spread between the parts. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
+| [`hardest_week_within_the_fatigue_limit`](hardest_week_within_the_fatigue_limit.md) | algorithm | The hardest week this person may train and still be under their fatigue limit on race day: halve the range of weeks, from nothing to their hardest, keeping the lower end under the limit and the upper end over it, and answer with the lower end. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
 | [`learned_segmentation`](learned_segmentation.md) | model | A fitted network that labels each cell from its neighbourhood. |
@@ -228,6 +229,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md) | model | Run many copies of the epidemic model, each with its own rates, pull them towards every new reading, and let them run on from the last one. |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
+| [`fitness_fatigue_model`](fitness_fatigue_model.md) | model | The power this person can hold on a chosen day: every session so far leaves a gain that fades over weeks and a tiredness that fades over days, and the power is their baseline plus the one less the other. |
 | [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
 | [`gillespie_simulation`](gillespie_simulation.md) | algorithm | Simulate a network of reactions one event at a time, drawing when the next reaction happens and which one it is from their propensities, for counts too small for rate equations. |
 | [`gut_and_blood_model`](gut_and_blood_model.md) | model | The level of a drug in the blood at any hour after one dose by mouth: the dose leaves the gut at a fixed share an hour, and the blood is cleared at a fixed share an hour. |

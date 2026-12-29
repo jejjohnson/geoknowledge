@@ -80,7 +80,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 ## The literature
 
-A hundred and eighty-four sentences, in nine applications. Six are about the Earth: 74 for the ocean, 43 for methane, 30 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue. The seventh, the epidemic, is the first about a population, with 3; the eighth, a drug in the blood, the first about one person's body, with 3; and the ninth, a satellite watching the sea, the first about an instrument we build rather than a system we find, with 3.
+A hundred and eighty-seven sentences, in ten applications. Six are about the Earth: 74 for the ocean, 43 for methane, 30 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue. The seventh, the epidemic, is the first about a population, with 3; the eighth and ninth are about one person's body, a drug in the blood and a person in training, with 3 each; and the tenth, a satellite watching the sea, the first about an instrument we build rather than a system we find, with 3.
 The Lexicon's literature tab lists every one, and [the sentences pages](#design-knowledge-base-sentences) draw each one from the entries.
 An application may not build on another: what two of them share has to be an entry of the general layer or of their system ([the four levels](#design-knowledge-base-levels)).
 
