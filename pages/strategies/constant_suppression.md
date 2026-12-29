@@ -18,7 +18,7 @@ And that the beds are full on one day only, so it keeps people home long before 
 ## In maths
 
 ```text
-q_t = δ/β for every t, δ from L = s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ; q_t = 1 if the peak at rate β fits
+q_t = δ/β for every t, δ from L = s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ; q_t = 1 if the peak at rate β fits, or if i₀ = 0
 ```
 
 ## Contract
@@ -66,8 +66,8 @@ def constant_suppression(
         return start[0] + start[1] + gamma / rate * jnp.log(gamma / (rate * start[0])) - gamma / rate
 
     # the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
-    # it closes on β, everybody's usual contact, when that peak fits already
-    low, high = jnp.minimum(gamma / start[0], beta), beta
+    # it closes on β, everybody's usual contact, when that peak fits already or when nobody is ill
+    low, high = jnp.where(start[1] > 0, jnp.minimum(gamma / start[0], beta), beta), beta
     for _ in range(50):
         middle = (low + high) / 2
         low, high = jnp.where(peak(middle) < limit, middle, low), jnp.where(peak(middle) < limit, high, middle)
@@ -80,8 +80,8 @@ fn constant_suppression(start: ArrayView1<f64>, beta: f64, gamma: f64, limit: f6
     // the most ill at once: s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, for δ ≥ γ/s₀
     let peak = |rate: f64| start[0] + start[1] + gamma / rate * (gamma / (rate * start[0])).ln() - gamma / rate;
     // the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
-    // it closes on β, everybody's usual contact, when that peak fits already
-    let (mut low, mut high) = ((gamma / start[0]).min(beta), beta);
+    // it closes on β, everybody's usual contact, when that peak fits already or when nobody is ill
+    let (mut low, mut high) = (if start[1] > 0.0 { (gamma / start[0]).min(beta) } else { beta }, beta);
     for _ in 0..50 {
         let middle = (low + high) / 2.0;
         if peak(middle) < limit { low = middle } else { high = middle }
