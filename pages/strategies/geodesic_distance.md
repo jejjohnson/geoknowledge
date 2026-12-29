@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `combine`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 The length of the shortest path between two points on the ellipsoid, and the direction it leaves in.
 

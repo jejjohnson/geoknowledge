@@ -179,10 +179,56 @@ def application(entry: Entry) -> str | None:
         >>> application({"_file": "general/verbs.yaml"}) is None
         True
     """
-    folders = Path(entry["_file"]).parts[:-1]
-    if len(folders) >= 3 and folders[0] == "domain":
-        return folders[2]
-    return None
+    return home(entry)[1]
+
+
+def home(entry: Entry) -> tuple[str | None, str | None]:
+    """The field and the application a domain entry is filed under.
+
+    Examples:
+        >>> home({"_file": "domain/geoscience/methane/nouns.yaml"})
+        ('geoscience', 'methane')
+        >>> home({"_file": "domain/geoscience/nouns.yaml"})
+        ('geoscience', None)
+        >>> home({"_file": "general/verbs.yaml"})
+        (None, None)
+    """
+    folders = Path(entry.get("_file", "")).parts[:-1]
+    if len(folders) < 2 or folders[0] != "domain":
+        return None, None
+    return folders[1], folders[2] if len(folders) > 2 else None
+
+
+def may_build_on(entry: Entry, target: Entry) -> bool:
+    """Whether one entry may build on another, by the four levels.
+
+    From the most general, the levels are the grammar (``core``), what is universal
+    (``general``), a field (``domain/<field>/``) and an application
+    (``domain/<field>/<application>/``). An entry builds on its own level or one
+    below it, and inside the domain only on its own field and its own application.
+    An implementation or a platform may point at any entry.
+
+    Examples:
+        >>> def filed(layer, file):
+        ...     return {"layer": layer, "_file": file}
+        >>> methane = filed("domain", "domain/geoscience/methane/nouns.yaml")
+        >>> geoscience = filed("domain", "domain/geoscience/nouns.yaml")
+        >>> health = filed("domain", "domain/health/nouns.yaml")
+        >>> general = filed("general", "general/nouns.yaml")
+        >>> may_build_on(methane, geoscience), may_build_on(methane, general)
+        (True, True)
+        >>> may_build_on(geoscience, methane), may_build_on(general, geoscience)
+        (False, False)
+        >>> may_build_on(health, geoscience)
+        False
+    """
+    if LAYERS.index(target["layer"]) > LAYERS.index(entry["layer"]):
+        return False
+    if entry["layer"] != "domain" or target["layer"] != "domain":
+        return True
+    field, own = home(entry)
+    target_field, target_application = home(target)
+    return field == target_field and target_application in (None, own)
 
 
 def core_verb(knowledge_base: KnowledgeBase, verb: str) -> str:

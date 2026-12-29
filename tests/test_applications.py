@@ -1,4 +1,5 @@
-"""Applications share words through the general layer, and reuse can be counted."""
+"""The four levels hold: grammar, universal, field, application. Applications share
+words through the levels below them, and reuse can be counted."""
 
 from __future__ import annotations
 
@@ -40,7 +41,125 @@ def test_one_application_may_not_build_on_another(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
     changed["map_xch4"]["given"] = ["sla_field"]
     problems = validate.validate(changed)
-    assert any("map_xch4 (methane) builds on sla_field" in p for p in problems)
+    assert (
+        "map_xch4 (geoscience/methane) builds on sla_field (geoscience/ocean)"
+        in problems
+    )
+
+
+# A noun of a second field, filed as its shared nouns and as an application's.
+HEALTH = {"id": "ward", "layer": "domain", "part": "noun"}
+SHARED = "domain/health/nouns.yaml"
+EPIDEMIC = "domain/health/epidemic/nouns.yaml"
+
+
+def problems_with(knowledge_base, file, **fields):
+    changed = {**knowledge_base, "ward": {**HEALTH, "_file": file, **fields}}
+    # the rest of the knowledge base has no problem, so only the new noun is checked
+    return validate._check_home(changed["ward"]) + validate._check_references(
+        changed, changed["ward"]
+    )
+
+
+@pytest.mark.parametrize("file", [SHARED, EPIDEMIC])
+def test_a_field_builds_on_the_core_and_the_general_layer(knowledge_base, file):
+    assert problems_with(knowledge_base, file, **{"is": "scalar_grid_field"}) == []
+
+
+@pytest.mark.parametrize("file", [SHARED, EPIDEMIC])
+def test_one_field_may_not_build_on_another(knowledge_base, file):
+    # regional_grid is shared by the applications of geoscience, not by every field.
+    problems = problems_with(knowledge_base, file, **{"is": "regional_grid"})
+    assert len(problems) == 1
+    assert problems[0].endswith("builds on regional_grid (geoscience)")
+
+
+def test_a_field_may_not_build_on_one_of_its_applications(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["regional_grid"]["parts"] = {"height": "sla_field"}
+    problems = validate.validate(changed)
+    assert (
+        "regional_grid (geoscience) builds on sla_field (geoscience/ocean)" in problems
+    )
+
+
+def test_two_fields_with_an_application_of_one_name_stay_apart(knowledge_base):
+    problems = problems_with(
+        knowledge_base, "domain/health/ocean/nouns.yaml", **{"is": "sla_field"}
+    )
+    assert problems == [
+        "ward (health/ocean) builds on sla_field (geoscience/ocean)",
+    ]
+
+
+def test_a_binding_may_not_reach_into_another_application(knowledge_base):
+    # The noun is named only inside a binding, not among the clause's own nouns.
+    changed = copy.deepcopy(knowledge_base)
+    binding = next(iter(changed["map_xch4"]["bindings"].values()))
+    argument = next(iter(binding["inputs"]))
+    binding["inputs"][argument] = "along_track_sla.values"
+    problems = validate._check_references(changed, changed["map_xch4"])
+    assert problems == [
+        "map_xch4 (geoscience/methane) builds on along_track_sla (geoscience/ocean)"
+    ]
+
+
+def test_a_symbol_may_link_across_but_not_down(knowledge_base):
+    across = {"id": "s", "part": "symbol", "see_also": ["sym.plume_length"]}
+    health = {**across, "layer": "domain", "_file": "domain/health/symbols.yaml"}
+    assert validate._check_references(knowledge_base, health) == []
+    general = {**across, "layer": "general", "_file": "general/symbols/x.yaml"}
+    assert len(validate._check_references(knowledge_base, general)) == 1
+
+
+@pytest.mark.parametrize(
+    ("file", "problem"),
+    [
+        ("general/nouns.yaml", "ward: layer domain is filed under general/"),
+        ("health/nouns.yaml", "ward: layer domain is filed under health/"),
+        ("domain/nouns.yaml", "ward: a domain entry is filed under a field"),
+    ],
+)
+def test_an_entry_is_filed_under_its_own_layer(knowledge_base, file, problem):
+    assert problems_with(knowledge_base, file) == [problem]
+
+
+def test_an_unknown_layer_is_reported_not_raised(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["map_xch4"]["layer"] = "plugin"
+    del changed["sla_field"]["layer"]
+    problems = validate.validate(changed)
+    assert "map_xch4: unknown layer 'plugin'" in problems
+    assert "sla_field: unknown layer None" in problems
+
+
+def test_a_clause_is_offered_only_the_methods_it_may_build_on(knowledge_base):
+    # The same clause, asked in another field, is not offered geoscience's methods.
+    sentence = knowledge_base["derive_geostrophic_currents"]
+    clause = knowledge_base["derive_currents_from_sla"]
+    here = selection.select_clause(knowledge_base, sentence, clause)
+    moved = {**clause, "_file": "domain/health/epidemic/clauses.yaml"}
+    there = selection.select_clause(knowledge_base, sentence, moved)
+    lost = {v.strategy for v in here} - {v.strategy for v in there}
+    assert lost == {
+        "f_plane_geostrophy",
+        "blended_beta_plane_geostrophy",
+        "buoyancy_frequency_squared",
+    }
+
+
+def test_what_holds_only_on_the_earth_is_not_universal(knowledge_base):
+    # The test of a universal method: swap the ocean for a bar, is it still true? These
+    # need the Earth's shape, its rotation, its sun, or a column of its sea or air.
+    for name in (
+        "geoid_height_correction",
+        "geodesic_distance",
+        "solar_position",
+        "f_plane_geostrophy",
+        "mixed_layer_depth_density_threshold",
+        "potential_temperature",
+    ):
+        assert entries.home(knowledge_base[name]) == ("geoscience", None)
 
 
 def test_the_column_map_selects_what_the_sea_level_map_selects(knowledge_base):

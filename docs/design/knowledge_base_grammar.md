@@ -81,22 +81,62 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
 | Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, fourteen criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
-| General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
+| General | narrower words and methods that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data: swap the ocean for a bar, and it is still true | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
 
 The validator enforces the direction: an entry may build only on its own layer or a more general one.
 
-### Applications inside a domain
+(design-knowledge-base-levels)=
+### The four levels
 
-The domain layer is split by application, each in its own folder under `domain/geoscience/`: six so far, `methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`.
-An application holds its nouns, its domain strategies, its clauses and its sentences.
-Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
+The domain layer has two levels of its own, the field and the application, so the words a problem is written in sit on four levels.
+The implementation layer stands beside them: it says which code runs a method, and may point at any level.
 
-One rule keeps the split honest: an application may not build on another application.
-What two applications have in common has to be a general word, so reuse between them is forced through the general layer and can be counted.
+```text
+4  application   methane · ocean · extremes · …    │  another field's applications
+                 domain/geoscience/<application>/  │  domain/<field>/<application>/
+                              ↓                    │           ↓
+3  field         geoscience                        │  another field
+                 domain/geoscience/                │  domain/<field>/
+                              ↓                    ↓
+2  universal     Kalman update, optimal interpolation, diffusion, decay      general/
+                              ↓
+1  grammar       verbs, noun kinds, kinds of question, properties            core/
+```
+
+An arrow reads "may build on".
+An entry builds on its own level or one below it, and never sideways:
+
+| An entry of… | may build on | may not build on |
+| --- | --- | --- |
+| an application | itself, its own field, the universal level, the grammar | another application, another field |
+| a field | itself, the universal level, the grammar | its own applications, another field |
+| the universal level | itself, the grammar | any field |
+| the grammar | itself | anything else |
+
+The first two levels are the core that every problem shares; a field, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another field.
+Geoscience is the one field so far.
+What two fields share has to be universal, and what two applications of a field share is universal or belongs to the field.
+
+Links may still go across: a symbol's `see_also` can point at another field's symbol, because nothing is built on it.
+
+To choose the level of a new method, swap the ocean for a bar and ask whether the method is still true.
+Optimal interpolation is: it fills the gaps between any readings, so it is universal.
+The geostrophic current is not: it needs a rotating planet, so it belongs to geoscience.
+So do the distances on the ellipsoid, the height above the geoid, the position of the sun and the mixed layer depth.
+
+`validate` reads the level of an entry from the folder it is filed in, and refuses what the table refuses.
+`select` reads it too: a clause is offered only the methods it may build on.
+
+### Applications inside a field
+
+Each application has its own folder under its field: six so far in `domain/geoscience/`, `methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`.
+An application holds its nouns, its own strategies, its clauses and its sentences.
+What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole field.
 
 For example, `map_xch4` (methane) building on `sla_field`, which belongs to the ocean, is refused by the validator.
+So reuse between two applications goes through the levels below them, and can be counted.
 
 `python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
 The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean. For the first seven sentences:

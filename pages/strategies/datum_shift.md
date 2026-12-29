@@ -8,7 +8,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 Move coordinates from one geodetic datum to another with three shifts, three small rotations and a scale.
 

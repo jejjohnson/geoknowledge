@@ -6,7 +6,7 @@ Taught in: physics (chapter 7).
 
 Verb: `differentiate`, a kind of `transformation`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 Turn the slope of the sea surface into the surface current that balances it, with gravity and the Coriolis parameter at each latitude, and carry the error of the height through the same slope.
 
