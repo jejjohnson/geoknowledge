@@ -221,7 +221,7 @@ The nouns, clauses and sentences of an application say what can be asked and how
 | `state` | what is followed, each with its units | temperature, salinity, height of the sea, currents |
 | `balance` | what is conserved, and over what | in each patch of sea, the change of heat is the heat in minus the heat out |
 | `rates` | each flow, what it changes, whether it feeds itself (`loop`) and how late it acts (`delay`) | sunlight, exchange with the air, transport by currents, stirring by eddies |
-| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from gliders |
+| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from floats, gliders and ships |
 | `boundary` | what is given, and not followed | wind, sun, rain, the coast |
 | `decision` | each lever: what it touches, its goal and its limit | which boxes of a section to visit next |
 | `scale` | the smallest and largest size and time, and what is left out | 10 to 1,000 km, a day to a season |
@@ -233,6 +233,25 @@ The ladder decides how much of the machinery of planning a question needs, so th
 
 `validate` checks that every field is there, that every state has units, that rates, observations and levers name what the card holds, that every lever has a goal, and that every sentence of the application asking for a `plan` is named by a lever (`asked_in`).
 It cannot check that the card is a fair picture, nor that an estimate is of something on the card; a person reads for that.
+
+(design-knowledge-base-allowed)=
+#### What we are allowed to do
+
+A licence and a privacy law are made rules, and avoiding harm is a value, so this is not another kind of rule.
+But it has to be asked every time, so the card has a place for each answer.
+
+| Field | On | Says |
+| --- | --- | --- |
+| `may_use` | each observation | what the owner of the data allows: `open`, `with_credit`, `link_only` or `unknown` |
+| `terms` | each observation | whose record was looked up, and the page with its terms; needed unless `may_use` is `unknown` |
+| `about_people` | each observation | whether it is about `nobody`, people `counted` together, or people `named` one by one |
+| `harm` | each lever | who could be hurt if the choice is wrong, and how |
+
+A copy of the data may be kept in a public place only if its owner allows it (`open` or `with_credit`) and it names no one, however open it is.
+This repository keeps no data, and a test refuses a data file; the rule is for the bench and the apps, which do.
+`python -m geokb allowed` lists the answers of every card.
+`validate` checks that every answer is there and uses these words. It cannot check that the terms were read well, nor say whether a harm is acceptable; that is for a person.
+
 The ocean and the epidemic have a card; the other five applications do not yet, and a new application arrives with its own.
 
 (design-knowledge-base-models)=

@@ -32,30 +32,54 @@
     satellite_temperature:
       what: the temperature of the skin of the sea, where there is no cloud
       of: [temperature]
+      may_use: open
+      terms: the records at NASA's PO.DAAC, https://podaac.jpl.nasa.gov/CitingPODAAC
+      about_people: nobody
     altimeter:
       what: the height of the sea along the track under the satellite
       of: [height]
-    profiles:
-      what: temperature and salt with depth, from floats and gliders
+      may_use: with_credit
+      terms: >-
+        the sea level records of the Copernicus Marine Service,
+        https://marine.copernicus.eu/user-corner/service-commitments-and-licence
+      about_people: nobody
+    floats:
+      what: temperature and salt with depth, wherever the floats drift
       of: [temperature, salinity]
+      may_use: with_credit
+      terms: the Argo floats, https://argo.ucsd.edu/?p=528
+      about_people: nobody
+    gliders_and_ships:
+      what: temperature and salt with depth, where a glider or a ship is sent
+      of: [temperature, salinity]
+      # each owner of a glider or a ship sets its own
+      may_use: unknown
+      about_people: nobody
     stations:
       what: long records at one place, from tide gauges, buoys and moorings
       of: [height, temperature, current]
+      # each owner of a gauge, a buoy or a mooring sets its own
+      may_use: unknown
+      about_people: nobody
   boundary: the wind, the sun, the rain, the air above, the coast and the sea floor are given
   decision:
     visit_boxes:
       what: which boxes of a section to visit next
       touches: observation
-      which: [profiles]
+      which: [gliders_and_ships]
       goal: the smallest error left in the map
       limit: three visits in the next ten days
+      harm: >-
+        nobody directly; a visit to the wrong box spends days at sea and leaves a worse map
+        to whoever relies on it
       asked_in: [choose_the_next_boxes_to_visit]
     send_gliders:
       what: which eddy each glider goes to
       touches: observation
-      which: [profiles]
+      which: [gliders_and_ships]
       goal: the fewest days in transit in total
       limit: at most one glider in an eddy
+      harm: nobody directly; a glider sent too far may be lost, with what it measured
       asked_in: [send_gliders_to_eddies]
   scale:
     size: [10 km, 1000 km]

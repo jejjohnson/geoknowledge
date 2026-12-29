@@ -15,6 +15,7 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 | `reuse` | `kb-reuse` | For each sentence, how much of what it reaches was already general |
 | `compare <model> <model>` | | Lists the slots in which two models of one card differ |
 | `looked-up` | | Lists the entries by the day their sources were last read, the longest ago first |
+| `allowed` | | Lists whether the data each card sees may be used and kept, whether it is about people, and who a wrong decision could hurt |
 | `lookup <words>… [--part <part>…] [--limit n]` | | The entries a request's words point at, best first: each entry scored by the rare words it shares with the request, cut to their stems (twice for a word in its id or aliases), ties by id, so the same words give the same list |
 | `symbol <letter or words>… [--limit n]` | | The symbols a query points at, best first: a letter as written (`a`, `Σ_x`, `\gmat{\Sigma}_x`, `kappa`, a code name such as `state_size`), then a letter papers use (`B`, `Q_c`, `m(x)`), then words in the name and meaning, rare words counting more; each with its LaTeX, Unicode, shape, units, code name, meaning, the letters papers use and the forms never to write |
 | `check <candidate.yaml>` | | Checks a candidate sentence kept outside `kb/` (fields, words, the joins of each parse, selection) and prints each way it fails as a question to the person who asked, blocking ones first, then the plans; exits non-zero while anything blocks |

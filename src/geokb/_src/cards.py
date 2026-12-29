@@ -27,6 +27,10 @@ TOUCHES = {
 }
 # Whether what a flow changes speeds the flow up or slows it down.
 LOOPS = ("reinforcing", "balancing")
+# What the owner of the data lets us do with it, the freest first.
+MAY_USE = ("open", "with_credit", "link_only", "unknown")
+# Whether the data is about people: not at all, as counts, or one person at a time.
+ABOUT_PEOPLE = ("nobody", "counted", "named")
 
 
 def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
@@ -34,9 +38,12 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
 
     Every state has units, every rate changes a state, every observation is of one, and
     every lever has a goal and touches something the card names. Every stored question
-    of the application that asks for a plan uses one of its levers.
+    of the application that asks for a plan uses one of its levers. Every observation
+    says whether its data may be used and whether it is about people, and every lever
+    says who a wrong choice could hurt.
 
-    Whether the card is a fair picture of the application is for a person to judge.
+    Whether the card is a fair picture of the application, and whether a harm is
+    acceptable, is for a person to judge.
 
     Returns:
         One line per problem found, as ``validate`` gives.
@@ -48,13 +55,14 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
         ...     "balance": "change = in - out",
         ...     "rates": {"lost": {"what": "to the room", "changes": ["heat"],
         ...                        "loop": "balancing"}},
-        ...     "observation": {"probe": {"what": "a thermometer", "of": ["heat"]}},
+        ...     "observation": {"probe": {"what": "a thermometer", "of": ["heat"],
+        ...         "may_use": "unknown", "about_people": "nobody"}},
         ...     "boundary": "the room", "decision": {},
         ...     "scale": {"size": ["1 cm", "1 m"], "time": ["1 min", "1 day"]}}
         >>> check({}, box)
         []
         >>> opening = {"what": "open the lid", "touches": "rates", "which": ["won"],
-        ...            "goal": "cold by noon"}
+        ...            "goal": "cold by noon", "harm": "whoever eats it warm"}
         >>> check({}, {**box, "decision": {"open": opening}})
         ["card.box: open touches 'won', which is not among its rates"]
     """
@@ -82,6 +90,7 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
     for seen, said in card["observation"].items():
         found += _lacks(name, seen, said, ("what", "of"))
         found += _strays(name, seen, "sees", said.get("of", []), card, "state")
+        found += _check_allowed(name, seen, said)
     for lever, said in card["decision"].items():
         found += _check_lever(card, lever, said)
     for key in ("size", "time"):
@@ -100,10 +109,41 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
     return found
 
 
+def may_keep(said: Entry) -> bool:
+    """Whether a copy of the data of one observation may be kept in a public place.
+
+    Its owner must allow it, and it must not single out a person, whatever the owner
+    allows.
+
+    Examples:
+        >>> may_keep({"may_use": "with_credit", "about_people": "counted"})
+        True
+        >>> may_keep({"may_use": "open", "about_people": "named"})
+        False
+        >>> may_keep({"may_use": "unknown", "about_people": "nobody"})
+        False
+    """
+    allowed = said["may_use"] in ("open", "with_credit")
+    return allowed and said["about_people"] != "named"
+
+
+def _check_allowed(name: str, seen: str, said: Entry) -> list[str]:
+    """An observation says whether its data may be used, whether it is about people,
+    and, once its terms are known, where they are written."""
+    found = _lacks(name, seen, said, ("may_use", "about_people"))
+    for key, words in (("may_use", MAY_USE), ("about_people", ABOUT_PEOPLE)):
+        if said.get(key) and said[key] not in words:
+            found.append(f"{name}: {seen} has an unknown {key} {said[key]!r}")
+    known = said.get("may_use") in MAY_USE[:-1]
+    if known and "https://" not in str(said.get("terms")):
+        found.append(f"{name}: {seen} does not link its terms")
+    return found
+
+
 def _check_lever(card: Entry, lever: str, said: Entry) -> list[str]:
     """A lever has a goal, and what it touches is named on the card."""
     name = card["id"]
-    found = _lacks(name, lever, said, ("what", "touches", "goal"))
+    found = _lacks(name, lever, said, ("what", "touches", "goal", "harm"))
     touched = said.get("touches")
     if touched is not None and touched not in TOUCHES:
         return [*found, f"{name}: {lever} touches {touched!r}, not one of the four"]

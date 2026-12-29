@@ -12,6 +12,7 @@ from loguru import logger
 from geokb._src import (
     ageing,
     browse as browsing,
+    cards,
     check as checking,
     entries,
     evidence as evidencing,
@@ -276,6 +277,19 @@ def looked_up(root: Path = DEFAULT_ROOT) -> None:
         if entry.get("sources")
     )
     print(f"{never} more entries name a source and no day it was read")
+
+
+@app.command()
+def allowed(root: Path = DEFAULT_ROOT) -> None:
+    """List what each application's card lets us do with the data it sees, and who a
+    wrong choice of each of its levers could hurt."""
+    for card in entries.by_part(entries.load(root), "card"):
+        print(card["id"])
+        for seen, said in card["observation"].items():
+            keep = "may be kept" if cards.may_keep(said) else "not to be kept"
+            print(f"  {seen}: {said['may_use']}, {said['about_people']}, {keep}")
+        for lever, said in card["decision"].items():
+            print(f"  {lever}, if wrong: {said['harm']}")
 
 
 @app.command(name="evidence")
