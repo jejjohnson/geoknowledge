@@ -23,6 +23,8 @@ candidate:
     From a year of overpasses of one site, with and without plumes, estimate its mean
     emission rate with an interval, allowing for plumes the satellites missed.
 expect: passes
-# The sentence and its clause are found; the method (the thinned point process) is not
-# in the first ten, and is read off the clause.
+# The sentence and its clause are found, at the bottom of the dozen read: an epidemic
+# model whose caveats share the request's ordinary words scores a hundredth of a point
+# above them. The method (the thinned point process) is not found at all, and is read
+# off the clause.
 lookup: [estimate_annual_emissions_from_overpasses, estimate_mean_emission_rate]
