@@ -4,6 +4,8 @@ id: attribute_heatwave_to_warming
 layer: domain
 part: sentence
 rung: recipe
+activity: attribution
+attribution: event
 text: >-
   From 70 years of a region's hottest day each year and the global mean temperature,
   say how much more likely last summer's hottest day has become than in a climate 1.2 °C

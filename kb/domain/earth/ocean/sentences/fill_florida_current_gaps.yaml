@@ -4,6 +4,7 @@ id: fill_florida_current_gaps
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Fill the missing days in a 40-year daily record of the Florida Current's transport, and
   give each day's error variance.

@@ -4,6 +4,7 @@ id: find_dominant_tides
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a year of readings of a tide gauge, with gaps of up to several days, name the
   five frequencies at which the sea level varies most.

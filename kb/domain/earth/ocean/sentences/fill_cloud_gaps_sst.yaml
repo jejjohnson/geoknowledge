@@ -4,6 +4,7 @@ id: fill_cloud_gaps_sst
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Fill the cloud gaps in a month of daily sea surface temperature images of a coastal sea,
   and say how large the error is where clouds were.

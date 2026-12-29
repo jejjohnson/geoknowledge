@@ -4,6 +4,7 @@ id: scenes_far_from_labelled_sites
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   From 200 000 candidate scenes, keep those with no labelled site within 20 km, to offer
   the labellers new ground.

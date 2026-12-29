@@ -4,6 +4,7 @@ id: close_a_gulf_stream_heat_budget
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Over a year, give how much of the change of heat stored in a box of the Gulf Stream
   its advection, air–sea flux and diffusion do not explain.

@@ -4,6 +4,7 @@ id: rank_facilities_by_unreported_methane
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Rank the facilities of a basin by how far the methane detected over them in a year
   is above what they reported.

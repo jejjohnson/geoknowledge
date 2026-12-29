@@ -3,6 +3,7 @@ id: forecast_next_day_temperature
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   From 80 years of daily highest temperatures at a station, forecast tomorrow's from the
   last seven days, on every day of ten later years.

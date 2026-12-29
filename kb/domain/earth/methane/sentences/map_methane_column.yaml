@@ -4,6 +4,7 @@ id: map_methane_column
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Map the column-averaged methane over a basin on a regular grid from the soundings of
   several overpasses, with a calibrated error in every cell.

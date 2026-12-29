@@ -5,6 +5,7 @@ id: particle_backscatter_profiles_from_floats
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From the ocean-colour products at the surface and the temperature and salinity profiles
   of Argo floats, estimate the particulate backscattering profile under each float,

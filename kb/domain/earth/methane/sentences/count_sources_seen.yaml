@@ -4,6 +4,7 @@ id: count_sources_seen
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a decade of detections by every instrument, about twenty billion rows, say how
   many distinct sources were seen, to within 2 %.

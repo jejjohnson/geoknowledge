@@ -4,6 +4,7 @@ id: average_basin_column_over_a_decade
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a decade of good soundings over a basin, about a hundred billion values in a
   hundred thousand files, give their mean.

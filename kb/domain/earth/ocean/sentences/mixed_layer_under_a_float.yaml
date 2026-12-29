@@ -4,6 +4,7 @@ id: mixed_layer_under_a_float
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From an Argo float's temperature and salinity at its 60 levels, find how deep the mixed
   layer goes under it.

@@ -5,6 +5,7 @@ id: detect_methane_plume
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   Decide whether one hyperspectral scene holds a methane plume from a point source, with at
   most one false alarm in a hundred empty scenes.

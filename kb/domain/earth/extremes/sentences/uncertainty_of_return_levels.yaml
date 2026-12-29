@@ -4,6 +4,7 @@ id: uncertainty_of_return_levels
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Carry the covariance of a station's fitted location, scale and shape to its 20-, 50-
   and 100-year return levels.

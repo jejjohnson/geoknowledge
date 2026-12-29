@@ -4,6 +4,7 @@ id: find_emission_change
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   From two years of emission rates estimated at one facility, one per overpass, say at
   which overpass its emission rate rose above what was usual in the year before.

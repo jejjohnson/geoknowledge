@@ -4,6 +4,8 @@ id: find_maintenance_at_detection
 layer: domain
 part: sentence
 rung: recipe
+activity: attribution
+attribution: source
 text: >-
   For each plume detection of a year, list the maintenance events reported at the
   facilities whose time window contains the detection's time.

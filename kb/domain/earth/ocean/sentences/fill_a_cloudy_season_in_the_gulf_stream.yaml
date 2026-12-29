@@ -4,6 +4,7 @@ id: fill_a_cloudy_season_in_the_gulf_stream
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Fill the cloud gaps in three months of daily sea surface temperature maps of a box in
   the Gulf Stream, with the best estimate for every hidden cell.

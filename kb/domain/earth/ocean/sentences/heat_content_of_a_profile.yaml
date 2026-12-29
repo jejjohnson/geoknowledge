@@ -4,6 +4,7 @@ id: heat_content_of_a_profile
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From an Argo float's temperature at 60 levels, give its temperature integrated over the
   upper 2000 m, through a profile that is smooth between the measured values.

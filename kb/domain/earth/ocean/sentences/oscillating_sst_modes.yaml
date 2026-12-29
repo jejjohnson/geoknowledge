@@ -4,6 +4,7 @@ id: oscillating_sst_modes
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From twenty years of weekly sea surface temperature anomalies in a basin, find the
   patterns that each oscillate at one frequency and grow or decay at one rate.

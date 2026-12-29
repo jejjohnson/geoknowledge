@@ -594,7 +594,8 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims``, ``progress``, every ``practice`` problem
+        (``field_guide``), the ``claims``, ``progress``, the
+        ``activities`` in the order their file lists them, every ``practice`` problem
         with its ``place`` in the tree (a part of a system with no
         application yet, such as ice, is a place of its own), and the house
         ``notation`` (its order, headings and decisions).
@@ -669,6 +670,12 @@ def browser_data(
     return {
         "entries": records,
         "tree": tree.tree(knowledge_base),
+        # in the order of the file, which by_part would sort by id
+        "activities": [
+            item["id"]
+            for item in knowledge_base.values()
+            if item.get("part") == "activity"
+        ],
         "practice": [
             {
                 **_public(problem),

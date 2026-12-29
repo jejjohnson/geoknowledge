@@ -335,6 +335,26 @@ So the river problem that is solved by the chemistry of its water sits with the 
 
 `validate` checks the tags, and `python -m geokb practice` writes the grid and the list of [the Problem Bank](#course-problem-bank) from the files.
 
+(design-knowledge-base-activities)=
+### What people ask of a system
+
+A sentence says what kind of answer it wants, a value or a yes or no.
+It may also say why someone asks, in `activity`, one of four words in `kb/core/activities.yaml`:
+
+| `activity` | Asks | On methane |
+| --- | --- | --- |
+| `discovery` | is something there that we were not watching? | `detect_methane_plume` |
+| `monitoring` | what is happening at the places we already watch? | `find_emission_change` |
+| `attribution` | what caused it? | `list_upstream_facilities` |
+| `analysis` | how much, how often, and is it changing? | `estimate_annual_emissions_from_overpasses` |
+
+Attribution holds three questions, so a sentence also says which it is, in `attribution`: `source` (which source?), `event` (would it have happened anyway?) or `intervention` (did our action work?).
+No sentence asks the third yet.
+
+Most sentences name no activity, and that is an answer: they are a step inside a larger question, a check of our own tools, or a choice of what to do, which is a lever of the application's card.
+The words were given by reading each sentence, so a reader who disagrees changes one line.
+`validate` checks that the word is one of the four and that an attribution says its kind; it never chooses the word.
+
 ### General verbs
 
 Each general verb is one core verb with a narrower intent, stored as `is`.

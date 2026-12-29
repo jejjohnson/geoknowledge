@@ -3,6 +3,7 @@ id: climate_regions_of_stations
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Split 2000 stations into eight climate regions by six summer statistics, each station
   in the region whose centre it is nearest.

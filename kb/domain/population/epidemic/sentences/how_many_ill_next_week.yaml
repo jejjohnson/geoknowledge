@@ -4,6 +4,7 @@ id: how_many_ill_next_week
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Forecast what share of a town will be ill a week from today, from the share ill on each of
   the 42 days since the outbreak began.

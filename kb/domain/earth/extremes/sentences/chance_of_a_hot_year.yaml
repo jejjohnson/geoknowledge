@@ -4,6 +4,7 @@ id: chance_of_a_hot_year
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 80 years of daily maximum temperature at a station, mark the days above a high
   threshold, keep the hottest day of each run so that a hot spell counts once, fit how

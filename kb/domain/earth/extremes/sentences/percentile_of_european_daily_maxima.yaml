@@ -3,6 +3,7 @@ id: percentile_of_european_daily_maxima
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Give the 99th percentile of every daily maximum temperature of 2000 European stations
   over 70 years, fifty million values.

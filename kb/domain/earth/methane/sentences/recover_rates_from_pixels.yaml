@@ -4,6 +4,7 @@ id: recover_rates_from_pixels
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From the column enhancement at 2500 pixels and the stored plume of a unit source in
   each of 400 cells, recover each cell's emission rate without the noise blowing up.

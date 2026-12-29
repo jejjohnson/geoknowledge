@@ -4,6 +4,7 @@ id: estimate_annual_emissions_from_overpasses
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a year of overpasses of one facility, some with a plume and its rate and some with
   none, estimate the facility's mean emission rate over the year with an interval,

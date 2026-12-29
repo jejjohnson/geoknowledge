@@ -4,6 +4,8 @@ id: list_upstream_facilities
 layer: domain
 part: sentence
 rung: recipe
+activity: attribution
+attribution: source
 text: >-
   From a basin's gathering pipelines, list every facility and junction upstream of the
   node nearest a detected leak, nearest first by number of segments.

@@ -4,6 +4,7 @@ id: map_sea_surface_height
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   Map the sea level anomaly on a regular grid from the along-track altimetry of several
   satellites, with a calibrated error in every cell.

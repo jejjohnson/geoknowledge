@@ -79,6 +79,9 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .tn.rule, .share i { background: var(--k-method-b); }
 .tn.gram { background: var(--k-verb-b); grid-column: 1 / -1; }
 .tn.none { border: 1px dashed var(--line); color: var(--soft); }
+.tc.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tn.activity { border-color: var(--line); }
+.tn.activity.on { background: var(--k-sentence-b); border-color: transparent; }
 a.tn:hover, .where a:hover { border-color: var(--ink); }
 .share { display: flex; gap: 3px; font-size: 14px; }
 .share i, .share u { font-style: normal; text-decoration: none; padding: 8px 10px; min-width: 92px; border-radius: 6px; }
@@ -93,7 +96,7 @@ details.card[open] > summary h3::after { content: " −"; }
 @media (max-width: 700px) {
   .tband { grid-template-columns: minmax(0, 1fr); }
   .tarrow { padding-left: 0; }
-  .tc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tc, .tc.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* the chooser: the system or application that every list is narrowed to */
 .at { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 14px; }

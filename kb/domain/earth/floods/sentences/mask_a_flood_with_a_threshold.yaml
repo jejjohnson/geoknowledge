@@ -4,6 +4,7 @@ id: mask_a_flood_with_a_threshold
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   Mark each cell of a 5000 by 5000 radar scene whose backscatter fell by more than a
   threshold between before and during the flood.

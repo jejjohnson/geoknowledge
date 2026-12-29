@@ -5,6 +5,7 @@ id: derive_geostrophic_currents
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From a daily map of sea level anomaly on a regular grid, compute the surface geostrophic
   currents and their errors, except within a few degrees of the equator.

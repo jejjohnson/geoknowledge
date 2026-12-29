@@ -4,6 +4,7 @@ id: when_the_river_began_to_rise
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   From a gauge's hourly level over a wet season, flag the first hour the river's rise
   above its usual level becomes more than chance.

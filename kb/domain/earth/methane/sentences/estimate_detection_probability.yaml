@@ -4,6 +4,7 @@ id: estimate_detection_probability
 layer: domain
 part: sentence
 rung: recipe
+activity: discovery
 text: >-
   From a year of overpasses of sources whose rates are known, each with the wind and
   whether a plume was detected, give the probability of detecting a plume as a function of

@@ -4,6 +4,7 @@ id: fit_hottest_day_of_the_year
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 70 to 100 years of a station's hottest day each year and the global mean
   temperature, find the distribution of the hottest day of a year that fits them best,

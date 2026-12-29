@@ -3,6 +3,7 @@ id: fill_the_clouds_of_one_pass
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From the 11,568 clear pixels of one satellite pass over the Gulf Stream, estimate the
   temperature under the clouds on a lattice of 16,898 cells of 10 km, with an interval for each cell

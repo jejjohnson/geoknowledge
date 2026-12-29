@@ -4,6 +4,7 @@ id: follow_flooded_areas
 layer: domain
 part: sentence
 rung: recipe
+activity: monitoring
 text: >-
   Across a season of Sentinel-1 acquisitions six days apart, give each flooded area one
   number for as long as it stays flooded.

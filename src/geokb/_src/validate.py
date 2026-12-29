@@ -57,6 +57,7 @@ PARTS = (
     "rule",
     "system",
     "card",
+    "activity",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -355,6 +356,7 @@ ROLES = (
     "law",
     "replaced_by",
     "disagrees_with",
+    "activity",
     "declares",
     "asks",
 )
@@ -382,6 +384,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         obeys), ``asked_in`` (a sentence that uses a lever of a card),
         ``answers_card`` (the card a model answers), ``law`` (of a process of a model),
         ``replaced_by`` and ``disagrees_with`` (of any entry, see ``ageing``),
+        ``activity`` (what a sentence is asked for),
         ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
         asks about).
 
@@ -423,6 +426,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry.get("notation"), "notation"))
     if entry.get("part") == "sentence":
         found.append((entry.get("question", {}).get("requirement"), "requirement"))
+        if "activity" in entry:
+            found.append((f"activity.{entry['activity']}", "activity"))
         found += [
             (name, "clause") for parse in entry["parses"] for name, _ in flatten(parse)
         ]
@@ -1314,8 +1319,28 @@ def sentence_problems(knowledge_base: KnowledgeBase, sentence: Entry) -> list[st
     return _check_sentence(knowledge_base, sentence)
 
 
+def _check_activity(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
+    """The activity a sentence names is one of the closed list, and an attribution says
+    which of its kinds it is. A sentence that names none is left alone: the word is a
+    person's to choose, so nothing here guesses it."""
+    name, kind = sentence.get("activity"), sentence.get("attribution")
+    if name is None and kind is None:
+        return []
+    activity = knowledge_base.get(f"activity.{name}")
+    if activity is None or activity["part"] != "activity":
+        return [f"{sentence['id']}: unknown activity {name!r}"]
+    kinds = activity.get("kinds", {})
+    if kinds and kind not in kinds:
+        return [
+            f"{sentence['id']}: attribution is {kind!r}, not one of {', '.join(kinds)}"
+        ]
+    if kind is not None and not kinds:
+        return [f"{sentence['id']}: only an attribution says which kind it is"]
+    return []
+
+
 def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
-    problems = []
+    problems = _check_activity(knowledge_base, sentence)
     # Platforms are where a sentence runs, not words it builds on, so they are
     # checked here and not with the references.
     for name in [sentence["platform"], *sentence.get("also_on", [])]:

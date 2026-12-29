@@ -4,6 +4,7 @@ id: when_were_the_dead_of_1918_infected
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From the influenza deaths of each day in a city in the autumn of 1918, and how long after
   infection people died, find how many of them were infected on each day, to within 10 %.

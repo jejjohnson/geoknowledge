@@ -4,6 +4,7 @@ id: hidden_bloom_from_cell_counts
 layer: domain
 part: sentence
 rung: recipe
+activity: analysis
 text: >-
   From 500 daily counts of phytoplankton cells in a fixed volume of pier water, draw the
   daily log concentration behind them, a series that wanders with a memory of ten days.
