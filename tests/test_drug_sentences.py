@@ -133,10 +133,11 @@ def test_two_equal_rates_still_give_a_plan():
 # nothing cancels when the rates are close, and the formula holds when they are equal.
 def _chain(times, rate_in: float, rate_out: float, start: float, dtype):
     times = np.asarray(times, dtype)
-    spread = dtype(rate_in - rate_out) * times
+    slower = dtype(min(rate_in, rate_out))
+    spread = np.abs(dtype(rate_in) - dtype(rate_out)) * times
     safe = np.where(spread == 0.0, dtype(1.0), spread)
     share = np.where(spread == 0.0, dtype(1.0), -np.expm1(-safe) / safe)
-    return start * rate_in * times * np.exp(-dtype(rate_out) * times) * share
+    return start * rate_in * times * np.exp(-slower * times) * share
 
 
 @pytest.mark.parametrize("gap", [0.0, 1e-7, 1e-3, 0.5])
@@ -154,3 +155,17 @@ def test_the_chain_is_the_textbook_curve_when_the_rates_differ():
     rate_in, rate_out = 1.5, 0.3
     textbook = (np.exp(-rate_out * times) - np.exp(-rate_in * times)) * rate_in / 1.2
     assert _chain(times, rate_in, rate_out, 1.0, np.float64) == pytest.approx(textbook)
+
+
+@pytest.mark.parametrize(("rate_in", "rate_out"), [(0.08, 5.0), (5.0, 0.08)])
+def test_the_chain_overflows_neither_way_round_in_float32(rate_in, rate_out):
+    # factoring out the faster rate would overflow one term and underflow the other
+    out = _chain([24.0], rate_in, rate_out, 1.0, np.float32)
+    exact = _chain([24.0], rate_in, rate_out, 1.0, np.float64)
+    assert np.all(np.isfinite(out))
+    assert out == pytest.approx(exact, rel=1e-4)
+
+
+def test_the_chain_at_equal_rates_is_the_limit_not_zero():
+    # the whole ratio has to take the limit, not only its denominator
+    assert _chain([1.0], 1.0, 1.0, 1.0, np.float64) == pytest.approx(np.exp(-1.0))

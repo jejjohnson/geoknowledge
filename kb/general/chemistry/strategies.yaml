@@ -257,28 +257,35 @@
     tex:
       - '\rOut{a_m} = \rPar{A_0} \frac{\rPar{k_\text{in}}}{\rPar{k_\text{in}} - \rPar{k_\text{out}}} \left( e^{-\rPar{k_\text{out}} \rIn{t_m}} - e^{-\rPar{k_\text{in}} \rIn{t_m}} \right)'
       - '\rOut{a_m} = \rPar{A_0} \rPar{k_\text{in}} \rIn{t_m} e^{-\rPar{k_\text{in}} \rIn{t_m}}, \text{ when } \rPar{k_\text{in}} = \rPar{k_\text{out}}'
-    numpy: "amount = start * rate_in * times * np.exp(-rate_out * times) * -np.expm1(-(rate_in - rate_out) * times) / np.where((rate_in - rate_out) * times == 0.0, 1.0, (rate_in - rate_out) * times)"
+    numpy: |-
+      spread = abs(rate_in - rate_out) * times
+      share = np.where(spread == 0.0, 1.0, -np.expm1(-np.where(spread == 0.0, 1.0, spread)) / np.where(spread == 0.0, 1.0, spread))
+      amount = start * rate_in * times * np.exp(-min(rate_in, rate_out) * times) * share
     jax: |-
       def two_step_decay_chain(
           times: Float[Array, "query"], *, rate_in: float, rate_out: float, start: float
       ) -> Float[Array, "query"]:
-          # the difference of two exponentials cancels when the rates are close, so one
-          # of them is factored out: a(t) = A₀ k_in t e^{−k_out t} (1 − e^{−g t}) / (g t)
-          spread = (rate_in - rate_out) * times
+          # the difference of two exponentials cancels when the rates are close, so the
+          # slower of the two is factored out and only its difference is left in the gap:
+          # a(t) = A₀ k_in t e^{−k_slow t} (1 − e^{−|g| t}) / (|g| t), for either sign of g
+          slower = jnp.minimum(rate_in, rate_out)
+          spread = jnp.abs(rate_in - rate_out) * times
           # (1 − e^{−x}) / x is 1 at x = 0; the guarded x keeps the gradient finite there
           safe = jnp.where(spread == 0.0, 1.0, spread)
           share = jnp.where(spread == 0.0, 1.0, -jnp.expm1(-safe) / safe)
-          amount = start * rate_in * times * jnp.exp(-rate_out * times) * share
+          amount = start * rate_in * times * jnp.exp(-slower * times) * share
           return amount
     rust: |-
       fn two_step_decay_chain(times: ArrayView1<f64>, rate_in: f64, rate_out: f64, start: f64) -> Array1<f64> {
-          let gap = rate_in - rate_out;
+          let slower = rate_in.min(rate_out);
+          let gap = (rate_in - rate_out).abs();
           times.mapv(|t| {
-              // a(t) = A₀ k_in t e^{−k_out t} (1 − e^{−g t}) / (g t), whose last factor is 1
-              // at g t = 0: one exponential is factored out, so nothing cancels
+              // a(t) = A₀ k_in t e^{−k_slow t} (1 − e^{−|g| t}) / (|g| t), whose last factor
+              // is 1 at |g| t = 0: the slower exponential is factored out, so nothing
+              // cancels and nothing overflows, whichever rate is the larger
               let spread = gap * t;
               let share = if spread == 0.0 { 1.0 } else { -(-spread).exp_m1() / spread };
-              start * rate_in * t * (-rate_out * t).exp() * share
+              start * rate_in * t * (-slower * t).exp() * share
           })
       }
   sources:
