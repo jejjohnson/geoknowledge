@@ -49,7 +49,7 @@ The contract `contacts_kept_over_an_epidemic`, shared with [`constant_suppressio
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `8*T` | derived: one test, the share of contacts and one step of the model for each of T steps |
+| time | `8*T` | derived: the room left, the share of contacts and one step of the model for each of T steps |
 | memory | `T` | derived: the share of contacts kept at each step |
 | accuracy | `0.0` | cited: Miclo, Spiro and Weibull (2020), arXiv:2005.01327, Theorem 1: no policy that keeps the number ill under the limit costs less, in continuous time |
 
@@ -70,7 +70,7 @@ None plans a control over time.
 ```
 
 ```numpy
-kept = gamma / (beta * s) if i >= limit and s > gamma / beta else 1.0
+kept = np.clip((gamma + (limit / i - 1) / step) / (beta * s), 0, 1)
 ```
 
 ```jax
@@ -79,9 +79,10 @@ def suppression_at_the_limit(
 ) -> Float[Array, "time"]:
     def advance(state, _):
         susceptible, infected = state
-        # q = γ / (β s) at the limit, until s = γ/β; 1 before and after
-        held = (infected >= limit) & (susceptible > gamma / beta)
-        kept = jnp.where(held, gamma / (beta * susceptible), 1.0)
+        # the most contact, up to all of it, whose step of h days ends with i ≤ L:
+        # q = (γ + (L/i − 1)/h) / (β s), which is γ / (β s) once i = L
+        room = (limit / infected - 1) * steps_a_day
+        kept = jnp.clip((gamma + room) / (beta * susceptible), 0, 1)
         tendency = susceptible_infected_recovered_model(state, beta=kept * beta, gamma=gamma)
         return state + tendency / steps_a_day, kept
 
@@ -103,9 +104,10 @@ fn suppression_at_the_limit(
     let mut state = start.to_owned();
     let mut contacts_kept = Array1::ones(days);
     for step in 0..days * steps_a_day {
-        // q = γ / (β s) at the limit, until s = γ/β; 1 before and after
-        let held = state[1] >= limit && state[0] > gamma / beta;
-        let kept = if held { gamma / (beta * state[0]) } else { 1.0 };
+        // the most contact, up to all of it, whose step of h days ends with i ≤ L:
+        // q = (γ + (L/i − 1)/h) / (β s), which is γ / (β s) once i = L
+        let room = (limit / state[1] - 1.0) * steps_a_day as f64;
+        let kept = ((gamma + room) / (beta * state[0])).clamp(0.0, 1.0);
         // the first value of each day
         if step % steps_a_day == 0 {
             contacts_kept[step / steps_a_day] = kept;

@@ -45,25 +45,30 @@
     tex:
       - '\rEst{q_j} = \sum_{i} \rIn{d_{i-j}}, \text{ and } \rEst{\mu_i} = \sum_{j} \rIn{d_{i-j}} \rOut{x_j}'
       - '\rOut{x_j} \leftarrow \frac{\rOut{x_j}}{\rEst{q_j}} \sum_{i} \rIn{d_{i-j}} \frac{\rIn{y_i}}{\rEst{\mu_i}}, \text{ at most } \rPar{K} \text{ times}'
-    numpy: "rate *= blur.T @ (counts / (blur @ rate)) / blur.sum(axis=0)"
+    numpy: "ratio = counts / np.convolve(rate, delay)[:n]; rate *= np.convolve(ratio[::-1], delay)[:n][::-1] / seen"
     jax: |-
       def richardson_lucy_deconvolution(
           counts: Float[Array, "element"], delay: Float[Array, "lag"], *, rounds: int = 100
       ) -> Float[Array, "element"]:
           days = jnp.arange(counts.size)
-          # the N by N matrix of d_{i−j}, zero where no such lag exists
-          lags = days[:, None] - days[None, :]
-          known = (lags >= 0) & (lags < delay.size)
-          blur = jnp.where(known, delay[jnp.clip(lags, 0, delay.size - 1)], 0.0)
+
+          def delayed(rate):
+              # Σ_j d_{i−j} x_j, one lag at a time: no N by N matrix
+              return jnp.convolve(rate, delay)[: days.size]
+
+          def traced_back(reports):
+              # Σ_i d_{i−j} r_i, the same sum with time reversed
+              return delayed(reports[::-1])[::-1]
+
           # q_j = Σ_i d_{i−j}; a day none of whose causes is seen yet stays as guessed
-          seen = einx.sum("[report] cause", blur)
+          seen = traced_back(jnp.ones_like(counts))
           share = jnp.where(seen > 0, seen, 1.0)
 
           def correct(rate, _):
               # μ_i = Σ_j d_{i−j} x_j
-              predicted = jnp.maximum(einx.dot("report cause, cause -> report", blur, rate), 1e-12)
+              predicted = jnp.maximum(delayed(rate), 1e-12)
               # x_j ← (x_j / q_j) Σ_i d_{i−j} y_i / μ_i
-              ratio = einx.dot("report cause, report -> cause", blur, counts / predicted)
+              ratio = traced_back(counts / predicted)
               improved = jnp.where(seen > 0, rate * ratio / share, rate)
               # stop once the misfit is what counting noise alone would give
               misfit = jnp.mean((counts - predicted) ** 2 / predicted)
@@ -76,25 +81,29 @@
     rust: |-
       fn richardson_lucy_deconvolution(counts: ArrayView1<f64>, delay: ArrayView1<f64>, rounds: usize) -> Array1<f64> {
           let days = counts.len();
-          // the N by N matrix of d_{i−j}, zero where no such lag exists
-          let blur = Array2::from_shape_fn((days, days), |(i, j)| {
-              if i >= j && i - j < delay.len() { delay[i - j] } else { 0.0 }
-          });
+          // Σ_j d_{i−j} x_j, one lag at a time: no N by N matrix
+          let delayed = |rate: &Array1<f64>| {
+              Array1::from_shape_fn(days, |i| (0..delay.len().min(i + 1)).map(|k| delay[k] * rate[i - k]).sum::<f64>())
+          };
+          // Σ_i d_{i−j} r_i
+          let traced_back = |reports: &Array1<f64>| {
+              Array1::from_shape_fn(days, |j| (0..delay.len().min(days - j)).map(|k| delay[k] * reports[j + k]).sum::<f64>())
+          };
           // q_j = Σ_i d_{i−j}
-          let seen = blur.sum_axis(Axis(0));
+          let seen = traced_back(&Array1::ones(days));
           // the counts moved back by the most likely delay, the last one held; none zero
           let mode = (0..delay.len()).fold(0, |best, k| if delay[k] > delay[best] { k } else { best });
           let mut rate = Array1::from_shape_fn(days, |j| counts[(j + mode).min(days - 1)].max(1e-3));
           for _ in 0..rounds {
               // μ_i = Σ_j d_{i−j} x_j
-              let predicted = blur.dot(&rate).mapv(|m| m.max(1e-12));
+              let predicted = delayed(&rate).mapv(|m| m.max(1e-12));
               // stop once the misfit is what counting noise alone would give
               let misfit = (&counts - &predicted).mapv(|e| e * e) / &predicted;
               if misfit.sum() / (days as f64) < 1.0 {
                   break;
               }
               // x_j ← (x_j / q_j) Σ_i d_{i−j} y_i / μ_i; a day not seen yet stays as guessed
-              let ratio = blur.t().dot(&(&counts / &predicted));
+              let ratio = traced_back(&(&counts / &predicted));
               for j in 0..days {
                   if seen[j] > 0.0 {
                       rate[j] *= ratio[j] / seen[j];
