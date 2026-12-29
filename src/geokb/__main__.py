@@ -16,6 +16,7 @@ from geokb._src import (
     evidence as evidencing,
     literature,
     lookup as looking,
+    models as modelling,
     notation as notating,
     practice as practising,
     render as rendering,
@@ -242,6 +243,19 @@ def reuse(root: Path = DEFAULT_ROOT) -> None:
     knowledge_base = entries.load(root)
     for row in reusing.reuse(knowledge_base):
         logger.info(f"{row.sentence}: {row.summary}")
+
+
+@app.command
+def compare(first: str, second: str, root: Path = DEFAULT_ROOT) -> None:
+    """Say in which slots two models of one card differ."""
+    knowledge_base = entries.load(root)
+    one, two = (knowledge_base.get(name, {}).get("model") for name in (first, second))
+    if one is None or two is None or one["card"] != two["card"]:
+        logger.error(f"{first} and {second} are not two models of one card")
+        sys.exit(1)
+    print(f"both answer {one['card']}; slots that differ ({first} | {second}):")
+    for slot, here, there in modelling.differences(one, two):
+        print(f"  {slot}: {here} | {there}")
 
 
 @app.command(name="evidence")

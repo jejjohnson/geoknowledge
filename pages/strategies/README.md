@@ -239,6 +239,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`resample_with_replacement`](resample_with_replacement.md) | primitive | A new sample of the same size, drawn from the members of the sample with repeats allowed. |
 | [`runge_kutta_step`](runge_kutta_step.md) | algorithm | Advance a state by one step using four evaluations of its rate of change, combined so that the error falls with the fourth power of the step. |
 | [`semi_lagrangian_advection`](semi_lagrangian_advection.md) | algorithm | Advect a field by asking, for each grid point, where the air there came from, and interpolating the old field at that place. |
+| [`slab_ocean_temperature_model`](slab_ocean_temperature_model.md) | model | The upper ocean at one place as a single well-mixed layer: the weather's heat pushes its temperature away from the season's normal, and the loss of heat to the air pulls it back. |
 | [`susceptible_infected_recovered_model`](susceptible_infected_recovered_model.md) | model | Three boxes of people, those who can still catch it, those who have it and those who had it, and how fast people move from each box to the next. |
 
 ## transformation

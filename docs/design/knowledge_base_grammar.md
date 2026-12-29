@@ -48,7 +48,8 @@ No chosen plan changed; eleven verdicts on methods that are now rivals turned fr
 **A strategy can say where it sits in the three stacks.**
 The [three stacks](#three-stacks) of the mathematical modelling lens give a coordinate the other fields do not: whether a method states the model, asks something of the data or judges the result, and whether it is assumed, run every time, or learned once to stand in for the run.
 `kb/core/levels.yaml` holds the twenty-three levels of the four stacks, part `level`, each with its stack, its tier, the level test and near miss of the [membership tests](#membership-tests), and its ladder of choices.
-A strategy's `places` names the levels it sits at, each with the step of that level's ladder it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
+The four levels of a model's assumptions hold several choices each, so they have [slots](#design-knowledge-base-models) in place of a ladder.
+A strategy's `places` names the levels it sits at, each with the step of that level's ladder (or the word of a slot) it takes (`{level: inference_approximation, step: laplace}`), and the validator checks both.
 A method can sit at more than one level (4D-Var is a point approximation driven by gradient descent); `places` plays no part in selection yet, and thirty strategies carry it so far.
 
 ```yaml
@@ -233,6 +234,28 @@ The ladder decides how much of the machinery of planning a question needs, so th
 `validate` checks that every field is there, that every state has units, that rates, observations and levers name what the card holds, that every lever has a goal, and that every sentence of the application asking for a `plan` is named by a lever (`asked_in`).
 It cannot check that the card is a fair picture, nor that an estimate is of something on the card; a person reads for that.
 The ocean and the epidemic have a card; the other five applications do not yet, and a new application arrives with its own.
+
+(design-knowledge-base-models)=
+### The models that answer a card
+
+A model is one answer to a card, so a card can have many. It is stored as a strategy, with a `model` field that says what it assumes, in the slots of four levels of `kb/core/levels.yaml`. These are Gupta's hypotheses, used here as a vocabulary: the slots can be filled in any order, and one nobody has thought about says `undecided`.
+
+| Level | In `model` | Slots |
+| --- | --- | --- |
+| conservation | `keeps`, one per thing kept | `kept`, `as`, `held` |
+| architecture | `architecture` | `space`, `time`, `edge`, `differences`, `sharing` |
+| process law | `processes`, one per process | `process`, `reads`, `form`, `enters` |
+| uncertainty | `uncertainty`, one per place the doubt sits | `sits_in`, `shape` |
+
+Each slot has a short bank of words. A new word needs two questions from two applications and the maintainer's yes.
+A process also names the `flow` of the card it stands for, the stored `law` it uses if there is one, and a `grade`: A for a law, B for a measured curve, C for a habit. The grade belongs to this use of the law, not to the law.
+A flow the model does not run is listed in `leaves_out`.
+
+`validate` checks that every slot is filled with a word of its bank, that the processes and `leaves_out` cover every flow of the card, that a process with no law has grade C, that its law is of a rule the application obeys, and that no two words contradict each other, such as diffusion in one box.
+It cannot check that the words are true of the code; a person reads for that.
+
+`python -m geokb compare <one> <another>` lists the slots in which two models of one card differ. The epidemic has two: the equations alone, and the ensemble that forecasts with them. They share every slot of the physics and differ in where the doubt sits.
+The ocean has one so far, a single layer pushed by the weather and pulled back by the air.
 
 (design-knowledge-base-practice)=
 ### Practice problems

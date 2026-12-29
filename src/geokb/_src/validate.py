@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from geokb._src import cards, costs, figures, house_notation, symbols
+from geokb._src import cards, costs, figures, house_notation, models, symbols
 from geokb._src.entries import (
     COMPUTATION,
     EVERYWHERE,
@@ -350,6 +350,8 @@ ROLES = (
     "illustrates",
     "obeys",
     "asked_in",
+    "answers_card",
+    "law",
     "declares",
     "asks",
 )
@@ -373,6 +375,7 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         symbol of the house notation points to), ``illustrates`` (a method or a problem
         a figure shows), ``obeys`` (a kind of rule an application of a system
         obeys), ``asked_in`` (a sentence that uses a lever of a card),
+        ``answers_card`` (the card a model answers), ``law`` (of a process of a model),
         ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
         asks about).
 
@@ -439,6 +442,9 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
             for declared in entry.get("applications", {}).values()
             for name in declared.get("obeys", [])
         ]
+    if "model" in entry:
+        found.append((entry["model"].get("card"), "answers_card"))
+        found += [(p.get("law"), "law") for p in entry["model"].get("processes", [])]
     if entry.get("part") == "card":
         found += [
             (name, "asked_in")
@@ -717,6 +723,8 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
         if scale not in SCALES:
             problems.append(f"{name}: unknown scale {scale!r}")
     problems += _check_places(knowledge_base, strategy)
+    if "model" in strategy:
+        problems += models.check(knowledge_base, strategy)
     if strategy.get("rung") not in ("primitive", "algorithm", "model"):
         problems.append(
             f"{name}: a strategy sits on rung primitive, algorithm or model"
@@ -755,9 +763,11 @@ def _check_level(level: Entry) -> list[str]:
         problems.append(f"{name}: unknown stack {level.get('stack')!r}")
     if level.get("tier") not in TIERS:
         problems.append(f"{name}: unknown tier {level.get('tier')!r}")
+    if "slots" in level:
+        return problems + models.check_slots(level)
     ladder = level.get("ladder", [])
     if not ladder:
-        problems.append(f"{name}: a level needs a ladder of steps")
+        problems.append(f"{name}: a level needs a ladder of steps, or slots")
     for step in sorted({s for s in ladder if ladder.count(s) > 1}):
         problems.append(f"{name}: the ladder repeats {step!r}")
     return problems
@@ -786,7 +796,7 @@ def _check_places(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
             problems.append(f"{name}: sits at {level['id']} twice")
         seen.add(level["id"])
         step = place.get("step")
-        if step is not None and step not in level.get("ladder", []):
+        if step is not None and step not in models.steps(level):
             problems.append(f"{name}: {step!r} is not a step of {level['id']}'s ladder")
     return problems
 
