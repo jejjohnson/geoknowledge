@@ -153,7 +153,7 @@ function viewRosettaRow(entry) {
   if (!cells.length) return "";
   const variants = r.scales.length > 1 ? `<div class="row"><span class="soft">One method at several scales:</span>${r.scales.map((item) => `${link(item.strategy)}${item.scales.length ? `<span class="soft">(${esc(item.scales.join(", ").replace(/_/g, " "))})</span>` : ""}`).join(" ")}</div>` : "";
   const block = ([name, cell]) => `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px"><div class="row">${E[name] ? link(name) : `<b>${esc(name)}</b>`}${cell.checked.length ? pill("checked", "good") : ""}${cell.code.length ? chip("stack code") : ""}</div>` +
-    Object.entries(cell.forms).map(([key, lines]) => `${key !== name ? `<span class="soft">${esc(words(key))}</span>` : ""}${codeBlock(key, lines)}`).join("") +
+    Object.entries(cell.forms).map(([key, [strategy, notation]]) => `${key !== name ? `<span class="soft">${esc(words(key))}</span>` : ""}${codeBlock(notation, E[strategy].notations[notation])}`).join("") +
     (Object.keys(cell.typed).length ? `<dl>${Object.entries(cell.typed).map(([noun, type]) => `<dt>${link(noun)}</dt><dd>${esc(type)}</dd>`).join("")}</dl>` : "") +
     (cell.code.length ? `<div class="row"><span class="soft">code:</span>${cell.code.map((id) => `<span class="id">${esc(id)}</span>`).join(" ")}</div>` : "") +
     cell.checked.map((check) => `<p class="soft">Checked ${esc(check.notation)} against ${esc(check.against)} by <span class="id">${esc(check.by.test)}</span> at geobench ${esc(check.by.commit.slice(0, 7))}: ${esc(check.tolerance)}.</p>`).join("") + `</div>`;
