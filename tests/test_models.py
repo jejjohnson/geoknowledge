@@ -98,6 +98,14 @@ def test_the_two_epidemic_models_share_their_physics(knowledge_base):
     }
 
 
+def test_an_empty_law_is_no_line_of_the_page(knowledge_base):
+    model = copy.deepcopy(knowledge_base["epidemic_ensemble_forecast"]["model"])
+    model["processes"][0] |= {"law": None, "grade": "C"}
+    said = models.filled(model)
+    assert "infection: law" not in said
+    assert all(said.values())
+
+
 def test_an_empty_law_is_no_law(knowledge_base):
     strategy = copy.deepcopy(knowledge_base["epidemic_ensemble_forecast"])
     strategy["model"]["processes"][0] |= {"law": None, "grade": "A"}

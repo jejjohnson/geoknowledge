@@ -150,7 +150,7 @@ def filled(model: Entry) -> dict[str, str]:
     """A model as one line per slot, so that two can be laid side by side.
 
     A process is told apart by the flow it stands for (and by what it does, where a flow
-    has several), and a doubt by where it sits.
+    has several), and a doubt by where it sits. A field left empty says nothing.
 
     Examples:
         >>> said = filled({"keeps": [{"kept": "people", "as": "budget"}],
@@ -175,9 +175,9 @@ def filled(model: Entry) -> dict[str, str]:
     for one in model["processes"]:
         many = flows.count(one["flow"]) > 1
         label = f"{one['flow']} ({one['process']})" if many else one["flow"]
-        lines |= {f"{label}: {k}": v for k, v in one.items() if k != "flow"}
+        lines |= {f"{label}: {k}": v for k, v in one.items() if v and k != "flow"}
     for one in model["uncertainty"]:
-        lines[f"doubt in {one['sits_in']}"] = one.get("shape", "yes")
+        lines[f"doubt in {one['sits_in']}"] = one.get("shape") or "yes"
     return lines
 
 
