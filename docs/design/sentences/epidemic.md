@@ -47,7 +47,7 @@ The 3 sentences filed under `epidemic`, by id. Each is drawn from its entry, sel
 ```{include} parses/stay_home_so_the_beds_suffice.md
 ```
 
-**The chosen plan.** `suppression_at_the_limit`: 0.000292 s, 292 000 bytes at most, a relative error of 0.
+**The chosen plan.** `suppression_at_the_limit`: 0.000282 s, 2 920 bytes at most, a relative error of 0.
 
 **Set aside by the parse:** `harm_below_the_limit`, `vaccine_on_the_way`, `error_of_the_state_today`.
 

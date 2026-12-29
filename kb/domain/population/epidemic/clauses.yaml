@@ -56,5 +56,5 @@
       inputs: {start: epidemic_state_today}
       outputs: {contacts_kept: contacts_kept_each_day}
       units: {}
-      # a year of days, in steps of a hundredth of a day
-      sizes: {T: 36500}
+      # a year of days
+      sizes: {T: 365}

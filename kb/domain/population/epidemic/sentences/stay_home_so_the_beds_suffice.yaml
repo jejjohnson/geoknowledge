@@ -22,7 +22,7 @@ given:
 # the margin a real ward keeps
 residue: [harm_below_the_limit, vaccine_on_the_way, error_of_the_state_today]
 
-sizes: {T: 36500}
+sizes: {T: 365}
 
 budgets:
   time_seconds: 60

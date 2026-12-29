@@ -59,7 +59,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
-A step of [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md).
+A step of [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md), [`suppression_at_the_limit`](suppression_at_the_limit.md).
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: undetermined (needs step_within_stability_limit, which the sentence does not declare).
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: wrong answer (needs step_within_stability_limit = True; declared False).

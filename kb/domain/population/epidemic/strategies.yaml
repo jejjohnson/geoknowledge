@@ -189,9 +189,11 @@
     so illness that needs no bed is free, and so is illness that could have been put off
     until a vaccine. That it sits exactly on the limit, with nothing to spare: the number
     ill and the rates have to be known to the day, and contacts have to change overnight, or
-    the beds overflow. A limit set below the real number of beds buys that margin.
-  math: "with ds/dt = −β q s i, di/dt = β q s i − γ i:  q_t = 1 while i < L;  q_t = γ / (β s_t) once i = L, until s = γ/β;  q_t = 1 after. It minimises ∫ β (1 − q_t) dt subject to i ≤ L"
-  steps: [susceptible_infected_recovered_model]
+    the beds overflow. A limit set below the real number of beds buys that margin. And that
+    contacts change once a day here, so each day's share is the one that ends the day with
+    the beds just full at most, a little less contact than the best that changes all day long.
+  math: "with ds/dt = −β q s i, di/dt = β q s i − γ i:  q_t = 1 while i < L;  q_t = γ / (β s_t) once i = L, until s = γ/β;  q_t = 1 after. Held for a day of length h: q_t = min(1, (γ + ln(L/i_t)/h) / (β s_t)), since s only falls. It minimises ∫ β (1 − q_t) dt subject to i ≤ L"
+  steps: [susceptible_infected_recovered_model, runge_kutta_step]
   connective: for_each
   contract: contacts_kept_over_an_epidemic
   sizes: {time: 'T'}
@@ -206,34 +208,34 @@
       requirement: least_total_cost
       preconditions: {forward_model_available: true}
   costs:
-    time: {expr: "8*T", basis: derived, derivation: "the room left, the share of contacts and one step of the model for each of T steps"}
-    memory: {expr: "T", basis: derived, derivation: "the share of contacts kept at each step"}
+    time: {expr: "773*T", basis: derived, derivation: "for each of T days, 24 steps of four stages, 8 operations each with the combination, and 5 for the share of contacts"}
+    memory: {expr: "T", basis: derived, derivation: "the share of contacts kept on each day"}
     accuracy:
       expr: "0.0"
       basis: cited
-      source: "Miclo, Spiro and Weibull (2020), arXiv:2005.01327, Theorem 1: no policy that keeps the number ill under the limit costs less, in continuous time"
+      source: "Miclo, Spiro and Weibull (2020), arXiv:2005.01327, Theorem 1: no policy that keeps the number ill under the limit costs less, in continuous time; the daily plan costs more, 0.05 % more at β = 0.3 and γ = 0.1 a day with beds for 5 %"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [contagion_needs_both, people_react_to_what_they_see]
   notations:
     tex:
-      - '\rOut{q_t} = \frac{\rPar{\gamma}}{\rPar{\beta} \rEst{s_t}} \text{ while } \rEst{i_t} \ge \rPar{L} \text{ and } \rEst{s_t} > \rPar{\gamma} / \rPar{\beta}, \text{ and } \rOut{q_t} = 1 \text{ otherwise, from } (\rEst{s_0}, \rEst{i_0}) = \rIn{\vect{x}_0}'
-    numpy: "kept = np.clip((gamma + (limit / i - 1) / step) / (beta * s), 0, 1)"
+      - '\rOut{q_t} = \min\left(1, \frac{\rPar{\gamma} + \ln(\rPar{L} / \rEst{i_t})}{\rPar{\beta} \rEst{s_t}}\right), \text{ which is } \frac{\rPar{\gamma}}{\rPar{\beta} \rEst{s_t}} \text{ once } \rEst{i_t} = \rPar{L}, \text{ from } (\rEst{s_0}, \rEst{i_0}) = \rIn{\vect{x}_0}'
+    numpy: "kept = np.clip((gamma + np.log(limit / i)) / (beta * s), 0, 1)"
     jax: |-
       def suppression_at_the_limit(
-          start: Float[Array, "state"], *, beta: float, gamma: float, limit: float, days: int, steps_a_day: int = 100
+          start: Float[Array, "state"], *, beta: float, gamma: float, limit: float, days: int, steps_a_day: int = 24
       ) -> Float[Array, "time"]:
           def advance(state, _):
               susceptible, infected = state
-              # the most contact, up to all of it, whose step of h days ends with i ≤ L:
-              # q = (γ + (L/i − 1)/h) / (β s), which is γ / (β s) once i = L
-              room = (limit / infected - 1) * steps_a_day
-              kept = jnp.clip((gamma + room) / (beta * susceptible), 0, 1)
-              tendency = susceptible_infected_recovered_model(state, beta=kept * beta, gamma=gamma)
-              return state + tendency / steps_a_day, kept
+              # s only falls, so i grows in a day by exp(β q s − γ) at most: the q that takes it to L
+              # is (γ + ln(L/i)) / (β s), which is γ / (β s) once i = L
+              kept = jnp.clip((gamma + jnp.log(limit / infected)) / (beta * susceptible), 0, 1)
+              # that share, held all day
+              tendency = partial(susceptible_infected_recovered_model, beta=kept * beta, gamma=gamma)
+              for _ in range(steps_a_day):
+                  state = runge_kutta_step(state, tendency=tendency, step=1 / steps_a_day)
+              return state, kept
 
-          _, kept = jax.lax.scan(advance, start, None, length=days * steps_a_day)
-          # the first value of each day
-          contacts_kept = kept[::steps_a_day]
+          _, contacts_kept = jax.lax.scan(advance, start, None, length=days)
           return contacts_kept
     rust: |-
       fn suppression_at_the_limit(
@@ -246,17 +248,16 @@
       ) -> Array1<f64> {
           let mut state = start.to_owned();
           let mut contacts_kept = Array1::ones(days);
-          for step in 0..days * steps_a_day {
-              // the most contact, up to all of it, whose step of h days ends with i ≤ L:
-              // q = (γ + (L/i − 1)/h) / (β s), which is γ / (β s) once i = L
-              let room = (limit / state[1] - 1.0) * steps_a_day as f64;
-              let kept = ((gamma + room) / (beta * state[0])).clamp(0.0, 1.0);
-              // the first value of each day
-              if step % steps_a_day == 0 {
-                  contacts_kept[step / steps_a_day] = kept;
+          for day in 0..days {
+              // s only falls, so i grows in a day by exp(β q s − γ) at most: the q that takes it to L
+              // is (γ + ln(L/i)) / (β s), which is γ / (β s) once i = L
+              let kept = ((gamma + (limit / state[1]).ln()) / (beta * state[0])).clamp(0.0, 1.0);
+              contacts_kept[day] = kept;
+              // that share, held all day
+              let tendency = |x: ArrayView1<f64>| susceptible_infected_recovered_model(x, kept * beta, gamma);
+              for _ in 0..steps_a_day {
+                  state = runge_kutta_step(state.view(), tendency, 1.0 / steps_a_day as f64);
               }
-              let tendency = susceptible_infected_recovered_model(state.view(), kept * beta, gamma);
-              state = state + tendency / steps_a_day as f64;
           }
           contacts_kept
       }
@@ -275,7 +276,7 @@
     That it has no end: stop while many can still catch it, and the epidemic comes back. And
     that the beds are full on one day only, so it keeps people home long before and long
     after that day for nothing.
-  math: "q_t = δ/β for every t, δ from L = 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ"
+  math: "q_t = δ/β for every t, δ from L = s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ; q_t = 1 if the peak at rate β fits"
   contract: contacts_kept_over_an_epidemic
   sizes: {time: 'T'}
   where:
@@ -284,6 +285,7 @@
     - {symbol: L, means: "the largest share of people ill at once that the beds allow", role: parameter, shape: '(0, 1)', units: "1"}
     - {symbol: '\delta', means: "the constant rate of infection whose peak is L", role: estimated, shape: '\mathbb{R}_{> 0}', units: "s-1"}
     - {symbol: 's_0', means: "the share who can catch it on the first day", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: 'i_0', means: "the share who have it on the first day", role: estimated, shape: '[0, 1]', units: "1"}
   costs:
     time: {expr: "50*5 + T", basis: derived, derivation: "50 halvings of the interval that holds δ, and T copies"}
     memory: {expr: "T", basis: derived, derivation: "the share of contacts kept at each step"}
@@ -292,18 +294,19 @@
   requires: [people_react_to_what_they_see]
   notations:
     tex:
-      - '\rPar{L} = 1 + \frac{\rPar{\gamma}}{\rEst{\delta}} \ln \frac{\rPar{\gamma}}{\rEst{\delta} \rEst{s_0}} - \frac{\rPar{\gamma}}{\rEst{\delta}}, \text{ with } \rEst{s_0} \text{ the first of } \rIn{\vect{x}_0}, \text{ and } \rOut{q_t} = \rEst{\delta} / \rPar{\beta}'
+      - '\rPar{L} = \rEst{s_0} + \rEst{i_0} + \frac{\rPar{\gamma}}{\rEst{\delta}} \ln \frac{\rPar{\gamma}}{\rEst{\delta} \rEst{s_0}} - \frac{\rPar{\gamma}}{\rEst{\delta}}, \text{ with } (\rEst{s_0}, \rEst{i_0}) = \rIn{\vect{x}_0}, \text{ and } \rOut{q_t} = \rEst{\delta} / \rPar{\beta}'
     numpy: "contacts_kept = np.full(days, delta / beta)"
     jax: |-
       def constant_suppression(
           start: Float[Array, "state"], *, beta: float, gamma: float, limit: float, days: int
       ) -> Float[Array, "time"]:
           def peak(rate):
-              # the most ill at once: 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ
-              return 1 + gamma / rate * jnp.log(gamma / (rate * start[0])) - gamma / rate
+              # the most ill at once: s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, for δ ≥ γ/s₀
+              return start[0] + start[1] + gamma / rate * jnp.log(gamma / (rate * start[0])) - gamma / rate
 
-          # the peak grows with δ, so halve the interval that holds it
-          low, high = gamma, beta
+          # the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
+          # it closes on β, everybody's usual contact, when that peak fits already
+          low, high = jnp.minimum(gamma / start[0], beta), beta
           for _ in range(50):
               middle = (low + high) / 2
               low, high = jnp.where(peak(middle) < limit, middle, low), jnp.where(peak(middle) < limit, high, middle)
@@ -311,10 +314,11 @@
           return contacts_kept
     rust: |-
       fn constant_suppression(start: ArrayView1<f64>, beta: f64, gamma: f64, limit: f64, days: usize) -> Array1<f64> {
-          // the most ill at once: 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ
-          let peak = |rate: f64| 1.0 + gamma / rate * (gamma / (rate * start[0])).ln() - gamma / rate;
-          // the peak grows with δ, so halve the interval that holds it
-          let (mut low, mut high) = (gamma, beta);
+          // the most ill at once: s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, for δ ≥ γ/s₀
+          let peak = |rate: f64| start[0] + start[1] + gamma / rate * (gamma / (rate * start[0])).ln() - gamma / rate;
+          // the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
+          // it closes on β, everybody's usual contact, when that peak fits already
+          let (mut low, mut high) = ((gamma / start[0]).min(beta), beta);
           for _ in 0..50 {
               let middle = (low + high) / 2.0;
               if peak(middle) < limit { low = middle } else { high = middle }

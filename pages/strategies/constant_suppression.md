@@ -18,7 +18,7 @@ And that the beds are full on one day only, so it keeps people home long before 
 ## In maths
 
 ```text
-q_t = δ/β for every t, δ from L = 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ
+q_t = δ/β for every t, δ from L = s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, the peak of the epidemic at rate δ; q_t = 1 if the peak at rate β fits
 ```
 
 ## Contract
@@ -50,7 +50,7 @@ Searched: The same search as for the policy that holds the limit.
 ## Other notations
 
 ```tex
-\rPar{L} = 1 + \frac{\rPar{\gamma}}{\rEst{\delta}} \ln \frac{\rPar{\gamma}}{\rEst{\delta} \rEst{s_0}} - \frac{\rPar{\gamma}}{\rEst{\delta}}, \text{ with } \rEst{s_0} \text{ the first of } \rIn{\vect{x}_0}, \text{ and } \rOut{q_t} = \rEst{\delta} / \rPar{\beta}
+\rPar{L} = \rEst{s_0} + \rEst{i_0} + \frac{\rPar{\gamma}}{\rEst{\delta}} \ln \frac{\rPar{\gamma}}{\rEst{\delta} \rEst{s_0}} - \frac{\rPar{\gamma}}{\rEst{\delta}}, \text{ with } (\rEst{s_0}, \rEst{i_0}) = \rIn{\vect{x}_0}, \text{ and } \rOut{q_t} = \rEst{\delta} / \rPar{\beta}
 ```
 
 ```numpy
@@ -62,11 +62,12 @@ def constant_suppression(
     start: Float[Array, "state"], *, beta: float, gamma: float, limit: float, days: int
 ) -> Float[Array, "time"]:
     def peak(rate):
-        # the most ill at once: 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ
-        return 1 + gamma / rate * jnp.log(gamma / (rate * start[0])) - gamma / rate
+        # the most ill at once: s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, for δ ≥ γ/s₀
+        return start[0] + start[1] + gamma / rate * jnp.log(gamma / (rate * start[0])) - gamma / rate
 
-    # the peak grows with δ, so halve the interval that holds it
-    low, high = gamma, beta
+    # the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
+    # it closes on β, everybody's usual contact, when that peak fits already
+    low, high = jnp.minimum(gamma / start[0], beta), beta
     for _ in range(50):
         middle = (low + high) / 2
         low, high = jnp.where(peak(middle) < limit, middle, low), jnp.where(peak(middle) < limit, high, middle)
@@ -76,10 +77,11 @@ def constant_suppression(
 
 ```rust
 fn constant_suppression(start: ArrayView1<f64>, beta: f64, gamma: f64, limit: f64, days: usize) -> Array1<f64> {
-    // the most ill at once: 1 + (γ/δ) ln(γ / (δ s₀)) − γ/δ
-    let peak = |rate: f64| 1.0 + gamma / rate * (gamma / (rate * start[0])).ln() - gamma / rate;
-    // the peak grows with δ, so halve the interval that holds it
-    let (mut low, mut high) = (gamma, beta);
+    // the most ill at once: s₀ + i₀ + (γ/δ) ln(γ / (δ s₀)) − γ/δ, for δ ≥ γ/s₀
+    let peak = |rate: f64| start[0] + start[1] + gamma / rate * (gamma / (rate * start[0])).ln() - gamma / rate;
+    // the peak grows with δ from γ/s₀, where i no longer grows, so halve the interval that holds it;
+    // it closes on β, everybody's usual contact, when that peak fits already
+    let (mut low, mut high) = ((gamma / start[0]).min(beta), beta);
     for _ in 0..50 {
         let middle = (low + high) / 2.0;
         if peak(middle) < limit { low = middle } else { high = middle }
