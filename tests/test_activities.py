@@ -1,4 +1,4 @@
-"""The four activities, the report over them, and the question about the notices.
+"""A sentence may name the activity it serves, and only a word of the closed list.
 
 The tag says what a stored question asks of a system. It is optional and never guessed,
 so these tests check what is stored, not what a script thinks a question is about.
@@ -11,16 +11,52 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from geokb._src import activities, entries
+from geokb._src import activities, browse, entries, validate
 from tests.helpers import clause_verdicts, first_feasible
 
 
-ROOT = Path(__file__).resolve().parent.parent / "kb"
+REPOSITORY = Path(__file__).resolve().parent.parent
 
 
 @pytest.fixture(scope="module")
-def knowledge_base():
-    return entries.load(ROOT)
+def knowledge_base() -> entries.KnowledgeBase:
+    return entries.load(REPOSITORY / "kb")
+
+
+@pytest.mark.parametrize(
+    ("said", "expected"),
+    [
+        ({}, None),
+        ({"activity": "monitoring"}, None),
+        ({"activity": "attribution", "attribution": "intervention"}, None),
+        ({"activity": "watching"}, "unknown activity 'watching'"),
+        ({"activity": "attribution"}, "attribution is None"),
+        ({"activity": "attribution", "attribution": "luck"}, "attribution is 'luck'"),
+        ({"activity": "analysis", "attribution": "source"}, "only an attribution"),
+        ({"attribution": "source"}, "unknown activity None"),
+    ],
+)
+def test_the_word_is_checked_and_never_chosen(knowledge_base, said, expected):
+    stored = knowledge_base["how_many_ill_next_week"]
+    sentence = {k: v for k, v in stored.items() if k not in ("activity", "attribution")}
+    problems = validate.sentence_problems(knowledge_base, sentence | said)
+    if expected is None:
+        assert problems == []
+    else:
+        assert len(problems) == 1
+        assert expected in problems[0]
+
+
+def test_the_page_lists_the_activities_and_their_sentences(knowledge_base):
+    data = browse.browser_data(knowledge_base, REPOSITORY / "docs" / "courses")
+    assert data["activities"] == [
+        "activity.discovery",
+        "activity.monitoring",
+        "activity.attribution",
+        "activity.analysis",
+    ]
+    asked = data["entries"]["activity.monitoring"]["pointed_at_by"]
+    assert "how_many_ill_next_week" in asked
 
 
 def test_every_activity_says_what_to_check_before_believing_an_answer(knowledge_base):
