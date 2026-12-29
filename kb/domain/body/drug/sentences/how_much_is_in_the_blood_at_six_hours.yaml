@@ -5,6 +5,8 @@ id: how_much_is_in_the_blood_at_six_hours
 layer: domain
 part: sentence
 rung: recipe
+# asked to watch a level we already follow, hour by hour
+activity: monitoring
 text: >-
   Give the level of the drug in this person's blood at each hour of the day after one dose,
   six hours included, from the dose swallowed and this person's own rates.

@@ -52,6 +52,7 @@ The contract `jacobian_at_observation_locations`, shared with [`backward_footpri
 - `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (needs trained_model_available = True; declared False).
 - `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: admitted. It is in the plan selection chose.
+- `how_wide_the_pixels_of_one_sweep_are`, clause `widths_across_the_sweep`: wrong answer (asked for smallest_resolved_scale; it gives linear_response_matrix).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: wrong answer (asked for exact_product; it gives linear_response_matrix).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives linear_response_matrix).

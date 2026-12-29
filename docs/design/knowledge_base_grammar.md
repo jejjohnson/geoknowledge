@@ -119,7 +119,7 @@ An entry builds on its own level or one below it, and never sideways:
 | the grammar | itself | anything else |
 
 The first two levels are the core that every problem shares; a system, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another system.
-There are three systems so far: the Earth, a population, which came with the epidemic, and one person's body, which came with a drug in the blood.
+There are four systems so far: the Earth, a population, which came with the epidemic, one person's body, which came with a drug in the blood, and observing, which came with a satellite watching the sea and is the one system we build rather than find.
 The epidemic shows the levels at work.
 Undoing the delay between an infection and a death is universal: a delay blurs a series of counts as an instrument blurs an image, so `richardson_lucy_deconvolution` is in `general/`.
 Correcting an ensemble with a new reading came from weather and ocean forecasting, and is universal too.

@@ -1473,6 +1473,7 @@ Beside it, as selection reports them:
 | `observe` | `sample_model_at_tracks` | `footprint_emulator` | wrong_answer | asked for exact_product; it gives linear_response_matrix |
 | `observe` | `sample_model_at_tracks` | `green_function_superposition` | wrong_answer | asked for exact_product; it gives sum_of_unit_responses |
 | `observe` | `sample_model_at_tracks` | `perturbation_jacobian` | wrong_answer | asked for exact_product; it gives linear_response_matrix |
+| `observe` | `sample_model_at_tracks` | `whiskbroom_pixel_growth` | wrong_answer | asked for exact_product; it gives smallest_resolved_scale |
 :::
 
 (sentence-neural-field-of-gulf-stream-sla)=
@@ -1887,6 +1888,7 @@ Beside it, as selection reports them:
 | `smooth` | `smooth_sst_map` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
 | `smooth` | `smooth_sst_map` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
 | `smooth` | `smooth_sst_map` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+| `smooth` | `smooth_sst_map` | `whiskbroom_pixel_growth` | wrong_answer | asked for same_weights_everywhere; it gives smallest_resolved_scale |
 :::
 
 (sentence-spread-of-an-ssh-ensemble)=

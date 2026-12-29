@@ -48,6 +48,7 @@ The contract `propagated_covariance`, shared with [`monte_carlo_propagation`](mo
 
 ## Where it is used
 
+- `how_noisy_a_pixel_is_over_the_sea`, clause `noise_over_the_sea_it_looks_at`: admitted. It is in the plan selection chose.
 - `probability_of_a_record_summer`, clause `estimate_record_probability`: wrong answer (asked for probability_of_a_rare_event; it gives spread_through_a_function).
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (needs linear_regime = True; declared False).
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives spread_through_a_function).
@@ -60,6 +61,13 @@ The contract `propagated_covariance`, shared with [`monte_carlo_propagation`](mo
 
 How the code differs from this entry:
 It builds the covariance from an ensemble of footprints applied to one source vector, a sample version of the same idea; no Jacobian is taken.
+
+**jejjohnson/radtrax** (GeoModels), read.
+- [`NEdTNoise`](https://github.com/jejjohnson/radtrax/blob/3348a80d90d05f2d683b25647db2222e781ca257/src/radtrax/instrument/noise.py#L172) in `src/radtrax/instrument/noise.py`
+
+How the code differs from this entry:
+It carries a quoted noise-equivalent temperature difference through the slope of the band-integrated Planck function, at the reference temperature or at the scene's, which is this method's Jacobian for that one function; it stops at the noise in radiance, where the question wants the noise back in kelvin at the scene, which is that slope used once each way.
+It takes one noise per band and returns a diagonal covariance, never a full one.
 
 ## Other notations
 

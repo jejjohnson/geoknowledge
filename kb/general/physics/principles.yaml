@@ -8,3 +8,11 @@
   requires: [dimensionless_scaling]
   sources:
     - "Lagerloef et al. (1999), Tropical Pacific near-surface currents estimated from altimeter, wind, and drifter data, Journal of Geophysical Research: Oceans 104, 23313–23326, doi:10.1029/1999JC900197 (geostrophy near the equator, where it fails)"
+
+- id: light_travels_along_rays
+  layer: general
+  part: principle
+  statement: Where the wavelength is far shorter than everything the light passes, it travels along rays, straight wherever the refractive index is uniform, until an aperture narrow enough or a structure fine enough spreads it by diffraction.
+  reveals: [a footprint computed from geometry alone that is narrower than the blur the optics actually give]
+  sources:
+    - "Born and Wolf (1999), Principles of Optics, 7th (expanded) ed., Cambridge University Press, §3.1.2 (the light rays of geometrical optics, as the short-wavelength limit of Maxwell's equations)"

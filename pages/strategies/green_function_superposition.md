@@ -47,6 +47,7 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 - `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives sum_of_unit_responses).
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
 - `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
+- `how_wide_the_pixels_of_one_sweep_are`, clause `widths_across_the_sweep`: wrong answer (asked for smallest_resolved_scale; it gives sum_of_unit_responses).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
 - `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: wrong answer (asked for exact_product; it gives sum_of_unit_responses).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: admitted. It is in the plan selection chose.

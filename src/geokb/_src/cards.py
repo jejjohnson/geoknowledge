@@ -31,6 +31,8 @@ LOOPS = ("reinforcing", "balancing")
 MAY_USE = ("open", "with_credit", "link_only", "unknown")
 # Whether the data is about people: not at all, as counts, or one person at a time.
 ABOUT_PEOPLE = ("nobody", "counted", "named")
+# What a requirement of a system we build says: the target, the prediction, the spare.
+TARGETS = ("what", "at_most", "units", "predicted", "margin", "asked_in")
 
 
 def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
@@ -40,7 +42,9 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
     every lever has a goal and touches something the card names. Every stored question
     of the application that asks for a plan uses one of its levers. Every observation
     says whether its data may be used and whether it is about people, and every lever
-    says who a wrong choice could hurt.
+    says who a wrong choice could hurt. A system we build may also say what it must
+    achieve: each requirement gives a target, what this design is predicted to reach and
+    the spare between them, in the same units, predicted by one of its own questions.
 
     Whether the card is a fair picture of the application, and whether a harm is
     acceptable, is for a person to judge.
@@ -93,11 +97,25 @@ def check(knowledge_base: KnowledgeBase, card: Entry) -> list[str]:
         found += _check_allowed(name, seen, said)
     for lever, said in card["decision"].items():
         found += _check_lever(card, lever, said)
+    for target, said in card.get("requirements", {}).items():
+        found += _check_requirement(name, target, said)
     for key in ("size", "time"):
         ends = card["scale"].get(key)
         if not isinstance(ends, list) or len(ends) != 2:
             found.append(f"{name}: scale gives no smallest and largest {key}")
 
+    mine = {
+        sentence["id"]
+        for sentence in by_part(knowledge_base, "sentence")
+        if home(sentence) == (system, own)
+    }
+    found += [
+        f"{name}: {target} is predicted by {asked!r}, which is not one of its questions"
+        for target, said in card.get("requirements", {}).items()
+        for asked in said.get("asked_in", [])
+        # with no knowledge base to read, as in a doctest, there is nothing to check
+        if mine and asked not in mine
+    ]
     asked = {s for said in card["decision"].values() for s in said.get("asked_in", [])}
     found += [
         f"{name}: {sentence['id']} asks what to do, and no lever is asked_in it"
@@ -125,6 +143,53 @@ def may_keep(said: Entry) -> bool:
     """
     allowed = said["may_use"] in ("open", "with_credit")
     return allowed and said["about_people"] != "named"
+
+
+def _check_requirement(name: str, target: str, said: Entry) -> list[str]:
+    """A requirement of a system we build: a target, what this design is predicted to
+    reach, and the spare between the two, all in the same units.
+
+    A natural system has no requirements, because nobody chose it; an instrument has
+    them, and the margin is what is left of each target. Whether a target is the right
+    one, and whether the spare is enough, is for a person to judge.
+
+    Examples:
+        >>> noise = {"what": "quiet enough", "at_most": 0.3, "units": "K",
+        ...          "predicted": 0.109, "margin": 0.191, "asked_in": ["how_noisy"]}
+        >>> _check_requirement("card.imager", "pixel_noise", noise)
+        []
+        >>> _check_requirement("card.imager", "pixel_noise", {**noise, "margin": 0.2})
+        ['card.imager: pixel_noise leaves 0.2 K spare, and 0.3 less 0.109 is 0.191']
+        >>> over = {**noise, "predicted": 0.4, "margin": -0.1}
+        >>> _check_requirement("card.imager", "pixel_noise", over)
+        ['card.imager: pixel_noise asks for at most 0.3 K and predicts 0.4 K']
+    """
+    found = _lacks(name, target, said, TARGETS)
+    if found:
+        return found
+    numbers = [key for key in ("at_most", "predicted") if not _is_number(said[key])]
+    if numbers or not _is_number(said["margin"]):
+        words = ", ".join([*numbers, "margin"])
+        return [f"{name}: {target} does not give {words} as a number"]
+    units = said["units"]
+    if said["predicted"] > said["at_most"]:
+        return [
+            f"{name}: {target} asks for at most {said['at_most']} {units}"
+            f" and predicts {said['predicted']} {units}"
+        ]
+    # the margin is what is left of the target, so it is the difference and nothing else
+    spare = said["at_most"] - said["predicted"]
+    if abs(said["margin"] - spare) > 1e-9 * max(1.0, abs(said["at_most"])):
+        return [
+            f"{name}: {target} leaves {said['margin']} {units} spare, and"
+            f" {said['at_most']} less {said['predicted']} is {round(spare, 12)}"
+        ]
+    return []
+
+
+def _is_number(value: object) -> bool:
+    """Whether a target or a margin was written as a number, not as words."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
 
 
 def _check_allowed(name: str, seen: str, said: Entry) -> list[str]:

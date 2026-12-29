@@ -173,6 +173,7 @@ Beside it, as selection reports them:
 | `blur` | `blur_by_point_spread` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
 | `blur` | `blur_by_point_spread` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
 | `blur` | `blur_by_point_spread` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+| `blur` | `blur_by_point_spread` | `whiskbroom_pixel_growth` | wrong_answer | asked for same_weights_everywhere; it gives smallest_resolved_scale |
 :::
 
 (sentence-coarsen-a-plume-to-a-model-grid)=
@@ -673,6 +674,7 @@ Beside it, as selection reports them:
 | `by_rows` | `compute_tower_footprints` | `footprint_emulator` | wrong_answer | needs trained_model_available = True; declared False |
 | `by_rows` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `by_rows` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `by_rows` | `compute_tower_footprints` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 :::
 
 (sentence-footprints-for-a-year-at-four-towers)=
@@ -697,6 +699,7 @@ Beside it, as selection reports them:
 | `emulated` | `compute_tower_footprints` | `fft_convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
 | `emulated` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `emulated` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `emulated` | `compute_tower_footprints` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 :::
 
 (sentence-group-detections-into-sources)=
@@ -885,6 +888,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `build_transport_jacobian` | `footprint_emulator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `select_jacobian_invert` | `build_transport_jacobian` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `select_jacobian_invert` | `build_transport_jacobian` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `select_jacobian_invert` | `build_transport_jacobian` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `analytical_bayesian_inversion` | admitted |  |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `cross_sectional_flux` | undetermined | needs wind_direction_known, which the sentence does not declare |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
@@ -1050,6 +1054,7 @@ Beside it, as selection reports them:
 | `superpose` | `superpose_unit_plumes` | `footprint_emulator` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
 | `superpose` | `superpose_unit_plumes` | `perturbation_jacobian` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
 | `superpose` | `superpose_unit_plumes` | `sparse_matvec` | wrong_answer | asked for sum_of_unit_responses; it gives exact_product |
+| `superpose` | `superpose_unit_plumes` | `whiskbroom_pixel_growth` | wrong_answer | asked for sum_of_unit_responses; it gives smallest_resolved_scale |
 :::
 
 (sentence-plume-pixels-on-the-map)=
@@ -1121,6 +1126,7 @@ Beside it, as selection reports them:
 | `convolve` | `convolve_with_line_shape` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
 | `convolve` | `convolve_with_line_shape` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
 | `convolve` | `convolve_with_line_shape` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+| `convolve` | `convolve_with_line_shape` | `whiskbroom_pixel_growth` | wrong_answer | asked for same_weights_everywhere; it gives smallest_resolved_scale |
 :::
 
 (sentence-rank-facilities-by-unreported-methane)=

@@ -1,0 +1,44 @@
+# The instrument's own requirement: no pixel wider across the track than twice the 1000 m
+# pixel at nadir. The widest sweep that keeps to it is found by halving the range of angles,
+# as Press et al. (1992) section 9.1 describes, on a growth that rises with the angle.
+id: how_wide_the_mirror_may_sweep
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the widest the mirror may sweep either side of straight down while no pixel is more
+  than twice as wide across the track as the pixel straight below the satellite.
+
+question:
+  kind: point_value
+  requirement: residual_below_tolerance
+
+declares: {}
+
+given:
+  allowed_pixel_growth: {}
+
+# what this leaves out: how many passes a scan of that width needs to cover the sea, the
+# overlap of one scan with the next, and what the platform can point at without slewing
+residue: [passes_to_cover_the_sea, along_track_overlap, pointing_limits]
+
+sizes: {I: 40}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: halve_the_angles
+    status: accepted
+    connective: then
+    clauses:
+      - widest_sweep_still_allowed
+
+alternatives:
+  - >-
+    Step through the angles a tenth of a degree at a time and keep the last one that passes,
+    which is as good here and leaves the answer a tenth of a degree short of the crossing.
+  - >-
+    Solve the crossing in closed form, which the growth allows but only after squaring twice,
+    and which no longer holds once the blur of the optics joins the geometry.
