@@ -19,6 +19,7 @@ from geokb._src import (
     house_notation,
     links as links_,
     models,
+    patterns as patterns_,
     symbols,
 )
 from geokb._src.entries import (
@@ -69,6 +70,7 @@ PARTS = (
     "activity",
     "link",
     "link_kind",
+    "pattern",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -156,6 +158,9 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     for link in by_part(knowledge_base, "link"):
         problems += links_.check(knowledge_base, link)
     problems += links_.check_nothing_names_a_link(knowledge_base)
+    for pattern in by_part(knowledge_base, "pattern"):
+        problems += patterns_.check(knowledge_base, pattern)
+    problems += patterns_.check_nothing_builds_on_a_pattern(knowledge_base)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)

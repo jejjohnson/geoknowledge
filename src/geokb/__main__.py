@@ -21,6 +21,7 @@ from geokb._src import (
     lookup as looking,
     models as modelling,
     notation as notating,
+    patterns as patterning,
     practice as practising,
     render as rendering,
     reuse as reusing,
@@ -313,6 +314,18 @@ def links(root: Path = DEFAULT_ROOT) -> None:
         carried = ", ".join(sorted(seen - set(link["of"]))) or "nothing"
         print(f"  reached through the rates: {carried}")
         print(f"  hidden from it: {', '.join(sorted(hidden)) or 'nothing'}")
+
+
+@app.command()
+def patterns(root: Path = DEFAULT_ROOT) -> None:
+    """List the shared patterns: the one number each turns on, and where it was seen."""
+    knowledge_base = entries.load(root)
+    for pattern in entries.by_part(knowledge_base, "pattern"):
+        print(f"{pattern['id']}  {pattern['shape']}")
+        print(f"  turns on: {pattern['decides']['number']}")
+        seen = patterning.sightings(knowledge_base, pattern)
+        for system, applications in sorted(seen.items()):
+            print(f"  {system}: {', '.join(sorted(applications))}")
 
 
 @app.command(name="evidence")

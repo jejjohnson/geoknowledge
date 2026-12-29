@@ -177,6 +177,24 @@ The first is the leap second, `leap_seconds_are_announced`: the ocean needs it t
 A made rule sits at the lowest level where it holds: clocks in `general/made/`, a rule for one application with that application.
 `validate` checks that the maker, the place and the dates are there; whether a rule is still in force is for a person to look up.
 
+(design-knowledge-base-patterns)=
+### The shapes that come back
+
+Some behaviours turn up in system after system.
+A warm patch of sea gives its heat to the air over a few months, the liver clears a fixed share of a drug from the blood each hour, a fixed share of those who are ill recover each day, and a trained gain is lost over weeks once the training stops.
+Those are four different laws, of physics, of chemistry, of biology and of nothing but bookkeeping, and the same maths: a store that loses a fixed share of itself each moment forgets where it started and settles at whatever is feeding it.
+
+A behaviour like that is maths, so it is filed in the universal level, in `kb/general/patterns.yaml`, as a `pattern`.
+Each one says what it is in words (`summary`), its `shape` in one line, the one number that `decides` what the shape does and what happens either side of that number, something everyday it is `like`, when it `holds_if` and when it `fails_if`, and where it was `seen_in`: for each sighting, the application, the model, and the process word and flow of that model.
+
+A pattern gets in when two systems have been seen using it, which is what keeps it a finding rather than a guess, and `validate` checks that every sighting names a process the model really has.
+The first one, `fading_store`, was seen in three: the ocean, the epidemic, and both of the body's applications.
+
+A pattern is a suggestion, never evidence.
+Nothing may build on one: a model names the law it leans on, not the pattern, so deleting every pattern leaves every model whole.
+That is the same rule as a link's, and for the same reason: both of them are readings of the base, laid over it from outside.
+`python -m geokb patterns` prints each pattern, its number and the systems it was seen in.
+
 `validate` reads the level and the kind of an entry from the folder it is filed in, and refuses what this section refuses.
 `select` reads them too: a clause is offered only the methods it may build on.
 
