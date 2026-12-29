@@ -47,6 +47,7 @@ The contract `solution_of_a_linear_system`, shared with [`conjugate_gradient`](c
 
 ## Where it is used
 
+- `how_wide_the_mirror_may_sweep`, clause `widest_sweep_still_allowed`: wrong answer (asked for residual_below_tolerance; it gives exact_to_rounding, solves_a_positive_definite_system).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system).
 - `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 16300000 s is over the budget on its own).
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. It is in the plan selection chose.

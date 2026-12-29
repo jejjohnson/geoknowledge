@@ -52,6 +52,7 @@ Settings: `penalty` = `1.0`.
 
 ## Where it is used
 
+- `how_wide_the_mirror_may_sweep`, clause `widest_sweep_still_allowed`: wrong answer (asked for residual_below_tolerance; it gives penalised_least_squares, stable_least_squares).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: admitted. It is in the plan selection chose.
 - `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: wrong answer (asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares).
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: wrong answer (asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares).

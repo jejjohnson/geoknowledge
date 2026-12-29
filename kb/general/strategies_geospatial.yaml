@@ -218,3 +218,83 @@
           })
       }
   unsourced: "it is a definition, the points a radius search finds nothing for; the search itself has its sources under ball_tree_radius_query"
+
+- id: whiskbroom_pixel_growth
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  courses:
+    - {name: physical_engineering, chapter: 13, family: imaging_optics}
+  scales: [in_memory]
+  aliases: [pixel growth, footprint growth across the scan, the bowtie]
+  summary: >-
+    How many times wider across the track a scanning instrument's footprint is at an angle
+    away from straight down than the footprint straight below it, on a spherical Earth.
+  hides: >-
+    That the Earth is taken as a sphere of one radius and the ground as that sphere's
+    surface, so terrain and the ellipsoid are not followed. That the footprint is the
+    instrument's field of view projected geometrically, with no blur from the optics or the
+    detector. And that the growth along the track is a smaller factor than this one, so a
+    scan that is allowed across the track may still overlap along it. And that past the limb,
+    where the ray would miss the Earth, there is no footprint and the formula has no answer:
+    the root it takes is of a negative number.
+  math: "with k = (R + h)/R and r(θ) = √(1 − k² sin²θ), the ground footprint grows by (k + 1)/(k cos θ + r) along the ground, and the across-track footprint by that again divided by r(θ); both are 1 at θ = 0 and r(θ) → 0 at the limb, where the growth is unbounded"
+  contract:
+    inputs:
+      scan_angle: {dims: ["{query}"], units: rad, symbol: '\gvect{\theta}', element: '\theta_m', index: [m], role: input}
+    outputs:
+      growth: {dims: ["{query}"], units: "1", symbol: '\vect{g}', element: 'g_m', index: [m], role: output}
+  sizes: {query: 'M'}
+  where:
+    - {symbol: R, means: "the radius of the sphere the Earth is taken to be", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: h, means: "the height of the instrument above that sphere", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: k, means: "how far the instrument is from the centre, in Earth radii", role: parameter, shape: '\mathbb{R}_{> 1}', units: "1"}
+  # the IUGG mean radius, and a sun-synchronous height many thermal imagers fly at
+  settings: {earth_radius_m: 6371008.7714, height_m: 705000.0}
+  satisfies:
+    - {question: point_value, requirement: smallest_resolved_scale}
+  costs:
+    time: {expr: "8*M", basis: illustrative}
+    memory: {expr: "2*M", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{query}"]}
+  requires: []
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rPar{k} = (\rPar{R} + \rPar{h}) / \rPar{R}'
+      - 'r(\rIn{\theta_m}) = \sqrt{1 - \rPar{k}^2 \sin^2 \rIn{\theta_m}}'
+      - '\rOut{g_m} = \frac{\rPar{k} + 1}{\rPar{k} \cos \rIn{\theta_m} + r(\rIn{\theta_m})} \cdot \frac{1}{r(\rIn{\theta_m})}'
+    numpy: |-
+      k = (earth_radius_m + height_m) / earth_radius_m
+      slant = np.sqrt(1.0 - (k * np.sin(scan_angle)) ** 2)
+      growth = (k + 1.0) / (k * np.cos(scan_angle) + slant) / slant
+    jax: |-
+      def whiskbroom_pixel_growth(
+          scan_angle: Float[Array, "query"],
+          *,
+          earth_radius_m: float = 6371008.7714,
+          height_m: float = 705000.0,
+      ) -> Float[Array, "query"]:
+          # k = (R + h)/R, how far the instrument is from the centre in Earth radii
+          k = (earth_radius_m + height_m) / earth_radius_m
+          # r(θ) = √(1 − k² sin²θ), which falls to zero at the limb
+          slant = jnp.sqrt(1.0 - (k * jnp.sin(scan_angle)) ** 2)
+          # the ground footprint first, then the across-track one, which divides by r again
+          along = (k + 1.0) / (k * jnp.cos(scan_angle) + slant)
+          growth = along / slant
+          return growth
+    rust: |-
+      fn whiskbroom_pixel_growth(scan_angle: ArrayView1<f64>, earth_radius_m: f64, height_m: f64) -> Array1<f64> {
+          // k = (R + h)/R, how far the instrument is from the centre in Earth radii
+          let k = (earth_radius_m + height_m) / earth_radius_m;
+          scan_angle.mapv(|theta| {
+              // r(θ) = √(1 − k² sin²θ), which falls to zero at the limb
+              let slant = (1.0 - (k * theta.sin()).powi(2)).sqrt();
+              // the ground footprint first, then the across-track one
+              (k + 1.0) / (k * theta.cos() + slant) / slant
+          })
+      }
+  sources:
+    - "Wolfe, Roy and Vermote (1998), MODIS land data storage, gridding, and compositing methodology: Level 2 grid, IEEE Transactions on Geoscience and Remote Sensing 36, 1324–1338, doi:10.1109/36.701082 (the growth of a whiskbroom scanner's footprint away from nadir, and the overlap it causes)"

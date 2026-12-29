@@ -1,0 +1,11 @@
+# Domain layer, observing: the system, and the rules each of its applications obeys. This is
+# the one system we build rather than find, so its card also says what it must achieve.
+
+- id: system.observing
+  layer: domain
+  part: system
+  summary: >-
+    An instrument and the platform that carries it, as the angles it points at and what it
+    can tell apart.
+  applications:
+    satellite: {obeys: [rule.physics, rule.made]}

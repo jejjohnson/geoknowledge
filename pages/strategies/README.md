@@ -185,6 +185,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`truncated_svd_solve`](truncated_svd_solve.md) | algorithm | Invert a linear operator using only the directions it stretches enough to rise above the noise, and leave the rest at zero. |
 | [`variational_assimilation`](variational_assimilation.md) | algorithm | A name for a loop of five steps: run a model forward, compute what the instruments would have seen, score the misfit, carry its gradient back through the model, and update the initial state; repeat until the misfit stops falling. |
 | [`variational_assimilation_laplace`](variational_assimilation_laplace.md) | algorithm | A name for two steps: find the best initial state by variational assimilation, then read its error from the curvature of the misfit at that state. |
+| [`widest_scan_within_the_pixel_limit`](widest_scan_within_the_pixel_limit.md) | algorithm | The widest the mirror may sweep either side of straight down while every pixel stays within the width the instrument's requirement allows: halve the range of angles until the growth at the lower end is within the limit and the upper end is over it. |
 
 ## matching
 
@@ -319,6 +320,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`time_scale_conversion`](time_scale_conversion.md) | primitive | Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time) by adding the leap seconds in force at that date. |
 | [`unrolled_differentiation`](unrolled_differentiation.md) | algorithm | Differentiate the result of an iterative solver with respect to its parameters by carrying the gradient back through every one of its K iterations. |
 | [`voigt_line_shape`](voigt_line_shape.md) | primitive | The shape of an absorption line broadened both by the motion of the molecules (Doppler, Gaussian) and by their collisions (pressure, Lorentzian): the convolution of the two, computed through the Faddeeva function. |
+| [`whiskbroom_pixel_growth`](whiskbroom_pixel_growth.md) | primitive | How many times wider across the track a scanning instrument's footprint is at an angle away from straight down than the footprint straight below it, on a spherical Earth. |
+| [`whiskbroom_sweep_model`](whiskbroom_sweep_model.md) | model | One sweep of the mirror as a model: the columns sit at angles evenly spaced either side of straight down, and each column's footprint is the one below the satellite grown by the geometry of a sphere. |
 
 ## traversal
 
