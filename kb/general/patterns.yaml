@@ -51,8 +51,8 @@
       process: decay
       flow: fitness_fades
       as: a trained gain is lost over weeks once the training stops
-  # the same shape under three different laws: a law of chemistry for the drug, one of
-  # biology for the trained gain, and bookkeeping alone for the recovery and the heat
+  # two named laws and twice none: chemistry for the drug, biology for the trained gain,
+  # and nothing but counting what enters and what leaves for the recovery and the heat
   looked_up: "2026-12-29"
   sources:
     - "Hasselmann (1976), Stochastic climate models: Part I. Theory, Tellus 28(6), 473-485, doi:10.3402/tellusa.v28i6.11316 (the slow store that integrates fast forcing and relaxes back)"

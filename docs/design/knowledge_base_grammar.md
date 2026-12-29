@@ -182,7 +182,7 @@ A made rule sits at the lowest level where it holds: clocks in `general/made/`, 
 
 Some behaviours turn up in system after system.
 A warm patch of sea gives its heat to the air over a few months, the liver clears a fixed share of a drug from the blood each hour, a fixed share of those who are ill recover each day, and a trained gain is lost over weeks once the training stops.
-Those are four different laws, of physics, of chemistry, of biology and of nothing but bookkeeping, and the same maths: a store that loses a fixed share of itself each moment forgets where it started and settles at whatever is feeding it.
+Two of those lean on a named law, one of chemistry and one of biology; the other two lean on nothing but counting what enters and what leaves. All four are the same maths: a store that loses a fixed share of itself each moment forgets where it started and settles at whatever is feeding it.
 
 A behaviour like that is maths, so it is filed in the universal level, in `kb/general/patterns.yaml`, as a `pattern`.
 Each one says what it is in words (`summary`), its `shape` in one line, the one number that `decides` what the shape does and what happens either side of that number, something everyday it is `like`, when it `holds_if` and when it `fails_if`, and where it was `seen_in`: for each sighting, the application, the model, and the process word and flow of that model.
