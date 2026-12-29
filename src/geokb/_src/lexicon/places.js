@@ -52,11 +52,12 @@ function viewPlace(place) {
 const cardOf = (place) => all("card").find((card) => card.place === place);
 const terms = (said, line) => `<dl>${Object.entries(said || {}).map(([name, each]) => `<dt>${words(name)}</dt><dd>${esc(each.what)}${line(each)}</dd>`).join("")}</dl>`;
 const alsoSay = (parts) => { const said = parts.filter(Boolean); return said.length ? `<br><span class="soft">${said.join("; ")}</span>` : ""; };
+const ABOUT = {counted: "about people, counted together", named: "about people, named one by one"};
 function viewCard(card) {
   const list = (names) => (names || []).map(words).join(", ");
   const world = `<div class="card"><h3>What there is</h3>${terms(card.state, (each) => each.units === "1" ? "" : ` <span class="soft">(${esc(each.units)})</span>`)}<p><b>The balance:</b> ${esc(card.balance)}.</p>` +
     `<h3>What changes it</h3>${terms(card.rates, (each) => alsoSay([`changes ${list(each.changes)}`, each.loop === "reinforcing" ? "it feeds itself" : each.loop === "balancing" ? "it holds itself back" : "", each.delay && `slow to show: ${esc(each.delay)}`]))}` +
-    `<h3>How we see it</h3>${terms(card.observation, (each) => alsoSay([`shows ${list(each.of)}`, each.may_use !== "unknown" && `may be used: ${words(each.may_use)}`]))}` +
+    `<h3>How we see it</h3>${terms(card.observation, (each) => alsoSay([`shows ${list(each.of)}`, each.may_use === "unknown" ? "nobody has checked whether it may be used" : `may be used: ${words(each.may_use)}`, each.terms && `terms: ${cite(each.terms)}`, ABOUT[each.about_people]]))}` +
     `<p><b>Taken as given:</b> ${esc(card.boundary)}.</p><p><b>Scale:</b> ${esc(card.scale.size.join(" to "))}, over ${esc(card.scale.time.join(" to "))}. It leaves out ${esc(card.scale.leaves_out)}.</p></div>`;
   const choices = Object.values(card.decision || {}).map((each) => `<div class="stack" style="gap:4px"><b>${esc(each.what)}</b><dl><dt>goal</dt><dd>${esc(each.goal)}</dd><dt>limit</dt><dd>${esc(each.limit)}</dd><dt>who a bad choice harms</dt><dd>${esc(each.harm)}</dd></dl>` +
     `${(each.asked_in || []).length ? `<p class="soft">Worked out in ${each.asked_in.map((id) => link(id)).join(", ")}</p>` : ""}</div>`);
