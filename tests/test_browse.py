@@ -88,6 +88,13 @@ def test_a_method_s_code_is_held_once(knowledge_base, data):
                 assert data["entries"][name]["notations"][key]
 
 
+def test_a_model_says_its_choices_on_the_page(data):
+    sir = data["entries"]["susceptible_infected_recovered_model"]
+    assert sir["model"]["card"] == "card.epidemic"
+    assert sir["model_slots"]["space"] == "one_box"
+    assert data["entries"]["card.epidemic"]["place"] == "population/epidemic"
+
+
 def test_the_page_stays_small_enough_to_open(knowledge_base):
     page = browse.browser_page(knowledge_base, COURSES, design=DESIGN)
     # 5.8 MB on 29 December 2026; past the limit, look for text held twice first
