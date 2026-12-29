@@ -1,0 +1,8 @@
+# Domain layer, the human body: the system, and the rules each of its applications obeys.
+
+- id: system.body
+  layer: domain
+  part: system
+  summary: One person's body, as a few stores a substance moves between.
+  applications:
+    drug: {obeys: [rule.physics, rule.chemistry, rule.biology]}

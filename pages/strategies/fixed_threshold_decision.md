@@ -49,6 +49,7 @@ a = 1 if p(event | y) > 1/2, else 0, the event the second of the two states
 - `decide_heat_warnings`, clause `choose_heat_warnings`: wrong answer (needs losses_symmetric = True; declared False).
 - `decide_which_detections_to_notify`, clause `choose_notifications`: wrong answer (needs losses_symmetric = True; declared False).
 - `stay_home_so_the_beds_suffice`, clause `plan_the_days_at_home`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
+- `which_dose_stays_in_the_safe_range`, clause `choose_the_dose`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
 
 ## In GeoStack
 

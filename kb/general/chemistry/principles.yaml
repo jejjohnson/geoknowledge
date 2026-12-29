@@ -1,0 +1,10 @@
+# General layer, chemistry: principles, each a law of how substances change, open to every
+# system that obeys chemistry.
+
+- id: first_order_rate
+  layer: general
+  part: principle
+  statement: A substance leaving a well-mixed store by one route leaves at a rate proportional to how much is there, so the same share of it goes in every unit of time and the amount falls by a constant factor, until something along the route saturates and the rate stops rising with the amount.
+  reveals: [a level read as falling by the same number of milligrams an hour, which outlives the store it empties]
+  sources:
+    - "Atkins and de Paula (2010), Physical Chemistry, 9th ed., Oxford University Press, §22.3 (integrated first-order rate laws)"

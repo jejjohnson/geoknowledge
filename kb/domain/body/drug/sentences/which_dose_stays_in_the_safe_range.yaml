@@ -1,0 +1,46 @@
+# The range is the one published for theophylline in adults, 10 to 20 mg/L (StatPearls,
+# NBK545175); the settled state of repeated doses is Gibaldi and Perrier (1982), chapter 3.
+# Sizes illustrative: a week of hours, and 24 spacings tried.
+id: which_dose_stays_in_the_safe_range
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Choose how much of the drug to give this person each time, and how many hours apart, as
+  little as possible in total over the week, so that once the levels have settled they stay
+  at or above 10 mg per litre and never reach 20.
+
+question:
+  kind: plan
+  requirement: least_total_cost
+
+declares:
+  forward_model_available: true
+
+given:
+  persons_rates: {}
+
+# what the least total leaves out: the first day before the levels have settled, doses taken
+# late or not at all, and the error in this person's rates
+residue: [the_first_day, doses_missed, error_of_the_rates]
+
+sizes: {T: 168, p: 3, K: 24}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: plan_it
+    status: accepted
+    connective: then
+    clauses:
+      - choose_the_dose
+
+alternatives:
+  - >-
+    Give the dose the label prints every twelve hours, which needs no rates at all and is
+    too much for a slow clearer and too little for a fast one.
+  - >-
+    Aim at the middle of the range instead of its floor, which costs more drug and forgives
+    an error in this person's rates.

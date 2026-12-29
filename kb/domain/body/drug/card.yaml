@@ -1,0 +1,47 @@
+# The card of a drug in the blood: the problem only. Which law each flow follows, and how
+# sure we are of it, belong to a model of it.
+- id: card.drug
+  layer: domain
+  part: card
+  summary: A drug swallowed once, taken up into the blood and cleared from it.
+  state:
+    in_the_gut: {what: the drug that has been swallowed and not yet taken up, units: mg}
+    in_the_blood: {what: the drug in the blood and the tissues it mixes with at once, units: mg}
+    cleared: {what: the drug the liver and the kidneys have removed, units: mg}
+  balance: the three amounts add up to the dose swallowed
+  rates:
+    absorption:
+      what: the drug passes from the gut into the blood
+      changes: [in_the_gut, in_the_blood]
+      loop: balancing
+    clearance:
+      what: the liver and the kidneys remove it from the blood
+      changes: [in_the_blood, cleared]
+      loop: balancing
+  observation:
+    blood_sample:
+      what: the level measured in a sample of blood, in mg per litre
+      of: [in_the_blood]
+      may_use: with_credit
+      terms: https://github.com/higgi13425/medicaldata
+      about_people: counted
+  boundary: >-
+    one person over one day, who swallows the dose at the start and takes nothing else that
+    changes how fast the drug is cleared
+  decision:
+    dose:
+      what: how much to give each time, and how many hours apart
+      touches: state
+      which: [in_the_gut]
+      goal: the least drug given in total over the week
+      limit: the level stays above the one that works and never reaches the one that harms
+      harm: >-
+        the person, if it asks too much and the level reaches the toxic range; the person
+        again, if it asks too little and the asthma it treats goes untreated
+      asked_in: [which_dose_stays_in_the_safe_range]
+  scale:
+    size: [one person, a dozen people]
+    time: [1 hour, 1 week]
+    leaves_out: >-
+      the tissues the drug spreads into slowly, other drugs, and the person's weight, age
+      and liver

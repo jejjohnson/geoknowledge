@@ -1,0 +1,46 @@
+# Domain layer, the body, a drug: the things its three sentences are about. Levels in the
+# blood of one person known by a number, never by name.
+- id: early_blood_levels
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The level of the drug in this person's blood in each of the first samples after the dose.
+  dims: [obs]
+  declares: {units: "mg L-1"}
+- id: other_peoples_rates
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The rates that the other people of the study turned out to have, one row each: how fast
+    they take the drug up, how fast they clear it, and the volume it spreads through.
+  dims: [sample, param]
+  declares: {units: mixed}
+- id: persons_rates
+  layer: domain
+  part: noun
+  kind: set
+  summary: This person's own uptake rate, clearance rate and volume of distribution.
+  dims: [param]
+  declares: {units: mixed}
+- id: swallowed_dose
+  layer: domain
+  part: noun
+  kind: set
+  summary: How much drug this person swallowed, at the first hour.
+  dims: []
+  declares: {units: mg}
+- id: blood_level_curve
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The level in this person's blood at each hour asked about after the dose.
+  dims: [query]
+  declares: {units: "mg L-1"}
+- id: doses_over_the_week
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How much to give at each hour of the week; zero at the hours with no dose.
+  dims: [time]
+  declares: {units: mg}

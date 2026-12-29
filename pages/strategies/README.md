@@ -48,6 +48,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`peak_exceedance_test`](peak_exceedance_test.md) | algorithm | Say yes when the largest value of the field, in background standard deviations, is above a threshold set so that noise alone crosses it in a share α of fields. |
 | [`pid_controller`](pid_controller.md) | primitive | An actuation from the error between what is wanted and what is measured: in proportion to the error, to its sum over time and to its rate of change. |
 | [`residual_structure_test`](residual_structure_test.md) | algorithm | Decide whether the misfit of a model looks like noise or has a pattern left in it, by testing the residuals for correlation with their neighbours and with the inputs. |
+| [`smallest_dose_in_the_window`](smallest_dose_in_the_window.md) | algorithm | Choose how much to give and how many hours apart, as little in total as possible, so that once the levels have settled the lowest of them still works and the highest does no harm. |
 | [`split_based_mixture`](split_based_mixture.md) | algorithm | Cut the scene into tiles, keep the tiles whose histogram holds both classes, fit two Gaussians to their values, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`standard_error_bound_test`](standard_error_bound_test.md) | primitive | Test code that draws random numbers by checking that a statistic of its output lies within a few standard errors of the value it should have. |
 | [`suppression_at_the_limit`](suppression_at_the_limit.md) | algorithm | Do nothing until the beds are full, then keep just enough people home to hold them full, and a few less each day until so many have had it that it dies out alone. |
@@ -110,6 +111,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
 | [`periodogram`](periodogram.md) | algorithm | Estimate how the variance of a series is spread over frequencies, by averaging the squared Fourier amplitudes of overlapping, tapered segments. |
 | [`persistence_weighted_mean`](persistence_weighted_mean.md) | primitive | Multiply the mean of the rates seen by the share of overpasses that saw the source: how often it is on, times how strongly. |
+| [`population_prior_fit`](population_prior_fit.md) | algorithm | Fit a model's parameters to a few readings of one case by balancing the misfit against the mean and spread of the parameters the other cases turned out to have. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`random_holdout`](random_holdout.md) | algorithm | Hide observed values picked at random, fill them again, and take the misfit there as the error of the gaps. |
 | [`rank_histogram`](rank_histogram.md) | primitive | How often the observation falls at each rank among the sorted members: flat for an ensemble drawn from the same distribution as the truth, U-shaped for one too narrow, humped for one too wide. |
@@ -227,6 +229,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
 | [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
 | [`gillespie_simulation`](gillespie_simulation.md) | algorithm | Simulate a network of reactions one event at a time, drawing when the next reaction happens and which one it is from their propensities, for counts too small for rate equations. |
+| [`gut_and_blood_model`](gut_and_blood_model.md) | model | The level of a drug in the blood at any hour after one dose by mouth: the dose leaves the gut at a fixed share an hour, and the blood is cleared at a fixed share an hour. |
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
 | [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
@@ -241,6 +244,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`semi_lagrangian_advection`](semi_lagrangian_advection.md) | algorithm | Advect a field by asking, for each grid point, where the air there came from, and interpolating the old field at that place. |
 | [`slab_ocean_temperature_model`](slab_ocean_temperature_model.md) | model | The upper ocean at one place as a single well-mixed layer: the weather's heat pushes its temperature away from the season's normal, and the loss of heat to the air pulls it back. |
 | [`susceptible_infected_recovered_model`](susceptible_infected_recovered_model.md) | model | Three boxes of people, those who can still catch it, those who have it and those who had it, and how fast people move from each box to the next. |
+| [`two_step_decay_chain`](two_step_decay_chain.md) | primitive | How much is in the second of two stores at any time, when all of it starts in the first and each store empties at a fixed share of itself per unit of time. |
 
 ## transformation
 
