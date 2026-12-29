@@ -11,7 +11,7 @@ keywords: ["glossary", "courses", "vocabulary"]
 +++ {"part": "abstract"}
 
 The vocabulary of the GeoStack courses, defined once.
-The first group is how a course is built; the second is the geoscience every course leans on.
+The first group is how a course is built, the second is the geoscience every course leans on, and the third is the words for rock, water and heat that the practice problems use.
 A course page links its first use of a term here, so a reader can check a word without leaving the page.
 
 +++
@@ -78,4 +78,112 @@ Time scale
 
 Data level
 : How far a dataset has come from the instrument, from L0 telemetry to L5 derived products; see the [data levels lens](#lens-data-levels).
+:::
+
+(course-glossary-rocks)=
+## Rock, water and heat
+
+These are the words of the [Problem Bank](#course-problem-bank) that come back in many problems about the solid Earth and the water in it.
+
+### Water in the ground
+
+:::{glossary}
+Porosity
+: The share of a rock or soil that is gaps, between 0 and 1. Sand is about 0.3 to 0.4; fresh sea mud can pass 0.6.
+
+Void ratio
+: The volume of the gaps divided by the volume of the solid grains, $e = \phi/(1 - \phi)$ for a porosity $\phi$. Engineers prefer it because the grains do not change when the ground is squeezed.
+
+Permeability
+: How easily a rock lets any fluid through, in m², set by the size of its gaps and how they join. Sand is near $10^{-10}$ m² and shale below $10^{-18}$ m².
+
+Hydraulic conductivity
+: How easily a rock lets one fluid, usually water, through, in m/s: the permeability times $\rho g/\mu$. The same rock has a different one for oil.
+
+Hydraulic head
+: The height plus the pressure of groundwater, written as one height in metres, $h = z + p/(\rho g)$. It is the level the water would stand at in a well, and water flows from high head to low.
+
+Water table
+: The level below which every gap in the ground is full of water.
+
+Infiltration
+: Rain soaking into the soil. It is fast in dry soil and slows as the soil fills; what cannot soak in runs off.
+
+Recession
+: The slow fall of a river's flow in a dry spell, while it lives on water stored in the ground.
+:::
+
+### Rock under load
+
+:::{glossary}
+Stress
+: The force on a surface divided by its area, in Pa. It has a part that presses on the surface and a part, the shear stress, that pushes along it.
+
+Strain
+: How much something has changed shape, as a share of its size, so it has no units.
+
+Pore pressure
+: The pressure of the water in the gaps of a rock or soil. If it carries more than a column of standing water would, it is called overpressure.
+
+Effective stress
+: The part of the load that the grains carry: the total stress less the pore pressure. It, not the total, decides whether ground slides or settles.
+
+Compaction
+: The loss of gaps as sediment is buried and squeezed. In a layer of clay under a building the same thing is called consolidation, and it lasts as long as the water takes to get out.
+
+Diagenesis
+: The changes that turn loose sediment into rock at modest heat and pressure: squeezing, cementing, and one mineral turning into another.
+
+Poisson's ratio
+: How much a block bulges sideways for each unit it is squeezed lengthways, about 0.25 for most rocks and close to 0.5 for something that cannot change its volume.
+
+Viscosity
+: How strongly a fluid resists being made to flow, in Pa s: about $10^{-3}$ for water, $10^{2}$ for runny lava and $10^{21}$ for the mantle.
+
+Creep
+: The slow flow of a solid under a steady load, as glaciers and the mantle do.
+
+Isostasy
+: The balance of a crust that floats on denser mantle: a high mountain stands on a deep root, as an iceberg stands on the ice below the waterline.
+
+Flexural rigidity
+: How strongly a plate resists bending, in N m. It grows as the cube of the plate's thickness, so a plate twice as thick is eight times as stiff.
+:::
+
+### Magma, waves and echoes
+
+:::{glossary}
+Dyke
+: A sheet of magma that has frozen in a crack cutting across the layers of rock around it. One that follows the layers is a sill.
+
+Diapir
+: A blob of light rock, such as salt or hot mantle, that rises slowly through denser rock above it.
+
+Epicentre
+: The point on the ground straight above the hypocentre, the place underground where an earthquake began.
+
+Moveout
+: How much later an echo from a buried layer arrives at a microphone farther from the source. Its size gives the speed of sound in the rock above the layer.
+:::
+
+### Air, heat and gravity
+
+:::{glossary}
+Scale height
+: The height over which the air's pressure falls to about a third (a factor $e$), roughly 7 to 8 km near the ground.
+
+Relaxation time
+: The time a system takes to lose about two thirds (a factor $e$) of a disturbance: days for the sea surface's temperature after wind, thousands of years for land after its ice melts.
+
+Geothermal gradient
+: How fast the ground warms with depth, about 25 to 30 K per km in ordinary crust.
+
+Rayleigh number
+: The push of a warm fluid's lift compared with what holds it back, its viscosity and its leaking of heat. Above a threshold near 1,000 the layer starts to churn.
+
+Free-air correction
+: The change in gravity from height alone, about 0.31 mGal less for each metre up.
+
+Bouguer anomaly
+: What is left of measured gravity after taking out the height of the station and the pull of the rock between it and sea level. It shows dense or light rock below.
 :::

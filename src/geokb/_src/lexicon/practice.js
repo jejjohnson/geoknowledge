@@ -9,6 +9,7 @@ const said = (text) => text.split(/\$([^$]+)\$/).map((piece, index) => index % 2
 function practiceItem(problem) {
   const links = (label, ids) => (ids || []).length ? `<span class="soft">${label}</span> ${ids.map((id) => link(id)).join(" ")}` : "";
   return `<details class="group"><summary><span>${esc(problem.title)}</span><b>${esc(problem.difficulty)}</b></summary><div class="stack"><p>${said(problem.text)}</p>` +
+    `${problem.sources ? `<p class="soft">After ${problem.sources.map(esc).join("; ")}.</p>` : ""}` +
     `<div class="row">${chip(cornerOf(problem))}${problem.rules.map((id) => chip(placeName(id))).join("")}${links("practises", problem.practises)}${links("leads to", problem.leads_to)}` +
     `${problem.solved_in ? `<a href="${SOLVED_AT}${esc(problem.solved_in)}" target="_blank" rel="noopener">See it worked out</a>` : ""}</div></div></details>`;
 }

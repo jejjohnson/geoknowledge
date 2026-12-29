@@ -24,6 +24,7 @@ from geokb._src.entries import (
     obeys,
 )
 from geokb._src.errors import EntryError
+from geokb._src.render import _cited
 
 
 DIFFICULTIES = ("starter", "practice", "core", "project")
@@ -42,7 +43,7 @@ SUBFIELDS = (
     "Planetary",
 )
 REQUIRED = ("id", "title", "courses", "difficulty", "kind", "subfield", "rules")
-OPTIONAL = ("within", "collection", "practises", "leads_to", "solved_in")
+OPTIONAL = ("within", "collection", "practises", "leads_to", "solved_in", "sources")
 # The deepest colour the stylesheet has for a cell of the coverage grid.
 DEEPEST = 4
 
@@ -120,6 +121,13 @@ def check(knowledge_base: KnowledgeBase, problems: list[Entry]) -> list[str]:
         ):
             if problem[key] not in words:
                 found.append(f"{name}: unknown {key} {problem[key]!r}")
+        sources = problem.get("sources", ["none needed"])
+        if (
+            not isinstance(sources, list)
+            or not sources
+            or not all(isinstance(source, str) and source for source in sources)
+        ):
+            found.append(f"{name}: sources is not a list of published works")
         found += _check_links(knowledge_base, problem)
     return found
 
@@ -266,4 +274,7 @@ def _item(problem: Entry) -> str:
     ]
     if "collection" in problem:
         tags.append(problem["collection"].capitalize())
-    return f"{problem['title']}\n: {' · '.join(tags)}. {problem['text']}"
+    said = f"{problem['title']}\n: {' · '.join(tags)}. {problem['text']}"
+    if "sources" in problem:
+        said += f" *After {'; '.join(map(_cited, problem['sources']))}.*"
+    return said

@@ -2,7 +2,7 @@
 title: "Problem Bank: Maths for Earth Scientists"
 subtitle: "GeoStack · courses · companion to Maths for Earth scientists · 4 December 2026"
 short_title: "Problem bank"
-description: "Practice problems for every module of the curriculum, all from Earth science and deliberately varied across its corners: methane and remote sensing, atmosphere and climate, oceans, ice, hydrology, the solid Earth, volcanoes and hazards, resources and storage. The bank holds 96 problems today and is built to grow."
+description: "Practice problems for every module of the curriculum, all from Earth science and deliberately varied across its corners: methane and remote sensing, atmosphere and climate, oceans, ice, hydrology, the solid Earth, volcanoes and hazards, resources and storage. The bank holds 123 problems today and is built to grow."
 label: "course-problem-bank"
 date: "2026-12-04"
 keywords: ["problem bank", "practice problems", "mathematics", "Earth science", "methane"]
@@ -14,7 +14,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-Practice problems for every module of the curriculum, all from Earth science and deliberately varied across its corners: methane and remote sensing, atmosphere and climate, oceans, ice, hydrology, the solid Earth, volcanoes and hazards, resources and storage. The bank holds 96 problems today and is built to grow.
+Practice problems for every module of the curriculum, all from Earth science and deliberately varied across its corners: methane and remote sensing, atmosphere and climate, oceans, ice, hydrology, the solid Earth, volcanoes and hazards, resources and storage. The bank holds 123 problems today and is built to grow.
 
 +++
 
@@ -72,7 +72,7 @@ Iceland
 
 Start from something that happened or something measured. Keep it in Earth science, but pick the subfield the coverage matrix below shows is thinnest for that module. Prefer open data; when real data cannot give a known answer, make synthetic data from a known truth so students can check they recovered it, as the demo below does.
 
-A problem is a file of its own in [the knowledge base](#design-knowledge-base-practice), with the tags above, the kind of rule its main idea belongs to, the methods it practises and the stored question it leads to. `python -m geokb practice` then writes the grid and the list below again.
+A problem is a file of its own in [the knowledge base](#design-knowledge-base-practice), with the tags above, the kind of rule its main idea belongs to, the methods it practises and the stored question it leads to. If its idea comes from a book or a paper, say so in `sources`, with the section, and write the problem in your own words. `python -m geokb practice` then writes the grid and the list below again.
 
 (course-problem-bank-coverage)=
 ## Coverage: where the practice is, and where it is thin
@@ -85,7 +85,7 @@ Each cell counts the problems for one module in one subfield, in that subfield's
 
 % practice: grid, written by `python -m geokb practice` from the files in kb/. Do not edit it by hand.
 
-<div class="gs-pb-matrix" aria-label="Problems per module and subfield"><div class="gs-pb-corner"></div><div class="gs-pb-col gs-pb-sf0"><span>Methane &amp; Remote Sensing</span></div><div class="gs-pb-col gs-pb-sf1"><span>Atmosphere &amp; Climate</span></div><div class="gs-pb-col gs-pb-sf2"><span>Oceans</span></div><div class="gs-pb-col gs-pb-sf3"><span>Ice</span></div><div class="gs-pb-col gs-pb-sf4"><span>Hydrology</span></div><div class="gs-pb-col gs-pb-sf5"><span>Solid Earth</span></div><div class="gs-pb-col gs-pb-sf6"><span>Volcanoes &amp; Hazards</span></div><div class="gs-pb-col gs-pb-sf7"><span>Resources &amp; Storage</span></div><div class="gs-pb-col gs-pb-sf8"><span>Planetary</span></div><a class="gs-pb-row" href="#course-problem-bank-m0">0 · Your Computational Lab</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m1">1 · The Physics of Planetary Conditions</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v1">1</div><a class="gs-pb-row" href="#course-problem-bank-m2">2 · Fluid Dynamics and Particle Settling</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m3">3 · Modeling Earth's Scales</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m4">4 · Navigation and Crustal Geometry</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m5">5 · Waves and Oscillations</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m6">6 · Rates of Change</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m7">7 · Accumulation and Subsurface</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m8">8 · Measurement and Error</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m9">9 · Cyclicity and Climate</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m10">10 · Forces and Fields</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m11">11 · Systems and Vibrations</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m12">12 · Networks, Grids and Meshes</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m13">13 · Dynamic Processes</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m14">14 · Heat and Diffusion</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m15">15 · Randomness, Hazard and Space</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><div class="gs-pb-row gs-pb-total">Total</div><div class="gs-pb-cell gs-pb-total">21</div><div class="gs-pb-cell gs-pb-total">8</div><div class="gs-pb-cell gs-pb-total">8</div><div class="gs-pb-cell gs-pb-total">3</div><div class="gs-pb-cell gs-pb-total">14</div><div class="gs-pb-cell gs-pb-total">28</div><div class="gs-pb-cell gs-pb-total">10</div><div class="gs-pb-cell gs-pb-total">3</div><div class="gs-pb-cell gs-pb-total">1</div></div>
+<div class="gs-pb-matrix" aria-label="Problems per module and subfield"><div class="gs-pb-corner"></div><div class="gs-pb-col gs-pb-sf0"><span>Methane &amp; Remote Sensing</span></div><div class="gs-pb-col gs-pb-sf1"><span>Atmosphere &amp; Climate</span></div><div class="gs-pb-col gs-pb-sf2"><span>Oceans</span></div><div class="gs-pb-col gs-pb-sf3"><span>Ice</span></div><div class="gs-pb-col gs-pb-sf4"><span>Hydrology</span></div><div class="gs-pb-col gs-pb-sf5"><span>Solid Earth</span></div><div class="gs-pb-col gs-pb-sf6"><span>Volcanoes &amp; Hazards</span></div><div class="gs-pb-col gs-pb-sf7"><span>Resources &amp; Storage</span></div><div class="gs-pb-col gs-pb-sf8"><span>Planetary</span></div><a class="gs-pb-row" href="#course-problem-bank-m0">0 · Your Computational Lab</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m1">1 · The Physics of Planetary Conditions</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v2">2</div><a class="gs-pb-row" href="#course-problem-bank-m2">2 · Fluid Dynamics and Particle Settling</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m3">3 · Modeling Earth's Scales</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v1">1</div><a class="gs-pb-row" href="#course-problem-bank-m4">4 · Navigation and Crustal Geometry</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v1">1</div><a class="gs-pb-row" href="#course-problem-bank-m5">5 · Waves and Oscillations</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m6">6 · Rates of Change</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m7">7 · Accumulation and Subsurface</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m8">8 · Measurement and Error</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v4">5</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m9">9 · Cyclicity and Climate</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m10">10 · Forces and Fields</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m11">11 · Systems and Vibrations</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v2">2</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m12">12 · Networks, Grids and Meshes</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v4">4</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m13">13 · Dynamic Processes</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m14">14 · Heat and Diffusion</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><a class="gs-pb-row" href="#course-problem-bank-m15">15 · Randomness, Hazard and Space</a><div class="gs-pb-cell gs-pb-sf0 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf1 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf2 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf3 gs-pb-v0">·</div><div class="gs-pb-cell gs-pb-sf4 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf5 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf6 gs-pb-v3">3</div><div class="gs-pb-cell gs-pb-sf7 gs-pb-v1">1</div><div class="gs-pb-cell gs-pb-sf8 gs-pb-v0">·</div><div class="gs-pb-row gs-pb-total">Total</div><div class="gs-pb-cell gs-pb-total">21</div><div class="gs-pb-cell gs-pb-total">10</div><div class="gs-pb-cell gs-pb-total">8</div><div class="gs-pb-cell gs-pb-total">3</div><div class="gs-pb-cell gs-pb-total">19</div><div class="gs-pb-cell gs-pb-total">36</div><div class="gs-pb-cell gs-pb-total">17</div><div class="gs-pb-cell gs-pb-total">5</div><div class="gs-pb-cell gs-pb-total">4</div></div>
 
 % practice: end
 
@@ -309,7 +309,7 @@ Iceland (A Week of Earthquakes)
 (course-problem-bank-m1)=
 ### Module 1 · The Physics of Planetary Conditions
 
-[The module](#course-maths-m1) · 6 problems
+[The module](#course-maths-m1) · 8 problems
 
 How big is this leak?
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. The plume image says the air above one Permian well pad holds a few hundred kilograms of extra methane. Is that a lot? How do you turn a picture into kilograms per hour, tonnes per year, and something a regulator understands?
@@ -329,10 +329,16 @@ Glaciology (Glacier Flow)
 Iceland (Eruption Plumes)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem · Iceland. Eyjafjallajökull's 2010 plume grounded Europe's flights; Grímsvötn's in 2011 rose higher. Plume height scales as $H \propto Q^{1/4}$ with the heat the eruption pours out. If one plume was twice as tall, how much more heat did that volcano release?
 
+Why the Moon has no air
+: **Practice** · {span .gs-pb-sf .gs-pb-sf8}`Planetary` · Classic. The Moon is as far from the Sun as we are, yet it has no air. A gas leaks away to space over the ages if its molecules typically move faster than about a sixth of the escape velocity, $\sqrt{2GM/r}$. Molecules move at about $\sqrt{3RT/m}$, with $m$ the mass of a mole. Take 390 K for the Moon at noon and 1,000 K for the top of our atmosphere. Which of the two can hold nitrogen, and which can hold hydrogen? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, chapter 1 (escape velocity, p. 8).*
+
+How far up can soil drink?
+: **Starter** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. Water climbs above the water table through the gaps between grains, held up by surface tension: $h = 2\gamma/(\rho g r)$ for a gap of radius $r$ and $\gamma = 0.073$ N/m. How high does it climb in sand with 0.1 mm gaps, in silt with 5 µm gaps and in clay with 0.5 µm gaps? Deep-rooted crops do best on silt, not on clay. What does this formula leave out? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §4.3.3 (pressure in a curved surface, and capillary rise).*
+
 (course-problem-bank-m2)=
 ### Module 2 · Fluid Dynamics and Particle Settling
 
-[The module](#course-maths-m2) · 6 problems
+[The module](#course-maths-m2) · 8 problems
 
 Gas in the rock
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Three kilometres under the Permian, methane sits in rock pores at hundreds of times atmospheric pressure. How much gas is packed into each cubic metre down there, and how much does it expand on its way up to a leaking wellhead?
@@ -352,10 +358,16 @@ Glaciology (Ice-Sheet Profile)
 Remote Sensing (Spectral Baselines)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Problem. Before any gas can be measured, a retrieval must fit the smooth background of the spectrum. Ordinary powers $x, x^2, x^3$ wobble wildly at the ends of the range and fake gas signals there. Fit the same spectrum with Chebyshev polynomials instead and see the wobble disappear.
 
+Bubbles in champagne and in lava
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. A bubble rises at the speed where its lift balances the drag of the liquid. If it is slow, $v = \Delta\rho g d^2/(18\mu)$. Find the speed of a 1 cm gas bubble in runny basalt lava (100 Pa s, 2,700 kg/m³) and in sticky rhyolite (10⁸ Pa s, 2,300 kg/m³). Which magma lets its gas go quietly, and which keeps it until it explodes? Then try a 1 mm bubble in champagne (0.0015 Pa s). Why can the formula not be trusted there? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §2.4.1 (slow settling and rising bubbles).*
+
+Cloud drops float and hailstones kill
+: **Practice** · {span .gs-pb-sf .gs-pb-sf1}`Atmosphere & Climate` · Problem. A cloud drop 0.02 mm wide feels a drag that grows with speed, $3\pi\mu d v$. A hailstone feels one that grows with speed squared, $\tfrac{1}{2} C \rho_a A v^2$ with $C \approx 0.5$. Air weighs 1.2 kg/m³ and has $\mu = 1.8 \times 10^{-5}$ Pa s. Set each drag equal to the weight and find how fast a cloud drop, a 5 mm raindrop and a 5 cm hailstone (900 kg/m³) fall. What nonsense does the first law give for the raindrop, and what does that say about choosing a law before solving for its root? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §2.4.2 (drag on raindrops and hailstones).*
+
 (course-problem-bank-m3)=
 ### Module 3 · Modeling Earth's Scales
 
-[The module](#course-maths-m3) · 6 problems
+[The module](#course-maths-m3) · 8 problems
 
 Leaky, but how often?
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. A satellite has passed over one Permian compressor station ten times and seen a plume three times. Is it leaking 30% of the time? How many passes until we're 95% sure of catching it? And across the whole basin, do a few huge leaks matter more than thousands of small ones?
@@ -375,10 +387,16 @@ Climate (When Does the Excess CO₂ Double?)
 Iceland (Swarm b-values)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem · Iceland. Before the Reykjanes eruptions began in 2021, thousands of small earthquakes shook the peninsula. Volcanic swarms often have more small quakes per big one than tectonic sequences. Measure the swarm's b-value from the catalogue and compare it with ordinary Icelandic earthquakes.
 
+How many asteroids could hit us?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf8}`Planetary` · Problem. About 830 near-Earth asteroids are wider than 1 km, and about 20,000 are wider than 140 m. Assume the number wider than $D$ follows a power law, $N = cD^{-b}$. Take logarithms, find $b$ from the two counts, and predict how many are wider than 50 m, the size that flattens a city. Then ask how far a straight line through two points should be trusted beyond them. *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §3.4.4 (how the number of near-Earth objects falls with size); Nesvorný et al. (2024), NEOMOD 3: The debiased size distribution of Near Earth Objects, Icarus 417, 116110, [doi:10.1016/j.icarus.2024.116110](https://doi.org/10.1016/j.icarus.2024.116110) (the two counts).*
+
+Folds remember the stiff layer
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. Squeeze a stiff bed inside soft rock and it buckles into waves of one favourite length, $\lambda = 2\pi h (\eta_1/6\eta_2)^{1/3}$, where $h$ is its thickness and $\eta_1/\eta_2$ says how many times stiffer it was. In a cliff, a sandstone bed 1 m thick is folded with 20 m from crest to crest. How much stiffer than its surroundings was it? How wrong is the answer if you misread the wavelength by 10%? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §3.4.2 (the wavelength of a fold); Biot (1961), Theory of folding of stratified viscoelastic media and its implications in tectonics and orogenesis, Geological Society of America Bulletin 72, 1595, [doi:10.1130/0016-7606(1961)72[1595:tofosv]2.0.co;2](https://doi.org/10.1130/0016-7606%281961%2972%5B1595%3Atofosv%5D2.0.co%3B2).*
+
 (course-problem-bank-m4)=
 ### Module 4 · Navigation and Crustal Geometry
 
-[The module](#course-maths-m4) · 6 problems
+[The module](#course-maths-m4) · 9 problems
 
 The light's long way round
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Sunlight crosses the atmosphere twice before the satellite sees it: down to the ground and back up. In a Permian winter the Sun is low; in summer it's high. Why does the same leak look stronger in winter, and how big is each image pixel on the ground?
@@ -398,10 +416,19 @@ Remote Sensing (Satellite Swaths)
 Iceland (Thick Crust)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem · Iceland. Ordinary ocean crust is about 7 km thick; under Iceland it is several times thicker. Refraction surveys reveal this from when the head wave overtakes the direct wave. Use crossover distances to estimate the crust's thickness, and explain why a hotspot would pile up so much crust.
 
+The well that measured the Earth
+: **Starter** · {span .gs-pb-sf .gs-pb-sf8}`Planetary` · Classic. At noon on midsummer's day the Sun shone straight down a well at Syene, in southern Egypt. In Alexandria, 5,000 stadia to the north, a pole cast a shadow at 7.2° from the vertical. How big did Eratosthenes find the Earth, in stadia? Today the two cities' latitudes are 24.09° N and 31.20° N, and a satellite gives 788 km between those parallels. What circumference do you get, and which assumption about sunlight does the whole method rest on? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, chapter 4 (Eratosthenes and the size of the Earth, p. 50).*
+
+Three stations and one earthquake
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Classic. The fast P waves of an earthquake arrive before its slower S waves, and the gap grows with distance: about 8 km for every second of delay. Station A is at (0, 0), B is 120 km east of it and C is 90 km north. They record delays of 9.0 s, 12.5 s and 6.25 s. Draw three circles and find where the earthquake was. Why do you need three stations, and what do you do when the circles do not quite meet in a point? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §14.3 and example 14.1 (the delay between the P and S waves, and three circles).*
+
+Echoes from a buried layer
+: **Practice** · {span .gs-pb-sf .gs-pb-sf7}`Resources & Storage` · Problem. A survey truck thumps the ground and listens for the echo from a flat layer below. The echo takes 1.000 s at the source, 1.118 s at a microphone 1,000 m away and 1.414 s at 2,000 m. Use the right-angled triangle the sound travels along to find how fast sound moves in the rock and how deep the layer is, without drilling. What would you plot so that the three points fall on a straight line? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §4.3.1 (reflection, and how the echo's delay grows with distance).*
+
 (course-problem-bank-m5)=
 ### Module 5 · Waves and Oscillations
 
-[The module](#course-maths-m5) · 6 problems
+[The module](#course-maths-m5) · 7 problems
 
 The leak the satellite never sees
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. TROPOMI passes over the Permian in the early afternoon, every day, at nearly the same local time. Suppose a tank vents for an hour every few hours. Could the satellite see it every day, or never, purely by timing?
@@ -421,10 +448,13 @@ Geophysics (Electrical Impedance)
 Iceland (Sneaker Waves at Reynisfjara)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf2}`Oceans` · Problem · Iceland. At Reynisfjara, a black-sand beach in south Iceland, visitors are swept away by surprise waves after minutes of calm. Add two swell trains as phasors and watch a slow envelope build: sets of big waves arrive long after the last small one.
 
+The clock that lost time in Cayenne
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Classic. In 1672 Jean Richer took a pendulum clock from Paris to Cayenne, near the equator, and it began to lose about two and a half minutes a day. A pendulum of length $L$ swings with period $2\pi\sqrt{L/g}$. Gravity is 9.809 m/s² in Paris and 9.780 m/s² in Cayenne. How much time should the clock lose? What does a clock that runs slow say about the shape and the spin of the Earth? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 11.5 (the period of a pendulum).*
+
 (course-problem-bank-m6)=
 ### Module 6 · Rates of Change
 
-[The module](#course-maths-m6) · 6 problems
+[The module](#course-maths-m6) · 7 problems
 
 Seeing an invisible gas
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. A plume dims sunlight at methane's wavelengths near 2.3 µm by only about 1%. How do you turn such a tiny dimming into an amount of methane, and what if the plume is strong enough that "tiny" stops being true?
@@ -444,10 +474,13 @@ Inverse Problems (Gradient Descent)
 Hydrology (Peak Discharge)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. A storm is forecast, and the road along the river must close before the flood peaks. The storm hydrograph $Q(t) = Q_p \frac{t}{t_p} e^{1 - t/t_p}$ rises and falls. Set $dQ/dt = 0$ to find the peak time, and decide how early the road must shut.
 
+Where is the volcano steepest?
+: **Starter** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. Landslides and lava speed depend on slope. Draw a volcano as a bell, $h = h_0 e^{-r^2/2L^2}$, 3,000 m high with $L = 6$ km. How far from the summit is it steepest, and how steep is it there? Real volcanoes like Fuji are steepest near the top. What does that tell you about the bell? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 2.2 (the steepest slope of a bell-shaped hill).*
+
 (course-problem-bank-m7)=
 ### Module 7 · Accumulation and Subsurface
 
-[The module](#course-maths-m7) · 6 problems
+[The module](#course-maths-m7) · 10 problems
 
 How much methane is in the plume?
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. The retrieval gives extra methane per square metre in every pixel. How much methane is in the whole plume, and how much crosses a line drawn downwind of the source each second?
@@ -467,10 +500,22 @@ Hydrology (Will the Reservoir Hold?)
 Iceland (Jökulhlaup Volume)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem · Iceland. In 1996 an eruption under Vatnajökull melted ice into a subglacial lake that burst out and swept away bridges on Iceland's Ring Road. Integrate a jökulhlaup hydrograph to find how much water escaped, and compare it with a large lake.
 
+How much of the storm soaks in?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. Dry soil drinks fast at first and then slows down. Horton wrote the most it can take in as $f = f_c + (f_0 - f_c)e^{-kt}$; for this field $f_0 = 60$ mm/h, $f_c = 10$ mm/h and $k = 2$ per hour. Rain falls at a steady 30 mm/h for three hours. When does water start to run off, and how much of the 90 mm becomes flood? What is wrong with starting Horton's clock when the rain starts? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 7.2 (Horton's infiltration curve); Horton (1941), An approach toward a physical interpretation of infiltration-capacity, Soil Science Society of America Journal 5, 399–417, [doi:10.2136/sssaj1941.036159950005000c0075x](https://doi.org/10.2136/sssaj1941.036159950005000c0075x).*
+
+Mud squeezed into rock
+: **Practice** · {span .gs-pb-sf .gs-pb-sf7}`Resources & Storage` · Problem. Fresh sea mud is 60% water. Buried, it is squeezed, and the share left as gaps falls with depth as $\phi = 0.6 e^{-z/\lambda}$ with $\lambda = 2$ km. A basin holds 3 km of shale. How thick would its solid grains be with no gaps at all, and how thick was the pile when it was all fresh mud? Where did the missing thickness go, and why do people looking for oil care? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 7.6 (porosity that falls with depth); Athy (1930), Density, porosity, and compaction of sedimentary rocks, AAPG Bulletin 14, 1–24, [doi:10.1306/3d93289e-16b1-11d7-8645000102c1865d](https://doi.org/10.1306/3d93289e-16b1-11d7-8645000102c1865d).*
+
+Magma racing up a crack
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. Magma lighter than the rock around it rises through a crack of width $w$. Drag at the walls gives a speed $u(x) = \frac{\Delta\rho g}{2\mu}x(w - x)$ across it. Integrate to find the mean speed. With $\Delta\rho = 300$ kg/m³ and a crack 1 m wide, how long does basalt (100 Pa s) take to climb 10 km, and rhyolite (10⁸ Pa s)? How wide a crack would the rhyolite need to keep up? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.5.3 (magma in a dyke).*
+
+What a pumped well says about the ground
+: **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. Pump a well for days and the water table settles into a funnel. The same flow $Q$ crosses every ring around the well, so $Q = 2\pi r h K \frac{dh}{dr}$. Separate and integrate. The pump takes 20 litres a second, and the water stands 18.0 m deep 10 m away and 19.5 m deep 100 m away. How easily does the ground let water through, $K$? Is it sand or clay? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 15.2 (the pumping test).*
+
 (course-problem-bank-m8)=
 ### Module 8 · Measurement and Error
 
-[The module](#course-maths-m8) · 6 problems
+[The module](#course-maths-m8) · 8 problems
 
 How sure is the leak rate?
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. The plume's emission rate comes out at, say, 500 kg/h. But the wind speed comes from a weather model, the methane map is noisy, and the effective wind $U_{\text{eff}}$ was calibrated on controlled releases. Is it 500 ± 50 or 500 ± 400?
@@ -489,6 +534,12 @@ Hydrology (Rating Curves)
 
 Iceland (Inflation at Svartsengi)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem · Iceland. Between the Reykjanes eruptions, the ground near Svartsengi, home to a power plant and the Blue Lagoon, rose as magma collected below. Fit a line to the GNSS uplift and give the inflation rate with its uncertainty. When the rate changes, something is about to happen.
+
+How fast is the Pacific moving?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Classic. Hawaii's volcanoes were built one after another as the Pacific plate slid over a hot spot. Between four pairs of them the distances are 180, 120, 80 and 125 km, and the age gaps 1.9, 1.27, 0.7 and 1.0 million years. Find the plate's speed from each pair, then the mean and its standard error. Dividing the total distance by the total time gives a different number. Why, and which one would you report? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 13.2 (the ages of the Hawaiian volcanoes).*
+
+Is the mountain wearing down that fast?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. A paper says a mountain range wears down at 50 m every million years. You date nine samples and get a mean of 46 with a standard deviation of 6. Is the paper wrong, or could chance alone give you this? Compute $t = (\bar{x} - \mu_0)/(s/\sqrt{n})$ and compare it with 2.306, the 5% limit for nine samples. If the mean and the spread stayed the same, how many samples would you need before you could disagree? Is "not significantly different" the same as "the same"? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 8.3 (testing a claimed erosion rate).*
 
 (course-problem-bank-m9)=
 ### Module 9 · Cyclicity and Climate
@@ -516,7 +567,7 @@ Climate (El Niño with Wavelets)
 (course-problem-bank-m10)=
 ### Module 10 · Forces and Fields
 
-[The module](#course-maths-m10) · 6 problems
+[The module](#course-maths-m10) · 8 problems
 
 Emissions from a box
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Over the whole Permian, individual plumes blur into a broad methane haze. Can you still tell where it is coming from, and how much, from a daily methane map and the wind?
@@ -536,10 +587,16 @@ Hydrology (Catchment Water Budget)
 Iceland (A Rift Pulling Apart)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem · Iceland. At Þingvellir you can walk in a valley between the North American and Eurasian plates. GNSS stations on both sides show it widening. Subtract their velocity vectors to measure how fast Iceland is pulling apart, in centimetres a year.
 
+How old is your mineral water?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. A bottle says its water spent centuries underground. Rain enters a limestone hill, and a spring 10 km away is 50 m lower. Darcy's law gives the flow per square metre of rock, $\vect{q} = -K\nabla h$, where $h$ is the height of the water table and $K = 10^{-6}$ m/s. Only 10% of the rock is gaps, and water moves only in the gaps. How long is the journey? What age would you print if you forgot the gaps, and why does the pressure deep in the rock not push the water along? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.1 and example 15.1 (Darcy's law, and water through limestone).*
+
+Sheets of rock too big to push
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Classic. In the Alps and the Rockies, slabs of rock 5 km thick have slid sideways for tens of kilometres. Push such a slab from behind: rock crushes if the push passes about 300 MPa, and friction on the base is 0.6 times the load. How long can a dry slab be before it crushes instead of sliding? Now let water at high pressure in the base carry 90% of the weight. How long can it be? What does this say about pumping water into a fault? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §9.3.1 and §9.3.2 (the Mohr–Coulomb law, and the paradox of the thrust sheets); Hubbert and Rubey (1959), Role of fluid pressure in mechanics of overthrust faulting, Geological Society of America Bulletin 70, 115, [doi:10.1130/0016-7606(1959)70[115:rofpim]2.0.co;2](https://doi.org/10.1130/0016-7606%281959%2970%5B115%3Arofpim%5D2.0.co%3B2).*
+
 (course-problem-bank-m11)=
 ### Module 11 · Systems and Vibrations
 
-[The module](#course-maths-m11) · 6 problems
+[The module](#course-maths-m11) · 7 problems
 
 Finding faint plumes in a busy scene
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Desert soil, roads and well pads all reflect sunlight differently, and that variety can hide a weak plume. How do you pull a faint methane signal out of every pixel when the background keeps changing?
@@ -558,6 +615,9 @@ Iceland (Unmixing a Glacial River)
 
 Satellite Attitude (Quaternions)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Problem. To image a methane plume, a satellite must turn precisely toward it. Describing that turn with three angles can lock up, the problem Apollo engineers worried about. Quaternions, four-number cousins of complex numbers, rotate smoothly with no lock. Rotate a pointing vector both ways and compare.
+
+A fault made of blocks and springs
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. A simple model of a fault is a row of blocks joined by springs. Take three equal blocks of mass $m$ and two springs of stiffness $k$, with nothing holding the ends. Write the forces as a matrix, $m\ddot{\vect{x}} = -k\mat{A}\vect{x}$, and find its eigenvalues by hand. One of them is zero. What does the row do in that pattern, and which pattern would slip most between neighbouring blocks? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 10.5 (three masses joined by springs).*
 
 (course-problem-bank-m12)=
 ### Module 12 · Networks, Grids and Meshes
@@ -585,7 +645,7 @@ Iceland (Where a Jökulhlaup Goes)
 (course-problem-bank-m13)=
 ### Module 13 · Dynamic Processes
 
-[The module](#course-maths-m13) · 6 problems
+[The module](#course-maths-m13) · 9 problems
 
 On, off, on: a leak's rhythm
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Some Permian sources leak steadily; others switch on and off as valves stick, tanks fill and crews fix things. How do you describe a source that flickers, and what fraction of the time is it actually leaking?
@@ -605,10 +665,19 @@ Weather (Chaos and the Forecast Limit)
 Climate (Warming in the Pipeline)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf1}`Atmosphere & Climate` · Problem. If CO₂ stopped rising tomorrow, temperatures would keep climbing for a while as the oceans catch up. Solve $C\frac{dT}{dt} = F(t) - \lambda T$ for steadily rising forcing with an integrating factor and find how far warming lags behind equilibrium.
 
+Half the air is below you
+: **Practice** · {span .gs-pb-sf .gs-pb-sf1}`Atmosphere & Climate` · Classic. Each layer of air holds up the air above it, so $dp/dz = -\rho g$, and air is a gas, so $\rho = pM/(RT)$. Solve for the pressure at height $z$ when the temperature is a constant 250 K. At what height is half the air below you, and how much is left at the top of Everest, 8,849 m? How much does the first answer change if you use 288 K, the temperature at the ground? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 11.1 (pressure falling with height).*
+
+A river with no rain
+: **Practice** · {span .gs-pb-sf .gs-pb-sf4}`Hydrology` · Problem. In a dry spell a river lives on water stored in the ground. If the flow is a fixed share of what is stored, $q = S/\tau$ and $dS/dt = -q$. A river falls from 40 to 22 m³/s in ten rainless days. Find $\tau$, the day the flow reaches the 5 m³/s that fish need, and how much water the ground held at the start. The mixed layer of the sea cools after a warm spell by the same equation. What plays the part of $\tau$ there? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 11.3 (the linear reservoir).*
+
+How wide a mountain can a plate carry?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. A plate under the sea bends like a stiff board floating on the mantle: $D w'''' + \Delta\rho g w = q$. Load it with ridges and valleys $q = q_0\cos(2\pi x/\lambda)$ and try a $w$ of the same shape. For $D = 2.4 \times 10^{23}$ N m and $\Delta\rho = 2{,}300$ kg/m³, at what wavelength does the plate sink half as far as it would with no stiffness? Does a seamount 100 km wide float or get carried? Which of the two leaves the stronger mark on gravity, and so on the height of the sea above it? *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §11.5.2 (a plate that bends under a load); Watts, Bodine and Steckler (1980), Observations of flexure and the state of stress in the oceanic lithosphere, Journal of Geophysical Research 85, 6369–6376, [doi:10.1029/jb085ib11p06369](https://doi.org/10.1029/jb085ib11p06369).*
+
 (course-problem-bank-m14)=
 ### Module 14 · Heat and Diffusion
 
-[The module](#course-maths-m14) · 6 problems
+[The module](#course-maths-m14) · 9 problems
 
 The shape of a plume
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Why is a methane plume long and thin on a windy day and a fat puff on a calm one? And can its shape tell you the emission rate, even when you can't see the source?
@@ -628,10 +697,19 @@ Iceland (The Grindavík Dike)
 Geodynamics (Mantle Convection)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. Heat a pot from below and nothing happens until, suddenly, it starts to churn. The Rayleigh number decides when a heated layer begins to convect. Compute it for Earth's mantle, then simulate rising plumes on a grid.
 
+Kelvin's age of the Earth
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Classic. In 1862 Lord Kelvin dated the Earth with a thermometer. Let a hot half-space at $T_0$ cool from its surface for a time $t$, and the temperature gradient at the top becomes $T_0/\sqrt{\pi\kappa t}$. Mines showed 36.5 K for every kilometre down. With $T_0 = 3{,}870$ K above the surface and $\kappa = 1.18 \times 10^{-6}$ m²/s, how old is the Earth? It is really 4.5 billion years old. His sums were right, so which assumption was wrong? (Radioactivity is not the main answer.) *After Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 12.1 (Kelvin's cooling Earth); England, Molnar and Richter (2007), John Perry's neglected critique of Kelvin's age for the Earth, GSA Today 17(1), 4, [doi:10.1130/gsat01701a.1](https://doi.org/10.1130/gsat01701a.1).*
+
+How long does a dyke stay hot?
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. Magma fills a vertical crack and cools into the rock around it. At its middle, the extra heat left after a time $t$ is the fraction $\op{erf}(a/2\sqrt{\kappa t})$, where $a$ is half the width and $\kappa = 10^{-6}$ m²/s. How long until a dyke 2 m wide has lost half its heat in the middle, and one 200 m wide? You find a dyke half as wide as another. How much sooner did it cool, and which of the two could still drive a hot spring? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 1.4 (how long a sheet of magma takes to cool).*
+
+The building that keeps sinking
+: **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. Put a building on clay and at first the water in the clay carries it. As the water is squeezed out the grains take over, and the ground sinks. The water's extra pressure spreads like heat, $\partial p/\partial t = c_v \partial^2 p/\partial z^2$ with $c_v = 3 \times 10^{-8}$ m²/s, and fades over a time $4d^2/(\pi^2 c_v)$, where $d$ is the longest way out. A clay layer 10 m thick has sand above and below. How long does the sinking go on? How long if there is rock below instead? Engineers push strips of fabric that drain water into the clay. Why does it work? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.3 and example 15.5 (Terzaghi's consolidation); Terzaghi (1943), Theoretical Soil Mechanics, Wiley, [doi:10.1002/9780470172766](https://doi.org/10.1002/9780470172766).*
+
 (course-problem-bank-m15)=
 ### Module 15 · Randomness, Hazard and Space
 
-[The module](#course-maths-m15) · 6 problems
+[The module](#course-maths-m15) · 7 problems
 
 How much does the Permian leak in a year?
 : **Core** · {span .gs-pb-sf .gs-pb-sf0}`Methane & Remote Sensing` · Running example. Satellites catch some leaks and miss others: small ones, short ones, ones that were off at overpass time. From an incomplete record of detections, how much methane does the basin really emit in a year, and how sure can we be?
@@ -651,12 +729,16 @@ Geostatistics (Kriging and Radial Basis Functions)
 Self-Organised Criticality (Sandpiles)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. In 1987 Bak, Tang and Wiesenfeld dropped grains one by one onto a model sandpile, toppling any cell that grew too tall. The avalanches came in all sizes, following a power law like Gutenberg-Richter's. Run the sandpile and ask whether earthquakes might work the same way.
 
+Why long stalactites fall
+: **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. A stalactite is a cone of calcite hanging from a cave roof, and the pull at its root is only $\rho g x/3$ for a length $x$. How long would it have to be to break calcite that stands 1 MPa ($\rho = 2{,}700$ kg/m³)? Far shorter ones fall, because rock breaks at its worst flaw and a bigger cone holds more flaws: $P = 1 - e^{-(V/V_0)(\sigma/\sigma_0)^m}$ with $m = 5$. If one of 5 m has a 1 in 10,000 chance of falling, what is the chance for one of the same shape 10 m long, and 20 m long? *After Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 7.7 (stalactites and the weakest link); Weibull (1951), A statistical distribution function of wide applicability, Journal of Applied Mechanics 18, 293–297, [doi:10.1115/1.4010337](https://doi.org/10.1115/1.4010337).*
+
 % practice: end
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Problem Bank: Maths for Earth Scientists", 4 December 2026, converted on 8 December 2026.
-Every section of the artifact and all 96 problems are here.
+Every section of the artifact and its 96 problems are here.
+On 29 December 2026, 27 more were written from the ideas in two textbooks by Xin-She Yang [@yang2009introductory; @yang2008modelling], in new words and mostly with other numbers; each names the section it comes from.
 Changed in conversion: the bank's filters by module, subfield, kind, level and the Iceland collection became the list grouped by module, with the other filters as labels on each problem; the coverage matrix became a live figure whose rows link to the modules; the demo problem became an exercise with its solution folded.
 Not linked, because their pages are not on this site yet: nothing.
 :::
