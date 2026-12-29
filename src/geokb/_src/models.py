@@ -202,7 +202,7 @@ def read_across(model: Entry) -> dict[str, str]:
     if time == "steady":
         said["memory"] = "no_past"
     elif time == "at_steps" and not any(
-        process["reads"] == "the_past" for process in model["processes"]
+        process["reads"] in ("the_past", UNDECIDED) for process in model["processes"]
     ):
         said["memory"] = "one_step"
     if model["architecture"]["edge"] == "values_given" or any(

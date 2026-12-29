@@ -202,6 +202,8 @@ def test_the_physics_says_what_the_view_from_the_data_leaves_undecided(knowledge
         "hidden": "a_noisy_truth",
         "each step": "exact",
     }
+    model["processes"][0]["reads"] = "undecided"  # it may read the past
+    assert "memory" not in models.read_across(model)
 
 
 @pytest.mark.parametrize(
