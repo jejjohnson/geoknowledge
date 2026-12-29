@@ -65,6 +65,36 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .brand span { font-weight: 400; color: var(--soft); }
 .find { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 440px; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--panel); color: var(--soft); cursor: text; text-align: left; }
 .find kbd { margin-left: auto; }
+/* the map of systems and rules, their tiles, and the strip of where a method is used */
+.tband { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; }
+.tl { display: flex; flex-direction: column; justify-content: center; }
+.tl b { font-size: 18px; }
+.tl span, .tarrow { font-size: 14px; color: var(--soft); }
+.tarrow { padding-left: 144px; }
+.tc { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tn { display: flex; flex-direction: column; gap: 2px; border-radius: 10px; padding: 10px 12px; text-decoration: none; color: var(--ink); font-size: 14px; border: 1px solid transparent; }
+.tn b { font-size: 15.5px; }
+.tn i { font-style: normal; color: var(--soft); margin-top: auto; }
+.tn.sys, .share u, .where a.on { background: var(--k-sentence-b); }
+.tn.rule, .share i { background: var(--k-method-b); }
+.tn.gram { background: var(--k-verb-b); grid-column: 1 / -1; }
+.tn.none { border: 1px dashed var(--line); color: var(--soft); }
+a.tn:hover, .where a:hover { border-color: var(--ink); }
+.share { display: flex; gap: 3px; font-size: 14px; }
+.share i, .share u { font-style: normal; text-decoration: none; padding: 8px 10px; min-width: 92px; border-radius: 6px; }
+.where { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+.where p { grid-column: 1 / -1; margin: 0; }
+.where a[class] { display: flex; flex-direction: column; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; color: var(--soft); font-size: 14px; text-decoration: none; }
+.where a.on { border: 1px solid transparent; color: var(--ink); }
+details.card > summary { cursor: pointer; }
+details.card > summary h3 { display: inline; }
+details.card > summary h3::after { content: " +"; color: var(--accent); }
+details.card[open] > summary h3::after { content: " −"; }
+@media (max-width: 700px) {
+  .tband { grid-template-columns: minmax(0, 1fr); }
+  .tarrow { padding-left: 0; }
+  .tc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* the chooser: the system or application that every list is narrowed to */
 .at { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 14px; }
 .at select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 38px; padding: 0 8px; max-width: 170px; }

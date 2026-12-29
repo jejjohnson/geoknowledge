@@ -6,6 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 from geokb._src.entries import (
+    EVERYWHERE,
     Entry,
     KnowledgeBase,
     by_part,
@@ -64,7 +65,8 @@ def tree(knowledge_base: KnowledgeBase) -> dict[str, Any]:
     """The tree as one record: the rules, the systems, and what each place reads.
 
     Returns:
-        ``rules`` and ``systems`` in the order their files list them, and ``reads``,
+        ``rules`` and ``systems`` in the order their files list them; ``everywhere``,
+        the rules that hold with no application declaring them; and ``reads``,
         the places whose entries belong to a reader at each system or application. A
         system reads what any of its applications does.
     """
@@ -95,6 +97,7 @@ def tree(knowledge_base: KnowledgeBase) -> dict[str, Any]:
             for kind in knowledge_base.values()
             if kind["part"] == "rule"
         ],
+        "everywhere": sorted(EVERYWHERE),
         "systems": systems,
         "reads": reads,
     }

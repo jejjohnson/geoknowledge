@@ -35,9 +35,9 @@ function viewFinder() {
 }
 function viewHome() {
   const counts = {methods: local("strategy").length, sentences: local("sentence").length, claims: narrow(C, (claim) => E[claim.about]).length};
-  return `<section class="hero"><h1>The Lexicon of geoscience computing</h1><p>${counts.methods} methods, ${counts.sentences} worked problems and ${counts.claims} pieces of evidence: what each method does, what it assumes without saying, and when to use it.</p>` +
+  return `<section class="hero"><h1>The Lexicon</h1><p>${counts.methods} methods, ${counts.sentences} worked problems and ${counts.claims} pieces of evidence: what each method does, what it assumes without saying, and when to use it.</p>` +
     `<button class="big" data-palette="1" type="button">Search a method, a word or a problem<kbd>/</kbd></button></section>` +
-    viewIntro(false) + viewFinder();
+    viewMap() + viewFinder() + viewIntro(false);
 }
 function viewHelp() {
   return `<div class="stack" style="gap:4px"><div class="crumb">Help</div><h1>How the Lexicon works</h1></div>` + viewIntro(true);
