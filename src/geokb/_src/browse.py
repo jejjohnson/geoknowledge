@@ -515,8 +515,9 @@ def progress(
         )
     courses: dict[str, int] = {}
     for strategy in strategies:
-        names = {course["name"] for course in strategy.get("courses", [])}
-        for name in names or {"none yet"}:
+        # sorted, so that the same entries give the same page at every build
+        names = sorted({course["name"] for course in strategy.get("courses", [])})
+        for name in names or ["none yet"]:
             courses[name] = courses.get(name, 0) + 1
     seeds = sum(1 for strategy in strategies if strategy.get("status") == "seed")
     readings: dict[str, int] = {}

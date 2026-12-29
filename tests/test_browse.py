@@ -80,6 +80,15 @@ def test_the_page_holds_the_data_once(knowledge_base, data):
     assert json.loads(page[start:end]) == json.loads(json.dumps(data))
 
 
+def test_the_courses_are_counted_in_one_order(knowledge_base, data):
+    names = []
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        taught = {course["name"] for course in strategy.get("courses", [])}
+        names += sorted(taught) or ["none yet"]
+    # a set's order changes from one run of Python to the next, and so did the page
+    assert list(data["progress"]["courses"]) == list(dict.fromkeys(names))
+
+
 def test_the_page_is_put_together_from_every_part():
     shell = browse.TEMPLATE.read_text(encoding="utf-8")
     listed = browse.PART_MARK.findall(shell)
