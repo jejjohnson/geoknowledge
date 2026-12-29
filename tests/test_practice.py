@@ -88,6 +88,24 @@ def test_a_wrong_tag_is_reported(knowledge_base, tides, change, complaint):
     assert complaint in found[0]
 
 
+@pytest.mark.parametrize(
+    ("change", "complaint"),
+    [
+        ({"practises": ["ime_flux"]}, "which it may not build on"),
+        ({"leads_to": ["how_many_ill_next_week"]}, "a sentence of another system"),
+    ],
+)
+def test_a_universal_problem_names_nothing_of_a_system(
+    knowledge_base, tides, change, complaint
+):
+    filed = {"layer": "general", "_file": f"general/practice/{tides['id']}.md"}
+    universal = {**tides, "practises": [], "leads_to": [], **filed}
+    assert practice.check(knowledge_base, [universal]) == []
+    found = practice.check(knowledge_base, [{**universal, **change}])
+    assert len(found) == 1
+    assert complaint in found[0]
+
+
 def test_two_problems_cannot_share_an_id(knowledge_base, tides):
     found = practice.check(knowledge_base, [tides, tides])
     assert len(found) == 2

@@ -135,14 +135,15 @@ def _check_links(knowledge_base: KnowledgeBase, problem: Entry) -> list[str]:
         for target in problem.get(key, []):
             if knowledge_base.get(target, {}).get("part") != part:
                 found.append(f"{name}: {key} names {target!r}, which is no {part}")
-    if found or problem["layer"] != "domain":
+    if found:
         return found
-    allowed = obeys(knowledge_base, problem)
-    found += [
-        f"{name}: {rule} is not a rule its application obeys"
-        for rule in problem["rules"]
-        if rule not in allowed
-    ]
+    if problem["layer"] == "domain":
+        allowed = obeys(knowledge_base, problem)
+        found += [
+            f"{name}: {rule} is not a rule its application obeys"
+            for rule in problem["rules"]
+            if rule not in allowed
+        ]
     found += [
         f"{name}: practises {target}, which it may not build on"
         for target in problem.get("practises", [])
