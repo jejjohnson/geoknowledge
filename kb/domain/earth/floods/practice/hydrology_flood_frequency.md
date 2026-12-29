@@ -6,7 +6,7 @@ courses:
 difficulty: starter
 kind: problem
 subfield: Hydrology
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [gev_return_period]
 ---
 

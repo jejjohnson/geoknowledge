@@ -199,8 +199,10 @@ def home(entry: Entry) -> tuple[str | None, str | None]:
     return folders[1], folders[2] if len(folders) > 2 else None
 
 
-# The kind of rule that holds for every system, and is never declared.
+# What is filed in ``general/`` itself.
 COMPUTATION = "rule.computation"
+# The kinds of rule that hold for every system, and are never declared.
+EVERYWHERE = frozenset({COMPUTATION, "rule.evidence"})
 
 
 def rule(entry: Entry) -> str:
@@ -223,7 +225,7 @@ def rule(entry: Entry) -> str:
 
 def obeys(knowledge_base: KnowledgeBase, entry: Entry) -> set[str]:
     """The kinds of rule a domain entry may build on: those its application declares in
-    its system's ``system.yaml``, and computation.
+    its system's ``system.yaml``, and what holds everywhere (:data:`EVERYWHERE`).
 
     An entry the whole system shares may build on what any of its applications obeys.
 
@@ -232,14 +234,14 @@ def obeys(knowledge_base: KnowledgeBase, entry: Entry) -> set[str]:
         ...     "ocean": {"obeys": ["rule.physics"]},
         ...     "methane": {"obeys": ["rule.physics", "rule.chemistry"]}}}}
         >>> sorted(obeys(kb, {"_file": "domain/earth/ocean/nouns.yaml"}))
-        ['rule.computation', 'rule.physics']
+        ['rule.computation', 'rule.evidence', 'rule.physics']
         >>> len(obeys(kb, {"_file": "domain/earth/nouns.yaml"}))
-        3
+        4
     """
     system, own = home(entry)
     applications = knowledge_base.get(f"system.{system}", {}).get("applications", {})
     declared = [applications.get(own, {})] if own else applications.values()
-    return {COMPUTATION, *(name for each in declared for name in each.get("obeys", []))}
+    return {*EVERYWHERE, *(name for each in declared for name in each.get("obeys", []))}
 
 
 def may_build_on(knowledge_base: KnowledgeBase, entry: Entry, target: Entry) -> bool:
@@ -250,7 +252,7 @@ def may_build_on(knowledge_base: KnowledgeBase, entry: Entry, target: Entry) -> 
     (``domain/<system>/<application>/``). An entry builds on its own level or one
     below it, and inside the domain only on its own system and its own application.
     A universal entry of a kind of rule (``general/physics/``) builds on that kind and
-    on computation, and only what obeys that kind builds on it.
+    on what holds everywhere, and only what obeys that kind builds on it.
     An implementation or a platform may point at any entry.
 
     Examples:
@@ -275,7 +277,7 @@ def may_build_on(knowledge_base: KnowledgeBase, entry: Entry, target: Entry) -> 
     if LAYERS.index(target["layer"]) > LAYERS.index(entry["layer"]):
         return False
     if target["layer"] == "general" and entry["layer"] == "general":
-        return rule(target) in (COMPUTATION, rule(entry))
+        return rule(target) in {*EVERYWHERE, rule(entry)}
     if entry["layer"] != "domain":
         return True
     if target["layer"] == "general":

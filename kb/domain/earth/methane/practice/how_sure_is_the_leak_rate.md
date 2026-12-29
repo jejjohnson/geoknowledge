@@ -6,7 +6,7 @@ courses:
 difficulty: core
 kind: running example
 subfield: Methane & Remote Sensing
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [linear_error_propagation, monte_carlo_propagation]
 solved_in: course-maths-m8-c1
 ---

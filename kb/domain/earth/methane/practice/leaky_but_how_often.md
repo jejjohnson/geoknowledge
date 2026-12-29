@@ -6,7 +6,7 @@ courses:
 difficulty: core
 kind: running example
 subfield: Methane & Remote Sensing
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 solved_in: course-maths-m3-c1
 ---
 

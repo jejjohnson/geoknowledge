@@ -79,6 +79,21 @@ def _cited(source: str) -> str:
     )
 
 
+def _in_force(principle: Entry) -> str:
+    """Who made a rule that people agreed on and when it holds, or nothing for a law.
+
+    Examples:
+        >>> _in_force({"made_by": "a committee", "from": "1972-01-01"})
+        ' Made by a committee, in force from 1972-01-01.'
+        >>> _in_force({})
+        ''
+    """
+    if "made_by" not in principle:
+        return ""
+    until = f" until {principle['until']}" if "until" in principle else ""
+    return f" Made by {principle['made_by']}, in force from {principle['from']}{until}."
+
+
 def _dims(spec: Entry) -> str:
     dims = spec.get("dims", [])
     return "(" + ", ".join(dims) + ")" if dims else "scalar"
@@ -452,8 +467,8 @@ def strategy_page(
     if strategy.get("requires"):
         parts += ["## Principles it rests on", ""]
         for principle in strategy["requires"]:
-            statement = knowledge_base[principle]["statement"]
-            parts.append(f"- `{principle}`: {statement}")
+            entry = knowledge_base[principle]
+            parts.append(f"- `{principle}`: {entry['statement']}{_in_force(entry)}")
         parts.append("")
     if strategy.get("sources"):
         parts += ["## Sources", ""]

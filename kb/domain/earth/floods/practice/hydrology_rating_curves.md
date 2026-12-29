@@ -6,7 +6,7 @@ courses:
 difficulty: practice
 kind: problem
 subfield: Hydrology
-rules: [rule.computation]
+rules: [rule.evidence, rule.computation]
 practises: [ordinary_least_squares]
 ---
 

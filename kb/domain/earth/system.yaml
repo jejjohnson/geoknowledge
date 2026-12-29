@@ -10,4 +10,4 @@
     floods: {within: land, obeys: [rule.physics]}
     geoapps: {within: observing, obeys: [rule.physics]}
     methane: {within: atmosphere, obeys: [rule.physics, rule.chemistry]}
-    ocean: {within: ocean, obeys: [rule.physics]}
+    ocean: {within: ocean, obeys: [rule.physics, rule.made]}

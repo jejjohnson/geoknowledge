@@ -1,0 +1,20 @@
+# General layer, made: rules that are true because people agreed on them. Each says who made
+# it (`made_by`), where it holds (`where`), since when (`from`) and, when an end is known,
+# the first day it no longer holds (`until`). A made rule that holds only for one system or one
+# application is filed with it.
+
+- id: leap_seconds_are_announced
+  layer: general
+  part: principle
+  statement: >-
+    Civil time (UTC) is kept close to the turning of the Earth by adding a second when the
+    people who measure the turning announce one, so its distance from atomic time is a table
+    to look up and not a law to compute.
+  reveals: [times off by a whole number of seconds, a duration one second short across the end of a June or a December]
+  made_by: the International Telecommunication Union (the International Earth Rotation and Reference Systems Service announces each second)
+  where: wherever times are given in UTC
+  from: "1972-01-01"
+  until: "2027-05-20"
+  sources:
+    - "Nelson et al. (2001), The leap second: its history and possible future, Metrologia 38, 509–529, doi:10.1088/0026-1394/38/6/6 (the rule since 1972, and who decides)"
+    - "General Conference on Weights and Measures (2026), Resolution 5 of the 28th meeting, On the technical actions needed to ensure the continuity of UTC, doi:10.59161/CGPM2026RES5E (the end: continuous UTC from 20 May 2027)"

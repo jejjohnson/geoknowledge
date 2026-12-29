@@ -101,8 +101,8 @@ The implementation layer stands beside them: it says which code runs a method, a
 3  system        Earth                             │  another system
                  domain/earth/                     │  domain/<system>/
                               ↓                    ↓
-2  universal     computation   physics · chemistry · biology · behaviour
-                 general/      general/physics/ …
+2  universal     computation · evidence      physics · chemistry · biology · behaviour · made
+                 general/ general/evidence/  general/physics/ …
                               ↓
 1  grammar       verbs, noun kinds, kinds of question, kinds of rule         core/
 ```
@@ -135,20 +135,35 @@ So do the distances on the ellipsoid, the height above the geoid, the position o
 (design-knowledge-base-rules)=
 ### The rules a system obeys
 
-What is universal comes in five kinds of rule, a closed list in `kb/core/rules.yaml`.
-**Computation** is what holds for any numbers, whatever they count, and every system uses it.
-Counting what enters and what leaves a store is part of it: that is a law of physics for the heat of the ocean and bookkeeping for the people of a town, and the same sum.
-The other four hold only where the thing itself is of that kind, so each application says which it obeys, in its system's `system.yaml`:
+What is universal comes in seven kinds of rule, a closed list in `kb/core/rules.yaml`.
+What happens when a rule is broken puts each kind in one of four families:
 
-| | Physics | Chemistry | Biology | Behaviour |
-| --- | --- | --- | --- | --- |
-| ocean, extremes, floods, catalogue, geoapps | ✓ | | | |
-| methane | ✓ | ✓ | | |
-| epidemic | | | ✓ | ✓ |
+| Family | If you break it | Kinds | Example |
+| --- | --- | --- | --- |
+| formal | you cannot: the sum is simply wrong | computation | a 10 km grid cannot show a 2 km eddy |
+| reasoning | the sum is right, and the conclusion does not follow | evidence | "no plume seen" is not "no leak" |
+| natural | you have left the range where it holds | physics, chemistry, biology, behaviour | currents stop following the slope of the sea at the equator |
+| made | a fine, or people change the rule | made | civil time gains a second when a committee says so |
+
+**Computation** is what holds for any numbers, whatever they count, and **evidence** is what a result lets us conclude; every system uses both, so none declares them.
+Counting what enters and what leaves a store is computation: that is a law of physics for the heat of the ocean and bookkeeping for the people of a town, and the same sum.
+The other five hold only where the thing itself is of that kind, so each application says which it obeys, in its system's `system.yaml`:
+
+| | Physics | Chemistry | Biology | Behaviour | Made |
+| --- | --- | --- | --- | --- | --- |
+| extremes, floods, catalogue, geoapps | ✓ | | | | |
+| ocean | ✓ | | | | ✓ |
+| methane | ✓ | ✓ | | | |
+| epidemic | | | ✓ | ✓ | |
 
 A law is filed in the folder of its kind: Planck's law in `general/physics/`, the Arrhenius rate in `general/chemistry/`, contagion in `general/biology/`, and how people react to a forecast in `general/behaviour/`.
-It may build on its own kind and on computation, and computation builds on no law.
-Behaviour is the weakest of the five: it holds habits, not laws, so a rate fitted to it can change as soon as people have a reason to change it.
+It may build on its own kind, on computation and on evidence, and neither of those builds on a law.
+Behaviour is the weakest of the natural kinds: it holds habits, not laws, so a rate fitted to it can change as soon as people have a reason to change it.
+
+A made rule is true because people agreed on it, so its entry says what a law need not: who made it (`made_by`), where it holds (`where`), since when (`from`) and, when an end is known, the first day it no longer holds (`until`).
+The first is the leap second, `leap_seconds_are_announced`: the ocean needs it to put altimeter times on a steady clock, and it ends on 20 May 2027, when UTC becomes continuous.
+A made rule sits at the lowest level where it holds: clocks in `general/made/`, a rule for one application with that application.
+`validate` checks that the maker, the place and the dates are there; whether a rule is still in force is for a person to look up.
 
 `validate` reads the level and the kind of an entry from the folder it is filed in, and refuses what this section refuses.
 `select` reads them too: a clause is offered only the methods it may build on.
