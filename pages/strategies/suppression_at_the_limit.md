@@ -15,7 +15,8 @@ Do nothing until the beds are full, then keep just enough people home to hold th
 Everything the cost leaves out: only the total time of kept-apart contacts is counted, so illness that needs no bed is free, and so is illness that could have been put off until a vaccine.
 That it sits exactly on the limit, with nothing to spare: the number ill and the rates have to be known to the day, and contacts have to change overnight, or the beds overflow.
 A limit set below the real number of beds buys that margin.
-And that contacts change once a day here, so each day's share is the one that ends the day with the beds just full at most, a little less contact than the best that changes all day long.
+And that contacts change once a day here, so each day's share is the one that ends the day with the beds just full at most.
+That costs more than the best plan, which changes all day long: 0.06 % more for an epidemic that grows by a fifth a day, 2 % for one that grows by one and a half.
 
 ## Steps
 
@@ -53,7 +54,7 @@ The contract `contacts_kept_over_an_epidemic`, shared with [`constant_suppressio
 | --- | --- | --- |
 | time | `773*T` | derived: for each of T days, 24 steps of four stages, 8 operations each with the combination, and 5 for the share of contacts |
 | memory | `T` | derived: the share of contacts kept on each day |
-| accuracy | `0.0` | cited: Miclo, Spiro and Weibull (2020), arXiv:2005.01327, Theorem 1: no policy that keeps the number ill under the limit costs less, in continuous time; the daily plan costs more, 0.05 % more at β = 0.3 and γ = 0.1 a day with beds for 5 % |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 
@@ -127,4 +128,4 @@ fn suppression_at_the_limit(
 
 ## Sources
 
-- Miclo, Spiro and Weibull (2020), Optimal epidemic suppression under an ICU constraint, [arXiv:2005.01327](https://arxiv.org/abs/2005.01327)
+- Miclo, Spiro and Weibull (2020), Optimal epidemic suppression under an ICU constraint, [arXiv:2005.01327](https://arxiv.org/abs/2005.01327) (Theorem 1: in continuous time, no policy that keeps the number ill under the limit costs less)

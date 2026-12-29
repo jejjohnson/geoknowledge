@@ -191,7 +191,9 @@
     ill and the rates have to be known to the day, and contacts have to change overnight, or
     the beds overflow. A limit set below the real number of beds buys that margin. And that
     contacts change once a day here, so each day's share is the one that ends the day with
-    the beds just full at most, a little less contact than the best that changes all day long.
+    the beds just full at most. That costs more than the best plan, which changes all day long:
+    0.06 % more for an epidemic that grows by a fifth a day, 2 % for one that grows by one and
+    a half.
   math: "with ds/dt = −β q s i, di/dt = β q s i − γ i:  q_t = 1 while i < L;  q_t = γ / (β s_t) once i = L, until s = γ/β;  q_t = 1 after. Held for a day of length h: q_t = min(1, (γ + ln(L/i_t)/h) / (β s_t)), since s only falls. It minimises ∫ β (1 − q_t) dt subject to i ≤ L"
   steps: [susceptible_infected_recovered_model, runge_kutta_step]
   connective: for_each
@@ -210,10 +212,7 @@
   costs:
     time: {expr: "773*T", basis: derived, derivation: "for each of T days, 24 steps of four stages, 8 operations each with the combination, and 5 for the share of contacts"}
     memory: {expr: "T", basis: derived, derivation: "the share of contacts kept on each day"}
-    accuracy:
-      expr: "0.0"
-      basis: cited
-      source: "Miclo, Spiro and Weibull (2020), arXiv:2005.01327, Theorem 1: no policy that keeps the number ill under the limit costs less, in continuous time; the daily plan costs more, 0.05 % more at β = 0.3 and γ = 0.1 a day with beds for 5 %"
+    accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [contagion_needs_both, people_react_to_what_they_see]
   notations:
@@ -262,7 +261,7 @@
           contacts_kept
       }
   sources:
-    - "Miclo, Spiro and Weibull (2020), Optimal epidemic suppression under an ICU constraint, arXiv:2005.01327"
+    - "Miclo, Spiro and Weibull (2020), Optimal epidemic suppression under an ICU constraint, arXiv:2005.01327 (Theorem 1: in continuous time, no policy that keeps the number ill under the limit costs less)"
 
 - id: constant_suppression
   layer: domain
