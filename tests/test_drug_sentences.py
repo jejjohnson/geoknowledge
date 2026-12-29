@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from geokb._src import entries, validate
@@ -83,3 +84,46 @@ def test_the_two_stores_and_what_is_cleared_add_up_to_the_dose(knowledge_base):
         for rate in card["rates"].values()
         for store in rate["changes"]
     )
+
+
+# The dose planner's two numerical traps, as the entry states its formulas: the level
+# crests between two doses, and two equal rates would divide by zero.
+SETTINGS = {"lowest": 10.0, "highest": 20.0}
+
+
+def _crest_and_dose(absorption: float, clearance: float, volume: float, spacing: int):
+    """The entry's closed form for one spacing: where the settled level crests, and
+    the dose whose trough sits at the level that works."""
+    gap = absorption - clearance
+    absorption = clearance + (1e-6 if abs(gap) < 1e-6 else gap)
+    shape = absorption / (volume * (absorption - clearance))
+
+    def level(hour):
+        built_up = lambda rate: np.exp(-rate * hour) / -np.expm1(-rate * spacing)
+        return shape * (built_up(clearance) - built_up(absorption))
+
+    rise = -np.expm1(-clearance * spacing)
+    fall = -np.expm1(-absorption * spacing)
+    crest = np.log(absorption * rise / (clearance * fall)) / (absorption - clearance)
+    crest = min(max(crest, 0.0), float(spacing))
+    dose = SETTINGS["lowest"] / level(spacing)
+    return dose * level(crest), dose * level(np.linspace(0, spacing, 200_001)).max()
+
+
+@pytest.mark.parametrize(
+    "rates", [(5.0, 2.0, 30.0), (1.5, 0.08, 30.0), (0.5, 0.5, 30.0)]
+)
+@pytest.mark.parametrize("spacing", [1, 6, 24])
+def test_the_peak_between_two_doses_is_not_missed(rates, spacing):
+    # sampling the level once an hour would miss a crest that falls between two hours
+    peak, densest = _crest_and_dose(*rates, spacing)
+    # the closed form sits at or just above the densest sampling, never below it
+    assert peak == pytest.approx(densest, rel=1e-4)
+    assert peak >= densest * (1 - 1e-9)
+
+
+def test_two_equal_rates_still_give_a_plan():
+    # absorption == clearance divides by zero, so the entry holds the two apart
+    peak, _ = _crest_and_dose(1.0, 1.0, 30.0, 1)
+    assert np.isfinite(peak)
+    assert SETTINGS["lowest"] < peak < SETTINGS["highest"]

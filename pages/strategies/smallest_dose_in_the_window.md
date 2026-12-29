@@ -42,7 +42,7 @@ Settings: `lowest` = `10.0`, `highest` = `20.0`, `spacings` = `24`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `8*K*T + T` | derived: for each of the K spacings, the settled level per milligram at each of the T hours, two exponentials each, and the doses written once |
+| time | `14*K + T` | derived: for each of the K spacings, the settled level per milligram at its trough and at its crest, two exponentials each, the crest itself, and the doses written once |
 | memory | `T + K` | derived: the hours of the plan, and what each spacing would cost |
 | accuracy | `data_dependent` | data dependent |
 
@@ -59,7 +59,8 @@ Searched: The same ten libraries, for: optimal_control, setpoint, schedule, dose
 
 ```tex
 \frac{c_\text{ss}(t)}{\rEst{D}} = \frac{\rIn{\theta_1}}{\rIn{\theta_3} (\rIn{\theta_1} - \rIn{\theta_2})} \left( \frac{e^{-\rIn{\theta_2} t}}{1 - e^{-\rIn{\theta_2} \rPar{\tau}}} - \frac{e^{-\rIn{\theta_1} t}}{1 - e^{-\rIn{\theta_1} \rPar{\tau}}} \right)
-\rEst{D}(\rPar{\tau}) = \rPar{c_\text{low}} \Big/ \frac{c_\text{ss}(\rPar{\tau})}{\rEst{D}}, \text{ kept if } \rEst{D}(\rPar{\tau}) \max_t \frac{c_\text{ss}(t)}{\rEst{D}} < \rPar{c_\text{high}}
+t^\star(\rPar{\tau}) = \frac{1}{\rIn{\theta_1} - \rIn{\theta_2}} \log \frac{\rIn{\theta_1} (1 - e^{-\rIn{\theta_2} \rPar{\tau}})}{\rIn{\theta_2} (1 - e^{-\rIn{\theta_1} \rPar{\tau}})}
+\rEst{D}(\rPar{\tau}) = \rPar{c_\text{low}} \Big/ \frac{c_\text{ss}(\rPar{\tau})}{\rEst{D}}, \text{ kept if } \rEst{D}(\rPar{\tau}) \frac{c_\text{ss}(t^\star)}{\rEst{D}} < \rPar{c_\text{high}}
 \rOut{d_t} = \rEst{D}(\rPar{\tau}^\star) \text{ where } t \bmod \rPar{\tau}^\star = 0, \text{ with } \rPar{\tau}^\star = \mathrm{argmin}_{\rPar{\tau}} \rEst{D}(\rPar{\tau}) / \rPar{\tau}
 ```
 
@@ -78,20 +79,26 @@ def smallest_dose_in_the_window(
 ) -> Float[Array, "time"]:
     absorption, clearance, volume = rates
     clock = jnp.arange(hours, dtype=rates.dtype)
+    # two equal rates make the chain 0/0, so hold them a hair apart instead
+    tiny = jnp.asarray(1e-6, rates.dtype)
+    gap = absorption - clearance
+    absorption = clearance + jnp.where(jnp.abs(gap) < tiny, tiny, gap)
+    shape = absorption / (volume * (absorption - clearance))
 
-    def per_milligram(spacing):
-        # the settled level per mg given, over one spacing; the rest of the week is NaN
-        inside = clock <= spacing
-        built_up = lambda rate: jnp.exp(-rate * clock) / -jnp.expm1(-rate * spacing)
-        shape = absorption / (volume * (absorption - clearance))
-        curve = shape * (built_up(clearance) - built_up(absorption))
-        return jnp.where(inside, curve, 0.0), curve[jnp.int32(spacing)]
+    def per_milligram(hour, spacing):
+        # the settled level per mg given, `hour` hours after a dose
+        built_up = lambda rate: jnp.exp(-rate * hour) / -jnp.expm1(-rate * spacing)
+        return shape * (built_up(clearance) - built_up(absorption))
 
     def cost_of(spacing):
-        curve, trough = per_milligram(spacing)
+        # the level crests between two doses, at an hour the two exponentials give
+        rise = -jnp.expm1(-clearance * spacing)
+        fall = -jnp.expm1(-absorption * spacing)
+        crest = jnp.log(absorption * rise / (clearance * fall)) / (absorption - clearance)
+        crest = jnp.clip(crest, 0.0, spacing)
         # the dose that puts the lowest level exactly where the drug starts to work
-        dose = lowest / trough
-        peak = dose * jnp.max(curve)
+        dose = lowest / per_milligram(spacing, spacing)
+        peak = dose * per_milligram(crest, spacing)
         # a spacing whose highest level reaches the harm is no use at any dose
         return jnp.where(peak < highest, dose / spacing, jnp.inf), dose
 
@@ -106,7 +113,10 @@ def smallest_dose_in_the_window(
 
 ```rust
 fn smallest_dose_in_the_window(rates: ArrayView1<f64>, hours: usize, lowest: f64, highest: f64, spacings: usize) -> Array1<f64> {
-    let (absorption, clearance, volume) = (rates[0], rates[1], rates[2]);
+    let (mut absorption, clearance, volume) = (rates[0], rates[1], rates[2]);
+    // two equal rates make the chain 0/0, so hold them a hair apart instead
+    let gap = absorption - clearance;
+    absorption = clearance + if gap.abs() < 1e-6 { 1e-6 } else { gap };
     let shape = absorption / (volume * (absorption - clearance));
     // the settled level per mg given, at t hours after a dose given every τ hours
     let per_milligram = |t: f64, spacing: f64| {
@@ -115,9 +125,15 @@ fn smallest_dose_in_the_window(rates: ArrayView1<f64>, hours: usize, lowest: f64
     };
     let mut best: Option<(f64, f64, usize)> = None;
     for spacing in 1..=spacings {
+        let spacing_hours = spacing as f64;
+        // the level crests between two doses, at an hour the two exponentials give
+        let rise = -(-clearance * spacing_hours).exp_m1();
+        let fall = -(-absorption * spacing_hours).exp_m1();
+        let crest = ((absorption * rise) / (clearance * fall)).ln() / (absorption - clearance);
+        let crest = crest.clamp(0.0, spacing_hours);
         // the dose that puts the lowest level exactly where the drug starts to work
-        let dose = lowest / per_milligram(spacing as f64, spacing as f64);
-        let peak = (0..=spacing).map(|t| dose * per_milligram(t as f64, spacing as f64)).fold(f64::MIN, f64::max);
+        let dose = lowest / per_milligram(spacing_hours, spacing_hours);
+        let peak = dose * per_milligram(crest, spacing_hours);
         // a spacing whose highest level reaches the harm is no use at any dose
         if peak < highest && best.is_none_or(|(cost, _, _)| dose / spacing as f64 < cost) {
             best = Some((dose / spacing as f64, dose, spacing));

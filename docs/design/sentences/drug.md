@@ -77,7 +77,7 @@ The 3 sentences filed under `drug`, by id. Each is drawn from its entry, selecte
 ```{include} parses/which_dose_stays_in_the_safe_range.md
 ```
 
-**The chosen plan.** `smallest_dose_in_the_window`: 3.24e-05 s, 1 540 bytes at most, an error that depends on the data.
+**The chosen plan.** `smallest_dose_in_the_window`: 5.04e-07 s, 1 540 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `the_first_day`, `doses_missed`, `error_of_the_rates`.
 
