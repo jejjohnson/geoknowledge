@@ -210,6 +210,30 @@ With the six applications of 11 Dec 2026:
 
 Across the whole general layer, 61 of 208 strategies serve two or more applications; 50 serve only the ocean, 36 only methane, 22 only extremes, 12 only geoapps, eight only floods and eight only the catalogue, and 11 are reached by no plan.
 
+(design-knowledge-base-cards)=
+### The card of an application
+
+The nouns, clauses and sentences of an application say what can be asked and how to answer it. Its **card**, `card.yaml` in the same folder, says what the application is about: the problem, before any choice of model.
+
+| Field | What it says | The ocean |
+| --- | --- | --- |
+| `state` | what is followed, each with its units | temperature, salinity, height of the sea, currents |
+| `balance` | what is conserved, and over what | in each patch of sea, the change of heat is the heat in minus the heat out |
+| `rates` | each flow, what it changes, whether it feeds itself (`loop`) and how late it acts (`delay`) | sunlight, exchange with the air, transport by currents, stirring by eddies |
+| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from gliders |
+| `boundary` | what is given, and not followed | wind, sun, rain, the coast |
+| `decision` | each lever: what it touches, its goal and its limit | which boxes of a section to visit next |
+| `scale` | the smallest and largest size and time, and what is left out | 10 to 1,000 km, a day to a season |
+
+The card names no law, no grid and no noise: those belong to a model, and one card may have many models.
+
+A lever touches one of four things, the steps of the `decision_action` ladder: the `observation` (send a glider), the `rates` (stay home), the `state` (vaccinate) or `nothing` (issue a warning).
+The ladder decides how much of the machinery of planning a question needs, so the card says it once for every question that uses the lever.
+
+`validate` checks that every field is there, that every state has units, that rates, observations and levers name what the card holds, that every lever has a goal, and that every sentence of the application asking for a `plan` is named by a lever (`asked_in`).
+It cannot check that the card is a fair picture, nor that an estimate is of something on the card; a person reads for that.
+The ocean and the epidemic have a card; the other five applications do not yet, and a new application arrives with its own.
+
 (design-knowledge-base-practice)=
 ### Practice problems
 

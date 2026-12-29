@@ -5,7 +5,7 @@ Each command runs as `python -m geokb <command>`, or through the pixi task named
 
 | Command | pixi task | What it does |
 | --- | --- | --- |
-| `validate` | `kb-validate` | Checks references, layers, applications, bindings the joins of every stored parse and the tags of every practice problem; exits non-zero on any problem |
+| `validate` | `kb-validate` | Checks references, layers, applications, bindings, the joins of every stored parse, the tags of every practice problem and the card of an application; exits non-zero on any problem |
 | `select` | `kb-select` | One verdict per strategy per clause, then the joint plans |
 | `render` | `kb-render` | Writes one Markdown page per strategy under `pages/strategies/` |
 | `sentences` | `kb-sentences` | Writes the literature pages under `docs/design/`: an index, a page per application and a parse figure per sentence |

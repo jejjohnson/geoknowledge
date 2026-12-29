@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from geokb._src import costs, figures, house_notation, symbols
+from geokb._src import cards, costs, figures, house_notation, symbols
 from geokb._src.entries import (
     COMPUTATION,
     EVERYWHERE,
@@ -57,6 +57,7 @@ PARTS = (
     "figure",
     "rule",
     "system",
+    "card",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -100,6 +101,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            rule its application does not obey (``entries.may_build_on``).
            Every system has its own entry, which lists its applications.
            Every made rule says who made it, where it holds and since when.
+           Every card has all its fields, and its parts name each other
+           (``cards.check``).
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
@@ -133,6 +136,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems += _check_systems(knowledge_base)
     for principle in by_part(knowledge_base, "principle"):
         problems += _check_made(principle)
+    for card in by_part(knowledge_base, "card"):
+        problems += cards.check(knowledge_base, card)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
@@ -344,6 +349,7 @@ ROLES = (
     "see_also",
     "illustrates",
     "obeys",
+    "asked_in",
     "declares",
     "asks",
 )
@@ -366,8 +372,9 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ``contract`` (the named contract of a strategy), ``see_also`` (the symbols a
         symbol of the house notation points to), ``illustrates`` (a method or a problem
         a figure shows), ``obeys`` (a kind of rule an application of a system
-        obeys), ``declares`` (a property a
-        sentence states) and ``asks`` (an entry a near miss asks about).
+        obeys), ``asked_in`` (a sentence that uses a lever of a card),
+        ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
+        asks about).
 
     Examples:
         >>> clause = {"part": "clause", "verb": "map", "input": "a", "output": "b",
@@ -431,6 +438,12 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
             (name, "obeys")
             for declared in entry.get("applications", {}).values()
             for name in declared.get("obeys", [])
+        ]
+    if entry.get("part") == "card":
+        found += [
+            (name, "asked_in")
+            for lever in (entry.get("decision") or {}).values()
+            for name in lever.get("asked_in", [])
         ]
     return [(name, role) for name, role in found if name is not None]
 
