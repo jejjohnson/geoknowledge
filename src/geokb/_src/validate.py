@@ -11,7 +11,16 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import ageing, cards, costs, figures, house_notation, models, symbols
+from geokb._src import (
+    ageing,
+    cards,
+    costs,
+    figures,
+    house_notation,
+    links as links_,
+    models,
+    symbols,
+)
 from geokb._src.entries import (
     COMPUTATION,
     EVERYWHERE,
@@ -58,6 +67,8 @@ PARTS = (
     "system",
     "card",
     "activity",
+    "link",
+    "link_kind",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -103,6 +114,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            Every made rule says who made it, where it holds and since when.
            Every card has all its fields, and its parts name each other
            (``cards.check``).
+           Every link has a card at both ends and says what that kind of link says of
+           them, and no card, law or method names a link (``links.check``).
            No entry builds on one that was replaced (``ageing.check``).
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
@@ -140,6 +153,9 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_made(principle)
     for card in by_part(knowledge_base, "card"):
         problems += cards.check(knowledge_base, card)
+    for link in by_part(knowledge_base, "link"):
+        problems += links_.check(knowledge_base, link)
+    problems += links_.check_nothing_names_a_link(knowledge_base)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
@@ -401,7 +417,10 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     # names may be None while gathering (an entry without ``is``); they are dropped
     found: list[tuple[Any, str]] = []
     found.append((entry.get("verb"), "verb"))
-    found += [(entry.get("is"), "kind"), (entry.get("kind"), "kind")]
+    if entry.get("part") == "link":
+        found.append((f"link_kind.{entry.get('kind')}", "kind"))
+    else:
+        found += [(entry.get("is"), "kind"), (entry.get("kind"), "kind")]
     found += [(name, "part") for name in entry.get("parts", {}).values()]
     found += [(name, "requires") for name in entry.get("requires", [])]
     found += [(name, "step") for name in entry.get("steps", [])]
