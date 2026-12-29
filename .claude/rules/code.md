@@ -11,7 +11,7 @@ paths:
 
 | Path | Owns |
 |---|---|
-| `src/geokb/` | The tool, `python -m geokb <command>`: `validate`, `select`, `lookup`, `check`, `render`, `sentences`, `notation`, `symbol`, `lexicon`, `figures`, `reuse`, `fragment`, `evidence`; the logic lives in `src/geokb/_src/` (one module per command or concern; `docs/api/capabilities.md` lists its names) and nothing is exported yet |
+| `src/geokb/` | The tool, `python -m geokb <command>`: `validate`, `select`, `lookup`, `check`, `render`, `sentences`, `notation`, `symbol`, `practice`, `lexicon`, `figures`, `reuse`, `fragment`, `evidence`; the logic lives in `src/geokb/_src/` (one module per command or concern; `docs/api/capabilities.md` lists its names) and nothing is exported yet |
 | `src/geokb/_src/lexicon.html`, `src/geokb/_src/lexicon/` | The Lexicon's page: the frame, and its styles and scripts, one file per concern. The frame lists the parts in the order they run, `browse.page_template` puts them back together, and all scripts share one scope, so a new part needs its `/*PART name*/` line and names no other part uses |
 | `scripts/` | `capabilities.py` (the capability index), `review_guidelines.py` (Copilot's copy of "Review guidelines"), `convert_notebooks.py`, `pack_figures.py` (the Gallery's pictures, for a release) |
 
@@ -34,8 +34,9 @@ paths:
 
 | Check | Enforces |
 |---|---|
-| `pixi run kb-validate` (CI) | references, layers, applications, bindings and the joins of every stored parse |
+| `pixi run kb-validate` (CI) | references, layers, applications, bindings, the joins of every stored parse and the tags of every practice problem |
 | `tests/test_render.py` | the strategy pages and the course fragments are current |
+| `tests/test_practice.py` | the Problem Bank page is current, and a core problem reads the same in the course |
 | `tests/` (CI, `pixi run test`) | the stored sentences, selection, reuse, rendering, evidence, the fragments the courses include, the Lexicon's data; doctests in `src/geokb` |
 | `tests/test_capabilities.py` | `docs/api/capabilities.md` is current |
 | `tests/test_review_guidelines.py` | Copilot's review instructions carry the current "Review guidelines" of `AGENTS.md` |

@@ -17,6 +17,7 @@ from geokb._src import (
     literature,
     lookup as looking,
     notation as notating,
+    practice as practising,
     render as rendering,
     reuse as reusing,
     selection,
@@ -32,9 +33,11 @@ DEFAULT_EVIDENCE = REPOSITORY / "evidence"
 
 @app.command
 def validate(root: Path = DEFAULT_ROOT) -> None:
-    """Check references, layers, bindings and the joins of every stored parse."""
+    """Check references, layers, bindings, the joins of every stored parse, and the
+    tags of every practice problem."""
     knowledge_base = entries.load(root)
     problems = validation.validate(knowledge_base)
+    problems += practising.check(knowledge_base, practising.load(root))
     for problem in problems:
         logger.error(problem)
     if problems:
@@ -132,6 +135,19 @@ def symbol(*query: str, limit: int = 5, root: Path = DEFAULT_ROOT) -> None:
         print(f"  match:   {'; '.join(hit.why)}")
     if not hits:
         logger.info("no symbol is written that way or named with those words")
+
+
+@app.command
+def practice(courses: Path = REPOSITORY / "docs" / "courses") -> None:
+    """Write the Problem Bank's grid and list from the practice problems in ``kb/``."""
+    problems = practising.load(DEFAULT_ROOT)
+    bank = courses / "course_problem_bank.md"
+    course = (courses / "course_maths.md").read_text(encoding="utf-8")
+    text = practising.page(
+        bank.read_text(encoding="utf-8"), problems, practising.modules(course)
+    )
+    bank.write_text(text, encoding="utf-8")
+    logger.info(f"{len(problems)} problems, {bank}")
 
 
 FRAGMENTS = REPOSITORY / "docs" / "courses" / "shared" / "kb"
