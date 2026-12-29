@@ -1,0 +1,75 @@
+# Domain layer, the kitchen, cooking: the things its three sentences are about. One piece
+# of food in one oven, measured by whoever is cooking it.
+- id: food_and_oven
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What is in the oven and how it is being cooked, as four numbers: half the thickness of
+    a flat piece or the radius of a round one, how fast heat spreads through it as an area
+    each second, the temperature it went in at, and the temperature the oven is held at.
+  dims: [param]
+  declares: {units: mixed}
+- id: minutes_in
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The times after the food went in that an answer is wanted at, one a minute.
+  dims: [time]
+  declares: {units: "s"}
+- id: centre_temperature_curve
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The temperature at the centre of the food at each of those times.
+  dims: [time]
+  declares: {units: "K"}
+- id: safe_centre_temperature
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The temperature the centre has to reach for the food to be safe to eat, as the food
+    safety authority publishes it for this kind of food.
+  dims: []
+  declares: {units: "K"}
+- id: time_it_is_done
+  layer: domain
+  part: noun
+  kind: set
+  summary: The first time the centre is at or above the safe temperature.
+  dims: []
+  declares: {units: "s"}
+- id: crust_browning
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far the browning of the crust has gone by the time the centre is done, as the
+    browning reaction added up over the cook, in no units.
+  dims: []
+  declares: {units: "1"}
+- id: browning_limit
+  layer: domain
+  part: noun
+  kind: set
+  summary: The browning this cook calls burnt, in the same units as the browning itself.
+  dims: []
+  declares: {units: "1"}
+- id: hottest_oven_that_keeps_the_crust
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The hottest oven whose crust is still not burnt by the time the centre is done, which
+    is also the fastest, since a hotter oven cooks the centre sooner.
+  dims: []
+  declares: {units: "K"}
+- id: oven_setting_and_crust
+  layer: domain
+  part: noun
+  summary: >-
+    What the search says about the oven: the hottest setting to use, and how brown the
+    crust will be by the time the centre is done at that setting.
+  parts: {setting: hottest_oven_that_keeps_the_crust, browning: crust_browning}
+  main: setting

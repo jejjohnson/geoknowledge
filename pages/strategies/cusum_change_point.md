@@ -58,6 +58,7 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 - `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives first_crossing).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives first_crossing).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: admitted. It is in the plan selection chose.
+- `when_will_it_be_done`, clause `first_minute_it_is_safe`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

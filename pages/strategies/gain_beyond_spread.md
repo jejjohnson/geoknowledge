@@ -67,6 +67,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `is_this_win_real`, clause `hold_the_gain_against_its_spread`: admitted. It is in the plan selection chose.
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives gain_beyond_its_spread).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives gain_beyond_its_spread).
+- `when_will_it_be_done`, clause `first_minute_it_is_safe`: wrong answer (asked for first_crossing; it gives gain_beyond_its_spread).
 
 ## In GeoStack
 

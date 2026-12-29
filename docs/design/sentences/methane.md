@@ -355,6 +355,7 @@ Beside it, as selection reports them:
 | `retrieve_detect` | `detect_plume` | `peak_exceedance_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `connected_excess_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `cusum_change_point` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
+| `retrieve_detect` | `detect_plume` | `first_crossing_of_a_level` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
 | `retrieve_detect` | `detect_plume` | `gain_beyond_spread` | wrong_answer | asked for false_alarm_rate_at_most; it gives gain_beyond_its_spread |
 | `retrieve_detect` | `detect_plume` | `learned_scene_classifier` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `retrieve_detect` | `detect_plume` | `mcnemar_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
@@ -432,6 +433,7 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_ratio` | admitted |  |
+| `scale_then_fit` | `scale_rates_by_wind` | `arrhenius_rate` | wrong_answer | asked for ratio; it gives rate_constant_at_a_temperature |
 | `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
 | `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
@@ -539,6 +541,7 @@ Beside it, as selection reports them:
 | `baseline_then_summed_excess` | `estimate_baseline_flux` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
 | `baseline_then_summed_excess` | `detect_flux_change` | `cusum_change_point` | admitted |  |
 | `baseline_then_summed_excess` | `detect_flux_change` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `first_crossing_of_a_level` | unbound | no binding from the clause's nouns to its contract |
 | `baseline_then_summed_excess` | `detect_flux_change` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `baseline_then_summed_excess` | `detect_flux_change` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `baseline_then_summed_excess` | `detect_flux_change` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
@@ -1184,6 +1187,7 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `geoid_height_correction` | wrong_answer | asked for physical_units; it gives height_above_the_geoid |
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `nondimensionalise` | wrong_answer | asked for physical_units; it gives dimensionless_groups |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `arrhenius_rate` | wrong_answer | asked for difference; it gives rate_constant_at_a_temperature |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |

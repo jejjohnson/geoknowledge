@@ -6,7 +6,6 @@
   part: strategy
   rung: primitive
   verb: combine
-  status: seed
   courses:
     - {name: chemistry_biology, chapter: 8, family: barriers}
   scales: [in_memory]

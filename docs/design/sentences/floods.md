@@ -315,6 +315,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `rise` | `flag_the_rise` | `cusum_change_point` | admitted |  |
 | `rise` | `flag_the_rise` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `rise` | `flag_the_rise` | `first_crossing_of_a_level` | unbound | no binding from the clause's nouns to its contract |
 | `rise` | `flag_the_rise` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `rise` | `flag_the_rise` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `rise` | `flag_the_rise` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |

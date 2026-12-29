@@ -4,8 +4,6 @@ Also called: Arrhenius equation.
 
 Taught in: chemistry biology (chapter 8).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `combine`, a kind of `transformation`.
@@ -47,6 +45,13 @@ Settings: `prefactor` = `1.0`, `activation_energy` = `50000.0`.
 | time | `n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+A step of [`hottest_oven_within_the_browning_limit`](hottest_oven_within_the_browning_limit.md).
+
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives rate_constant_at_a_temperature).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives rate_constant_at_a_temperature).
 
 ## In GeoStack
 

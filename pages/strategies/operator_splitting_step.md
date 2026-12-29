@@ -64,6 +64,8 @@ The contract `one_step_on_cells`, shared with [`lie_trotter_step`](lie_trotter_s
 - `temperature_carried_for_three_days`, clause `carry_sst_three_days`: unbound (no binding from the clause's nouns to its contract).
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: unbound (no binding from the clause's nouns to its contract).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives second_order_in_the_step, state_after_the_steps).
+- `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps).
+- `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps).
 
 ## In GeoStack
 

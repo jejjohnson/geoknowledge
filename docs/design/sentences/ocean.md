@@ -1223,6 +1223,7 @@ Beside it, as selection reports them:
 | `twin_then_test` | `test_twin_error_structure` | `residual_structure_test` | admitted |  |
 | `twin_then_test` | `test_twin_error_structure` | `connected_excess_test` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `cusum_change_point` | wrong_answer | asked for residuals_are_not_noise; it gives first_crossing |
+| `twin_then_test` | `test_twin_error_structure` | `first_crossing_of_a_level` | wrong_answer | asked for residuals_are_not_noise; it gives first_crossing |
 | `twin_then_test` | `test_twin_error_structure` | `gain_beyond_spread` | wrong_answer | asked for residuals_are_not_noise; it gives gain_beyond_its_spread |
 | `twin_then_test` | `test_twin_error_structure` | `learned_scene_classifier` | wrong_answer | asked for residuals_are_not_noise; it gives false_alarm_rate_at_most |
 | `twin_then_test` | `test_twin_error_structure` | `mcnemar_test` | wrong_answer | asked for residuals_are_not_noise; it gives difference_at_significance |
@@ -1254,6 +1255,7 @@ Beside it, as selection reports them:
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `gain_beyond_spread` | admitted |  |
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `connected_excess_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `cusum_change_point` | wrong_answer | asked for gain_beyond_its_spread; it gives first_crossing |
+| `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `first_crossing_of_a_level` | wrong_answer | asked for gain_beyond_its_spread; it gives first_crossing |
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `learned_scene_classifier` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `mcnemar_test` | wrong_answer | asked for gain_beyond_its_spread; it gives difference_at_significance |
 | `hold_it_against_the_spread` | `hold_the_gain_against_its_spread` | `peak_exceedance_test` | wrong_answer | asked for gain_beyond_its_spread; it gives false_alarm_rate_at_most |

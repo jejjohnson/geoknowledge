@@ -1,0 +1,67 @@
+# Implementation layer: the methods cooking brought (29 Dec 2026), looked for in the stack
+# libraries as they are cloned here that day, not at the commits geostack pins. The first
+# crossing is written in diagnostix; the heat model and the oven search are not written.
+- id: diagnostix.first_crossing_of_a_level
+  layer: implementation
+  part: implementation
+  strategy: first_crossing_of_a_level
+  repo: jejjohnson/diagnostix
+  commit: 06ede5aa104cf12177f9607d3320343677e4d337
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - path: src/diagnostix/_src/columns/crossing.py
+      name: first_crossing
+      line: 19
+  differs: >-
+    It is the same formula, the straight line between the last sample below the level and
+    the first at or above it, written for a profile: it searches along a chosen axis, from
+    a chosen index on, and takes one level per column. Where no sample reaches the level
+    it answers NaN, which is the decision this entry makes too. The entry is the bare
+    crossing of one series, so the axis, the start and the per-column level are what the
+    library adds around it.
+
+- id: geostack.conduction_to_the_centre
+  layer: implementation
+  part: implementation
+  strategy: conduction_to_the_centre
+  status: not_found
+  searched: >-
+    Every stack library cloned here, by grep over their `src` and `packages` folders, for
+    conduction, "Fourier number", thermal_diffusivity, heat_equation, heat_kernel, diffus,
+    oven, browning, crust and bake. The first four match nothing at all. The words of
+    cooking match only other things: the Earth's crust in geoops' indices, "baked into" in
+    spectraldiffx's capacitance solver, and a substring of other words in plumax's
+    catalogue. The diffusion hits are eddy diffusivities in plumax's large-eddy model, a
+    graph diffusion kernel in kernellib, the diffusion of an SDE in gaussx, integrix's
+    Green kernels and its IMEX stepper, and an advection-diffusion residual in vardax. The
+    one hit on heat_kernel is the nearest in shape: gaussx's `matrix_function`
+    (packages/gaussx-linalg/src/gaussx_linalg/_primitives/_matrix_function.py, line 36, at
+    1b6f27e9d4afd4119b4046569e8b3050d4492e00), whose own worked example is exp(-t L) of a
+    graph Laplacian, read here. It is the same maths, a state carried forward as modes
+    each fading at its own rate, but matrix-free through Krylov rather than a closed sum,
+    and with no geometry in it, so the coefficients this entry needs for a sphere whose
+    surface is held at the oven's temperature are not there.
+
+- id: geostack.hottest_oven_within_the_browning_limit
+  layer: implementation
+  part: implementation
+  strategy: hottest_oven_within_the_browning_limit
+  status: not_found
+  searched: >-
+    The same libraries, by grep for bisect, bisection, halving, oven and browning. Nothing
+    matches oven or browning. The halvings are an adaptive integral in integrix
+    (tanh-sinh, Romberg) and its pairwise sum, a wavelet transform in geonnax, and a cost
+    check in geobench. The bisections sit in filterax's tempering step, plumax's wind
+    routine, pyrox-xtreme's private `_bisect_monotone_decreasing` for a non-stationary
+    threshold, integrix's adaptive integral again, and gauss_flows_maps'
+    `bisection_inverse`
+    (packages/gauss-flows-maps/src/gauss_flows_maps/_src/utils.py, line 9, at
+    b8adab203da6a3d801409558bc086a8d66f8e3cc), the nearest in shape and the only one read
+    here. It halves a bracket to invert a monotone function and then takes one Newton step
+    from the detached root so that the gradient is right. It answers the root of f(x) = y,
+    which may sit either side of a limit, where this entry answers the lower end so the
+    limit is never exceeded, and it expands its bracket rather than treating a whole range
+    already inside the limit as the answer. Nothing in the stack searches over a setting,
+    which is the same gap the exercise search recorded this morning for a fatigue limit.

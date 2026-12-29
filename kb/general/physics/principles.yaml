@@ -16,3 +16,13 @@
   reveals: [a footprint computed from geometry alone that is narrower than the blur the optics actually give]
   sources:
     - "Born and Wolf (1999), Principles of Optics, 7th (expanded) ed., Cambridge University Press, §3.1.2 (the light rays of geometrical optics, as the short-wavelength limit of Maxwell's equations)"
+
+- id: heat_flows_down_a_temperature_gradient
+  layer: general
+  part: principle
+  statement: Heat crosses a surface inside a still body in proportion to how steeply the temperature falls across it, so a body left in warmer surroundings warms from the outside in, over a time that grows as the square of its size.
+  reveals: [a centre that reaches the surrounding temperature in the time the surface took, which no size of body does]
+  looked_up: "2026-12-29"
+  sources:
+    - "Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapters 1 and 9 (the law, and the series solutions for a slab and a sphere)"
+    - "Incropera and DeWitt (2002), Fundamentals of Heat and Mass Transfer, 5th ed., Wiley, chapter 5 (the one-term and series forms, and the Fourier number that decides which holds)"

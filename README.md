@@ -68,7 +68,7 @@ The first parse we wrote skipped the unit conversion, and the knowledge base rej
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
 Where [GeoBench](https://github.com/jejjohnson/geobench) has run the plan, selection prints the result beside it: over eight seeds of a synthetic Permian point source, the chain as the knowledge base states it (NumPy) came within −18 % to −6 % of the true rate, and the same chain through radtrax and plumax within −22 % to −9 % (geobench `74b102b`, [`evidence/geobench/`](evidence/geobench/) and its `geostack/` copy).
 
-There are 187 sentences like this one across ten applications (methane, ocean, extremes, floods, the data catalogue and geo apps, an epidemic, the first that is not about the Earth, a drug in the blood, a person in training, and a satellite watching the sea), 2,426 entries in all, and one generated page per strategy (279 of them) under [`pages/strategies/`](pages/strategies/).
+There are 190 sentences like this one across eleven applications (methane, ocean, extremes, floods, the data catalogue and geo apps, an epidemic, the first that is not about the Earth, a drug in the blood, a person in training, a satellite watching the sea, and cooking a joint of meat), 2,450 entries in all, and one generated page per strategy (282 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence is drawn from the entries in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md) and its pages, and seven are worked in full in [knowledge_base_worked.md](docs/design/knowledge_base_worked.md).
 
 ## Layout
@@ -82,7 +82,10 @@ kb/
                       obey, evidence/ what a result lets us conclude)
   domain/earth/       a system: the rules it obeys, what its applications share, then one folder per application
   domain/population/  a second system, with one application so far, the epidemic
-  domain/body/        a third system, one person's body, with a drug in the blood
+  domain/body/        a third system, one person's body, with a drug in the blood and a person in training
+  domain/observing/   a fourth system, the one we build rather than find, with a satellite watching the sea
+  domain/kitchen/     a fifth system, a kitchen, with a joint of meat in the oven
+  links/              how two systems meet: what observes, exchanges with or acts on what
   platforms/          where a sentence runs: memory, speed, languages
   implementation/     where GeoStack implements each strategy, by repository, commit, file and line
 evidence/geobench/    GeoBench metrics files, copied with the commit they came from

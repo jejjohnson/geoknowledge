@@ -1,0 +1,295 @@
+# Domain layer, the kitchen, cooking: the heat model of one piece of food, and the search
+# for the hottest oven whose crust is not burnt by the time the centre is done.
+
+- id: conduction_to_the_centre
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  scales: [in_memory]
+  aliases: [series solution for a heated sphere, transient conduction to the centre]
+  summary: >-
+    The temperature at the centre of a round piece of food at each time after it went in:
+    the distance from the oven's temperature falls as a sum of fading modes, the slowest of
+    which takes the square of the size over how fast heat spreads through it.
+  hides: >-
+    That the surface is taken to be at the oven's temperature from the first second, which
+    no real oven does: the air has to carry the heat to the food, and for a roast that
+    resistance is of the same order as the food's own, so this model cooks a piece about
+    twice as fast as an oven does. That the food is one uniform round body, so bone, fat,
+    a cavity and a flat side are all the same here. That nothing dries out, which is what
+    a crust is. And that the sum is of a chosen number of modes: early in the cook the
+    modes left out still matter, and the truncated sum leaves the share of the way still
+    to go outside the nought-to-one it is defined on, so the share is held inside those
+    ends. The centre then reads as the food's own temperature until the heat arrives,
+    which is right to the eye but not a resolved answer, and a question about the first
+    minutes wants more modes rather than this guard.
+  math: "(T_c(t) − T_oven)/(T_0 − T_oven) = clip(2 Σ_{n=1..N} (−1)^{n+1} exp(−n² π² Fo), 0, 1), Fo = α t / L², for a sphere of radius L whose surface is held at T_oven"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      food: {dims: [param], units: '{parameter}', symbol: '\gvect{\phi}', element: '\phi_j', index: [j], role: input}
+      times: {dims: [time], units: "s", symbol: '\vect{t}', element: 't_m', index: [m], role: input}
+    outputs:
+      centre: {dims: [time], units: "K", symbol: '\vect{T}', element: 'T_m', index: [m], role: output}
+  sizes: {time: 'M', param: 'p'}
+  where:
+    - {symbol: 'L', means: "the radius of the piece", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: '\alpha', means: "how fast heat spreads through this food, an area each second", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m2 s-1"}
+    - {symbol: 'T_0', means: "the temperature the food went in at, the same throughout", role: estimated, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: 'T_\text{oven}', means: "the temperature the oven is held at", role: estimated, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: 'N', means: "how many fading modes of the sum are kept", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings:
+    modes: 5
+  satisfies:
+    - question: function
+      requirement: state_at_lead
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "4*M*N"
+      basis: derived
+      derivation: "each time needs one exponential, one multiply and one add per mode kept, then one scaling back into kelvin"
+    memory:
+      expr: "M + 5"
+      basis: derived
+      derivation: "the answer at each time, and the four numbers of the food with the oven's temperature"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [time]}
+  requires: [heat_flows_down_a_temperature_gradient, units_bookkeeping]
+  retire_if: >-
+    a record of probe readings through one cook on which this model, fitted its one
+    spreading rate, is further from the centre temperature than a model that gives the
+    surface a resistance of its own.
+  looked_up: "2026-12-29"
+  model:
+    card: card.cooking
+    keeps:
+      # the heat that crosses the surface is the heat the food gains, and this model counts it
+      - {kept: energy, as: budget, held: by_construction}
+    architecture:
+      space: layers
+      time: at_steps
+      # the surface is held at the oven's temperature for the whole cook
+      edge: values_given
+      differences: resolved
+      sharing: one_for_all
+    # the crust is the one flow of the card this model does not follow
+    leaves_out: [browning]
+    processes:
+      - process: diffusion
+        flow: heat_spreads_inward
+        law: heat_flows_down_a_temperature_gradient
+        reads: neighbours
+        form: constant
+        enters: added_term
+        grade: B
+      - process: input
+        flow: heat_enters_at_the_surface
+        law: heat_flows_down_a_temperature_gradient
+        reads: another_field
+        form: constant
+        enters: at_the_edge
+        # the surface is pinned to the oven, which is the model's weakest line
+        grade: C
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [moment]
+      joined: the_average_follows
+      memory: the_whole_past
+  notations:
+    tex:
+      - '(\rEst{L}, \rEst{\alpha}, \rEst{T_0}, \rEst{T_\text{oven}}) = \rIn{\gvect{\phi}}'
+      - '\rOut{T_m} = \rEst{T_\text{oven}} + \left(\rEst{T_0} - \rEst{T_\text{oven}}\right) \cdot \mathrm{clip}\left(2 \sum_{n = 1}^{\rPar{N}} (-1)^{n + 1} \exp\left(-\frac{n^2 \pi^2 \rEst{\alpha} \rIn{t_m}}{\rEst{L}^2}\right), 0, 1\right)'
+    numpy: |-
+      radius, spread, start, oven = food
+      # Fo, the Fourier number: how far heat has spread, as a share of the size squared
+      fourier = spread * times / radius**2
+      modes = np.arange(1, number_of_modes + 1)
+      # θ = 2 Σ (−1)^(n+1) exp(−n² π² Fo), the share of the way from the oven still to go
+      signs = (-1.0) ** (modes + 1)
+      share = 2.0 * (signs * np.exp(-np.outer(fourier, modes**2) * np.pi**2)).sum(axis=1)
+      # θ is a share of the way, so it is held in [0, 1]: the truncated sum leaves it
+      # outside early on, and at t = 0 it would read 2 for an odd number of modes
+      centre = oven + (start - oven) * np.clip(share, 0.0, 1.0)
+    jax: |-
+      def conduction_to_the_centre(
+          food: Float[Array, "param"], times: Float[Array, "time"], *, modes: int = 5
+      ) -> Float[Array, "time"]:
+          radius, spread, start, oven = food
+          # Fo, the Fourier number: how far heat has spread, as a share of the size squared
+          fourier = spread * times / radius**2
+          order = jnp.arange(1, modes + 1)
+          # θ = 2 Σ (−1)^(n+1) exp(−n² π² Fo), the share of the way from the oven still to go
+          signs = (-1.0) ** (order + 1)
+          terms = signs * jnp.exp(-jnp.pi**2 * fourier[:, None] * order**2)
+          share = 2.0 * terms.sum(axis=1)
+          # θ is a share of the way, so it is held in [0, 1]: the truncated sum leaves it
+          # outside early on, and at t = 0 it would read 2 for an odd number of modes
+          return oven + (start - oven) * jnp.clip(share, 0.0, 1.0)
+    rust: |-
+      fn conduction_to_the_centre(food: [f64; 4], times: ArrayView1<f64>, modes: usize) -> Array1<f64> {
+          let [radius, spread, start, oven] = food;
+          times.mapv(|t| {
+              // Fo, the Fourier number: how far heat has spread, as a share of the size squared
+              let fourier = spread * t / (radius * radius);
+              // θ = 2 Σ (−1)^(n+1) exp(−n² π² Fo)
+              let mut share = 0.0;
+              for n in 1..=modes {
+                  let sign = if n % 2 == 1 { 1.0 } else { -1.0 };
+                  share += sign * (-(n * n) as f64 * std::f64::consts::PI.powi(2) * fourier).exp();
+              }
+              // θ is a share of the way, so it is held in [0, 1]: the truncated sum
+              // leaves it outside early on, and at t = 0 it would read 2 for odd modes
+              oven + (start - oven) * (2.0 * share).clamp(0.0, 1.0)
+          })
+      }
+  sources:
+    - "Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapter 9 (the sphere with its surface held at a fixed temperature, and the series for its centre)"
+    - "Incropera and DeWitt (2002), Fundamentals of Heat and Mass Transfer, 5th ed., Wiley, chapter 5 (the Fourier number, and when one mode of the series is enough)"
+
+- id: hottest_oven_within_the_browning_limit
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: decide
+  scales: [in_memory]
+  aliases: [oven setting that just avoids a burnt crust]
+  summary: >-
+    The hottest oven setting whose crust is still inside the browning limit by the time the
+    centre reaches the safe temperature, found by halving the range of settings: hotter is
+    always sooner, and always browner, so the answer is where the limit is met.
+  hides: >-
+    That browning is counted at the oven's own temperature, because the surface is pinned
+    there from the first second, so the gentler browning of the first minutes is missed
+    and a hot setting is judged too harshly. That the browning's prefactor and activation
+    energy stand for one recipe at one humidity and are fitted, not derived, so the limit
+    is a number in those same fitted units and means nothing on its own. And that halving
+    assumes browning rises with the setting all the way, which it does while the limit is
+    met at the done time and not if the cook turns the oven down part way through.
+  math: "the largest T_oven with B(T_oven) ≤ B_max, where B = k(T_oven) · t_done(T_oven), t_done is the first crossing of the safe centre temperature, and the range is halved I times"
+  steps: [conduction_to_the_centre, first_crossing_of_a_level, arrhenius_rate]
+  connective: then
+  contract:
+    inputs:
+      food: {dims: [param], units: '{parameter}', symbol: '\gvect{\phi}', element: '\phi_j', index: [j], role: input}
+      safe: {dims: [], units: "K", symbol: 'T_s', role: input}
+      limit: {dims: [], units: "1", symbol: 'B_\text{max}', role: input}
+    outputs:
+      setting: {dims: [], units: "K", symbol: 'T_\star', role: output}
+      browning: {dims: [], units: "1", symbol: 'B_\star', role: output}
+  sizes: {param: 'p'}
+  where:
+    - {symbol: 'T_\text{lo}', means: "the coolest setting tried, which has to meet the limit", role: parameter, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: 'T_\text{hi}', means: "the hottest setting tried, which need not", role: parameter, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: 'I', means: "how many times the range of settings is halved", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'M', means: "how many minutes of the cook the centre is worked out at", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings:
+    coolest: 373.15
+    hottest: 523.15
+    halvings: 30
+    minutes: 480
+  satisfies:
+    - question: plan
+      requirement: most_within_a_limit
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "I*(4*M*N + M)"
+      basis: derived
+      derivation: "each halving runs the centre over the whole cook, finds the first crossing of the safe temperature in it, and multiplies one rate constant by the time it found"
+    memory:
+      expr: "M + 8"
+      basis: derived
+      derivation: "the centre at each minute, the food, the two ends of the range and the browning"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [heat_flows_down_a_temperature_gradient, units_bookkeeping]
+  retire_if: >-
+    a set of cooks in one oven in which the setting this picks burns the crust, or in which
+    a setting ten kelvin hotter does not.
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - 'B(T) = k(T) \cdot t_\text{done}(T), \text{ with } t_\text{done}(T) = \min \{ t : T_c(t; T, \rIn{\gvect{\phi}}) \geq \rIn{T_s} \} \text{ read from the centre at } \rPar{M} \text{ minutes}'
+      - '\rOut{T_\star} = \max \left\{ T \in [\rPar{T_\text{lo}}, \rPar{T_\text{hi}}] : B(T) \leq \rIn{B_\text{max}} \right\}'
+      - '\rOut{B_\star} = B(\rOut{T_\star})'
+      - '\text{at each halving, } T_\text{mid} = \tfrac{1}{2}(T_\text{lo} + T_\text{hi}), \text{ and } T_\text{lo} \leftarrow T_\text{mid} \text{ if } B(T_\text{mid}) \le \rIn{B_\text{max}}, \text{ else } T_\text{hi} \leftarrow T_\text{mid}, \text{ repeated } \rPar{I} \text{ times}'
+    numpy: |-
+      low, high = coolest, hottest
+      times = np.arange(minutes + 1) * 60.0
+      for _ in range(halvings):
+          middle = 0.5 * (low + high)
+          radius, spread, start, _ = food
+          centre = conduction_to_the_centre((radius, spread, start, middle), times)
+          done = first_crossing_of_a_level(times, centre, safe)
+          # no setting that never cooks the centre can be the answer
+          browned = np.inf if done is None else arrhenius_rate(middle) * done
+          if browned <= limit:
+              low = middle
+          else:
+              high = middle
+      setting = low
+    jax: |-
+      def hottest_oven_within_the_browning_limit(
+          food: Float[Array, "param"],
+          safe: Float[Array, ""],
+          limit: Float[Array, ""],
+          *,
+          coolest: float = 373.15,
+          hottest: float = 523.15,
+          halvings: int = 30,
+          minutes: int = 480,
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          times = jnp.arange(minutes + 1) * 60.0
+          radius, spread, start, _ = food
+
+          def browning_at(oven):
+              centre = conduction_to_the_centre(jnp.stack([radius, spread, start, oven]), times)
+              done = first_crossing_of_a_level(times, centre, safe)
+              rate = arrhenius_rate(oven[None])[0]
+              # a setting whose centre never reaches the safe temperature is out of range
+              return jnp.where(jnp.isnan(done), jnp.inf, rate * done)
+
+          def halve(ends, _):
+              low, high = ends
+              middle = 0.5 * (low + high)
+              inside = browning_at(middle) <= limit
+              # the answer stays the hottest setting known to meet the limit
+              return (jnp.where(inside, middle, low), jnp.where(inside, high, middle)), None
+
+          (setting, _), _ = jax.lax.scan(halve, (coolest, hottest), None, length=halvings)
+          return setting, browning_at(setting)
+    rust: |-
+      fn hottest_oven_within_the_browning_limit(
+          food: [f64; 4], safe: f64, limit: f64,
+          coolest: f64, hottest: f64, halvings: usize, minutes: usize,
+      ) -> (f64, f64) {
+          let times: Vec<f64> = (0..=minutes).map(|m| m as f64 * 60.0).collect();
+          let [radius, spread, start, _] = food;
+          let browning_at = |oven: f64| -> f64 {
+              let centre = conduction_to_the_centre([radius, spread, start, oven], ArrayView1::from(&times), 5);
+              match first_crossing_of_a_level(ArrayView1::from(&times), centre.view(), safe) {
+                  // a setting whose centre never reaches the safe temperature is out of range
+                  None => f64::INFINITY,
+                  Some(done) => arrhenius_rate(ArrayView1::from(&[oven]), 1.0, 50000.0)[0] * done,
+              }
+          };
+          let (mut low, mut high) = (coolest, hottest);
+          for _ in 0..halvings {
+              let middle = 0.5 * (low + high);
+              // browning rises with the setting, so one crossing, and the lower end keeps it
+              if browning_at(middle) <= limit { low = middle } else { high = middle }
+          }
+          (low, browning_at(low))
+      }
+  sources:
+    - "Purlis and Salvadori (2007), Bread browning kinetics during baking, Journal of Food Engineering 80(4), 1107–1115, doi:10.1016/j.jfoodeng.2006.09.007 (the browning of a crust followed over a bake, and fitted as a rate)"
+    - "Purlis and Salvadori (2009), Modelling the browning of bread during baking, Food Research International 42(7), 865–870, doi:10.1016/j.foodres.2009.03.007 (browning as a reaction whose rate follows the surface temperature)"
+    - "Zanoni, Peri and Bruno (1995), Modelling of browning kinetics of bread crust during baking, LWT - Food Science and Technology 28(6), 604–609, doi:10.1016/0023-6438(95)90008-x (the crust's colour as a reaction with an activation energy)"

@@ -38,10 +38,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`density_clustering`](density_clustering.md) | algorithm | Group the points that lie in crowded regions, and leave the points in sparse regions without a label. |
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`expected_loss_decision`](expected_loss_decision.md) | primitive | Choose the action whose loss, averaged over what might be true, is smallest. |
+| [`first_crossing_of_a_level`](first_crossing_of_a_level.md) | primitive | The first place a series reaches a level, as the position between the last sample below it and the first sample at or above it, found by a straight line between the two. |
 | [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
 | [`gain_beyond_spread`](gain_beyond_spread.md) | primitive | Call a win real only when it is larger than it wobbles. Score both methods on a few held-out parts, such as four separate years, take the gain in each, and ask that the average gain exceeds the spread between the parts. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`hardest_week_within_the_fatigue_limit`](hardest_week_within_the_fatigue_limit.md) | algorithm | The hardest week this person may train and still be under their fatigue limit on race day: halve the range of weeks, from nothing to their hardest, keeping the lower end under the limit and the upper end over it, and answer with the lower end. |
+| [`hottest_oven_within_the_browning_limit`](hottest_oven_within_the_browning_limit.md) | algorithm | The hottest oven setting whose crust is still inside the browning limit by the time the centre reaches the safe temperature, found by halving the range of settings: hotter is always sooner, and always browner, so the answer is where the limit is met. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
 | [`learned_segmentation`](learned_segmentation.md) | model | A fitted network that labels each cell from its neighbourhood. |
@@ -226,6 +228,7 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
+| [`conduction_to_the_centre`](conduction_to_the_centre.md) | model | The temperature at the centre of a round piece of food at each time after it went in: the distance from the oven's temperature falls as a sum of fading modes, the slowest of which takes the square of the size over how fast heat spreads through it. |
 | [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md) | model | Run many copies of the epidemic model, each with its own rates, pull them towards every new reading, and let them run on from the last one. |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |

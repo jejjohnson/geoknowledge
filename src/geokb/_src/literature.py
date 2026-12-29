@@ -42,6 +42,7 @@ APPLICATIONS = (
     "drug",
     "satellite",
     "exercise",
+    "cooking",
 )
 TITLES = {
     "ocean": "The ocean",
@@ -54,6 +55,7 @@ TITLES = {
     "drug": "A drug in the blood",
     "satellite": "A satellite watching the sea",
     "exercise": "A person in training",
+    "cooking": "Cooking a joint of meat",
 }
 
 # How a phrase reads in a tag: "for each satellite", "by calendar day".

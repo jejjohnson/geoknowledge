@@ -127,7 +127,7 @@ There are three kinds, in `kb/core/links.yaml`: an instrument `observes` what an
 The first one written is the satellite observing the ocean (`kb/links/`).
 
 The first two levels are the core that every problem shares; a system, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another system.
-There are four systems so far: the Earth, a population, which came with the epidemic, one person's body, which came with a drug in the blood and now holds a person in training as well, and observing, which came with a satellite watching the sea and is the one system we build rather than find.
+There are five systems so far: the Earth, a population, which came with the epidemic, one person's body, which came with a drug in the blood and now holds a person in training as well, observing, which came with a satellite watching the sea and is the one system we build rather than find, and a kitchen, which came with cooking a joint of meat and borrows the Arrhenius rate the drug brought.
 The epidemic shows the levels at work.
 Undoing the delay between an infection and a death is universal: a delay blurs a series of counts as an instrument blurs an image, so `richardson_lucy_deconvolution` is in `general/`.
 Correcting an ensemble with a new reading came from weather and ocean forecasting, and is universal too.
@@ -167,6 +167,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | drug | ✓ | ✓ | ✓ | | |
 | exercise | ✓ | | ✓ | ✓ | |
 | satellite | ✓ | | | | ✓ |
+| cooking | ✓ | ✓ | | | |
 
 A law is filed in the folder of its kind: Planck's law in `general/physics/`, the Arrhenius rate in `general/chemistry/`, contagion in `general/biology/`, and how people react to a forecast in `general/behaviour/`.
 It may build on its own kind, on computation and on evidence, and neither of those builds on a law.
@@ -200,7 +201,7 @@ That is the same rule as a link's, and for the same reason: both of them are rea
 
 ### Applications inside a system
 
-Each application has its own folder under its system: six so far in `domain/earth/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`), one in `domain/population/` (`epidemic/`), two in `domain/body/` (`drug/` and `exercise/`) and one in `domain/observing/` (`satellite/`).
+Each application has its own folder under its system: six so far in `domain/earth/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`), one in `domain/population/` (`epidemic/`), two in `domain/body/` (`drug/` and `exercise/`), one in `domain/observing/` (`satellite/`) and one in `domain/kitchen/` (`cooking/`).
 `system.yaml` may also say which part of the system an application is about (`within: atmosphere`); this groups them for a reader and changes nothing in what they may build on.
 An application holds its nouns, its own strategies, its clauses and its sentences.
 What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole system.
