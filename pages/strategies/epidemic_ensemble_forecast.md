@@ -44,6 +44,33 @@ The contract `forecast_from_history`, shared with [`linear_inverse_model`](linea
 
 Settings: `members` = `200`, `inflation` = `1.02`.
 
+## What it assumes as a model
+
+It answers `card.epidemic`.
+
+| Slot | Says |
+| --- | --- |
+| keeps people | budget, by construction |
+| space | one box |
+| time | at steps |
+| edge | closed |
+| differences | ignored |
+| sharing | one for all |
+| infection: process | meeting |
+| infection: law | contagion needs both |
+| infection: reads | own element |
+| infection: form | constant |
+| infection: enters | added term |
+| infection: grade | C |
+| recovery: process | decay |
+| recovery: reads | own element |
+| recovery: form | constant |
+| recovery: enters | added term |
+| recovery: grade | C |
+| doubt in the observation | one width |
+| doubt in the start | one width |
+| doubt in the parameters | one width |
+
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |

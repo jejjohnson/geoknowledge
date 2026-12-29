@@ -4,7 +4,7 @@ Also called: learning the model error, innovation likelihood, evidence maximisat
 
 Lives: in memory.
 
-Sits at: inference target (inference stack, spec tier), step model error; model uncertainty (model stack, spec tier), step additive noise.
+Sits at: inference target (inference stack, spec tier), step model error; model uncertainty (model stack, spec tier), word the step.
 
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.

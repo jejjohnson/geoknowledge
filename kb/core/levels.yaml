@@ -10,6 +10,10 @@
 # richest, as its level page draws it; `step` on a place names one rung of it. `page` is
 # the label of the level page.
 #
+# The four levels of a model's assumptions (Gupta's hypotheses) hold more than one choice
+# each, so in place of a ladder they have `slots`: what each asks, and its bank of words. A
+# model fills the slots in its `model` field; a place on such a level names a word of a bank.
+#
 # The tier test, asked in this order, places any method:
 #   1. Is it trained or chosen once on runs of a solve, and used in its place? replace.
 #   2. With unlimited compute at use time, would it still change the answer? spec; if not,
@@ -28,7 +32,16 @@
   question: What is the system, and what does it conserve?
   belongs_if: it would hold for every closure, grid and parameter value we would consider
   near_miss: "a conservation law that only one closure respects: that closure's property, so model_process_law"
-  ladder: [mass, energy, momentum, derived_invariants]
+  slots:
+    kept:
+      asks: What is counted?
+      bank: [mass, energy, momentum, potential_vorticity, people]
+    as:
+      asks: What kind of statement is it?
+      bank: [budget, relation, bound, invariant, symmetry]
+    held:
+      asks: How firmly is it held?
+      bank: [left_out, penalty, projection, by_construction]
 - id: model_architecture
   layer: core
   part: level
@@ -38,7 +51,22 @@
   question: How are space and time carved up?
   belongs_if: "it decides what the state is: which variables, on which cells, at which times, and over which index a parameter is allowed to vary"
   near_miss: "the time step: a choice of the solve unless the process lives at that step, so model_solve"
-  ladder: [lumped, layers, field_2d, field_3d]
+  slots:
+    space:
+      asks: What is one element?
+      bank: [one_box, layers, field_2d, field_3d, moving_parcels]
+    time:
+      asks: When is the state held?
+      bank: [steady, at_steps]
+    edge:
+      asks: What happens where it stops?
+      bank: [closed, values_given, nested, no_edge]
+    differences:
+      asks: What happens to variety inside an element?
+      bank: [resolved, sorted_into_classes, a_distribution, ignored]
+    sharing:
+      asks: How far does a parameter reach?
+      bank: [one_for_all, one_each, one_population, neighbours_alike]
 - id: model_process_law
   layer: core
   part: level
@@ -48,7 +76,19 @@
   question: What form does the drift take where physics is silent?
   belongs_if: "it reads the state, and its form is ours to choose"
   near_miss: "a term that reads the state but whose form conservation fixes (advection): the resolved part of the drift, not the closure"
-  ladder: [constant, closed_form, fitted, learned, hybrid]
+  slots:
+    process:
+      asks: What does it do?
+      bank: [transport, diffusion, exchange, decay, meeting, input]
+    reads:
+      asks: What is it told?
+      bank: [own_element, another_field, neighbours, the_past]
+    form:
+      asks: How free is its shape?
+      bank: [constant, formula, learned_part, free_map]
+    enters:
+      asks: Where does it act?
+      bank: [added_term, inside_operator, at_the_edge, on_the_noise, inside_the_solution]
 - id: model_uncertainty
   layer: core
   part: level
@@ -58,7 +98,13 @@
   question: What do we know we do not know?
   belongs_if: it is a distribution over something we chose not to pin down
   near_miss: "the shape of a state-dependent amplitude: a deterministic form, so model_process_law"
-  ladder: [deterministic, additive_noise, state_dependent_noise, integrate_unresolved, stochastic_closure]
+  slots:
+    sits_in:
+      asks: Where does the doubt go?
+      bank: [nowhere, the_observation, the_parameters, the_start, the_step]
+    shape:
+      asks: What does it look like?
+      bank: [one_width, follows_the_state, go_together, tail_or_bound]
 - id: model_solve
   layer: core
   part: level

@@ -30,6 +30,31 @@ ds/dt = −β s i;  di/dt = β s i − γ i;  s and i the shares of people who c
 | input | `state` | (state) | `1` |
 | output | `tendency` | (state) | `s-1` |
 
+## What it assumes as a model
+
+It answers `card.epidemic`.
+
+| Slot | Says |
+| --- | --- |
+| keeps people | budget, by construction |
+| space | one box |
+| time | undecided |
+| edge | closed |
+| differences | ignored |
+| sharing | one for all |
+| infection: process | meeting |
+| infection: law | contagion needs both |
+| infection: reads | own element |
+| infection: form | constant |
+| infection: enters | added term |
+| infection: grade | C |
+| recovery: process | decay |
+| recovery: reads | own element |
+| recovery: form | constant |
+| recovery: enters | added term |
+| recovery: grade | C |
+| doubt in nowhere | yes |
+
 ## What it can answer
 
 Nothing on its own: it is a step inside other methods.

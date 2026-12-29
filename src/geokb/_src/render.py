@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from geokb._src import evidence, selection
+from geokb._src import evidence, models, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -310,6 +310,18 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
     return blocks
 
 
+def _model(strategy: Entry) -> str:
+    """The slots of a model and the word each holds, as a table."""
+    said = strategy["model"]
+    rows = [
+        f"| {slot.replace('_', ' ')} | {word.replace('_', ' ')} |"
+        for slot, word in models.filled(said).items()
+    ]
+    return "\n".join(
+        [f"It answers `{said['card']}`.", "", "| Slot | Says |", "| --- | --- |", *rows]
+    )
+
+
 def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
     """Where a strategy sits in the three stacks, in words.
 
@@ -327,7 +339,8 @@ def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
             f"({level['stack']} stack, {level['tier']} tier)"
         )
         if place.get("step"):
-            text += f", step {place['step'].replace('_', ' ')}"
+            said_as = "word" if "slots" in level else "step"
+            text += f", {said_as} {place['step'].replace('_', ' ')}"
         said.append(text)
     return "; ".join(said)
 
@@ -427,6 +440,8 @@ def strategy_page(
     if settings:
         listed = ", ".join(f"`{key}` = `{value}`" for key, value in settings.items())
         parts += [f"Settings: {listed}.", ""]
+    if strategy.get("model"):
+        parts += ["## What it assumes as a model", "", _model(strategy), ""]
     if strategy.get("satisfies"):
         parts += ["## What it can answer", "", _moods(strategy), ""]
     else:
