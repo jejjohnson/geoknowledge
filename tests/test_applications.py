@@ -240,16 +240,33 @@ def test_only_what_obeys_made_rules_uses_the_leap_seconds(knowledge_base):
 
 def test_what_holds_only_on_the_earth_is_not_universal(knowledge_base):
     # The test of a universal method: swap the ocean for a bar, is it still true? These
-    # need the Earth's shape, its rotation, its sun, or a column of its sea or air.
+    # need the Earth's shape, its rotation, its sun, or a convention of its sea. Both
+    # geostrophies carry the Earth's rate of rotation and its radius as constants, and
+    # the mixed layer is a threshold the ocean's literature agreed on.
     for name in (
         "geoid_height_correction",
         "geodesic_distance",
         "solar_position",
         "f_plane_geostrophy",
+        "blended_beta_plane_geostrophy",
         "mixed_layer_depth_density_threshold",
-        "potential_temperature",
     ):
         assert entries.home(knowledge_base[name]) == ("earth", None)
+
+
+def test_the_two_methods_filed_under_the_earth_too_low_are_physics(knowledge_base):
+    # The same test the other way round: a parcel of dry air brought to a reference
+    # pressure, and a fluid that resists being stirred, are true of any gas and any
+    # stratified fluid, so both are filed under physics and not under the Earth.
+    oven = knowledge_base["centre_over_the_cook"]
+    epidemic = knowledge_base["forecast_the_ill_next_week"]
+    for name in ("potential_temperature", "buoyancy_frequency_squared"):
+        method = knowledge_base[name]
+        assert entries.rule(method) == "rule.physics"
+        # The kitchen obeys physics, so cooking reaches them; the epidemic obeys
+        # biology and behaviour alone, so moving them opened nothing there.
+        assert entries.may_build_on(knowledge_base, oven, method)
+        assert not entries.may_build_on(knowledge_base, epidemic, method)
 
 
 def test_the_column_map_selects_what_the_sea_level_map_selects(knowledge_base):

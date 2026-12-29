@@ -141,6 +141,11 @@ Optimal interpolation is: it fills the gaps between any readings, so it is unive
 The geostrophic current is not: it needs a rotating planet, so it belongs to the Earth.
 So do the distances on the ellipsoid, the height above the geoid, the position of the sun and the mixed layer depth.
 
+The answer can be wrong the first time, so the filing is read again as the base grows.
+Two methods first filed under the Earth have moved to `general/physics/`: the potential temperature, which brings a parcel of any dry gas to a reference pressure, and the buoyancy frequency, which says how strongly any stratified fluid resists being stirred.
+Neither needs the Earth, and the oven of the kitchen now reaches both; the epidemic, which obeys no law of physics, still does not.
+The two geostrophies stay under the Earth, because they carry its rate of rotation and its radius as constants and the width of the equatorial blend was fitted to drifters in the Pacific.
+
 (design-knowledge-base-rules)=
 ### The rules a system obeys
 
