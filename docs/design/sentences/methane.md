@@ -482,7 +482,6 @@ Beside it, as selection reports them:
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `scale_by_constant` | admitted |  |
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `geoid_height_correction` | wrong_answer | asked for physical_units; it gives height_above_the_geoid |
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `nondimensionalise` | wrong_answer | asked for physical_units; it gives dimensionless_groups |
-| `retrieve_convert_mask_quantify` | `convert_column_units` | `time_scale_conversion` | wrong_answer | asked for physical_units; it gives same_instant_on_a_uniform_scale |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `threshold_mask` | admitted |  |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `exceeds_reference` | unbound | no binding from the clause's nouns to its contract |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
@@ -1175,7 +1174,6 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `scale_by_constant` | admitted |  |
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `geoid_height_correction` | wrong_answer | asked for physical_units; it gives height_above_the_geoid |
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `nondimensionalise` | wrong_answer | asked for physical_units; it gives dimensionless_groups |
-| `attribute_total_compare_rank` | `convert_rate_to_annual` | `time_scale_conversion` | wrong_answer | asked for physical_units; it gives same_instant_on_a_uniform_scale |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |

@@ -8,12 +8,14 @@ import dataclasses
 import itertools
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from geokb._src import costs, figures, house_notation, symbols
 from geokb._src.entries import (
     COMPUTATION,
+    EVERYWHERE,
     FULL_COMMIT,
     LAYERS,
     SEED,
@@ -97,6 +99,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            one, never one of another system or application, and never one of a kind of
            rule its application does not obey (``entries.may_build_on``).
            Every system has its own entry, which lists its applications.
+           Every made rule says who made it, where it holds and since when.
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
@@ -128,6 +131,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_home(entry)
         problems += _check_references(knowledge_base, entry)
     problems += _check_systems(knowledge_base)
+    for principle in by_part(knowledge_base, "principle"):
+        problems += _check_made(principle)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
@@ -505,6 +510,47 @@ def _check_systems(knowledge_base: KnowledgeBase) -> list[str]:
             for name, declared in listed.items()
             if not declared.get("obeys")
         ]
+        problems += [
+            f"{entry['id']}: {name} declares {kind}, which holds everywhere"
+            for name, declared in listed.items()
+            for kind in sorted(EVERYWHERE & set(declared.get("obeys", [])))
+        ]
+    return problems
+
+
+def _check_made(principle: Entry) -> list[str]:
+    """A rule people agreed on says who made it, where it holds and since when, and
+    the first day it no longer holds, if known, comes after that.
+
+    It is a principle of ``general/made/``, or one filed with the system or the
+    application it holds for, which has one of these fields.
+
+    Examples:
+        >>> made = {"id": "x", "made_by": "a committee", "where": "everywhere",
+        ...         "from": "1972-01-01", "until": "1970-01-01",
+        ...         "_file": "general/made/principles.yaml"}
+        >>> _check_made(made)
+        ['x: ends on 1970-01-01, before it starts']
+    """
+    name = principle["id"]
+    stated = [key for key in ("made_by", "where", "from", "until") if key in principle]
+    if rule(principle) != "rule.made" and not stated:
+        return []
+    problems = [
+        f"{name}: a made rule states {key}"
+        for key in ("made_by", "where", "from")
+        if not principle.get(key)
+    ]
+    dates = {}
+    for key in ("from", "until"):
+        if key not in principle:
+            continue
+        try:
+            dates[key] = date.fromisoformat(principle[key])
+        except (TypeError, ValueError):
+            problems.append(f"{name}: {key} is not a day in quotes, as '1972-01-01'")
+    if len(dates) == 2 and dates["until"] <= dates["from"]:
+        problems.append(f"{name}: ends on {dates['until']}, before it starts")
     return problems
 
 
