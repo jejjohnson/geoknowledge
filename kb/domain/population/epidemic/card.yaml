@@ -20,8 +20,17 @@
       loop: balancing
       delay: those who die do so weeks after they were infected
   observation:
-    reported_ill: {what: the share known to be ill on each day, of: [ill]}
-    reported_deaths: {what: the deaths of each day, of: [no_longer_ill]}
+    # no real record is used yet, so nobody has looked its terms up
+    reported_ill:
+      what: the share known to be ill on each day
+      of: [ill]
+      may_use: unknown
+      about_people: counted
+    reported_deaths:
+      what: the deaths of each day
+      of: [no_longer_ill]
+      may_use: unknown
+      about_people: counted
   boundary: a closed town, with nobody arriving, being born or losing immunity
   decision:
     stay_home:
@@ -30,6 +39,9 @@
       which: [infection]
       goal: the least contact given up in total
       limit: the ill who need a bed never outnumber the beds
+      harm: >-
+        the ill who find no bed, if it asks too little; everyone who gives up work, school
+        or company for nothing, if it asks too much
       asked_in: [stay_home_so_the_beds_suffice]
   scale:
     size: [one town, one city]

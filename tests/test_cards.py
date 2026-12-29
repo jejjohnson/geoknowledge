@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,16 @@ def test_the_cards_hold_together(knowledge_base):
         assert cards.check(knowledge_base, card) == []
 
 
+def test_no_data_file_is_kept_here():
+    """Data stays with its owner, so what a card may use is a link, never a copy."""
+    data = {".csv", ".nc", ".parquet", ".zarr", ".h5", ".hdf5", ".xlsx", ".npy", ".npz"}
+    listed = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    kept = [name for name in listed.stdout.splitlines() if Path(name).suffix in data]
+    assert kept == []
+
+
 def test_what_a_lever_touches_is_a_step_of_the_decision_ladder(knowledge_base):
     ladder = knowledge_base["decision_action"]["ladder"]
     assert set(cards.TOUCHES.values()) == set(ladder)
@@ -55,6 +66,15 @@ def test_what_a_lever_touches_is_a_step_of_the_decision_ladder(knowledge_base):
         (("rates", "infection", "changes"), ["sick"], "changes 'sick'"),
         (("rates", "infection", "loop"), "round", "unknown loop 'round'"),
         (("observation", "reported_ill", "of"), ["sick"], "sees 'sick'"),
+        (("observation", "reported_ill", "may_use"), None, "does not say 'may_use'"),
+        (("observation", "reported_ill", "may_use"), "maybe", "unknown may_use"),
+        (("observation", "reported_ill", "may_use"), "open", "does not link its terms"),
+        (
+            ("observation", "reported_ill", "about_people"),
+            "some",
+            "about_people 'some'",
+        ),
+        (("decision", "stay_home", "harm"), None, "does not say 'harm'"),
         (("decision", "stay_home", "goal"), None, "does not say 'goal'"),
         (("decision", "stay_home", "touches"), "luck", "not one of the four"),
         (("decision", "stay_home", "which"), ["mixing"], "touches 'mixing'"),
