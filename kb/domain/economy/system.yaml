@@ -1,0 +1,12 @@
+# Domain layer, the economy: the system, and the rules each of its applications obeys. It is
+# the first system with no law of nature behind its rates: people react, and the rest is what
+# people agreed on, so it obeys behaviour and made rules alone.
+
+- id: system.economy
+  layer: domain
+  part: system
+  summary: >-
+    What people and firms earn, spend, owe and work at, as the statistics an agency
+    publishes about it.
+  applications:
+    prices_and_jobs: {obeys: [rule.behaviour, rule.made]}

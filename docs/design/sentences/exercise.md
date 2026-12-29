@@ -76,6 +76,7 @@ The 3 sentences filed under `exercise`, by id. Each is drawn from its entry, sel
 | --- | --- | --- | --- | --- |
 | `fit_the_line` | `fit_the_power_trend` | `residual_block_bootstrap` | admitted |  |
 | `fit_the_line` | `fit_the_power_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `fit_the_line` | `fit_the_power_trend` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `fit_the_line` | `fit_the_power_trend` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
 | `fit_the_line` | `fit_the_power_trend` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `fit_the_line` | `fit_the_power_trend` | `gaussian_process_regression` | undetermined | needs input_noise_negligible, which the sentence does not declare |

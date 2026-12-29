@@ -1,0 +1,72 @@
+# The card of prices and jobs: the problem only. The balance here is bookkeeping, not a law
+# of nature, and every rate is people reacting, which is why nothing on this card is graded
+# better than C in any model of it.
+- id: card.prices_and_jobs
+  layer: domain
+  part: card
+  summary: >-
+    One country's economy as its statistics describe it: how many people are in work, what
+    things cost, and what each sector owes the others.
+  state:
+    people_in_work:
+      what: how many people have a job, against how many want one
+      units: "1"
+    price_level:
+      what: what a fixed basket of things costs, against what it cost in a base year
+      units: "1"
+    money_owed:
+      what: what each sector owes the others, households, firms, banks, government and abroad
+      units: USD
+  balance: >-
+    "every payment leaves one account and enters another, so what one sector spends another
+    earns and every debt is somebody else's asset: the sums over the sectors are zero by
+    construction, which says what cannot happen and nothing about which sector moves"
+  rates:
+    spending:
+      what: the share of income people and firms spend rather than hold
+      changes: [people_in_work, money_owed]
+      loop: reinforcing
+      delay: one person's spending is another's income in the same quarter, and theirs the next
+    price_setting:
+      what: how much of a cost firms pass into their prices, and how fast
+      changes: [price_level]
+      loop: reinforcing
+    hiring:
+      what: how many people firms take on or let go as what they sell changes
+      changes: [people_in_work]
+      loop: reinforcing
+      delay: firms wait to see whether a change in demand lasts before they hire
+    lending:
+      what: how much banks lend at the going interest rate, and how much is paid back
+      changes: [money_owed, people_in_work]
+      loop: balancing
+      delay: a change in the interest rate takes many months to be felt in spending
+  observation:
+    published_statistics:
+      what: >-
+        the figures an agency publishes about a month, weeks after it ended and revised for
+        years afterwards, so the same month has many readings and only the last is final
+      of: [people_in_work, price_level, money_owed]
+      may_use: open
+      terms: https://fred.stlouisfed.org/legal
+      about_people: counted
+  boundary: >-
+    one country, month by month, with the world's energy prices, the weather, politics and
+    what other countries do all arriving from outside and never answered back
+  decision:
+    interest_rate:
+      what: the short interest rate the central bank sets, and with it taxes and public spending
+      touches: rates
+      which: [lending, spending]
+      goal: steady prices and as many people in work as that allows
+      limit: the price level rises no faster than the target the law gives the central bank
+      harm: >-
+        the people put out of work by a rate held too high, and the savers and borrowers hurt
+        by one held too low; both fall on people who did not choose the rate
+      asked_in: []
+  scale:
+    size: [one county, one country]
+    time: [1 month, 50 years]
+    leaves_out: >-
+      who holds the debt within each sector, which firms and which households, the rest of
+      the world's own accounts, and anything that is not counted in the statistics

@@ -64,6 +64,7 @@ Settings: `k` = `1000`.
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives uniform_sample).
 - `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives uniform_sample).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives uniform_sample).
+- `where_does_unemployment_stand_now`, clause `take_the_readings_that_were_out`: wrong answer (asked for one_value_per_row; it gives uniform_sample).
 
 ## In GeoStack
 

@@ -1,0 +1,49 @@
+# The same method the ocean's climate indices use, on a panel of economic indicators: a few
+# patterns that fade, fitted to the record. The panel is standardised because its columns are
+# counted in people, in prices and in dollars. Sizes illustrative: the FRED-MD panel, fifty
+# years of months, of which thirty patterns are kept.
+id: what_will_unemployment_be_in_six_months
+layer: domain
+part: sentence
+rung: recipe
+# asked where a system we follow is going, from its own record
+activity: monitoring
+text: >-
+  Say what unemployment and the indicators beside it will be six months from now, from the
+  monthly record up to this month.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+declares:
+  stationary: true
+
+given:
+  indicator_panel: {}
+
+# what the answer leaves out: that the patterns are fitted on a record whose own figures were
+# revised after the fact, that the relations between the indicators change, and that a
+# decision taken because of the forecast changes what is forecast
+residue: [revised_history, relations_that_move, the_forecast_changes_the_answer]
+
+sizes: {T: 600, N: 120, E: 30}
+
+budgets:
+  time_seconds: 30
+platform: workstation_16gb
+
+parses:
+  - id: fade_the_patterns_forward
+    status: accepted
+    connective: then
+    clauses:
+      - the_panel_six_months_out
+
+alternatives:
+  - >-
+    The last figure, carried forward, which is hard to beat at six months and says nothing
+    about the other indicators.
+  - >-
+    A survey of forecasters, which is often better and is not a method: it cannot be run on a
+    month nobody was asked about.

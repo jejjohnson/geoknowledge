@@ -1,0 +1,61 @@
+# Implementation layer: what the stack has for the two methods the economy adds. The three
+# other methods its questions use (as_of_join, kalman_update, linear_inverse_model) already
+# have their links, in geostack_seeds.yaml and geostack.yaml.
+
+- id: pipekit.take_at_positions
+  layer: implementation
+  part: implementation
+  strategy: take_at_positions
+  repo: jejjohnson/pipekit
+  commit: acd908004b834d4491d54acd2029b462075bca63
+  stack_layer: Core
+  notation: numpy
+  status: read
+  symbols:
+    - {path: packages/pipekit-array/src/pipekit_array/named/_select.py, name: take_along, line: 98}
+  differs: >-
+    It gathers one entry of a named dim of a labelled cube, so the places are themselves a
+    cube over the dims that remain and the answer keeps those dims; the entry takes a flat
+    list of places into a flat list of values. It also refuses to broadcast an index whose
+    size differs, and it raises on a place outside the dim rather than reading the last
+    value or a gap.
+
+# No method in the stack compares a group a change reached with one it did not. The searches,
+# run on 29 December 2026 over diagnostix, geobench, geotoolz, pyrox and gaussx: the words
+# "difference_in_differences", "counterfactual", "placebo", "two_way" and "treatment".
+# "treatment" hits only variable names in three geobench report scripts and a geotoolz window
+# helper; "counterfactual" hits one file, the nearest thing there is.
+- id: not_found.difference_in_differences
+  layer: implementation
+  part: implementation
+  strategy: difference_in_differences
+  status: not_found
+  searched: >-
+    geobench's attribution runner (src/geobench/kb/runners/attribution.py at commit
+    bc13225d273f69156b91afb854c78debeb5f97b9, read) is the stack's one piece of attribution
+    code, and it works the other way: it fits an extreme value distribution whose location
+    moves with the global mean temperature and reads the probability ratio between the world
+    now and a cooler one (true_ratio, line 89), so the comparison is with a fitted
+    distribution at another covariate, never with a group the change did not reach. Nothing
+    in diagnostix, geotoolz, pyrox or gaussx takes a before-and-after record of two groups.
+
+- id: gaussx.nowcast_from_a_local_level
+  layer: implementation
+  part: implementation
+  strategy: nowcast_from_a_local_level
+  repo: jejjohnson/gaussx
+  commit: 1b6f27e9d4afd4119b4046569e8b3050d4492e00
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py, name: kalman_filter, line: 261}
+    - {path: packages/gaussx-infer/src/gaussx_infer/_ssm/_infinite_horizon_kalman.py, name: infinite_horizon_filter, line: 81}
+  differs: >-
+    Both are general in the transition, the observation operator and the two covariances, and
+    hold none of this model's choice of them: here they are all scalar, the transition is one,
+    and the wander and the reading noise are the two settings. The steady gain this entry
+    settles into is the fixed point of the filtering Riccati equation that
+    infinite_horizon_filter solves once and then holds, which is the same number arrived at
+    from the other side. Neither knows anything of a vintage: they take the readings handed
+    to them in order, so the picking of what was out on the day stays the two clauses before.

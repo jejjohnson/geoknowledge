@@ -73,6 +73,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`continuous_time_smoother`](continuous_time_smoother.md) | algorithm | Estimate a series from readings so frequent that they are treated as one unbroken signal, by stepping the equations of the estimate and its error forward and then back. |
 | [`critical_success_index`](critical_success_index.md) | primitive | The share of the events either the forecast or the observation has that both have: hits over hits, misses and false alarms, leaving out the cases where neither has one. |
 | [`cubic_spline_interpolation`](cubic_spline_interpolation.md) | algorithm | Draw a smooth curve through known values with a cubic piece between each pair, joined so that slope and curvature have no jumps. |
+| [`difference_in_differences`](difference_in_differences.md) | algorithm | What a change did to the group it reached: each unit's change from before to after, then the average of those changes where the change arrived, less the average where it did not, with the standard error taken over units so that one group moving together is not counted as evidence. |
 | [`effective_resolution_from_spectra`](effective_resolution_from_spectra.md) | algorithm | The shortest wavelength a map resolves: where the power spectrum of its error, along independent segments, reaches half that of the reference. |
 | [`empirical_null_quantile`](empirical_null_quantile.md) | primitive | The value a statistic exceeds with probability α when there is no signal, from simulated draws without one. |
 | [`empirical_quantile`](empirical_quantile.md) | primitive | The value that a fraction q of a sample lies below. |
@@ -154,6 +155,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`range_pruning`](range_pruning.md) | primitive | Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for. |
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
 | [`runs_declustering`](runs_declustering.md) | primitive | From each run of marked steps, keep the one with the largest value. |
+| [`take_at_positions`](take_at_positions.md) | primitive | The values at a list of places: for each place given, the value that sits there, in the order the places were given. |
 | [`uncertainty_sampling`](uncertainty_sampling.md) | primitive | Pick for labelling the samples the current model is least sure about, as many as the labelling budget allows. |
 | [`visits_that_shrink_the_error`](visits_that_shrink_the_error.md) | algorithm | Choose where to look next from the error map of a filter: take the cell whose reading would shrink the total error variance the most, update the map as if it had been read, and choose again until the visits run out. |
 
@@ -182,6 +184,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`linear_amplitude_fit`](linear_amplitude_fit.md) | primitive | Amount of a known signature in each sample, by least squares weighted with a given background covariance. |
 | [`matched_filter`](matched_filter.md) | algorithm | A name for two steps: estimate the background's mean and covariance from the samples themselves, then fit the amount of a known signature against that background. |
 | [`mean_delay_shift`](mean_delay_shift.md) | primitive | Move the whole series of counts back in time by the mean of the delay. |
+| [`nowcast_from_a_local_level`](nowcast_from_a_local_level.md) | model | Where the rate stands this month, from the readings that were out: the rate is taken to wander, a level that moves by a small shock each month and a reading that misses it by some noise, and the filter carries that level to this month, whether or not a figure for it has been published. |
 | [`richardson_lucy_deconvolution`](richardson_lucy_deconvolution.md) | algorithm | Find the daily causes behind daily counts that arrive after a random delay: guess the causes, delay them, compare with the counts, correct the guess by the ratio, repeat. |
 | [`steady_mass_balance`](steady_mass_balance.md) | primitive | Rate of a steady source from the mass found per unit length downstream and the speed that carries it away. |
 | [`tikhonov_regularisation`](tikhonov_regularisation.md) | algorithm | Invert a linear operator while penalising large answers, so that directions the data cannot see are pulled to zero and not blown up. |

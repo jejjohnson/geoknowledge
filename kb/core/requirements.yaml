@@ -40,6 +40,7 @@
 - {id: approximate_posterior, layer: core, part: requirement, question: distribution}
 - {id: calibrated_interval, layer: core, part: requirement, question: distribution}
 - {id: closest_in_the_family, layer: core, part: requirement, question: distribution}
+- {id: effect_against_a_comparison_group, layer: core, part: requirement, question: distribution}
 - {id: error_on_unseen_blocks, layer: core, part: requirement, question: distribution}
 - {id: mean_with_standard_error, layer: core, part: requirement, question: distribution}
 - {id: minimum_variance_linear_estimate, layer: core, part: requirement, question: distribution}

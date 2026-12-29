@@ -74,6 +74,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (needs nearby_trajectories_converge = True; declared False).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives state_after_the_steps).
 - `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
+- `what_will_unemployment_be_in_six_months`, clause `the_panel_six_months_out`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 - `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 
 ## In GeoStack

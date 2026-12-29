@@ -40,6 +40,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `open_each_mask_patch` | `range_pruning` | wrong_answer | asked for pieces_that_hold_the_shape; it gives may_hold_a_match |
 | `patches` | `open_each_mask_patch` | `reservoir_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives uniform_sample |
 | `patches` | `open_each_mask_patch` | `runs_declustering` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_per_cluster |
+| `patches` | `open_each_mask_patch` | `take_at_positions` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_value_per_row |
 | `patches` | `open_each_mask_patch` | `uncertainty_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_informative_within_budget |
 | `patches` | `open_each_mask_patch` | `visits_that_shrink_the_error` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_error_removed_by_the_visits |
 | `patches` | `stitch_mask_patches` | `stitch_patches` | admitted |  |

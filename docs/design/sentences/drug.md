@@ -27,6 +27,7 @@ The 3 sentences filed under `drug`, by id. Each is drawn from its entry, selecte
 | --- | --- | --- | --- | --- |
 | `fit_it` | `fit_the_persons_rates` | `population_prior_fit` | admitted |  |
 | `fit_it` | `fit_the_persons_rates` | `binned_detection_fraction` | wrong_answer | asked for penalised_least_squares; it gives probability_of_an_outcome |
+| `fit_it` | `fit_the_persons_rates` | `difference_in_differences` | wrong_answer | asked for penalised_least_squares; it gives effect_against_a_comparison_group |
 | `fit_it` | `fit_the_persons_rates` | `error_propagated_gaussian_process` | wrong_answer | asked for penalised_least_squares; it gives calibrated_interval |
 | `fit_it` | `fit_the_persons_rates` | `expectation_propagation` | wrong_answer | asked for penalised_least_squares; it gives approximate_posterior |
 | `fit_it` | `fit_the_persons_rates` | `gaussian_process_regression` | wrong_answer | asked for penalised_least_squares; it gives calibrated_interval |

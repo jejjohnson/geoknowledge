@@ -1,0 +1,137 @@
+# Domain layer, the economy, prices and jobs: the one method of its own. Everything else its
+# questions use comes from the universal layer.
+
+- id: nowcast_from_a_local_level
+  layer: domain
+  part: strategy
+  rung: model
+  verb: assimilate
+  scales: [in_memory]
+  aliases: [local level nowcast, structural time series nowcast]
+  summary: >-
+    Where the rate stands this month, from the readings that were out: the rate is taken to
+    wander, a level that moves by a small shock each month and a reading that misses it by
+    some noise, and the filter carries that level to this month, whether or not a figure for
+    it has been published.
+  hides: >-
+    That the two noises are set, not fitted here, and their ratio is what decides how much a
+    late figure moves the answer. That a revision is treated as another noisy reading of the
+    same level, when it is a correction, so the answer leans on figures whose errors are not
+    independent of each other. And that the model holds no account of what anybody earns or
+    owes: the sums the card calls a balance are outside it altogether.
+  math: "ℓ_t = ℓ_{t-1} + w_t with w_t ~ N(0, q), y_t = ℓ_t + v_t with v_t ~ N(0, r), and the answer is ℓ at this month given every y that was out"
+  steps: [kalman_update]
+  connective: for_each
+  contract:
+    inputs:
+      figures: {dims: [obs], units: "%", symbol: '\vect{y}', element: 'y_t', index: [t], role: input}
+    outputs:
+      value: {dims: [], units: "%", symbol: '\hat{\ell}', role: output}
+      spread: {dims: [], units: "%2", symbol: '\hat{p}', role: output}
+  sizes: {obs: 'n'}
+  where:
+    - {symbol: 'q', means: "how far the level wanders in a month, as a variance", role: parameter, shape: '\mathbb{R}_{>0}', units: "%2"}
+    - {symbol: 'r', means: "how far a published reading misses the level, as a variance", role: parameter, shape: '\mathbb{R}_{>0}', units: "%2"}
+    - {symbol: '\ell_t', index: [t], means: "the level the rate is at in month t", role: estimated, shape: '\mathbb{R}', units: "%"}
+  # a tenth of a point of wander a month, against a fifth of a point on a published reading:
+  # the sampling error the agency quotes for the monthly change in the unemployment rate
+  settings: {level_variance: 0.01, reading_variance: 0.04}
+  satisfies:
+    - question: distribution
+      requirement: minimum_variance_linear_estimate
+  costs:
+    time:
+      expr: "20*n"
+      basis: illustrative
+    memory:
+      expr: "2*n"
+      basis: derived
+      derivation: "the level and its spread at each month the filter passes"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation, a_statistic_is_published_late_and_revised]
+  looked_up: "2026-12-29"
+  model:
+    card: card.prices_and_jobs
+    keeps:
+      - kept: people
+        as: budget
+        held: left_out
+    architecture:
+      space: one_box
+      time: at_steps
+      edge: no_edge
+      differences: ignored
+      sharing: one_for_all
+    leaves_out: [price_setting, lending, spending]
+    processes:
+      # the one rate it keeps, and it keeps it as a wander rather than as anything a firm does
+      - process: exchange
+        flow: hiring
+        reads: the_past
+        form: constant
+        enters: on_the_noise
+        grade: C
+    uncertainty:
+      - sits_in: the_step
+        shape: one_width
+      - sits_in: the_observation
+        shape: one_width
+    data:
+      sample: a_series
+      family: bell_shaped
+      hidden: a_noisy_truth
+      grouped_by: ungrouped
+      given: [moment]
+      joined: the_average_follows
+      memory: the_whole_past
+  retire_if: >-
+    A record of the revisions themselves shows that the gap between the first reading and the
+    final one runs the same way month after month, which a noise of one width cannot hold:
+    the model then needs the revision as a term of its own rather than as more noise.
+  notations:
+    tex:
+      - '\rEst{\ell_t} = \rEst{\ell_{t-1}} + w_t, \text{ with } w_t \sim \mathcal{N}(0, \rPar{q})'
+      - '\rIn{y_t} = \rEst{\ell_t} + v_t, \text{ with } v_t \sim \mathcal{N}(0, \rPar{r})'
+      - '\rOut{\hat{\ell}}, \rOut{\hat{p}} = \text{the level and its variance at the last month, given every } \rIn{\vect{y}} \text{ that was out}'
+    numpy: |-
+      level, spread = figures[0], reading_variance
+      for reading in figures[1:]:
+          # the level wanders, then the reading pulls it back
+          spread = spread + level_variance
+          gain = spread / (spread + reading_variance)
+          level = level + gain * (reading - level)
+          spread = (1.0 - gain) * spread
+    jax: |-
+      def nowcast_from_a_local_level(
+          figures: Float[Array, "obs"], *, level_variance: float = 0.01, reading_variance: float = 0.04
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          def month(carry, reading):
+              level, spread = carry
+              # the level wanders by q, then the reading of variance r pulls it back
+              spread = spread + level_variance
+              gain = spread / (spread + reading_variance)
+              level = level + gain * (reading - level)
+              return (level, (1.0 - gain) * spread), None
+
+          start = (figures[0], jnp.asarray(reading_variance, figures.dtype))
+          (level, spread), _ = jax.lax.scan(month, start, figures[1:])
+          return level, spread
+    rust: |-
+      fn nowcast_from_a_local_level(
+          figures: ArrayView1<f64>, level_variance: f64, reading_variance: f64,
+      ) -> (f64, f64) {
+          let (mut level, mut spread) = (figures[0], reading_variance);
+          for reading in figures.iter().skip(1) {
+              // the level wanders, then the reading pulls it back
+              spread += level_variance;
+              let gain = spread / (spread + reading_variance);
+              level += gain * (reading - level);
+              spread *= 1.0 - gain;
+          }
+          (level, spread)
+      }
+  sources:
+    - "Harvey (1989), Forecasting, Structural Time Series Models and the Kalman Filter, Cambridge University Press, chapter 2 (the local level model, its two variances and what their ratio does)"
+    - "Durbin and Koopman (2012), Time Series Analysis by State Space Methods, 2nd ed., Oxford University Press, chapter 2 (the filter for the local level, written out)"
+    - "Giannone, Reichlin and Small (2008), Nowcasting: The real-time informational content of macroeconomic data, Journal of Monetary Economics 55(4), 665–676, doi:10.1016/j.jmoneco.2008.05.010 (reading the state of the economy from the figures published so far)"

@@ -43,6 +43,7 @@ APPLICATIONS = (
     "satellite",
     "exercise",
     "cooking",
+    "prices_and_jobs",
 )
 TITLES = {
     "ocean": "The ocean",
@@ -56,6 +57,7 @@ TITLES = {
     "satellite": "A satellite watching the sea",
     "exercise": "A person in training",
     "cooking": "Cooking a joint of meat",
+    "prices_and_jobs": "Prices and jobs in one economy",
 }
 
 # How a phrase reads in a tag: "for each satellite", "by calendar day".
