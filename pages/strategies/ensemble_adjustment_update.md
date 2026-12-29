@@ -14,7 +14,7 @@ Correct an ensemble of model runs with one new reading: move and squeeze their p
 
 That whatever was not measured is corrected only through how it varies with the prediction across the members, so a small ensemble corrects by chance correlations.
 That the relation is taken as a straight line, so a corrected member can leave the range that makes sense (a negative number of people).
-And that the spread shrinks at every reading: an ensemble that is too sure of itself stops listening, and is usually spread out a little by hand first.
+And that the spread shrinks at every reading: an ensemble that is too sure of itself stops listening, does not move at all once its members agree, and is usually spread out a little by hand first.
 
 ## In maths
 
@@ -85,8 +85,9 @@ def ensemble_adjustment_update(
     # c = cov(x, h)
     centred = einx.subtract("member state, state -> member state", members, einx.mean("[member] state", members))
     covariance = einx.dot("member state, member -> state", centred, anomaly) / (predicted.size - 1)
-    # xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h²
-    corrected = members + einx.multiply("member, state -> member state", moved - predicted, covariance / variance)
+    # xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h², and xₑ where the members all agree: then c = 0 too
+    slope = covariance / jnp.where(variance > 0, variance, 1.0)
+    corrected = members + einx.multiply("member, state -> member state", moved - predicted, slope)
     return corrected
 ```
 
@@ -109,8 +110,9 @@ fn ensemble_adjustment_update(
     let centred = &members - &members.mean_axis(Axis(0)).unwrap();
     let anomaly = predicted.mapv(|h| h - mean);
     let covariance = centred.t().dot(&anomaly) / (predicted.len() as f64 - 1.0);
-    // xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h²
-    Array2::from_shape_fn(members.dim(), |(e, d)| members[[e, d]] + moves[e] * covariance[d] / variance)
+    // xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h², and xₑ where the members all agree: then c = 0 too
+    let slope = covariance / if variance > 0.0 { variance } else { 1.0 };
+    Array2::from_shape_fn(members.dim(), |(e, d)| members[[e, d]] + moves[e] * slope[d])
 }
 ```
 

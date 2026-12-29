@@ -101,7 +101,7 @@
       basis: derived
       derivation: "the two shares and two rates of each member; a reading is dropped once used"
     accuracy: {expr: data_dependent, basis: data_dependent}
-  guarantees: {reproducibility: true, differentiability: true, splittability: [member]}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [reference_forecast, under_dispersion, people_react_to_what_they_see]
   notations:
     tex:
@@ -290,7 +290,7 @@
     time: {expr: "50*5 + T", basis: derived, derivation: "50 halvings of the interval that holds δ, and T copies"}
     memory: {expr: "T", basis: derived, derivation: "the share of contacts kept at each step"}
     accuracy: {expr: data_dependent, basis: data_dependent}
-  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [people_react_to_what_they_see]
   notations:
     tex:
