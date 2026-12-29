@@ -8,7 +8,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 
 | Path | Owns |
 |---|---|
-| `kb/` | The entries, as YAML: `core/` (closed lists), `general/` (what any scientific computing uses), `domain/geoscience/` (a field: what its applications share, then a folder per application), `platforms/`, `implementation/` |
+| `kb/` | The entries, as YAML: `core/` (closed lists), `general/` (what any scientific computing uses), `domain/<field>/` (`geoscience` and `health`: what a field's applications share, then a folder per application), `platforms/`, `implementation/` |
 | `src/geokb/` | The tool, `python -m geokb <command>`; its logic is in `_src/` |
 | `evidence/geobench/`, `pages/strategies/` | Copies of the bench's metrics files; the generated strategy pages |
 | `gallery/published.dvc` | DVC's pointer to the pictures of the Gallery's figures, which are on Azure and never in git |

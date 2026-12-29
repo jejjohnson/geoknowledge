@@ -66,6 +66,10 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "exceeds_reference": "unbound",
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
+        # the epidemic's two ways to date infections, universal: they also find a
+        # source from what arrives later, and give a best value and no error
+        "richardson_lucy_deconvolution": "wrong_answer",
+        "mean_delay_shift": "wrong_answer",
         "cross_sectional_flux": "admitted",
         # a grid of emissions gives a calibrated interval too, once the cell is
         # left to the binding's dims (#39); the sentence declares no prior

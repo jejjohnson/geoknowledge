@@ -33,6 +33,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`connected_excess_test`](connected_excess_test.md) | algorithm | A name for three steps: mark the cells above k background standard deviations, find the largest group of marked cells that touch, and say yes when it is larger than noise alone makes it in a share α of fields. |
+| [`constant_suppression`](constant_suppression.md) | primitive | Keep the same share of people home from the first day, just enough that the peak fits the beds. |
 | [`cusum_change_point`](cusum_change_point.md) | algorithm | Find when the level of a series shifted, by adding up its departures from a reference until the sum crosses a limit. |
 | [`density_clustering`](density_clustering.md) | algorithm | Group the points that lie in crowded regions, and leave the points in sparse regions without a label. |
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
@@ -49,6 +50,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`residual_structure_test`](residual_structure_test.md) | algorithm | Decide whether the misfit of a model looks like noise or has a pattern left in it, by testing the residuals for correlation with their neighbours and with the inputs. |
 | [`split_based_mixture`](split_based_mixture.md) | algorithm | Cut the scene into tiles, keep the tiles whose histogram holds both classes, fit two Gaussians to their values, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`standard_error_bound_test`](standard_error_bound_test.md) | primitive | Test code that draws random numbers by checking that a statistic of its output lies within a few standard errors of the value it should have. |
+| [`suppression_at_the_limit`](suppression_at_the_limit.md) | algorithm | Do nothing until the beds are full, then keep just enough people home to hold them full, and a few less each day until so many have had it that it dies out alone. |
 | [`threshold_above_background`](threshold_above_background.md) | primitive | Mark the cells that stand more than k background standard deviations above the median. |
 | [`threshold_mask`](threshold_mask.md) | algorithm | A name for three steps: mark the cells above a threshold, group the marked cells that touch and keep one group, then grow that group by n cells. |
 | [`two_proportion_z_test`](two_proportion_z_test.md) | primitive | Decide whether two groups succeed at different rates, from the share of successes in each. |
@@ -167,12 +169,15 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`conjugate_gradient`](conjugate_gradient.md) | algorithm | Solve a linear system with a symmetric positive matrix using only products with that matrix, improving the answer at every step. |
 | [`cross_sectional_flux`](cross_sectional_flux.md) | algorithm | A name for two steps: integrate the column mass along lines across the plume, then turn the mean mass per length into a source rate with the wind speed. |
 | [`descent_update`](descent_update.md) | primitive | Move the candidate downhill along the gradient of the cost, by a quasi-Newton step. |
+| [`ensemble_adjustment_update`](ensemble_adjustment_update.md) | algorithm | Correct an ensemble of model runs with one new reading: move and squeeze their predictions of it, then move everything else that varies with those predictions. |
 | [`gauss_newton_update`](gauss_newton_update.md) | primitive | Solve the linearised least-squares problem for the next state. |
 | [`ime_flux`](ime_flux.md) | algorithm | A name for three steps: add up the plume's mass, measure the plume's length, and turn mass per length into a source rate with the wind speed. |
 | [`iterative_least_squares`](iterative_least_squares.md) | algorithm | A name for a loop of three steps: compute what the instrument would see of the current state, compute how that changes with the state, and solve the linearised problem for the next state; repeat until the fit stops improving. |
 | [`kalman_update`](kalman_update.md) | algorithm | Correct a forecast with a new observation, weighting each by how uncertain it is. |
 | [`linear_amplitude_fit`](linear_amplitude_fit.md) | primitive | Amount of a known signature in each sample, by least squares weighted with a given background covariance. |
 | [`matched_filter`](matched_filter.md) | algorithm | A name for two steps: estimate the background's mean and covariance from the samples themselves, then fit the amount of a known signature against that background. |
+| [`mean_delay_shift`](mean_delay_shift.md) | primitive | Move the whole series of counts back in time by the mean of the delay. |
+| [`richardson_lucy_deconvolution`](richardson_lucy_deconvolution.md) | algorithm | Find the daily causes behind daily counts that arrive after a random delay: guess the causes, delay them, compare with the counts, correct the guess by the ratio, repeat. |
 | [`steady_mass_balance`](steady_mass_balance.md) | primitive | Rate of a steady source from the mass found per unit length downstream and the speed that carries it away. |
 | [`tikhonov_regularisation`](tikhonov_regularisation.md) | algorithm | Invert a linear operator while penalising large answers, so that directions the data cannot see are pulled to zero and not blown up. |
 | [`truncated_svd_solve`](truncated_svd_solve.md) | algorithm | Invert a linear operator using only the directions it stretches enough to rise above the noise, and leave the rest at zero. |
@@ -217,6 +222,7 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
+| [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md) | model | Run many copies of the epidemic model, each with its own rates, pull them towards every new reading, and let them run on from the last one. |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
 | [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
@@ -233,6 +239,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`resample_with_replacement`](resample_with_replacement.md) | primitive | A new sample of the same size, drawn from the members of the sample with repeats allowed. |
 | [`runge_kutta_step`](runge_kutta_step.md) | algorithm | Advance a state by one step using four evaluations of its rate of change, combined so that the error falls with the fourth power of the step. |
 | [`semi_lagrangian_advection`](semi_lagrangian_advection.md) | algorithm | Advect a field by asking, for each grid point, where the air there came from, and interpolating the old field at that place. |
+| [`susceptible_infected_recovered_model`](susceptible_infected_recovered_model.md) | model | Three boxes of people, those who can still catch it, those who have it and those who had it, and how fast people move from each box to the next. |
 
 ## transformation
 

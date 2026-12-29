@@ -68,7 +68,7 @@ The first parse we wrote skipped the unit conversion, and the knowledge base rej
 Each chosen strategy points at the code that implements it, at a fixed commit: the matched filter is `ColumnEnhancement` in [radtrax](https://github.com/jejjohnson/radtrax) and the cross-sectional flux is `CrossSectionalFlux` in [plumax](https://github.com/jejjohnson/plumax).
 Where [GeoBench](https://github.com/jejjohnson/geobench) has run the plan, selection prints the result beside it: over eight seeds of a synthetic Permian point source, the chain as the knowledge base states it (NumPy) came within −18 % to −6 % of the true rate, and the same chain through radtrax and plumax within −22 % to −9 % (geobench `74b102b`, [`evidence/geobench/`](evidence/geobench/) and its `geostack/` copy).
 
-There are 175 sentences like this one across six applications (methane, ocean, extremes, floods, the data catalogue and geo apps), 2,300 entries in all, and one generated page per strategy (262 of them) under [`pages/strategies/`](pages/strategies/).
+There are 178 sentences like this one across seven applications (methane, ocean, extremes, floods, the data catalogue and geo apps, and an epidemic, the first from outside geoscience), 2,329 entries in all, and one generated page per strategy (269 of them) under [`pages/strategies/`](pages/strategies/).
 The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence is drawn from the entries in [knowledge_base_sentences.md](docs/design/knowledge_base_sentences.md) and its pages, and seven are worked in full in [knowledge_base_worked.md](docs/design/knowledge_base_worked.md).
 
 ## Layout
@@ -78,6 +78,7 @@ kb/
   core/               closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
   general/            nouns, strategies and principles any scientific computing uses
   domain/geoscience/  a field: what its applications share, then one folder per application
+  domain/health/      a second field, with one application so far, the epidemic
   platforms/          where a sentence runs: memory, speed, languages
   implementation/     where GeoStack implements each strategy, by repository, commit, file and line
 evidence/geobench/    GeoBench metrics files, copied with the commit they came from

@@ -47,6 +47,7 @@ A step of [`cross_sectional_flux`](cross_sectional_flux.md), [`ime_flux`](ime_fl
 
 - `estimate_methane_flux`, clause `quantify_flux`: unbound (no binding from the clause's nouns to its contract).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: undetermined (needs wind_uncertainty_declared, which the sentence does not declare).
+- `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

@@ -1,0 +1,261 @@
+# General layer: undoing a random delay, and correcting an ensemble of model runs. Written
+# for the epidemic (29 Dec 2026), and filed here because nothing in them is about illness:
+# a delay blurs a series of counts as an instrument blurs an image, and the ensemble
+# update came from weather and ocean forecasting.
+
+- id: richardson_lucy_deconvolution
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: quantify_source
+  scales: [in_memory]
+  aliases: [Richardson–Lucy, iterative deconvolution, back-calculation]
+  summary: >-
+    Find the daily causes behind daily counts that arrive after a random delay: guess the
+    causes, delay them, compare with the counts, correct the guess by the ratio, repeat.
+  hides: >-
+    When to stop. Every round fits the counts better and in the end it fits their noise, so
+    the number of rounds is what smooths the answer. The delay's distribution, which has to
+    be known: a wrong one gives a wrong answer with no warning. And the last days of the
+    record, where few causes have been seen yet: dividing by the share seen makes the mean
+    right and leaves the error large. It gives one series and no error bar.
+  math: "x_j ← (x_j / q_j) Σ_i d_{i−j} y_i / μ_i,  μ_i = Σ_j d_{i−j} x_j,  q_j = Σ_i d_{i−j} over the days i of the record; from the counts moved back by the most likely delay, until (1/N) Σ_i (y_i − μ_i)² / μ_i < 1"
+  contract: rate_behind_a_delay
+  sizes: {element: 'N', lag: 'D'}
+  where:
+    - {symbol: 'q_j', index: [j], means: "the chance that a cause on day j is counted before the record ends", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\mu_i', index: [i], means: "the count on day i that the present guess predicts", role: estimated, shape: '\mathbb{R}_{\ge 0}', units: "{count}"}
+    - {symbol: K, means: "the most rounds allowed", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings: {rounds: 100}
+  satisfies:
+    - {question: point_value, requirement: best_estimate}
+  costs:
+    time:
+      expr: "4*K*N*D"
+      basis: derived
+      derivation: "each round delays the guess and then the ratios, a product and a sum for each of the N days and D lags, twice"
+    memory:
+      expr: "4*N + D"
+      basis: derived
+      derivation: "the counts, the guess, its prediction and the share seen, N numbers each, and the D chances of the delay"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - '\rEst{q_j} = \sum_{i} \rIn{d_{i-j}}, \text{ and } \rEst{\mu_i} = \sum_{j} \rIn{d_{i-j}} \rOut{x_j}'
+      - '\rOut{x_j} \leftarrow \frac{\rOut{x_j}}{\rEst{q_j}} \sum_{i} \rIn{d_{i-j}} \frac{\rIn{y_i}}{\rEst{\mu_i}}, \text{ at most } \rPar{K} \text{ times}'
+    numpy: "rate *= blur.T @ (counts / (blur @ rate)) / blur.sum(axis=0)"
+    jax: |-
+      def richardson_lucy_deconvolution(
+          counts: Float[Array, "element"], delay: Float[Array, "lag"], *, rounds: int = 100
+      ) -> Float[Array, "element"]:
+          days = jnp.arange(counts.size)
+          # the N by N matrix of d_{i−j}, zero where no such lag exists
+          lags = days[:, None] - days[None, :]
+          known = (lags >= 0) & (lags < delay.size)
+          blur = jnp.where(known, delay[jnp.clip(lags, 0, delay.size - 1)], 0.0)
+          # q_j = Σ_i d_{i−j}; a day none of whose causes is seen yet stays as guessed
+          seen = einx.sum("[report] cause", blur)
+          share = jnp.where(seen > 0, seen, 1.0)
+
+          def correct(rate, _):
+              # μ_i = Σ_j d_{i−j} x_j
+              predicted = jnp.maximum(einx.dot("report cause, cause -> report", blur, rate), 1e-12)
+              # x_j ← (x_j / q_j) Σ_i d_{i−j} y_i / μ_i
+              ratio = einx.dot("report cause, report -> cause", blur, counts / predicted)
+              improved = jnp.where(seen > 0, rate * ratio / share, rate)
+              # stop once the misfit is what counting noise alone would give
+              misfit = jnp.mean((counts - predicted) ** 2 / predicted)
+              return jnp.where(misfit < 1, rate, improved), None
+
+          # the counts moved back by the most likely delay, the last one held; none zero
+          first = counts[jnp.minimum(days + jnp.argmax(delay), counts.size - 1)]
+          rate, _ = jax.lax.scan(correct, jnp.maximum(first, 1e-3), None, length=rounds)
+          return rate
+    rust: |-
+      fn richardson_lucy_deconvolution(counts: ArrayView1<f64>, delay: ArrayView1<f64>, rounds: usize) -> Array1<f64> {
+          let days = counts.len();
+          // the N by N matrix of d_{i−j}, zero where no such lag exists
+          let blur = Array2::from_shape_fn((days, days), |(i, j)| {
+              if i >= j && i - j < delay.len() { delay[i - j] } else { 0.0 }
+          });
+          // q_j = Σ_i d_{i−j}
+          let seen = blur.sum_axis(Axis(0));
+          // the counts moved back by the most likely delay, the last one held; none zero
+          let mode = (0..delay.len()).fold(0, |best, k| if delay[k] > delay[best] { k } else { best });
+          let mut rate = Array1::from_shape_fn(days, |j| counts[(j + mode).min(days - 1)].max(1e-3));
+          for _ in 0..rounds {
+              // μ_i = Σ_j d_{i−j} x_j
+              let predicted = blur.dot(&rate).mapv(|m| m.max(1e-12));
+              // stop once the misfit is what counting noise alone would give
+              let misfit = (&counts - &predicted).mapv(|e| e * e) / &predicted;
+              if misfit.sum() / (days as f64) < 1.0 {
+                  break;
+              }
+              // x_j ← (x_j / q_j) Σ_i d_{i−j} y_i / μ_i; a day not seen yet stays as guessed
+              let ratio = blur.t().dot(&(&counts / &predicted));
+              for j in 0..days {
+                  if seen[j] > 0.0 {
+                      rate[j] *= ratio[j] / seen[j];
+                  }
+              }
+          }
+          rate
+      }
+  sources:
+    - "Richardson (1972), Bayesian-Based Iterative Method of Image Restoration, Journal of the Optical Society of America 62, 55–59, doi:10.1364/JOSA.62.000055"
+    - "Lucy (1974), An iterative technique for the rectification of observed distributions, The Astronomical Journal 79, 745–754, doi:10.1086/111605"
+    - "Goldstein, Dushoff, Ma, Plotkin, Earn and Lipsitch (2009), Reconstructing influenza incidence by deconvolution of daily mortality time series, PNAS 106, 21825–21829, doi:10.1073/pnas.0902958106 (the share seen, the first guess and the rule for stopping)"
+
+- id: mean_delay_shift
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  scales: [in_memory]
+  aliases: [shift by the mean delay]
+  summary: Move the whole series of counts back in time by the mean of the delay.
+  hides: >-
+    That a delay spreads as well as moves. The moved series is still blurred, so its peak is
+    too low and too wide, a sudden stop looks gradual, and in a steady growth or decline the
+    answer is too high. The last days, as many as the mean delay, get no answer.
+  math: "x_j = y_{j+m},  m the mean delay Σ_k k d_k to the nearest day; no value for the last m days"
+  contract: rate_behind_a_delay
+  sizes: {element: 'N', lag: 'D'}
+  where:
+    - {symbol: m, means: "the mean delay, to the nearest day", role: estimated, shape: '\mathbb{N}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: best_estimate}
+  costs:
+    time:
+      expr: "2*D + N"
+      basis: derived
+      derivation: "the mean of D lags, then N values copied"
+    memory:
+      expr: "N"
+      basis: derived
+      derivation: "the moved series"
+    accuracy:
+      expr: "2.71828**(r**2*s**2/2) - 1"
+      basis: derived
+      derivation: "behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; the last m days are left out"
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{m} = \op{round}\Big( \sum_{k} k \rIn{d_k} \Big), \text{ and } \rOut{x_j} = \rIn{y_{j+m}}|_{m = \rEst{m}}'
+    numpy: "rate = np.append(counts[mean:], np.full(mean, np.nan))"
+    jax: |-
+      def mean_delay_shift(
+          counts: Float[Array, "element"], delay: Float[Array, "lag"]
+      ) -> Float[Array, "element"]:
+          # m = Σ_k k d_k, to the nearest day
+          mean = jnp.round(einx.dot("lag, lag ->", jnp.arange(delay.size), delay)).astype(int)
+          # x_j = y_{j+m}, with no value for the last m days
+          later = jnp.arange(counts.size) + mean
+          rate = jnp.where(later < counts.size, counts[jnp.minimum(later, counts.size - 1)], jnp.nan)
+          return rate
+    rust: |-
+      fn mean_delay_shift(counts: ArrayView1<f64>, delay: ArrayView1<f64>) -> Array1<f64> {
+          // m = Σ_k k d_k, to the nearest day
+          let mean = delay.indexed_iter().map(|(k, d)| k as f64 * d).sum::<f64>().round() as usize;
+          // x_j = y_{j+m}, with no value for the last m days
+          Array1::from_shape_fn(counts.len(), |j| counts.get(j + mean).copied().unwrap_or(f64::NAN))
+      }
+  sources:
+    - "Gostic et al. (2020), Practical considerations for measuring the effective reproductive number, Rt, PLOS Computational Biology 16, e1008409, doi:10.1371/journal.pcbi.1008409 (compares the shift with a deconvolution, and says when the shift misleads)"
+
+- id: ensemble_adjustment_update
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: assimilate
+  scales: [in_memory]
+  aliases: [EAKF, ensemble adjustment Kalman filter, serial ensemble square-root filter]
+  summary: >-
+    Correct an ensemble of model runs with one new reading: move and squeeze their
+    predictions of it, then move everything else that varies with those predictions.
+  hides: >-
+    That whatever was not measured is corrected only through how it varies with the
+    prediction across the members, so a small ensemble corrects by chance correlations. That
+    the relation is taken as a straight line, so a corrected member can leave the range that
+    makes sense (a negative number of people). And that the spread shrinks at every
+    reading: an ensemble that is too sure of itself stops listening, and is usually spread
+    out a little by hand first.
+  math: "h̄, σ_h² the mean and variance of the predictions hₑ;  h̄⁺ = (σ_ε² h̄ + σ_h² y) / (σ_h² + σ_ε²);  hₑ⁺ = h̄⁺ + √(σ_ε² / (σ_h² + σ_ε²)) (hₑ − h̄);  xₑ⁺ = xₑ + cov(x, h) (hₑ⁺ − hₑ) / σ_h²"
+  contract:
+    inputs:
+      members: {dims: [member, state], units: "{value}", symbol: '\mat{X}', element: '\vect{x}_e', index: [e], role: input}
+      predicted: {dims: [member], units: "{signal}", symbol: '\vect{h}', element: 'h_e', index: [e], role: input}
+      reading: {dims: [], units: "{signal}", symbol: 'y', role: input}
+    outputs:
+      corrected: {dims: [member, state], units: "{value}", symbol: '\mat{X}^+', element: '\vect{x}^+_e', index: [e], role: output}
+  where:
+    - {symbol: '\sigma_\varepsilon^2', means: "the variance of the reading's error", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{signal}2"}
+    - {symbol: '\bar{h}', means: "the mean prediction of the reading", role: estimated, shape: '\mathbb{R}', units: "{signal}"}
+    - {symbol: '\sigma_h^2', means: "the variance of the predictions across the members", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{signal}2"}
+    - {symbol: 'h_e^+', index: [e], means: "the corrected prediction of member e", role: estimated, shape: '\mathbb{R}', units: "{signal}"}
+    - {symbol: '\vect{c}', means: "the covariance of each state variable with the predictions", role: estimated, shape: '\mathbb{R}^{D_x}', units: "{value} {signal}"}
+  costs:
+    time:
+      expr: "6*M*D"
+      basis: derived
+      derivation: "the mean, the covariance and the correction of D variables in M members, a product and a sum each"
+    memory:
+      expr: "M*D"
+      basis: derived
+      derivation: "the M members of D variables"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  requires: [linearisation, under_dispersion]
+  notations:
+    tex:
+      - '\rEst{h_e^+} = \frac{\rPar{\sigma_\varepsilon^2} \rEst{\bar{h}} + \rEst{\sigma_h^2} \rIn{y}}{\rEst{\sigma_h^2} + \rPar{\sigma_\varepsilon^2}} + \sqrt{\frac{\rPar{\sigma_\varepsilon^2}}{\rEst{\sigma_h^2} + \rPar{\sigma_\varepsilon^2}}} (\rIn{h_e} - \rEst{\bar{h}})'
+      - '\rOut{\vect{x}^+_e} = \rIn{\vect{x}_e} + \frac{\rEst{\vect{c}}}{\rEst{\sigma_h^2}} (\rEst{h_e^+} - \rIn{h_e})'
+    numpy: "corrected = members + np.outer(moved - predicted, covariance / predicted.var(ddof=1))"
+    jax: |-
+      def ensemble_adjustment_update(
+          members: Float[Array, "member state"],
+          predicted: Float[Array, "member"],
+          reading: Float[Array, ""],
+          *,
+          noise_variance: float,
+      ) -> Float[Array, "member state"]:
+          # h̄ and σ_h², over the members
+          mean = einx.mean("[member]", predicted)
+          anomaly = predicted - mean
+          variance = einx.sum("[member]", anomaly**2) / (predicted.size - 1)
+          total = variance + noise_variance
+          # hₑ⁺ = h̄⁺ + √(σ_ε² / (σ_h² + σ_ε²)) (hₑ − h̄)
+          moved = (noise_variance * mean + variance * reading) / total + jnp.sqrt(noise_variance / total) * anomaly
+          # c = cov(x, h)
+          centred = einx.subtract("member state, state -> member state", members, einx.mean("[member] state", members))
+          covariance = einx.dot("member state, member -> state", centred, anomaly) / (predicted.size - 1)
+          # xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h²
+          corrected = members + einx.multiply("member, state -> member state", moved - predicted, covariance / variance)
+          return corrected
+    rust: |-
+      fn ensemble_adjustment_update(
+          members: ArrayView2<f64>,
+          predicted: ArrayView1<f64>,
+          reading: f64,
+          noise_variance: f64,
+      ) -> Array2<f64> {
+          // h̄ and σ_h², over the members
+          let mean = predicted.mean().unwrap();
+          let variance = predicted.var(1.0);
+          let total = variance + noise_variance;
+          // hₑ⁺ − hₑ, from hₑ⁺ = h̄⁺ + √(σ_ε² / (σ_h² + σ_ε²)) (hₑ − h̄)
+          let centre = (noise_variance * mean + variance * reading) / total;
+          let squeeze = (noise_variance / total).sqrt();
+          let moves = predicted.mapv(|h| centre + squeeze * (h - mean) - h);
+          // c = cov(x, h)
+          let centred = &members - &members.mean_axis(Axis(0)).unwrap();
+          let anomaly = predicted.mapv(|h| h - mean);
+          let covariance = centred.t().dot(&anomaly) / (predicted.len() as f64 - 1.0);
+          // xₑ⁺ = xₑ + c (hₑ⁺ − hₑ) / σ_h²
+          Array2::from_shape_fn(members.dim(), |(e, d)| members[[e, d]] + moves[e] * covariance[d] / variance)
+      }
+  sources:
+    - "Anderson (2001), An Ensemble Adjustment Kalman Filter for Data Assimilation, Monthly Weather Review 129, 2884–2903, doi:10.1175/1520-0493(2001)129<2884:AEAKFF>2.0.CO;2"
+    - "Anderson (2003), A Local Least Squares Framework for Ensemble Filtering, Monthly Weather Review 131, 634–642, doi:10.1175/1520-0493(2003)131<0634:ALLSFF>2.0.CO;2 (one reading at a time, the rest of the state by regression on it)"

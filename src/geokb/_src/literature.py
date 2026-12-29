@@ -31,7 +31,15 @@ NOTE = (
 )
 
 # Each application's page, in the order the index lists them.
-APPLICATIONS = ("ocean", "methane", "extremes", "geoapps", "floods", "catalogue")
+APPLICATIONS = (
+    "ocean",
+    "methane",
+    "extremes",
+    "geoapps",
+    "floods",
+    "catalogue",
+    "epidemic",
+)
 TITLES = {
     "ocean": "The ocean",
     "methane": "Methane",
@@ -39,6 +47,7 @@ TITLES = {
     "geoapps": "Geoapps",
     "floods": "Floods",
     "catalogue": "The catalogue",
+    "epidemic": "The epidemic",
 }
 
 # How a phrase reads in a tag: "for each satellite", "by calendar day".

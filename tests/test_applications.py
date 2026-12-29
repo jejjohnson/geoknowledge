@@ -27,6 +27,7 @@ def test_every_domain_entry_is_filed_under_an_application_or_shared(knowledge_ba
     }
     assert filed == {
         "catalogue",
+        "epidemic",
         "extremes",
         "floods",
         "geoapps",

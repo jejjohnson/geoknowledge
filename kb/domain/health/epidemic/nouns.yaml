@@ -1,0 +1,53 @@
+# Domain layer, health, epidemic: the things its three sentences are about. All counts of
+# people in a town or shares of them; nothing about any one person.
+- id: daily_death_counts
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How many people died of the epidemic on each day, in one town.
+  dims: [time]
+  declares: {units: "1"}
+- id: infection_to_death_delay
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Of the people who die, the share who die 0, 1, 2, … days after they were infected.
+  dims: [lag]
+  declares: {units: "1"}
+- id: daily_infections
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How many of the people who later died were infected on each day.
+  dims: [time]
+  declares: {units: "1"}
+- id: share_ill_record
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: >-
+    The share of a town's people who are ill on each day up to today. A level: someone ill
+    for five days is in five of the values.
+  dims: [time, cell]
+  declares: {units: "1"}
+- id: share_ill_next_week
+  layer: domain
+  part: noun
+  kind: set
+  summary: The share of the same town's people who will be ill a week from today, as forecast.
+  dims: [cell]
+  declares: {units: "1"}
+- id: epidemic_state_today
+  layer: domain
+  part: noun
+  kind: set
+  summary: The share of people who can still catch it, and the share who have it, today.
+  dims: [state]
+  declares: {units: "1"}
+- id: contacts_kept_each_day
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The share of their usual contacts that people keep on each day; 1 is life as usual.
+  dims: [time]
+  declares: {units: "1"}

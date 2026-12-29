@@ -27,7 +27,7 @@ Read the closest hits and the layer the entry would join (`kb/general/strategies
 
 ## 3. Write the sentence
 
-In the application it belongs to, `kb/domain/geoscience/<application>/sentences/<id>.yaml`, from the closest stored sentence: `text`, `question` (with `needs`), `declares` (only what the source states; leave open what it leaves open), `given`, `residue` (what the source sets aside, with a comment), `sizes` (illustrative, said so in the header comment), `budgets`, `platform`, `parses`, `alternatives`.
+In the application it belongs to, `kb/domain/<field>/<application>/sentences/<id>.yaml`, from the closest stored sentence: `text`, `question` (with `needs`), `declares` (only what the source states; leave open what it leaves open), `given`, `residue` (what the source sets aside, with a comment), `sizes` (illustrative, said so in the header comment), `budgets`, `platform`, `parses`, `alternatives`.
 
 **Done when** a reader of the sentence alone knows what is asked, from what, and what is left out.
 

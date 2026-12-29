@@ -1,0 +1,60 @@
+# Domain layer, health, epidemic: the clauses of its three sentences.
+- id: date_the_infections
+  layer: domain
+  part: clause
+  rung: step
+  verb: quantify_source
+  text: from the deaths of each day and how long after infection people die, find how many were infected on each day
+  input: daily_death_counts
+  given: [infection_to_death_delay]
+  output: daily_infections
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate}
+  bindings:
+    richardson_lucy_deconvolution: &delay_binding
+      inputs: {counts: daily_death_counts, delay: infection_to_death_delay}
+      outputs: {rate: daily_infections}
+      units: {count: "1"}
+      dims: {element: [time], lag: [lag]}
+      # K rounds; r: growth of a fifth a day; s: the delay's spread of five days
+      sizes: {N: 120, D: 40, K: 100, r: 0.2, s: 5}
+    mean_delay_shift: *delay_binding
+
+- id: forecast_the_ill_next_week
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the share ill on each day so far, forecast the share ill in a week
+  input: share_ill_record
+  given: []
+  output: share_ill_next_week
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  # linear_inverse_model answers the same question and is not bound: it learns how the
+  # record moves from the record itself, and one outbreak holds one rise and no fall yet.
+  bindings:
+    epidemic_ensemble_forecast:
+      inputs: {history: share_ill_record}
+      outputs: {forecast: share_ill_next_week}
+      units: {value: "1"}
+      sizes: {T: 42, H: 7, N: 1, M: 200}
+
+- id: plan_the_days_at_home
+  layer: domain
+  part: clause
+  rung: step
+  verb: decide
+  text: choose the share of contacts people keep on each day, giving up as little as possible, so the ill never outnumber the beds
+  input: epidemic_state_today
+  given: []
+  output: contacts_kept_each_day
+  preserves: []
+  question: {kind: plan, requirement: least_total_cost}
+  bindings:
+    suppression_at_the_limit:
+      inputs: {start: epidemic_state_today}
+      outputs: {contacts_kept: contacts_kept_each_day}
+      units: {}
+      # a year of days, in steps of a hundredth of a day
+      sizes: {T: 36500}

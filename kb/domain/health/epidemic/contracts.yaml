@@ -1,0 +1,19 @@
+# Domain layer, health, epidemic: contracts that two or more of its strategies share.
+# constant_suppression, suppression_at_the_limit
+- id: contacts_kept_over_an_epidemic
+  layer: domain
+  part: contract
+  inputs:
+    start:
+      dims: [state]
+      units: '1'
+      symbol: '\vect{x}_0'
+      role: input
+  outputs:
+    contacts_kept:
+      dims: [time]
+      units: '1'
+      symbol: '\vect{q}'
+      element: 'q_t'
+      index: [t]
+      role: output

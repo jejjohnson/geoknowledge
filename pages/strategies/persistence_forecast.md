@@ -20,7 +20,7 @@ x̂_{t+τ} = x_t
 
 ## Contract
 
-The contract `forecast_from_history`, shared with [`linear_inverse_model`](linear_inverse_model.md).
+The contract `forecast_from_history`, shared with [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md), [`linear_inverse_model`](linear_inverse_model.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |

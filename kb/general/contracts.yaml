@@ -937,3 +937,30 @@
       element: '\sigma^2_m'
       index: [m]
       role: output
+# mean_delay_shift, richardson_lucy_deconvolution
+- id: rate_behind_a_delay
+  layer: general
+  part: contract
+  inputs:
+    counts:
+      dims: ['{element}']
+      units: '{count}'
+      symbol: '\vect{y}'
+      element: 'y_i'
+      index: [i]
+      role: input
+    delay:
+      dims: ['{lag}']
+      units: '1'
+      symbol: '\vect{d}'
+      element: 'd_k'
+      index: [k]
+      role: input
+  outputs:
+    rate:
+      dims: ['{element}']
+      units: '{count}'
+      symbol: '\vect{x}'
+      element: 'x_j'
+      index: [j]
+      role: output

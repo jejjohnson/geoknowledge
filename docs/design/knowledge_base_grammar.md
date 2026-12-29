@@ -116,7 +116,11 @@ An entry builds on its own level or one below it, and never sideways:
 | the grammar | itself | anything else |
 
 The first two levels are the core that every problem shares; a field, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another field.
-Geoscience is the one field so far.
+There are two fields so far: geoscience, and health, which came with the epidemic.
+The epidemic shows the levels at work.
+Undoing the delay between an infection and a death is universal: a delay blurs a series of counts as an instrument blurs an image, so `richardson_lucy_deconvolution` is in `general/`.
+Correcting an ensemble with a new reading came from weather and ocean forecasting, and is universal too.
+The three boxes of people who can catch it, have it and had it are not: they need something that people catch from each other, so they stay in `domain/health/epidemic/`.
 What two fields share has to be universal, and what two applications of a field share is universal or belongs to the field.
 
 Links may still go across: a symbol's `see_also` can point at another field's symbol, because nothing is built on it.
@@ -131,7 +135,7 @@ So do the distances on the ellipsoid, the height above the geoid, the position o
 
 ### Applications inside a field
 
-Each application has its own folder under its field: six so far in `domain/geoscience/`, `methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`.
+Each application has its own folder under its field: six so far in `domain/geoscience/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`) and one in `domain/health/` (`epidemic/`).
 An application holds its nouns, its own strategies, its clauses and its sentences.
 What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole field.
 
@@ -157,7 +161,7 @@ The return period sentence, also from extremes, takes two steps from the ocean's
 It also reuses two methods of the heatwave sentence, the quantile and the comparison, which this count does not show because both sentences belong to one application.
 The facility ranking sentence has no field in it: its nouns are tables, written as compounds of columns that share a dim.
 It reuses the unit conversion of the flux sentence, on facilities in place of cells, and `group by` a third time.
-With all six applications, on 11 Dec 2026:
+With the six applications of 11 Dec 2026:
 
 | Application | Sentences | General strategies its plans reach | Of those, also serving another application |
 | --- | --- | --- | --- |
@@ -343,7 +347,7 @@ Orchestration connectives (when new data arrives, retry, backfill) are named in 
 
 :::{note} Decided 14 Dec 2026, not built yet
 A **phrase** is the problem half of a sentence: a sentence with no run fields (budgets, platform, sizes) whose slots are typed by noun kind, which another sentence may use as one step.
-That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 175 run on the same platform, and 103 state no sizes, so their run half is already nearly empty.
+That is how a recipe of recipes (rule 2) gets written, with no change to the sentences that exist: all 178 run on the same platform, and 103 state no sizes, so their run half is already nearly empty.
 The first phrase is promoted on its second real use, when the Concordance finds a run of clauses that recurs ([#42](https://github.com/jejjohnson/geoknowledge/issues/42), [#45](https://github.com/jejjohnson/geoknowledge/issues/45)).
 :::
 
