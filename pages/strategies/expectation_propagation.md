@@ -59,6 +59,7 @@ Settings: `kernel` = `squared_exponential`, `passes` = `100`, `nodes` = `40`, `d
 
 - `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives approximate_posterior).
+- `did_the_notices_shorten_the_leaks`, clause `plume_share_either_side_of_the_notices`: wrong answer (asked for effect_against_a_comparison_group; it gives approximate_posterior).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives approximate_posterior).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives approximate_posterior).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives approximate_posterior).

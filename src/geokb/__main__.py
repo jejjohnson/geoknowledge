@@ -10,6 +10,7 @@ import yaml
 from loguru import logger
 
 from geokb._src import (
+    activities as activity_report,
     ageing,
     browse as browsing,
     cards,
@@ -314,6 +315,28 @@ def links(root: Path = DEFAULT_ROOT) -> None:
         carried = ", ".join(sorted(seen - set(link["of"]))) or "nothing"
         print(f"  reached through the rates: {carried}")
         print(f"  hidden from it: {', '.join(sorted(hidden)) or 'nothing'}")
+
+
+@app.command()
+def activities(root: Path = DEFAULT_ROOT) -> None:
+    """List the four activities: what each asks, what has to be true of the looks before
+    the answer means anything, and the stored questions that ask it, by system."""
+    knowledge_base = entries.load(root)
+    asked = activity_report.asked(knowledge_base)
+    kinds = activity_report.attributions(knowledge_base)
+    for entry in entries.by_part(knowledge_base, "activity"):
+        name = entry["id"].removeprefix("activity.")
+        print(f"{entry['id']}  {entry['summary']}")
+        print(f"  check first: {' '.join(entry['check_first'].split())}")
+        for system, questions in sorted(asked[name].items()):
+            print(f"  {system}: {', '.join(sorted(questions))}")
+        if not asked[name]:
+            print("  asked nowhere")
+        if name == "attribution":
+            for kind, questions in sorted(kinds.items()):
+                asks = ", ".join(sorted(questions)) or "asked nowhere"
+                print(f"  asked as {kind} attribution: {asks}")
+    print(f"{len(activity_report.untagged(knowledge_base))} questions name none")
 
 
 @app.command()
