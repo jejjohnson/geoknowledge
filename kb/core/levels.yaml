@@ -13,6 +13,8 @@
 # The four levels of a model's assumptions (Gupta's hypotheses) hold more than one choice
 # each, so in place of a ladder they have `slots`: what each asks, and its bank of words. A
 # model fills the slots in its `model` field; a place on such a level names a word of a bank.
+# `seen_from_data` holds the slots of the second view of a model, the game of dependencies:
+# what one sample is and what it depends on. A model fills them in `model.data`.
 #
 # The tier test, asked in this order, places any method:
 #   1. Is it trained or chosen once on runs of a solve, and used in its place? replace.
@@ -67,6 +69,19 @@
     sharing:
       asks: How far does a parameter reach?
       bank: [one_for_all, one_each, one_population, neighbours_alike]
+  seen_from_data:
+    sample:
+      asks: What is one sample?
+      bank: [a_point, a_series, a_map, a_patch, a_cube]
+    grouped_by:
+      asks: Which samples belong together?
+      bank: [ungrouped, by_place, by_season]
+    joined:
+      asks: How does the value follow what is given?
+      bank: [the_average_follows, nearby_samples_inform]
+    memory:
+      asks: How much of the past does it use?
+      bank: [no_past, one_step, a_window, the_whole_past]
 - id: model_process_law
   layer: core
   part: level
@@ -89,6 +104,10 @@
     enters:
       asks: Where does it act?
       bank: [added_term, inside_operator, at_the_edge, on_the_noise, inside_the_solution]
+  seen_from_data:
+    given:
+      asks: What does the value follow?
+      bank: [nothing_given, place, moment, another_variable]
 - id: model_uncertainty
   layer: core
   part: level
@@ -105,6 +124,13 @@
     shape:
       asks: What does it look like?
       bank: [one_width, follows_the_state, go_together, tail_or_bound]
+  seen_from_data:
+    family:
+      asks: What do the values look like?
+      bank: [bell_shaped, skewed, heavy_tailed, several_modes]
+    hidden:
+      asks: What sits behind the measurement?
+      bank: [nothing_hidden, a_noisy_truth, a_class, a_few_patterns]
 - id: model_solve
   layer: core
   part: level

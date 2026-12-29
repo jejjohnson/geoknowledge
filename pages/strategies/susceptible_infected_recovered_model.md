@@ -55,6 +55,14 @@ It answers `card.epidemic`.
 | recovery: enters | added term |
 | recovery: grade | C |
 | doubt in nowhere | yes |
+| data: sample | undecided |
+| data: family | undecided |
+| data: hidden | nothing hidden |
+| data: grouped by | ungrouped |
+| data: given | nothing given |
+| data: memory | one step |
+
+Read by the script from what is said above: each step: exact.
 
 ## What it can answer
 

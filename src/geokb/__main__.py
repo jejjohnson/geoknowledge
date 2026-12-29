@@ -247,13 +247,18 @@ def reuse(root: Path = DEFAULT_ROOT) -> None:
 
 @app.command
 def compare(first: str, second: str, root: Path = DEFAULT_ROOT) -> None:
-    """Say in which slots two models of one card differ."""
+    """Say in which slots two models of one card differ; a model with no card, described
+    by its data alone, can be laid beside any other."""
     knowledge_base = entries.load(root)
     one, two = (knowledge_base.get(name, {}).get("model") for name in (first, second))
-    if one is None or two is None or one["card"] != two["card"]:
-        logger.error(f"{first} and {second} are not two models of one card")
+    if one is None or two is None:
+        logger.error(f"{first} and {second} are not both described as models")
         sys.exit(1)
-    print(f"both answer {one['card']}; slots that differ ({first} | {second}):")
+    cards = {model["card"] for model in (one, two) if "card" in model}
+    if len(cards) > 1:
+        logger.error(f"{first} and {second} answer different cards")
+        sys.exit(1)
+    print(f"slots that differ ({first} | {second}):")
     for slot, here, there in modelling.differences(one, two):
         print(f"  {slot}: {here} | {there}")
 

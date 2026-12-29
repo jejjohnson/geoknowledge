@@ -124,6 +124,17 @@
       plan: [optimal_interpolation]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy, representativeness_error]
+  model:  # no card and no physics: it is described from the data alone
+    data:
+      sample: a_point
+      # The best linear estimate needs the covariance alone; its spread, read as an
+      # interval, needs bell-shaped values.
+      family: undecided
+      hidden: a_noisy_truth
+      grouped_by: ungrouped
+      given: [place]
+      joined: nearby_samples_inform
+      memory: no_past
   notations:
     tex:
       - '\rEst{\mat{K}_{yy}} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j}, \text{ and } \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i}'

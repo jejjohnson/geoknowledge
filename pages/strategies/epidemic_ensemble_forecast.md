@@ -71,6 +71,14 @@ It answers `card.epidemic`.
 | doubt in the observation | one width |
 | doubt in the start | one width |
 | doubt in the parameters | one width |
+| data: sample | a series |
+| data: family | bell shaped |
+| data: hidden | a noisy truth |
+| data: grouped by | ungrouped |
+| data: given | nothing given |
+| data: memory | one step |
+
+Read by the script from what is said above: each step: exact.
 
 ## What it can answer
 
