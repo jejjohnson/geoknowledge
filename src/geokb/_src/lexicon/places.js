@@ -4,8 +4,8 @@
 const PLANNED = [["Observing", "satellites, stations"], ["Human body", "a drug, exercise"], ["Economy", "prices, a bar"], ["Kitchen", "cooking"]];
 const placeHref = (place) => place.startsWith("rule.") ? `#/rules/${place.slice(5)}` : `#/systems/${place}`;
 const applications = TREE.systems.flatMap((system) => system.applications);
-// computation holds for every system, so no application declares it
-const obeyed = (application) => ["rule.computation", ...application.obeys];
+// the rules that hold everywhere, such as computation, are declared by no application
+const obeyed = (application) => [...TREE.everywhere, ...application.obeys];
 const inPlace = (part, place) => all(part).filter((entry) => entry.place === place || entry.place.startsWith(place + "/"));
 const count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 // the applications whose worked problems use this method, each with how many
