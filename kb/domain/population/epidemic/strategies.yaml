@@ -81,7 +81,7 @@
   contract: forecast_from_history
   sizes: {time: 'T', cell: 'N'}
   where:
-    - {symbol: '\mat{Z}', means: "the members, each its two shares and its two rates", role: estimated, shape: '\mathbb{R}^{M \times 4}', units: "mixed"}
+    - {symbol: '\mat{Z}', means: "the members, each its two shares and its two rates per step, the time from one reading to the next", role: estimated, shape: '\mathbb{R}^{M \times 4}', units: "mixed"}
     - {symbol: 'f', means: "the epidemic model run for one step by the Runge–Kutta step, the rates held", role: estimated, shape: '\mathbb{R}^{M \times 4} \to \mathbb{R}^{M \times 4}', units: "mixed"}
     - {symbol: '\lambda', means: "how much the members' anomalies are widened before a reading", role: parameter, shape: '\mathbb{R}_{\ge 1}', units: "1"}
     - {symbol: '\tau', means: "the lead, in steps", role: parameter, shape: '\mathbb{N}', units: "1"}
@@ -207,8 +207,8 @@
   contract: contacts_kept_over_an_epidemic
   sizes: {time: 'T'}
   where:
-    - {symbol: '\beta', means: "the rate of infection with nobody staying home", role: parameter, shape: '\mathbb{R}_{> 0}', units: "s-1"}
-    - {symbol: '\gamma', means: "the rate of recovery", role: parameter, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: '\beta', means: "the rate of infection with nobody staying home", role: parameter, shape: '\mathbb{R}_{> 0}', units: "day-1"}
+    - {symbol: '\gamma', means: "the rate of recovery", role: parameter, shape: '\mathbb{R}_{> 0}', units: "day-1"}
     - {symbol: L, means: "the largest share of people ill at once that the beds allow", role: parameter, shape: '(0, 1)', units: "1"}
     - {symbol: 's_t', index: [t], means: "the share who can still catch it on day t", role: estimated, shape: '[0, 1]', units: "1"}
     - {symbol: 'i_t', index: [t], means: "the share who have it on day t", role: estimated, shape: '[0, 1]', units: "1"}
@@ -286,10 +286,10 @@
   contract: contacts_kept_over_an_epidemic
   sizes: {time: 'T'}
   where:
-    - {symbol: '\beta', means: "the rate of infection with nobody staying home", role: parameter, shape: '\mathbb{R}_{> 0}', units: "s-1"}
-    - {symbol: '\gamma', means: "the rate of recovery", role: parameter, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: '\beta', means: "the rate of infection with nobody staying home", role: parameter, shape: '\mathbb{R}_{> 0}', units: "day-1"}
+    - {symbol: '\gamma', means: "the rate of recovery", role: parameter, shape: '\mathbb{R}_{> 0}', units: "day-1"}
     - {symbol: L, means: "the largest share of people ill at once that the beds allow", role: parameter, shape: '(0, 1)', units: "1"}
-    - {symbol: '\delta', means: "the constant rate of infection whose peak is L", role: estimated, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: '\delta', means: "the constant rate of infection whose peak is L", role: estimated, shape: '\mathbb{R}_{> 0}', units: "day-1"}
     - {symbol: 's_0', means: "the share who can catch it on the first day", role: estimated, shape: '[0, 1]', units: "1"}
     - {symbol: 'i_0', means: "the share who have it on the first day", role: estimated, shape: '[0, 1]', units: "1"}
   costs:
