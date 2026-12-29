@@ -136,10 +136,10 @@ const BOOK_ORDER = ["literature", "grammar", "dictionary", "encyclopedia"];
 const BOOK_COLOUR = {literature: "sentence", grammar: "verb", dictionary: "method", encyclopedia: "code"};
 const BOOK_NAME = (tab) => (TABS.find(([key]) => key === tab) || ["", ""])[1];
 function bookCount(tab) {
-  if (tab === "literature") return `${all("sentence").length} worked problems`;
+  if (tab === "literature") return `${local("sentence").length} worked problems`;
   if (tab === "grammar") return `${G.verbs.length} verbs, ${G.parts.length} parts of speech`;
-  if (tab === "dictionary") return `${all("strategy").length} methods, ${Object.values(E).filter((entry) => WORDS.includes(entry.part)).length} words`;
-  return `${C.length} claims`;
+  if (tab === "dictionary") return `${local("strategy").length} methods, ${narrow(Object.values(E).filter((entry) => WORDS.includes(entry.part))).length} words`;
+  return `${narrow(C, (claim) => E[claim.about]).length} claims`;
 }
 function booksMap() {
   // how the books lean on each other: a U from the literature round to the encyclopedia

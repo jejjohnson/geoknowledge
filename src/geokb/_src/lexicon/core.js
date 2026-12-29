@@ -40,6 +40,17 @@ const cite = (text) => String(text).split(/(doi:10\.\S+|arXiv:\d{4}\.\d+|https:\
 const viewSources = (entry) => (entry.sources || []).length ? `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${cite(text)}</p>`).join("")}</div>`
   : entry.unsourced ? `<div class="card"><h3>Sources</h3><p>No published source: ${esc(entry.unsourced)}.</p></div>` : "";
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
+// ----- the chooser: the system or the application the reader is in; "" is everything -----
+// What a place reads comes from geokb, which asks the validator's own rule (tree.readable).
+let AT = "";
+let leftOut = new Set();
+const TREE = DATA.tree;
+const here = (entry) => !AT || !entry || !entry.place || TREE.reads[AT].includes(entry.place);
+// keeps the items whose entry can be read from here, and remembers the entries it leaves out
+const narrow = (items, entryOf = (item) => item) => items.filter((item) => here(entryOf(item)) || !leftOut.add(entryOf(item).id));
+const local = (part) => narrow(all(part));
+const placeName = (place) => { const name = place.replace(/^rule\./, "").split("/").pop().replace(/_/g, " "); return name.charAt(0).toUpperCase() + name.slice(1); };
+const everything = () => `<button class="linkish" data-at="">Show everything</button>`;
 const link = (id, label) => E[id] ? `<a class="link" href="#${esc(id)}" data-go="${esc(id)}">${esc(label || id)}</a>` : `<span class="id">${esc(label || id)}</span>`;
 const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;
 const pill = (text, kind) => `<span class="pill ${kind}">${esc(text)}</span>`;

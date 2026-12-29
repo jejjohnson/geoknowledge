@@ -6,7 +6,7 @@ function symbolTopics() {
   const out = [];
   for (const id of DATA.notation.order) {
     const entry = E[id];
-    if (!entry) continue;
+    if (!entry || !narrow([entry]).length) continue;
     if (!out.length || out[out.length - 1][0] !== entry.topic) out.push([entry.topic, []]);
     out[out.length - 1][1].push(entry);
   }
@@ -86,7 +86,7 @@ function viewNotation() {
     const byLetter = {};
     for (const id of N.order) {
       const entry = E[id];
-      if (!entry || LETTERLESS.includes(entry.object) || !entry.unicode) continue;
+      if (!entry || !narrow([entry]).length || LETTERLESS.includes(entry.object) || !entry.unicode) continue;
       const letter = [...entry.unicode.normalize("NFC")][0];
       (byLetter[letter] = byLetter[letter] || []).push(entry);
     }
@@ -95,7 +95,7 @@ function viewNotation() {
     html += letters.map((letter) => `<section class="grp"><h3>${esc(letter)} <b>${byLetter[letter].length}</b></h3><div class="sym-list">${byLetter[letter].map(symbolCard).join("")}</div></section>`).join("");
   } else if (chosen === "papers") {
     const rows = [];
-    for (const id of N.order) for (const text of E[id].classic || []) rows.push([text, E[id]]);
+    for (const id of N.order.filter((id) => narrow([E[id]]).length)) for (const text of E[id].classic || []) rows.push([text, E[id]]);
     html += `<p class="soft">What other papers write, and the house symbol it becomes here. Read a paper with this beside it.</p><table class="grid wrap"><thead><tr><th>Papers write</th><th>Who</th><th>Here</th></tr></thead><tbody>` +
       rows.map(([text, entry]) => { const [maths, who] = splitClassic(text); return `<tr><td>${inlineMath(maths)}</td><td class="soft">${esc(who)}</td><td>${inlineMath(texPieces(entry.macro)[0])} ${link(entry.id, title(entry))}</td></tr>`; }).join("") + `</tbody></table>`;
   } else {

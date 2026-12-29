@@ -24,20 +24,20 @@ function figCard(entry, caption) {
 function galleryHits() {
   // every word of the search must be somewhere in the record: its title, captions, methods, aliases or data
   const wanted = gallery.q.toLowerCase().split(/\s+/).filter(Boolean);
-  return all("figure").filter((entry) => {
+  return local("figure").filter((entry) => {
     const said = [entry.title, entry.teaches, entry.shows, ...Object.values(entry.captions), ...Object.values(entry.data), entry.application || "", ...entry.plots, ...plotNames(entry),
       ...entry.methods.flatMap((id) => [id, id.replace(/_/g, " "), ...(E[id].aliases || [])])].join(" ").toLowerCase().replace(/_/g, " ");
     return wanted.every((word) => said.includes(word.replace(/_/g, " "))) && Object.entries(GALLERY_FILTERS).every(([key, [, of]]) => !gallery[key] || of(entry).includes(gallery[key]));
   });
 }
 function galleryResults() {
-  const hits = galleryHits(), total = all("figure").length;
+  const hits = galleryHits(), total = local("figure").length;
   return `<p class="soft" role="status">${hits.length} of ${total} figures</p>` +
     (hits.length ? `<div class="gal">${hits.map((entry) => figCard(entry, entry.captions[gallery.level])).join("")}</div>` : `<p class="empty">No figure matches. Clear a filter or try fewer words.</p>`);
 }
 function viewGallery() {
   const pick = ([key, [label, of]]) => {
-    const names = [...new Set(all("figure").flatMap(of))].sort();
+    const names = [...new Set(local("figure").flatMap(of))].sort();
     return `<label>${label}<select data-gallery="${key}"><option value="">Any</option>${names.map((name) => `<option value="${esc(name)}"${gallery[key] === name ? " selected" : ""}>${words(name)}</option>`).join("")}</select></label>`;
   };
   return `<p class="lead">Figures to reuse in any course, tutorial or guide. Each has one record: the idea it teaches, a caption for every level, and the data and code it came from.</p>` +

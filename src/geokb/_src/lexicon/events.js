@@ -1,5 +1,7 @@
 // ----- drawing a route -----
 function render() {
+  readPlace();
+  leftOut = new Set();
   const r = route(), main = document.getElementById("main"), shell = document.getElementById("shell");
   const tab = r.page === "book" ? r.tab : r.page === "entry" ? (BOOK_OF[E[r.id].part] || "dictionary") : "";
   document.getElementById("books").innerHTML = TABS.map(([key, label]) => `<a href="${bookHref(key)}" aria-current="${tab === key}">${label}</a>`).join("");
@@ -21,7 +23,9 @@ function render() {
     html = `<div class="stack" style="gap:4px"><div class="crumb">${esc(label)}</div><h1>${esc(subLabel || label)}</h1></div>` +
       (r.tab === "progress" ? viewProgress() : r.tab === "gallery" ? viewGallery() : r.tab === "dictionary" ? viewDictionary() : r.tab === "encyclopedia" ? viewEncyclopedia() : r.tab === "grammar" ? viewGrammar() : viewLiterature());
   }
-  main.innerHTML = html;
+  main.innerHTML = viewPlaceNote(r) + html;
+  document.getElementById("at").value = AT;
+  document.getElementById("findtext").innerHTML = `Search<span> ${Object.values(E).filter(here).length} entries</span>`;
   fitGlyphs(main);
   if (document.fonts) document.fonts.ready.then(() => fitGlyphs(main));
   document.getElementById("side").innerHTML = viewSide(r);
@@ -38,8 +42,9 @@ function draw() { render(); window.scrollTo(0, 0); }
 window.addEventListener("resize", () => fitGlyphs(document.getElementById("main")));
 window.addEventListener("hashchange", () => {
   scrolls[current] = window.scrollY;
-  current = location.hash;
   render();
+  // render writes the place into the address, so read it after
+  current = location.hash;
   window.scrollTo(0, fresh ? 0 : (scrolls[current] || 0));
   fresh = false;
   // after the browser's own scroll for an empty fragment
@@ -55,11 +60,12 @@ document.addEventListener("input", (event) => {
 });
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb], [data-level], [data-copy]");
+  const target = event.target.closest("[data-at], [data-decision], [data-go], [data-back], [data-filter], [data-by], [data-sub], [data-rosetta], [data-syllabus], [data-guide], [data-code], [data-scroll], [data-palette], [data-jump], [data-verb-pick], [data-verb-narrow], [data-answer], [data-hit], [data-verb], [data-level], [data-copy]");
   if (!target) {
     if (event.target.id === "palette") closePalette();
     return;
   }
+  if (target.dataset.at !== undefined) { choosePlace(target.dataset.at); return; }
   if (target.dataset.level) {
     gallery.level = target.dataset.level;
     const at = window.scrollY;
@@ -85,7 +91,7 @@ document.addEventListener("click", (event) => {
     state.by["dictionary/notation"] = "decision";
     const number = target.dataset.decision;
     const show = () => { const there = document.getElementById(`decision-${number}`); if (there) there.scrollIntoView({block: "start"}); };
-    if (location.hash === "#/dictionary/notation") { render(); show(); } else { jumpTo = `decision-${number}`; fresh = true; location.hash = "/dictionary/notation"; }
+    if (location.hash.replace(AT_MARK, "") === "#/dictionary/notation") { render(); show(); } else { jumpTo = `decision-${number}`; fresh = true; location.hash = "/dictionary/notation"; }
     return;
   }
   if (target.dataset.scroll) { document.getElementById(target.dataset.scroll).scrollIntoView({behavior: "smooth", block: "start"}); return; }
@@ -136,6 +142,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") { closePalette(); document.body.classList.remove("drawer"); }
   else if ((event.key === "/" && !typing) || (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey))) { event.preventDefault(); openPalette(); }
 });
-document.getElementById("findtext").textContent = `Search ${P.entries} entries`;
-current = location.hash;
+document.getElementById("at").innerHTML = `<option value="">Everything</option>` + TREE.systems.map((system) => `<optgroup label="${esc(placeName(system.place))}"><option value="${system.place}">${esc(placeName(system.place))}, all of it</option>${system.applications.map((each) => `<option value="${each.place}">${esc(placeName(each.place))}</option>`).join("")}</optgroup>`).join("");
+document.getElementById("at").addEventListener("change", (event) => choosePlace(event.target.value));
 render();
+current = location.hash;

@@ -176,7 +176,7 @@ function viewRosetta() {
   let html = intro + pick("has", has, "Written in") + pick("lacks", lacks, "Not in");
   let shown = 0;
   for (const [verb, rows] of Object.entries(DATA.rosetta)) {
-    const names = Object.entries(rows).filter(([, cells]) => (!has || cells.includes(has)) && (!lacks || !cells.includes(lacks))).map(([name]) => name);
+    const names = Object.entries(rows).filter(([, cells]) => (!has || cells.includes(has)) && (!lacks || !cells.includes(lacks))).map(([name]) => name).filter((name) => narrow([E[name]]).length);
     if (!names.length) continue;
     shown += names.length;
     html += `<details class="group"${has || lacks ? " open" : ""}><summary><span>${words(verb)}</span><b>${names.length}</b></summary><div style="overflow-x:auto"><table class="grid"><thead><tr><th></th>${notations.map((id) => `<th>${esc(id)}</th>`).join("")}</tr></thead><tbody>` +
@@ -204,10 +204,10 @@ const THESAURUS_GROUPS = {
 
 function viewThesaurus() {
   const intro = viewLead("dictionary", "thesaurus");
-  const pairs = DATA.unseparated || [];
+  const pairs = (DATA.unseparated || []).filter((pair) => narrow(pair.map((id) => E[id])).length === pair.length);
   const card = pairs.length ? `<details class="group"><summary><span>Unseparated rivals: only cost can choose</span><b>${pairs.length}</b></summary><div class="stack">${pairs.map(([a, b]) => `<div class="row">${link(a)}<span class="soft">and</span>${link(b)}</div>`).join("")}<p class="soft">Each is either a trade-off that stays, with its claims grounded, or a pair to separate by writing what tells them apart; the list only shrinks.</p></div></details>` : "";
   const [pick, key] = groupBy(THESAURUS_GROUPS);
-  return intro + card + pick + groups(grouped(all("strategy"), key), (entry) => {
+  return intro + card + pick + groups(grouped(local("strategy"), key), (entry) => {
     const counts = {};
     for (const [, relation] of entry.neighbours || []) counts[relation] = (counts[relation] || 0) + 1;
     return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span><span class="row">${Object.keys(RELATIONS).filter((r) => counts[r]).map((r) => chip(`${counts[r]} ${RELATION_SHORT[r]}`)).join("")}</span></button>`;
@@ -237,7 +237,7 @@ const USAGE_GROUPS = {
 function viewUsageGuide() {
   const intro = viewLead("encyclopedia", "usage");
   const [pick, key] = groupBy(USAGE_GROUPS);
-  return intro + pick + groups(grouped(all("strategy"), key), (entry) => {
+  return intro + pick + groups(grouped(local("strategy"), key), (entry) => {
     const u = entry.usage;
     return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span><span class="row">` +
       (u.why_not.length ? chip(`${u.why_not.length} causes`) : "") + (u.misreadings.length ? chip(`${u.misreadings.length} misreadings`) : "") +

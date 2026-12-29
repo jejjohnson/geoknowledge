@@ -65,6 +65,11 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width
 .brand span { font-weight: 400; color: var(--soft); }
 .find { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 440px; min-height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: var(--panel); color: var(--soft); cursor: text; text-align: left; }
 .find kbd { margin-left: auto; }
+/* the chooser: the system or application that every list is narrowed to */
+.at { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 14px; }
+.at select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 38px; padding: 0 8px; max-width: 170px; }
+.placenote { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 14.5px; }
+.linkish { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .books { display: none; }
 .books a { padding: 8px 10px; border-radius: 6px; color: var(--soft); text-decoration: none; white-space: nowrap; font-size: 14.5px; }
 .books a:hover { color: var(--ink); background: var(--panel); }
@@ -475,6 +480,11 @@ polyline.kb-a { stroke: var(--k-method); stroke-width: 3.5; } text.kb-a { fill: 
   #rail { grid-column: 1; }
   .find { max-width: none; }
   .find kbd { display: none; }
+}
+@media (max-width: 560px) {
+  .appbar .in { gap: 8px; padding: 8px 10px; }
+  .at span, #findtext span { display: none; }
+  .at select { max-width: 116px; }
 }
 @media (max-width: 560px) {
   table.sym thead { display: none; }
