@@ -74,6 +74,8 @@ def test_a_problem_belongs_to_the_folder_above_practice(tides, problems):
         ({"rules": []}, "no rules"),
         ({"id": "tides"}, "its id is 'tides'"),
         ({"level": "core"}, "unknown tag 'level'"),
+        ({"sources": "Yang (2009)"}, "not a list of published works"),
+        ({"sources": []}, "not a list of published works"),
         ({"rules": ["rule.magic"]}, "which is no rule"),
         ({"rules": ["rule.chemistry"]}, "not a rule its application obeys"),
         ({"practises": ["periodogramme"]}, "which is no strategy"),
@@ -104,6 +106,16 @@ def test_a_universal_problem_names_nothing_of_a_system(
     found = practice.check(knowledge_base, [{**universal, **change}])
     assert len(found) == 1
     assert complaint in found[0]
+
+
+def test_a_problem_from_a_book_says_so_on_the_page(knowledge_base, tides):
+    book = "Yang (2009), Introductory Mathematics for Earth Scientists, §8.4"
+    taken = {**tides, "sources": [book]}
+    assert practice.check(knowledge_base, [taken]) == []
+    marks = "% practice: grid, x\n% practice: end\n% practice: list, x\n% practice: end"
+    titles = {9: "Cyclicity and Climate"}
+    assert f"*After {book}.*" in practice.page(marks, [taken], titles)
+    assert "*After" not in practice.page(marks, [tides], titles)
 
 
 def test_two_problems_cannot_share_an_id(knowledge_base, tides):

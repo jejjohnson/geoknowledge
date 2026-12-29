@@ -360,6 +360,7 @@ Each is one Markdown file in a `practice/` folder, at the most precise level it 
 | `general/practice/` | problems about no system at all; there are none yet |
 
 Its tags say which course and module set it (`courses`), how hard it is (`difficulty`), the kinds of rule it needs, the main one first (`rules`), the strategies it practises (`practises`) and the sentences it prepares for (`leads_to`).
+A problem whose idea comes from a book or a paper names it, with the section, in `sources`, and the page prints it after the problem.
 The link goes one way: a problem names a sentence, and a sentence never names its problems.
 A problem obeys the wall as an entry does: it needs only rules its application obeys, and practises only strategies it may build on.
 So the river problem that is solved by the chemistry of its water sits with the Earth's shared problems, since `floods` obeys physics alone.

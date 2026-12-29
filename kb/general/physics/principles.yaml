@@ -26,3 +26,89 @@
   sources:
     - "Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapters 1 and 9 (the law, and the series solutions for a slab and a sphere)"
     - "Incropera and DeWitt (2002), Fundamentals of Heat and Mass Transfer, 5th ed., Wiley, chapter 5 (the one-term and series forms, and the Fourier number that decides which holds)"
+
+- id: water_seeps_down_a_gradient_of_head
+  layer: general
+  part: principle
+  statement: "Water seeps through the gaps in soil and rock in proportion to how steeply its head, its height plus its pressure as a height of water, falls along the way, so deep water under high pressure stands still where the head is level."
+  reveals: ["a flow driven upwards by the pressure of water that is only standing still"]
+  sources:
+    - "Hubbert (1940), The theory of ground-water motion, The Journal of Geology 48(8), 785–944, doi:10.1086/624930"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.1.2"
+
+- id: water_in_the_gaps_carries_part_of_the_load
+  layer: general
+  part: principle
+  statement: "The grains of wet soil or rock carry only the load that the water in the gaps does not, so raising the water's pressure weakens the ground and draining it lets the ground settle."
+  reveals: ["a slope or a fault judged safe on its dry weight that slides after rain or pumping"]
+  sources:
+    - "Terzaghi (1943), Theoretical Soil Mechanics, Wiley, doi:10.1002/9780470172766"
+    - "Hubbert and Rubey (1959), Role of fluid pressure in mechanics of overthrust faulting, Geological Society of America Bulletin 70, 115, doi:10.1130/0016-7606(1959)70[115:rofpim]2.0.co;2"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §14.7 and §15.3"
+
+- id: rock_slips_when_shear_beats_friction
+  layer: general
+  part: principle
+  statement: "Two faces of rock stay locked until the push along them passes their friction, which grows with the load pressing them together."
+  reveals: ["a fault that slides under any push at all, however hard it is clamped"]
+  sources:
+    - "Byerlee (1978), Friction of rocks, Pure and Applied Geophysics 116, 615–626, doi:10.1007/bf00876528"
+    - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §9.3.1"
+
+- id: hot_rock_flows_when_given_time
+  layer: general
+  part: principle
+  statement: "Hot rock under a steady load creeps like a very thick liquid, so the same rock that breaks in an earthquake flows over thousands of years."
+  reveals: ["land that springs back the moment its ice sheet melts"]
+  sources:
+    - "Haskell (1935), The motion of a viscous fluid under a surface load, Physics 6, 265–269, doi:10.1063/1.1745329"
+    - "Hirth and Kohlstedt (2003), Rheology of the upper mantle and the mantle wedge: a view from the experimentalists, Geophysical Monograph 138, 83–105, doi:10.1029/138gm06"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.4"
+
+- id: a_floating_load_sinks_until_it_is_balanced
+  layer: general
+  part: principle
+  statement: "A load floating on something denser sinks until it has pushed aside its own weight, so a high mountain needs a deep root, unless the plate under it is stiff enough to carry it."
+  reveals: ["a mountain range whose full extra pull shows up in gravity, as if it had no root"]
+  sources:
+    - "Airy (1855), On the computation of the effect of the attraction of mountain-masses, Philosophical Transactions of the Royal Society 145, 101–104, doi:10.1098/rstl.1855.0003"
+    - "Watts, Bodine and Steckler (1980), Observations of flexure and the state of stress in the oceanic lithosphere, Journal of Geophysical Research 85, 6369–6376, doi:10.1029/jb085ib11p06369 (the plate that carries its load)"
+    - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §1.4.3 and §11.5.2"
+
+- id: slow_sinking_balances_weight_and_drag
+  layer: general
+  part: principle
+  statement: "A small thing sinking or rising slowly through a fluid settles at the speed where the fluid's drag equals its weight less its lift, a speed that grows as the square of its size; a large or fast one leaves this law because its wake takes over."
+  reveals: ["a raindrop that falls faster than sound"]
+  sources:
+    - "Stokes (1851), On the effect of the internal friction of fluids on the motion of pendulums, Transactions of the Cambridge Philosophical Society 9, reprinted in Mathematical and Physical Papers 3, Cambridge University Press, doi:10.1017/cbo9780511702266.002"
+    - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §2.4"
+
+- id: what_is_mixed_in_spreads_from_more_to_less
+  layer: general
+  part: principle
+  statement: "A substance in a still fluid drifts from where there is more of it to where there is less, in proportion to how steeply its amount changes, so twice as far takes four times as long."
+  reveals: ["a leak in still groundwater that reaches ten times as far in ten times the time"]
+  sources:
+    - "Fick (1855), Ueber Diffusion, Annalen der Physik 170, 59–86, doi:10.1002/andp.18551700105"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 1.1"
+    - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §13.6"
+
+- id: a_warm_body_glows_as_its_temperature_to_the_fourth
+  layer: general
+  part: principle
+  statement: "A body gives off radiation in proportion to the fourth power of its absolute temperature, so a planet warms until it sends back to space what it takes in from its star."
+  reveals: ["a planet that takes in more than it gives back, year after year, and does not warm"]
+  sources:
+    - "Boltzmann (1884), Ableitung des Stefan'schen Gesetzes, Annalen der Physik 258, 291–294, doi:10.1002/andp.18842580616"
+    - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §1.4.1"
+
+- id: brittle_things_break_at_their_worst_flaw
+  layer: general
+  part: principle
+  statement: "Rock and ice break at their worst flaw, not at their average strength, so a bigger piece of the same material, which holds more flaws, fails under a smaller stress."
+  reveals: ["the strength of a finger-sized sample used unchanged for a cliff"]
+  sources:
+    - "Griffith (1921), The phenomena of rupture and flow in solids, Philosophical Transactions of the Royal Society A 221, 163–198, doi:10.1098/rsta.1921.0006"
+    - "Weibull (1951), A statistical distribution function of wide applicability, Journal of Applied Mechanics 18, 293–297, doi:10.1115/1.4010337"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 7.7 and §14.6"
