@@ -1,0 +1,14 @@
+---
+id: is_the_fault_overdue
+title: Is the fault "overdue"?
+courses:
+  - {name: maths, chapter: 15, place: 2}
+difficulty: core
+kind: classic
+subfield: Volcanoes & Hazards
+rules: [rule.computation]
+within: solid_earth
+solved_in: course-maths-m15-c2
+---
+
+A fault has produced a large earthquake about every 150 years on average. The last one was 120 years ago. What are the odds of one in the next 30 years, and does "overdue" mean anything?

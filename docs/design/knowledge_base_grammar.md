@@ -195,6 +195,26 @@ With the six applications of 11 Dec 2026:
 
 Across the whole general layer, 61 of 208 strategies serve two or more applications; 50 serve only the ocean, 36 only methane, 22 only extremes, 12 only geoapps, eight only floods and eight only the catalogue, and 11 are reached by no plan.
 
+(design-knowledge-base-practice)=
+### Practice problems
+
+A practice problem is something a student works on, such as splitting a tide gauge's record into the tides of the moon and of the sun.
+It is not a sentence: it has no parse and no plan, and it does not count as one of the questions an application needs.
+Each is one Markdown file in a `practice/` folder, at the most precise level it belongs to:
+
+| Folder | Holds |
+| --- | --- |
+| `domain/earth/ocean/practice/`, and the same for `methane/` and `floods/` | problems about one application |
+| `domain/earth/practice/` | problems about a part of the Earth that has no application yet: the solid Earth, the ice, the climate |
+| `general/practice/` | problems about no system at all; there are none yet |
+
+Its tags say which course and module set it (`courses`), how hard it is (`difficulty`), the kinds of rule it needs, the main one first (`rules`), the strategies it practises (`practises`) and the sentences it prepares for (`leads_to`).
+The link goes one way: a problem names a sentence, and a sentence never names its problems.
+A problem obeys the wall as an entry does: it needs only rules its application obeys, and practises only strategies it may build on.
+So the river problem that is solved by the chemistry of its water sits with the Earth's shared problems, since `floods` obeys physics alone.
+
+`validate` checks the tags, and `python -m geokb practice` writes the grid and the list of [the Problem Bank](#course-problem-bank) from the files.
+
 ### General verbs
 
 Each general verb is one core verb with a narrower intent, stored as `is`.
