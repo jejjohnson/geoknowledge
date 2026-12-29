@@ -15,7 +15,9 @@ function practiceItem(problem) {
 const practiceCard = (heading, problems) => foldable(heading, problems, (items) => items.map(practiceItem).join(""));
 
 function viewPractice() {
-  const problems = narrow(PRACTICE), rules = TREE.rules.filter((kind) => problems.some((each) => each.rules.includes(kind.id)));
+  // a problem belongs to its own place alone, so nothing is read from the places above
+  const problems = PRACTICE.filter((each) => !AT || isIn(AT)(each) || !leftOut.add(each.id)), rules = TREE.rules.filter((kind) => problems.some((each) => each.rules.includes(kind.id)));
+  if (!problems.length) return viewLead("literature", "practice") + `<p class="soft">${esc(placeName(AT))} has no practice problems yet.</p>`;
   const corners = grouped(problems, cornerOf);
   const cell = (n) => `<td>${n || '<span class="soft">·</span>'}</td>`;
   return viewLead("literature", "practice") + `<p class="soft">${count(problems.length, "problem")}, ${problems.filter((each) => each.solved_in).length} with a worked solution. A problem that needs two rules counts under both.</p>` +
