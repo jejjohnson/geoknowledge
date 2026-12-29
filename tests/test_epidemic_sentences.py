@@ -7,6 +7,7 @@ out.
 from __future__ import annotations
 
 import copy
+import math
 from pathlib import Path
 
 import pytest
@@ -43,8 +44,29 @@ def test_moving_the_deaths_back_misses_the_error_asked_for(knowledge_base):
     _, plans = selection.select_sentence(knowledge_base, sentence)
     shift = next(p for p in plans if p.strategies == ("mean_delay_shift",))
     assert not shift.feasible
-    # e^(r² s² / 2 + r / 2) − 1 for a growth of 0.2 a day and a delay spread of 5 days
-    assert shift.accuracy == pytest.approx(0.8221, abs=1e-3)
+    # a growth of a fifth a day, and a delay of 40 lags spread by five days
+    growth, spread, lags = 0.2, 5, 40
+    bound = _largest_shift_error(growth, spread, lags)
+    assert shift.accuracy == pytest.approx(bound, rel=1e-4)
+
+
+def _largest_shift_error(growth: float, spread: float, lags: int) -> float:
+    # the two-lag delay, −s²/D and D days from its mean, and half a day of rounding
+    late = spread**2 / (lags**2 + spread**2)
+    worst = (1 - late) * math.exp(-growth * spread**2 / lags)
+    worst += late * math.exp(growth * lags)
+    return math.exp(growth / 2) * worst - 1
+
+
+@pytest.mark.parametrize(
+    "delay", [{0: 0.01, 20: 0.99}, {0: 0.99, 20: 0.01}, {4: 0.5, 5: 0.5}]
+)
+@pytest.mark.parametrize("growth", [0.2, -0.2])
+def test_the_error_of_a_shift_is_never_above_the_bound(delay, growth):
+    mean = sum(lag * share for lag, share in delay.items())
+    spread = math.sqrt(sum(p * (lag - mean) ** 2 for lag, p in delay.items()))
+    count = sum(p * math.exp(growth * (round(mean) - lag)) for lag, p in delay.items())
+    assert abs(count - 1) <= _largest_shift_error(abs(growth), spread, 21)
 
 
 def test_with_no_error_asked_for_the_shift_is_enough(knowledge_base):

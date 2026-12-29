@@ -146,9 +146,9 @@
       basis: derived
       derivation: "the moved series"
     accuracy:
-      expr: "2.71828**(r**2*s**2/2 + r/2) - 1"
+      expr: "2.71828**(r/2) * (D**2 / 2.71828**(r*s**2/D) + s**2 * 2.71828**(r*D)) / (D**2 + s**2) - 1"
       basis: derived
-      derivation: "behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; rounding the mean to a day moves the answer by half a day at most, a factor e^{r/2}, with r the size of the growth or decline; an upper bound, and the last m days are left out"
+      derivation: "behind causes that grow or decline at a rate of size r a day, the count m days later is x_j times the mean of e^{r(k − k̄)} or its mirror; no delay of standard deviation s with every lag within D days of its mean k̄ has a larger one than the two-lag delay counted here (Bennett 1962), and rounding k̄ to a day adds a factor e^{r/2} at most. An upper bound, loose for a fast growth: a delay near normal gives e^{r²s²/2} in place of the fraction. The last m days are left out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -174,6 +174,7 @@
       }
   sources:
     - "Gostic et al. (2020), Practical considerations for measuring the effective reproductive number, Rt, PLOS Computational Biology 16, e1008409, doi:10.1371/journal.pcbi.1008409 (compares the shift with a deconvolution, and says when the shift misleads)"
+    - "Bennett (1962), Probability Inequalities for the Sum of Independent Random Variables, Journal of the American Statistical Association 57, 33–45, doi:10.1080/01621459.1962.10482149 (the bound on the error)"
 
 - id: ensemble_adjustment_update
   layer: general
