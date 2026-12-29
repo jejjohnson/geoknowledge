@@ -119,7 +119,7 @@ An entry builds on its own level or one below it, and never sideways:
 | the grammar | itself | anything else |
 
 The first two levels are the core that every problem shares; a system, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another system.
-There are two systems so far: the Earth, and a population, which came with the epidemic.
+There are three systems so far: the Earth, a population, which came with the epidemic, and one person's body, which came with a drug in the blood.
 The epidemic shows the levels at work.
 Undoing the delay between an infection and a death is universal: a delay blurs a series of counts as an instrument blurs an image, so `richardson_lucy_deconvolution` is in `general/`.
 Correcting an ensemble with a new reading came from weather and ocean forecasting, and is universal too.
@@ -156,6 +156,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | ocean | ✓ | | | | ✓ |
 | methane | ✓ | ✓ | | | |
 | epidemic | | | ✓ | ✓ | |
+| drug | ✓ | ✓ | ✓ | | |
 
 A law is filed in the folder of its kind: Planck's law in `general/physics/`, the Arrhenius rate in `general/chemistry/`, contagion in `general/biology/`, and how people react to a forecast in `general/behaviour/`.
 It may build on its own kind, on computation and on evidence, and neither of those builds on a law.
@@ -171,7 +172,7 @@ A made rule sits at the lowest level where it holds: clocks in `general/made/`, 
 
 ### Applications inside a system
 
-Each application has its own folder under its system: six so far in `domain/earth/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`) and one in `domain/population/` (`epidemic/`).
+Each application has its own folder under its system: six so far in `domain/earth/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`), one in `domain/population/` (`epidemic/`) and one in `domain/body/` (`drug/`).
 `system.yaml` may also say which part of the system an application is about (`within: atmosphere`); this groups them for a reader and changes nothing in what they may build on.
 An application holds its nouns, its own strategies, its clauses and its sentences.
 What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole system.

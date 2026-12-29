@@ -178,6 +178,7 @@ Beside it, as selection reports them:
 | `map_odds` | `map_the_odds_of_rain` | `logistic_regression` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
 | `map_odds` | `map_the_odds_of_rain` | `multilayer_perceptron_regression` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `map_odds` | `map_the_odds_of_rain` | `ordinary_least_squares` | wrong_answer | asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `population_prior_fit` | wrong_answer | asked for approximate_posterior; it gives penalised_least_squares |
 | `map_odds` | `map_the_odds_of_rain` | `residual_block_bootstrap` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `stochastic_gradient_descent` | wrong_answer | asked for approximate_posterior; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `map_odds` | `map_the_odds_of_rain` | `two_state_markov_chain` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
@@ -212,6 +213,7 @@ Beside it, as selection reports them:
 | `chance` | `rain_chance_by_temperature_range` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `rain_chance_by_temperature_range` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `chance` | `rain_chance_by_temperature_range` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `chance` | `rain_chance_by_temperature_range` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
@@ -633,6 +635,7 @@ Beside it, as selection reports them:
 | `network` | `learn_next_day_from_past_week` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `population_prior_fit` | wrong_answer | asked for best_estimate; it gives penalised_least_squares |
 | `network` | `learn_next_day_from_past_week` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `network` | `learn_next_day_from_past_week` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
@@ -662,6 +665,7 @@ Beside it, as selection reports them:
 | `chance` | `heatwave_chance_by_deficit` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `chance` | `heatwave_chance_by_deficit` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
@@ -1111,6 +1115,7 @@ Beside it, as selection reports them:
 | `regress` | `learn_yearly_rain_from_climate` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_yearly_rain_from_climate` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `population_prior_fit` | wrong_answer | asked for calibrated_interval; it gives penalised_least_squares |
 | `regress` | `learn_yearly_rain_from_climate` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_yearly_rain_from_climate` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `regress` | `learn_yearly_rain_from_climate` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |

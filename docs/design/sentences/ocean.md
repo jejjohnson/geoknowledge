@@ -430,6 +430,7 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `ordinary_least_squares` | wrong_answer | needs independent_errors = True; declared False |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `population_prior_fit` | wrong_answer | asked for calibrated_interval; it gives penalised_least_squares |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::
@@ -680,6 +681,7 @@ Beside it, as selection reports them:
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `population_prior_fit` | wrong_answer | asked for least_squared_misfit; it gives penalised_least_squares |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
@@ -1154,6 +1156,7 @@ Beside it, as selection reports them:
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `population_prior_fit` | wrong_answer | asked for least_squared_misfit; it gives penalised_least_squares |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
@@ -1548,6 +1551,7 @@ Beside it, as selection reports them:
 | `learn_then_fill` | `learn_profile_from_surface` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `learn_then_fill` | `learn_profile_from_surface` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
+| `learn_then_fill` | `learn_profile_from_surface` | `population_prior_fit` | wrong_answer | asked for best_estimate; it gives penalised_least_squares |
 | `learn_then_fill` | `learn_profile_from_surface` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `learn_then_fill` | `learn_profile_from_surface` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
@@ -1644,6 +1648,7 @@ Beside it, as selection reports them:
 | `regress` | `learn_salinity_from_temperature` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_salinity_from_temperature` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_salinity_from_temperature` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_salinity_from_temperature` | `population_prior_fit` | wrong_answer | asked for calibrated_interval; it gives penalised_least_squares |
 | `regress` | `learn_salinity_from_temperature` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_salinity_from_temperature` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `regress` | `learn_salinity_from_temperature` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
@@ -1933,6 +1938,7 @@ Beside it, as selection reports them:
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `population_prior_fit` | wrong_answer | asked for calibrated_interval; it gives penalised_least_squares |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |

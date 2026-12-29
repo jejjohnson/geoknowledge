@@ -54,6 +54,7 @@ x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t, ξ_t standard normal, for T
 - `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
 - `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
+- `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives one_draw_of_the_path).
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: admitted. It is in the plan selection chose.
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives one_draw_of_the_path).

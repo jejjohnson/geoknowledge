@@ -36,6 +36,7 @@ The 43 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 | `split` | `advance_plume_an_hour` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `split` | `advance_plume_an_hour` | `runge_kutta_step` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
 | `split` | `advance_plume_an_hour` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `split` | `advance_plume_an_hour` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-attach-wind-to-detections)=
@@ -446,6 +447,7 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `fit_detection_curve` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `scale_then_fit` | `fit_detection_curve` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `scale_then_fit` | `fit_detection_curve` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 | `scale_then_fit` | `fit_detection_curve` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
@@ -644,6 +646,7 @@ Beside it, as selection reports them:
 | `fit` | `fit_background_model` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit` | `fit_background_model` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit` | `fit_background_model` | `population_prior_fit` | wrong_answer | asked for least_squared_misfit; it gives penalised_least_squares |
 | `fit` | `fit_background_model` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit` | `fit_background_model` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
@@ -1338,6 +1341,7 @@ Beside it, as selection reports them:
 | `chance` | `chance_seen_again_by_wait` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `chance_seen_again_by_wait` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `chance_seen_again_by_wait` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `chance` | `chance_seen_again_by_wait` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `chance_seen_again_by_wait` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::

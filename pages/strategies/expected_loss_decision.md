@@ -48,6 +48,7 @@ a* = argmin_a Σ_s L(a, s) p(s | y), case by case, the lower-numbered action on 
 - `decide_heat_warnings`, clause `choose_heat_warnings`: admitted. It is in the plan selection chose.
 - `decide_which_detections_to_notify`, clause `choose_notifications`: admitted. It is in the plan selection chose.
 - `stay_home_so_the_beds_suffice`, clause `plan_the_days_at_home`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
+- `which_dose_stays_in_the_safe_range`, clause `choose_the_dose`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
 
 ## In GeoStack
 

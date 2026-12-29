@@ -1,0 +1,60 @@
+# Domain layer, the body, a drug: the clauses of its three sentences.
+- id: fit_the_persons_rates
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: from the first blood samples of this person and the rates the other people turned out to have, estimate this person's rates
+  input: early_blood_levels
+  given: [other_peoples_rates]
+  output: persons_rates
+  preserves: []
+  question: {kind: point_value, requirement: penalised_least_squares}
+  bindings:
+    population_prior_fit:
+      inputs: {readings: early_blood_levels, others: other_peoples_rates}
+      outputs: {parameters: persons_rates}
+      units: {value: "mg L-1", parameter: mixed}
+      dims: {}
+      # three samples in the first two and a half hours, eleven other people, three rates
+      sizes: {N: 3, K: 11, p: 3, I: 20}
+
+- id: level_over_the_day
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from this person's rates and the dose swallowed, give the level in the blood at any hour of the day
+  input: persons_rates
+  given: [swallowed_dose]
+  output: blood_level_curve
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    gut_and_blood_model:
+      inputs: {rates: persons_rates, dose: swallowed_dose}
+      outputs: {level: blood_level_curve}
+      units: {parameter: mixed, amount: mg, value: "mg L-1"}
+      dims: {}
+      # the level wanted at each hour of a day
+      sizes: {M: 25, p: 3}
+
+- id: choose_the_dose
+  layer: domain
+  part: clause
+  rung: step
+  verb: decide
+  text: choose how much to give and how many hours apart, as little in total as possible, so the level stays in the range that works and does no harm
+  input: persons_rates
+  given: []
+  output: doses_over_the_week
+  preserves: []
+  question: {kind: plan, requirement: least_total_cost}
+  bindings:
+    smallest_dose_in_the_window:
+      inputs: {rates: persons_rates}
+      outputs: {doses: doses_over_the_week}
+      units: {parameter: mixed, amount: mg}
+      dims: {}
+      # a week of hours, and 24 spacings tried
+      sizes: {T: 168, p: 3, K: 24}

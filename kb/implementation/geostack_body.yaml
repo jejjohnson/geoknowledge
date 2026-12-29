@@ -1,0 +1,42 @@
+# Implementation layer: the methods a drug in the blood brought (29 Dec 2026), looked for in
+# the stack libraries as they are cloned here that day, not at the commits geostack pins.
+- id: geostack.two_step_decay_chain
+  layer: implementation
+  part: implementation
+  strategy: two_step_decay_chain
+  status: not_found
+  searched: >-
+    sesmax, integrix, functax, argminax, gaussx, filterax, plumax, radtrax, vardax and
+    pyrox, for: bateman, pharmacokin, compartment, absorption. The hits are about radiative
+    transfer and a retrieval test; sesmax-param has a Rayleigh relaxation, which empties one
+    store at a fixed share per unit of time, and nothing chains two in closed form.
+
+- id: geostack.gut_and_blood_model
+  layer: implementation
+  part: implementation
+  strategy: gut_and_blood_model
+  status: not_found
+  searched: >-
+    The same search as for the chain. The stack's models are of the Earth, and none holds a
+    dose, a gut or a level in blood.
+
+- id: geostack.population_prior_fit
+  layer: implementation
+  part: implementation
+  strategy: population_prior_fit
+  status: not_found
+  searched: >-
+    The same ten libraries, for: shrinkage, population_prior, hierarchical, and argminax and
+    gaussx for a Gauss-Newton solve. argminax has the solve (GaussNewtonCG, an optimistix
+    Gauss-Newton) and gaussx a Ledoit-Wolf shrinkage of an ensemble covariance; neither fits
+    one case against the mean and spread of the other cases it is handed.
+
+- id: geostack.smallest_dose_in_the_window
+  layer: implementation
+  part: implementation
+  strategy: smallest_dose_in_the_window
+  status: not_found
+  searched: >-
+    The same ten libraries, for: optimal_control, setpoint, schedule, dose. sesmax-experiment
+    has schedules, which say when a stage of a run is due; nothing plans a sequence of inputs
+    that holds a state inside a range.

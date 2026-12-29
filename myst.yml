@@ -277,6 +277,7 @@ project:
         - file: docs/design/sentences/floods.md
         - file: docs/design/sentences/catalogue.md
         - file: docs/design/sentences/epidemic.md
+        - file: docs/design/sentences/drug.md
       - file: docs/design/knowledge_base_worked.md
   - title: Applications
     children:
