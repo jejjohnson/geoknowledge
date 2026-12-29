@@ -21,7 +21,7 @@ From the case or the check: the `unknown` words, and the source that attests the
 pixi run python -m geokb lookup <the missing idea in plain words> --part strategy --part noun --part clause
 ```
 
-Read the closest hits and the layer the entry would join (`kb/general/strategies_*.yaml` by family, `kb/domain/geoscience/<application>/`). A word that exists under another name gets an alias, not a new entry.
+Read the closest hits and the layer the entry would join (`kb/general/strategies_*.yaml` by family, `kb/domain/geoscience/strategies.yaml` for what holds only on the Earth, `kb/domain/geoscience/<application>/`). A word that exists under another name gets an alias, not a new entry.
 
 **Done when** each word is either confirmed missing or mapped to an existing entry.
 

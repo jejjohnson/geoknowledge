@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `select`, a kind of `filtering`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 The depth of the mixed layer as the first depth below 10 m where density exceeds its value at 10 m by 0.03 kg m⁻³, read linearly between the levels.
 

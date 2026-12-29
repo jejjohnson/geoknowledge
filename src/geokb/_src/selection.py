@@ -16,6 +16,7 @@ from geokb._src.entries import (
     KnowledgeBase,
     by_part,
     flatten,
+    may_build_on,
     verb_matches,
 )
 
@@ -309,12 +310,14 @@ def select_clause(
     clause: Entry,
     repeat: str | None = None,
 ) -> list[Verdict]:
-    """Give every strategy of the clause's verb exactly one verdict.
+    """Give every strategy of the clause's verb it may build on exactly one verdict.
 
     Algorithm:
         1. Candidates are the strategies whose verb matches the clause's verb:
            the same narrower verb, or a core verb that covers it. A seed, which a
-           course teaches and no sentence has used, is not a candidate.
+           course teaches and no sentence has used, is not a candidate, and
+           neither is a method of another field or application, which the clause may
+           not build on.
         2. Wrong answer: the strategy has no mood with the clause's question kind and
            requirement.
         3. Undetermined: a precondition of that mood reads a property the sentence
@@ -339,6 +342,7 @@ def select_clause(
     verdicts = [
         _judge(strategy, clause, sentence, platform, repeat, criteria)
         for strategy in candidates(knowledge_base, clause["verb"])
+        if may_build_on(clause, strategy)
     ]
     order = {"admitted": 0}
     verdicts.sort(

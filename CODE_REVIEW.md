@@ -42,7 +42,7 @@ Skip anything ruff, ty, the validator or the tests already enforce; review what 
 
 ### 2. The knowledge base
 
-- A new entry sits in the right layer and application; an application never builds on another application.
+- A new entry sits in the right layer and application; an entry never builds on another field or another application.
 - Every new strategy has an implementation link or a recorded search; every `exercised_in` pointer names an evidence copy that holds what it claims.
 - `pages/strategies/` and `docs/courses/shared/kb/` were regenerated (`pixi run kb-render`, `python -m geokb fragment`), not edited.
 

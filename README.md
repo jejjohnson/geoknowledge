@@ -77,7 +77,7 @@ The design is [knowledge_base.md](docs/design/knowledge_base.md), every sentence
 kb/
   core/               closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
   general/            nouns, strategies and principles any scientific computing uses
-  domain/geoscience/  nouns the applications share, then one folder per application
+  domain/geoscience/  a field: what its applications share, then one folder per application
   platforms/          where a sentence runs: memory, speed, languages
   implementation/     where GeoStack implements each strategy, by repository, commit, file and line
 evidence/geobench/    GeoBench metrics files, copied with the commit they came from
@@ -88,7 +88,8 @@ docs/                 the site: lenses, courses, applications, the knowledge bas
 notebooks/            the builds behind the background pages and course chapters
 ```
 
-An application builds on the core, the general layer and the shared nouns, never on another application, and the validator enforces it, so what two applications have in common has to sit in the general layer.
+Its problems are written on four levels: the grammar (`core/`), what is universal (`general/`), a field (`domain/geoscience/`) and an application (`domain/geoscience/ocean/`).
+An entry builds on its own level or one below it, never on another field or another application, and the validator enforces it ([the four levels](docs/design/knowledge_base_grammar.md#the-four-levels)).
 
 ## Running it
 

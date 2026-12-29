@@ -8,6 +8,7 @@ import dataclasses
 import itertools
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from geokb._src import costs, figures, house_notation, symbols
@@ -17,9 +18,10 @@ from geokb._src.entries import (
     SEED,
     Entry,
     KnowledgeBase,
-    application,
     by_part,
     flatten,
+    home,
+    may_build_on,
     noun_attribute,
     resolve_noun,
     verb_matches,
@@ -86,8 +88,10 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
 
     Algorithm:
         1. Every entry has a known layer and part.
-        2. Every reference points at an existing entry in the same layer or a more
-           general one.
+        2. Every entry is filed under its own layer, and every reference points at an
+           existing entry it may build on: one of its own level or a more general
+           one, and never one of another field or application
+           (``entries.may_build_on``).
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
@@ -116,6 +120,7 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems: list[str] = []
     for entry in knowledge_base.values():
         problems += _check_fields(entry)
+        problems += _check_home(entry)
         problems += _check_references(knowledge_base, entry)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
@@ -418,23 +423,64 @@ def references(entry: Entry) -> list[str]:
     return [name for name, role in uses(entry) if role not in _NOT_REFERENCES]
 
 
+# The layer of the entries in each folder of the knowledge base; the platforms are
+# part of how a method is run.
+_FOLDER_LAYERS = {**{layer: layer for layer in LAYERS}, "platforms": "implementation"}
+
+
+def _check_home(entry: Entry) -> list[str]:
+    """An entry's layer is the one of the folder it is filed in, and a domain entry
+    is filed under a field, so that the levels can be read from the folders."""
+    folders = Path(entry.get("_file", "")).parts[:-1]
+    if not folders or entry.get("layer") not in LAYERS:
+        return []  # an unknown layer is a problem of _check_fields
+    if _FOLDER_LAYERS.get(folders[0]) != entry["layer"]:
+        return [f"{entry['id']}: layer {entry['layer']} is filed under {folders[0]}/"]
+    if entry["layer"] == "domain" and len(folders) < 2:
+        return [f"{entry['id']}: a domain entry is filed under a field"]
+    return []
+
+
+def _place(entry: Entry) -> str:
+    """How a problem names where an entry lives: ``geoscience/methane``, or a layer.
+
+    Examples:
+        >>> _place({"layer": "domain", "_file": "domain/health/epidemic/nouns.yaml"})
+        'health/epidemic'
+        >>> _place({"layer": "general", "_file": "general/nouns.yaml"})
+        'general'
+    """
+    folders = [folder for folder in home(entry) if folder is not None]
+    return "/".join(folders) or entry["layer"]
+
+
 def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
+    """Every entry one entry points at exists, and sits where it may build on it.
+
+    A symbol's ``see_also`` is a link, not something the symbol is built from, so it
+    may go across to another field or application.
+    """
     problems = []
-    for name in references(entry):
+    links = {name for name, role in uses(entry) if role == "see_also"}
+    # a binding names a noun, or a part of one (``plume.mask``)
+    bound = [
+        noun.partition(".")[0]
+        for binding in entry.get("bindings", {}).values()
+        for side in ("inputs", "outputs", "passes")
+        for noun in binding.get(side, {}).values()
+    ]
+    # dict.fromkeys: once each, in order
+    for name in dict.fromkeys([*references(entry), *bound]):
         target = knowledge_base.get(name)
         if target is None:
             problems.append(f"{entry['id']}: refers to unknown entry {name!r}")
             continue
-        # A word may only build on its own layer or a more general one.
-        if LAYERS.index(target["layer"]) > LAYERS.index(entry["layer"]):
+        if entry.get("layer") not in LAYERS or target.get("layer") not in LAYERS:
+            continue
+        across = name in links and target["layer"] == entry["layer"]
+        if not across and not may_build_on(entry, target):
             problems.append(
-                f"{entry['id']} ({entry['layer']}) builds on {name} ({target['layer']})"
-            )
-        # Applications share words through the general layer, never directly.
-        own, other = application(entry), application(target)
-        if own is not None and other is not None and own != other:
-            problems.append(
-                f"{entry['id']} ({own}) builds on {name}, which belongs to {other}"
+                f"{entry['id']} ({_place(entry)}) builds on {name} ({_place(target)})"
             )
     return problems
 
