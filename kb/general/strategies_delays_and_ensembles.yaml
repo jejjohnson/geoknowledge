@@ -146,9 +146,9 @@
       basis: derived
       derivation: "the moved series"
     accuracy:
-      expr: "2.71828**(r**2*s**2/2) - 1"
+      expr: "2.71828**(r**2*s**2/2 + r/2) - 1"
       basis: derived
-      derivation: "behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; the last m days are left out"
+      derivation: "behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; rounding the mean to a day moves the answer by half a day at most, a factor e^{r/2}, with r the size of the growth or decline; an upper bound, and the last m days are left out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:

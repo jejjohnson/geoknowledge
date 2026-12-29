@@ -43,8 +43,8 @@ def test_moving_the_deaths_back_misses_the_error_asked_for(knowledge_base):
     _, plans = selection.select_sentence(knowledge_base, sentence)
     shift = next(p for p in plans if p.strategies == ("mean_delay_shift",))
     assert not shift.feasible
-    # e^(r² s² / 2) − 1 for a growth of 0.2 a day and a delay spread of 5 days
-    assert shift.accuracy == pytest.approx(0.6487, abs=1e-3)
+    # e^(r² s² / 2 + r / 2) − 1 for a growth r of 0.2 a day and a delay spread s of 5 days
+    assert shift.accuracy == pytest.approx(0.8221, abs=1e-3)
 
 
 def test_with_no_error_asked_for_the_shift_is_enough(knowledge_base):

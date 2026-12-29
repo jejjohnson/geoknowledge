@@ -44,13 +44,13 @@ The contract `rate_behind_a_delay`, shared with [`richardson_lucy_deconvolution`
 | --- | --- | --- |
 | time | `2*D + N` | derived: the mean of D lags, then N values copied |
 | memory | `N` | derived: the moved series |
-| accuracy | `2.71828**(r**2*s**2/2) - 1` | derived: behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; the last m days are left out |
+| accuracy | `2.71828**(r**2*s**2/2 + r/2) - 1` | derived: behind causes that grow at rate r a day, the count m days later is x_j e^{rm} E[e^{−rk}], which is x_j e^{r²s²/2} for a delay near normal with standard deviation s days; rounding the mean to a day moves the answer by half a day at most, a factor e^{r/2}, with r the size of the growth or decline; an upper bound, and the last m days are left out |
 
 ## Where it is used
 
 - `estimate_methane_flux`, clause `quantify_flux`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: wrong answer (asked for calibrated_interval; it gives best_estimate).
-- `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: admitted. No plan with it is feasible: error 0.65 over 0.1.
+- `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: admitted. No plan with it is feasible: error 0.82 over 0.1.
 
 ## In GeoStack
 
