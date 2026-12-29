@@ -43,11 +43,17 @@
         the sea level records of the Copernicus Marine Service,
         https://marine.copernicus.eu/user-corner/service-commitments-and-licence
       about_people: nobody
-    profiles:
-      what: temperature and salt with depth, from floats and gliders
+    floats:
+      what: temperature and salt with depth, wherever the floats drift
       of: [temperature, salinity]
       may_use: with_credit
-      terms: the Argo floats, https://argo.ucsd.edu/?p=528; each glider has its own terms
+      terms: the Argo floats, https://argo.ucsd.edu/?p=528
+      about_people: nobody
+    gliders_and_ships:
+      what: temperature and salt with depth, where a glider or a ship is sent
+      of: [temperature, salinity]
+      # each owner of a glider or a ship sets its own
+      may_use: unknown
       about_people: nobody
     stations:
       what: long records at one place, from tide gauges, buoys and moorings
@@ -60,7 +66,7 @@
     visit_boxes:
       what: which boxes of a section to visit next
       touches: observation
-      which: [profiles]
+      which: [gliders_and_ships]
       goal: the smallest error left in the map
       limit: three visits in the next ten days
       harm: >-
@@ -70,7 +76,7 @@
     send_gliders:
       what: which eddy each glider goes to
       touches: observation
-      which: [profiles]
+      which: [gliders_and_ships]
       goal: the fewest days in transit in total
       limit: at most one glider in an eddy
       harm: nobody directly; a glider sent too far may be lost, with what it measured

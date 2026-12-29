@@ -221,7 +221,7 @@ The nouns, clauses and sentences of an application say what can be asked and how
 | `state` | what is followed, each with its units | temperature, salinity, height of the sea, currents |
 | `balance` | what is conserved, and over what | in each patch of sea, the change of heat is the heat in minus the heat out |
 | `rates` | each flow, what it changes, whether it feeds itself (`loop`) and how late it acts (`delay`) | sunlight, exchange with the air, transport by currents, stirring by eddies |
-| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from gliders |
+| `observation` | which part of the state is seen | the skin of the sea from satellites, height along altimeter tracks, profiles from floats, gliders and ships |
 | `boundary` | what is given, and not followed | wind, sun, rain, the coast |
 | `decision` | each lever: what it touches, its goal and its limit | which boxes of a section to visit next |
 | `scale` | the smallest and largest size and time, and what is left out | 10 to 1,000 km, a day to a season |
