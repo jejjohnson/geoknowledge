@@ -56,6 +56,15 @@ It answers `card.ocean`.
 | exchange with the air (input): enters | on the noise |
 | exchange with the air (input): grade | C |
 | doubt in the step | one width |
+| data: sample | a point |
+| data: family | bell shaped |
+| data: hidden | nothing hidden |
+| data: grouped by | ungrouped |
+| data: given | another variable |
+| data: joined | the average follows |
+| data: memory | one step |
+
+Read by the script from what is said above: each step: with an error.
 
 ## What it can answer
 

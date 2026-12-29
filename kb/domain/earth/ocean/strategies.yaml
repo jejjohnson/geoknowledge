@@ -58,6 +58,14 @@
     leaves_out: [sunlight, carried_by_currents, stirred_by_eddies]
     uncertainty:
       - {sits_in: the_step, shape: one_width}
+    data:
+      sample: a_point
+      family: bell_shaped
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [another_variable]
+      joined: the_average_follows
+      memory: one_step
   notations:
     tex:
       - '\rOut{\dot{\vect{T}}} = (\rIn{\vect{Q}} - \rPar{\lambda} \rIn{\vect{T}}) / \rPar{C}'

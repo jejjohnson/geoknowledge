@@ -257,6 +257,28 @@ It cannot check that the words are true of the code; a person reads for that.
 `python -m geokb compare <one> <another>` lists the slots in which two models of one card differ. The epidemic has two: the equations alone, and the ensemble that forecasts with them. They share every slot of the physics and differ in where the doubt sits.
 The ocean has one so far, a single layer pushed by the weather and pulled back by the air.
 
+(design-knowledge-base-models-data)=
+#### The same model, seen from the data
+
+The slots above ask what the physics does. `model.data` asks what the numbers look like: what one sample is, and what it depends on. It is the maintainer's game of dependencies, and it describes the same model a second time, not another model.
+
+| Level | Slot | Asks |
+| --- | --- | --- |
+| architecture | `sample` | what one sample is: a point, a series, a map |
+| architecture | `grouped_by` | which samples belong together |
+| architecture | `joined` | how the value follows what is given |
+| architecture | `memory` | how much of the past it uses |
+| process law | `given` | what the value follows, as a list |
+| uncertainty | `family` | what the values look like |
+| uncertainty | `hidden` | what sits behind the measurement |
+
+`joined` is left out when nothing is given. How far a parameter is shared is the `sharing` slot of the architecture, and whether a step is exact is read from where the doubt sits, so neither is asked twice. Conservation has no slot here: data can never show that something had to be conserved.
+
+A method that knows no physics names no card and fills only `data`. Optimal interpolation is the first: a point of sea level is estimated from its noisy neighbours, whatever moves the water.
+
+`validate` refuses two views that contradict each other, such as a model with no memory that doubts where it started, or a steady one that remembers. What one view already says about an undecided slot of the other is written on the strategy's page as read by the script, and never into the entry.
+`compare` lays a model with no card beside any other.
+
 (design-knowledge-base-practice)=
 ### Practice problems
 

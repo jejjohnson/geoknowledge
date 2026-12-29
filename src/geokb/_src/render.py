@@ -311,15 +311,30 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
 
 
 def _model(strategy: Entry) -> str:
-    """The slots of a model and the word each holds, as a table."""
+    """The slots of a model and the word each holds, as a table, and what one view of it
+    says about the other."""
     said = strategy["model"]
-    rows = [
+    card = said.get("card")
+    lines = [
+        f"It answers `{card}`."
+        if card
+        else "It holds no physics, so it is described from the data alone.",
+        "",
+        "| Slot | Says |",
+        "| --- | --- |",
+    ]
+    lines += [
         f"| {slot.replace('_', ' ')} | {word.replace('_', ' ')} |"
         for slot, word in models.filled(said).items()
     ]
-    return "\n".join(
-        [f"It answers `{said['card']}`.", "", "| Slot | Says |", "| --- | --- |", *rows]
-    )
+    across = models.read_across(said)
+    if across:
+        read = "; ".join(
+            f"{slot.replace('_', ' ')}: {word.replace('_', ' ')}"
+            for slot, word in across.items()
+        )
+        lines += ["", f"Read by the script from what is said above: {read}."]
+    return "\n".join(lines)
 
 
 def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
