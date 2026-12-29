@@ -79,6 +79,17 @@ def test_what_took_over_has_not_been_replaced_itself(changed):
     ]
 
 
+def test_a_link_does_not_excuse_building_on_another_system(changed):
+    """A disagreement may cross systems; a step may not, even with one it is with."""
+    ocean, epidemic = "slab_ocean_temperature_model", "epidemic_ensemble_forecast"
+    said = {epidemic: "One is of the sea, the other of a town."}
+    _, linked = changed(ocean, disagrees_with=said)
+    _, both = changed(ocean, disagrees_with=said, steps=[epidemic])
+    across = f"builds on {epidemic} "
+    assert not any(across in problem for problem in linked)
+    assert any(across in problem for problem in both)
+
+
 def test_a_page_says_how_its_entry_ages(changed):
     trial, _ = changed(
         "local_optimal_interpolation",

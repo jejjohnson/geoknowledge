@@ -589,7 +589,6 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
     system or application.
     """
     problems = []
-    links = {name for name, role in uses(entry) if role in LINKS}
     # a binding names a noun, or a part of one (``plume.mask``)
     bound = [
         noun.partition(".")[0]
@@ -597,6 +596,9 @@ def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
         for side in ("inputs", "outputs", "passes")
         for noun in binding.get(side, {}).values()
     ]
+    # an entry both linked to and built on follows the rule for what it is built on
+    built_on = {name for name, role in uses(entry) if role not in LINKS} | set(bound)
+    links = {name for name, role in uses(entry) if role in LINKS} - built_on
     # dict.fromkeys: once each, in order
     for name in dict.fromkeys([*references(entry), *bound]):
         target = knowledge_base.get(name)
