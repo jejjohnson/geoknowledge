@@ -30,7 +30,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-member e: zₑ = (sₑ, iₑ, βₑ, γₑ); between readings (sₑ, iₑ) steps by di/dt = βₑ sₑ iₑ − γₑ iₑ and ds/dt = −βₑ sₑ iₑ; at a reading y_t, the anomalies widened by λ, z ← the ensemble adjustment update with hₑ = iₑ; after the last, τ steps more, and x̂ = (1/M) Σₑ iₑ
+member e: zₑ = (sₑ, iₑ, βₑ, γₑ); between readings (sₑ, iₑ) steps by di/dt = βₑ sₑ iₑ − γₑ iₑ and ds/dt = −βₑ sₑ iₑ; at a reading y_t, the anomalies widened by λ, z ← the ensemble adjustment update with hₑ = iₑ, cut back to z ≥ 0 and sₑ + iₑ ≤ 1; after the last, τ steps more, and x̂ = (1/M) Σₑ iₑ
 ```
 
 ## Contract
@@ -100,8 +100,11 @@ def epidemic_ensemble_forecast(
         anomaly = einx.subtract("member state, state -> member state", ensemble, mean)
         ensemble = einx.add("state, member state -> member state", mean, jnp.sqrt(inflation) * anomaly)
         ensemble = ensemble_adjustment_update(ensemble, ensemble[:, 1], reading, noise_variance=noise_variance)
-        # shares and rates are never negative
-        return jnp.maximum(ensemble, 0.0), None
+        # shares and rates are never negative, and s + i is never more than everybody
+        ensemble = jnp.maximum(ensemble, 0.0)
+        infected = jnp.minimum(ensemble[:, 1], 1.0)
+        susceptible = jnp.minimum(ensemble[:, 0], 1.0 - infected)
+        return ensemble.at[:, :2].set(jnp.stack([susceptible, infected], axis=1)), None
 
     ensemble, _ = jax.lax.scan(assimilate, members, history[:, 0])
     for _ in range(lead):
@@ -134,8 +137,12 @@ fn epidemic_ensemble_forecast(
         let mean = members.mean_axis(Axis(0)).unwrap();
         members = &mean + &((&members - &mean) * inflation.sqrt());
         let updated = ensemble_adjustment_update(members.view(), members.column(1), *reading, noise_variance);
-        // shares and rates are never negative
+        // shares and rates are never negative, and s + i is never more than everybody
         members = updated.mapv(|z| z.max(0.0));
+        for mut member in members.rows_mut() {
+            member[1] = member[1].min(1.0);
+            member[0] = member[0].min(1.0 - member[1]);
+        }
     }
     for _ in 0..lead {
         advance(&mut members);
