@@ -124,7 +124,7 @@ If the token has expired by then, the site is still deployed, with the last pict
 <div class="gs-join"><span class="gs-join-head"></span></div>
 <div class="gs-step gs-step-describe"><span class="gs-name">browser_data</span><span class="gs-q">one JSON record: entries, grammar, claims, progress</span><span class="gs-libs">geokb lexicon: load and check</span></div>
 <div class="gs-arrow"><span class="gs-arrow-label">written into</span></div>
-<div class="gs-step gs-step-none"><span class="gs-name">lexicon.html, the template</span><span class="gs-q">one HTML file, its script and styles inside it</span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">lexicon.html, the template</span><span class="gs-q">the frame of the page; its styles and script come from the parts in lexicon/</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-assemble"><span class="gs-name">docs/design/pages/lexicon.html</span><span class="gs-q">the page this site serves at /lexicon.html, rewritten at every docs build</span></div></div>
 
@@ -135,7 +135,8 @@ The Lexicon is a view, not a source: it is written from the entries and the cour
 ::::
 
 `python -m geokb lexicon` loads the entries, reads the course pages for the chapters that include a generated block, and turns both into one JSON record: every entry with its fields, the ids it points at and the ids that point at it, the grammar, the claims and the progress.
-It writes that record into a template (`src/geokb/_src/lexicon.html`) whose script draws the tabs from it, so the page is one file and needs no server.
+It writes that record into a template whose script draws the tabs from it, so the page is one file and needs no server.
+The template is kept in parts: `src/geokb/_src/lexicon.html` holds the frame and lists the styles and scripts of `src/geokb/_src/lexicon/`, one file per concern, and the build puts them back together in that order.
 Only the maths typesetting (KaTeX), the fonts and the Gallery's pictures are fetched from the web.
 
 **The page is deterministic.** Entries, keys and lists are written in a fixed order and nothing reads the clock, so the same entries give the same bytes.

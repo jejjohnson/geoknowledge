@@ -80,6 +80,19 @@ def test_the_page_holds_the_data_once(knowledge_base, data):
     assert json.loads(page[start:end]) == json.loads(json.dumps(data))
 
 
+def test_the_page_is_put_together_from_every_part():
+    shell = browse.TEMPLATE.read_text(encoding="utf-8")
+    listed = browse.PART_MARK.findall(shell)
+    # a file nobody lists would be edited in vain, and one listed twice would clash
+    on_disk = sorted(path.name for path in browse.TEMPLATE_PARTS.iterdir())
+    assert sorted(listed) == on_disk
+    template = browse.page_template()
+    assert "/*PART" not in template
+    # the script draws the page only after every part has run
+    assert listed[-1] == "events.js"
+    assert template.count(browse.DATA_MARK) == 1
+
+
 def test_the_dictionary_board_counts_the_language_only(data):
     # the bench's runs and measurements are claims in the encyclopedia, not bars here
     labels = [line["label"] for line in data["progress"]["coverage"]]
@@ -153,7 +166,7 @@ def test_a_symbolised_strategy_carries_its_symbols_to_the_page(knowledge_base, d
 
 
 def test_the_page_draws_the_roles_and_the_code_tabs():
-    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    page = browse.page_template()
     assert "function viewSymbols(entry)" in page
     assert "function viewCodeTabs(entry)" in page
     # .stack sets display: flex, which would otherwise win over [hidden]
@@ -169,6 +182,6 @@ def test_the_dictionary_has_a_notation_view(knowledge_base, data):
     assert sorted(notation["order"]) == sorted(symbols)
     assert notation["decisions"]
     assert all(row["number"].startswith("N") for row in notation["decisions"])
-    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    page = browse.page_template()
     assert "function viewNotation()" in page
     assert "function viewSymbol(entry)" in page

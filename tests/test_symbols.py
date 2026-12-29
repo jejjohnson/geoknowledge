@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, symbols, validate
+from geokb._src import browse, entries, symbols, validate
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -154,7 +154,7 @@ def test_a_table_method_names_every_column(knowledge_base):
 
 
 def test_the_lexicon_colours_each_role(knowledge_base):
-    page = (Path(symbols.__file__).parent / "lexicon.html").read_text()
+    page = browse.page_template()
     # a single # would be read by KaTeX as the macro's argument
     for macro in symbols.ROLE_MACROS.values():
         assert f'"\\\\{macro}": "\\\\textcolor{{##' in page
