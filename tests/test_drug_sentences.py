@@ -127,3 +127,30 @@ def test_two_equal_rates_still_give_a_plan():
     peak, _ = _crest_and_dose(1.0, 1.0, 30.0, 1)
     assert np.isfinite(peak)
     assert SETTINGS["lowest"] < peak < SETTINGS["highest"]
+
+
+# The chain of two stores, as the entry states it: one exponential is factored out, so
+# nothing cancels when the rates are close, and the formula holds when they are equal.
+def _chain(times, rate_in: float, rate_out: float, start: float, dtype):
+    times = np.asarray(times, dtype)
+    spread = dtype(rate_in - rate_out) * times
+    safe = np.where(spread == 0.0, dtype(1.0), spread)
+    share = np.where(spread == 0.0, dtype(1.0), -np.expm1(-safe) / safe)
+    return start * rate_in * times * np.exp(-dtype(rate_out) * times) * share
+
+
+@pytest.mark.parametrize("gap", [0.0, 1e-7, 1e-3, 0.5])
+def test_the_chain_holds_when_the_two_rates_are_close_in_float32(gap):
+    # subtracting two exponentials of nearly equal rates loses every digit in float32
+    out = _chain([0.1, 1.0, 5.0], 1.0 + gap, 1.0, 1.0, np.float32)
+    exact = _chain([0.1, 1.0, 5.0], 1.0 + gap, 1.0, 1.0, np.float64)
+    assert np.all(out > 0.0)
+    assert out == pytest.approx(exact, rel=1e-5)
+
+
+def test_the_chain_is_the_textbook_curve_when_the_rates_differ():
+    # a(t) = A₀ k_in (e^−k_out t − e^−k_in t) / (k_in − k_out), away from the limit
+    times = np.array([0.5, 2.0, 7.0])
+    rate_in, rate_out = 1.5, 0.3
+    textbook = (np.exp(-rate_out * times) - np.exp(-rate_in * times)) * rate_in / 1.2
+    assert _chain(times, rate_in, rate_out, 1.0, np.float64) == pytest.approx(textbook)

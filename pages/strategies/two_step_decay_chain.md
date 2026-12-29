@@ -64,37 +64,32 @@ The hits are about radiative transfer and a retrieval test; sesmax-param has a R
 ```
 
 ```numpy
-amount = start * rate_in * (np.exp(-rate_out * times) - np.exp(-rate_in * times)) / (rate_in - rate_out)
+amount = start * rate_in * times * np.exp(-rate_out * times) * -np.expm1(-(rate_in - rate_out) * times) / np.where((rate_in - rate_out) * times == 0.0, 1.0, (rate_in - rate_out) * times)
 ```
 
 ```jax
 def two_step_decay_chain(
     times: Float[Array, "query"], *, rate_in: float, rate_out: float, start: float
 ) -> Float[Array, "query"]:
-    gap = rate_in - rate_out
-    # the two forms agree in the limit; the guarded gap keeps the gradient finite
-    apart = jnp.abs(gap) > 1e-8 * jnp.maximum(rate_in, rate_out)
-    safe = jnp.where(apart, gap, 1.0)
-    # a(t) = A₀ k_in (e^{−k_out t} − e^{−k_in t}) / (k_in − k_out)
-    two = start * rate_in * (jnp.exp(-rate_out * times) - jnp.exp(-rate_in * times)) / safe
-    # a(t) = A₀ k t e^{−k t} when the two rates are equal
-    one = start * rate_in * times * jnp.exp(-rate_in * times)
-    amount = jnp.where(apart, two, one)
+    # the difference of two exponentials cancels when the rates are close, so one
+    # of them is factored out: a(t) = A₀ k_in t e^{−k_out t} (1 − e^{−g t}) / (g t)
+    spread = (rate_in - rate_out) * times
+    # (1 − e^{−x}) / x is 1 at x = 0; the guarded x keeps the gradient finite there
+    safe = jnp.where(spread == 0.0, 1.0, spread)
+    share = jnp.where(spread == 0.0, 1.0, -jnp.expm1(-safe) / safe)
+    amount = start * rate_in * times * jnp.exp(-rate_out * times) * share
     return amount
 ```
 
 ```rust
 fn two_step_decay_chain(times: ArrayView1<f64>, rate_in: f64, rate_out: f64, start: f64) -> Array1<f64> {
     let gap = rate_in - rate_out;
-    let apart = gap.abs() > 1e-8 * rate_in.max(rate_out);
     times.mapv(|t| {
-        if apart {
-            // a(t) = A₀ k_in (e^{−k_out t} − e^{−k_in t}) / (k_in − k_out)
-            start * rate_in * ((-rate_out * t).exp() - (-rate_in * t).exp()) / gap
-        } else {
-            // a(t) = A₀ k t e^{−k t} when the two rates are equal
-            start * rate_in * t * (-rate_in * t).exp()
-        }
+        // a(t) = A₀ k_in t e^{−k_out t} (1 − e^{−g t}) / (g t), whose last factor is 1
+        // at g t = 0: one exponential is factored out, so nothing cancels
+        let spread = gap * t;
+        let share = if spread == 0.0 { 1.0 } else { -(-spread).exp_m1() / spread };
+        start * rate_in * t * (-rate_out * t).exp() * share
     })
 }
 ```
