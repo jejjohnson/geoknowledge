@@ -8,7 +8,7 @@ Lives: in memory.
 
 Verb: `differentiate`, a kind of `transformation`.
 Rung: primitive.
-Layer: domain.
+Layer: general.
 
 How strongly a column resists being stirred vertically, at every level: gravity times how fast density grows with depth, over a reference density.
 

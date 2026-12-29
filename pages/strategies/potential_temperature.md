@@ -10,7 +10,7 @@ Lives: in memory.
 
 Verb: `combine`, a kind of `transformation`.
 Rung: primitive.
-Layer: domain.
+Layer: general.
 
 The temperature a parcel of dry air would have if brought adiabatically to a reference pressure, so that parcels at different heights can be compared.
 
