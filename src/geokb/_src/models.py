@@ -85,7 +85,9 @@ def check(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
             found += _check_filled(f"{name}: {part}", slots, one)
     if found:
         return found
-    return _check_processes(name, model, card) + _check_sense(name, model)
+    return _check_processes(knowledge_base, name, model, card) + _check_sense(
+        name, model
+    )
 
 
 def _check_filled(where: str, slots: Entry, said: Entry) -> list[str]:
@@ -105,7 +107,9 @@ def _check_filled(where: str, slots: Entry, said: Entry) -> list[str]:
     return found
 
 
-def _check_processes(name: str, model: Entry, card: Entry) -> list[str]:
+def _check_processes(
+    knowledge_base: KnowledgeBase, name: str, model: Entry, card: Entry
+) -> list[str]:
     """The processes and what is left out cover the flows of the card, once each way."""
     found = []
     left_out = model.get("leaves_out", [])
@@ -124,6 +128,9 @@ def _check_processes(name: str, model: Entry, card: Entry) -> list[str]:
             found.append(f"{name}: {flow} has grade {grade!r}, not A, B or C")
         elif grade != "C" and not process.get("law"):
             found.append(f"{name}: {flow} names no law, so its grade is C")
+        law = process.get("law")
+        if law and knowledge_base.get(law, {}).get("part") != "principle":
+            found.append(f"{name}: {flow} names {law!r} as its law, which is not one")
     return found
 
 
