@@ -55,7 +55,7 @@ function viewIntro(full) {
     ["I have a problem to solve", "Answer a few questions and see which methods fit.", "#finder"],
     ["I know what I'm looking for", "Search any method, word or problem by name.", "search"],
     ["I want to understand a method", "Browse every method by what it does.", bookHref("dictionary", "methods")],
-    ["I want to see real examples", "Problems from methane, ocean, floods and more, broken into steps.", bookHref("literature", "sentences")],
+    ["I want to see real examples", "Problems from the ocean, methane, epidemics and more, broken into steps.", bookHref("literature", "sentences")],
     ["I need a figure", "Pictures to reuse, by method, data and level, with captions ready.", bookHref("gallery")],
     ["I want to know how it's organised", "What the four books are here, and how they fit together.", "#/books"],
     ["I want to see how it works", "How it is built, organised, grown and checked.", "#/hood"],
@@ -63,7 +63,7 @@ function viewIntro(full) {
   ];
   return `<section class="intro"><div class="introtext"><h2>How the Lexicon works</h2>` +
     `<p>Think of how a language works. Words have meanings. Grammar combines them into sentences. A sentence says something complete, like “the thermometer measured the temperature of the cold morning air”: a verb, the things it acts on, and details that pin it down. That sentence comes back on every page, to explain each part of the Lexicon.</p>` +
-    `<p>The Lexicon is a reference for the computing methods behind geoscience, written the same way. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
+    `<p>The Lexicon is a reference for the computing methods behind questions about the sea, the air, a population and more, written the same way. A <b>problem</b> is a sentence. It breaks into <b>steps</b>, each with one verb. Each step is done by a <b>method</b>, and every method comes with what its name hides, its maths, its code and the <b>evidence</b> on what it costs. Follow one real problem down the page, and click anything.</p>` +
     `<p class="soft">The four books are the same knowledge seen four ways: worked problems (the literature), how it fits together (the grammar), methods and words (the dictionary), and evidence (the encyclopedia). <a href="#/books">What each book is, and how they work</a>.</p>${parallelDiagram()}</div>` +
     exampleChain() + `</section>` +
     `<section class="stack"><h2>Where do you want to start?</h2><div class="paths">${paths.map(([t, d, href]) => href === "search" ? `<button class="path" data-palette="1" type="button"><b>${esc(t)}</b><span>${esc(d)}</span></button>` : `<a class="path" href="${href}"${href === "#finder" ? ' data-jump="finder"' : ""}><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join("")}</div>` +
