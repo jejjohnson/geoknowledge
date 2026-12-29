@@ -279,6 +279,23 @@ A method that knows no physics names no card and fills only `data`. Optimal inte
 `validate` refuses two views that contradict each other, such as a model with no memory that doubts where it started, or a steady one that remembers. What one view already says about an undecided slot of the other is written on the strategy's page as read by the script, and never into the entry.
 `compare` lays a model with no card beside any other.
 
+(design-knowledge-base-ageing)=
+### How an entry ages
+
+What was true when an entry was written may stop being true, so any entry may say how it ages:
+
+| Field | Says |
+| --- | --- |
+| `looked_up` | the day someone last went back to its sources |
+| `retire_if` | the result that would make us drop it, written before anyone has that result |
+| `replaced_by` | the entry that took over |
+| `disagrees_with` | another entry that says otherwise, each with where the two hold |
+
+An entry that was replaced stays readable and keeps its links to code and figures, but `validate` lets nothing build on it: no clause binds it, no method takes it as a step, and so no plan can choose it. What took over is of the same part and has not been replaced itself.
+A disagreement is written on one of the two entries and shown on both pages. Which of them is right is for a person to say, not a script.
+
+`python -m geokb looked-up` lists the entries by the day they were looked up, the longest ago first, and counts those that name a source and no day.
+
 (design-knowledge-base-practice)=
 ### Practice problems
 

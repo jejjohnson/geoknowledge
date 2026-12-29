@@ -15,6 +15,7 @@
   where: wherever times are given in UTC
   from: "1972-01-01"
   until: "2027-05-20"
+  looked_up: "2026-12-29"
   sources:
     - "Nelson et al. (2001), The leap second: its history and possible future, Metrologia 38, 509–529, doi:10.1088/0026-1394/38/6/6 (the rule since 1972, and who decides)"
     - "General Conference on Weights and Measures (2026), Resolution 5 of the 28th meeting, On the technical actions needed to ensure the continuity of UTC, doi:10.59161/CGPM2026RES5E (the end: continuous UTC from 20 May 2027)"

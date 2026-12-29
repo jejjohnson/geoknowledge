@@ -194,6 +194,10 @@ fn epidemic_ensemble_forecast(
 - `under_dispersion`: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
 - `people_react_to_what_they_see`: People change what they do when they learn of a danger or are told a forecast, so a rate fitted before they knew does not hold after.
 
+## What would retire it
+
+On real weekly records it has not seen, it forecasts the coming weeks no better than saying they will be like this week.
+
 ## Sources
 
 - Shaman and Karspeck (2012), Forecasting seasonal outbreaks of influenza, PNAS 109, 20425–20430, [doi:10.1073/pnas.1208772109](https://doi.org/10.1073/pnas.1208772109) (with people becoming susceptible again and humidity changing the rate, both left out here)
