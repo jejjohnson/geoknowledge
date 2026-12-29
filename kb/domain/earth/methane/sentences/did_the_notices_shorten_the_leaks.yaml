@@ -1,0 +1,65 @@
+# The intervention the plan named: "whether telling operators shortened their leaks". The
+# base had the decision that sends a notice (decide_which_detections_to_notify) and the
+# question of whether a leak is still on (will_the_leak_still_be_on), and nothing that asks
+# whether the notices did anything. The method is the one written for a minimum wage, taken
+# from the universal level with nothing added to it. Sizes illustrative: two years of
+# months, eighty watched facilities.
+id: did_the_notices_shorten_the_leaks
+layer: domain
+part: sentence
+rung: recipe
+# asked what our own action did, against the facilities it never reached
+activity: attribution
+attribution: intervention
+text: >-
+  Say what writing to the operators did to how often a plume is seen at the facilities the
+  campaign reached, as their change from before the notices to after, less the change over
+  the same months at the watched facilities nobody was written to.
+
+question:
+  kind: distribution
+  requirement: effect_against_a_comparison_group
+
+declares:
+  comparison_group_available: true
+  units_per_group: 40
+
+given:
+  facility_plume_share_record: {}
+  which_operators_were_written_to: {}
+  months_after_the_notices_began: {}
+
+# what the answer leaves out: whether the two groups would have moved together without the
+# campaign, which nothing in the record can show; that the facilities written to are the
+# ones a plume was seen at, which are the ones most likely to be seen less next month
+# whatever anyone does; that a plume seen is a leak above the sensor's limit, not a leak;
+# and that a notice is not the only thing that reaches an operator
+residue:
+  - paths_without_the_change
+  - written_to_because_a_plume_was_seen
+  - leaks_below_the_limit
+  - everything_else_that_reaches_an_operator
+
+sizes: {T: 24, n: 80}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: two_differences
+    status: accepted
+    connective: then
+    clauses:
+      - plume_share_either_side_of_the_notices
+
+alternatives:
+  - >-
+    The share of looks before and after at the facilities written to, which counts the
+    weather, the sensor and the season as the campaign's doing.
+  - >-
+    How long each leak lasted, bounded by the looks before and after it, compared between
+    the two groups, which needs looks close enough together to bound a leak at all.
+  - >-
+    A survival model of the time from a sighting to the first empty look, with the notice
+    as a covariate, which answers the same question and assumes the shape of the curve.

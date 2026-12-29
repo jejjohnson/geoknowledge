@@ -1,0 +1,67 @@
+# Domain layer, Earth, methane: nouns of the question about the notices. A facility's
+# looks are sparse, so how long its leaks last is read as the share of its looks that saw
+# a plume; the question compares that share with the facilities nobody wrote to.
+
+# One row per month, one column per facility: the record the comparison is read from.
+- id: facility_plume_share_record
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time, source]
+  summary: >-
+    For each watched facility and each month, the share of the looks at it that saw a
+    plume, over a window that starts before any operator was written to and ends after.
+  declares:
+    units: "1"
+
+- id: which_operators_were_written_to
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [source]
+  summary: >-
+    For each facility, whether its operator was sent notices when a plume was seen, so the
+    facilities split into the ones the campaign reached and the ones nobody wrote to.
+  declares:
+    units: "1"
+
+- id: months_after_the_notices_began
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time]
+  summary: For each month of the window, whether it falls after the first notice was sent.
+  declares:
+    units: "1"
+
+- id: share_the_notices_changed
+  layer: domain
+  part: noun
+  summary: >-
+    What the notices did to how often a plume is seen: the change at the facilities the
+    campaign reached, less the change where nobody was written to, with how uncertain that
+    difference is.
+  parts: {effect: notices_effect, spread: notices_effect_spread}
+  main: effect
+
+- id: notices_effect
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The difference in differences itself, in share of looks: negative where the notices
+    went with fewer plumes seen.
+  declares:
+    units: "1"
+
+- id: notices_effect_spread
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The standard error of that difference, taken over facilities, so that one operator's
+    sites moving together does not shrink it.
+  declares:
+    units: "1"

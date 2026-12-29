@@ -386,11 +386,14 @@ It may also say why someone asks, in `activity`, one of four words in `kb/core/a
 | `analysis` | how much, how often, and is it changing? | `estimate_annual_emissions_from_overpasses` |
 
 Attribution holds three questions, so a sentence also says which it is, in `attribution`: `source` (which source?), `event` (would it have happened anyway?) or `intervention` (did our action work?).
-No sentence asks the third yet.
+Two sentences ask the third, and both compare with the places the action never reached: whether writing to the operators changed how often a plume is seen at their facilities (`did_the_notices_shorten_the_leaks`), and what a minimum wage rise cost in jobs (`how_many_jobs_did_the_wage_rise_cost`).
+Both bind the same universal method, which is the point of asking the question in two systems at once.
 
 Most sentences name no activity, and that is an answer: they are a step inside a larger question, a check of our own tools, or a choice of what to do, which is a lever of the application's card.
 The words were given by reading each sentence, so a reader who disagrees changes one line.
 `validate` checks that the word is one of the four and that an attribution says its kind; it never chooses the word.
+Each activity also says, in `check_first`, what has to be true of the looks before its answer means anything: whether we would have seen it, whether we look often enough, whether the data can tell two causes apart, and whether the looks we have stand for the ones we missed.
+`python -m geokb activities` prints the four with their checks, the questions that ask each one and in which systems, and how many questions name none.
 
 ### General verbs
 

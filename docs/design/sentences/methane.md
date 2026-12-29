@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 43 sentences"
+subtitle: "Knowledge base · literature · 44 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 43 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 44 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 43 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 44 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -363,6 +363,36 @@ Beside it, as selection reports them:
 | `retrieve_detect` | `detect_plume` | `residual_structure_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives residuals_are_not_noise |
 | `retrieve_detect` | `detect_plume` | `standard_error_bound_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives within_sampling_error |
 | `retrieve_detect` | `detect_plume` | `two_proportion_z_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
+:::
+
+(sentence-did-the-notices-shorten-the-leaks)=
+## Did the notices shorten the leaks
+
+> Say what writing to the operators did to how often a plume is seen at the facilities the campaign reached, as their change from before the notices to after, less the change over the same months at the watched facilities nobody was written to.
+
+```{include} parses/did_the_notices_shorten_the_leaks.md
+```
+
+**The chosen plan.** `difference_in_differences`: 1.92e-06 s, 640 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `paths_without_the_change`, `written_to_because_a_plume_was_seen`, `leaks_below_the_limit`, `everything_else_that_reaches_an_operator`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `difference_in_differences` | admitted |  |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `binned_detection_fraction` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `error_propagated_gaussian_process` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `expectation_propagation` | wrong_answer | asked for effect_against_a_comparison_group; it gives approximate_posterior |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `gaussian_process_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `laplace_latent_field` | wrong_answer | asked for effect_against_a_comparison_group; it gives approximate_posterior |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `logistic_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `multilayer_perceptron_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives best_estimate |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `ordinary_least_squares` | wrong_answer | asked for effect_against_a_comparison_group; it gives least_squared_misfit, calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `population_prior_fit` | wrong_answer | asked for effect_against_a_comparison_group; it gives penalised_least_squares |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `residual_block_bootstrap` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `stochastic_gradient_descent` | wrong_answer | asked for effect_against_a_comparison_group; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `two_state_markov_chain` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
 :::
 
 (sentence-estimate-annual-emissions-from-overpasses)=

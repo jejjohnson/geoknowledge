@@ -63,6 +63,7 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 
 - `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
+- `did_the_notices_shorten_the_leaks`, clause `plume_share_either_side_of_the_notices`: wrong answer (asked for effect_against_a_comparison_group; it gives least_squared_misfit, calibrated_interval).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (needs independent_errors = True; declared False).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: admitted. It is in the plan selection chose.
