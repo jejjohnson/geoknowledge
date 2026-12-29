@@ -1,0 +1,10 @@
+# General layer, physics: principles, each a law of physics or what one leaves out.
+
+- id: dynamical_balance
+  layer: general
+  part: principle
+  statement: A diagnostic relation between fields, such as geostrophy, holds only where the terms it drops are small, and fails where its leading term vanishes.
+  reveals: [currents that grow without bound near the equator]
+  requires: [dimensionless_scaling]
+  sources:
+    - "Lagerloef et al. (1999), Tropical Pacific near-surface currents estimated from altimeter, wind, and drifter data, Journal of Geophysical Research: Oceans 104, 23313–23326, doi:10.1029/1999JC900197 (geostrophy near the equator, where it fails)"

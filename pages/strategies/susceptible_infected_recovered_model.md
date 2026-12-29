@@ -84,6 +84,11 @@ fn susceptible_infected_recovered_model(state: ArrayView1<f64>, beta: f64, gamma
 }
 ```
 
+## Principles it rests on
+
+- `what_enters_less_what_leaves`: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
+- `contagion_needs_both`: What spreads by contact spreads at a rate set by those who have it and those who can still catch it together, so it slows by itself once either is scarce.
+
 ## Sources
 
 - Kermack and McKendrick (1927), A contribution to the mathematical theory of epidemics, Proceedings of the Royal Society of London A 115, 700–721, [doi:10.1098/rspa.1927.0118](https://doi.org/10.1098/rspa.1927.0118)

@@ -1,0 +1,1398 @@
+# Domain layer, Earth: strategies that hold only on the Earth (its shape, its
+# rotation, its sun, its sea and air) and serve any application of the field.
+# `status`, `courses`, `scales` and the size symbols are read as in the files of
+# `kb/general/`.
+
+- id: geoid_height_correction
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: convert_units
+  courses:
+    - {name: geospatial, chapter: 2, family: heights}
+  scales: [in_memory]
+  summary: >-
+    Turn a height above the ellipsoid, as a satellite positioning system gives it, into a
+    height above mean sea level by subtracting the geoid's height there.
+  hides: >-
+    Which geoid model, and that models differ by decimetres to a metre. That the two kinds
+    of height can differ by up to about a hundred metres, so mixing them is not a small
+    error.
+  math: "H = h − N(λ, φ)"
+  contract:
+    inputs:
+      ellipsoidal_height: {dims: ["{element}"], units: "m", symbol: '\vect{h}', element: 'h_i', index: [i], role: input}
+      geoid_height: {dims: ["{element}"], units: "m", symbol: '\vect{N}', element: 'N_i', index: [i], role: input}
+    outputs:
+      orthometric_height: {dims: ["{element}"], units: "m", symbol: '\vect{H}', element: 'H_i', index: [i], role: output}
+  sizes: {element: 'n'}
+  satisfies:
+    - {question: point_value, requirement: height_above_the_geoid}
+  costs:
+    time: {expr: "2*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    tex:
+      - '\rOut{H_i} = \rIn{h_i} - \rIn{N_i}'
+    numpy: "orthometric_height = ellipsoidal_height - geoid_height"
+    jax: |-
+      def geoid_height_correction(ellipsoidal_height: Float[Array, "element"], geoid_height: Float[Array, "element"]) -> Float[Array, "element"]:
+          # H = h − N
+          orthometric_height = ellipsoidal_height - geoid_height
+          return orthometric_height
+    rust: |-
+      fn geoid_height_correction(ellipsoidal_height: ArrayView1<f64>, geoid_height: ArrayView1<f64>) -> Array1<f64> {
+          // H = h − N
+          &ellipsoidal_height - &geoid_height
+      }
+  sources:
+    - "Pavlis et al. (2012), The development and evaluation of the Earth Gravitational Model 2008 (EGM2008), Journal of Geophysical Research: Solid Earth 117, B04406, doi:10.1029/2011JB008916"
+
+- id: datum_shift
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 3, family: datums_and_reference_frames}
+  scales: [in_memory]
+  aliases: [Helmert transformation, seven-parameter shift]
+  summary: >-
+    Move coordinates from one geodetic datum to another with three shifts, three small
+    rotations and a scale.
+  hides: >-
+    That the seven numbers are a fit over a region, good to metres, and grids of
+    corrections do better. That plates move, so a datum fixed to a plate and a global one
+    drift apart by centimetres a year, and the date of the coordinates matters. And the
+    sign convention of the rotations, of which two are in use.
+  math: "x′ = t + (1 + s) R x, R = I + [ω]× the rotation by the three small angles (rx, ry, rz) in the position-vector convention (EPSG method 1033; the coordinate-frame convention, 1032, flips the angles' signs), s in parts per million and the angles in arcseconds"
+  contract:
+    inputs:
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+    outputs:
+      shifted: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}^{\prime}', element: '\vect{x}^{\prime}_i', index: [i], role: output}
+  sizes: {element: 'n', axis: '3'}
+  where:
+    - {symbol: '\vect{t}', means: "the translation of the origin", role: parameter, shape: '\mathbb{R}^{3}', units: m}
+    - {symbol: s, means: "the change of scale, in parts per million", role: parameter, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '\mat{R}', means: "the small rotation, I + [ω]×, ω = (rx, ry, rz) in radians", role: parameter, shape: '\mathbb{R}^{3 \times 3}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: same_point_in_the_other_datum}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{\vect{x}^{\prime}_i} = \rPar{\vect{t}} + (1 + 10^{-6} \rPar{s}) \rPar{\mat{R}} \rIn{\vect{x}_i}, \ \rPar{\mat{R}} = \begin{pmatrix} 1 & -r_z & r_y \\ r_z & 1 & -r_x \\ -r_y & r_x & 1 \end{pmatrix}'
+    pyproj: "Transformer.from_crs('EPSG:4258', 'EPSG:4326', always_xy=True).transform(lon, lat)"
+    jax: |-
+      def datum_shift(
+          position: Float[Array, "element axis"],
+          *,
+          translation: tuple[float, float, float],
+          scale_ppm: float,
+          rotation_arcsec: tuple[float, float, float],
+      ) -> Float[Array, "element axis"]:
+          # R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+          rx, ry, rz = (jnp.deg2rad(angle / 3600.0) for angle in rotation_arcsec)
+          rotation = jnp.array([[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]])
+          # x′ = t + (1 + s) R x
+          rotated = einx.dot("element a, b a -> element b", position, rotation)
+          shifted = jnp.asarray(translation) + (1 + scale_ppm * 1e-6) * rotated
+          return shifted
+    rust: |-
+      fn datum_shift(position: ArrayView2<f64>, translation: [f64; 3], scale_ppm: f64, rotation_arcsec: [f64; 3]) -> Array2<f64> {
+          // R = I + [ω]×, the angles from arcseconds to radians, position-vector convention
+          let [rx, ry, rz] = rotation_arcsec.map(|angle| (angle / 3600.0).to_radians());
+          let rotation = array![[1.0, -rz, ry], [rz, 1.0, -rx], [-ry, rx, 1.0]];
+          // x′ = t + (1 + s) R x
+          let rotated = position.dot(&rotation.t()) * (1.0 + scale_ppm * 1e-6);
+          rotated + &Array1::from(translation.to_vec())
+      }
+  sources:
+    - "Altamimi et al. (2016), ITRF2014: A new release of the International Terrestrial Reference Frame modeling nonlinear station motions, Journal of Geophysical Research: Solid Earth 121, 6109–6131, doi:10.1002/2016JB013098 (the shifts, rotations and scale between reference frames)"
+
+- id: map_projection
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 5, family: map_projections}
+  scales: [in_memory]
+  summary: Turn longitude and latitude on the ellipsoid into flat coordinates in metres.
+  hides: >-
+    What it keeps: angles or areas, never both, and distances only along chosen lines.
+    That each projection is good in a zone and wrong outside it, with no error raised. And
+    the axis order of the input, longitude first or latitude first, which libraries and
+    standards disagree on.
+  math: "(x, y) = P(λ, φ), here UTM: the transverse Mercator on WGS84 by Krüger's series in the third flattening n to n⁶ (Karney 2011), central meridian 6z − 183°, scale k₀ = 0.9996 on it, false easting 500 km and false northing 10 000 km in the south; for a conformal P the scale factor k(λ, φ) is the same in every direction"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
+    outputs:
+      xy: {dims: ["{element}", coord], units: "m", symbol: '\mat{X}', element: '(x_i, y_i)', index: [i], role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: f, means: "the flattening, 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: n, means: "the third flattening, f / (2 − f)", role: estimated, shape: '[0, 1)', units: "1"}
+    - {symbol: A, means: "the rectifying radius, a/(1 + n) (1 + n²/4 + n⁴/64 + n⁶/256)", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\alpha_j', index: [j], means: "Krüger's coefficients, series in n to n⁶", role: estimated, shape: '\mathbb{R}', units: "1"}
+    - {symbol: '(\xi^{\prime}, \eta^{\prime})', means: "the Gauss–Schreiber coordinates of the point on the sphere of the conformal latitude", role: estimated, shape: '\mathbb{R}^{2}', units: "1"}
+    - {symbol: 'z', means: "the UTM zone, 1 … 60; 30 for EPSG:32630", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'k_0', means: "the scale on the central meridian, 0.9996", role: constant, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings: {crs: "EPSG:32630"}
+  satisfies:
+    - {question: point_value, requirement: planar_coordinates}
+  costs:
+    time: {expr: "60*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    tex:
+      - '(\rEst{(\xi^{\prime}, \eta^{\prime})}) = \left( \mathrm{atan2}(\tau^{\prime}, \cos \lambda^{\prime}), \ \mathrm{atanh}(\sin \lambda^{\prime} / \sqrt{1 + \tau^{\prime 2}}) \right), \ \tau^{\prime} \text{ the conformal latitude''s tangent at } \phi_i, \ \lambda^{\prime} = \lambda_i - (6 \rPar{z} - 183)^\circ, \text{ with } \rIn{(\lambda_i, \phi_i)}'
+      - '\rOut{(x_i, y_i)} = \rCon{k_0} \rEst{A} \left( \eta^{\prime} + \sum_{j=1}^{6} \rEst{\alpha_j} \cos 2j \xi^{\prime} \sinh 2j \eta^{\prime}, \ \xi^{\prime} + \sum_{j=1}^{6} \rEst{\alpha_j} \sin 2j \xi^{\prime} \cosh 2j \eta^{\prime} \right) + \text{the false easting and northing}, \text{ with } \rEst{n} \text{ from } \rCon{a}, \rCon{f}'
+    pyproj: "x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32630', always_xy=True).transform(lon, lat)"
+    jax: |-
+      def map_projection(
+          lonlat: Float[Array, "element coord"], *, zone: int = 30, north: bool = True, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element coord"]:
+          # n, A, and Krüger's α_j to n⁶ (Karney 2011, eq. 35)
+          n = flattening / (2 - flattening)
+          rectifying = semi_major / (1 + n) * (1 + n**2 / 4 + n**4 / 64 + n**6 / 256)
+          alpha = jnp.array([
+              n / 2 - 2 * n**2 / 3 + 5 * n**3 / 16 + 41 * n**4 / 180 - 127 * n**5 / 288 + 7891 * n**6 / 37800,
+              13 * n**2 / 48 - 3 * n**3 / 5 + 557 * n**4 / 1440 + 281 * n**5 / 630 - 1983433 * n**6 / 1935360,
+              61 * n**3 / 240 - 103 * n**4 / 140 + 15061 * n**5 / 26880 + 167603 * n**6 / 181440,
+              49561 * n**4 / 161280 - 179 * n**5 / 168 + 6601661 * n**6 / 7257600,
+              34729 * n**5 / 80640 - 3418889 * n**6 / 1995840,
+              212378941 * n**6 / 319334400,
+          ])
+          eccentricity = 2 * jnp.sqrt(n) / (1 + n)
+          lon = jnp.deg2rad(lonlat[:, 0] - (6 * zone - 183))
+          lat = jnp.deg2rad(lonlat[:, 1])
+          # τ′, the tangent of the conformal latitude
+          conformal = jnp.sinh(jnp.arctanh(jnp.sin(lat)) - eccentricity * jnp.arctanh(eccentricity * jnp.sin(lat)))
+          # ξ′, η′ on the sphere
+          xi = jnp.arctan2(conformal, jnp.cos(lon))
+          eta = jnp.arctanh(jnp.sin(lon) / jnp.sqrt(1 + conformal**2))
+          # ξ = ξ′ + Σ α_j sin 2jξ′ cosh 2jη′, η = η′ + Σ α_j cos 2jξ′ sinh 2jη′
+          j2 = 2 * jnp.arange(1, 7)
+          north_part = xi + einx.dot("j, element j -> element", alpha, jnp.sin(j2 * xi[:, None]) * jnp.cosh(j2 * eta[:, None]))
+          east_part = eta + einx.dot("j, element j -> element", alpha, jnp.cos(j2 * xi[:, None]) * jnp.sinh(j2 * eta[:, None]))
+          # x = 500 km + k₀ A η, y = k₀ A ξ (+ 10 000 km in the south)
+          x = 500000.0 + 0.9996 * rectifying * east_part
+          y = (0.0 if north else 10000000.0) + 0.9996 * rectifying * north_part
+          xy = jnp.stack([x, y], axis=1)
+          return xy
+    rust: |-
+      fn map_projection(lonlat: ArrayView2<f64>, zone: u32, north: bool, semi_major: f64, flattening: f64) -> Array2<f64> {
+          // n, A, and Krüger's α_j to n⁶ (Karney 2011, eq. 35)
+          let n = flattening / (2.0 - flattening);
+          let rectifying = semi_major / (1.0 + n) * (1.0 + n.powi(2) / 4.0 + n.powi(4) / 64.0 + n.powi(6) / 256.0);
+          let alpha = [
+              n / 2.0 - 2.0 * n.powi(2) / 3.0 + 5.0 * n.powi(3) / 16.0 + 41.0 * n.powi(4) / 180.0 - 127.0 * n.powi(5) / 288.0 + 7891.0 * n.powi(6) / 37800.0,
+              13.0 * n.powi(2) / 48.0 - 3.0 * n.powi(3) / 5.0 + 557.0 * n.powi(4) / 1440.0 + 281.0 * n.powi(5) / 630.0 - 1983433.0 * n.powi(6) / 1935360.0,
+              61.0 * n.powi(3) / 240.0 - 103.0 * n.powi(4) / 140.0 + 15061.0 * n.powi(5) / 26880.0 + 167603.0 * n.powi(6) / 181440.0,
+              49561.0 * n.powi(4) / 161280.0 - 179.0 * n.powi(5) / 168.0 + 6601661.0 * n.powi(6) / 7257600.0,
+              34729.0 * n.powi(5) / 80640.0 - 3418889.0 * n.powi(6) / 1995840.0,
+              212378941.0 * n.powi(6) / 319334400.0,
+          ];
+          let eccentricity = 2.0 * n.sqrt() / (1.0 + n);
+          let central = (6 * zone) as f64 - 183.0;
+          let mut xy = Array2::zeros((lonlat.nrows(), 2));
+          for i in 0..lonlat.nrows() {
+              let lon = (lonlat[[i, 0]] - central).to_radians();
+              let lat = lonlat[[i, 1]].to_radians();
+              // τ′, the tangent of the conformal latitude
+              let conformal = (lat.sin().atanh() - eccentricity * (eccentricity * lat.sin()).atanh()).sinh();
+              // ξ′, η′ on the sphere
+              let xi = conformal.atan2(lon.cos());
+              let eta = (lon.sin() / (1.0 + conformal * conformal).sqrt()).atanh();
+              // ξ = ξ′ + Σ α_j sin 2jξ′ cosh 2jη′, η = η′ + Σ α_j cos 2jξ′ sinh 2jη′
+              let (mut north_part, mut east_part) = (xi, eta);
+              for (j, a) in alpha.iter().enumerate() {
+                  let k = 2.0 * (j + 1) as f64;
+                  north_part += a * (k * xi).sin() * (k * eta).cosh();
+                  east_part += a * (k * xi).cos() * (k * eta).sinh();
+              }
+              // x = 500 km + k₀ A η, y = k₀ A ξ (+ 10 000 km in the south)
+              xy[[i, 0]] = 500000.0 + 0.9996 * rectifying * east_part;
+              xy[[i, 1]] = if north { 0.0 } else { 10000000.0 } + 0.9996 * rectifying * north_part;
+          }
+          xy
+      }
+  sources:
+    - "Karney (2011), Transverse Mercator with an accuracy of a few nanometers, Journal of Geodesy 85, 475–485, doi:10.1007/s00190-011-0445-3"
+
+- id: geodesic_distance
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: combine
+  courses:
+    - {name: geospatial, chapter: 6, family: distance_area_and_direction}
+  scales: [in_memory]
+  summary: >-
+    The length of the shortest path between two points on the ellipsoid, and the direction
+    it leaves in.
+  hides: >-
+    That the sphere formula is wrong by up to half a percent, and the flat formula by far
+    more away from its origin. That the direction changes along the path, so the bearing
+    there is not the bearing back turned around.
+  math: "s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁, φ₁) and (λ₂, φ₂), solved by Vincenty's (1975) iteration on the auxiliary sphere until λ changes by less than 10⁻¹² rad, then his series for s; α₁ in degrees clockwise from north; it fails to converge within about a degree of the antipodal point, where the result is NaN (Karney's method, which pyproj's Geod uses, covers that too)"
+  contract:
+    inputs:
+      first: {dims: ["{element}", coord], units: "degree", symbol: '\mat{P}_1', element: '(\lambda_{1}, \phi_{1})', role: input}
+      second: {dims: ["{element}", coord], units: "degree", symbol: '\mat{P}_2', element: '(\lambda_{2}, \phi_{2})', role: input}
+    outputs:
+      distance: {dims: ["{element}"], units: "m", symbol: '\vect{s}', element: 's_{12}', role: output}
+      azimuth: {dims: ["{element}"], units: "degree", symbol: '\gvect{\alpha}', element: '\alpha_1', role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: f, means: "the flattening, 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: '\lambda', means: "the longitude on the auxiliary sphere, iterated from L = λ₂ − λ₁", role: estimated, shape: '\mathbb{R}', units: rad}
+    - {symbol: '\sigma', means: "the arc between the two points on the auxiliary sphere", role: estimated, shape: '[0, \pi]', units: rad}
+    - {symbol: 'U_k', index: [k], means: "the reduced latitude of point k, atan((1 − f) tan φ_k)", role: estimated, shape: '[-\pi/2, \pi/2]', units: rad}
+  satisfies:
+    - {question: point_value, requirement: shortest_path_on_the_ellipsoid}
+  costs:
+    time: {expr: "200*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{U_k} = \arctan((1 - \rCon{f}) \tan \phi_k), \ \phi_k \text{ from } \rIn{(\lambda_{1}, \phi_{1})}, \rIn{(\lambda_{2}, \phi_{2})}, \text{ and } \rEst{\lambda} \leftarrow L + (1 - C) \rCon{f} \sin \alpha (\rEst{\sigma} + C \sin \rEst{\sigma} (\ldots)) \text{ until it settles}'
+      - '\rOut{s_{12}} = b A (\rEst{\sigma} - \Delta \sigma), \ b = \rCon{a} (1 - \rCon{f}), \text{ and } \rOut{\alpha_1} = \mathrm{atan2}(\cos \rEst{U_2} \sin \rEst{\lambda}, \cos \rEst{U_1} \sin \rEst{U_2} - \sin \rEst{U_1} \cos \rEst{U_2} \cos \rEst{\lambda})'
+    pyproj: "azimuth, back_azimuth, distance = Geod(ellps='WGS84').inv(lon1, lat1, lon2, lat2)"
+    jax: |-
+      def geodesic_distance(
+          first: Float[Array, "element coord"],
+          second: Float[Array, "element coord"],
+          *,
+          semi_major: float = 6378137.0,
+          flattening: float = 1 / 298.257223563,
+          max_iterations: int = 200,
+      ) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          minor = semi_major * (1 - flattening)
+          # U_k = atan((1 − f) tan φ_k), and L = λ₂ − λ₁
+          u1 = jnp.arctan((1 - flattening) * jnp.tan(jnp.deg2rad(first[:, 1])))
+          u2 = jnp.arctan((1 - flattening) * jnp.tan(jnp.deg2rad(second[:, 1])))
+          difference = jnp.deg2rad(second[:, 0] - first[:, 0])
+
+          def sphere(lam):
+              # σ, α and cos 2σ_m on the auxiliary sphere for the current λ
+              sin_sigma = jnp.hypot(jnp.cos(u2) * jnp.sin(lam), jnp.cos(u1) * jnp.sin(u2) - jnp.sin(u1) * jnp.cos(u2) * jnp.cos(lam))
+              cos_sigma = jnp.sin(u1) * jnp.sin(u2) + jnp.cos(u1) * jnp.cos(u2) * jnp.cos(lam)
+              sigma = jnp.arctan2(sin_sigma, cos_sigma)
+              sin_alpha = jnp.cos(u1) * jnp.cos(u2) * jnp.sin(lam) / jnp.where(sin_sigma == 0, 1.0, sin_sigma)
+              cos2_alpha = 1 - sin_alpha**2
+              safe = jnp.where(cos2_alpha == 0, 1.0, cos2_alpha)
+              cos_2m = jnp.where(cos2_alpha == 0, 0.0, cos_sigma - 2 * jnp.sin(u1) * jnp.sin(u2) / safe)
+              return sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m
+
+          def step(carry):
+              lam, _, taken = carry
+              _, _, sigma, sin_alpha, cos2_alpha, cos_2m = sphere(lam)
+              sin_sigma, cos_sigma = jnp.sin(sigma), jnp.cos(sigma)
+              c = flattening / 16 * cos2_alpha * (4 + flattening * (4 - 3 * cos2_alpha))
+              # λ ← L + (1 − C) f sin α (σ + C sin σ (cos 2σ_m + C cos σ (−1 + 2 cos² 2σ_m)))
+              new = difference + (1 - c) * flattening * sin_alpha * (sigma + c * sin_sigma * (cos_2m + c * cos_sigma * (-1 + 2 * cos_2m**2)))
+              return new, jnp.max(jnp.abs(new - lam)), taken + 1
+
+          lam, change, _ = jax.lax.while_loop(lambda c: (c[1] > 1e-12) & (c[2] < max_iterations), step, (difference, jnp.inf, 0))
+          sin_sigma, cos_sigma, sigma, _, cos2_alpha, cos_2m = sphere(lam)
+          # s = b A (σ − Δσ), Vincenty's series in u² = cos²α (a² − b²)/b²
+          u_sq = cos2_alpha * (semi_major**2 - minor**2) / minor**2
+          big_a = 1 + u_sq / 16384 * (4096 + u_sq * (-768 + u_sq * (320 - 175 * u_sq)))
+          big_b = u_sq / 1024 * (256 + u_sq * (-128 + u_sq * (74 - 47 * u_sq)))
+          delta = big_b * sin_sigma * (cos_2m + big_b / 4 * (cos_sigma * (-1 + 2 * cos_2m**2) - big_b / 6 * cos_2m * (-3 + 4 * sin_sigma**2) * (-3 + 4 * cos_2m**2)))
+          distance = minor * big_a * (sigma - delta)
+          # α₁, clockwise from north
+          azimuth = jnp.rad2deg(jnp.arctan2(jnp.cos(u2) * jnp.sin(lam), jnp.cos(u1) * jnp.sin(u2) - jnp.sin(u1) * jnp.cos(u2) * jnp.cos(lam)))
+          # an iteration that did not settle (near the antipode) gives NaN
+          unsettled = change > 1e-12
+          return jnp.where(unsettled, jnp.nan, distance), jnp.where(unsettled, jnp.nan, azimuth)
+    rust: |-
+      fn geodesic_distance(first: ArrayView2<f64>, second: ArrayView2<f64>, semi_major: f64, flattening: f64, max_iterations: usize) -> (Array1<f64>, Array1<f64>) {
+          let minor = semi_major * (1.0 - flattening);
+          let count = first.nrows();
+          let (mut distance, mut azimuth) = (Array1::from_elem(count, f64::NAN), Array1::from_elem(count, f64::NAN));
+          for i in 0..count {
+              // U_k = atan((1 − f) tan φ_k), and L = λ₂ − λ₁
+              let u1 = ((1.0 - flattening) * first[[i, 1]].to_radians().tan()).atan();
+              let u2 = ((1.0 - flattening) * second[[i, 1]].to_radians().tan()).atan();
+              let difference = (second[[i, 0]] - first[[i, 0]]).to_radians();
+              // σ, α and cos 2σ_m on the auxiliary sphere for the current λ
+              let sphere = |lam: f64| {
+                  let sin_sigma = (u2.cos() * lam.sin()).hypot(u1.cos() * u2.sin() - u1.sin() * u2.cos() * lam.cos());
+                  let cos_sigma = u1.sin() * u2.sin() + u1.cos() * u2.cos() * lam.cos();
+                  let sigma = sin_sigma.atan2(cos_sigma);
+                  let sin_alpha = if sin_sigma == 0.0 { 0.0 } else { u1.cos() * u2.cos() * lam.sin() / sin_sigma };
+                  let cos2_alpha = 1.0 - sin_alpha * sin_alpha;
+                  let cos_2m = if cos2_alpha == 0.0 { 0.0 } else { cos_sigma - 2.0 * u1.sin() * u2.sin() / cos2_alpha };
+                  (sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m)
+              };
+              let mut lam = difference;
+              let mut settled = false;
+              for _ in 0..max_iterations {
+                  let (sin_sigma, cos_sigma, sigma, sin_alpha, cos2_alpha, cos_2m) = sphere(lam);
+                  let c = flattening / 16.0 * cos2_alpha * (4.0 + flattening * (4.0 - 3.0 * cos2_alpha));
+                  // λ ← L + (1 − C) f sin α (σ + C sin σ (cos 2σ_m + C cos σ (−1 + 2 cos² 2σ_m)))
+                  let new = difference + (1.0 - c) * flattening * sin_alpha * (sigma + c * sin_sigma * (cos_2m + c * cos_sigma * (-1.0 + 2.0 * cos_2m * cos_2m)));
+                  let change = (new - lam).abs();
+                  lam = new;
+                  if change <= 1e-12 {
+                      settled = true;
+                      break;
+                  }
+              }
+              // an iteration that did not settle (near the antipode) gives NaN
+              if !settled {
+                  continue;
+              }
+              let (sin_sigma, cos_sigma, sigma, _, cos2_alpha, cos_2m) = sphere(lam);
+              // s = b A (σ − Δσ), Vincenty's series in u² = cos²α (a² − b²)/b²
+              let u_sq = cos2_alpha * (semi_major * semi_major - minor * minor) / (minor * minor);
+              let big_a = 1.0 + u_sq / 16384.0 * (4096.0 + u_sq * (-768.0 + u_sq * (320.0 - 175.0 * u_sq)));
+              let big_b = u_sq / 1024.0 * (256.0 + u_sq * (-128.0 + u_sq * (74.0 - 47.0 * u_sq)));
+              let delta = big_b * sin_sigma * (cos_2m + big_b / 4.0 * (cos_sigma * (-1.0 + 2.0 * cos_2m * cos_2m) - big_b / 6.0 * cos_2m * (-3.0 + 4.0 * sin_sigma * sin_sigma) * (-3.0 + 4.0 * cos_2m * cos_2m)));
+              distance[i] = minor * big_a * (sigma - delta);
+              // α₁, clockwise from north
+              azimuth[i] = (u2.cos() * lam.sin()).atan2(u1.cos() * u2.sin() - u1.sin() * u2.cos() * lam.cos()).to_degrees();
+          }
+          (distance, azimuth)
+      }
+  sources:
+    - "Karney (2013), J. Geod. 87, 43–55, doi:10.1007/s00190-012-0578-z"
+
+- id: geodetic_to_ecef
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 7, family: local_frames}
+  scales: [in_memory]
+  summary: >-
+    Turn longitude, latitude and height into Cartesian coordinates with their origin at
+    the Earth's centre.
+  hides: >-
+    Which ellipsoid the latitude and height refer to. And that the height is above the
+    ellipsoid: a height above sea level put in here is wrong by the geoid's height.
+  math: "x = (N + h) cos φ cos λ; y = (N + h) cos φ sin λ; z = (N (1 − e²) + h) sin φ; N = a / √(1 − e² sin² φ), on WGS84 by default"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
+      height: {dims: ["{element}"], units: "m", symbol: '\vect{h}', element: 'h_i', index: [i], role: input}
+    outputs:
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: output}
+  sizes: {element: 'n', coord: '2', axis: '3'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'e^2', means: "the squared eccentricity, f (2 − f), f = 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: 'N_i', index: [i], means: "the prime vertical radius of curvature at point i, a / √(1 − e² sin² φ_i)", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
+  satisfies:
+    - {question: point_value, requirement: earth_centred_coordinates}
+  costs:
+    time: {expr: "30*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{N_i} = \rCon{a} / \sqrt{1 - \rCon{e^2} \sin^2 \phi_i}, \text{ with } (\lambda_i, \phi_i) = \rIn{(\lambda_i, \phi_i)}'
+      - '\rOut{\vect{x}_i} = \left( (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \cos \lambda_i, \ (\rEst{N_i} + \rIn{h_i}) \cos \phi_i \sin \lambda_i, \ (\rEst{N_i} (1 - \rCon{e^2}) + \rIn{h_i}) \sin \phi_i \right)'
+    pyproj: "x, y, z = Transformer.from_crs('EPSG:4979', 'EPSG:4978', always_xy=True).transform(lon, lat, height)"
+    jax: |-
+      def geodetic_to_ecef(
+          lonlat: Float[Array, "element coord"], height: Float[Array, "element"], *, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element axis"]:
+          # e² = f (2 − f)
+          eccentricity_squared = flattening * (2 - flattening)
+          lon, lat = jnp.deg2rad(lonlat[:, 0]), jnp.deg2rad(lonlat[:, 1])
+          # N = a / √(1 − e² sin² φ)
+          radius = semi_major / jnp.sqrt(1 - eccentricity_squared * jnp.sin(lat) ** 2)
+          # x, y, z
+          x = (radius + height) * jnp.cos(lat) * jnp.cos(lon)
+          y = (radius + height) * jnp.cos(lat) * jnp.sin(lon)
+          z = (radius * (1 - eccentricity_squared) + height) * jnp.sin(lat)
+          position = jnp.stack([x, y, z], axis=1)
+          return position
+    rust: |-
+      fn geodetic_to_ecef(lonlat: ArrayView2<f64>, height: ArrayView1<f64>, semi_major: f64, flattening: f64) -> Array2<f64> {
+          // e² = f (2 − f)
+          let eccentricity_squared = flattening * (2.0 - flattening);
+          let mut position = Array2::zeros((height.len(), 3));
+          for i in 0..height.len() {
+              let (lon, lat) = (lonlat[[i, 0]].to_radians(), lonlat[[i, 1]].to_radians());
+              // N = a / √(1 − e² sin² φ)
+              let radius = semi_major / (1.0 - eccentricity_squared * lat.sin().powi(2)).sqrt();
+              // x, y, z
+              position[[i, 0]] = (radius + height[i]) * lat.cos() * lon.cos();
+              position[[i, 1]] = (radius + height[i]) * lat.cos() * lon.sin();
+              position[[i, 2]] = (radius * (1.0 - eccentricity_squared) + height[i]) * lat.sin();
+          }
+          position
+      }
+  sources:
+    - "Hofmann-Wellenhof and Moritz (2006), Physical Geodesy, 2nd ed., Springer, doi:10.1007/978-3-211-33545-1"
+
+- id: ecef_to_enu
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 7, family: local_frames}
+  scales: [in_memory]
+  summary: >-
+    Express a position as east, north and up from a reference point, by a shift and a
+    rotation.
+  hides: >-
+    That the frame is flat and the Earth is not: ten kilometres from the origin, up is
+    already eight metres off the ground. And that east and north at the origin are not
+    east and north elsewhere.
+  math: "e = R(λ₀, φ₀) (x − x₀), R's rows east (−sin λ₀, cos λ₀, 0), north (−sin φ₀ cos λ₀, −sin φ₀ sin λ₀, cos φ₀) and up (cos φ₀ cos λ₀, cos φ₀ sin λ₀, sin φ₀), the origin's geodetic latitude φ₀ found from x₀ by Bowring's iteration on WGS84"
+  contract:
+    inputs:
+      position: {dims: ["{element}", axis], units: "m", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      origin: {dims: [axis], units: "m", symbol: '\vect{x}_0', role: input}
+    outputs:
+      enu: {dims: ["{element}", axis], units: "m", symbol: '\mat{E}', element: '\vect{e}_i', index: [i], role: output}
+  sizes: {element: 'n', axis: '3'}
+  where:
+    - {symbol: a, means: "the semi-major axis of the ellipsoid, 6 378 137 m for WGS84", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'e^2', means: "the squared eccentricity, f (2 − f), f = 1/298.257223563 for WGS84", role: constant, shape: '[0, 1)', units: "1"}
+    - {symbol: '\lambda_0', means: "the origin's longitude, atan2(y₀, x₀)", role: estimated, shape: '(-\pi, \pi]', units: rad}
+    - {symbol: '\phi_0', means: "the origin's geodetic latitude, from x₀ by iteration", role: estimated, shape: '[-\pi/2, \pi/2]', units: rad}
+    - {symbol: '\mat{R}', means: "the rotation whose rows are east, north and up at the origin", role: estimated, shape: '\mathbb{R}^{3 \times 3}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: local_tangent_coordinates}
+  costs:
+    time: {expr: "12*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{\lambda_0} = \mathrm{atan2}(y_0, x_0), \ \rEst{\phi_0} \text{ from } \rIn{\vect{x}_0} \text{ on the ellipsoid } (\rCon{a}, \rCon{e^2}), \text{ and } \rEst{\mat{R}} \text{ the rows east, north, up at } (\rEst{\lambda_0}, \rEst{\phi_0})'
+      - '\rOut{\vect{e}_i} = \rEst{\mat{R}} (\rIn{\vect{x}_i} - \rIn{\vect{x}_0})'
+    numpy: "enu = (position - origin) @ rotation.T"
+    jax: |-
+      def ecef_to_enu(
+          position: Float[Array, "element axis"], origin: Float[Array, "axis"], *, semi_major: float = 6378137.0, flattening: float = 1 / 298.257223563
+      ) -> Float[Array, "element axis"]:
+          eccentricity_squared = flattening * (2 - flattening)
+          x0, y0, z0 = origin
+          # λ₀ = atan2(y₀, x₀); φ₀ by iteration, N from the latitude so far
+          lon = jnp.arctan2(y0, x0)
+          distance = jnp.hypot(x0, y0)
+          lat = jnp.arctan2(z0, distance * (1 - eccentricity_squared))
+          for _ in range(5):
+              radius = semi_major / jnp.sqrt(1 - eccentricity_squared * jnp.sin(lat) ** 2)
+              lat = jnp.arctan2(z0 + eccentricity_squared * radius * jnp.sin(lat), distance)
+          # R: east, north and up at the origin
+          rotation = jnp.array(
+              [
+                  [-jnp.sin(lon), jnp.cos(lon), 0.0],
+                  [-jnp.sin(lat) * jnp.cos(lon), -jnp.sin(lat) * jnp.sin(lon), jnp.cos(lat)],
+                  [jnp.cos(lat) * jnp.cos(lon), jnp.cos(lat) * jnp.sin(lon), jnp.sin(lat)],
+              ]
+          )
+          # e = R (x − x₀)
+          enu = einx.dot("element a, b a -> element b", position - origin, rotation)
+          return enu
+    rust: |-
+      fn ecef_to_enu(position: ArrayView2<f64>, origin: ArrayView1<f64>, semi_major: f64, flattening: f64) -> Array2<f64> {
+          let eccentricity_squared = flattening * (2.0 - flattening);
+          let (x0, y0, z0) = (origin[0], origin[1], origin[2]);
+          // λ₀ = atan2(y₀, x₀); φ₀ by iteration, N from the latitude so far
+          let lon = y0.atan2(x0);
+          let distance = x0.hypot(y0);
+          let mut lat = z0.atan2(distance * (1.0 - eccentricity_squared));
+          for _ in 0..5 {
+              let radius = semi_major / (1.0 - eccentricity_squared * lat.sin().powi(2)).sqrt();
+              lat = (z0 + eccentricity_squared * radius * lat.sin()).atan2(distance);
+          }
+          // R: east, north and up at the origin
+          let rotation = array![
+              [-lon.sin(), lon.cos(), 0.0],
+              [-lat.sin() * lon.cos(), -lat.sin() * lon.sin(), lat.cos()],
+              [lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin()]
+          ];
+          // e = R (x − x₀)
+          (&position - &origin).dot(&rotation.t())
+      }
+  sources:
+    - "Hofmann-Wellenhof, Lichtenegger and Wasle (2008), GNSS: Global Navigation Satellite Systems, Springer, doi:10.1007/978-3-211-73017-1"
+
+- id: terrain_parallax_correction
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 10, family: terrain_and_parallax}
+  scales: [in_memory]
+  aliases: [orthorectification shift]
+  summary: >-
+    Move each pixel of a slant view to where its ground point really is, using the height
+    of the terrain or of the cloud it shows.
+  hides: >-
+    The height model and its datum: an error of thirty metres in height at thirty degrees
+    off nadir is seventeen metres on the ground. That for a plume or a cloud the height is
+    not the terrain's, and is usually not known.
+  math: "Δ = h tan θ_v, along the direction to the sensor"
+  contract:
+    inputs:
+      height: {dims: [cell], units: "m", symbol: '\vect{h}', element: 'h_c', index: [c], role: input}
+      view_zenith: {dims: [cell], units: "degree", symbol: '\gvect{\theta}_v', element: '\theta_{v,c}', index: [c], role: input}
+    outputs:
+      shift: {dims: [cell], units: "m", symbol: '\gvect{\Delta}', element: '\Delta_c', index: [c], role: output}
+  sizes: {cell: 'P'}
+  satisfies:
+    - {question: point_value, requirement: ground_position}
+  costs:
+    time: {expr: "20*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation]
+  notations:
+    tex:
+      - '\rOut{\Delta_c} = \rIn{h_c} \tan \rIn{\theta_{v,c}}, \text{ along the direction to the sensor}'
+    numpy: "shift = height * np.tan(np.deg2rad(view_zenith))"
+    jax: |-
+      def terrain_parallax_correction(height: Float[Array, "cell"], view_zenith: Float[Array, "cell"]) -> Float[Array, "cell"]:
+          # Δ = h tan θ_v
+          shift = height * jnp.tan(jnp.deg2rad(view_zenith))
+          return shift
+    rust: |-
+      fn terrain_parallax_correction(height: ArrayView1<f64>, view_zenith: ArrayView1<f64>) -> Array1<f64> {
+          // Δ = h tan θ_v
+          Zip::from(&height).and(&view_zenith).map_collect(|&h, &zenith| h * zenith.to_radians().tan())
+      }
+  sources:
+    - "Vicente, Davenport and Scofield (2002), The role of orographic and parallax corrections on real time high resolution satellite rainfall rate distribution, International Journal of Remote Sensing 23, 221–230, doi:10.1080/01431160010006935"
+
+- id: solar_position
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: transform_coordinates
+  courses:
+    - {name: geospatial, chapter: 13, family: solar_and_local_time}
+  scales: [in_memory]
+  summary: The Sun's zenith and azimuth angles at a place and an instant.
+  hides: >-
+    That local solar time is not clock time: it differs by the longitude within the time
+    zone and by the equation of time, up to sixteen minutes. Near the horizon, refraction
+    lifts the Sun by half a degree, and whether that is included is a setting.
+  math: "cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination and h its hour angle, both from NOAA's solar calculator (after Meeus): the Sun's mean longitude and anomaly, its equation of centre, apparent longitude and the corrected obliquity give δ, the equation of time gives the true solar time and h; azimuth clockwise from north; no refraction, so near the horizon the Sun appears higher than this"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree", symbol: '\gmat{\Lambda}', element: '(\lambda_i, \phi_i)', index: [i], role: input}
+      time: {dims: ["{element}"], units: "s", symbol: '\vect{t}', element: 't_i', index: [i], role: input}
+    outputs:
+      zenith: {dims: ["{element}"], units: "degree", symbol: '\gvect{\theta}_s', element: '\theta_{s,i}', index: [i], role: output}
+      azimuth: {dims: ["{element}"], units: "degree", symbol: '\gvect{\psi}_s', element: '\psi_{s,i}', index: [i], role: output}
+  sizes: {element: 'n', coord: '2'}
+  where:
+    - {symbol: '\delta_i', index: [i], means: "the Sun's declination at instant i", role: estimated, shape: '[-23.44, 23.44]', units: degree}
+    - {symbol: 'h_i', index: [i], means: "the Sun's hour angle at point i: 0 at local solar noon, 15° an hour", role: estimated, shape: '[-180, 180)', units: degree}
+    - {symbol: 'E_i', index: [i], means: "the equation of time: true solar time less mean solar time", role: estimated, shape: '[-17, 17]', units: min}
+  satisfies:
+    - {question: point_value, requirement: sun_angles}
+  costs:
+    time: {expr: "200*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rEst{\delta_i}, \rEst{E_i} \text{ from the Julian century of } \rIn{t_i} \text{ (NOAA, after Meeus)}, \text{ and } \rEst{h_i} = (\text{UTC minutes} + \rEst{E_i} + 4 \lambda_i) / 4 - 180, \text{ with } \rIn{(\lambda_i, \phi_i)}'
+      - '\cos \rOut{\theta_{s,i}} = \sin \phi_i \sin \rEst{\delta_i} + \cos \phi_i \cos \rEst{\delta_i} \cos \rEst{h_i}, \text{ and } \rOut{\psi_{s,i}} \text{ from } \cos \psi = (\sin \phi_i \cos \theta_{s,i} - \sin \rEst{\delta_i}) / (\cos \phi_i \sin \theta_{s,i}), \text{ turned by the sign of } h_i'
+    numpy: "cos_zenith = np.sin(lat) * np.sin(declination) + np.cos(lat) * np.cos(declination) * np.cos(hour_angle)"
+    jax: |-
+      def solar_position(lonlat: Float[Array, "element coord"], time: Float[Array, "element"]) -> tuple[Float[Array, "element"], Float[Array, "element"]]:
+          rad, deg = jnp.deg2rad, jnp.rad2deg
+          lon, lat = lonlat[:, 0], rad(lonlat[:, 1])
+          # the Julian century from POSIX seconds
+          century = (time / 86400.0 + 2440587.5 - 2451545.0) / 36525.0
+          # the Sun's mean longitude, mean anomaly, and the eccentricity of the Earth's orbit
+          mean_long = jnp.mod(280.46646 + century * (36000.76983 + century * 0.0003032), 360.0)
+          anomaly = 357.52911 + century * (35999.05029 - 0.0001537 * century)
+          eccentricity = 0.016708634 - century * (0.000042037 + 0.0000001267 * century)
+          # the equation of centre, the apparent longitude, and the corrected obliquity
+          centre = (
+              jnp.sin(rad(anomaly)) * (1.914602 - century * (0.004817 + 0.000014 * century))
+              + jnp.sin(rad(2 * anomaly)) * (0.019993 - 0.000101 * century)
+              + jnp.sin(rad(3 * anomaly)) * 0.000289
+          )
+          node = rad(125.04 - 1934.136 * century)
+          apparent = mean_long + centre - 0.00569 - 0.00478 * jnp.sin(node)
+          obliquity = 23 + (26 + (21.448 - century * (46.815 + century * (0.00059 - century * 0.001813))) / 60) / 60 + 0.00256 * jnp.cos(node)
+          # δ, the declination
+          declination = jnp.arcsin(jnp.sin(rad(obliquity)) * jnp.sin(rad(apparent)))
+          # E, the equation of time in minutes
+          y = jnp.tan(rad(obliquity / 2)) ** 2
+          equation = 4 * deg(
+              y * jnp.sin(2 * rad(mean_long))
+              - 2 * eccentricity * jnp.sin(rad(anomaly))
+              + 4 * eccentricity * y * jnp.sin(rad(anomaly)) * jnp.cos(2 * rad(mean_long))
+              - 0.5 * y**2 * jnp.sin(4 * rad(mean_long))
+              - 1.25 * eccentricity**2 * jnp.sin(2 * rad(anomaly))
+          )
+          # h, from the true solar time in minutes
+          true_solar = jnp.mod(jnp.mod(time, 86400.0) / 60.0 + equation + 4 * lon, 1440.0)
+          hour = rad(jnp.where(true_solar < 0, true_solar / 4 + 180, true_solar / 4 - 180))
+          # cos θ_s = sin φ sin δ + cos φ cos δ cos h
+          cos_zenith = jnp.clip(jnp.sin(lat) * jnp.sin(declination) + jnp.cos(lat) * jnp.cos(declination) * jnp.cos(hour), -1, 1)
+          zenith = jnp.arccos(cos_zenith)
+          # the azimuth, clockwise from north, turned by the sign of h
+          cos_azimuth = jnp.clip((jnp.sin(lat) * cos_zenith - jnp.sin(declination)) / (jnp.cos(lat) * jnp.sin(zenith)), -1, 1)
+          angle = deg(jnp.arccos(cos_azimuth))
+          azimuth = jnp.where(hour > 0, jnp.mod(angle + 180, 360.0), jnp.mod(540 - angle, 360.0))
+          return deg(zenith), azimuth
+    rust: |-
+      fn solar_position(lonlat: ArrayView2<f64>, time: ArrayView1<f64>) -> (Array1<f64>, Array1<f64>) {
+          let count = time.len();
+          let (mut zenith, mut azimuth) = (Array1::zeros(count), Array1::zeros(count));
+          for i in 0..count {
+              let (lon, lat) = (lonlat[[i, 0]], lonlat[[i, 1]].to_radians());
+              // the Julian century from POSIX seconds
+              let century = (time[i] / 86400.0 + 2440587.5 - 2451545.0) / 36525.0;
+              // the Sun's mean longitude, mean anomaly, and the eccentricity of the Earth's orbit
+              let mean_long = (280.46646 + century * (36000.76983 + century * 0.0003032)).rem_euclid(360.0);
+              let anomaly = 357.52911 + century * (35999.05029 - 0.0001537 * century);
+              let eccentricity = 0.016708634 - century * (0.000042037 + 0.0000001267 * century);
+              // the equation of centre, the apparent longitude, and the corrected obliquity
+              let centre = anomaly.to_radians().sin() * (1.914602 - century * (0.004817 + 0.000014 * century))
+                  + (2.0 * anomaly).to_radians().sin() * (0.019993 - 0.000101 * century)
+                  + (3.0 * anomaly).to_radians().sin() * 0.000289;
+              let node = (125.04 - 1934.136 * century).to_radians();
+              let apparent = mean_long + centre - 0.00569 - 0.00478 * node.sin();
+              let obliquity = 23.0 + (26.0 + (21.448 - century * (46.815 + century * (0.00059 - century * 0.001813))) / 60.0) / 60.0 + 0.00256 * node.cos();
+              // δ, the declination
+              let declination = (obliquity.to_radians().sin() * apparent.to_radians().sin()).asin();
+              // E, the equation of time in minutes
+              let y = (obliquity / 2.0).to_radians().tan().powi(2);
+              let (l2, m) = ((2.0 * mean_long).to_radians(), anomaly.to_radians());
+              let equation = 4.0
+                  * (y * l2.sin() - 2.0 * eccentricity * m.sin() + 4.0 * eccentricity * y * m.sin() * l2.cos()
+                      - 0.5 * y * y * (4.0 * mean_long).to_radians().sin()
+                      - 1.25 * eccentricity * eccentricity * (2.0 * m).sin())
+                  .to_degrees();
+              // h, from the true solar time in minutes
+              let true_solar = (time[i].rem_euclid(86400.0) / 60.0 + equation + 4.0 * lon).rem_euclid(1440.0);
+              let hour = if true_solar < 0.0 { true_solar / 4.0 + 180.0 } else { true_solar / 4.0 - 180.0 }.to_radians();
+              // cos θ_s = sin φ sin δ + cos φ cos δ cos h
+              let cos_zenith = (lat.sin() * declination.sin() + lat.cos() * declination.cos() * hour.cos()).clamp(-1.0, 1.0);
+              let z = cos_zenith.acos();
+              // the azimuth, clockwise from north, turned by the sign of h
+              let angle = ((lat.sin() * cos_zenith - declination.sin()) / (lat.cos() * z.sin())).clamp(-1.0, 1.0).acos().to_degrees();
+              zenith[i] = z.to_degrees();
+              azimuth[i] = if hour > 0.0 { (angle + 180.0).rem_euclid(360.0) } else { (540.0 - angle).rem_euclid(360.0) };
+          }
+          (zenith, azimuth)
+      }
+  sources:
+    - "Reda and Andreas (2004), Solar position algorithm for solar radiation applications, Solar Energy 76, 577–589, doi:10.1016/j.solener.2003.12.003"
+
+# --- the water column ---
+- id: buoyancy_frequency_squared
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: differentiate
+  courses:
+    - {name: physics, chapter: 8, family: stratification}
+  scales: [in_memory]
+  aliases: [N², Brunt–Väisälä frequency, static stability]
+  summary: >-
+    How strongly a column resists being stirred vertically, at every level: gravity times
+    how fast density grows with depth, over a reference density.
+  hides: >-
+    That a derivative across uneven levels amplifies the noise of each level, so a profile
+    that looks smooth can give an N² that changes sign from level to level. That the
+    density must be potential density, or compression with depth is read as stratification.
+  math: "N²(z) = −(g / ρ₀) ∂ρ/∂z, z upward; with depth d = −z, N² = (g / ρ₀) ∂ρ/∂d, the derivative second order between uneven levels and first order at the two ends (as np.gradient)"
+  contract:
+    inputs:
+      density: {dims: [level], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
+    outputs:
+      frequency_squared: {dims: [level], units: "s-2", symbol: '\vect{N}^2', element: 'N^2_l', index: [l], role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity, 9.81 m s⁻²", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\rho_0', means: "the reference density", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: 'h_l', index: [l], means: "the spacing below level l, d_{l+1} − d_l", role: estimated, shape: '\mathbb{R}_{> 0}', units: m}
+  settings:
+    reference_density: 1025.0
+  satisfies:
+    - {question: function, requirement: stratification}
+  costs:
+    time: {expr: "L", basis: illustrative}
+    memory: {expr: "L", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [differencing_amplifies_noise]
+  notations:
+    tex:
+      - '\rOut{N^2_l} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rEst{h_{l-1}}^2 \rIn{\rho_{l+1}} - \rEst{h_l}^2 \rIn{\rho_{l-1}} + (\rEst{h_l}^2 - \rEst{h_{l-1}}^2) \rIn{\rho_l}}{\rEst{h_{l-1}} \rEst{h_l} (\rEst{h_{l-1}} + \rEst{h_l})}, \text{ with } \rEst{h_l} = \rIn{d_{l+1}} - \rIn{d_l}'
+      - '\rOut{N^2_1} = \frac{\rCon{g}}{\rPar{\rho_0}} \frac{\rIn{\rho_2} - \rIn{\rho_1}}{\rEst{h_1}} \text{ and likewise at the deepest level}'
+    numpy: "frequency_squared = 9.81 / 1025.0 * np.gradient(density, depth)"
+    jax: |-
+      def buoyancy_frequency_squared(
+          density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_density: float = 1025.0, gravity: float = 9.81
+      ) -> Float[Array, "level"]:
+          # h_l = d_{l+1} − d_l, the spacings
+          spacing = depth[1:] - depth[:-1]
+          above, below = spacing[:-1], spacing[1:]
+          # ∂ρ/∂d inside: second order between uneven levels
+          inner = (above**2 * density[2:] - below**2 * density[:-2] + (below**2 - above**2) * density[1:-1]) / (
+              above * below * (above + below)
+          )
+          # ∂ρ/∂d at the two ends: first order
+          first = (density[1] - density[0]) / spacing[0]
+          last = (density[-1] - density[-2]) / spacing[-1]
+          gradient = jnp.concatenate([first[None], inner, last[None]])
+          # N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+          frequency_squared = gravity / reference_density * gradient
+          return frequency_squared
+    rust: |-
+      fn buoyancy_frequency_squared(
+          density: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_density: f64,
+          gravity: f64,
+      ) -> Array1<f64> {
+          let n = density.len();
+          Array1::from_shape_fn(n, |l| {
+              // ∂ρ/∂d: first order at the two ends, second order between uneven levels
+              let gradient = if l == 0 {
+                  (density[1] - density[0]) / (depth[1] - depth[0])
+              } else if l == n - 1 {
+                  (density[n - 1] - density[n - 2]) / (depth[n - 1] - depth[n - 2])
+              } else {
+                  let (above, below) = (depth[l] - depth[l - 1], depth[l + 1] - depth[l]);
+                  (above * above * density[l + 1] - below * below * density[l - 1]
+                      + (below * below - above * above) * density[l])
+                      / (above * below * (above + below))
+              };
+              // N² = (g / ρ₀) ∂ρ/∂d, depth growing downward
+              gravity / reference_density * gradient
+          })
+      }
+  sources:
+    - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge, doi:10.1017/9781107588417"
+    - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+
+- id: mixed_layer_depth_density_threshold
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: select
+  scales: [in_memory]
+  aliases: [MLD, de Boyer Montégut criterion]
+  summary: >-
+    The depth of the mixed layer as the first depth below 10 m where density exceeds its
+    value at 10 m by 0.03 kg m⁻³, read linearly between the levels.
+  hides: >-
+    The threshold and the reference depth, which are conventions: a smaller threshold
+    gives a shallower layer. That it needs salinity as well as temperature, and that a
+    column mixed to its bottom has no answer but its deepest level.
+  math: "MLD = min{d > d_ref : ρ(d) − ρ(d_ref) ≥ Δρ}, d_ref = 10 m, Δρ = 0.03 kg m⁻³; ρ(d_ref) read linearly between the levels, and the crossing placed linearly between the level that passes and the one above it (or d_ref); a column that never passes gives its deepest level"
+  contract:
+    inputs:
+      density: {dims: [level], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
+    outputs:
+      mixed_layer_depth: {dims: [], units: "m", symbol: 'h_{\text{ML}}', role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: 'd_{\text{ref}}', means: "the reference depth, below the skin of the surface", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: m}
+    - {symbol: '\Delta\rho', means: "the density step that ends the mixed layer", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: '\rho_{\text{ref}}', means: "the density at the reference depth, read linearly between the levels", role: estimated, shape: '\mathbb{R}', units: "kg m-3"}
+    - {symbol: 'l^{*}', means: "the first level below d_ref whose density passes ρ_ref + Δρ", role: estimated, shape: '\mathbb{N}', units: "1"}
+  settings:
+    reference_depth: 10.0
+    threshold: 0.03
+  satisfies:
+    - question: point_value
+      requirement: depth_of_mixed_layer
+      preconditions: {salinity_measured: true}
+  costs:
+    time:
+      expr: "L"
+      basis: derived
+      derivation: "one comparison with the threshold at each of the L levels below the reference, stopping at the first that passes"
+    memory:
+      expr: "L"
+      basis: derived
+      derivation: "the profile itself; nothing beside it but the reference value"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [differencing_amplifies_noise]
+  notations:
+    tex:
+      - '\rEst{l^{*}} = \min \{ l : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rIn{\rho_l} \geq \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho} \}, \text{ with } \rEst{\rho_{\text{ref}}} \text{ read linearly from } \rIn{\gvect{\rho}} \text{ at } \rPar{d_{\text{ref}}}'
+      - '\rOut{h_{\text{ML}}} = \text{the depth between level } \rEst{l^{*}} \text{ and the point above it where the density is } \rEst{\rho_{\text{ref}}} + \rPar{\Delta\rho}, \text{ read linearly}'
+    numpy: "reference = np.interp(10.0, depth, density); levels = np.concatenate([[10.0], depth[depth > 10]]); values = np.concatenate([[reference], density[depth > 10]]); crossed = values >= reference + 0.03; k = np.argmax(crossed); mixed_layer_depth = np.interp(reference + 0.03, values[k - 1:k + 1], levels[k - 1:k + 1]) if crossed.any() else levels[-1]"
+    jax: |-
+      def mixed_layer_depth_density_threshold(
+          density: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.03
+      ) -> Float[Array, ""]:
+          # ρ_ref = ρ(d_ref), read linearly; the target ρ_ref + Δρ
+          reference = jnp.interp(reference_depth, depth, density)
+          target = reference + threshold
+          below = depth > reference_depth
+          # the point above each level: the level before, or d_ref for the first one below
+          above_below = jnp.concatenate([jnp.zeros(1, dtype=bool), below[:-1]])
+          upper_depth = jnp.where(above_below, jnp.roll(depth, 1), reference_depth)
+          upper_density = jnp.where(above_below, jnp.roll(density, 1), reference)
+          # l*, the first level below d_ref that passes
+          crossed = below & (density >= target)
+          first = jnp.argmax(crossed)
+          # h_ML, placed linearly between level l* and the point above it
+          fraction = (target - upper_density[first]) / (density[first] - upper_density[first])
+          crossing = upper_depth[first] + fraction * (depth[first] - upper_depth[first])
+          # a column that never passes: its deepest level
+          deepest = jnp.max(jnp.where(below, depth, reference_depth))
+          mixed_layer_depth = jnp.where(jnp.any(crossed), crossing, deepest)
+          return mixed_layer_depth
+    rust: |-
+      fn mixed_layer_depth_density_threshold(
+          density: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_depth: f64,
+          threshold: f64,
+      ) -> f64 {
+          // ρ_ref = ρ(d_ref), read linearly (held at the end values outside the profile)
+          let n = depth.len();
+          let reference = if reference_depth <= depth[0] {
+              density[0]
+          } else if reference_depth >= depth[n - 1] {
+              density[n - 1]
+          } else {
+              let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+              let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+              density[k - 1] + t * (density[k] - density[k - 1])
+          };
+          let target = reference + threshold;
+          // walk down from d_ref, the point above starting at the reference
+          let (mut upper_depth, mut upper_density) = (reference_depth, reference);
+          for l in (0..n).filter(|&l| depth[l] > reference_depth) {
+              if density[l] >= target {
+                  // h_ML, placed linearly between level l* and the point above it
+                  let fraction = (target - upper_density) / (density[l] - upper_density);
+                  return upper_depth + fraction * (depth[l] - upper_depth);
+              }
+              (upper_depth, upper_density) = (depth[l], density[l]);
+          }
+          // a column that never passes: its deepest level
+          upper_depth
+      }
+  sources:
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003, doi:10.1029/2004JC002378"
+
+- id: mixed_layer_depth_temperature_threshold
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: select
+  scales: [in_memory]
+  aliases: [isothermal layer depth]
+  summary: >-
+    The depth of the mixed layer as the first depth below 10 m where temperature falls
+    0.2 K below its value at 10 m, for profiles with no salinity.
+  hides: >-
+    That temperature alone misses salinity: where fresh water sits on top (a barrier
+    layer), the density layer is shallower than the isothermal one, and this depth is too
+    deep. That the threshold is a convention, as for density.
+  math: "MLD_T = min{d_l > d_ref : T(d_ref) − T_l ≥ ΔT}, d_ref = 10 m, ΔT = 0.2 K; T(d_ref) read linearly between the levels; the depth of the first level that passes, not placed between levels; a column that never passes gives its deepest level"
+  contract:
+    inputs:
+      temperature: {dims: [level], units: "K", symbol: '\vect{T}', element: 'T_l', index: [l], role: input}
+      depth: {dims: [level], units: "m", symbol: '\vect{d}', element: 'd_l', index: [l], role: input}
+    outputs:
+      mixed_layer_depth: {dims: [], units: "m", symbol: 'h_{\text{ML}}', role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: 'd_{\text{ref}}', means: "the reference depth, below the skin of the surface", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: m}
+    - {symbol: '\Delta T', means: "the cooling that ends the mixed layer", role: parameter, shape: '\mathbb{R}_{> 0}', units: K}
+    - {symbol: 'T_{\text{ref}}', means: "the temperature at the reference depth, read linearly between the levels", role: estimated, shape: '\mathbb{R}', units: K}
+  settings:
+    reference_depth: 10.0
+    threshold: 0.2
+  satisfies:
+    - {question: point_value, requirement: depth_of_mixed_layer}
+  costs:
+    time:
+      expr: "L"
+      basis: derived
+      derivation: "one comparison with the threshold at each of the L levels below the reference, stopping at the first that passes"
+    memory:
+      expr: "L"
+      basis: derived
+      derivation: "the profile itself; nothing beside it but the reference value"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{h_{\text{ML}}} = \min \{ \rIn{d_l} : \rIn{d_l} > \rPar{d_{\text{ref}}}, \ \rEst{T_{\text{ref}}} - \rIn{T_l} \geq \rPar{\Delta T} \}, \text{ with } \rEst{T_{\text{ref}}} \text{ read linearly from } \rIn{\vect{T}} \text{ at } \rPar{d_{\text{ref}}}, \text{ or } \max_l \rIn{d_l}'
+    numpy: "reference = np.interp(10.0, depth, temperature); deeper = depth[(depth > 10) & (reference - temperature >= 0.2)]; mixed_layer_depth = deeper.min() if deeper.size else depth.max()"
+    jax: |-
+      def mixed_layer_depth_temperature_threshold(
+          temperature: Float[Array, "level"], depth: Float[Array, "level"], *, reference_depth: float = 10.0, threshold: float = 0.2
+      ) -> Float[Array, ""]:
+          # T_ref = T(d_ref), read linearly
+          reference = jnp.interp(reference_depth, depth, temperature)
+          # the levels below d_ref that have cooled by ΔT or more
+          passed = (depth > reference_depth) & (reference - temperature >= threshold)
+          # h_ML, the shallowest of them, or the deepest level
+          shallowest = jnp.min(jnp.where(passed, depth, jnp.inf))
+          mixed_layer_depth = jnp.where(jnp.any(passed), shallowest, jnp.max(depth))
+          return mixed_layer_depth
+    rust: |-
+      fn mixed_layer_depth_temperature_threshold(
+          temperature: ArrayView1<f64>,
+          depth: ArrayView1<f64>,
+          reference_depth: f64,
+          threshold: f64,
+      ) -> f64 {
+          // T_ref = T(d_ref), read linearly (held at the end values outside the profile)
+          let n = depth.len();
+          let reference = if reference_depth <= depth[0] {
+              temperature[0]
+          } else if reference_depth >= depth[n - 1] {
+              temperature[n - 1]
+          } else {
+              let k = (1..n).find(|&k| depth[k] >= reference_depth).unwrap();
+              let t = (reference_depth - depth[k - 1]) / (depth[k] - depth[k - 1]);
+              temperature[k - 1] + t * (temperature[k] - temperature[k - 1])
+          };
+          // h_ML, the shallowest level below d_ref cooled by ΔT, or the deepest level
+          let deepest = depth.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+          (0..n)
+              .filter(|&l| depth[l] > reference_depth && reference - temperature[l] >= threshold)
+              .map(|l| depth[l])
+              .fold(None, |best: Option<f64>, d| Some(best.map_or(d, |b| b.min(d))))
+              .unwrap_or(deepest)
+      }
+  sources:
+    - "de Boyer Montégut et al. (2004), J. Geophys. Res. 109, C12003, doi:10.1029/2004JC002378"
+
+# Currents from sea level: a diagnostic balance, not a model run. Each is a derivative of
+# the height scaled by a balance, so its verb is differentiate and its step the difference.
+- id: f_plane_geostrophy
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: differentiate
+  courses:
+    - {name: physics, chapter: 7, family: rotation}
+  aliases: [geostrophic currents]
+  summary: >-
+    Turn the slope of the sea surface into the surface current that balances it, with
+    gravity and the Coriolis parameter at each latitude, and carry the error of the height
+    through the same slope.
+  hides: >-
+    That the flow is steady and the Coriolis force balances the pressure gradient, which
+    leaves out the wind-driven part and anything faster than a few days. The Coriolis
+    parameter goes to zero at the equator, so the current blows up there. The error of a
+    slope is the error of two heights over the spacing, so a smooth map with a small error
+    still has noisy currents.
+  math: "u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, f = 2Ω sin φ, the slopes by centred differences (one-sided at the edges, as np.gradient); with independent height errors, σ²_u = (g/f)² (σ²_{η,i+1} + σ²_{η,i−1}) / (2h_y)² inside, (σ²_{η,1} + σ²_{η,0}) / h_y² at an edge, and σ²_v likewise along x; the currents blow up on the equator"
+  steps: [finite_difference_derivative]
+  connective: then
+  contract: geostrophic_velocity_from_height
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\phi_c', index: [c], means: "the latitude of cell c", role: parameter, shape: '[-90, 90]', units: degree}
+    - {symbol: 'f_c', index: [c], means: "the Coriolis parameter at cell c, 2Ω sin φ_c", role: estimated, shape: '\mathbb{R}', units: "s-1"}
+    - {symbol: '\Omega', means: "the Earth's rate of rotation, 7.2921 × 10⁻⁵ s⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: 'h_x', means: "the grid spacing along x, between columns", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'h_y', means: "the grid spacing along y, between rows, y growing with the row", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\partial_y \eta_c', index: [c], means: "the slope of the height along y at cell c, by centred differences", role: estimated, shape: '\mathbb{R}', units: "{height} m-1"}
+    - {symbol: '\varsigma^2_{y,c}', index: [c], means: "the variance of the slope along y at cell c, from independent height errors", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{height}2 m-2"}
+    - {symbol: '\varsigma^2_{x,c}', index: [c], means: "the variance of the slope along x at cell c", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{height}2 m-2"}
+  settings: {gravity: 9.81}
+  satisfies:
+    - question: distribution
+      requirement: calibrated_interval
+      preconditions: {away_from_equator: true}
+  costs:
+    time:
+      expr: "4.37*N"
+      basis: measured
+      form: "N"
+      source: "two centred differences and two scalings, one pass over the N cells each"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
+    memory:
+      expr: "5*N"
+      basis: measured
+      form: "N"
+      source: "the height, its two slopes and the two currents"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (its skill against the true currents, per variant); read from the file, never typed here.
+  exercised_in:
+    - scenario: geostrophic_currents_from_a_map_v1
+      realism: referee
+      evidence: geobench/geostrophic_currents_from_a_map_v1.json
+      sentence: derive_geostrophic_currents
+      plan: [f_plane_geostrophy]
+    - scenario: currents_seen_by_buoys_v1
+      realism: real_truth
+      evidence: geobench/currents_seen_by_buoys_v1.json
+      sentence: derive_geostrophic_currents
+      plan: [f_plane_geostrophy]
+  guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
+  requires: [dynamical_balance, error_propagation]
+  notations:
+    tex:
+      - '\rEst{f_c} = 2 \rCon{\Omega} \sin \rPar{\phi_c}, \text{ and } \rOut{\vect{v}_c} = \frac{\rPar{g}}{\rEst{f_c}} \left( -\rEst{\partial_y \eta_c}, \ \partial_x \rIn{\eta_c} \right), \text{ the slopes by centred differences over } 2 \rPar{h_y} \text{ and } 2 \rPar{h_x}'
+      - '\rEst{\varsigma^2_{y,c}} = \frac{\rIn{\sigma^2_{\eta,c''}} + \rIn{\sigma^2_{\eta,c''''}}}{(2 \rPar{h_y})^2}, \ c'', c'''' \text{ the cells beside } c \text{ along } y \text{ (one-sided, over } \rPar{h_y} \text{, at an edge)}, \text{ and } \rEst{\varsigma^2_{x,c}} \text{ likewise along } x'
+      - '\rOut{\vect{s}_c} = \left( \frac{\rPar{g}}{\rEst{f_c}} \right)^2 \left( \rEst{\varsigma^2_{y,c}}, \ \rEst{\varsigma^2_{x,c}} \right)'
+    numpy: "slope_y, slope_x = np.gradient(height, spacing_y, spacing_x); u = -gravity / coriolis * slope_y; v = gravity / coriolis * slope_x"
+    jax: |-
+      def f_plane_geostrophy(
+          height: Float[Array, "cell"],
+          height_variance: Float[Array, "cell"],
+          *,
+          latitude: Float[Array, "cell"],
+          shape: tuple[int, int],
+          spacing: tuple[float, float],
+          gravity: float = 9.81,
+          rotation: float = 7.2921e-5,
+      ) -> tuple[Float[Array, "cell axis"], Float[Array, "cell axis"]]:
+          grid = einx.rearrange("(row column) -> row column", height, row=shape[0])
+          variance = einx.rearrange("(row column) -> row column", height_variance, row=shape[0])
+          # f = 2Ω sin φ, and g / f
+          coriolis = 2 * rotation * jnp.sin(jnp.radians(latitude))
+          scale = einx.rearrange("(row column) -> row column", gravity / coriolis, row=shape[0])
+          # ∂η/∂y and ∂η/∂x: centred, one-sided at the edges
+          slope_y, slope_x = jnp.gradient(grid, spacing[1], spacing[0])
+          # u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x
+          velocity = jnp.stack([-scale * slope_y, scale * slope_x], axis=-1)
+
+          def slope_variance(column_variance, step):
+              # the variance of np.gradient's difference of independent errors, along the first axis
+              inner = (column_variance[2:] + column_variance[:-2]) / (2 * step) ** 2
+              first = (column_variance[1:2] + column_variance[:1]) / step**2
+              last = (column_variance[-1:] + column_variance[-2:-1]) / step**2
+              return jnp.concatenate([first, inner, last])
+
+          # σ²_u = (g/f)² var(∂η/∂y), σ²_v = (g/f)² var(∂η/∂x)
+          variance_y = slope_variance(variance, spacing[1])
+          variance_x = slope_variance(variance.T, spacing[0]).T
+          velocity_variance = jnp.stack([scale**2 * variance_y, scale**2 * variance_x], axis=-1)
+          flat = "row column axis -> (row column) axis"
+          return einx.rearrange(flat, velocity), einx.rearrange(flat, velocity_variance)
+    rust: |-
+      fn f_plane_geostrophy(
+          height: ArrayView1<f64>,
+          height_variance: ArrayView1<f64>,
+          latitude: ArrayView1<f64>,
+          shape: (usize, usize),
+          spacing: (f64, f64),
+          gravity: f64,
+          rotation: f64,
+      ) -> (Array2<f64>, Array2<f64>) {
+          let (rows, columns) = shape;
+          let at = |field: &ArrayView1<f64>, i: usize, j: usize| field[i * columns + j];
+          // a centred difference and its variance along one axis, one-sided at the edges
+          let difference = |count: usize, k: usize, read: &dyn Fn(usize) -> (f64, f64), step: f64| {
+              let (low, high, width) = if k == 0 {
+                  (0, 1, step)
+              } else if k == count - 1 {
+                  (count - 2, count - 1, step)
+              } else {
+                  (k - 1, k + 1, 2.0 * step)
+              };
+              let ((a, va), (b, vb)) = (read(low), read(high));
+              ((b - a) / width, (va + vb) / (width * width))
+          };
+          let mut velocity = Array2::zeros((rows * columns, 2));
+          let mut velocity_variance = Array2::zeros((rows * columns, 2));
+          for i in 0..rows {
+              for j in 0..columns {
+                  let c = i * columns + j;
+                  // f = 2Ω sin φ, and g / f
+                  let scale = gravity / (2.0 * rotation * latitude[c].to_radians().sin());
+                  let (slope_y, var_y) = difference(rows, i, &|k| (at(&height, k, j), at(&height_variance, k, j)), spacing.1);
+                  let (slope_x, var_x) = difference(columns, j, &|k| (at(&height, i, k), at(&height_variance, i, k)), spacing.0);
+                  // u = −(g/f) ∂η/∂y, v = (g/f) ∂η/∂x, and their variances
+                  velocity[[c, 0]] = -scale * slope_y;
+                  velocity[[c, 1]] = scale * slope_x;
+                  velocity_variance[[c, 0]] = scale * scale * var_y;
+                  velocity_variance[[c, 1]] = scale * scale * var_x;
+              }
+          }
+          (velocity, velocity_variance)
+      }
+  sources:
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, doi:10.1029/1999jc900197"
+
+- id: blended_beta_plane_geostrophy
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: differentiate
+  aliases: [equatorial geostrophy]
+  summary: >-
+    Geostrophy that holds across the equator: the f-plane form away from it, a form with
+    the second derivative of height and the latitudinal change of f at it, blended with a
+    weight that falls off over about two degrees.
+  hides: >-
+    The width of the blend, fitted to drifters in the tropical Pacific and taken to hold
+    elsewhere. The second derivative needs a smoother map than the first, so the equatorial
+    currents are noisier still. And the wind-driven part is still left out.
+  math: "u = W(φ) u_β + (1 − W(φ)) u_f, v likewise, with u_f = −(g/f) ∂η/∂y, v_f = (g/f) ∂η/∂x (zero where f = 0), u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y, β = 2Ω cos φ / a, W(φ) = exp(−(φ/φ₀)²); each derivative np.gradient of np.gradient along y; the variances carried exactly from independent height errors, σ²_u = Σ_k (∂u/∂η_k)² σ²_{η,k}, the coefficients read off by applying the currents to 25 combs of period 5 (no cell reads farther than two cells)"
+  steps: [finite_difference_derivative]
+  connective: then
+  contract: geostrophic_velocity_from_height
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: g, means: "the acceleration of gravity", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+    - {symbol: '\phi_c', index: [c], means: "the latitude of cell c", role: parameter, shape: '[-90, 90]', units: degree}
+    - {symbol: 'f_c', index: [c], means: "the Coriolis parameter at cell c, 2Ω sin φ_c", role: estimated, shape: '\mathbb{R}', units: "s-1"}
+    - {symbol: '\Omega', means: "the Earth's rate of rotation, 7.2921 × 10⁻⁵ s⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "s-1"}
+    - {symbol: 'h_x', means: "the grid spacing along x, between columns", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: 'h_y', means: "the grid spacing along y, between rows, y growing with the row", role: parameter, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\beta_c', index: [c], means: "the change of f with northward distance at cell c, 2Ω cos φ_c / a", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "m-1 s-1"}
+    - {symbol: a, means: "the Earth's radius, 6.371 × 10⁶ m", role: constant, shape: '\mathbb{R}_{> 0}', units: m}
+    - {symbol: '\phi_0', means: "the width of the blend in latitude", role: parameter, shape: '\mathbb{R}_{> 0}', units: degree}
+    - {symbol: 'W_c', index: [c], means: "the weight on the β-plane currents at cell c, exp(−(φ_c/φ₀)²)", role: estimated, shape: '[0, 1]', units: "1"}
+  settings: {gravity: 9.81, blend_width_degrees: 2.2}
+  satisfies:
+    - {question: distribution, requirement: calibrated_interval}
+  costs:
+    time: {expr: "40*N", basis: illustrative}
+    memory:
+      expr: "18.1*N"
+      basis: measured
+      form: "N"
+      source: "the slopes, the curvatures, the weight and the currents, each a field of N cells"
+      evidence: geobench/costs/third_batch.json
+      notation: numpy
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  # Where the bench exercised it (its skill against the true currents, per variant); read from the file, never typed here.
+  exercised_in:
+    - scenario: geostrophic_currents_from_a_map_v1
+      realism: referee
+      evidence: geobench/geostrophic_currents_from_a_map_v1.json
+      sentence: derive_geostrophic_currents
+      plan: [blended_beta_plane_geostrophy]
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [dynamical_balance, error_propagation]
+  notations:
+    tex:
+      - '\rEst{f_c} = 2 \rCon{\Omega} \sin \rPar{\phi_c}, \ \rEst{\beta_c} = 2 \rCon{\Omega} \cos \rPar{\phi_c} / \rCon{a}, \ \rEst{W_c} = \exp(-(\rPar{\phi_c} / \rPar{\phi_0})^2)'
+      - '\rOut{\vect{v}_c} = \rEst{W_c} \frac{\rPar{g}}{\rEst{\beta_c}} \left( -\partial_{yy} \rIn{\eta_c}, \ \partial_{xy} \rIn{\eta_c} \right) + (1 - \rEst{W_c}) \frac{\rPar{g}}{\rEst{f_c}} \left( -\partial_y \rIn{\eta_c}, \ \partial_x \rIn{\eta_c} \right), \text{ each derivative a centred difference over } \rPar{h_x} \text{ or } \rPar{h_y}'
+      - '\rOut{\vect{s}_c} = \sum_k \left( \frac{\partial \rOut{\vect{v}_c}}{\partial \rIn{\eta_k}} \right)^{2} \rIn{\sigma^2_{\eta,k}}, \text{ the square taken component by component}'
+    numpy: "slope_y, slope_x = np.gradient(eta, dy, dx); u_f = np.divide(-g * slope_y, f, out=np.zeros_like(slope_y), where=f != 0); u_beta = -g / beta * np.gradient(slope_y, dy, axis=0); weight = np.exp(-(latitude / blend_width) ** 2); u = weight * u_beta + (1 - weight) * u_f"
+    jax: |-
+      def blended_beta_plane_geostrophy(
+          height: Float[Array, "cell"],
+          height_variance: Float[Array, "cell"],
+          *,
+          latitude: Float[Array, "cell"],
+          shape: tuple[int, int],
+          spacing: tuple[float, float],
+          gravity: float = 9.81,
+          blend_width: float = 2.2,
+          rotation: float = 7.2921e-5,
+          radius: float = 6.371e6,
+      ) -> tuple[Float[Array, "cell axis"], Float[Array, "cell axis"]]:
+          rows, columns = shape
+          phi = einx.rearrange("(row column) -> row column", jnp.radians(latitude), row=rows)
+          # f = 2Ω sin φ, β = 2Ω cos φ / a, W = exp(−(φ/φ₀)²)
+          coriolis = 2 * rotation * jnp.sin(phi)
+          beta = 2 * rotation * jnp.cos(phi) / radius
+          weight = jnp.exp(-((jnp.degrees(phi) / blend_width) ** 2))
+
+          def currents(eta):
+              # the slopes, and the curvatures as the slopes' slopes along y
+              slope_y, slope_x = jnp.gradient(eta, spacing[1], spacing[0])
+              curvature_y = jnp.gradient(slope_y, spacing[1], axis=0)
+              curvature_xy = jnp.gradient(slope_x, spacing[1], axis=0)
+              # u_f, v_f: zero where f = 0, where the blend gives them no weight
+              on_plane = coriolis != 0
+              safe = jnp.where(on_plane, coriolis, 1.0)
+              u_f = jnp.where(on_plane, -gravity * slope_y / safe, 0.0)
+              v_f = jnp.where(on_plane, gravity * slope_x / safe, 0.0)
+              # u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y
+              u_beta = -gravity / beta * curvature_y
+              v_beta = gravity / beta * curvature_xy
+              # u = W u_β + (1 − W) u_f
+              return jnp.stack([weight * u_beta + (1 - weight) * u_f, weight * v_beta + (1 - weight) * v_f], axis=-1)
+
+          grid = einx.rearrange("(row column) -> row column", height, row=rows)
+          variance = einx.rearrange("(row column) -> row column", height_variance, row=rows)
+          velocity = currents(grid)
+          # σ²_u = Σ_k (∂u/∂η_k)² σ²_k: each comb of period 5 lights one cell of every stencil
+          row, column = jnp.arange(rows)[:, None], jnp.arange(columns)[None, :]
+          velocity_variance = jnp.zeros_like(velocity)
+          for a in range(5):
+              for b in range(5):
+                  comb = ((row - a) % 5 == 0) & ((column - b) % 5 == 0)
+                  coefficient = currents(comb.astype(grid.dtype))
+                  # the lit cell within two of each cell, its index kept in the grid
+                  source_row = jnp.clip(row + (a - row + 2) % 5 - 2, 0, rows - 1)
+                  source_column = jnp.clip(column + (b - column + 2) % 5 - 2, 0, columns - 1)
+                  lit = variance[source_row, source_column]
+                  velocity_variance = velocity_variance + coefficient**2 * lit[..., None]
+          flat = "row column axis -> (row column) axis"
+          return einx.rearrange(flat, velocity), einx.rearrange(flat, velocity_variance)
+    rust: |-
+      fn blended_beta_plane_geostrophy(
+          height: ArrayView1<f64>,
+          height_variance: ArrayView1<f64>,
+          latitude: ArrayView1<f64>,
+          shape: (usize, usize),
+          spacing: (f64, f64),
+          gravity: f64,
+          blend_width: f64,
+          rotation: f64,
+          radius: f64,
+      ) -> (Array2<f64>, Array2<f64>) {
+          let (rows, columns) = shape;
+          // np.gradient along one axis of a grid: centred, one-sided at the edges
+          let gradient = |field: &Array2<f64>, axis: usize, step: f64| {
+              let n = field.shape()[axis];
+              Array2::from_shape_fn(field.dim(), |(i, j)| {
+                  let k = if axis == 0 { i } else { j };
+                  let read = |m: usize| if axis == 0 { field[[m, j]] } else { field[[i, m]] };
+                  if k == 0 {
+                      (read(1) - read(0)) / step
+                  } else if k == n - 1 {
+                      (read(n - 1) - read(n - 2)) / step
+                  } else {
+                      (read(k + 1) - read(k - 1)) / (2.0 * step)
+                  }
+              })
+          };
+          let currents = |eta: &Array2<f64>| {
+              // the slopes, and the curvatures as the slopes' slopes along y
+              let slope_y = gradient(eta, 0, spacing.1);
+              let slope_x = gradient(eta, 1, spacing.0);
+              let curvature_y = gradient(&slope_y, 0, spacing.1);
+              let curvature_xy = gradient(&slope_x, 0, spacing.1);
+              Array3::from_shape_fn((rows, columns, 2), |(i, j, axis)| {
+                  let phi = latitude[i * columns + j].to_radians();
+                  // f = 2Ω sin φ, β = 2Ω cos φ / a, W = exp(−(φ/φ₀)²)
+                  let coriolis = 2.0 * rotation * phi.sin();
+                  let beta = 2.0 * rotation * phi.cos() / radius;
+                  let weight = (-(phi.to_degrees() / blend_width).powi(2)).exp();
+                  // u_f, v_f: zero where f = 0; u_β = −(g/β) ∂²η/∂y², v_β = (g/β) ∂²η/∂x∂y
+                  let (plane, beta_plane) = if axis == 0 {
+                      (-gravity * slope_y[[i, j]], -gravity / beta * curvature_y[[i, j]])
+                  } else {
+                      (gravity * slope_x[[i, j]], gravity / beta * curvature_xy[[i, j]])
+                  };
+                  let on_plane = if coriolis != 0.0 { plane / coriolis } else { 0.0 };
+                  // u = W u_β + (1 − W) u_f
+                  weight * beta_plane + (1.0 - weight) * on_plane
+              })
+          };
+          let grid = Array2::from_shape_fn(shape, |(i, j)| height[i * columns + j]);
+          let velocity = currents(&grid);
+          // σ²_u = Σ_k (∂u/∂η_k)² σ²_k: each comb of period 5 lights one cell of every stencil
+          let mut velocity_variance = Array3::<f64>::zeros((rows, columns, 2));
+          for a in 0..5 {
+              for b in 0..5 {
+                  let comb = Array2::from_shape_fn(shape, |(i, j)| ((i % 5 == a) && (j % 5 == b)) as u8 as f64);
+                  let coefficient = currents(&comb);
+                  for ((i, j, axis), value) in velocity_variance.indexed_iter_mut() {
+                      // the lit cell within two of each cell, its index kept in the grid
+                      let near = |k: usize, r: usize, n: usize| (k as i64 + ((r as i64 - k as i64 + 2).rem_euclid(5)) - 2).clamp(0, n as i64 - 1) as usize;
+                      let (si, sj) = (near(i, a, rows), near(j, b, columns));
+                      *value += coefficient[[i, j, axis]].powi(2) * height_variance[si * columns + sj];
+                  }
+              }
+          }
+          let flat = |field: Array3<f64>| field.into_shape_with_order((rows * columns, 2)).unwrap();
+          (flat(velocity), flat(velocity_variance))
+      }
+  sources:
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326, doi:10.1029/1999jc900197"
+
+- id: potential_temperature
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: physics, chapter: 12, family: thermodynamics}
+  scales: [in_memory]
+  aliases: [theta]
+  summary: >-
+    The temperature a parcel of dry air would have if brought adiabatically to a
+    reference pressure, so that parcels at different heights can be compared.
+  hides: >-
+    That the air is dry: moisture changes the exponent and, once it condenses, the heat
+    released makes the equivalent potential temperature the conserved one. That the
+    reference pressure is a convention, 1000 hPa as a rule.
+  math: "θ = T (p₀ / p)^(R_d / c_p), p₀ = 1000 hPa and R_d / c_p = 0.2857 for dry air"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
+      pressure: {dims: ["{sample}"], units: "Pa", symbol: '\vect{p}', element: 'p_i', index: [i], role: input}
+    outputs:
+      potential_temperature: {dims: ["{sample}"], units: "K", symbol: '\gvect{\theta}', element: '\theta_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'p_0', means: "the reference pressure, 100 000 Pa", role: parameter, shape: '\mathbb{R}_{> 0}', units: Pa}
+    - {symbol: '\kappa', means: "R_d / c_p, 0.2857 for dry air", role: constant, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings:
+    reference_pressure: 100000.0
+  satisfies:
+    - {question: point_value, requirement: temperature_brought_to_a_reference_pressure}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{\theta_i} = \rIn{T_i} (\rPar{p_0} / \rIn{p_i})^{\rCon{\kappa}}'
+    numpy: "potential_temperature = temperature * (100000.0 / pressure) ** 0.2857"
+    jax: |-
+      def potential_temperature(
+          temperature: Float[Array, "sample"], pressure: Float[Array, "sample"], *, reference_pressure: float = 100000.0
+      ) -> Float[Array, "sample"]:
+          # θ = T (p₀ / p)^κ, κ = R_d / c_p
+          theta = temperature * (reference_pressure / pressure) ** 0.2857
+          return theta
+    rust: |-
+      fn potential_temperature(temperature: ArrayView1<f64>, pressure: ArrayView1<f64>, reference_pressure: f64) -> Array1<f64> {
+          // θ = T (p₀ / p)^κ, κ = R_d / c_p
+          Zip::from(&temperature).and(&pressure).map_collect(|&t, &p| t * (reference_pressure / p).powf(0.2857))
+      }
+  sources:
+    - "Wallace and Hobbs (2006), Atmospheric Science: An Introductory Survey, 2nd ed., Academic Press"

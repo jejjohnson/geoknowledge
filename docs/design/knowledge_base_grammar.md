@@ -82,7 +82,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 | --- | --- | --- | --- | --- |
 | Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, fourteen criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words and methods that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data: swap the ocean for a bar, and it is still true | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
-| Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
+| Domain | the words one system adds, mostly compounds of general words | needs the system to be understood | the Earth: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
 
 The validator enforces the direction: an entry may build only on its own layer or a more general one.
@@ -90,19 +90,21 @@ The validator enforces the direction: an entry may build only on its own layer o
 (design-knowledge-base-levels)=
 ### The four levels
 
-The domain layer has two levels of its own, the field and the application, so the words a problem is written in sit on four levels.
+The domain layer has two levels of its own, the system and the application, so the words a problem is written in sit on four levels.
+A system is a real thing with a state, a boundary, and flows in and out: the Earth, a population.
 The implementation layer stands beside them: it says which code runs a method, and may point at any level.
 
 ```text
-4  application   methane · ocean · extremes · …    │  another field's applications
-                 domain/geoscience/<application>/  │  domain/<field>/<application>/
+4  application   methane · ocean · extremes · …    │  another system's applications
+                 domain/earth/<application>/       │  domain/<system>/<application>/
                               ↓                    │           ↓
-3  field         geoscience                        │  another field
-                 domain/geoscience/                │  domain/<field>/
+3  system        Earth                             │  another system
+                 domain/earth/                     │  domain/<system>/
                               ↓                    ↓
-2  universal     Kalman update, optimal interpolation, diffusion, decay      general/
+2  universal     computation   physics · chemistry · biology · behaviour
+                 general/      general/physics/ …
                               ↓
-1  grammar       verbs, noun kinds, kinds of question, properties            core/
+1  grammar       verbs, noun kinds, kinds of question, kinds of rule         core/
 ```
 
 An arrow reads "may build on".
@@ -110,34 +112,53 @@ An entry builds on its own level or one below it, and never sideways:
 
 | An entry of… | may build on | may not build on |
 | --- | --- | --- |
-| an application | itself, its own field, the universal level, the grammar | another application, another field |
-| a field | itself, the universal level, the grammar | its own applications, another field |
-| the universal level | itself, the grammar | any field |
+| an application | itself, its own system, the universal level, the grammar | another application, another system |
+| a system | itself, the universal level, the grammar | its own applications, another system |
+| the universal level | itself, the grammar | any system |
 | the grammar | itself | anything else |
 
-The first two levels are the core that every problem shares; a field, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another field.
-There are two fields so far: geoscience, and health, which came with the epidemic.
+The first two levels are the core that every problem shares; a system, with its applications, is a plugin: a folder that can be added or taken away without touching the core or another system.
+There are two systems so far: the Earth, and a population, which came with the epidemic.
 The epidemic shows the levels at work.
 Undoing the delay between an infection and a death is universal: a delay blurs a series of counts as an instrument blurs an image, so `richardson_lucy_deconvolution` is in `general/`.
 Correcting an ensemble with a new reading came from weather and ocean forecasting, and is universal too.
-The three boxes of people who can catch it, have it and had it are not: they need something that people catch from each other, so they stay in `domain/health/epidemic/`.
-What two fields share has to be universal, and what two applications of a field share is universal or belongs to the field.
+The three boxes of people who can catch it, have it and had it are not: they need something that people catch from each other, so they stay in `domain/population/epidemic/`.
+What two systems share has to be universal, and what two applications of a system share is universal or belongs to the system.
 
-Links may still go across: a symbol's `see_also` can point at another field's symbol, because nothing is built on it.
+Links may still go across: a symbol's `see_also` can point at another system's symbol, because nothing is built on it.
 
 To choose the level of a new method, swap the ocean for a bar and ask whether the method is still true.
 Optimal interpolation is: it fills the gaps between any readings, so it is universal.
-The geostrophic current is not: it needs a rotating planet, so it belongs to geoscience.
+The geostrophic current is not: it needs a rotating planet, so it belongs to the Earth.
 So do the distances on the ellipsoid, the height above the geoid, the position of the sun and the mixed layer depth.
 
-`validate` reads the level of an entry from the folder it is filed in, and refuses what the table refuses.
-`select` reads it too: a clause is offered only the methods it may build on.
+(design-knowledge-base-rules)=
+### The rules a system obeys
 
-### Applications inside a field
+What is universal comes in five kinds of rule, a closed list in `kb/core/rules.yaml`.
+**Computation** is what holds for any numbers, whatever they count, and every system uses it.
+Counting what enters and what leaves a store is part of it: that is a law of physics for the heat of the ocean and bookkeeping for the people of a town, and the same sum.
+The other four hold only where the thing itself is of that kind, so each application says which it obeys, in its system's `system.yaml`:
 
-Each application has its own folder under its field: six so far in `domain/geoscience/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`) and one in `domain/health/` (`epidemic/`).
+| | Physics | Chemistry | Biology | Behaviour |
+| --- | --- | --- | --- | --- |
+| ocean, extremes, floods, catalogue, geoapps | ✓ | | | |
+| methane | ✓ | ✓ | | |
+| epidemic | | | ✓ | ✓ |
+
+A law is filed in the folder of its kind: Planck's law in `general/physics/`, the Arrhenius rate in `general/chemistry/`, contagion in `general/biology/`, and how people react to a forecast in `general/behaviour/`.
+It may build on its own kind and on computation, and computation builds on no law.
+Behaviour is the weakest of the five: it holds habits, not laws, so a rate fitted to it can change as soon as people have a reason to change it.
+
+`validate` reads the level and the kind of an entry from the folder it is filed in, and refuses what this section refuses.
+`select` reads them too: a clause is offered only the methods it may build on.
+
+### Applications inside a system
+
+Each application has its own folder under its system: six so far in `domain/earth/` (`methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`) and one in `domain/population/` (`epidemic/`).
+`system.yaml` may also say which part of the system an application is about (`within: atmosphere`); this groups them for a reader and changes nothing in what they may build on.
 An application holds its nouns, its own strategies, its clauses and its sentences.
-What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole field.
+What several applications use, such as the grid a map is asked on or the geostrophic current, is filed one level up, for the whole system.
 
 For example, `map_xch4` (methane) building on `sla_field`, which belongs to the ocean, is refused by the validator.
 So reuse between two applications goes through the levels below them, and can be counted.

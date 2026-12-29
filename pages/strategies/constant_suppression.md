@@ -88,6 +88,10 @@ fn constant_suppression(start: ArrayView1<f64>, beta: f64, gamma: f64, limit: f6
 }
 ```
 
+## Principles it rests on
+
+- `people_react_to_what_they_see`: People change what they do when they learn of a danger or are told a forecast, so a rate fitted before they knew does not hold after.
+
 ## Sources
 
 - Miclo, Spiro and Weibull (2020), Optimal epidemic suppression under an ICU constraint, [arXiv:2005.01327](https://arxiv.org/abs/2005.01327) (the constant level whose peak meets the limit, and why it costs more)

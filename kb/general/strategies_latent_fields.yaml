@@ -1,6 +1,6 @@
 # General layer: Gaussian fields read through noise that is not Gaussian, and a Gaussian
 # field written by its sparse precision (24 Dec 2026). They came in with the first figures
-# of the gallery (kb/domain/geoscience/*/figures.yaml), which draw what each one gives.
+# of the gallery (kb/domain/earth/*/figures.yaml), which draw what each one gives.
 
 # --- noise that is not Gaussian ---
 - id: laplace_latent_field

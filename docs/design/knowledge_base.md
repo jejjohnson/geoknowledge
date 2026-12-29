@@ -106,7 +106,7 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Book | In the knowledge base on 14 Dec 2026 | Changed by |
 | --- | --- | --- |
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
-| Dictionary | 269 strategies, 620 nouns, 42 verbs, 48 properties, 38 principles; every strategy says what its name hides and has an equation and code | the maintainer |
+| Dictionary | 269 strategies, 620 nouns, 42 verbs, 48 properties, 41 principles; every strategy says what its name hides and has an equation and code | the maintainer |
 | Literature | 178 sentences in seven applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
 | Encyclopedia | 781 cost claims: 430 illustrative, 128 that depend on the data, 138 derived, 65 measured, 11 cited, 2 read off code, 1 code default, 6 not said; and what the bench found, as caveats | evidence: papers and the bench, each with its scope |
 

@@ -115,7 +115,7 @@
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
-  requires: [error_propagation, units_bookkeeping]
+  requires: [error_propagation, units_bookkeeping, what_enters_less_what_leaves]
   notations:
     tex:
       - '\rOut{r} = \rIn{\frac{\mathrm{d}M}{\mathrm{d}t}} - \vect{1}^\top \rIn{\vect{q}}'

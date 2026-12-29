@@ -1,0 +1,26 @@
+# Core layer: the closed list of the kinds of rule a system can obey. Rules are universal:
+# each kind is a folder of the general layer (`general/physics/`), and computation is
+# what is filed in `general/` itself. Computation holds for every system; a system says
+# which of the others each of its applications obeys (`obeys`, in its `system.yaml`), and
+# an application is offered only the methods of the rules it obeys.
+
+- id: rule.computation
+  layer: core
+  part: rule
+  summary: "What holds for any numbers, whatever they count: estimation, numerics, algorithms, data, evaluation, and the counting of what enters and leaves."
+- id: rule.physics
+  layer: core
+  part: rule
+  summary: Laws of matter, motion, heat and light.
+- id: rule.chemistry
+  layer: core
+  part: rule
+  summary: How substances react and mix, and at what rate.
+- id: rule.biology
+  layer: core
+  part: rule
+  summary: How living things grow, feed and infect each other.
+- id: rule.behaviour
+  layer: core
+  part: rule
+  summary: "How people choose and react. These are habits, not laws: they can change once people have a reason to change them."

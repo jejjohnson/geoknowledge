@@ -1911,12 +1911,12 @@ function viewHood() {
       `<p>The entries sit in four layers, each built only on the ones above it:</p>` + layersLadder() +
       `<p class="soft">How many entries each layer holds:</p>` + table(["Layer", "Holds", "Entries"], [
         ["core", "Closed lists that rarely change: the eleven core verbs, the kinds of question, the kinds of noun, the criteria", String(n("core"))],
-        ["general", "Nouns, methods and principles any scientific computing uses: a Kalman update, a gridded field", String(n("general"))],
-        ["domain", "Geoscience words, then one folder per application (methane, ocean, extremes…)", String(n("domain"))],
+        ["general", "Nouns, methods and principles any scientific computing uses: a Kalman update, a gridded field; and the laws of physics, chemistry, biology and behaviour", String(n("general"))],
+        ["domain", "The words of one system (the Earth, a population), then one folder per application (methane, ocean, epidemic…)", String(n("domain"))],
         ["implementation", "Where GeoStack implements each method: library, file, name and line", String(n("implementation"))],
       ]) +
       `<p>Across the layers, every entry has a part of speech. The main ones: ${["strategy", "noun", "verb", "property", "clause", "sentence", "principle"].filter((p) => parts[p]).map((p) => `${p === "strategy" ? "method" : p} (${parts[p]})`).join(", ")}.</p>` +
-      `<p class="soft">One rule matters most: an application builds on the core, the general layer and the field's shared nouns, never on another application. What methane and ocean share goes up into the general layer. The validator enforces it.</p>`) +
+      `<p class="soft">One rule matters most: an application builds on the core, the general layer and its system's shared nouns, never on another application, and only on the kinds of rule it obeys. What methane and ocean share goes up into the general layer. The validator enforces it.</p>`) +
 
     hoodSection("What an entry holds",
       "The dictionary entry for thermometer gives its part of speech, its definition, usage notes, and a quotation in use, such as our sentence.",

@@ -149,6 +149,7 @@ fn epidemic_ensemble_forecast(
 
 - `reference_forecast`: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
 - `under_dispersion`: An ensemble that leaves out sources of error spreads less than its error, so intervals read from it are too narrow.
+- `people_react_to_what_they_see`: People change what they do when they learn of a danger or are told a forecast, so a rate fitted before they knew does not hold after.
 
 ## Sources
 

@@ -1,0 +1,207 @@
+# General layer, chemistry: methods that state a law of chemistry, open to every system
+# that obeys chemistry.
+
+- id: arrhenius_rate
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 8, family: barriers}
+  scales: [in_memory]
+  aliases: [Arrhenius equation]
+  summary: >-
+    The rate constant of a reaction at a temperature, from the height of its energy
+    barrier: a prefactor times the fraction of collisions energetic enough to cross it.
+  hides: >-
+    That the prefactor and the activation energy are fitted over a range of temperatures
+    and may themselves depend on temperature. That reactions with a pressure-dependent
+    third body, as many in the atmosphere, need the Troe form instead.
+  math: "k(T) = A exp(−E_a / (R T)), R = 8.314462618 J mol⁻¹ K⁻¹ (exact from the 2019 SI); A and E_a are the entry's settings"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
+    outputs:
+      rate_constant: {dims: ["{sample}"], units: "{rate}", symbol: '\vect{k}', element: 'k_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'A', means: "the pre-exponential factor", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
+    - {symbol: 'E_a', means: "the activation energy", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "J mol-1"}
+    - {symbol: 'R', means: "the molar gas constant, 8.314462618 J mol⁻¹ K⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
+  settings:
+    prefactor: 1.0
+    activation_energy: 50000.0
+  satisfies:
+    - {question: point_value, requirement: rate_constant_at_a_temperature}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{k_i} = \rPar{A} \exp\left(-\frac{\rPar{E_a}}{\rCon{R} \rIn{T_i}}\right)'
+    numpy: "rate_constant = prefactor * np.exp(-activation_energy / (8.314462618 * temperature))"
+    jax: |-
+      def arrhenius_rate(
+          temperature: Float[Array, "sample"], *, prefactor: float = 1.0, activation_energy: float = 50000.0
+      ) -> Float[Array, "sample"]:
+          # R, the molar gas constant (J mol⁻¹ K⁻¹)
+          gas_constant = 8.314462618
+          # k = A exp(−E_a / (R T))
+          rate_constant = prefactor * jnp.exp(-activation_energy / (gas_constant * temperature))
+          return rate_constant
+    rust: |-
+      fn arrhenius_rate(temperature: ArrayView1<f64>, prefactor: f64, activation_energy: f64) -> Array1<f64> {
+          // R, the molar gas constant (J mol⁻¹ K⁻¹)
+          let gas_constant = 8.314462618;
+          // k = A exp(−E_a / (R T))
+          temperature.mapv(|t| prefactor * (-activation_energy / (gas_constant * t)).exp())
+      }
+  sources:
+    - "Atkins and de Paula (2010), Physical Chemistry, 9th ed., Oxford University Press"
+
+- id: stoichiometric_conservation_laws
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 10, family: reaction_networks}
+  scales: [in_memory]
+  aliases: [conserved moieties, left nullspace of the stoichiometry]
+  summary: >-
+    The combinations of species a network of reactions never changes, whatever the rates:
+    a basis of the left nullspace of its stoichiometry matrix.
+  hides: >-
+    That the basis is not unique: any combination of conserved quantities is conserved,
+    so the ones with a chemical meaning (atoms, charge) must be picked out. That an open
+    system, with sources and sinks written as reactions, conserves less.
+  math: "ℓᵀ S = 0 ⇒ d(ℓᵀ x)/dt = ℓᵀ S v = 0: the laws are an orthonormal basis of the null space of Sᵀ, the right singular vectors of Sᵀ whose singular value is at most max(S, R) ε σ_max (scipy.linalg.null_space's cut); C = S − rank laws, returned first, the S − C rows after them NaN so the shape is fixed"
+  contract:
+    inputs:
+      stoichiometry: {dims: [species, reaction], units: "1", symbol: '\mat{S}', element: 'S_{ij}', index: [i, j], role: input}
+    outputs:
+      conserved: {dims: [law, species], units: "1", symbol: '\mat{L}', element: '\gvect{\ell}_c', index: [c], role: output}
+  sizes: {species: 'S', reaction: 'R', law: 'C'}
+  where:
+    - {symbol: '\sigma_q', index: [q], means: "the singular values of Sᵀ, descending", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+  satisfies:
+    - {question: element_set, requirement: quantities_a_network_conserves}
+  costs:
+    time:
+      expr: "S**2*R"
+      basis: derived
+      derivation: "a singular value decomposition of the S × R stoichiometry matrix"
+    memory:
+      expr: "S*R + S**2"
+      basis: derived
+      derivation: "the matrix and its left singular vectors"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{\gvect{\ell}_c}^\top \rIn{\mat{S}} = \vect{0}, \text{ the right singular vectors of } \rIn{\mat{S}}^\top \text{ with } \rEst{\sigma_q} \leq \max(S, R) \epsilon \rEst{\sigma_q}|_{q=1}'
+    numpy: "conserved = scipy.linalg.null_space(stoichiometry.T).T"
+    jax: |-
+      def stoichiometric_conservation_laws(stoichiometry: Float[Array, "species reaction"]) -> Float[Array, "law species"]:
+          species, reactions = stoichiometry.shape
+          # Sᵀ = U Σ Vᵀ, Vᵀ square (species × species), σ descending
+          transposed = einx.rearrange("species reaction -> reaction species", stoichiometry)
+          _, singular, right = jnp.linalg.svd(transposed, full_matrices=True)
+          # rank: σ above max(S, R) ε σ_max
+          tolerance = max(species, reactions) * jnp.finfo(stoichiometry.dtype).eps * singular[0]
+          rank = jnp.sum(singular > tolerance)
+          # the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          flipped = right[::-1]
+          is_law = jnp.arange(species) < species - rank
+          conserved = einx.where("law, law species, -> law species", is_law, flipped, jnp.nan)
+          return conserved
+    rust: |-
+      fn stoichiometric_conservation_laws(stoichiometry: ArrayView2<f64>) -> Array2<f64> {
+          let (species, reactions) = stoichiometry.dim();
+          // Sᵀ padded with S zero rows, so the thin SVD returns every right singular vector
+          let mut padded = Array2::zeros((reactions + species, species));
+          padded.slice_mut(s![..reactions, ..]).assign(&stoichiometry.t());
+          // Sᵀ = U Σ Vᵀ, σ descending
+          let (_, singular, right) = padded.svd(false, true).unwrap();
+          let right = right.unwrap();
+          // rank: σ above max(S, R) ε σ_max
+          let tolerance = species.max(reactions) as f64 * f64::EPSILON * singular[0];
+          let rank = singular.iter().filter(|&&value| value > tolerance).count();
+          // the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          Array2::from_shape_fn((species, species), |(c, i)| if c < species - rank { right[[species - 1 - c, i]] } else { f64::NAN })
+      }
+  sources:
+    - "Feinberg (2019), Foundations of Chemical Reaction Network Theory, Springer"
+
+- id: keeling_plot
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [two-end-member mixing line]
+  summary: >-
+    The isotopic signature of the source that adds to a background: the intercept of the
+    measured δ against the reciprocal of the concentration.
+  hides: >-
+    That there is one source and one steady background: two sources mixing give the
+    signature of their blend, and a background that drifts over the samples bends the
+    line. That the intercept is an extrapolation, uncertain when the concentrations span
+    little, and that ordinary least squares biases it when the concentration has errors.
+  math: "δ = δ_s + C_b (δ_b − δ_s) / C, so δ is a line in 1/C whose intercept is the source signature δ_s, fitted by ordinary least squares"
+  contract:
+    inputs:
+      concentration: {dims: [sample], units: "{concentration}", symbol: '\vect{C}', element: 'C_i', index: [i], role: input}
+      delta: {dims: [sample], units: "permil", symbol: '\gvect{\delta}', element: '\delta_i', index: [i], role: input}
+    outputs:
+      source_signature: {dims: [], units: "permil", symbol: '\delta_s', role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'C_b', means: "the background concentration", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{concentration}"}
+    - {symbol: '\delta_b', means: "the background isotopic signature", role: estimated, shape: '\mathbb{R}', units: permil}
+  satisfies:
+    - {question: point_value, requirement: isotopic_signature_of_a_source}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rIn{\delta_i} = \rOut{\delta_s} + \frac{\rEst{C_b} (\rEst{\delta_b} - \rOut{\delta_s})}{\rIn{C_i}}'
+    numpy: "source_signature = np.polyfit(1.0 / concentration, delta, 1)[1]"
+    jax: |-
+      def keeling_plot(concentration: Float[Array, "sample"], delta: Float[Array, "sample"]) -> Float[Array, ""]:
+          # x = 1/C
+          inverse = 1.0 / concentration
+          centred_inverse = inverse - jnp.mean(inverse)
+          centred_delta = delta - jnp.mean(delta)
+          # slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          slope = jnp.sum(centred_inverse * centred_delta) / jnp.sum(centred_inverse**2)
+          # δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          source_signature = jnp.mean(delta) - slope * jnp.mean(inverse)
+          return source_signature
+    rust: |-
+      fn keeling_plot(concentration: ArrayView1<f64>, delta: ArrayView1<f64>) -> f64 {
+          // x = 1/C
+          let inverse = concentration.mapv(|c| 1.0 / c);
+          let (mean_inverse, mean_delta) = (inverse.mean().unwrap(), delta.mean().unwrap());
+          // slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          let covariance: f64 = inverse.iter().zip(delta.iter()).map(|(&x, &d)| (x - mean_inverse) * (d - mean_delta)).sum();
+          let variance: f64 = inverse.iter().map(|&x| (x - mean_inverse).powi(2)).sum();
+          // δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          mean_delta - covariance / variance * mean_inverse
+      }
+  sources:
+    - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334, doi:10.1016/0016-7037(58)90033-4"
+    - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022, doi:10.1029/2001GB001850"

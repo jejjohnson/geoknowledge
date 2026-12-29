@@ -94,6 +94,7 @@ fn steady_mass_balance(mass: f64, length: f64, speed: f64) -> f64 {
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+- `what_enters_less_what_leaves`: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
 
 ## Sources
 

@@ -80,9 +80,9 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 ## The literature
 
-A hundred and seventy-eight sentences, in seven applications. Six are geoscience: 74 for the ocean, 43 for methane, 30 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue. The seventh, the epidemic, is the first of the health field, with 3.
+A hundred and seventy-eight sentences, in seven applications. Six are about the Earth: 74 for the ocean, 43 for methane, 30 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue. The seventh, the epidemic, is the first about a population, with 3.
 The Lexicon's literature tab lists every one, and [the sentences pages](#design-knowledge-base-sentences) draw each one from the entries.
-An application may not build on another: what two of them share has to be an entry of the general layer or of their field ([the four levels](#design-knowledge-base-levels)).
+An application may not build on another: what two of them share has to be an entry of the general layer or of their system ([the four levels](#design-knowledge-base-levels)).
 
 ## Where it comes from and where it goes
 

@@ -69,13 +69,14 @@ def test_a_forecast_fitted_to_the_record_is_left_unbound(knowledge_base):
 
 
 def test_what_the_epidemic_stands_on_is_general_or_its_own(knowledge_base):
-    # nothing of health reads geoscience, and what is not about contagion is general
+    # nothing of the population reads the Earth, and the rest is general
     homes = {
         name: entries.home(knowledge_base[name])
         for strategy in CHOSEN.values()
         for name in [strategy, *knowledge_base[strategy].get("steps", [])]
     }
-    epidemic = {name for name, home in homes.items() if home == ("health", "epidemic")}
+    own = ("population", "epidemic")
+    epidemic = {name for name, home in homes.items() if home == own}
     assert epidemic == {
         "epidemic_ensemble_forecast",
         "suppression_at_the_limit",
