@@ -137,6 +137,7 @@ function viewGeneric(entry) {
 function viewEntry(entry) {
   let html = viewEntryHead(entry) + viewFiguresOf(entry);
   html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : entry.part === "figure" ? viewFigure(entry) : entry.part === "card" ? viewCard(entry) + viewSources(entry) : viewGeneric(entry);
+  html += entry.part === "strategy" ? practiceCard("Practise it", PRACTICE.filter((each) => (each.practises || []).includes(entry.id))) : entry.part === "sentence" ? practiceCard("Practise first", PRACTICE.filter((each) => (each.leads_to || []).includes(entry.id))) : "";
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
     const groups = {};
