@@ -188,7 +188,13 @@ def lexicon(
     knowledge_base = entries.load(DEFAULT_ROOT)
     bench = evidencing.load(DEFAULT_EVIDENCE)
     path = browsing.write_lexicon(
-        knowledge_base, courses, out, bench, design, REPOSITORY / "docs"
+        knowledge_base,
+        courses,
+        out,
+        bench,
+        design,
+        REPOSITORY / "docs",
+        practising.load(DEFAULT_ROOT),
     )
     logger.info(f"{path}")
 

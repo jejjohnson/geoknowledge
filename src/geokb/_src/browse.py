@@ -18,10 +18,12 @@ from geokb._src import (
     atlas,
     evidence,
     figures,
+    models,
     notation,
     phrasebook,
     selection,
     symbols,
+    tree,
 )
 from geokb._src.concordance import collocations_index, concordance_index
 from geokb._src.entries import (
@@ -42,6 +44,9 @@ from geokb._src.validate import bound_strategies, references
 
 
 TEMPLATE = Path(__file__).with_name("lexicon.html")
+# The page's styles and script, one file per concern, in the order TEMPLATE lists them.
+TEMPLATE_PARTS = TEMPLATE.with_name("lexicon")
+PART_MARK = re.compile(r"^/\*PART (\S+)\*/\n", re.MULTILINE)
 DATA_MARK = "/*DATA*/"
 # The parts a reader meets as plain vocabulary, in the order the page lists them.
 WORDS = ("verb", "noun", "property", "question", "connective", "criterion", "principle")
@@ -147,6 +152,11 @@ def _plain(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return [_plain(item) for item in value]
     return value
+
+
+def _public(entry: Entry) -> dict[str, Any]:
+    """The fields an entry's file holds, as JSON can hold them."""
+    return {key: _plain(value) for key, value in entry.items() if key != "_file"}
 
 
 def _links(knowledge_base: KnowledgeBase, name: str) -> list[dict[str, Any]]:
@@ -512,8 +522,9 @@ def progress(
         )
     courses: dict[str, int] = {}
     for strategy in strategies:
-        names = {course["name"] for course in strategy.get("courses", [])}
-        for name in names or {"none yet"}:
+        # sorted, so that the same entries give the same page at every build
+        names = sorted({course["name"] for course in strategy.get("courses", [])})
+        for name in names or ["none yet"]:
             courses[name] = courses.get(name, 0) + 1
     seeds = sum(1 for strategy in strategies if strategy.get("status") == "seed")
     readings: dict[str, int] = {}
@@ -554,6 +565,7 @@ def browser_data(
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
@@ -565,6 +577,7 @@ def browser_data(
             decisions; none shows no decisions.
         site: The ``docs`` directory, read for which pages show which figure; none
             says no page does.
+        practice: Every practice problem, from ``practice.load``; none shows none.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -581,7 +594,9 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims``, ``progress`` and the house
+        (``field_guide``), the ``claims``, ``progress``, every ``practice`` problem
+        with its ``place`` in the tree (a part of a system with no
+        application yet, such as ice, is a place of its own), and the house
         ``notation`` (its order, headings and decisions).
     """
     taught = taught_in(docs)
@@ -607,10 +622,11 @@ def browser_data(
     records: dict[str, Any] = {}
     for name in sorted(knowledge_base):
         entry = knowledge_base[name]
-        record = {key: _plain(value) for key, value in entry.items() if key != "_file"}
+        record = _public(entry)
         record["file"] = entry["_file"]
         record["text"] = _text(entry)
         record["application"] = application(entry)
+        record["place"] = tree.place(knowledge_base, entry)
         record["points_at"] = sorted(
             {name_ for name_ in references(entry) if name_ in knowledge_base}
         )
@@ -630,6 +646,9 @@ def browser_data(
                 [n.other, n.relation, list(n.differs_on)] for n in near[name]
             ]
             record["rosetta"] = _plain(row(knowledge_base, name))
+            if "model" in entry:
+                record["model_slots"] = models.filled(entry["model"])
+                record["model_across"] = models.read_across(entry["model"])
             if symbols.is_symbolised(entry):
                 record["symbols"] = _plain(symbols.describe(knowledge_base, entry))
         if entry["part"] in CONCORDANCE_PARTS:
@@ -649,6 +668,15 @@ def browser_data(
         records[name] = record
     return {
         "entries": records,
+        "tree": tree.tree(knowledge_base),
+        "practice": [
+            {
+                **_public(problem),
+                "place": tree.place(knowledge_base, problem)
+                + (f"/{problem['within']}" if problem.get("within") else ""),
+            }
+            for problem in practice or []
+        ],
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
         "rivals": as_records(unseparated_rivals(knowledge_base)),
@@ -702,12 +730,28 @@ def _atlas(
     }
 
 
+def page_template() -> str:
+    """The template in one piece: each part written in place of its mark.
+
+    The parts share one scope, so the order of the marks in the template is the
+    order the script runs in.
+
+    Returns:
+        The page without its data, which ``DATA_MARK`` still stands for.
+    """
+    shell = TEMPLATE.read_text(encoding="utf-8")
+    return PART_MARK.sub(
+        lambda mark: (TEMPLATE_PARTS / mark[1]).read_text(encoding="utf-8"), shell
+    )
+
+
 def browser_page(
     knowledge_base: KnowledgeBase,
     docs: Path,
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> str:
     """The page: the template with the data written into it.
 
@@ -717,17 +761,18 @@ def browser_page(
         bench: The mirror of the bench's metrics, from ``evidence.load``.
         design: ``docs/design/knowledge_base_notation.md``, for the decisions.
         site: The ``docs`` directory, for the pages that show each figure.
+        practice: Every practice problem, from ``practice.load``.
 
     Returns:
         One self-contained HTML document.
     """
     data = json.dumps(
-        browser_data(knowledge_base, docs, bench, design, site), ensure_ascii=False
+        browser_data(knowledge_base, docs, bench, design, site, practice),
+        ensure_ascii=False,
     )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
-    template = TEMPLATE.read_text(encoding="utf-8")
-    return template.replace(DATA_MARK, data, 1)
+    return page_template().replace(DATA_MARK, data, 1)
 
 
 def write_lexicon(
@@ -737,12 +782,14 @@ def write_lexicon(
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
-        browser_page(knowledge_base, docs, bench, design, site), encoding="utf-8"
+        browser_page(knowledge_base, docs, bench, design, site, practice),
+        encoding="utf-8",
     )
     temporary.replace(path)
     return path

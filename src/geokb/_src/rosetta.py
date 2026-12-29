@@ -145,9 +145,9 @@ def row(knowledge_base: KnowledgeBase, strategy: str) -> dict[str, Any]:
         ``scales``: the strategy and its scale variants, each with the scales it
         lives at; ``nouns``: the nouns its clauses take and give, each with its core
         kind; and ``notations``: per notation, the ``forms`` written under its keys
-        (key → text), the ``code`` that implements it there (link ids), how each
-        noun is ``typed`` there (from the notation's glossary), and the ``checked``
-        records that name it.
+        (label → the strategy and the key that hold the text), the ``code`` that
+        implements it there (link ids), how each noun is ``typed`` there (from the
+        notation's glossary), and the ``checked`` records that name it.
 
     Examples:
         >>> kb = {
@@ -175,9 +175,9 @@ def row(knowledge_base: KnowledgeBase, strategy: str) -> dict[str, Any]:
 
     for name in variants:
         entry = knowledge_base[name]
-        for key, text in entry.get("notations", {}).items():
+        for key in entry.get("notations", {}):
             label = key if name == strategy else f"{key} ({name})"
-            cell(named.get(key, key))["forms"][label] = text
+            cell(named.get(key, key))["forms"][label] = [name, key]
         for record in entry.get("checked", []):
             for side in (record["notation"], record["against"]):
                 cell(side)["checked"].append({"strategy": name, **record})
