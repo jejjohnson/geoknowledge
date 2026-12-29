@@ -110,7 +110,7 @@ function planStrip() {
 }
 // one short everyday version of each view, all from the thermometer sentence
 const VIEW_LIKE = {
-  sentences: "our sentence, whole", concordance: "every sentence that uses thermometer",
+  sentences: "our sentence, whole", concordance: "every sentence that uses thermometer", practice: "now you read the thermometer",
   grammar: "measured is the verb, cold the adjective", phrasebook: "“in the shade”, learned once, reused", atlas: "the whole language at a glance", syllabus: "learn thermometer before measure",
   methods: "ways to measure: glass, digital, a hand", words: "thermometer, defined", notation: "T is temperature, never time", thesaurus: "read the thermometer, measure the temperature", rivals: "measured or recorded: either will do", rosetta: "the sentence in English, Spanish and a diary", code: "measure → medir",
   claims: "facts about thermometers, with sources", usage: "which morning air: the balcony, in the sun?", guide: "glass or digital? under the tongue or outside?",

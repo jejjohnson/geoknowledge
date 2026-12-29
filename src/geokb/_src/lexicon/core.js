@@ -2,7 +2,7 @@ const DATA = /*DATA*/;
 const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
 const TABS = [["dictionary", "Dictionary"], ["literature", "Literature"], ["grammar", "Grammar"], ["encyclopedia", "Encyclopedia"], ["gallery", "Gallery"], ["progress", "Coverage"]];
 const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["notation", "Notation"], ["thesaurus", "Thesaurus"], ["rivals", "Unseparated rivals"], ["rosetta", "Rosetta Stone"], ["code", "Links to the stack"]],
-  literature: [["sentences", "Sentences"], ["concordance", "Concordance"]],
+  literature: [["sentences", "Sentences"], ["concordance", "Concordance"], ["practice", "Practice"]],
   encyclopedia: [["claims", "Claims"], ["usage", "Usage guide"], ["guide", "Field guide"]],
   grammar: [["grammar", "Parts and verbs"], ["phrasebook", "Phrasebook"], ["atlas", "Atlas"], ["syllabus", "Syllabus"]]};
 // What each idiom of the Phrasebook means (geokb's phrasebook.PATTERNS).

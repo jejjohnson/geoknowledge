@@ -17,6 +17,11 @@ const BOOKS = {
         "One row per word, with how many uses it has. A word no sentence uses yet is flagged: it is waiting for its first real use.",
         "assimilate",
         "the Kalman filter's verb, and the sentences that use it."],
+      practice: ["Problems to work on yourself, by system and by rule.",
+        "A practice problem is for you to solve. It is not one of the sentences, which the Lexicon parses and plans. It can point at one, and at the methods it trains: before you trust the Kalman filter with a sea level map, you may want to combine two uncertain readings by hand.",
+        "A grid of systems against rules, where an empty cell is a corner with nothing to practise yet, then every problem. Each says how hard it is, which method it practises, and where its solution is, when it has one.",
+        "gev_return_period",
+        "the method behind the problem of two 100-year floods in ten years."],
     },
   },
   grammar: {
@@ -117,6 +122,7 @@ const BOOKS = {
 const NATURAL = {
   sentences: "“The thermometer measured the temperature of the cold morning air” says something complete: a verb (measured), the things it acts on (the thermometer, the temperature), and details that pin it down (cold, morning).",
   concordance: "A concordance lists every sentence a word appears in, and the part it plays there. Look up measured and you find our sentence, with the thermometer doing the measuring and the temperature being measured: how the word is really used, not only how it is defined.",
+  practice: "Nobody learns to read a thermometer from the word alone. You hang one outside, write down the temperature every morning, and see where you go wrong.",
   grammar: "In our sentence, thermometer, temperature and air are nouns, measured is the verb, and cold is an adjective. Each verb takes certain nouns: the thermometer measured the temperature, but the temperature cannot measure the thermometer.",
   phrasebook: "Some phrases come back whole: “of the cold morning air” follows measured, read and recorded alike. You learn it once and reuse it.",
   atlas: "Step back from our one sentence to the whole language: how many words it has, which are everyday words and which belong to weather forecasters, and how they relate.",

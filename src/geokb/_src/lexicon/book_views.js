@@ -174,6 +174,7 @@ function viewLiterature() {
   const [pick, chosen] = subTabs("literature");
   let html = pick;
   if (chosen === "concordance") return html + viewConcordance();
+  if (chosen === "practice") return html + viewPractice();
   html += viewLead("literature", "sentences") + viewSentences();
   if (P.literature.chapters.length) html += `<div class="card"><h3>Chapters that teach blocks</h3>${P.literature.chapters.map((chapter) => `<div class="stack"><b>${esc(chapter.title)}</b><div class="row">${chapter.teaches.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
   return html;

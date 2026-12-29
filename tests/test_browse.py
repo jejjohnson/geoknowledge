@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import browse, entries
+from geokb._src import browse, entries, practice
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -93,6 +93,19 @@ def test_a_model_says_its_choices_on_the_page(data):
     assert sir["model"]["card"] == "card.epidemic"
     assert sir["model_slots"]["space"] == "one_box"
     assert data["entries"]["card.epidemic"]["place"] == "population/epidemic"
+
+
+def test_a_practice_problem_has_its_place(knowledge_base):
+    problems = practice.load(REPOSITORY / "kb")
+    record = browse.browser_data(knowledge_base, COURSES, practice=problems)
+    shown = {problem["id"]: problem for problem in record["practice"]}
+    assert len(shown) == len(problems)
+    floods = shown["hydrology_flood_frequency"]
+    assert floods["place"] == "earth/floods"
+    assert "_file" not in floods
+    # ice has no application yet, and its problems are not the ocean's
+    ice = [each for each in shown.values() if each.get("within") == "ice"]
+    assert {each["place"] for each in ice} == {"earth/ice"}
 
 
 def test_the_page_stays_small_enough_to_open(knowledge_base):

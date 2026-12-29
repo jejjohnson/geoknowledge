@@ -6,7 +6,8 @@ const placeHref = (place) => place.startsWith("rule.") ? `#/rules/${place.slice(
 const applications = TREE.systems.flatMap((system) => system.applications);
 // the rules that hold everywhere, such as computation, are declared by no application
 const obeyed = (application) => [...TREE.everywhere, ...application.obeys];
-const inPlace = (part, place) => all(part).filter((entry) => entry.place === place || entry.place.startsWith(place + "/"));
+const isIn = (place) => (entry) => entry.place === place || entry.place.startsWith(place + "/");
+const inPlace = (part, place) => all(part).filter(isIn(place));
 const count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
 // the applications whose worked problems use this method, each with how many
 const usedAt = (method) => Object.entries((method.attested_by || []).map((id) => E[id].place).reduce((sum, place) => ({...sum, [place]: (sum[place] || 0) + 1}), {}));
@@ -46,7 +47,8 @@ function viewPlace(place) {
   if (card) html += viewCard(card);
   html += `<div class="card"><h3>The rules it obeys</h3><div class="tc">${rules.map(ruleTile).join("")}</div></div>`;
   html += `<div class="card"><h3>Where its methods come from</h3><div class="share">${borrowed.length ? `<i style="flex:${borrowed.length}">${borrowed.length} shared</i>` : ""}${own.length ? `<u style="flex:${own.length}">${own.length} its own</u>` : ""}</div><p class="soft">Shared methods come from the rules${place === name ? "" : ` or from ${esc(placeName(name))}`}, and are counted when a worked problem here uses them. Many methods of its own can mean that a rule is missing.</p></div>`;
-  return html + foldable("Its worked problems", problems, methodList) + foldable("Its own methods", own, methodList) + foldable("Shared methods it uses", borrowed, (items) => methodList(items, elsewhere));
+  return html + foldable("Its worked problems", problems, methodList) + foldable("Its own methods", own, methodList) + foldable("Shared methods it uses", borrowed, (items) => methodList(items, elsewhere)) +
+    practiceCard("Practice problems", PRACTICE.filter(isIn(place)));
 }
 // what a card says of one application: what there is, what changes it, how it is seen and what can be done
 const cardOf = (place) => all("card").find((card) => card.place === place);
@@ -76,7 +78,7 @@ function viewRule(id) {
   const principles = inPlace("principle", id), methods = inPlace("strategy", id);
   return `<div class="stack" style="gap:6px"><div class="crumb"><a href="#">Home</a> › Rules</div><h1>${esc(placeName(id))}</h1></div><p class="lead">${esc(kind.summary)}</p>` +
     `<div class="card"><h3>What obeys it</h3>${by.length ? `<div class="tc">${by.map((each) => systemTile(each.place, placeName(each.place.split("/")[0]))).join("")}</div>` : `<p class="soft">No system obeys it yet.</p>`}</div>` +
-    foldable("Its principles", principles, methodList) + foldable("Its methods", methods, methodList) +
+    foldable("Its principles", principles, methodList) + foldable("Its methods", methods, methodList) + practiceCard("Practice problems", PRACTICE.filter((each) => each.rules.includes(id))) +
     (principles.length + methods.length ? "" : `<p class="soft">Nothing is filed under this rule yet. It is here because a system says that it obeys it.</p>`);
 }
 function viewWhereUsed(method) {

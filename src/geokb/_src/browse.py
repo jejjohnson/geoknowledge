@@ -154,6 +154,11 @@ def _plain(value: Any) -> Any:
     return value
 
 
+def _public(entry: Entry) -> dict[str, Any]:
+    """The fields an entry's file holds, as JSON can hold them."""
+    return {key: _plain(value) for key, value in entry.items() if key != "_file"}
+
+
 def _links(knowledge_base: KnowledgeBase, name: str) -> list[dict[str, Any]]:
     """The code links of one strategy, each symbol with its address."""
     links = []
@@ -560,6 +565,7 @@ def browser_data(
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
@@ -571,6 +577,7 @@ def browser_data(
             decisions; none shows no decisions.
         site: The ``docs`` directory, read for which pages show which figure; none
             says no page does.
+        practice: Every practice problem, from ``practice.load``; none shows none.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -587,7 +594,9 @@ def browser_data(
         Stone's grid (``rosetta``), the ``atlas`` (across, down and the
         syllabus of every course), the ``phrasebook`` (every binding idiom and
         phrase with its uses), the Field Guide's key for every verb
-        (``field_guide``), the ``claims``, ``progress`` and the house
+        (``field_guide``), the ``claims``, ``progress``, every ``practice`` problem
+        with its ``place`` in the tree (a part of a system with no
+        application yet, such as ice, is a place of its own), and the house
         ``notation`` (its order, headings and decisions).
     """
     taught = taught_in(docs)
@@ -613,7 +622,7 @@ def browser_data(
     records: dict[str, Any] = {}
     for name in sorted(knowledge_base):
         entry = knowledge_base[name]
-        record = {key: _plain(value) for key, value in entry.items() if key != "_file"}
+        record = _public(entry)
         record["file"] = entry["_file"]
         record["text"] = _text(entry)
         record["application"] = application(entry)
@@ -660,6 +669,14 @@ def browser_data(
     return {
         "entries": records,
         "tree": tree.tree(knowledge_base),
+        "practice": [
+            {
+                **_public(problem),
+                "place": tree.place(knowledge_base, problem)
+                + (f"/{problem['within']}" if problem.get("within") else ""),
+            }
+            for problem in practice or []
+        ],
         "grammar": grammar(knowledge_base),
         "unseparated": [list(pair) for pair in unseparated(knowledge_base)],
         "rivals": as_records(unseparated_rivals(knowledge_base)),
@@ -734,6 +751,7 @@ def browser_page(
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> str:
     """The page: the template with the data written into it.
 
@@ -743,12 +761,14 @@ def browser_page(
         bench: The mirror of the bench's metrics, from ``evidence.load``.
         design: ``docs/design/knowledge_base_notation.md``, for the decisions.
         site: The ``docs`` directory, for the pages that show each figure.
+        practice: Every practice problem, from ``practice.load``.
 
     Returns:
         One self-contained HTML document.
     """
     data = json.dumps(
-        browser_data(knowledge_base, docs, bench, design, site), ensure_ascii=False
+        browser_data(knowledge_base, docs, bench, design, site, practice),
+        ensure_ascii=False,
     )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
@@ -762,12 +782,14 @@ def write_lexicon(
     bench: dict[str, Entry] | None = None,
     design: Path | None = None,
     site: Path | None = None,
+    practice: list[Entry] | None = None,
 ) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
-        browser_page(knowledge_base, docs, bench, design, site), encoding="utf-8"
+        browser_page(knowledge_base, docs, bench, design, site, practice),
+        encoding="utf-8",
     )
     temporary.replace(path)
     return path
