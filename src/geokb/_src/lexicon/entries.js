@@ -101,6 +101,7 @@ function viewStrategy(entry) {
     html += `</div>`;
   }
   if (entry.contract && !entry.symbols) html += `<div class="card"><h3>What goes in and comes out</h3>${entry.named_contract ? `<p class="soft">The contract ${link(entry.named_contract)}, shared with ${all("strategy").filter((s) => s.named_contract === entry.named_contract && s.id !== entry.id).map((s) => link(s.id)).join(", ")}.</p>` : ""}${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  if (entry.model) html += viewModel(entry);
   html += viewUsage(entry) + viewNeighbours(entry);
   const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
@@ -135,7 +136,7 @@ function viewGeneric(entry) {
 
 function viewEntry(entry) {
   let html = viewEntryHead(entry) + viewFiguresOf(entry);
-  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : entry.part === "figure" ? viewFigure(entry) : viewGeneric(entry);
+  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : entry.part === "symbol" ? viewSymbol(entry) : entry.part === "figure" ? viewFigure(entry) : entry.part === "card" ? viewCard(entry) + viewSources(entry) : viewGeneric(entry);
   if (entry.used_in) html += viewUsedIn(entry) + viewFoundWith(entry);
   else if (entry.pointed_at_by.length) {
     const groups = {};

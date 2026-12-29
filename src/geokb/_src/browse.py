@@ -18,6 +18,7 @@ from geokb._src import (
     atlas,
     evidence,
     figures,
+    models,
     notation,
     phrasebook,
     selection,
@@ -636,6 +637,9 @@ def browser_data(
                 [n.other, n.relation, list(n.differs_on)] for n in near[name]
             ]
             record["rosetta"] = _plain(row(knowledge_base, name))
+            if "model" in entry:
+                record["model_slots"] = models.filled(entry["model"])
+                record["model_across"] = models.read_across(entry["model"])
             if symbols.is_symbolised(entry):
                 record["symbols"] = _plain(symbols.describe(knowledge_base, entry))
         if entry["part"] in CONCORDANCE_PARTS:
