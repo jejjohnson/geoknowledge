@@ -36,7 +36,8 @@ It answers `card.epidemic`.
 
 | Slot | Says |
 | --- | --- |
-| keeps people | budget, by construction |
+| people kept: as | budget |
+| people kept: held | by construction |
 | space | one box |
 | time | undecided |
 | edge | closed |

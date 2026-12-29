@@ -122,7 +122,7 @@ def _check_processes(name: str, model: Entry, card: Entry) -> list[str]:
         grade, flow = process.get("grade"), process.get("flow")
         if grade not in GRADES:
             found.append(f"{name}: {flow} has grade {grade!r}, not A, B or C")
-        elif grade != "C" and "law" not in process:
+        elif grade != "C" and not process.get("law"):
             found.append(f"{name}: {flow} names no law, so its grade is C")
     return found
 
@@ -153,20 +153,24 @@ def filled(model: Entry) -> dict[str, str]:
     has several), and a doubt by where it sits.
 
     Examples:
-        >>> filled({"keeps": [{"kept": "people"}], "architecture": {"space": "one_box"},
-        ...         "processes": [{"flow": "infection", "process": "meeting"}],
-        ...         "uncertainty": [{"sits_in": "the_start", "shape": "one_width"}]})
-        {'keeps people': 'yes', 'space': 'one_box', 'infection: process': 'meeting', \
-'doubt in the_start': 'one_width'}
+        >>> said = filled({"keeps": [{"kept": "people", "as": "budget"}],
+        ...                "architecture": {"space": "one_box"},
+        ...                "processes": [{"flow": "infection", "process": "meeting"}],
+        ...                "uncertainty": [{"sits_in": "the_start",
+        ...                                 "shape": "one_width"}]})
+        >>> for line in said.items():
+        ...     print(*line, sep=" = ")
+        people kept: as = budget
+        space = one_box
+        infection: process = meeting
+        doubt in the_start = one_width
     """
     lines = {}
     for one in model["keeps"]:
-        lines[f"keeps {one['kept']}"] = (
-            ", ".join(word for slot, word in one.items() if slot != "kept") or "yes"
-        )
+        lines |= {f"{one['kept']} kept: {k}": v for k, v in one.items() if k != "kept"}
     lines |= model["architecture"]
     if model.get("leaves_out"):
-        lines["leaves out"] = ", ".join(model["leaves_out"])
+        lines["leaves out"] = ", ".join(sorted(model["leaves_out"]))
     flows = [one["flow"] for one in model["processes"]]
     for one in model["processes"]:
         many = flows.count(one["flow"]) > 1

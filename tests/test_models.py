@@ -98,6 +98,23 @@ def test_the_two_epidemic_models_share_their_physics(knowledge_base):
     }
 
 
+def test_an_empty_law_is_no_law(knowledge_base):
+    strategy = copy.deepcopy(knowledge_base["epidemic_ensemble_forecast"])
+    strategy["model"]["processes"][0] |= {"law": None, "grade": "A"}
+    assert models.check(knowledge_base, strategy) == [
+        "epidemic_ensemble_forecast: infection names no law, so its grade is C"
+    ]
+
+
+def test_the_order_things_are_written_in_is_no_difference(knowledge_base):
+    one = knowledge_base["slab_ocean_temperature_model"]["model"]
+    two = copy.deepcopy(one)
+    two["keeps"] = [dict(reversed(kept.items())) for kept in two["keeps"]]
+    two["processes"].reverse()
+    two["leaves_out"].reverse()
+    assert models.differences(one, two) == []
+
+
 def test_two_processes_of_one_flow_are_told_apart(knowledge_base):
     filled = models.filled(knowledge_base["slab_ocean_temperature_model"]["model"])
     assert filled["exchange_with_the_air (exchange): reads"] == "own_element"

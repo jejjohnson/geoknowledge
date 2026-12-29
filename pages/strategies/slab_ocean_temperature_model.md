@@ -37,13 +37,14 @@ It answers `card.ocean`.
 
 | Slot | Says |
 | --- | --- |
-| keeps energy | budget, by construction |
+| energy kept: as | budget |
+| energy kept: held | by construction |
 | space | one box |
 | time | undecided |
 | edge | values given |
 | differences | ignored |
 | sharing | one for all |
-| leaves out | sunlight, carried by currents, stirred by eddies |
+| leaves out | carried by currents, stirred by eddies, sunlight |
 | exchange with the air (exchange): process | exchange |
 | exchange with the air (exchange): reads | own element |
 | exchange with the air (exchange): form | constant |
