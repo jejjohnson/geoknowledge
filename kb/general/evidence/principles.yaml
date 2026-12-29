@@ -116,3 +116,16 @@
   sources:
     - "Fitzgerald (1971), Divergence of the Kalman filter, IEEE Transactions on Automatic Control 16, 736–747, doi:10.1109/TAC.1971.1099836 (a filter that trusts its own error bars drifts from the truth)"
     - "Dwork et al. (2015), The reusable holdout: Preserving validity in adaptive data analysis, Science 349, 636–638, doi:10.1126/science.aaa9375 (the score reused by a method that adapts to it)"
+- id: parallel_paths_without_the_change
+  layer: general
+  part: principle
+  statement: >-
+    A group that the change did not reach stands in for what the reached group would have
+    done only if the two would have moved together without it, which no record can show and
+    the years before the change can only fail to contradict.
+  reveals:
+    - an effect that appears in the years before the change as well
+    - an effect that changes sign when another comparison group is used
+  sources:
+    - "Ashenfelter and Card (1985), Using the Longitudinal Structure of Earnings to Estimate the Effect of Training Programs, The Review of Economics and Statistics 67, 648–660, doi:10.2307/1924810 (the dip in earnings before a programme, which makes the paths diverge before the change)"
+    - "Card and Krueger (1994), Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania, American Economic Review 84(4), 772–793 (counties either side of a state line as each other's comparison)"

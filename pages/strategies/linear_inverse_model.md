@@ -80,6 +80,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `truth_run_of_a_chaotic_model`, clause `step_convection_model`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives state_at_lead).
 - `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: unbound (no binding from the clause's nouns to its contract).
+- `what_will_unemployment_be_in_six_months`, clause `the_panel_six_months_out`: admitted. It is in the plan selection chose.
 - `when_will_it_be_done`, clause `centre_over_the_cook`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack

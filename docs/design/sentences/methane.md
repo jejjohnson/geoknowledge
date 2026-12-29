@@ -319,6 +319,7 @@ Beside it, as selection reports them:
 | `latest_per_key` | `keep_latest_version` | `range_pruning` | wrong_answer | asked for one_row_per_key; it gives may_hold_a_match |
 | `latest_per_key` | `keep_latest_version` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
 | `latest_per_key` | `keep_latest_version` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
+| `latest_per_key` | `keep_latest_version` | `take_at_positions` | wrong_answer | asked for one_row_per_key; it gives one_value_per_row |
 | `latest_per_key` | `keep_latest_version` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
 | `latest_per_key` | `keep_latest_version` | `visits_that_shrink_the_error` | wrong_answer | asked for one_row_per_key; it gives most_error_removed_by_the_visits |
 :::
@@ -444,6 +445,7 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `scale_rates_by_wind` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
 | `scale_then_fit` | `fit_detection_curve` | `logistic_regression` | admitted |  |
 | `scale_then_fit` | `fit_detection_curve` | `binned_detection_fraction` | wrong_answer | needs well_sampled = True; declared False |
+| `scale_then_fit` | `fit_detection_curve` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `scale_then_fit` | `fit_detection_curve` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -644,6 +646,7 @@ Beside it, as selection reports them:
 | `fit` | `fit_background_model` | `stochastic_gradient_descent` | admitted |  |
 | `fit` | `fit_background_model` | `ordinary_least_squares` | infeasible | declared time 6400 s is over the budget on its own |
 | `fit` | `fit_background_model` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit` | `fit_background_model` | `difference_in_differences` | wrong_answer | asked for least_squared_misfit; it gives effect_against_a_comparison_group |
 | `fit` | `fit_background_model` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit` | `fit_background_model` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -750,6 +753,7 @@ Beside it, as selection reports them:
 | `cluster_locate_flag` | `flag_new_sources` | `range_pruning` | wrong_answer | asked for none_within_radius; it gives may_hold_a_match |
 | `cluster_locate_flag` | `flag_new_sources` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
 | `cluster_locate_flag` | `flag_new_sources` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
+| `cluster_locate_flag` | `flag_new_sources` | `take_at_positions` | wrong_answer | asked for none_within_radius; it gives one_value_per_row |
 | `cluster_locate_flag` | `flag_new_sources` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
 | `cluster_locate_flag` | `flag_new_sources` | `visits_that_shrink_the_error` | wrong_answer | asked for none_within_radius; it gives most_error_removed_by_the_visits |
 :::
@@ -882,6 +886,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `select_jacobian_invert` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `select_jacobian_invert` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `select_jacobian_invert` | `select_valid_soundings` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `select_jacobian_invert` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `select_jacobian_invert` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `select_jacobian_invert` | `build_transport_jacobian` | `perturbation_jacobian` | admitted |  |
@@ -952,6 +957,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `interpolate` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `interpolate` | `select_valid_soundings` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
@@ -1345,6 +1351,7 @@ Beside it, as selection reports them:
 | `chance` | `chance_seen_again_by_wait` | `logistic_regression` | admitted |  |
 | `chance` | `chance_seen_again_by_wait` | `two_state_markov_chain` | admitted |  |
 | `chance` | `chance_seen_again_by_wait` | `binned_detection_fraction` | undetermined | needs well_sampled, which the sentence does not declare |
+| `chance` | `chance_seen_again_by_wait` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `chance` | `chance_seen_again_by_wait` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `chance_seen_again_by_wait` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `chance_seen_again_by_wait` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |

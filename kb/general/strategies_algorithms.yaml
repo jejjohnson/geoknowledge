@@ -3436,3 +3436,70 @@
       }
   sources:
     - "de Boyer Montégut, Madec, Fischer, Lazar and Iudicone (2004), Mixed layer depth over the global ocean: an examination of profile data and a profile-based climatology, J. Geophys. Res. Oceans 109, C12003, doi:10.1029/2004jc002378 (the first crossing of a threshold, read between the two samples around it)"
+
+- id: take_at_positions
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  scales: [in_memory, at_rest]
+  aliases: [gather, fancy indexing]
+  summary: >-
+    The values at a list of places: for each place given, the value that sits there, in the
+    order the places were given.
+  hides: >-
+    That a place outside the list is not an error everywhere: some libraries wrap it round to
+    the other end and some clamp it to the last value, so a search that found nothing and
+    returned minus one comes back as the last value rather than as a gap. And that the values
+    come back in the order of the places asked for, which is not the order they were stored
+    in, so anything that relied on that order has to be reapplied.
+  math: "taken_q = values_{p_q}, for each q"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: '{value}', symbol: '\vect{v}', element: 'v_e', index: [e], role: input}
+      positions: {dims: ["{query}"], units: "1", dtype: int, symbol: '\vect{p}', element: 'p_q', index: [q], role: input}
+    outputs:
+      taken: {dims: ["{query}"], units: '{value}', symbol: '\vect{t}', element: 't_q', index: [q], role: output}
+  sizes: {element: 'n', query: 'm'}
+  satisfies:
+    - question: point_value
+      requirement: one_value_per_row
+  costs:
+    time:
+      expr: "m"
+      basis: derived
+      derivation: "one read per place asked for, each straight to its address"
+    memory:
+      expr: "m"
+      basis: derived
+      derivation: "the values taken"
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it copies values and computes none"
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: []
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rOut{\vect{t}} = \rIn{\vect{v}}[\rIn{\vect{p}}], \text{ that is } \rOut{t_q} = v_{p_q}'
+    numpy: 'taken = values[positions]'
+    jax: |-
+      def take_at_positions(
+          values: Float[Array, "element"], positions: Int[Array, "query"]
+      ) -> Float[Array, "query"]:
+          # a place outside the array is a gap, not the last value
+          inside = (positions >= 0) & (positions < values.size)
+          return jnp.where(inside, jnp.take(values, positions, fill_value=jnp.nan), jnp.nan)
+    rust: |-
+      fn take_at_positions(values: ArrayView1<f64>, positions: ArrayView1<i64>) -> Array1<f64> {
+          // a place outside the array is a gap, not the last value
+          positions
+              .iter()
+              .map(|p| values.get(usize::try_from(*p).unwrap_or(usize::MAX)).copied().unwrap_or(f64::NAN))
+              .collect()
+      }
+  sources:
+    - "Python array API standard (2023.12), take, https://data-apis.org/array-api/2023.12/API_specification/generated/array_api.take.html (the values at given places along one axis, and what the standard leaves to the library)"

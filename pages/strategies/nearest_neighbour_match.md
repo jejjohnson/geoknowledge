@@ -66,6 +66,7 @@ Settings: `max_distance` = `500.0`.
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (needs sources_well_separated = True; declared False).
 - `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives one_partner_or_none).
 - `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives one_partner_or_none).
+- `where_does_unemployment_stand_now`, clause `which_reading_was_out_on_the_day`: wrong answer (asked for latest_at_or_before; it gives one_partner_or_none).
 
 ## In GeoStack
 

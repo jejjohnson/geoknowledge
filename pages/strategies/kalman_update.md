@@ -51,8 +51,11 @@ G = P Hᵀ (H P Hᵀ + σ_ε² I)⁻¹, H picking the observed cells;  μ⁺ = �
 
 ## Where it is used
 
+A step of [`nowcast_from_a_local_level`](nowcast_from_a_local_level.md).
+
 - `map_sea_surface_height`, clause `assimilate_sla`: undetermined (needs linear_regime, which the sentence does not declare).
 - `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: admitted. It is in the plan selection chose.
+- `where_does_unemployment_stand_now`, clause `fold_the_late_figures_in`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

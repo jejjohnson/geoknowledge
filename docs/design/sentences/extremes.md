@@ -141,6 +141,7 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `take_at_positions` | wrong_answer | asked for one_per_cluster; it gives one_value_per_row |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | admitted |  |
@@ -173,6 +174,7 @@ Beside it, as selection reports them:
 | `map_odds` | `map_the_odds_of_rain` | `laplace_latent_field` | admitted |  |
 | `map_odds` | `map_the_odds_of_rain` | `expectation_propagation` | admitted |  |
 | `map_odds` | `map_the_odds_of_rain` | `binned_detection_fraction` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `difference_in_differences` | wrong_answer | asked for approximate_posterior; it gives effect_against_a_comparison_group |
 | `map_odds` | `map_the_odds_of_rain` | `error_propagated_gaussian_process` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `gaussian_process_regression` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `logistic_regression` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
@@ -207,6 +209,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `chance` | `rain_chance_by_temperature_range` | `binned_detection_fraction` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `logistic_regression` | admitted |  |
+| `chance` | `rain_chance_by_temperature_range` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `chance` | `rain_chance_by_temperature_range` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -461,6 +464,7 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `take_at_positions` | wrong_answer | asked for one_per_cluster; it gives one_value_per_row |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
@@ -532,6 +536,7 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `connected_components` | admitted |  |
@@ -629,6 +634,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `network` | `learn_next_day_from_past_week` | `multilayer_perceptron_regression` | admitted |  |
 | `network` | `learn_next_day_from_past_week` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `network` | `learn_next_day_from_past_week` | `difference_in_differences` | wrong_answer | asked for best_estimate; it gives effect_against_a_comparison_group |
 | `network` | `learn_next_day_from_past_week` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -659,6 +665,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
+| `chance` | `heatwave_chance_by_deficit` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
@@ -1110,6 +1117,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `regress` | `learn_yearly_rain_from_climate` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_yearly_rain_from_climate` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_yearly_rain_from_climate` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `regress` | `learn_yearly_rain_from_climate` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
 | `regress` | `learn_yearly_rain_from_climate` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_yearly_rain_from_climate` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |

@@ -63,6 +63,7 @@ Settings: `radius_m` = `500.0`.
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives none_within_radius).
 - `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives none_within_radius).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: admitted. It is in the plan selection chose.
+- `where_does_unemployment_stand_now`, clause `take_the_readings_that_were_out`: wrong answer (asked for one_value_per_row; it gives none_within_radius).
 
 ## In GeoStack
 

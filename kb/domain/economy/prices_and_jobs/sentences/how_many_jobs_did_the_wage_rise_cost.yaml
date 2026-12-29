@@ -1,0 +1,54 @@
+# The plan asked what a higher interest rate would have done. A national interest rate has no
+# comparison group, which is the Lucas point the plan itself makes, so the question is asked
+# here of a change that does have one: a minimum wage that rose in one state and not in the
+# next, read on the counties along the line (Card and Krueger 1994). Sizes illustrative: two
+# years of months, the counties on both sides of one state line.
+id: how_many_jobs_did_the_wage_rise_cost
+layer: domain
+part: sentence
+rung: recipe
+# asked what a change did, against a world where it did not happen: a law somebody passed
+activity: attribution
+attribution: intervention
+text: >-
+  Say what the minimum wage rise cost in jobs, as the change on the side of the state line the
+  law reached less the change across the line over the same months.
+
+question:
+  kind: distribution
+  requirement: effect_against_a_comparison_group
+
+declares:
+  comparison_group_available: true
+  units_per_group: 30
+
+given:
+  county_jobs_record: {}
+  which_side_of_the_border: {}
+  months_after_the_rise: {}
+
+# what the answer leaves out: whether the two sides would have moved together without the
+# rise, which nothing in the record can show; firms that moved across the line rather than
+# closing; and that one state's counties are not thirty independent records
+residue: [paths_without_the_change, jobs_that_moved_across_the_line, counties_move_together]
+
+sizes: {T: 24, n: 60}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: two_differences
+    status: accepted
+    connective: then
+    clauses:
+      - jobs_either_side_of_the_line
+
+alternatives:
+  - >-
+    Jobs before and after on the side the law reached, which counts everything else that
+    happened in those months as the law's doing.
+  - >-
+    A model of the labour market with the wage as a parameter, which answers the question
+    asked and only as well as the model is right.

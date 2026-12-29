@@ -58,6 +58,7 @@ j(q) = argmin_j ‖q − p_j‖: the points split at the median along x, then y,
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives nearest_stored_point).
 - `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives nearest_stored_point).
 - `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives nearest_stored_point).
+- `where_does_unemployment_stand_now`, clause `which_reading_was_out_on_the_day`: wrong answer (asked for latest_at_or_before; it gives nearest_stored_point).
 
 ## In GeoStack
 

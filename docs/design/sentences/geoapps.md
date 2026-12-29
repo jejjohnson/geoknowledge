@@ -39,6 +39,7 @@ The 12 sentences filed under `geoapps`, by id. Each is drawn from its entry, sel
 | `reservoir` | `sample_scenes_for_audit` | `pruned_scan` | wrong_answer | asked for uniform_sample; it gives key_in_range |
 | `reservoir` | `sample_scenes_for_audit` | `range_pruning` | wrong_answer | asked for uniform_sample; it gives may_hold_a_match |
 | `reservoir` | `sample_scenes_for_audit` | `runs_declustering` | wrong_answer | asked for uniform_sample; it gives one_per_cluster |
+| `reservoir` | `sample_scenes_for_audit` | `take_at_positions` | wrong_answer | asked for uniform_sample; it gives one_value_per_row |
 | `reservoir` | `sample_scenes_for_audit` | `uncertainty_sampling` | wrong_answer | asked for uniform_sample; it gives most_informative_within_budget |
 | `reservoir` | `sample_scenes_for_audit` | `visits_that_shrink_the_error` | wrong_answer | asked for uniform_sample; it gives most_error_removed_by_the_visits |
 :::
@@ -73,6 +74,7 @@ The 12 sentences filed under `geoapps`, by id. Each is drawn from its entry, sel
 | `least_confident_first` | `pick_scenes_to_label` | `range_pruning` | wrong_answer | asked for most_informative_within_budget; it gives may_hold_a_match |
 | `least_confident_first` | `pick_scenes_to_label` | `reservoir_sampling` | wrong_answer | asked for most_informative_within_budget; it gives uniform_sample |
 | `least_confident_first` | `pick_scenes_to_label` | `runs_declustering` | wrong_answer | asked for most_informative_within_budget; it gives one_per_cluster |
+| `least_confident_first` | `pick_scenes_to_label` | `take_at_positions` | wrong_answer | asked for most_informative_within_budget; it gives one_value_per_row |
 | `least_confident_first` | `pick_scenes_to_label` | `visits_that_shrink_the_error` | wrong_answer | asked for most_informative_within_budget; it gives most_error_removed_by_the_visits |
 :::
 
@@ -282,6 +284,7 @@ Beside it, as selection reports them:
 | `unlabelled` | `keep_scenes_away_from_labels` | `range_pruning` | wrong_answer | asked for none_within_radius; it gives may_hold_a_match |
 | `unlabelled` | `keep_scenes_away_from_labels` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
 | `unlabelled` | `keep_scenes_away_from_labels` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
+| `unlabelled` | `keep_scenes_away_from_labels` | `take_at_positions` | wrong_answer | asked for none_within_radius; it gives one_value_per_row |
 | `unlabelled` | `keep_scenes_away_from_labels` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
 | `unlabelled` | `keep_scenes_away_from_labels` | `visits_that_shrink_the_error` | wrong_answer | asked for none_within_radius; it gives most_error_removed_by_the_visits |
 :::

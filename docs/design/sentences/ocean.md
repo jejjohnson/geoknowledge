@@ -188,6 +188,7 @@ Beside it, as selection reports them:
 | `one_step_ahead` | `choose_the_next_boxes` | `range_pruning` | wrong_answer | asked for most_error_removed_by_the_visits; it gives may_hold_a_match |
 | `one_step_ahead` | `choose_the_next_boxes` | `reservoir_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives uniform_sample |
 | `one_step_ahead` | `choose_the_next_boxes` | `runs_declustering` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_per_cluster |
+| `one_step_ahead` | `choose_the_next_boxes` | `take_at_positions` | wrong_answer | asked for most_error_removed_by_the_visits; it gives one_value_per_row |
 | `one_step_ahead` | `choose_the_next_boxes` | `uncertainty_sampling` | wrong_answer | asked for most_error_removed_by_the_visits; it gives most_informative_within_budget |
 :::
 
@@ -423,6 +424,7 @@ Beside it, as selection reports them:
 | `monthly_means_then_fit` | `average_sea_level_by_month` | `window_aggregate` | wrong_answer | asked for one_value_per_group; it gives one_value_per_row |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `residual_block_bootstrap` | admitted |  |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `monthly_means_then_fit` | `fit_sea_level_trend` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `monthly_means_then_fit` | `fit_sea_level_trend` | `gaussian_process_regression` | undetermined | needs input_noise_negligible, which the sentence does not declare |
@@ -675,6 +677,7 @@ Beside it, as selection reports them:
 | `fill_then_spectrum_then_rank` | `rank_tide_frequencies` | `topological_sort` | wrong_answer | asked for largest_k; it gives dependencies_first |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `ordinary_least_squares` | admitted |  |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `difference_in_differences` | wrong_answer | asked for least_squared_misfit; it gives effect_against_a_comparison_group |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_listed_tides_then_rank` | `fit_tidal_harmonics` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -1150,6 +1153,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `ordinary_least_squares` | admitted |  |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit_both_at_once` | `fit_warming_and_el_nino` | `difference_in_differences` | wrong_answer | asked for least_squared_misfit; it gives effect_against_a_comparison_group |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
@@ -1322,6 +1326,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_tracks` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `interpolate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `interpolate` | `select_valid_tracks` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `interpolate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_sla` | `local_optimal_interpolation` | admitted |  |
@@ -1349,6 +1354,7 @@ Beside it, as selection reports them:
 | `assimilate` | `select_valid_tracks` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `assimilate` | `select_valid_tracks` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `assimilate` | `select_valid_tracks` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `assimilate` | `select_valid_tracks` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `assimilate` | `select_valid_tracks` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `assimilate` | `select_valid_tracks` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `assimilate` | `assimilate_sla` | `variational_assimilation_laplace` | infeasible | declared time 116160 s is over the budget on its own |
@@ -1449,6 +1455,7 @@ Beside it, as selection reports them:
 | `density_threshold` | `find_mixed_layer_depth` | `range_pruning` | wrong_answer | asked for depth_of_mixed_layer; it gives may_hold_a_match |
 | `density_threshold` | `find_mixed_layer_depth` | `reservoir_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives uniform_sample |
 | `density_threshold` | `find_mixed_layer_depth` | `runs_declustering` | wrong_answer | asked for depth_of_mixed_layer; it gives one_per_cluster |
+| `density_threshold` | `find_mixed_layer_depth` | `take_at_positions` | wrong_answer | asked for depth_of_mixed_layer; it gives one_value_per_row |
 | `density_threshold` | `find_mixed_layer_depth` | `uncertainty_sampling` | wrong_answer | asked for depth_of_mixed_layer; it gives most_informative_within_budget |
 | `density_threshold` | `find_mixed_layer_depth` | `visits_that_shrink_the_error` | wrong_answer | asked for depth_of_mixed_layer; it gives most_error_removed_by_the_visits |
 :::
@@ -1548,6 +1555,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `learn_then_fill` | `learn_profile_from_surface` | `multilayer_perceptron_regression` | admitted |  |
 | `learn_then_fill` | `learn_profile_from_surface` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `learn_then_fill` | `learn_profile_from_surface` | `difference_in_differences` | wrong_answer | asked for best_estimate; it gives effect_against_a_comparison_group |
 | `learn_then_fill` | `learn_profile_from_surface` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `learn_then_fill` | `learn_profile_from_surface` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `learn_then_fill` | `learn_profile_from_surface` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
@@ -1645,6 +1653,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `regress` | `learn_salinity_from_temperature` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_salinity_from_temperature` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_salinity_from_temperature` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `regress` | `learn_salinity_from_temperature` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
 | `regress` | `learn_salinity_from_temperature` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_salinity_from_temperature` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
@@ -1936,6 +1945,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `error_propagated_gaussian_process` | admitted |  |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `gaussian_process_regression` | wrong_answer | needs input_noise_negligible = True; declared False |
 | `propagate_the_input_noise` | `retrieve_sst_with_input_noise` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |

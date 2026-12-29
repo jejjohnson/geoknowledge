@@ -19,3 +19,43 @@
   sources:
     - "Nelson et al. (2001), The leap second: its history and possible future, Metrologia 38, 509–529, doi:10.1088/0026-1394/38/6/6 (the rule since 1972, and who decides)"
     - "General Conference on Weights and Measures (2026), Resolution 5 of the 28th meeting, On the technical actions needed to ensure the continuity of UTC, doi:10.59161/CGPM2026RES5E (the end: continuous UTC from 20 May 2027)"
+
+- id: a_statistic_is_published_late_and_revised
+  layer: general
+  part: principle
+  statement: >-
+    A figure about a month is published weeks after the month ends, on a date announced in
+    advance, and is revised for years afterwards, so what was known about a month depends on
+    the day you ask and only the last reading is the one histories are written from.
+  reveals:
+    - a forecast of the past that beats every forecast made at the time
+    - a model fitted on revised figures that misses by more than its errors when it is run forward
+  made_by: >-
+    each country's statistical agency (in the United States the Bureau of Labor Statistics
+    and the Bureau of Economic Analysis, whose release calendars are published a year ahead)
+  where: wherever an official statistic is used as of a date
+  from: "1999-01-01"
+  looked_up: "2026-12-29"
+  sources:
+    - "Croushore and Stark (2001), A real-time data set for macroeconomists, Journal of Econometrics 105(1), 111–130, doi:10.1016/S0304-4076(01)00072-0 (the archive of what was known on each date, and why it changes a result)"
+    - "McCracken and Ng (2016), FRED-MD: A Monthly Database for Macroeconomic Research, Journal of Business and Economic Statistics 34(4), 574–589, doi:10.1080/07350015.2015.1086655 (the monthly panel used here, with a version kept for every month since 1999)"
+
+- id: who_counts_as_out_of_work
+  layer: general
+  part: principle
+  statement: >-
+    Someone is counted as unemployed only if they are without work, available for it and
+    have looked for it recently, so a person who stops looking leaves the count without
+    finding a job, and the figure moves when the definition or the survey does.
+  reveals:
+    - a fall in unemployment with no rise in the number of people in work
+  made_by: >-
+    the International Conference of Labour Statisticians (its 19th resolution, 2013), applied
+    by each country's agency; in the United States the Current Population Survey's four-week
+    search window
+  where: wherever an unemployment rate is quoted
+  from: "2013-10-11"
+  looked_up: "2026-12-29"
+  sources:
+    - "International Labour Organization (2013), Resolution concerning statistics of work, employment and labour underutilization, 19th International Conference of Labour Statisticians, Geneva (the definition of unemployment, and of the people left out of it)"
+    - "Bureau of Labor Statistics (2026), How the Government Measures Unemployment, Current Population Survey technical documentation (the four-week search window and who is counted)"
