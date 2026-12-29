@@ -504,7 +504,7 @@ With this batch, 44 of the 59 strategies that came from sentences also say which
 The first eight seeds were bound by four short sentences (the change point, the tides, the sea level trend and the catalogue search, on [the sentences pages](#design-knowledge-base-sentences)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
 Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
 So a seed's contract is a draft until its first binding, and changing it then is expected.
-Every other seed has been bound since, by the course batches of 10 and 11 Dec 2026 and last by the twenty-seven sentences of the last seeds (sections 103 to 129 of the same page), so no strategy is a seed now; the mark stays for the methods a course adds later.
+Every other seed has been bound since, by the course batches of 10 and 11 Dec 2026 and last by the twenty-seven sentences of the last seeds (sections 103 to 129 of the same page), so none of these first seeds is one now. The mark stays for the methods a course adds later: fourteen came with the three courses outlined on 14 Dec 2026, and three that the maths course names (bisection, Simpson's rule, and Crank and Nicolson's scheme) on 29 Dec 2026.
 
 Three things the courses teach did not fit and were left out: retrying a failed task, a transaction, and a schedule.
 None of them is a method for a verb; they are closer to connectives, which is the open question on code-only detail below.

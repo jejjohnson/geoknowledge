@@ -68,9 +68,11 @@ def test_each_sentence_joins_and_selects_its_plan(knowledge_base, name):
 
 # The courses outlined on 14 December 2026 brought seeds of their own.
 NEW_COURSES = {"physics", "physical_engineering", "chemistry_biology"}
+# Three methods the maths course names, added on 29 December 2026 from two textbooks.
+TEXTBOOK_SEEDS = {"bisection", "crank_nicolson_step", "simpson_integration"}
 
 
-def test_no_strategy_of_the_first_courses_is_a_seed_any_more(knowledge_base):
+def test_only_the_textbook_seeds_are_left_of_the_first_courses(knowledge_base):
     strategies = entries.by_part(knowledge_base, "strategy")
     left = [
         entry["id"]
@@ -78,7 +80,7 @@ def test_no_strategy_of_the_first_courses_is_a_seed_any_more(knowledge_base):
         if entry.get("status")
         and not {course["name"] for course in entry["courses"]} <= NEW_COURSES
     ]
-    assert left == []
+    assert set(left) == TEXTBOOK_SEEDS
 
 
 def test_integer_keys_sort_digit_by_digit(knowledge_base):

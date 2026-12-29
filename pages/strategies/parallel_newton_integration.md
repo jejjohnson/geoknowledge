@@ -27,7 +27,7 @@ find x_1 … x_T with x_t = Φ(x_{t−1}), Φ one Runge–Kutta step;  from a gu
 
 ## Contract
 
-The contract `one_step_of_a_state`, shared with [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`runge_kutta_step`](runge_kutta_step.md).
+The contract `one_step_of_a_state`, shared with [`crank_nicolson_step`](crank_nicolson_step.md), [`explicit_euler_step`](explicit_euler_step.md), [`fourier_neural_operator`](fourier_neural_operator.md), [`implicit_euler_step`](implicit_euler_step.md), [`runge_kutta_step`](runge_kutta_step.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |

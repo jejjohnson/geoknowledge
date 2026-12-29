@@ -22,6 +22,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md) | algorithm | A reduction over a sliding window from one pass: take the running total once, and each window's value is the difference of two totals. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
 | [`sample_mean`](sample_mean.md) | primitive | The average of a sample. |
+| [`simpson_integration`](simpson_integration.md) | primitive | Integrate sampled values by laying a parabola through each three neighbours and adding the areas under them. |
 | [`stitch_patches`](stitch_patches.md) | algorithm | Put processed patches back into one array, blending them where they overlap. |
 | [`transect_integrals`](transect_integrals.md) | primitive | Integral of a field along each of several lines drawn across a direction. |
 | [`trapezoid_integration`](trapezoid_integration.md) | primitive | Integrate sampled values by joining neighbours with straight lines and adding the areas under them. |
@@ -172,6 +173,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`analytical_bayesian_inversion`](analytical_bayesian_inversion.md) | model | Combine a prior estimate of the unknowns with observations through a linear forward model, in closed form: the posterior mean, its error variance, and the averaging kernel that says how much of each unknown the observations set. |
 | [`band_ratio_index`](band_ratio_index.md) | primitive | Ratio of an absorbing channel to a reference channel, as a unitless indicator of the absorber. |
+| [`bisection`](bisection.md) | algorithm | Find where a function crosses zero between two ends of opposite sign, by halving the range and keeping the half where the sign still changes. |
 | [`cholesky_solve`](cholesky_solve.md) | algorithm | Solve a linear system with a symmetric positive definite matrix by writing the matrix as a triangle times its transpose, once, and then solving two triangular systems. |
 | [`conjugate_gradient`](conjugate_gradient.md) | algorithm | Solve a linear system with a symmetric positive matrix using only products with that matrix, improving the answer at every step. |
 | [`cross_sectional_flux`](cross_sectional_flux.md) | algorithm | A name for two steps: integrate the column mass along lines across the plume, then turn the mean mass per length into a source rate with the wind speed. |
@@ -232,6 +234,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`conduction_to_the_centre`](conduction_to_the_centre.md) | model | The temperature at the centre of a round piece of food at each time after it went in: the distance from the oven's temperature falls as a sum of fading modes, the slowest of which takes the square of the size over how fast heat spreads through it. |
+| [`crank_nicolson_step`](crank_nicolson_step.md) | algorithm | Advance a state by one step using the average of its rates of change at the start and at the end of the step, which means solving a system at every step. |
 | [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md) | model | Run many copies of the epidemic model, each with its own rates, pull them towards every new reading, and let them run on from the last one. |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
