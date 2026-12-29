@@ -42,6 +42,9 @@ from geokb._src.validate import bound_strategies, references
 
 
 TEMPLATE = Path(__file__).with_name("lexicon.html")
+# The page's styles and script, one file per concern, in the order TEMPLATE lists them.
+TEMPLATE_PARTS = TEMPLATE.with_name("lexicon")
+PART_MARK = re.compile(r"^/\*PART (\S+)\*/\n", re.MULTILINE)
 DATA_MARK = "/*DATA*/"
 # The parts a reader meets as plain vocabulary, in the order the page lists them.
 WORDS = ("verb", "noun", "property", "question", "connective", "criterion", "principle")
@@ -512,8 +515,9 @@ def progress(
         )
     courses: dict[str, int] = {}
     for strategy in strategies:
-        names = {course["name"] for course in strategy.get("courses", [])}
-        for name in names or {"none yet"}:
+        # sorted, so that the same entries give the same page at every build
+        names = sorted({course["name"] for course in strategy.get("courses", [])})
+        for name in names or ["none yet"]:
             courses[name] = courses.get(name, 0) + 1
     seeds = sum(1 for strategy in strategies if strategy.get("status") == "seed")
     readings: dict[str, int] = {}
@@ -702,6 +706,21 @@ def _atlas(
     }
 
 
+def page_template() -> str:
+    """The template in one piece: each part written in place of its mark.
+
+    The parts share one scope, so the order of the marks in the template is the
+    order the script runs in.
+
+    Returns:
+        The page without its data, which ``DATA_MARK`` still stands for.
+    """
+    shell = TEMPLATE.read_text(encoding="utf-8")
+    return PART_MARK.sub(
+        lambda mark: (TEMPLATE_PARTS / mark[1]).read_text(encoding="utf-8"), shell
+    )
+
+
 def browser_page(
     knowledge_base: KnowledgeBase,
     docs: Path,
@@ -726,8 +745,7 @@ def browser_page(
     )
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
-    template = TEMPLATE.read_text(encoding="utf-8")
-    return template.replace(DATA_MARK, data, 1)
+    return page_template().replace(DATA_MARK, data, 1)
 
 
 def write_lexicon(
