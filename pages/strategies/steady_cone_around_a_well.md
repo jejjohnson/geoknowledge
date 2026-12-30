@@ -79,6 +79,7 @@ It answers `card.groundwater`.
 ## Where it is used
 
 - `how_far_will_the_water_table_fall_if_we_pump_this_much`, clause `where_the_table_would_stand_while_pumping`: admitted. It is in the plan selection chose.
+- `when_will_the_village_wells_feel_the_pump`, clause `when_the_funnel_gets_there`: wrong answer (asked for fall_of_the_table_as_the_funnel_spreads; it gives height_of_the_table_at_a_distance).
 
 ## In GeoStack
 

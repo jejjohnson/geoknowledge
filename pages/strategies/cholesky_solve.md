@@ -47,6 +47,7 @@ The contract `solution_of_a_linear_system`, shared with [`conjugate_gradient`](c
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives exact_to_rounding, solves_a_positive_definite_system).
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `what_pressure_of_carbon_the_water_holds`: wrong answer (asked for partial_pressure_in_the_water; it gives exact_to_rounding, solves_a_positive_definite_system).
 - `how_much_more_acid_has_this_water_become`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives exact_to_rounding, solves_a_positive_definite_system).
 - `how_warm_would_the_planet_be_without_its_air`, clause `temperature_of_a_planet_without_its_air`: wrong answer (asked for temperature_of_a_black_body; it gives exact_to_rounding, solves_a_positive_definite_system).

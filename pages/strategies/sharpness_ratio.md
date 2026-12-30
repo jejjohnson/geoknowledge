@@ -58,6 +58,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_far_the_water_is_from_dissolving_shells`: wrong answer (asked for saturation_with_a_mineral; it gives share_of_the_true_slope).
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives share_of_the_true_slope).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives share_of_the_true_slope).
@@ -65,10 +66,15 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: admitted. It is in the plan selection chose.
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `how_much_carbon_crosses_the_surface`: wrong answer (asked for carbon_crossing_the_surface; it gives share_of_the_true_slope).
 - `how_much_carbon_is_this_bloom_fixing`, clause `how_much_carbon_the_lit_column_fixes`: wrong answer (asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope).
+- `how_much_methane_do_these_paddies_give_off`, clause `how_much_gas_the_paddies_give_off`: wrong answer (asked for gas_a_flooded_field_gives_off; it gives share_of_the_true_slope).
 - `how_much_methane_does_this_herd_give_off`, clause `how_much_gas_the_herds_give_off`: wrong answer (asked for gas_a_herd_gives_off; it gives share_of_the_true_slope).
+- `how_much_methane_does_this_marsh_give_off`, clause `how_much_gas_the_marsh_gives_off`: wrong answer (asked for gas_flooded_ground_gives_off; it gives share_of_the_true_slope).
 - `how_much_methane_should_this_tip_be_making`, clause `how_much_gas_the_tip_gives_off`: wrong answer (asked for gas_a_buried_stock_gives_off; it gives share_of_the_true_slope).
 - `how_much_more_acid_has_this_water_become`, clause `how_much_more_acid_the_water_is`: wrong answer (asked for ratio; it gives share_of_the_true_slope).
 - `how_much_more_carbon_before_one_and_a_half_degrees`, clause `the_heat_the_carbon_holds_back`: wrong answer (asked for heating_from_a_gas_concentration; it gives share_of_the_true_slope).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_the_lit_column_fixes`: wrong answer (asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_leaves_the_light`: wrong answer (asked for carbon_leaving_the_lit_column; it gives share_of_the_true_slope).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_of_it_gets_deep_enough`: wrong answer (asked for carbon_reaching_a_depth; it gives share_of_the_true_slope).
 - `how_much_warming_is_still_in_the_pipeline`, clause `the_heat_the_carbon_holds_back`: wrong answer (asked for heating_from_a_gas_concentration; it gives share_of_the_true_slope).
 - `how_old_is_the_water_from_this_spring`, clause `how_long_the_water_was_on_its_way`: wrong answer (asked for time_water_takes_to_travel; it gives share_of_the_true_slope).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference; it gives share_of_the_true_slope).

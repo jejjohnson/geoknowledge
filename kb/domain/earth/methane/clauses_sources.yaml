@@ -105,3 +105,75 @@
       dims:
         record: [notice]
       sizes: {n: 40}
+- id: how_much_gas_the_paddies_give_off
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the size of each paddy and the days the rice stands, with how it was watered, how it
+    stood before and what was ploughed in, give the methane each paddy gives off in the season
+  input: size_of_each_paddy
+  given:
+    - days_the_rice_stands
+    - what_the_water_does_to_it
+    - what_the_months_before_did
+    - straw_and_manure_ploughed_in
+    - gas_from_a_plain_flooded_paddy
+    - what_each_is_worth_in_straw
+  output: gas_each_paddy_gives_off
+  preserves: [paddy]
+  question:
+    kind: point_value
+    requirement: gas_a_flooded_field_gives_off
+  bindings:
+    methane_from_flooded_rice_fields:
+      inputs:
+        area: size_of_each_paddy
+        days_grown: days_the_rice_stands
+        water_factor: what_the_water_does_to_it
+        before_factor: what_the_months_before_did
+        ploughed_in: straw_and_manure_ploughed_in
+        baseline: gas_from_a_plain_flooded_paddy
+        worth_in_straw: what_each_is_worth_in_straw
+      outputs:
+        given_off: gas_each_paddy_gives_off
+      units: {}
+      dims:
+        field: [paddy]
+        amendment: [amendment]
+      sizes: {n: 500, k: 3}
+- id: how_much_gas_the_marsh_gives_off
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the share of the ground under water, the carbon the soil breathes out and how warm it
+    is, with the share leaving as methane and what ten degrees does to it, give the methane each
+    square of the marsh gives off
+  input: share_of_the_ground_under_water
+  given:
+    - carbon_the_soil_breathes_out
+    - warmth_of_the_ground
+    - share_of_that_carbon_leaving_as_methane
+    - how_much_ten_degrees_does
+  output: gas_the_marsh_gives_off
+  preserves: [marsh_cell]
+  question:
+    kind: point_value
+    requirement: gas_flooded_ground_gives_off
+  bindings:
+    methane_from_a_wetland:
+      inputs:
+        flooded_share: share_of_the_ground_under_water
+        respiration: carbon_the_soil_breathes_out
+        temperature: warmth_of_the_ground
+        share_as_methane: share_of_that_carbon_leaving_as_methane
+        warming_factor: how_much_ten_degrees_does
+      outputs:
+        flux: gas_the_marsh_gives_off
+      units: {}
+      dims:
+        cell: [marsh_cell]
+      sizes: {n: 10000}

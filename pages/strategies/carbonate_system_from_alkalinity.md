@@ -59,6 +59,7 @@ solve for h: A = C k1 h / D + 2 C k1 k2 / D + B kb / (kb + h) + kw / h - h, with
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_acid_the_water_is`: admitted. It is in the plan selection chose.
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `what_pressure_of_carbon_the_water_holds`: admitted. It is in the plan selection chose.
 - `how_much_more_acid_has_this_water_become`, clause `how_acid_the_water_is`: admitted. It is in the plan selection chose.
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives acidity_of_the_water, partial_pressure_in_the_water).

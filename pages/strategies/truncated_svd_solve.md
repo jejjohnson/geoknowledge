@@ -50,6 +50,7 @@ Settings: `rank` = `100`.
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares).
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `what_pressure_of_carbon_the_water_holds`: wrong answer (asked for partial_pressure_in_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares).
 - `how_much_more_acid_has_this_water_become`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares).
 - `how_warm_would_the_planet_be_without_its_air`, clause `temperature_of_a_planet_without_its_air`: wrong answer (asked for temperature_of_a_black_body; it gives least_squares_in_the_kept_directions, stable_least_squares).

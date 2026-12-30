@@ -50,6 +50,7 @@ pCO2 = [DIC h^2 / (h^2 + K1 h + K1 K2)] / K0
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives partial_pressure_in_the_water).
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `what_pressure_of_carbon_the_water_holds`: unbound (no binding from the clause's nouns to its contract).
 - `how_much_more_acid_has_this_water_become`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives partial_pressure_in_the_water).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives partial_pressure_in_the_water).

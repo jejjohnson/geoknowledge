@@ -52,6 +52,7 @@ G = sum_i k y M_i exp(-k t_i), the gas made in a year by deposits of mass M_i la
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_far_the_water_is_from_dissolving_shells`: wrong answer (asked for saturation_with_a_mineral; it gives gas_a_buried_stock_gives_off).
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives gas_a_buried_stock_gives_off).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives gas_a_buried_stock_gives_off).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives gas_a_buried_stock_gives_off).
@@ -59,9 +60,14 @@ G = sum_i k y M_i exp(-k t_i), the gas made in a year by deposits of mass M_i la
 - `gulf_stream_front_kept_sharp`, clause `measure_front_sharpness`: wrong answer (asked for share_of_the_true_slope; it gives gas_a_buried_stock_gives_off).
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `how_much_carbon_crosses_the_surface`: wrong answer (asked for carbon_crossing_the_surface; it gives gas_a_buried_stock_gives_off).
 - `how_much_carbon_is_this_bloom_fixing`, clause `how_much_carbon_the_lit_column_fixes`: wrong answer (asked for carbon_fixed_in_the_column; it gives gas_a_buried_stock_gives_off).
+- `how_much_methane_do_these_paddies_give_off`, clause `how_much_gas_the_paddies_give_off`: wrong answer (asked for gas_a_flooded_field_gives_off; it gives gas_a_buried_stock_gives_off).
 - `how_much_methane_does_this_herd_give_off`, clause `how_much_gas_the_herds_give_off`: wrong answer (asked for gas_a_herd_gives_off; it gives gas_a_buried_stock_gives_off).
+- `how_much_methane_does_this_marsh_give_off`, clause `how_much_gas_the_marsh_gives_off`: wrong answer (asked for gas_flooded_ground_gives_off; it gives gas_a_buried_stock_gives_off).
 - `how_much_methane_should_this_tip_be_making`, clause `how_much_gas_the_tip_gives_off`: admitted. It is in the plan selection chose.
 - `how_much_more_acid_has_this_water_become`, clause `how_much_more_acid_the_water_is`: wrong answer (asked for ratio; it gives gas_a_buried_stock_gives_off).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_the_lit_column_fixes`: wrong answer (asked for carbon_fixed_in_the_column; it gives gas_a_buried_stock_gives_off).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_leaves_the_light`: wrong answer (asked for carbon_leaving_the_lit_column; it gives gas_a_buried_stock_gives_off).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_of_it_gets_deep_enough`: wrong answer (asked for carbon_reaching_a_depth; it gives gas_a_buried_stock_gives_off).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives gas_a_buried_stock_gives_off).
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives gas_a_buried_stock_gives_off).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives gas_a_buried_stock_gives_off).

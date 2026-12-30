@@ -770,3 +770,91 @@
     - "Lueker, Dickson and Keeling (2000), Ocean pCO2 calculated from dissolved inorganic carbon, alkalinity, and equations for K1 and K2, Marine Chemistry 70, 105-119, doi:10.1016/S0304-4203(00)00022-0 (the two constants, and the comparison of the pairs that can be measured)"
     - "Weiss (1974), Carbon dioxide in water and seawater: the solubility of a non-ideal gas, Marine Chemistry 2, 203-215, doi:10.1016/0304-4203(74)90015-2 (the solubility)"
     - "Bates, Best, Neely, Garley, Dickson and Johnson (2012), Detecting anthropogenic carbon dioxide uptake and ocean acidification in the North Atlantic Ocean, Biogeosciences 9, 2509-2522, doi:10.5194/bg-9-2509-2012 (the record where carbon and pH are the measured pair)"
+- id: mineral_saturation_state
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 5, family: carbonate_system}
+  scales: [in_memory]
+  aliases: [omega aragonite, aragonite saturation state, calcite saturation state, saturation index]
+  looked_up: '2026-12-30'
+  summary: >-
+    How far a water is from dissolving a carbonate mineral: the calcium it holds times the
+    carbonate its carbon leaves at this acidity, divided by the product of the two at which
+    the mineral neither grows nor dissolves.
+  hides: >-
+    That above one the mineral can last, not that it will form: sea water stands several
+    times over the line and drops no crystals by itself, because nothing starts them. That
+    the product belongs to one mineral in water of one temperature, saltiness and pressure:
+    aragonite, the corals' form, dissolves half as easily again as calcite, and either
+    dissolves more easily the deeper it sinks, so a number for the surface says nothing of
+    the sea floor. And that an animal builds in a fluid of its own, which it makes less acid
+    at a cost, so many slow down well above one and some manage below it.
+  math: >-
+    c = C k1 k2 / (h^2 + k1 h + k1 k2) is the carbonate, and Omega = Ca c / Ksp
+  contract:
+    inputs:
+      dissolved_carbon: {dims: ['{sample}'], units: 'mol kg-1', symbol: '\vect{C}', element: C_n, index: [n], role: input}
+      acidity: {dims: ['{sample}'], units: 'mol kg-1', symbol: '\vect{h}', element: h_n, index: [n], role: input}
+      calcium: {dims: [], units: 'mol kg-1', symbol: Ca, element: Ca, index: [], role: parameter}
+      first_constant: {dims: [], units: 'mol kg-1', symbol: k_1, element: k_1, index: [], role: parameter}
+      second_constant: {dims: [], units: 'mol kg-1', symbol: k_2, element: k_2, index: [], role: parameter}
+      solubility_product: {dims: [], units: 'mol2 kg-2', symbol: 'K_{sp}', element: 'K_{sp}', index: [], role: parameter}
+    outputs:
+      saturation: {dims: ['{sample}'], units: '1', symbol: '\vect{\Omega}', element: '\Omega_n', index: [n], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'c_n', index: [n], means: "the carbonate in the water, the share of the carbon that has given up both its protons", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol kg-1"}
+  satisfies:
+    - {question: point_value, requirement: saturation_with_a_mineral}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a quadratic, a division and two products per sample"}
+    memory: {expr: "n", basis: derived, derivation: "one ratio per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [sample]}
+  requires: []
+  notations:
+    tex:
+      - \rEst{c_n} = \rIn{C_n} \frac{\rPar{k_1} \rPar{k_2}}{\rIn{h_n}^2 + \rPar{k_1} \rIn{h_n} + \rPar{k_1} \rPar{k_2}}
+      - \rOut{\Omega_n} = \frac{\rPar{Ca} \rEst{c_n}}{\rPar{K_{sp}}}
+    numpy: |-
+      both = first_constant * second_constant
+      carbonate = dissolved_carbon * both / (acidity**2 + first_constant * acidity + both)
+      saturation = calcium * carbonate / solubility_product
+    jax: |-
+      def mineral_saturation_state(
+          dissolved_carbon: Float[Array, "sample"],
+          acidity: Float[Array, "sample"],
+          calcium: Float[Array, ""],
+          first_constant: Float[Array, ""],
+          second_constant: Float[Array, ""],
+          solubility_product: Float[Array, ""],
+      ) -> Float[Array, "sample"]:
+          # divided through by k₁k₂, whose squares are too small for single precision
+          given_up = 1.0 + acidity / second_constant * (1.0 + acidity / first_constant)
+          carbonate = dissolved_carbon / given_up
+          # Ω = Ca c / Ksp
+          return calcium * (carbonate / solubility_product)
+    rust: |-
+      fn mineral_saturation_state(
+          dissolved_carbon: ArrayView1<f64>,
+          acidity: ArrayView1<f64>,
+          calcium: f64,
+          first_constant: f64,
+          second_constant: f64,
+          solubility_product: f64,
+      ) -> Array1<f64> {
+          let both = first_constant * second_constant;
+          Zip::from(&dissolved_carbon)
+              .and(&acidity)
+              .map_collect(|&c, &h| {
+                  let carbonate = c * both / (h * h + first_constant * h + both);
+                  // Ω = Ca c / Ksp
+                  calcium * carbonate / solubility_product
+              })
+      }
+  sources:
+    - "Mucci (1983), The solubility of calcite and aragonite in seawater at various salinities, temperatures, and one atmosphere total pressure, American Journal of Science 283, 780-799, doi:10.2475/ajs.283.7.780 (the solubility products, and that aragonite's is half as large again as calcite's)"
+    - "Feely, Sabine, Lee, Berelson, Kleypas, Fabry and Millero (2004), Impact of anthropogenic CO2 on the CaCO3 system in the oceans, Science 305, 362-366, doi:10.1126/science.1097329 (the saturation state as the measure of what shells and reefs can last in)"

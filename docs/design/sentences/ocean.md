@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 77 sentences"
+subtitle: "Knowledge base · literature · 79 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 77 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 79 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 77 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 79 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -159,6 +159,49 @@ Beside it, as selection reports them:
 | `datum` | `shift_benchmarks_to_itrf` | `terrain_parallax_correction` | wrong_answer | asked for same_point_in_the_other_datum; it gives ground_position |
 :::
 
+(sentence-can-this-water-still-build-shells)=
+## Can this water still build shells
+
+> Say how far the surface water at this station is from dissolving a shell of aragonite each month, from the carbon and the alkalinity measured in the bottle and the calcium its salt implies.
+
+```{include} parses/can_this_water_still_build_shells.md
+```
+
+**The chosen plan.** `carbonate_system_from_alkalinity` → `mineral_saturation_state`: 1.22e-05 s, 1 920 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `calcite_lasts_longer`, `the_line_moves_with_depth`, `slower_before_it_dissolves`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `carbonate_system_from_alkalinity` | admitted |  |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `cholesky_solve` | wrong_answer | asked for acidity_of_the_water; it gives exact_to_rounding, solves_a_positive_definite_system |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `conjugate_gradient` | wrong_answer | asked for acidity_of_the_water; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for acidity_of_the_water; it gives partial_pressure_in_the_water |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `radiative_equilibrium_temperature` | wrong_answer | asked for acidity_of_the_water; it gives temperature_of_a_black_body |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `tikhonov_regularisation` | wrong_answer | asked for acidity_of_the_water; it gives penalised_least_squares, stable_least_squares |
+| `acidity_then_saturation` | `how_acid_the_water_is` | `truncated_svd_solve` | wrong_answer | asked for acidity_of_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `mineral_saturation_state` | admitted |  |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `arrhenius_rate` | wrong_answer | asked for saturation_with_a_mineral; it gives rate_constant_at_a_temperature |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for saturation_with_a_mineral; it gives carbon_leaving_the_lit_column |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `continuous_ranked_probability_score` | wrong_answer | asked for saturation_with_a_mineral; it gives proper_score |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `depth_integrated_production` | wrong_answer | asked for saturation_with_a_mineral; it gives carbon_fixed_in_the_column |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `elementwise_difference` | wrong_answer | asked for saturation_with_a_mineral; it gives difference |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `elementwise_ratio` | wrong_answer | asked for saturation_with_a_mineral; it gives ratio |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for saturation_with_a_mineral; it gives gas_a_buried_stock_gives_off |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `front_displacement` | wrong_answer | asked for saturation_with_a_mineral; it gives distance_out_of_place |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `gas_transfer_with_the_wind` | wrong_answer | asked for saturation_with_a_mineral; it gives carbon_crossing_the_surface |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `geodesic_distance` | wrong_answer | asked for saturation_with_a_mineral; it gives shortest_path_on_the_ellipsoid |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `methane_from_a_wetland` | wrong_answer | asked for saturation_with_a_mineral; it gives gas_flooded_ground_gives_off |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `methane_from_flooded_rice_fields` | wrong_answer | asked for saturation_with_a_mineral; it gives gas_a_flooded_field_gives_off |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `methane_from_what_a_herd_eats` | wrong_answer | asked for saturation_with_a_mineral; it gives gas_a_herd_gives_off |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `mse_skill_score` | wrong_answer | asked for saturation_with_a_mineral; it gives beats_reference |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `sharpness_ratio` | wrong_answer | asked for saturation_with_a_mineral; it gives share_of_the_true_slope |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for saturation_with_a_mineral; it gives carbon_reaching_a_depth |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `spread_skill_ratio` | wrong_answer | asked for saturation_with_a_mineral; it gives spread_matches_error |
+| `acidity_then_saturation` | `how_far_the_water_is_from_dissolving_shells` | `structural_similarity_index` | wrong_answer | asked for saturation_with_a_mineral; it gives pattern_similarity |
+:::
+
 (sentence-choose-the-next-boxes-to-visit)=
 ## Choose the next boxes to visit
 
@@ -304,6 +347,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `geodesic` | `drifter_to_eddy_geodesics` | `geodesic_distance` | admitted |  |
 | `geodesic` | `drifter_to_eddy_geodesics` | `arrhenius_rate` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives rate_constant_at_a_temperature |
+| `geodesic` | `drifter_to_eddy_geodesics` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_leaving_the_lit_column |
 | `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
 | `geodesic` | `drifter_to_eddy_geodesics` | `depth_integrated_production` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_fixed_in_the_column |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
@@ -311,9 +355,13 @@ Beside it, as selection reports them:
 | `geodesic` | `drifter_to_eddy_geodesics` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_a_buried_stock_gives_off |
 | `geodesic` | `drifter_to_eddy_geodesics` | `front_displacement` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives distance_out_of_place |
 | `geodesic` | `drifter_to_eddy_geodesics` | `gas_transfer_with_the_wind` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_crossing_the_surface |
+| `geodesic` | `drifter_to_eddy_geodesics` | `methane_from_a_wetland` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_flooded_ground_gives_off |
+| `geodesic` | `drifter_to_eddy_geodesics` | `methane_from_flooded_rice_fields` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_a_flooded_field_gives_off |
 | `geodesic` | `drifter_to_eddy_geodesics` | `methane_from_what_a_herd_eats` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_a_herd_gives_off |
+| `geodesic` | `drifter_to_eddy_geodesics` | `mineral_saturation_state` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives saturation_with_a_mineral |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `sharpness_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope |
+| `geodesic` | `drifter_to_eddy_geodesics` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_reaching_a_depth |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
 | `geodesic` | `drifter_to_eddy_geodesics` | `structural_similarity_index` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives pattern_similarity |
 :::
@@ -888,6 +936,7 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `forecast_sla_ten_days` | `two_step_decay_chain` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
 | `hindcast_then_score` | `score_against_persistence` | `mse_skill_score` | admitted |  |
 | `hindcast_then_score` | `score_against_persistence` | `arrhenius_rate` | wrong_answer | asked for beats_reference; it gives rate_constant_at_a_temperature |
+| `hindcast_then_score` | `score_against_persistence` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for beats_reference; it gives carbon_leaving_the_lit_column |
 | `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
 | `hindcast_then_score` | `score_against_persistence` | `depth_integrated_production` | wrong_answer | asked for beats_reference; it gives carbon_fixed_in_the_column |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
@@ -896,8 +945,12 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `score_against_persistence` | `front_displacement` | wrong_answer | asked for beats_reference; it gives distance_out_of_place |
 | `hindcast_then_score` | `score_against_persistence` | `gas_transfer_with_the_wind` | wrong_answer | asked for beats_reference; it gives carbon_crossing_the_surface |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
+| `hindcast_then_score` | `score_against_persistence` | `methane_from_a_wetland` | wrong_answer | asked for beats_reference; it gives gas_flooded_ground_gives_off |
+| `hindcast_then_score` | `score_against_persistence` | `methane_from_flooded_rice_fields` | wrong_answer | asked for beats_reference; it gives gas_a_flooded_field_gives_off |
 | `hindcast_then_score` | `score_against_persistence` | `methane_from_what_a_herd_eats` | wrong_answer | asked for beats_reference; it gives gas_a_herd_gives_off |
+| `hindcast_then_score` | `score_against_persistence` | `mineral_saturation_state` | wrong_answer | asked for beats_reference; it gives saturation_with_a_mineral |
 | `hindcast_then_score` | `score_against_persistence` | `sharpness_ratio` | wrong_answer | asked for beats_reference; it gives share_of_the_true_slope |
+| `hindcast_then_score` | `score_against_persistence` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for beats_reference; it gives carbon_reaching_a_depth |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
 | `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
 :::
@@ -993,6 +1046,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `line_up_the_slopes` | `measure_front_offset` | `front_displacement` | admitted |  |
 | `line_up_the_slopes` | `measure_front_offset` | `arrhenius_rate` | wrong_answer | asked for distance_out_of_place; it gives rate_constant_at_a_temperature |
+| `line_up_the_slopes` | `measure_front_offset` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for distance_out_of_place; it gives carbon_leaving_the_lit_column |
 | `line_up_the_slopes` | `measure_front_offset` | `continuous_ranked_probability_score` | wrong_answer | asked for distance_out_of_place; it gives proper_score |
 | `line_up_the_slopes` | `measure_front_offset` | `depth_integrated_production` | wrong_answer | asked for distance_out_of_place; it gives carbon_fixed_in_the_column |
 | `line_up_the_slopes` | `measure_front_offset` | `elementwise_difference` | wrong_answer | asked for distance_out_of_place; it gives difference |
@@ -1000,9 +1054,13 @@ Beside it, as selection reports them:
 | `line_up_the_slopes` | `measure_front_offset` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for distance_out_of_place; it gives gas_a_buried_stock_gives_off |
 | `line_up_the_slopes` | `measure_front_offset` | `gas_transfer_with_the_wind` | wrong_answer | asked for distance_out_of_place; it gives carbon_crossing_the_surface |
 | `line_up_the_slopes` | `measure_front_offset` | `geodesic_distance` | wrong_answer | asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid |
+| `line_up_the_slopes` | `measure_front_offset` | `methane_from_a_wetland` | wrong_answer | asked for distance_out_of_place; it gives gas_flooded_ground_gives_off |
+| `line_up_the_slopes` | `measure_front_offset` | `methane_from_flooded_rice_fields` | wrong_answer | asked for distance_out_of_place; it gives gas_a_flooded_field_gives_off |
 | `line_up_the_slopes` | `measure_front_offset` | `methane_from_what_a_herd_eats` | wrong_answer | asked for distance_out_of_place; it gives gas_a_herd_gives_off |
+| `line_up_the_slopes` | `measure_front_offset` | `mineral_saturation_state` | wrong_answer | asked for distance_out_of_place; it gives saturation_with_a_mineral |
 | `line_up_the_slopes` | `measure_front_offset` | `mse_skill_score` | wrong_answer | asked for distance_out_of_place; it gives beats_reference |
 | `line_up_the_slopes` | `measure_front_offset` | `sharpness_ratio` | wrong_answer | asked for distance_out_of_place; it gives share_of_the_true_slope |
+| `line_up_the_slopes` | `measure_front_offset` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for distance_out_of_place; it gives carbon_reaching_a_depth |
 | `line_up_the_slopes` | `measure_front_offset` | `spread_skill_ratio` | wrong_answer | asked for distance_out_of_place; it gives spread_matches_error |
 | `line_up_the_slopes` | `measure_front_offset` | `structural_similarity_index` | wrong_answer | asked for distance_out_of_place; it gives pattern_similarity |
 :::
@@ -1029,6 +1087,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `sharpness_ratio` | admitted |  |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `arrhenius_rate` | wrong_answer | asked for share_of_the_true_slope; it gives rate_constant_at_a_temperature |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_leaving_the_lit_column |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `continuous_ranked_probability_score` | wrong_answer | asked for share_of_the_true_slope; it gives proper_score |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `depth_integrated_production` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_fixed_in_the_column |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_difference` | wrong_answer | asked for share_of_the_true_slope; it gives difference |
@@ -1037,8 +1096,12 @@ Beside it, as selection reports them:
 | `compare_the_steep_cells` | `measure_front_sharpness` | `front_displacement` | wrong_answer | asked for share_of_the_true_slope; it gives distance_out_of_place |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `gas_transfer_with_the_wind` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_crossing_the_surface |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `geodesic_distance` | wrong_answer | asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `methane_from_a_wetland` | wrong_answer | asked for share_of_the_true_slope; it gives gas_flooded_ground_gives_off |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `methane_from_flooded_rice_fields` | wrong_answer | asked for share_of_the_true_slope; it gives gas_a_flooded_field_gives_off |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `methane_from_what_a_herd_eats` | wrong_answer | asked for share_of_the_true_slope; it gives gas_a_herd_gives_off |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `mineral_saturation_state` | wrong_answer | asked for share_of_the_true_slope; it gives saturation_with_a_mineral |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `mse_skill_score` | wrong_answer | asked for share_of_the_true_slope; it gives beats_reference |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_reaching_a_depth |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `spread_skill_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives spread_matches_error |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `structural_similarity_index` | wrong_answer | asked for share_of_the_true_slope; it gives pattern_similarity |
 :::
@@ -1179,6 +1242,7 @@ Beside it, as selection reports them:
 | `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `truncated_svd_solve` | wrong_answer | asked for partial_pressure_in_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `gas_transfer_with_the_wind` | admitted |  |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `arrhenius_rate` | wrong_answer | asked for carbon_crossing_the_surface; it gives rate_constant_at_a_temperature |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for carbon_crossing_the_surface; it gives carbon_leaving_the_lit_column |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_crossing_the_surface; it gives proper_score |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `depth_integrated_production` | wrong_answer | asked for carbon_crossing_the_surface; it gives carbon_fixed_in_the_column |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `elementwise_difference` | wrong_answer | asked for carbon_crossing_the_surface; it gives difference |
@@ -1186,9 +1250,13 @@ Beside it, as selection reports them:
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_a_buried_stock_gives_off |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `front_displacement` | wrong_answer | asked for carbon_crossing_the_surface; it gives distance_out_of_place |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `geodesic_distance` | wrong_answer | asked for carbon_crossing_the_surface; it gives shortest_path_on_the_ellipsoid |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `methane_from_a_wetland` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_flooded_ground_gives_off |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `methane_from_flooded_rice_fields` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_a_flooded_field_gives_off |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_a_herd_gives_off |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `mineral_saturation_state` | wrong_answer | asked for carbon_crossing_the_surface; it gives saturation_with_a_mineral |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `mse_skill_score` | wrong_answer | asked for carbon_crossing_the_surface; it gives beats_reference |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `sharpness_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives share_of_the_true_slope |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for carbon_crossing_the_surface; it gives carbon_reaching_a_depth |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `spread_skill_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives spread_matches_error |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `structural_similarity_index` | wrong_answer | asked for carbon_crossing_the_surface; it gives pattern_similarity |
 :::
@@ -1210,6 +1278,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `depth_integrated_production` | admitted |  |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `arrhenius_rate` | wrong_answer | asked for carbon_fixed_in_the_column; it gives rate_constant_at_a_temperature |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_leaving_the_lit_column |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives proper_score |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_difference` | wrong_answer | asked for carbon_fixed_in_the_column; it gives difference |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives ratio |
@@ -1217,9 +1286,13 @@ Beside it, as selection reports them:
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `front_displacement` | wrong_answer | asked for carbon_fixed_in_the_column; it gives distance_out_of_place |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_crossing_the_surface |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `geodesic_distance` | wrong_answer | asked for carbon_fixed_in_the_column; it gives shortest_path_on_the_ellipsoid |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `methane_from_a_wetland` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_flooded_ground_gives_off |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `methane_from_flooded_rice_fields` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_flooded_field_gives_off |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_herd_gives_off |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `mineral_saturation_state` | wrong_answer | asked for carbon_fixed_in_the_column; it gives saturation_with_a_mineral |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `mse_skill_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives beats_reference |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `sharpness_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_reaching_a_depth |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `spread_skill_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives spread_matches_error |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `structural_similarity_index` | wrong_answer | asked for carbon_fixed_in_the_column; it gives pattern_similarity |
 :::
@@ -1284,6 +1357,7 @@ Beside it, as selection reports them:
 | `acidity_then_ratio` | `how_acid_the_water_is` | `truncated_svd_solve` | wrong_answer | asked for acidity_of_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `elementwise_ratio` | admitted |  |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `arrhenius_rate` | wrong_answer | asked for ratio; it gives rate_constant_at_a_temperature |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for ratio; it gives carbon_leaving_the_lit_column |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `depth_integrated_production` | wrong_answer | asked for ratio; it gives carbon_fixed_in_the_column |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
@@ -1291,11 +1365,89 @@ Beside it, as selection reports them:
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `gas_transfer_with_the_wind` | wrong_answer | asked for ratio; it gives carbon_crossing_the_surface |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `methane_from_a_wetland` | wrong_answer | asked for ratio; it gives gas_flooded_ground_gives_off |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `methane_from_flooded_rice_fields` | wrong_answer | asked for ratio; it gives gas_a_flooded_field_gives_off |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `methane_from_what_a_herd_eats` | wrong_answer | asked for ratio; it gives gas_a_herd_gives_off |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `mineral_saturation_state` | wrong_answer | asked for ratio; it gives saturation_with_a_mineral |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for ratio; it gives carbon_reaching_a_depth |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
+:::
+
+(sentence-how-much-of-this-bloom-sinks-for-good)=
+## How much of this bloom sinks for good
+
+> Say how much of the carbon each patch of this bloom fixes in a day sinks deep enough to stay down for good, from the chlorophyll at its surface, the temperature, the light and the length of the day.
+
+```{include} parses/how_much_of_this_bloom_sinks_for_good.md
+```
+
+**The chosen plan.** `depth_integrated_production` → `carbon_sinking_out_of_the_lit_column` → `sinking_carbon_left_at_a_depth`: 1.2e-05 s, 32 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `sinking_comes_later_than_growing`, `animals_and_mixing_carry_it_too`, `a_kilometre_is_a_choice`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `depth_integrated_production` | admitted |  |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `arrhenius_rate` | wrong_answer | asked for carbon_fixed_in_the_column; it gives rate_constant_at_a_temperature |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_leaving_the_lit_column |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives proper_score |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `elementwise_difference` | wrong_answer | asked for carbon_fixed_in_the_column; it gives difference |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `elementwise_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives ratio |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_buried_stock_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `front_displacement` | wrong_answer | asked for carbon_fixed_in_the_column; it gives distance_out_of_place |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_crossing_the_surface |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `geodesic_distance` | wrong_answer | asked for carbon_fixed_in_the_column; it gives shortest_path_on_the_ellipsoid |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `methane_from_a_wetland` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_flooded_ground_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `methane_from_flooded_rice_fields` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_flooded_field_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_herd_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `mineral_saturation_state` | wrong_answer | asked for carbon_fixed_in_the_column; it gives saturation_with_a_mineral |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `mse_skill_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives beats_reference |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `sharpness_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_reaching_a_depth |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `spread_skill_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives spread_matches_error |
+| `fix_then_sink_then_thin` | `how_much_carbon_the_lit_column_fixes` | `structural_similarity_index` | wrong_answer | asked for carbon_fixed_in_the_column; it gives pattern_similarity |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `carbon_sinking_out_of_the_lit_column` | admitted |  |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `arrhenius_rate` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives rate_constant_at_a_temperature |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives proper_score |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `depth_integrated_production` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives carbon_fixed_in_the_column |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `elementwise_difference` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives difference |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `elementwise_ratio` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives ratio |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives gas_a_buried_stock_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `front_displacement` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives distance_out_of_place |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives carbon_crossing_the_surface |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `geodesic_distance` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives shortest_path_on_the_ellipsoid |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `methane_from_a_wetland` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives gas_flooded_ground_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `methane_from_flooded_rice_fields` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives gas_a_flooded_field_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives gas_a_herd_gives_off |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `mineral_saturation_state` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives saturation_with_a_mineral |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `mse_skill_score` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives beats_reference |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `sharpness_ratio` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives share_of_the_true_slope |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives carbon_reaching_a_depth |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `spread_skill_ratio` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives spread_matches_error |
+| `fix_then_sink_then_thin` | `how_much_carbon_leaves_the_light` | `structural_similarity_index` | wrong_answer | asked for carbon_leaving_the_lit_column; it gives pattern_similarity |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `sinking_carbon_left_at_a_depth` | admitted |  |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `arrhenius_rate` | wrong_answer | asked for carbon_reaching_a_depth; it gives rate_constant_at_a_temperature |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for carbon_reaching_a_depth; it gives carbon_leaving_the_lit_column |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_reaching_a_depth; it gives proper_score |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `depth_integrated_production` | wrong_answer | asked for carbon_reaching_a_depth; it gives carbon_fixed_in_the_column |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `elementwise_difference` | wrong_answer | asked for carbon_reaching_a_depth; it gives difference |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `elementwise_ratio` | wrong_answer | asked for carbon_reaching_a_depth; it gives ratio |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_reaching_a_depth; it gives gas_a_buried_stock_gives_off |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `front_displacement` | wrong_answer | asked for carbon_reaching_a_depth; it gives distance_out_of_place |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_reaching_a_depth; it gives carbon_crossing_the_surface |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `geodesic_distance` | wrong_answer | asked for carbon_reaching_a_depth; it gives shortest_path_on_the_ellipsoid |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `methane_from_a_wetland` | wrong_answer | asked for carbon_reaching_a_depth; it gives gas_flooded_ground_gives_off |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `methane_from_flooded_rice_fields` | wrong_answer | asked for carbon_reaching_a_depth; it gives gas_a_flooded_field_gives_off |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_reaching_a_depth; it gives gas_a_herd_gives_off |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `mineral_saturation_state` | wrong_answer | asked for carbon_reaching_a_depth; it gives saturation_with_a_mineral |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `mse_skill_score` | wrong_answer | asked for carbon_reaching_a_depth; it gives beats_reference |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `sharpness_ratio` | wrong_answer | asked for carbon_reaching_a_depth; it gives share_of_the_true_slope |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `spread_skill_ratio` | wrong_answer | asked for carbon_reaching_a_depth; it gives spread_matches_error |
+| `fix_then_sink_then_thin` | `how_much_of_it_gets_deep_enough` | `structural_similarity_index` | wrong_answer | asked for carbon_reaching_a_depth; it gives pattern_similarity |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -1817,6 +1969,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
 | `crps` | `score_ssh_ensemble` | `arrhenius_rate` | wrong_answer | asked for proper_score; it gives rate_constant_at_a_temperature |
+| `crps` | `score_ssh_ensemble` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for proper_score; it gives carbon_leaving_the_lit_column |
 | `crps` | `score_ssh_ensemble` | `depth_integrated_production` | wrong_answer | asked for proper_score; it gives carbon_fixed_in_the_column |
 | `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
 | `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
@@ -1824,9 +1977,13 @@ Beside it, as selection reports them:
 | `crps` | `score_ssh_ensemble` | `front_displacement` | wrong_answer | asked for proper_score; it gives distance_out_of_place |
 | `crps` | `score_ssh_ensemble` | `gas_transfer_with_the_wind` | wrong_answer | asked for proper_score; it gives carbon_crossing_the_surface |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
+| `crps` | `score_ssh_ensemble` | `methane_from_a_wetland` | wrong_answer | asked for proper_score; it gives gas_flooded_ground_gives_off |
+| `crps` | `score_ssh_ensemble` | `methane_from_flooded_rice_fields` | wrong_answer | asked for proper_score; it gives gas_a_flooded_field_gives_off |
 | `crps` | `score_ssh_ensemble` | `methane_from_what_a_herd_eats` | wrong_answer | asked for proper_score; it gives gas_a_herd_gives_off |
+| `crps` | `score_ssh_ensemble` | `mineral_saturation_state` | wrong_answer | asked for proper_score; it gives saturation_with_a_mineral |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
 | `crps` | `score_ssh_ensemble` | `sharpness_ratio` | wrong_answer | asked for proper_score; it gives share_of_the_true_slope |
+| `crps` | `score_ssh_ensemble` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for proper_score; it gives carbon_reaching_a_depth |
 | `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
 | `crps` | `score_ssh_ensemble` | `structural_similarity_index` | wrong_answer | asked for proper_score; it gives pattern_similarity |
 :::
@@ -2058,6 +2215,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `spread_skill_ratio` | admitted |  |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `arrhenius_rate` | wrong_answer | asked for spread_matches_error; it gives rate_constant_at_a_temperature |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for spread_matches_error; it gives carbon_leaving_the_lit_column |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `depth_integrated_production` | wrong_answer | asked for spread_matches_error; it gives carbon_fixed_in_the_column |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
@@ -2066,9 +2224,13 @@ Beside it, as selection reports them:
 | `spread_over_error` | `check_ssh_ensemble_spread` | `front_displacement` | wrong_answer | asked for spread_matches_error; it gives distance_out_of_place |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `gas_transfer_with_the_wind` | wrong_answer | asked for spread_matches_error; it gives carbon_crossing_the_surface |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `methane_from_a_wetland` | wrong_answer | asked for spread_matches_error; it gives gas_flooded_ground_gives_off |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `methane_from_flooded_rice_fields` | wrong_answer | asked for spread_matches_error; it gives gas_a_flooded_field_gives_off |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `methane_from_what_a_herd_eats` | wrong_answer | asked for spread_matches_error; it gives gas_a_herd_gives_off |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `mineral_saturation_state` | wrong_answer | asked for spread_matches_error; it gives saturation_with_a_mineral |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `sharpness_ratio` | wrong_answer | asked for spread_matches_error; it gives share_of_the_true_slope |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for spread_matches_error; it gives carbon_reaching_a_depth |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
 :::
 
@@ -2119,6 +2281,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `structural_similarity` | `compare_sst_patterns` | `structural_similarity_index` | admitted |  |
 | `structural_similarity` | `compare_sst_patterns` | `arrhenius_rate` | wrong_answer | asked for pattern_similarity; it gives rate_constant_at_a_temperature |
+| `structural_similarity` | `compare_sst_patterns` | `carbon_sinking_out_of_the_lit_column` | wrong_answer | asked for pattern_similarity; it gives carbon_leaving_the_lit_column |
 | `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
 | `structural_similarity` | `compare_sst_patterns` | `depth_integrated_production` | wrong_answer | asked for pattern_similarity; it gives carbon_fixed_in_the_column |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
@@ -2127,9 +2290,13 @@ Beside it, as selection reports them:
 | `structural_similarity` | `compare_sst_patterns` | `front_displacement` | wrong_answer | asked for pattern_similarity; it gives distance_out_of_place |
 | `structural_similarity` | `compare_sst_patterns` | `gas_transfer_with_the_wind` | wrong_answer | asked for pattern_similarity; it gives carbon_crossing_the_surface |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
+| `structural_similarity` | `compare_sst_patterns` | `methane_from_a_wetland` | wrong_answer | asked for pattern_similarity; it gives gas_flooded_ground_gives_off |
+| `structural_similarity` | `compare_sst_patterns` | `methane_from_flooded_rice_fields` | wrong_answer | asked for pattern_similarity; it gives gas_a_flooded_field_gives_off |
 | `structural_similarity` | `compare_sst_patterns` | `methane_from_what_a_herd_eats` | wrong_answer | asked for pattern_similarity; it gives gas_a_herd_gives_off |
+| `structural_similarity` | `compare_sst_patterns` | `mineral_saturation_state` | wrong_answer | asked for pattern_similarity; it gives saturation_with_a_mineral |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
 | `structural_similarity` | `compare_sst_patterns` | `sharpness_ratio` | wrong_answer | asked for pattern_similarity; it gives share_of_the_true_slope |
+| `structural_similarity` | `compare_sst_patterns` | `sinking_carbon_left_at_a_depth` | wrong_answer | asked for pattern_similarity; it gives carbon_reaching_a_depth |
 | `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |
 :::
 

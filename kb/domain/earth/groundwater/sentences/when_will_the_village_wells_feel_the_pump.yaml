@@ -1,0 +1,56 @@
+# The question the steady funnel could not answer: not how far the table falls in the end, but
+# when. It reuses the measurement of the ground, and needs one more number of it, the water it
+# gives up, which a steady test cannot give.
+id: when_will_the_village_wells_feel_the_pump
+layer: domain
+part: sentence
+rung: recipe
+activity: monitoring
+text: >-
+  Say how far the water has fallen in each of the village's wells at each time after the well
+  field is switched on, from a pumping test on the same ground and the share of water that
+  ground gives up.
+
+question:
+  kind: function
+  requirement: fall_of_the_table_as_the_funnel_spreads
+
+declares:
+  forward_model_available: true
+
+given:
+  water_taken_by_the_pump: {}
+  water_the_pump_would_take: {}
+  distances_from_the_well: {}
+  water_standing_in_the_boreholes: {}
+  water_standing_at_that_radius: {}
+  water_the_ground_gives_up: {}
+  distances_of_the_village_wells: {}
+  times_since_the_pump_started: {}
+
+# what the answer leaves out: that the ground goes on for ever, so nothing ever stops the
+# funnel; that rain falls on it meanwhile; and that the pores drip for days after the table
+# has passed them, so the first day is wrong
+residue: [the_ground_has_an_edge, rain_falls_meanwhile, the_pores_drip_for_days]
+
+sizes: {n: 4, t: 60}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: test_then_spreading_cone
+    status: accepted
+    connective: then
+    clauses:
+      - how_easily_the_ground_passes_water_here
+      - when_the_funnel_gets_there
+
+alternatives:
+  - >-
+    Wait for the funnel to settle and read the steady cone, which needs no storage and says how
+    far but never when.
+  - >-
+    Run a numerical model of the aquifer, which lets the pump change its rate, the rain fall and
+    the river feed the ground, and which is the only honest way once any of the three matters.

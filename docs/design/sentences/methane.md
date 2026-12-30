@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 47 sentences"
+subtitle: "Knowledge base · literature · 49 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 47 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 49 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 47 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 49 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -470,7 +470,10 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `scale_rates_by_wind` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for ratio; it gives gas_a_buried_stock_gives_off |
 | `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_a_wetland` | wrong_answer | asked for ratio; it gives gas_flooded_ground_gives_off |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_flooded_rice_fields` | wrong_answer | asked for ratio; it gives gas_a_flooded_field_gives_off |
 | `scale_then_fit` | `scale_rates_by_wind` | `methane_from_what_a_herd_eats` | wrong_answer | asked for ratio; it gives gas_a_herd_gives_off |
+| `scale_then_fit` | `scale_rates_by_wind` | `mineral_saturation_state` | wrong_answer | asked for ratio; it gives saturation_with_a_mineral |
 | `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
 | `scale_then_fit` | `scale_rates_by_wind` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
@@ -915,6 +918,38 @@ Beside it, as selection reports them:
 | `spectrum` | `spectrum_of_unit_plumes` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
 :::
 
+(sentence-how-much-methane-do-these-paddies-give-off)=
+## How much methane do these paddies give off
+
+> For each rice paddy in a district, say how much methane it gives off over the season, from its size, the days the rice stands, how it was watered and what was ploughed into it.
+
+```{include} parses/how_much_methane_do_these_paddies_give_off.md
+```
+
+**The chosen plan.** `methane_from_flooded_rice_fields`: 1.5e-06 s, 12 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_plain_rate_is_a_mean`, `nobody_records_the_draining`, `nitrous_oxide_goes_the_other_way`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_flooded_rice_fields` | admitted |  |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives rate_constant_at_a_temperature |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives proper_score |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `elementwise_difference` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives difference |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives ratio |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_a_buried_stock_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `front_displacement` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives distance_out_of_place |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `geodesic_distance` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_flooded_ground_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_a_herd_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives saturation_with_a_mineral |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `mse_skill_score` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives beats_reference |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives share_of_the_true_slope |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives spread_matches_error |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives pattern_similarity |
+:::
+
 (sentence-how-much-methane-does-this-herd-give-off)=
 ## How much methane does this herd give off
 
@@ -938,10 +973,45 @@ Beside it, as selection reports them:
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_a_buried_stock_gives_off |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `front_displacement` | wrong_answer | asked for gas_a_herd_gives_off; it gives distance_out_of_place |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `geodesic_distance` | wrong_answer | asked for gas_a_herd_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_flooded_ground_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_a_flooded_field_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_herd_gives_off; it gives saturation_with_a_mineral |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `mse_skill_score` | wrong_answer | asked for gas_a_herd_gives_off; it gives beats_reference |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives share_of_the_true_slope |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives spread_matches_error |
 | `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_herd_gives_off; it gives pattern_similarity |
+:::
+
+(sentence-how-much-methane-does-this-marsh-give-off)=
+## How much methane does this marsh give off
+
+> For each square of a marsh, say how much methane it gives off in a day, from the share of it under water, the carbon its soil breathes out and how warm the ground is.
+
+```{include} parses/how_much_methane_does_this_marsh_give_off.md
+```
+
+**The chosen plan.** `methane_from_a_wetland`: 1e-05 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_share_is_the_globes`, `share_and_warmth_go_together`, `maps_of_flooding_disagree`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_a_wetland` | admitted |  |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `arrhenius_rate` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives rate_constant_at_a_temperature |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives proper_score |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `elementwise_difference` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives difference |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `elementwise_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives ratio |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_buried_stock_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `front_displacement` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives distance_out_of_place |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `geodesic_distance` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_flooded_field_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_herd_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `mineral_saturation_state` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives saturation_with_a_mineral |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `mse_skill_score` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives beats_reference |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `sharpness_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives share_of_the_true_slope |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `spread_skill_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives spread_matches_error |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `structural_similarity_index` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives pattern_similarity |
 :::
 
 (sentence-how-much-methane-should-this-tip-be-making)=
@@ -966,7 +1036,10 @@ Beside it, as selection reports them:
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives ratio |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `front_displacement` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives distance_out_of_place |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `geodesic_distance` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_flooded_ground_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_a_flooded_field_gives_off |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_a_herd_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives saturation_with_a_mineral |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `mse_skill_score` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives beats_reference |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives share_of_the_true_slope |
 | `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives spread_matches_error |
@@ -1316,7 +1389,10 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for difference; it gives gas_a_buried_stock_gives_off |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_a_wetland` | wrong_answer | asked for difference; it gives gas_flooded_ground_gives_off |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_flooded_rice_fields` | wrong_answer | asked for difference; it gives gas_a_flooded_field_gives_off |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_what_a_herd_eats` | wrong_answer | asked for difference; it gives gas_a_herd_gives_off |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `mineral_saturation_state` | wrong_answer | asked for difference; it gives saturation_with_a_mineral |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |

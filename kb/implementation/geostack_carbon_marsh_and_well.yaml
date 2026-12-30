@@ -1,0 +1,57 @@
+# Implementation layer: what the stack has for the six methods of shells, sinking carbon,
+# rice, marshes and the spreading funnel (30 December 2026), looked for in the libraries as
+# they are cloned here that day, not at the commits geostack pins. Nothing computes any of
+# them; the nearest thing is a mask that names wetland as a land-cover class.
+- id: not_found.mineral_saturation_state
+  layer: implementation
+  part: implementation
+  strategy: mineral_saturation_state
+  status: not_found
+  searched: >-
+    grep -rilEw "aragonite|calcite|solubility_product|saturation_state" --include=*.py over
+    every /home/user/*/src/ and /home/user/*/packages/*/src/ of the libraries cloned here
+    returns nothing.
+- id: not_found.carbon_sinking_out_of_the_lit_column
+  layer: implementation
+  part: implementation
+  strategy: carbon_sinking_out_of_the_lit_column
+  status: not_found
+  searched: >-
+    grep -rilEw "export_ratio|pe_ratio|export_production|particle_flux|martin_curve|sinking"
+    over the same sources returns one file, plumax gauss_plume/_src/plume_rise.py, where what
+    sinks is a heavy plume.
+- id: not_found.sinking_carbon_left_at_a_depth
+  layer: implementation
+  part: implementation
+  strategy: sinking_carbon_left_at_a_depth
+  status: not_found
+  searched: >-
+    the same grep as for the carbon leaving the lit column, with the same one match, which is
+    no flux of particles through water.
+- id: not_found.methane_from_flooded_rice_fields
+  layer: implementation
+  part: implementation
+  strategy: methane_from_flooded_rice_fields
+  status: not_found
+  searched: >-
+    grep -rilEw "rice|paddy|paddies" over the same sources returns plumax
+    population/_src/intensity.py, where the word is in the prose of a point process, and rbig
+    _src/densities.py, where Rice is a probability distribution.
+- id: not_found.methane_from_a_wetland
+  layer: implementation
+  part: implementation
+  strategy: methane_from_a_wetland
+  status: not_found
+  searched: >-
+    grep -rilEw "wetland|wetcharts|q10" over the same sources returns plumax
+    population/_src/intensity.py, again in prose, and geotoolz
+    packages/geotoolz-ops/src/geoops/mask/_src/operators.py, where wetland is a land-cover
+    class to mask by. Neither gives off any gas.
+- id: not_found.spreading_cone_around_a_well
+  layer: implementation
+  part: implementation
+  strategy: spreading_cone_around_a_well
+  status: not_found
+  searched: >-
+    grep -rilEw "theis|exp1|expint|exponential_integral|drawdown" over the same sources
+    returns nothing. The integral itself is in SciPy and in JAX, which the array forms call.

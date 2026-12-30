@@ -197,3 +197,66 @@
     The carbon dioxide crossing a square metre of sea each second, month by month, positive
     when the sea is taking it up and negative when it is giving it back.
   declares: {units: "mol m-2 s-1"}
+- id: calcium_in_the_water
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The calcium a kilogram of this water carries, read from its salinity, because sea water's
+    calcium keeps a nearly fixed share of its salt.
+  declares: {units: "mol kg-1"}
+- id: solubility_product_of_aragonite
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The product of calcium and carbonate at which aragonite, the mineral of corals and of many
+    small swimming snails, neither grows nor dissolves, in water of this temperature and
+    salinity.
+  declares: {units: "mol2 kg-2"}
+- id: how_far_from_dissolving_a_shell
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [month]
+  summary: >-
+    How many times over the line the water stands each month: above one, bare aragonite lasts in
+    it, and below one it dissolves.
+  declares: {units: "1"}
+- id: carbon_sinking_out_of_the_light
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [patch]
+  summary: >-
+    The carbon that sinks out of the lit water under each patch in a day, as dead cells,
+    droppings and clumps of both.
+  declares: {units: "mg m-2 d-1"}
+- id: depth_that_counts_as_for_good
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The depth below which carbon is counted as put away, a kilometre by the usual choice,
+    because the winter's mixing does not bring it back from there.
+  declares: {units: "m"}
+- id: how_fast_the_rain_of_carbon_thins
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The power of depth by which the sinking carbon thins, 0.858 in the first and most used fit
+    and anywhere from about 0.5 to 1.3 at single stations.
+  declares: {units: "1"}
+- id: carbon_put_away_for_good
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [patch]
+  summary: >-
+    The carbon that sinks past the depth that counts as for good under each patch in a day.
+  declares: {units: "mg m-2 d-1"}

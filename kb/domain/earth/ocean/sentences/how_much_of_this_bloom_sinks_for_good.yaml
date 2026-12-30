@@ -1,0 +1,58 @@
+# What the bloom question left open, in its own words: what is fixed is not what is exported.
+# Two steps follow the production, one for what leaves the light and one for what gets deep
+# enough to stay.
+id: how_much_of_this_bloom_sinks_for_good
+layer: domain
+part: sentence
+rung: recipe
+activity: analysis
+text: >-
+  Say how much of the carbon each patch of this bloom fixes in a day sinks deep enough to
+  stay down for good, from the chlorophyll at its surface, the temperature, the light and
+  the length of the day.
+
+question:
+  kind: point_value
+  requirement: carbon_reaching_a_depth
+
+declares:
+  forward_model_available: true
+
+given:
+  chlorophyll_at_the_surface: {}
+  temperature_of_the_lit_water: {}
+  light_falling_on_the_sea: {}
+  depth_the_light_reaches: {}
+  hours_of_daylight: {}
+  depth_that_counts_as_for_good: {}
+  how_fast_the_rain_of_carbon_thins: {}
+
+# what the answer leaves out: the days between growing and sinking, so one day's picture
+# answers for a bloom that keeps up its pace; the animals that carry carbon down at night and
+# the water that takes it down as it mixes; and that a kilometre is a choice, not a floor
+residue: [sinking_comes_later_than_growing, animals_and_mixing_carry_it_too, a_kilometre_is_a_choice]
+
+sizes: {n: 4000}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: fix_then_sink_then_thin
+    status: accepted
+    connective: then
+    clauses:
+      - how_much_carbon_the_lit_column_fixes
+      - how_much_carbon_leaves_the_light
+      - how_much_of_it_gets_deep_enough
+
+alternatives:
+  - >-
+    Hang a trap under the bloom at a kilometre and weigh what falls in it. That is where
+    the thinning was fitted; it answers one place for one season, and what drifts past misses
+    the trap when the current is strong.
+  - >-
+    Measure thorium-234 against its parent uranium down the column, which reads the sinking of
+    the last month without a trap. It needs a ship on the bloom, and stops at the few hundred
+    metres where the two agree again.
