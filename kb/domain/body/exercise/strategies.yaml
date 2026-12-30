@@ -19,8 +19,10 @@
     the two gains are fitted to the tests, so a season with few tests can trade a large
     gain that fades fast against a small one that fades slowly and fit them equally well.
     And that nothing in it knows about sleep, food, illness, heat or altitude, so a bad
-    race day it did not predict is as likely to be one of those as a wrong fit.
-  math: "p(t) = p_0 + F(t) - H(t), with F(t) = k_1 Σ_{i<t} w_i e^{-(t-i)/τ_1} and H(t) = k_2 Σ_{i<t} w_i e^{-(t-i)/τ_2}; stepped a day at a time as F_t = F_{t-1} e^{-1/τ_1} + k_1 w_{t-1}, which is the same sum and never holds more than one day of it"
+    race day it did not predict is as likely to be one of those as a wrong fit. The power
+    is the power on the day of the last session, with that session counted unfaded in both
+    stores, which is why a day of rest after it raises the answer.
+  math: "p(n) = p_0 + F(n) - H(n) on the day of the last session, with F(n) = k_1 Σ_{i<n} w_i e^{-(n-1-i)/τ_1} and H(n) = k_2 Σ_{i<n} w_i e^{-(n-1-i)/τ_2}; stepped a day at a time as F_t = F_{t-1} e^{-1/τ_1} + k_1 w_t, which is the same sum and never holds more than one day of it"
   steps: []
   connective: then
   contract:
@@ -108,8 +110,8 @@
   notations:
     tex:
       - '(\rEst{p_0}, \rEst{k_1}, \rEst{k_2}, \rEst{\tau_1}, \rEst{\tau_2}) = \rIn{\gvect{\theta}}'
-      - '\rOut{H} = \rEst{k_2} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - t) / \rEst{\tau_2}}'
-      - '\rOut{p} = \rEst{p_0} + \rEst{k_1} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - t) / \rEst{\tau_1}} - \rOut{H}'
+      - '\rOut{H} = \rEst{k_2} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - 1 - t) / \rEst{\tau_2}}'
+      - '\rOut{p} = \rEst{p_0} + \rEst{k_1} \sum_{t < \rPar{n}} \rIn{w_t} e^{-(\rPar{n} - 1 - t) / \rEst{\tau_1}} - \rOut{H}'
     numpy: |-
       baseline, gain, cost, slow_days, fast_days = parameters
       fitness = fatigue = 0.0
