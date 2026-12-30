@@ -1,0 +1,55 @@
+# The state question. One step, because the thawing index is part of Stefan's formula and
+# not a method of its own. On the northern Alaskan coastal plain the thaw reaches between
+# forty and seventy centimetres (Romanovsky and Osterkamp 1995); the formula, with the
+# water content of wet silt, says about a metre, which is the error this hides.
+id: how_deep_did_the_ground_thaw_this_summer
+layer: domain
+part: sentence
+rung: recipe
+# asked of ground already watched, to say what happened in it
+activity: monitoring
+text: >-
+  Say how far down the thaw reached by each day of this summer, from the temperature at the
+  top of the ground and what the ground is made of.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+declares:
+  forward_model_available: true
+
+given:
+  surface_temperature_record: {}
+  freezing_point: {}
+  day_length: {}
+  ground_conductivity: {}
+  latent_heat_per_volume: {}
+
+# what the answer leaves out: that heat also warms the ground it passes through, that the
+# snow and the moss stand between the air and the soil, and that the water content changes
+# with depth
+residue: [heat_that_warms_rather_than_melts, the_cover_on_top, water_content_with_depth]
+
+sizes: {n: 365}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: front_through_the_season
+    status: accepted
+    connective: single
+    clauses:
+      - the_front_through_the_season
+
+alternatives:
+  - >-
+    Push a steel rod into the ground until it stops, which is what the measurement networks
+    do, and needs no temperatures and no guess at the water content; it answers one day and
+    one point, and only where somebody walked.
+  - >-
+    Solve the heat equation down a column with the latent heat in it, a finite difference at
+    a time, which keeps the heat that warms the ground as well as the heat that melts it and
+    is what the permafrost models do; it needs the water content at every depth.

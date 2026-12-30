@@ -123,3 +123,14 @@
     - "Mogi (1958), Relations between the eruptions of various volcanoes and the deformations of the ground surfaces around them, Bulletin of the Earthquake Research Institute, University of Tokyo 36, 99–134"
     - "Segall (2010), Earthquake and Volcano Deformation, Princeton University Press, chapters 2 and 7, doi:10.1515/9781400833856"
     - "Turcotte and Schubert (2014), Geodynamics, 3rd edition, Cambridge University Press, chapter 3, doi:10.1017/cbo9780511843877"
+
+- id: melting_takes_heat_without_any_warming
+  layer: general
+  part: principle
+  statement: "Melting a solid takes a large amount of heat at no change of temperature, so wherever a front between solid and melt is moving, almost all the heat that arrives is spent on the melting and the temperature around it hardly moves."
+  reveals: ["a front put far deeper than it goes, by a calculation that lets the heat warm the material instead of melting it"]
+  looked_up: "2026-12-30"
+  sources:
+    - "Stefan (1891), Ueber die Theorie der Eisbildung, insbesondere ueber die Eisbildung im Polarmeere, Annalen der Physik 278, 269–286, doi:10.1002/andp.18912780206"
+    - "Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapter 11 (the problems with a moving boundary)"
+    - "Riseborough, Shiklomanov, Etzelmüller, Gruber and Marchenko (2008), Recent advances in permafrost modelling, Permafrost and Periglacial Processes 19, 137–156, doi:10.1002/ppp.615"

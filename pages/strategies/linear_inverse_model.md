@@ -70,6 +70,8 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `forecast_climate_indices_together`, clause `forecast_climate_indices`: admitted. It is in the plan selection chose.
 - `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: admitted. It is in the plan selection chose.
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: admitted. It is in the plan selection chose.
+- `how_deep_did_the_ground_thaw_this_summer`, clause `the_front_through_the_season`: unbound (no binding from the clause's nouns to its contract).
+- `how_deep_must_the_piles_go`, clause `how_close_each_depth_comes_to_thawing`: unbound (no binding from the clause's nouns to its contract).
 - `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: unbound (no binding from the clause's nouns to its contract).
 - `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: unbound (no binding from the clause's nouns to its contract).
 - `how_they_will_do_on_race_day`, clause `power_on_race_day`: wrong answer (asked for sum_of_unit_responses; it gives state_at_lead).
@@ -83,6 +85,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `what_will_unemployment_be_in_six_months`, clause `the_panel_six_months_out`: admitted. It is in the plan selection chose.
 - `when_will_it_be_done`, clause `centre_over_the_cook`: unbound (no binding from the clause's nouns to its contract).
 - `when_will_it_be_ready_to_erupt_again`, clause `refill_from_here`: unbound (no binding from the clause's nouns to its contract).
+- `when_will_the_thaw_reach_the_water_main`, clause `the_front_through_the_season`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

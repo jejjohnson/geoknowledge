@@ -1,0 +1,121 @@
+# Domain layer, Earth, the ice: the things its three sentences are about. One patch of
+# frozen ground under one Arctic town, watched by the thermistors in a borehole.
+- id: surface_temperature_record
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The temperature at the top of the ground, a day at a time through a year, in degrees
+    Celsius.
+  dims: [time]
+  declares: {units: "degC"}
+- id: day_length
+  layer: domain
+  part: noun
+  kind: set
+  summary: How long each reading of the record stands for, which is a day in seconds.
+  dims: []
+  declares: {units: "s"}
+- id: days_of_the_year
+  layer: domain
+  part: noun
+  kind: set
+  summary: The day each reading of the year belongs to, counted in seconds from its start.
+  dims: [time]
+  declares: {units: "s"}
+- id: freezing_point
+  layer: domain
+  part: noun
+  kind: set
+  summary: The temperature the ground's water melts at, which is zero for fresh pore water.
+  dims: []
+  declares: {units: "degC"}
+- id: ground_conductivity
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How fast heat travels through the thawed ground above the front, as watts per metre
+    per degree.
+  dims: []
+  declares: {units: "W / (m degC)"}
+- id: latent_heat_per_volume
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The heat it takes to melt the ice in a cubic metre of this ground, which is the water
+    it holds times the latent heat of fusion.
+  dims: []
+  declares: {units: "J / m3"}
+- id: thaw_depth_through_the_year
+  layer: domain
+  part: noun
+  kind: set
+  summary: How far down the thaw had reached by each day of the year, in metres.
+  dims: [time]
+  declares: {units: "m"}
+- id: water_main_depth
+  layer: domain
+  part: noun
+  kind: set
+  summary: How deep the town's water main is buried, in metres.
+  dims: []
+  declares: {units: "m"}
+- id: day_the_thaw_reaches_the_main
+  layer: domain
+  part: noun
+  kind: set
+  summary: The day of the year the thaw front is expected to arrive at the water main.
+  dims: []
+  declares: {units: "s"}
+- id: mean_ground_temperature
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The temperature at the top of the ground averaged over the whole year, which is below
+    freezing wherever there is permafrost.
+  dims: []
+  declares: {units: "degC"}
+- id: yearly_swing
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    Half the difference between the warmest and the coldest day at the top of the ground,
+    in degrees.
+  dims: []
+  declares: {units: "degC"}
+- id: ground_diffusivity
+  layer: domain
+  part: noun
+  kind: set
+  summary: How fast a temperature change spreads down through the frozen ground.
+  dims: []
+  declares: {units: "m2 / s"}
+- id: candidate_depths
+  layer: domain
+  part: noun
+  kind: set
+  summary: The depths the warmest temperature of the year is asked for, in metres.
+  dims: [depth]
+  declares: {units: "m"}
+- id: freezing_margin_at_each_depth
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far the warmest day of the year falls short of freezing at each of those depths, in
+    degrees: negative where the ground thaws, positive where it never does.
+  dims: [depth]
+  declares: {units: "degC"}
+- id: safe_pile_depth
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The depth below which the ground never reaches freezing in a year, which is how deep a
+    pile has to reach to stand in ground that never thaws.
+  dims: []
+  declares: {units: "m"}

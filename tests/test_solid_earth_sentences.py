@@ -273,4 +273,4 @@ def test_the_problems_of_the_solid_earth_moved_into_its_folder():
     shared = {p.get("within") for p in problems if entries.home(p) == ("earth", None)}
     # what is left there: the parts with no application yet, and the three problems
     # about the whole planet, which belong to no part of it
-    assert shared == {None, "atmosphere", "climate", "ice", "land"}
+    assert shared == {None, "atmosphere", "climate", "land"}
