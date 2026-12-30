@@ -154,11 +154,15 @@ def test_a_clause_is_offered_only_the_methods_it_may_build_on(knowledge_base):
 
 
 def test_an_application_is_offered_only_the_rules_it_obeys(knowledge_base):
-    # The Earth's methane and its ocean both obey chemistry; neither says anything of
-    # how people behave, and the Earth's extremes obey physics alone.
+    # The Earth's methane and its ocean both obey chemistry, and methane also obeys
+    # behaviour, because the campaign asks what the operators it writes to do; the ocean
+    # says nothing of how people behave, and the Earth's extremes obey physics alone.
     changed = copy.deepcopy(knowledge_base)
     changed["map_xch4"]["requires"] = ["keeling_plot", "people_react_to_what_they_see"]
-    changed["derive_currents_from_sla"]["requires"] = ["keeling_plot"]
+    changed["derive_currents_from_sla"]["requires"] = [
+        "keeling_plot",
+        "people_react_to_what_they_see",
+    ]
     changed["estimate_heat_threshold"]["requires"] = ["keeling_plot"]
     found = [
         problem
@@ -166,8 +170,8 @@ def test_an_application_is_offered_only_the_rules_it_obeys(knowledge_base):
         for problem in validate._check_references(changed, changed[name])
     ]
     assert found == [
-        "map_xch4 (earth/methane) builds on people_react_to_what_they_see "
-        "(general/behaviour)",
+        "derive_currents_from_sla (earth/ocean) builds on "
+        "people_react_to_what_they_see (general/behaviour)",
         "estimate_heat_threshold (earth/extremes) builds on keeling_plot "
         "(general/chemistry)",
     ]
@@ -179,7 +183,9 @@ def test_selection_leaves_out_the_methods_of_a_rule_not_obeyed(knowledge_base):
     clause = changed["map_xch4"]
     offered = {v.strategy for v in selection.select_clause(changed, sentence, clause)}
     name = min(n for n in offered if changed[n]["layer"] == "general")
-    changed[name]["_file"] = "general/biology/strategies.yaml"
+    # methane now obeys biology, so the rule has to be one it does not obey: the made
+    # rule, whose methods the ocean's catalogues reach and the atmosphere's do not.
+    changed[name]["_file"] = "general/made/strategies.yaml"
     left = {v.strategy for v in selection.select_clause(changed, sentence, clause)}
     assert offered - left == {name}
 

@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 44 sentences"
+subtitle: "Knowledge base · literature · 47 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 44 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 47 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 44 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 47 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -467,8 +467,10 @@ Beside it, as selection reports them:
 | `scale_then_fit` | `scale_rates_by_wind` | `arrhenius_rate` | wrong_answer | asked for ratio; it gives rate_constant_at_a_temperature |
 | `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `scale_then_fit` | `scale_rates_by_wind` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for ratio; it gives gas_a_buried_stock_gives_off |
 | `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_what_a_herd_eats` | wrong_answer | asked for ratio; it gives gas_a_herd_gives_off |
 | `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
 | `scale_then_fit` | `scale_rates_by_wind` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
@@ -831,10 +833,35 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit_the_tail` | `fit_large_leaks` | `maximum_likelihood` | admitted |  |
 | `fit_the_tail` | `fit_large_leaks` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit_the_tail` | `fit_large_leaks` | `exponential_wait_from_censored_records` | wrong_answer | asked for best_estimate; it gives share_acted_on_by_a_deadline |
 | `fit_the_tail` | `fit_large_leaks` | `l_moments_fit` | undetermined | needs stationary, which the sentence does not declare |
 | `fit_the_tail` | `fit_large_leaks` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit_the_tail` | `fit_large_leaks` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
 | `fit_the_tail` | `fit_large_leaks` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
+:::
+
+(sentence-how-fast-do-the-operators-we-told-stop-their-leaks)=
+## How fast do the operators we told stop their leaks
+
+> We wrote to the operators of forty leaks we saw. Say what share of leaks we report will have stopped within thirty days, from the days since each notice went out and whether that leak was still running when the record ended.
+
+```{include} parses/how_fast_do_the_operators_we_told_stop_their_leaks.md
+```
+
+**The chosen plan.** `exponential_wait_from_censored_records`: 4e-08 s, 320 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `stopped_may_only_be_paused`, `every_operator_alike`, `chosen_by_being_seen`, `the_rate_can_move`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `exponential_wait_from_censored_records` | admitted |  |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `bootstrap_interval` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives calibrated_interval |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `l_moments_fit` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives best_estimate |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `maximum_likelihood` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives best_estimate, calibrated_interval |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `noise_from_misfits` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives noise_that_explains_the_misfits |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `posterior_sampling` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives calibrated_interval, approximate_posterior |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `variational_inference` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives closest_in_the_family, approximate_posterior |
 :::
 
 (sentence-how-ill-conditioned-is-the-background)=
@@ -886,6 +913,64 @@ Beside it, as selection reports them:
 | `spectrum` | `spectrum_of_unit_plumes` | `hilbert_space_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_unit_plumes` | `midpoint_fourier_features` | wrong_answer | asked for condition_number; it gives covariance_as_a_product_of_features |
 | `spectrum` | `spectrum_of_unit_plumes` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
+:::
+
+(sentence-how-much-methane-does-this-herd-give-off)=
+## How much methane does this herd give off
+
+> For each dairy in a county, say how much methane its animals give off in a day, from how many it holds and the energy one of them takes in, with the share of that energy lost as methane and the energy a kilogram of methane carries.
+
+```{include} parses/how_much_methane_does_this_herd_give_off.md
+```
+
+**The chosen plan.** `methane_from_what_a_herd_eats`: 6e-08 s, 480 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_manure_is_not_the_animals`, `one_intake_for_every_animal`, `the_share_moves_with_the_feed`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_what_a_herd_eats` | admitted |  |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_herd_gives_off; it gives rate_constant_at_a_temperature |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_herd_gives_off; it gives proper_score |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `elementwise_difference` | wrong_answer | asked for gas_a_herd_gives_off; it gives difference |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives ratio |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_a_buried_stock_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `front_displacement` | wrong_answer | asked for gas_a_herd_gives_off; it gives distance_out_of_place |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `geodesic_distance` | wrong_answer | asked for gas_a_herd_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `mse_skill_score` | wrong_answer | asked for gas_a_herd_gives_off; it gives beats_reference |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives share_of_the_true_slope |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives spread_matches_error |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_herd_gives_off; it gives pattern_similarity |
+:::
+
+(sentence-how-much-methane-should-this-tip-be-making)=
+## How much methane should this tip be making
+
+> A satellite has seen methane over a municipal tip. Say how much the waste buried in it should be giving off this year, from the tonnage it took in each year of its life, the rate at which that waste rots, the gas a kilogram of it holds and the share its cover eats.
+
+```{include} parses/how_much_methane_should_this_tip_be_making.md
+```
+
+**The chosen plan.** `first_order_decay_of_a_buried_stock`: 3e-08 s, 240 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `what_the_wells_collect`, `the_fitted_rate_is_wide`, `a_year_is_not_an_hour`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `first_order_decay_of_a_buried_stock` | admitted |  |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives rate_constant_at_a_temperature |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives proper_score |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `elementwise_difference` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives difference |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives ratio |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `front_displacement` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives distance_out_of_place |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `geodesic_distance` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_a_herd_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `mse_skill_score` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives beats_reference |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives share_of_the_true_slope |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives spread_matches_error |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives pattern_similarity |
 :::
 
 (sentence-invert-basin-emissions)=
@@ -1228,8 +1313,10 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `arrhenius_rate` | wrong_answer | asked for difference; it gives rate_constant_at_a_temperature |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for difference; it gives gas_a_buried_stock_gives_off |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_what_a_herd_eats` | wrong_answer | asked for difference; it gives gas_a_herd_gives_off |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |

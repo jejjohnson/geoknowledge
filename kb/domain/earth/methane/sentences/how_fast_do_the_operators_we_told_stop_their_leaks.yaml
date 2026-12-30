@@ -1,0 +1,58 @@
+# The behaviour question. The campaign writes to operators, and the answer it needs is not
+# whether a leak is intermittent but whether people act: how many of the leaks we reported
+# will have stopped by the deadline the programme promises. The record is censored, because
+# the leaks still running at the end of it have no stopping day, and they are exactly the
+# slow ones.
+id: how_fast_do_the_operators_we_told_stop_their_leaks
+layer: domain
+part: sentence
+rung: recipe
+# asked of the programme itself, month after month, rather than of one leak
+activity: monitoring
+text: >-
+  We wrote to the operators of forty leaks we saw. Say what share of leaks we report will
+  have stopped within thirty days, from the days since each notice went out and whether that
+  leak was still running when the record ended.
+
+question:
+  kind: point_value
+  requirement: share_acted_on_by_a_deadline
+
+# the rate is fitted from a record of what people did, so it holds only while the reasons
+# they acted hold
+requires: [people_react_to_what_they_see]
+
+given:
+  days_since_we_told_them: {}
+  whether_it_is_still_leaking: {}
+  the_deadline_we_promised: {}
+
+# what the answer leaves out: that a leak seen to stop may only have paused, since the same
+# sources are intermittent; that operators differ, and nothing here says which kind acts
+# faster; that the ones we wrote to were chosen by being seen, which is not a sample of
+# leaks; and that the rate may change as soon as the reporting itself becomes expected
+residue: [stopped_may_only_be_paused, every_operator_alike, chosen_by_being_seen, the_rate_can_move]
+
+sizes: {n: 40}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: waits_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - what_share_is_stopped_by_the_deadline
+
+alternatives:
+  - >-
+    Take the mean of the waits that ended. It is the usual answer and it is wrong by a factor
+    of nearly three here, because the leaks still running are the slow ones it leaves out.
+  - >-
+    Compare the leaks we wrote about with the ones we did not, which is the question of
+    whether the notices work rather than of how fast they are answered, and is already asked.
+  - >-
+    Fit a wait whose rate changes as it goes on, a Weibull, or one with the operator's size
+    in it. Both need more notices than a month of them gives.

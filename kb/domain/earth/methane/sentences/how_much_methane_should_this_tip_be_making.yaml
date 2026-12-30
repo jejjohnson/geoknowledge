@@ -1,0 +1,57 @@
+# The first biology question of the campaign. A satellite sees a plume over a city's tip and
+# the operator reports a figure; this says what the waste in the ground should be giving off,
+# which is the only check on either. Read against a municipal tip that took a million tonnes
+# a year for twenty years; Maasakkers et al. (2022) show that tips of this size are seen from
+# space, over Buenos Aires, Delhi, Lahore and Mumbai.
+id: how_much_methane_should_this_tip_be_making
+layer: domain
+part: sentence
+rung: recipe
+# asked of a tip already found, to say whether what is seen is what should be there
+activity: analysis
+text: >-
+  A satellite has seen methane over a municipal tip. Say how much the waste buried in it
+  should be giving off this year, from the tonnage it took in each year of its life, the rate
+  at which that waste rots, the gas a kilogram of it holds and the share its cover eats.
+
+question:
+  kind: point_value
+  requirement: gas_a_buried_stock_gives_off
+
+declares:
+  forward_model_available: true
+
+given:
+  waste_buried_each_year: {}
+  years_since_each_load: {}
+  how_fast_the_waste_rots: {}
+  gas_a_kilogram_of_waste_holds: {}
+  share_the_cover_eats: {}
+
+# what the answer leaves out: that gas collected and flared or burnt for power never reaches
+# the air and is not subtracted here; that the rate and the gas per kilogram are fits whose
+# spread is wider than most of the differences anyone wants to read; and that the answer is a
+# year's average, where a plume is an hour of one day and the two differ with the weather
+residue: [what_the_wells_collect, the_fitted_rate_is_wide, a_year_is_not_an_hour]
+
+sizes: {n: 30}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: decay_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - how_much_gas_the_tip_gives_off
+
+alternatives:
+  - >-
+    Measure it instead: a flux chamber on the surface, a tracer released and followed
+    downwind, or the plume itself. Each answers a day rather than a year, and the plume is
+    what this is being compared with.
+  - >-
+    Count what the gas wells collect and divide by an assumed capture share. That is what
+    operators usually report, and it answers what was captured, not what was made.

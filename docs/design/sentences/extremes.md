@@ -68,6 +68,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `posterior_sampling` | admitted |  |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -147,6 +148,7 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
@@ -414,6 +416,7 @@ Beside it, as selection reports them:
 | `block_maxima` | `take_annual_maximum` | `window_aggregate` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_row |
 | `block_maxima` | `fit_annual_maxima` | `posterior_sampling` | admitted |  |
 | `block_maxima` | `fit_annual_maxima` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `block_maxima` | `fit_annual_maxima` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `block_maxima` | `fit_annual_maxima` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `block_maxima` | `fit_annual_maxima` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `block_maxima` | `fit_annual_maxima` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -469,6 +472,7 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -582,6 +586,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit` | `fit_hottest_day_against_warming` | `maximum_likelihood` | admitted |  |
 | `fit` | `fit_hottest_day_against_warming` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit` | `fit_hottest_day_against_warming` | `exponential_wait_from_censored_records` | wrong_answer | asked for best_estimate; it gives share_acted_on_by_a_deadline |
 | `fit` | `fit_hottest_day_against_warming` | `l_moments_fit` | wrong_answer | needs stationary = True; declared False |
 | `fit` | `fit_hottest_day_against_warming` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit` | `fit_hottest_day_against_warming` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
@@ -607,6 +612,7 @@ Beside it, as selection reports them:
 | `hierarchical` | `fit_hierarchical_gev` | `variational_inference` | admitted |  |
 | `hierarchical` | `fit_hierarchical_gev` | `posterior_sampling` | admitted |  |
 | `hierarchical` | `fit_hierarchical_gev` | `bootstrap_interval` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `hierarchical` | `fit_hierarchical_gev` | `exponential_wait_from_censored_records` | wrong_answer | asked for approximate_posterior; it gives share_acted_on_by_a_deadline |
 | `hierarchical` | `fit_hierarchical_gev` | `l_moments_fit` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `hierarchical` | `fit_hierarchical_gev` | `maximum_likelihood` | wrong_answer | asked for approximate_posterior; it gives best_estimate, calibrated_interval |
 | `hierarchical` | `fit_hierarchical_gev` | `noise_from_misfits` | wrong_answer | asked for approximate_posterior; it gives noise_that_explains_the_misfits |

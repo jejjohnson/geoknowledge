@@ -137,6 +137,8 @@
 - {id: field_with_smooth_derivatives, layer: core, part: requirement, question: point_value}
 - {id: first_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: fourth_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: gas_a_buried_stock_gives_off, layer: core, part: requirement, question: point_value}
+- {id: gas_a_herd_gives_off, layer: core, part: requirement, question: point_value}
 - {id: gradient_through_a_minimiser, layer: core, part: requirement, question: point_value}
 - {id: ground_position, layer: core, part: requirement, question: point_value}
 - {id: heating_from_a_gas_concentration, layer: core, part: requirement, question: point_value}
@@ -190,6 +192,7 @@
 - {id: saturating_rate_parameters, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_spacing, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: share_acted_on_by_a_deadline, layer: core, part: requirement, question: point_value}
 - {id: share_of_output_variance, layer: core, part: requirement, question: point_value}
 - {id: share_of_the_true_slope, layer: core, part: requirement, question: point_value}
 - {id: shares_of_the_sources, layer: core, part: requirement, question: point_value}

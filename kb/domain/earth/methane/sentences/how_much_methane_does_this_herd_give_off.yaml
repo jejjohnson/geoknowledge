@@ -1,0 +1,53 @@
+# The second biology question, and the one that says where the limit of the campaign's eyes
+# is: a large dairy's animals give off a tenth of what a city tip does, and the plumes the
+# surveys see over dairies come from the manure beside the animals rather than from the
+# animals themselves.
+id: how_much_methane_does_this_herd_give_off
+layer: domain
+part: sentence
+rung: recipe
+activity: analysis
+text: >-
+  For each dairy in a county, say how much methane its animals give off in a day, from how
+  many it holds and the energy one of them takes in, with the share of that energy lost as
+  methane and the energy a kilogram of methane carries.
+
+question:
+  kind: point_value
+  requirement: gas_a_herd_gives_off
+
+declares:
+  forward_model_available: true
+
+given:
+  animals_in_each_herd: {}
+  energy_each_animal_eats: {}
+  share_of_the_feed_lost_as_methane: {}
+  energy_a_kilogram_of_methane_carries: {}
+
+# what the answer leaves out: the manure, which on a dairy often gives off more than the
+# animals and is what the aircraft surveys actually see; that one intake stands for every
+# animal of a herd; and that the share lost as methane moves with the feed and with any
+# additive meant to lower it
+residue: [the_manure_is_not_the_animals, one_intake_for_every_animal, the_share_moves_with_the_feed]
+
+sizes: {n: 60}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: herds_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - how_much_gas_the_herds_give_off
+
+alternatives:
+  - >-
+    Measure a few animals in a chamber or with a tracer and scale up. That is what the share
+    used here was fitted to, and it answers the animals of one farm on one feed.
+  - >-
+    Fit the intake itself from milk yield and weight, which is what the detailed tiers of the
+    inventories do, and which needs farm records this question does not have.
