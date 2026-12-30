@@ -1,18 +1,18 @@
 ---
 title: "The sentences"
-subtitle: "Knowledge base · literature · 206 sentences"
+subtitle: "Knowledge base · literature · 209 sentences"
 short_title: "Sentences"
 label: "design-knowledge-base-sentences"
-description: "All 206 sentences of the knowledge base, by application, each with its parse drawn, its plan and its verdicts."
+description: "All 209 sentences of the knowledge base, by application, each with its parse drawn, its plan and its verdicts."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The literature holds 206 sentences, in 16 applications. Each page below is written from the entries by `python -m geokb sentences`, so it is the literature as it stands in `kb/`: every sentence with its readings drawn, the plan selection chooses, and every verdict behind it.
+The literature holds 209 sentences, in 16 applications. Each page below is written from the entries by `python -m geokb sentences`, so it is the literature as it stands in `kb/`: every sentence with its readings drawn, the plan selection chooses, and every verdict behind it.
 
 The [first seven, worked](#design-knowledge-base-worked) are the same sentences told as the design was built on them.
 
-- [The ocean](#literature-ocean): 74 sentences
+- [The ocean](#literature-ocean): 77 sentences
 - [Methane](#literature-methane): 44 sentences
 - [Extremes](#literature-extremes): 30 sentences
 - [Geoapps](#literature-geoapps): 12 sentences

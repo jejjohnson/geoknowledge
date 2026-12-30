@@ -77,7 +77,7 @@ def test_a_problem_belongs_to_the_folder_above_practice(tides, problems):
         ({"sources": "Yang (2009)"}, "not a list of published works"),
         ({"sources": []}, "not a list of published works"),
         ({"rules": ["rule.magic"]}, "which is no rule"),
-        ({"rules": ["rule.chemistry"]}, "not a rule its application obeys"),
+        ({"rules": ["rule.behaviour"]}, "not a rule its application obeys"),
         ({"practises": ["periodogramme"]}, "which is no strategy"),
         ({"practises": ["ime_flux"]}, "which it may not build on"),
         ({"leads_to": ["periodogram"]}, "which is no sentence"),

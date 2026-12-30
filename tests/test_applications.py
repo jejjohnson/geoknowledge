@@ -154,20 +154,21 @@ def test_a_clause_is_offered_only_the_methods_it_may_build_on(knowledge_base):
 
 
 def test_an_application_is_offered_only_the_rules_it_obeys(knowledge_base):
-    # The Earth's methane obeys chemistry, its ocean here does not, and neither says
-    # anything of how people behave.
+    # The Earth's methane and its ocean both obey chemistry; neither says anything of
+    # how people behave, and the Earth's extremes obey physics alone.
     changed = copy.deepcopy(knowledge_base)
     changed["map_xch4"]["requires"] = ["keeling_plot", "people_react_to_what_they_see"]
     changed["derive_currents_from_sla"]["requires"] = ["keeling_plot"]
+    changed["estimate_heat_threshold"]["requires"] = ["keeling_plot"]
     found = [
         problem
-        for name in ("map_xch4", "derive_currents_from_sla")
+        for name in ("map_xch4", "derive_currents_from_sla", "estimate_heat_threshold")
         for problem in validate._check_references(changed, changed[name])
     ]
     assert found == [
         "map_xch4 (earth/methane) builds on people_react_to_what_they_see "
         "(general/behaviour)",
-        "derive_currents_from_sla (earth/ocean) builds on keeling_plot "
+        "estimate_heat_threshold (earth/extremes) builds on keeling_plot "
         "(general/chemistry)",
     ]
 

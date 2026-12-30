@@ -103,6 +103,7 @@
 - {id: most_within_a_limit, layer: core, part: requirement, question: plan}
 
 # point_value
+- {id: acidity_of_the_water, layer: core, part: requirement, question: point_value}
 - {id: actuation_that_holds_a_setpoint, layer: core, part: requirement, question: point_value}
 - {id: area_under_parabolas, layer: core, part: requirement, question: point_value}
 - {id: area_under_straight_segments, layer: core, part: requirement, question: point_value}
@@ -110,6 +111,8 @@
 - {id: best_linear_estimate, layer: core, part: requirement, question: point_value}
 - {id: between_neighbours, layer: core, part: requirement, question: point_value}
 - {id: block_mean, layer: core, part: requirement, question: point_value}
+- {id: carbon_crossing_the_surface, layer: core, part: requirement, question: point_value}
+- {id: carbon_fixed_in_the_column, layer: core, part: requirement, question: point_value}
 - {id: cheapest_path_cost, layer: core, part: requirement, question: point_value}
 - {id: colour, layer: core, part: requirement, question: point_value}
 - {id: condition_number, layer: core, part: requirement, question: point_value}
@@ -163,6 +166,7 @@
 - {id: order_statistic, layer: core, part: requirement, question: point_value}
 - {id: orthogonal_factors, layer: core, part: requirement, question: point_value}
 - {id: orthonormal_modes, layer: core, part: requirement, question: point_value}
+- {id: partial_pressure_in_the_water, layer: core, part: requirement, question: point_value}
 - {id: path_of_each_parcel, layer: core, part: requirement, question: point_value}
 - {id: pattern_similarity, layer: core, part: requirement, question: point_value}
 - {id: penalised_least_squares, layer: core, part: requirement, question: point_value}
