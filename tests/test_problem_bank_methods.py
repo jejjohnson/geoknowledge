@@ -463,6 +463,28 @@ def test_rain_runs_down_the_steepest_way_and_adds_up(run):
     assert drained[0, 0] == 1.0
 
 
+@pytest.mark.parametrize("temperature", [110.0, 150.0, 160.0, 190.6, 200.0, 370.0])
+def test_the_gas_law_is_solved_on_either_side_of_its_turn(run, temperature):
+    """Cold and squeezed, the only root lies below where the cubic turns."""
+    for pressure in np.geomspace(1e4, 1e8, 41):
+        volume = run(
+            "volume_of_a_mole_of_real_gas",
+            gas_pressure=pressure,
+            gas_temperature=temperature,
+        )
+        square = pressure * 4.306e-05 + 8.314462618 * temperature
+        roots = np.roots([pressure, -square, 0.2303, -0.2303 * 4.306e-05])
+        largest = roots[np.abs(roots.imag) < 1e-9 * np.abs(roots)].real.max()
+        assert volume == pytest.approx(largest, rel=1e-5)
+
+
+def test_deep_water_does_not_overflow_the_shoaling_wave(run):
+    """The hyperbolic sine of twelve thousand is past every float."""
+    with np.errstate(over="raise", invalid="raise"):
+        growth = run("growth_of_a_shoaling_wave", local_wavelength=1.0, water_depth=1e3)
+    assert growth == pytest.approx(1.0)
+
+
 def test_echoes_give_the_speed_and_the_depth_of_a_layer(run):
     speed, depth = run(
         "layer_from_echo_times",

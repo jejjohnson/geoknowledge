@@ -64,8 +64,9 @@ Searched: grep -rniE "shoal|green.s.law|group.(speed|velocity)": no function com
 ```numpy
 # k h, the depth in wavelengths
 scaled = 2.0 * np.pi / local_wavelength * water_depth
-# 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest
-energy = 1.0 + 2.0 * scaled / np.sinh(2.0 * scaled)
+# 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest;
+# sinh by its falling exponentials, since it overflows in deep water
+energy = 1.0 + 4.0 * scaled * np.exp(-2.0 * scaled) / -np.expm1(-4.0 * scaled)
 # K = 1 / √(tanh(k h) (…))
 growth = 1.0 / np.sqrt(np.tanh(scaled) * energy)
 ```
@@ -77,8 +78,9 @@ def growth_of_a_shoaling_wave(
 ) -> Float[Array, ""]:
     # k h, the depth in wavelengths
     scaled = 2.0 * jnp.pi / local_wavelength * water_depth
-    # 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest
-    energy = 1.0 + 2.0 * scaled / jnp.sinh(2.0 * scaled)
+    # 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest;
+    # sinh by its falling exponentials, since it overflows in deep water
+    energy = 1.0 + 4.0 * scaled * jnp.exp(-2.0 * scaled) / -jnp.expm1(-4.0 * scaled)
     # K = 1 / √(tanh(k h) (…))
     growth = 1.0 / jnp.sqrt(jnp.tanh(scaled) * energy)
     return growth
@@ -89,7 +91,7 @@ fn growth_of_a_shoaling_wave(local_wavelength: f64, water_depth: f64) -> f64 {
     // k h, the depth in wavelengths
     let scaled = 2.0 * std::f64::consts::PI / local_wavelength * water_depth;
     // 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest
-    let energy = 1.0 + 2.0 * scaled / (2.0 * scaled).sinh();
+    let energy = 1.0 + 4.0 * scaled * (-2.0 * scaled).exp() / -(-4.0 * scaled).exp_m1();
     // K = 1 / √(tanh(k h) (…))
     1.0 / (scaled.tanh() * energy).sqrt()
 }
