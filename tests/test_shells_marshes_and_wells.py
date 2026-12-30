@@ -11,10 +11,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import scipy
 
 from geokb._src import entries, validate
-from tests.helpers import feasible_plans, first_feasible
+from tests.helpers import feasible_plans, first_feasible, run_array_form
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -119,11 +118,8 @@ def answer(knowledge_base):
             sentence["parses"][0]["clauses"], PLANS[name], strict=True
         ):
             bound = knowledge_base[clause_id]["bindings"][strategy]
-            method = knowledge_base[strategy]
-            names = {"np": np, "scipy": scipy, **(method.get("settings") or {})}
-            names |= {slot: known[noun] for slot, noun in bound["inputs"].items()}
-            forms = method["notations"]
-            exec(forms.get("numpy") or forms["scipy"], names)
+            taken = {slot: known[noun] for slot, noun in bound["inputs"].items()}
+            names = run_array_form(knowledge_base[strategy], taken)
             known |= {noun: names[slot] for slot, noun in bound["outputs"].items()}
         return known
 

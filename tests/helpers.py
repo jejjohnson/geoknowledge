@@ -3,6 +3,9 @@ and the plans of a sentence that fit their budgets."""
 
 from __future__ import annotations
 
+import numpy as np
+import scipy
+
 from geokb._src import selection
 from geokb._src.entries import Entry, KnowledgeBase
 
@@ -26,6 +29,14 @@ def feasible_plans(
 def first_feasible(knowledge_base: KnowledgeBase, sentence: Entry) -> tuple[str, ...]:
     """The strategies of the fastest plan within the budgets."""
     return feasible_plans(knowledge_base, sentence)[0]
+
+
+def run_array_form(method: Entry, given: dict) -> dict:
+    """Every name a method's stored array form leaves behind, run on its inputs."""
+    forms = method["notations"]
+    names = {"np": np, "scipy": scipy, **(method.get("settings") or {}), **given}
+    exec(forms.get("numpy") or forms["scipy"], names)
+    return names
 
 
 def asked(outcome, blocking=True):

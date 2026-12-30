@@ -8,9 +8,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import scipy
 
 from geokb._src import entries
+from tests.helpers import run_array_form
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +25,7 @@ def run():
 
     def _run(method, *outputs, **given):
         entry = knowledge[method]
-        forms = entry["notations"]
-        code = forms.get("numpy") or forms["scipy"]
-        names = {"np": np, "scipy": scipy, **(entry.get("settings") or {}), **given}
-        exec(code, names)
+        names = run_array_form(entry, given)
         wanted = outputs or tuple(entry["contract"]["outputs"])
         found = [names[name] for name in wanted]
         return found[0] if len(found) == 1 else found
