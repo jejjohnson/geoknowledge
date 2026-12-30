@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Volcanoes & Hazards
 rules: [rule.physics]
+practises: [modal_analysis]
 sources:
   - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 10.5 (three masses joined by springs)"
 ---

@@ -7,6 +7,7 @@ difficulty: starter
 kind: problem
 subfield: Volcanoes & Hazards
 rules: [rule.computation]
+practises: [finite_difference_derivative]
 sources:
   - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 2.2 (the steepest slope of a bell-shaped hill)"
 ---

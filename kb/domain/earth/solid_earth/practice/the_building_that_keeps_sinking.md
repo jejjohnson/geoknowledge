@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Volcanoes & Hazards
 rules: [rule.physics]
+practises: [crank_nicolson_step]
 sources:
   - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.3 and example 15.5 (Terzaghi's consolidation)"
   - "Terzaghi (1943), Theoretical Soil Mechanics, Wiley, doi:10.1002/9780470172766"

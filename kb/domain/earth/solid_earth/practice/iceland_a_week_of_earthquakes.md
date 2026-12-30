@@ -8,6 +8,7 @@ kind: problem
 subfield: Solid Earth
 rules: [rule.computation]
 collection: iceland
+practises: [density_clustering]
 ---
 
 Iceland's Met Office publishes every earthquake it records. Map one week of them. The quakes are not spread evenly: they fall in bands, and those bands trace where the island is splitting apart and where magma is moving.

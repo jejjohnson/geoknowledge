@@ -8,6 +8,7 @@ kind: classic
 subfield: Volcanoes & Hazards
 rules: [rule.physics]
 solved_in: course-maths-m11-c2
+practises: [modal_analysis]
 ---
 
 In the 1985 Mexico City earthquake, many mid-rise buildings collapsed while low and tall ones nearby survived. The soft old lake bed shook at one particular rhythm. Why did that doom buildings of one height?

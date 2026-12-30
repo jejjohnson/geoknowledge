@@ -7,6 +7,7 @@ difficulty: practice
 kind: classic
 subfield: Solid Earth
 rules: [rule.evidence, rule.physics]
+practises: [ordinary_least_squares]
 sources:
   - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 13.2 (the ages of the Hawaiian volcanoes)"
 ---

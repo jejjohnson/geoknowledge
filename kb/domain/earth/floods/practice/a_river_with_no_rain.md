@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Hydrology
 rules: [rule.physics]
+practises: [one_box_model, first_crossing_of_a_level]
 sources:
   - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, example 11.3 (the linear reservoir)"
 ---

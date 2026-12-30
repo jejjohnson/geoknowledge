@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Planetary
 rules: [rule.evidence, rule.physics]
+practises: [ordinary_least_squares]
 sources:
   - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §3.4.4 (how the number of near-Earth objects falls with size)"
   - "Nesvorný et al. (2024), NEOMOD 3: The debiased size distribution of Near Earth Objects, Icarus 417, 116110, doi:10.1016/j.icarus.2024.116110 (the two counts)"
