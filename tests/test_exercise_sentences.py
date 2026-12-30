@@ -117,6 +117,20 @@ def test_the_card_says_a_test_reads_both_stores_and_neither_alone(knowledge_base
     assert card["observation"]["time_trial"]["about_people"] == "named"
 
 
+def test_the_last_session_counts_unfaded_in_both_stores(knowledge_base):
+    # the convention the entry's maths states and the code keeps: the power is the power
+    # on the day of the last session, so that session has not faded at all. Writing the
+    # sum with e^-(n - t) instead would fade it by one day and disagree with the step.
+    _, gain, cost, _, _ = PARAMETERS
+    fitness, fatigue = _stores([100.0])
+    assert fitness == pytest.approx(gain * 100.0)
+    assert fatigue == pytest.approx(cost * 100.0)
+    maths = knowledge_base["fitness_fatigue_model"]["math"]
+    assert "e^{-(n-1-i)/\u03c4_1}" in maths
+    for line in knowledge_base["fitness_fatigue_model"]["notations"]["tex"][1:]:
+        assert "\\rPar{n} - 1 - t" in line
+
+
 def test_the_day_by_day_step_is_the_sum_over_the_sessions():
     loads = [0.0, 50.0, 0.0, 80.0, 30.0, 0.0, 0.0, 120.0]
     stepped = _stores(loads)
