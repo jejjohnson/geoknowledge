@@ -69,6 +69,7 @@ On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 0 of 200 
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives false_alarm_rate_at_most).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 - `when_will_it_be_done`, clause `first_minute_it_is_safe`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
+- `when_will_it_be_ready_to_erupt_again`, clause `day_it_reaches_the_eruption_level`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
 ## In GeoStack
 

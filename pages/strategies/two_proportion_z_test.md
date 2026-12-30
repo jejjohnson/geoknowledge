@@ -63,6 +63,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives difference_at_significance).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives difference_at_significance).
 - `when_will_it_be_done`, clause `first_minute_it_is_safe`: wrong answer (asked for first_crossing; it gives difference_at_significance).
+- `when_will_it_be_ready_to_erupt_again`, clause `day_it_reaches_the_eruption_level`: wrong answer (asked for first_crossing; it gives difference_at_significance).
 
 ## In GeoStack
 

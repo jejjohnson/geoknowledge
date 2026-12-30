@@ -1,0 +1,86 @@
+# Domain layer, Earth, the solid Earth: the clauses of its three sentences.
+- id: volume_from_the_uplift
+  layer: domain
+  part: clause
+  rung: step
+  verb: quantify_source
+  text: from where the stations sit, the depth of the body and how far each station has risen, give the volume that has come back into it
+  input: uplift_since_the_last_eruption
+  given: [station_offsets, body_depth]
+  output: magma_collected_now
+  preserves: []
+  question: {kind: point_value, requirement: least_squared_misfit}
+  bindings:
+    magma_volume_from_uplift:
+      inputs: {offsets: station_offsets, depth: body_depth, uplift: uplift_since_the_last_eruption}
+      outputs: {volume: magma_collected_now}
+      units: {length: "m"}
+      dims: {station: [station]}
+      # the stations of the local network
+      sizes: {n: 10}
+
+- id: refill_from_here
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the volume the body holds now and the rate magma is arriving at, give the volume it will hold at each day ahead
+  input: magma_collected_now
+  given: [supply_rate, days_ahead]
+  output: magma_ahead
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    magma_refill_at_a_steady_rate:
+      inputs: {collected: magma_collected_now, rate: supply_rate, times: days_ahead}
+      outputs: {ahead: magma_ahead}
+      units: {volume: "m3", time: "s"}
+      dims: {}
+      # a day at a time over three months
+      sizes: {M: 90}
+
+- id: day_it_reaches_the_eruption_level
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: from that forecast and the volume the last dikes began at, give the first day the body is expected to hold it again
+  input: magma_ahead
+  given: [days_ahead, eruption_level]
+  output: day_it_reaches_the_level
+  preserves: []
+  question: {kind: element_set, requirement: first_crossing}
+  bindings:
+    first_crossing_of_a_level:
+      inputs: {positions: days_ahead, values: magma_ahead, level: eruption_level}
+      outputs: {crossing: day_it_reaches_the_level}
+      units: {position: "s", value: "m3"}
+      dims: {sample: [time]}
+      # a day at a time over three months
+      sizes: {n: 90}
+
+- id: decide_whether_the_town_stays_empty
+  layer: domain
+  part: clause
+  rung: step
+  verb: decide
+  text: for each day ahead, keep the town empty when that costs less, averaged over whether a dike arrives that day, than letting people back
+  input: eruption_chance_each_day
+  given: [evacuation_loss_table]
+  output: town_is_kept_empty
+  preserves: []
+  question: {kind: plan, requirement: least_expected_loss}
+  bindings:
+    expected_loss_decision:
+      inputs: {probability: eruption_chance_each_day, loss: evacuation_loss_table}
+      outputs: {action: town_is_kept_empty}
+      units: {cost: "1"}
+      dims: {element: [time], state: [state], action: [action]}
+      # a day at a time over a month, two outcomes
+      sizes: {n: 30, k: 2}
+    fixed_threshold_decision:
+      inputs: {probability: eruption_chance_each_day}
+      outputs: {action: town_is_kept_empty}
+      units: {}
+      dims: {element: [time], state: [state]}
+      sizes: {n: 30}

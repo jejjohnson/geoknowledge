@@ -184,6 +184,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`iterative_least_squares`](iterative_least_squares.md) | algorithm | A name for a loop of three steps: compute what the instrument would see of the current state, compute how that changes with the state, and solve the linearised problem for the next state; repeat until the fit stops improving. |
 | [`kalman_update`](kalman_update.md) | algorithm | Correct a forecast with a new observation, weighting each by how uncertain it is. |
 | [`linear_amplitude_fit`](linear_amplitude_fit.md) | primitive | Amount of a known signature in each sample, by least squares weighted with a given background covariance. |
+| [`magma_volume_from_uplift`](magma_volume_from_uplift.md) | primitive | The volume added to a body of magma at a known depth, from how far the stations above it have risen: each station's rise per cubic metre is a point source in an elastic half space, and the volume is the one number those rises fit best. |
 | [`matched_filter`](matched_filter.md) | algorithm | A name for two steps: estimate the background's mean and covariance from the samples themselves, then fit the amount of a known signature against that background. |
 | [`mean_delay_shift`](mean_delay_shift.md) | primitive | Move the whole series of counts back in time by the mean of the delay. |
 | [`nowcast_from_a_local_level`](nowcast_from_a_local_level.md) | model | Where the rate stands this month, from the readings that were out: the rate is taken to wander, a level that moves by a small shock each month and a reading that misses it by some noise, and the filter carries that level to this month, whether or not a figure for it has been published. |
@@ -245,6 +246,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
 | [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
+| [`magma_refill_at_a_steady_rate`](magma_refill_at_a_steady_rate.md) | model | The volume a magma body will hold at each day ahead, if magma keeps arriving from below as fast as it has been: what it holds now, plus the rate times the time. |
 | [`model_trajectory`](model_trajectory.md) | model | The states a dynamical model passes through when started from a given initial state. |
 | [`one_box_model`](one_box_model.md) | model | Carry the burden of a well-mixed reservoir forward in time: what enters, minus the burden over its lifetime. |
 | [`operator_splitting_step`](operator_splitting_step.md) | algorithm | Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it. |

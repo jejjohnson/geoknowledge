@@ -51,6 +51,7 @@ A step of [`gut_and_blood_model`](gut_and_blood_model.md).
 - `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 - `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 - `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
+- `when_will_it_be_ready_to_erupt_again`, clause `refill_from_here`: wrong answer (asked for state_at_lead; it gives state_after_the_steps).
 
 ## In GeoStack
 

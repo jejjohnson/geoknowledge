@@ -11,3 +11,4 @@
     geoapps: {within: observing, obeys: [rule.physics]}
     methane: {within: atmosphere, obeys: [rule.physics, rule.chemistry]}
     ocean: {within: ocean, obeys: [rule.physics, rule.made]}
+    solid_earth: {within: solid_earth, obeys: [rule.physics, rule.chemistry]}

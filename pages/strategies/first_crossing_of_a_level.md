@@ -57,6 +57,7 @@ A step of [`hottest_oven_within_the_browning_limit`](hottest_oven_within_the_bro
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives first_crossing).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: unbound (no binding from the clause's nouns to its contract).
 - `when_will_it_be_done`, clause `first_minute_it_is_safe`: admitted. It is in the plan selection chose.
+- `when_will_it_be_ready_to_erupt_again`, clause `day_it_reaches_the_eruption_level`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

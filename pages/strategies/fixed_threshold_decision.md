@@ -50,6 +50,7 @@ a = 1 if p(event | y) > 1/2, else 0, the event the second of the two states
 - `decide_which_detections_to_notify`, clause `choose_notifications`: wrong answer (needs losses_symmetric = True; declared False).
 - `how_much_training_this_week`, clause `choose_the_week_load`: wrong answer (asked for most_within_a_limit; it gives least_expected_loss).
 - `stay_home_so_the_beds_suffice`, clause `plan_the_days_at_home`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
+- `whether_to_empty_the_town`, clause `decide_whether_the_town_stays_empty`: wrong answer (needs losses_symmetric = True; declared False).
 - `which_dose_stays_in_the_safe_range`, clause `choose_the_dose`: wrong answer (asked for least_total_cost; it gives least_expected_loss).
 - `which_oven_setting_avoids_a_burnt_crust`, clause `choose_the_oven_setting`: wrong answer (asked for most_within_a_limit; it gives least_expected_loss).
 
