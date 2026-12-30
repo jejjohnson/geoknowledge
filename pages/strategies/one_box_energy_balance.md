@@ -15,6 +15,7 @@ The planet as one heat store: the heat it is gaining is the forcing less what th
 That there is one store.
 The real ocean has a fast surface layer and a slow deep one, so the warming rises faster at first and then keeps creeping up for centuries, and a single capacity cannot do both: fit it to the first fifty years and it understates the warming still owed.
 It also takes the heat the planet radiates as a straight line in the warming with one fixed slope, when the slope itself changes as the warming spreads from the tropics to the poles.
+And the step is its own error: a year at a time overshoots the continuous balance by about three per cent of the rise over a decade at lambda dt / C = 0.10, and past lambda dt / C = 2 it does not converge at all, which is the stability limit its precondition names.
 
 ## In maths
 
@@ -73,7 +74,7 @@ Read by the script from what is said above: each step: exact.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `function` | `state_at_lead` | none |
+| `function` | `state_at_lead` | `step_within_stability_limit` = True |
 
 ## Costs
 
@@ -81,7 +82,7 @@ Read by the script from what is said above: each step: exact.
 | --- | --- | --- |
 | time | `n` | illustrative |
 | memory | `n` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 

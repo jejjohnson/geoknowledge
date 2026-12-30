@@ -67,7 +67,7 @@ The 3 sentences filed under `climate`, by id. Each is drawn from its entry, sele
 ```{include} parses/how_much_warming_is_still_in_the_pipeline.md
 ```
 
-**The chosen plan.** `forcing_from_carbon_dioxide` → `one_box_energy_balance`: 1.6e-07 s, 640 bytes at most, a relative error of 0.
+**The chosen plan.** `forcing_from_carbon_dioxide` → `one_box_energy_balance`: 1.6e-07 s, 640 bytes at most, an error that depends on the data.
 
 **Set aside by the parse:** `the_deep_ocean_behind_the_box`, `the_other_gases_and_the_aerosols`, `spread_of_the_warming`.
 

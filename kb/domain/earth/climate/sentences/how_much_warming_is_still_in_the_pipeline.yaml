@@ -18,6 +18,7 @@ question:
 
 declares:
   forward_model_available: true
+  step_within_stability_limit: true
 
 given:
   carbon_along_the_path: {}

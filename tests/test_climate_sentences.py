@@ -309,3 +309,51 @@ def test_the_crossing_answers_nothing_when_the_level_is_never_reached():
     assert warming[-1] == pytest.approx(_forcing(380.0) / FEEDBACK, abs=0.01)
     assert warming[-1] < LEVEL
     assert first_crossing(taken_back, warming, LEVEL) is None
+
+
+def test_the_box_declares_the_stability_limit_the_step_needs(knowledge_base):
+    """What a long step does to an explicit update.
+
+    The update is forward Euler, so it diverges once the feedback times the step
+    exceeds twice the capacity: at a year's step with a capacity of 1e7 J m-2 per
+    degree, a constant forcing gives 1.2, 3.12, -2.84 and 15.66 degrees. Nothing in the
+    contract rules those numbers out, so the method declares the precondition
+    ``step_within_stability_limit`` and only a question that declares it in turn may
+    use it. At the capacity the questions actually use, lambda dt / C is 0.10, well
+    inside the limit.
+    """
+    box = knowledge_base["one_box_energy_balance"]
+    satisfies = next(s for s in box["satisfies"] if s["requirement"] == "state_at_lead")
+    assert satisfies["preconditions"] == {"step_within_stability_limit": True}
+    for name in (
+        "how_much_warming_is_still_in_the_pipeline",
+        "how_much_more_carbon_before_one_and_a_half_degrees",
+    ):
+        assert knowledge_base[name]["declares"]["step_within_stability_limit"] is True
+    assert pytest.approx(0.103, abs=0.001) == FEEDBACK * YEAR / CAPACITY
+    flat = np.full(4, _forcing(BEFORE * 2.0))
+    runaway = _box(flat, capacity=1.0e7)
+    assert abs(runaway[-1]) > 10.0
+    assert np.sign(runaway[2]) != np.sign(runaway[3])
+
+
+def test_the_box_does_not_claim_to_solve_its_own_equation_exactly(knowledge_base):
+    """Why its declared error is ``data_dependent`` and not zero.
+
+    A year at a time is not the continuous balance. After ten years at a constant 420
+    ppm the step gives 1.50983 degrees where C dT/dt = F - lambda T gives 1.50060, an
+    overshoot of three per cent of the rise. The size of that error depends on
+    lambda dt / C, which the entry cannot read off the number of steps, so it declares
+    the error as something to be measured rather than nothing.
+    """
+    assert knowledge_base["one_box_energy_balance"]["costs"]["accuracy"] == {
+        "expr": "data_dependent",
+        "basis": "data_dependent",
+    }
+    flat = np.full(11, _forcing(NOW))
+    stepped = _box(flat)[-1]
+    settles = _forcing(NOW) / FEEDBACK
+    exact = settles + (WARMING_NOW - settles) * np.exp(-FEEDBACK * 10 * YEAR / CAPACITY)
+    assert stepped == pytest.approx(1.50983, abs=1e-5)
+    assert exact == pytest.approx(1.50060, abs=1e-5)
+    assert (stepped - exact) / (exact - WARMING_NOW) == pytest.approx(0.031, abs=0.002)

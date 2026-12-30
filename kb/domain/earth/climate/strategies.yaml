@@ -112,7 +112,10 @@
     capacity cannot do both: fit it to the first fifty years and it understates the warming
     still owed. It also takes the heat the planet radiates as a straight line in the warming
     with one fixed slope, when the slope itself changes as the warming spreads from the
-    tropics to the poles.
+    tropics to the poles. And the step is its own error: a year at a time overshoots the
+    continuous balance by about three per cent of the rise over a decade at lambda dt / C =
+    0.10, and past lambda dt / C = 2 it does not converge at all, which is the stability
+    limit its precondition names.
   math: >-
     C dT/dt = F(t) - lambda T, stepped as T_{n+1} = T_n + (F_n - lambda T_n) dt / C; the
     warming stops at F / lambda, and comes within 1/e of it after C / lambda
@@ -199,10 +202,12 @@
   satisfies:
     - question: function
       requirement: state_at_lead
+      preconditions:
+        step_within_stability_limit: true
   costs:
     time: {expr: n, basis: illustrative}
     memory: {expr: n, basis: illustrative}
-    accuracy: {expr: '0.0', basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees:
     reproducibility: true
     differentiability: true
