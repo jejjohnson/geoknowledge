@@ -172,8 +172,17 @@ def test_a_problem_with_no_links_says_nothing_of_them(tides):
 
 
 def test_a_problem_is_not_tagged_with_a_rival_of_the_method_it_names(problems):
-    """A problem whose words name one root finder cannot practise another."""
-    rivals = {"Newton-Raphson": "bisection", "bisection": "gauss_newton_update"}
+    """A problem whose words name one method cannot practise a rival of it.
+
+    The keys are what a problem's own words say; the values are the method that
+    cannot then be what it practises (a t statistic from a mean and a spread is
+    not a bootstrap, which needs the observations themselves).
+    """
+    rivals = {
+        "Newton-Raphson": "bisection",
+        "bisection": "gauss_newton_update",
+        r"\bar{x} - \mu_0": "bootstrap_interval",
+    }
     for problem in problems:
         for named, rival in rivals.items():
             if named in problem["text"]:

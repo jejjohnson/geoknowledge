@@ -7,7 +7,6 @@ difficulty: practice
 kind: problem
 subfield: Solid Earth
 rules: [rule.evidence]
-practises: [bootstrap_interval]
 sources:
   - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 8.3 (testing a claimed erosion rate)"
 ---
