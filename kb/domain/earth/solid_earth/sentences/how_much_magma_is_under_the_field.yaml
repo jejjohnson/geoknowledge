@@ -44,9 +44,10 @@ parses:
 
 alternatives:
   - >-
-    Free the depth as well as the volume, which the surface cannot separate: a deeper
-    source and a larger shallow one lift the ground almost alike, so the fit wanders
-    along that trade and the published work fixes the depth instead.
+    Free the depth as well as the volume, which the surface cannot separate: the rise
+    over the body goes as the volume over the depth squared, so a larger deeper source
+    and a smaller shallower one lift the ground almost alike, and the fit wanders along
+    that trade. The published work fixes the depth instead.
   - >-
     Build the rises per cubic metre as a one-column design matrix and hand it to the
     general least squares, which is the same arithmetic and asks the base for a column in

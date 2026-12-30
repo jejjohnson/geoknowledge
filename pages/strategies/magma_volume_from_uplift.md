@@ -13,14 +13,14 @@ The volume added to a body of magma at a known depth, from how far the stations 
 ## What the name hides
 
 That the source is a point and the crust is one uniform elastic half space with a flat top, so a body that is a wide sill, a crust whose stiffness changes with depth and a volcano's own topography all read as the wrong volume, by a factor of order one.
-That the depth is given rather than fitted: the lift of a deeper source and of a larger shallower one look nearly the same at the surface, which is why a fit that frees both is ill conditioned, and why the published fits fix the depth.
+That the depth is given rather than fitted: the rise over the body goes as the volume over the depth squared, so a larger deeper source and a smaller shallower one lift the ground almost alike, which is why a fit that frees both is ill conditioned, and why the published fits fix the depth.
 And that only the vertical part is used here, where the horizontal motion carries much of what tells a point source from a sill.
 And that the fit is a least squares of one unknown with no weights on it: a station on soft ground, or one whose antenna moved, counts as much as the rest, and the spread of the answer is not returned with it.
 
 ## In maths
 
 ```text
-k_i = (1 − ν) d / (π (r_i² + d²)^(3/2)) and ΔV = Σ_i k_i u_i / Σ_i k_i², the least-squares fit of one unknown to the risen stations
+s_i = Σ_a x_ia² and k_i = (1 − ν) d / (π (s_i + d²)^(3/2)), and ΔV = Σ_i k_i u_i / Σ_i k_i², the least-squares fit of one unknown to the risen stations
 ```
 
 ## Contract
@@ -64,17 +64,17 @@ It takes points and answers a matrix of a function of the distances between them
 ## Other notations
 
 ```tex
-\rEst{r_i} = \sqrt{\sum_a \rIn{x_{ia}}^2}
-\rEst{k_i} = \frac{\left(1 - \rPar{\nu}\right) \rIn{d}}{\pi \left(\rEst{r_i}^2 + \rIn{d}^2\right)^{3/2}}
+\rEst{s_i} = \sum_a \rIn{x_{ia}}^2
+\rEst{k_i} = \frac{\left(1 - \rPar{\nu}\right) \rIn{d}}{\pi \left(\rEst{s_i} + \rIn{d}^2\right)^{3/2}}
 \rOut{\Delta V} = \frac{\sum_i \rEst{k_i} \rIn{u_i}}{\sum_i \rEst{k_i}^2}
 ```
 
 ```numpy
-# r_i, the distance of each station from the centre of the uplift
-distance = np.sqrt((offsets**2).sum(axis=1))
-# k_i = (1 − ν) d / (π (r² + d²)^(3/2)), the rise per cubic metre
+# s_i, the squared distance of each station from the centre of the uplift
+squared_distance = (offsets**2).sum(axis=1)
+# k_i = (1 − ν) d / (π (s + d²)^(3/2)), the rise per cubic metre
 kernel = (1.0 - poisson_ratio) * depth / (
-    np.pi * (distance**2 + depth**2) ** 1.5
+    np.pi * (squared_distance + depth**2) ** 1.5
 )
 # ΔV = Σ k u / Σ k², the least squares of one unknown
 volume = (kernel * uplift).sum() / (kernel**2).sum()
@@ -82,11 +82,12 @@ volume = (kernel * uplift).sum() / (kernel**2).sum()
 
 ```jax
 def magma_volume_from_uplift(offsets: Float[Array, "station coord"], depth: Float[Array, ""], uplift: Float[Array, "station"], *, poisson_ratio: float = 0.25) -> Float[Array, ""]:
-    # r_i, the distance of each station from the centre of the uplift
-    distance = jnp.sqrt(einx.sum("station [coord]", offsets**2))
-    # k_i = (1 − ν) d / (π (r² + d²)^(3/2)), the rise per cubic metre
+    # s_i, the squared distance of each station: no square root, which would
+    # answer NaN for the gradient at a station standing right over the body
+    squared_distance = einx.sum("station [coord]", offsets**2)
+    # k_i = (1 − ν) d / (π (s + d²)^(3/2)), the rise per cubic metre
     kernel = (1.0 - poisson_ratio) * depth / (
-        jnp.pi * (distance**2 + depth**2) ** 1.5
+        jnp.pi * (squared_distance + depth**2) ** 1.5
     )
     # ΔV = Σ k u / Σ k², the least squares of one unknown
     volume = einx.dot("station, station ->", kernel, uplift) / einx.dot(

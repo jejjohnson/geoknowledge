@@ -157,6 +157,35 @@ def test_stations_near_the_centre_cannot_tell_the_wrong_depth_from_the_right_one
     assert np.max(np.abs(misfit)) < 0.05 * np.max(uplift)
 
 
+def test_one_station_over_the_body_fixes_the_trade_at_the_depth_squared():
+    # the direction of the trade, which the entry now states: the rise over the body is
+    # the volume over the depth squared, so the same rise read at half the depth is a
+    # quarter of the magma. A deeper body needs more magma, not less.
+    over_it = np.zeros((1, 2))
+    uplift = rise_per_cubic_metre(over_it, 4_000.0) * 10e6
+    assert volume_from_uplift(over_it, 2_000.0, uplift) == pytest.approx(
+        2.5e6, rel=1e-9
+    )
+    assert volume_from_uplift(over_it, 8_000.0, uplift) == pytest.approx(40e6, rel=1e-9)
+
+
+def test_the_rise_is_smooth_at_a_station_standing_right_over_the_body():
+    # why the code notations keep the squared distance and take no square root: the
+    # derivative of the rise is finite at the centre, and a sqrt would answer NaN there
+    over_it = np.zeros((1, 2))
+    step = 1e-3
+    east = np.array([[step, 0.0]])
+    west = np.array([[-step, 0.0]])
+    slope = (
+        rise_per_cubic_metre(east, 4_000.0)[0] - rise_per_cubic_metre(west, 4_000.0)[0]
+    ) / (2 * step)
+    assert np.isfinite(slope)
+    assert slope == pytest.approx(0.0, abs=1e-20)
+    # the form the entry avoids: the distance's own derivative is 0 / 0 at the centre
+    with np.errstate(invalid="ignore"):
+        assert np.isnan(over_it[0, 0] / np.hypot(*over_it[0]))
+
+
 # ------------------------------------------------------- the refill and the day it ends
 
 
