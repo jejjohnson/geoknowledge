@@ -73,7 +73,8 @@ The knowledge base's own band_ratio_index is the generic two-channel ratio used 
 ## Other notations
 
 ```tex
-\rEst{p_n} = 1.2956 + 0.2749 \rIn{T_n} + 0.0617 \rIn{T_n}^2 - 0.0205 \rIn{T_n}^3 + 2.462 \times 10^{-3} \rIn{T_n}^4 - 1.348 \times 10^{-4} \rIn{T_n}^5 + 3.4132 \times 10^{-6} \rIn{T_n}^6 - 3.27 \times 10^{-8} \rIn{T_n}^7
+\rEst{q_n} = 1.2956 + 0.2749 \rIn{T_n} + 0.0617 \rIn{T_n}^2 - 0.0205 \rIn{T_n}^3 + 2.462 \times 10^{-3} \rIn{T_n}^4 - 1.348 \times 10^{-4} \rIn{T_n}^5 + 3.4132 \times 10^{-6} \rIn{T_n}^6 - 3.27 \times 10^{-8} \rIn{T_n}^7
+\rEst{p_n} = 1.13 \text{ where } \rIn{T_n} < -1 \text{, } \rEst{q_n} \text{ where } -1 \leq \rIn{T_n} \leq 28.5 \text{, and } 4.0 \text{ where } \rIn{T_n} > 28.5
 \rOut{P_n} = 0.66125 \rEst{p_n} \frac{\rIn{E_n}}{\rIn{E_n} + 4.1} \rIn{Z_n} \rIn{C_n} \rIn{D_n}
 ```
 

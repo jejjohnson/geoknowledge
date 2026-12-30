@@ -340,10 +340,39 @@ def test_the_warmest_water_is_not_the_most_productive():
     assert _best_rate(23.0) < _best_rate(20.0)
 
 
+def _bare_polynomial(temperature):
+    """The fitted polynomial with no limits, which is only valid inside its range."""
+    t = np.asarray(temperature, dtype=float)
+    return (
+        1.2956
+        + 2.749e-1 * t
+        + 6.17e-2 * t**2
+        - 2.05e-2 * t**3
+        + 2.462e-3 * t**4
+        - 1.348e-4 * t**5
+        + 3.4132e-6 * t**6
+        - 3.27e-8 * t**7
+    )
+
+
 def test_the_rate_is_flat_outside_the_range_it_was_fitted_in():
     assert _best_rate(30.0) == pytest.approx(4.0)
     assert _best_rate(40.0) == pytest.approx(4.0)
     assert _best_rate(-5.0) == pytest.approx(1.13)
+    # and the polynomial it is held at does not agree outside that range: at 30 degrees
+    # it is a fifth low, and by 35 it has gone negative
+    assert _bare_polynomial(30.0) == pytest.approx(3.2264, abs=0.001)
+    assert _bare_polynomial(30.0) / _best_rate(30.0) == pytest.approx(0.807, abs=0.002)
+    assert _bare_polynomial(35.0) < 0.0
+
+
+def test_the_written_equation_carries_the_limits_the_code_applies(knowledge_base):
+    # a reader implementing the printed equation must get the code's answer, so the
+    # notation states the two held branches rather than the polynomial alone
+    lines = " ".join(knowledge_base["depth_integrated_production"]["notations"]["tex"])
+    assert "1.13" in lines
+    assert "4.0" in lines
+    assert lines.count("28.5") == 2
 
 
 def test_the_station_and_the_bloom_are_the_published_scale():
