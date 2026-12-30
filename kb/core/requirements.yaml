@@ -74,6 +74,7 @@
 
 # function
 - {id: burden_over_time, layer: core, part: requirement, question: function}
+- {id: height_of_the_table_at_a_distance, layer: core, part: requirement, question: function}
 - {id: line_shape, layer: core, part: requirement, question: function}
 - {id: natural_frequencies_and_shapes, layer: core, part: requirement, question: function}
 - {id: probability_of_an_outcome, layer: core, part: requirement, question: function}
@@ -112,6 +113,7 @@
 - {id: cheapest_path_cost, layer: core, part: requirement, question: point_value}
 - {id: colour, layer: core, part: requirement, question: point_value}
 - {id: condition_number, layer: core, part: requirement, question: point_value}
+- {id: conductivity_of_the_ground, layer: core, part: requirement, question: point_value}
 - {id: conserves_the_total, layer: core, part: requirement, question: point_value}
 - {id: covariance_as_a_product_of_features, layer: core, part: requirement, question: point_value}
 - {id: depth_of_mixed_layer, layer: core, part: requirement, question: point_value}
@@ -186,6 +188,7 @@
 - {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: share_of_output_variance, layer: core, part: requirement, question: point_value}
 - {id: share_of_the_true_slope, layer: core, part: requirement, question: point_value}
+- {id: shares_of_the_sources, layer: core, part: requirement, question: point_value}
 - {id: shortest_path_on_the_ellipsoid, layer: core, part: requirement, question: point_value}
 - {id: signal_over_noise, layer: core, part: requirement, question: point_value}
 - {id: smallest_resolved_scale, layer: core, part: requirement, question: point_value}
@@ -199,6 +202,7 @@
 - {id: sun_angles, layer: core, part: requirement, question: point_value}
 - {id: temperature_brought_to_a_reference_pressure, layer: core, part: requirement, question: point_value}
 - {id: temperature_of_a_black_body, layer: core, part: requirement, question: point_value}
+- {id: time_water_takes_to_travel, layer: core, part: requirement, question: point_value}
 - {id: total_so_far, layer: core, part: requirement, question: point_value}
 - {id: usual_level_and_spread, layer: core, part: requirement, question: point_value}
 - {id: value_on_the_new_grid, layer: core, part: requirement, question: point_value}

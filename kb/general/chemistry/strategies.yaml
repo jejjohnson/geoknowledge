@@ -290,3 +290,96 @@
   sources:
     - "Bateman (1910), The solution of a system of differential equations occurring in the theory of radio-active transformations, Proceedings of the Cambridge Philosophical Society 15, 423–427"
     - "Garrett (1994), The Bateman function revisited: a critical reevaluation of the quantitative expressions to characterize concentrations in the one compartment body model as a function of time with first-order invasion and first-order elimination, Journal of Pharmacokinetics and Biopharmaceutics 22, doi:10.1007/BF02353538"
+
+- id: end_member_mixing
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [end-member mixing analysis, hydrograph separation]
+  summary: >-
+    What share of a mixture each of its known sources supplied, from tracers that travel
+    through the mixing unchanged: the shares that reproduce every tracer and add to one.
+  hides: >-
+    That the tracers are conservative and the sources are the right ones, measured where they
+    enter: a tracer that reacts, settles or evaporates on the way, or a source left out,
+    shows up as a share outside nought and one rather than as an error. That two sources with
+    nearly the same chemistry cannot be told apart, which is the condition number of the
+    table, and that a share is no more certain than the spread within each source, which one
+    sample of each does not measure.
+  math: >-
+    minimise || A w - c ||^2 over w with the row of ones appended to A and a one to c, so the
+    shares reproduce each tracer and sum to one; exactly determined when the tracers are one
+    fewer than the sources
+  contract:
+    inputs:
+      source_tracers:
+        dims: ['{tracer}', '{source}']
+        units: '{concentration}'
+        symbol: \mat{A}
+        element: A_{ks}
+        index: [k, s]
+        role: input
+      mixture_tracers:
+        dims: ['{tracer}']
+        units: '{concentration}'
+        symbol: \vect{c}
+        element: c_k
+        index: [k]
+        role: input
+    outputs:
+      shares:
+        dims: ['{source}']
+        units: '1'
+        symbol: \vect{w}
+        element: w_s
+        index: [s]
+        role: output
+  sizes: {tracer: 'm', source: 'k'}
+  where:
+    - {symbol: '\vect{1}', means: "the row of ones that makes the shares add to one", role: parameter, shape: '\mathbb{R}^{S}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: shares_of_the_sources}
+  costs:
+    time: {expr: "m*k", basis: illustrative}
+    memory: {expr: "m*k", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rOut{w_s} = \arg\min_{\vect{w}} \left\| \begin{bmatrix} \rIn{A_{ks}} \\ \rPar{\vect{1}}^{\mathsf{T}} \end{bmatrix} \vect{w} - \begin{bmatrix} \rIn{c_k} \\ 1 \end{bmatrix} \right\|^2
+    numpy: |-
+      shares = np.linalg.lstsq(
+          np.vstack([source_tracers, np.ones(source_tracers.shape[1])]),
+          np.append(mixture_tracers, 1.0),
+          rcond=None,
+      )[0]
+    jax: |-
+      def end_member_mixing(
+          source_tracers: Float[Array, "tracer source"], mixture_tracers: Float[Array, "tracer"]
+      ) -> Float[Array, "source"]:
+          # the tracers, then the row that makes the shares add to one
+          rows = jnp.vstack([source_tracers, jnp.ones(source_tracers.shape[1])])
+          wanted = jnp.append(mixture_tracers, 1.0)
+          shares, *_ = jnp.linalg.lstsq(rows, wanted, rcond=None)
+          return shares
+    rust: |-
+      fn end_member_mixing(source_tracers: ArrayView2<f64>, mixture_tracers: ArrayView1<f64>) -> Array1<f64> {
+          // the tracers, then the row that makes the shares add to one
+          let sources = source_tracers.ncols();
+          let mut rows = Array2::ones((source_tracers.nrows() + 1, sources));
+          rows.slice_mut(s![..source_tracers.nrows(), ..]).assign(&source_tracers);
+          let mut wanted = Array1::ones(mixture_tracers.len() + 1);
+          wanted.slice_mut(s![..mixture_tracers.len()]).assign(&mixture_tracers);
+          rows.least_squares(&wanted).unwrap().solution
+      }
+  sources:
+    - "Christophersen and Hooper (1992), Multivariate analysis of stream water chemical data: The use of principal components analysis for the end-member mixing problem, Water Resources Research 28, 99-107, doi:10.1029/91WR02518 (the method, and how many sources the tracers can carry)"
+    - "Hooper (2003), Diagnostic tools for mixing models of stream water chemistry, Water Resources Research 39, doi:10.1029/2002WR001528 (how to tell whether the sources chosen can explain the samples at all)"

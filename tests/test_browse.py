@@ -103,15 +103,17 @@ def test_a_practice_problem_has_its_place(knowledge_base):
     floods = shown["hydrology_flood_frequency"]
     assert floods["place"] == "earth/floods"
     assert "_file" not in floods
-    # the ice and the climate have applications now, so their problems sit in their own
-    # folders and carry no `within`; the land has none yet, and its problems are not the
-    # whole Earth's
+    # the ice, the climate and the water in the ground have applications now, so
+    # their problems sit in their own folders and carry no `within`; the air has none
+    # of its own, so its problems stay with the Earth and say which part they are about
     ice = [each for each in shown.values() if each["id"].startswith("glaciology_")]
     assert {each["place"] for each in ice} == {"earth/ice"}
     pipeline = shown["climate_warming_in_the_pipeline"]
     assert pipeline["place"] == "earth/climate" and "within" not in pipeline
-    land = [each for each in shown.values() if each.get("within") == "land"]
-    assert {each["place"] for each in land} == {"earth/land"}
+    well = shown["what_a_pumped_well_says_about_the_ground"]
+    assert well["place"] == "earth/groundwater" and "within" not in well
+    air = [each for each in shown.values() if each.get("within") == "atmosphere"]
+    assert {each["place"] for each in air} == {"earth/atmosphere"}
 
 
 def test_the_page_stays_small_enough_to_open(knowledge_base):

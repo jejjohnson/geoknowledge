@@ -50,6 +50,7 @@ The contract `rate_behind_a_delay`, shared with [`richardson_lucy_deconvolution`
 
 - `estimate_methane_flux`, clause `quantify_flux`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `how_much_magma_is_under_the_field`, clause `volume_from_the_uplift`: wrong answer (asked for least_squared_misfit; it gives best_estimate).
+- `how_much_of_the_river_came_from_the_volcano`, clause `what_share_each_water_supplied`: wrong answer (asked for shares_of_the_sources; it gives best_estimate).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: admitted. No plan with it is feasible: error 50.64 over 0.1.
 

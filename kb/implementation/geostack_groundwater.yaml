@@ -1,0 +1,60 @@
+# Implementation layer: what the stack has for the four methods the water in the ground adds
+# (30 December 2026), looked for in the libraries as they are cloned here that day, not at the
+# commits geostack pins. Nothing in the stack knows about groundwater at all: a search for
+# "darcy", "hydraulic", "conductivit", "porosit", "permeab" and "aquifer" over the src/ of
+# every library here returns not one hit. What it does have is the linear algebra one of the
+# four needs.
+- id: functax.end_member_mixing
+  layer: implementation
+  part: implementation
+  strategy: end_member_mixing
+  repo: jejjohnson/functax
+  commit: 32f1674fb12ce68f9419329767faf1895893ac21
+  stack_layer: Core
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/functax/_src/project/_linear.py, name: least_squares, line: 67}
+  differs: >-
+    It is the solve this method ends in and not the method: it minimises the misfit of a
+    design matrix against data, by QR with no ridge, which is exactly what the shares are
+    found by. What it does not do is build the matrix: the row of ones that makes the shares
+    add to one, and the one appended to the sample, are this entry's, and so is reading a
+    share outside nought and one as a source left out rather than as a number. Its design
+    matrix is a basis evaluated at sites, which is dimensionless; here its columns are
+    concentrations, one source each.
+- id: not_found.conductivity_from_a_pumping_test
+  layer: implementation
+  part: implementation
+  strategy: conductivity_from_a_pumping_test
+  status: not_found
+  searched: >-
+    grep -rinE "darcy|hydraulic|conductivit|porosit|permeab|aquifer" over the src/ of every
+    library cloned here (gridax, geophysix, diagnostix, tracerax, sesmax, plumax, functax,
+    integrix and the rest): nought hits. grep -rinE "drawdown|\bwell_|seepage" returns only
+    lineax's `well_posed` flag in argminax and plumax. No library of the stack fits a
+    property of the ground from a test of any kind.
+- id: not_found.travel_time_through_the_pores
+  layer: implementation
+  part: implementation
+  strategy: travel_time_through_the_pores
+  status: not_found
+  searched: >-
+    the same search for the words of porous flow: nought hits. grep -rinE "travel.time|
+    residence.time" finds only plumax's Lagrangian footprint (src/plumax/lagrangian/_src/
+    footprint.py and concentration.py, at 200a2c4b1881f42a03756bade89d298f432835d2), which
+    sums how long simulated air parcels spend in a cell. That is a residence time counted
+    from a run of particles; this is a travel time in closed form, and the gaps the water
+    moves in have no counterpart there.
+- id: not_found.steady_cone_around_a_well
+  layer: implementation
+  part: implementation
+  strategy: steady_cone_around_a_well
+  status: not_found
+  searched: >-
+    the same search for the words of porous flow: nought hits. The nearest written thing is
+    an elliptic solver, spectraldiffx's `solve_poisson_2d` (src/spectraldiffx/_src/fourier/
+    solvers.py, line 583, at e9c9732571c2fa42241935535b1f84bfbdd78f07), which solves on a
+    rectangle with Fourier or sine transforms. The cone is the closed form of the same
+    equation in radius, which no grid and no transform is needed for, and the squared
+    thickness it solves for is not a field the solver would accept.

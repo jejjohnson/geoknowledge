@@ -66,6 +66,9 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "exceeds_reference": "unbound",
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
+        # unmixing a river into its sources is universal chemistry, which methane obeys,
+        # so it is offered here and refused: it answers shares, not a flux
+        "end_member_mixing": "wrong_answer",
         # the epidemic's two ways to date infections, universal: they also find a
         # source from what arrives later, and give a best value and no error
         "richardson_lucy_deconvolution": "wrong_answer",

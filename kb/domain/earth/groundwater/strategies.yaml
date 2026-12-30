@@ -1,0 +1,347 @@
+# Domain layer, Earth, groundwater: the three methods its sentences need that nothing lower
+# has. Water seeping down a gradient of head is universal physics and is already a principle;
+# unmixing a river from conservative tracers is universal chemistry and sits in
+# kb/general/chemistry/strategies.yaml. What sits here is the steady funnel a pumped well
+# leaves in an unconfined aquifer, read forwards and backwards, and the time a parcel takes
+# to cross one: all three carry an aquifer's own geometry.
+- id: conductivity_from_a_pumping_test
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: retrieve
+  courses:
+    - name: maths
+      chapter: 7
+      family: subsurface_water
+  scales:
+    - in_memory
+  summary: >-
+    How easily the ground passes water, from the funnel a steady pumped well leaves in it:
+    the same flow crosses every ring around the well, so the conductivity follows from the
+    water standing at two distances.
+  hides: >-
+    That the pumping has gone on long enough for the funnel to stop deepening, which is days
+    in sand and may be never in clay. That the aquifer is one layer of even rock on a flat
+    base, with no leakage from above or below and no recharge inside the funnel. That the
+    well is a line and the flow horizontal, which fails within a thickness of the well
+    itself. The answer is the conductivity averaged over everything between the two
+    boreholes, so one fracture carries it.
+  math: >-
+    Q = 2 pi r h K dh/dr, separated and integrated between two boreholes, so
+    K = Q ln(r_2 / r_1) / (pi (h_2^2 - h_1^2))
+  contract:
+    inputs:
+      pumped:
+        dims: []
+        units: m3 s-1
+        symbol: Q
+        role: input
+      radii:
+        dims: ['{borehole}']
+        units: m
+        symbol: \vect{r}
+        element: r_j
+        index: [j]
+        role: input
+      thicknesses:
+        dims: ['{borehole}']
+        units: m
+        symbol: \vect{h}
+        element: h_j
+        index: [j]
+        role: input
+    outputs:
+      conductivity:
+        dims: []
+        units: m s-1
+        symbol: K
+        role: output
+  sizes:
+    borehole: n
+  where: []
+  satisfies:
+    - question: point_value
+      requirement: conductivity_of_the_ground
+  costs:
+    time: {expr: '1.0', basis: illustrative}
+    memory: {expr: n, basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rOut{K} = \frac{\rIn{Q} \ln(\rIn{r_j} / r_1)}{\pi (\rIn{h_j}^2 - h_1^2)}, \text{ the borehole } j \text{ being the outer one}
+    numpy: |-
+      conductivity = (
+          pumped
+          * np.log(radii[-1] / radii[0])
+          / (np.pi * (thicknesses[-1] ** 2 - thicknesses[0] ** 2))
+      )
+    jax: |-
+      def conductivity_from_a_pumping_test(
+          pumped: Float[Array, ""],
+          radii: Float[Array, "borehole"],
+          thicknesses: Float[Array, "borehole"],
+      ) -> Float[Array, ""]:
+          # K = Q ln(r₂/r₁) / (π (h₂² − h₁²)), the two boreholes being the first and the last
+          return (
+              pumped
+              * jnp.log(radii[-1] / radii[0])
+              / (jnp.pi * (thicknesses[-1] ** 2 - thicknesses[0] ** 2))
+          )
+    rust: |-
+      fn conductivity_from_a_pumping_test(pumped: f64, radii: ArrayView1<f64>, thicknesses: ArrayView1<f64>) -> f64 {
+          // K = Q ln(r₂/r₁) / (π (h₂² − h₁²))
+          let last = radii.len() - 1;
+          pumped * (radii[last] / radii[0]).ln()
+              / (std::f64::consts::PI * (thicknesses[last].powi(2) - thicknesses[0].powi(2)))
+      }
+  sources:
+    - "Thiem (1906), Hydrologische Methoden, Gebhardt, Leipzig (the steady two-well formula this inverts)"
+    - "Cooper and Jacob (1946), A generalized graphical method for evaluating formation constants and summarizing well-field history, Eos, Transactions American Geophysical Union 27, 526-534, doi:10.1029/TR027i004p00526 (the drawdown test as it is read in practice, and what long enough means)"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 15.2 (the pumping test this is read against)"
+- id: travel_time_through_the_pores
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - name: maths
+      chapter: 7
+      family: subsurface_water
+  scales:
+    - in_memory
+  summary: >-
+    How long water takes to cross a distance underground: the seepage per square metre of
+    rock divided by the share of the rock that is gaps, which is the speed the water itself
+    moves at, into the distance.
+  hides: >-
+    That every parcel takes one path at one speed. Real rock sends some water along
+    fractures in a tenth of the time and leaves some in dead ends for ten times it, so a
+    spring is a mixture of ages and this is the mean of it at best. That the head falls
+    evenly along the way, and that the gaps are all joined up: the share that is joined is
+    smaller than the share that is pore space, which makes the water older than this says.
+  math: >-
+    q = -K dh/dx (Darcy), the water's own speed v = q / n, so t = n L^2 / (K dh) for a drop
+    dh over a distance L
+  contract:
+    inputs:
+      conductivity:
+        dims: []
+        units: m s-1
+        symbol: K
+        role: input
+      porosity:
+        dims: []
+        units: '1'
+        symbol: n
+        role: input
+      distance:
+        dims: []
+        units: m
+        symbol: L
+        role: input
+      drop:
+        dims: []
+        units: m
+        symbol: \Delta h
+        role: input
+    outputs:
+      age:
+        dims: []
+        units: s
+        symbol: t
+        role: output
+  sizes: {}
+  where:
+    - symbol: v
+      means: "the speed the water itself moves at, the seepage divided by the gaps it moves in"
+      role: estimated
+      shape: \mathbb{R}_{> 0}
+      units: m s-1
+  satisfies:
+    - question: point_value
+      requirement: time_water_takes_to_travel
+  costs:
+    time: {expr: '1.0', basis: illustrative}
+    memory: {expr: '1.0', basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rEst{v} = \frac{\rIn{K} \rIn{\Delta h}}{\rIn{n} \rIn{L}}, \text{ so } \rOut{t} = \frac{\rIn{L}}{\rEst{v}} = \frac{\rIn{n} \rIn{L}^2}{\rIn{K} \rIn{\Delta h}}
+    numpy: age = porosity * distance**2 / (conductivity * drop)
+    jax: |-
+      def travel_time_through_the_pores(
+          conductivity: Float[Array, ""],
+          porosity: Float[Array, ""],
+          distance: Float[Array, ""],
+          drop: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # v = K Δh / (n L) and t = L / v
+          return porosity * distance**2 / (conductivity * drop)
+    rust: |-
+      fn travel_time_through_the_pores(conductivity: f64, porosity: f64, distance: f64, drop: f64) -> f64 {
+          // v = K Δh / (n L) and t = L / v
+          porosity * distance.powi(2) / (conductivity * drop)
+      }
+  sources:
+    - "Darcy (1856), Les fontaines publiques de la ville de Dijon, Victor Dalmont, Paris (the law the seepage follows)"
+    - "Freeze and Cherry (1979), Groundwater, Prentice-Hall, §2.12 and §9.1 (the water's own speed, and why the joined-up share is the one that counts)"
+    - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.1 and example 15.1 (the limestone spring this is read against)"
+- id: steady_cone_around_a_well
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  looked_up: '2026-12-30'
+  retire_if: >-
+    a pumping test held steady for a week on the same well field whose measured saturated
+    thickness at any borehole lies more than a tenth of a metre from this cone, with the
+    conductivity measured from two other boreholes of the same test
+  courses:
+    - name: maths
+      chapter: 7
+      family: subsurface_water
+  scales:
+    - in_memory
+  summary: >-
+    Where the water table stands around a well that has been pumped long enough to settle:
+    the same flow crosses every ring, so the squared thickness falls as the logarithm of the
+    distance inwards from the edge of the funnel.
+  hides: >-
+    That the funnel has stopped deepening and has an edge, both of which are the modeller's
+    choice: the radius where nothing is drawn down is read off the test, and a different
+    radius moves every thickness. That nothing recharges the ground inside the funnel while
+    the pump runs, so a wet winter is outside it. That one well pumps alone: two wells share
+    their funnels, and the thicknesses add as squares, not as drawdowns.
+  math: >-
+    h(r)^2 = h_R^2 - Q ln(R / r) / (pi K), so the well runs dry at the rate
+    Q = pi K h_R^2 / ln(R / r_w)
+  contract:
+    inputs:
+      pumped:
+        dims: []
+        units: m3 s-1
+        symbol: Q
+        role: input
+      conductivity:
+        dims: []
+        units: m s-1
+        symbol: K
+        role: input
+      outer_radius:
+        dims: []
+        units: m
+        symbol: R
+        role: input
+      outer_thickness:
+        dims: []
+        units: m
+        symbol: h_R
+        role: input
+      radii:
+        dims: ['{place}']
+        units: m
+        symbol: \vect{r}
+        element: r_p
+        index: [p]
+        role: input
+    outputs:
+      thicknesses:
+        dims: ['{place}']
+        units: m
+        symbol: \vect{h}
+        element: h_p
+        index: [p]
+        role: output
+  sizes:
+    place: n
+  where: []
+  model:
+    card: card.groundwater
+    keeps:
+      - kept: mass
+        as: budget
+        held: by_construction
+    architecture:
+      space: field_2d
+      time: steady
+      edge: values_given
+      differences: ignored
+      sharing: one_for_all
+    leaves_out:
+      - rain_that_soaks_in
+      - flow_to_the_spring
+      - water_the_roots_take
+    processes:
+      - process: transport
+        flow: water_pumped_out
+        law: water_seeps_down_a_gradient_of_head
+        reads: neighbours
+        form: formula
+        enters: inside_operator
+        grade: B
+    uncertainty:
+      - sits_in: nowhere
+    data:
+      sample: a_map
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given:
+        - place
+      joined: the_average_follows
+      memory: no_past
+  satisfies:
+    - question: function
+      requirement: height_of_the_table_at_a_distance
+  costs:
+    time: {expr: n, basis: illustrative}
+    memory: {expr: n, basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: ['{place}']
+  requires: []
+  notations:
+    tex:
+      - \rOut{h_p} = \sqrt{\rIn{h_R}^2 - \frac{\rIn{Q} \ln(\rIn{R} / \rIn{r_p})}{\pi \rIn{K}}}
+    numpy: |-
+      thicknesses = np.sqrt(
+          outer_thickness**2 - pumped * np.log(outer_radius / radii) / (np.pi * conductivity)
+      )
+    jax: |-
+      def steady_cone_around_a_well(
+          pumped: Float[Array, ""],
+          conductivity: Float[Array, ""],
+          outer_radius: Float[Array, ""],
+          outer_thickness: Float[Array, ""],
+          radii: Float[Array, "place"],
+      ) -> Float[Array, "place"]:
+          # h(r)² = h_R² − Q ln(R/r) / (π K); the square keeps the gradient finite at the well
+          squared = outer_thickness**2 - pumped * jnp.log(outer_radius / radii) / (
+              jnp.pi * conductivity
+          )
+          return jnp.sqrt(squared)
+    rust: |-
+      fn steady_cone_around_a_well(pumped: f64, conductivity: f64, outer_radius: f64, outer_thickness: f64, radii: ArrayView1<f64>) -> Array1<f64> {
+          // h(r)² = h_R² − Q ln(R/r) / (π K)
+          radii.map(|&r| {
+              let squared = outer_thickness.powi(2)
+                  - pumped * (outer_radius / r).ln() / (std::f64::consts::PI * conductivity);
+              squared.sqrt()
+          })
+      }
+  sources:
+    - "Thiem (1906), Hydrologische Methoden, Gebhardt, Leipzig (the steady cone)"
+    - "Dupuit (1863), Etudes theoriques et pratiques sur le mouvement des eaux dans les canaux decouverts et a travers les terrains permeables, 2nd ed., Dunod, Paris (the assumption that makes the flow horizontal)"
+    - "Kruseman and de Ridder (1990), Analysis and Evaluation of Pumping Test Data, 2nd ed., ILRI publication 47, Wageningen, §3.1 and §10.1 (the unconfined steady case, its conditions, and the radius of influence)"
