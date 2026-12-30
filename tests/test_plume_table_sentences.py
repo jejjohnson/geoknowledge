@@ -76,3 +76,11 @@ def test_each_plan_shows_what_the_bench_found(knowledge_base, name, found):
     sentence = knowledge_base[name]
     lines = selection.caveats(knowledge_base, sentence, (BEST[name],), bench)
     assert any(line.startswith("bench, ") and found in line for line in lines)
+
+
+def test_the_on_off_plan_shows_that_its_own_record_beats_it(knowledge_base):
+    bench = evidence.load(ROOT.parent / "evidence")
+    sentence = knowledge_base["will_the_leak_still_be_on"]
+    plan = ("two_state_markov_chain",)
+    lines = selection.caveats(knowledge_base, sentence, plan, bench)
+    assert any("-0.03 (against_its_own_record)" in line for line in lines)
