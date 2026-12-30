@@ -8,7 +8,6 @@ kind: running example
 subfield: Methane & Remote Sensing
 rules: [rule.evidence, rule.computation]
 solved_in: course-maths-m3-c1
-practises: [persistence_weighted_mean]
 leads_to: [estimate_detection_probability]
 ---
 
