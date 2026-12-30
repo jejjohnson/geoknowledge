@@ -10,6 +10,16 @@
     water table around it has settled into its funnel.
   dims: []
   declares: {units: "m3 s-1"}
+- id: water_the_pump_would_take
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The rate the well field is asked about, in volume a second: what a licence would allow,
+    which is not the rate the test was run at and has to be given separately, or the test's
+    own rate cancels out of the answer.
+  dims: []
+  declares: {units: "m3 s-1"}
 - id: distances_from_the_well
   layer: domain
   part: noun

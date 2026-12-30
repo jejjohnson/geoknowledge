@@ -94,8 +94,12 @@ def _cone(pumped, radii, conductivity, outer_thickness=None):
 
 def _unmix(river, sources=SOURCES):
     """``end_member_mixing`` as its numpy notation writes it."""
-    rows = np.vstack([sources, np.ones(sources.shape[1])])
-    return np.linalg.lstsq(rows, np.append(river, 1.0), rcond=None)[0]
+    others = np.linalg.lstsq(
+        sources[:, :-1] - sources[:, -1:],
+        np.asarray(river, dtype=float) - sources[:, -1],
+        rcond=None,
+    )[0]
+    return np.append(others, 1.0 - others.sum())
 
 
 # ------------------------------------------------------------------ the application
@@ -358,11 +362,12 @@ def test_a_water_left_out_shows_up_as_a_share_outside_nought_and_one():
     fourth = np.array([30.0, 10.0, 3.0])
     river = SOURCES @ np.array([0.4, 0.2, 0.2]) + 0.2 * fourth
     shares = _unmix(river)
-    # the row of ones is a wish the solve weighs, not a constraint it keeps
-    assert shares.sum() == pytest.approx(1.006, abs=0.001)
+    # the shares add to one by construction, so nothing but the range says anything is
+    # wrong
+    assert shares.sum() == pytest.approx(1.0, abs=1e-12)
     assert shares.min() < 0.0
     assert shares.max() > 1.0
-    assert shares == pytest.approx([-0.488, 0.313, 1.181], abs=0.002)
+    assert shares == pytest.approx([-0.488, 0.313, 1.174], abs=0.002)
 
 
 def test_two_waters_that_look_alike_cannot_be_told_apart():
@@ -374,8 +379,73 @@ def test_two_waters_that_look_alike_cannot_be_told_apart():
     tracers now answer the pair's total far better than either of them, so a share that
     swings between samples is the table talking, not the river.
     """
-    rows = np.vstack([SOURCES, np.ones(3)])
     alike = SOURCES.copy()
     alike[:, 2] = SOURCES[:, 0] * 1.02
-    assert np.linalg.cond(rows) == pytest.approx(180.0, abs=5.0)
-    assert np.linalg.cond(np.vstack([alike, np.ones(3)])) > 5000.0
+    against = SOURCES[:, :-1] - SOURCES[:, -1:]
+    assert np.linalg.cond(against) == pytest.approx(119.0, abs=5.0)
+    assert np.linalg.cond(alike[:, :-1] - alike[:, -1:]) > 4000.0
+    # and the nonsense it lets through on the river it was mixed from
+    assert _unmix(SOURCES @ SHARES, sources=alike).max() > 5.0
+
+
+# ------------------------------------------------------- what the review found, in
+# tests
+
+
+def test_the_shares_add_to_one_whatever_the_tracers_say_and_in_any_unit():
+    """Why the last source takes what the others leave, rather than a row of ones.
+
+    Appending a row of ones to the table only asks the solve to prefer shares that add
+    to
+    one, weighed against the tracers in whatever units they came in. On two sources
+    whose
+    tracers cannot be reconciled, that row gives shares of 0.636 each, adding to 1.27,
+    and
+    reading the same concentrations in units a thousand times smaller gives 0.5 each
+    instead: the answer moves with the unit. Taking the last source as the reference and
+    giving it whatever the others leave settles both at once.
+    """
+    sources = np.array([[1.0, 2.0], [2.0, 1.0]])
+    mixture = np.array([2.0, 2.0])
+    rows = np.vstack([sources, np.ones(2)])
+    wished = np.linalg.lstsq(rows, np.append(mixture, 1.0), rcond=None)[0]
+    assert wished.sum() == pytest.approx(1.273, abs=0.001)
+
+    shares = _unmix(mixture, sources=sources)
+    assert shares == pytest.approx([0.5, 0.5])
+    assert shares.sum() == pytest.approx(1.0, abs=1e-12)
+    assert _unmix(mixture / 1000.0, sources=sources / 1000.0) == pytest.approx(shares)
+
+
+def test_the_rate_asked_about_is_a_noun_of_its_own(knowledge_base):
+    """Why the forecast needs a second rate, and what happens to it without one.
+
+    The conductivity is inferred from the rate the test was run at, and it is
+    proportional
+    to it, so the cone's Q / K does not depend on that rate at all: ask the forecast at
+    twice the test's rate by changing the one number and nothing moves. The rate a
+    licence
+    would allow is therefore a noun of its own, given beside the test's, and the clause
+    binds the cone to that one.
+    """
+    # the cone fed a conductivity measured at the same rate: the rate cancels
+    at_the_test = _cone(PUMPED, VILLAGE, _conductivity())
+    doubled = _conductivity(pumped=2.0 * PUMPED)
+    outer = np.sqrt(
+        THICKNESSES[-1] ** 2
+        + 2.0 * PUMPED * np.log(OUTER_RADIUS / RADII[-1]) / (np.pi * doubled)
+    )
+    assert _cone(2.0 * PUMPED, VILLAGE, doubled, outer) == pytest.approx(at_the_test)
+
+    first = knowledge_base["how_easily_the_ground_passes_water_here"]["bindings"]
+    forecast = knowledge_base["where_the_table_would_stand_while_pumping"]["bindings"]
+    assert (
+        first["conductivity_from_a_pumping_test"]["inputs"]["pumped"]
+        == "water_taken_by_the_pump"
+    )
+    assert (
+        forecast["steady_cone_around_a_well"]["inputs"]["pumped"]
+        == "water_the_pump_would_take"
+    )
+    given = knowledge_base[SENTENCES[1]]["given"]
+    assert {"water_taken_by_the_pump", "water_the_pump_would_take"} <= set(given)

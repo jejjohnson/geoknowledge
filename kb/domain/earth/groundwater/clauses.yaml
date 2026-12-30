@@ -69,7 +69,7 @@
     holds out at the edge of the funnel, give the water each village well would stand in
   input: how_easily_the_ground_passes_water
   given:
-    - water_taken_by_the_pump
+    - water_the_pump_would_take
     - radius_the_pumping_reaches
     - water_standing_at_that_radius
     - distances_of_the_village_wells
@@ -82,7 +82,7 @@
     steady_cone_around_a_well:
       inputs:
         conductivity: how_easily_the_ground_passes_water
-        pumped: water_taken_by_the_pump
+        pumped: water_the_pump_would_take
         outer_radius: radius_the_pumping_reaches
         outer_thickness: water_standing_at_that_radius
         radii: distances_of_the_village_wells

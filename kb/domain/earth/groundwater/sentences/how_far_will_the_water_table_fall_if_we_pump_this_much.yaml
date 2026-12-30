@@ -21,6 +21,7 @@ declares:
 
 given:
   water_taken_by_the_pump: {}
+  water_the_pump_would_take: {}
   distances_from_the_well: {}
   water_standing_in_the_boreholes: {}
   radius_the_pumping_reaches: {}

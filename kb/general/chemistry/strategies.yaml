@@ -309,11 +309,15 @@
     shows up as a share outside nought and one rather than as an error. That two sources with
     nearly the same chemistry cannot be told apart, which is the condition number of the
     table, and that a share is no more certain than the spread within each source, which one
-    sample of each does not measure.
+    sample of each does not measure. The shares add to one by construction, not by fit, so
+    nothing in the answer says the tracers disagreed: what a source left out or a tracer that
+    did not survive the journey leaves is a share outside nought and one, and the size of the
+    residual the fit could not remove.
   math: >-
-    minimise || A w - c ||^2 over w with the row of ones appended to A and a one to c, so the
-    shares reproduce each tracer and sum to one; exactly determined when the tracers are one
-    fewer than the sources
+    take the last source as the reference: minimise || (A[:, :-1] - A[:, -1]) w - (c - A[:, -1]) ||^2
+    over the other shares, then give the last one whatever they leave, 1 - sum w, so the shares
+    add to one exactly rather than nearly; exactly determined when the tracers are one fewer
+    than the sources
   contract:
     inputs:
       source_tracers:
@@ -340,7 +344,7 @@
         role: output
   sizes: {tracer: 'm', source: 'k'}
   where:
-    - {symbol: '\vect{1}', means: "the row of ones that makes the shares add to one", role: parameter, shape: '\mathbb{R}^{S}', units: "1"}
+    - {symbol: '\vect{w}_{1:S-1}', means: "the shares of every source but the last, which takes what they leave", role: parameter, shape: '\mathbb{R}^{S-1}', units: "1"}
   satisfies:
     - {question: point_value, requirement: shares_of_the_sources}
   costs:
@@ -354,31 +358,35 @@
   requires: []
   notations:
     tex:
-      - \rOut{w_s} = \arg\min_{\vect{w}} \left\| \begin{bmatrix} \rIn{A_{ks}} \\ \rPar{\vect{1}}^{\mathsf{T}} \end{bmatrix} \vect{w} - \begin{bmatrix} \rIn{c_k} \\ 1 \end{bmatrix} \right\|^2
+      - \rPar{\vect{w}_{1:S-1}} = \arg\min \left\| \left( \rIn{A_{ks}} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \vect{w} - \left( \rIn{c_k} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \right\|^2 \text{ for } s < S
+      - \rOut{w_S} = 1 - \sum_{s < S} \rOut{w_s}
     numpy: |-
-      shares = np.linalg.lstsq(
-          np.vstack([source_tracers, np.ones(source_tracers.shape[1])]),
-          np.append(mixture_tracers, 1.0),
+      others = np.linalg.lstsq(
+          source_tracers[:, :-1] - source_tracers[:, -1:],
+          mixture_tracers - source_tracers[:, -1],
           rcond=None,
       )[0]
+      shares = np.append(others, 1.0 - others.sum())
     jax: |-
       def end_member_mixing(
           source_tracers: Float[Array, "tracer source"], mixture_tracers: Float[Array, "tracer"]
       ) -> Float[Array, "source"]:
-          # the tracers, then the row that makes the shares add to one
-          rows = jnp.vstack([source_tracers, jnp.ones(source_tracers.shape[1])])
-          wanted = jnp.append(mixture_tracers, 1.0)
-          shares, *_ = jnp.linalg.lstsq(rows, wanted, rcond=None)
-          return shares
+          # every source against the last one, which takes what the others leave
+          against = source_tracers[:, :-1] - source_tracers[:, -1:]
+          left = mixture_tracers - source_tracers[:, -1]
+          others, *_ = jnp.linalg.lstsq(against, left, rcond=None)
+          return jnp.append(others, 1.0 - others.sum())
     rust: |-
       fn end_member_mixing(source_tracers: ArrayView2<f64>, mixture_tracers: ArrayView1<f64>) -> Array1<f64> {
-          // the tracers, then the row that makes the shares add to one
-          let sources = source_tracers.ncols();
-          let mut rows = Array2::ones((source_tracers.nrows() + 1, sources));
-          rows.slice_mut(s![..source_tracers.nrows(), ..]).assign(&source_tracers);
-          let mut wanted = Array1::ones(mixture_tracers.len() + 1);
-          wanted.slice_mut(s![..mixture_tracers.len()]).assign(&mixture_tracers);
-          rows.least_squares(&wanted).unwrap().solution
+          // every source against the last one, which takes what the others leave
+          let last = source_tracers.column(source_tracers.ncols() - 1).to_owned();
+          let against = &source_tracers.slice(s![.., ..source_tracers.ncols() - 1]) - &last.insert_axis(Axis(1));
+          let left = &mixture_tracers - &source_tracers.column(source_tracers.ncols() - 1);
+          let others = against.least_squares(&left).unwrap().solution;
+          let mut shares = Array1::zeros(source_tracers.ncols());
+          shares.slice_mut(s![..others.len()]).assign(&others);
+          shares[source_tracers.ncols() - 1] = 1.0 - others.sum();
+          shares
       }
   sources:
     - "Christophersen and Hooper (1992), Multivariate analysis of stream water chemical data: The use of principal components analysis for the end-member mixing problem, Water Resources Research 28, 99-107, doi:10.1029/91WR02518 (the method, and how many sources the tracers can carry)"
