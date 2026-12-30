@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Atmosphere & Climate
 rules: [rule.computation]
+practises: [doubling_time]
 ---
 
 The air held about 280 ppm of CO₂ before industry and passed 420 ppm in the 2020s. If the excess keeps growing at its recent rate, the recurrence $C_{n+1} = (1 + r)C_n$ predicts when it doubles. Find that year, then ask how sensitive the answer is to the growth rate.
