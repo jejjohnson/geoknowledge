@@ -169,3 +169,12 @@ def test_the_page_names_the_question_a_problem_leads_to(tides):
 def test_a_problem_with_no_links_says_nothing_of_them(tides):
     bare = {k: v for k, v in tides.items() if k not in ("practises", "leads_to")}
     assert practice._links(bare) == ""
+
+
+def test_a_problem_is_not_tagged_with_a_rival_of_the_method_it_names(problems):
+    """A problem whose words name one root finder cannot practise another."""
+    rivals = {"Newton-Raphson": "bisection", "bisection": "gauss_newton_update"}
+    for problem in problems:
+        for named, rival in rivals.items():
+            if named in problem["text"]:
+                assert rival not in problem.get("practises", []), problem["id"]

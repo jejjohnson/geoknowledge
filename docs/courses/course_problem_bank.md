@@ -466,7 +466,7 @@ Volcanology (Bomb Range at Reykjanes)
 : **Starter** · {span .gs-pb-sf .gs-pb-sf6}`Volcanoes & Hazards` · Problem. During the Reykjanes eruptions, authorities closed areas around the vents to hikers. Volcanic bombs fly farthest at the launch angle where $dR/d\theta = 0$ for $R = v^2 \sin 2\theta / g$. Find that angle, compute the range for plausible launch speeds, and decide where the closed zone should end.
 
 Oceanography (Reading the Swell Forecast)
-: **Practice** · {span .gs-pb-sf .gs-pb-sf2}`Oceans` · Problem. Organisers of a big-wave surf contest need two days' notice. A buoy far offshore reports 12-second swell. The dispersion relation $\omega^2 = gk\tanh(kh)$ cannot be solved for wavelength by algebra, so use Newton-Raphson, then compute when the swell reaches the beach. Practises `bisection`.
+: **Practice** · {span .gs-pb-sf .gs-pb-sf2}`Oceans` · Problem. Organisers of a big-wave surf contest need two days' notice. A buoy far offshore reports 12-second swell. The dispersion relation $\omega^2 = gk\tanh(kh)$ cannot be solved for wavelength by algebra, so use Newton-Raphson, then compute when the swell reaches the beach.
 
 Inverse Problems (Gradient Descent)
 : **Practice** · {span .gs-pb-sf .gs-pb-sf5}`Solid Earth` · Problem. A town sits over limestone that can hide caves, and a gravity survey shows a small low. How deep is the cavity, and how big? Model it as a buried sphere and walk downhill on the misfit between predicted and measured gravity (gradient descent) until the model fits. Practises `descent_update`.
