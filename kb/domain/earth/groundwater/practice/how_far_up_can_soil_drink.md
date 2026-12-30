@@ -7,7 +7,6 @@ difficulty: starter
 kind: problem
 subfield: Hydrology
 rules: [rule.physics]
-within: land
 sources:
   - "Yang (2009), Introductory Mathematics for Earth Scientists, Dunedin Academic Press, §4.3.3 (pressure in a curved surface, and capillary rise)"
 ---

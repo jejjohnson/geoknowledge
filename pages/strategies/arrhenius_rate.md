@@ -51,6 +51,7 @@ Settings: `prefactor` = `1.0`, `activation_energy` = `50000.0`.
 A step of [`hottest_oven_within_the_browning_limit`](hottest_oven_within_the_browning_limit.md).
 
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio; it gives rate_constant_at_a_temperature).
+- `how_old_is_the_water_from_this_spring`, clause `how_long_the_water_was_on_its_way`: wrong answer (asked for time_water_takes_to_travel; it gives rate_constant_at_a_temperature).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference; it gives rate_constant_at_a_temperature).
 
 ## In GeoStack

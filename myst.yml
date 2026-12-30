@@ -279,6 +279,7 @@ project:
         - file: docs/design/sentences/solid_earth.md
         - file: docs/design/sentences/climate.md
         - file: docs/design/sentences/ice.md
+        - file: docs/design/sentences/groundwater.md
         - file: docs/design/sentences/epidemic.md
         - file: docs/design/sentences/drug.md
         - file: docs/design/sentences/satellite.md

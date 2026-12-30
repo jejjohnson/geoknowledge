@@ -23,6 +23,7 @@ candidate:
   # The fully spatial model's prediction between stations has no clause yet.
   residue: [dependence_between_neighbouring_stations, prediction_between_stations]
 expect: passes
-# The sentence is found from the loose words (third, after the attribution sentence and
-# its fit, which share "hottest day" and "warm"); its clause and method are read off it.
+# The sentence is found from the loose words, below the attribution sentence and its fit,
+# which share "hottest day" and "warm", and below the climate's own questions, which share
+# "the planet warms"; its clause and method are read off it.
 lookup: [fit_many_stations_together]

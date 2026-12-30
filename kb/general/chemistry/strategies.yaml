@@ -290,3 +290,104 @@
   sources:
     - "Bateman (1910), The solution of a system of differential equations occurring in the theory of radio-active transformations, Proceedings of the Cambridge Philosophical Society 15, 423–427"
     - "Garrett (1994), The Bateman function revisited: a critical reevaluation of the quantitative expressions to characterize concentrations in the one compartment body model as a function of time with first-order invasion and first-order elimination, Journal of Pharmacokinetics and Biopharmaceutics 22, doi:10.1007/BF02353538"
+
+- id: end_member_mixing
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [end-member mixing analysis, hydrograph separation]
+  summary: >-
+    What share of a mixture each of its known sources supplied, from tracers that travel
+    through the mixing unchanged: the shares that reproduce every tracer and add to one.
+  hides: >-
+    That the tracers are conservative and the sources are the right ones, measured where they
+    enter: a tracer that reacts, settles or evaporates on the way, or a source left out,
+    shows up as a share outside nought and one rather than as an error. That two sources with
+    nearly the same chemistry cannot be told apart, which is the condition number of the
+    table, and that a share is no more certain than the spread within each source, which one
+    sample of each does not measure. The shares add to one by construction, not by fit, so
+    nothing in the answer says the tracers disagreed: what a source left out or a tracer that
+    did not survive the journey leaves is a share outside nought and one, and the size of the
+    residual the fit could not remove.
+  math: >-
+    take the last source as the reference: minimise || (A[:, :-1] - A[:, -1]) w - (c - A[:, -1]) ||^2
+    over the other shares, then give the last one whatever they leave, 1 - sum w, so the shares
+    add to one exactly rather than nearly; exactly determined when the tracers are one fewer
+    than the sources
+  contract:
+    inputs:
+      source_tracers:
+        dims: ['{tracer}', '{source}']
+        units: '{concentration}'
+        symbol: \mat{A}
+        element: A_{ks}
+        index: [k, s]
+        role: input
+      mixture_tracers:
+        dims: ['{tracer}']
+        units: '{concentration}'
+        symbol: \vect{c}
+        element: c_k
+        index: [k]
+        role: input
+    outputs:
+      shares:
+        dims: ['{source}']
+        units: '1'
+        symbol: \vect{w}
+        element: w_s
+        index: [s]
+        role: output
+  sizes: {tracer: 'm', source: 'k'}
+  where:
+    - {symbol: '\vect{w}_{1:S-1}', means: "the shares of every source but the last, which takes what they leave", role: parameter, shape: '\mathbb{R}^{S-1}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: shares_of_the_sources}
+  costs:
+    time: {expr: "m*k", basis: illustrative}
+    memory: {expr: "m*k", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rPar{\vect{w}_{1:S-1}} = \arg\min \left\| \left( \rIn{A_{ks}} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \vect{w} - \left( \rIn{c_k} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \right\|^2 \text{ for } s < S
+      - \rOut{w_S} = 1 - \sum_{s < S} \rOut{w_s}
+    numpy: |-
+      others = np.linalg.lstsq(
+          source_tracers[:, :-1] - source_tracers[:, -1:],
+          mixture_tracers - source_tracers[:, -1],
+          rcond=None,
+      )[0]
+      shares = np.append(others, 1.0 - others.sum())
+    jax: |-
+      def end_member_mixing(
+          source_tracers: Float[Array, "tracer source"], mixture_tracers: Float[Array, "tracer"]
+      ) -> Float[Array, "source"]:
+          # every source against the last one, which takes what the others leave
+          against = source_tracers[:, :-1] - source_tracers[:, -1:]
+          left = mixture_tracers - source_tracers[:, -1]
+          others, *_ = jnp.linalg.lstsq(against, left, rcond=None)
+          return jnp.append(others, 1.0 - others.sum())
+    rust: |-
+      fn end_member_mixing(source_tracers: ArrayView2<f64>, mixture_tracers: ArrayView1<f64>) -> Array1<f64> {
+          // every source against the last one, which takes what the others leave
+          let last = source_tracers.column(source_tracers.ncols() - 1).to_owned();
+          let against = &source_tracers.slice(s![.., ..source_tracers.ncols() - 1]) - &last.insert_axis(Axis(1));
+          let left = &mixture_tracers - &source_tracers.column(source_tracers.ncols() - 1);
+          let others = against.least_squares(&left).unwrap().solution;
+          let mut shares = Array1::zeros(source_tracers.ncols());
+          shares.slice_mut(s![..others.len()]).assign(&others);
+          shares[source_tracers.ncols() - 1] = 1.0 - others.sum();
+          shares
+      }
+  sources:
+    - "Christophersen and Hooper (1992), Multivariate analysis of stream water chemical data: The use of principal components analysis for the end-member mixing problem, Water Resources Research 28, 99-107, doi:10.1029/91WR02518 (the method, and how many sources the tracers can carry)"
+    - "Hooper (2003), Diagnostic tools for mixing models of stream water chemistry, Water Resources Research 39, doi:10.1029/2002WR001528 (how to tell whether the sources chosen can explain the samples at all)"

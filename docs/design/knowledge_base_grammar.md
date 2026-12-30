@@ -170,6 +170,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | solid Earth | ✓ | ✓ | | | |
 | ice | ✓ | | | | |
 | climate | ✓ | | | | |
+| groundwater | ✓ | ✓ | | | |
 | methane | ✓ | ✓ | | | |
 | epidemic | | | ✓ | ✓ | |
 | drug | ✓ | ✓ | ✓ | | |
@@ -291,7 +292,7 @@ This repository keeps no data, and a test refuses a data file; the rule is for t
 `python -m geokb allowed` lists the answers of every card.
 `validate` checks that every answer is there and uses these words. It cannot check that the terms were read well, nor say whether a harm is acceptable; that is for a person.
 
-Ten of the fifteen applications have a card; the catalogue, extremes, floods, geoapps and methane do not yet, and a new application arrives with its own.
+Eleven of the sixteen applications have a card; the catalogue, extremes, floods, geoapps and methane do not yet, and a new application arrives with its own.
 
 (design-knowledge-base-models)=
 ### The models that answer a card
@@ -363,15 +364,15 @@ Each is one Markdown file in a `practice/` folder, at the most precise level it 
 
 | Folder | Holds |
 | --- | --- |
-| `domain/earth/ocean/practice/`, and the same for `methane/`, `floods/`, `solid_earth/`, `ice/` and `climate/` | problems about one application |
-| `domain/earth/practice/` | problems about a part of the Earth that has no application yet, the land and the atmosphere, and about the planet as a whole |
+| `domain/earth/ocean/practice/`, and the same for `methane/`, `floods/`, `solid_earth/`, `ice/`, `climate/` and `groundwater/` | problems about one application |
+| `domain/earth/practice/` | problems about a part of the Earth no application covers, the air and what the land does above the water table, and about the planet as a whole |
 | `general/practice/` | problems about no system at all; there are none yet |
 
 Its tags say which course and module set it (`courses`), how hard it is (`difficulty`), the kinds of rule it needs, the main one first (`rules`), the strategies it practises (`practises`) and the sentences it prepares for (`leads_to`).
 A problem whose idea comes from a book or a paper names it, with the section, in `sources`, and the page prints it after the problem.
 The link goes one way: a problem names a sentence, and a sentence never names its problems.
 A problem obeys the wall as an entry does: it needs only rules its application obeys, and practises only strategies it may build on.
-So the river problem that is solved by the chemistry of its water sits with the Earth's shared problems, since `floods` obeys physics alone.
+So the river problem that is solved by the chemistry of its water sits with the water in the ground, which obeys chemistry, and not with `floods`, which obeys physics alone.
 
 `validate` checks the tags, and `python -m geokb practice` writes the grid and the list of [the Problem Bank](#course-problem-bank) from the files.
 

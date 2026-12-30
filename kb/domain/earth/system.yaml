@@ -10,6 +10,7 @@
     extremes: {within: land, obeys: [rule.physics]}
     floods: {within: land, obeys: [rule.physics]}
     geoapps: {within: observing, obeys: [rule.physics]}
+    groundwater: {within: land, obeys: [rule.physics, rule.chemistry]}
     ice: {within: ice, obeys: [rule.physics]}
     methane: {within: atmosphere, obeys: [rule.physics, rule.chemistry]}
     ocean: {within: ocean, obeys: [rule.physics, rule.made]}

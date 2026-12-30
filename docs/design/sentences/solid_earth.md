@@ -27,6 +27,7 @@ The 3 sentences filed under `solid_earth`, by id. Each is drawn from its entry, 
 | --- | --- | --- | --- | --- |
 | `kernel_then_fit` | `volume_from_the_uplift` | `magma_volume_from_uplift` | admitted |  |
 | `kernel_then_fit` | `volume_from_the_uplift` | `analytical_bayesian_inversion` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `kernel_then_fit` | `volume_from_the_uplift` | `end_member_mixing` | wrong_answer | asked for least_squared_misfit; it gives shares_of_the_sources |
 | `kernel_then_fit` | `volume_from_the_uplift` | `mean_delay_shift` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `kernel_then_fit` | `volume_from_the_uplift` | `richardson_lucy_deconvolution` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
 | `kernel_then_fit` | `volume_from_the_uplift` | `steady_mass_balance` | wrong_answer | asked for least_squared_misfit; it gives best_estimate, calibrated_interval |

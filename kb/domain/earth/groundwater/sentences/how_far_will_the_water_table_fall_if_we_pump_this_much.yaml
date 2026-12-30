@@ -1,0 +1,58 @@
+# The card's lever: how much to take from the well field. Asked as the water each of the
+# village's own shallow wells would be left standing in, because that is the number a licence
+# turns on, and not as a drawdown, which hides how little is left at the well itself.
+id: how_far_will_the_water_table_fall_if_we_pump_this_much
+layer: domain
+part: sentence
+rung: recipe
+# asked of ground already pumped, to say where the table would stand at a new rate
+activity: monitoring
+text: >-
+  Say how much water each of the village's wells would stand in while the well field is pumped
+  at a given rate, from a pumping test on the same ground and the height the water table holds
+  out at the edge of the funnel.
+
+question:
+  kind: function
+  requirement: height_of_the_table_at_a_distance
+
+declares:
+  forward_model_available: true
+
+given:
+  water_taken_by_the_pump: {}
+  water_the_pump_would_take: {}
+  distances_from_the_well: {}
+  water_standing_in_the_boreholes: {}
+  radius_the_pumping_reaches: {}
+  water_standing_at_that_radius: {}
+  distances_of_the_village_wells: {}
+
+# what the answer leaves out: that the funnel has settled and has an edge, both read off the
+# test rather than measured; that no rain reaches the ground inside it while the pump runs;
+# and that the village's wells do not pump themselves, when in fact their funnels overlap
+residue: [the_edge_of_the_funnel, no_rain_inside_it, the_village_wells_pump_too]
+
+sizes: {n: 4}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: test_then_cone
+    status: accepted
+    connective: then
+    clauses:
+      - how_easily_the_ground_passes_water_here
+      - where_the_table_would_stand_while_pumping
+
+alternatives:
+  - >-
+    Watch the drawdown build instead of waiting for it to settle, which is what the Theis
+    solution reads: it answers how fast as well as how far, and it needs the storage the rock
+    gives up as well as its conductivity, which one steady test cannot separate.
+  - >-
+    Run a numerical groundwater model of the whole aquifer, which takes the recharge, the
+    layering and every other well, and which is the only way to answer two well fields at
+    once; it needs a year of work and a fieldful of data this question does not have.
