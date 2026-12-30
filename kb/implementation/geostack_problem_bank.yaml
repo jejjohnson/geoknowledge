@@ -1,0 +1,496 @@
+# Implementation layer: what the stack has for the methods the maths course's practice
+# problems brought in (30 December 2026), looked for in the libraries as they are cloned
+# here that day, not at the commits geostack pins. Nine have something close. For the rest,
+# the words were searched for, without regard to case, over the Python source of twenty-four
+# libraries, argminax to vardax, the tests and the scripts left out.
+- id: not_found.stokes_settling_speed
+  layer: implementation
+  part: implementation
+  strategy: stokes_settling_speed
+  status: not_found
+  searched: >-
+    "settling", "terminal velocity", "stokes law": no function computes this.
+
+- id: not_found.fall_speed_with_both_drags
+  layer: implementation
+  part: implementation
+  strategy: fall_speed_with_both_drags
+  status: not_found
+  searched: >-
+    "settling", "fall speed", "hailstone", "drag coefficient": no function computes this.
+    tracerax's `Inertial` carries a floating object that lags the water, with a given
+    response time, and has no weight pulling it down.
+
+- id: not_found.power_law_creep
+  layer: implementation
+  part: implementation
+  strategy: power_law_creep
+  status: not_found
+  searched: >-
+    "glen", "creep", "power law fluid": no function computes this.
+
+- id: not_found.capillary_rise
+  layer: implementation
+  part: implementation
+  strategy: capillary_rise
+  status: not_found
+  searched: >-
+    "capillar", "surface tension": no function computes this.
+
+- id: not_found.cooling_half_space
+  layer: implementation
+  part: implementation
+  strategy: cooling_half_space
+  status: not_found
+  searched: >-
+    "half space", "cooling plate", "lithospher": no function computes this.
+
+- id: integrix.cooling_slab
+  layer: implementation
+  part: implementation
+  strategy: cooling_slab
+  repo: jejjohnson/integrix
+  commit: 55aa4bb16b9d0234eea94039b95e0bd71e70df52
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/integrix/_src/green/_kernels.py, name: HeatGreen, line: 331}
+  differs: >-
+    The spread of a point of heat, whose `cell_average` over a cell as wide as the slab,
+    times that width, is this entry's answer at the middle of it. Away from the middle it
+    has no closed form: the kernel would be summed over the slab with `green_operator`.
+
+- id: not_found.age_from_a_surface_gradient
+  layer: implementation
+  part: implementation
+  strategy: age_from_a_surface_gradient
+  status: not_found
+  searched: >-
+    "geotherm", "half space", "kelvin s age": no function computes this.
+
+- id: not_found.sag_of_a_plate_under_ridges
+  layer: implementation
+  part: implementation
+  strategy: sag_of_a_plate_under_ridges
+  status: not_found
+  searched: >-
+    "flexur", "isosta", "lithospher": no function computes this. spectraldiffx solves for
+    a field whose Laplacian is given; the plate's fourth derivative would be two such
+    solves and is not there.
+
+- id: not_found.gravity_of_a_slab
+  layer: implementation
+  part: implementation
+  strategy: gravity_of_a_slab
+  status: not_found
+  searched: >-
+    "bouguer", "gravity anomal", "infinite slab": no function computes this.
+
+- id: geophysix.pressure_in_still_air
+  layer: implementation
+  part: implementation
+  strategy: pressure_in_still_air
+  repo: jejjohnson/geophysix
+  commit: a95e9a5f0169a03421a8f37d7acdd8077acc0b80
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/geophysix/_src/thermo/gas.py, name: hypsometric_height, line: 335}
+  differs: >-
+    The same law read the other way: heights from pressures, for a column whose
+    temperature changes from level to level. At one temperature it is this entry's formula
+    solved for the height.
+
+- id: integrix.pressure_down_a_column
+  layer: implementation
+  part: implementation
+  strategy: pressure_down_a_column
+  repo: jejjohnson/integrix
+  commit: 55aa4bb16b9d0234eea94039b95e0bd71e70df52
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/integrix/_src/scan/_cumulative.py, name: cumulative, line: 27}
+  differs: >-
+    The running trapezoid sum of any samples. The pull of gravity, the pressure at the top
+    and the units are the caller's.
+
+- id: not_found.volume_of_a_mole_of_real_gas
+  layer: implementation
+  part: implementation
+  strategy: volume_of_a_mole_of_real_gas
+  status: not_found
+  searched: >-
+    "van der waals", "real gas", "equation of state of a gas", "compressibility factor":
+    no function computes this.
+
+- id: not_found.thermal_over_escape_speed
+  layer: implementation
+  part: implementation
+  strategy: thermal_over_escape_speed
+  status: not_found
+  searched: >-
+    grep -rniE "escape.(speed|velocity)|thermal.speed": no function computes this.
+
+- id: not_found.margin_before_a_fault_slips
+  layer: implementation
+  part: implementation
+  strategy: margin_before_a_fault_slips
+  status: not_found
+  searched: >-
+    "mohr", "coulomb", "pore pressure": no function computes this.
+
+- id: not_found.inertia_of_nested_shells
+  layer: implementation
+  part: implementation
+  strategy: inertia_of_nested_shells
+  status: not_found
+  searched: >-
+    "moment of inertia", "spherical shell": no function computes this.
+
+- id: not_found.wave_left_after_a_path
+  layer: implementation
+  part: implementation
+  strategy: wave_left_after_a_path
+  status: not_found
+  searched: >-
+    "quality factor", "seismic", "anelastic": no function computes this.
+
+- id: not_found.mean_speed_in_a_crack
+  layer: implementation
+  part: implementation
+  strategy: mean_speed_in_a_crack
+  status: not_found
+  searched: >-
+    "poiseuille", "magma", "cubic law": no function computes this.
+
+- id: not_found.drainage_time_of_a_clay
+  layer: implementation
+  part: implementation
+  strategy: drainage_time_of_a_clay
+  status: not_found
+  searched: >-
+    "consolidation", "terzaghi": no function computes this.
+
+- id: not_found.chance_the_worst_flaw_breaks
+  layer: implementation
+  part: implementation
+  strategy: chance_the_worst_flaw_breaks
+  status: not_found
+  searched: >-
+    "weakest link", "fracture", "breaking stress": no function computes this.
+
+- id: not_found.shaking_amplified_by_resonance
+  layer: implementation
+  part: implementation
+  strategy: shaking_amplified_by_resonance
+  status: not_found
+  searched: >-
+    "resonan", "damping ratio": no function computes this.
+
+- id: not_found.speed_of_a_surface_wave
+  layer: implementation
+  part: implementation
+  strategy: speed_of_a_surface_wave
+  status: not_found
+  searched: >-
+    "dispersion relation", "deep water", "airy wave": no function computes this.
+
+- id: not_found.growth_of_a_shoaling_wave
+  layer: implementation
+  part: implementation
+  strategy: growth_of_a_shoaling_wave
+  status: not_found
+  searched: >-
+    grep -rniE "shoal|green.s.law|group.(speed|velocity)": no function computes this.
+
+- id: not_found.newton_raphson
+  layer: implementation
+  part: implementation
+  strategy: newton_raphson
+  status: not_found
+  searched: >-
+    "newton raphson", "optx newton", "safeguarded newton": no function computes this.
+    Three libraries call optimistix's `Newton` for a root of their own (integrix, radtrax,
+    sesmax), and none wraps it: the tangents are optimistix's.
+
+- id: not_found.quaternion_rotation
+  layer: implementation
+  part: implementation
+  strategy: quaternion_rotation
+  status: not_found
+  searched: >-
+    "quaternion", "rodrigues": no function computes this.
+
+- id: functax.chebyshev_baseline_fit
+  layer: implementation
+  part: implementation
+  strategy: chebyshev_baseline_fit
+  repo: jejjohnson/functax
+  commit: 57a96d23a50f371e9c5b03bd5ea72615378a64fc
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/functax/_src/interp/_spectral.py, name: ChebyshevFit, line: 554}
+  differs: >-
+    It fits samples that already lie on Chebyshev's own nodes, by a transform. A spectrum
+    on a sensor's channels is not on them, and would need a least-squares fit.
+
+- id: diagnostix.wavelet_power
+  layer: implementation
+  part: implementation
+  strategy: wavelet_power
+  repo: jejjohnson/diagnostix
+  commit: cf1eeeb60994fcd362ad3d53e4cc04866000595b
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/diagnostix/_src/spectra/wavelet.py, name: wavelet_transform, line: 114}
+  differs: >-
+    The same transform and scaling, with the power as an attribute of what it returns. It
+    pads the series with zeros so its two ends do not touch, where this entry wraps them,
+    and it offers two other packets and a test against noise.
+
+- id: not_found.frequency_seen_when_sampled
+  layer: implementation
+  part: implementation
+  strategy: frequency_seen_when_sampled
+  status: not_found
+  searched: >-
+    "folded frequency", "aliased frequency", "apparent frequency": no function computes
+    this.
+
+- id: not_found.position_from_distances
+  layer: implementation
+  part: implementation
+  strategy: position_from_distances
+  status: not_found
+  searched: >-
+    "trilater", "multilater", "triangulate a": no function computes this.
+
+- id: not_found.tries_until_almost_sure
+  layer: implementation
+  part: implementation
+  strategy: tries_until_almost_sure
+  status: not_found
+  searched: >-
+    grep -rniE "number.of.(visits|overpasses|revisits)|at.least.one.detection": no
+    function computes this. plumax's population model takes the number of overpasses as
+    given and fits the chance of a detection.
+
+- id: diagnostix.one_sample_t_statistic
+  layer: implementation
+  part: implementation
+  strategy: one_sample_t_statistic
+  repo: jejjohnson/diagnostix
+  commit: cf1eeeb60994fcd362ad3d53e4cc04866000595b
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/diagnostix/_src/skill/comparison.py, name: diebold_mariano, line: 81}
+  differs: >-
+    It compares two forecasts by the mean of the difference of their losses. For a
+    forecast one step ahead its statistic is this one with a claimed value of nought,
+    worked out from the samples and not from their mean and spread.
+
+- id: pyrox.chance_in_a_window
+  layer: implementation
+  part: implementation
+  strategy: chance_in_a_window
+  repo: jejjohnson/pyrox
+  commit: bb54d3a7cad9dcd7f7568541a2216bab547999ad
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/primitives/hpp.py, name: hpp_exceedance_log_prob, line: 214}
+  differs: >-
+    The logarithm of the chance of more than k events between two times, from a rate and
+    not a mean interval. With k at nought its exponential is this entry's answer.
+
+- id: not_found.envelope_of_added_waves
+  layer: implementation
+  part: implementation
+  strategy: envelope_of_added_waves
+  status: not_found
+  searched: >-
+    "wave group", "phasor", "hilbert transform": no function computes this.
+
+- id: not_found.sandpile_avalanches
+  layer: implementation
+  part: implementation
+  strategy: sandpile_avalanches
+  status: not_found
+  searched: >-
+    grep -rniE "sandpile|toppl|self.organi[sz]ed": no function computes this.
+
+- id: functax.spherical_harmonic_analysis
+  layer: implementation
+  part: implementation
+  strategy: spherical_harmonic_analysis
+  repo: jejjohnson/functax
+  commit: 57a96d23a50f371e9c5b03bd5ea72615378a64fc
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/functax/_src/transform/_sht.py, name: SphericalHarmonicTransform, line: 70}
+  differs: >-
+    The same analysis on the same grid with the matrices built once, and with its inverse.
+    Its patterns are orthonormal, so its coefficients are larger by the root of four pi,
+    and they come as one list rather than two triangles.
+
+- id: not_found.doubling_time
+  layer: implementation
+  part: implementation
+  strategy: doubling_time
+  status: not_found
+  searched: >-
+    "doubling time": no function computes this.
+
+- id: not_found.seafloor_depth_from_age
+  layer: implementation
+  part: implementation
+  strategy: seafloor_depth_from_age
+  status: not_found
+  searched: >-
+    "seafloor", "sea floor", "subsidence": no function computes this.
+
+- id: not_found.mannings_equation
+  layer: implementation
+  part: implementation
+  strategy: mannings_equation
+  status: not_found
+  searched: >-
+    "manning", "hydraulic radius", "open channel": no function computes this.
+
+- id: not_found.flow_to_the_steepest_neighbour
+  layer: implementation
+  part: implementation
+  strategy: flow_to_the_steepest_neighbour
+  status: not_found
+  searched: >-
+    grep -rniE "flow.accumulation|\bd8\b|steepest.(descent|neighbour)|drainage": no
+    function computes this. kernellib has a kernel on a rooted tree that names river
+    networks as a use; it is given the tree.
+
+- id: not_found.ice_sheet_profile
+  layer: implementation
+  part: implementation
+  strategy: ice_sheet_profile
+  status: not_found
+  searched: >-
+    "ice sheet", "perfectly plastic", "glacier": no function computes this.
+
+- id: not_found.layer_depth_from_a_crossover
+  layer: implementation
+  part: implementation
+  strategy: layer_depth_from_a_crossover
+  status: not_found
+  searched: >-
+    "crossover distance", "head wave", "refraction survey": no function computes this.
+
+- id: not_found.layer_from_echo_times
+  layer: implementation
+  part: implementation
+  strategy: layer_from_echo_times
+  status: not_found
+  searched: >-
+    "moveout", "two way time", "reflection survey": no function computes this.
+
+- id: not_found.rate_of_larger_quakes
+  layer: implementation
+  part: implementation
+  strategy: rate_of_larger_quakes
+  status: not_found
+  searched: >-
+    "gutenberg", "earthquake", "b value": no function computes this. pyrox-xtreme has the
+    return levels of its extreme value families and nothing written for magnitudes.
+
+- id: not_found.moment_from_magnitude
+  layer: implementation
+  part: implementation
+  strategy: moment_from_magnitude
+  status: not_found
+  searched: >-
+    "moment magnitude", "earthquake", "seismic moment": no function computes this.
+
+- id: not_found.stiffness_from_a_fold
+  layer: implementation
+  part: implementation
+  strategy: stiffness_from_a_fold
+  status: not_found
+  searched: >-
+    grep -rniE "buckl|folding|viscosity.(ratio|contrast)": no function computes this.
+
+- id: not_found.uplift_still_to_come
+  layer: implementation
+  part: implementation
+  strategy: uplift_still_to_come
+  status: not_found
+  searched: >-
+    "rebound", "glacial", "isosta": no function computes this.
+
+- id: not_found.heat_behind_a_plume
+  layer: implementation
+  part: implementation
+  strategy: heat_behind_a_plume
+  status: not_found
+  searched: >-
+    "eruption", "volcan", "plume height": no function computes this. plumax has
+    `BriggsPlumeRise`, which goes from the heat of a chimney to the height of a plume bent
+    by the wind; nothing goes from a height to the heat.
+
+- id: not_found.thickness_before_burial
+  layer: implementation
+  part: implementation
+  strategy: thickness_before_burial
+  status: not_found
+  searched: >-
+    "compaction", "poros", "sediment": no function computes this.
+
+- id: not_found.apparent_resistivity
+  layer: implementation
+  part: implementation
+  strategy: apparent_resistivity
+  status: not_found
+  searched: >-
+    "resistiv", "electrode": no function computes this.
+
+- id: not_found.impedance_of_a_charging_ground
+  layer: implementation
+  part: implementation
+  strategy: impedance_of_a_charging_ground
+  status: not_found
+  searched: >-
+    "impedance", "cole cole", "induced polari": no function computes this.
+
+- id: not_found.true_dip_from_a_road_cut
+  layer: implementation
+  part: implementation
+  strategy: true_dip_from_a_road_cut
+  status: not_found
+  searched: >-
+    "apparent dip", "true dip", "strike": no function computes this.
+
+- id: not_found.velocity_that_closes_a_circuit
+  layer: implementation
+  part: implementation
+  strategy: velocity_that_closes_a_circuit
+  status: not_found
+  searched: >-
+    "triple junction", "plate motion", "tectonic": no function computes this.
+
+- id: not_found.longest_sheet_that_can_be_pushed
+  layer: implementation
+  part: implementation
+  strategy: longest_sheet_that_can_be_pushed
+  status: not_found
+  searched: >-
+    "overthrust", "pore pressure", "thrust": no function computes this.

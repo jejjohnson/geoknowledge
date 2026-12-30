@@ -1,6 +1,8 @@
 # monte_carlo_estimate
 
-Taught in: algorithms (chapter 22), numerical methods (chapter 6).
+Also called: the mean and its standard error.
+
+Taught in: algorithms (chapter 22), numerical methods (chapter 6), maths (chapter 8).
 
 Lives: in memory.
 
@@ -14,7 +16,8 @@ Estimate an average over a distribution by averaging over random draws from it.
 
 That the error falls only as one over the square root of the number of draws: a hundred times the work for one more digit.
 That the draws must be independent, or the stated error is too small.
-And that rare events that matter are rarely drawn.
+That rare events that matter are rarely drawn.
+And that repeated measurements of one thing are draws as well, each counted the same.
 
 ## In maths
 

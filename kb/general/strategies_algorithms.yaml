@@ -2646,12 +2646,15 @@
   courses:
     - {name: algorithms, chapter: 22, family: monte_carlo}
     - {name: numerical_methods, chapter: 6, family: probability}
+    - {name: maths, chapter: 8, family: measurement_and_error}
   scales: [in_memory]
+  aliases: [the mean and its standard error]
   summary: Estimate an average over a distribution by averaging over random draws from it.
   hides: >-
     That the error falls only as one over the square root of the number of draws: a
     hundred times the work for one more digit. That the draws must be independent, or the
-    stated error is too small. And that rare events that matter are rarely drawn.
+    stated error is too small. That rare events that matter are rarely drawn. And that
+    repeated measurements of one thing are draws as well, each counted the same.
   math: "Î = (1 / n) Σ_i f(x_i), with x_i drawn from p;  se = s / √n"
   contract:
     inputs:

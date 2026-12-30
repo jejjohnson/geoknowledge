@@ -648,3 +648,1910 @@
   sources:
     - "Trenberth, Fasullo and Kiehl (2009), Earth's Global Energy Budget, Bulletin of the American Meteorological Society 90, 311-324, doi:10.1175/2008BAMS2634.1 (the sunlight in, the share reflected and the heat out, each measured)"
     - "Pierrehumbert (2010), Principles of Planetary Climate, Cambridge University Press, chapter 3 (the balance, and what an atmosphere does to it)"
+
+# --- Maths: the practice problems ---
+
+- id: stokes_settling_speed
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [Stokes' law, terminal velocity of a small sphere, bubble rise speed]
+  summary: >-
+    The steady speed of a small sphere sinking, or a bubble rising, through a thick fluid:
+    the speed at which the drag of slow flow round it equals its weight less the weight of
+    the fluid it pushes aside.
+  hides: >-
+    That the flow round the sphere is slow: the Reynolds number, the fluid's density times
+    the speed times the diameter over the viscosity, has to stay well below one, and
+    nothing here checks it. A bubble of a millimetre in champagne gives a speed a few
+    times too high and a raindrop gives nonsense. That the sphere is alone, hard and
+    already at its final speed, where a clean bubble slips and rises up to half as fast
+    again and a crowd of grains sinks more slowly. A difference in density below zero
+    answers with a speed below zero, which is a bubble going up.
+  math: "v = Δρ g d² / (18 μ)"
+  contract:
+    inputs:
+      density_difference: {dims: [], units: "kg m-3", symbol: '\Delta\rho', role: input}
+      diameter: {dims: [], units: "m", symbol: 'd', role: input}
+      viscosity: {dims: [], units: "Pa s", symbol: '\mu', role: input}
+    outputs:
+      speed: {dims: [], units: "m s-1", symbol: 'v', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: speed_where_a_slow_drag_balances_the_weight}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [slow_sinking_balances_weight_and_drag, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{v} = \frac{\rIn{\Delta\rho} \rCon{g} \rIn{d}^2}{18 \rIn{\mu}}'
+    numpy: |-
+      # v = Δρ g d² / (18 μ)
+      speed = density_difference * gravity * diameter**2 / (18.0 * viscosity)
+    jax: |-
+      def stokes_settling_speed(
+          density_difference: Float[Array, ""],
+          diameter: Float[Array, ""],
+          viscosity: Float[Array, ""],
+          *,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # v = Δρ g d² / (18 μ)
+          speed = density_difference * gravity * diameter**2 / (18.0 * viscosity)
+          return speed
+    rust: |-
+      fn stokes_settling_speed(
+          density_difference: f64,
+          diameter: f64,
+          viscosity: f64,
+          gravity: f64,
+      ) -> f64 {
+          // v = Δρ g d² / (18 μ)
+          density_difference * gravity * diameter.powi(2) / (18.0 * viscosity)
+      }
+  sources:
+    - "Ferguson and Church (2004), A simple universal equation for grain settling velocity, Journal of Sedimentary Research 74, 933-937, doi:10.1306/051204740933 (Stokes' law as the limit of small grains, and where it stops holding)"
+
+- id: fall_speed_with_both_drags
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: solve
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [settling with viscous and turbulent drag, terminal velocity of any size]
+  summary: >-
+    The steady fall speed of a sphere of any size: the drag has a part that grows with the
+    speed and a part that grows with its square, and the speed is the one positive root of
+    the quadratic that sets their sum equal to the weight.
+  hides: >-
+    That the two drags simply add, which is a fair fit across sizes and not a law: around
+    a Reynolds number of ten it is wrong by tens of percent. That one drag coefficient
+    stands for the fast part, 0.5 for a smooth ball, where a flat shard of ash feels more.
+    That air thins with height, so a grain falls faster at 10 km than near the ground and
+    one speed is not the whole descent. With the viscosity set to zero it is the fast drag
+    alone, and with the drag coefficient set to zero the slow one alone. The sphere has to
+    be denser than the fluid.
+  math: "a v + b v² = W with a = 3π μ d, b = (π/8) C ρ d², W = (π/6) Δρ g d³, so v = 2 W / (a + √(a² + 4 b W))"
+  contract:
+    inputs:
+      density_difference: {dims: [], units: "kg m-3", symbol: '\Delta\rho', role: input}
+      diameter: {dims: [], units: "m", symbol: 'd', role: input}
+      viscosity: {dims: [], units: "Pa s", symbol: '\mu', role: input}
+      fluid_density: {dims: [], units: "kg m-3", symbol: '\rho', role: input}
+    outputs:
+      fall_speed: {dims: [], units: "m s-1", symbol: 'v', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'a', means: "the slow drag for each metre per second of speed", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "kg s-1"}
+    - {symbol: 'b', means: "the fast drag for each square metre per second squared of speed squared", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "kg m-1"}
+    - {symbol: 'W', means: "the sphere's weight less that of the fluid it pushes aside", role: estimated, shape: '\mathbb{R}_{> 0}', units: "N"}
+    - {symbol: 'C', means: "the drag coefficient of the fast part, about a half for a smooth ball", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    drag_coefficient: 0.5
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: speed_where_slow_and_fast_drag_balance_the_weight}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [slow_sinking_balances_weight_and_drag, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{a} = 3 \pi \rIn{\mu} \rIn{d}, \text{ } \rEst{b} = \frac{\pi}{8} \rPar{C} \rIn{\rho} \rIn{d}^2, \text{ } \rEst{W} = \frac{\pi}{6} \rIn{\Delta\rho} \rCon{g} \rIn{d}^3'
+      - '\rEst{a} \rOut{v} + \rEst{b} \rOut{v}^2 = \rEst{W}, \text{ so } \rOut{v} = \frac{2 \rEst{W}}{\rEst{a} + \sqrt{\rEst{a}^2 + 4 \rEst{b} \rEst{W}}}'
+    numpy: |-
+      # a = 3π μ d and b = (π/8) C ρ d², the slow and the fast drag
+      slow = 3.0 * np.pi * viscosity * diameter
+      fast = np.pi / 8.0 * drag_coefficient * fluid_density * diameter**2
+      # W = (π/6) Δρ g d³, the weight less the fluid pushed aside
+      weight = np.pi / 6.0 * density_difference * gravity * diameter**3
+      # v = 2 W / (a + √(a² + 4 b W)), the positive root with nothing cancelling
+      fall_speed = 2.0 * weight / (slow + np.sqrt(slow**2 + 4.0 * fast * weight))
+    jax: |-
+      def fall_speed_with_both_drags(
+          density_difference: Float[Array, ""],
+          diameter: Float[Array, ""],
+          viscosity: Float[Array, ""],
+          fluid_density: Float[Array, ""],
+          *,
+          drag_coefficient: float = 0.5,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # a = 3π μ d and b = (π/8) C ρ d², the slow and the fast drag
+          slow = 3.0 * jnp.pi * viscosity * diameter
+          fast = jnp.pi / 8.0 * drag_coefficient * fluid_density * diameter**2
+          # W = (π/6) Δρ g d³, the weight less the fluid pushed aside
+          weight = jnp.pi / 6.0 * density_difference * gravity * diameter**3
+          # v = 2 W / (a + √(a² + 4 b W)), the positive root with nothing cancelling
+          fall_speed = 2.0 * weight / (slow + jnp.sqrt(slow**2 + 4.0 * fast * weight))
+          return fall_speed
+    rust: |-
+      fn fall_speed_with_both_drags(
+          density_difference: f64,
+          diameter: f64,
+          viscosity: f64,
+          fluid_density: f64,
+          drag_coefficient: f64,
+          gravity: f64,
+      ) -> f64 {
+          let pi = std::f64::consts::PI;
+          // a = 3π μ d and b = (π/8) C ρ d², the slow and the fast drag
+          let slow = 3.0 * pi * viscosity * diameter;
+          let fast = pi / 8.0 * drag_coefficient * fluid_density * diameter.powi(2);
+          // W = (π/6) Δρ g d³, the weight less the fluid pushed aside
+          let weight = pi / 6.0 * density_difference * gravity * diameter.powi(3);
+          // v = 2 W / (a + √(a² + 4 b W)), the positive root with nothing cancelling
+          2.0 * weight / (slow + (slow * slow + 4.0 * fast * weight).sqrt())
+      }
+  sources:
+    - "Rubey (1933), Settling velocity of gravel, sand, and silt particles, American Journal of Science s5-25, 325-338, doi:10.2475/ajs.s5-25.148.325 (the two drags added)"
+    - "Ferguson and Church (2004), A simple universal equation for grain settling velocity, Journal of Sedimentary Research 74, 933-937, doi:10.1306/051204740933"
+
+- id: power_law_creep
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 1, family: the_physics_of_planetary_conditions}
+  scales: [in_memory]
+  aliases: [Glen's flow law, Nye-Glen law, creep of ice]
+  summary: >-
+    How fast a solid that creeps deforms under a stress: the rate goes as the stress to a
+    power, about three for ice, so twice the stress deforms it eight times as fast.
+  hides: >-
+    That the power and the rate factor are measured, not derived: the factor grows about
+    tenfold between ice at −10 °C and ice at its melting point, changes with the grain,
+    the water and the dust in it, and is given here for ice at 0 °C. That the creep is
+    steady, past the first hours when ice hardens. That the power is three over the
+    stresses of most glaciers and nearer two or four outside them. It is the law at one
+    point: the speed of a whole glacier is this added up over its depth, which raises the
+    power on the thickness to four.
+  math: "ε̇ = A |τ|ⁿ sign(τ)"
+  contract:
+    inputs:
+      stress: {dims: [], units: "Pa", symbol: '\tau', role: input}
+    outputs:
+      strain_rate: {dims: [], units: "s-1", symbol: '\dot{\varepsilon}', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'A', means: "how readily the ice creeps, for ice at its melting point when the power is three", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa-n s-1"}
+    - {symbol: 'n', means: "the power of the stress, about three for ice", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings:
+    rate_factor: 2.4e-24
+    exponent: 3.0
+  satisfies:
+    - {question: point_value, requirement: rate_of_flow_under_a_stress}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [hot_rock_flows_when_given_time, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{\dot{\varepsilon}} = \rPar{A} |\rIn{\tau}|^{\rPar{n}} \text{sign}(\rIn{\tau})'
+    numpy: |-
+      # ε̇ = A |τ|ⁿ sign(τ)
+      strain_rate = rate_factor * np.abs(stress) ** exponent * np.sign(stress)
+    jax: |-
+      def power_law_creep(
+          stress: Float[Array, ""],
+          *,
+          rate_factor: float = 2.4e-24,
+          exponent: float = 3.0,
+      ) -> Float[Array, ""]:
+          # ε̇ = A |τ|ⁿ sign(τ)
+          strain_rate = rate_factor * jnp.abs(stress) ** exponent * jnp.sign(stress)
+          return strain_rate
+    rust: |-
+      fn power_law_creep(stress: f64, rate_factor: f64, exponent: f64) -> f64 {
+          // ε̇ = A |τ|ⁿ sign(τ)
+          rate_factor * stress.abs().powf(exponent) * stress.signum()
+      }
+  sources:
+    - "Glen (1955), The creep of polycrystalline ice, Proceedings of the Royal Society of London A 228, 519-538, doi:10.1098/rspa.1955.0066"
+    - "Cuffey and Paterson (2010), The Physics of Glaciers, 4th ed., Butterworth-Heinemann (the rate factor for ice at 0 °C)"
+
+- id: capillary_rise
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 1, family: the_physics_of_planetary_conditions}
+  scales: [in_memory]
+  aliases: [Jurin's law, capillary fringe height]
+  summary: >-
+    How high a liquid stands in a narrow gap above its free surface: the height at which
+    the weight of the column equals what the surface tension round the gap can hold.
+  hides: >-
+    That it is where the liquid stops, not how fast it gets there: the finer the gap the
+    higher the rise and the slower the climb, so clay lifts water tens of metres in a
+    formula and too slowly to feed a root. That the gap is one round tube, where soil is a
+    tangle of wide and narrow ones and the widest on the way decides. That the liquid wets
+    the wall, which a soil baked dry or coated in wax does not: an angle of contact past a
+    right angle answers with a height below zero.
+  math: "h = 2 γ cos θ / (ρ g r)"
+  contract:
+    inputs:
+      radius: {dims: [], units: "m", symbol: 'r', role: input}
+    outputs:
+      rise: {dims: [], units: "m", symbol: 'h', role: output}
+  sizes: {}
+  where:
+    - {symbol: '\gamma', means: "the surface tension of the liquid, here water at 20 °C", role: parameter, shape: '\mathbb{R}_{> 0}', units: "N m-1"}
+    - {symbol: '\theta', means: "the angle at which the liquid meets the wall, zero for one that wets it", role: parameter, shape: '[0, \pi]', units: "rad"}
+    - {symbol: '\rho', means: "the density of the liquid", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    surface_tension: 0.073
+    contact_angle: 0.0
+    density: 1000.0
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: height_a_liquid_is_drawn_up}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{h} = \frac{2 \rPar{\gamma} \cos \rPar{\theta}}{\rPar{\rho} \rCon{g} \rIn{r}}'
+    numpy: |-
+      # h = 2 γ cos θ / (ρ g r)
+      rise = 2.0 * surface_tension * np.cos(contact_angle) / (density * gravity * radius)
+    jax: |-
+      def capillary_rise(
+          radius: Float[Array, ""],
+          *,
+          surface_tension: float = 0.073,
+          contact_angle: float = 0.0,
+          density: float = 1000.0,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # h = 2 γ cos θ / (ρ g r)
+          rise = 2.0 * surface_tension * jnp.cos(contact_angle) / (density * gravity * radius)
+          return rise
+    rust: |-
+      fn capillary_rise(
+          radius: f64,
+          surface_tension: f64,
+          contact_angle: f64,
+          density: f64,
+          gravity: f64,
+      ) -> f64 {
+          // h = 2 γ cos θ / (ρ g r)
+          2.0 * surface_tension * contact_angle.cos() / (density * gravity * radius)
+      }
+  sources:
+    - "Washburn (1921), The dynamics of capillary flow, Physical Review 17, 273-283, doi:10.1103/PhysRev.17.273"
+
+- id: cooling_half_space
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 14, family: heat_and_diffusion}
+  scales: [in_memory]
+  aliases: [half-space cooling model, error function solution, thermal boundary layer]
+  summary: >-
+    The temperature at each depth in a body that began hot all through and has been kept
+    cold at its surface since: the cold spreads down as the error function of the depth
+    over twice the root of diffusivity times time.
+  hides: >-
+    That the body has no bottom and makes no heat of its own, so it goes on cooling for
+    ever, where the real ocean floor stops deepening after about 80 million years because
+    heat arrives from below. That heat moves up and down only, by conduction, with one
+    diffusivity at every temperature, and that hot water circulating through the young
+    crust carries none away. The time has to be above zero: at zero the depth is divided
+    by nothing. The plate's bottom is a temperature someone chooses, so its thickness
+    depends on that choice.
+  math: "T(z, t) = T_s + (T_m − T_s) erf(z / (2 √(κ t)))"
+  contract:
+    inputs:
+      depth: {dims: ["{point}"], units: "m", symbol: '\vect{z}', element: 'z_i', index: [i], role: input}
+      age: {dims: [], units: "s", symbol: 't', role: input}
+    outputs:
+      temperature: {dims: ["{point}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: output}
+  sizes: {point: 'n'}
+  where:
+    - {symbol: 'T_s', means: "the temperature the surface is kept at", role: parameter, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: 'T_m', means: "the temperature the body began at", role: parameter, shape: '\mathbb{R}_{> 0}', units: "K"}
+    - {symbol: '\kappa', means: "how fast heat spreads through the rock", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m2 s-1"}
+  settings:
+    surface_temperature: 273.0
+    starting_temperature: 1573.0
+    diffusivity: 1.0e-06
+  satisfies:
+    - {question: point_value, requirement: temperature_below_a_surface_kept_cold}
+  costs:
+    time:
+      expr: "n"
+      basis: derived
+      derivation: "one error function for each depth"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one temperature for each depth"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{point}"]}
+  requires: [heat_flows_down_a_temperature_gradient, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{T_i} = \rPar{T_s} + (\rPar{T_m} - \rPar{T_s}) \text{erf}\left( \frac{\rIn{z_i}}{2 \sqrt{\rPar{\kappa} \rIn{t}}} \right)'
+    scipy: |-
+      # z / (2 √(κ t)), the depth measured in how far the cold has come
+      scaled = depth / (2.0 * np.sqrt(diffusivity * age))
+      # T = T_s + (T_m − T_s) erf(…)
+      contrast = starting_temperature - surface_temperature
+      temperature = surface_temperature + contrast * scipy.special.erf(scaled)
+    jax: |-
+      def cooling_half_space(
+          depth: Float[Array, "point"],
+          age: Float[Array, ""],
+          *,
+          surface_temperature: float = 273.0,
+          starting_temperature: float = 1573.0,
+          diffusivity: float = 1.0e-06,
+      ) -> Float[Array, "point"]:
+          # z / (2 √(κ t)), the depth measured in how far the cold has come
+          scaled = depth / (2.0 * jnp.sqrt(diffusivity * age))
+          # T = T_s + (T_m − T_s) erf(…)
+          contrast = starting_temperature - surface_temperature
+          temperature = surface_temperature + contrast * jax.scipy.special.erf(scaled)
+          return temperature
+    rust: |-
+      fn cooling_half_space(
+          depth: ArrayView1<f64>,
+          age: f64,
+          surface_temperature: f64,
+          starting_temperature: f64,
+          diffusivity: f64,
+      ) -> Array1<f64> {
+          // z / (2 √(κ t)), the depth measured in how far the cold has come
+          let reach = 2.0 * (diffusivity * age).sqrt();
+          // T = T_s + (T_m − T_s) erf(…)
+          let contrast = starting_temperature - surface_temperature;
+          depth.mapv(|z| surface_temperature + contrast * statrs::function::erf::erf(z / reach))
+      }
+  sources:
+    - "Turcotte and Schubert (2002), Geodynamics, 2nd ed., Cambridge University Press, doi:10.1017/CBO9780511807442 (the cooling of the oceanic lithosphere)"
+    - "Stein and Stein (1992), A model for the global variation in oceanic depth and heat flow with lithospheric age, Nature 359, 123-129, doi:10.1038/359123a0 (where it stops holding)"
+
+- id: cooling_slab
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 14, family: heat_and_diffusion}
+  scales: [in_memory]
+  aliases: [cooling dike, intrusive sheet cooling]
+  summary: >-
+    The share of a hot sheet's extra heat found at each distance from its middle after a
+    time, inside the sheet and out in the rock beside it: two error functions, one for
+    each wall.
+  hides: >-
+    That the sheet arrives all at once and stands still, with the rock beside it having
+    the same diffusivity. That freezing gives out no heat: magma that solidifies releases
+    as much again as a few hundred degrees of cooling, so a real dyke stays hot longer
+    than this says. That no water carries heat away, which in Iceland it does, and sooner.
+    A magma that keeps flowing through the crack keeps heating the walls. The time has to
+    be above zero.
+  math: "f(x, t) = ½ [erf((a − x) / (2 √(κ t))) + erf((a + x) / (2 √(κ t)))]"
+  contract:
+    inputs:
+      distance: {dims: ["{point}"], units: "m", symbol: '\vect{x}', element: 'x_i', index: [i], role: input}
+      half_width: {dims: [], units: "m", symbol: 'a', role: input}
+      time: {dims: [], units: "s", symbol: 't', role: input}
+    outputs:
+      heat_left: {dims: ["{point}"], units: "1", symbol: '\vect{f}', element: 'f_i', index: [i], role: output}
+  sizes: {point: 'n'}
+  where:
+    - {symbol: 's', means: "twice how far heat has spread since the sheet arrived", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: '\kappa', means: "how fast heat spreads through the rock", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m2 s-1"}
+  settings:
+    diffusivity: 1.0e-06
+  satisfies:
+    - {question: point_value, requirement: heat_left_in_and_around_a_slab}
+  costs:
+    time:
+      expr: "2*n"
+      basis: derived
+      derivation: "two error functions for each distance"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one share for each distance"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{point}"]}
+  requires: [heat_flows_down_a_temperature_gradient, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{s} = 2 \sqrt{\rPar{\kappa} \rIn{t}}'
+      - '\rOut{f_i} = \frac{1}{2} \left[ \text{erf}\left( \frac{\rIn{a} - \rIn{x_i}}{\rEst{s}} \right) + \text{erf}\left( \frac{\rIn{a} + \rIn{x_i}}{\rEst{s}} \right) \right]'
+    scipy: |-
+      # s = 2 √(κ t), twice how far heat has spread
+      spread = 2.0 * np.sqrt(diffusivity * time)
+      # f = ½ [erf((a − x) / s) + erf((a + x) / s)], one term for each wall
+      near = scipy.special.erf((half_width - distance) / spread)
+      far = scipy.special.erf((half_width + distance) / spread)
+      heat_left = 0.5 * (near + far)
+    jax: |-
+      def cooling_slab(
+          distance: Float[Array, "point"],
+          half_width: Float[Array, ""],
+          time: Float[Array, ""],
+          *,
+          diffusivity: float = 1.0e-06,
+      ) -> Float[Array, "point"]:
+          # s = 2 √(κ t), twice how far heat has spread
+          spread = 2.0 * jnp.sqrt(diffusivity * time)
+          # f = ½ [erf((a − x) / s) + erf((a + x) / s)], one term for each wall
+          near = jax.scipy.special.erf((half_width - distance) / spread)
+          far = jax.scipy.special.erf((half_width + distance) / spread)
+          heat_left = 0.5 * (near + far)
+          return heat_left
+    rust: |-
+      fn cooling_slab(
+          distance: ArrayView1<f64>,
+          half_width: f64,
+          time: f64,
+          diffusivity: f64,
+      ) -> Array1<f64> {
+          use statrs::function::erf::erf;
+          // s = 2 √(κ t), twice how far heat has spread
+          let spread = 2.0 * (diffusivity * time).sqrt();
+          // f = ½ [erf((a − x) / s) + erf((a + x) / s)], one term for each wall
+          distance.mapv(|x| 0.5 * (erf((half_width - x) / spread) + erf((half_width + x) / spread)))
+      }
+  sources:
+    - "Jaeger (1957), The temperature in the neighborhood of a cooling intrusive sheet, American Journal of Science 255, 306-318, doi:10.2475/ajs.255.4.306"
+
+- id: age_from_a_surface_gradient
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: retrieve
+  status: seed
+  courses:
+    - {name: maths, chapter: 14, family: heat_and_diffusion}
+  scales: [in_memory]
+  aliases: [Kelvin's age of the Earth, conductive cooling age]
+  summary: >-
+    How long a body has been cooling through its surface, from how steeply it warms with
+    depth there: the gradient of a cooling half-space falls as one over the root of time,
+    solved for the time.
+  hides: >-
+    That heat only ever leaves by conduction from a still body. In a planet whose inside
+    turns over, hot rock is brought up to the surface as fast as it cools, the gradient
+    stays steep, and the age comes out far too young: that is why Kelvin's answer was
+    about 100 million years for an Earth of 4.5 billion. That the start was one
+    temperature all through. The gradient enters squared, so a reading wrong by a tenth
+    moves the age by a fifth.
+  math: "G = T₀ / √(π κ t), so t = T₀² / (π κ G²)"
+  contract:
+    inputs:
+      gradient: {dims: [], units: "K m-1", symbol: 'G', role: input}
+      starting_excess: {dims: [], units: "K", symbol: 'T_0', role: input}
+    outputs:
+      cooling_time: {dims: [], units: "s", symbol: 't', role: output}
+  sizes: {}
+  where:
+    - {symbol: '\kappa', means: "how fast heat spreads through the rock", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m2 s-1"}
+  settings:
+    diffusivity: 1.18e-06
+  satisfies:
+    - {question: point_value, requirement: time_a_body_has_been_cooling}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [heat_flows_down_a_temperature_gradient, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rIn{G} = \frac{\rIn{T_0}}{\sqrt{\pi \rPar{\kappa} \rOut{t}}}, \text{ so } \rOut{t} = \frac{\rIn{T_0}^2}{\pi \rPar{\kappa} \rIn{G}^2}'
+    numpy: |-
+      # t = T₀² / (π κ G²)
+      cooling_time = starting_excess**2 / (np.pi * diffusivity * gradient**2)
+    jax: |-
+      def age_from_a_surface_gradient(
+          gradient: Float[Array, ""],
+          starting_excess: Float[Array, ""],
+          *,
+          diffusivity: float = 1.18e-06,
+      ) -> Float[Array, ""]:
+          # t = T₀² / (π κ G²)
+          cooling_time = starting_excess**2 / (jnp.pi * diffusivity * gradient**2)
+          return cooling_time
+    rust: |-
+      fn age_from_a_surface_gradient(gradient: f64, starting_excess: f64, diffusivity: f64) -> f64 {
+          // t = T₀² / (π κ G²)
+          starting_excess.powi(2) / (std::f64::consts::PI * diffusivity * gradient.powi(2))
+      }
+  sources:
+    - "Thomson (1862), On the secular cooling of the Earth, Transactions of the Royal Society of Edinburgh 23, 157-169, doi:10.1017/S0080456800018512"
+    - "England, Molnar and Richter (2007), John Perry's neglected critique of Kelvin's age for the Earth, GSA Today 17(1), 4-9, doi:10.1130/GSAT01701A.1 (which assumption was wrong)"
+
+- id: sag_of_a_plate_under_ridges
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 13, family: dynamic_processes}
+  scales: [in_memory]
+  aliases: [flexure under a periodic load, lithospheric flexure, flexural compensation]
+  summary: >-
+    How far a stiff plate afloat on a fluid sinks under a load of evenly spaced ridges and
+    valleys, as a share of how far the same load would sink with no plate: near one for
+    wide loads, which float, and near zero for narrow ones, which the plate carries.
+  hides: >-
+    That the load is one endless row of ridges of one width, where a single seamount holds
+    many widths at once and is the sum of their answers. That the plate is thin beside the
+    width of the load, bends elastically and has one stiffness everywhere, with no break
+    and no push from the side. That the wait has been long enough for the fluid below to
+    finish moving. The stiffness goes as the cube of the plate's elastic thickness, so a
+    thickness wrong by a tenth is a stiffness wrong by a third.
+  math: "D w'''' + Δρ g w = q₀ cos(k x) with k = 2π/λ gives w / w_free = 1 / (1 + D k⁴ / (Δρ g))"
+  contract:
+    inputs:
+      wavelength: {dims: [], units: "m", symbol: '\lambda', role: input}
+      rigidity: {dims: [], units: "N m", symbol: 'D', role: input}
+      density_contrast: {dims: [], units: "kg m-3", symbol: '\Delta\rho', role: input}
+    outputs:
+      share_of_free_sag: {dims: [], units: "1", symbol: 'C', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'k', means: "the wavenumber of the load", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m-1"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: share_of_the_free_sag}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [a_floating_load_sinks_until_it_is_balanced, cold_rock_springs_back_when_the_push_stops]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{k} = 2 \pi / \rIn{\lambda}'
+      - '\rOut{C} = \left( 1 + \frac{\rIn{D} \rEst{k}^4}{\rIn{\Delta\rho} \rCon{g}} \right)^{-1}'
+    numpy: |-
+      # k = 2π/λ, the wavenumber of the load
+      wavenumber = 2.0 * np.pi / wavelength
+      # C = 1 / (1 + D k⁴ / (Δρ g)), the plate's stiffness against the fluid's push
+      stiffness = rigidity * wavenumber**4 / (density_contrast * gravity)
+      share_of_free_sag = 1.0 / (1.0 + stiffness)
+    jax: |-
+      def sag_of_a_plate_under_ridges(
+          wavelength: Float[Array, ""],
+          rigidity: Float[Array, ""],
+          density_contrast: Float[Array, ""],
+          *,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # k = 2π/λ, the wavenumber of the load
+          wavenumber = 2.0 * jnp.pi / wavelength
+          # C = 1 / (1 + D k⁴ / (Δρ g)), the plate's stiffness against the fluid's push
+          stiffness = rigidity * wavenumber**4 / (density_contrast * gravity)
+          share_of_free_sag = 1.0 / (1.0 + stiffness)
+          return share_of_free_sag
+    rust: |-
+      fn sag_of_a_plate_under_ridges(
+          wavelength: f64,
+          rigidity: f64,
+          density_contrast: f64,
+          gravity: f64,
+      ) -> f64 {
+          // k = 2π/λ, the wavenumber of the load
+          let wavenumber = 2.0 * std::f64::consts::PI / wavelength;
+          // C = 1 / (1 + D k⁴ / (Δρ g)), the plate's stiffness against the fluid's push
+          1.0 / (1.0 + rigidity * wavenumber.powi(4) / (density_contrast * gravity))
+      }
+  sources:
+    - "Turcotte and Schubert (2002), Geodynamics, 2nd ed., Cambridge University Press, doi:10.1017/CBO9780511807442 (the bending of the lithosphere under a periodic load)"
+    - "Walcott (1970), Flexural rigidity, thickness, and viscosity of the lithosphere, Journal of Geophysical Research 75, 3941-3954, doi:10.1029/JB075i020p03941"
+
+- id: gravity_of_a_slab
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  status: seed
+  courses:
+    - {name: maths, chapter: 7, family: accumulation_and_subsurface}
+  scales: [in_memory]
+  aliases: [Bouguer slab, Bouguer correction]
+  summary: >-
+    The pull of a flat sheet of rock that reaches far past where you stand: 2πG times its
+    density times its thickness, however high above it you are.
+  hides: >-
+    That the sheet has no edge and a flat top, where a real mountain falls away on all
+    sides and its valleys pull less than the slab says: that is a second correction, for
+    the terrain. The density is assumed, usually 2,670 kg per cubic metre, and an error in
+    it leaves the shape of the mountain in the answer. Subtracting the slab without the
+    pull of the root below it is what makes gravity over high mountains come out too weak,
+    which is the finding and not a fault of the sum.
+  math: "g = 2π G ρ t"
+  contract:
+    inputs:
+      thickness: {dims: [], units: "m", symbol: 't', role: input}
+      density: {dims: [], units: "kg m-3", symbol: '\rho', role: input}
+    outputs:
+      pull: {dims: [], units: "m s-2", symbol: 'g', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'G', means: "the constant of gravitation", role: constant, shape: '\mathbb{R}_{> 0}', units: "m3 kg-1 s-2"}
+  settings:
+    gravitational_constant: 6.6743e-11
+  satisfies:
+    - {question: point_value, requirement: pull_of_a_wide_sheet}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{g} = 2 \pi \rCon{G} \rIn{\rho} \rIn{t}'
+    numpy: |-
+      # g = 2π G ρ t
+      pull = 2.0 * np.pi * gravitational_constant * density * thickness
+    jax: |-
+      def gravity_of_a_slab(
+          thickness: Float[Array, ""],
+          density: Float[Array, ""],
+          *,
+          gravitational_constant: float = 6.6743e-11,
+      ) -> Float[Array, ""]:
+          # g = 2π G ρ t
+          pull = 2.0 * jnp.pi * gravitational_constant * density * thickness
+          return pull
+    rust: |-
+      fn gravity_of_a_slab(thickness: f64, density: f64, gravitational_constant: f64) -> f64 {
+          // g = 2π G ρ t
+          2.0 * std::f64::consts::PI * gravitational_constant * density * thickness
+      }
+  sources:
+    - "Telford, Geldart and Sheriff (1990), Applied Geophysics, 2nd ed., Cambridge University Press, doi:10.1017/CBO9781139167932 (the Bouguer correction)"
+
+- id: pressure_in_still_air
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  status: seed
+  courses:
+    - {name: maths, chapter: 13, family: dynamic_processes}
+  scales: [in_memory]
+  aliases: [barometric formula, isothermal atmosphere, scale height]
+  summary: >-
+    The pressure at each height in still air of one temperature: every layer holds up the
+    air above it, so the pressure falls by the same share for every scale height climbed.
+  hides: >-
+    That the air has one temperature all the way up, where the real one cools by about 6.5
+    degrees a kilometre near the ground: over the first ten kilometres the answer is good
+    to a few percent when the temperature is the mean of the layer, and worse when it is
+    the ground's. That the air is dry, still and mixed, with gravity the same at every
+    height, which fails above about a hundred kilometres where the gases part.
+  math: "p(z) = p₀ exp(−z / H) with H = R T / (M g)"
+  contract:
+    inputs:
+      height: {dims: ["{point}"], units: "m", symbol: '\vect{z}', element: 'z_i', index: [i], role: input}
+      air_temperature: {dims: [], units: "K", symbol: 'T', role: input}
+    outputs:
+      air_pressure: {dims: ["{point}"], units: "Pa", symbol: '\vect{p}', element: 'p_i', index: [i], role: output}
+  sizes: {point: 'n'}
+  where:
+    - {symbol: 'H', means: "the scale height, over which the pressure falls to 37 %", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: 'p_0', means: "the pressure at height zero", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa"}
+    - {symbol: 'M', means: "the mass of a mole of the gas, here dry air", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg mol-1"}
+    - {symbol: 'R', means: "the gas constant", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    ground_pressure: 101325.0
+    molar_mass: 0.0289647
+    gas_constant: 8.314462618
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: pressure_at_a_height}
+  costs:
+    time:
+      expr: "n"
+      basis: derived
+      derivation: "one exponential for each height"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one pressure for each height"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{point}"]}
+  requires: [dynamical_balance, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{H} = \frac{\rCon{R} \rIn{T}}{\rPar{M} \rCon{g}}'
+      - '\rOut{p_i} = \rPar{p_0} \exp(-\rIn{z_i} / \rEst{H})'
+    numpy: |-
+      # H = R T / (M g), the scale height
+      scale_height = gas_constant * air_temperature / (molar_mass * gravity)
+      # p = p₀ exp(−z / H)
+      air_pressure = ground_pressure * np.exp(-height / scale_height)
+    jax: |-
+      def pressure_in_still_air(
+          height: Float[Array, "point"],
+          air_temperature: Float[Array, ""],
+          *,
+          ground_pressure: float = 101325.0,
+          molar_mass: float = 0.0289647,
+          gas_constant: float = 8.314462618,
+          gravity: float = 9.80665,
+      ) -> Float[Array, "point"]:
+          # H = R T / (M g), the scale height
+          scale_height = gas_constant * air_temperature / (molar_mass * gravity)
+          # p = p₀ exp(−z / H)
+          air_pressure = ground_pressure * jnp.exp(-height / scale_height)
+          return air_pressure
+    rust: |-
+      fn pressure_in_still_air(
+          height: ArrayView1<f64>,
+          air_temperature: f64,
+          ground_pressure: f64,
+          molar_mass: f64,
+          gas_constant: f64,
+          gravity: f64,
+      ) -> Array1<f64> {
+          // H = R T / (M g), the scale height
+          let scale_height = gas_constant * air_temperature / (molar_mass * gravity);
+          // p = p₀ exp(−z / H)
+          height.mapv(|z| ground_pressure * (-z / scale_height).exp())
+      }
+  sources:
+    - "Berberan-Santos, Bodunov and Pogliani (1997), On the barometric formula, American Journal of Physics 65, 404-412, doi:10.1119/1.18555"
+
+- id: pressure_down_a_column
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: accumulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 7, family: accumulation_and_subsurface}
+  scales: [in_memory]
+  aliases: [hydrostatic pressure, weight of the water above]
+  summary: >-
+    The pressure at each level of a still column of fluid whose density changes on the way
+    down: the pressure at the top plus the weight of everything above, added up layer by
+    layer.
+  hides: >-
+    That the density is known at each level, where the density of sea water depends on the
+    pressure being looked for: with a measured profile that circle is already closed, and
+    with a formula it has to be gone round. That the density runs in a straight line
+    between levels, so a few levels across a sharp layer lose its curve. That gravity is
+    the same all the way down, where it grows by about 0.3 % to the bottom of the deepest
+    trench. The levels are in order, the top one first, and depth counts downwards.
+  math: "p₀ = p_top, p_{k+1} = p_k + g ½ (ρ_k + ρ_{k+1}) (z_{k+1} − z_k)"
+  contract:
+    inputs:
+      depth: {dims: [level], units: "m", symbol: '\vect{z}', element: 'z_k', index: [k], role: input}
+      density: {dims: [level], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_k', index: [k], role: input}
+    outputs:
+      pressure: {dims: [level], units: "Pa", symbol: '\vect{p}', element: 'p_k', index: [k], role: output}
+  sizes: {level: 'L'}
+  where:
+    - {symbol: 'p_a', means: "the pressure at the first level", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    top_pressure: 101325.0
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: pressure_at_each_level_of_a_column}
+  costs:
+    time:
+      expr: "4*L"
+      basis: derived
+      derivation: "a mean, a difference, a product and a sum for each layer"
+    memory:
+      expr: "L"
+      basis: derived
+      derivation: "one pressure for each level"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [dynamical_balance, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{p_1} = \rPar{p_a}, \text{ } \rOut{p_{k+1}} = \rOut{p_k} + \rCon{g} \frac{\rIn{\rho_k} + \rIn{\rho_{k+1}}}{2} (\rIn{z_{k+1}} - \rIn{z_k})'
+    numpy: |-
+      # g ½ (ρ_k + ρ_{k+1}) (z_{k+1} − z_k), the weight of each layer over a square metre
+      layers = gravity * 0.5 * (density[:-1] + density[1:]) * np.diff(depth)
+      # p_{k+1} = p_k + the layer between them
+      pressure = top_pressure + np.concatenate([np.zeros(1), np.cumsum(layers)])
+    jax: |-
+      def pressure_down_a_column(
+          depth: Float[Array, "level"],
+          density: Float[Array, "level"],
+          *,
+          top_pressure: float = 101325.0,
+          gravity: float = 9.80665,
+      ) -> Float[Array, "level"]:
+          # g ½ (ρ_k + ρ_{k+1}) (z_{k+1} − z_k), the weight of each layer over a square metre
+          layers = gravity * 0.5 * (density[:-1] + density[1:]) * jnp.diff(depth)
+          # p_{k+1} = p_k + the layer between them
+          pressure = top_pressure + jnp.concatenate([jnp.zeros(1), jnp.cumsum(layers)])
+          return pressure
+    rust: |-
+      fn pressure_down_a_column(
+          depth: ArrayView1<f64>,
+          density: ArrayView1<f64>,
+          top_pressure: f64,
+          gravity: f64,
+      ) -> Array1<f64> {
+          let mut pressure = Array1::from_elem(depth.len(), top_pressure);
+          for k in 1..depth.len() {
+              // p_{k+1} = p_k + g ½ (ρ_k + ρ_{k+1}) (z_{k+1} − z_k)
+              let mean = 0.5 * (density[k - 1] + density[k]);
+              pressure[k] = pressure[k - 1] + gravity * mean * (depth[k] - depth[k - 1]);
+          }
+          pressure
+      }
+  sources:
+    - "Saunders (1981), Practical conversion of pressure to depth, Journal of Physical Oceanography 11, 573-574, doi:10.1175/1520-0485(1981)011<0573:PCOPTD>2.0.CO;2"
+
+- id: volume_of_a_mole_of_real_gas
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: solve
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [Van der Waals equation, real gas volume, gas expansion from a reservoir]
+  summary: >-
+    The volume a mole of gas takes at a pressure and a temperature when its molecules have
+    a size and pull on one another: the largest root of the Van der Waals cubic, found by
+    Newton's steps from a side of it where they cannot overshoot.
+  hides: >-
+    That the two constants, here methane's, come from its critical point alone, so at
+    hundreds of atmospheres the answer is a few percent to a tenth out: a measured table
+    or a longer equation is what a reservoir engineer uses. That below the critical
+    temperature the cubic can have three roots, and this returns the largest, the vapour,
+    whether or not the gas would have condensed. How much gas fits in a cubic metre of
+    rock also needs the pores' share of it. Newton's steps run astray if they start on the
+    wrong side of the cubic's upper turn, so that is tested first: from above when the
+    cubic dips to nought there, from the molecules' own volume when it does not. At the
+    critical point itself the three roots meet, and the steps close in slowly.
+  math: "p V³ − (p b + R T) V² + a V − a b = 0, by V ← V − f(V)/f'(V) from V = b + R T / p where f is at most 0 at its upper turn, and from V = b where it is not"
+  contract:
+    inputs:
+      gas_pressure: {dims: [], units: "Pa", symbol: 'p', role: input}
+      gas_temperature: {dims: [], units: "K", symbol: 'T', role: input}
+    outputs:
+      molar_volume: {dims: [], units: "m3 mol-1", symbol: 'V', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'f', means: "the cubic whose largest root is the volume", role: estimated, shape: '\mathbb{R} \to \mathbb{R}', units: "J m3 mol-2"}
+    - {symbol: 'V_t', means: "where the cubic turns upwards for good, or bends if it never turns", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m3 mol-1"}
+    - {symbol: 'q', means: "the pressure times the volume the molecules and the ideal gas would take", role: estimated, shape: '\mathbb{R}_{> 0}', units: "J mol-1"}
+    - {symbol: 'a', means: "how strongly the molecules pull on one another, here methane from its critical point", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa m6 mol-2"}
+    - {symbol: 'b', means: "the volume a mole of the molecules takes up themselves, here methane from its critical point", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m3 mol-1"}
+    - {symbol: 'I', means: "how many of Newton's steps are taken", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'R', means: "the gas constant", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
+  settings:
+    attraction: 0.2303
+    excluded_volume: 4.306e-05
+    steps: 30
+    gas_constant: 8.314462618
+  satisfies:
+    - {question: point_value, requirement: volume_of_a_mole_under_pressure}
+  costs:
+    time:
+      expr: "12*I + 20"
+      basis: derived
+      derivation: "where the cubic turns, then a cubic, its slope and a division at each of the I steps"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{f}(V) = \rIn{p} V^3 - (\rIn{p} \rPar{b} + \rCon{R} \rIn{T}) V^2 + \rPar{a} V - \rPar{a} \rPar{b}, \text{ } \rEst{f}(\rOut{V}) = 0'
+      - 'V \leftarrow V - \rEst{f}(V) / \rEst{f}^{\prime}(V), \text{ } \rPar{I} \text{ times from } V = \rPar{b} + \rCon{R} \rIn{T} / \rIn{p} \text{ if } \rEst{f}(\rEst{V_t}) \leq 0, \text{ else from } V = \rPar{b}'
+      - '\rEst{V_t} = \frac{\rEst{q} + \sqrt{\max(\rEst{q}^2 - 3 \rIn{p} \rPar{a}, 0)}}{3 \rIn{p}}, \text{ } \rEst{q} = \rIn{p} \rPar{b} + \rCon{R} \rIn{T}'
+    numpy: |-
+      square = gas_pressure * excluded_volume + gas_constant * gas_temperature
+
+      def cubic(volume):
+          # f(V) = p V³ − (p b + R T) V² + a V − a b
+          return np.polyval([gas_pressure, -square, attraction, -attraction * excluded_volume], volume)
+
+      # where f turns upwards for good; at most 0 there, the root lies above it, else below
+      turn = (square + np.sqrt(np.maximum(square**2 - 3.0 * gas_pressure * attraction, 0.0))) / (3.0 * gas_pressure)
+      above = excluded_volume + gas_constant * gas_temperature / gas_pressure
+      molar_volume = np.where(cubic(turn) <= 0.0, above, excluded_volume)
+      for _ in range(steps):
+          slope = np.polyval([3.0 * gas_pressure, -2.0 * square, attraction], molar_volume)
+          molar_volume = molar_volume - cubic(molar_volume) / slope
+    jax: |-
+      def volume_of_a_mole_of_real_gas(
+          gas_pressure: Float[Array, ""],
+          gas_temperature: Float[Array, ""],
+          *,
+          attraction: float = 0.2303,
+          excluded_volume: float = 4.306e-05,
+          steps: int = 30,
+          gas_constant: float = 8.314462618,
+      ) -> Float[Array, ""]:
+          square = gas_pressure * excluded_volume + gas_constant * gas_temperature
+
+          def cubic(volume):
+              # f(V) = p V³ − (p b + R T) V² + a V − a b
+              falling = ((gas_pressure * volume - square) * volume + attraction) * volume
+              return falling - attraction * excluded_volume
+
+          def newton(volume, _):
+              slope = (3.0 * gas_pressure * volume - 2.0 * square) * volume + attraction
+              return volume - cubic(volume) / slope, None
+
+          # where f turns upwards for good; at most 0 there, the root lies above it, else below
+          inside = jax.lax.stop_gradient(square**2 - 3.0 * gas_pressure * attraction)
+          turn = (square + jnp.sqrt(jnp.maximum(inside, 0.0))) / (3.0 * gas_pressure)
+          above = excluded_volume + gas_constant * gas_temperature / gas_pressure
+          start = jnp.where(cubic(turn) <= 0.0, above, excluded_volume)
+          molar_volume, _ = jax.lax.scan(newton, start, None, length=steps)
+          return molar_volume
+    rust: |-
+      fn volume_of_a_mole_of_real_gas(
+          gas_pressure: f64,
+          gas_temperature: f64,
+          attraction: f64,
+          excluded_volume: f64,
+          steps: usize,
+          gas_constant: f64,
+      ) -> f64 {
+          let square = gas_pressure * excluded_volume + gas_constant * gas_temperature;
+          // f(V) = p V³ − (p b + R T) V² + a V − a b
+          let cubic = |volume: f64| {
+              ((gas_pressure * volume - square) * volume + attraction) * volume
+                  - attraction * excluded_volume
+          };
+          // where f turns upwards for good; at most 0 there, the root lies above it, else below
+          let inside = (square * square - 3.0 * gas_pressure * attraction).max(0.0);
+          let turn = (square + inside.sqrt()) / (3.0 * gas_pressure);
+          let start = if cubic(turn) <= 0.0 {
+              excluded_volume + gas_constant * gas_temperature / gas_pressure
+          } else {
+              excluded_volume
+          };
+          (0..steps).fold(start, |volume, _| {
+              let slope = (3.0 * gas_pressure * volume - 2.0 * square) * volume + attraction;
+              volume - cubic(volume) / slope
+          })
+      }
+  sources:
+    - "Johnston (2014), Advances in Thermodynamics of the van der Waals Fluid, chapter 5, Morgan and Claypool, doi:10.1088/978-1-627-05532-1ch5 (the equation and its constants from the critical point)"
+    - "Setzmann and Wagner (1991), A new equation of state and tables of thermodynamic properties for methane, Journal of Physical and Chemical Reference Data 20, 1061-1155, doi:10.1063/1.555898 (methane's critical point, and what to check the answer against)"
+
+- id: thermal_over_escape_speed
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: decide
+  status: seed
+  courses:
+    - {name: maths, chapter: 1, family: the_physics_of_planetary_conditions}
+  scales: [in_memory]
+  aliases: [atmospheric escape, Jeans escape parameter, can a planet hold a gas]
+  summary: >-
+    How fast the molecules of a gas move at the top of an atmosphere as a share of the
+    speed that would carry them off for good: a gas above about a sixth leaks away over
+    the ages, one below it stays.
+  hides: >-
+    That a sixth is a rule of thumb for billions of years, not a threshold in nature:
+    escape falls off steeply but smoothly, and what matters is the few molecules in the
+    fast tail. That heat is the only way out, where sunlight that splits molecules, the
+    solar wind and great impacts have taken more from Mars than heat has. The temperature
+    is that of the thin top of the atmosphere, about 1,000 K on Earth, not the ground's.
+  math: "s = √(3 R T / m) / √(2 G M / r)"
+  contract:
+    inputs:
+      planet_mass: {dims: [], units: "kg", symbol: 'M', role: input}
+      planet_radius: {dims: [], units: "m", symbol: 'r', role: input}
+      gas_temperature: {dims: [], units: "K", symbol: 'T', role: input}
+      molar_mass: {dims: [], units: "kg mol-1", symbol: 'm', role: input}
+    outputs:
+      speed_share: {dims: [], units: "1", symbol: 's', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'R', means: "the gas constant", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
+    - {symbol: 'G', means: "the constant of gravitation", role: constant, shape: '\mathbb{R}_{> 0}', units: "m3 kg-1 s-2"}
+  settings:
+    gas_constant: 8.314462618
+    gravitational_constant: 6.6743e-11
+  satisfies:
+    - {question: point_value, requirement: speed_as_a_share_of_the_escape_speed}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping, dimensionless_scaling]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{s} = \frac{\sqrt{3 \rCon{R} \rIn{T} / \rIn{m}}}{\sqrt{2 \rCon{G} \rIn{M} / \rIn{r}}}'
+    numpy: |-
+      # √(3 R T / m), how fast the molecules typically move
+      thermal = np.sqrt(3.0 * gas_constant * gas_temperature / molar_mass)
+      # √(2 G M / r), how fast a thing must go to leave for good
+      escape = np.sqrt(2.0 * gravitational_constant * planet_mass / planet_radius)
+      speed_share = thermal / escape
+    jax: |-
+      def thermal_over_escape_speed(
+          planet_mass: Float[Array, ""],
+          planet_radius: Float[Array, ""],
+          gas_temperature: Float[Array, ""],
+          molar_mass: Float[Array, ""],
+          *,
+          gas_constant: float = 8.314462618,
+          gravitational_constant: float = 6.6743e-11,
+      ) -> Float[Array, ""]:
+          # √(3 R T / m), how fast the molecules typically move
+          thermal = jnp.sqrt(3.0 * gas_constant * gas_temperature / molar_mass)
+          # √(2 G M / r), how fast a thing must go to leave for good
+          escape = jnp.sqrt(2.0 * gravitational_constant * planet_mass / planet_radius)
+          speed_share = thermal / escape
+          return speed_share
+    rust: |-
+      fn thermal_over_escape_speed(
+          planet_mass: f64,
+          planet_radius: f64,
+          gas_temperature: f64,
+          molar_mass: f64,
+          gas_constant: f64,
+          gravitational_constant: f64,
+      ) -> f64 {
+          // √(3 R T / m), how fast the molecules typically move
+          let thermal = (3.0 * gas_constant * gas_temperature / molar_mass).sqrt();
+          // √(2 G M / r), how fast a thing must go to leave for good
+          let escape = (2.0 * gravitational_constant * planet_mass / planet_radius).sqrt();
+          thermal / escape
+      }
+  sources:
+    - "Catling and Kasting (2017), Atmospheric Evolution on Inhabited and Lifeless Worlds, Cambridge University Press, doi:10.1017/9781139020558"
+    - "Catling and Zahnle (2009), The planetary air leak, Scientific American 300(5), 36-43, doi:10.1038/scientificamerican0509-36"
+
+- id: margin_before_a_fault_slips
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: decide
+  status: seed
+  courses:
+    - {name: maths, chapter: 10, family: forces_and_fields}
+  scales: [in_memory]
+  aliases: [Coulomb failure criterion, Coulomb stress, effective stress on a fault]
+  summary: >-
+    How much more shear stress a fault can take before it slips: its cohesion plus its
+    friction times the clamping stress, less what the water in it holds up, minus the
+    shear already on it. Below zero it slips.
+  hides: >-
+    That the friction, 0.6 for most rock, and the cohesion, none for a fault that has
+    already moved, are taken as known. That the stresses are the ones on this fault's own
+    plane, which have to be worked out from the stresses in the crust and the way the
+    fault faces. That pressure injected at a well is not the pressure on the fault: it
+    spreads there over months to years. And that a margin below zero says it slips, not
+    whether it creeps or breaks in an earthquake, nor how large.
+  math: "m = C + μ (σ − p) − τ"
+  contract:
+    inputs:
+      shear_stress: {dims: [], units: "Pa", symbol: '\tau', role: input}
+      normal_stress: {dims: [], units: "Pa", symbol: '\sigma', role: input}
+      pore_pressure: {dims: [], units: "Pa", symbol: 'p', role: input}
+    outputs:
+      margin: {dims: [], units: "Pa", symbol: 'm', role: output}
+  sizes: {}
+  where:
+    - {symbol: '\mu', means: "the friction of the fault, about 0.6 for most rock", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: 'C', means: "the strength of the fault with nothing clamping it", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "Pa"}
+  settings:
+    friction: 0.6
+    cohesion: 0.0
+  satisfies:
+    - {question: point_value, requirement: strength_left_before_slip}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [rock_slips_when_shear_beats_friction, water_in_the_gaps_carries_part_of_the_load]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{m} = \rPar{C} + \rPar{\mu} (\rIn{\sigma} - \rIn{p}) - \rIn{\tau}'
+    numpy: |-
+      # m = C + μ (σ − p) − τ, the water taking p off the clamping stress
+      margin = cohesion + friction * (normal_stress - pore_pressure) - shear_stress
+    jax: |-
+      def margin_before_a_fault_slips(
+          shear_stress: Float[Array, ""],
+          normal_stress: Float[Array, ""],
+          pore_pressure: Float[Array, ""],
+          *,
+          friction: float = 0.6,
+          cohesion: float = 0.0,
+      ) -> Float[Array, ""]:
+          # m = C + μ (σ − p) − τ, the water taking p off the clamping stress
+          margin = cohesion + friction * (normal_stress - pore_pressure) - shear_stress
+          return margin
+    rust: |-
+      fn margin_before_a_fault_slips(
+          shear_stress: f64,
+          normal_stress: f64,
+          pore_pressure: f64,
+          friction: f64,
+          cohesion: f64,
+      ) -> f64 {
+          // m = C + μ (σ − p) − τ, the water taking p off the clamping stress
+          cohesion + friction * (normal_stress - pore_pressure) - shear_stress
+      }
+  sources:
+    - "King Hubbert and Rubey (1959), Role of fluid pressure in mechanics of overthrust faulting, Geological Society of America Bulletin 70, 115-166, doi:10.1130/0016-7606(1959)70[115:ROFPIM]2.0.CO;2"
+    - "Ellsworth (2013), Injection-induced earthquakes, Science 341, 1225942, doi:10.1126/science.1225942"
+
+- id: inertia_of_nested_shells
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: integrate
+  status: seed
+  courses:
+    - {name: maths, chapter: 7, family: accumulation_and_subsurface}
+  scales: [in_memory]
+  aliases: [moment of inertia factor, moment of inertia of a layered planet]
+  summary: >-
+    The moment of inertia of a ball made of shells of known density, over its mass times
+    its radius squared: 0.4 when it is the same all through, and less the more of its mass
+    lies near the middle.
+  hides: >-
+    That one number cannot say where the heavy part begins: a small dense core and a
+    larger, lighter one give the same answer, so it rules models out and does not settle
+    on one. That each shell has one density and the ball is round, where the Earth spins
+    and bulges. The radii are in order from the centre outwards, the first one zero for a
+    solid ball, and there is one more radius than there are densities.
+  math: "I / (M R²) = (2/5) Σ_l ρ_l (r_{l+1}⁵ − r_l⁵) / (R² Σ_l ρ_l (r_{l+1}³ − r_l³))"
+  contract:
+    inputs:
+      radius: {dims: [level], units: "m", symbol: '\vect{r}', element: 'r_l', index: [l], role: input}
+      shell_density: {dims: [layer], units: "kg m-3", symbol: '\gvect{\rho}', element: '\rho_l', index: [l], role: input}
+    outputs:
+      inertia_factor: {dims: [], units: "1", symbol: 'f', role: output}
+  sizes: {level: 'L + 1', layer: 'L'}
+  where:
+    - {symbol: 'R', means: "the outer radius of the ball, the last of the radii", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m"}
+    - {symbol: 'x_l', index: [l], means: "each radius as a share of the outer one, so that no fifth power of a planet's radius is ever taken", role: estimated, shape: '[0, 1]^{L + 1}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: how_mass_sits_inside_a_ball}
+  costs:
+    time:
+      expr: "8*L"
+      basis: derived
+      derivation: "two powers, two differences and two products for each shell"
+    memory:
+      expr: "2*L"
+      basis: derived
+      derivation: "two differences for each shell"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping, non_uniqueness]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{x_l} = \rIn{r_l} / \rEst{R}, \text{ } \rOut{f} = \frac{2}{5} \frac{\sum_l \rIn{\rho_l} (\rEst{x_{l+1}}^5 - \rEst{x_l}^5)}{\sum_l \rIn{\rho_l} (\rEst{x_{l+1}}^3 - \rEst{x_l}^3)}'
+    numpy: |-
+      # radii as shares of the outer one: a planet's r⁵ overflows single precision
+      share = radius / radius[-1]
+      # M = (4π/3) R³ Σ ρ Δ(x³) and I = (8π/15) R⁵ Σ ρ Δ(x⁵), over M R²
+      mass = (shell_density * np.diff(share**3)).sum()
+      inertia = 0.4 * (shell_density * np.diff(share**5)).sum()
+      inertia_factor = inertia / mass
+    jax: |-
+      def inertia_of_nested_shells(
+          radius: Float[Array, "level"],
+          shell_density: Float[Array, "layer"],
+      ) -> Float[Array, ""]:
+          # radii as shares of the outer one: a planet's r⁵ overflows single precision
+          share = radius / radius[-1]
+          # M = (4π/3) R³ Σ ρ Δ(x³) and I = (8π/15) R⁵ Σ ρ Δ(x⁵), over M R²
+          mass = einx.dot("layer, layer ->", shell_density, jnp.diff(share**3))
+          inertia = 0.4 * einx.dot("layer, layer ->", shell_density, jnp.diff(share**5))
+          inertia_factor = inertia / mass
+          return inertia_factor
+    rust: |-
+      fn inertia_of_nested_shells(radius: ArrayView1<f64>, shell_density: ArrayView1<f64>) -> f64 {
+          // radii as shares x of the outer one, so no power of a planet's radius is taken
+          let share = &radius / radius[radius.len() - 1];
+          // M = (4π/3) R³ Σ ρ Δ(x³) and I = (8π/15) R⁵ Σ ρ Δ(x⁵), over M R²
+          let shells = |power: i32| -> f64 {
+              (0..shell_density.len())
+                  .map(|l| shell_density[l] * (share[l + 1].powi(power) - share[l].powi(power)))
+                  .sum()
+          };
+          0.4 * shells(5) / shells(3)
+      }
+  sources:
+    - "Williams (1994), Contributions to the Earth's obliquity rate, precession, and nutation, The Astronomical Journal 108, 711-724, doi:10.1086/117108 (the Earth's moment of inertia)"
+    - "Dziewonski and Anderson (1981), Preliminary reference Earth model, Physics of the Earth and Planetary Interiors 25, 297-356, doi:10.1016/0031-9201(81)90046-7 (its density with depth)"
+
+- id: wave_left_after_a_path
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  status: seed
+  courses:
+    - {name: maths, chapter: 5, family: waves_and_oscillations}
+  scales: [in_memory]
+  aliases: [seismic attenuation, quality factor Q, anelastic damping]
+  summary: >-
+    The share of a wave's height left at each frequency after a path through a medium that
+    absorbs it: each cycle loses the same share, so a high note, with more cycles on the
+    way, dies first.
+  hides: >-
+    That only absorption is counted: a wave from a small source also thins as it spreads,
+    which takes the same share from every frequency, and rock that scatters it looks like
+    rock that absorbs it. That the quality factor is the same at every frequency, near
+    enough in the crust below a few hertz and not above. That one path has one factor,
+    where the first few hundred metres under a station can take more than the hundred
+    kilometres before them.
+  math: "A(f) / A₀(f) = exp(−π f x / (Q v)), the imaginary part of the wavenumber being π f / (Q v)"
+  contract:
+    inputs:
+      frequency: {dims: ["{frequency}"], units: "Hz", symbol: '\vect{f}', element: 'f_i', index: [i], role: input}
+      distance: {dims: [], units: "m", symbol: 'x', role: input}
+      wave_speed: {dims: [], units: "m s-1", symbol: 'v', role: input}
+      quality_factor: {dims: [], units: "1", symbol: 'Q', role: input}
+    outputs:
+      height_left: {dims: ["{frequency}"], units: "1", symbol: '\vect{a}', element: 'a_i', index: [i], role: output}
+  sizes: {frequency: 'n'}
+  satisfies:
+    - {question: point_value, requirement: share_of_a_wave_that_survives}
+  costs:
+    time:
+      expr: "n"
+      basis: derived
+      derivation: "one exponential for each frequency"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one share for each frequency"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{frequency}"]}
+  requires: [units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{a_i} = \exp\left( -\frac{\pi \rIn{f_i} \rIn{x}}{\rIn{Q} \rIn{v}} \right)'
+    numpy: |-
+      # π / (Q v) for each hertz and metre, the wavenumber's imaginary part
+      loss = np.pi * frequency / (quality_factor * wave_speed)
+      # a = exp(−π f x / (Q v))
+      height_left = np.exp(-loss * distance)
+    jax: |-
+      def wave_left_after_a_path(
+          frequency: Float[Array, "frequency"],
+          distance: Float[Array, ""],
+          wave_speed: Float[Array, ""],
+          quality_factor: Float[Array, ""],
+      ) -> Float[Array, "frequency"]:
+          # π / (Q v) for each hertz and metre, the wavenumber's imaginary part
+          loss = jnp.pi * frequency / (quality_factor * wave_speed)
+          # a = exp(−π f x / (Q v))
+          height_left = jnp.exp(-loss * distance)
+          return height_left
+    rust: |-
+      fn wave_left_after_a_path(
+          frequency: ArrayView1<f64>,
+          distance: f64,
+          wave_speed: f64,
+          quality_factor: f64,
+      ) -> Array1<f64> {
+          // a = exp(−π f x / (Q v)), the wavenumber's imaginary part being π f / (Q v)
+          let loss = std::f64::consts::PI / (quality_factor * wave_speed);
+          frequency.mapv(|f| (-loss * f * distance).exp())
+      }
+  sources:
+    - "Knopoff (1964), Q, Reviews of Geophysics 2, 625-660, doi:10.1029/RG002i004p00625"
+
+- id: mean_speed_in_a_crack
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 7, family: accumulation_and_subsurface}
+  scales: [in_memory]
+  aliases: [Poiseuille flow in a slot, dyke ascent speed, flow between parallel plates]
+  summary: >-
+    The mean speed of a fluid rising through a crack because it is lighter than the walls:
+    the drag of the two walls against its lift, averaged across the width, which makes the
+    speed go as the width squared.
+  hides: >-
+    That the flow is smooth, which is for the Reynolds number to say: runny basalt in a
+    crack a few metres wide is turbulent, and far slower than this. That the crack is
+    open, straight and as wide at the top as at the bottom, and that the magma keeps its
+    warmth and so its viscosity, where a narrow dyke freezes at its walls before it gets
+    there. The middle of the crack moves half as fast again as the mean.
+  math: "u(x) = Δρ g x (w − x) / (2 μ), whose mean across the width is ū = Δρ g w² / (12 μ)"
+  contract:
+    inputs:
+      density_deficit: {dims: [], units: "kg m-3", symbol: '\Delta\rho', role: input}
+      width: {dims: [], units: "m", symbol: 'w', role: input}
+      viscosity: {dims: [], units: "Pa s", symbol: '\mu', role: input}
+    outputs:
+      mean_speed: {dims: [], units: "m s-1", symbol: '\bar{u}', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: mean_speed_between_two_walls}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping, dynamical_balance]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{\bar{u}} = \frac{1}{\rIn{w}} \int_0^{\rIn{w}} \frac{\rIn{\Delta\rho} \rCon{g}}{2 \rIn{\mu}} x (\rIn{w} - x) \mathrm{d}x = \frac{\rIn{\Delta\rho} \rCon{g} \rIn{w}^2}{12 \rIn{\mu}}'
+    numpy: |-
+      # ū = Δρ g w² / (12 μ)
+      mean_speed = density_deficit * gravity * width**2 / (12.0 * viscosity)
+    jax: |-
+      def mean_speed_in_a_crack(
+          density_deficit: Float[Array, ""],
+          width: Float[Array, ""],
+          viscosity: Float[Array, ""],
+          *,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # ū = Δρ g w² / (12 μ)
+          mean_speed = density_deficit * gravity * width**2 / (12.0 * viscosity)
+          return mean_speed
+    rust: |-
+      fn mean_speed_in_a_crack(density_deficit: f64, width: f64, viscosity: f64, gravity: f64) -> f64 {
+          // ū = Δρ g w² / (12 μ)
+          density_deficit * gravity * width.powi(2) / (12.0 * viscosity)
+      }
+  sources:
+    - "Rubin (1995), Propagation of magma-filled cracks, Annual Review of Earth and Planetary Sciences 23, 287-336, doi:10.1146/annurev.ea.23.050195.001443"
+    - "Wilson and Head (1981), Ascent and eruption of basaltic magma on the Earth and Moon, Journal of Geophysical Research 86, 2971-3001, doi:10.1029/JB086iB04p02971"
+
+- id: drainage_time_of_a_clay
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 14, family: heat_and_diffusion}
+  scales: [in_memory]
+  aliases: [Terzaghi consolidation time, pore pressure diffusion time]
+  summary: >-
+    How long the extra pressure in a squeezed layer takes to fall to about a third: the
+    longest way the water has to go squared, over how readily it goes, since pressure
+    spreads through the gaps as heat does through rock.
+  hides: >-
+    That it is the time of the slowest pattern of pressure, which all that is left follows
+    after the first while; the early sinking is faster. That the longest way out is half
+    the layer when water can leave both above and below, and the whole of it when one side
+    is rock: the choice changes the time fourfold. That the soil keeps its stiffness and
+    leakiness as it is squeezed, and that when the water has gone the clay stops sinking,
+    where soft clay goes on creeping.
+  math: "t = 4 d² / (π² c_v)"
+  contract:
+    inputs:
+      drainage_path: {dims: [], units: "m", symbol: 'd', role: input}
+      consolidation_coefficient: {dims: [], units: "m2 s-1", symbol: 'c_v', role: input}
+    outputs:
+      drainage_time: {dims: [], units: "s", symbol: 't', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: time_for_squeezed_water_to_leave}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [water_in_the_gaps_carries_part_of_the_load, water_seeps_down_a_gradient_of_head]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{t} = \frac{4 \rIn{d}^2}{\pi^2 \rIn{c_v}}'
+    numpy: |-
+      # t = 4 d² / (π² c_v), the slowest pattern's time to fall to 1/e
+      drainage_time = 4.0 * drainage_path**2 / (np.pi**2 * consolidation_coefficient)
+    jax: |-
+      def drainage_time_of_a_clay(
+          drainage_path: Float[Array, ""],
+          consolidation_coefficient: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # t = 4 d² / (π² c_v), the slowest pattern's time to fall to 1/e
+          drainage_time = 4.0 * drainage_path**2 / (jnp.pi**2 * consolidation_coefficient)
+          return drainage_time
+    rust: |-
+      fn drainage_time_of_a_clay(drainage_path: f64, consolidation_coefficient: f64) -> f64 {
+          // t = 4 d² / (π² c_v), the slowest pattern's time to fall to 1/e
+          4.0 * drainage_path.powi(2) / (std::f64::consts::PI.powi(2) * consolidation_coefficient)
+      }
+  sources:
+    - "Terzaghi (1943), Theoretical Soil Mechanics, Wiley, doi:10.1002/9780470172766 (the theory of consolidation)"
+
+- id: chance_the_worst_flaw_breaks
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  status: seed
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
+  scales: [in_memory]
+  aliases: [Weibull strength, weakest link, size effect in strength]
+  summary: >-
+    The chance that a brittle body breaks under a stress when it is as strong as its worst
+    flaw: it grows with the stress to a high power and with the volume, since a bigger
+    body holds more flaws.
+  hides: >-
+    That the flaws are scattered alike through the body and none knows of another. That
+    the stress is one number for the whole body, where a hanging cone is pulled hardest at
+    its root: for bodies of one shape the numbers still scale together, but the reference
+    has to be one of that shape. That the power is measured by breaking many samples, and
+    an error of one in it moves a far extrapolation by orders of magnitude. And that the
+    load is steady: rock under a load for a thousand years breaks at less.
+  math: "P = 1 − exp(−(V / V₀) (σ / σ₀)^m)"
+  contract:
+    inputs:
+      stress: {dims: [], units: "Pa", symbol: '\sigma', role: input}
+      volume: {dims: [], units: "m3", symbol: 'V', role: input}
+    outputs:
+      chance_of_breaking: {dims: [], units: "1", symbol: 'P', role: output}
+  sizes: {}
+  where:
+    - {symbol: '\sigma_0', means: "the stress that breaks 63 in a hundred bodies of the reference volume", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa"}
+    - {symbol: 'V_0', means: "the volume the reference stress was measured on", role: parameter, shape: '\mathbb{R}_{> 0}', units: "m3"}
+    - {symbol: 'm', means: "how narrow the spread of strengths is: the power of the stress", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings:
+    modulus: 5.0
+  satisfies:
+    - {question: point_value, requirement: chance_a_brittle_body_breaks}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [brittle_things_break_at_their_worst_flaw, independence_of_extremes]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{P} = 1 - \exp\left( -\frac{\rIn{V}}{\rPar{V_0}} \left( \frac{\rIn{\sigma}}{\rPar{\sigma_0}} \right)^{\rPar{m}} \right)'
+    numpy: |-
+      # (V / V₀) (σ / σ₀)^m, the flaws expected to give way
+      flaws = volume / reference_volume * (stress / reference_stress) ** modulus
+      # P = 1 − exp(−…), kept exact when it is small
+      chance_of_breaking = -np.expm1(-flaws)
+    jax: |-
+      def chance_the_worst_flaw_breaks(
+          stress: Float[Array, ""],
+          volume: Float[Array, ""],
+          *,
+          reference_stress: float,
+          reference_volume: float,
+          modulus: float = 5.0,
+      ) -> Float[Array, ""]:
+          # (V / V₀) (σ / σ₀)^m, the flaws expected to give way
+          flaws = volume / reference_volume * (stress / reference_stress) ** modulus
+          # P = 1 − exp(−…), kept exact when it is small
+          chance_of_breaking = -jnp.expm1(-flaws)
+          return chance_of_breaking
+    rust: |-
+      fn chance_the_worst_flaw_breaks(
+          stress: f64,
+          volume: f64,
+          reference_stress: f64,
+          reference_volume: f64,
+          modulus: f64,
+      ) -> f64 {
+          // (V / V₀) (σ / σ₀)^m, the flaws expected to give way
+          let flaws = volume / reference_volume * (stress / reference_stress).powf(modulus);
+          // P = 1 − exp(−…), kept exact when it is small
+          -(-flaws).exp_m1()
+      }
+  sources:
+    - "Weibull (1951), A statistical distribution function of wide applicability, Journal of Applied Mechanics 18, 293-297, doi:10.1115/1.4010337"
+
+- id: shaking_amplified_by_resonance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 11, family: systems_and_vibrations}
+  scales: [in_memory]
+  aliases: [resonance curve, dynamic magnification, driven damped oscillator]
+  summary: >-
+    How far a thing that sways at its own rhythm moves when it is shaken at another, over
+    how far a steady push of the same size would move it: near one when shaken slowly,
+    many times that when the two rhythms meet, and near nothing when shaken fast.
+  hides: >-
+    That the thing has one rhythm, where a tall building has several, whose own rhythms
+    come from its masses and springs. That the shaking is one steady note that has gone on
+    long enough to build the motion up, about one over the damping in cycles: the 1985
+    lake bed shook Mexico City that long, and most earthquakes do not. That it stays
+    springy, where a building that cracks grows slacker and its rhythm slows, towards the
+    shaking or away from it.
+  math: "M = 1 / √((1 − r²)² + (2 ζ r)²) with r = f / f₀"
+  contract:
+    inputs:
+      shaking_frequency: {dims: ["{frequency}"], units: "Hz", symbol: '\vect{f}', element: 'f_i', index: [i], role: input}
+      natural_frequency: {dims: [], units: "Hz", symbol: 'f_0', role: input}
+      damping_ratio: {dims: [], units: "1", symbol: '\zeta', role: input}
+    outputs:
+      magnification: {dims: ["{frequency}"], units: "1", symbol: '\vect{M}', element: 'M_i', index: [i], role: output}
+  sizes: {frequency: 'n'}
+  where:
+    - {symbol: 'r_i', means: "the shaking rhythm over the natural one", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: how_much_a_rhythm_is_magnified}
+  costs:
+    time:
+      expr: "8*n"
+      basis: derived
+      derivation: "one ratio, its powers and a root for each frequency"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one number for each frequency"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{frequency}"]}
+  requires: [dynamical_balance, dimensionless_scaling]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{r_i} = \rIn{f_i} / \rIn{f_0}'
+      - '\rOut{M_i} = \frac{1}{\sqrt{(1 - \rEst{r_i}^2)^2 + (2 \rIn{\zeta} \rEst{r_i})^2}}'
+    numpy: |-
+      # r = f / f₀
+      ratio = shaking_frequency / natural_frequency
+      # M = 1 / √((1 − r²)² + (2 ζ r)²)
+      magnification = 1.0 / np.sqrt((1.0 - ratio**2) ** 2 + (2.0 * damping_ratio * ratio) ** 2)
+    jax: |-
+      def shaking_amplified_by_resonance(
+          shaking_frequency: Float[Array, "frequency"],
+          natural_frequency: Float[Array, ""],
+          damping_ratio: Float[Array, ""],
+      ) -> Float[Array, "frequency"]:
+          # r = f / f₀
+          ratio = shaking_frequency / natural_frequency
+          # M = 1 / √((1 − r²)² + (2 ζ r)²)
+          magnification = 1.0 / jnp.sqrt((1.0 - ratio**2) ** 2 + (2.0 * damping_ratio * ratio) ** 2)
+          return magnification
+    rust: |-
+      fn shaking_amplified_by_resonance(
+          shaking_frequency: ArrayView1<f64>,
+          natural_frequency: f64,
+          damping_ratio: f64,
+      ) -> Array1<f64> {
+          shaking_frequency.mapv(|f| {
+              // r = f / f₀
+              let ratio = f / natural_frequency;
+              // M = 1 / √((1 − r²)² + (2 ζ r)²)
+              1.0 / ((1.0 - ratio * ratio).powi(2) + (2.0 * damping_ratio * ratio).powi(2)).sqrt()
+          })
+      }
+  sources:
+    - "Flores, Novaro and Seligman (1987), Possible resonance effect in the distribution of earthquake damage in Mexico City, Nature 326, 783-785, doi:10.1038/326783a0"
+    - "Seed, Romo, Sun and Jaime (1988), The Mexico Earthquake of September 19, 1985: relationships between soil conditions and earthquake ground motions, Earthquake Spectra 4, 687-729, doi:10.1193/1.1585498"
+
+- id: speed_of_a_surface_wave
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 5, family: waves_and_oscillations}
+  scales: [in_memory]
+  aliases: [phase speed of water waves, tsunami speed, dispersion relation]
+  summary: >-
+    How fast the crest of a wave on water travels, from its length and the depth: the root
+    of gravity times depth when the wave is long beside the depth, as a tsunami is, and
+    set by its length alone when it is short.
+  hides: >-
+    That the wave is low beside its length and the depth, so a breaking wave and a tsunami
+    on the beach are outside it. That the depth is even over a wavelength and no current
+    carries the water. That it is the speed of a crest, where the energy of a set of short
+    waves travels at half of it: in deep water the swell arrives later than the crests
+    say. Surface tension, which rules ripples shorter than about two centimetres, is left
+    out.
+  math: "c = √((g λ / 2π) tanh(2π h / λ))"
+  contract:
+    inputs:
+      wavelength: {dims: [], units: "m", symbol: '\lambda', role: input}
+      water_depth: {dims: [], units: "m", symbol: 'h', role: input}
+    outputs:
+      crest_speed: {dims: [], units: "m s-1", symbol: 'c', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: speed_of_a_crest}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [dynamical_balance, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{c} = \sqrt{\frac{\rCon{g} \rIn{\lambda}}{2 \pi} \tanh\left( \frac{2 \pi \rIn{h}}{\rIn{\lambda}} \right)}'
+    numpy: |-
+      # k = 2π/λ
+      wavenumber = 2.0 * np.pi / wavelength
+      # c = √((g / k) tanh(k h))
+      crest_speed = np.sqrt(gravity / wavenumber * np.tanh(wavenumber * water_depth))
+    jax: |-
+      def speed_of_a_surface_wave(
+          wavelength: Float[Array, ""],
+          water_depth: Float[Array, ""],
+          *,
+          gravity: float = 9.80665,
+      ) -> Float[Array, ""]:
+          # k = 2π/λ
+          wavenumber = 2.0 * jnp.pi / wavelength
+          # c = √((g / k) tanh(k h))
+          crest_speed = jnp.sqrt(gravity / wavenumber * jnp.tanh(wavenumber * water_depth))
+          return crest_speed
+    rust: |-
+      fn speed_of_a_surface_wave(wavelength: f64, water_depth: f64, gravity: f64) -> f64 {
+          // k = 2π/λ
+          let wavenumber = 2.0 * std::f64::consts::PI / wavelength;
+          // c = √((g / k) tanh(k h))
+          (gravity / wavenumber * (wavenumber * water_depth).tanh()).sqrt()
+      }
+  sources:
+    - "Holthuijsen (2007), Waves in Oceanic and Coastal Waters, Cambridge University Press, doi:10.1017/CBO9780511618536"
+
+- id: growth_of_a_shoaling_wave
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 5, family: waves_and_oscillations}
+  scales: [in_memory]
+  aliases: [shoaling coefficient, wave shoaling]
+  summary: >-
+    How high a swell stands over water of some depth compared with how high it stood in
+    deep water: its energy goes on arriving at the same rate while it travels ever more
+    slowly, so it piles up.
+  hides: >-
+    That the wavelength is the one at this depth, not offshore: it shortens on the way in,
+    and has to be found from the period with the dispersion relation first. That the
+    crests come straight in, where a canyon such as Nazaré's bends them and focuses them
+    on one place, which this leaves out. That nothing is lost to the bottom and the wave
+    has not broken: it breaks when it is about 0.8 of the depth high. In between it first
+    shrinks a little, by up to 9 %, before it grows.
+  math: "K = 1 / √(tanh(k h) (1 + 2 k h / sinh(2 k h))) with k = 2π / λ"
+  contract:
+    inputs:
+      local_wavelength: {dims: [], units: "m", symbol: '\lambda', role: input}
+      water_depth: {dims: [], units: "m", symbol: 'h', role: input}
+    outputs:
+      growth: {dims: [], units: "1", symbol: 'K', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'k', means: "the wavenumber at this depth", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m-1"}
+  satisfies:
+    - {question: point_value, requirement: height_over_its_deep_water_height}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [what_enters_less_what_leaves, dynamical_balance]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{k} = 2 \pi / \rIn{\lambda}'
+      - '\rOut{K} = \left[ \tanh(\rEst{k} \rIn{h}) \left( 1 + \frac{2 \rEst{k} \rIn{h}}{\sinh(2 \rEst{k} \rIn{h})} \right) \right]^{-1/2}'
+    numpy: |-
+      # k h, the depth in wavelengths
+      scaled = 2.0 * np.pi / local_wavelength * water_depth
+      # 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest;
+      # sinh by its falling exponentials, since it overflows in deep water
+      energy = 1.0 + 4.0 * scaled * np.exp(-2.0 * scaled) / -np.expm1(-4.0 * scaled)
+      # K = 1 / √(tanh(k h) (…))
+      growth = 1.0 / np.sqrt(np.tanh(scaled) * energy)
+    jax: |-
+      def growth_of_a_shoaling_wave(
+          local_wavelength: Float[Array, ""],
+          water_depth: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # k h, the depth in wavelengths
+          scaled = 2.0 * jnp.pi / local_wavelength * water_depth
+          # 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest;
+          # sinh by its falling exponentials, since it overflows in deep water
+          energy = 1.0 + 4.0 * scaled * jnp.exp(-2.0 * scaled) / -jnp.expm1(-4.0 * scaled)
+          # K = 1 / √(tanh(k h) (…))
+          growth = 1.0 / jnp.sqrt(jnp.tanh(scaled) * energy)
+          return growth
+    rust: |-
+      fn growth_of_a_shoaling_wave(local_wavelength: f64, water_depth: f64) -> f64 {
+          // k h, the depth in wavelengths
+          let scaled = 2.0 * std::f64::consts::PI / local_wavelength * water_depth;
+          // 1 + 2 k h / sinh(2 k h), twice the speed of the energy over that of the crest
+          let energy = 1.0 + 4.0 * scaled * (-2.0 * scaled).exp() / -(-4.0 * scaled).exp_m1();
+          // K = 1 / √(tanh(k h) (…))
+          1.0 / (scaled.tanh() * energy).sqrt()
+      }
+  sources:
+    - "Holthuijsen (2007), Waves in Oceanic and Coastal Waters, Cambridge University Press, doi:10.1017/CBO9780511618536 (linear wave theory in coastal waters)"

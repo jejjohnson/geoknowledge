@@ -8,6 +8,7 @@ kind: problem
 subfield: Volcanoes & Hazards
 rules: [rule.evidence, rule.computation]
 collection: iceland
+practises: [chance_in_a_window]
 leads_to: [when_will_it_be_ready_to_erupt_again]
 ---
 

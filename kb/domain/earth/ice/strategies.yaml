@@ -1,7 +1,7 @@
-# Domain layer, Earth, the ice: the two methods this application owns. Both are the
+# Domain layer, Earth, the ice: the methods this application owns. Two are the
 # classical solutions, written for frozen ground: Stefan's moving front, and the damped
 # yearly wave. The degree-day sum under the first and the crossing under the second are
-# general, so they are not here.
+# general, so they are not here. The third is the shape of an ice sheet on a flat bed.
 - id: thaw_depth_from_the_summers_warmth
   layer: domain
   part: strategy
@@ -253,3 +253,84 @@
               .map(|depth| freezing - mean - swing * (-depth / damping).exp())
               .collect()
       }
+
+- id: ice_sheet_profile
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [Nye's parabolic profile, perfectly plastic ice sheet]
+  summary: >-
+    How thick an ice sheet is at each distance in from its edge, taking ice as something
+    that gives way at one stress: its surface is a parabola, steep at the edge and almost
+    flat in the middle.
+  hides: >-
+    That ice gives way at one stress, about 100 kPa, where it creeps at any: the shape is
+    good to about a fifth and says nothing about how the sheet moves. That the bed is flat
+    and level and holds the ice, where ice over wet mud slides and lies far thinner. That
+    no snow falls and nothing melts, and so that the thickness does not depend on the
+    climate. That the bed does not sink: a sheet three kilometres thick presses it down by
+    almost one, which adds to the thickness and not to the height.
+  math: "h(d) = √(2 τ₀ d / (ρ g)), d = L − x being the distance in from the edge"
+  contract:
+    inputs:
+      distance_from_edge: {dims: ["{point}"], units: "m", symbol: '\vect{d}', element: 'd_i', index: [i], role: input}
+    outputs:
+      ice_thickness: {dims: ["{point}"], units: "m", symbol: '\vect{h}', element: 'h_i', index: [i], role: output}
+  sizes: {point: 'n'}
+  where:
+    - {symbol: '\tau_0', means: "the stress at which the ice is taken to give way", role: parameter, shape: '\mathbb{R}_{> 0}', units: "Pa"}
+    - {symbol: '\rho', means: "the density of ice", role: parameter, shape: '\mathbb{R}_{> 0}', units: "kg m-3"}
+    - {symbol: 'g', means: "the pull of gravity at the Earth's surface", role: constant, shape: '\mathbb{R}_{> 0}', units: "m s-2"}
+  settings:
+    yield_stress: 100000.0
+    ice_density: 917.0
+    gravity: 9.80665
+  satisfies:
+    - {question: point_value, requirement: thickness_of_ice_from_its_edge}
+  costs:
+    time:
+      expr: "n"
+      basis: derived
+      derivation: "one root for each distance"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one thickness for each distance"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{point}"]}
+  requires: [hot_rock_flows_when_given_time, units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{h_i} = \sqrt{\frac{2 \rPar{\tau_0} \rIn{d_i}}{\rPar{\rho} \rCon{g}}}'
+    numpy: |-
+      # h = √(2 τ₀ d / (ρ g))
+      ice_thickness = np.sqrt(2.0 * yield_stress * distance_from_edge / (ice_density * gravity))
+    jax: |-
+      def ice_sheet_profile(
+          distance_from_edge: Float[Array, "point"],
+          *,
+          yield_stress: float = 100000.0,
+          ice_density: float = 917.0,
+          gravity: float = 9.80665,
+      ) -> Float[Array, "point"]:
+          # h = √(2 τ₀ d / (ρ g))
+          ice_thickness = jnp.sqrt(2.0 * yield_stress * distance_from_edge / (ice_density * gravity))
+          return ice_thickness
+    rust: |-
+      fn ice_sheet_profile(
+          distance_from_edge: ArrayView1<f64>,
+          yield_stress: f64,
+          ice_density: f64,
+          gravity: f64,
+      ) -> Array1<f64> {
+          // h = √(2 τ₀ d / (ρ g))
+          distance_from_edge.mapv(|d| (2.0 * yield_stress * d / (ice_density * gravity)).sqrt())
+      }
+  sources:
+    - "Nye (1952), A method of calculating the thicknesses of the ice-sheets, Nature 169, 529-530, doi:10.1038/169529a0"

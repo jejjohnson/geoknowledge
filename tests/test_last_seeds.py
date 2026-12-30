@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, selection, validate
+from geokb._src import entries, practice, selection, validate
 from tests.helpers import first_feasible as _best
 
 
@@ -72,7 +72,13 @@ NEW_COURSES = {"physics", "physical_engineering", "chemistry_biology"}
 TEXTBOOK_SEEDS = {"bisection", "crank_nicolson_step", "simpson_integration"}
 
 
-def test_only_the_textbook_seeds_are_left_of_the_first_courses(knowledge_base):
+def test_a_seed_of_the_first_courses_is_a_textbook_s_or_practised(knowledge_base):
+    # A method no sentence uses is still wanted when a practice problem practises it.
+    practised = {
+        method
+        for problem in practice.load(ROOT)
+        for method in problem.get("practises", [])
+    }
     strategies = entries.by_part(knowledge_base, "strategy")
     left = [
         entry["id"]
@@ -80,7 +86,8 @@ def test_only_the_textbook_seeds_are_left_of_the_first_courses(knowledge_base):
         if entry.get("status")
         and not {course["name"] for course in entry["courses"]} <= NEW_COURSES
     ]
-    assert set(left) == TEXTBOOK_SEEDS
+    assert set(left) - practised <= TEXTBOOK_SEEDS
+    assert set(left) >= TEXTBOOK_SEEDS
 
 
 def test_integer_keys_sort_digit_by_digit(knowledge_base):

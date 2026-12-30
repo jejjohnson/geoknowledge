@@ -8,6 +8,7 @@ kind: running example
 subfield: Methane & Remote Sensing
 rules: [rule.computation]
 solved_in: course-maths-m5-c1
+practises: [frequency_seen_when_sampled]
 leads_to: [will_the_leak_still_be_on]
 ---
 

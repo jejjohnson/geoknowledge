@@ -1,5 +1,6 @@
 # General layer: seeds of the three courses outlined on 14 December 2026 (Physics for
-# Earth scientists, Physical systems engineering, Earth system chemistry and biology).
+# Earth scientists, Physical systems engineering, Earth system chemistry and biology),
+# and, since 30 December 2026, the general methods the maths course's problems practise.
 # A seed is a method a course teaches before any sentence uses it: it names its chapter
 # and is not bound by a clause until a sentence asks for it. Those that state a law are in
 # physics/, chemistry/ and biology/.
@@ -381,3 +382,1149 @@
       }
   sources:
     - "Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press"
+
+# --- Maths: the practice problems ---
+
+- id: newton_raphson
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: solve
+  status: seed
+  courses:
+    - {name: maths, chapter: 6, family: rates_of_change}
+  scales: [in_memory]
+  aliases: [Newton's method, root by repeated tangents]
+  summary: >-
+    Find where a function crosses zero from a guess and its slope: follow the tangent down
+    to zero, start again from there, and near the root the number of right digits doubles
+    with each step.
+  hides: >-
+    That it needs a guess near enough: from a poor one, or past a place where the curve is
+    flat, the tangent throws it far away, to another root or to none, and nothing here
+    says so. Checking that the function is near zero at the answer is the caller's job,
+    and halving a range that holds the root is the slower way that cannot fail. That the
+    slope is known; and that where the curve only touches zero, the digits come one at a
+    time.
+  math: "x ← x − g(x) / g'(x), I times from x₀"
+  contract:
+    inputs:
+      guess: {dims: [], units: "{value}", symbol: 'x_0', role: input}
+    outputs:
+      root: {dims: [], units: "{value}", symbol: 'x_\star', role: output}
+  sizes: {}
+  where:
+    - {symbol: 'g', means: "the function whose zero is wanted", role: external, shape: '\mathbb{R} \to \mathbb{R}', units: "{residual}"}
+    - {symbol: 'g^{\prime}', means: "its slope", role: external, shape: '\mathbb{R} \to \mathbb{R}', units: "{residual}/{value}"}
+    - {symbol: 'I', means: "how many tangents are followed", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings:
+    steps: 20
+  satisfies:
+    - {question: point_value, requirement: root_near_a_guess}
+  costs:
+    time:
+      expr: "2*I*F"
+      basis: derived
+      derivation: "the function and its slope, F operations each, at each of the I steps"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [linearisation]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rExt{g}(\rOut{x_\star}) = 0, \text{ by } x \leftarrow x - \rExt{g}(x) / \rExt{g^{\prime}}(x), \text{ } \rPar{I} \text{ times from } x = \rIn{x_0}'
+    scipy: |-
+      root = scipy.optimize.newton(function, guess, fprime=derivative, maxiter=steps)
+    jax: |-
+      def newton_raphson(
+          guess: Float[Array, ""],
+          *,
+          function: Callable,
+          derivative: Callable,
+          steps: int = 20,
+      ) -> Float[Array, ""]:
+          def step(value, _):
+              # x ← x − g(x) / g'(x)
+              return value - function(value) / derivative(value), None
+
+          root, _ = jax.lax.scan(step, guess, None, length=steps)
+          return root
+    rust: |-
+      fn newton_raphson(
+          guess: f64,
+          function: impl Fn(f64) -> f64,
+          derivative: impl Fn(f64) -> f64,
+          steps: usize,
+      ) -> f64 {
+          // x ← x − g(x) / g'(x)
+          (0..steps).fold(guess, |value, _| value - function(value) / derivative(value))
+      }
+  sources:
+    - "Ypma (1995), Historical development of the Newton-Raphson method, SIAM Review 37, 531-551, doi:10.1137/1037125"
+
+- id: quaternion_rotation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transform_coordinates
+  status: seed
+  courses:
+    - {name: maths, chapter: 11, family: systems_and_vibrations}
+  scales: [in_memory]
+  aliases: [rotation by a unit quaternion, attitude quaternion]
+  summary: >-
+    Turn a vector about any axis by any angle with a quaternion, four numbers holding half
+    the turn: it has no pair of angles that can line up and lock, as three angles in a row
+    do.
+  hides: >-
+    That a quaternion and its negative are the same turn, so two that look far apart may
+    be one, and a path between them has to take the near side. That the angle follows the
+    right hand about the axis and turns the vector, not the axes it is written in: the
+    other convention is the same turn with the angle's sign changed, and mixing the two
+    points a satellite the wrong way. The axis need not have length one, but it cannot be
+    zero.
+  math: "q = (cos ½θ, sin ½θ n) = (w, u) and v' = v + 2 w (u × v) + 2 u × (u × v)"
+  contract:
+    inputs:
+      axis: {dims: [axis], units: "1", symbol: '\vect{n}', role: input}
+      angle: {dims: [], units: "rad", symbol: '\theta', role: input}
+      vector: {dims: [axis], units: "{value}", symbol: '\vect{v}', role: input}
+    outputs:
+      turned: {dims: [axis], units: "{value}", symbol: '\vect{v}^{\prime}', role: output}
+  sizes: {axis: '3'}
+  where:
+    - {symbol: 'w', means: "the quaternion's first number, the cosine of half the angle", role: estimated, shape: '[-1, 1]', units: "1"}
+    - {symbol: '\vect{u}', means: "its other three, the axis scaled by the sine of half the angle", role: estimated, shape: '\mathbb{R}^3', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: vector_turned_about_an_axis}
+  costs:
+    time:
+      expr: "30"
+      basis: derived
+      derivation: "two cross products and their sums"
+    memory:
+      expr: "3"
+      basis: derived
+      derivation: "the turned vector"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{w} = \cos \tfrac{1}{2} \rIn{\theta}, \text{ } \rEst{\vect{u}} = \sin \tfrac{1}{2} \rIn{\theta} \frac{\rIn{\vect{n}}}{\| \rIn{\vect{n}} \|}'
+      - '\rOut{\vect{v}^{\prime}} = \rIn{\vect{v}} + 2 \rEst{w} (\rEst{\vect{u}} \times \rIn{\vect{v}}) + 2 \rEst{\vect{u}} \times (\rEst{\vect{u}} \times \rIn{\vect{v}})'
+    numpy: |-
+      # w = cos ½θ and u = sin ½θ n, the four numbers of the turn
+      scalar = np.cos(0.5 * angle)
+      direction = np.sin(0.5 * angle) * axis / np.linalg.norm(axis)
+      # v' = v + 2 w (u × v) + 2 u × (u × v)
+      twice = 2.0 * np.cross(direction, vector)
+      turned = vector + scalar * twice + np.cross(direction, twice)
+    jax: |-
+      def quaternion_rotation(
+          axis: Float[Array, "axis"],
+          angle: Float[Array, ""],
+          vector: Float[Array, "axis"],
+      ) -> Float[Array, "axis"]:
+          # w = cos ½θ and u = sin ½θ n, the four numbers of the turn
+          scalar = jnp.cos(0.5 * angle)
+          direction = jnp.sin(0.5 * angle) * axis / jnp.linalg.norm(axis)
+          # v' = v + 2 w (u × v) + 2 u × (u × v)
+          twice = 2.0 * jnp.cross(direction, vector)
+          turned = vector + scalar * twice + jnp.cross(direction, twice)
+          return turned
+    rust: |-
+      fn quaternion_rotation(axis: ArrayView1<f64>, angle: f64, vector: ArrayView1<f64>) -> Array1<f64> {
+          let cross = |a: &Array1<f64>, b: &Array1<f64>| {
+              ndarray::array![
+                  a[1] * b[2] - a[2] * b[1],
+                  a[2] * b[0] - a[0] * b[2],
+                  a[0] * b[1] - a[1] * b[0]
+              ]
+          };
+          // w = cos ½θ and u = sin ½θ n, the four numbers of the turn
+          let scalar = (0.5 * angle).cos();
+          let direction = &axis * ((0.5 * angle).sin() / axis.dot(&axis).sqrt());
+          // v' = v + 2 w (u × v) + 2 u × (u × v)
+          let twice = 2.0 * cross(&direction, &vector.to_owned());
+          &vector + &(scalar * &twice) + cross(&direction, &twice)
+      }
+  sources:
+    - "Shoemake (1985), Animating rotation with quaternion curves, ACM SIGGRAPH Computer Graphics 19, 245-254, doi:10.1145/325165.325242"
+
+- id: chebyshev_baseline_fit
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: maths, chapter: 2, family: fluid_dynamics_and_particle_settling}
+  scales: [in_memory]
+  aliases: [Chebyshev polynomial fit, spectral baseline, polynomial background]
+  summary: >-
+    Fit the smooth background of a record with a sum of Chebyshev polynomials: between
+    minus one and one each of them swings between the same two values, so none of them
+    runs away at the ends as plain powers do.
+  hides: >-
+    That everything smooth is background: a broad absorption that a polynomial of this
+    degree can follow is fitted away with it, and too high a degree takes the narrow ones
+    too. That a gas line inside the range pulls the background towards itself unless it is
+    masked first, since every sample counts alike. The range is stretched to between minus
+    one and one by the first and last position, so a fit is not to be read outside it. The
+    gain over plain powers is in the arithmetic: the same degree fits the same curve in
+    exact numbers.
+  math: "ŷ = Σ_k c_k T_k(u) with u = (2 x − a − b) / (b − a), c the least-squares fit to y"
+  contract:
+    inputs:
+      position: {dims: [sample], units: "{position}", symbol: '\vect{x}', element: 'x_n', index: [n], role: input}
+      value: {dims: [sample], units: "{value}", symbol: '\vect{y}', element: 'y_n', index: [n], role: input}
+    outputs:
+      baseline: {dims: [sample], units: "{value}", symbol: '\hat{\vect{y}}', element: '\hat{y}_n', index: [n], role: output}
+  sizes: {}
+  where:
+    - {symbol: 'u_n', means: "the position stretched to between minus one and one", role: estimated, shape: '[-1, 1]', units: "1"}
+    - {symbol: 'c_k', means: "how much of each polynomial the fit takes", role: estimated, shape: '\mathbb{R}', units: "{value}"}
+    - {symbol: 'K', means: "the highest polynomial used", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings:
+    degree: 3
+  satisfies:
+    - {question: point_value, requirement: smooth_background_steady_at_the_ends}
+  costs:
+    time:
+      expr: "2*N*K**2"
+      basis: derived
+      derivation: "the fit of K + 1 columns to N samples"
+    memory:
+      expr: "N*K"
+      basis: derived
+      derivation: "the table of polynomials"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{u_n} = \frac{2 \rIn{x_n} - \min_m \rIn{x_m} - \max_m \rIn{x_m}}{\max_m \rIn{x_m} - \min_m \rIn{x_m}}, \text{ } T_0 = 1, \text{ } T_1(u) = u, \text{ } T_{k+1}(u) = 2 u T_k(u) - T_{k-1}(u)'
+      - '\rOut{\hat{y}_n} = \sum_{k=0}^{\rPar{K}} \rEst{c_k} T_k(\rEst{u_n}), \text{ with } \rEst{c_k} \text{ minimising } \sum_n (\rIn{y_n} - \rOut{\hat{y}_n})^2'
+    numpy: |-
+      # numpy stretches the positions to between −1 and 1 itself
+      baseline = np.polynomial.Chebyshev.fit(position, value, degree)(position)
+    jax: |-
+      def chebyshev_baseline_fit(
+          position: Float[Array, "sample"],
+          value: Float[Array, "sample"],
+          *,
+          degree: int = 3,
+      ) -> Float[Array, "sample"]:
+          # u = (2 x − a − b) / (b − a), between −1 and 1
+          low, high = position.min(), position.max()
+          stretched = (2.0 * position - low - high) / (high - low)
+          # T₀ = 1, T₁ = u, T_{k+1} = 2 u T_k − T_{k−1}
+          columns = [jnp.ones_like(stretched), stretched]
+          for _ in range(2, degree + 1):
+              columns.append(2.0 * stretched * columns[-1] - columns[-2])
+          table = einx.rearrange("(term sample) -> sample term", jnp.concatenate(columns[: degree + 1]), term=degree + 1)
+          weights = jnp.linalg.lstsq(table, value)[0]
+          baseline = einx.dot("sample term, term -> sample", table, weights)
+          return baseline
+    rust: |-
+      fn chebyshev_baseline_fit(
+          position: ArrayView1<f64>,
+          value: ArrayView1<f64>,
+          degree: usize,
+      ) -> Array1<f64> {
+          let low = position.fold(f64::INFINITY, |a, &b| a.min(b));
+          let high = position.fold(f64::NEG_INFINITY, |a, &b| a.max(b));
+          // u = (2 x − a − b) / (b − a), between −1 and 1
+          let stretched = position.mapv(|x| (2.0 * x - low - high) / (high - low));
+          let mut columns = vec![Array1::ones(position.len()), stretched.clone()];
+          for k in 2..=degree {
+              // T_{k+1} = 2 u T_k − T_{k−1}
+              let next = 2.0 * &stretched * &columns[k - 1] - &columns[k - 2];
+              columns.push(next);
+          }
+          // least squares by making each column upright to those before it and adding its share
+          let mut upright: Vec<Array1<f64>> = Vec::new();
+          let mut baseline = Array1::zeros(position.len());
+          for column in columns.into_iter().take(degree + 1) {
+              let mut rest = column;
+              for done in &upright {
+                  let shared = done.dot(&rest);
+                  rest = rest - shared * done;
+              }
+              let length = rest.dot(&rest).sqrt();
+              rest /= length;
+              baseline = baseline + rest.dot(&value) * &rest;
+              upright.push(rest);
+          }
+          baseline
+      }
+  sources:
+    - "Trefethen (2019), Approximation Theory and Approximation Practice, extended ed., SIAM, doi:10.1137/1.9781611975949"
+
+- id: wavelet_power
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: maths, chapter: 9, family: cyclicity_and_climate}
+  scales: [in_memory]
+  aliases: [continuous wavelet transform, Morlet wavelet, time-frequency power]
+  summary: >-
+    How strong each rhythm in a record is at each moment: the record compared with a short
+    wave packet of every length slid along it, so a rhythm that comes and goes shows when,
+    which one spectrum of the whole record cannot.
+  hides: >-
+    That a moment and a rhythm cannot both be sharp: the packet spans a few cycles, so a
+    slow rhythm is smeared over years and a fast one over neighbouring rhythms. That the
+    record is taken to repeat end to end, so power within about one and a half packets of
+    either end is made up and has to be shaded out. That noise with a memory makes strong
+    patches too, and a patch means something only against that. The mean is taken out
+    here, a trend is not. A packet of scale s matches a period of about 1.03 s.
+  math: "W(s, t) = 𝔉⁻¹[ 𝔉[x − x̄](ω) √(2π s / δt) π^(−1/4) H(ω) exp(−½ (s ω − ω₀)²) ] and the power is |W|²"
+  contract:
+    inputs:
+      value: {dims: [time], units: "{value}", symbol: '\vect{x}', element: 'x_n', index: [n], role: input}
+      scale: {dims: ["{scale}"], units: "s", symbol: '\vect{s}', element: 's_j', index: [j], role: input}
+      time_step: {dims: [], units: "s", symbol: '\delta t', role: input}
+    outputs:
+      power: {dims: ["{scale}", time], units: "{value}2", symbol: '\mat{P}', element: 'P_{jn}', index: [j, n], role: output}
+  sizes: {time: 'N', scale: 'J'}
+  where:
+    - {symbol: '\omega_k', means: "the angular frequency of each term of the transform", role: estimated, shape: '\mathbb{R}', units: "rad s-1"}
+    - {symbol: '\hat{\psi}_{jk}', means: "the packet of each scale at each frequency, which has none below zero", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+    - {symbol: '\omega_0', means: "the angular frequency inside the packet: about six keeps its mean at zero", role: parameter, shape: '\mathbb{R}_{> 0}', units: "1"}
+  settings:
+    packet_cycles: 6.0
+  satisfies:
+    - {question: point_value, requirement: strength_of_each_rhythm_at_each_time}
+  costs:
+    time:
+      expr: "5*J*N*log2(N)"
+      basis: derived
+      derivation: "one transform back for each of the J scales"
+    memory:
+      expr: "J*N"
+      basis: derived
+      derivation: "the power at each scale and moment"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{scale}"]}
+  requires: [sampling_adequacy, information_content]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{\hat{\psi}_{jk}} = \sqrt{\frac{2 \pi \rIn{s_j}}{\rIn{\delta t}}} \pi^{-1/4} e^{-(\rIn{s_j} \rEst{\omega_k} - \rPar{\omega_0})^2 / 2} \text{ for } \rEst{\omega_k} > 0, \text{ else } 0'
+      - '\rOut{P_{jn}} = \left| \frac{1}{N} \sum_k \rEst{\hat{\psi}_{jk}} e^{i \rEst{\omega_k} n \rIn{\delta t}} \sum_m (\rIn{x_m} - \bar{x}) e^{-2 \pi i k m / N} \right|^2'
+    numpy: |-
+      # ω_k, the angular frequency of each term
+      frequency = 2.0 * np.pi * np.fft.fftfreq(value.shape[0], time_step)
+      spectrum = np.fft.fft(value - value.mean())
+      # ψ̂ = √(2π s / δt) π^(−1/4) exp(−½ (s ω − ω₀)²) above zero, and nothing below
+      bell = np.exp(-0.5 * (scale[:, None] * frequency - packet_cycles) ** 2)
+      packet = np.sqrt(2.0 * np.pi * scale[:, None] / time_step) * np.pi**-0.25 * bell
+      # P = |𝔉⁻¹[x̂ ψ̂]|²
+      power = np.abs(np.fft.ifft(spectrum * packet * (frequency > 0.0), axis=1)) ** 2
+    jax: |-
+      def wavelet_power(
+          value: Float[Array, "time"],
+          scale: Float[Array, "scale"],
+          time_step: Float[Array, ""],
+          *,
+          packet_cycles: float = 6.0,
+      ) -> Float[Array, "scale time"]:
+          # ω_k, the angular frequency of each term
+          frequency = 2.0 * jnp.pi * jnp.fft.fftfreq(value.shape[0], time_step)
+          spectrum = jnp.fft.fft(value - value.mean())
+          # ψ̂ = √(2π s / δt) π^(−1/4) exp(−½ (s ω − ω₀)²) above zero, and nothing below
+          bell = jnp.exp(-0.5 * (scale[:, None] * frequency - packet_cycles) ** 2)
+          packet = jnp.sqrt(2.0 * jnp.pi * scale[:, None] / time_step) * jnp.pi**-0.25 * bell
+          # P = |𝔉⁻¹[x̂ ψ̂]|²
+          power = jnp.abs(jnp.fft.ifft(spectrum * packet * (frequency > 0.0), axis=1)) ** 2
+          return power
+    rust: |-
+      fn wavelet_power(
+          value: ArrayView1<f64>,
+          scale: ArrayView1<f64>,
+          time_step: f64,
+          packet_cycles: f64,
+      ) -> Array2<f64> {
+          use rustfft::{num_complex::Complex, FftPlanner};
+          let count = value.len();
+          let pi = std::f64::consts::PI;
+          let mean = value.mean().unwrap();
+          let mut planner = FftPlanner::new();
+          let mut spectrum: Vec<Complex<f64>> = value.iter().map(|x| Complex::new(x - mean, 0.0)).collect();
+          planner.plan_fft_forward(count).process(&mut spectrum);
+          let back = planner.plan_fft_inverse(count);
+          let mut power = Array2::zeros((scale.len(), count));
+          for (j, &s) in scale.iter().enumerate() {
+              let height = (2.0 * pi * s / time_step).sqrt() * pi.powf(-0.25);
+              let mut packet = vec![Complex::new(0.0, 0.0); count];
+              // the terms above zero: k from 1 to below N/2, as the packet has none below
+              for k in (1..count).take_while(|k| 2 * k < count) {
+                  let frequency = 2.0 * pi * k as f64 / (count as f64 * time_step);
+                  // ψ̂ = √(2π s / δt) π^(−1/4) exp(−½ (s ω − ω₀)²)
+                  packet[k] = spectrum[k] * height * (-0.5 * (s * frequency - packet_cycles).powi(2)).exp();
+              }
+              // P = |𝔉⁻¹[x̂ ψ̂]|², rustfft leaving the 1/N to the caller
+              back.process(&mut packet);
+              for n in 0..count {
+                  power[[j, n]] = (packet[n] / count as f64).norm_sqr();
+              }
+          }
+          power
+      }
+  sources:
+    - "Torrence and Compo (1998), A practical guide to wavelet analysis, Bulletin of the American Meteorological Society 79, 61-78, doi:10.1175/1520-0477(1998)079<0061:APGTWA>2.0.CO;2"
+
+- id: frequency_seen_when_sampled
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  status: seed
+  courses:
+    - {name: maths, chapter: 5, family: waves_and_oscillations}
+  scales: [in_memory]
+  aliases: [aliasing, alias frequency, stroboscope effect]
+  summary: >-
+    The rhythm a repeating signal seems to have when it is looked at only once in a while:
+    its true one less the nearest whole number of cycles per look, which is nothing at all
+    when a look comes round after a whole number of cycles.
+  hides: >-
+    That zero means the signal looks steady, not that it is seen: a tank that vents an
+    hour in six and is looked at every 24 hours is caught every day or never, and which of
+    the two depends on the hour it started. That the looks are evenly spaced, where a
+    cloud that hides some of them, or an orbit whose hour drifts, breaks the pattern and
+    helps. A result below zero is a rhythm that seems to run backwards. A signal that is
+    not one smooth wave has faster ones inside it, each with an alias of its own.
+  math: "f_seen = f − round(f Δt) / Δt"
+  contract:
+    inputs:
+      true_frequency: {dims: [], units: "Hz", symbol: 'f', role: input}
+      sampling_interval: {dims: [], units: "s", symbol: '\Delta t', role: input}
+    outputs:
+      seen_frequency: {dims: [], units: "Hz", symbol: 'f_\text{seen}', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: slow_rhythm_a_sampler_mistakes_it_for}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{f_\text{seen}} = \rIn{f} - \frac{\text{round}(\rIn{f} \rIn{\Delta t})}{\rIn{\Delta t}}'
+    numpy: |-
+      # the whole cycles nearest to one look, which the looks cannot tell from none
+      whole = np.round(true_frequency * sampling_interval)
+      # f_seen = f − round(f Δt) / Δt
+      seen_frequency = true_frequency - whole / sampling_interval
+    jax: |-
+      def frequency_seen_when_sampled(
+          true_frequency: Float[Array, ""],
+          sampling_interval: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # the whole cycles nearest to one look, which the looks cannot tell from none
+          whole = jnp.round(true_frequency * sampling_interval)
+          # f_seen = f − round(f Δt) / Δt
+          seen_frequency = true_frequency - whole / sampling_interval
+          return seen_frequency
+    rust: |-
+      fn frequency_seen_when_sampled(true_frequency: f64, sampling_interval: f64) -> f64 {
+          // the whole cycles nearest to one look, which the looks cannot tell from none
+          let whole = (true_frequency * sampling_interval).round_ties_even();
+          // f_seen = f − round(f Δt) / Δt
+          true_frequency - whole / sampling_interval
+      }
+  sources:
+    - "Shannon (1949), Communication in the presence of noise, Proceedings of the IRE 37, 10-21, doi:10.1109/JRPROC.1949.232969"
+
+- id: position_from_distances
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: maths, chapter: 4, family: navigation_and_crustal_geometry}
+  scales: [in_memory]
+  aliases: [trilateration, location from ranges, multilateration]
+  summary: >-
+    Find a point from its distances to known places: taking one circle from each of the
+    others leaves straight lines, and the point is where the lines meet, or come nearest
+    to meeting when the distances are not exact.
+  hides: >-
+    That the lines treat all errors alike once squared, so a far station's error counts
+    for more than a near one's: a fit of the distances themselves is better when they are
+    noisy, and this is where it starts. That the first station is in every line, so its
+    error is too. That the stations are not in a row, where the point could be on either
+    side of it, and that there are at least one more of them than there are coordinates.
+    On a flat map, an earthquake's depth hides in the distances: the circles overshoot and
+    never meet in a point.
+  math: "2 (x_i − x_0) · p = |x_i|² − |x_0|² − d_i² + d_0² for i > 0, solved by least squares"
+  contract:
+    inputs:
+      station: {dims: ["{station}", coord], units: "{length}", symbol: '\mat{X}', element: '\vect{x}_i', index: [i], role: input}
+      distance: {dims: ["{station}"], units: "{length}", symbol: '\vect{d}', element: 'd_i', index: [i], role: input}
+    outputs:
+      position: {dims: [coord], units: "{length}", symbol: '\vect{p}', role: output}
+  sizes: {station: 'n', coord: 'D_s'}
+  where:
+    - {symbol: 'b_i', means: "how far along each line of stations the point lies, times twice its length", role: estimated, shape: '\mathbb{R}', units: "{length}2"}
+  satisfies:
+    - {question: point_value, requirement: point_at_given_distances}
+  costs:
+    time:
+      expr: "2*n*D_s**2"
+      basis: derived
+      derivation: "a least-squares fit of the coordinates to one line for each other station"
+    memory:
+      expr: "n*D_s"
+      basis: derived
+      derivation: "the lines"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness, error_propagation]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{b_i} = \| \rIn{\vect{x}_i} \|^2 - \| \rIn{\vect{x}_0} \|^2 - \rIn{d_i}^2 + \rIn{d_0}^2, \text{ } i > 0'
+      - '\rOut{\vect{p}} = \arg\min_{\vect{p}} \sum_{i > 0} \left( 2 (\rIn{\vect{x}_i} - \rIn{\vect{x}_0}) \cdot \vect{p} - \rEst{b_i} \right)^2'
+    numpy: |-
+      # 2 (x_i − x_0) · p = |x_i|² − |x_0|² − d_i² + d_0², one line for each other station
+      lines = 2.0 * (station[1:] - station[0])
+      squares = (station**2).sum(axis=1) - distance**2
+      position = np.linalg.lstsq(lines, squares[1:] - squares[0])[0]
+    jax: |-
+      def position_from_distances(
+          station: Float[Array, "station coord"],
+          distance: Float[Array, "station"],
+      ) -> Float[Array, "coord"]:
+          # 2 (x_i − x_0) · p = |x_i|² − |x_0|² − d_i² + d_0², one line for each other station
+          lines = 2.0 * (station[1:] - station[0])
+          squares = einx.sum("station [coord]", station**2) - distance**2
+          position = jnp.linalg.lstsq(lines, squares[1:] - squares[0])[0]
+          return position
+    rust: |-
+      fn position_from_distances(station: ArrayView2<f64>, distance: ArrayView1<f64>) -> Array1<f64> {
+          // 2 (x_i − x_0) · p = |x_i|² − |x_0|² − d_i² + d_0², one line for each other station
+          let first = station.row(0);
+          let lines = 2.0 * (&station.slice(s![1.., ..]) - &first);
+          let squares = station.mapv(|x| x * x).sum_axis(Axis(1)) - distance.mapv(|d| d * d);
+          let sides = squares.slice(s![1..]).mapv(|b| b - squares[0]);
+          lines.least_squares(&sides).unwrap().solution
+      }
+  sources:
+    - "Caffery (2000), A new approach to the geometry of TOA location, IEEE Vehicular Technology Conference, 1943-1949, doi:10.1109/VETECF.2000.886153 (straight lines from the differences of circles)"
+
+- id: tries_until_almost_sure
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  status: seed
+  courses:
+    - {name: maths, chapter: 3, family: modeling_earths_scales}
+  scales: [in_memory]
+  aliases: [number of visits to be confident of detection, at least one success]
+  summary: >-
+    How many tries it takes before at least one of them succeeds with a wanted confidence,
+    when each succeeds with the same chance: the first count at which a run of nothing but
+    failures is rare enough.
+  hides: >-
+    That the tries know nothing of one another: a leak that stays off for a week makes
+    seven daily looks worth little more than one. That the chance is known, where three
+    plumes in ten looks fits anything from about 7 to 65 in a hundred, and the count at
+    the low end is ten times that at the high end. The chance and the confidence are both
+    between zero and one, neither included.
+  math: "1 − (1 − p)^N ≥ c, so N = ⌈ln(1 − c) / ln(1 − p)⌉"
+  contract:
+    inputs:
+      chance: {dims: [], units: "1", symbol: 'p', role: input}
+      confidence: {dims: [], units: "1", symbol: 'c', role: input}
+    outputs:
+      tries: {dims: [], units: "1", symbol: 'N', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: looks_needed_to_be_almost_sure}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '1 - (1 - \rIn{p})^{\rOut{N}} \geq \rIn{c}, \text{ so } \rOut{N} = \left\lceil \frac{\ln(1 - \rIn{c})}{\ln(1 - \rIn{p})} \right\rceil'
+    numpy: |-
+      # N = ⌈ln(1 − c) / ln(1 − p)⌉
+      tries = np.ceil(np.log1p(-confidence) / np.log1p(-chance))
+    jax: |-
+      def tries_until_almost_sure(
+          chance: Float[Array, ""],
+          confidence: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # N = ⌈ln(1 − c) / ln(1 − p)⌉
+          tries = jnp.ceil(jnp.log1p(-confidence) / jnp.log1p(-chance))
+          return tries
+    rust: |-
+      fn tries_until_almost_sure(chance: f64, confidence: f64) -> f64 {
+          // N = ⌈ln(1 − c) / ln(1 − p)⌉
+          ((-confidence).ln_1p() / (-chance).ln_1p()).ceil()
+      }
+  sources:
+    - "Kéry (2002), Inferring the absence of a species: a case study of snakes, The Journal of Wildlife Management 66, 330-338, doi:10.2307/3803165"
+
+- id: one_sample_t_statistic
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: verify
+  status: seed
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
+  scales: [in_memory]
+  aliases: [Student's t, one-sample t-test]
+  summary: >-
+    How far the mean of some samples lies from a claimed value, counted in standard errors
+    of the mean: past about two and a third for nine samples, chance alone would give so
+    wide a gap less than one time in twenty.
+  hides: >-
+    That it does not say the claim is right when the number is small: a few scattered
+    samples agree with almost anything, and more of them at the same mean and spread would
+    sooner or later disagree. That the limit to hold it against depends on how many
+    samples there are, 2.306 for nine and falling towards 1.96. That the samples are drawn
+    apart from one another and not too lopsided, where nine dates from one valley may be
+    worth fewer. The spread is the one that divides by one less than the count.
+  math: "t = (x̄ − μ₀) / (s / √n)"
+  contract:
+    inputs:
+      sample_mean: {dims: [], units: "{value}", symbol: '\bar{x}', role: input}
+      sample_spread: {dims: [], units: "{value}", symbol: 's', role: input}
+      sample_count: {dims: [], units: "1", symbol: 'n', role: input}
+      claimed_value: {dims: [], units: "{value}", symbol: '\mu_0', role: input}
+    outputs:
+      gap: {dims: [], units: "1", symbol: 't', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: gap_in_standard_errors}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{t} = \frac{\rIn{\bar{x}} - \rIn{\mu_0}}{\rIn{s} / \sqrt{\rIn{n}}}'
+    numpy: |-
+      # s / √n, the standard error of the mean
+      standard_error = sample_spread / np.sqrt(sample_count)
+      # t = (x̄ − μ₀) / (s / √n)
+      gap = (sample_mean - claimed_value) / standard_error
+    jax: |-
+      def one_sample_t_statistic(
+          sample_mean: Float[Array, ""],
+          sample_spread: Float[Array, ""],
+          sample_count: Float[Array, ""],
+          claimed_value: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # s / √n, the standard error of the mean
+          standard_error = sample_spread / jnp.sqrt(sample_count)
+          # t = (x̄ − μ₀) / (s / √n)
+          gap = (sample_mean - claimed_value) / standard_error
+          return gap
+    rust: |-
+      fn one_sample_t_statistic(
+          sample_mean: f64,
+          sample_spread: f64,
+          sample_count: f64,
+          claimed_value: f64,
+      ) -> f64 {
+          // t = (x̄ − μ₀) / (s / √n), the gap over the standard error of the mean
+          (sample_mean - claimed_value) / (sample_spread / sample_count.sqrt())
+      }
+  sources:
+    - "Student (1908), The probable error of a mean, Biometrika 6, 1-25, doi:10.1093/biomet/6.1.1"
+
+- id: chance_in_a_window
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: forecast
+  status: seed
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
+  scales: [in_memory]
+  aliases: [Poisson probability of occurrence, at least one event in a time]
+  summary: >-
+    The chance of at least one event in the time ahead when events come at a steady rate
+    and without a memory: one less the chance of none.
+  hides: >-
+    That without a memory the time since the last event does not matter: a fault that is
+    late by this rule is no likelier to go than one that went yesterday, and overdue means
+    nothing. A fault that has to load up again, or an eruption that waits for its magma to
+    refill, does have a memory, and a model of the waits between events is what holds it.
+    That the rate is known, where a few events in a record leave it uncertain by a factor
+    of two. And that the rate stays the same: a new swarm changes it, and the rule has to
+    be fed the new one.
+  math: "P = 1 − exp(−t / τ)"
+  contract:
+    inputs:
+      window: {dims: [], units: "{time}", symbol: 't', role: input}
+      mean_interval: {dims: [], units: "{time}", symbol: '\tau', role: input}
+    outputs:
+      chance: {dims: [], units: "1", symbol: 'P', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: chance_of_one_or_more_in_a_window}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{P} = 1 - \exp(-\rIn{t} / \rIn{\tau})'
+    numpy: |-
+      # P = 1 − exp(−t / τ), kept exact when it is small
+      chance = -np.expm1(-window / mean_interval)
+    jax: |-
+      def chance_in_a_window(
+          window: Float[Array, ""],
+          mean_interval: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # P = 1 − exp(−t / τ), kept exact when it is small
+          chance = -jnp.expm1(-window / mean_interval)
+          return chance
+    rust: |-
+      fn chance_in_a_window(window: f64, mean_interval: f64) -> f64 {
+          // P = 1 − exp(−t / τ), kept exact when it is small
+          -(-window / mean_interval).exp_m1()
+      }
+  sources:
+    - "Cornell (1968), Engineering seismic risk analysis, Bulletin of the Seismological Society of America 58, 1583-1606, doi:10.1785/BSSA0580051583"
+
+- id: envelope_of_added_waves
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: aggregate
+  status: seed
+  courses:
+    - {name: maths, chapter: 5, family: waves_and_oscillations}
+  scales: [in_memory]
+  aliases: [wave groups, beats, sum of phasors]
+  summary: >-
+    The slowly changing height that the sum of several wave trains reaches at each moment:
+    each train is an arrow turning at its own rate, and the height is the length of the
+    arrows laid end to end.
+  hides: >-
+    That the trains are steady and their heights add, as low waves do offshore, where
+    waves near a beach steepen and change one another. That it is the most the water could
+    reach at that moment, which a crest has to come by to show. That a few trains repeat
+    exactly after a while and a real sea of many never does, so the lull before a set
+    tells nothing about how long the next will be. The slope of the height is undefined
+    where the arrows cancel.
+  math: "E(t) = |Σ_m a_m exp(i (2π f_m t + φ_m))|"
+  contract:
+    inputs:
+      amplitude: {dims: ["{wave}"], units: "{value}", symbol: '\vect{a}', element: 'a_m', index: [m], role: input}
+      frequency: {dims: ["{wave}"], units: "Hz", symbol: '\vect{f}', element: 'f_m', index: [m], role: input}
+      phase: {dims: ["{wave}"], units: "rad", symbol: '\gvect{\varphi}', element: '\varphi_m', index: [m], role: input}
+      time: {dims: [time], units: "s", symbol: '\vect{t}', element: 't_k', index: [k], role: input}
+    outputs:
+      envelope: {dims: [time], units: "{value}", symbol: '\vect{E}', element: 'E_k', index: [k], role: output}
+  sizes: {wave: 'M', time: 'T'}
+  where:
+    - {symbol: '\theta_{km}', means: "how far each arrow has turned", role: estimated, shape: '\mathbb{R}', units: "rad"}
+  satisfies:
+    - {question: point_value, requirement: height_of_a_group_of_waves}
+  costs:
+    time:
+      expr: "6*M*T"
+      basis: derived
+      derivation: "an angle, its cosine and sine and two sums for each wave at each moment"
+    memory:
+      expr: "M*T"
+      basis: derived
+      derivation: "one angle for each wave at each moment"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [time]}
+  requires: []
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{\theta_{km}} = 2 \pi \rIn{f_m} \rIn{t_k} + \rIn{\varphi_m}'
+      - '\rOut{E_k} = \left| \sum_m \rIn{a_m} e^{i \rEst{\theta_{km}}} \right|'
+    numpy: |-
+      # θ = 2π f t + φ, how far each arrow has turned
+      angle = 2.0 * np.pi * np.outer(time, frequency) + phase
+      # E = |Σ a e^{iθ}|, the length of the arrows laid end to end
+      envelope = np.abs(np.exp(1j * angle) @ amplitude)
+    jax: |-
+      def envelope_of_added_waves(
+          amplitude: Float[Array, "wave"],
+          frequency: Float[Array, "wave"],
+          phase: Float[Array, "wave"],
+          time: Float[Array, "time"],
+      ) -> Float[Array, "time"]:
+          # θ = 2π f t + φ, how far each arrow has turned
+          angle = 2.0 * jnp.pi * time[:, None] * frequency + phase
+          # E = |Σ a e^{iθ}|, the length of the arrows laid end to end
+          along = einx.dot("time wave, wave -> time", jnp.cos(angle), amplitude)
+          across = einx.dot("time wave, wave -> time", jnp.sin(angle), amplitude)
+          envelope = jnp.hypot(along, across)
+          return envelope
+    rust: |-
+      fn envelope_of_added_waves(
+          amplitude: ArrayView1<f64>,
+          frequency: ArrayView1<f64>,
+          phase: ArrayView1<f64>,
+          time: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          time.mapv(|t| {
+              let (mut along, mut across) = (0.0, 0.0);
+              for m in 0..amplitude.len() {
+                  // θ = 2π f t + φ, how far each arrow has turned
+                  let angle = 2.0 * std::f64::consts::PI * frequency[m] * t + phase[m];
+                  along += amplitude[m] * angle.cos();
+                  across += amplitude[m] * angle.sin();
+              }
+              // E = |Σ a e^{iθ}|, the length of the arrows laid end to end
+              f64::hypot(along, across)
+          })
+      }
+  sources:
+    - "Longuet-Higgins (1984), Statistical properties of wave groups in a random sea state, Philosophical Transactions of the Royal Society of London A 312, 219-250, doi:10.1098/rsta.1984.0061"
+
+- id: sandpile_avalanches
+  layer: general
+  part: strategy
+  rung: model
+  verb: simulation
+  status: seed
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
+  scales: [in_memory]
+  aliases: [Bak-Tang-Wiesenfeld sandpile, abelian sandpile, self-organised criticality]
+  summary: >-
+    Drop grains one at a time on a grid where a cell that holds four or more sends one to
+    each neighbour, and count how many cells topple after each: small slides are common,
+    large ones rare, and no size is the usual one.
+  hides: >-
+    That a grain at the edge falls off, which is the only way out and what lets the pile
+    settle. That the count of topplings is the same whatever order they are made in, which
+    is special to this rule. That the pile has to fill before its avalanches mean
+    anything: the first few grains for each cell are thrown away. And that a straight line
+    of sizes on paper with both axes stretched is a likeness to earthquakes, not a proof
+    that they work this way: real sand does not do it either.
+  math: "while any h ≥ 4: n = ⌊h / 4⌋, h ← h − 4 n + Σ_neighbours n, and the avalanche's size is Σ n"
+  contract:
+    inputs:
+      height: {dims: ["{row}", "{column}"], units: "1", symbol: '\mat{H}', dtype: int, element: 'h_{ij}', index: [i, j], role: input}
+      drop: {dims: [event, index], units: "1", symbol: '\mat{D}', dtype: int, element: '\vect{d}_e', index: [e], role: input}
+    outputs:
+      avalanche: {dims: [event], units: "1", symbol: '\vect{s}', dtype: int, element: 's_e', index: [e], role: output}
+  sizes: {row: 'I', column: 'J', event: 'E'}
+  where:
+    - {symbol: 'n', means: "how many times a cell topples in one sweep", role: estimated, shape: '\mathbb{Z}_{\geq 0}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: size_of_each_avalanche}
+  costs:
+    time:
+      expr: "E*I*J"
+      basis: derived
+      derivation: "at least one sweep of the grid for each grain, and as many more as its avalanche lasts"
+    memory:
+      expr: "I*J"
+      basis: derived
+      derivation: "the pile"
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [intermittency]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\text{for each grain } e: \text{ add one to } \rIn{h_{ij}} \text{ at } (i, j) = \rIn{\vect{d}_e}'
+      - '\text{while any } h_{ij} \geq 4: \rEst{n}_{ij} = \lfloor h_{ij} / 4 \rfloor, \text{ } h_{ij} \leftarrow h_{ij} - 4 \rEst{n}_{ij} + \sum_{(k, l) \sim (i, j)} \rEst{n}_{kl}, \text{ } \rOut{s_e} \leftarrow \rOut{s_e} + \sum_{ij} \rEst{n}_{ij}'
+    numpy: |-
+      pile = np.pad(height, 1)
+      avalanche = np.zeros(len(drop), dtype=int)
+      for event, (row, column) in enumerate(drop):
+          pile[row + 1, column + 1] += 1
+          while (toppling := pile[1:-1, 1:-1] // 4).any():
+              avalanche[event] += toppling.sum()
+              # h ← h − 4 n, and one grain to each neighbour for each toppling
+              pile[1:-1, 1:-1] -= 4 * toppling
+              pile[:-2, 1:-1] += toppling
+              pile[2:, 1:-1] += toppling
+              pile[1:-1, :-2] += toppling
+              pile[1:-1, 2:] += toppling
+              # what lands past the edge is gone
+              pile[[0, -1]] = 0
+              pile[:, [0, -1]] = 0
+    jax: |-
+      def sandpile_avalanches(
+          height: Int[Array, "row column"],
+          drop: Int[Array, "event index"],
+      ) -> Int[Array, "event"]:
+          def sweep(state):
+              pile, size = state
+              toppling = pile // 4
+              # one grain from each neighbour that topples; what lands past the edge is gone
+              wide = jnp.pad(toppling, 1)
+              landing = wide[:-2, 1:-1] + wide[2:, 1:-1] + wide[1:-1, :-2] + wide[1:-1, 2:]
+              return pile - 4 * toppling + landing, size + toppling.sum()
+
+          def add_grain(pile, cell):
+              pile = pile.at[cell[0], cell[1]].add(1)
+              return jax.lax.while_loop(lambda state: (state[0] >= 4).any(), sweep, (pile, jnp.zeros((), pile.dtype)))
+
+          _, avalanche = jax.lax.scan(add_grain, height, drop)
+          return avalanche
+    rust: |-
+      fn sandpile_avalanches(height: ArrayView2<i64>, drop: ArrayView2<i64>) -> Array1<i64> {
+          let (rows, columns) = height.dim();
+          let mut pile = height.to_owned();
+          drop.rows().into_iter().map(|cell| {
+              let start = (cell[0] as usize, cell[1] as usize);
+              pile[start] += 1;
+              let mut size = 0;
+              // the order does not change the count, so a list of cells to look at is enough
+              let mut waiting = vec![start];
+              while let Some((i, j)) = waiting.pop() {
+                  let toppling = pile[[i, j]] / 4;
+                  if toppling == 0 {
+                      continue;
+                  }
+                  pile[[i, j]] -= 4 * toppling;
+                  size += toppling;
+                  // one grain to each neighbour; what lands past the edge is gone
+                  for (k, l) in [(i.wrapping_sub(1), j), (i + 1, j), (i, j.wrapping_sub(1)), (i, j + 1)] {
+                      if k < rows && l < columns {
+                          pile[[k, l]] += toppling;
+                          waiting.push((k, l));
+                      }
+                  }
+              }
+              size
+          }).collect()
+      }
+  sources:
+    - "Bak, Tang and Wiesenfeld (1987), Self-organized criticality: an explanation of the 1/f noise, Physical Review Letters 59, 381-384, doi:10.1103/PhysRevLett.59.381"
+
+- id: spherical_harmonic_analysis
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: maths, chapter: 9, family: cyclicity_and_climate}
+  scales: [in_memory]
+  aliases: [spherical harmonic transform, degree and order coefficients, Fourier on a sphere]
+  summary: >-
+    Write a field on a globe as a sum of patterns from broad to fine: along each circle of
+    latitude by waves in longitude, and from pole to pole by weighing each latitude
+    against a Legendre function.
+  hides: >-
+    That the field is on the latitudes of a Gauss grid, north first, whose places and
+    weights are chosen so the sums are exact, and on evenly spaced longitudes from zero:
+    another grid has to be brought to this one first. That it is exact only up to a degree
+    below the number of latitudes and below half the number of longitudes, and finer
+    detail is folded onto the coarse terms. That the patterns are scaled as geodesy scales
+    them, to a mean square of one: other fields scale them differently, and a table of
+    coefficients means nothing until one knows which. Gravity at a height also needs each
+    degree damped, which is another step.
+  math: "C_lm = (1/2) Σ_j w_j P̄_lm(sin φ_j) (1/N) Σ_k f_jk cos(m λ_k), and S_lm the same with the sine"
+  contract:
+    inputs:
+      field: {dims: ["{latitude}", "{longitude}"], units: "{value}", symbol: '\mat{F}', element: 'f_{jk}', index: [j, k], role: input}
+    outputs:
+      cosine_terms: {dims: ["{degree}", "{order}"], units: "{value}", symbol: '\mat{C}', element: 'C_{lm}', index: [l, m], role: output}
+      sine_terms: {dims: ["{degree}", "{order}"], units: "{value}", symbol: '\mat{S}', element: 'S_{lm}', index: [l, m], role: output}
+  sizes: {latitude: 'J', longitude: 'N', degree: 'L + 1', order: 'L + 1'}
+  where:
+    - {symbol: 'w_j', means: "the Gauss weight of each latitude, two over them all", role: estimated, shape: '\mathbb{R}_{> 0}', units: "1"}
+    - {symbol: '\bar{P}_{lm}', means: "the Legendre function of degree l and order m, scaled so its pattern has a mean square of one over the globe", role: estimated, shape: '[-1, 1] \to \mathbb{R}', units: "1"}
+    - {symbol: 'L', means: "the finest pattern wanted, by its degree", role: parameter, shape: '\mathbb{N}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: share_of_each_pattern_on_a_sphere}
+  costs:
+    time:
+      expr: "3*J*L**2"
+      basis: derived
+      derivation: "one Legendre function and two sums for each pattern at each latitude, after the waves in longitude"
+    memory:
+      expr: "J*L"
+      basis: derived
+      derivation: "the waves of each latitude"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  looked_up: "2026-12-30"
+  absent:
+    rust: "the latitudes and their weights are the nodes of a Gauss-Legendre rule, which no library of the Rust notation (ndarray, nalgebra, statrs, rand) gives"
+  notations:
+    tex:
+      - '\rOut{C_{lm}} = \frac{1}{2} \sum_j \rEst{w_j} \rEst{\bar{P}_{lm}}(\sin \phi_j) \frac{1}{N} \sum_k \rIn{f_{jk}} \cos \frac{2 \pi m k}{N}, \text{ } m \leq l \leq \rPar{L}'
+      - '\rOut{S_{lm}} = \frac{1}{2} \sum_j \rEst{w_j} \rEst{\bar{P}_{lm}}(\sin \phi_j) \frac{1}{N} \sum_k \rIn{f_{jk}} \sin \frac{2 \pi m k}{N}'
+    numpy: |-
+      rows, columns = field.shape
+      # the Gauss latitudes, north first, and their weights
+      sine, weight = np.polynomial.legendre.leggauss(rows)
+      sine, weight = sine[::-1], weight[::-1]
+      # (1/N) Σ_k f e^{−imλ}, whose parts are the cosine sum and less the sine sum
+      waves = np.fft.rfft(field, axis=1)[:, : max_degree + 1] / columns
+      terms = np.zeros((max_degree + 1, max_degree + 1), dtype=complex)
+      sectoral = np.ones(rows)
+      for m in range(max_degree + 1):
+          if m > 0:
+              # P̄_mm from the order before it, in steps of cos φ
+              sectoral = sectoral * np.sqrt((1.0 - sine**2) * (2 * m + 1) / (2 * m if m > 1 else 1))
+          before, legendre = np.zeros(rows), sectoral
+          for degree in range(m, max_degree + 1):
+              terms[degree, m] = 0.5 * (weight * legendre * waves[:, m]).sum()
+              # P̄ of the next degree from the last two
+              l = degree + 1
+              up = np.sqrt((2 * l - 1) * (2 * l + 1) / ((l - m) * (l + m)))
+              down = np.sqrt((2 * l + 1) * (l + m - 1) * (l - m - 1) / ((l - m) * (l + m) * (2 * l - 3))) if l > m + 1 else 0.0
+              before, legendre = legendre, up * sine * legendre - down * before
+      cosine_terms, sine_terms = terms.real, -terms.imag
+    jax: |-
+      def spherical_harmonic_analysis(
+          field: Float[Array, "latitude longitude"],
+          *,
+          max_degree: int,
+      ) -> tuple[Float[Array, "degree order"], Float[Array, "degree order"]]:
+          rows, columns = field.shape
+          # the Gauss latitudes, north first, and their weights, fixed by the shape
+          sine, weight = (jnp.asarray(nodes[::-1]) for nodes in np.polynomial.legendre.leggauss(rows))
+          # (1/N) Σ_k f e^{−imλ}, whose parts are the cosine sum and less the sine sum
+          waves = jnp.fft.rfft(field, axis=1)[:, : max_degree + 1] / columns
+          terms = jnp.zeros((max_degree + 1, max_degree + 1), dtype=waves.dtype)
+          sectoral = jnp.ones(rows)
+          for m in range(max_degree + 1):
+              if m > 0:
+                  # P̄_mm from the order before it, in steps of cos φ
+                  ratio = (2 * m + 1) / (2 * m if m > 1 else 1)
+                  sectoral = sectoral * jnp.sqrt((1.0 - sine**2) * ratio)
+              before, legendre = jnp.zeros(rows), sectoral
+              for degree in range(m, max_degree + 1):
+                  terms = terms.at[degree, m].set(0.5 * (weight * legendre * waves[:, m]).sum())
+                  # P̄ of the next degree from the last two
+                  l = degree + 1
+                  share = (l - m) * (l + m)
+                  up = ((2 * l - 1) * (2 * l + 1) / share) ** 0.5
+                  down = ((2 * l + 1) * (l + m - 1) * (l - m - 1) / (share * (2 * l - 3))) ** 0.5 if l > m + 1 else 0.0
+                  before, legendre = legendre, up * sine * legendre - down * before
+          cosine_terms, sine_terms = terms.real, -terms.imag
+          return cosine_terms, sine_terms
+  sources:
+    - "Wieczorek and Meschede (2018), SHTools: tools for working with spherical harmonics, Geochemistry, Geophysics, Geosystems 19, 2574-2592, doi:10.1029/2018GC007529"
+    - "Driscoll and Healy (1994), Computing Fourier transforms and convolutions on the 2-sphere, Advances in Applied Mathematics 15, 202-250, doi:10.1006/aama.1994.1008"
+
+- id: doubling_time
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: forecast
+  status: seed
+  courses:
+    - {name: maths, chapter: 3, family: modeling_earths_scales}
+  scales: [in_memory]
+  aliases: [time to double, rule of seventy]
+  summary: >-
+    How many steps an amount takes to double when it grows by the same share at each: the
+    log of two over the log of one plus the share, close to seventy over the growth in
+    percent.
+  hides: >-
+    That the share stays the same, which is the whole forecast: for the carbon dioxide
+    above its level before industry it has doubled about every thirty years since industry
+    began and need not go on. That what grows by a steady share is the excess and not the
+    total, so the level before it began has to be taken off first. The answer goes as one
+    over the share, so a rate wrong by a tenth moves the date by a tenth of the wait. A
+    share below zero answers with a time below zero: when it was twice as much.
+  math: "C_{n+1} = (1 + r) C_n, so n = ln 2 / ln(1 + r)"
+  contract:
+    inputs:
+      growth_share: {dims: [], units: "1", symbol: 'r', role: input}
+    outputs:
+      steps_to_double: {dims: [], units: "1", symbol: 'n', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: steps_until_it_doubles}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '(1 + \rIn{r})^{\rOut{n}} = 2, \text{ so } \rOut{n} = \frac{\ln 2}{\ln(1 + \rIn{r})}'
+    numpy: |-
+      # n = ln 2 / ln(1 + r)
+      steps_to_double = np.log(2.0) / np.log1p(growth_share)
+    jax: |-
+      def doubling_time(
+          growth_share: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # n = ln 2 / ln(1 + r)
+          steps_to_double = jnp.log(2.0) / jnp.log1p(growth_share)
+          return steps_to_double
+    rust: |-
+      fn doubling_time(growth_share: f64) -> f64 {
+          // n = ln 2 / ln(1 + r)
+          std::f64::consts::LN_2 / growth_share.ln_1p()
+      }
+  sources:
+    - "Hofmann, Butler and Tans (2009), A new look at atmospheric carbon dioxide, Atmospheric Environment 43, 2084-2086, doi:10.1016/j.atmosenv.2008.12.028"
