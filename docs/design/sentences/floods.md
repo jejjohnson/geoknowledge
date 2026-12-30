@@ -40,6 +40,7 @@ The 11 sentences filed under `floods`, by id. Each is drawn from its entry, sele
 | `patches` | `open_each_mask_patch` | `range_pruning` | wrong_answer | asked for pieces_that_hold_the_shape; it gives may_hold_a_match |
 | `patches` | `open_each_mask_patch` | `reservoir_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives uniform_sample |
 | `patches` | `open_each_mask_patch` | `runs_declustering` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_per_cluster |
+| `patches` | `open_each_mask_patch` | `take_at_positions` | wrong_answer | asked for pieces_that_hold_the_shape; it gives one_value_per_row |
 | `patches` | `open_each_mask_patch` | `uncertainty_sampling` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_informative_within_budget |
 | `patches` | `open_each_mask_patch` | `visits_that_shrink_the_error` | wrong_answer | asked for pieces_that_hold_the_shape; it gives most_error_removed_by_the_visits |
 | `patches` | `stitch_mask_patches` | `stitch_patches` | admitted |  |
@@ -315,6 +316,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `rise` | `flag_the_rise` | `cusum_change_point` | admitted |  |
 | `rise` | `flag_the_rise` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `rise` | `flag_the_rise` | `first_crossing_of_a_level` | unbound | no binding from the clause's nouns to its contract |
 | `rise` | `flag_the_rise` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `rise` | `flag_the_rise` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `rise` | `flag_the_rise` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |

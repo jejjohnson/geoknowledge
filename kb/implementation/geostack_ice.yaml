@@ -1,0 +1,41 @@
+# Implementation layer: the two methods the ice brought (30 December 2026), looked for in
+# the stack libraries as they are cloned here that day, not at the commits geostack pins.
+# Neither is written: nothing in the stack moves a melting front or follows a surface
+# temperature down into a solid.
+- id: geostack.thaw_depth_from_the_summers_warmth
+  layer: implementation
+  part: implementation
+  strategy: thaw_depth_from_the_summers_warmth
+  status: not_found
+  searched: >-
+    grep -rinE "stefan|permafrost|active.layer|latent heat|degree.day|thaw" over the src/ of
+    diagnostix, geophysix, gridax (packages/*/src), radiomax, tracerax, integrix and
+    functax. Not one hit in any of them. The nearest things are the two parts this formula
+    is made of, each in a library of its own and neither about ice: integrix's `cumulative`
+    (src/integrix/_src/scan/_cumulative.py, line 27, at
+    d5ee6f908eef9f6d56cd950077f90463732831d9) is the running integral that the thawing index
+    inside this formula is, and diagnostix's `first_crossing`
+    (src/diagnostix/_src/columns/crossing.py, line 19, at
+    06ede5aa104cf12177f9607d3320343677e4d337) is the crossing the application's other two
+    questions reach through the knowledge base. geophysix holds the constants of dry air,
+    moist air and sea water and none for ice: a grep of its whole _src for latent heat,
+    fusion or ice returns one line, a remark in thermo/moist.py that saturation over ice is
+    lower than over water, at a6c585ba5624c79f80b004ef53433a045ed394e0. So the latent heat
+    this method divides by is a number the caller has to bring.
+
+- id: geostack.yearly_wave_in_the_ground
+  layer: implementation
+  part: implementation
+  strategy: yearly_wave_in_the_ground
+  status: not_found
+  searched: >-
+    grep -rinE "damping depth|annual wave|diurnal|skin depth|e-folding" over the src/ of
+    diagnostix, geophysix, radiomax and functax. Three hits, all in functax's wavelet
+    transforms, where an e-folding distance is the reach of an edge at a scale
+    (src/functax/_src/transform/_wavelet.py, line 105, and _wavelet_2d.py, line 301); none
+    of them is a temperature arriving later and smaller with depth. diagnostix's columns
+    module is the closest in subject, with the vertical derivative, the buoyancy frequency,
+    first crossings and the mixed-layer depth, every one of them read off a profile that is
+    given rather than predicted from what the surface has been doing. The decay itself is
+    one line of any array library, so what is missing is not the arithmetic but the damping
+    depth and what it means.

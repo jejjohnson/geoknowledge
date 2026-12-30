@@ -1,0 +1,52 @@
+# The core problem of the maths course, "the missing 33 degrees", asked as a question: a
+# planet that takes in the sunlight the Earth takes in and glows as a black body settles at
+# about 255 K, and the real surface is about 288 K. The gap is what the air does.
+id: how_warm_would_the_planet_be_without_its_air
+layer: domain
+part: sentence
+rung: recipe
+# asked to understand what sets the temperature, not to say where it stands or where it goes
+activity: analysis
+text: >-
+  Say how warm the planet would be if the heat it takes in from the Sun left again with
+  nothing in the way, from the sunlight arriving and the share the planet reflects.
+
+question:
+  kind: point_value
+  requirement: temperature_of_a_black_body
+
+declares:
+  forward_model_available: true
+
+given:
+  sunlight_at_the_top: {}
+  share_reflected: {}
+
+# what the answer leaves out: that the planet is cold at the poles and warm at the tropics,
+# so it glows more than one average temperature would; that the share reflected is itself
+# something the climate decides; and that nothing in it is in the way of the heat leaving,
+# which is the whole of the difference it is being read against
+residue: [the_spread_of_temperature_over_the_globe, the_reflectivity_as_an_answer, everything_the_air_does]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: bare_planet
+    status: accepted
+    connective: single
+    clauses:
+      - temperature_of_a_planet_without_its_air
+
+alternatives:
+  - >-
+    Measure the heat leaving at the top of the air from orbit and turn that into a
+    temperature, which is the same sum run on what is really leaving rather than on what
+    would leave from the surface; it answers the top of the air, which is the cold part.
+  - >-
+    Run a radiative transfer model through a real column of air with its carbon and its water
+    vapour, which gives the surface temperature itself rather than the gap; it needs the whole
+    profile, and it answers one column rather than the planet.

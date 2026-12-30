@@ -1,0 +1,772 @@
+# General layer, chemistry: methods that state a law of chemistry, open to every system
+# that obeys chemistry.
+
+- id: arrhenius_rate
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 8, family: barriers}
+  scales: [in_memory]
+  aliases: [Arrhenius equation]
+  summary: >-
+    The rate constant of a reaction at a temperature, from the height of its energy
+    barrier: a prefactor times the fraction of collisions energetic enough to cross it.
+  hides: >-
+    That the prefactor and the activation energy are fitted over a range of temperatures
+    and may themselves depend on temperature. That reactions with a pressure-dependent
+    third body, as many in the atmosphere, need the Troe form instead.
+  math: "k(T) = A exp(−E_a / (R T)), R = 8.314462618 J mol⁻¹ K⁻¹ (exact from the 2019 SI); A and E_a are the entry's settings"
+  contract:
+    inputs:
+      temperature: {dims: ["{sample}"], units: "K", symbol: '\vect{T}', element: 'T_i', index: [i], role: input}
+    outputs:
+      rate_constant: {dims: ["{sample}"], units: "{rate}", symbol: '\vect{k}', element: 'k_i', index: [i], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'A', means: "the pre-exponential factor", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{rate}"}
+    - {symbol: 'E_a', means: "the activation energy", role: parameter, shape: '\mathbb{R}_{\geq 0}', units: "J mol-1"}
+    - {symbol: 'R', means: "the molar gas constant, 8.314462618 J mol⁻¹ K⁻¹", role: constant, shape: '\mathbb{R}_{> 0}', units: "J mol-1 K-1"}
+  settings:
+    prefactor: 1.0
+    activation_energy: 50000.0
+  satisfies:
+    - {question: point_value, requirement: rate_constant_at_a_temperature}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: ["{sample}"]}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{k_i} = \rPar{A} \exp\left(-\frac{\rPar{E_a}}{\rCon{R} \rIn{T_i}}\right)'
+    numpy: "rate_constant = prefactor * np.exp(-activation_energy / (8.314462618 * temperature))"
+    jax: |-
+      def arrhenius_rate(
+          temperature: Float[Array, "sample"], *, prefactor: float = 1.0, activation_energy: float = 50000.0
+      ) -> Float[Array, "sample"]:
+          # R, the molar gas constant (J mol⁻¹ K⁻¹)
+          gas_constant = 8.314462618
+          # k = A exp(−E_a / (R T))
+          rate_constant = prefactor * jnp.exp(-activation_energy / (gas_constant * temperature))
+          return rate_constant
+    rust: |-
+      fn arrhenius_rate(temperature: ArrayView1<f64>, prefactor: f64, activation_energy: f64) -> Array1<f64> {
+          // R, the molar gas constant (J mol⁻¹ K⁻¹)
+          let gas_constant = 8.314462618;
+          // k = A exp(−E_a / (R T))
+          temperature.mapv(|t| prefactor * (-activation_energy / (gas_constant * t)).exp())
+      }
+  sources:
+    - "Atkins and de Paula (2010), Physical Chemistry, 9th ed., Oxford University Press"
+
+- id: stoichiometric_conservation_laws
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 10, family: reaction_networks}
+  scales: [in_memory]
+  aliases: [conserved moieties, left nullspace of the stoichiometry]
+  summary: >-
+    The combinations of species a network of reactions never changes, whatever the rates:
+    a basis of the left nullspace of its stoichiometry matrix.
+  hides: >-
+    That the basis is not unique: any combination of conserved quantities is conserved,
+    so the ones with a chemical meaning (atoms, charge) must be picked out. That an open
+    system, with sources and sinks written as reactions, conserves less.
+  math: "ℓᵀ S = 0 ⇒ d(ℓᵀ x)/dt = ℓᵀ S v = 0: the laws are an orthonormal basis of the null space of Sᵀ, the right singular vectors of Sᵀ whose singular value is at most max(S, R) ε σ_max (scipy.linalg.null_space's cut); C = S − rank laws, returned first, the S − C rows after them NaN so the shape is fixed"
+  contract:
+    inputs:
+      stoichiometry: {dims: [species, reaction], units: "1", symbol: '\mat{S}', element: 'S_{ij}', index: [i, j], role: input}
+    outputs:
+      conserved: {dims: [law, species], units: "1", symbol: '\mat{L}', element: '\gvect{\ell}_c', index: [c], role: output}
+  sizes: {species: 'S', reaction: 'R', law: 'C'}
+  where:
+    - {symbol: '\sigma_q', index: [q], means: "the singular values of Sᵀ, descending", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "1"}
+  satisfies:
+    - {question: element_set, requirement: quantities_a_network_conserves}
+  costs:
+    time:
+      expr: "S**2*R"
+      basis: derived
+      derivation: "a singular value decomposition of the S × R stoichiometry matrix"
+    memory:
+      expr: "S*R + S**2"
+      basis: derived
+      derivation: "the matrix and its left singular vectors"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rOut{\gvect{\ell}_c}^\top \rIn{\mat{S}} = \vect{0}, \text{ the right singular vectors of } \rIn{\mat{S}}^\top \text{ with } \rEst{\sigma_q} \leq \max(S, R) \epsilon \rEst{\sigma_q}|_{q=1}'
+    numpy: "conserved = scipy.linalg.null_space(stoichiometry.T).T"
+    jax: |-
+      def stoichiometric_conservation_laws(stoichiometry: Float[Array, "species reaction"]) -> Float[Array, "law species"]:
+          species, reactions = stoichiometry.shape
+          # Sᵀ = U Σ Vᵀ, Vᵀ square (species × species), σ descending
+          transposed = einx.rearrange("species reaction -> reaction species", stoichiometry)
+          _, singular, right = jnp.linalg.svd(transposed, full_matrices=True)
+          # rank: σ above max(S, R) ε σ_max
+          tolerance = max(species, reactions) * jnp.finfo(stoichiometry.dtype).eps * singular[0]
+          rank = jnp.sum(singular > tolerance)
+          # the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          flipped = right[::-1]
+          is_law = jnp.arange(species) < species - rank
+          conserved = einx.where("law, law species, -> law species", is_law, flipped, jnp.nan)
+          return conserved
+    rust: |-
+      fn stoichiometric_conservation_laws(stoichiometry: ArrayView2<f64>) -> Array2<f64> {
+          let (species, reactions) = stoichiometry.dim();
+          // Sᵀ padded with S zero rows, so the thin SVD returns every right singular vector
+          let mut padded = Array2::zeros((reactions + species, species));
+          padded.slice_mut(s![..reactions, ..]).assign(&stoichiometry.t());
+          // Sᵀ = U Σ Vᵀ, σ descending
+          let (_, singular, right) = padded.svd(false, true).unwrap();
+          let right = right.unwrap();
+          // rank: σ above max(S, R) ε σ_max
+          let tolerance = species.max(reactions) as f64 * f64::EPSILON * singular[0];
+          let rank = singular.iter().filter(|&&value| value > tolerance).count();
+          // the rows of Vᵀ past the rank span the null space of Sᵀ; reversed, so the laws come first
+          Array2::from_shape_fn((species, species), |(c, i)| if c < species - rank { right[[species - 1 - c, i]] } else { f64::NAN })
+      }
+  sources:
+    - "Feinberg (2019), Foundations of Chemical Reaction Network Theory, Springer"
+
+- id: keeling_plot
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [two-end-member mixing line]
+  summary: >-
+    The isotopic signature of the source that adds to a background: the intercept of the
+    measured δ against the reciprocal of the concentration.
+  hides: >-
+    That there is one source and one steady background: two sources mixing give the
+    signature of their blend, and a background that drifts over the samples bends the
+    line. That the intercept is an extrapolation, uncertain when the concentrations span
+    little, and that ordinary least squares biases it when the concentration has errors.
+  math: "δ = δ_s + C_b (δ_b − δ_s) / C, so δ is a line in 1/C whose intercept is the source signature δ_s, fitted by ordinary least squares"
+  contract:
+    inputs:
+      concentration: {dims: [sample], units: "{concentration}", symbol: '\vect{C}', element: 'C_i', index: [i], role: input}
+      delta: {dims: [sample], units: "permil", symbol: '\gvect{\delta}', element: '\delta_i', index: [i], role: input}
+    outputs:
+      source_signature: {dims: [], units: "permil", symbol: '\delta_s', role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'C_b', means: "the background concentration", role: estimated, shape: '\mathbb{R}_{> 0}', units: "{concentration}"}
+    - {symbol: '\delta_b', means: "the background isotopic signature", role: estimated, shape: '\mathbb{R}', units: permil}
+  satisfies:
+    - {question: point_value, requirement: isotopic_signature_of_a_source}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\rIn{\delta_i} = \rOut{\delta_s} + \frac{\rEst{C_b} (\rEst{\delta_b} - \rOut{\delta_s})}{\rIn{C_i}}'
+    numpy: "source_signature = np.polyfit(1.0 / concentration, delta, 1)[1]"
+    jax: |-
+      def keeling_plot(concentration: Float[Array, "sample"], delta: Float[Array, "sample"]) -> Float[Array, ""]:
+          # x = 1/C
+          inverse = 1.0 / concentration
+          centred_inverse = inverse - jnp.mean(inverse)
+          centred_delta = delta - jnp.mean(delta)
+          # slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          slope = jnp.sum(centred_inverse * centred_delta) / jnp.sum(centred_inverse**2)
+          # δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          source_signature = jnp.mean(delta) - slope * jnp.mean(inverse)
+          return source_signature
+    rust: |-
+      fn keeling_plot(concentration: ArrayView1<f64>, delta: ArrayView1<f64>) -> f64 {
+          // x = 1/C
+          let inverse = concentration.mapv(|c| 1.0 / c);
+          let (mean_inverse, mean_delta) = (inverse.mean().unwrap(), delta.mean().unwrap());
+          // slope = Σ (x − x̄)(δ − δ̄) / Σ (x − x̄)²
+          let covariance: f64 = inverse.iter().zip(delta.iter()).map(|(&x, &d)| (x - mean_inverse) * (d - mean_delta)).sum();
+          let variance: f64 = inverse.iter().map(|&x| (x - mean_inverse).powi(2)).sum();
+          // δ_s = δ̄ − slope x̄, the line at 1/C = 0
+          mean_delta - covariance / variance * mean_inverse
+      }
+  sources:
+    - "Keeling (1958), Geochim. Cosmochim. Acta 13, 322–334, doi:10.1016/0016-7037(58)90033-4"
+    - "Pataki et al. (2003), Global Biogeochem. Cycles 17, 1022, doi:10.1029/2001GB001850"
+
+# Two stores in a row, each emptying at a fixed share per unit of time: the shape of a
+# decay chain and of a dose taken up and cleared (29 Dec 2026).
+- id: two_step_decay_chain
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: forecast
+  scales: [in_memory]
+  aliases: [Bateman function, two-compartment chain, successive first-order decay]
+  summary: >-
+    How much is in the second of two stores at any time, when all of it starts in the first
+    and each store empties at a fixed share of itself per unit of time.
+  hides: >-
+    That both shares are taken to be fixed, so nothing along either route saturates. That
+    the second store's rise and fall look the same whichever of the two rates is the larger,
+    so one record of the second store alone cannot say which is which. And that when the
+    two rates are close the difference of the two exponentials nearly cancels, and the
+    closed form loses digits unless the equal-rate case is used.
+  math: "a(t) = A₀ k_in (e^{−k_out t} − e^{−k_in t}) / (k_in − k_out), and a(t) = A₀ k t e^{−k t} when k_in = k_out = k"
+  contract:
+    inputs:
+      times: {dims: [query], units: '{time}', symbol: '\vect{t}', element: 't_m', index: [m], role: input}
+    outputs:
+      amount: {dims: [query], units: '{amount}', symbol: '\vect{a}', element: 'a_m', index: [m], role: output}
+  sizes: {query: 'M'}
+  where:
+    - {symbol: 'k_\text{in}', means: "the share of the first store that leaves it per unit of time", role: parameter, shape: '\mathbb{R}_{> 0}', units: '{time}-1'}
+    - {symbol: 'k_\text{out}', means: "the share of the second store that leaves it per unit of time", role: parameter, shape: '\mathbb{R}_{> 0}', units: '{time}-1'}
+    - {symbol: 'A_0', means: "what is in the first store at the start, with the second empty", role: parameter, shape: '\mathbb{R}_{\ge 0}', units: '{amount}'}
+  settings: {}
+  satisfies:
+    - {question: point_value, requirement: state_after_the_steps}
+  costs:
+    time:
+      expr: "6*M"
+      basis: derived
+      derivation: "two exponentials, a difference and two products at each of the M times"
+    memory:
+      expr: "2*M"
+      basis: derived
+      derivation: "the times asked for and the amount at each of them"
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "a closed form, exact but for rounding; the difference of the two exponentials cancels as the two rates approach each other, and the equal-rate form is used there"
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [first_order_rate, what_enters_less_what_leaves]
+  notations:
+    tex:
+      - '\rOut{a_m} = \rPar{A_0} \frac{\rPar{k_\text{in}}}{\rPar{k_\text{in}} - \rPar{k_\text{out}}} \left( e^{-\rPar{k_\text{out}} \rIn{t_m}} - e^{-\rPar{k_\text{in}} \rIn{t_m}} \right)'
+      - '\rOut{a_m} = \rPar{A_0} \rPar{k_\text{in}} \rIn{t_m} e^{-\rPar{k_\text{in}} \rIn{t_m}}, \text{ when } \rPar{k_\text{in}} = \rPar{k_\text{out}}'
+    numpy: |-
+      spread = abs(rate_in - rate_out) * times
+      share = np.where(spread == 0.0, 1.0, -np.expm1(-np.where(spread == 0.0, 1.0, spread)) / np.where(spread == 0.0, 1.0, spread))
+      amount = start * rate_in * times * np.exp(-min(rate_in, rate_out) * times) * share
+    jax: |-
+      def two_step_decay_chain(
+          times: Float[Array, "query"], *, rate_in: float, rate_out: float, start: float
+      ) -> Float[Array, "query"]:
+          # the difference of two exponentials cancels when the rates are close, so the
+          # slower of the two is factored out and only its difference is left in the gap:
+          # a(t) = A₀ k_in t e^{−k_slow t} (1 − e^{−|g| t}) / (|g| t), for either sign of g
+          slower = jnp.minimum(rate_in, rate_out)
+          spread = jnp.abs(rate_in - rate_out) * times
+          # (1 − e^{−x}) / x is 1 at x = 0; the guarded x keeps the gradient finite there
+          safe = jnp.where(spread == 0.0, 1.0, spread)
+          share = jnp.where(spread == 0.0, 1.0, -jnp.expm1(-safe) / safe)
+          amount = start * rate_in * times * jnp.exp(-slower * times) * share
+          return amount
+    rust: |-
+      fn two_step_decay_chain(times: ArrayView1<f64>, rate_in: f64, rate_out: f64, start: f64) -> Array1<f64> {
+          let slower = rate_in.min(rate_out);
+          let gap = (rate_in - rate_out).abs();
+          times.mapv(|t| {
+              // a(t) = A₀ k_in t e^{−k_slow t} (1 − e^{−|g| t}) / (|g| t), whose last factor
+              // is 1 at |g| t = 0: the slower exponential is factored out, so nothing
+              // cancels and nothing overflows, whichever rate is the larger
+              let spread = gap * t;
+              let share = if spread == 0.0 { 1.0 } else { -(-spread).exp_m1() / spread };
+              start * rate_in * t * (-slower * t).exp() * share
+          })
+      }
+  sources:
+    - "Bateman (1910), The solution of a system of differential equations occurring in the theory of radio-active transformations, Proceedings of the Cambridge Philosophical Society 15, 423–427"
+    - "Garrett (1994), The Bateman function revisited: a critical reevaluation of the quantitative expressions to characterize concentrations in the one compartment body model as a function of time with first-order invasion and first-order elimination, Journal of Pharmacokinetics and Biopharmaceutics 22, doi:10.1007/BF02353538"
+
+- id: end_member_mixing
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  courses:
+    - {name: chemistry_biology, chapter: 25, family: isotopes}
+  scales: [in_memory]
+  aliases: [end-member mixing analysis, hydrograph separation]
+  summary: >-
+    What share of a mixture each of its known sources supplied, from tracers that travel
+    through the mixing unchanged: the shares that reproduce every tracer and add to one.
+  hides: >-
+    That the tracers are conservative and the sources are the right ones, measured where they
+    enter: a tracer that reacts, settles or evaporates on the way, or a source left out,
+    shows up as a share outside nought and one rather than as an error. That two sources with
+    nearly the same chemistry cannot be told apart, which is the condition number of the
+    table, and that a share is no more certain than the spread within each source, which one
+    sample of each does not measure. The shares add to one by construction, not by fit, so
+    nothing in the answer says the tracers disagreed: what a source left out or a tracer that
+    did not survive the journey leaves is a share outside nought and one, and the size of the
+    residual the fit could not remove.
+  math: >-
+    take the last source as the reference: minimise || (A[:, :-1] - A[:, -1]) w - (c - A[:, -1]) ||^2
+    over the other shares, then give the last one whatever they leave, 1 - sum w, so the shares
+    add to one exactly rather than nearly; exactly determined when the tracers are one fewer
+    than the sources
+  contract:
+    inputs:
+      source_tracers:
+        dims: ['{tracer}', '{source}']
+        units: '{concentration}'
+        symbol: \mat{A}
+        element: A_{ks}
+        index: [k, s]
+        role: input
+      mixture_tracers:
+        dims: ['{tracer}']
+        units: '{concentration}'
+        symbol: \vect{c}
+        element: c_k
+        index: [k]
+        role: input
+    outputs:
+      shares:
+        dims: ['{source}']
+        units: '1'
+        symbol: \vect{w}
+        element: w_s
+        index: [s]
+        role: output
+  sizes: {tracer: 'm', source: 'k'}
+  where:
+    - {symbol: '\vect{w}_{1:S-1}', means: "the shares of every source but the last, which takes what they leave", role: parameter, shape: '\mathbb{R}^{S-1}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: shares_of_the_sources}
+  costs:
+    time: {expr: "m*k", basis: illustrative}
+    memory: {expr: "m*k", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rPar{\vect{w}_{1:S-1}} = \arg\min \left\| \left( \rIn{A_{ks}} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \vect{w} - \left( \rIn{c_k} - \left. \rIn{A_{ks}} \right|_{s = S} \right) \right\|^2 \text{ for } s < S
+      - \rOut{w_S} = 1 - \sum_{s < S} \rOut{w_s}
+    numpy: |-
+      others = np.linalg.lstsq(
+          source_tracers[:, :-1] - source_tracers[:, -1:],
+          mixture_tracers - source_tracers[:, -1],
+          rcond=None,
+      )[0]
+      shares = np.append(others, 1.0 - others.sum())
+    jax: |-
+      def end_member_mixing(
+          source_tracers: Float[Array, "tracer source"], mixture_tracers: Float[Array, "tracer"]
+      ) -> Float[Array, "source"]:
+          # every source against the last one, which takes what the others leave
+          against = source_tracers[:, :-1] - source_tracers[:, -1:]
+          left = mixture_tracers - source_tracers[:, -1]
+          others, *_ = jnp.linalg.lstsq(against, left, rcond=None)
+          return jnp.append(others, 1.0 - others.sum())
+    rust: |-
+      fn end_member_mixing(source_tracers: ArrayView2<f64>, mixture_tracers: ArrayView1<f64>) -> Array1<f64> {
+          // every source against the last one, which takes what the others leave
+          let last = source_tracers.column(source_tracers.ncols() - 1).to_owned();
+          let against = &source_tracers.slice(s![.., ..source_tracers.ncols() - 1]) - &last.insert_axis(Axis(1));
+          let left = &mixture_tracers - &source_tracers.column(source_tracers.ncols() - 1);
+          let others = against.least_squares(&left).unwrap().solution;
+          let mut shares = Array1::zeros(source_tracers.ncols());
+          shares.slice_mut(s![..others.len()]).assign(&others);
+          shares[source_tracers.ncols() - 1] = 1.0 - others.sum();
+          shares
+      }
+  sources:
+    - "Christophersen and Hooper (1992), Multivariate analysis of stream water chemical data: The use of principal components analysis for the end-member mixing problem, Water Resources Research 28, 99-107, doi:10.1029/91WR02518 (the method, and how many sources the tracers can carry)"
+    - "Hooper (2003), Diagnostic tools for mixing models of stream water chemistry, Water Resources Research 39, doi:10.1029/2002WR001528 (how to tell whether the sources chosen can explain the samples at all)"
+- id: carbonate_system_from_alkalinity
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: solve
+  courses:
+    - {name: chemistry_biology, chapter: 5, family: carbonate_system}
+  scales: [in_memory]
+  aliases: [CO2SYS, carbonate speciation, pH from DIC and alkalinity]
+  summary: >-
+    The acidity of a carbonate solution and the pressure of carbon dioxide it holds, from
+    the carbon dissolved in it and the alkalinity that balances it: the charge balance and
+    the two carbonate equilibria, solved together.
+  hides: >-
+    That alkalinity is not the carbonate's alone. In sea water borate carries about a
+    twentieth of it, and its share depends on the acidity being solved for, so it cannot be
+    taken off beforehand: treat the total as the carbonate's and the answer is a pH of 8.29
+    and a carbon dioxide pressure of 211 microatmospheres where the water really holds 8.11
+    and 343. That the sulfate, fluoride, phosphate and silicate terms of a real titration
+    are left out, so this is the carbonate and borate system and not the whole of it. And
+    that the constants are fits to water of a given temperature and salinity, which carry
+    about a hundredth of a pH unit of their own. That the obvious shortcut, taking the
+    borate and water terms at the acidity of the step before and solving the quadratic the
+    carbonate alone leaves, is a fixed point that oscillates wherever hydroxide carries
+    much of the alkalinity: in dilute water at 150 micromoles of alkalinity per 100 of
+    carbon it swings between pH 8.88 and pH 8.04 for ever, where the balance holds at 8.60,
+    which is why the bracket is halved instead. And that a bracketed root has no gradient
+    of its own: a derivative in the carbon or the alkalinity comes from the balance itself,
+    by the implicit function theorem, which the caller writes in one line.
+  math: >-
+    solve for h: A = C k1 h / D + 2 C k1 k2 / D + B kb / (kb + h) + kw / h - h, with
+    D = h^2 + k1 h + k1 k2; then p = C h^2 / (D k0). The left side falls with h over the
+    whole range, so the root is found by halving a bracket from pH 2 to pH 12 in the
+    logarithm, fifty times, which leaves it to a ten-billionth of a pH unit
+  contract:
+    inputs:
+      dissolved_carbon:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{C}
+        element: C_n
+        index: [n]
+        role: input
+      alkalinity:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{A}
+        element: A_n
+        index: [n]
+        role: input
+      borate:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{B}
+        element: B_n
+        index: [n]
+        role: input
+      solubility:
+        dims: []
+        units: 'mol kg-1 atm-1'
+        symbol: k_0
+        element: k_0
+        index: []
+        role: parameter
+      first_constant:
+        dims: []
+        units: 'mol kg-1'
+        symbol: k_1
+        element: k_1
+        index: []
+        role: parameter
+      second_constant:
+        dims: []
+        units: 'mol kg-1'
+        symbol: k_2
+        element: k_2
+        index: []
+        role: parameter
+      borate_constant:
+        dims: []
+        units: 'mol kg-1'
+        symbol: k_B
+        element: k_B
+        index: []
+        role: parameter
+      water_constant:
+        dims: []
+        units: 'mol2 kg-2'
+        symbol: k_w
+        element: k_w
+        index: []
+        role: parameter
+    outputs:
+      acidity:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{h}
+        element: h_n
+        index: [n]
+        role: output
+      partial_pressure:
+        dims: ['{sample}']
+        units: 'atm'
+        symbol: \vect{p}
+        element: p_n
+        index: [n]
+        role: output
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'D_n', index: [n], means: "the sum of the three carbonate terms at the acidity being tested", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol2 kg-2"}
+    - {symbol: 'r_n', index: [n], means: "what the charge balance is out by at this acidity, which the halving drives to nought", role: estimated, shape: '\mathbb{R}^{N}', units: "mol kg-1"}
+  satisfies:
+    - {question: point_value, requirement: acidity_of_the_water}
+    - {question: point_value, requirement: partial_pressure_in_the_water}
+  costs:
+    time:
+      expr: "50*n"
+      basis: derived
+      derivation: "fifty halvings over the samples, each a handful of operations"
+    memory: {expr: "n", basis: derived, derivation: "one acidity per sample"}
+    accuracy:
+      expr: data_dependent
+      basis: data_dependent
+  guarantees:
+    reproducibility: true
+    differentiability: false
+    splittability: [sample]
+  requires: []
+  notations:
+    tex:
+      - \rEst{r_n} = \frac{\rIn{C_n} \rPar{k_1} \rOut{h_n}}{\rEst{D_n}} + \frac{2 \rIn{C_n} \rPar{k_1} \rPar{k_2}}{\rEst{D_n}} + \frac{\rIn{B_n} \rPar{k_B}}{\rPar{k_B} + \rOut{h_n}} + \frac{\rPar{k_w}}{\rOut{h_n}} - \rOut{h_n} - \rIn{A_n} \text{ so } \rEst{r_n} = 0
+      - \rEst{D_n} = \rOut{h_n}^2 + \rPar{k_1} \rOut{h_n} + \rPar{k_1} \rPar{k_2} \text{ so } \rOut{p_n} = \frac{\rIn{C_n} \rOut{h_n}^2}{\rEst{D_n} \rPar{k_0}}
+    numpy: |-
+      def residual(acidity):
+          # what the charge balance is out by at this acidity: carbonate, borate and
+          # hydroxide on one side, the acid itself and the alkalinity on the other
+          terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+          carbonate = dissolved_carbon * first_constant * acidity / terms
+          twice = 2.0 * dissolved_carbon * first_constant * second_constant / terms
+          return (
+              carbonate
+              + twice
+              + borate * borate_constant / (borate_constant + acidity)
+              + water_constant / acidity
+              - acidity
+              - alkalinity
+          )
+
+      # the balance falls with acidity over the whole range, so the root is found by
+      # halving a bracket from pH 2 to pH 12 in the logarithm; water the bracket does
+      # not hold is answered with nothing rather than with a number
+      low = np.full_like(dissolved_carbon, 1.0e-12)
+      high = np.full_like(dissolved_carbon, 1.0e-2)
+      bracketed = residual(low) * residual(high) < 0.0
+      for _ in range(50):
+          middle = np.sqrt(low * high)
+          above = residual(middle) > 0.0
+          low = np.where(above, middle, low)
+          high = np.where(above, high, middle)
+      acidity = np.where(bracketed, np.sqrt(low * high), np.nan)
+      terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+      partial_pressure = dissolved_carbon * acidity**2 / (terms * solubility)
+    jax: |-
+      def carbonate_system_from_alkalinity(
+          dissolved_carbon: Float[Array, "sample"],
+          alkalinity: Float[Array, "sample"],
+          borate: Float[Array, "sample"],
+          solubility: Float[Array, ""],
+          first_constant: Float[Array, ""],
+          second_constant: Float[Array, ""],
+          borate_constant: Float[Array, ""],
+          water_constant: Float[Array, ""],
+      ) -> tuple[Float[Array, "sample"], Float[Array, "sample"]]:
+          def residual(acidity):
+              # what the charge balance is out by at this acidity
+              terms = (
+                  acidity**2 + first_constant * acidity + first_constant * second_constant
+              )
+              carbonate = dissolved_carbon * first_constant * acidity / terms
+              twice = 2.0 * dissolved_carbon * first_constant * second_constant / terms
+              return (
+                  carbonate
+                  + twice
+                  + borate * borate_constant / (borate_constant + acidity)
+                  + water_constant / acidity
+                  - acidity
+                  - alkalinity
+              )
+
+          def step(_, bracket):
+              low, high = bracket
+              middle = jnp.sqrt(low * high)
+              above = residual(middle) > 0.0
+              return jnp.where(above, middle, low), jnp.where(above, high, middle)
+
+          # the balance falls with acidity, so halving a bracket from pH 2 to pH 12 in
+          # the logarithm converges for every input; water the bracket does not hold is
+          # answered with nothing rather than with a number
+          low = jnp.full_like(dissolved_carbon, 1.0e-12)
+          high = jnp.full_like(dissolved_carbon, 1.0e-2)
+          bracketed = residual(low) * residual(high) < 0.0
+          low, high = jax.lax.fori_loop(0, 50, step, (low, high))
+          acidity = jnp.where(bracketed, jnp.sqrt(low * high), jnp.nan)
+          terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+          return acidity, dissolved_carbon * acidity**2 / (terms * solubility)
+    rust: |-
+      fn carbonate_system_from_alkalinity(
+          dissolved_carbon: ArrayView1<f64>,
+          alkalinity: ArrayView1<f64>,
+          borate: ArrayView1<f64>,
+          solubility: f64,
+          first_constant: f64,
+          second_constant: f64,
+          borate_constant: f64,
+          water_constant: f64,
+      ) -> (Array1<f64>, Array1<f64>) {
+          // what the charge balance is out by at this acidity
+          let residual = |h: f64, c: f64, a: f64, b: f64| {
+              let terms = h * h + first_constant * h + first_constant * second_constant;
+              c * first_constant * h / terms
+                  + 2.0 * c * first_constant * second_constant / terms
+                  + b * borate_constant / (borate_constant + h)
+                  + water_constant / h
+                  - h
+                  - a
+          };
+          let mut acidity = Array1::zeros(dissolved_carbon.len());
+          Zip::from(&mut acidity)
+              .and(&dissolved_carbon)
+              .and(&alkalinity)
+              .and(&borate)
+              .for_each(|h, &c, &a, &b| {
+                  // a bracket from pH 2 to pH 12, halved fifty times in the logarithm
+                  let (mut low, mut high) = (1.0e-12, 1.0e-2);
+                  if residual(low, c, a, b) * residual(high, c, a, b) >= 0.0 {
+                      *h = f64::NAN;
+                      return;
+                  }
+                  for _ in 0..50 {
+                      let middle = (low * high).sqrt();
+                      if residual(middle, c, a, b) > 0.0 {
+                          low = middle;
+                      } else {
+                          high = middle;
+                      }
+                  }
+                  *h = (low * high).sqrt();
+              });
+          let terms = acidity.mapv(|h| {
+              h * h + first_constant * h + first_constant * second_constant
+          });
+          let pressure = &dissolved_carbon.to_owned() * &acidity.mapv(|h| h * h) / &(&terms * solubility);
+          (acidity, pressure)
+      }
+  sources:
+    - "Lueker, Dickson and Keeling (2000), Ocean pCO2 calculated from dissolved inorganic carbon, alkalinity, and equations for K1 and K2, Marine Chemistry 70, 105-119, doi:10.1016/S0304-4203(00)00022-0 (the two carbonate constants, and that this is how a pressure is computed from the pair)"
+    - "Weiss (1974), Carbon dioxide in water and seawater: the solubility of a non-ideal gas, Marine Chemistry 2, 203-215, doi:10.1016/0304-4203(74)90015-2 (the solubility that turns a concentration into a pressure)"
+    - "Dickson (1990), Thermodynamics of the dissociation of boric acid in synthetic seawater, Deep-Sea Research A 37, 755-766, doi:10.1016/0198-0149(90)90004-F (the borate constant, and how much of sea water's alkalinity borate carries)"
+- id: pressure_from_carbon_and_acidity
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: solve
+  courses:
+    - {name: chemistry_biology, chapter: 5, family: carbonate_system}
+  scales: [in_memory]
+  aliases: [pCO2 from DIC and pH, the other carbonate pair]
+  summary: >-
+    The pressure of carbon dioxide a solution sits in equilibrium with, from its dissolved
+    carbon and its measured acidity: the share of the carbon still in its unreacted form,
+    divided by the solubility.
+  hides: >-
+    That it trusts the acidity it is given, which is the one quantity a spectrophotometer
+    measures well and a glass electrode does not: an error of 0.01 in pH moves the pressure by
+    about one per cent, twice the year's rise at a subtropical station. And that the two
+    constants are fits to measurements in sea water over a range of temperature and salinity,
+    so outside that range the answer is an extrapolation.
+  math: >-
+    pCO2 = [DIC h^2 / (h^2 + K1 h + K1 K2)] / K0
+  contract:
+    inputs:
+      dissolved_carbon:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{D}
+        element: D_n
+        index: [n]
+        role: input
+      acidity:
+        dims: ['{sample}']
+        units: 'mol kg-1'
+        symbol: \vect{h}
+        element: h_n
+        index: [n]
+        role: input
+      solubility:
+        dims: []
+        units: 'mol kg-1 atm-1'
+        symbol: k_0
+        element: k_0
+        index: []
+        role: parameter
+      first_constant:
+        dims: []
+        units: 'mol kg-1'
+        symbol: K_1
+        element: K_1
+        index: []
+        role: parameter
+      second_constant:
+        dims: []
+        units: 'mol kg-1'
+        symbol: K_2
+        element: K_2
+        index: []
+        role: parameter
+    outputs:
+      partial_pressure:
+        dims: ['{sample}']
+        units: 'atm'
+        symbol: \vect{p}
+        element: p_n
+        index: [n]
+        role: output
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 't_n', index: [n], means: "the three carbonate forms' shares, summed", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol2 kg-2"}
+  satisfies:
+    - {question: point_value, requirement: partial_pressure_in_the_water}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a few products per sample, in closed form"}
+    memory: {expr: "n", basis: derived, derivation: "one pressure per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: [sample]
+  requires: []
+  notations:
+    tex:
+      - \rEst{t_n} = \rIn{h_n}^2 + \rPar{K_1} \rIn{h_n} + \rPar{K_1} \rPar{K_2}
+      - \rOut{p_n} = \frac{\rIn{D_n} \rIn{h_n}^2}{\rEst{t_n} \rPar{k_0}}
+    numpy: |-
+      terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+      partial_pressure = dissolved_carbon * acidity**2 / (terms * solubility)
+    jax: |-
+      def pressure_from_carbon_and_acidity(
+          dissolved_carbon: Float[Array, "sample"],
+          acidity: Float[Array, "sample"],
+          solubility: Float[Array, ""],
+          first_constant: Float[Array, ""],
+          second_constant: Float[Array, ""],
+      ) -> Float[Array, "sample"]:
+          # the three carbonate forms' shares, summed: h^2 for the gas, K1 h for the
+          # bicarbonate, K1 K2 for the carbonate
+          terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+          return dissolved_carbon * acidity**2 / (terms * solubility)
+    rust: |-
+      fn pressure_from_carbon_and_acidity(
+          dissolved_carbon: ArrayView1<f64>,
+          acidity: ArrayView1<f64>,
+          solubility: f64,
+          first_constant: f64,
+          second_constant: f64,
+      ) -> Array1<f64> {
+          let mut pressure = Array1::zeros(acidity.len());
+          Zip::from(&mut pressure)
+              .and(&dissolved_carbon)
+              .and(&acidity)
+              .for_each(|p, &d, &h| {
+                  let terms = h * h + first_constant * h + first_constant * second_constant;
+                  *p = d * h * h / (terms * solubility);
+              });
+          pressure
+      }
+  sources:
+    - "Lueker, Dickson and Keeling (2000), Ocean pCO2 calculated from dissolved inorganic carbon, alkalinity, and equations for K1 and K2, Marine Chemistry 70, 105-119, doi:10.1016/S0304-4203(00)00022-0 (the two constants, and the comparison of the pairs that can be measured)"
+    - "Weiss (1974), Carbon dioxide in water and seawater: the solubility of a non-ideal gas, Marine Chemistry 2, 203-215, doi:10.1016/0304-4203(74)90015-2 (the solubility)"
+    - "Bates, Best, Neely, Garley, Dickson and Johnson (2012), Detecting anthropogenic carbon dioxide uptake and ocean acidification in the North Atlantic Ocean, Biogeosciences 9, 2509-2522, doi:10.5194/bg-9-2509-2012 (the record where carbon and pH are the measured pair)"

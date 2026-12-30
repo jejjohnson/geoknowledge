@@ -1,0 +1,99 @@
+# Domain layer, Earth, the solid Earth: the things its three sentences are about. One
+# body of magma under one volcanic field, watched by the stations above it.
+- id: station_offsets
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    Where each satellite-navigation station sits with respect to the centre of the uplift,
+    east then north, in metres.
+  dims: [station, coord]
+  declares: {units: "m"}
+- id: body_depth
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How deep the centre of the body sits below the surface, which the published fits of
+    this episode fix rather than estimate.
+  dims: []
+  declares: {units: "m"}
+- id: uplift_since_the_last_eruption
+  layer: domain
+  part: noun
+  kind: set
+  summary: How far each station has risen since the body last emptied, in metres.
+  dims: [station]
+  declares: {units: "m"}
+- id: magma_collected_now
+  layer: domain
+  part: noun
+  kind: set
+  summary: The volume of magma that has come back into the body since it last emptied.
+  dims: []
+  declares: {units: "m3"}
+- id: supply_rate
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How fast magma is arriving from below, as a volume each second, read off the past weeks
+    of this filling.
+  dims: []
+  declares: {units: "m3 s-1"}
+- id: days_ahead
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The times ahead of now that an answer is wanted at, one a day.
+  dims: [time]
+  declares: {units: "s"}
+- id: magma_ahead
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The volume the body is expected to hold at each of those times.
+  dims: [time]
+  declares: {units: "m3"}
+- id: eruption_level
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The volume whose return the last dikes of this episode began at, from the published
+    record of the ones before.
+  dims: []
+  declares: {units: "m3"}
+- id: day_it_reaches_the_level
+  layer: domain
+  part: noun
+  kind: set
+  summary: The first time the body is expected to hold that volume again.
+  dims: []
+  declares: {units: "s"}
+- id: eruption_chance_each_day
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    For each day ahead, the probability that a dike reaches the town that day and the
+    probability that it does not.
+  dims: [time, state]
+  declares: {units: "1"}
+- id: evacuation_loss_table
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What each choice costs for each of the two outcomes, as a share of the loss if the town
+    is lived in on the day a dike arrives: that loss is one, and a day out of the town is
+    the small number beside it.
+  dims: [action, state]
+  declares: {units: "1"}
+- id: town_is_kept_empty
+  layer: domain
+  part: noun
+  kind: set
+  summary: Whether the town is kept empty of people on each day ahead.
+  dims: [time]
+  declares: {units: "1"}

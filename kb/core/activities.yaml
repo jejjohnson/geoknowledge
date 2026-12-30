@@ -1,0 +1,60 @@
+# Core layer: the closed list of activities, the four things people ask of any system, on
+# top of what kind of answer they want. A sentence may name one (`activity: monitoring`);
+# a step inside a larger question, a check of our own tools, or a choice of what to do
+# (a lever of the card) names none.
+# `like` says it in everyday words, `check_first` is what must be true of the looks before
+# the answer means anything, and `scored_on` is what a good answer is judged on.
+# Attribution holds three questions, so a sentence says which it is (`attribution`).
+
+- id: activity.discovery
+  layer: core
+  part: activity
+  summary: Is something there that we were not watching?
+  like: >-
+    going through the house with a thermometer, to see if anyone has a fever nobody
+    noticed.
+  check_first: >-
+    Would we have seen it if it were there? A normal reading from a broken thermometer
+    proves nothing, and neither does an empty image of a leak too small to see.
+  scored_on: How many real ones it finds, and how many false alarms it raises.
+
+- id: activity.monitoring
+  layer: core
+  part: activity
+  summary: What is happening at the places we already watch?
+  like: taking the same patient's temperature every hour.
+  check_first: >-
+    Do we look often enough? A fever that comes and goes between two readings is never
+    seen. Looks that found nothing are kept as well, because no reading is not the same as
+    no fever.
+  scored_on: >-
+    How soon a change is noticed, how often the alarm is false, and how far ahead the
+    forecast holds.
+
+- id: activity.attribution
+  layer: core
+  part: activity
+  summary: What caused it?
+  like: >-
+    asking what gave the patient the fever, and whether the medicine brought it down.
+  check_first: >-
+    Can this data tell the causes apart? If two facilities stand upwind of the same plume,
+    one image may fit both.
+  scored_on: How often it names the right cause, and whether 80 % sure means right 80 % of the time.
+  kinds:
+    source: "Which source? Follow the links backwards, from what was seen to what sent it out."
+    event: "Would it have happened anyway? Compare the world with the cause and without it."
+    intervention: "Did our action work? Compare where we acted with where we did not."
+
+- id: activity.analysis
+  layer: core
+  part: activity
+  summary: How much, how often, and is it changing?
+  like: >-
+    looking back over the winter: how many fevers, how high, and more than last year?
+  check_first: >-
+    Do our looks stand for the ones we missed? If we only measured on the bad nights, the
+    winter looks worse than it was.
+  scored_on: >-
+    Whether the error bars hold the truth as often as they say, and whether the totals add
+    up.

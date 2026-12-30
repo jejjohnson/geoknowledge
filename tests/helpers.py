@@ -31,3 +31,34 @@ def first_feasible(knowledge_base: KnowledgeBase, sentence: Entry) -> tuple[str,
 def asked(outcome, blocking=True):
     """The (kind, subject) of each question an outcome asks, blocking or not."""
     return [(q.kind, q.subject) for q in outcome.questions if q.blocking == blocking]
+
+
+def first_crossing(positions, values, level) -> float | None:
+    """`first_crossing_of_a_level`, as the general entry writes it: the first place a
+    series reaches a level, on the straight line between the last sample below it and
+    the first sample at or above it.
+
+    The entry says a series that never reaches the level has no answer at all, so this
+    returns ``None`` rather than a position; a series already at or above the level at
+    its first sample crosses at that sample, there being nothing before it to join to.
+
+    >>> first_crossing([0.0, 1.0, 2.0], [0.0, 1.0, 2.0], 1.5)
+    1.5
+    >>> first_crossing([0.0, 1.0], [0.0, 1.0], 2.0) is None
+    True
+    >>> first_crossing([5.0, 6.0], [3.0, 4.0], 1.0)
+    5.0
+    """
+    for index in range(len(values)):
+        if values[index] < level:
+            continue
+        if index == 0:
+            return float(positions[0])
+        before, after = values[index - 1], values[index]
+        if after == before:
+            return float(positions[index])
+        share = (level - before) / (after - before)
+        return float(
+            positions[index - 1] + share * (positions[index] - positions[index - 1])
+        )
+    return None

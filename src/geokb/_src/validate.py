@@ -8,20 +8,35 @@ import dataclasses
 import itertools
 import json
 import re
+from pathlib import Path
 from typing import Any
 
-from geokb._src import costs, figures, house_notation, symbols
+from geokb._src import (
+    ageing,
+    cards,
+    costs,
+    figures,
+    house_notation,
+    links as links_,
+    models,
+    patterns as patterns_,
+    symbols,
+)
 from geokb._src.entries import (
+    COMPUTATION,
+    EVERYWHERE,
     FULL_COMMIT,
     LAYERS,
     SEED,
     Entry,
     KnowledgeBase,
-    application,
     by_part,
     flatten,
+    home,
+    may_build_on,
     noun_attribute,
     resolve_noun,
+    rule,
     verb_matches,
 )
 from geokb._src.errors import KnowledgeBaseError
@@ -49,6 +64,13 @@ PARTS = (
     "symbol",
     "level",
     "figure",
+    "rule",
+    "system",
+    "card",
+    "activity",
+    "link",
+    "link_kind",
+    "pattern",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
 # The courses a strategy can say it is taught in, by the name of their page.
@@ -86,8 +108,17 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
 
     Algorithm:
         1. Every entry has a known layer and part.
-        2. Every reference points at an existing entry in the same layer or a more
-           general one.
+        2. Every entry is filed under its own layer, and every reference points at an
+           existing entry it may build on: one of its own level or a more general
+           one, never one of another system or application, and never one of a kind of
+           rule its application does not obey (``entries.may_build_on``).
+           Every system has its own entry, which lists its applications.
+           Every made rule says who made it, where it holds and since when.
+           Every card has all its fields, and its parts name each other
+           (``cards.check``).
+           Every link has a card at both ends and says what that kind of link says of
+           them, and no card, law or method names a link (``links.check``).
+           No entry builds on one that was replaced (``ageing.check``).
         3. Every strategy names a core verb, core answers, known concepts and evaluable
            costs.
         4. Every binding matches its strategy's contract in names, dims and units.
@@ -116,7 +147,20 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
     problems: list[str] = []
     for entry in knowledge_base.values():
         problems += _check_fields(entry)
+        problems += _check_home(entry)
         problems += _check_references(knowledge_base, entry)
+        problems += ageing.check(knowledge_base, entry, uses(entry))
+    problems += _check_systems(knowledge_base)
+    for principle in by_part(knowledge_base, "principle"):
+        problems += _check_made(principle)
+    for card in by_part(knowledge_base, "card"):
+        problems += cards.check(knowledge_base, card)
+    for link in by_part(knowledge_base, "link"):
+        problems += links_.check(knowledge_base, link)
+    problems += links_.check_nothing_names_a_link(knowledge_base)
+    for pattern in by_part(knowledge_base, "pattern"):
+        problems += patterns_.check(knowledge_base, pattern)
+    problems += patterns_.check_nothing_builds_on_a_pattern(knowledge_base)
     for strategy in by_part(knowledge_base, "strategy"):
         problems += _check_strategy(knowledge_base, strategy)
         problems += _check_scale_of(knowledge_base, strategy)
@@ -327,9 +371,18 @@ ROLES = (
     "contract",
     "see_also",
     "illustrates",
+    "obeys",
+    "asked_in",
+    "answers_card",
+    "law",
+    "replaced_by",
+    "disagrees_with",
+    "activity",
     "declares",
     "asks",
 )
+# Uses that point across the tree without building on what they point at.
+LINKS = ("see_also", "replaced_by", "disagrees_with")
 _NOT_REFERENCES = ("declares", "asks")
 
 
@@ -348,8 +401,13 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         ``scale_of``, ``notation`` (the one an implementation link's code is in),
         ``contract`` (the named contract of a strategy), ``see_also`` (the symbols a
         symbol of the house notation points to), ``illustrates`` (a method or a problem
-        a figure shows), ``declares`` (a property a
-        sentence states) and ``asks`` (an entry a near miss asks about).
+        a figure shows), ``obeys`` (a kind of rule an application of a system
+        obeys), ``asked_in`` (a sentence that uses a lever of a card),
+        ``answers_card`` (the card a model answers), ``law`` (of a process of a model),
+        ``replaced_by`` and ``disagrees_with`` (of any entry, see ``ageing``),
+        ``activity`` (what a sentence is asked for),
+        ``declares`` (a property a sentence states) and ``asks`` (an entry a near miss
+        asks about).
 
     Examples:
         >>> clause = {"part": "clause", "verb": "map", "input": "a", "output": "b",
@@ -364,7 +422,10 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
     # names may be None while gathering (an entry without ``is``); they are dropped
     found: list[tuple[Any, str]] = []
     found.append((entry.get("verb"), "verb"))
-    found += [(entry.get("is"), "kind"), (entry.get("kind"), "kind")]
+    if entry.get("part") == "link":
+        found.append((f"link_kind.{entry.get('kind')}", "kind"))
+    else:
+        found += [(entry.get("is"), "kind"), (entry.get("kind"), "kind")]
     found += [(name, "part") for name in entry.get("parts", {}).values()]
     found += [(name, "requires") for name in entry.get("requires", [])]
     found += [(name, "step") for name in entry.get("steps", [])]
@@ -389,6 +450,8 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry.get("notation"), "notation"))
     if entry.get("part") == "sentence":
         found.append((entry.get("question", {}).get("requirement"), "requirement"))
+        if "activity" in entry:
+            found.append((f"activity.{entry['activity']}", "activity"))
         found += [
             (name, "clause") for parse in entry["parses"] for name, _ in flatten(parse)
         ]
@@ -403,11 +466,28 @@ def uses(entry: Entry) -> list[tuple[str, str]]:
         found.append((entry["sentence"], "sentence"))
     found.append((entry.get("scale_of"), "scale_of"))
     found.append((entry.get("named_contract"), "contract"))
+    found.append((entry.get("replaced_by"), "replaced_by"))
+    found += [(name, "disagrees_with") for name in entry.get("disagrees_with") or {}]
     if entry.get("part") == "symbol":
         found += [(name, "see_also") for name in entry.get("see_also", [])]
     if entry.get("part") == "figure":
         shown = [*entry.get("methods", []), *entry.get("about", [])]
         found += [(name, "illustrates") for name in shown]
+    if entry.get("part") == "system":
+        found += [
+            (name, "obeys")
+            for declared in entry.get("applications", {}).values()
+            for name in declared.get("obeys", [])
+        ]
+    if "model" in entry:
+        found.append((entry["model"].get("card"), "answers_card"))
+        found += [(p.get("law"), "law") for p in entry["model"].get("processes", [])]
+    if entry.get("part") == "card":
+        found += [
+            (name, "asked_in")
+            for lever in (entry.get("decision") or {}).values()
+            for name in lever.get("asked_in", [])
+        ]
     return [(name, role) for name, role in found if name is not None]
 
 
@@ -418,23 +498,148 @@ def references(entry: Entry) -> list[str]:
     return [name for name, role in uses(entry) if role not in _NOT_REFERENCES]
 
 
-def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
+# The layer of the entries in each folder of the knowledge base; the platforms are
+# part of how a method is run.
+_FOLDER_LAYERS = {**{layer: layer for layer in LAYERS}, "platforms": "implementation"}
+
+
+def _check_home(entry: Entry) -> list[str]:
+    """An entry's layer is the one of the folder it is filed in, and a domain entry
+    is filed under a system, so that the levels can be read from the folders."""
+    folders = Path(entry.get("_file", "")).parts[:-1]
+    if not folders or entry.get("layer") not in LAYERS:
+        return []  # an unknown layer is a problem of _check_fields
+    if _FOLDER_LAYERS.get(folders[0]) != entry["layer"]:
+        return [f"{entry['id']}: layer {entry['layer']} is filed under {folders[0]}/"]
+    if entry["layer"] == "domain" and len(folders) < 2:
+        return [f"{entry['id']}: a domain entry is filed under a system"]
+    return []
+
+
+def _place(entry: Entry) -> str:
+    """How a problem names where an entry lives: ``earth/methane``, or a layer.
+
+    Examples:
+        >>> _place({"layer": "domain", "_file": "domain/population/epidemic/n.yaml"})
+        'population/epidemic'
+        >>> _place({"layer": "general", "_file": "general/nouns.yaml"})
+        'general'
+    """
+    folders = [folder for folder in home(entry) if folder is not None]
+    if entry["layer"] == "general" and rule(entry) != COMPUTATION:
+        folders = ["general", rule(entry).removeprefix("rule.")]
+    return "/".join(folders) or entry["layer"]
+
+
+def _check_systems(knowledge_base: KnowledgeBase) -> list[str]:
+    """Every folder of rules is a kind of rule, and every system has its own entry,
+    which lists the applications it has folders for and the rules each obeys.
+
+    Examples:
+        >>> kb = {"map_x": {"id": "map_x", "layer": "domain",
+        ...                 "_file": "domain/earth/ocean/clauses.yaml"}}
+        >>> _check_systems(kb)
+        ["domain/earth/: no entry 'system.earth' lists its applications"]
+    """
     problems = []
-    for name in references(entry):
+    for entry in knowledge_base.values():
+        if entry.get("layer") == "general" and rule(entry) not in knowledge_base:
+            problems.append(f"{entry['id']}: {rule(entry)!r} is not a kind of rule")
+    filed: dict[str, set[str]] = {}
+    for system, own in map(home, knowledge_base.values()):
+        if system is not None:
+            filed.setdefault(system, set()).update([own] if own else [])
+    for system, folders in filed.items():
+        entry = knowledge_base.get(f"system.{system}", {})
+        if entry.get("part") != "system" or home(entry) != (system, None):
+            problems.append(
+                f"domain/{system}/: no entry 'system.{system}' lists its applications"
+            )
+            continue
+        listed = entry.get("applications", {})
+        problems += [
+            f"{entry['id']}: {name} has a folder or a line here, and not both"
+            for name in sorted(folders ^ listed.keys())
+        ]
+        problems += [
+            f"{entry['id']}: {name} does not say which rules it obeys"
+            for name, declared in listed.items()
+            if not declared.get("obeys")
+        ]
+        problems += [
+            f"{entry['id']}: {name} declares {kind}, which holds everywhere"
+            for name, declared in listed.items()
+            for kind in sorted(EVERYWHERE & set(declared.get("obeys", [])))
+        ]
+    return problems
+
+
+def _check_made(principle: Entry) -> list[str]:
+    """A rule people agreed on says who made it, where it holds and since when, and
+    the first day it no longer holds, if known, comes after that.
+
+    It is a principle of ``general/made/``, or one filed with the system or the
+    application it holds for, which has one of these fields.
+
+    Examples:
+        >>> made = {"id": "x", "made_by": "a committee", "where": "everywhere",
+        ...         "from": "1972-01-01", "until": "1970-01-01",
+        ...         "_file": "general/made/principles.yaml"}
+        >>> _check_made(made)
+        ['x: ends on 1970-01-01, before it starts']
+    """
+    name = principle["id"]
+    stated = [key for key in ("made_by", "where", "from", "until") if key in principle]
+    if rule(principle) != "rule.made" and not stated:
+        return []
+    problems = [
+        f"{name}: a made rule states {key}"
+        for key in ("made_by", "where", "from")
+        if not principle.get(key)
+    ]
+    dates = {}
+    for key in ("from", "until"):
+        if key not in principle:
+            continue
+        read, wrong = ageing.day(name, key, principle[key])
+        problems += wrong
+        if read:
+            dates[key] = read
+    if len(dates) == 2 and dates["until"] <= dates["from"]:
+        problems.append(f"{name}: ends on {dates['until']}, before it starts")
+    return problems
+
+
+def _check_references(knowledge_base: KnowledgeBase, entry: Entry) -> list[str]:
+    """Every entry one entry points at exists, and sits where it may build on it.
+
+    A symbol's ``see_also``, what replaced an entry and what disagrees with it are
+    links, not something the entry is built from, so they may go across to another
+    system or application.
+    """
+    problems = []
+    # a binding names a noun, or a part of one (``plume.mask``)
+    bound = [
+        noun.partition(".")[0]
+        for binding in entry.get("bindings", {}).values()
+        for side in ("inputs", "outputs", "passes")
+        for noun in binding.get(side, {}).values()
+    ]
+    # an entry both linked to and built on follows the rule for what it is built on
+    built_on = {name for name, role in uses(entry) if role not in LINKS} | set(bound)
+    links = {name for name, role in uses(entry) if role in LINKS} - built_on
+    # dict.fromkeys: once each, in order
+    for name in dict.fromkeys([*references(entry), *bound]):
         target = knowledge_base.get(name)
         if target is None:
             problems.append(f"{entry['id']}: refers to unknown entry {name!r}")
             continue
-        # A word may only build on its own layer or a more general one.
-        if LAYERS.index(target["layer"]) > LAYERS.index(entry["layer"]):
+        if entry.get("layer") not in LAYERS or target.get("layer") not in LAYERS:
+            continue
+        across = name in links and target["layer"] == entry["layer"]
+        if not across and not may_build_on(knowledge_base, entry, target):
             problems.append(
-                f"{entry['id']} ({entry['layer']}) builds on {name} ({target['layer']})"
-            )
-        # Applications share words through the general layer, never directly.
-        own, other = application(entry), application(target)
-        if own is not None and other is not None and own != other:
-            problems.append(
-                f"{entry['id']} ({own}) builds on {name}, which belongs to {other}"
+                f"{entry['id']} ({_place(entry)}) builds on {name} ({_place(target)})"
             )
     return problems
 
@@ -558,6 +763,8 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
         if scale not in SCALES:
             problems.append(f"{name}: unknown scale {scale!r}")
     problems += _check_places(knowledge_base, strategy)
+    if "model" in strategy:
+        problems += models.check(knowledge_base, strategy)
     if strategy.get("rung") not in ("primitive", "algorithm", "model"):
         problems.append(
             f"{name}: a strategy sits on rung primitive, algorithm or model"
@@ -596,9 +803,11 @@ def _check_level(level: Entry) -> list[str]:
         problems.append(f"{name}: unknown stack {level.get('stack')!r}")
     if level.get("tier") not in TIERS:
         problems.append(f"{name}: unknown tier {level.get('tier')!r}")
+    if "slots" in level:
+        return problems + models.check_slots(level)
     ladder = level.get("ladder", [])
     if not ladder:
-        problems.append(f"{name}: a level needs a ladder of steps")
+        problems.append(f"{name}: a level needs a ladder of steps, or slots")
     for step in sorted({s for s in ladder if ladder.count(s) > 1}):
         problems.append(f"{name}: the ladder repeats {step!r}")
     return problems
@@ -627,7 +836,7 @@ def _check_places(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]:
             problems.append(f"{name}: sits at {level['id']} twice")
         seen.add(level["id"])
         step = place.get("step")
-        if step is not None and step not in level.get("ladder", []):
+        if step is not None and step not in models.steps(level):
             problems.append(f"{name}: {step!r} is not a step of {level['id']}'s ladder")
     return problems
 
@@ -1134,8 +1343,28 @@ def sentence_problems(knowledge_base: KnowledgeBase, sentence: Entry) -> list[st
     return _check_sentence(knowledge_base, sentence)
 
 
+def _check_activity(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
+    """The activity a sentence names is one of the closed list, and an attribution says
+    which of its kinds it is. A sentence that names none is left alone: the word is a
+    person's to choose, so nothing here guesses it."""
+    name, kind = sentence.get("activity"), sentence.get("attribution")
+    if name is None and kind is None:
+        return []
+    activity = knowledge_base.get(f"activity.{name}")
+    if activity is None or activity["part"] != "activity":
+        return [f"{sentence['id']}: unknown activity {name!r}"]
+    kinds = activity.get("kinds", {})
+    if kinds and kind not in kinds:
+        return [
+            f"{sentence['id']}: attribution is {kind!r}, not one of {', '.join(kinds)}"
+        ]
+    if kind is not None and not kinds:
+        return [f"{sentence['id']}: only an attribution says which kind it is"]
+    return []
+
+
 def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
-    problems = []
+    problems = _check_activity(knowledge_base, sentence)
     # Platforms are where a sentence runs, not words it builds on, so they are
     # checked here and not with the references.
     for name in [sentence["platform"], *sentence.get("also_on", [])]:

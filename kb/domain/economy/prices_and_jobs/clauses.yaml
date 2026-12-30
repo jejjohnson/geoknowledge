@@ -1,0 +1,101 @@
+# Domain layer, the economy, prices and jobs: the clauses of its three sentences. Every one of
+# them binds a method from the universal layer; this application adds no method of its own.
+- id: which_reading_was_out_on_the_day
+  layer: domain
+  part: clause
+  rung: step
+  verb: matching
+  text: from the month each slot is about, the day each figure was published and the day the question is asked, give for each slot the latest figure published on or before that day
+  input: month_each_slot_is_about
+  given: [publication_days, decision_day]
+  output: reading_to_use
+  preserves: []
+  question: {kind: assignment, requirement: latest_at_or_before}
+  bindings:
+    as_of_join:
+      inputs: {left_time: month_each_slot_is_about, right_time: publication_days}
+      outputs: {partner: reading_to_use}
+      units: {time: "s"}
+      dims: {left: [obs], right: [time]}
+      # two years of monthly readings wanted, against every reading ever published of them
+      sizes: {nl: 24, nr: 180}
+
+- id: take_the_readings_that_were_out
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: from the published figures and which of them was the one out on the day for each month, give those figures
+  input: reading_to_use
+  given: [published_figures]
+  output: figures_known_on_the_day
+  preserves: []
+  question: {kind: point_value, requirement: one_value_per_row}
+  bindings:
+    take_at_positions:
+      inputs: {values: published_figures, positions: reading_to_use}
+      outputs: {taken: figures_known_on_the_day}
+      units: {value: "%"}
+      dims: {element: [time], query: [obs]}
+      # every reading ever published, and the two years of months wanted
+      sizes: {n: 180, m: 24}
+
+- id: fold_the_late_figures_in
+  layer: domain
+  part: clause
+  rung: step
+  verb: assimilate
+  text: from the figures that were out on the day, give where the rate stands this month and how uncertain that is
+  input: figures_known_on_the_day
+  given: []
+  output: indicator_now
+  preserves: []
+  question: {kind: distribution, requirement: minimum_variance_linear_estimate}
+  bindings:
+    nowcast_from_a_local_level:
+      inputs: {figures: figures_known_on_the_day}
+      outputs: {value: indicator_now.value, spread: indicator_now.spread}
+      units: {}
+      dims: {}
+      # the two years of monthly readings that were out
+      sizes: {n: 24}
+
+- id: the_panel_six_months_out
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the monthly indicators up to now, give all of them six months later
+  input: indicator_panel
+  given: []
+  output: indicators_in_six_months
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    linear_inverse_model:
+      inputs: {history: indicator_panel}
+      outputs: {forecast: indicators_in_six_months}
+      units: {value: "1"}
+      dims: {}
+      # the FRED-MD panel, fifty years of months, thirty patterns kept of it
+      sizes: {T: 600, N: 120, E: 30}
+
+- id: jobs_either_side_of_the_line
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: from jobs in each county month by month, which side of the state line each is on and which months fall after the wage rose, give the change on the side the law reached less the change across the line
+  input: county_jobs_record
+  given: [which_side_of_the_border, months_after_the_rise]
+  output: jobs_the_change_cost
+  preserves: []
+  question: {kind: distribution, requirement: effect_against_a_comparison_group}
+  bindings:
+    difference_in_differences:
+      inputs: {values: county_jobs_record, reached: which_side_of_the_border, after: months_after_the_rise}
+      outputs: {effect: jobs_the_change_cost.effect, spread: jobs_the_change_cost.spread}
+      units: {value: "1"}
+      dims: {period: [time], unit: [cell]}
+      # two years of months, the counties along one state line on both sides
+      sizes: {T: 24, n: 60}

@@ -1,0 +1,215 @@
+# Domain layer, Earth, the solid Earth: what a cubic metre of magma does to the ground
+# above it, and the bookkeeping of a body that fills at a steady rate between eruptions.
+
+- id: magma_volume_from_uplift
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  scales: [in_memory]
+  aliases: [Mogi point source, point pressure source in a half space]
+  summary: >-
+    The volume added to a body of magma at a known depth, from how far the stations above
+    it have risen: each station's rise per cubic metre is a point source in an elastic half
+    space, and the volume is the one number those rises fit best.
+  hides: >-
+    That the source is a point and the crust is one uniform elastic half space with a flat
+    top, so a body that is a wide sill, a crust whose stiffness changes with depth and a
+    volcano's own topography all read as the wrong volume, by a factor of order one. That
+    the depth is given rather than fitted: the rise over the body goes as the volume over
+    the depth squared, so a larger deeper source and a smaller shallower one lift the
+    ground almost alike, which is why a fit that frees both is ill conditioned, and why
+    the published fits fix the depth. And that only the
+    vertical part is used here, where the horizontal motion carries much of what tells a
+    point source from a sill. And that the fit is a least squares of one unknown with no
+    weights on it: a station on soft ground, or one whose antenna moved, counts as much as
+    the rest, and the spread of the answer is not returned with it.
+  math: "s_i = Σ_a x_ia² and k_i = (1 − ν) d / (π (s_i + d²)^(3/2)), and ΔV = Σ_i k_i u_i / Σ_i k_i², the least-squares fit of one unknown to the risen stations"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      offsets: {dims: ['{station}', coord], units: '{length}', symbol: '\mat{X}', element: 'x_{ia}', index: [i, a], role: input}
+      depth: {dims: [], units: '{length}', symbol: 'd', role: input}
+      uplift: {dims: ['{station}'], units: '{length}', symbol: '\vect{u}', element: 'u_i', index: [i], role: input}
+    outputs:
+      volume: {dims: [], units: '{length}3', symbol: '\Delta V', role: output}
+  sizes: {station: 'n', coord: '2'}
+  where:
+    - {symbol: 's_i', means: "how far station i is from the centre of the uplift, squared, which is what the rise needs: no square root is taken, so the rise is smooth at a station standing right over the body", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "m2"}
+    - {symbol: 'k_i', means: "how far station i rises for every cubic metre added to the body", role: estimated, shape: '\mathbb{R}_{> 0}', units: "m-2"}
+    - {symbol: '\nu', means: "the Poisson ratio of the crust, a quarter for rock", role: parameter, shape: '\mathbb{R}', units: "1"}
+  settings:
+    poisson_ratio: 0.25
+  satisfies:
+    - question: point_value
+      requirement: least_squared_misfit
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "4*n"
+      basis: derived
+      derivation: "each station takes one distance, one power and one division for its rise per cubic metre, then one product and one square for the fit"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one number per station"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [cold_rock_springs_back_when_the_push_stops, units_bookkeeping]
+  retire_if: >-
+    a set of displacements from one filling on which a fit that gives the body a shape, a
+    sill or a prolate body, is closer to the horizontal motion than this one, which would
+    mean the point is costing more than the depth it saves.
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rEst{s_i} = \sum_a \rIn{x_{ia}}^2'
+      - '\rEst{k_i} = \frac{\left(1 - \rPar{\nu}\right) \rIn{d}}{\pi \left(\rEst{s_i} + \rIn{d}^2\right)^{3/2}}'
+      - '\rOut{\Delta V} = \frac{\sum_i \rEst{k_i} \rIn{u_i}}{\sum_i \rEst{k_i}^2}'
+    numpy: |-
+      # s_i, the squared distance of each station from the centre of the uplift
+      squared_distance = (offsets**2).sum(axis=1)
+      # k_i = (1 − ν) d / (π (s + d²)^(3/2)), the rise per cubic metre
+      kernel = (1.0 - poisson_ratio) * depth / (
+          np.pi * (squared_distance + depth**2) ** 1.5
+      )
+      # ΔV = Σ k u / Σ k², the least squares of one unknown
+      volume = (kernel * uplift).sum() / (kernel**2).sum()
+    jax: |-
+      def magma_volume_from_uplift(offsets: Float[Array, "station coord"], depth: Float[Array, ""], uplift: Float[Array, "station"], *, poisson_ratio: float = 0.25) -> Float[Array, ""]:
+          # s_i, the squared distance of each station: no square root, which would
+          # answer NaN for the gradient at a station standing right over the body
+          squared_distance = einx.sum("station [coord]", offsets**2)
+          # k_i = (1 − ν) d / (π (s + d²)^(3/2)), the rise per cubic metre
+          kernel = (1.0 - poisson_ratio) * depth / (
+              jnp.pi * (squared_distance + depth**2) ** 1.5
+          )
+          # ΔV = Σ k u / Σ k², the least squares of one unknown
+          volume = einx.dot("station, station ->", kernel, uplift) / einx.dot(
+              "station, station ->", kernel, kernel
+          )
+          return volume
+    rust: |-
+      fn magma_volume_from_uplift(offsets: ArrayView2<f64>, depth: f64, uplift: ArrayView1<f64>, poisson_ratio: f64) -> f64 {
+          let kernel: Array1<f64> = offsets
+              .rows()
+              .into_iter()
+              .map(|row| {
+                  // r_i, the distance of each station from the centre of the uplift
+                  let distance_squared: f64 = row.iter().map(|x| x * x).sum();
+                  // k_i = (1 − ν) d / (π (r² + d²)^(3/2))
+                  (1.0 - poisson_ratio) * depth
+                      / (std::f64::consts::PI * (distance_squared + depth * depth).powf(1.5))
+              })
+              .collect();
+          // ΔV = Σ k u / Σ k²
+          kernel.dot(&uplift) / kernel.dot(&kernel)
+      }
+  sources:
+    - "Mogi (1958), Relations between the eruptions of various volcanoes and the deformations of the ground surfaces around them, Bulletin of the Earthquake Research Institute, University of Tokyo 36, 99–134"
+    - "Segall (2010), Earthquake and Volcano Deformation, Princeton University Press, chapter 7, doi:10.1515/9781400833856"
+    - "Parks et al. (2025), 2023–2024 inflation-deflation cycles at Svartsengi and repeated dike injections and eruptions at the Sundhnúkur crater row, Reykjanes Peninsula, Iceland, Earth and Planetary Science Letters 658, 119324, doi:10.1016/j.epsl.2025.119324 (a point source fixed at 4 km depth)"
+
+- id: magma_refill_at_a_steady_rate
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  scales: [in_memory]
+  aliases: [steady recharge of a magma body, linear refill between eruptions]
+  summary: >-
+    The volume a magma body will hold at each day ahead, if magma keeps arriving from below
+    as fast as it has been: what it holds now, plus the rate times the time.
+  hides: >-
+    That the rate is taken to hold until the body goes, which the record of this episode
+    says it does not: it fell from seven or nine cubic metres a second in the first months
+    to between two and four a year later, so a forecast made in the first months and read
+    a year later is out by a factor of two. That nothing in it makes the body go: the level
+    the last dikes began at is an observation about the ones before, not a strength the
+    rock has, and the published targets themselves climbed from about seven to about
+    twenty-two million cubic metres over a year. And that there is no spread here: the
+    standard error of the rate carries into the day the level is reached, which this model
+    does not pass on.
+  math: "V(t) = V_now + q (t − t_now), for a body filling at a rate q"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      collected: {dims: [], units: '{volume}', symbol: 'V_0', role: input}
+      rate: {dims: [], units: '{volume} {time}-1', symbol: 'q', role: input}
+      times: {dims: [time], units: '{time}', symbol: '\vect{t}', element: 't_m', index: [m], role: input}
+    outputs:
+      ahead: {dims: [time], units: '{volume}', symbol: '\vect{V}', element: 'V_m', index: [m], role: output}
+  sizes: {time: 'M'}
+  satisfies:
+    - question: function
+      requirement: state_at_lead
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "2*M"
+      basis: derived
+      derivation: "each day takes one multiply and one add"
+    memory:
+      expr: "M"
+      basis: derived
+      derivation: "the volume at each day asked about"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [time]}
+  requires: [units_bookkeeping]
+  retire_if: >-
+    a record of two fillings of one body on which a rate that fades, fitted to the first,
+    is closer to the second than a steady rate fitted the same way.
+  looked_up: "2026-12-30"
+  model:
+    card: card.solid_earth
+    keeps:
+      # what arrives from below is what the body holds, which this model counts
+      - {kept: mass, as: budget, held: by_construction}
+    architecture:
+      space: one_box
+      time: at_steps
+      # nothing crosses the sides: the supply arrives as a term of its own
+      edge: closed
+      differences: ignored
+      # one body, one rate
+      sharing: one_for_all
+    # the dike is the flow this model does not follow: it says when the body is full, not
+    # what it does then
+    leaves_out: [drains_into_a_dike]
+    processes:
+      - process: input
+        flow: supply_from_below
+        reads: another_field
+        form: constant
+        enters: added_term
+        # the rate is read off the past few weeks and is known to change over months
+        grade: C
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [moment]
+      joined: the_average_follows
+      memory: no_past
+  notations:
+    tex:
+      - '\rOut{V_m} = \rIn{V_0} + \rIn{q} \rIn{t_m}'
+    numpy: "ahead = collected + rate * times"
+    jax: |-
+      def magma_refill_at_a_steady_rate(collected: Float[Array, ""], rate: Float[Array, ""], times: Float[Array, "time"]) -> Float[Array, "time"]:
+          # V(t) = V₀ + q t, the volume the body holds at each time ahead
+          ahead = collected + rate * times
+          return ahead
+    rust: |-
+      fn magma_refill_at_a_steady_rate(collected: f64, rate: f64, times: ArrayView1<f64>) -> Array1<f64> {
+          // V(t) = V₀ + q t
+          times.iter().map(|t| collected + rate * t).collect()
+      }
+  sources:
+    - "Parks et al. (2025), 2023–2024 inflation-deflation cycles at Svartsengi and repeated dike injections and eruptions at the Sundhnúkur crater row, Reykjanes Peninsula, Iceland, Earth and Planetary Science Letters 658, 119324, doi:10.1016/j.epsl.2025.119324"
+    - "Sigmundsson et al. (2024), Fracturing and tectonic stress drive ultrarapid magma flow into dikes, Science 383, 1228–1235, doi:10.1126/science.adn2838"

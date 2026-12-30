@@ -1,0 +1,59 @@
+# The question a bottle's label asks for you. The age follows from the conductivity, so the
+# sentence measures it first: the pumping test is the only way to know this ground, and the
+# same two clauses in the same order are how a hydrogeologist actually answers it.
+id: how_old_is_the_water_from_this_spring
+layer: domain
+part: sentence
+rung: recipe
+# asked of water already out of the ground, to say what it has been through
+activity: analysis
+text: >-
+  Say how long the water leaving this spring has been underground, from a pumping test on the
+  same ground, the share of the rock that is gaps, and how far and how much lower the spring
+  is than where the rain soaks in.
+
+question:
+  kind: point_value
+  requirement: time_water_takes_to_travel
+
+declares:
+  forward_model_available: true
+
+given:
+  water_taken_by_the_pump: {}
+  distances_from_the_well: {}
+  water_standing_in_the_boreholes: {}
+  share_of_the_rock_that_is_gaps: {}
+  distance_to_the_spring: {}
+  fall_of_the_table_along_the_way: {}
+
+# what the answer leaves out: that every parcel takes the same path at the same speed, when a
+# fracture carries some of it in a tenth of the time; that the conductivity measured in a
+# funnel a hundred metres wide holds for ten kilometres of rock; and that the share of the
+# gaps that are joined up is smaller than the share that is pore space
+residue: [one_path_for_every_parcel, the_test_speaks_for_the_whole_hill, the_gaps_that_are_joined_up]
+
+sizes: {n: 2}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: test_then_age
+    status: accepted
+    connective: then
+    clauses:
+      - how_easily_the_ground_passes_water_here
+      - how_long_the_water_was_on_its_way
+
+alternatives:
+  - >-
+    Date the water itself with what it carries: tritium from the bomb tests for water of the
+    last seventy years, carbon-14 for thousands of years, the noble gases for the temperature
+    it fell at. These measure the age of the water rather than of the flow, they answer the
+    mixture of ages a spring really is, and they need a laboratory rather than a pump.
+  - >-
+    Take the conductivity from a table of rock types, which costs nothing and spans two
+    orders of magnitude for limestone alone; the age it gives is a guess to within that
+    factor, which here is the difference between decades and millennia.

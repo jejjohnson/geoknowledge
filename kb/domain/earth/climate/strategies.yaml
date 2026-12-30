@@ -1,0 +1,252 @@
+# Domain layer, Earth, the climate: the two methods its sentences need that nothing lower
+# has. The temperature of a planet with nothing in the way of the heat leaving is universal
+# physics and sits in kb/general/physics/strategies.yaml; the heat a gas holds back and the
+# warming that follows are the Earth's air and the Earth's ocean, so they sit here.
+- id: forcing_from_carbon_dioxide
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - name: physics
+      chapter: 12
+      family: thermodynamics
+  scales:
+    - in_memory
+  summary: >-
+    The heat carbon dioxide holds back, per square metre of the whole planet, as a logarithm
+    of how much of it the air holds against how much it held before industry.
+  hides: >-
+    That the coefficient is a fit, not a law: it comes from line-by-line radiative transfer
+    through one average atmosphere, so it carries that atmosphere's water vapour, clouds and
+    temperature profile inside it. The logarithm holds between roughly half and four times
+    the pre-industrial amount and no further, and the band overlaps with methane and nitrous
+    oxide are outside it, as is the adjustment the stratosphere makes within a few months.
+  math: >-
+    F = alpha ln(C / C_0), with alpha = 5.35 W m-2 for carbon dioxide, which gives
+    3.71 W m-2 for a doubling
+  contract:
+    inputs:
+      concentration:
+        dims: ['{sample}']
+        units: ppm
+        symbol: \vect{C}
+        element: C_t
+        index: [t]
+        role: input
+      reference:
+        dims: []
+        units: ppm
+        symbol: C_0
+        role: input
+    outputs:
+      forcing:
+        dims: ['{sample}']
+        units: W m-2
+        symbol: \vect{F}
+        element: F_t
+        index: [t]
+        role: output
+  sizes:
+    sample: n
+  where:
+    - symbol: \alpha
+      means: the fitted coefficient for carbon dioxide, 5.35
+      role: parameter
+      shape: \mathbb{R}_{> 0}
+      units: W m-2
+  settings:
+    coefficient: 5.35
+  satisfies:
+    - question: point_value
+      requirement: heating_from_a_gas_concentration
+  costs:
+    time: {expr: n, basis: illustrative}
+    memory: {expr: n, basis: illustrative}
+    accuracy: {expr: '0.0', basis: illustrative}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: ['{sample}']
+  requires: []
+  notations:
+    tex:
+      - \rOut{F_t} = \rPar{\alpha} \ln(\rIn{C_t} / \rIn{C_0})
+    numpy: forcing = 5.35 * np.log(concentration / reference)
+    jax: |-
+      def forcing_from_carbon_dioxide(
+          concentration: Float[Array, "sample"], reference: Float[Array, ""], *, coefficient: float = 5.35
+      ) -> Float[Array, "sample"]:
+          # F = α ln(C / C₀)
+          return coefficient * jnp.log(concentration / reference)
+    rust: |-
+      fn forcing_from_carbon_dioxide(concentration: ArrayView1<f64>, reference: f64, coefficient: f64) -> Array1<f64> {
+          // F = α ln(C / C₀)
+          concentration.map(|&c| coefficient * (c / reference).ln())
+      }
+  sources:
+    - "Myhre, Highwood, Shine and Stordal (1998), New estimates of radiative forcing due to well mixed greenhouse gases, Geophysical Research Letters 25, 2715-2718, doi:10.1029/98GL01908 (the fit, and the 5.35 coefficient)"
+    - "Etminan, Myhre, Highwood and Shine (2016), Radiative forcing of carbon dioxide, methane, and nitrous oxide: a significant revision of the methane radiative forcing, Geophysical Research Letters 43, 12614-12623, doi:10.1002/2016GL071930 (the revision, which adds a term in the carbon and the nitrous oxide)"
+- id: one_box_energy_balance
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  looked_up: '2026-12-30'
+  retire_if: >-
+    a run of a general circulation model, forced the same way and with its own feedback
+    parameter measured from it, whose global mean warming stays outside this box's path by
+    more than a tenth of a degree for the first fifty years
+  courses:
+    - name: physics
+      chapter: 13
+      family: thermodynamics
+  scales:
+    - in_memory
+  summary: >-
+    The planet as one heat store: the heat it is gaining is the forcing less what the warming
+    itself radiates away, and the warming is whatever that gain has filled the store with.
+  hides: >-
+    That there is one store. The real ocean has a fast surface layer and a slow deep one, so
+    the warming rises faster at first and then keeps creeping up for centuries, and a single
+    capacity cannot do both: fit it to the first fifty years and it understates the warming
+    still owed. It also takes the heat the planet radiates as a straight line in the warming
+    with one fixed slope, when the slope itself changes as the warming spreads from the
+    tropics to the poles. And the step is its own error: a year at a time overshoots the
+    continuous balance by about three per cent of the rise over a decade at lambda dt / C =
+    0.10, and past lambda dt / C = 2 it does not converge at all, which is the stability
+    limit its precondition names.
+  math: >-
+    C dT/dt = F(t) - lambda T, stepped as T_{n+1} = T_n + (F_n - lambda T_n) dt / C; the
+    warming stops at F / lambda, and comes within 1/e of it after C / lambda
+  contract:
+    inputs:
+      forcing:
+        dims: ['{sample}']
+        units: W m-2
+        symbol: \vect{F}
+        element: F_t
+        index: [t]
+        role: input
+      start:
+        dims: []
+        units: degC
+        symbol: T_0
+        role: input
+      feedback:
+        dims: []
+        units: W m-2 degC-1
+        symbol: \lambda
+        role: input
+      capacity:
+        dims: []
+        units: J m-2 degC-1
+        symbol: C
+        role: input
+      step:
+        dims: []
+        units: s
+        symbol: \Delta t
+        role: input
+    outputs:
+      warming:
+        dims: ['{sample}']
+        units: degC
+        symbol: \vect{T}
+        element: T_t
+        index: [t]
+        role: output
+  sizes:
+    sample: n
+  model:
+    card: card.climate
+    keeps:
+      - kept: energy
+        as: budget
+        held: by_construction
+    architecture:
+      space: one_box
+      time: at_steps
+      edge: values_given
+      differences: ignored
+      sharing: one_for_all
+    leaves_out:
+      - sunlight_taken_in
+      - heat_going_into_the_deep_ocean
+      - carbon_put_in_and_drawn_down
+    processes:
+      - process: input
+        flow: heat_held_back_by_the_air
+        reads: another_field
+        form: formula
+        enters: added_term
+        grade: C
+      - process: decay
+        flow: heat_radiated_to_space
+        law: a_warm_body_glows_as_its_temperature_to_the_fourth
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: B
+    uncertainty:
+      - sits_in: nowhere
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given:
+        - moment
+      joined: the_average_follows
+      memory: no_past
+  satisfies:
+    - question: function
+      requirement: state_at_lead
+      preconditions:
+        step_within_stability_limit: true
+  costs:
+    time: {expr: n, basis: illustrative}
+    memory: {expr: n, basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rOut{T_1} = \rIn{T_0}
+      - \rOut{T_{t+1}} = \rOut{T_t} + (\rIn{F_t} - \rIn{\lambda} \rOut{T_t}) \rIn{\Delta t} / \rIn{C}
+    numpy: |-
+      warming = np.empty_like(forcing)
+      warming[0] = start
+      for t in range(1, forcing.size):
+          warming[t] = warming[t - 1] + (forcing[t - 1] - feedback * warming[t - 1]) * step / capacity
+    jax: |-
+      def one_box_energy_balance(
+          forcing: Float[Array, "sample"],
+          start: Float[Array, ""],
+          feedback: Float[Array, ""],
+          capacity: Float[Array, ""],
+          step: Float[Array, ""],
+      ) -> Float[Array, "sample"]:
+          # C dT/dt = F - λ T, one step at a time
+          def ahead(warming, force):
+              return warming + (force - feedback * warming) * step / capacity, warming
+          _, path = jax.lax.scan(ahead, start, forcing)
+          return path
+    rust: |-
+      fn one_box_energy_balance(forcing: ArrayView1<f64>, start: f64, feedback: f64, capacity: f64, step: f64) -> Array1<f64> {
+          // C dT/dt = F - λ T, one step at a time
+          let mut warming = Array1::zeros(forcing.len());
+          let mut here = start;
+          for (t, &force) in forcing.iter().enumerate() {
+              warming[t] = here;
+              here += (force - feedback * here) * step / capacity;
+          }
+          warming
+      }
+  sources:
+    - "Gregory, Ingram, Palmer, Jones, Stott, Thorpe, Lowe, Johns and Williams (2004), A new method for diagnosing radiative forcing and climate sensitivity, Geophysical Research Letters 31, L03205, doi:10.1029/2003GL018747 (the forcing and the feedback read off one run of this balance)"
+    - "Held, Winton, Takahashi, Delworth, Zeng and Vallis (2010), Probing the fast and slow components of global warming by returning abruptly to preindustrial forcing, Journal of Climate 23, 2418-2427, doi:10.1175/2009JCLI3466.1 (the fast store and the slow one, which is what this box leaves out)"
+    - "Geoffroy, Saint-Martin, Olivie, Voldoire, Bellon and Tyteca (2013), Transient climate response in a two-layer energy-balance model. Part I, Journal of Climate 26, 1841-1857, doi:10.1175/JCLI-D-12-00195.1 (the two-layer solution, and the capacities fitted to sixteen models)"

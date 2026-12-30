@@ -1,0 +1,60 @@
+# General layer, computation: the patterns, each a behaviour that comes back in different
+# systems. A pattern is maths, so it holds for every system; it is a suggestion of what to
+# expect, never evidence, and nothing is allowed to build on one.
+- id: fading_store
+  layer: general
+  part: pattern
+  summary: >-
+    A store that loses a fixed share of what is in it each moment forgets where it started,
+    and settles at whatever is feeding it.
+  shape: "x(t) = x_steady + (x_0 - x_steady) e^(-t/tau): the distance from the steady level is what fades, by a share 1/e of itself every tau"
+  decides:
+    number: the time asked about over the fading time, t / tau
+    below: >-
+      far below one, the store has hardly moved: its level is where it started, and a model
+      that leaves the fading out is as good as one that keeps it
+    around: >-
+      near one, two thirds of the distance to the steady level is gone, and this is the
+      only range in which the fading time can be read off a record at all
+    above: >-
+      far above one, the store has forgotten where it started: its level says what has been
+      feeding it lately and nothing about its past
+  like: >-
+    a cup of tea cooling: how hot it started matters for a few minutes, and after an hour
+    it is the temperature of the room, whatever it was poured at.
+  holds_if: >-
+    the store is well mixed, so the share leaving does not depend on where in the store it
+    is, and the share itself does not depend on how much is there
+  fails_if: >-
+    the way out saturates, so the share falls as the store fills (an enzyme at high doses);
+    the store is not well mixed, so a part of it empties at its own rate (a drug in fat, the
+    deep ocean under the surface layer); or what feeds it depends on the store itself, which
+    makes the loop reinforcing and the fading a growth
+  seen_in:
+    - application: ocean
+      strategy: slab_ocean_temperature_model
+      process: exchange
+      flow: exchange_with_the_air
+      as: a warm patch of sea gives its heat to the air over a few months
+    - application: epidemic
+      strategy: susceptible_infected_recovered_model
+      process: decay
+      flow: recovery
+      as: a fixed share of those who are ill recover each day
+    - application: drug
+      strategy: gut_and_blood_model
+      process: decay
+      flow: clearance
+      as: the liver and the kidneys clear a fixed share of what is in the blood each hour
+    - application: exercise
+      strategy: fitness_fatigue_model
+      process: decay
+      flow: fitness_fades
+      as: a trained gain is lost over weeks once the training stops
+  # two named laws and twice none: chemistry for the drug, biology for the trained gain,
+  # and nothing but counting what enters and what leaves for the recovery and the heat
+  looked_up: "2026-12-29"
+  sources:
+    - "Hasselmann (1976), Stochastic climate models: Part I. Theory, Tellus 28(6), 473-485, doi:10.3402/tellusa.v28i6.11316 (the slow store that integrates fast forcing and relaxes back)"
+    - "Gibaldi and Perrier (1982), Pharmacokinetics, 2nd ed., Marcel Dekker, chapter 1 (the one-compartment model: a fixed share of the blood cleared each hour)"
+    - "Mujika and Padilla (2000), Detraining: loss of training-induced physiological and performance adaptations. Part I, Sports Medicine 30(2), 79-87, doi:10.2165/00007256-200030020-00002 (the trained gain lost over weeks)"

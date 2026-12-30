@@ -1,0 +1,65 @@
+# The first question people ask of a carbon time series, and it cannot be answered from the
+# bottle alone: what the bottle measures is the carbon in the water, and what decides which
+# way the gas goes is the pressure that carbon sits in equilibrium with, which takes the
+# alkalinity and the constants of this water to work out.
+id: how_much_carbon_dioxide_is_this_water_taking_up
+layer: domain
+part: sentence
+rung: recipe
+# asked of the sea as it is now, month by month, to watch a flux that is never measured
+activity: monitoring
+text: >-
+  Say how much carbon dioxide this patch of sea is taking up each month, from the carbon and
+  the alkalinity measured in the bottle, the pressure in the air above it, and the wind.
+
+question:
+  kind: point_value
+  requirement: carbon_crossing_the_surface
+
+declares:
+  forward_model_available: true
+
+given:
+  carbon_dissolved_in_the_water: {}
+  alkalinity_of_the_water: {}
+  borate_in_the_water: {}
+  solubility_of_carbon_in_this_water: {}
+  first_carbonate_constant: {}
+  second_carbonate_constant: {}
+  borate_constant_of_this_water: {}
+  water_constant_of_this_water: {}
+  pressure_of_carbon_in_the_air: {}
+  wind_over_the_station: {}
+  temperature_of_the_surface_water: {}
+  density_of_the_surface_water: {}
+
+# what the answer leaves out: that one station stands for a patch of ocean whose fronts and
+# eddies carry their own carbon; that a monthly mean wind is not the wind the transfer saw,
+# because the transfer goes as the square; and that the skin of the sea is a tenth of a
+# degree cooler than the water the thermometer is in, which the pressure follows
+residue: [one_station_for_the_whole_patch, the_month_is_not_the_storm, the_skin_is_cooler_than_the_bottle]
+
+sizes: {n: 240}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: pressure_then_flux
+    status: accepted
+    connective: then
+    clauses:
+      - what_pressure_of_carbon_the_water_holds
+      - how_much_carbon_crosses_the_surface
+
+alternatives:
+  - >-
+    Measure the pressure in the water directly, with an equilibrator on a ship or a mooring,
+    which skips the carbonate step and its constants altogether. It is the better measurement
+    where there is one; this sentence is for the many records that hold carbon and alkalinity
+    from bottles and no equilibrator.
+  - >-
+    Infer the uptake from how the carbon in the water changes from month to month, correcting
+    for what mixing and biology do to it. That is the budget rather than the flux, it needs
+    the mixed-layer depth and the water below, and the biology is the hardest term of all.

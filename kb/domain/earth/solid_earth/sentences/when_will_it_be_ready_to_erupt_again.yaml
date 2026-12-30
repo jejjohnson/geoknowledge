@@ -1,0 +1,53 @@
+# The forecast, as the same two steps as a roast in an oven: run the model forward, then
+# find the first crossing of a level. The level is the recharge the dikes of this episode
+# began at, about seven to eleven million cubic metres early on, rising to about
+# twenty-two a year later (Parks et al. 2025).
+id: when_will_it_be_ready_to_erupt_again
+layer: domain
+part: sentence
+rung: recipe
+# asked of something already watched, to say when it reaches a level
+activity: monitoring
+text: >-
+  Say when the body will hold again the volume the last dikes of this episode began at,
+  if magma keeps arriving as fast as it has been.
+
+question:
+  kind: element_set
+  requirement: first_crossing
+
+declares:
+  forward_model_available: true
+
+given:
+  magma_collected_now: {}
+  supply_rate: {}
+  days_ahead: {}
+  eruption_level: {}
+
+# what the answer leaves out: that the rate itself fell by half over this episode, that
+# the level the dikes began at climbed as the episode went on, and how wide the answer is
+residue: [the_rate_changes, the_level_changes, spread_of_the_day]
+
+sizes: {M: 90, n: 90}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: refill_then_cross
+    status: accepted
+    connective: then
+    clauses:
+      - refill_from_here
+      - day_it_reaches_the_eruption_level
+
+alternatives:
+  - >-
+    Treat the dikes as a Poisson process and give the chance of one in the next month from
+    their average spacing, which needs no deformation at all and says the same thing the
+    day after an eruption as the day before the next one.
+  - >-
+    Wait for the swarm: the earthquakes do say the dike is on its way, and they give
+    hours of warning rather than weeks, which is too late for anything but the road.

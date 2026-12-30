@@ -15,7 +15,7 @@ import copy
 import dataclasses
 import re
 
-from geokb._src import lookup, selection, validate
+from geokb._src import ageing, lookup, selection, validate
 from geokb._src.entries import Entry, KnowledgeBase, by_part, flatten
 
 
@@ -406,7 +406,10 @@ def check(knowledge_base: KnowledgeBase, candidate: Entry) -> Outcome:
         for message in validate.check_parse(knowledge_base, candidate, parse)
     }
     with_candidate = {**knowledge_base, candidate["id"]: candidate}
-    for problem in validate.sentence_problems(with_candidate, candidate):
+    problems = validate.sentence_problems(with_candidate, candidate)
+    # a stored sentence is held to this by ``validate``, a candidate only here
+    problems += ageing.check(with_candidate, candidate, validate.uses(candidate))
+    for problem in problems:
         if problem in seen:
             continue
         # A cost that needs a size nobody gave is a size to ask for.

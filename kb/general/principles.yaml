@@ -22,13 +22,6 @@
   reveals: [confident answer that changes with the first guess]
   sources:
     - "Tarantola (2005), Inverse Problem Theory and Methods for Model Parameter Estimation, SIAM, doi:10.1137/1.9780898717921"
-- id: sampling_adequacy
-  layer: general
-  part: principle
-  statement: A result computed from the sampled part of a field says nothing about the part that was not sampled.
-  reveals: [total biased low when part of the field is hidden]
-  sources:
-    - "Schutgens et al. (2016), Will a perfect model agree with perfect observations? The impact of spatial sampling, Atmospheric Chemistry and Physics 16, 6335–6353, doi:10.5194/acp-16-6335-2016 (sampled and complete averages compared)"
 - id: units_bookkeeping
   layer: general
   part: principle
@@ -43,20 +36,6 @@
   reveals: [interval far too narrow when one input is uncertain]
   sources:
     - "Ku (1966), Notes on the use of propagation of error formulas, Journal of Research of the National Bureau of Standards 70C, 263–273, doi:10.6028/jres.070C.025 (the formula it follows from: relative variances add in a product)"
-- id: multiple_comparisons
-  layer: general
-  part: principle
-  statement: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
-  reveals: [false alarms that grow with the size of the scene]
-  sources:
-    - "Wilks (2016), “The Stippling Shows Statistically Significant Grid Points”: How Research Results are Routinely Overstated and Overinterpreted, and What to Do about It, Bulletin of the American Meteorological Society 97, 2263–2273, doi:10.1175/BAMS-D-15-00267.1"
-- id: detection_limit
-  layer: general
-  part: principle
-  statement: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
-  reveals: [small sources reported as absent]
-  sources:
-    - "Currie (1968), Limits for qualitative detection and quantitative determination. Application to radiochemistry, Analytical Chemistry 40, 586–593, doi:10.1021/ac60259a007"
 - id: extreme_value_limit
   layer: general
   part: principle
@@ -88,14 +67,6 @@
   requires: [sampling_adequacy]
   sources:
     - "Cusworth et al. (2021), Intermittency of Large Methane Emitters in the Permian Basin, Environmental Science & Technology Letters 8, 567–573, doi:10.1021/acs.estlett.1c00173 (methane plumes seen on only some overpasses)"
-- id: detection_bias
-  layer: general
-  part: principle
-  statement: An observation that saw nothing is not an observation of zero when the instrument misses weak signals, so the detected values are a biased sample of the true ones.
-  reveals: [totals that change with the detection limit of the instrument]
-  requires: [detection_limit]
-  sources:
-    - "MacKenzie et al. (2002), Estimating site occupancy rates when detection probabilities are less than one, Ecology 83, 2248–2255, doi:10.1890/0012-9658(2002)083[2248:ESORWD]2.0.CO;2 (not seen is not absent, in surveys of animals)"
 - id: information_content
   layer: general
   part: principle
@@ -111,14 +82,6 @@
   reveals: [one source counted as several, or two sources merged]
   sources:
     - "Budavári and Szalay (2008), Probabilistic Cross-Identification of Astronomical Sources, The Astrophysical Journal 679, 301–309, doi:10.1086/587156 (matching sky catalogues, each with its own position error)"
-- id: dynamical_balance
-  layer: general
-  part: principle
-  statement: A diagnostic relation between fields, such as geostrophy, holds only where the terms it drops are small, and fails where its leading term vanishes.
-  reveals: [currents that grow without bound near the equator]
-  requires: [dimensionless_scaling]
-  sources:
-    - "Lagerloef et al. (1999), Tropical Pacific near-surface currents estimated from altimeter, wind, and drifter data, Journal of Geophysical Research: Oceans 104, 23313–23326, doi:10.1029/1999JC900197 (geostrophy near the equator, where it fails)"
 - id: identity_through_time
   layer: general
   part: principle
@@ -126,21 +89,6 @@
   reveals: [tracks that jump between features, lifetimes that depend on the sampling]
   sources:
     - "Crocker and Grier (1996), Methods of Digital Video Microscopy for Colloidal Studies, Journal of Colloid and Interface Science 179, 298–310, doi:10.1006/jcis.1996.0217 (particles followed only if they move less than their spacing)"
-- id: missing_not_at_random
-  layer: general
-  part: principle
-  statement: When whether a value is missing depends on the value itself or on what causes it, the observed values are not a sample of the missing ones, and errors measured where data exist understate those where they do not.
-  reveals: [a gap-filled field that is too smooth or too warm under clouds]
-  requires: [sampling_adequacy]
-  sources:
-    - "Rubin (1976), Inference and missing data, Biometrika 63, 581–592, doi:10.1093/biomet/63.3.581 (when the reason for a gap can be ignored)"
-- id: reference_forecast
-  layer: general
-  part: principle
-  statement: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
-  reveals: [a low error that persistence also achieves]
-  sources:
-    - "Murphy (1992), Climatology, Persistence, and Their Linear Combination as Standards of Reference in Skill Scores, Weather and Forecasting 7, 692–698, doi:10.1175/1520-0434(1992)007<0692:CPATLC>2.0.CO;2 (which of climatology and persistence to compare with)"
 - id: bimodality
   layer: general
   part: principle
@@ -148,37 +96,6 @@
   reveals: [a threshold that changes with the size of the scene]
   sources:
     - "Chini et al. (2017), A Hierarchical Split-Based Approach for Parametric Thresholding of SAR Images: Flood Inundation as a Test Case, IEEE Transactions on Geoscience and Remote Sensing 55, 6975–6988, doi:10.1109/TGRS.2017.2737664 (flooded water seen by radar, where the water class is rare)"
-- id: counterfactual
-  layer: general
-  part: principle
-  statement: A statement that something became more likely compares the world observed with one never observed, so it rests on a model of how the second differs.
-  reveals: [a probability ratio that changes with the covariate chosen]
-  sources:
-    - "Stott, Stone and Allen (2004), Human contribution to the European heatwave of 2003, Nature 432, 610–614, doi:10.1038/nature03089 (the 2003 European heatwave)"
-    - "Philip et al. (2020), A protocol for probabilistic extreme event attribution analyses, Advances in Statistical Climatology, Meteorology and Oceanography 6, 177–203, doi:10.5194/ascmo-6-177-2020"
-- id: sampling_bias
-  layer: general
-  part: principle
-  statement: A sample chosen for being informative is not a sample of the population, so rates and errors measured on it do not hold for the population.
-  reveals: [a detector that looks worse, or better, on the labelled set than in use]
-  requires: [sampling_adequacy]
-  sources:
-    - "Farquhar, Gal and Rainforth (2021), On Statistical Bias In Active Learning: How and When To Fix It, arXiv:2101.11665 (active learning)"
-- id: chance_agreement
-  layer: general
-  part: principle
-  statement: Two raters who label at random still agree often when one label is common, so agreement means something only beyond what chance gives.
-  reveals: [high agreement on scenes that are almost all background]
-  sources:
-    - "Cohen (1960), A Coefficient of Agreement for Nominal Scales, Educational and Psychological Measurement 20, 37–46, doi:10.1177/001316446002000104"
-- id: paired_comparison
-  layer: general
-  part: principle
-  statement: Two methods scored on the same samples differ only where they disagree, so a test that treats the scores as independent wastes most of the evidence or overstates it.
-  reveals: [a difference called significant on one test set and not on another of the same size]
-  sources:
-    - "McNemar (1947), Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages, Psychometrika 12, 153–157, doi:10.1007/BF02295996 (the paired test)"
-    - "Dietterich (1998), Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms, Neural Computation 10, 1895–1923, doi:10.1162/089976698300017197 (tests for two classifiers on the same samples)"
 - id: curse_of_dimensionality
   layer: general
   part: principle
@@ -203,21 +120,6 @@
   reveals: [extremes underestimated in size and in number, a forecast that never reaches the record]
   sources:
     - "Belitz and Stackelberg (2021), Evaluation of six methods for correcting bias in estimates from ensemble tree machine learning regression models, Environmental Modelling & Software 139, 105006, doi:10.1016/j.envsoft.2021.105006 (small values overestimated and large ones underestimated)"
-- id: assimilated_data_not_independent
-  layer: general
-  part: principle
-  statement: Observations a reanalysis has assimilated are part of it, so a model trained on the reanalysis and scored against those observations is not tested on independent data.
-  reveals: [scores against observations as good as against the reanalysis itself]
-  sources:
-    - "Bao and Zhang (2013), Evaluation of NCEP–CFSR, NCEP–NCAR, ERA-Interim, and ERA-40 reanalysis datasets against independent sounding observations over the Tibetan Plateau, Journal of Climate 26, 206–214, doi:10.1175/jcli-d-12-00056.1 (reanalyses judged on soundings that none of them assimilated)"
-- id: train_inference_shift
-  layer: general
-  part: principle
-  statement: A model trained on one product and run on another sees inputs from a different distribution, so the skill measured on the first does not carry over to the second.
-  reveals: [real-time skill below what the hindcast promised]
-  requires: [sampling_bias]
-  sources:
-    - "Shimodaira (2000), Improving predictive inference under covariate shift by weighting the log-likelihood function, Journal of Statistical Planning and Inference 90, 227–244, doi:10.1016/S0378-3758(00)00115-4 (inputs drawn from another distribution)"
 - id: representativeness_error
   layer: general
   part: principle
@@ -234,30 +136,6 @@
   requires: [error_propagation]
   sources:
     - "Buizza, Milleer and Palmer (1999), Stochastic representation of model uncertainties in the ECMWF ensemble prediction system, Quarterly Journal of the Royal Meteorological Society 125, 2887–2908, doi:10.1002/qj.49712556006 (spread and skill improved by adding a missing source of error)"
-- id: training_variability
-  layer: general
-  part: principle
-  statement: Training the same network twice from different random seeds gives different models, so a change of setting is an improvement only when its gain exceeds that spread.
-  reveals: [a tuned setting whose gain vanishes on a second seed]
-  sources:
-    - "Bouthillier et al. (2021), Accounting for Variance in Machine Learning Benchmarks, arXiv:2103.03098"
-- id: one_copy_is_always_ahead
-  layer: general
-  part: principle
-  statement: Of two equally good methods scored on the same cases, one is always slightly ahead, so being ahead is evidence only when the gain is larger than it varies from one held-out part to the next.
-  reveals: [a win that changes sign from one year to the next, a copy of a method that beats the original]
-  requires: [sampling_adequacy]
-  sources:
-    - "Hamill (1999), Hypothesis Tests for Evaluating Numerical Precipitation Forecasts, Weather and Forecasting 14, 155–167, doi:10.1175/1520-0434(1999)014<0155:HTFENP>2.0.CO;2"
-    - "Nadeau and Bengio (2003), Inference for the Generalization Error, Machine Learning 52, 239–281, doi:10.1023/A:1024068626366"
-- id: marking_its_own_work
-  layer: general
-  part: principle
-  statement: A method that changes its own settings improves whatever score it is given, so the score has to come from data it has not used yet, and a rule that chooses the data is judged on data it did not choose; scored by its own error bars, a method learns to report small ones.
-  reveals: [a reported error that falls while the real one grows, a filter that stops listening to the observations]
-  sources:
-    - "Fitzgerald (1971), Divergence of the Kalman filter, IEEE Transactions on Automatic Control 16, 736–747, doi:10.1109/TAC.1971.1099836 (a filter that trusts its own error bars drifts from the truth)"
-    - "Dwork et al. (2015), The reusable holdout: Preserving validity in adaptive data analysis, Science 349, 636–638, doi:10.1126/science.aaa9375 (the score reused by a method that adapts to it)"
 - id: coupled_hyperparameters
   layer: general
   part: principle
@@ -288,3 +166,12 @@
   requires: [error_propagation, linearisation]
   sources:
     - "Johnson, Laparra and Camps-Valls (2020), Accounting for Input Noise in Gaussian Process Parameter Retrieval, IEEE Geoscience and Remote Sensing Letters 17, 391–395, doi:10.1109/LGRS.2019.2921476"
+
+- id: what_enters_less_what_leaves
+  layer: general
+  part: principle
+  statement: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
+  reveals: [a budget with a gap no error bar covers, people or tonnes that appear from nowhere]
+  sources:
+    - "Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press (box models)"
+    - "Stevenson and Niiler (1983), Upper Ocean Heat Budget During the Hawaii-to-Tahiti Shuttle Experiment, Journal of Physical Oceanography 13, 1894–1907, doi:10.1175/1520-0485(1983)013<1894:UOHBDT>2.0.CO;2 (what a closed budget leaves over)"

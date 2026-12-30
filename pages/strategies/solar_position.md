@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 The Sun's zenith and azimuth angles at a place and an instant.
 

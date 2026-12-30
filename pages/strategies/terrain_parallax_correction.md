@@ -8,7 +8,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 Move each pixel of a slant view to where its ground point really is, using the height of the terrain or of the cloud it shows.
 

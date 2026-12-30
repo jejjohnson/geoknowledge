@@ -74,6 +74,7 @@ Beside it, as selection reports them:
 | `approximate_membership` | `check_offers_against_archive` | `range_pruning` | wrong_answer | asked for no_false_negatives; it gives may_hold_a_match |
 | `approximate_membership` | `check_offers_against_archive` | `reservoir_sampling` | wrong_answer | asked for no_false_negatives; it gives uniform_sample |
 | `approximate_membership` | `check_offers_against_archive` | `runs_declustering` | wrong_answer | asked for no_false_negatives; it gives one_per_cluster |
+| `approximate_membership` | `check_offers_against_archive` | `take_at_positions` | wrong_answer | asked for no_false_negatives; it gives one_value_per_row |
 | `approximate_membership` | `check_offers_against_archive` | `uncertainty_sampling` | wrong_answer | asked for no_false_negatives; it gives most_informative_within_budget |
 | `approximate_membership` | `check_offers_against_archive` | `visits_that_shrink_the_error` | wrong_answer | asked for no_false_negatives; it gives most_error_removed_by_the_visits |
 :::
@@ -112,6 +113,7 @@ Beside it, as selection reports them:
 | `month_then_site_then_order` | `keep_scenes_in_month` | `range_pruning` | wrong_answer | asked for key_in_range; it gives may_hold_a_match |
 | `month_then_site_then_order` | `keep_scenes_in_month` | `reservoir_sampling` | wrong_answer | asked for key_in_range; it gives uniform_sample |
 | `month_then_site_then_order` | `keep_scenes_in_month` | `runs_declustering` | wrong_answer | asked for key_in_range; it gives one_per_cluster |
+| `month_then_site_then_order` | `keep_scenes_in_month` | `take_at_positions` | wrong_answer | asked for key_in_range; it gives one_value_per_row |
 | `month_then_site_then_order` | `keep_scenes_in_month` | `uncertainty_sampling` | wrong_answer | asked for key_in_range; it gives most_informative_within_budget |
 | `month_then_site_then_order` | `keep_scenes_in_month` | `visits_that_shrink_the_error` | wrong_answer | asked for key_in_range; it gives most_error_removed_by_the_visits |
 | `month_then_site_then_order` | `keep_scenes_over_site` | `r_tree_search` | admitted |  |
@@ -169,6 +171,7 @@ Beside it, as selection reports them:
 | `latest` | `keep_latest_granule` | `range_pruning` | wrong_answer | asked for one_row_per_key; it gives may_hold_a_match |
 | `latest` | `keep_latest_granule` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
 | `latest` | `keep_latest_granule` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
+| `latest` | `keep_latest_granule` | `take_at_positions` | wrong_answer | asked for one_row_per_key; it gives one_value_per_row |
 | `latest` | `keep_latest_granule` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
 | `latest` | `keep_latest_granule` | `visits_that_shrink_the_error` | wrong_answer | asked for one_row_per_key; it gives most_error_removed_by_the_visits |
 :::

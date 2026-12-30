@@ -124,6 +124,17 @@
       plan: [optimal_interpolation]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy, representativeness_error]
+  model:  # no card and no physics: it is described from the data alone
+    data:
+      sample: a_point
+      # The best linear estimate needs the covariance alone; its spread, read as an
+      # interval, needs bell-shaped values.
+      family: undecided
+      hidden: a_noisy_truth
+      grouped_by: ungrouped
+      given: [place]
+      joined: nearby_samples_inform
+      memory: no_past
   notations:
     tex:
       - '\rEst{\mat{K}_{yy}} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j}, \text{ and } \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i}'
@@ -2283,3 +2294,132 @@
   sources:
     - "Watanabe (1960), Information Theoretical Analysis of Multivariate Correlation, IBM Journal of Research and Development 4, 66–82, doi:10.1147/rd.41.0066"
     - "Paninski (2003), Estimation of Entropy and Mutual Information, Neural Computation 15, 1191–1253, doi:10.1162/089976603321780272"
+
+# Fitting one case too thin to fit on its own, by letting the other cases say what to
+# expect (29 Dec 2026).
+- id: population_prior_fit
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  scales: [in_memory]
+  aliases: [Bayesian feedback, maximum a posteriori fit, shrinkage to the population, empirical Bayes fit of one case]
+  summary: >-
+    Fit a model's parameters to a few readings of one case by balancing the misfit against
+    the mean and spread of the parameters the other cases turned out to have.
+  hides: >-
+    That the other cases are taken to be like this one: the answer is pulled towards their
+    mean, and a case that is genuinely unlike them is fitted worst of all. That their mean
+    and spread are treated as known, though they were estimated from as few cases as there
+    are. That the readings are taken to be independent with one error each, and that the
+    pull is a Gaussian prior on the parameters as they are written, so writing a rate as
+    its logarithm is a different prior.
+  math: "θ̂ = argmin_θ Σᵢ ((yᵢ − fᵢ(θ)) / σ)² + Σⱼ ((θⱼ − mⱼ) / sⱼ)², with mⱼ and sⱼ the mean and spread over the K other cases of Θ; I Gauss–Newton steps from θ = m, the slopes by central differences of one hundredth of sⱼ"
+  contract:
+    inputs:
+      readings: {dims: [obs], units: '{value}', symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
+      others: {dims: [sample, param], units: '{parameter}', symbol: '\mat{\Theta}', element: '\gvect{\theta}_k', index: [k], role: input}
+    outputs:
+      parameters: {dims: [param], units: '{parameter}', symbol: '\hat{\gvect{\theta}}', role: output}
+  sizes: {obs: 'N', sample: 'K', param: 'p'}
+  where:
+    - {symbol: '\vect{f}', means: "what the model answers at the points of the readings, for a set of parameters", role: estimated, shape: '\mathbb{R}^{p} \to \mathbb{R}^{N}', units: '{value}'}
+    - {symbol: '\vect{m}', means: "the mean of the other cases' parameters", role: estimated, shape: '\mathbb{R}^{p}', units: '{parameter}'}
+    - {symbol: '\vect{s}', means: "the spread of the other cases' parameters, one per parameter", role: estimated, shape: '\mathbb{R}_{> 0}^{p}', units: '{parameter}'}
+    - {symbol: '\sigma', means: "the error of one reading", role: parameter, shape: '\mathbb{R}_{> 0}', units: '{value}'}
+    - {symbol: 'I', means: "the number of Gauss–Newton steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings: {steps: 20}
+  satisfies:
+    - {question: point_value, requirement: penalised_least_squares}
+  costs:
+    time:
+      expr: "K*p + I*(2*p*N + 2*p**2*N + p**3)"
+      basis: derived
+      derivation: "the mean and spread of K rows of p parameters, then I steps, each 2 p answers of N readings by central differences, their p by p normal matrix and its factorisation"
+    memory:
+      expr: "K*p + p**2 + N"
+      basis: derived
+      derivation: "the other cases, the normal matrix of the p parameters, and the readings"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [regression_to_the_mean, non_uniqueness, sampling_adequacy]
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rEst{\vect{m}} = \frac{1}{K} \sum_{k} \rIn{\gvect{\theta}_k}'
+      - '\rEst{\vect{s}}^2 = \frac{1}{K - 1} \sum_{k} (\rIn{\gvect{\theta}_k} - \rEst{\vect{m}})^2'
+      - '\rOut{\hat{\gvect{\theta}}} = \mathrm{argmin}_{\gvect{\theta}} \sum_i \left( \frac{\rIn{y_i} - \rEst{\vect{f}}(\gvect{\theta})_i}{\rPar{\sigma}} \right)^2 + \sum_j \left( \frac{\theta_j - \rEst{\vect{m}}_j}{\rEst{\vect{s}}_j} \right)^2, \text{ in } \rPar{I} \text{ steps}'
+    numpy: "fitted = scipy.optimize.least_squares(lambda t: np.r_[(answer(t) - readings) / noise, (t - others.mean(0)) / others.std(0, ddof=1)], others.mean(0)).x"
+    jax: |-
+      def population_prior_fit(
+          readings: Float[Array, "obs"],
+          others: Float[Array, "sample param"],
+          *,
+          answer: Callable[[Float[Array, "param"]], Float[Array, "obs"]],
+          noise: float,
+          steps: int = 20,
+      ) -> Float[Array, "param"]:
+          # m and s: what the other cases turned out to be
+          mean = einx.mean("[sample] param", others)
+          spread = jnp.std(others, axis=0, ddof=1)
+
+          def misfit(parameters: Float[Array, "param"]) -> Float[Array, "obs+param"]:
+              # the readings in errors, then the parameters in spreads of the others
+              return jnp.concatenate([
+                  (answer(parameters) - readings) / noise,
+                  (parameters - mean) / spread,
+              ])
+
+          def step(parameters, _):
+              # J by central differences of a hundredth of each parameter's spread
+              nudge = jnp.diag(spread / 100.0)
+              up = jax.vmap(lambda d: misfit(parameters + d))(nudge)
+              down = jax.vmap(lambda d: misfit(parameters - d))(nudge)
+              jacobian = einx.rearrange("param row -> row param", (up - down) / (spread[:, None] / 50.0))
+              # Δ = (JᵀJ)⁻¹ Jᵀ r, one Gauss–Newton step
+              normal = einx.dot("row a, row b -> a b", jacobian, jacobian)
+              gradient = einx.dot("row param, row -> param", jacobian, misfit(parameters))
+              operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+              return parameters - lx.linear_solve(operator, gradient).value, None
+
+          parameters, _ = jax.lax.scan(step, mean, None, length=steps)
+          return parameters
+    rust: |-
+      fn population_prior_fit(
+          readings: ArrayView1<f64>,
+          others: ArrayView2<f64>,
+          answer: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          noise: f64,
+          steps: usize,
+      ) -> Array1<f64> {
+          // m and s: what the other cases turned out to be
+          let mean = others.mean_axis(Axis(0)).unwrap();
+          let spread = others.std_axis(Axis(0), 1.0);
+          // the readings in errors, then the parameters in spreads of the others
+          let misfit = |theta: ArrayView1<f64>| {
+              let mut all = (&answer(theta) - &readings) / noise;
+              all.append(Axis(0), ((&theta.to_owned() - &mean) / &spread).view()).unwrap();
+              all
+          };
+          let mut theta = mean.clone();
+          for _ in 0..steps {
+              let residual = misfit(theta.view());
+              let mut jacobian = Array2::zeros((residual.len(), theta.len()));
+              for j in 0..theta.len() {
+                  // central differences of a hundredth of this parameter's spread
+                  let (mut up, mut down) = (theta.clone(), theta.clone());
+                  up[j] += spread[j] / 100.0;
+                  down[j] -= spread[j] / 100.0;
+                  let slope = (&misfit(up.view()) - &misfit(down.view())) / (spread[j] / 50.0);
+                  jacobian.column_mut(j).assign(&slope);
+              }
+              // Δ = (JᵀJ)⁻¹ Jᵀ r, one Gauss–Newton step
+              let normal = jacobian.t().dot(&jacobian);
+              let gradient = jacobian.t().dot(&residual);
+              let delta = normal.factorizec(UPLO::Lower).unwrap().solvec(&gradient).unwrap();
+              theta = &theta - &delta;
+          }
+          theta
+      }
+  sources:
+    - "Sheiner, Beal, Rosenberg and Marathe (1979), Forecasting individual pharmacokinetics, Clinical Pharmacology & Therapeutics 26, 294–305, doi:10.1002/cpt1979263294"

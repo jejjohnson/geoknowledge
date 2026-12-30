@@ -1,0 +1,53 @@
+# Implementation layer: the methods a person in training brought (29 Dec 2026), looked for
+# in the stack libraries as they are cloned here that day, not at the commits geostack pins.
+# The model's sum has code of the same shape in the stack; the search over it has none.
+- id: pyrox_xtreme.fitness_fatigue_model
+  layer: implementation
+  part: implementation
+  strategy: fitness_fatigue_model
+  repo: jejjohnson/pyrox
+  commit: f697b7b2f3b005ce5c5cee970123680c020d09fd
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/primitives/hawkes.py
+      name: exp_hawkes_intensity
+      line: 282
+  differs: >-
+    It is the same sum, a baseline plus a gain times the past impulses each faded by the
+    time since it, written for the conditional intensity of a self-exciting process: a
+    baseline mu plus alpha times the sum of e^(-beta (t - t_i)) over the past events. But
+    every past event counts the same there, where a session carries a load that multiplies
+    it; it has one fading kernel, where the model needs two and subtracts the faster one;
+    and it takes the times of events and a mask, where the model takes one load a day. Its
+    answer is a rate per unit time, not a power. The same weighted sum, with the weights
+    this model needs, is written out again in the same package's
+    `simulations/temporal.py` (line 156), where each volcanic eruption adds a pulse of its
+    own magnitude that decays over about two years.
+
+- id: geostack.hardest_week_within_the_fatigue_limit
+  layer: implementation
+  part: implementation
+  strategy: hardest_week_within_the_fatigue_limit
+  status: not_found
+  searched: >-
+    Every stack library cloned here, by grep over their `src` and `packages` folders,
+    tests left out, for: bisect, taper, impulse, fatigue, training_load, fitness_fatigue,
+    banister and exponential_smoothing. Nothing matches fatigue or training_load at all.
+    Of the bisections, filterax bisects for the tempering step that holds an effective
+    sample size, integrix the worst subinterval of an integral, plumax a zero crossing of
+    the wind, and geobench calls the standard library's `bisect` in a cost check. The
+    nearest in shape is gauss_flows_maps' `monotone_inverse`
+    (packages/gauss-flows-maps/src/gauss_flows_maps/_src/monotone/inverse.py, line 21, at
+    b8adab203da6a3d801409558bc086a8d66f8e3cc), a bracketed solve of f(x) = tau for an
+    increasing f by Chandrupatla's method, with gradients through the root. It is a better
+    solver than halving, but it answers with the root to a tolerance, which may sit either
+    side of the limit, where this entry answers with the lower end so the limit is never
+    exceeded, and it raises unless the bracket straddles the target, where this entry
+    answers the hardest week when the whole range is already within the limit. The taper
+    hits are of two kinds, neither of them this: windows that taper a signal's ends before
+    a transform (diagnostix, geopatcher, xrops) and the localization tapers of ensemble
+    filters (filterax, gaussx, kernellib), with the envelopes of wave packets in functax
+    and sesmax. Nothing in the stack searches for the largest load a limit on the fatigue
+    allows.

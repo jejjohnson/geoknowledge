@@ -10,13 +10,20 @@ import yaml
 from loguru import logger
 
 from geokb._src import (
+    activities as activity_report,
+    ageing,
     browse as browsing,
+    cards,
     check as checking,
     entries,
     evidence as evidencing,
+    links as links_,
     literature,
     lookup as looking,
+    models as modelling,
     notation as notating,
+    patterns as patterning,
+    practice as practising,
     render as rendering,
     reuse as reusing,
     selection,
@@ -32,9 +39,11 @@ DEFAULT_EVIDENCE = REPOSITORY / "evidence"
 
 @app.command
 def validate(root: Path = DEFAULT_ROOT) -> None:
-    """Check references, layers, bindings and the joins of every stored parse."""
+    """Check references, layers, bindings, the joins of every stored parse, and the
+    tags of every practice problem."""
     knowledge_base = entries.load(root)
     problems = validation.validate(knowledge_base)
+    problems += practising.check(knowledge_base, practising.load(root))
     for problem in problems:
         logger.error(problem)
     if problems:
@@ -134,6 +143,19 @@ def symbol(*query: str, limit: int = 5, root: Path = DEFAULT_ROOT) -> None:
         logger.info("no symbol is written that way or named with those words")
 
 
+@app.command
+def practice(courses: Path = REPOSITORY / "docs" / "courses") -> None:
+    """Write the Problem Bank's grid and list from the practice problems in ``kb/``."""
+    problems = practising.load(DEFAULT_ROOT)
+    bank = courses / "course_problem_bank.md"
+    course = (courses / "course_maths.md").read_text(encoding="utf-8")
+    text = practising.page(
+        bank.read_text(encoding="utf-8"), problems, practising.modules(course)
+    )
+    bank.write_text(text, encoding="utf-8")
+    logger.info(f"{len(problems)} problems, {bank}")
+
+
 FRAGMENTS = REPOSITORY / "docs" / "courses" / "shared" / "kb"
 
 
@@ -169,7 +191,13 @@ def lexicon(
     knowledge_base = entries.load(DEFAULT_ROOT)
     bench = evidencing.load(DEFAULT_EVIDENCE)
     path = browsing.write_lexicon(
-        knowledge_base, courses, out, bench, design, REPOSITORY / "docs"
+        knowledge_base,
+        courses,
+        out,
+        bench,
+        design,
+        REPOSITORY / "docs",
+        practising.load(DEFAULT_ROOT),
     )
     logger.info(f"{path}")
 
@@ -226,6 +254,101 @@ def reuse(root: Path = DEFAULT_ROOT) -> None:
     knowledge_base = entries.load(root)
     for row in reusing.reuse(knowledge_base):
         logger.info(f"{row.sentence}: {row.summary}")
+
+
+@app.command
+def compare(first: str, second: str, root: Path = DEFAULT_ROOT) -> None:
+    """Say in which slots two models of one card differ; a model with no card, described
+    by its data alone, can be laid beside any other."""
+    knowledge_base = entries.load(root)
+    one, two = (knowledge_base.get(name, {}).get("model") for name in (first, second))
+    if one is None or two is None:
+        logger.error(f"{first} and {second} are not both described as models")
+        sys.exit(1)
+    cards = {model["card"] for model in (one, two) if "card" in model}
+    if len(cards) > 1:
+        logger.error(f"{first} and {second} answer different cards")
+        sys.exit(1)
+    print(f"slots that differ ({first} | {second}):")
+    for slot, here, there in modelling.differences(one, two):
+        print(f"  {slot}: {here} | {there}")
+
+
+@app.command(name="looked-up")
+def looked_up(root: Path = DEFAULT_ROOT) -> None:
+    """List the entries by when their sources were last read, the longest ago first."""
+    knowledge_base = entries.load(root)
+    for day, name in ageing.oldest_first(knowledge_base):
+        print(f"{day}  {name}")
+    never = sum(
+        "looked_up" not in entry
+        for entry in knowledge_base.values()
+        if entry.get("sources")
+    )
+    print(f"{never} more entries name a source and no day it was read")
+
+
+@app.command()
+def allowed(root: Path = DEFAULT_ROOT) -> None:
+    """List what each application's card lets us do with the data it sees, and who a
+    wrong choice of each of its levers could hurt."""
+    for card in entries.by_part(entries.load(root), "card"):
+        print(card["id"])
+        for seen, said in card["observation"].items():
+            keep = "may be kept" if cards.may_keep(said) else "not to be kept"
+            print(f"  {seen}: {said['may_use']}, {said['about_people']}, {keep}")
+        for lever, said in card["decision"].items():
+            print(f"  {lever}, if wrong: {said['harm']}")
+
+
+@app.command()
+def links(root: Path = DEFAULT_ROOT) -> None:
+    """List the links between systems, and for each what the watched system's rates
+    carry to what the link sees, and what stays hidden from it."""
+    knowledge_base = entries.load(root)
+    for link in entries.by_part(knowledge_base, "link"):
+        print(f"{link['id']}  {link['from']} {link['kind']} {link['to']}")
+        if link["kind"] != "observes":
+            continue
+        seen, hidden = links_.reaches(knowledge_base, link)
+        print(f"  read directly: {', '.join(sorted(link['of']))}")
+        carried = ", ".join(sorted(seen - set(link["of"]))) or "nothing"
+        print(f"  reached through the rates: {carried}")
+        print(f"  hidden from it: {', '.join(sorted(hidden)) or 'nothing'}")
+
+
+@app.command()
+def activities(root: Path = DEFAULT_ROOT) -> None:
+    """List the four activities: what each asks, what has to be true of the looks before
+    the answer means anything, and the stored questions that ask it, by system."""
+    knowledge_base = entries.load(root)
+    asked = activity_report.asked(knowledge_base)
+    kinds = activity_report.attributions(knowledge_base)
+    for entry in entries.by_part(knowledge_base, "activity"):
+        name = entry["id"].removeprefix("activity.")
+        print(f"{entry['id']}  {entry['summary']}")
+        print(f"  check first: {' '.join(entry['check_first'].split())}")
+        for system, questions in sorted(asked[name].items()):
+            print(f"  {system}: {', '.join(sorted(questions))}")
+        if not asked[name]:
+            print("  asked nowhere")
+        if name == "attribution":
+            for kind, questions in sorted(kinds.items()):
+                asks = ", ".join(sorted(questions)) or "asked nowhere"
+                print(f"  asked as {kind} attribution: {asks}")
+    print(f"{len(activity_report.untagged(knowledge_base))} questions name none")
+
+
+@app.command()
+def patterns(root: Path = DEFAULT_ROOT) -> None:
+    """List the shared patterns: the one number each turns on, and where it was seen."""
+    knowledge_base = entries.load(root)
+    for pattern in entries.by_part(knowledge_base, "pattern"):
+        print(f"{pattern['id']}  {pattern['shape']}")
+        print(f"  turns on: {pattern['decides']['number']}")
+        seen = patterning.sightings(knowledge_base, pattern)
+        for system, applications in sorted(seen.items()):
+            print(f"  {system}: {', '.join(sorted(applications))}")
 
 
 @app.command(name="evidence")

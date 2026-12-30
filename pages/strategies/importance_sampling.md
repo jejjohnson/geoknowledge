@@ -48,6 +48,7 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 
 ## Where it is used
 
+- `how_noisy_a_pixel_is_over_the_sea`, clause `noise_over_the_sea_it_looks_at`: wrong answer (asked for spread_through_a_function; it gives weighted_mean_with_effective_size, probability_of_a_rare_event).
 - `probability_of_a_record_summer`, clause `estimate_record_probability`: admitted. It is in the plan selection chose.
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives weighted_mean_with_effective_size, probability_of_a_rare_event).
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives weighted_mean_with_effective_size, probability_of_a_rare_event).

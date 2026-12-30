@@ -1,0 +1,49 @@
+# The card of the epidemic: the problem only. Which law each flow follows, and how sure we
+# are of it, belong to a model of it.
+- id: card.epidemic
+  layer: domain
+  part: card
+  summary: An illness that passes from person to person through a town.
+  state:
+    can_catch_it: {what: the share of people who can still catch it, units: "1"}
+    ill: {what: the share of people who have it and pass it on, units: "1"}
+    no_longer_ill: {what: the share of people who recovered or died, units: "1"}
+  balance: the three shares add up to the whole town
+  rates:
+    infection:
+      what: people catch it from the ill they meet
+      changes: [can_catch_it, ill]
+      loop: reinforcing
+    recovery:
+      what: the ill recover or die
+      changes: [ill, no_longer_ill]
+      loop: balancing
+      delay: those who die do so weeks after they were infected
+  observation:
+    # no real record is used yet, so nobody has looked its terms up
+    reported_ill:
+      what: the share known to be ill on each day
+      of: [ill]
+      may_use: unknown
+      about_people: counted
+    reported_deaths:
+      what: the deaths of each day
+      of: [no_longer_ill]
+      may_use: unknown
+      about_people: counted
+  boundary: a closed town, with nobody arriving, being born or losing immunity
+  decision:
+    stay_home:
+      what: how much of their usual contact people give up on each day
+      touches: rates
+      which: [infection]
+      goal: the least contact given up in total
+      limit: the ill who need a bed never outnumber the beds
+      harm: >-
+        the ill who find no bed, if it asks too little; everyone who gives up work, school
+        or company for nothing, if it asks too much
+      asked_in: [stay_home_so_the_beds_suffice]
+  scale:
+    size: [one town, one city]
+    time: [1 day, 1 year]
+    leaves_out: households, ages and who meets whom

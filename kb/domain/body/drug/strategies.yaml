@@ -1,0 +1,255 @@
+# Domain layer, the body, a drug: what holds only for a dose given to a person. The method
+# that fits one person against the others and the two-store chain it runs are general: a
+# chain of stores is chemistry, and fitting a thin case against its fellows is arithmetic.
+
+- id: gut_and_blood_model
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  scales: [in_memory]
+  aliases: [one-compartment model with first-order absorption, oral one-compartment model]
+  summary: >-
+    The level of a drug in the blood at any hour after one dose by mouth: the dose leaves
+    the gut at a fixed share an hour, and the blood is cleared at a fixed share an hour.
+  hides: >-
+    That the body is one well-mixed volume, so a drug that spreads slowly into fat or muscle
+    is not followed and the first hour after the dose is the worst fitted. That both shares
+    are fixed, which holds while no enzyme saturates: at high levels theophylline is cleared
+    more slowly than this says. That the whole dose is taken to reach the blood, so nothing
+    is lost in the gut or to the liver on the way through. And that the volume is not a
+    volume anyone could measure: it is what turns the amount into the level that was seen.
+  math: "c(t) = a(t) / V, with a(t) the two-step chain from the dose D through the gut at k_a to the blood, cleared at k_e"
+  steps: [two_step_decay_chain]
+  connective: then
+  contract:
+    inputs:
+      rates: {dims: [param], units: '{parameter}', symbol: '\gvect{\theta}', element: '\theta_j', index: [j], role: input}
+      dose: {dims: [], units: '{amount}', symbol: D, role: input}
+    outputs:
+      level: {dims: [query], units: '{value}', symbol: '\vect{c}', element: 'c_m', index: [m], role: output}
+  sizes: {param: 'p', query: 'M'}
+  where:
+    - {symbol: 'k_a', means: "the share of what is in the gut that passes into the blood each hour", role: estimated, shape: '\mathbb{R}_{> 0}', units: "h-1"}
+    - {symbol: 'k_e', means: "the share of what is in the blood that is cleared each hour", role: estimated, shape: '\mathbb{R}_{> 0}', units: "h-1"}
+    - {symbol: 'V', means: "the volume the drug behaves as though it filled", role: estimated, shape: '\mathbb{R}_{> 0}', units: "L"}
+    - {symbol: '\vect{t}', means: "the hours after the dose the level is wanted at", role: parameter, shape: '\mathbb{R}_{\ge 0}^{M}', units: "h"}
+  settings: {}
+  satisfies:
+    - question: function
+      requirement: state_at_lead
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "7*M"
+      basis: derived
+      derivation: "the two-step chain at each of the M hours, and a division by the volume"
+    memory:
+      expr: "2*M + 3"
+      basis: derived
+      derivation: "the hours and the level at each of them, and the three rates"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [query]}
+  requires: [first_order_rate, what_enters_less_what_leaves, units_bookkeeping]
+  retire_if: >-
+    a bench run in which a model with a second, slower store has a lower error on the samples
+    after the first hours, or a record whose fitted clearance falls as the level rises.
+  model:
+    card: card.drug
+    keeps:
+      - {kept: mass, as: budget, held: by_construction}
+    architecture:
+      space: one_box
+      time: at_steps
+      edge: closed
+      differences: ignored
+      # every person has rates of their own, where an epidemic has one set for the town
+      sharing: one_each
+    processes:
+      - process: exchange
+        flow: absorption
+        law: first_order_rate
+        reads: own_element
+        form: constant
+        enters: added_term
+        # the share an hour is fitted, not derived: a measured curve, not a law of this gut
+        grade: B
+      - process: decay
+        flow: clearance
+        law: first_order_rate
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: B
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [moment]
+      joined: the_average_follows
+      memory: no_past
+  notations:
+    tex:
+      - '(\rEst{k_a}, \rEst{k_e}, \rEst{V}) = \rIn{\gvect{\theta}}'
+      - '\rOut{c_m} = \frac{\rIn{D}}{\rEst{V}} \frac{\rEst{k_a}}{\rEst{k_a} - \rEst{k_e}} \left( e^{-\rEst{k_e} \rPar{\vect{t}}_m} - e^{-\rEst{k_a} \rPar{\vect{t}}_m} \right)'
+    numpy: "level = two_step_decay_chain(hours, rate_in=rates[0], rate_out=rates[1], start=dose) / rates[2]"
+    jax: |-
+      def gut_and_blood_model(
+          rates: Float[Array, "param"], dose: Float[Array, ""], *, hours: Float[Array, "query"]
+      ) -> Float[Array, "query"]:
+          absorption, clearance, volume = rates
+          # the amount in the blood: the dose through the gut and out again
+          amount = two_step_decay_chain(hours, rate_in=absorption, rate_out=clearance, start=dose)
+          # c = a / V, the level a blood sample would show
+          level = amount / volume
+          return level
+    rust: |-
+      fn gut_and_blood_model(rates: ArrayView1<f64>, dose: f64, hours: ArrayView1<f64>) -> Array1<f64> {
+          // the amount in the blood: the dose through the gut and out again
+          let amount = two_step_decay_chain(hours, rates[0], rates[1], dose);
+          // c = a / V, the level a blood sample would show
+          amount / rates[2]
+      }
+  sources:
+    - "Gibaldi and Perrier (1982), Pharmacokinetics, 2nd ed., Marcel Dekker, chapter 1 (the one-compartment model with first-order absorption)"
+    - "Boeckmann, Sheiner and Beal (1994), NONMEM Users Guide, Part V, University of California, San Francisco (the theophylline study of R. A. Upton, fitted with this model)"
+
+- id: smallest_dose_in_the_window
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: decide
+  scales: [in_memory]
+  aliases: [dosing regimen in a therapeutic window, least total dose that stays in range]
+  summary: >-
+    Choose how much to give and how many hours apart, as little in total as possible, so
+    that once the levels have settled the lowest of them still works and the highest does
+    no harm.
+  hides: >-
+    That it plans the settled state and not the first day, so the level is below the range
+    until it has built up, unless a larger first dose is given. That the range it keeps to
+    is the one published for people in general, not this person's. That every dose is taken
+    exactly on time. And that it answers with the spacing it tried that is cheapest, so a
+    spacing between two of them may be cheaper still.
+  math: "for each spacing τ of the K tried, c_ss(t)/D = (k_a / V (k_a − k_e)) (e^{−k_e t} / (1 − e^{−k_e τ}) − e^{−k_a t} / (1 − e^{−k_a τ})) for 0 ≤ t ≤ τ; D(τ) = c_low / (c_ss(τ)/D), kept if D(τ) max_t c_ss(t)/D < c_high; the τ with the least D(τ)/τ, its doses written at 0, τ, 2τ, … within T"
+  contract:
+    inputs:
+      rates: {dims: [param], units: '{parameter}', symbol: '\gvect{\theta}', element: '\theta_j', index: [j], role: input}
+    outputs:
+      doses: {dims: [time], units: '{amount}', symbol: '\vect{d}', element: 'd_t', index: [t], role: output}
+  sizes: {param: 'p', time: 'T'}
+  where:
+    - {symbol: 'c_\text{low}', means: "the level below which the drug does not work", role: parameter, shape: '\mathbb{R}_{> 0}', units: "mg L-1"}
+    - {symbol: 'c_\text{high}', means: "the level at or above which it harms", role: parameter, shape: '\mathbb{R}_{> 0}', units: "mg L-1"}
+    - {symbol: '\tau', means: "the hours between doses, one of the K tried", role: parameter, shape: '\mathbb{N}', units: "h"}
+    - {symbol: 'D', means: "how much is given each time", role: estimated, shape: '\mathbb{R}_{> 0}', units: "mg"}
+  # the range published for theophylline in adults: it works from 10 mg/L and harms from 20
+  settings: {lowest: 10.0, highest: 20.0, spacings: 24}
+  satisfies:
+    - question: plan
+      requirement: least_total_cost
+      preconditions: {forward_model_available: true}
+  costs:
+    time:
+      expr: "14*K + T"
+      basis: derived
+      derivation: "for each of the K spacings, the settled level per milligram at its trough and at its crest, two exponentials each, the crest itself, and the doses written once"
+    memory:
+      expr: "T + K"
+      basis: derived
+      derivation: "the hours of the plan, and what each spacing would cost"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [first_order_rate, units_bookkeeping, what_enters_less_what_leaves]
+  retire_if: >-
+    a published range for this drug that is not a floor and a ceiling on the level, or a
+    trial in which holding the settled trough at the floor leaves people under-treated.
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\frac{c_\text{ss}(t)}{\rEst{D}} = \frac{\rIn{\theta_1}}{\rIn{\theta_3} (\rIn{\theta_1} - \rIn{\theta_2})} \left( \frac{e^{-\rIn{\theta_2} t}}{1 - e^{-\rIn{\theta_2} \rPar{\tau}}} - \frac{e^{-\rIn{\theta_1} t}}{1 - e^{-\rIn{\theta_1} \rPar{\tau}}} \right)'
+      - 't^\star(\rPar{\tau}) = \frac{1}{\rIn{\theta_1} - \rIn{\theta_2}} \log \frac{\rIn{\theta_1} (1 - e^{-\rIn{\theta_2} \rPar{\tau}})}{\rIn{\theta_2} (1 - e^{-\rIn{\theta_1} \rPar{\tau}})}'
+      - '\rEst{D}(\rPar{\tau}) = \rPar{c_\text{low}} \Big/ \frac{c_\text{ss}(\rPar{\tau})}{\rEst{D}}, \text{ kept if } \rEst{D}(\rPar{\tau}) \frac{c_\text{ss}(t^\star)}{\rEst{D}} < \rPar{c_\text{high}}'
+      - '\rOut{d_t} = \rEst{D}(\rPar{\tau}^\star) \text{ where } t \bmod \rPar{\tau}^\star = 0, \text{ with } \rPar{\tau}^\star = \mathrm{argmin}_{\rPar{\tau}} \rEst{D}(\rPar{\tau}) / \rPar{\tau}'
+    numpy: "doses = np.where(np.arange(hours) % best_spacing == 0, best_dose, 0.0)"
+    jax: |-
+      def smallest_dose_in_the_window(
+          rates: Float[Array, "param"],
+          *,
+          hours: int,
+          lowest: float = 10.0,
+          highest: float = 20.0,
+          spacings: int = 24,
+      ) -> Float[Array, "time"]:
+          absorption, clearance, volume = rates
+          clock = jnp.arange(hours, dtype=rates.dtype)
+          # two equal rates make the chain 0/0, so hold them a hair apart instead
+          tiny = jnp.asarray(1e-6, rates.dtype)
+          gap = absorption - clearance
+          absorption = clearance + jnp.where(jnp.abs(gap) < tiny, tiny, gap)
+          shape = absorption / (volume * (absorption - clearance))
+
+          def per_milligram(hour, spacing):
+              # the settled level per mg given, `hour` hours after a dose
+              built_up = lambda rate: jnp.exp(-rate * hour) / -jnp.expm1(-rate * spacing)
+              return shape * (built_up(clearance) - built_up(absorption))
+
+          def cost_of(spacing):
+              # the level crests between two doses, at an hour the two exponentials give
+              rise = -jnp.expm1(-clearance * spacing)
+              fall = -jnp.expm1(-absorption * spacing)
+              crest = jnp.log(absorption * rise / (clearance * fall)) / (absorption - clearance)
+              crest = jnp.clip(crest, 0.0, spacing)
+              # the dose that puts the lowest level exactly where the drug starts to work
+              dose = lowest / per_milligram(spacing, spacing)
+              peak = dose * per_milligram(crest, spacing)
+              # a spacing whose highest level reaches the harm is no use at any dose
+              return jnp.where(peak < highest, dose / spacing, jnp.inf), dose
+
+          tried = jnp.arange(1, spacings + 1, dtype=rates.dtype)
+          per_hour, dose = jax.vmap(cost_of)(tried)
+          best = jnp.argmin(per_hour)
+          # the dose at every spacing-th hour of the plan, and nothing in between
+          given = jnp.where(jnp.mod(clock, tried[best]) == 0, dose[best], 0.0)
+          doses = jnp.where(jnp.isfinite(per_hour[best]), given, jnp.nan)
+          return doses
+    rust: |-
+      fn smallest_dose_in_the_window(rates: ArrayView1<f64>, hours: usize, lowest: f64, highest: f64, spacings: usize) -> Array1<f64> {
+          let (mut absorption, clearance, volume) = (rates[0], rates[1], rates[2]);
+          // two equal rates make the chain 0/0, so hold them a hair apart instead
+          let gap = absorption - clearance;
+          absorption = clearance + if gap.abs() < 1e-6 { 1e-6 } else { gap };
+          let shape = absorption / (volume * (absorption - clearance));
+          // the settled level per mg given, at t hours after a dose given every τ hours
+          let per_milligram = |t: f64, spacing: f64| {
+              let built_up = |rate: f64| (-rate * t).exp() / -(-rate * spacing).exp_m1();
+              shape * (built_up(clearance) - built_up(absorption))
+          };
+          let mut best: Option<(f64, f64, usize)> = None;
+          for spacing in 1..=spacings {
+              let spacing_hours = spacing as f64;
+              // the level crests between two doses, at an hour the two exponentials give
+              let rise = -(-clearance * spacing_hours).exp_m1();
+              let fall = -(-absorption * spacing_hours).exp_m1();
+              let crest = ((absorption * rise) / (clearance * fall)).ln() / (absorption - clearance);
+              let crest = crest.clamp(0.0, spacing_hours);
+              // the dose that puts the lowest level exactly where the drug starts to work
+              let dose = lowest / per_milligram(spacing_hours, spacing_hours);
+              let peak = dose * per_milligram(crest, spacing_hours);
+              // a spacing whose highest level reaches the harm is no use at any dose
+              if peak < highest && best.is_none_or(|(cost, _, _)| dose / spacing as f64 < cost) {
+                  best = Some((dose / spacing as f64, dose, spacing));
+              }
+          }
+          match best {
+              // the dose at every spacing-th hour of the plan, and nothing in between
+              Some((_, dose, spacing)) => Array1::from_shape_fn(hours, |t| if t % spacing == 0 { dose } else { 0.0 }),
+              None => Array1::from_elem(hours, f64::NAN),
+          }
+      }
+  sources:
+    - "Gibaldi and Perrier (1982), Pharmacokinetics, 2nd ed., Marcel Dekker, chapter 3 (multiple dosing and the settled state)"
+    - "Gondal and Zulfiqar (2026), Aminophylline, StatPearls, https://www.ncbi.nlm.nih.gov/books/NBK545175/ (the range of 10 to 20 mg/L in adults, and harm above 20)"

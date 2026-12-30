@@ -1303,7 +1303,7 @@ Heat Equation
 : The parabolic PDE $$\frac{\partial T}{\partial t} = \kappa \frac{\partial^2 T}{\partial z^2}$$ derived from energy conservation.
 
 Numerical: Finite-Difference Solvers
-: Explicit and implicit schemes on a grid or mesh, and the CFL limit on the time step.
+: Explicit and implicit schemes on a grid or mesh, Crank and Nicolson's average of the two, and the CFL limit on the time step.
 
 **Problem bank.**
 

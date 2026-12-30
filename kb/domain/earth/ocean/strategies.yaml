@@ -1,0 +1,422 @@
+# Domain layer, Earth, ocean: the models that answer the ocean's card.
+
+- id: slab_ocean_temperature_model
+  layer: domain
+  part: strategy
+  rung: model
+  verb: forecast
+  scales: [in_memory]
+  aliases: [slab ocean, stochastic climate model of sea surface temperature, Frankignoul–Hasselmann model]
+  summary: >-
+    The upper ocean at one place as a single well-mixed layer: the weather's heat pushes its
+    temperature away from the season's normal, and the loss of heat to the air pulls it back.
+  hides: >-
+    That currents and eddies do nothing, which fails in the Gulf Stream and near the equator.
+    That the layer keeps one depth all year, although it is deeper in winter, so an anomaly
+    that sinks below the summer layer and returns next winter is missed. That the loss to
+    the air is a straight line through zero with one slope, fitted to records and not derived.
+    And that it follows departures from a normal year, not the temperature itself.
+  math: "ρ c h dT/dt = Q − λ T;  T the departure from the season's normal, Q the weather's departure of the heat flux into the sea"
+  contract:
+    inputs:
+      temperature_anomaly: {dims: [cell], units: degC, symbol: '\vect{T}', role: input}
+      heat_flux_anomaly: {dims: [cell], units: W m-2, symbol: '\vect{Q}', role: input}
+    outputs:
+      tendency: {dims: [cell], units: degC s-1, symbol: '\dot{\vect{T}}', role: output}
+  sizes: {cell: 'N'}
+  where:
+    - {symbol: '\lambda', means: "how much more heat the sea loses for each degree it is too warm", role: parameter, shape: '\mathbb{R}_{> 0}', units: W m-2 degC-1}
+    - {symbol: 'C', means: "the heat that warms one square metre of the layer by a degree, ρ c h: density, specific heat and depth", role: parameter, shape: '\mathbb{R}_{> 0}', units: J m-2 degC-1}
+  costs:
+    time: {expr: "3*N", basis: derived, derivation: "a product, a difference and a division in each cell"}
+    memory: {expr: "3*N", basis: derived, derivation: "the temperature, the heat flux and the rate of change of each cell"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  requires: [what_enters_less_what_leaves]
+  model:
+    card: card.ocean
+    keeps:
+      - {kept: energy, as: budget, held: by_construction}
+    architecture:
+      space: one_box
+      time: undecided  # it gives a tendency; whoever steps it decides
+      edge: values_given
+      differences: ignored
+      sharing: one_for_all
+    processes:
+      - process: exchange  # the loss of heat to the air
+        flow: exchange_with_the_air
+        reads: own_element
+        form: constant
+        enters: added_term
+        grade: C
+      - process: input  # the weather
+        flow: exchange_with_the_air
+        reads: another_field
+        form: constant
+        enters: on_the_noise
+        grade: C
+    leaves_out: [sunlight, carried_by_currents, stirred_by_eddies]
+    uncertainty:
+      - {sits_in: the_step, shape: one_width}
+    data:
+      sample: a_point
+      family: bell_shaped
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [another_variable]
+      joined: the_average_follows
+      memory: one_step
+  notations:
+    tex:
+      - '\rOut{\dot{\vect{T}}} = (\rIn{\vect{Q}} - \rPar{\lambda} \rIn{\vect{T}}) / \rPar{C}'
+    numpy: "tendency = (heat_flux_anomaly - feedback * temperature_anomaly) / heat_capacity"
+    jax: |-
+      def slab_ocean_temperature_model(
+          temperature_anomaly: Float[Array, "cell"],
+          heat_flux_anomaly: Float[Array, "cell"],
+          *,
+          feedback: float,
+          heat_capacity: float,
+      ) -> Float[Array, "cell"]:
+          # Q − λ T, the heat that stays in the layer
+          net_heat = heat_flux_anomaly - feedback * temperature_anomaly
+          # divided by C = ρ c h, the heat that warms it by a degree
+          tendency = net_heat / heat_capacity
+          return tendency
+    rust: |-
+      fn slab_ocean_temperature_model(
+          temperature_anomaly: ArrayView1<f64>,
+          heat_flux_anomaly: ArrayView1<f64>,
+          feedback: f64,
+          heat_capacity: f64,
+      ) -> Array1<f64> {
+          // (Q − λ T) / C
+          (&heat_flux_anomaly - &(&temperature_anomaly * feedback)) / heat_capacity
+      }
+  looked_up: "2026-12-29"
+  retire_if: >-
+    On records it has not seen, from the open ocean away from strong currents, it forecasts
+    the departure from normal no better than saying that today's departure will last.
+  sources:
+    - "Frankignoul and Hasselmann (1977), Stochastic climate models, Part II: Application to sea-surface temperature anomalies and thermocline variability, Tellus 29(4), 289–305, doi:10.3402/tellusa.v29i4.11362"
+    - "Deser, Alexander and Timlin (2003), Understanding the persistence of sea surface temperature anomalies in midlatitudes, J. Climate 16, 57–72 (from one winter to the next it takes the depth of the winter layer to match the records)"
+- id: gas_transfer_with_the_wind
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 4, family: gases_across_the_surface}
+  scales: [in_memory]
+  aliases: [air-sea CO2 flux, piston velocity, bulk flux formula]
+  summary: >-
+    The carbon dioxide crossing the sea surface, from the pressure difference across it and
+    the wind: a transfer velocity that goes as the square of the wind speed, times the
+    solubility, times the difference.
+  hides: >-
+    That the coefficient in front of the square is calibrated, to the ocean's uptake of
+    bomb radiocarbon with one particular wind product, so it belongs with winds averaged the
+    same way: the square of an average wind is not the average of the square, and using a
+    monthly mean wind in place of the mean of the squares understates the transfer by a fifth
+    or more. That bubbles, surfactants, rain and a sea state that does not follow the wind are
+    all inside that one coefficient. And that the Schmidt number here is carbon dioxide's in
+    sea water, so another gas needs its own.
+  math: >-
+    k = 0.251 U^2 (Sc/660)^(-1/2) in cm per hour, with Sc = 2116.8 - 136.25 T + 4.7353 T^2
+    - 0.092307 T^3 + 0.0007555 T^4; F = k rho k0 (p_air - p_water), positive into the sea
+  contract:
+    inputs:
+      wind_speed:
+        dims: ['{sample}']
+        units: 'm s-1'
+        symbol: \vect{U}
+        element: U_n
+        index: [n]
+        role: input
+      temperature:
+        dims: ['{sample}']
+        units: 'degC'
+        symbol: \vect{T}
+        element: T_n
+        index: [n]
+        role: input
+      water_pressure:
+        dims: ['{sample}']
+        units: 'atm'
+        symbol: \vect{p}
+        element: p_n
+        index: [n]
+        role: input
+      air_pressure:
+        dims: ['{sample}']
+        units: 'atm'
+        symbol: \vect{q}
+        element: q_n
+        index: [n]
+        role: input
+      solubility:
+        dims: []
+        units: 'mol kg-1 atm-1'
+        symbol: k_0
+        element: k_0
+        index: []
+        role: parameter
+      density:
+        dims: []
+        units: 'kg m-3'
+        symbol: \rho
+        element: \rho
+        index: []
+        role: parameter
+    outputs:
+      flux:
+        dims: ['{sample}']
+        units: 'mol m-2 s-1'
+        symbol: \vect{F}
+        element: F_n
+        index: [n]
+        role: output
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'S_n', index: [n], means: "the Schmidt number of carbon dioxide in sea water at this temperature", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "1"}
+    - {symbol: 'k_n', index: [n], means: "the transfer velocity, how fast a metre of water exchanges its gas", role: estimated, shape: '\mathbb{R}_{\geq 0}^{N}', units: "m s-1"}
+  satisfies:
+    - {question: point_value, requirement: carbon_crossing_the_surface}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a polynomial and a product per sample"}
+    memory: {expr: "n", basis: derived, derivation: "one flux per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: [sample]
+  requires: []
+  notations:
+    tex:
+      - \rEst{S_n} = 2116.8 - 136.25 \rIn{T_n} + 4.7353 \rIn{T_n}^2 - 0.092307 \rIn{T_n}^3 + 0.0007555 \rIn{T_n}^4
+      - \rEst{k_n} = \frac{0.251 \rIn{U_n}^2}{3.6 \times 10^{5}} \left( \frac{\rEst{S_n}}{660} \right)^{-1/2} \text{ so } \rOut{F_n} = \rEst{k_n} \rPar{\rho} \rPar{k_0} \left( \rIn{q_n} - \rIn{p_n} \right)
+    numpy: |-
+      schmidt = (
+          2116.8
+          - 136.25 * temperature
+          + 4.7353 * temperature**2
+          - 0.092307 * temperature**3
+          + 0.0007555 * temperature**4
+      )
+      # 0.251 cm/h per (m/s)^2, in metres a second
+      transfer = 0.251 * wind_speed**2 / 3.6e5 * (schmidt / 660.0) ** -0.5
+      flux = transfer * density * solubility * (air_pressure - water_pressure)
+    jax: |-
+      def gas_transfer_with_the_wind(
+          wind_speed: Float[Array, "sample"],
+          temperature: Float[Array, "sample"],
+          water_pressure: Float[Array, "sample"],
+          air_pressure: Float[Array, "sample"],
+          solubility: Float[Array, ""],
+          density: Float[Array, ""],
+      ) -> Float[Array, "sample"]:
+          # the Schmidt number of carbon dioxide in sea water (Wanninkhof 2014, Table 1)
+          schmidt = (
+              2116.8
+              - 136.25 * temperature
+              + 4.7353 * temperature**2
+              - 0.092307 * temperature**3
+              + 0.0007555 * temperature**4
+          )
+          # 0.251 cm/h per (m/s)^2, in metres a second
+          transfer = 0.251 * wind_speed**2 / 3.6e5 * (schmidt / 660.0) ** -0.5
+          return transfer * density * solubility * (air_pressure - water_pressure)
+    rust: |-
+      fn gas_transfer_with_the_wind(
+          wind_speed: ArrayView1<f64>,
+          temperature: ArrayView1<f64>,
+          water_pressure: ArrayView1<f64>,
+          air_pressure: ArrayView1<f64>,
+          solubility: f64,
+          density: f64,
+      ) -> Array1<f64> {
+          let schmidt = temperature.mapv(|t| {
+              2116.8 - 136.25 * t + 4.7353 * t * t - 0.092307 * t.powi(3) + 0.0007555 * t.powi(4)
+          });
+          let mut flux = Array1::zeros(wind_speed.len());
+          Zip::from(&mut flux)
+              .and(&wind_speed)
+              .and(&schmidt)
+              .and(&water_pressure)
+              .and(&air_pressure)
+              .for_each(|f, &u, &sc, &p, &q| {
+                  // 0.251 cm/h per (m/s)^2, in metres a second
+                  let transfer = 0.251 * u * u / 3.6e5 * (sc / 660.0).powf(-0.5);
+                  *f = transfer * density * solubility * (q - p);
+              });
+          flux
+      }
+  sources:
+    - "Wanninkhof (2014), Relationship between wind speed and gas exchange over the ocean revisited, Limnology and Oceanography: Methods 12, 351-362, doi:10.4319/lom.2014.12.351 (the coefficient 0.251, the Schmidt number polynomial, and what the coefficient was calibrated against)"
+    - "Weiss (1974), Carbon dioxide in water and seawater: the solubility of a non-ideal gas, Marine Chemistry 2, 203-215, doi:10.1016/0304-4203(74)90015-2 (the solubility the flux is scaled by)"
+- id: depth_integrated_production
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 21, family: npz_production}
+  scales: [in_memory]
+  aliases: [VGPM, vertically generalised production model, satellite primary production]
+  summary: >-
+    The carbon a column of sea fixes in a day, from the chlorophyll at its surface, how warm
+    it is, how much light falls on it and how deep the light reaches: a rate per unit of
+    chlorophyll that depends on temperature alone, spread over the lit column.
+  hides: >-
+    That the rate per unit of chlorophyll peaks near twenty degrees and falls above it, which
+    is a fit to a few thousand measured profiles and not a law: the warmest water is not the
+    most productive. That the surface chlorophyll is read as the whole lit column's, so a
+    subsurface maximum, which is where much of the growth in clear water happens, is counted
+    only as far as the surface shows it. That chlorophyll per cell changes with light and
+    nutrients, so the same chlorophyll is not the same carbon. And that this is production
+    gross of the respiration of everything else in the water, which is what a carbon budget
+    needs instead.
+  math: >-
+    P = 0.66125 p(T) [E / (E + 4.1)] Z C D, with p(T) = 1.2956 + 2.749e-1 T + 6.17e-2 T^2
+    - 2.05e-2 T^3 + 2.462e-3 T^4 - 1.348e-4 T^5 + 3.4132e-6 T^6 - 3.27e-8 T^7, held at 4.0
+    above 28.5 degrees and 1.13 below -1
+  contract:
+    inputs:
+      chlorophyll:
+        dims: ['{sample}']
+        units: 'mg m-3'
+        symbol: \vect{C}
+        element: C_n
+        index: [n]
+        role: input
+      temperature:
+        dims: ['{sample}']
+        units: 'degC'
+        symbol: \vect{T}
+        element: T_n
+        index: [n]
+        role: input
+      surface_light:
+        dims: ['{sample}']
+        units: 'mol m-2 d-1'
+        symbol: \vect{E}
+        element: E_n
+        index: [n]
+        role: input
+      lit_depth:
+        dims: ['{sample}']
+        units: 'm'
+        symbol: \vect{Z}
+        element: Z_n
+        index: [n]
+        role: input
+      daylength:
+        dims: ['{sample}']
+        units: 'h'
+        symbol: \vect{D}
+        element: D_n
+        index: [n]
+        role: input
+    outputs:
+      production:
+        dims: ['{sample}']
+        units: 'mg m-2 d-1'
+        symbol: \vect{P}
+        element: P_n
+        index: [n]
+        role: output
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'q_n', index: [n], means: "the polynomial's own value, which is only read inside the temperatures it was fitted in", role: estimated, shape: '\mathbb{R}^{N}', units: "mg mg-1 h-1"}
+    - {symbol: 'p_n', index: [n], means: "the carbon a milligram of chlorophyll fixes in an hour at its best depth, at this temperature", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mg mg-1 h-1"}
+  satisfies:
+    - {question: point_value, requirement: carbon_fixed_in_the_column}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a seventh-order polynomial and a product per sample"}
+    memory: {expr: "n", basis: derived, derivation: "one rate per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: [sample]
+  requires: []
+  notations:
+    tex:
+      - \rEst{q_n} = 1.2956 + 0.2749 \rIn{T_n} + 0.0617 \rIn{T_n}^2 - 0.0205 \rIn{T_n}^3 + 2.462 \times 10^{-3} \rIn{T_n}^4 - 1.348 \times 10^{-4} \rIn{T_n}^5 + 3.4132 \times 10^{-6} \rIn{T_n}^6 - 3.27 \times 10^{-8} \rIn{T_n}^7
+      - \rEst{p_n} = 1.13 \text{ where } \rIn{T_n} < -1 \text{, } \rEst{q_n} \text{ where } -1 \leq \rIn{T_n} \leq 28.5 \text{, and } 4.0 \text{ where } \rIn{T_n} > 28.5
+      - \rOut{P_n} = 0.66125 \rEst{p_n} \frac{\rIn{E_n}}{\rIn{E_n} + 4.1} \rIn{Z_n} \rIn{C_n} \rIn{D_n}
+    numpy: |-
+      warmth = np.clip(temperature, -1.0, 28.5)
+      best = (
+          1.2956
+          + 2.749e-1 * warmth
+          + 6.17e-2 * warmth**2
+          - 2.05e-2 * warmth**3
+          + 2.462e-3 * warmth**4
+          - 1.348e-4 * warmth**5
+          + 3.4132e-6 * warmth**6
+          - 3.27e-8 * warmth**7
+      )
+      best = np.where(temperature > 28.5, 4.0, np.where(temperature < -1.0, 1.13, best))
+      light = surface_light / (surface_light + 4.1)
+      production = 0.66125 * best * light * lit_depth * chlorophyll * daylength
+    jax: |-
+      def depth_integrated_production(
+          chlorophyll: Float[Array, "sample"],
+          temperature: Float[Array, "sample"],
+          surface_light: Float[Array, "sample"],
+          lit_depth: Float[Array, "sample"],
+          daylength: Float[Array, "sample"],
+      ) -> Float[Array, "sample"]:
+          # the polynomial is fitted between -1 and 28.5 degrees and held flat outside it,
+          # and it is evaluated on the clipped temperature so the gradient stays finite there
+          warmth = jnp.clip(temperature, -1.0, 28.5)
+          best = (
+              1.2956
+              + 2.749e-1 * warmth
+              + 6.17e-2 * warmth**2
+              - 2.05e-2 * warmth**3
+              + 2.462e-3 * warmth**4
+              - 1.348e-4 * warmth**5
+              + 3.4132e-6 * warmth**6
+              - 3.27e-8 * warmth**7
+          )
+          best = jnp.where(
+              temperature > 28.5, 4.0, jnp.where(temperature < -1.0, 1.13, best)
+          )
+          light = surface_light / (surface_light + 4.1)
+          return 0.66125 * best * light * lit_depth * chlorophyll * daylength
+    rust: |-
+      fn depth_integrated_production(
+          chlorophyll: ArrayView1<f64>,
+          temperature: ArrayView1<f64>,
+          surface_light: ArrayView1<f64>,
+          lit_depth: ArrayView1<f64>,
+          daylength: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          let mut production = Array1::zeros(chlorophyll.len());
+          Zip::from(&mut production)
+              .and(&chlorophyll)
+              .and(&temperature)
+              .and(&surface_light)
+              .and(&lit_depth)
+              .and(&daylength)
+              .for_each(|p, &c, &t, &e, &z, &d| {
+                  // held flat outside the range the polynomial was fitted in
+                  let best = if t > 28.5 {
+                      4.0
+                  } else if t < -1.0 {
+                      1.13
+                  } else {
+                      1.2956 + 2.749e-1 * t + 6.17e-2 * t * t - 2.05e-2 * t.powi(3)
+                          + 2.462e-3 * t.powi(4)
+                          - 1.348e-4 * t.powi(5)
+                          + 3.4132e-6 * t.powi(6)
+                          - 3.27e-8 * t.powi(7)
+                  };
+                  *p = 0.66125 * best * (e / (e + 4.1)) * z * c * d;
+              });
+          production
+      }
+  sources:
+    - "Behrenfeld and Falkowski (1997), Photosynthetic rates derived from satellite-based chlorophyll concentration, Limnology and Oceanography 42, 1-20, doi:10.4319/lo.1997.42.1.0001 (the model, the polynomial in temperature, and the light term)"

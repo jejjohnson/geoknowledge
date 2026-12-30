@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from geokb._src import evidence, selection
+from geokb._src import ageing, evidence, models, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -77,6 +77,21 @@ def _cited(source: str) -> str:
     return re.sub(
         r"arXiv:(\d{4}\.\d+)", r"[arXiv:\1](https://arxiv.org/abs/\1)", source
     )
+
+
+def _in_force(principle: Entry) -> str:
+    """Who made a rule that people agreed on and when it holds, or nothing for a law.
+
+    Examples:
+        >>> _in_force({"made_by": "a committee", "from": "1972-01-01"})
+        ' Made by a committee, in force from 1972-01-01.'
+        >>> _in_force({})
+        ''
+    """
+    if "made_by" not in principle:
+        return ""
+    until = f" until {principle['until']}" if "until" in principle else ""
+    return f" Made by {principle['made_by']}, in force from {principle['from']}{until}."
 
 
 def _dims(spec: Entry) -> str:
@@ -295,6 +310,33 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
     return blocks
 
 
+def _model(strategy: Entry) -> str:
+    """The slots of a model and the word each holds, as a table, and what one view of it
+    says about the other."""
+    said = strategy["model"]
+    card = said.get("card")
+    lines = [
+        f"It answers `{card}`."
+        if card
+        else "It holds no physics, so it is described from the data alone.",
+        "",
+        "| Slot | Says |",
+        "| --- | --- |",
+    ]
+    lines += [
+        f"| {slot.replace('_', ' ')} | {word.replace('_', ' ')} |"
+        for slot, word in models.filled(said).items()
+    ]
+    across = models.read_across(said)
+    if across:
+        read = "; ".join(
+            f"{slot.replace('_', ' ')}: {word.replace('_', ' ')}"
+            for slot, word in across.items()
+        )
+        lines += ["", f"Read by the script from what is said above: {read}."]
+    return "\n".join(lines)
+
+
 def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
     """Where a strategy sits in the three stacks, in words.
 
@@ -312,7 +354,8 @@ def _places(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
             f"({level['stack']} stack, {level['tier']} tier)"
         )
         if place.get("step"):
-            text += f", step {place['step'].replace('_', ' ')}"
+            said_as = "word" if "slots" in level else "step"
+            text += f", {said_as} {place['step'].replace('_', ' ')}"
         said.append(text)
     return "; ".join(said)
 
@@ -381,6 +424,8 @@ def strategy_page(
         _sentences(strategy["summary"]),
         "",
     ]
+    if strategy.get("replaced_by"):
+        parts += [f"**Replaced by {_link(strategy['replaced_by'])}.**", ""]
     if strategy.get("hides"):
         parts += ["## What the name hides", "", _sentences(strategy["hides"]), ""]
     if strategy.get("steps"):
@@ -412,6 +457,8 @@ def strategy_page(
     if settings:
         listed = ", ".join(f"`{key}` = `{value}`" for key, value in settings.items())
         parts += [f"Settings: {listed}.", ""]
+    if strategy.get("model"):
+        parts += ["## What it assumes as a model", "", _model(strategy), ""]
     if strategy.get("satisfies"):
         parts += ["## What it can answer", "", _moods(strategy), ""]
     else:
@@ -452,13 +499,22 @@ def strategy_page(
     if strategy.get("requires"):
         parts += ["## Principles it rests on", ""]
         for principle in strategy["requires"]:
-            statement = knowledge_base[principle]["statement"]
-            parts.append(f"- `{principle}`: {statement}")
+            entry = knowledge_base[principle]
+            parts.append(f"- `{principle}`: {entry['statement']}{_in_force(entry)}")
         parts.append("")
+    against = ageing.disagreements(knowledge_base, name)
+    if against:
+        parts += ["## What says otherwise", ""]
+        parts += [f"- `{other}`: {why}" for other, why in against.items()]
+        parts.append("")
+    if strategy.get("retire_if"):
+        parts += ["## What would retire it", "", _sentences(strategy["retire_if"]), ""]
     if strategy.get("sources"):
         parts += ["## Sources", ""]
         parts += [f"- {_cited(source)}" for source in strategy["sources"]]
         parts.append("")
+        if strategy.get("looked_up"):
+            parts += [f"Last looked up on {strategy['looked_up']}.", ""]
     elif strategy.get("unsourced"):
         parts += [
             "## Sources",

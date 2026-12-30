@@ -1,0 +1,48 @@
+# The maker quotes a band's noise as the temperature difference it could just tell apart over
+# a blackbody at a reference temperature, which is how Daniels (2010) defines NEΔT. The sea
+# is colder than that reference, and a colder scene gives less radiance per kelvin, so the
+# same detector is noisier there. Sizes illustrative: two thermal bands.
+id: how_noisy_a_pixel_is_over_the_sea
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the noise of the two thermal bands over a sea at 290 K, as a covariance, from the
+  noise the maker quotes at a 300 K blackbody.
+
+question:
+  kind: distribution
+  requirement: spread_through_a_function
+
+declares:
+  linear_regime: true
+
+given:
+  quoted_noise_covariance: {}
+  reference_temperature: {}
+
+# what this leaves out: the noise added by the optics and the electronics behind the
+# detector, how the zero drifts between two looks at the blackbody, and the noise that
+# varies from one pixel of the array to the next
+residue: [optics_and_electronics_noise, drift_between_calibrations, pixel_to_pixel_spread]
+
+sizes: {n: 2, m: 2}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: carry_it_to_the_scene
+    status: accepted
+    connective: then
+    clauses:
+      - noise_over_the_sea_it_looks_at
+
+alternatives:
+  - >-
+    Use the quoted figure as it stands, which understates the noise over a sea ten degrees
+    colder than the blackbody it was quoted at by about a tenth of itself.
+  - >-
+    Draw radiances, push each through the brightness temperature and take the spread, which
+    needs no straight line but thousands of evaluations for a function that is nearly one.

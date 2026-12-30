@@ -47,6 +47,7 @@ y_i = Σ_{j ∈ nz(i)} A_ij x_j
 - `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives exact_product).
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives exact_product).
 - `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives exact_product).
+- `how_wide_the_pixels_of_one_sweep_are`, clause `widths_across_the_sweep`: wrong answer (asked for smallest_resolved_scale; it gives exact_product).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives exact_product).
 - `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: admitted. It is in the plan selection chose.
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives exact_product).

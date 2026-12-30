@@ -1,0 +1,69 @@
+# Domain layer, the body, exercise: the clauses of its three sentences.
+- id: fit_the_power_trend
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: find the straight line that best fits this person's test powers against the day, and how far its slope could be from that
+  input: test_powers
+  given: [straight_line_in_time]
+  output: power_trend
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    ordinary_least_squares:
+      inputs: {features: straight_line_in_time, targets: test_powers}
+      outputs: {weights: power_trend.weights}
+      units: {value: "1", signal: "W"}
+      dims: {sample: [test], feature: [feature]}
+      # n: the tests of a season; p: the column of ones and the day.
+      sizes: {n: 12, p: 2}
+    residual_block_bootstrap:
+      inputs: {features: straight_line_in_time, targets: test_powers}
+      outputs: {weights: power_trend.weights, draws: power_trend.draws}
+      units: {value: "1", signal: "W"}
+      dims: {sample: [test], feature: [feature]}
+      # Blocks of two tests: a good fortnight, or a cold, leaves its mark on the test
+      # beside it, so the misfits of neighbouring tests are resampled together.
+      settings: {block_length: 2, resamples: 2000}
+      sizes: {n: 12, p: 2, B: 2000}
+
+- id: power_on_race_day
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the season's sessions and this person's gains and fading times, give the power they will hold on race day
+  input: session_loads
+  given: [response_parameters]
+  output: race_day_result
+  preserves: []
+  question: {kind: point_value, requirement: sum_of_unit_responses}
+  bindings:
+    fitness_fatigue_model:
+      inputs: {loads: session_loads, parameters: response_parameters}
+      outputs: {performance: race_day_result.power, fatigue: race_day_result.fatigue}
+      units: {load: "1", parameter: mixed, value: W}
+      dims: {}
+      # a season of days, and the four gains and fading times
+      sizes: {T: 180, p: 5}
+
+- id: choose_the_week_load
+  layer: domain
+  part: clause
+  rung: step
+  verb: decide
+  text: choose the hardest week of training that still leaves this person under their fatigue limit on race day
+  input: response_parameters
+  given: [session_loads, fatigue_limit]
+  output: hardest_week_that_keeps_the_limit
+  preserves: []
+  question: {kind: plan, requirement: most_within_a_limit}
+  bindings:
+    hardest_week_within_the_fatigue_limit:
+      inputs: {parameters: response_parameters, done: session_loads, limit: fatigue_limit}
+      outputs: {share: hardest_week_that_keeps_the_limit}
+      units: {parameter: mixed, load: "1", value: W}
+      dims: {}
+      # the season so far, the week being planned, and the halvings
+      sizes: {T: 180, p: 5, I: 30}

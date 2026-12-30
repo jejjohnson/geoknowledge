@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 Turn longitude, latitude and height into Cartesian coordinates with their origin at the Earth's centre.
 

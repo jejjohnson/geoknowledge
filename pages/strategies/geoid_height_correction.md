@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `convert_units`, a kind of `transformation`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 Turn a height above the ellipsoid, as a satellite positioning system gives it, into a height above mean sea level by subtracting the geoid's height there.
 

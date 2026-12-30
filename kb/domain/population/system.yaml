@@ -1,0 +1,8 @@
+# Domain layer, population: the system, and the rules each of its applications obeys.
+
+- id: system.population
+  layer: domain
+  part: system
+  summary: Many people who meet each other, counted and not named.
+  applications:
+    epidemic: {obeys: [rule.biology, rule.behaviour]}

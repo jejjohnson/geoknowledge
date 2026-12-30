@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `select`, a kind of `filtering`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 The depth of the mixed layer as the first depth below 10 m where temperature falls 0.2 K below its value at 10 m, for profiles with no salinity.
 

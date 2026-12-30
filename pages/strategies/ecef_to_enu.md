@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: primitive.
-Layer: general.
+Layer: domain.
 
 Express a position as east, north and up from a reference point, by a shift and a rotation.
 

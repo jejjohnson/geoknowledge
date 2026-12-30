@@ -14,6 +14,7 @@ Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS t
 
 That UTC is not uniform: a minute can hold 61 seconds, so differences of UTC stamps are off by the leap seconds between them.
 That the table of leap seconds is data, published and changing, not a formula.
+That no more are added from 20 May 2027, so from then on the difference stays what it is on that day.
 
 ## In maths
 
@@ -46,9 +47,7 @@ TAI = UTC + ΔAT(date), ΔAT = 10 s from 1972-01-01 and one more at each of the 
 
 - `altimeter_times_on_tai`, clause `utc_to_tai`: admitted. It is in the plan selection chose.
 - `dimensionless_numbers_of_the_gulf_stream`, clause `dimensionless_numbers_of_the_stream`: wrong answer (asked for dimensionless_groups; it gives same_instant_on_a_uniform_scale).
-- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units; it gives same_instant_on_a_uniform_scale).
 - `heights_above_the_geoid`, clause `subtract_geoid`: wrong answer (asked for height_above_the_geoid; it gives same_instant_on_a_uniform_scale).
-- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units; it gives same_instant_on_a_uniform_scale).
 
 ## In GeoStack
 
@@ -94,6 +93,7 @@ fn time_scale_conversion(utc: ArrayView1<f64>) -> Array1<f64> {
 ## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
+- `leap_seconds_are_announced`: Civil time (UTC) is kept close to the turning of the Earth by adding a second when the people who measure the turning announce one, so its distance from atomic time is a table to look up and not a law to compute. Made by the International Telecommunication Union (the International Earth Rotation and Reference Systems Service announces each second), in force from 1972-01-01 until 2027-05-20.
 
 ## Sources
 

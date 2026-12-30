@@ -1,0 +1,107 @@
+# Domain layer, Earth, methane: the steps of the three questions about what makes the gas
+# and about the people told of it. Each binds a general method: two of biology, one of
+# evidence.
+
+- id: how_much_gas_the_tip_gives_off
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the waste buried in each year of the tip's life and how long ago each load went in,
+    with the rate at which waste rots, the gas a kilogram of it holds and the share the cover
+    eats, give the methane the tip puts into the air in a year
+  input: waste_buried_each_year
+  given:
+    - years_since_each_load
+    - how_fast_the_waste_rots
+    - gas_a_kilogram_of_waste_holds
+    - share_the_cover_eats
+  output: gas_the_tip_gives_off
+  preserves: []
+  question:
+    kind: point_value
+    requirement: gas_a_buried_stock_gives_off
+  bindings:
+    first_order_decay_of_a_buried_stock:
+      inputs:
+        stock_placed: waste_buried_each_year
+        years_since: years_since_each_load
+        decay_rate: how_fast_the_waste_rots
+        gas_per_unit: gas_a_kilogram_of_waste_holds
+        share_eaten: share_the_cover_eats
+      outputs:
+        escaping: gas_the_tip_gives_off
+      units:
+        mass: "kg"
+        time: "yr"
+      dims:
+        deposit: [load]
+      sizes: {n: 30}
+
+- id: how_much_gas_the_herds_give_off
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from how many animals each herd holds and the energy one of them takes in a day, with the
+    share of that energy lost as methane and the energy a kilogram of methane carries, give
+    the methane each herd gives off in a day
+  input: animals_in_each_herd
+  given:
+    - energy_each_animal_eats
+    - share_of_the_feed_lost_as_methane
+    - energy_a_kilogram_of_methane_carries
+  output: gas_each_herd_gives_off
+  preserves: [herd]
+  question:
+    kind: point_value
+    requirement: gas_a_herd_gives_off
+  bindings:
+    methane_from_what_a_herd_eats:
+      inputs:
+        animals: animals_in_each_herd
+        energy_eaten: energy_each_animal_eats
+        share_lost: share_of_the_feed_lost_as_methane
+        energy_per_mass: energy_a_kilogram_of_methane_carries
+      outputs:
+        given_off: gas_each_herd_gives_off
+      units:
+        energy: "MJ"
+        time: "d"
+        mass: "kg"
+      dims:
+        herd: [herd]
+      sizes: {n: 60}
+
+- id: what_share_is_stopped_by_the_deadline
+  layer: domain
+  part: clause
+  rung: step
+  verb: fit_distribution
+  text: >-
+    from the days since each notice was sent and whether its leak is still running, give the
+    share of notified leaks that will have stopped by the deadline
+  input: days_since_we_told_them
+  given:
+    - whether_it_is_still_leaking
+    - the_deadline_we_promised
+  output: share_stopped_by_the_deadline
+  preserves: []
+  question:
+    kind: point_value
+    requirement: share_acted_on_by_a_deadline
+  bindings:
+    exponential_wait_from_censored_records:
+      inputs:
+        waits: days_since_we_told_them
+        still_running: whether_it_is_still_leaking
+        deadline: the_deadline_we_promised
+      outputs:
+        share_by_the_deadline: share_stopped_by_the_deadline
+      units:
+        time: "d"
+      dims:
+        record: [notice]
+      sizes: {n: 40}

@@ -25,6 +25,8 @@ trade_offs:
   - [local_optimal_interpolation, optimal_interpolation]
   # the same map: the lattice is cheaper with many readings, and pays for its nodes
   - [local_optimal_interpolation, sparse_precision_mapping]
+  # a sentence that budgets the error drops the shift when the delay spreads widely
+  - [mean_delay_shift, richardson_lucy_deconvolution]
   - [optimal_interpolation, sparse_precision_mapping]
   - [ordinary_least_squares, stochastic_gradient_descent]
   # a sentence that budgets approximation keeps only the sampler (F6, #41)
@@ -34,7 +36,9 @@ trade_offs:
 # sensitivity budget), then delete its line.
 to_separate:
   # quality nobody states: order or stability
+  - [crank_nicolson_step, implicit_euler_step]
   - [explicit_euler_step, runge_kutta_step]
   - [lie_trotter_step, operator_splitting_step]
+  - [simpson_integration, trapezoid_integration]
   # a property not yet written, declared by the sentences that need it
   - [gev_return_period, gpd_poisson_return_period]

@@ -1,0 +1,56 @@
+# The design question, and the practice problem this application was opened from: "How
+# deep must the piles go to reach ground that never thaws?" The swing is followed down
+# until the warmest day of the year no longer reaches freezing, which is the same first
+# crossing as the other two questions, in depth rather than in time.
+id: how_deep_must_the_piles_go
+layer: domain
+part: sentence
+rung: recipe
+# asked of ground already watched, to say what it is like where nobody has dug
+activity: monitoring
+text: >-
+  Say how deep a pile has to reach to stand in ground whose warmest day of the year is
+  still below freezing, from the average and the swing at the top of the ground.
+
+question:
+  kind: element_set
+  requirement: first_crossing
+
+declares:
+  forward_model_available: true
+
+given:
+  candidate_depths: {}
+  yearly_swing: {}
+  mean_ground_temperature: {}
+  ground_diffusivity: {}
+  freezing_point: {}
+  no_margin_at_all: {}
+
+# what the answer leaves out: that the ice in the ground absorbs the heat this wave carries
+# past it, that a run of warm years is nowhere in one year of one shape, and how much
+# deeper than this the builder should go for the grip the pile needs
+residue: [melting_the_wave_ignores, warming_over_the_years, grip_below_the_front]
+
+sizes: {n: 200}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: wave_then_cross_in_depth
+    status: accepted
+    connective: then
+    clauses:
+      - how_close_each_depth_comes_to_thawing
+      - depth_the_thawing_stops_at
+
+alternatives:
+  - >-
+    Take the deepest thaw ever probed at the site and add a margin, which is what a code of
+    practice does; it needs a long record at that site and says nothing about a site without
+    one.
+  - >-
+    Read the depth off a borehole's own thermometers over a year, which is the measurement
+    this wave stands in for, and the thing to do before building anything that matters.

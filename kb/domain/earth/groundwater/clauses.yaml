@@ -1,0 +1,122 @@
+# Domain layer, Earth, groundwater: the four steps its three sentences are made of. The
+# conductivity step opens two of them, because nothing else can be said about an aquifer
+# until it has been measured; the river's shares stand alone.
+- id: how_easily_the_ground_passes_water_here
+  layer: domain
+  part: clause
+  rung: step
+  verb: retrieve
+  text: >-
+    from the rate the well was pumped at and the water standing at two distances from it,
+    give how easily this ground passes water
+  input: water_taken_by_the_pump
+  given:
+    - distances_from_the_well
+    - water_standing_in_the_boreholes
+  output: how_easily_the_ground_passes_water
+  preserves: []
+  question:
+    kind: point_value
+    requirement: conductivity_of_the_ground
+  bindings:
+    conductivity_from_a_pumping_test:
+      inputs:
+        pumped: water_taken_by_the_pump
+        radii: distances_from_the_well
+        thicknesses: water_standing_in_the_boreholes
+      outputs:
+        conductivity: how_easily_the_ground_passes_water
+      units: {}
+      dims:
+        borehole: [borehole]
+      sizes: {n: 2}
+- id: how_long_the_water_was_on_its_way
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from how easily the ground passes water, the share of it that is gaps, and how far and
+    how much lower the spring is, give how long the water has been underground
+  input: how_easily_the_ground_passes_water
+  given:
+    - share_of_the_rock_that_is_gaps
+    - distance_to_the_spring
+    - fall_of_the_table_along_the_way
+  output: age_of_the_spring_water
+  preserves: []
+  question:
+    kind: point_value
+    requirement: time_water_takes_to_travel
+  bindings:
+    travel_time_through_the_pores:
+      inputs:
+        conductivity: how_easily_the_ground_passes_water
+        porosity: share_of_the_rock_that_is_gaps
+        distance: distance_to_the_spring
+        drop: fall_of_the_table_along_the_way
+      outputs:
+        age: age_of_the_spring_water
+      units: {}
+      sizes: {}
+- id: where_the_table_would_stand_while_pumping
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: >-
+    from how easily the ground passes water, the rate asked about, and the height the table
+    holds out at the edge of the funnel, give the water each village well would stand in
+  input: how_easily_the_ground_passes_water
+  given:
+    - water_the_pump_would_take
+    - radius_the_pumping_reaches
+    - water_standing_at_that_radius
+    - distances_of_the_village_wells
+  output: water_the_village_wells_would_stand_in
+  preserves: []
+  question:
+    kind: function
+    requirement: height_of_the_table_at_a_distance
+  bindings:
+    steady_cone_around_a_well:
+      inputs:
+        conductivity: how_easily_the_ground_passes_water
+        pumped: water_the_pump_would_take
+        outer_radius: radius_the_pumping_reaches
+        outer_thickness: water_standing_at_that_radius
+        radii: distances_of_the_village_wells
+      outputs:
+        thicknesses: water_the_village_wells_would_stand_in
+      units: {}
+      dims:
+        place: [place]
+      sizes: {n: 4}
+- id: what_share_each_water_supplied
+  layer: domain
+  part: clause
+  rung: step
+  verb: quantify_source
+  text: >-
+    from the tracers measured in the river and the same tracers measured in each of the
+    waters that feed it, give the share the river took from each
+  input: tracers_in_the_river
+  given:
+    - tracers_in_each_water
+  output: share_from_each_water
+  preserves: []
+  question:
+    kind: point_value
+    requirement: shares_of_the_sources
+  bindings:
+    end_member_mixing:
+      inputs:
+        mixture_tracers: tracers_in_the_river
+        source_tracers: tracers_in_each_water
+      outputs:
+        shares: share_from_each_water
+      units: {concentration: mg L-1}
+      dims:
+        tracer: [tracer]
+        source: [source]
+      sizes: {m: 3, k: 3}

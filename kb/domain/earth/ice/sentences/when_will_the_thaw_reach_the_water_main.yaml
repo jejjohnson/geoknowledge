@@ -1,0 +1,56 @@
+# The timing question: the same front, then the same crossing the kitchen's roast and the
+# magma under Reykjanes use, in time again. A main at 1.2 m is below the thaw of a usual
+# year on this plain and inside the thaw of a warm one, which is what makes the day worth
+# asking for.
+id: when_will_the_thaw_reach_the_water_main
+layer: domain
+part: sentence
+rung: recipe
+# asked of ground already watched, to say when it reaches a depth
+activity: monitoring
+text: >-
+  Say which day of the year the thaw is expected to reach the water main, from the
+  temperature at the top of the ground and how deep the main is buried.
+
+question:
+  kind: element_set
+  requirement: first_crossing
+
+declares:
+  forward_model_available: true
+
+given:
+  surface_temperature_record: {}
+  freezing_point: {}
+  day_length: {}
+  ground_conductivity: {}
+  latent_heat_per_volume: {}
+  days_of_the_year: {}
+  water_main_depth: {}
+
+# what the answer leaves out: the heat the water in the main carries with it, that the
+# trench it was laid in was backfilled with something else, and how wide the answer is
+residue: [heat_from_the_pipe_itself, the_trench_backfill, spread_of_the_day]
+
+sizes: {n: 365}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: front_then_cross
+    status: accepted
+    connective: then
+    clauses:
+      - the_front_through_the_season
+      - day_the_front_reaches_the_main
+
+alternatives:
+  - >-
+    Take the day from the thaw of past years at the same place, which needs no formula at
+    all and carries every local thing the formula leaves out; it cannot answer for a summer
+    warmer than any of them.
+  - >-
+    Put a string of thermometers in the trench beside the main and watch the zero degree
+    line come down, which answers the day it happens rather than the day ahead.

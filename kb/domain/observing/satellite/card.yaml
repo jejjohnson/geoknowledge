@@ -1,0 +1,73 @@
+# The card of a thermal imager on a satellite: the problem only. This is a system we build,
+# so the card also says what it must achieve (`requirements`) and how much of each target is
+# still spare (`margin`), each predicted by one of this application's own questions.
+- id: card.satellite
+  layer: domain
+  part: card
+  summary: >-
+    A thermal imager sweeping across its track from a sun-synchronous orbit, and what it can
+    tell apart of the sea below.
+  state:
+    scan_angle: {what: how far from straight down the mirror is pointing, units: rad}
+    along_track_position: {what: how far along its track the platform has flown, units: m}
+    calibration_offset: {what: the zero the detectors read with no light on them, units: K}
+  balance: >-
+    the seconds of one scan add up: the sweep across the Earth, the look at cold space and
+    the look at the onboard blackbody
+  rates:
+    sweep:
+      what: the mirror turns away from straight down and comes back
+      changes: [scan_angle]
+      loop: balancing
+    advance:
+      what: the platform carries the instrument along its track
+      changes: [along_track_position]
+    drift:
+      what: the detectors' zero wanders as the instrument warms and cools
+      changes: [calibration_offset]
+  observation:
+    encoder:
+      what: the angle of the mirror, read off its encoder with every sample
+      of: [scan_angle]
+      may_use: unknown
+      about_people: nobody
+    blackbody_look:
+      what: the signal while the mirror looks at the onboard blackbody, whose temperature is known
+      of: [calibration_offset]
+      may_use: unknown
+      about_people: nobody
+  boundary: >-
+    one instrument on one platform 705 km above a spherical Earth, over the sea, in the few
+    seconds of a single scan, with the optics and the detectors already built
+  decision:
+    scan_half_angle:
+      what: how far either side of straight down the mirror is allowed to sweep
+      touches: state
+      which: [scan_angle]
+      goal: the widest sweep, so that fewer passes are needed to see the whole sea
+      limit: no pixel is wider across the track than the width the requirement allows
+      harm: >-
+        whoever uses the pixels at the edge of a scan that was allowed to sweep too wide:
+        they are told a temperature of one patch of sea and given the average of several
+      asked_in: [how_wide_the_mirror_may_sweep]
+  requirements:
+    ground_sample:
+      what: no pixel is wider across the track than twice the 1000 m pixel straight below
+      at_most: 2000.0
+      units: m
+      predicted: 1943.0
+      margin: 57.0
+      asked_in: [how_wide_the_pixels_of_one_sweep_are]
+    pixel_noise:
+      what: one pixel of the 10.9 micron band, over a sea at 290 K, is quiet enough to tell a tenth of a degree
+      at_most: 0.3
+      units: K
+      predicted: 0.109
+      margin: 0.191
+      asked_in: [how_noisy_a_pixel_is_over_the_sea]
+  scale:
+    size: [1 km, 2000 km]
+    time: [0.1 s, 1 day]
+    leaves_out: >-
+      the blur of the optics and of the detector, the clouds in the way, the along-track
+      overlap of one scan with the next, and how long a wider scan takes to cover the sea

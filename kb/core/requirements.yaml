@@ -40,6 +40,7 @@
 - {id: approximate_posterior, layer: core, part: requirement, question: distribution}
 - {id: calibrated_interval, layer: core, part: requirement, question: distribution}
 - {id: closest_in_the_family, layer: core, part: requirement, question: distribution}
+- {id: effect_against_a_comparison_group, layer: core, part: requirement, question: distribution}
 - {id: error_on_unseen_blocks, layer: core, part: requirement, question: distribution}
 - {id: mean_with_standard_error, layer: core, part: requirement, question: distribution}
 - {id: minimum_variance_linear_estimate, layer: core, part: requirement, question: distribution}
@@ -73,6 +74,7 @@
 
 # function
 - {id: burden_over_time, layer: core, part: requirement, question: function}
+- {id: height_of_the_table_at_a_distance, layer: core, part: requirement, question: function}
 - {id: line_shape, layer: core, part: requirement, question: function}
 - {id: natural_frequencies_and_shapes, layer: core, part: requirement, question: function}
 - {id: probability_of_an_outcome, layer: core, part: requirement, question: function}
@@ -98,17 +100,23 @@
 # plan
 - {id: least_expected_loss, layer: core, part: requirement, question: plan}
 - {id: least_total_cost, layer: core, part: requirement, question: plan}
+- {id: most_within_a_limit, layer: core, part: requirement, question: plan}
 
 # point_value
+- {id: acidity_of_the_water, layer: core, part: requirement, question: point_value}
 - {id: actuation_that_holds_a_setpoint, layer: core, part: requirement, question: point_value}
+- {id: area_under_parabolas, layer: core, part: requirement, question: point_value}
 - {id: area_under_straight_segments, layer: core, part: requirement, question: point_value}
 - {id: best_estimate, layer: core, part: requirement, question: point_value}
 - {id: best_linear_estimate, layer: core, part: requirement, question: point_value}
 - {id: between_neighbours, layer: core, part: requirement, question: point_value}
 - {id: block_mean, layer: core, part: requirement, question: point_value}
+- {id: carbon_crossing_the_surface, layer: core, part: requirement, question: point_value}
+- {id: carbon_fixed_in_the_column, layer: core, part: requirement, question: point_value}
 - {id: cheapest_path_cost, layer: core, part: requirement, question: point_value}
 - {id: colour, layer: core, part: requirement, question: point_value}
 - {id: condition_number, layer: core, part: requirement, question: point_value}
+- {id: conductivity_of_the_ground, layer: core, part: requirement, question: point_value}
 - {id: conserves_the_total, layer: core, part: requirement, question: point_value}
 - {id: covariance_as_a_product_of_features, layer: core, part: requirement, question: point_value}
 - {id: depth_of_mixed_layer, layer: core, part: requirement, question: point_value}
@@ -129,8 +137,11 @@
 - {id: field_with_smooth_derivatives, layer: core, part: requirement, question: point_value}
 - {id: first_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: fourth_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: gas_a_buried_stock_gives_off, layer: core, part: requirement, question: point_value}
+- {id: gas_a_herd_gives_off, layer: core, part: requirement, question: point_value}
 - {id: gradient_through_a_minimiser, layer: core, part: requirement, question: point_value}
 - {id: ground_position, layer: core, part: requirement, question: point_value}
+- {id: heating_from_a_gas_concentration, layer: core, part: requirement, question: point_value}
 - {id: height_above_the_geoid, layer: core, part: requirement, question: point_value}
 - {id: illumination, layer: core, part: requirement, question: point_value}
 - {id: information_between_blocks, layer: core, part: requirement, question: point_value}
@@ -157,6 +168,7 @@
 - {id: order_statistic, layer: core, part: requirement, question: point_value}
 - {id: orthogonal_factors, layer: core, part: requirement, question: point_value}
 - {id: orthonormal_modes, layer: core, part: requirement, question: point_value}
+- {id: partial_pressure_in_the_water, layer: core, part: requirement, question: point_value}
 - {id: path_of_each_parcel, layer: core, part: requirement, question: point_value}
 - {id: pattern_similarity, layer: core, part: requirement, question: point_value}
 - {id: penalised_least_squares, layer: core, part: requirement, question: point_value}
@@ -171,6 +183,7 @@
 - {id: relative_index, layer: core, part: requirement, question: point_value}
 - {id: residual_below_tolerance, layer: core, part: requirement, question: point_value}
 - {id: robust_local_value, layer: core, part: requirement, question: point_value}
+- {id: root_within_a_range, layer: core, part: requirement, question: point_value}
 - {id: same_in_any_order, layer: core, part: requirement, question: point_value}
 - {id: same_instant_on_a_uniform_scale, layer: core, part: requirement, question: point_value}
 - {id: same_point_in_the_other_datum, layer: core, part: requirement, question: point_value}
@@ -179,8 +192,10 @@
 - {id: saturating_rate_parameters, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_spacing, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
+- {id: share_acted_on_by_a_deadline, layer: core, part: requirement, question: point_value}
 - {id: share_of_output_variance, layer: core, part: requirement, question: point_value}
 - {id: share_of_the_true_slope, layer: core, part: requirement, question: point_value}
+- {id: shares_of_the_sources, layer: core, part: requirement, question: point_value}
 - {id: shortest_path_on_the_ellipsoid, layer: core, part: requirement, question: point_value}
 - {id: signal_over_noise, layer: core, part: requirement, question: point_value}
 - {id: smallest_resolved_scale, layer: core, part: requirement, question: point_value}
@@ -194,6 +209,7 @@
 - {id: sun_angles, layer: core, part: requirement, question: point_value}
 - {id: temperature_brought_to_a_reference_pressure, layer: core, part: requirement, question: point_value}
 - {id: temperature_of_a_black_body, layer: core, part: requirement, question: point_value}
+- {id: time_water_takes_to_travel, layer: core, part: requirement, question: point_value}
 - {id: total_so_far, layer: core, part: requirement, question: point_value}
 - {id: usual_level_and_spread, layer: core, part: requirement, question: point_value}
 - {id: value_on_the_new_grid, layer: core, part: requirement, question: point_value}

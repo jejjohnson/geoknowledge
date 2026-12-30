@@ -1,0 +1,69 @@
+# The card of the frozen ground under an Arctic town: the problem only. Which law each
+# flow follows, and how sure we are of it, belong to a model of it. Written on the coastal
+# plain of northern Alaska, where the ground surface averages about six degrees below
+# freezing and swings about thirteen either side of that, and the thaw reaches between
+# forty and seventy centimetres (Romanovsky and Osterkamp 1995).
+- id: card.ice
+  layer: domain
+  part: card
+  summary: >-
+    The frozen ground under a town, thawing from the top each summer and freezing back each
+    winter, with buildings standing on piles driven into the part that never thaws.
+  state:
+    thaw_depth:
+      what: "how far down the ground has thawed, measured from the surface"
+      units: m
+    ground_temperature:
+      what: "the temperature of the ground at each depth"
+      units: degC
+  balance: >-
+    the heat that arrives at the surface either warms the ground it passes through or melts
+    the ice in it, and almost all of it melts ice, which is why the front moves as the
+    square root of the warmth rather than in step with it
+  rates:
+    warmth_from_the_surface:
+      what: heat arrives from the air and the sun once the snow has gone, and melts ice at the front
+      changes: [thaw_depth, ground_temperature]
+      loop: reinforcing
+    cold_from_the_surface:
+      what: the ground freezes back from the top, and in a cold enough place from the bottom of the thawed layer too
+      changes: [thaw_depth, ground_temperature]
+      loop: balancing
+    heat_from_below:
+      what: the Earth's own heat arrives from underneath, at a rate that hardly changes
+      changes: [ground_temperature]
+      loop: reinforcing
+  observation:
+    borehole_thermistors:
+      what: the thermometers down a borehole, read every few hours at fixed depths
+      of: [ground_temperature]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    frost_probe:
+      what: a steel rod pushed down until it stops, at the end of the summer, on a grid of points
+      of: [thaw_depth]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+  boundary: >-
+    one patch of ground under one town, wet silt over ice-rich permafrost, with the snow and
+    the moss on top taken as part of the surface temperature rather than modelled
+  decision:
+    pile_depth:
+      what: how deep to drive the piles a building stands on
+      touches: nothing
+      goal: every pile foot stands in ground that does not thaw in the building's life
+      limit: no more metres of pile are bought than that takes
+      harm: >-
+        whoever lives or works in the building, if a pile foot thaws and the building
+        settles; and whoever pays for it, for every metre of pile driven past what the
+        ground needed
+      asked_in: [how_deep_must_the_piles_go]
+  scale:
+    size: [0.1 m, 20 m]
+    time: [1 day, 100 years]
+    leaves_out: >-
+      the water that moves through the thawed layer, the ice wedges that make the ground
+      uneven as they melt, the heat the building itself puts into the ground, and the snow
+      a town's ploughing piles up in the wrong places

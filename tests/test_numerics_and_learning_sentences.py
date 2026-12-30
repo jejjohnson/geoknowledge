@@ -213,10 +213,16 @@ def test_a_proper_score_and_blocks_are_their_own_answers(knowledge_base):
     assert blocked["random_holdout"] == "wrong_answer"
 
 
-def test_one_decision_rule_serves_methane_and_heat(knowledge_base):
+def test_one_decision_rule_serves_methane_heat_and_the_town(knowledge_base):
+    # one general rule, three choices: which operators to write to, when to warn of
+    # heat, and whether the town over the magma is kept empty
     users = {
         clause["id"]
         for clause in entries.by_part(knowledge_base, "clause")
         if "expected_loss_decision" in clause.get("bindings", {})
     }
-    assert users == {"choose_notifications", "choose_heat_warnings"}
+    assert users == {
+        "choose_notifications",
+        "choose_heat_warnings",
+        "decide_whether_the_town_stays_empty",
+    }

@@ -1,0 +1,26 @@
+# Domain layer, Earth, methane: the clause of the question about the notices. It binds the
+# universal method written for a minimum wage, with nothing added to it: the units are
+# facilities instead of counties and the value a share of looks instead of jobs.
+
+- id: plume_share_either_side_of_the_notices
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: from the share of looks that saw a plume at each watched facility month by month, which operators were written to and which months fall after the notices began, give the change where the campaign reached less the change where nobody was written to
+  input: facility_plume_share_record
+  given: [which_operators_were_written_to, months_after_the_notices_began]
+  output: share_the_notices_changed
+  preserves: []
+  question: {kind: distribution, requirement: effect_against_a_comparison_group}
+  bindings:
+    difference_in_differences:
+      inputs:
+        values: facility_plume_share_record
+        reached: which_operators_were_written_to
+        after: months_after_the_notices_began
+      outputs: {effect: share_the_notices_changed.effect, spread: share_the_notices_changed.spread}
+      units: {value: "1"}
+      dims: {period: [time], unit: [source]}
+      # two years of months, eighty watched facilities, about half of them written to
+      sizes: {T: 24, n: 80}

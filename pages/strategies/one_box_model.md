@@ -113,6 +113,10 @@ fn one_box_model(emissions: ArrayView1<f64>, initial_burden: f64, times: ArrayVi
 }
 ```
 
+## Principles it rests on
+
+- `what_enters_less_what_leaves`: What a store holds changes only by what enters and what leaves, so a count that does not close has missed a flow or measured one badly.
+
 ## Sources
 
 - Jacob (1999), Introduction to Atmospheric Chemistry, Princeton University Press

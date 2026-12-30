@@ -21,13 +21,13 @@ From the case or the check: the `unknown` words, and the source that attests the
 pixi run python -m geokb lookup <the missing idea in plain words> --part strategy --part noun --part clause
 ```
 
-Read the closest hits and the layer the entry would join (`kb/general/strategies_*.yaml` by family, `kb/domain/geoscience/<application>/`). A word that exists under another name gets an alias, not a new entry.
+Read the closest hits and the layer the entry would join (`kb/general/strategies_*.yaml` by family, `kb/domain/earth/strategies.yaml` for what holds only on the Earth, `kb/domain/earth/<application>/`). A word that exists under another name gets an alias, not a new entry.
 
 **Done when** each word is either confirmed missing or mapped to an existing entry.
 
 ## 3. Write the sentence
 
-In the application it belongs to, `kb/domain/geoscience/<application>/sentences/<id>.yaml`, from the closest stored sentence: `text`, `question` (with `needs`), `declares` (only what the source states; leave open what it leaves open), `given`, `residue` (what the source sets aside, with a comment), `sizes` (illustrative, said so in the header comment), `budgets`, `platform`, `parses`, `alternatives`.
+In the application it belongs to, `kb/domain/<system>/<application>/sentences/<id>.yaml`, from the closest stored sentence: `text`, `question` (with `needs`), `declares` (only what the source states; leave open what it leaves open), `given`, `residue` (what the source sets aside, with a comment), `sizes` (illustrative, said so in the header comment), `budgets`, `platform`, `parses`, `alternatives`.
 
 **Done when** a reader of the sentence alone knows what is asked, from what, and what is left out.
 
@@ -44,7 +44,7 @@ For each method, and for each rival the source compares or rules out (a rival ma
 - `summary` that a newcomer understands; `hides`: what the name leaves out and where it breaks;
 - `math` in Unicode, and `notations.tex` with the site macros (`\vect`, `\mat`, `\gvect`, `\op{argmin}`), no spacing macros;
 - at least one line of code in another notation (`numpy`, `scipy`, `sklearn`, …);
-- `contract` with placeholder dims and units; `satisfies` with the requirement the clause asks for and the `preconditions` that rule it in or out (a new property goes in `kb/core/nouns.yaml`, a new principle in `kb/general/principles.yaml`);
+- `contract` with placeholder dims and units; `satisfies` with the requirement the clause asks for and the `preconditions` that rule it in or out (a new property goes in `kb/core/nouns.yaml`, a new principle in `kb/general/principles.yaml`, or in `kb/general/<rule>/` when it is a law of physics, chemistry, biology or behaviour);
 - `costs` for time, memory and accuracy, each with a basis: `derived` with its derivation, `cited` with its source, `illustrative` otherwise, `data_dependent` for an accuracy only the data decide; never `measured` without the bench;
 - `requires` (principles), `guarantees`, `sources` (published work by others that you looked up and read, never our own pages; `unsourced` with the reason where there is none).
 

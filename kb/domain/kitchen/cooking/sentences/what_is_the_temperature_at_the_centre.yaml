@@ -1,0 +1,50 @@
+# The question a cook with a probe asks before the probe is in: the centre of a roast at
+# each minute of the cook. The series solution for a sphere whose surface is held at the
+# oven's temperature is Carslaw and Jaeger (1959), chapter 9. Sizes illustrative: a minute
+# at a time over eight hours.
+id: what_is_the_temperature_at_the_centre
+layer: domain
+part: sentence
+rung: recipe
+# asked to watch something we already follow, minute by minute
+activity: monitoring
+text: >-
+  Give the temperature at the centre of this piece of food at each minute of the cook, from
+  its size, how fast heat spreads through it, the temperature it went in at and the
+  temperature of the oven.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+declares:
+  forward_model_available: true
+
+given:
+  food_and_oven: {}
+  minutes_in: {}
+
+# what the curve leaves out: the surface's own resistance to the oven's heat, the water
+# that leaves the surface, and how wide the answer's own error is
+residue: [surface_resistance, water_leaving, error_of_the_centre]
+
+sizes: {M: 481, p: 4}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: run_it
+    status: accepted
+    connective: then
+    clauses:
+      - centre_over_the_cook
+
+alternatives:
+  - >-
+    Take the minutes a chart gives for this weight, which is right for the piece the chart
+    was written for and says nothing about a centre this cook can check.
+  - >-
+    Step a grid through the food minute by minute, which gives the whole profile and needs
+    a solver and a stability condition where a sum of five terms needs neither.

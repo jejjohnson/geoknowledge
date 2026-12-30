@@ -1,0 +1,61 @@
+# Implementation layer: the three methods the climate brought (30 December 2026), looked for
+# in the stack libraries as they are cloned here that day, not at the commits geostack pins.
+# None of the three is written. The stack has radiation at a wavenumber and relaxation on a
+# grid; it has nothing that balances a whole planet's heat.
+- id: geostack.radiative_equilibrium_temperature
+  layer: implementation
+  part: implementation
+  strategy: radiative_equilibrium_temperature
+  status: not_found
+  searched: >-
+    grep -rinE "stefan|boltzmann|equilibrium.temperature|albedo" over the src/ of radiomax,
+    radtrax, geophysix and diagnostix: 54 hits, not one of them this. The Boltzmann ones are
+    k inside Planck's law (radiomax/src/radiomax/_src/thermal/planck.py, line 46, at
+    213db296a860c7ffb3329ecef3e22a9262190e9a) and the albedo ones are a surface's
+    reflectance, Lambertian or Ross-Li (radtrax/src/radtrax/surface/lambertian.py, line 67,
+    and radiomax/src/radiomax/_src/retrievals/kernels.py, line 48). "stefan" on its own
+    returns nothing at all across radiomax, radtrax, geophysix, diagnostix, gridax and
+    sesmax, so the Stefan-Boltzmann constant is in no library of the stack: geophysix, which
+    owns the constants, has h, c and k and not sigma. The nearest written thing is
+    radiomax's `brightness_temperature` (src/radiomax/_src/thermal/brightness.py, line 23,
+    read), which inverts Planck's law at one wavenumber; this entry inverts the integral of
+    it over every wavenumber, with the sphere-to-disc four in front.
+
+- id: geostack.forcing_from_carbon_dioxide
+  layer: implementation
+  part: implementation
+  strategy: forcing_from_carbon_dioxide
+  status: not_found
+  searched: >-
+    grep -rinE "radiative.forcing|carbon.dioxide|greenhouse|\bco2\b" over the src/ of
+    radtrax, radiomax, geophysix, diagnostix and tracerax: 16 hits, every one of them a gas
+    named in a table. They are the HITRAN gas list and its 400 ppm default
+    (radtrax/src/radtrax/spectroscopy/hitran/config.py, lines 39 and 216), the AFGL standard
+    profile's columns (radtrax/src/radtrax/atmosphere/afgl.py, line 28) and geophysix's
+    molar mass, `CO2 = Gas("CO2", 0.0440095)`
+    (src/geophysix/_src/constants/records.py, line 116, at
+    a6c585ba5624c79f80b004ef53433a045ed394e0). Nothing turns a concentration into a heating.
+    radtrax could compute this forcing from first principles, by running its own radiative
+    transfer twice and differencing, which is where the 5.35 came from; what is missing is
+    the fitted shortcut.
+
+- id: geostack.one_box_energy_balance
+  layer: implementation
+  part: implementation
+  strategy: one_box_energy_balance
+  status: not_found
+  searched: >-
+    grep -rinE "energy.balance|one.box|restoring|nudg" over the src/ of sesmax
+    (packages/*/src), gridax (packages/*/src), integrix and diagnostix: 28 hits, all but one
+    group of them the back-and-forth nudging of data assimilation
+    (sesmax/packages/sesmax-experiment/src/sesmax_experiment/_src/covariance_pull.py, line
+    170, and nudging_ensemble.py). The one structural match is sesmax-param's
+    `RayleighRelaxation`, dq/dt = -r (q - q_ref)
+    (packages/sesmax-param/src/sesmax_param/_src/parameterizations/damping.py, line 16, at
+    2f8e91075ca9c8dbbe3d83df42993dccf36e87f0, read), which is this balance rearranged: a
+    relaxation at rate lambda / C towards F / lambda. It differs in that its reference is a
+    field fixed in time, not a path that moves year by year, and that it returns a tendency
+    for a solver rather than a path. The step itself is integrix's
+    (src/integrix/_src/march/_erk.py, `ForwardEulerDfx`, line 56, at
+    d5ee6f908eef9f6d56cd950077f90463732831d9), so a stack implementation of this entry is
+    that relaxation with a time-varying reference, marched by integrix.

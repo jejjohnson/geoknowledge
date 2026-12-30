@@ -44,6 +44,8 @@ Settings: `absorbing_channel` = `None`, `reference_channel` = `None`.
 
 - `detect_methane_plume`, clause `retrieve_column`: wrong answer (asked for physical_units; it gives relative_index).
 - `estimate_methane_flux`, clause `retrieve_column`: wrong answer (asked for physical_units; it gives relative_index).
+- `how_far_will_the_water_table_fall_if_we_pump_this_much`, clause `how_easily_the_ground_passes_water_here`: wrong answer (asked for conductivity_of_the_ground; it gives relative_index).
+- `how_old_is_the_water_from_this_spring`, clause `how_easily_the_ground_passes_water_here`: wrong answer (asked for conductivity_of_the_ground; it gives relative_index).
 
 ## In GeoStack
 

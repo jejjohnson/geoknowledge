@@ -1,0 +1,49 @@
+# The question a coach asks after a good test: was it the training, or the day? Sizes
+# illustrative: a dozen time trials over a season of six months.
+id: is_this_person_getting_stronger
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the dozen time trials this person has done this season, say whether the power they
+  hold is rising, and how far the rise could be from what the tests show.
+
+activity: analysis
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+
+declares:
+  # a dozen tests of one person over one season, each read the same way
+  stationary: true
+
+given:
+  test_powers: {}
+  test_days: {}
+  straight_line_in_time: {}
+
+# what the line leaves out: which training produced the rise, what else changed, and the
+# weather and course of each test
+residue: [cause_of_the_rise, sleep_food_and_illness, conditions_on_the_day]
+
+sizes: {n: 12, p: 2, B: 2000}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fit_the_line
+    status: accepted
+    connective: then
+    clauses:
+      - fit_the_power_trend
+
+alternatives:
+  - >-
+    Compare the last test with the first, which is one number and needs no fit, and cannot
+    tell a rise from a good day because it rests on two tests.
+  - >-
+    Take the mean of the first three tests and of the last three, which costs almost
+    nothing and is the comparison any fit has to beat.

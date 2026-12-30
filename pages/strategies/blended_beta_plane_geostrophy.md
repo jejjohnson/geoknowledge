@@ -4,7 +4,7 @@ Also called: equatorial geostrophy.
 
 Verb: `differentiate`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 Geostrophy that holds across the equator: the f-plane form away from it, a form with the second derivative of height and the latitudinal change of f at it, blended with a weight that falls off over about two degrees.
 

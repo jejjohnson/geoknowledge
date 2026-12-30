@@ -1,0 +1,144 @@
+# Domain layer, Earth, groundwater: the things its three sentences are about. One aquifer
+# under one hill, read against a pumping test with two observation wells, a spring ten
+# kilometres away and fifty metres lower, and a river fed by three waters of its own.
+- id: water_taken_by_the_pump
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What the pump lifts out of the well, in volume a second, held steady for days until the
+    water table around it has settled into its funnel.
+  dims: []
+  declares: {units: "m3 s-1"}
+- id: water_the_pump_would_take
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The rate the well field is asked about, in volume a second: what a licence would allow,
+    which is not the rate the test was run at and has to be given separately, or the test's
+    own rate cancels out of the answer.
+  dims: []
+  declares: {units: "m3 s-1"}
+- id: distances_from_the_well
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far each observation borehole stands from the pumped well, measured along the ground.
+  dims: [borehole]
+  declares: {units: m}
+- id: water_standing_in_the_boreholes
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How thick the saturated ground is at each borehole once the pumping has settled, measured
+    up from the base of the aquifer rather than down from the surface.
+  dims: [borehole]
+  declares: {units: m}
+- id: how_easily_the_ground_passes_water
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The hydraulic conductivity of the rock: the speed water moves at under a slope of one in
+    one, which is a property of the rock and the water together.
+  dims: []
+  declares: {units: "m s-1"}
+- id: share_of_the_rock_that_is_gaps
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The share of the rock's volume that is pore space joined up enough for water to move
+    through, as a number between nought and one.
+  dims: []
+  declares: {units: "1"}
+- id: distance_to_the_spring
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far the water travels through the rock from where the rain soaks in to where the
+    spring lets it out.
+  dims: []
+  declares: {units: m}
+- id: fall_of_the_table_along_the_way
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much lower the water table stands at the spring than where the rain went in, which is
+    what drives the flow between them.
+  dims: []
+  declares: {units: m}
+- id: age_of_the_spring_water
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How long the water has been underground: the time a parcel takes to travel from where it
+    soaked in to where it comes out.
+  dims: []
+  declares: {units: s}
+- id: radius_the_pumping_reaches
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far out the funnel reaches before the water table is left at the height it would have
+    without the pump.
+  dims: []
+  declares: {units: m}
+- id: water_standing_at_that_radius
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How thick the saturated ground is out at that radius, which is the height the aquifer
+    holds when nothing is drawing on it.
+  dims: []
+  declares: {units: m}
+- id: distances_of_the_village_wells
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How far each of the village's own shallow wells stands from the pumped well.
+  dims: [place]
+  declares: {units: m}
+- id: water_the_village_wells_would_stand_in
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How thick the saturated ground would be at each village well while the pump runs at the
+    rate asked about.
+  dims: [place]
+  declares: {units: m}
+- id: tracers_in_the_river
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What the river carries of each tracer where it is sampled, one concentration per tracer.
+  dims: [tracer]
+  declares: {units: "mg L-1"}
+- id: tracers_in_each_water
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What each of the waters that feed the river carries of each tracer, measured in each of
+    them on its own: a table of tracers against sources.
+  dims: [tracer, source]
+  declares: {units: "mg L-1"}
+- id: share_from_each_water
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    What share of the river each of the waters supplied, one number per source, adding to one.
+  dims: [source]
+  declares: {units: "1"}

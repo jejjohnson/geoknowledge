@@ -1,0 +1,176 @@
+# Domain layer, the economy, prices and jobs: the things its three questions are about. The
+# panel is standardised, like the climate indices, because the series it holds are counted in
+# people, in prices and in dollars and are forecast together.
+
+- id: indicator_panel
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time, cell]
+  summary: >-
+    The monthly indicators up to the month a forecast starts, one column each: the hundred
+    and twenty-odd series of the FRED-MD panel, among them the unemployment rate, payroll
+    employment, industrial production, the consumer price index and a short interest rate,
+    each made stationary and divided by its own spread.
+  declares:
+    units: "1"
+
+- id: indicators_in_six_months
+  layer: domain
+  part: noun
+  kind: set
+  dims: [cell]
+  summary: The same indicators six months later, as forecast, in the same units.
+  declares:
+    units: "1"
+
+- id: published_figures
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time]
+  summary: >-
+    Every unemployment rate an agency has published, in percent of the labour force, each with
+    the month it is about and the day it was published, so the same month appears again each
+    time it is revised.
+  declares:
+    units: "%"
+
+- id: publication_days
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time]
+  summary: The day each of those figures was published.
+  declares:
+    units: "s"
+
+- id: decision_day
+  layer: domain
+  part: noun
+  kind: set
+  summary: The day the question is asked on, which is all that may be known when it is answered.
+  declares:
+    units: "s"
+
+- id: month_each_slot_is_about
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: The month each slot of the panel is about, one per indicator and month wanted.
+  declares:
+    units: "s"
+
+- id: reading_to_use
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: >-
+    For each slot, which of the published readings is the one to use: the latest published on
+    or before the day the question is asked, as a place in the list of readings.
+  declares:
+    units: "1"
+
+- id: figures_known_on_the_day
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: >-
+    The unemployment rates that were out on the day the question is asked, in percent of the
+    labour force: what a person could have read that morning, revisions after it left out.
+  declares:
+    units: "%"
+
+- id: indicator_now
+  layer: domain
+  part: noun
+  summary: >-
+    Where the indicator stands this month once the figures known on the day are folded into
+    the forecast: the value and how uncertain it is.
+  parts: {value: indicator_now_value, spread: indicator_now_spread}
+  main: value
+
+- id: indicator_now_value
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The unemployment rate this month, in percent of the labour force, after the figures that
+    were out are folded in.
+  declares:
+    units: "%"
+
+- id: indicator_now_spread
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: How uncertain that value is, as a variance in those units squared.
+  declares:
+    units: "%2"
+
+- id: county_jobs_record
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time, cell]
+  summary: >-
+    Jobs in each county month by month, over a window that starts before a minimum wage rose
+    in one state and ends after it, one column per county.
+  declares:
+    units: "1"
+
+- id: which_side_of_the_border
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [cell]
+  summary: >-
+    For each county, whether the wage rose there, so the counties split into the ones the
+    law reached and the ones just across the state line.
+  declares:
+    units: "1"
+
+- id: months_after_the_rise
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time]
+  summary: >-
+    For each month of the window, whether it falls after the new minimum wage took effect,
+    which is what splits the record into before and after.
+  declares:
+    units: "1"
+
+- id: jobs_the_change_cost
+  layer: domain
+  part: noun
+  summary: >-
+    What the wage rise did to jobs: the change on the side the law reached, less the change
+    across the line over the same months, with how uncertain that difference is.
+  parts: {effect: jobs_effect, spread: jobs_effect_spread}
+  main: effect
+
+- id: jobs_effect
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: The difference in differences itself, as a share of the jobs there before.
+  declares:
+    units: "1"
+
+- id: jobs_effect_spread
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The standard error of that difference, worked out so that counties of one state moving
+    together over months does not shrink it.
+  declares:
+    units: "1"

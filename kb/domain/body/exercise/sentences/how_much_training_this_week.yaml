@@ -1,0 +1,48 @@
+# The choice the coach actually makes, and the one place the model is used to decide rather
+# than to describe. Sizes illustrative: the season so far, a week planned, eleven days to
+# the race, and thirty halvings.
+id: how_much_training_this_week
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Choose how hard this person should train in the coming week, as hard as possible, so that
+  the fatigue they carry into the race eleven days later stays under the one they have
+  raced well with before.
+
+question:
+  kind: plan
+  requirement: most_within_a_limit
+
+declares:
+  forward_model_available: true
+
+given:
+  session_loads: {}
+  response_parameters: {}
+  fatigue_limit: {}
+
+# what the choice leaves out: which days of the week are the hard ones, that the limit is
+# itself a fitted number, and everything the model does not know about this person
+residue: [which_days_are_hard, error_of_the_limit, sleep_food_and_illness]
+
+sizes: {T: 180, p: 5, I: 30}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: search_the_week
+    status: accepted
+    connective: then
+    clauses:
+      - choose_the_week_load
+
+alternatives:
+  - >-
+    Repeat last week, which needs no model and is what any plan has to beat, and which
+    cannot see that the race is now eleven days away.
+  - >-
+    Cut the week to nothing, which is certain to keep the fatigue limit and loses the
+    training that would have raised the gain as well.

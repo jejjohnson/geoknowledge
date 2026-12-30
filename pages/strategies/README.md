@@ -22,6 +22,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md) | algorithm | A reduction over a sliding window from one pass: take the running total once, and each window's value is the difference of two totals. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
 | [`sample_mean`](sample_mean.md) | primitive | The average of a sample. |
+| [`simpson_integration`](simpson_integration.md) | primitive | Integrate sampled values by laying a parabola through each three neighbours and adding the areas under them. |
 | [`stitch_patches`](stitch_patches.md) | algorithm | Put processed patches back into one array, blending them where they overlap. |
 | [`transect_integrals`](transect_integrals.md) | primitive | Integral of a field along each of several lines drawn across a direction. |
 | [`trapezoid_integration`](trapezoid_integration.md) | primitive | Integrate sampled values by joining neighbours with straight lines and adding the areas under them. |
@@ -33,13 +34,17 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`connected_excess_test`](connected_excess_test.md) | algorithm | A name for three steps: mark the cells above k background standard deviations, find the largest group of marked cells that touch, and say yes when it is larger than noise alone makes it in a share α of fields. |
+| [`constant_suppression`](constant_suppression.md) | primitive | Keep the same share of people home from the first day, just enough that the peak fits the beds. |
 | [`cusum_change_point`](cusum_change_point.md) | algorithm | Find when the level of a series shifted, by adding up its departures from a reference until the sum crosses a limit. |
 | [`density_clustering`](density_clustering.md) | algorithm | Group the points that lie in crowded regions, and leave the points in sparse regions without a label. |
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`expected_loss_decision`](expected_loss_decision.md) | primitive | Choose the action whose loss, averaged over what might be true, is smallest. |
+| [`first_crossing_of_a_level`](first_crossing_of_a_level.md) | primitive | The first place a series reaches a level, as the position between the last sample below it and the first sample at or above it, found by a straight line between the two. |
 | [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
 | [`gain_beyond_spread`](gain_beyond_spread.md) | primitive | Call a win real only when it is larger than it wobbles. Score both methods on a few held-out parts, such as four separate years, take the gain in each, and ask that the average gain exceeds the spread between the parts. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
+| [`hardest_week_within_the_fatigue_limit`](hardest_week_within_the_fatigue_limit.md) | algorithm | The hardest week this person may train and still be under their fatigue limit on race day: halve the range of weeks, from nothing to their hardest, keeping the lower end under the limit and the upper end over it, and answer with the lower end. |
+| [`hottest_oven_within_the_browning_limit`](hottest_oven_within_the_browning_limit.md) | algorithm | The hottest oven setting whose crust is still inside the browning limit by the time the centre reaches the safe temperature, found by halving the range of settings: hotter is always sooner, and always browner, so the answer is where the limit is met. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
 | [`learned_segmentation`](learned_segmentation.md) | model | A fitted network that labels each cell from its neighbourhood. |
@@ -47,8 +52,10 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`peak_exceedance_test`](peak_exceedance_test.md) | algorithm | Say yes when the largest value of the field, in background standard deviations, is above a threshold set so that noise alone crosses it in a share α of fields. |
 | [`pid_controller`](pid_controller.md) | primitive | An actuation from the error between what is wanted and what is measured: in proportion to the error, to its sum over time and to its rate of change. |
 | [`residual_structure_test`](residual_structure_test.md) | algorithm | Decide whether the misfit of a model looks like noise or has a pattern left in it, by testing the residuals for correlation with their neighbours and with the inputs. |
+| [`smallest_dose_in_the_window`](smallest_dose_in_the_window.md) | algorithm | Choose how much to give and how many hours apart, as little in total as possible, so that once the levels have settled the lowest of them still works and the highest does no harm. |
 | [`split_based_mixture`](split_based_mixture.md) | algorithm | Cut the scene into tiles, keep the tiles whose histogram holds both classes, fit two Gaussians to their values, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`standard_error_bound_test`](standard_error_bound_test.md) | primitive | Test code that draws random numbers by checking that a statistic of its output lies within a few standard errors of the value it should have. |
+| [`suppression_at_the_limit`](suppression_at_the_limit.md) | algorithm | Do nothing until the beds are full, then keep just enough people home to hold them full, and a few less each day until so many have had it that it dies out alone. |
 | [`threshold_above_background`](threshold_above_background.md) | primitive | Mark the cells that stand more than k background standard deviations above the median. |
 | [`threshold_mask`](threshold_mask.md) | algorithm | A name for three steps: mark the cells above a threshold, group the marked cells that touch and keep one group, then grow that group by n cells. |
 | [`two_proportion_z_test`](two_proportion_z_test.md) | primitive | Decide whether two groups succeed at different rates, from the share of successes in each. |
@@ -67,6 +74,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`continuous_time_smoother`](continuous_time_smoother.md) | algorithm | Estimate a series from readings so frequent that they are treated as one unbroken signal, by stepping the equations of the estimate and its error forward and then back. |
 | [`critical_success_index`](critical_success_index.md) | primitive | The share of the events either the forecast or the observation has that both have: hits over hits, misses and false alarms, leaving out the cases where neither has one. |
 | [`cubic_spline_interpolation`](cubic_spline_interpolation.md) | algorithm | Draw a smooth curve through known values with a cubic piece between each pair, joined so that slope and curvature have no jumps. |
+| [`difference_in_differences`](difference_in_differences.md) | algorithm | What a change did to the group it reached: each unit's change from before to after, then the average of those changes where the change arrived, less the average where it did not, with the standard error taken over units so that one group moving together is not counted as evidence. |
 | [`effective_resolution_from_spectra`](effective_resolution_from_spectra.md) | algorithm | The shortest wavelength a map resolves: where the power spectrum of its error, along independent segments, reaches half that of the reference. |
 | [`empirical_null_quantile`](empirical_null_quantile.md) | primitive | The value a statistic exceeds with probability α when there is no signal, from simulated draws without one. |
 | [`empirical_quantile`](empirical_quantile.md) | primitive | The value that a fraction q of a sample lies below. |
@@ -77,6 +85,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`error_propagated_gaussian_process`](error_propagated_gaussian_process.md) | algorithm | A Gaussian process regression whose predictive variance adds the known noise of the inputs, carried through the slope of the fitted mean to first order. |
 | [`expectation_propagation`](expectation_propagation.md) | algorithm | Map a hidden Gaussian field from readings that are not Gaussian, by replacing each reading with the Gaussian one that would move the rest of the field's estimate in the same way, one reading after another until they agree. |
 | [`exponential_smoothing`](exponential_smoothing.md) | primitive | Follow a series with an average that gives each older value a fixed fraction less weight. |
+| [`exponential_wait_from_censored_records`](exponential_wait_from_censored_records.md) | primitive | The share of a set of waits that will have ended by a deadline, from a record in which some have ended and the rest are still running: the rate is how many ended divided by all the waiting there has been, ended or not, and the share by the deadline follows from it. |
 | [`gaussian_mutual_information`](gaussian_mutual_information.md) | primitive | How much two blocks of variables tell each other if together they are Gaussian: half the logarithm of the product of the blocks' covariance determinants over that of the whole. |
 | [`gaussian_process_regression`](gaussian_process_regression.md) | algorithm | Predict a target from features as the mean of a Gaussian process conditioned on the training pairs, with a predictive variance at every query. |
 | [`gaussian_total_correlation`](gaussian_total_correlation.md) | primitive | Fit one multivariate Gaussian and read the total correlation off its covariance: half the log of the product of the variances over the determinant. |
@@ -108,6 +117,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
 | [`periodogram`](periodogram.md) | algorithm | Estimate how the variance of a series is spread over frequencies, by averaging the squared Fourier amplitudes of overlapping, tapered segments. |
 | [`persistence_weighted_mean`](persistence_weighted_mean.md) | primitive | Multiply the mean of the rates seen by the share of overpasses that saw the source: how often it is on, times how strongly. |
+| [`population_prior_fit`](population_prior_fit.md) | algorithm | Fit a model's parameters to a few readings of one case by balancing the misfit against the mean and spread of the parameters the other cases turned out to have. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`random_holdout`](random_holdout.md) | algorithm | Hide observed values picked at random, fill them again, and take the misfit there as the error of the gaps. |
 | [`rank_histogram`](rank_histogram.md) | primitive | How often the observation falls at each rank among the sorted members: flat for an ensemble drawn from the same distribution as the truth, U-shaped for one too narrow, humped for one too wide. |
@@ -147,6 +157,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`range_pruning`](range_pruning.md) | primitive | Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for. |
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
 | [`runs_declustering`](runs_declustering.md) | primitive | From each run of marked steps, keep the one with the largest value. |
+| [`take_at_positions`](take_at_positions.md) | primitive | The values at a list of places: for each place given, the value that sits there, in the order the places were given. |
 | [`uncertainty_sampling`](uncertainty_sampling.md) | primitive | Pick for labelling the samples the current model is least sure about, as many as the labelling budget allows. |
 | [`visits_that_shrink_the_error`](visits_that_shrink_the_error.md) | algorithm | Choose where to look next from the error map of a filter: take the cell whose reading would shrink the total error variance the most, update the map as if it had been read, and choose again until the visits run out. |
 
@@ -163,21 +174,33 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`analytical_bayesian_inversion`](analytical_bayesian_inversion.md) | model | Combine a prior estimate of the unknowns with observations through a linear forward model, in closed form: the posterior mean, its error variance, and the averaging kernel that says how much of each unknown the observations set. |
 | [`band_ratio_index`](band_ratio_index.md) | primitive | Ratio of an absorbing channel to a reference channel, as a unitless indicator of the absorber. |
+| [`bisection`](bisection.md) | algorithm | Find where a function crosses zero between two ends of opposite sign, by halving the range and keeping the half where the sign still changes. |
+| [`carbonate_system_from_alkalinity`](carbonate_system_from_alkalinity.md) | primitive | The acidity of a carbonate solution and the pressure of carbon dioxide it holds, from the carbon dissolved in it and the alkalinity that balances it: the charge balance and the two carbonate equilibria, solved together. |
 | [`cholesky_solve`](cholesky_solve.md) | algorithm | Solve a linear system with a symmetric positive definite matrix by writing the matrix as a triangle times its transpose, once, and then solving two triangular systems. |
+| [`conductivity_from_a_pumping_test`](conductivity_from_a_pumping_test.md) | primitive | How easily the ground passes water, from the funnel a steady pumped well leaves in it: the same flow crosses every ring around the well, so the conductivity follows from the water standing at two distances. |
 | [`conjugate_gradient`](conjugate_gradient.md) | algorithm | Solve a linear system with a symmetric positive matrix using only products with that matrix, improving the answer at every step. |
 | [`cross_sectional_flux`](cross_sectional_flux.md) | algorithm | A name for two steps: integrate the column mass along lines across the plume, then turn the mean mass per length into a source rate with the wind speed. |
 | [`descent_update`](descent_update.md) | primitive | Move the candidate downhill along the gradient of the cost, by a quasi-Newton step. |
+| [`end_member_mixing`](end_member_mixing.md) | primitive | What share of a mixture each of its known sources supplied, from tracers that travel through the mixing unchanged: the shares that reproduce every tracer and add to one. |
+| [`ensemble_adjustment_update`](ensemble_adjustment_update.md) | algorithm | Correct an ensemble of model runs with one new reading: move and squeeze their predictions of it, then move everything else that varies with those predictions. |
 | [`gauss_newton_update`](gauss_newton_update.md) | primitive | Solve the linearised least-squares problem for the next state. |
 | [`ime_flux`](ime_flux.md) | algorithm | A name for three steps: add up the plume's mass, measure the plume's length, and turn mass per length into a source rate with the wind speed. |
 | [`iterative_least_squares`](iterative_least_squares.md) | algorithm | A name for a loop of three steps: compute what the instrument would see of the current state, compute how that changes with the state, and solve the linearised problem for the next state; repeat until the fit stops improving. |
 | [`kalman_update`](kalman_update.md) | algorithm | Correct a forecast with a new observation, weighting each by how uncertain it is. |
 | [`linear_amplitude_fit`](linear_amplitude_fit.md) | primitive | Amount of a known signature in each sample, by least squares weighted with a given background covariance. |
+| [`magma_volume_from_uplift`](magma_volume_from_uplift.md) | primitive | The volume added to a body of magma at a known depth, from how far the stations above it have risen: each station's rise per cubic metre is a point source in an elastic half space, and the volume is the one number those rises fit best. |
 | [`matched_filter`](matched_filter.md) | algorithm | A name for two steps: estimate the background's mean and covariance from the samples themselves, then fit the amount of a known signature against that background. |
+| [`mean_delay_shift`](mean_delay_shift.md) | primitive | Move the whole series of counts back in time by the mean of the delay. |
+| [`nowcast_from_a_local_level`](nowcast_from_a_local_level.md) | model | Where the rate stands this month, from the readings that were out: the rate is taken to wander, a level that moves by a small shock each month and a reading that misses it by some noise, and the filter carries that level to this month, whether or not a figure for it has been published. |
+| [`pressure_from_carbon_and_acidity`](pressure_from_carbon_and_acidity.md) | primitive | The pressure of carbon dioxide a solution sits in equilibrium with, from its dissolved carbon and its measured acidity: the share of the carbon still in its unreacted form, divided by the solubility. |
+| [`radiative_equilibrium_temperature`](radiative_equilibrium_temperature.md) | primitive | The temperature a body settles at when all it does with the light it takes in is glow: the absorbed power per square metre of surface set equal to the Stefan-Boltzmann law, solved for temperature. |
+| [`richardson_lucy_deconvolution`](richardson_lucy_deconvolution.md) | algorithm | Find the daily causes behind daily counts that arrive after a random delay: guess the causes, delay them, compare with the counts, correct the guess by the ratio, repeat. |
 | [`steady_mass_balance`](steady_mass_balance.md) | primitive | Rate of a steady source from the mass found per unit length downstream and the speed that carries it away. |
 | [`tikhonov_regularisation`](tikhonov_regularisation.md) | algorithm | Invert a linear operator while penalising large answers, so that directions the data cannot see are pulled to zero and not blown up. |
 | [`truncated_svd_solve`](truncated_svd_solve.md) | algorithm | Invert a linear operator using only the directions it stretches enough to rise above the noise, and leave the rest at zero. |
 | [`variational_assimilation`](variational_assimilation.md) | algorithm | A name for a loop of five steps: run a model forward, compute what the instruments would have seen, score the misfit, carry its gradient back through the model, and update the initial state; repeat until the misfit stops falling. |
 | [`variational_assimilation_laplace`](variational_assimilation_laplace.md) | algorithm | A name for two steps: find the best initial state by variational assimilation, then read its error from the curvature of the misfit at that state. |
+| [`widest_scan_within_the_pixel_limit`](widest_scan_within_the_pixel_limit.md) | algorithm | The widest the mirror may sweep either side of straight down while every pixel stays within the width the instrument's requirement allows: halve the range of angles until the growth at the lower end is within the limit and the upper end is over it. |
 
 ## matching
 
@@ -217,14 +240,21 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
+| [`conduction_to_the_centre`](conduction_to_the_centre.md) | model | The temperature at the centre of a round piece of food at each time after it went in: the distance from the oven's temperature falls as a sum of fading modes, the slowest of which takes the square of the size over how fast heat spreads through it. |
+| [`crank_nicolson_step`](crank_nicolson_step.md) | algorithm | Advance a state by one step using the average of its rates of change at the start and at the end of the step, which means solving a system at every step. |
+| [`epidemic_ensemble_forecast`](epidemic_ensemble_forecast.md) | model | Run many copies of the epidemic model, each with its own rates, pull them towards every new reading, and let them run on from the last one. |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
+| [`fitness_fatigue_model`](fitness_fatigue_model.md) | model | The power this person can hold on a chosen day: every session so far leaves a gain that fades over weeks and a tiredness that fades over days, and the power is their baseline plus the one less the other. |
 | [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
 | [`gillespie_simulation`](gillespie_simulation.md) | algorithm | Simulate a network of reactions one event at a time, drawing when the next reaction happens and which one it is from their propensities, for counts too small for rate equations. |
+| [`gut_and_blood_model`](gut_and_blood_model.md) | model | The level of a drug in the blood at any hour after one dose by mouth: the dose leaves the gut at a fixed share an hour, and the blood is cleared at a fixed share an hour. |
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
 | [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
+| [`magma_refill_at_a_steady_rate`](magma_refill_at_a_steady_rate.md) | model | The volume a magma body will hold at each day ahead, if magma keeps arriving from below as fast as it has been: what it holds now, plus the rate times the time. |
 | [`model_trajectory`](model_trajectory.md) | model | The states a dynamical model passes through when started from a given initial state. |
+| [`one_box_energy_balance`](one_box_energy_balance.md) | model | The planet as one heat store: the heat it is gaining is the forcing less what the warming itself radiates away, and the warming is whatever that gain has filled the store with. |
 | [`one_box_model`](one_box_model.md) | model | Carry the burden of a well-mixed reservoir forward in time: what enters, minus the burden over its lifetime. |
 | [`operator_splitting_step`](operator_splitting_step.md) | algorithm | Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it. |
 | [`parallel_newton_integration`](parallel_newton_integration.md) | algorithm | Guess every step of a run at once and correct all of them together until each follows from the one before, so that the work of a run can be spread over time. |
@@ -233,6 +263,12 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`resample_with_replacement`](resample_with_replacement.md) | primitive | A new sample of the same size, drawn from the members of the sample with repeats allowed. |
 | [`runge_kutta_step`](runge_kutta_step.md) | algorithm | Advance a state by one step using four evaluations of its rate of change, combined so that the error falls with the fourth power of the step. |
 | [`semi_lagrangian_advection`](semi_lagrangian_advection.md) | algorithm | Advect a field by asking, for each grid point, where the air there came from, and interpolating the old field at that place. |
+| [`slab_ocean_temperature_model`](slab_ocean_temperature_model.md) | model | The upper ocean at one place as a single well-mixed layer: the weather's heat pushes its temperature away from the season's normal, and the loss of heat to the air pulls it back. |
+| [`steady_cone_around_a_well`](steady_cone_around_a_well.md) | model | Where the water table stands around a well that has been pumped long enough to settle: the same flow crosses every ring, so the squared thickness falls as the logarithm of the distance inwards from the edge of the funnel. |
+| [`susceptible_infected_recovered_model`](susceptible_infected_recovered_model.md) | model | Three boxes of people, those who can still catch it, those who have it and those who had it, and how fast people move from each box to the next. |
+| [`thaw_depth_from_the_summers_warmth`](thaw_depth_from_the_summers_warmth.md) | model | How far down the thaw has reached by each day, as the square root of the warmth the surface has handed down divided by the heat it takes to melt the ice in the ground. |
+| [`two_step_decay_chain`](two_step_decay_chain.md) | primitive | How much is in the second of two stores at any time, when all of it starts in the first and each store empties at a fixed share of itself per unit of time. |
+| [`yearly_wave_in_the_ground`](yearly_wave_in_the_ground.md) | model | How far the warmest day of the year falls short of freezing at each depth, from the yearly swing at the surface shrinking by a factor e for every damping depth down. |
 
 ## transformation
 
@@ -252,6 +288,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`continuous_ranked_probability_score`](continuous_ranked_probability_score.md) | primitive | Score a probabilistic forecast against what happened with one number that rewards being both sharp and right, in the units of the variable. |
 | [`convolution`](convolution.md) | primitive | Replace each value by a weighted sum of its neighbourhood, with the same weights everywhere. |
 | [`datum_shift`](datum_shift.md) | algorithm | Move coordinates from one geodetic datum to another with three shifts, three small rotations and a scale. |
+| [`depth_integrated_production`](depth_integrated_production.md) | primitive | The carbon a column of sea fixes in a day, from the chlorophyll at its surface, how warm it is, how much light falls on it and how deep the light reaches: a rate per unit of chlorophyll that depends on temperature alone, spread over the lit column. |
 | [`detector_signal_to_noise`](detector_signal_to_noise.md) | primitive | The signal of a pixel over its noise, with the shot noise of the signal and of the dark current added in quadrature to the read noise. |
 | [`dynamic_mode_decomposition`](dynamic_mode_decomposition.md) | algorithm | Find the patterns of a record that each oscillate at one frequency and grow or decay at one rate, from the best linear map that carries each snapshot to the next. |
 | [`ecef_to_enu`](ecef_to_enu.md) | primitive | Express a position as east, north and up from a reference point, by a shift and a rotation. |
@@ -263,10 +300,13 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`fft_convolution`](fft_convolution.md) | algorithm | Convolve by going to Fourier space: transform the field and the kernel, multiply them wave by wave, and transform back. |
 | [`finite_difference_derivative`](finite_difference_derivative.md) | primitive | Estimate a derivative on a grid from the difference between neighbouring values. |
 | [`finite_time_lyapunov_exponent`](finite_time_lyapunov_exponent.md) | algorithm | How fast two parcels released side by side at each point separate over a fixed time: the logarithm of the largest stretching of the flow map, over the time. |
+| [`first_order_decay_of_a_buried_stock`](first_order_decay_of_a_buried_stock.md) | primitive | The gas a buried stock of organic matter gives off in a year, and how much of it reaches the air: each deposit decays at a first-order rate, so the gas made is that rate times what each deposit still holds, summed over the deposits, and what escapes is what the cover does not eat. |
 | [`flux_divergence`](flux_divergence.md) | algorithm | Change each cell by what crosses its faces, using one flux per face for the two cells that share it. |
 | [`footprint_emulator`](footprint_emulator.md) | model | Predict each observation's row of the Jacobian from the meteorology and where the observation is, with a network trained on rows that the transport model computed. |
+| [`forcing_from_carbon_dioxide`](forcing_from_carbon_dioxide.md) | primitive | The heat carbon dioxide holds back, per square metre of the whole planet, as a logarithm of how much of it the air holds against how much it held before industry. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
 | [`front_displacement`](front_displacement.md) | primitive | How far a predicted front lies from the true one, in kilometres: slide the predicted map of slopes over the true one until they line up best, and read off how far it had to slide. The middle value over many days is the score, and 0 is right. |
+| [`gas_transfer_with_the_wind`](gas_transfer_with_the_wind.md) | primitive | The carbon dioxide crossing the sea surface, from the pressure difference across it and the wind: a transfer velocity that goes as the square of the wind speed, times the solubility, times the difference. |
 | [`geodesic_distance`](geodesic_distance.md) | algorithm | The length of the shortest path between two points on the ellipsoid, and the direction it leaves in. |
 | [`geodetic_to_ecef`](geodetic_to_ecef.md) | primitive | Turn longitude, latitude and height into Cartesian coordinates with their origin at the Earth's centre. |
 | [`geoid_height_correction`](geoid_height_correction.md) | primitive | Turn a height above the ellipsoid, as a satellite positioning system gives it, into a height above mean sea level by subtracting the geoid's height there. |
@@ -279,6 +319,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`implicit_differentiation`](implicit_differentiation.md) | algorithm | Differentiate the minimiser of an inner cost with respect to its parameters from the condition that its gradient vanishes there, with one linear solve and no memory of the iterations. |
 | [`map_projection`](map_projection.md) | algorithm | Turn longitude and latitude on the ellipsoid into flat coordinates in metres. |
 | [`marching_squares_contours`](marching_squares_contours.md) | algorithm | Draw the lines along which a gridded field equals a given value, by finding where each cell edge crosses it. |
+| [`methane_from_what_a_herd_eats`](methane_from_what_a_herd_eats.md) | primitive | The methane a herd of ruminants gives off, from what its animals eat: a share of the energy they take in leaves as methane, and that share of energy divided by the energy a unit of methane carries is the mass they give off. |
 | [`midpoint_fourier_features`](midpoint_fourier_features.md) | algorithm | Write a stationary covariance as a sum of cosines and sines at evenly spaced frequencies, each weighted by how much of the covariance's variance lies there. |
 | [`modal_analysis`](modal_analysis.md) | algorithm | The natural angular frequencies and mode shapes of a structure: the square roots of the generalized eigenvalues of its stiffness against its mass, and their eigenvectors. |
 | [`mse_skill_score`](mse_skill_score.md) | primitive | Score a set of forecasts by how much smaller their squared error is than that of a reference forecast on the same cases, and say whether it is smaller at all. |
@@ -305,8 +346,11 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`structural_similarity_index`](structural_similarity_index.md) | primitive | How alike two maps are in local mean, local contrast and local pattern, compared in a sliding window and averaged over the map, one number per map from −1 to 1. |
 | [`terrain_parallax_correction`](terrain_parallax_correction.md) | algorithm | Move each pixel of a slant view to where its ground point really is, using the height of the terrain or of the cloud it shows. |
 | [`time_scale_conversion`](time_scale_conversion.md) | primitive | Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time) by adding the leap seconds in force at that date. |
+| [`travel_time_through_the_pores`](travel_time_through_the_pores.md) | primitive | How long water takes to cross a distance underground: the seepage per square metre of rock divided by the share of the rock that is gaps, which is the speed the water itself moves at, into the distance. |
 | [`unrolled_differentiation`](unrolled_differentiation.md) | algorithm | Differentiate the result of an iterative solver with respect to its parameters by carrying the gradient back through every one of its K iterations. |
 | [`voigt_line_shape`](voigt_line_shape.md) | primitive | The shape of an absorption line broadened both by the motion of the molecules (Doppler, Gaussian) and by their collisions (pressure, Lorentzian): the convolution of the two, computed through the Faddeeva function. |
+| [`whiskbroom_pixel_growth`](whiskbroom_pixel_growth.md) | primitive | How many times wider across the track a scanning instrument's footprint is at an angle away from straight down than the footprint straight below it, on a spherical Earth. |
+| [`whiskbroom_sweep_model`](whiskbroom_sweep_model.md) | model | One sweep of the mirror as a model: the columns sit at angles evenly spaced either side of straight down, and each column's footprint is the one below the satellite grown by the geometry of a sphere. |
 
 ## traversal
 

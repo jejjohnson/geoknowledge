@@ -1,0 +1,42 @@
+# From Miclo, Spiro and Weibull (2020), who find the cheapest way to keep an epidemic
+# under the number of intensive care beds. Sizes illustrative.
+id: stay_home_so_the_beds_suffice
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Choose how much of their usual contact people give up on each day of the next year, as
+  little as possible in total, so that the ill who need a bed never outnumber the beds.
+
+question:
+  kind: plan
+  requirement: least_total_cost
+
+declares:
+  forward_model_available: true
+
+given:
+  epidemic_state_today: {}
+
+# what the least total leaves out: illness that needs no bed, a vaccine on its way, and
+# the margin a real ward keeps
+residue: [harm_below_the_limit, vaccine_on_the_way, error_of_the_state_today]
+
+sizes: {T: 365}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: plan_it
+    status: accepted
+    connective: then
+    clauses:
+      - plan_the_days_at_home
+
+alternatives:
+  - >-
+    Keep the same share home from the first day ("flatten the curve"), which is simpler to
+    explain, costs more in total and never says when to stop.
+  - Plan for fewer beds than there are, which costs more and forgives an error in the number ill today.
