@@ -103,9 +103,12 @@ def test_a_practice_problem_has_its_place(knowledge_base):
     floods = shown["hydrology_flood_frequency"]
     assert floods["place"] == "earth/floods"
     assert "_file" not in floods
-    # ice has no application yet, and its problems are not the ocean's
-    ice = [each for each in shown.values() if each.get("within") == "ice"]
+    # the ice has an application now, so its problems sit in its folder and carry no
+    # `within`; the climate has none yet, and its problems are not the ocean's
+    ice = [each for each in shown.values() if each["id"].startswith("glaciology_")]
     assert {each["place"] for each in ice} == {"earth/ice"}
+    climate = [each for each in shown.values() if each.get("within") == "climate"]
+    assert {each["place"] for each in climate} == {"earth/climate"}
 
 
 def test_the_page_stays_small_enough_to_open(knowledge_base):

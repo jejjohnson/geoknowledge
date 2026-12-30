@@ -50,12 +50,14 @@ Settings: `z` = `4.0`.
 - `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (asked for difference_at_significance; it gives within_sampling_error).
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives within_sampling_error).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives within_sampling_error).
+- `how_deep_must_the_piles_go`, clause `depth_the_thawing_stops_at`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives within_sampling_error).
 - `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives within_sampling_error).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: admitted. It is in the plan selection chose.
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 - `when_will_it_be_done`, clause `first_minute_it_is_safe`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 - `when_will_it_be_ready_to_erupt_again`, clause `day_it_reaches_the_eruption_level`: wrong answer (asked for first_crossing; it gives within_sampling_error).
+- `when_will_the_thaw_reach_the_water_main`, clause `day_the_front_reaches_the_main`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 
 ## In GeoStack
 

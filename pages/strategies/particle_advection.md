@@ -54,6 +54,8 @@ x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path hol
 - `forecast_climate_indices_together`, clause `forecast_climate_indices`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `forecast_gulf_stream_temperature`, clause `forecast_sst_ten_days`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `how_deep_did_the_ground_thaw_this_summer`, clause `the_front_through_the_season`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `how_deep_must_the_piles_go`, clause `how_close_each_depth_comes_to_thawing`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `how_they_will_do_on_race_day`, clause `power_on_race_day`: wrong answer (asked for sum_of_unit_responses; it gives path_of_each_parcel).
@@ -67,6 +69,7 @@ x_p^{(t+1)} = x_p^{(t)} + Δt u(x_p^{(t)}), u bilinear on the grid; the path hol
 - `what_will_unemployment_be_in_six_months`, clause `the_panel_six_months_out`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 - `when_will_it_be_ready_to_erupt_again`, clause `refill_from_here`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `when_will_the_thaw_reach_the_water_main`, clause `the_front_through_the_season`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
 
 ## In GeoStack
 

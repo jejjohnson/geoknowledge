@@ -258,7 +258,9 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`semi_lagrangian_advection`](semi_lagrangian_advection.md) | algorithm | Advect a field by asking, for each grid point, where the air there came from, and interpolating the old field at that place. |
 | [`slab_ocean_temperature_model`](slab_ocean_temperature_model.md) | model | The upper ocean at one place as a single well-mixed layer: the weather's heat pushes its temperature away from the season's normal, and the loss of heat to the air pulls it back. |
 | [`susceptible_infected_recovered_model`](susceptible_infected_recovered_model.md) | model | Three boxes of people, those who can still catch it, those who have it and those who had it, and how fast people move from each box to the next. |
+| [`thaw_depth_from_the_summers_warmth`](thaw_depth_from_the_summers_warmth.md) | model | How far down the thaw has reached by each day, as the square root of the warmth the surface has handed down divided by the heat it takes to melt the ice in the ground. |
 | [`two_step_decay_chain`](two_step_decay_chain.md) | primitive | How much is in the second of two stores at any time, when all of it starts in the first and each store empties at a fixed share of itself per unit of time. |
+| [`yearly_wave_in_the_ground`](yearly_wave_in_the_ground.md) | model | How far the warmest day of the year falls short of freezing at each depth, from the yearly swing at the surface shrinking by a factor e for every damping depth down. |
 
 ## transformation
 
