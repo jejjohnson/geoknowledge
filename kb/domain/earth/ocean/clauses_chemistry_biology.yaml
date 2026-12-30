@@ -177,3 +177,99 @@
       dims:
         sample: [month]
       sizes: {n: 240}
+- id: how_far_the_water_is_from_dissolving_shells
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the acid in the water, with the carbon dissolved in it, its calcium and the product at
+    which aragonite neither grows nor dissolves, give how many times over that line the water
+    stands
+  input: acid_in_the_water
+  given:
+    - carbon_dissolved_in_the_water
+    - calcium_in_the_water
+    - first_carbonate_constant
+    - second_carbonate_constant
+    - solubility_product_of_aragonite
+  output: how_far_from_dissolving_a_shell
+  preserves: []
+  question:
+    kind: point_value
+    requirement: saturation_with_a_mineral
+  bindings:
+    mineral_saturation_state:
+      inputs:
+        dissolved_carbon: carbon_dissolved_in_the_water
+        acidity: acid_in_the_water
+        calcium: calcium_in_the_water
+        first_constant: first_carbonate_constant
+        second_constant: second_carbonate_constant
+        solubility_product: solubility_product_of_aragonite
+      outputs:
+        saturation: how_far_from_dissolving_a_shell
+      units: {}
+      dims:
+        sample: [month]
+      sizes: {n: 240}
+- id: how_much_carbon_leaves_the_light
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the carbon the lit column fixes, with its temperature and the depth the light reaches,
+    give the carbon that sinks out of the light in a day
+  input: carbon_the_column_fixes
+  given:
+    - temperature_of_the_lit_water
+    - depth_the_light_reaches
+  output: carbon_sinking_out_of_the_light
+  preserves: []
+  question:
+    kind: point_value
+    requirement: carbon_leaving_the_lit_column
+  bindings:
+    carbon_sinking_out_of_the_lit_column:
+      inputs:
+        production: carbon_the_column_fixes
+        temperature: temperature_of_the_lit_water
+        lit_depth: depth_the_light_reaches
+      outputs:
+        export: carbon_sinking_out_of_the_light
+      units: {}
+      dims:
+        sample: [patch]
+      sizes: {n: 4000}
+- id: how_much_of_it_gets_deep_enough
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the carbon sinking out of the light, with the depth it left from, the depth that counts
+    as for good and how fast the rain thins, give the carbon put away in a day
+  input: carbon_sinking_out_of_the_light
+  given:
+    - depth_the_light_reaches
+    - depth_that_counts_as_for_good
+    - how_fast_the_rain_of_carbon_thins
+  output: carbon_put_away_for_good
+  preserves: []
+  question:
+    kind: point_value
+    requirement: carbon_reaching_a_depth
+  bindings:
+    sinking_carbon_left_at_a_depth:
+      inputs:
+        flux_at_the_top: carbon_sinking_out_of_the_light
+        top_depth: depth_the_light_reaches
+        depth: depth_that_counts_as_for_good
+        exponent: how_fast_the_rain_of_carbon_thins
+      outputs:
+        flux: carbon_put_away_for_good
+      units: {mass: "mg", time: "d"}
+      dims:
+        sample: [patch]
+      sizes: {n: 4000}

@@ -266,3 +266,163 @@
   sources:
     - "Johnson and Johnson (1995), Methane emissions from cattle, Journal of Animal Science 73, 2483-2492, doi:10.2527/1995.7382483x (the share of the intake lost as methane, and the energy a kilogram of methane carries)"
     - "Niu, Kebreab, Hristov, Oh, Arndt, Bannink and others (2018), Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database, Global Change Biology 24, 3368-3389, doi:10.1111/gcb.14094 (that intake is the one predictor that holds across herds and continents)"
+- id: methane_from_flooded_rice_fields
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [rice paddy emission factor, IPCC Tier 1 rice cultivation]
+  looked_up: '2026-12-30'
+  summary: >-
+    The methane a flooded rice field gives off in a season: a daily rate measured on fields
+    kept flooded and given no straw, multiplied by what the farmer does with the water and
+    by what was ploughed in, over the area and the days the crop stands.
+  hides: >-
+    That the daily rate is a mean over field trials, known no better than 0.8 to 1.8
+    kilograms a hectare, and differs between regions, so one field can be far from it. That
+    draining a field once or several times through the season lets oxygen in and takes
+    three tenths to nearly a half off, which makes the water the largest thing a farmer can change, and is
+    also what nobody records. That straw ploughed in just before flooding counts five times
+    what the same straw counts a month earlier, because by then it has rotted in air. And
+    that a drained field gives off more nitrous oxide, which this says nothing of.
+  math: >-
+    E = A t e_0 s_w s_p s_o, with s_o = (1 + sum over k of r_k c_k)^0.59 for the r_k tonnes a
+    hectare of each thing ploughed in, each worth c_k of its weight in fresh straw
+  contract:
+    inputs:
+      area: {dims: ['{field}'], units: 'ha', symbol: '\vect{A}', element: A_i, index: [i], role: input}
+      days_grown: {dims: ['{field}'], units: 'd', symbol: '\vect{t}', element: t_i, index: [i], role: input}
+      water_factor: {dims: ['{field}'], units: '1', symbol: '\vect{s}^w', element: 's^w_i', index: [i], role: input}
+      before_factor: {dims: ['{field}'], units: '1', symbol: '\vect{s}^p', element: 's^p_i', index: [i], role: input}
+      ploughed_in: {dims: ['{field}', '{amendment}'], units: 't ha-1', symbol: '\mat{R}', element: 'R_{ik}', index: [i, k], role: input}
+      baseline: {dims: [], units: 'kg ha-1 d-1', symbol: e_0, element: e_0, index: [], role: parameter}
+      worth_in_straw: {dims: ['{amendment}'], units: '1', symbol: '\vect{c}', element: c_k, index: [k], role: parameter}
+    outputs:
+      given_off: {dims: ['{field}'], units: 'kg', symbol: '\vect{E}', element: E_i, index: [i], role: output}
+  sizes: {field: 'n', amendment: 'k'}
+  where:
+    - {symbol: 's^o_i', index: [i], means: "how many times more a field gives off for what was ploughed into it", role: estimated, shape: '\mathbb{R}_{\geq 1}^{N}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: gas_a_flooded_field_gives_off}
+  costs:
+    time: {expr: "n*k", basis: derived, derivation: "one weighted sum over the amendments per field, then a power and five products"}
+    memory: {expr: "n*k", basis: derived, derivation: "the table of what was ploughed into each field"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [field]}
+  requires: []
+  notations:
+    tex:
+      - \rEst{s^o_i} = \left( 1 + \sum_k \rIn{R_{ik}} \rPar{c_k} \right)^{0.59}
+      - \rOut{E_i} = \rIn{A_i} \rIn{t_i} \rPar{e_0} \rIn{s^w_i} \rIn{s^p_i} \rEst{s^o_i}
+    numpy: |-
+      straw_factor = (1.0 + ploughed_in @ worth_in_straw) ** 0.59
+      given_off = area * days_grown * baseline * water_factor * before_factor * straw_factor
+    jax: |-
+      def methane_from_flooded_rice_fields(
+          area: Float[Array, "field"],
+          days_grown: Float[Array, "field"],
+          water_factor: Float[Array, "field"],
+          before_factor: Float[Array, "field"],
+          ploughed_in: Float[Array, "field amendment"],
+          baseline: Float[Array, ""],
+          worth_in_straw: Float[Array, "amendment"],
+      ) -> Float[Array, "field"]:
+          # everything ploughed in, as tonnes a hectare of fresh straw
+          straw_factor = (1.0 + ploughed_in @ worth_in_straw) ** 0.59
+          return area * days_grown * baseline * water_factor * before_factor * straw_factor
+    rust: |-
+      fn methane_from_flooded_rice_fields(
+          area: ArrayView1<f64>,
+          days_grown: ArrayView1<f64>,
+          water_factor: ArrayView1<f64>,
+          before_factor: ArrayView1<f64>,
+          ploughed_in: ArrayView2<f64>,
+          baseline: f64,
+          worth_in_straw: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          // everything ploughed in, as tonnes a hectare of fresh straw
+          let straw_factor = ploughed_in.dot(&worth_in_straw).mapv(|s| (1.0 + s).powf(0.59));
+          straw_factor * &area * &days_grown * &water_factor * &before_factor * baseline
+      }
+  sources:
+    - "Yan, Yagi, Akiyama and Akimoto (2005), Statistical analysis of the major variables controlling methane emission from rice fields, Global Change Biology 11, 1131-1141, doi:10.1111/j.1365-2486.2005.00976.x (the fit to field trials that the factors for water and straw come from)"
+    - "Wang, Akiyama, Yagi and Yan (2018), Controlling variables and emission factors of methane from global rice fields, Atmospheric Chemistry and Physics 18, 10419-10431, doi:10.5194/acp-18-10419-2018 (the daily rate and the factors as they stand now)"
+- id: methane_from_a_wetland
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [WetCHARTs, Q10 wetland model, wetland methane emission]
+  looked_up: '2026-12-30'
+  summary: >-
+    The methane flooded ground gives off: a share of the carbon that microbes breathe out of
+    the soil, over the part of the ground that is under water, growing by a constant factor
+    for every ten degrees the ground warms.
+  hides: >-
+    That the share is not measured on the ground: it is set so that the whole globe's wetlands
+    add up to a total taken from elsewhere, so it carries that total's error and moves with
+    the factor for warming, and one pair of them may not be mixed with another. That how much
+    ground is under water is the least known of the inputs, and maps of it disagree widely. That the factor for warming hides what warmth changes on the way, the microbes
+    that make the gas and those that eat it. And that plants that pipe the gas up through
+    their stems, and bubbles, are both inside the one share.
+  math: >-
+    F = s A R q^(T / 10), with A the share of the ground under water, R the carbon the soil
+    breathes out, T in degrees Celsius, and s the share leaving as methane at nought degrees
+  contract:
+    inputs:
+      flooded_share: {dims: ['{cell}'], units: '1', symbol: '\vect{A}', element: A_i, index: [i], role: input}
+      respiration: {dims: ['{cell}'], units: 'mg m-2 d-1', symbol: '\vect{R}', element: R_i, index: [i], role: input}
+      temperature: {dims: ['{cell}'], units: 'degC', symbol: '\vect{T}', element: T_i, index: [i], role: input}
+      share_as_methane: {dims: [], units: 'mg mg-1', symbol: s, element: s, index: [], role: parameter}
+      warming_factor: {dims: [], units: '1', symbol: q, element: q, index: [], role: parameter}
+    outputs:
+      flux: {dims: ['{cell}'], units: 'mg m-2 d-1', symbol: '\vect{F}', element: F_i, index: [i], role: output}
+  sizes: {cell: 'n'}
+  where: []
+  satisfies:
+    - {question: point_value, requirement: gas_flooded_ground_gives_off}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a power and three products per cell"}
+    memory: {expr: "n", basis: derived, derivation: "one flux per cell"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
+  requires: []
+  notations:
+    tex:
+      - \rOut{F_i} = \rPar{s} \rIn{A_i} \rIn{R_i} \rPar{q}^{\rIn{T_i} / 10}
+    numpy: |-
+      warmth = warming_factor ** (temperature / 10.0)
+      flux = share_as_methane * flooded_share * respiration * warmth
+    jax: |-
+      def methane_from_a_wetland(
+          flooded_share: Float[Array, "cell"],
+          respiration: Float[Array, "cell"],
+          temperature: Float[Array, "cell"],
+          share_as_methane: Float[Array, ""],
+          warming_factor: Float[Array, ""],
+      ) -> Float[Array, "cell"]:
+          # q^(T / 10), a constant factor for every ten degrees
+          warmth = warming_factor ** (temperature / 10.0)
+          return share_as_methane * flooded_share * respiration * warmth
+    rust: |-
+      fn methane_from_a_wetland(
+          flooded_share: ArrayView1<f64>,
+          respiration: ArrayView1<f64>,
+          temperature: ArrayView1<f64>,
+          share_as_methane: f64,
+          warming_factor: f64,
+      ) -> Array1<f64> {
+          Zip::from(&flooded_share)
+              .and(&respiration)
+              .and(&temperature)
+              // q^(T / 10), a constant factor for every ten degrees
+              .map_collect(|&a, &r, &t| share_as_methane * a * r * warming_factor.powf(t / 10.0))
+      }
+  sources:
+    - "Bloom, Bowman, Lee, Turner, Schroeder, Worden, Weidner, McDonald and Jacob (2017), A global wetland methane emissions and uncertainty dataset for atmospheric chemical transport models (WetCHARTs version 1.0), Geoscientific Model Development 10, 2141-2156, doi:10.5194/gmd-10-2141-2017 (equation 1, the factors for warming of 1, 2 and 3, and the share set by the global total)"

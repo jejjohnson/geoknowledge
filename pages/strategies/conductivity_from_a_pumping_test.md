@@ -50,6 +50,7 @@ Q = 2 pi r h K dh/dr, separated and integrated between two boreholes, so K = Q l
 
 - `how_far_will_the_water_table_fall_if_we_pump_this_much`, clause `how_easily_the_ground_passes_water_here`: admitted. It is in the plan selection chose.
 - `how_old_is_the_water_from_this_spring`, clause `how_easily_the_ground_passes_water_here`: admitted. It is in the plan selection chose.
+- `when_will_the_village_wells_feel_the_pump`, clause `how_easily_the_ground_passes_water_here`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

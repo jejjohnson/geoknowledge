@@ -1,14 +1,14 @@
 ---
 title: "Water in the ground"
-subtitle: "Knowledge base · literature · 3 sentences"
+subtitle: "Knowledge base · literature · 4 sentences"
 short_title: "Water in the ground"
 label: "literature-groundwater"
-description: "The 3 sentences of the groundwater application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 4 sentences of the groundwater application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 3 sentences filed under `groundwater`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 4 sentences filed under `groundwater`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-how-far-will-the-water-table-fall-if-we-pump-this-much)=
 ## How far will the water table fall if we pump this much
@@ -42,6 +42,7 @@ The 3 sentences filed under `groundwater`, by id. Each is drawn from its entry, 
 | `test_then_cone` | `where_the_table_would_stand_while_pumping` | `particle_advection` | wrong_answer | asked for height_of_the_table_at_a_distance; it gives path_of_each_parcel |
 | `test_then_cone` | `where_the_table_would_stand_while_pumping` | `runge_kutta_step` | wrong_answer | asked for height_of_the_table_at_a_distance; it gives fourth_order_in_the_step, state_after_the_steps |
 | `test_then_cone` | `where_the_table_would_stand_while_pumping` | `semi_lagrangian_advection` | wrong_answer | asked for height_of_the_table_at_a_distance; it gives stable_at_any_step, state_after_the_steps |
+| `test_then_cone` | `where_the_table_would_stand_while_pumping` | `spreading_cone_around_a_well` | wrong_answer | asked for height_of_the_table_at_a_distance; it gives fall_of_the_table_as_the_funnel_spreads |
 | `test_then_cone` | `where_the_table_would_stand_while_pumping` | `two_step_decay_chain` | wrong_answer | asked for height_of_the_table_at_a_distance; it gives state_after_the_steps |
 :::
 
@@ -94,8 +95,45 @@ The 3 sentences filed under `groundwater`, by id. Each is drawn from its entry, 
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `elementwise_ratio` | wrong_answer | asked for time_water_takes_to_travel; it gives ratio |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `front_displacement` | wrong_answer | asked for time_water_takes_to_travel; it gives distance_out_of_place |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `geodesic_distance` | wrong_answer | asked for time_water_takes_to_travel; it gives shortest_path_on_the_ellipsoid |
+| `test_then_age` | `how_long_the_water_was_on_its_way` | `mineral_saturation_state` | wrong_answer | asked for time_water_takes_to_travel; it gives saturation_with_a_mineral |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `mse_skill_score` | wrong_answer | asked for time_water_takes_to_travel; it gives beats_reference |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `sharpness_ratio` | wrong_answer | asked for time_water_takes_to_travel; it gives share_of_the_true_slope |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `spread_skill_ratio` | wrong_answer | asked for time_water_takes_to_travel; it gives spread_matches_error |
 | `test_then_age` | `how_long_the_water_was_on_its_way` | `structural_similarity_index` | wrong_answer | asked for time_water_takes_to_travel; it gives pattern_similarity |
+:::
+
+(sentence-when-will-the-village-wells-feel-the-pump)=
+## When will the village wells feel the pump
+
+> Say how far the water has fallen in each of the village's wells at each time after the well field is switched on, from a pumping test on the same ground and the share of water that ground gives up.
+
+```{include} parses/when_will_the_village_wells_feel_the_pump.md
+```
+
+**The chosen plan.** `conductivity_from_a_pumping_test` → `spreading_cone_around_a_well`: 2.41e-07 s, 1 920 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_ground_has_an_edge`, `rain_falls_meanwhile`, `the_pores_drip_for_days`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `test_then_spreading_cone` | `how_easily_the_ground_passes_water_here` | `conductivity_from_a_pumping_test` | admitted |  |
+| `test_then_spreading_cone` | `how_easily_the_ground_passes_water_here` | `band_ratio_index` | wrong_answer | asked for conductivity_of_the_ground; it gives relative_index |
+| `test_then_spreading_cone` | `how_easily_the_ground_passes_water_here` | `iterative_least_squares` | wrong_answer | asked for conductivity_of_the_ground; it gives physical_units, calibrated_interval |
+| `test_then_spreading_cone` | `how_easily_the_ground_passes_water_here` | `linear_amplitude_fit` | wrong_answer | asked for conductivity_of_the_ground; it gives physical_units, calibrated_interval |
+| `test_then_spreading_cone` | `how_easily_the_ground_passes_water_here` | `matched_filter` | wrong_answer | asked for conductivity_of_the_ground; it gives physical_units, calibrated_interval |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `spreading_cone_around_a_well` | admitted |  |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `euler_maruyama_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives one_draw_of_the_path |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `explicit_euler_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives first_order_in_the_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `fourier_neural_operator` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `implicit_euler_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives stable_at_any_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `lie_trotter_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives first_order_in_the_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `linear_inverse_model` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives state_at_lead |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `operator_splitting_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives second_order_in_the_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `parallel_newton_integration` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `particle_advection` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives path_of_each_parcel |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `runge_kutta_step` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives fourth_order_in_the_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `semi_lagrangian_advection` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives stable_at_any_step, state_after_the_steps |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `steady_cone_around_a_well` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives height_of_the_table_at_a_distance |
+| `test_then_spreading_cone` | `when_the_funnel_gets_there` | `two_step_decay_chain` | wrong_answer | asked for fall_of_the_table_as_the_funnel_spreads; it gives state_after_the_steps |
 :::

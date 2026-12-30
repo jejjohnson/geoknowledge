@@ -72,6 +72,7 @@ x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ⊙ ξ_t, ξ_t standard normal, for T
 - `when_will_it_be_done`, clause `centre_over_the_cook`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
 - `when_will_it_be_ready_to_erupt_again`, clause `refill_from_here`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
 - `when_will_the_thaw_reach_the_water_main`, clause `the_front_through_the_season`: wrong answer (asked for state_at_lead; it gives one_draw_of_the_path).
+- `when_will_the_village_wells_feel_the_pump`, clause `when_the_funnel_gets_there`: wrong answer (asked for fall_of_the_table_as_the_funnel_spreads; it gives one_draw_of_the_path).
 
 ## In GeoStack
 

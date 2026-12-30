@@ -52,6 +52,7 @@ P = 0.66125 p(T) [E / (E + 4.1)] Z C D, with p(T) = 1.2956 + 2.749e-1 T + 6.17e-
 
 ## Where it is used
 
+- `can_this_water_still_build_shells`, clause `how_far_the_water_is_from_dissolving_shells`: wrong answer (asked for saturation_with_a_mineral; it gives carbon_fixed_in_the_column).
 - `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives carbon_fixed_in_the_column).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives carbon_fixed_in_the_column).
 - `gulf_stream_front_in_its_place`, clause `measure_front_offset`: wrong answer (asked for distance_out_of_place; it gives carbon_fixed_in_the_column).
@@ -59,6 +60,9 @@ P = 0.66125 p(T) [E / (E + 4.1)] Z C D, with p(T) = 1.2956 + 2.749e-1 T + 6.17e-
 - `how_much_carbon_dioxide_is_this_water_taking_up`, clause `how_much_carbon_crosses_the_surface`: wrong answer (asked for carbon_crossing_the_surface; it gives carbon_fixed_in_the_column).
 - `how_much_carbon_is_this_bloom_fixing`, clause `how_much_carbon_the_lit_column_fixes`: admitted. It is in the plan selection chose.
 - `how_much_more_acid_has_this_water_become`, clause `how_much_more_acid_the_water_is`: wrong answer (asked for ratio; it gives carbon_fixed_in_the_column).
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_the_lit_column_fixes`: admitted. It is in the plan selection chose.
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_carbon_leaves_the_light`: wrong answer (asked for carbon_leaving_the_lit_column; it gives carbon_fixed_in_the_column). It is in the plan selection chose.
+- `how_much_of_this_bloom_sinks_for_good`, clause `how_much_of_it_gets_deep_enough`: wrong answer (asked for carbon_reaching_a_depth; it gives carbon_fixed_in_the_column). It is in the plan selection chose.
 - `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives carbon_fixed_in_the_column).
 - `spread_of_an_ssh_ensemble`, clause `check_ssh_ensemble_spread`: wrong answer (asked for spread_matches_error; it gives carbon_fixed_in_the_column).
 - `sst_patterns_of_a_reconstruction`, clause `compare_sst_patterns`: wrong answer (asked for pattern_similarity; it gives carbon_fixed_in_the_column).

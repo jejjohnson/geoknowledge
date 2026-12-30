@@ -420,3 +420,152 @@
       }
   sources:
     - "Behrenfeld and Falkowski (1997), Photosynthetic rates derived from satellite-based chlorophyll concentration, Limnology and Oceanography 42, 1-20, doi:10.4319/lo.1997.42.1.0001 (the model, the polynomial in temperature, and the light term)"
+- id: carbon_sinking_out_of_the_lit_column
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 21, family: npz_production}
+  scales: [in_memory]
+  aliases: [particle export ratio, pe-ratio, export production, biological pump]
+  looked_up: '2026-12-30'
+  summary: >-
+    The carbon that sinks out of the lit water in a day, from what the water fixes, how warm
+    it is and how deep the light reaches: cold, fast-growing water lets go of up to half of
+    what it makes, and warm, slow water keeps nearly all of it going round.
+  hides: >-
+    That the share is a line drawn through the stations where export and production were
+    both measured, and single stations lie well off it. That what sinks today was made days or weeks ago, so a bloom at its peak has not
+    let go yet and a bloom that is over is still letting go. That only sinking particles are
+    counted: what animals carry down at night and what the water itself carries down as it
+    mixes are left out, and in some seas are as large. And that production is read here in
+    millimoles, as the line was fitted, so the milligrams are divided by carbon's own mass.
+  math: >-
+    e = -0.0101 T + 0.0582 ln(P / (12.011 Z)) + 0.419, held between 0.04 and 0.72, and the
+    carbon that sinks is X = e P
+  contract:
+    inputs:
+      production: {dims: ['{sample}'], units: 'mg m-2 d-1', symbol: '\vect{P}', element: P_n, index: [n], role: input}
+      temperature: {dims: ['{sample}'], units: 'degC', symbol: '\vect{T}', element: T_n, index: [n], role: input}
+      lit_depth: {dims: ['{sample}'], units: 'm', symbol: '\vect{Z}', element: Z_n, index: [n], role: input}
+    outputs:
+      export: {dims: ['{sample}'], units: 'mg m-2 d-1', symbol: '\vect{X}', element: X_n, index: [n], role: output}
+  sizes: {sample: 'n'}
+  where:
+    - {symbol: 'v_n', index: [n], means: "the carbon a cubic metre of the lit water fixes in a day, held above a millionth so that its logarithm exists", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mmol m-3 d-1"}
+    - {symbol: 'e_n', index: [n], means: "the share of what is fixed that sinks, held inside the range the line was fitted in", role: estimated, shape: '[0.04, 0.72]^{N}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: carbon_leaving_the_lit_column}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a logarithm, a line and a product per sample"}
+    memory: {expr: "n", basis: derived, derivation: "one share per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [sample]}
+  requires: []
+  notations:
+    tex:
+      - \rEst{v_n} = \max \left( \frac{\rIn{P_n}}{12.011 \rIn{Z_n}}, 10^{-6} \right)
+      - \rEst{e_n} = \min \left( \max \left( -0.0101 \rIn{T_n} + 0.0582 \ln \rEst{v_n} + 0.419, 0.04 \right), 0.72 \right)
+      - \rOut{X_n} = \rEst{e_n} \rIn{P_n}
+    numpy: |-
+      # mg of carbon a square metre to mmol a cubic metre, as the line was fitted
+      per_volume = np.maximum(production / (12.011 * lit_depth), 1e-6)
+      share = -0.0101 * temperature + 0.0582 * np.log(per_volume) + 0.419
+      export = np.clip(share, 0.04, 0.72) * production
+    jax: |-
+      def carbon_sinking_out_of_the_lit_column(
+          production: Float[Array, "sample"],
+          temperature: Float[Array, "sample"],
+          lit_depth: Float[Array, "sample"],
+      ) -> Float[Array, "sample"]:
+          # mg of carbon a square metre to mmol a cubic metre, as the line was fitted
+          per_volume = jnp.maximum(production / (12.011 * lit_depth), 1e-6)
+          share = -0.0101 * temperature + 0.0582 * jnp.log(per_volume) + 0.419
+          return jnp.clip(share, 0.04, 0.72) * production
+    rust: |-
+      fn carbon_sinking_out_of_the_lit_column(
+          production: ArrayView1<f64>,
+          temperature: ArrayView1<f64>,
+          lit_depth: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          Zip::from(&production)
+              .and(&temperature)
+              .and(&lit_depth)
+              .map_collect(|&p, &t, &z| {
+                  // mg of carbon a square metre to mmol a cubic metre, as the line was fitted
+                  let per_volume = (p / (12.011 * z)).max(1e-6);
+                  let share = -0.0101 * t + 0.0582 * per_volume.ln() + 0.419;
+                  share.clamp(0.04, 0.72) * p
+              })
+      }
+  sources:
+    - "Dunne, Armstrong, Gnanadesikan and Sarmiento (2005), Empirical and mechanistic models for the particle export ratio, Global Biogeochemical Cycles 19, GB4026, doi:10.1029/2004GB002390 (equation 1a, and the range it holds in)"
+- id: sinking_carbon_left_at_a_depth
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 21, family: npz_production}
+  scales: [in_memory]
+  aliases: [Martin curve, power law of particle flux, flux attenuation]
+  looked_up: '2026-12-30'
+  summary: >-
+    What is left of a rain of sinking carbon at some depth below the lit water: it thins as
+    a power of the depth, fast at first, because what is easy to eat is eaten near the top.
+  hides: >-
+    That the power is one number for a water column and not for the sea: 0.858 is the mean of
+    a few stations in the North Pacific, and traps set at two other stations gave about 1.3
+    in warm water and 0.5 in cold, which changes what reaches a
+    kilometre several times over. That a power law is a shape that fits, with no mechanism in it. That the
+    depth it starts from has to be the depth the rain was measured or worked out at, or the
+    whole curve is shifted. And that deep enough to be kept is a choice: a kilometre
+    down in one sea is shut away for centuries, and in another for a few decades.
+  math: "F(z) = F_e (z / z_e)^(-b) for z below z_e"
+  contract:
+    inputs:
+      flux_at_the_top: {dims: ['{sample}'], units: '{mass} m-2 {time}-1', symbol: '\vect{F}^e', element: 'F^e_n', index: [n], role: input}
+      top_depth: {dims: ['{sample}'], units: 'm', symbol: '\vect{z}^e', element: 'z^e_n', index: [n], role: input}
+      depth: {dims: [], units: 'm', symbol: z, element: z, index: [], role: input}
+      exponent: {dims: [], units: '1', symbol: b, element: b, index: [], role: parameter}
+    outputs:
+      flux: {dims: ['{sample}'], units: '{mass} m-2 {time}-1', symbol: '\vect{F}', element: F_n, index: [n], role: output}
+  sizes: {sample: 'n'}
+  where: []
+  satisfies:
+    - {question: point_value, requirement: carbon_reaching_a_depth}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a power and a product per sample"}
+    memory: {expr: "n", basis: derived, derivation: "one flux per sample"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [sample]}
+  requires: []
+  notations:
+    tex:
+      - \rOut{F_n} = \rIn{F^e_n} \left( \frac{\rIn{z}}{\rIn{z^e_n}} \right)^{-\rPar{b}}
+    numpy: "flux = flux_at_the_top * (depth / top_depth) ** (-exponent)"
+    jax: |-
+      def sinking_carbon_left_at_a_depth(
+          flux_at_the_top: Float[Array, "sample"],
+          top_depth: Float[Array, "sample"],
+          depth: Float[Array, ""],
+          exponent: Float[Array, ""],
+      ) -> Float[Array, "sample"]:
+          # F(z) = F_e (z / z_e)^(−b)
+          return flux_at_the_top * (depth / top_depth) ** (-exponent)
+    rust: |-
+      fn sinking_carbon_left_at_a_depth(
+          flux_at_the_top: ArrayView1<f64>,
+          top_depth: ArrayView1<f64>,
+          depth: f64,
+          exponent: f64,
+      ) -> Array1<f64> {
+          // F(z) = F_e (z / z_e)^(−b)
+          Zip::from(&flux_at_the_top)
+              .and(&top_depth)
+              .map_collect(|&f, &top| f * (depth / top).powf(-exponent))
+      }
+  sources:
+    - "Martin, Knauer, Karl and Broenkow (1987), VERTEX: carbon cycling in the northeast Pacific, Deep-Sea Research Part A 34, 267-285, doi:10.1016/0198-0149(87)90086-0 (the power law and its 0.858)"
+    - "Buesseler, Lamborg, Boyd, Lam, Trull and others (2007), Revisiting carbon flux through the ocean's twilight zone, Science 316, 567-570, doi:10.1126/science.1137959 (how far the power moves between two stations)"

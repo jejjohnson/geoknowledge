@@ -1,0 +1,60 @@
+# What the same bottle means for the animals in it. The acidity step is the one the record of
+# acidity already uses; what is new is the second step, which asks the carbonate that is left
+# whether a shell can last in it.
+id: can_this_water_still_build_shells
+layer: domain
+part: sentence
+rung: recipe
+activity: monitoring
+text: >-
+  Say how far the surface water at this station is from dissolving a shell of aragonite each
+  month, from the carbon and the alkalinity measured in the bottle and the calcium its salt
+  implies.
+
+question:
+  kind: point_value
+  requirement: saturation_with_a_mineral
+
+declares:
+  forward_model_available: true
+
+given:
+  carbon_dissolved_in_the_water: {}
+  alkalinity_of_the_water: {}
+  borate_in_the_water: {}
+  solubility_of_carbon_in_this_water: {}
+  first_carbonate_constant: {}
+  second_carbonate_constant: {}
+  borate_constant_of_this_water: {}
+  water_constant_of_this_water: {}
+  calcium_in_the_water: {}
+  solubility_product_of_aragonite: {}
+
+# what the answer leaves out: that aragonite is one mineral of two, and calcite lasts longer;
+# that the line is the surface's, and moves with depth; and that corals slow down well before
+# the line is reached, so one is where shells dissolve and not where reefs do well
+residue: [calcite_lasts_longer, the_line_moves_with_depth, slower_before_it_dissolves]
+
+sizes: {n: 240}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: acidity_then_saturation
+    status: accepted
+    connective: then
+    clauses:
+      - how_acid_the_water_is
+      - how_far_the_water_is_from_dissolving_shells
+
+alternatives:
+  - >-
+    Put bare shells in the water and weigh them after a month, which answers for one species and
+    one month and needs no chemistry. It is how the line was shown to matter, and it cannot be
+    done over a record that is already past.
+  - >-
+    Read the saturation from temperature and salinity with a regional fit, where no carbon was
+    measured. It carries the season well and the trend badly, because the trend is in the
+    carbon.

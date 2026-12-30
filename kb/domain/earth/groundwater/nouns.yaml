@@ -142,3 +142,30 @@
     What share of the river each of the waters supplied, one number per source, adding to one.
   dims: [source]
   declares: {units: "1"}
+- id: water_the_ground_gives_up
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The volume of water a cubic metre of this ground lets go when the table falls past it, as a
+    share of that cubic metre: about a fifth in sand under an open table. A test pumped until it
+    is steady cannot give it.
+  declares: {units: "1"}
+- id: times_since_the_pump_started
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [moment]
+  summary: >-
+    The times asked about, counted from when the pump was switched on.
+  declares: {units: "s"}
+- id: fall_at_the_village_wells
+  layer: domain
+  part: noun
+  kind: set
+  dims: [place, moment]
+  summary: >-
+    How far the water has fallen in each village well at each of those times, below where it
+    stood before the pump started.
+  declares: {units: "m"}

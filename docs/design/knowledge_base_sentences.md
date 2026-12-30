@@ -1,19 +1,19 @@
 ---
 title: "The sentences"
-subtitle: "Knowledge base · literature · 212 sentences"
+subtitle: "Knowledge base · literature · 217 sentences"
 short_title: "Sentences"
 label: "design-knowledge-base-sentences"
-description: "All 212 sentences of the knowledge base, by application, each with its parse drawn, its plan and its verdicts."
+description: "All 217 sentences of the knowledge base, by application, each with its parse drawn, its plan and its verdicts."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The literature holds 212 sentences, in 16 applications. Each page below is written from the entries by `python -m geokb sentences`, so it is the literature as it stands in `kb/`: every sentence with its readings drawn, the plan selection chooses, and every verdict behind it.
+The literature holds 217 sentences, in 16 applications. Each page below is written from the entries by `python -m geokb sentences`, so it is the literature as it stands in `kb/`: every sentence with its readings drawn, the plan selection chooses, and every verdict behind it.
 
 The [first seven, worked](#design-knowledge-base-worked) are the same sentences told as the design was built on them.
 
-- [The ocean](#literature-ocean): 77 sentences
-- [Methane](#literature-methane): 47 sentences
+- [The ocean](#literature-ocean): 79 sentences
+- [Methane](#literature-methane): 49 sentences
 - [Extremes](#literature-extremes): 30 sentences
 - [Geoapps](#literature-geoapps): 12 sentences
 - [Floods](#literature-floods): 11 sentences
@@ -21,7 +21,7 @@ The [first seven, worked](#design-knowledge-base-worked) are the same sentences 
 - [The solid Earth](#literature-solid_earth): 3 sentences
 - [The climate](#literature-climate): 3 sentences
 - [The ice](#literature-ice): 3 sentences
-- [Water in the ground](#literature-groundwater): 3 sentences
+- [Water in the ground](#literature-groundwater): 4 sentences
 - [The epidemic](#literature-epidemic): 3 sentences
 - [A drug in the blood](#literature-drug): 3 sentences
 - [A satellite watching the sea](#literature-satellite): 3 sentences

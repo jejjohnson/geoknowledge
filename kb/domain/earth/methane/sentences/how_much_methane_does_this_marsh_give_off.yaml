@@ -1,0 +1,52 @@
+# The largest natural source, and the only one of the four biological questions with nobody to
+# write to. It is asked so that what the marsh gives off can be told apart from the wells
+# beside it.
+id: how_much_methane_does_this_marsh_give_off
+layer: domain
+part: sentence
+rung: recipe
+activity: analysis
+text: >-
+  For each square of a marsh, say how much methane it gives off in a day, from the share of it
+  under water, the carbon its soil breathes out and how warm the ground is.
+
+question:
+  kind: point_value
+  requirement: gas_flooded_ground_gives_off
+
+declares:
+  forward_model_available: true
+
+given:
+  share_of_the_ground_under_water: {}
+  carbon_the_soil_breathes_out: {}
+  warmth_of_the_ground: {}
+  share_of_that_carbon_leaving_as_methane: {}
+  how_much_ten_degrees_does: {}
+
+# what the answer leaves out: that the share leaving as methane is set by a total for the
+# whole globe and not by this marsh; that it goes with one factor for warmth and may not be
+# used with another; and that maps of flooded ground disagree widely
+residue: [the_share_is_the_globes, share_and_warmth_go_together, maps_of_flooding_disagree]
+
+sizes: {n: 10000}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: marsh_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - how_much_gas_the_marsh_gives_off
+
+alternatives:
+  - >-
+    Stand a tower in the marsh and measure the gas passing it, which answers for the few hundred
+    metres around it and is what a model like this is checked against.
+  - >-
+    Run several such models with different maps, factors and totals, and carry the spread. That
+    is how the source of this one is meant to be used, and it asks this same question many
+    times.

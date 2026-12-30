@@ -120,3 +120,40 @@
         tracer: [tracer]
         source: [source]
       sizes: {m: 3, k: 3}
+- id: when_the_funnel_gets_there
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: >-
+    from how easily the ground passes water, the rate asked about, the thickness of the wet
+    ground and the water it gives up, give how far each village well has fallen at each time
+    since the pump started
+  input: how_easily_the_ground_passes_water
+  given:
+    - water_the_pump_would_take
+    - water_standing_at_that_radius
+    - water_the_ground_gives_up
+    - distances_of_the_village_wells
+    - times_since_the_pump_started
+  output: fall_at_the_village_wells
+  preserves: []
+  question:
+    kind: function
+    requirement: fall_of_the_table_as_the_funnel_spreads
+  bindings:
+    spreading_cone_around_a_well:
+      inputs:
+        pumped: water_the_pump_would_take
+        conductivity: how_easily_the_ground_passes_water
+        thickness: water_standing_at_that_radius
+        storage: water_the_ground_gives_up
+        radii: distances_of_the_village_wells
+        times: times_since_the_pump_started
+      outputs:
+        drawdowns: fall_at_the_village_wells
+      units: {}
+      dims:
+        place: [place]
+        moment: [moment]
+      sizes: {n: 4, t: 60}

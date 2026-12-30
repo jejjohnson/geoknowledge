@@ -74,6 +74,7 @@
 
 # function
 - {id: burden_over_time, layer: core, part: requirement, question: function}
+- {id: fall_of_the_table_as_the_funnel_spreads, layer: core, part: requirement, question: function}
 - {id: height_of_the_table_at_a_distance, layer: core, part: requirement, question: function}
 - {id: line_shape, layer: core, part: requirement, question: function}
 - {id: natural_frequencies_and_shapes, layer: core, part: requirement, question: function}
@@ -113,6 +114,8 @@
 - {id: block_mean, layer: core, part: requirement, question: point_value}
 - {id: carbon_crossing_the_surface, layer: core, part: requirement, question: point_value}
 - {id: carbon_fixed_in_the_column, layer: core, part: requirement, question: point_value}
+- {id: carbon_leaving_the_lit_column, layer: core, part: requirement, question: point_value}
+- {id: carbon_reaching_a_depth, layer: core, part: requirement, question: point_value}
 - {id: cells_that_drain_through_each_cell, layer: core, part: requirement, question: point_value}
 - {id: chance_a_brittle_body_breaks, layer: core, part: requirement, question: point_value}
 - {id: chance_of_one_or_more_in_a_window, layer: core, part: requirement, question: point_value}
@@ -144,7 +147,9 @@
 - {id: fourth_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: gap_in_standard_errors, layer: core, part: requirement, question: point_value}
 - {id: gas_a_buried_stock_gives_off, layer: core, part: requirement, question: point_value}
+- {id: gas_a_flooded_field_gives_off, layer: core, part: requirement, question: point_value}
 - {id: gas_a_herd_gives_off, layer: core, part: requirement, question: point_value}
+- {id: gas_flooded_ground_gives_off, layer: core, part: requirement, question: point_value}
 - {id: gradient_through_a_minimiser, layer: core, part: requirement, question: point_value}
 - {id: ground_position, layer: core, part: requirement, question: point_value}
 - {id: heat_left_in_and_around_a_slab, layer: core, part: requirement, question: point_value}
@@ -217,6 +222,7 @@
 - {id: same_weights_everywhere, layer: core, part: requirement, question: point_value}
 - {id: sample_statistics, layer: core, part: requirement, question: point_value}
 - {id: saturating_rate_parameters, layer: core, part: requirement, question: point_value}
+- {id: saturation_with_a_mineral, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_spacing, layer: core, part: requirement, question: point_value}
 - {id: second_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: share_acted_on_by_a_deadline, layer: core, part: requirement, question: point_value}
