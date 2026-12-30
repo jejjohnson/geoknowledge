@@ -1,0 +1,49 @@
+# Implementation layer: the two methods the solid Earth brought (30 December 2026), looked
+# for in the stack libraries as they are cloned here that day, not at the commits geostack
+# pins. Neither is written: nothing in the stack deforms the ground.
+- id: geostack.magma_volume_from_uplift
+  layer: implementation
+  part: implementation
+  strategy: magma_volume_from_uplift
+  status: not_found
+  searched: >-
+    Every stack library cloned here, by grep over their Python for mogi, okada, uplift,
+    halfspace, half_space, poisson_ratio, deformation, inflation, magma, volcan, dike and
+    dyke. Mogi, Okada, uplift, halfspace, poisson_ratio, dike and dyke match nothing at
+    all. Every magma is the matplotlib colour map of that name; the one half_space is the
+    spatial dimension of a Gneiting kernel in kernellib's tests; the deformations are the
+    deformation of a field by a flow in diagnostix and geonnax, which is advection and not
+    elasticity; the inflations are a filter's covariance inflation in filterax; and the one
+    volcano is a decaying forcing pulse in an energy balance model
+    (pyrox-xtreme's simulations/temporal.py, line 169). The nearest thing in shape is a
+    kernel evaluated from distances: kernellib's `distance_kernel`
+    (src/kernellib/functional/_nonstationary.py, line 132, at
+    a0914a062c8db7ccf34541209cf79adde93b4b2c), read here. It takes points and answers a
+    matrix of a function of the distances between them, which is the kernel half of this
+    entry written once and well, but the function is chosen to be positive definite rather
+    than to solve an elastic half space, there is no depth in it, and the matrix it answers
+    is between two sets of points and not one column from a source to the surface.
+
+- id: geostack.magma_refill_at_a_steady_rate
+  layer: implementation
+  part: implementation
+  strategy: magma_refill_at_a_steady_rate
+  status: not_found
+  searched: >-
+    The same libraries, by grep for recharge, refill, reservoir and accumulat. The
+    refills fill nodata pixels in geotoolz, the reservoirs are a water class in geotoolz's
+    masks and a nod to reservoir history matching in filterax's smoother docstring, and the
+    accumulations are filter diagnostics. The one recharge is the near miss worth naming:
+    plumax's `WeibullRenewalIntensity`
+    (src/plumax/population/_src/intensity.py, line 528, at
+    200a2c4b1881f42a03756bade89d298f432835d2), read here. It is a renewal process for a
+    source that must build its pressure back up after it vents, whose hazard climbs with
+    the time since the last event, which is the statistical twin of this body: the same
+    cycle of filling and going, counted in waiting times rather than in cubic metres. It is
+    the alternative this question lists and refuses, because it says nothing about how full
+    the body is now. The nearest thing to the arithmetic is the running integral of a rate:
+    integrix's `cumulative` (src/integrix/_src/scan/_cumulative.py, line 27, at
+    d5ee6f908eef9f6d56cd950077f90463732831d9), read here. It carries a store forward from
+    samples of its rate, by trapezoid and an associative scan, which is this model with the
+    rate given at every step; this entry has one fitted rate and answers the volume at each
+    day ahead, so what it adds is the fit, not the arithmetic.

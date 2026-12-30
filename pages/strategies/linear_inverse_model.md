@@ -82,6 +82,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 - `what_is_the_temperature_at_the_centre`, clause `centre_over_the_cook`: unbound (no binding from the clause's nouns to its contract).
 - `what_will_unemployment_be_in_six_months`, clause `the_panel_six_months_out`: admitted. It is in the plan selection chose.
 - `when_will_it_be_done`, clause `centre_over_the_cook`: unbound (no binding from the clause's nouns to its contract).
+- `when_will_it_be_ready_to_erupt_again`, clause `refill_from_here`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

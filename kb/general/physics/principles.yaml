@@ -112,3 +112,14 @@
     - "Griffith (1921), The phenomena of rupture and flow in solids, Philosophical Transactions of the Royal Society A 221, 163–198, doi:10.1098/rsta.1921.0006"
     - "Weibull (1951), A statistical distribution function of wide applicability, Journal of Applied Mechanics 18, 293–297, doi:10.1115/1.4010337"
     - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 7.7 and §14.6"
+
+- id: cold_rock_springs_back_when_the_push_stops
+  layer: general
+  part: principle
+  statement: "Cold rock moves in proportion to the push on it and springs back to its shape when the push stops, so a volume forced in at depth lifts the ground above it by an amount in proportion to that volume."
+  reveals: ["ground that stays up after what pushed it up has drained away"]
+  looked_up: "2026-12-30"
+  sources:
+    - "Mogi (1958), Relations between the eruptions of various volcanoes and the deformations of the ground surfaces around them, Bulletin of the Earthquake Research Institute, University of Tokyo 36, 99–134"
+    - "Segall (2010), Earthquake and Volcano Deformation, Princeton University Press, chapters 2 and 7, doi:10.1515/9781400833856"
+    - "Turcotte and Schubert (2014), Geodynamics, 3rd edition, Cambridge University Press, chapter 3, doi:10.1017/cbo9780511843877"

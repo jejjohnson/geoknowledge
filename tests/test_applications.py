@@ -38,6 +38,7 @@ def test_every_domain_entry_is_filed_under_an_application_or_shared(knowledge_ba
         "methane",
         "ocean",
         "satellite",
+        "solid_earth",
         None,
     }
 

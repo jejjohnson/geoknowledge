@@ -1,0 +1,65 @@
+# The card of a body of magma under a volcanic field: the problem only. Which law each
+# flow follows, and how sure we are of it, belong to a model of it. Written on the
+# Svartsengi body under the Reykjanes Peninsula, which filled and emptied ten times
+# between October 2023 and December 2024 (Parks et al. 2025).
+- id: card.solid_earth
+  layer: domain
+  part: card
+  summary: >-
+    A body of magma a few kilometres under a volcanic field, filling from below between
+    eruptions and emptying into a crack in hours when it goes.
+  state:
+    magma_collected:
+      what: "the volume of magma that has come back into the body since it last emptied"
+      units: m3
+    ground_uplift:
+      what: "how far the ground above the body has risen since it last emptied"
+      units: m
+  balance: >-
+    the magma that arrives from below is the magma the body holds, until a dike takes part
+    of it away; what the dike does not erupt stays in the ground, so what is seen at the
+    surface is a volume change in the body and not a volume of lava
+  rates:
+    supply_from_below:
+      what: magma arrives from deeper in the crust, at a rate of its own
+      changes: [magma_collected, ground_uplift]
+      loop: reinforcing
+    drains_into_a_dike:
+      what: the body breaks out sideways into a crack, which empties part of it in hours
+      changes: [magma_collected, ground_uplift]
+      loop: balancing
+  observation:
+    station_uplift:
+      what: how far each satellite-navigation station above the body has risen
+      of: [ground_uplift]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    earthquake_catalogue:
+      what: the earthquakes the national network locates around the body, hour by hour
+      of: [magma_collected]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+  boundary: >-
+    one body at one depth under one field, filling at a rate that holds for a few weeks at
+    a time, with the ground above it elastic and the crack it empties into somewhere along
+    one row of craters
+  decision:
+    alert_level:
+      what: whether to keep the town above the field empty of people on a given day
+      touches: nothing
+      goal: nobody is in the town on the day a dike reaches it
+      limit: the town is lived in on as many days as that allows
+      harm: >-
+        whoever is in the town, if the answer says it is safe on a day a dike arrives; and
+        everybody who lives there, who lose their homes, their school and their work for
+        every day the answer keeps them out, whether or not anything happens
+      asked_in: [whether_to_empty_the_town]
+  scale:
+    size: [100 m, 20 km]
+    time: [1 hour, 5 years]
+    leaves_out: >-
+      where along the row the crack will open and how far it will run, the gas that comes
+      out of the magma, the stress the last dike left in the rock around it, and the lava
+      once it is on the ground

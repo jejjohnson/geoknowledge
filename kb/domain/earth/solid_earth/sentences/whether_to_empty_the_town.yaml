@@ -1,0 +1,52 @@
+# A choice of what to do, so no activity: the question is not about the world but about
+# us. The losses are a cost-loss ratio, as a civil-protection office states one: what a
+# day out of the town costs as a share of the loss if people are in it when a dike
+# arrives (Woo 2007). No activity tag, as with the other levers.
+id: whether_to_empty_the_town
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each of the next thirty days, decide whether the town above the field is kept empty
+  of people, given the chance that a dike reaches it that day and what each choice costs.
+
+question:
+  kind: plan
+  requirement: least_expected_loss
+  needs: [loss_table]
+
+declares:
+  # people in the town when a dike arrives is far the worst outcome, and a day out of the
+  # town is not free either
+  losses_symmetric: false
+
+given:
+  eruption_chance_each_day: {}
+  evacuation_loss_table: {}
+
+# what the answer leaves out: whether the chances are calibrated, which the record of one
+# episode cannot settle; that the people who leave are the ones who bear the cost and do
+# not write the table; and that a dike reaching the town is not one outcome but many,
+# from a crack in a street to lava in it
+residue: [calibration_of_the_chances, who_writes_the_table, how_bad_it_would_be]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: decide_each_day
+    status: accepted
+    connective: then
+    clauses:
+      - decide_whether_the_town_stays_empty
+
+alternatives:
+  - >-
+    Keep the town empty whenever the chance is above one half, which is the same decision
+    only when a day out of the town costs as much as being in it when a dike arrives.
+  - >-
+    Keep it empty until the episode is over, which is the answer with no model in it and
+    was, for the winter of 2023, close to what was done.

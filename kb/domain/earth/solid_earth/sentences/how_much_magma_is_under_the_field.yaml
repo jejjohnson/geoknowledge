@@ -1,0 +1,57 @@
+# The state the whole episode turns on, read from the ground above it. The depth is the
+# 4 km the published fits fix (Parks et al. 2025); the stations are the local network's.
+# A body at 4 km lifts the ground over it by about 15 cm for ten million cubic metres,
+# which is the scale of the uplift seen between the Svartsengi eruptions.
+id: how_much_magma_is_under_the_field
+layer: domain
+part: sentence
+rung: recipe
+# asked of something already watched, to say where it stands now
+activity: monitoring
+text: >-
+  Say how much magma has come back into the body under the field since it last emptied,
+  from how far the stations above it have risen.
+
+question:
+  kind: point_value
+  requirement: least_squared_misfit
+
+declares:
+  forward_model_available: true
+
+given:
+  station_offsets: {}
+  body_depth: {}
+  uplift_since_the_last_eruption: {}
+
+# what the answer leaves out: how sure the volume is, the horizontal motion that would
+# tell a point from a sill, and the plate pulling apart under the whole peninsula, which
+# lifts and stretches the stations whatever the body does
+residue: [spread_of_the_volume, horizontal_motion, the_rift_pulling_apart]
+
+sizes: {n: 10, p: 1}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: kernel_then_fit
+    status: accepted
+    connective: then
+    clauses:
+      - volume_from_the_uplift
+
+alternatives:
+  - >-
+    Free the depth as well as the volume, which the surface cannot separate: a deeper
+    source and a larger shallow one lift the ground almost alike, so the fit wanders
+    along that trade and the published work fixes the depth instead.
+  - >-
+    Build the rises per cubic metre as a one-column design matrix and hand it to the
+    general least squares, which is the same arithmetic and asks the base for a column in
+    no units, so the volume would come back as a rise in metres to be divided again.
+  - >-
+    Read the uplift at one station against the last eruption, which needs no model and no
+    network, and answers in centimetres rather than in cubic metres, so it cannot be
+    compared with the volume the last dikes took away.
