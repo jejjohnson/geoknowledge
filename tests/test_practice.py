@@ -140,3 +140,52 @@ def test_a_file_without_tags_is_refused(tmp_path):
     (folder / "bare.md").write_text("Only words.\n", encoding="utf-8")
     with pytest.raises(practice.EntryError, match="no tags"):
         practice.load(tmp_path)
+
+
+def test_the_page_names_what_a_problem_practises(problems):
+    """A reader of the Problem Bank sees the method and the question behind it."""
+    titles = {14: "Partial Differential Equations"}
+    piles = next(p for p in problems if p["id"] == "permafrost_ground_temperature")
+    page = practice.page(
+        "% practice: grid, x\n% practice: end\n% practice: list, x\n% practice: end\n",
+        [{**piles, "courses": [{"name": "maths", "chapter": 14, "place": 1}]}],
+        titles,
+    )
+    assert "Practises `yearly_wave_in_the_ground`." in page
+
+
+def test_the_page_names_the_question_a_problem_leads_to(tides):
+    """A problem with a stored question points at it by name."""
+    titles = {9: "Cyclicity and Climate"}
+    marks = (
+        "% practice: grid, x\n% practice: end\n% practice: list, x\n% practice: end\n"
+    )
+    page = practice.page(
+        marks, [{**tides, "leads_to": ["what_the_tide_will_do"]}], titles
+    )
+    assert "Leads to `what_the_tide_will_do`." in page
+
+
+def test_a_problem_with_no_links_says_nothing_of_them(tides):
+    bare = {k: v for k, v in tides.items() if k not in ("practises", "leads_to")}
+    assert practice._links(bare) == ""
+
+
+def test_a_problem_is_not_tagged_with_a_rival_of_the_method_it_names(problems):
+    """A problem whose words name one method cannot practise a rival of it.
+
+    The keys are what a problem's own words say; the values are the method that
+    cannot then be what it practises (a t statistic from a mean and a spread is
+    not a bootstrap, which needs the observations themselves).
+    """
+    rivals = {
+        "Newton-Raphson": "bisection",
+        "bisection": "gauss_newton_update",
+        r"\bar{x} - \mu_0": "bootstrap_interval",
+        "Gutenberg-Richter": "gpd_poisson_return_period",
+        "mean and its standard error": "ordinary_least_squares",
+    }
+    for problem in problems:
+        for named, rival in rivals.items():
+            if named in problem["text"]:
+                assert rival not in problem.get("practises", []), problem["id"]

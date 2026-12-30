@@ -275,6 +275,19 @@ def _item(problem: Entry) -> str:
     if "collection" in problem:
         tags.append(problem["collection"].capitalize())
     said = f"{problem['title']}\n: {' · '.join(tags)}. {problem['text']}"
+    said += _links(problem)
     if "sources" in problem:
         said += f" *After {'; '.join(map(_cited, problem['sources']))}.*"
+    return said
+
+
+def _links(problem: Entry) -> str:
+    """What the problem practises and which stored question it leads to, if any."""
+    said = ""
+    if "practises" in problem:
+        names = ", ".join(f"`{name}`" for name in problem["practises"])
+        said += f" Practises {names}."
+    if "leads_to" in problem:
+        names = ", ".join(f"`{name}`" for name in problem["leads_to"])
+        said += f" Leads to {names}."
     return said

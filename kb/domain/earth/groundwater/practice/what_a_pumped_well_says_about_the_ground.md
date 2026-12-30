@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Hydrology
 rules: [rule.physics]
+practises: [conductivity_from_a_pumping_test]
 sources:
   - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, example 15.2 (the pumping test)"
 leads_to: [how_old_is_the_water_from_this_spring]

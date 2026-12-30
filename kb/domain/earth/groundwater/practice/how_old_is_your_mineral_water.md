@@ -7,6 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Hydrology
 rules: [rule.physics]
+practises: [travel_time_through_the_pores]
 sources:
   - "Yang (2008), Mathematical Modelling for Earth Sciences, Dunedin Academic Press, §15.1 and example 15.1 (Darcy's law, and water through limestone)"
 leads_to: [how_old_is_the_water_from_this_spring]
