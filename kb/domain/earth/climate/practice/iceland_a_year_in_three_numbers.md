@@ -7,7 +7,6 @@ difficulty: practice
 kind: problem
 subfield: Atmosphere & Climate
 rules: [rule.computation]
-within: climate
 collection: iceland
 practises: [ordinary_least_squares]
 ---

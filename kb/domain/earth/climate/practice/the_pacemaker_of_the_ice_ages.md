@@ -7,7 +7,6 @@ difficulty: core
 kind: classic
 subfield: Atmosphere & Climate
 rules: [rule.computation]
-within: climate
 practises: [periodogram]
 solved_in: course-maths-m9-c2
 ---

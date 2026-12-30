@@ -63,6 +63,8 @@ A step of [`crank_nicolson_step`](crank_nicolson_step.md).
 - `how_deep_must_the_piles_go`, clause `how_close_each_depth_comes_to_thawing`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
 - `how_many_ill_next_week`, clause `forecast_the_ill_next_week`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
 - `how_much_is_in_the_blood_at_six_hours`, clause `level_over_the_day`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
+- `how_much_more_carbon_before_one_and_a_half_degrees`, clause `the_warming_along_the_path`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
+- `how_much_warming_is_still_in_the_pipeline`, clause `the_warming_along_the_path`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
 - `how_they_will_do_on_race_day`, clause `power_on_race_day`: wrong answer (asked for sum_of_unit_responses; it gives stable_at_any_step, state_after_the_steps).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: admitted. It is in the plan selection chose.
 - `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives stable_at_any_step, state_after_the_steps).

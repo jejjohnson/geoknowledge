@@ -50,6 +50,7 @@ The 3 sentences filed under `satellite`, by id. Each is drawn from its entry, se
 | `halve_the_angles` | `widest_sweep_still_allowed` | `widest_scan_within_the_pixel_limit` | admitted |  |
 | `halve_the_angles` | `widest_sweep_still_allowed` | `cholesky_solve` | wrong_answer | asked for residual_below_tolerance; it gives exact_to_rounding, solves_a_positive_definite_system |
 | `halve_the_angles` | `widest_sweep_still_allowed` | `conjugate_gradient` | unbound | no binding from the clause's nouns to its contract |
+| `halve_the_angles` | `widest_sweep_still_allowed` | `radiative_equilibrium_temperature` | wrong_answer | asked for residual_below_tolerance; it gives temperature_of_a_black_body |
 | `halve_the_angles` | `widest_sweep_still_allowed` | `tikhonov_regularisation` | wrong_answer | asked for residual_below_tolerance; it gives penalised_least_squares, stable_least_squares |
 | `halve_the_angles` | `widest_sweep_still_allowed` | `truncated_svd_solve` | wrong_answer | asked for residual_below_tolerance; it gives least_squares_in_the_kept_directions, stable_least_squares |
 :::

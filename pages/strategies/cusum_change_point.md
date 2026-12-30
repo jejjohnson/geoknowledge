@@ -55,6 +55,7 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives first_crossing).
 - `find_emission_change`, clause `detect_flux_change`: admitted. It is in the plan selection chose.
 - `how_deep_must_the_piles_go`, clause `depth_the_thawing_stops_at`: unbound (no binding from the clause's nouns to its contract).
+- `how_much_more_carbon_before_one_and_a_half_degrees`, clause `the_carbon_it_passes_the_level_at`: unbound (no binding from the clause's nouns to its contract).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives first_crossing).
 - `is_this_win_real`, clause `hold_the_gain_against_its_spread`: wrong answer (asked for gain_beyond_its_spread; it gives first_crossing).
 - `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives first_crossing).

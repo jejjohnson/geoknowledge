@@ -169,6 +169,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | ocean | ✓ | | | | ✓ |
 | solid Earth | ✓ | ✓ | | | |
 | ice | ✓ | | | | |
+| climate | ✓ | | | | |
 | methane | ✓ | ✓ | | | |
 | epidemic | | | ✓ | ✓ | |
 | drug | ✓ | ✓ | ✓ | | |
@@ -290,7 +291,7 @@ This repository keeps no data, and a test refuses a data file; the rule is for t
 `python -m geokb allowed` lists the answers of every card.
 `validate` checks that every answer is there and uses these words. It cannot check that the terms were read well, nor say whether a harm is acceptable; that is for a person.
 
-Nine of the fourteen applications have a card; the catalogue, extremes, floods, geoapps and methane do not yet, and a new application arrives with its own.
+Ten of the fifteen applications have a card; the catalogue, extremes, floods, geoapps and methane do not yet, and a new application arrives with its own.
 
 (design-knowledge-base-models)=
 ### The models that answer a card
@@ -362,8 +363,8 @@ Each is one Markdown file in a `practice/` folder, at the most precise level it 
 
 | Folder | Holds |
 | --- | --- |
-| `domain/earth/ocean/practice/`, and the same for `methane/`, `floods/`, `solid_earth/` and `ice/` | problems about one application |
-| `domain/earth/practice/` | problems about a part of the Earth that has no application yet: the climate, the land, the atmosphere |
+| `domain/earth/ocean/practice/`, and the same for `methane/`, `floods/`, `solid_earth/`, `ice/` and `climate/` | problems about one application |
+| `domain/earth/practice/` | problems about a part of the Earth that has no application yet, the land and the atmosphere, and about the planet as a whole |
 | `general/practice/` | problems about no system at all; there are none yet |
 
 Its tags say which course and module set it (`courses`), how hard it is (`difficulty`), the kinds of rule it needs, the main one first (`rules`), the strategies it practises (`practises`) and the sentences it prepares for (`leads_to`).
