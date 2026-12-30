@@ -245,7 +245,7 @@ def test_repeating_a_guess_instead_of_halving_oscillates_in_dilute_water():
     ]
     # the fixed point swings between two values for ever, neither of them the answer
     assert -np.log10(swinging[0]) == pytest.approx(8.88, abs=0.01)
-    assert -np.log10(swinging[1]) == pytest.approx(8.05, abs=0.01)
+    assert -np.log10(swinging[1]) == pytest.approx(8.045, abs=0.002)
     assert -np.log10(swinging[2]) == pytest.approx(8.88, abs=0.01)
     # the halving answers the balance, half a pH unit away from either of them
     answer, _ = _carbonate([carbon], [alkalinity], borate=0.0)

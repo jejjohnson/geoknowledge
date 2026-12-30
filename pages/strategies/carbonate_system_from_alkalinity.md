@@ -18,7 +18,7 @@ That alkalinity is not the carbonate's alone.
 In sea water borate carries about a twentieth of it, and its share depends on the acidity being solved for, so it cannot be taken off beforehand: treat the total as the carbonate's and the answer is a pH of 8.29 and a carbon dioxide pressure of 211 microatmospheres where the water really holds 8.11 and 343.
 That the sulfate, fluoride, phosphate and silicate terms of a real titration are left out, so this is the carbonate and borate system and not the whole of it.
 And that the constants are fits to water of a given temperature and salinity, which carry about a hundredth of a pH unit of their own.
-That the obvious shortcut, taking the borate and water terms at the acidity of the step before and solving the quadratic the carbonate alone leaves, is a fixed point that oscillates wherever hydroxide carries much of the alkalinity: in dilute water at 150 micromoles of alkalinity per 100 of carbon it swings between pH 8.88 and pH 8.05 for ever, where the balance holds at 8.60, which is why the bracket is halved instead.
+That the obvious shortcut, taking the borate and water terms at the acidity of the step before and solving the quadratic the carbonate alone leaves, is a fixed point that oscillates wherever hydroxide carries much of the alkalinity: in dilute water at 150 micromoles of alkalinity per 100 of carbon it swings between pH 8.88 and pH 8.04 for ever, where the balance holds at 8.60, which is why the bracket is halved instead.
 And that a bracketed root has no gradient of its own: a derivative in the carbon or the alkalinity comes from the balance itself, by the implicit function theorem, which the caller writes in one line.
 
 ## In maths
