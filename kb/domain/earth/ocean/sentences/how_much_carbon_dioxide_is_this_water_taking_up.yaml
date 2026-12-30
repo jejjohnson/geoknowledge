@@ -18,6 +18,7 @@ question:
 
 declares:
   forward_model_available: true
+  alkalinity_within_the_carbonate_system: true
 
 given:
   carbon_dissolved_in_the_water: {}

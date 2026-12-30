@@ -412,7 +412,10 @@
     and 343. That the sulfate, fluoride, phosphate and silicate terms of a real titration
     are left out, so this is the carbonate and borate system and not the whole of it. And
     that the constants are fits to water of a given temperature and salinity, which carry
-    about a hundredth of a pH unit of their own.
+    about a hundredth of a pH unit of their own. Where what is left to the carbonate would
+    be more than two charges per carbon, which a carbonate system cannot hold, there is no
+    answer rather than a wrong one: the quadratic has no positive root, and the method
+    returns no number and says so in its precondition.
   math: >-
     solve for h: A = C k1 h / D + 2 C k1 k2 / D + B kb / (kb + h) + kw / h - h, with
     D = h^2 + k1 h + k1 k2; then p = C h^2 / (D k0). Each step takes the borate and water
@@ -495,8 +498,12 @@
   where:
     - {symbol: 'D_n', index: [n], means: "the sum of the three carbonate terms at the acidity of this step", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol2 kg-2"}
   satisfies:
-    - {question: point_value, requirement: acidity_of_the_water}
-    - {question: point_value, requirement: partial_pressure_in_the_water}
+    - question: point_value
+      requirement: acidity_of_the_water
+      preconditions: {alkalinity_within_the_carbonate_system: true}
+    - question: point_value
+      requirement: partial_pressure_in_the_water
+      preconditions: {alkalinity_within_the_carbonate_system: true}
   costs:
     time:
       expr: "20*n"
@@ -525,11 +532,14 @@
               - water_constant / acidity
               + acidity
           )
+          # a carbonate system cannot hold more than two charges per carbon: above that
+          # the quadratic has no positive root at all, and the answer is no answer
+          inside = carbonate < 2.0 * dissolved_carbon
           linear = first_constant * (carbonate - dissolved_carbon)
           constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-          acidity = (
-              -linear + np.sqrt(linear**2 - 4.0 * carbonate * constant)
-          ) / (2.0 * carbonate)
+          safe = np.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
+          root = (-linear + np.sqrt(safe)) / (2.0 * carbonate)
+          acidity = np.where(inside, root, np.nan)
       terms = acidity**2 + first_constant * acidity + first_constant * second_constant
       partial_pressure = dissolved_carbon * acidity**2 / (terms * solubility)
     jax: |-
@@ -551,11 +561,15 @@
                   - water_constant / acidity
                   + acidity
               )
+              # a carbonate system cannot hold more than two charges per carbon: above
+              # that the quadratic has no positive root, so the answer is no answer, and
+              # the discriminant is guarded twice over to keep the gradient finite
+              inside = carbonate < 2.0 * dissolved_carbon
               linear = first_constant * (carbonate - dissolved_carbon)
               constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-              return (-linear + jnp.sqrt(linear**2 - 4.0 * carbonate * constant)) / (
-                  2.0 * carbonate
-              )
+              safe = jnp.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
+              root = (-linear + jnp.sqrt(safe)) / (2.0 * carbonate)
+              return jnp.where(inside, root, jnp.nan)
 
           acidity = jax.lax.fori_loop(0, 20, step, jnp.full_like(dissolved_carbon, 1e-8))
           terms = acidity**2 + first_constant * acidity + first_constant * second_constant
@@ -584,8 +598,13 @@
                           + *h;
                       let linear = first_constant * (carbonate - c);
                       let constant = first_constant * second_constant * (carbonate - 2.0 * c);
-                      *h = (-linear + (linear * linear - 4.0 * carbonate * constant).sqrt())
-                          / (2.0 * carbonate);
+                      // no positive root above two charges per carbon: no answer there
+                      *h = if carbonate < 2.0 * c {
+                          (-linear + (linear * linear - 4.0 * carbonate * constant).sqrt())
+                              / (2.0 * carbonate)
+                      } else {
+                          f64::NAN
+                      };
                   });
           }
           let terms = acidity.mapv(|h| {

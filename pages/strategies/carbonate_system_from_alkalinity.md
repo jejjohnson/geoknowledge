@@ -18,6 +18,7 @@ That alkalinity is not the carbonate's alone.
 In sea water borate carries about a twentieth of it, and its share depends on the acidity being solved for, so it cannot be taken off beforehand: treat the total as the carbonate's and the answer is a pH of 8.29 and a carbon dioxide pressure of 211 microatmospheres where the water really holds 8.11 and 343.
 That the sulfate, fluoride, phosphate and silicate terms of a real titration are left out, so this is the carbonate and borate system and not the whole of it.
 And that the constants are fits to water of a given temperature and salinity, which carry about a hundredth of a pH unit of their own.
+Where what is left to the carbonate would be more than two charges per carbon, which a carbonate system cannot hold, there is no answer rather than a wrong one: the quadratic has no positive root, and the method returns no number and says so in its precondition.
 
 ## In maths
 
@@ -44,8 +45,8 @@ solve for h: A = C k1 h / D + 2 C k1 k2 / D + B kb / (kb + h) + kw / h - h, with
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `acidity_of_the_water` | none |
-| `point_value` | `partial_pressure_in_the_water` | none |
+| `point_value` | `acidity_of_the_water` | `alkalinity_within_the_carbonate_system` = True |
+| `point_value` | `partial_pressure_in_the_water` | `alkalinity_within_the_carbonate_system` = True |
 
 ## Costs
 
@@ -86,11 +87,14 @@ for _ in range(20):
         - water_constant / acidity
         + acidity
     )
+    # a carbonate system cannot hold more than two charges per carbon: above that
+    # the quadratic has no positive root at all, and the answer is no answer
+    inside = carbonate < 2.0 * dissolved_carbon
     linear = first_constant * (carbonate - dissolved_carbon)
     constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-    acidity = (
-        -linear + np.sqrt(linear**2 - 4.0 * carbonate * constant)
-    ) / (2.0 * carbonate)
+    safe = np.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
+    root = (-linear + np.sqrt(safe)) / (2.0 * carbonate)
+    acidity = np.where(inside, root, np.nan)
 terms = acidity**2 + first_constant * acidity + first_constant * second_constant
 partial_pressure = dissolved_carbon * acidity**2 / (terms * solubility)
 ```
@@ -114,11 +118,15 @@ def carbonate_system_from_alkalinity(
             - water_constant / acidity
             + acidity
         )
+        # a carbonate system cannot hold more than two charges per carbon: above
+        # that the quadratic has no positive root, so the answer is no answer, and
+        # the discriminant is guarded twice over to keep the gradient finite
+        inside = carbonate < 2.0 * dissolved_carbon
         linear = first_constant * (carbonate - dissolved_carbon)
         constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-        return (-linear + jnp.sqrt(linear**2 - 4.0 * carbonate * constant)) / (
-            2.0 * carbonate
-        )
+        safe = jnp.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
+        root = (-linear + jnp.sqrt(safe)) / (2.0 * carbonate)
+        return jnp.where(inside, root, jnp.nan)
 
     acidity = jax.lax.fori_loop(0, 20, step, jnp.full_like(dissolved_carbon, 1e-8))
     terms = acidity**2 + first_constant * acidity + first_constant * second_constant
@@ -149,8 +157,13 @@ fn carbonate_system_from_alkalinity(
                     + *h;
                 let linear = first_constant * (carbonate - c);
                 let constant = first_constant * second_constant * (carbonate - 2.0 * c);
-                *h = (-linear + (linear * linear - 4.0 * carbonate * constant).sqrt())
-                    / (2.0 * carbonate);
+                // no positive root above two charges per carbon: no answer there
+                *h = if carbonate < 2.0 * c {
+                    (-linear + (linear * linear - 4.0 * carbonate * constant).sqrt())
+                        / (2.0 * carbonate)
+                } else {
+                    f64::NAN
+                };
             });
     }
     let terms = acidity.mapv(|h| {

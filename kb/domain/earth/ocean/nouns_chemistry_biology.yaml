@@ -52,8 +52,9 @@
   kind: sequence
   dims: [month]
   summary: >-
-    The wind ten metres above the water, averaged over the month as the square of the speed
-    rather than the speed, because the transfer goes as the square.
+    The wind ten metres above the water, as the root of the mean of its squares over the
+    month: the transfer goes as the square of the speed, so the month's wind has to be the
+    speed whose square is the mean of the squares, which is larger than the mean speed.
   declares: {units: "m s-1"}
 - id: temperature_of_the_surface_water
   layer: domain

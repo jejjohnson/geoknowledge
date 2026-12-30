@@ -12,13 +12,17 @@ doi:10.5194/bg-9-2509-2012).
 
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from geokb._src import entries, validate
-from tests.helpers import first_feasible as _best
+from tests.helpers import (
+    clause_verdicts as _verdicts,
+    first_feasible as _best,
+)
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -55,11 +59,12 @@ def _carbonate(carbon, alkalinity, steps=20):
             - WATER_CONSTANT / acidity
             + acidity
         )
+        inside = carbonate < 2.0 * carbon
         linear = FIRST * (carbonate - carbon)
         constant = FIRST * SECOND * (carbonate - 2.0 * carbon)
-        acidity = (-linear + np.sqrt(linear**2 - 4.0 * carbonate * constant)) / (
-            2.0 * carbonate
-        )
+        safe = np.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
+        root = (-linear + np.sqrt(safe)) / (2.0 * carbonate)
+        acidity = np.where(inside, root, np.nan)
     terms = acidity**2 + FIRST * acidity + FIRST * SECOND
     return acidity, carbon * acidity**2 / (terms * SOLUBILITY)
 
@@ -317,3 +322,47 @@ def test_the_light_term_saturates_in_the_bright_and_bites_in_the_dark():
     # away two fifths, because the light term is far from saturated there
     assert brighter[0] / bright[0] == pytest.approx(1.043, abs=0.005)
     assert dimmer[0] / dim[0] == pytest.approx(0.598, abs=0.005)
+
+
+def test_the_wind_the_month_supplies_is_the_one_whose_square_is_the_mean():
+    # the noun is the root of the mean of the squares, because the strategy squares
+    # what it is given: hand it the mean of the squares and the transfer is squared
+    # twice over
+    winds = np.array([2.0, 4.0, 6.0, 12.0])
+    root_mean_square = np.sqrt((winds**2).mean())
+    assert root_mean_square**2 == pytest.approx((winds**2).mean(), rel=1e-12)
+    assert root_mean_square > winds.mean()
+    squared_twice = _transfer((winds**2).mean(), 23.0)
+    assert squared_twice / _transfer(root_mean_square, 23.0) == pytest.approx(
+        50.0, rel=0.01
+    )
+
+
+def test_water_too_alkaline_for_a_carbonate_system_gets_no_answer():
+    # above two charges per carbon the quadratic has no positive root at all: the method
+    # answers nothing rather than a negative acidity
+    acidity, pressure = _carbonate([CARBON], [4500.0e-6])
+    assert np.isnan(acidity[0])
+    assert np.isnan(pressure[0])
+    # and water just inside that limit still answers, with a positive acidity
+    inside, _ = _carbonate([CARBON], [2.0 * CARBON - 1.0e-6])
+    assert np.isfinite(inside[0])
+    assert inside[0] > 0.0
+
+
+def test_the_sentences_declare_what_the_carbonate_solve_needs(knowledge_base):
+    needed = [
+        pair.get("preconditions", {})
+        for pair in knowledge_base["carbonate_system_from_alkalinity"]["satisfies"]
+    ]
+    assert needed == [{"alkalinity_within_the_carbonate_system": True}] * 2
+    for name in SENTENCES[:2]:
+        declared = knowledge_base[name]["declares"]
+        assert declared["alkalinity_within_the_carbonate_system"] is True
+
+
+def test_a_sentence_that_cannot_declare_it_loses_the_method(knowledge_base):
+    sentence = copy.deepcopy(knowledge_base["how_much_more_acid_has_this_water_become"])
+    sentence["declares"]["alkalinity_within_the_carbonate_system"] = False
+    found = _verdicts(knowledge_base, sentence, "how_acid_the_water_is")
+    assert found["carbonate_system_from_alkalinity"] == "wrong_answer"
