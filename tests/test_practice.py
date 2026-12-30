@@ -182,6 +182,7 @@ def test_a_problem_is_not_tagged_with_a_rival_of_the_method_it_names(problems):
         "Newton-Raphson": "bisection",
         "bisection": "gauss_newton_update",
         r"\bar{x} - \mu_0": "bootstrap_interval",
+        "Gutenberg-Richter": "gpd_poisson_return_period",
     }
     for problem in problems:
         for named, rival in rivals.items():
