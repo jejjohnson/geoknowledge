@@ -412,15 +412,19 @@
     and 343. That the sulfate, fluoride, phosphate and silicate terms of a real titration
     are left out, so this is the carbonate and borate system and not the whole of it. And
     that the constants are fits to water of a given temperature and salinity, which carry
-    about a hundredth of a pH unit of their own. Where what is left to the carbonate would
-    be more than two charges per carbon, which a carbonate system cannot hold, there is no
-    answer rather than a wrong one: the quadratic has no positive root, and the method
-    returns no number and says so in its precondition.
+    about a hundredth of a pH unit of their own. That the obvious shortcut, taking the
+    borate and water terms at the acidity of the step before and solving the quadratic the
+    carbonate alone leaves, is a fixed point that oscillates wherever hydroxide carries
+    much of the alkalinity: in dilute water at 150 micromoles of alkalinity per 100 of
+    carbon it swings between pH 8.88 and pH 8.05 for ever, where the balance holds at 8.60,
+    which is why the bracket is halved instead. And that a bracketed root has no gradient
+    of its own: a derivative in the carbon or the alkalinity comes from the balance itself,
+    by the implicit function theorem, which the caller writes in one line.
   math: >-
     solve for h: A = C k1 h / D + 2 C k1 k2 / D + B kb / (kb + h) + kw / h - h, with
-    D = h^2 + k1 h + k1 k2; then p = C h^2 / (D k0). Each step takes the borate and water
-    terms at the acidity of the step before and solves the quadratic the carbonate alone
-    leaves, which halves the error every step or so
+    D = h^2 + k1 h + k1 k2; then p = C h^2 / (D k0). The left side falls with h over the
+    whole range, so the root is found by halving a bracket from pH 2 to pH 12 in the
+    logarithm, fifty times, which leaves it to a ten-billionth of a pH unit
   contract:
     inputs:
       dissolved_carbon:
@@ -496,50 +500,57 @@
         role: output
   sizes: {sample: 'n'}
   where:
-    - {symbol: 'D_n', index: [n], means: "the sum of the three carbonate terms at the acidity of this step", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol2 kg-2"}
+    - {symbol: 'D_n', index: [n], means: "the sum of the three carbonate terms at the acidity being tested", role: estimated, shape: '\mathbb{R}_{>0}^{N}', units: "mol2 kg-2"}
+    - {symbol: 'r_n', index: [n], means: "what the charge balance is out by at this acidity, which the halving drives to nought", role: estimated, shape: '\mathbb{R}^{N}', units: "mol kg-1"}
   satisfies:
-    - question: point_value
-      requirement: acidity_of_the_water
-      preconditions: {alkalinity_within_the_carbonate_system: true}
-    - question: point_value
-      requirement: partial_pressure_in_the_water
-      preconditions: {alkalinity_within_the_carbonate_system: true}
+    - {question: point_value, requirement: acidity_of_the_water}
+    - {question: point_value, requirement: partial_pressure_in_the_water}
   costs:
     time:
-      expr: "20*n"
+      expr: "50*n"
       basis: derived
-      derivation: "twenty passes over the samples, each a handful of operations"
+      derivation: "fifty halvings over the samples, each a handful of operations"
     memory: {expr: "n", basis: derived, derivation: "one acidity per sample"}
     accuracy:
       expr: data_dependent
       basis: data_dependent
   guarantees:
     reproducibility: true
-    differentiability: true
+    differentiability: false
     splittability: [sample]
   requires: []
   notations:
     tex:
-      - \rIn{A_n} = \frac{\rIn{C_n} \rPar{k_1} \rOut{h_n}}{\rEst{D_n}} + \frac{2 \rIn{C_n} \rPar{k_1} \rPar{k_2}}{\rEst{D_n}} + \frac{\rIn{B_n} \rPar{k_B}}{\rPar{k_B} + \rOut{h_n}} + \frac{\rPar{k_w}}{\rOut{h_n}} - \rOut{h_n}
+      - \rEst{r_n} = \frac{\rIn{C_n} \rPar{k_1} \rOut{h_n}}{\rEst{D_n}} + \frac{2 \rIn{C_n} \rPar{k_1} \rPar{k_2}}{\rEst{D_n}} + \frac{\rIn{B_n} \rPar{k_B}}{\rPar{k_B} + \rOut{h_n}} + \frac{\rPar{k_w}}{\rOut{h_n}} - \rOut{h_n} - \rIn{A_n} \text{ so } \rEst{r_n} = 0
       - \rEst{D_n} = \rOut{h_n}^2 + \rPar{k_1} \rOut{h_n} + \rPar{k_1} \rPar{k_2} \text{ so } \rOut{p_n} = \frac{\rIn{C_n} \rOut{h_n}^2}{\rEst{D_n} \rPar{k_0}}
     numpy: |-
-      acidity = np.full_like(dissolved_carbon, 1.0e-8)
-      for _ in range(20):
-          # what the carbonate is left to balance, at the acidity of the step before
-          carbonate = (
-              alkalinity
-              - borate * borate_constant / (borate_constant + acidity)
-              - water_constant / acidity
-              + acidity
+      def residual(acidity):
+          # what the charge balance is out by at this acidity: carbonate, borate and
+          # hydroxide on one side, the acid itself and the alkalinity on the other
+          terms = acidity**2 + first_constant * acidity + first_constant * second_constant
+          carbonate = dissolved_carbon * first_constant * acidity / terms
+          twice = 2.0 * dissolved_carbon * first_constant * second_constant / terms
+          return (
+              carbonate
+              + twice
+              + borate * borate_constant / (borate_constant + acidity)
+              + water_constant / acidity
+              - acidity
+              - alkalinity
           )
-          # a carbonate system cannot hold more than two charges per carbon: above that
-          # the quadratic has no positive root at all, and the answer is no answer
-          inside = carbonate < 2.0 * dissolved_carbon
-          linear = first_constant * (carbonate - dissolved_carbon)
-          constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-          safe = np.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
-          root = (-linear + np.sqrt(safe)) / (2.0 * carbonate)
-          acidity = np.where(inside, root, np.nan)
+
+      # the balance falls with acidity over the whole range, so the root is found by
+      # halving a bracket from pH 2 to pH 12 in the logarithm; water the bracket does
+      # not hold is answered with nothing rather than with a number
+      low = np.full_like(dissolved_carbon, 1.0e-12)
+      high = np.full_like(dissolved_carbon, 1.0e-2)
+      bracketed = residual(low) * residual(high) < 0.0
+      for _ in range(50):
+          middle = np.sqrt(low * high)
+          above = residual(middle) > 0.0
+          low = np.where(above, middle, low)
+          high = np.where(above, high, middle)
+      acidity = np.where(bracketed, np.sqrt(low * high), np.nan)
       terms = acidity**2 + first_constant * acidity + first_constant * second_constant
       partial_pressure = dissolved_carbon * acidity**2 / (terms * solubility)
     jax: |-
@@ -553,25 +564,36 @@
           borate_constant: Float[Array, ""],
           water_constant: Float[Array, ""],
       ) -> tuple[Float[Array, "sample"], Float[Array, "sample"]]:
-          def step(_, acidity):
-              # the borate and water terms at the acidity of the step before
-              carbonate = (
-                  alkalinity
-                  - borate * borate_constant / (borate_constant + acidity)
-                  - water_constant / acidity
-                  + acidity
+          def residual(acidity):
+              # what the charge balance is out by at this acidity
+              terms = (
+                  acidity**2 + first_constant * acidity + first_constant * second_constant
               )
-              # a carbonate system cannot hold more than two charges per carbon: above
-              # that the quadratic has no positive root, so the answer is no answer, and
-              # the discriminant is guarded twice over to keep the gradient finite
-              inside = carbonate < 2.0 * dissolved_carbon
-              linear = first_constant * (carbonate - dissolved_carbon)
-              constant = first_constant * second_constant * (carbonate - 2.0 * dissolved_carbon)
-              safe = jnp.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
-              root = (-linear + jnp.sqrt(safe)) / (2.0 * carbonate)
-              return jnp.where(inside, root, jnp.nan)
+              carbonate = dissolved_carbon * first_constant * acidity / terms
+              twice = 2.0 * dissolved_carbon * first_constant * second_constant / terms
+              return (
+                  carbonate
+                  + twice
+                  + borate * borate_constant / (borate_constant + acidity)
+                  + water_constant / acidity
+                  - acidity
+                  - alkalinity
+              )
 
-          acidity = jax.lax.fori_loop(0, 20, step, jnp.full_like(dissolved_carbon, 1e-8))
+          def step(_, bracket):
+              low, high = bracket
+              middle = jnp.sqrt(low * high)
+              above = residual(middle) > 0.0
+              return jnp.where(above, middle, low), jnp.where(above, high, middle)
+
+          # the balance falls with acidity, so halving a bracket from pH 2 to pH 12 in
+          # the logarithm converges for every input; water the bracket does not hold is
+          # answered with nothing rather than with a number
+          low = jnp.full_like(dissolved_carbon, 1.0e-12)
+          high = jnp.full_like(dissolved_carbon, 1.0e-2)
+          bracketed = residual(low) * residual(high) < 0.0
+          low, high = jax.lax.fori_loop(0, 50, step, (low, high))
+          acidity = jnp.where(bracketed, jnp.sqrt(low * high), jnp.nan)
           terms = acidity**2 + first_constant * acidity + first_constant * second_constant
           return acidity, dissolved_carbon * acidity**2 / (terms * solubility)
     rust: |-
@@ -585,28 +607,38 @@
           borate_constant: f64,
           water_constant: f64,
       ) -> (Array1<f64>, Array1<f64>) {
-          let mut acidity = Array1::from_elem(dissolved_carbon.len(), 1.0e-8);
-          for _ in 0..20 {
-              Zip::from(&mut acidity)
-                  .and(&dissolved_carbon)
-                  .and(&alkalinity)
-                  .and(&borate)
-                  .for_each(|h, &c, &a, &b| {
-                      // the borate and water terms at the acidity of the step before
-                      let carbonate = a - b * borate_constant / (borate_constant + *h)
-                          - water_constant / *h
-                          + *h;
-                      let linear = first_constant * (carbonate - c);
-                      let constant = first_constant * second_constant * (carbonate - 2.0 * c);
-                      // no positive root above two charges per carbon: no answer there
-                      *h = if carbonate < 2.0 * c {
-                          (-linear + (linear * linear - 4.0 * carbonate * constant).sqrt())
-                              / (2.0 * carbonate)
+          // what the charge balance is out by at this acidity
+          let residual = |h: f64, c: f64, a: f64, b: f64| {
+              let terms = h * h + first_constant * h + first_constant * second_constant;
+              c * first_constant * h / terms
+                  + 2.0 * c * first_constant * second_constant / terms
+                  + b * borate_constant / (borate_constant + h)
+                  + water_constant / h
+                  - h
+                  - a
+          };
+          let mut acidity = Array1::zeros(dissolved_carbon.len());
+          Zip::from(&mut acidity)
+              .and(&dissolved_carbon)
+              .and(&alkalinity)
+              .and(&borate)
+              .for_each(|h, &c, &a, &b| {
+                  // a bracket from pH 2 to pH 12, halved fifty times in the logarithm
+                  let (mut low, mut high) = (1.0e-12, 1.0e-2);
+                  if residual(low, c, a, b) * residual(high, c, a, b) >= 0.0 {
+                      *h = f64::NAN;
+                      return;
+                  }
+                  for _ in 0..50 {
+                      let middle = (low * high).sqrt();
+                      if residual(middle, c, a, b) > 0.0 {
+                          low = middle;
                       } else {
-                          f64::NAN
-                      };
-                  });
-          }
+                          high = middle;
+                      }
+                  }
+                  *h = (low * high).sqrt();
+              });
           let terms = acidity.mapv(|h| {
               h * h + first_constant * h + first_constant * second_constant
           });

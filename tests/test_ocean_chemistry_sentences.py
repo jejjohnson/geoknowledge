@@ -12,7 +12,6 @@ doi:10.5194/bg-9-2509-2012).
 
 from __future__ import annotations
 
-import copy
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +19,6 @@ import pytest
 
 from geokb._src import entries, validate
 from tests.helpers import (
-    clause_verdicts as _verdicts,
     first_feasible as _best,
 )
 
@@ -47,26 +45,59 @@ DENSITY = 1025.0  # kg m-3
 YEARLY_CARBON = 1.4e-6  # mol kg-1, what a year adds at this station
 
 
-def _carbonate(carbon, alkalinity, steps=20):
+def _residual(acidity, carbon, alkalinity, borate=BORATE):
+    """What the charge balance is out by at this acidity."""
+    terms = acidity**2 + FIRST * acidity + FIRST * SECOND
+    return (
+        carbon * FIRST * acidity / terms
+        + 2.0 * carbon * FIRST * SECOND / terms
+        + borate * BORATE_CONSTANT / (BORATE_CONSTANT + acidity)
+        + WATER_CONSTANT / acidity
+        - acidity
+        - alkalinity
+    )
+
+
+def _carbonate(carbon, alkalinity, steps=50, borate=BORATE):
     """The acidity and the pressure, as the strategy's own notation computes them."""
+    carbon = np.asarray(carbon, dtype=float)
+    alkalinity = np.asarray(alkalinity, dtype=float)
+    low = np.full_like(carbon, 1.0e-12)
+    high = np.full_like(carbon, 1.0e-2)
+    bracketed = (
+        _residual(low, carbon, alkalinity, borate)
+        * _residual(high, carbon, alkalinity, borate)
+        < 0.0
+    )
+    for _ in range(steps):
+        middle = np.sqrt(low * high)
+        above = _residual(middle, carbon, alkalinity, borate) > 0.0
+        low = np.where(above, middle, low)
+        high = np.where(above, high, middle)
+    acidity = np.where(bracketed, np.sqrt(low * high), np.nan)
+    terms = acidity**2 + FIRST * acidity + FIRST * SECOND
+    return acidity, carbon * acidity**2 / (terms * SOLUBILITY)
+
+
+def _repeated_guess(carbon, alkalinity, borate, steps):
+    """The fixed point the solve does not use: the borate and water terms frozen at the
+    acidity of the step before, and the quadratic the carbonate alone leaves."""
     carbon = np.asarray(carbon, dtype=float)
     alkalinity = np.asarray(alkalinity, dtype=float)
     acidity = np.full_like(carbon, 1.0e-8)
     for _ in range(steps):
         carbonate = (
             alkalinity
-            - BORATE * BORATE_CONSTANT / (BORATE_CONSTANT + acidity)
+            - borate * BORATE_CONSTANT / (BORATE_CONSTANT + acidity)
             - WATER_CONSTANT / acidity
             + acidity
         )
-        inside = carbonate < 2.0 * carbon
         linear = FIRST * (carbonate - carbon)
         constant = FIRST * SECOND * (carbonate - 2.0 * carbon)
-        safe = np.where(inside, linear**2 - 4.0 * carbonate * constant, 1.0)
-        root = (-linear + np.sqrt(safe)) / (2.0 * carbonate)
-        acidity = np.where(inside, root, np.nan)
-    terms = acidity**2 + FIRST * acidity + FIRST * SECOND
-    return acidity, carbon * acidity**2 / (terms * SOLUBILITY)
+        acidity = (-linear + np.sqrt(linear**2 - 4.0 * carbonate * constant)) / (
+            2.0 * carbonate
+        )
+    return acidity
 
 
 def _carbonate_without_borate(carbon, alkalinity, steps=20):
@@ -194,15 +225,32 @@ def test_the_borate_holds_a_twentieth_of_the_alkalinity():
     assert held / ALKALINITY == pytest.approx(0.0433, abs=0.001)
 
 
-def test_the_iteration_converges_and_one_step_is_not_enough():
-    one, _ = _carbonate([CARBON], [ALKALINITY], steps=1)
-    eight, _ = _carbonate([CARBON], [ALKALINITY], steps=8)
-    twelve, _ = _carbonate([CARBON], [ALKALINITY], steps=12)
+def test_the_halving_converges_and_a_short_bracket_is_not_enough():
+    ten, _ = _carbonate([CARBON], [ALKALINITY], steps=10)
     twenty, _ = _carbonate([CARBON], [ALKALINITY], steps=20)
-    # one step is out by a third of the change a decade brings
-    assert -np.log10(one[0]) - -np.log10(twenty[0]) == pytest.approx(0.037, abs=0.002)
-    assert abs(-np.log10(eight[0]) - -np.log10(twenty[0])) < 1.0e-4
-    assert abs(-np.log10(twelve[0]) - -np.log10(twenty[0])) < 1.0e-6
+    fifty, _ = _carbonate([CARBON], [ALKALINITY], steps=50)
+    # ten halvings of a ten-decade bracket leave a hundredth of a pH unit, which is the
+    # constants' own uncertainty; fifty leave nothing that matters
+    coarse = abs(-np.log10(ten[0]) - -np.log10(fifty[0]))
+    assert coarse == pytest.approx(0.009, abs=0.01)
+    assert abs(-np.log10(twenty[0]) - -np.log10(fifty[0])) < 1.0e-5
+    # and the answer solves the balance it was written from
+    assert abs(_residual(fifty[0], CARBON, ALKALINITY)) < 1.0e-17
+
+
+def test_repeating_a_guess_instead_of_halving_oscillates_in_dilute_water():
+    carbon, alkalinity = 1.0e-4, 1.5e-4
+    swinging = [
+        _repeated_guess([carbon], [alkalinity], 0.0, steps)[0] for steps in (19, 20, 21)
+    ]
+    # the fixed point swings between two values for ever, neither of them the answer
+    assert -np.log10(swinging[0]) == pytest.approx(8.88, abs=0.01)
+    assert -np.log10(swinging[1]) == pytest.approx(8.05, abs=0.01)
+    assert -np.log10(swinging[2]) == pytest.approx(8.88, abs=0.01)
+    # the halving answers the balance, half a pH unit away from either of them
+    answer, _ = _carbonate([carbon], [alkalinity], borate=0.0)
+    assert -np.log10(answer[0]) == pytest.approx(8.598, abs=0.002)
+    assert abs(_residual(answer[0], carbon, alkalinity, 0.0)) < 1.0e-19
 
 
 def test_a_year_of_carbon_lowers_the_ph_and_raises_the_pressure():
@@ -338,31 +386,18 @@ def test_the_wind_the_month_supplies_is_the_one_whose_square_is_the_mean():
     )
 
 
-def test_water_too_alkaline_for_a_carbonate_system_gets_no_answer():
-    # above two charges per carbon the quadratic has no positive root at all: the method
-    # answers nothing rather than a negative acidity
+def test_water_far_too_alkaline_for_its_carbon_is_basic_rather_than_unanswerable():
+    # the carbonate alone could not balance this much alkalinity, but the water's own
+    # hydroxide can: the balance has a root, and it is a basic one
     acidity, pressure = _carbonate([CARBON], [4500.0e-6])
+    assert np.isfinite(acidity[0])
+    assert -np.log10(acidity[0]) == pytest.approx(9.748, abs=0.002)
+    assert pressure[0] * 1e6 == pytest.approx(1.31, abs=0.05)
+
+
+def test_water_the_bracket_does_not_hold_gets_no_answer():
+    # an alkalinity no acidity between pH 2 and pH 12 can balance is answered with
+    # nothing, rather than with whichever end of the bracket the halving ran into
+    acidity, pressure = _carbonate([CARBON], [-1.0])
     assert np.isnan(acidity[0])
     assert np.isnan(pressure[0])
-    # and water just inside that limit still answers, with a positive acidity
-    inside, _ = _carbonate([CARBON], [2.0 * CARBON - 1.0e-6])
-    assert np.isfinite(inside[0])
-    assert inside[0] > 0.0
-
-
-def test_the_sentences_declare_what_the_carbonate_solve_needs(knowledge_base):
-    needed = [
-        pair.get("preconditions", {})
-        for pair in knowledge_base["carbonate_system_from_alkalinity"]["satisfies"]
-    ]
-    assert needed == [{"alkalinity_within_the_carbonate_system": True}] * 2
-    for name in SENTENCES[:2]:
-        declared = knowledge_base[name]["declares"]
-        assert declared["alkalinity_within_the_carbonate_system"] is True
-
-
-def test_a_sentence_that_cannot_declare_it_loses_the_method(knowledge_base):
-    sentence = copy.deepcopy(knowledge_base["how_much_more_acid_has_this_water_become"])
-    sentence["declares"]["alkalinity_within_the_carbonate_system"] = False
-    found = _verdicts(knowledge_base, sentence, "how_acid_the_water_is")
-    assert found["carbonate_system_from_alkalinity"] == "wrong_answer"

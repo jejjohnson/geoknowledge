@@ -20,7 +20,7 @@ On 14 December 2026.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `kb/` | 2678, of twenty-seven parts (scenarios are in geobench; notations joined on 14 Dec 2026); 303 are strategies, seventeen of them seeds, fourteen of the three courses outlined on 14 Dec 2026 and three of the maths course; 209 are sentences, in sixteen applications of six systems; two platforms |
+| Entries | `kb/` | 2677, of twenty-seven parts (scenarios are in geobench; notations joined on 14 Dec 2026); 303 are strategies, seventeen of them seeds, fourteen of the three courses outlined on 14 Dec 2026 and three of the maths course; 209 are sentences, in sixteen applications of six systems; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and four cost files (forty-two strategies timed, five of them in a libraries environment), with the commit they came from and their earlier runs under `costs/history/`; the four strategy pointers and the eight code-link pointers resolve against them, and the 65 measured costs refit to their files' pooled runs |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
