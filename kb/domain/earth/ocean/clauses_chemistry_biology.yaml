@@ -1,0 +1,179 @@
+# Domain layer, Earth, ocean: the four steps its chemistry and biology sentences are made of.
+# The carbonate step opens two of them, because neither the pressure in the water nor its
+# acidity can be read off a bottle directly; the bloom's step stands alone.
+- id: what_pressure_of_carbon_the_water_holds
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: >-
+    from the carbon dissolved in the water, with its alkalinity, its borate and the constants
+    of this water, give the pressure of carbon dioxide the water sits in equilibrium with
+  input: carbon_dissolved_in_the_water
+  given:
+    - alkalinity_of_the_water
+    - borate_in_the_water
+    - solubility_of_carbon_in_this_water
+    - first_carbonate_constant
+    - second_carbonate_constant
+    - borate_constant_of_this_water
+    - water_constant_of_this_water
+  output: pressure_of_carbon_in_the_water
+  preserves: []
+  question:
+    kind: point_value
+    requirement: partial_pressure_in_the_water
+  bindings:
+    carbonate_system_from_alkalinity:
+      inputs:
+        dissolved_carbon: carbon_dissolved_in_the_water
+        alkalinity: alkalinity_of_the_water
+        borate: borate_in_the_water
+        solubility: solubility_of_carbon_in_this_water
+        first_constant: first_carbonate_constant
+        second_constant: second_carbonate_constant
+        borate_constant: borate_constant_of_this_water
+        water_constant: water_constant_of_this_water
+      outputs:
+        partial_pressure: pressure_of_carbon_in_the_water
+        acidity: acid_in_the_water
+      units: {}
+      dims:
+        sample: [month]
+      sizes: {n: 240}
+- id: how_much_carbon_crosses_the_surface
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the pressure of carbon in the water, with the pressure in the air above it, the wind
+    and the temperature, give the carbon crossing a square metre of sea each second
+  input: pressure_of_carbon_in_the_water
+  given:
+    - pressure_of_carbon_in_the_air
+    - wind_over_the_station
+    - temperature_of_the_surface_water
+    - solubility_of_carbon_in_this_water
+    - density_of_the_surface_water
+  output: how_fast_carbon_crosses_the_surface
+  preserves: []
+  question:
+    kind: point_value
+    requirement: carbon_crossing_the_surface
+  bindings:
+    gas_transfer_with_the_wind:
+      inputs:
+        wind_speed: wind_over_the_station
+        temperature: temperature_of_the_surface_water
+        water_pressure: pressure_of_carbon_in_the_water
+        air_pressure: pressure_of_carbon_in_the_air
+        solubility: solubility_of_carbon_in_this_water
+        density: density_of_the_surface_water
+      outputs:
+        flux: how_fast_carbon_crosses_the_surface
+      units: {}
+      dims:
+        sample: [month]
+      sizes: {n: 240}
+- id: how_much_more_acid_the_water_is
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the acid in the water each month, against the acid in the first month of the record,
+    give how many times more acid the water has become
+  input: acid_in_the_water
+  given:
+    - acid_in_the_first_month
+  output: how_many_times_more_acid
+  preserves: []
+  question:
+    kind: point_value
+    requirement: ratio
+  bindings:
+    elementwise_ratio:
+      inputs:
+        numerator: acid_in_the_water
+        denominator: acid_in_the_first_month
+      outputs:
+        ratio: how_many_times_more_acid
+      units: {top: "mol kg-1", bottom: "mol kg-1"}
+      dims:
+        element: [month]
+      sizes: {n: 240}
+- id: how_much_carbon_the_lit_column_fixes
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the chlorophyll the satellite sees at the surface, with the temperature, the light,
+    the depth the light reaches and the length of the day, give the carbon the lit column
+    fixes in a day
+  input: chlorophyll_at_the_surface
+  given:
+    - temperature_of_the_lit_water
+    - light_falling_on_the_sea
+    - depth_the_light_reaches
+    - hours_of_daylight
+  output: carbon_the_column_fixes
+  preserves: []
+  question:
+    kind: point_value
+    requirement: carbon_fixed_in_the_column
+  bindings:
+    depth_integrated_production:
+      inputs:
+        chlorophyll: chlorophyll_at_the_surface
+        temperature: temperature_of_the_lit_water
+        surface_light: light_falling_on_the_sea
+        lit_depth: depth_the_light_reaches
+        daylength: hours_of_daylight
+      outputs:
+        production: carbon_the_column_fixes
+      units: {}
+      dims:
+        sample: [patch]
+      sizes: {n: 4000}
+- id: how_acid_the_water_is
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: >-
+    from the carbon dissolved in the water, with its alkalinity, its borate and the constants
+    of this water, give the free hydrogen ions a kilogram of it carries
+  input: carbon_dissolved_in_the_water
+  given:
+    - alkalinity_of_the_water
+    - borate_in_the_water
+    - solubility_of_carbon_in_this_water
+    - first_carbonate_constant
+    - second_carbonate_constant
+    - borate_constant_of_this_water
+    - water_constant_of_this_water
+  output: acid_in_the_water
+  preserves: []
+  question:
+    kind: point_value
+    requirement: acidity_of_the_water
+  bindings:
+    carbonate_system_from_alkalinity:
+      inputs:
+        dissolved_carbon: carbon_dissolved_in_the_water
+        alkalinity: alkalinity_of_the_water
+        borate: borate_in_the_water
+        solubility: solubility_of_carbon_in_this_water
+        first_constant: first_carbonate_constant
+        second_constant: second_carbonate_constant
+        borate_constant: borate_constant_of_this_water
+        water_constant: water_constant_of_this_water
+      outputs:
+        partial_pressure: pressure_of_carbon_in_the_water
+        acidity: acid_in_the_water
+      units: {}
+      dims:
+        sample: [month]
+      sizes: {n: 240}

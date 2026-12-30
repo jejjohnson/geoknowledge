@@ -1,14 +1,14 @@
 ---
 title: "The ocean"
-subtitle: "Knowledge base · literature · 74 sentences"
+subtitle: "Knowledge base · literature · 77 sentences"
 short_title: "The ocean"
 label: "literature-ocean"
-description: "The 74 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 77 sentences of the ocean application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 74 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 77 sentences filed under `ocean`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advect-sst-with-long-steps)=
 ## Advect sst with long steps
@@ -42,6 +42,7 @@ Beside it, as selection reports them:
 | `advect` | `advect_sst_ten_days` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `advect` | `advect_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `advect` | `advect_sst_ten_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `advect` | `advect_sst_ten_days` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-altimeter-times-on-tai)=
@@ -302,10 +303,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `geodesic` | `drifter_to_eddy_geodesics` | `geodesic_distance` | admitted |  |
+| `geodesic` | `drifter_to_eddy_geodesics` | `arrhenius_rate` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives rate_constant_at_a_temperature |
 | `geodesic` | `drifter_to_eddy_geodesics` | `continuous_ranked_probability_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives proper_score |
+| `geodesic` | `drifter_to_eddy_geodesics` | `depth_integrated_production` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_fixed_in_the_column |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio |
 | `geodesic` | `drifter_to_eddy_geodesics` | `front_displacement` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives distance_out_of_place |
+| `geodesic` | `drifter_to_eddy_geodesics` | `gas_transfer_with_the_wind` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_crossing_the_surface |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `sharpness_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
@@ -782,6 +786,7 @@ Beside it, as selection reports them:
 | `ensemble` | `advance_qg_ensemble_a_day` | `parallel_newton_integration` | undetermined | needs nearby_trajectories_converge, which the sentence does not declare |
 | `ensemble` | `advance_qg_ensemble_a_day` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `ensemble` | `advance_qg_ensemble_a_day` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `ensemble` | `advance_qg_ensemble_a_day` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-forecast-climate-indices-together)=
@@ -815,6 +820,7 @@ Beside it, as selection reports them:
 | `forecast_the_indices` | `forecast_climate_indices` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
 | `forecast_the_indices` | `forecast_climate_indices` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
 | `forecast_the_indices` | `forecast_climate_indices` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_indices` | `forecast_climate_indices` | `two_step_decay_chain` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
 :::
 
 (sentence-forecast-gulf-stream-temperature)=
@@ -848,6 +854,7 @@ Beside it, as selection reports them:
 | `forecast_the_map` | `forecast_sst_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
 | `forecast_the_map` | `forecast_sst_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
 | `forecast_the_map` | `forecast_sst_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `forecast_the_map` | `forecast_sst_ten_days` | `two_step_decay_chain` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
 :::
 
 (sentence-forecast-sea-level-anomaly)=
@@ -876,11 +883,15 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `forecast_sla_ten_days` | `particle_advection` | wrong_answer | asked for state_at_lead; it gives path_of_each_parcel |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `runge_kutta_step` | wrong_answer | asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps |
 | `hindcast_then_score` | `forecast_sla_ten_days` | `semi_lagrangian_advection` | wrong_answer | asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps |
+| `hindcast_then_score` | `forecast_sla_ten_days` | `two_step_decay_chain` | wrong_answer | asked for state_at_lead; it gives state_after_the_steps |
 | `hindcast_then_score` | `score_against_persistence` | `mse_skill_score` | admitted |  |
+| `hindcast_then_score` | `score_against_persistence` | `arrhenius_rate` | wrong_answer | asked for beats_reference; it gives rate_constant_at_a_temperature |
 | `hindcast_then_score` | `score_against_persistence` | `continuous_ranked_probability_score` | wrong_answer | asked for beats_reference; it gives proper_score |
+| `hindcast_then_score` | `score_against_persistence` | `depth_integrated_production` | wrong_answer | asked for beats_reference; it gives carbon_fixed_in_the_column |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio |
 | `hindcast_then_score` | `score_against_persistence` | `front_displacement` | wrong_answer | asked for beats_reference; it gives distance_out_of_place |
+| `hindcast_then_score` | `score_against_persistence` | `gas_transfer_with_the_wind` | wrong_answer | asked for beats_reference; it gives carbon_crossing_the_surface |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
 | `hindcast_then_score` | `score_against_persistence` | `sharpness_ratio` | wrong_answer | asked for beats_reference; it gives share_of_the_true_slope |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
@@ -977,9 +988,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `line_up_the_slopes` | `measure_front_offset` | `front_displacement` | admitted |  |
+| `line_up_the_slopes` | `measure_front_offset` | `arrhenius_rate` | wrong_answer | asked for distance_out_of_place; it gives rate_constant_at_a_temperature |
 | `line_up_the_slopes` | `measure_front_offset` | `continuous_ranked_probability_score` | wrong_answer | asked for distance_out_of_place; it gives proper_score |
+| `line_up_the_slopes` | `measure_front_offset` | `depth_integrated_production` | wrong_answer | asked for distance_out_of_place; it gives carbon_fixed_in_the_column |
 | `line_up_the_slopes` | `measure_front_offset` | `elementwise_difference` | wrong_answer | asked for distance_out_of_place; it gives difference |
 | `line_up_the_slopes` | `measure_front_offset` | `elementwise_ratio` | wrong_answer | asked for distance_out_of_place; it gives ratio |
+| `line_up_the_slopes` | `measure_front_offset` | `gas_transfer_with_the_wind` | wrong_answer | asked for distance_out_of_place; it gives carbon_crossing_the_surface |
 | `line_up_the_slopes` | `measure_front_offset` | `geodesic_distance` | wrong_answer | asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid |
 | `line_up_the_slopes` | `measure_front_offset` | `mse_skill_score` | wrong_answer | asked for distance_out_of_place; it gives beats_reference |
 | `line_up_the_slopes` | `measure_front_offset` | `sharpness_ratio` | wrong_answer | asked for distance_out_of_place; it gives share_of_the_true_slope |
@@ -1008,10 +1022,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `sharpness_ratio` | admitted |  |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `arrhenius_rate` | wrong_answer | asked for share_of_the_true_slope; it gives rate_constant_at_a_temperature |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `continuous_ranked_probability_score` | wrong_answer | asked for share_of_the_true_slope; it gives proper_score |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `depth_integrated_production` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_fixed_in_the_column |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_difference` | wrong_answer | asked for share_of_the_true_slope; it gives difference |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives ratio |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `front_displacement` | wrong_answer | asked for share_of_the_true_slope; it gives distance_out_of_place |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `gas_transfer_with_the_wind` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_crossing_the_surface |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `geodesic_distance` | wrong_answer | asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `mse_skill_score` | wrong_answer | asked for share_of_the_true_slope; it gives beats_reference |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `spread_skill_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives spread_matches_error |
@@ -1130,6 +1147,71 @@ Beside it, as selection reports them:
 | `draw` | `draw_log_concentration` | `median_filter` | wrong_answer | asked for approximate_posterior; it gives robust_local_value |
 :::
 
+(sentence-how-much-carbon-dioxide-is-this-water-taking-up)=
+## How much carbon dioxide is this water taking up
+
+> Say how much carbon dioxide this patch of sea is taking up each month, from the carbon and the alkalinity measured in the bottle, the pressure in the air above it, and the wind.
+
+```{include} parses/how_much_carbon_dioxide_is_this_water_taking_up.md
+```
+
+**The chosen plan.** `carbonate_system_from_alkalinity` → `gas_transfer_with_the_wind`: 1.22e-05 s, 1 920 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `one_station_for_the_whole_patch`, `the_month_is_not_the_storm`, `the_skin_is_cooler_than_the_bottle`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `carbonate_system_from_alkalinity` | admitted |  |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `cholesky_solve` | wrong_answer | asked for partial_pressure_in_the_water; it gives exact_to_rounding, solves_a_positive_definite_system |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `conjugate_gradient` | wrong_answer | asked for partial_pressure_in_the_water; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `pressure_from_carbon_and_acidity` | unbound | no binding from the clause's nouns to its contract |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `radiative_equilibrium_temperature` | wrong_answer | asked for partial_pressure_in_the_water; it gives temperature_of_a_black_body |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `tikhonov_regularisation` | wrong_answer | asked for partial_pressure_in_the_water; it gives penalised_least_squares, stable_least_squares |
+| `pressure_then_flux` | `what_pressure_of_carbon_the_water_holds` | `truncated_svd_solve` | wrong_answer | asked for partial_pressure_in_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `gas_transfer_with_the_wind` | admitted |  |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `arrhenius_rate` | wrong_answer | asked for carbon_crossing_the_surface; it gives rate_constant_at_a_temperature |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_crossing_the_surface; it gives proper_score |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `depth_integrated_production` | wrong_answer | asked for carbon_crossing_the_surface; it gives carbon_fixed_in_the_column |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `elementwise_difference` | wrong_answer | asked for carbon_crossing_the_surface; it gives difference |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `elementwise_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives ratio |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `front_displacement` | wrong_answer | asked for carbon_crossing_the_surface; it gives distance_out_of_place |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `geodesic_distance` | wrong_answer | asked for carbon_crossing_the_surface; it gives shortest_path_on_the_ellipsoid |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `mse_skill_score` | wrong_answer | asked for carbon_crossing_the_surface; it gives beats_reference |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `sharpness_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives share_of_the_true_slope |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `spread_skill_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives spread_matches_error |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `structural_similarity_index` | wrong_answer | asked for carbon_crossing_the_surface; it gives pattern_similarity |
+:::
+
+(sentence-how-much-carbon-is-this-bloom-fixing)=
+## How much carbon is this bloom fixing
+
+> Say how much carbon the lit column of each patch of this bloom turns into living matter in a day, from the chlorophyll the satellite sees, the temperature, the light and the length of the day.
+
+```{include} parses/how_much_carbon_is_this_bloom_fixing.md
+```
+
+**The chosen plan.** `depth_integrated_production`: 4e-06 s, 32 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_surface_speaks_for_the_column`, `chlorophyll_is_not_carbon`, `fixed_is_not_exported`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `depth_integrated_production` | admitted |  |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `arrhenius_rate` | wrong_answer | asked for carbon_fixed_in_the_column; it gives rate_constant_at_a_temperature |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives proper_score |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_difference` | wrong_answer | asked for carbon_fixed_in_the_column; it gives difference |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives ratio |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `front_displacement` | wrong_answer | asked for carbon_fixed_in_the_column; it gives distance_out_of_place |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_crossing_the_surface |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `geodesic_distance` | wrong_answer | asked for carbon_fixed_in_the_column; it gives shortest_path_on_the_ellipsoid |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `mse_skill_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives beats_reference |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `sharpness_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `spread_skill_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives spread_matches_error |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `structural_similarity_index` | wrong_answer | asked for carbon_fixed_in_the_column; it gives pattern_similarity |
+:::
+
 (sentence-how-much-el-nino-warms-the-globe)=
 ## How much el nino warms the globe
 
@@ -1164,6 +1246,42 @@ Beside it, as selection reports them:
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `stochastic_gradient_descent` | unbound | no binding from the clause's nouns to its contract |
 | `fit_both_at_once` | `fit_warming_and_el_nino` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+:::
+
+(sentence-how-much-more-acid-has-this-water-become)=
+## How much more acid has this water become
+
+> Say how much more acid the surface water at this station has become since the record began, from the carbon and the alkalinity measured in the bottle each month.
+
+```{include} parses/how_much_more_acid_has_this_water_become.md
+```
+
+**The chosen plan.** `carbonate_system_from_alkalinity` → `elementwise_ratio`: 1.22e-05 s, 1 920 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_constants_are_fits_too`, `the_first_month_is_a_season`, `it_is_not_the_same_water`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `carbonate_system_from_alkalinity` | admitted |  |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `cholesky_solve` | wrong_answer | asked for acidity_of_the_water; it gives exact_to_rounding, solves_a_positive_definite_system |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `conjugate_gradient` | wrong_answer | asked for acidity_of_the_water; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for acidity_of_the_water; it gives partial_pressure_in_the_water |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `radiative_equilibrium_temperature` | wrong_answer | asked for acidity_of_the_water; it gives temperature_of_a_black_body |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `tikhonov_regularisation` | wrong_answer | asked for acidity_of_the_water; it gives penalised_least_squares, stable_least_squares |
+| `acidity_then_ratio` | `how_acid_the_water_is` | `truncated_svd_solve` | wrong_answer | asked for acidity_of_the_water; it gives least_squares_in_the_kept_directions, stable_least_squares |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `elementwise_ratio` | admitted |  |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `arrhenius_rate` | wrong_answer | asked for ratio; it gives rate_constant_at_a_temperature |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `depth_integrated_production` | wrong_answer | asked for ratio; it gives carbon_fixed_in_the_column |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `gas_transfer_with_the_wind` | wrong_answer | asked for ratio; it gives carbon_crossing_the_surface |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
 :::
 
 (sentence-intervals-around-a-learned-map)=
@@ -1423,6 +1541,7 @@ Beside it, as selection reports them:
 | `mix` | `mix_column_a_month` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `mix` | `mix_column_a_month` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `mix` | `mix_column_a_month` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `mix` | `mix_column_a_month` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-mixed-layer-under-a-float)=
@@ -1682,9 +1801,12 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `crps` | `score_ssh_ensemble` | `continuous_ranked_probability_score` | admitted |  |
+| `crps` | `score_ssh_ensemble` | `arrhenius_rate` | wrong_answer | asked for proper_score; it gives rate_constant_at_a_temperature |
+| `crps` | `score_ssh_ensemble` | `depth_integrated_production` | wrong_answer | asked for proper_score; it gives carbon_fixed_in_the_column |
 | `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
 | `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
 | `crps` | `score_ssh_ensemble` | `front_displacement` | wrong_answer | asked for proper_score; it gives distance_out_of_place |
+| `crps` | `score_ssh_ensemble` | `gas_transfer_with_the_wind` | wrong_answer | asked for proper_score; it gives carbon_crossing_the_surface |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
 | `crps` | `score_ssh_ensemble` | `sharpness_ratio` | wrong_answer | asked for proper_score; it gives share_of_the_true_slope |
@@ -1918,10 +2040,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `spread_skill_ratio` | admitted |  |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `arrhenius_rate` | wrong_answer | asked for spread_matches_error; it gives rate_constant_at_a_temperature |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `continuous_ranked_probability_score` | wrong_answer | asked for spread_matches_error; it gives proper_score |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `depth_integrated_production` | wrong_answer | asked for spread_matches_error; it gives carbon_fixed_in_the_column |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `front_displacement` | wrong_answer | asked for spread_matches_error; it gives distance_out_of_place |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `gas_transfer_with_the_wind` | wrong_answer | asked for spread_matches_error; it gives carbon_crossing_the_surface |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `sharpness_ratio` | wrong_answer | asked for spread_matches_error; it gives share_of_the_true_slope |
@@ -1974,10 +2099,13 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `structural_similarity` | `compare_sst_patterns` | `structural_similarity_index` | admitted |  |
+| `structural_similarity` | `compare_sst_patterns` | `arrhenius_rate` | wrong_answer | asked for pattern_similarity; it gives rate_constant_at_a_temperature |
 | `structural_similarity` | `compare_sst_patterns` | `continuous_ranked_probability_score` | wrong_answer | asked for pattern_similarity; it gives proper_score |
+| `structural_similarity` | `compare_sst_patterns` | `depth_integrated_production` | wrong_answer | asked for pattern_similarity; it gives carbon_fixed_in_the_column |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio |
 | `structural_similarity` | `compare_sst_patterns` | `front_displacement` | wrong_answer | asked for pattern_similarity; it gives distance_out_of_place |
+| `structural_similarity` | `compare_sst_patterns` | `gas_transfer_with_the_wind` | wrong_answer | asked for pattern_similarity; it gives carbon_crossing_the_surface |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
 | `structural_similarity` | `compare_sst_patterns` | `sharpness_ratio` | wrong_answer | asked for pattern_similarity; it gives share_of_the_true_slope |
@@ -2010,6 +2138,7 @@ Beside it, as selection reports them:
 | `step` | `step_qg_ten_days` | `parallel_newton_integration` | undetermined | needs nearby_trajectories_converge, which the sentence does not declare |
 | `step` | `step_qg_ten_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `step` | `step_qg_ten_days` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_qg_ten_days` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-stratification-under-a-float)=
@@ -2055,6 +2184,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `conjugate_gradient` | admitted |  |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16300000 s is over the budget on its own |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `carbonate_system_from_alkalinity` | wrong_answer | asked for solves_a_positive_definite_system; it gives acidity_of_the_water, partial_pressure_in_the_water |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for solves_a_positive_definite_system; it gives partial_pressure_in_the_water |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `radiative_equilibrium_temperature` | wrong_answer | asked for solves_a_positive_definite_system; it gives temperature_of_a_black_body |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
@@ -2120,6 +2251,7 @@ Beside it, as selection reports them:
 | `carry` | `carry_sst_three_days` | `parallel_newton_integration` | wrong_answer | needs step_within_stability_limit = True; declared False |
 | `carry` | `carry_sst_three_days` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `carry` | `carry_sst_three_days` | `runge_kutta_step` | wrong_answer | needs step_within_stability_limit = True; declared False |
+| `carry` | `carry_sst_three_days` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-tracer-gradient-spectrally)=
@@ -2246,6 +2378,7 @@ Beside it, as selection reports them:
 | `step` | `step_convection_model` | `parallel_newton_integration` | wrong_answer | needs nearby_trajectories_converge = True; declared False |
 | `step` | `step_convection_model` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `step` | `step_convection_model` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `step` | `step_convection_model` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-tune-an-analysis-by-its-hypergradient)=
@@ -2405,4 +2538,5 @@ Beside it, as selection reports them:
 | `drift` | `track_virtual_drifters` | `parallel_newton_integration` | wrong_answer | asked for path_of_each_parcel; it gives state_after_the_steps |
 | `drift` | `track_virtual_drifters` | `runge_kutta_step` | wrong_answer | asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps |
 | `drift` | `track_virtual_drifters` | `semi_lagrangian_advection` | wrong_answer | asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps |
+| `drift` | `track_virtual_drifters` | `two_step_decay_chain` | wrong_answer | asked for path_of_each_parcel; it gives state_after_the_steps |
 :::

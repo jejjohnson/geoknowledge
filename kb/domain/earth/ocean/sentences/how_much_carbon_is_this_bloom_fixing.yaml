@@ -1,0 +1,57 @@
+# The biology question, asked of a picture rather than a bottle. One step, because the model
+# is one line: everything hard about it is inside the rate per unit of chlorophyll, which is
+# a fit to a few thousand measured profiles and peaks near twenty degrees.
+id: how_much_carbon_is_this_bloom_fixing
+layer: domain
+part: sentence
+rung: recipe
+# asked of a bloom already seen, to say what it is doing rather than to watch for it
+activity: analysis
+text: >-
+  Say how much carbon the lit column of each patch of this bloom turns into living matter in a
+  day, from the chlorophyll the satellite sees, the temperature, the light and the length of
+  the day.
+
+question:
+  kind: point_value
+  requirement: carbon_fixed_in_the_column
+
+declares:
+  forward_model_available: true
+
+given:
+  chlorophyll_at_the_surface: {}
+  temperature_of_the_lit_water: {}
+  light_falling_on_the_sea: {}
+  depth_the_light_reaches: {}
+  hours_of_daylight: {}
+
+# what the answer leaves out: that the chlorophyll at the surface stands for the whole lit
+# column, when much of the growth in clear water happens at a maximum the satellite cannot
+# see; that the carbon a cell carries per unit of chlorophyll changes with its light and its
+# nutrients; and that what is fixed is not what is left, because everything in the water
+# respires part of it within the day
+residue: [the_surface_speaks_for_the_column, chlorophyll_is_not_carbon, fixed_is_not_exported]
+
+sizes: {n: 4000}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: production_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - how_much_carbon_the_lit_column_fixes
+
+alternatives:
+  - >-
+    Measure it in the water, with a bottle of sea labelled with carbon-14 held at depth for a
+    day. That is what this model was fitted to; it answers one station on one day, and the
+    model exists to carry those days to every patch the satellite sees.
+  - >-
+    Run a model with light, nutrients and grazing, which answers what the bloom will do next
+    rather than what it is doing. It needs the nutrients, which no satellite sees, and its
+    answer today is no better than this one.

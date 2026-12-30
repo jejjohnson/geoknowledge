@@ -47,6 +47,8 @@ Settings: `area_ratio` = `4.0`.
 
 ## Where it is used
 
+- `how_much_carbon_dioxide_is_this_water_taking_up`, clause `what_pressure_of_carbon_the_water_holds`: wrong answer (asked for partial_pressure_in_the_water; it gives temperature_of_a_black_body).
+- `how_much_more_acid_has_this_water_become`, clause `how_acid_the_water_is`: wrong answer (asked for acidity_of_the_water; it gives temperature_of_a_black_body).
 - `how_warm_would_the_planet_be_without_its_air`, clause `temperature_of_a_planet_without_its_air`: admitted. It is in the plan selection chose.
 - `how_wide_the_mirror_may_sweep`, clause `widest_sweep_still_allowed`: wrong answer (asked for residual_below_tolerance; it gives temperature_of_a_black_body).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives temperature_of_a_black_body).

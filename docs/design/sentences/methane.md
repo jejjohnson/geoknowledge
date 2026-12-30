@@ -1258,8 +1258,10 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `regularise` | `recover_source_rates` | `tikhonov_regularisation` | admitted |  |
+| `regularise` | `recover_source_rates` | `carbonate_system_from_alkalinity` | wrong_answer | asked for stable_least_squares; it gives acidity_of_the_water, partial_pressure_in_the_water |
 | `regularise` | `recover_source_rates` | `cholesky_solve` | wrong_answer | asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system |
 | `regularise` | `recover_source_rates` | `conjugate_gradient` | wrong_answer | asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `regularise` | `recover_source_rates` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for stable_least_squares; it gives partial_pressure_in_the_water |
 | `regularise` | `recover_source_rates` | `radiative_equilibrium_temperature` | wrong_answer | asked for stable_least_squares; it gives temperature_of_a_black_body |
 | `regularise` | `recover_source_rates` | `truncated_svd_solve` | undetermined | needs spectral_gap, which the sentence does not declare |
 :::
@@ -1355,6 +1357,8 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `whiten` | `whiten_target_against_background` | `cholesky_solve` | admitted |  |
 | `whiten` | `whiten_target_against_background` | `conjugate_gradient` | admitted |  |
+| `whiten` | `whiten_target_against_background` | `carbonate_system_from_alkalinity` | wrong_answer | asked for solves_a_positive_definite_system; it gives acidity_of_the_water, partial_pressure_in_the_water |
+| `whiten` | `whiten_target_against_background` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for solves_a_positive_definite_system; it gives partial_pressure_in_the_water |
 | `whiten` | `whiten_target_against_background` | `radiative_equilibrium_temperature` | wrong_answer | asked for solves_a_positive_definite_system; it gives temperature_of_a_black_body |
 | `whiten` | `whiten_target_against_background` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `whiten` | `whiten_target_against_background` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |

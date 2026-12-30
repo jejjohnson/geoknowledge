@@ -166,7 +166,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | | Physics | Chemistry | Biology | Behaviour | Made |
 | --- | --- | --- | --- | --- | --- |
 | extremes, floods, catalogue, geoapps | ✓ | | | | |
-| ocean | ✓ | | | | ✓ |
+| ocean | ✓ | ✓ | ✓ | | ✓ |
 | solid Earth | ✓ | ✓ | | | |
 | ice | ✓ | | | | |
 | climate | ✓ | | | | |
