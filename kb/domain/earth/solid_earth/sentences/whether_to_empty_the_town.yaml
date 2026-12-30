@@ -46,7 +46,8 @@ parses:
 alternatives:
   - >-
     Keep the town empty whenever the chance is above one half, which is the same decision
-    only when a day out of the town costs as much as being in it when a dike arrives.
+    only when a day out of the town costs half of what being in it when a dike arrives
+    costs: the threshold is that ratio, and for a town it is nowhere near a half.
   - >-
     Keep it empty until the episode is over, which is the answer with no model in it and
     was, for the winter of 2023, close to what was done.

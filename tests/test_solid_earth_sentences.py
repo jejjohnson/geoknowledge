@@ -259,11 +259,16 @@ def test_a_cheap_day_out_of_the_town_empties_it_sooner():
     assert list(keep_empty(chance, 0.5)) == [False, False]
 
 
-def test_a_table_that_costs_the_same_either_way_empties_it_on_a_coin_flip():
-    # the rival the sentence names: a threshold of one half is this decision only when
-    # a day out of the town costs as much as being in it when a dike arrives
+def test_a_coin_flip_threshold_means_a_day_out_costs_half_the_loss():
+    # the rival the sentence names and refuses: keep it empty above one half. The town
+    # is emptied when C < p L, so the threshold is C / L; a half means a day out of the
+    # town costs half of what a dike arriving with people in it costs, which no town is
+    # near
     chance = np.array([0.49, 0.51])
     assert list(keep_empty(chance, 0.5)) == [False, True]
+    # at a realistic tenth, that rival leaves the town full on four days in ten
+    assert list(keep_empty(np.array([0.2, 0.4]), 0.1)) == [True, True]
+    assert list(keep_empty(np.array([0.2, 0.4]), 0.5)) == [False, False]
 
 
 # --------------------------------------------------------------- its practice problems
