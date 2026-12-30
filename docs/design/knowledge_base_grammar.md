@@ -171,7 +171,7 @@ The other five hold only where the thing itself is of that kind, so each applica
 | ice | ✓ | | | | |
 | climate | ✓ | | | | |
 | groundwater | ✓ | ✓ | | | |
-| methane | ✓ | ✓ | | | |
+| methane | ✓ | ✓ | ✓ | ✓ | |
 | epidemic | | | ✓ | ✓ | |
 | drug | ✓ | ✓ | ✓ | | |
 | exercise | ✓ | | ✓ | ✓ | |

@@ -308,8 +308,10 @@ Beside it, as selection reports them:
 | `geodesic` | `drifter_to_eddy_geodesics` | `depth_integrated_production` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_fixed_in_the_column |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_difference` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives difference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `elementwise_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives ratio |
+| `geodesic` | `drifter_to_eddy_geodesics` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_a_buried_stock_gives_off |
 | `geodesic` | `drifter_to_eddy_geodesics` | `front_displacement` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives distance_out_of_place |
 | `geodesic` | `drifter_to_eddy_geodesics` | `gas_transfer_with_the_wind` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives carbon_crossing_the_surface |
+| `geodesic` | `drifter_to_eddy_geodesics` | `methane_from_what_a_herd_eats` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives gas_a_herd_gives_off |
 | `geodesic` | `drifter_to_eddy_geodesics` | `mse_skill_score` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives beats_reference |
 | `geodesic` | `drifter_to_eddy_geodesics` | `sharpness_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives share_of_the_true_slope |
 | `geodesic` | `drifter_to_eddy_geodesics` | `spread_skill_ratio` | wrong_answer | asked for shortest_path_on_the_ellipsoid; it gives spread_matches_error |
@@ -890,9 +892,11 @@ Beside it, as selection reports them:
 | `hindcast_then_score` | `score_against_persistence` | `depth_integrated_production` | wrong_answer | asked for beats_reference; it gives carbon_fixed_in_the_column |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_difference` | wrong_answer | asked for beats_reference; it gives difference |
 | `hindcast_then_score` | `score_against_persistence` | `elementwise_ratio` | wrong_answer | asked for beats_reference; it gives ratio |
+| `hindcast_then_score` | `score_against_persistence` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for beats_reference; it gives gas_a_buried_stock_gives_off |
 | `hindcast_then_score` | `score_against_persistence` | `front_displacement` | wrong_answer | asked for beats_reference; it gives distance_out_of_place |
 | `hindcast_then_score` | `score_against_persistence` | `gas_transfer_with_the_wind` | wrong_answer | asked for beats_reference; it gives carbon_crossing_the_surface |
 | `hindcast_then_score` | `score_against_persistence` | `geodesic_distance` | wrong_answer | asked for beats_reference; it gives shortest_path_on_the_ellipsoid |
+| `hindcast_then_score` | `score_against_persistence` | `methane_from_what_a_herd_eats` | wrong_answer | asked for beats_reference; it gives gas_a_herd_gives_off |
 | `hindcast_then_score` | `score_against_persistence` | `sharpness_ratio` | wrong_answer | asked for beats_reference; it gives share_of_the_true_slope |
 | `hindcast_then_score` | `score_against_persistence` | `spread_skill_ratio` | wrong_answer | asked for beats_reference; it gives spread_matches_error |
 | `hindcast_then_score` | `score_against_persistence` | `structural_similarity_index` | wrong_answer | asked for beats_reference; it gives pattern_similarity |
@@ -993,8 +997,10 @@ Beside it, as selection reports them:
 | `line_up_the_slopes` | `measure_front_offset` | `depth_integrated_production` | wrong_answer | asked for distance_out_of_place; it gives carbon_fixed_in_the_column |
 | `line_up_the_slopes` | `measure_front_offset` | `elementwise_difference` | wrong_answer | asked for distance_out_of_place; it gives difference |
 | `line_up_the_slopes` | `measure_front_offset` | `elementwise_ratio` | wrong_answer | asked for distance_out_of_place; it gives ratio |
+| `line_up_the_slopes` | `measure_front_offset` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for distance_out_of_place; it gives gas_a_buried_stock_gives_off |
 | `line_up_the_slopes` | `measure_front_offset` | `gas_transfer_with_the_wind` | wrong_answer | asked for distance_out_of_place; it gives carbon_crossing_the_surface |
 | `line_up_the_slopes` | `measure_front_offset` | `geodesic_distance` | wrong_answer | asked for distance_out_of_place; it gives shortest_path_on_the_ellipsoid |
+| `line_up_the_slopes` | `measure_front_offset` | `methane_from_what_a_herd_eats` | wrong_answer | asked for distance_out_of_place; it gives gas_a_herd_gives_off |
 | `line_up_the_slopes` | `measure_front_offset` | `mse_skill_score` | wrong_answer | asked for distance_out_of_place; it gives beats_reference |
 | `line_up_the_slopes` | `measure_front_offset` | `sharpness_ratio` | wrong_answer | asked for distance_out_of_place; it gives share_of_the_true_slope |
 | `line_up_the_slopes` | `measure_front_offset` | `spread_skill_ratio` | wrong_answer | asked for distance_out_of_place; it gives spread_matches_error |
@@ -1027,9 +1033,11 @@ Beside it, as selection reports them:
 | `compare_the_steep_cells` | `measure_front_sharpness` | `depth_integrated_production` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_fixed_in_the_column |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_difference` | wrong_answer | asked for share_of_the_true_slope; it gives difference |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `elementwise_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives ratio |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for share_of_the_true_slope; it gives gas_a_buried_stock_gives_off |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `front_displacement` | wrong_answer | asked for share_of_the_true_slope; it gives distance_out_of_place |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `gas_transfer_with_the_wind` | wrong_answer | asked for share_of_the_true_slope; it gives carbon_crossing_the_surface |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `geodesic_distance` | wrong_answer | asked for share_of_the_true_slope; it gives shortest_path_on_the_ellipsoid |
+| `compare_the_steep_cells` | `measure_front_sharpness` | `methane_from_what_a_herd_eats` | wrong_answer | asked for share_of_the_true_slope; it gives gas_a_herd_gives_off |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `mse_skill_score` | wrong_answer | asked for share_of_the_true_slope; it gives beats_reference |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `spread_skill_ratio` | wrong_answer | asked for share_of_the_true_slope; it gives spread_matches_error |
 | `compare_the_steep_cells` | `measure_front_sharpness` | `structural_similarity_index` | wrong_answer | asked for share_of_the_true_slope; it gives pattern_similarity |
@@ -1175,8 +1183,10 @@ Beside it, as selection reports them:
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `depth_integrated_production` | wrong_answer | asked for carbon_crossing_the_surface; it gives carbon_fixed_in_the_column |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `elementwise_difference` | wrong_answer | asked for carbon_crossing_the_surface; it gives difference |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `elementwise_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives ratio |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_a_buried_stock_gives_off |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `front_displacement` | wrong_answer | asked for carbon_crossing_the_surface; it gives distance_out_of_place |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `geodesic_distance` | wrong_answer | asked for carbon_crossing_the_surface; it gives shortest_path_on_the_ellipsoid |
+| `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_crossing_the_surface; it gives gas_a_herd_gives_off |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `mse_skill_score` | wrong_answer | asked for carbon_crossing_the_surface; it gives beats_reference |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `sharpness_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives share_of_the_true_slope |
 | `pressure_then_flux` | `how_much_carbon_crosses_the_surface` | `spread_skill_ratio` | wrong_answer | asked for carbon_crossing_the_surface; it gives spread_matches_error |
@@ -1203,9 +1213,11 @@ Beside it, as selection reports them:
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `continuous_ranked_probability_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives proper_score |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_difference` | wrong_answer | asked for carbon_fixed_in_the_column; it gives difference |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `elementwise_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives ratio |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_buried_stock_gives_off |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `front_displacement` | wrong_answer | asked for carbon_fixed_in_the_column; it gives distance_out_of_place |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `gas_transfer_with_the_wind` | wrong_answer | asked for carbon_fixed_in_the_column; it gives carbon_crossing_the_surface |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `geodesic_distance` | wrong_answer | asked for carbon_fixed_in_the_column; it gives shortest_path_on_the_ellipsoid |
+| `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `methane_from_what_a_herd_eats` | wrong_answer | asked for carbon_fixed_in_the_column; it gives gas_a_herd_gives_off |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `mse_skill_score` | wrong_answer | asked for carbon_fixed_in_the_column; it gives beats_reference |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `sharpness_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives share_of_the_true_slope |
 | `production_in_one_step` | `how_much_carbon_the_lit_column_fixes` | `spread_skill_ratio` | wrong_answer | asked for carbon_fixed_in_the_column; it gives spread_matches_error |
@@ -1275,9 +1287,11 @@ Beside it, as selection reports them:
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `depth_integrated_production` | wrong_answer | asked for ratio; it gives carbon_fixed_in_the_column |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for ratio; it gives gas_a_buried_stock_gives_off |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `gas_transfer_with_the_wind` | wrong_answer | asked for ratio; it gives carbon_crossing_the_surface |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `methane_from_what_a_herd_eats` | wrong_answer | asked for ratio; it gives gas_a_herd_gives_off |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `acidity_then_ratio` | `how_much_more_acid_the_water_is` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
@@ -1403,6 +1417,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `replay_the_filter` | `learn_unforeseen_sea_level` | `noise_from_misfits` | admitted |  |
 | `replay_the_filter` | `learn_unforeseen_sea_level` | `bootstrap_interval` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval |
+| `replay_the_filter` | `learn_unforeseen_sea_level` | `exponential_wait_from_censored_records` | wrong_answer | asked for noise_that_explains_the_misfits; it gives share_acted_on_by_a_deadline |
 | `replay_the_filter` | `learn_unforeseen_sea_level` | `l_moments_fit` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate |
 | `replay_the_filter` | `learn_unforeseen_sea_level` | `maximum_likelihood` | wrong_answer | asked for noise_that_explains_the_misfits; it gives best_estimate, calibrated_interval |
 | `replay_the_filter` | `learn_unforeseen_sea_level` | `posterior_sampling` | wrong_answer | asked for noise_that_explains_the_misfits; it gives calibrated_interval, approximate_posterior |
@@ -1805,9 +1820,11 @@ Beside it, as selection reports them:
 | `crps` | `score_ssh_ensemble` | `depth_integrated_production` | wrong_answer | asked for proper_score; it gives carbon_fixed_in_the_column |
 | `crps` | `score_ssh_ensemble` | `elementwise_difference` | wrong_answer | asked for proper_score; it gives difference |
 | `crps` | `score_ssh_ensemble` | `elementwise_ratio` | wrong_answer | asked for proper_score; it gives ratio |
+| `crps` | `score_ssh_ensemble` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for proper_score; it gives gas_a_buried_stock_gives_off |
 | `crps` | `score_ssh_ensemble` | `front_displacement` | wrong_answer | asked for proper_score; it gives distance_out_of_place |
 | `crps` | `score_ssh_ensemble` | `gas_transfer_with_the_wind` | wrong_answer | asked for proper_score; it gives carbon_crossing_the_surface |
 | `crps` | `score_ssh_ensemble` | `geodesic_distance` | wrong_answer | asked for proper_score; it gives shortest_path_on_the_ellipsoid |
+| `crps` | `score_ssh_ensemble` | `methane_from_what_a_herd_eats` | wrong_answer | asked for proper_score; it gives gas_a_herd_gives_off |
 | `crps` | `score_ssh_ensemble` | `mse_skill_score` | wrong_answer | asked for proper_score; it gives beats_reference |
 | `crps` | `score_ssh_ensemble` | `sharpness_ratio` | wrong_answer | asked for proper_score; it gives share_of_the_true_slope |
 | `crps` | `score_ssh_ensemble` | `spread_skill_ratio` | wrong_answer | asked for proper_score; it gives spread_matches_error |
@@ -2045,9 +2062,11 @@ Beside it, as selection reports them:
 | `spread_over_error` | `check_ssh_ensemble_spread` | `depth_integrated_production` | wrong_answer | asked for spread_matches_error; it gives carbon_fixed_in_the_column |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_difference` | wrong_answer | asked for spread_matches_error; it gives difference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `elementwise_ratio` | wrong_answer | asked for spread_matches_error; it gives ratio |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for spread_matches_error; it gives gas_a_buried_stock_gives_off |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `front_displacement` | wrong_answer | asked for spread_matches_error; it gives distance_out_of_place |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `gas_transfer_with_the_wind` | wrong_answer | asked for spread_matches_error; it gives carbon_crossing_the_surface |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `geodesic_distance` | wrong_answer | asked for spread_matches_error; it gives shortest_path_on_the_ellipsoid |
+| `spread_over_error` | `check_ssh_ensemble_spread` | `methane_from_what_a_herd_eats` | wrong_answer | asked for spread_matches_error; it gives gas_a_herd_gives_off |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `mse_skill_score` | wrong_answer | asked for spread_matches_error; it gives beats_reference |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `sharpness_ratio` | wrong_answer | asked for spread_matches_error; it gives share_of_the_true_slope |
 | `spread_over_error` | `check_ssh_ensemble_spread` | `structural_similarity_index` | wrong_answer | asked for spread_matches_error; it gives pattern_similarity |
@@ -2104,9 +2123,11 @@ Beside it, as selection reports them:
 | `structural_similarity` | `compare_sst_patterns` | `depth_integrated_production` | wrong_answer | asked for pattern_similarity; it gives carbon_fixed_in_the_column |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_difference` | wrong_answer | asked for pattern_similarity; it gives difference |
 | `structural_similarity` | `compare_sst_patterns` | `elementwise_ratio` | wrong_answer | asked for pattern_similarity; it gives ratio |
+| `structural_similarity` | `compare_sst_patterns` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for pattern_similarity; it gives gas_a_buried_stock_gives_off |
 | `structural_similarity` | `compare_sst_patterns` | `front_displacement` | wrong_answer | asked for pattern_similarity; it gives distance_out_of_place |
 | `structural_similarity` | `compare_sst_patterns` | `gas_transfer_with_the_wind` | wrong_answer | asked for pattern_similarity; it gives carbon_crossing_the_surface |
 | `structural_similarity` | `compare_sst_patterns` | `geodesic_distance` | wrong_answer | asked for pattern_similarity; it gives shortest_path_on_the_ellipsoid |
+| `structural_similarity` | `compare_sst_patterns` | `methane_from_what_a_herd_eats` | wrong_answer | asked for pattern_similarity; it gives gas_a_herd_gives_off |
 | `structural_similarity` | `compare_sst_patterns` | `mse_skill_score` | wrong_answer | asked for pattern_similarity; it gives beats_reference |
 | `structural_similarity` | `compare_sst_patterns` | `sharpness_ratio` | wrong_answer | asked for pattern_similarity; it gives share_of_the_true_slope |
 | `structural_similarity` | `compare_sst_patterns` | `spread_skill_ratio` | wrong_answer | asked for pattern_similarity; it gives spread_matches_error |

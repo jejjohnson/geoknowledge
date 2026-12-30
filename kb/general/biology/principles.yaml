@@ -16,3 +16,12 @@
   sources:
     - "Coyle, Martin, Sinacore, Joyner, Hagberg and Holloszy (1984), Time course of loss of adaptations after stopping prolonged intense endurance training, Journal of Applied Physiology 57(6), 1857-1864, doi:10.1152/jappl.1984.57.6.1857"
     - "Mujika and Padilla (2000), Detraining: loss of training-induced physiological and performance adaptations. Part I, Sports Medicine 30(2), 79-87, doi:10.2165/00007256-200030020-00002"
+
+- id: buried_matter_gives_up_its_carbon_while_it_lasts
+  layer: general
+  part: principle
+  statement: What microbes break down underground they break down at a rate set by how much of it is left, so a stock laid down and covered gives off gas that falls away year by year, and two stocks of the same mass give off quite different amounts depending on when they were laid down.
+  reveals: [a tip read as giving off gas in proportion to the waste it has taken in all, whenever it took it]
+  sources:
+    - "Amini, Reinhart and Mackie (2012), Determination of first-order landfill gas modeling parameters and uncertainties, Waste Management 32, 305-316, doi:10.1016/j.wasman.2011.09.021"
+    - "Chanton, Abichou, Langford, Spokas, Hater, Green, Goldsmith and Barlaz (2011), Observations on the methane oxidation capacity of landfill soils, Waste Management 31, 914-925, doi:10.1016/j.wasman.2010.08.028"
