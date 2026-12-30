@@ -133,7 +133,13 @@ fn thaw_depth_from_the_summers_warmth(
 }
 ```
 
+## What would retire it
+
+a season at a site where the surface temperature, the thawed conductivity and the water content are all measured, in which the probed thaw at the end of the summer is deeper than this formula puts the front
+
 ## Sources
 
 - Stefan (1891), Ueber die Theorie der Eisbildung, insbesondere ueber die Eisbildung im Polarmeere, Annalen der Physik 278, 269-286, [doi:10.1002/andp.18912780206](https://doi.org/10.1002/andp.18912780206) (the moving front, for sea ice)
 - Riseborough, Shiklomanov, Etzelmueller, Gruber and Marchenko (2008), Recent advances in permafrost modelling, Permafrost and Periglacial Processes 19, 137-156, [doi:10.1002/ppp.615](https://doi.org/10.1002/ppp.615) (where the Stefan family sits among the ways of getting a thaw depth, and what the surface factors do to it)
+
+Last looked up on 2026-12-30.

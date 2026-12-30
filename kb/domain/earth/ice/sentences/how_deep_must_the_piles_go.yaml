@@ -25,6 +25,7 @@ given:
   mean_ground_temperature: {}
   ground_diffusivity: {}
   freezing_point: {}
+  no_margin_at_all: {}
 
 # what the answer leaves out: that the ice in the ground absorbs the heat this wave carries
 # past it, that a run of warm years is nowhere in one year of one shape, and how much

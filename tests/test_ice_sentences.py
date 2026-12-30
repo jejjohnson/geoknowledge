@@ -182,6 +182,29 @@ def test_the_wave_says_the_piles_must_reach_two_and_a_half_metres():
     assert crossing == pytest.approx(damping * np.log(SWING / abs(MEAN)), abs=0.05)
 
 
+def test_salty_pore_water_moves_the_crossing_deeper(knowledge_base):
+    """The margin crosses zero, whatever temperature freezing is.
+
+    The margin is already the freezing point minus the warmest day, so the depth where
+    the ground stops thawing is where that difference is nothing at all. Binding the
+    crossing to the freezing point instead would answer the depth where the warmest day
+    is twice as far below freezing as it should be, which is the right answer only while
+    freezing is zero.
+    """
+    depths = np.arange(0.0, 20.0, 0.1)
+    # pore water salty enough to melt at one degree below zero
+    salty = _margin(depths, freezing=-1.0)
+    at_zero = first_crossing(depths, salty, 0.0)
+    assert at_zero == pytest.approx(3.02, abs=0.05)
+    # deeper than fresh water's 2.47 m, because the ground has to get colder to hold
+    assert at_zero > first_crossing(depths, _margin(depths), 0.0)
+    # and the clause asks for the crossing of no margin at all, not of freezing
+    clause = knowledge_base["depth_the_thawing_stops_at"]
+    level = clause["bindings"]["first_crossing_of_a_level"]["inputs"]["level"]
+    assert level == "no_margin_at_all"
+    assert knowledge_base[level]["declares"]["units"] == "degC"
+
+
 def test_the_wave_puts_the_thaw_deeper_than_the_front_does():
     """Why the ice needed two methods and not one.
 

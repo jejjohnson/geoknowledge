@@ -37,8 +37,17 @@
     time: {expr: "n", basis: derived, derivation: "one square root for each day of the record"}
     memory: {expr: "n", basis: derived, derivation: "the depth at each day"}
     accuracy: {expr: "0.5", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
+  looked_up: "2026-12-30"
+  # this formula spends every joule of the arriving warmth on melting, so for a given
+  # index it cannot be beaten downwards: a site that thaws deeper than it says, with the
+  # surface temperature, the conductivity and the water content all measured there, means
+  # heat is reaching the front by some road this does not have
+  retire_if: >-
+    a season at a site where the surface temperature, the thawed conductivity and the water
+    content are all measured, in which the probed thaw at the end of the summer is deeper
+    than this formula puts the front
   model:
     card: card.ice
     keeps:
@@ -149,8 +158,61 @@
     time: {expr: "n", basis: derived, derivation: "one exponential for each depth asked about"}
     memory: {expr: "n", basis: derived, derivation: "the warmest temperature at each depth"}
     accuracy: {expr: "2.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
+  looked_up: "2026-12-30"
+  # the melting this leaves out always takes heat out of the wave, so the real swing must
+  # die shallower than this says: ground where it dies at the depth this puts it, or deeper,
+  # is ground where that melting is not happening
+  retire_if: >-
+    a borehole in ice-rich ground, read through a year, where the depth the yearly swing
+    dies at is at or below the depth this puts it
+  model:
+    card: card.ice
+    keeps:
+      # the heat that arrives is the heat the ground holds, which this solution balances
+      # exactly, and which is why it is wrong: none of it is spent melting anything
+      - {kept: energy, as: budget, held: by_construction}
+    architecture:
+      # a value at every depth, held as the periodic steady state rather than stepped
+      space: layers
+      time: steady
+      # the temperature at the top is given, as a cycle of one shape
+      edge: values_given
+      differences: ignored
+      # one patch of ground, one diffusivity all the way down
+      sharing: one_for_all
+    # the Earth's own heat from underneath, which tilts the whole profile and is what
+    # sets how deep the permafrost goes rather than how far the swing reaches
+    leaves_out: [heat_from_below]
+    processes:
+      - process: diffusion
+        flow: warmth_from_the_surface
+        reads: neighbours
+        form: formula
+        enters: inside_operator
+        # one diffusivity for ground that is part soil, part ice and part water, and the
+        # same one summer and winter
+        grade: C
+      - process: diffusion
+        flow: cold_from_the_surface
+        reads: neighbours
+        form: formula
+        enters: inside_operator
+        # the cold half of the same cycle, by the same diffusion: a wave of one shape
+        # cannot have the winter arrive differently from the summer, and in real ground
+        # it does, because the thawed layer conducts differently from the frozen one
+        grade: C
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [place]
+      joined: the_average_follows
+      memory: no_past
   sources:
     - "Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapter 2 (the periodic surface temperature, its decay and its lag with depth)"
     - "Romanovsky and Osterkamp (1995), Interannual variations of the thermal regime of the active layer and near-surface permafrost in northern Alaska, Permafrost and Periglacial Processes 6, 313-335, doi:10.1002/ppp.3430060404 (the ground surface means, swings and active layer thicknesses this is read against)"

@@ -9,7 +9,7 @@
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">freezing margin at each depth</span><span class="gs-q">degC</span></div>
 <div class="gs-arrow"></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">depth the thawing stops at</span><span class="gs-ahead">detect</span><span class="gs-q">from those margins, give the first depth at which the warmest day of the year no longer reaches freezing; given candidate depths, freezing point</span><span class="gs-libs">depth_the_thawing_stops_at → first_crossing_of_a_level</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">depth the thawing stops at</span><span class="gs-ahead">detect</span><span class="gs-q">from those margins, give the first depth at which the warmest day of the year no longer reaches freezing; given candidate depths, no margin at all</span><span class="gs-libs">depth_the_thawing_stops_at → first_crossing_of_a_level</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-none"><span class="gs-name">safe pile depth</span><span class="gs-q">m</span></div></div>
 

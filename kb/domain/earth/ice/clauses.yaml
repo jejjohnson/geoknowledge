@@ -78,13 +78,13 @@
   verb: detect
   text: from those margins, give the first depth at which the warmest day of the year no longer reaches freezing
   input: freezing_margin_at_each_depth
-  given: [candidate_depths, freezing_point]
+  given: [candidate_depths, no_margin_at_all]
   output: safe_pile_depth
   preserves: []
   question: {kind: element_set, requirement: first_crossing}
   bindings:
     first_crossing_of_a_level:
-      inputs: {positions: candidate_depths, values: freezing_margin_at_each_depth, level: freezing_point}
+      inputs: {positions: candidate_depths, values: freezing_margin_at_each_depth, level: no_margin_at_all}
       outputs: {crossing: safe_pile_depth}
       units: {position: "m", value: "degC"}
       dims: {sample: [depth]}

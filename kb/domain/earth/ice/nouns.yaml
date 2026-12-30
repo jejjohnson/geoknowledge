@@ -110,6 +110,15 @@
     degrees: negative where the ground thaws, positive where it never does.
   dims: [depth]
   declares: {units: "degC"}
+- id: no_margin_at_all
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    No margin at all: the level the margin crosses, which is where the warmest day of the
+    year is exactly at freezing, whatever temperature freezing is.
+  dims: []
+  declares: {units: "degC"}
 - id: safe_pile_depth
   layer: domain
   part: noun

@@ -30,6 +30,39 @@ m(z) = T_f − (T_mean + A exp(−z / d)), with d = sqrt(2 alpha / omega) the de
 
 Settings: `period_seconds` = `31557600.0`.
 
+## What it assumes as a model
+
+It answers `card.ice`.
+
+| Slot | Says |
+| --- | --- |
+| energy kept: as | budget |
+| energy kept: held | by construction |
+| space | layers |
+| time | steady |
+| edge | values given |
+| differences | ignored |
+| sharing | one for all |
+| leaves out | heat from below |
+| warmth from the surface: process | diffusion |
+| warmth from the surface: reads | neighbours |
+| warmth from the surface: form | formula |
+| warmth from the surface: enters | inside operator |
+| warmth from the surface: grade | C |
+| cold from the surface: process | diffusion |
+| cold from the surface: reads | neighbours |
+| cold from the surface: form | formula |
+| cold from the surface: enters | inside operator |
+| cold from the surface: grade | C |
+| doubt in nowhere | yes |
+| data: sample | a series |
+| data: family | undecided |
+| data: hidden | nothing hidden |
+| data: grouped by | ungrouped |
+| data: given | place |
+| data: joined | the average follows |
+| data: memory | no past |
+
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
@@ -104,7 +137,13 @@ fn yearly_wave_in_the_ground(
 }
 ```
 
+## What would retire it
+
+a borehole in ice-rich ground, read through a year, where the depth the yearly swing dies at is at or below the depth this puts it
+
 ## Sources
 
 - Carslaw and Jaeger (1959), Conduction of Heat in Solids, 2nd ed., Oxford University Press, chapter 2 (the periodic surface temperature, its decay and its lag with depth)
 - Romanovsky and Osterkamp (1995), Interannual variations of the thermal regime of the active layer and near-surface permafrost in northern Alaska, Permafrost and Periglacial Processes 6, 313-335, [doi:10.1002/ppp.3430060404](https://doi.org/10.1002/ppp.3430060404) (the ground surface means, swings and active layer thicknesses this is read against)
+
+Last looked up on 2026-12-30.
