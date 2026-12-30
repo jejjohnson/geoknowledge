@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from geokb._src import entries
-from tests.helpers import first_feasible
+from tests.helpers import first_crossing, first_feasible
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -68,18 +68,6 @@ def _minutes():
     return [m * 60.0 for m in range(MINUTES + 1)]
 
 
-def _first_crossing(times, values, level):
-    """The general entry: the straight line between the sample below and the one at."""
-    for index in range(1, len(values)):
-        if values[index] >= level:
-            before, after = values[index - 1], values[index]
-            if after == before:
-                return times[index]
-            share = (level - before) / (after - before)
-            return times[index - 1] + share * (times[index] - times[index - 1])
-    return None
-
-
 def _rate(temperature):
     """The Arrhenius rate constant of the general chemistry entry."""
     return PREFACTOR * math.exp(-ACTIVATION_ENERGY / (GAS_CONSTANT * temperature))
@@ -88,7 +76,7 @@ def _rate(temperature):
 def _done_and_browning(oven):
     """How long the centre takes at this setting, and how brown the crust is by then."""
     times = _minutes()
-    done = _first_crossing(times, _centre(times, oven), SAFE)
+    done = first_crossing(times, _centre(times, oven), SAFE)
     if done is None:
         return None, math.inf
     return done, _rate(oven) * done

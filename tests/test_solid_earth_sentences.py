@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 
 from geokb._src import entries, practice
-from tests.helpers import clause_verdicts, first_feasible
+from tests.helpers import clause_verdicts, first_crossing, first_feasible
 
 
 ROOT = Path(__file__).resolve().parent.parent / "kb"
@@ -194,25 +194,12 @@ def magma_ahead(collected, rate, times, now=0.0):
     return collected + rate * (np.asarray(times) - now)
 
 
-def first_crossing(values, level, times):
-    """`first_crossing_of_a_level`, as the kitchen wrote it: the interpolated day."""
-    above = np.flatnonzero(values >= level)
-    if above.size == 0:
-        return float("nan")
-    k = int(above[0])
-    if k == 0:
-        return float(times[0])
-    span = values[k] - values[k - 1]
-    share = (level - values[k - 1]) / span
-    return float(times[k - 1] + share * (times[k] - times[k - 1]))
-
-
 def test_the_day_it_reaches_the_level_is_the_volume_left_over_the_rate():
     day = 86_400.0
     times = np.arange(0.0, 90.0) * day
     # 5 cubic metres a second is about 0.43 million a day: 3 to 10 million is 16 days
     ahead = magma_ahead(3e6, 5.0, times)
-    reached = first_crossing(ahead, 10e6, times) / day
+    reached = first_crossing(times, ahead, 10e6) / day
     assert reached == pytest.approx((10e6 - 3e6) / (5.0 * day), rel=1e-9)
     assert reached == pytest.approx(16.2, abs=0.1)
 
@@ -220,20 +207,22 @@ def test_the_day_it_reaches_the_level_is_the_volume_left_over_the_rate():
 def test_a_body_already_over_the_level_is_ready_today_not_never():
     day = 86_400.0
     times = np.arange(0.0, 10.0) * day
-    assert first_crossing(magma_ahead(12e6, 5.0, times), 10e6, times) == 0.0
+    assert first_crossing(times, magma_ahead(12e6, 5.0, times), 10e6) == 0.0
 
 
 def test_a_rate_too_slow_to_reach_it_in_the_window_answers_nothing():
+    # the entry says a series that never reaches the level has no answer at all, which
+    # the caller handles: not the last day, and not the end of the window
     day = 86_400.0
     times = np.arange(0.0, 30.0) * day
-    assert np.isnan(first_crossing(magma_ahead(3e6, 0.5, times), 22e6, times))
+    assert first_crossing(times, magma_ahead(3e6, 0.5, times), 22e6) is None
 
 
 def test_halving_the_rate_doubles_the_wait():
     day = 86_400.0
     times = np.arange(0.0, 200.0) * day
-    fast = first_crossing(magma_ahead(3e6, 8.0, times), 11e6, times)
-    slow = first_crossing(magma_ahead(3e6, 4.0, times), 11e6, times)
+    fast = first_crossing(times, magma_ahead(3e6, 8.0, times), 11e6)
+    slow = first_crossing(times, magma_ahead(3e6, 4.0, times), 11e6)
     assert slow == pytest.approx(2 * fast, rel=1e-6)
 
 
