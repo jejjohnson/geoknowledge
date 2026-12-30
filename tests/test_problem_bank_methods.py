@@ -485,6 +485,16 @@ def test_deep_water_does_not_overflow_the_shoaling_wave(run):
     assert growth == pytest.approx(1.0)
 
 
+def test_a_giant_planet_fits_in_single_precision(run):
+    """The fifth power of Jupiter's radius does not, so it is never taken."""
+    factor = run(
+        "inertia_of_nested_shells",
+        radius=np.array([0.0, 7e7], dtype=np.float32),
+        shell_density=np.array([1300.0], dtype=np.float32),
+    )
+    assert factor == pytest.approx(0.4)
+
+
 def test_echoes_give_the_speed_and_the_depth_of_a_layer(run):
     speed, depth = run(
         "layer_from_echo_times",
