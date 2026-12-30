@@ -61,7 +61,7 @@ def test_a_core_problem_reads_the_same_in_its_course(problems):
 
 def test_a_problem_belongs_to_the_folder_above_practice(tides, problems):
     assert entries.home(tides) == ("earth", "ocean")
-    shared = next(p for p in problems if p.get("within") == "climate")
+    shared = next(p for p in problems if p.get("within") == "land")
     assert entries.home(shared) == ("earth", None)
 
 

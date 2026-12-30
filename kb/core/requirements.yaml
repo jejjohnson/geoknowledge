@@ -134,6 +134,7 @@
 - {id: fourth_order_in_the_step, layer: core, part: requirement, question: point_value}
 - {id: gradient_through_a_minimiser, layer: core, part: requirement, question: point_value}
 - {id: ground_position, layer: core, part: requirement, question: point_value}
+- {id: heating_from_a_gas_concentration, layer: core, part: requirement, question: point_value}
 - {id: height_above_the_geoid, layer: core, part: requirement, question: point_value}
 - {id: illumination, layer: core, part: requirement, question: point_value}
 - {id: information_between_blocks, layer: core, part: requirement, question: point_value}

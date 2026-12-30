@@ -561,3 +561,90 @@
   sources:
     - "Vallis (2017), Atmospheric and Oceanic Fluid Dynamics, 2nd ed., Cambridge, doi:10.1017/9781107588417"
     - "Alvera-Azcárate et al. (2026), EGUsphere, doi:10.5194/egusphere-2026-7469"
+- id: radiative_equilibrium_temperature
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: solve
+  courses:
+    - name: physics
+      chapter: 12
+      family: thermodynamics
+  scales:
+    - in_memory
+  summary: >-
+    The temperature a body settles at when all it does with the light it takes in is glow:
+    the absorbed power per square metre of surface set equal to the Stefan-Boltzmann law,
+    solved for temperature.
+  hides: >-
+    That the body does nothing else with the heat. It has nothing in the way of the heat
+    leaving, so a planet with an atmosphere is warmer than this; it is a black body, so a
+    grey one is warmer; it is the same temperature all over, so a body with a hot side and a
+    cold side glows more than this for the same average and settles cooler; and it is in
+    balance, so a body still warming up is cooler.
+  math: >-
+    T = (S (1 - a) / (4 sigma))^(1/4), where S is the light arriving per square metre facing
+    the source, a the share reflected, and the four is the ratio of a sphere's surface to the
+    disc it shows; sigma = 5.670374419e-8 W m-2 K-4
+  contract:
+    inputs:
+      irradiance:
+        dims: []
+        units: W m-2
+        symbol: S
+        role: input
+      reflected_share:
+        dims: []
+        units: "1"
+        symbol: a
+        role: input
+    outputs:
+      temperature:
+        dims: []
+        units: K
+        symbol: T_e
+        role: output
+  where:
+    - symbol: \sigma
+      means: the Stefan-Boltzmann constant, 5.670374419e-8 (exact from the 2019 SI)
+      role: constant
+      shape: \mathbb{R}_{> 0}
+      units: W m-2 K-4
+    - symbol: g
+      means: the ratio of the body's radiating area to the area it turns to the source, 4 for a sphere
+      role: parameter
+      shape: \mathbb{R}_{> 0}
+      units: "1"
+  settings:
+    area_ratio: 4.0
+  satisfies:
+    - question: point_value
+      requirement: temperature_of_a_black_body
+  costs:
+    time: {expr: '1', basis: illustrative}
+    memory: {expr: '1', basis: illustrative}
+    accuracy: {expr: '0.0', basis: illustrative}
+  guarantees:
+    reproducibility: true
+    differentiability: true
+    splittability: []
+  requires: []
+  notations:
+    tex:
+      - \rOut{T_e} = \left( \rIn{S} (1 - \rIn{a}) / (\rPar{g} \rCon{\sigma}) \right)^{1/4}
+    numpy: temperature = (irradiance * (1.0 - reflected_share) / (4.0 * 5.670374419e-8)) ** 0.25
+    jax: |-
+      def radiative_equilibrium_temperature(
+          irradiance: Float[Array, ""], reflected_share: Float[Array, ""], *, area_ratio: float = 4.0
+      ) -> Float[Array, ""]:
+          # T = (S (1 - a) / (g σ))^(1/4), σ the Stefan-Boltzmann constant
+          absorbed = irradiance * (1.0 - reflected_share) / area_ratio
+          return (absorbed / 5.670374419e-8) ** 0.25
+    rust: |-
+      fn radiative_equilibrium_temperature(irradiance: f64, reflected_share: f64, area_ratio: f64) -> f64 {
+          // T = (S (1 - a) / (g σ))^(1/4), σ the Stefan-Boltzmann constant
+          (irradiance * (1.0 - reflected_share) / (area_ratio * 5.670_374_419e-8)).powf(0.25)
+      }
+  sources:
+    - "Trenberth, Fasullo and Kiehl (2009), Earth's Global Energy Budget, Bulletin of the American Meteorological Society 90, 311-324, doi:10.1175/2008BAMS2634.1 (the sunlight in, the share reflected and the heat out, each measured)"
+    - "Pierrehumbert (2010), Principles of Planetary Climate, Cambridge University Press, chapter 3 (the balance, and what an atmosphere does to it)"

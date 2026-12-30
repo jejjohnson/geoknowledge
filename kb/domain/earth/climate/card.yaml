@@ -1,0 +1,86 @@
+# The card of the planet's heat: the problem only. Which law each flow follows, and how sure
+# we are of it, belong to a model of it. Written against the budget Trenberth, Fasullo and
+# Kiehl 2009 close to within a watt, the record of carbon on Mauna Loa, and a surface about
+# thirty-three degrees warmer than a bare rock at the same distance from the Sun would be.
+- id: card.climate
+  layer: domain
+  part: card
+  summary: >-
+    The planet as one body of water and air taking in sunlight, holding some of the heat back
+    with the carbon in its air, and radiating the rest away, with the deep ocean soaking up
+    whatever has not been radiated yet.
+  state:
+    warming_so_far:
+      what: "how much warmer the surface is, averaged over the globe and the year, than before industry"
+      units: degC
+    carbon_in_the_air:
+      what: "how much carbon dioxide the air holds, as a share of the whole"
+      units: ppm
+  balance: >-
+    the sunlight the planet takes in, less the heat it radiates away, is the heat it is
+    gaining, and almost all of that gain goes into the ocean, which is why the surface is
+    always cooler than the carbon already in the air will finally make it
+  rates:
+    sunlight_taken_in:
+      what: the sunlight the planet does not reflect straight back, which sets the temperature a bare rock would have
+      changes: [warming_so_far]
+      loop: reinforcing
+    heat_radiated_to_space:
+      what: the heat the planet radiates away, which grows as it warms and so pulls it back towards balance
+      changes: [warming_so_far]
+      loop: balancing
+    heat_held_back_by_the_air:
+      what: the heat the carbon and the water vapour in the air stop from leaving, which grows with the carbon
+      changes: [warming_so_far]
+      loop: reinforcing
+    heat_going_into_the_deep_ocean:
+      what: the heat the surface loses downward into water that takes centuries to warm, which delays the warming
+      changes: [warming_so_far]
+      loop: balancing
+    carbon_put_in_and_drawn_down:
+      what: the carbon industry adds to the air, less the share the ocean and the land take back out of it
+      changes: [carbon_in_the_air]
+      loop: balancing
+  observation:
+    the_surface_temperature_record:
+      what: thermometers on land and at sea, averaged into one number a month, back to the nineteenth century
+      of: [warming_so_far]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    air_samples_on_a_volcano:
+      what: the air drawn in at Mauna Loa since 1958 and measured for carbon dioxide, the longest such record there is
+      of: [carbon_in_the_air]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    the_imbalance_seen_from_orbit:
+      what: satellites that weigh the sunlight in against the heat out at the top of the air
+      of: [warming_so_far]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+  boundary: >-
+    one planet averaged into a single temperature and a single carbon concentration, with the
+    sunlight, the reflectivity and the share of carbon that stays in the air taken as given
+    rather than modelled
+  decision:
+    how_much_more_carbon_to_put_in:
+      what: how much more carbon dioxide to put into the air before stopping
+      touches: state
+      which: [carbon_in_the_air]
+      goal: the warming stays under an agreed level
+      limit: no less is burned than the level allows
+      harm: >-
+        everyone who lives with the warming, if more is put in than the level allows; and
+        everyone whose heating, food and work the burning pays for, if less is allowed than
+        the level needed
+      asked_in: [how_much_more_carbon_before_one_and_a_half_degrees]
+  scale:
+    size: [1000 km, the whole planet]
+    time: [1 year, 500 years]
+    leaves_out: >-
+      where the warming lands, which is twice as fast in the Arctic as on the average; the
+      ocean's own circulation, which decides how fast the heat goes down; the ice sheets and
+      the carbon in the frozen ground, both of which answer over centuries; and everything
+      the warming does to people, which is the question anyone actually cares about

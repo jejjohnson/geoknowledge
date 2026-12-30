@@ -6,6 +6,7 @@
   summary: "The planet as satellites and stations see it: its sea, its air and its land."
   applications:
     catalogue: {within: observing, obeys: [rule.physics]}
+    climate: {within: climate, obeys: [rule.physics]}
     extremes: {within: land, obeys: [rule.physics]}
     floods: {within: land, obeys: [rule.physics]}
     geoapps: {within: observing, obeys: [rule.physics]}

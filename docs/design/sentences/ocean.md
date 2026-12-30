@@ -2055,6 +2055,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `conjugate_gradient` | admitted |  |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `cholesky_solve` | infeasible | declared time 16300000 s is over the budget on its own |
+| `elliptic` | `invert_laplacian_for_streamfunction` | `radiative_equilibrium_temperature` | wrong_answer | asked for solves_a_positive_definite_system; it gives temperature_of_a_black_body |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `elliptic` | `invert_laplacian_for_streamfunction` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
 :::

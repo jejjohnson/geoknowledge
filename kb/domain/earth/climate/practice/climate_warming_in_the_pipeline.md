@@ -7,7 +7,7 @@ difficulty: practice
 kind: problem
 subfield: Atmosphere & Climate
 rules: [rule.physics]
-within: climate
+leads_to: [how_much_warming_is_still_in_the_pipeline]
 practises: [one_box_model]
 ---
 

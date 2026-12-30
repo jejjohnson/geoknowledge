@@ -7,7 +7,6 @@ difficulty: practice
 kind: problem
 subfield: Atmosphere & Climate
 rules: [rule.computation]
-within: climate
 practises: [runge_kutta_step]
 ---
 

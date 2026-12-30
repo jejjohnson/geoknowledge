@@ -7,7 +7,7 @@ difficulty: core
 kind: classic
 subfield: Atmosphere & Climate
 rules: [rule.physics]
-within: climate
+leads_to: [how_warm_would_the_planet_be_without_its_air]
 solved_in: course-maths-m1-c2
 ---
 

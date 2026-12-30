@@ -52,6 +52,7 @@ Settings: `rtol` = `1e-06`.
 
 A step of [`implicit_differentiation`](implicit_differentiation.md).
 
+- `how_warm_would_the_planet_be_without_its_air`, clause `temperature_of_a_planet_without_its_air`: wrong answer (asked for temperature_of_a_black_body; it gives residual_below_tolerance, solves_a_positive_definite_system).
 - `how_wide_the_mirror_may_sweep`, clause `widest_sweep_still_allowed`: unbound (no binding from the clause's nouns to its contract).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system).
 - `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: admitted. It is in the plan selection chose.

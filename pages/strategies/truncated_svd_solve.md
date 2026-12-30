@@ -50,6 +50,7 @@ Settings: `rank` = `100`.
 
 ## Where it is used
 
+- `how_warm_would_the_planet_be_without_its_air`, clause `temperature_of_a_planet_without_its_air`: wrong answer (asked for temperature_of_a_black_body; it gives least_squares_in_the_kept_directions, stable_least_squares).
 - `how_wide_the_mirror_may_sweep`, clause `widest_sweep_still_allowed`: wrong answer (asked for residual_below_tolerance; it gives least_squares_in_the_kept_directions, stable_least_squares).
 - `recover_rates_from_pixels`, clause `recover_source_rates`: undetermined (needs spectral_gap, which the sentence does not declare).
 - `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: wrong answer (asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares).
