@@ -128,7 +128,7 @@ The rules, their limits and the way to choose between them were written down bef
 
 By the choice fixed in advance, **one score with a margin** wins. It removes most of the luck and still passes every better answer. The size of the margin matters: at half a spread a copy still passes 19 % of the time, and at two spreads 2 %.
 
-**The guard against blur stays open.** Should the blurred front beat the sharp one that sits 83 km off? For the heat in the box, yes, since the blurred map is closer. For someone looking for the front, no. We added that test after the first run, so it did not count in the choice. The guard would also turn the one real pass into a fail. It needs a question that asks for the front, and a second record.
+**The guard against blur is not used.** Should the blurred front beat the sharp one that sits 83 km off? For the heat in the box, yes, since the blurred map is closer. For someone looking for the front, no. We added that test after the first run, so it did not count in the choice. The guard would also turn the one real pass into a fail. The pilot could not settle it. On 25 December 2026 it was decided that a map is never refused for being blurred, so [one score with a margin](#method-loop-better) is the whole rule.
 
 (method-loop-scoring-pilot-spain)=
 ### Why the Spanish station maps keep the old rule

@@ -82,5 +82,5 @@ A small gain can be a clear win. Rain in Madrid gains only 3.6 %, but it gains i
 - **Four questions were run again later.** They read files from NOAA's CoastWatch server, which could not be reached at first. They were run again on 23 December from the project's own copy of the data. Every number came out the same, and none of their verdicts changes.
 
 :::{seealso}
-The rule itself, and what is still open about it, is on [the evaluation track](#method-loop-better).
+The rule itself, and the questions still open about it, are on [the evaluation track](#method-loop-better).
 :::
