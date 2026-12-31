@@ -309,6 +309,11 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `cusum_change_point`: 1.31e-05 s, 35 000 bytes at most, an error that depends on the data.
 
+Beside it, as selection reports them:
+
+- bench, river_begins_to_rise_v1 (real truth rung): skill -0.08 (baseline), -0.23 (against_a_set_rise), -0.23 (one_usual_level), -0.36 (textbook_limit), -0.38 (other_gauge), -0.24 (usual_of_two_days), 0.13 (cheap_false_alarms), -0.80 (dear_false_alarms), -0.33 (rises_of_half_a_metre), -0.08 (against_silence), 0.14 (confirmed_readings), -0.40 (cheap_against_a_set_rise)
+
+
 **Set aside by the parse:** `tidal_or_dam_controlled_levels`.
 
 :::{dropdown} Every verdict

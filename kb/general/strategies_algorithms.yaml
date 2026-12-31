@@ -2097,7 +2097,11 @@
     The reference level and spread, and the limit, which trade late alarms against false
     ones. The slack and the limit are counted in reference standard deviations. That it
     assumes one level before and one after: a slow drift or a seasonal cycle raises alarms
-    with no change behind them.
+    with no change behind them. That the sum pays for a small shift that lasts, not for a
+    steep one. On 13 rises of a river in Tanzania, read once an hour and half of them at the
+    crest within four hours, it lost 12.9 hours a rise to late, missed and false alarms, and
+    an alarm at a fixed level 12.0. An alarm at a set height above the last day's level
+    lost 10.5.
   math: "z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k), S_{−1} = 0;  alarm_t = [S_t > h]: the first alarm is the change"
   contract:
     inputs:
@@ -2119,6 +2123,12 @@
     time: {expr: "3*T", basis: illustrative}
     memory: {expr: "T", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: river_begins_to_rise_v1
+      realism: real_truth
+      evidence: geobench/river_begins_to_rise_v1.json
+      sentence: when_the_river_began_to_rise
+      plan: [cusum_change_point]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [multiple_comparisons]
   notations:

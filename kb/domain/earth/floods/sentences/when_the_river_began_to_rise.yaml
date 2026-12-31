@@ -1,5 +1,6 @@
 # Balance (11 Dec 2026): a method first written for methane, put to work on floods. The change-point test of
-# an emission rate, on a gauge's level.
+# an emission rate, on a gauge's level. GeoBench ran it on a year of hourly levels of the Kikuletwa in
+# Tanzania (river_begins_to_rise_v1), where a fixed level did better.
 id: when_the_river_began_to_rise
 layer: domain
 part: sentence
@@ -36,3 +37,4 @@ parses:
 
 alternatives:
   - Flag the first hour above a fixed level, which waits for the flood instead of its onset.
+  - Flag the first hour at a set height above the last day's level, which lost fewer hours than the sum in GeoBench, on a river that rises within a few hours.

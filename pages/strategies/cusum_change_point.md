@@ -17,6 +17,9 @@ Find when the level of a series shifted, by adding up its departures from a refe
 The reference level and spread, and the limit, which trade late alarms against false ones.
 The slack and the limit are counted in reference standard deviations.
 That it assumes one level before and one after: a slow drift or a seasonal cycle raises alarms with no change behind them.
+That the sum pays for a small shift that lasts, not for a steep one.
+On 13 rises of a river in Tanzania, read once an hour and half of them at the crest within four hours, it lost 12.9 hours a rise to late, missed and false alarms, and an alarm at a fixed level 12.0.
+An alarm at a set height above the last day's level lost 10.5.
 
 ## In maths
 
@@ -48,6 +51,14 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 | time | `3*T` | illustrative |
 | memory | `T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `river_begins_to_rise_v1` | real truth | cusum_change_point | skill -0.08 (baseline), -0.23 (against_a_set_rise), -0.23 (one_usual_level), -0.36 (textbook_limit), -0.38 (other_gauge), -0.24 (usual_of_two_days), 0.13 (cheap_false_alarms), -0.80 (dear_false_alarms), -0.33 (rises_of_half_a_metre), -0.08 (against_silence), 0.14 (confirmed_readings), -0.40 (cheap_against_a_set_rise) | `evidence/geobench/river_begins_to_rise_v1.json` |
 
 ## Where it is used
 
