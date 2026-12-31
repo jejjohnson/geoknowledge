@@ -97,7 +97,7 @@ Two ways to keep the tail of a record: six maxima, or every day over a threshold
 :::
 :::::::
 
-The data are daily maximum temperatures (Tx) at land stations. The [curriculum in pyrox-xtreme](https://github.com/jejjohnson/pyrox/blob/main/docs/xtreme/tutorials/spatial_extremes.md) runs on the real Copernicus record over Spain, and so does every number on this page:
+The data are daily maximum temperatures (Tx) at land stations. Every number on this page comes from the real Copernicus record over Spain, through an [older curriculum of pyrox-xtreme](https://github.com/jejjohnson/pyrox/blob/56eca05/docs/xtreme/tutorials/spatial_extremes.md), kept in the repository's history. Today's tutorials are in [Extremes and events](https://jejjohnson.github.io/pyrox/extremes-and-events/). The record:
 
 |  |  |
 |---|---|
@@ -407,5 +407,5 @@ levels = nonstationary_return_level(100.0, loc_2025, scale, shape)  # → (S, J)
 
 :::{admonition} Sources and status
 :class: dropdown
-Cards, transitions, tiers and the worked chains from the GeoBench catalogue (7 October 2026), with library names moved to today's and checked against geostack's capability indexes on 2 December 2026. How a card is run and scored is [GeoBench](#lens-geobench); what the applications share is the [Application stack](#app-application-stack). Data and every number from the pyrox-xtreme spatial-extremes tutorials (tutorials 00–12), executed on the real CDS record. The record in the first figure is illustrative, a seeded synthetic series; the return-level plot is redrawn from the posterior medians that tutorial 10 prints (`xtremax/docs/tutorials/spatial_extremes/04_nonstationary/10_nonstationary_parametric.ipynb`, cells 21 and 23), with no new fit.
+Cards, transitions, tiers and the worked chains from the GeoBench catalogue (7 October 2026), with library names moved to today's and checked against geostack's capability indexes on 2 December 2026. How a card is run and scored is [GeoBench](#lens-geobench); what the applications share is the [Application stack](#app-application-stack). Data and every number from the pyrox-xtreme spatial-extremes tutorials (tutorials 00–12), executed on the real CDS record. The record in the first figure is illustrative, a seeded synthetic series; the return-level plot is redrawn from the posterior medians that tutorial 10 prints ([`10_nonstationary_parametric.ipynb`](https://github.com/jejjohnson/pyrox/blob/56eca05/docs/xtreme/tutorials/spatial_extremes/04_nonstationary/10_nonstationary_parametric.ipynb), cells 21 and 23), with no new fit.
 :::
