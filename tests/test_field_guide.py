@@ -49,6 +49,9 @@ def test_every_leaf_is_what_selection_admits(knowledge_base, keys):
             kind, requirement, declared = _walk(root, steps)
             clause = {
                 "id": "key",
+                # the key lists the methods of every field, and an implementation
+                # is the one entry that may point at them all
+                "layer": "implementation",
                 "verb": verb,
                 "question": {"kind": kind, "requirement": requirement},
             }

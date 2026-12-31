@@ -59,6 +59,7 @@ Settings: `tolerance` = `30min`.
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives latest_at_or_before).
 - `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives latest_at_or_before).
 - `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives latest_at_or_before).
+- `where_does_unemployment_stand_now`, clause `which_reading_was_out_on_the_day`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

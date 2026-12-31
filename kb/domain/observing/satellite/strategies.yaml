@@ -1,0 +1,207 @@
+# Domain layer, observing, a satellite: what holds only for this instrument. How wide it may
+# sweep is its own; the growth of a pixel away from nadir and the carrying of a quoted noise
+# to the scene are general, so they are bound from the general layer instead.
+
+- id: widest_scan_within_the_pixel_limit
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: solve
+  scales: [in_memory]
+  aliases: [widest allowed scan half-angle, scan width from the pixel-size requirement]
+  summary: >-
+    The widest the mirror may sweep either side of straight down while every pixel stays
+    within the width the instrument's requirement allows: halve the range of angles until
+    the growth at the lower end is within the limit and the upper end is over it.
+  hides: >-
+    That the growth across the track rises with the angle and never falls, which is what
+    lets halving find the one crossing; a footprint set by the optics rather than by
+    geometry does not behave this way. That the answer is the lower end after the halvings,
+    so it is at or inside the limit and never beyond it. And that it says nothing about how
+    long the wider scan takes to cover the sea, which is the other half of the trade.
+  math: "find θ* = max {θ ∈ [0, θ_max] : g(θ) ≤ g_limit} with g the across-track growth, which rises with θ; bisect, keeping the lower end within the limit and the upper end over it, and answer with the lower end after I halvings, so the width is never exceeded"
+  steps: [whiskbroom_pixel_growth]
+  connective: then
+  contract:
+    inputs:
+      limit: {dims: [], units: "1", symbol: 'g_\text{limit}', role: input}
+    outputs:
+      half_angle: {dims: [], units: rad, symbol: '\theta^\star', role: output}
+  sizes: {}
+  where:
+    - {symbol: '\theta_\text{max}', means: "the widest sweep the mirror could make at all", role: parameter, shape: '\mathbb{R}_{> 0}', units: "rad"}
+    - {symbol: I, means: "how many times the range of angles is halved", role: parameter, shape: '\mathbb{N}', units: "1"}
+    - {symbol: g, means: "the across-track growth of a pixel at an angle", role: external, shape: '\mathbb{R}_{\ge 0} \to \mathbb{R}_{\ge 1}', units: "1"}
+  # sixty degrees of sweep, which no thermal imager exceeds, and halvings enough to place
+  # the angle to a millionth of a degree
+  settings: {largest_angle_rad: 1.0471975511965976, halvings: 40}
+  satisfies:
+    - {question: point_value, requirement: residual_below_tolerance}
+  costs:
+    time:
+      expr: "9*I"
+      basis: derived
+      derivation: "one growth at the midpoint of each of the I halvings, eight operations each, and the choice of which end to move"
+    memory: {expr: "3", basis: derived, derivation: "the two ends of the range and the midpoint between them"}
+    accuracy:
+      expr: "1.0 / 2**I"
+      basis: derived
+      derivation: "each halving halves the share of the widest possible sweep that the answer is still known only to lie in"
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  retire_if: >-
+    a footprint whose width away from nadir is set by the optics' blur rather than by the
+    geometry, so that it no longer rises with the angle, or an instrument that steers each
+    pixel rather than sweeping through one range of angles.
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rOut{\theta^\star} = \max \{ \theta \in [0, \rPar{\theta_\text{max}}] : \rExt{g}(\theta) \le \rIn{g_\text{limit}} \}'
+      - '\text{at each halving, } \theta_\text{mid} = \tfrac{1}{2}(\theta_\text{lo} + \theta_\text{hi}), \text{ and } \theta_\text{lo} \leftarrow \theta_\text{mid} \text{ if } \rExt{g}(\theta_\text{mid}) \le \rIn{g_\text{limit}}, \text{ else } \theta_\text{hi} \leftarrow \theta_\text{mid}, \text{ repeated } \rPar{I} \text{ times}'
+    numpy: |-
+      low, high = 0.0, largest_angle_rad
+      for _ in range(halvings):
+          middle = 0.5 * (low + high)
+          within = whiskbroom_pixel_growth(np.array(middle)) <= limit
+          low, high = (middle, high) if within else (low, middle)
+      half_angle = low
+    jax: |-
+      def widest_scan_within_the_pixel_limit(
+          limit: Float[Array, ""],
+          *,
+          largest_angle_rad: float = 1.0471975511965976,
+          halvings: int = 40,
+      ) -> Float[Array, ""]:
+          def halve(ends, _):
+              low, high = ends
+              middle = 0.5 * (low + high)
+              # the growth rises with the angle, so one crossing, and the lower end keeps it
+              within = whiskbroom_pixel_growth(middle) <= limit
+              return (jnp.where(within, middle, low), jnp.where(within, high, middle)), None
+
+          start = (jnp.zeros_like(limit), jnp.full_like(limit, largest_angle_rad))
+          # θ* is the lower end after the halvings, so the limit is never exceeded
+          (half_angle, _), _ = jax.lax.scan(halve, start, None, length=halvings)
+          return half_angle
+    rust: |-
+      fn widest_scan_within_the_pixel_limit(limit: f64, largest_angle_rad: f64, halvings: usize) -> f64 {
+          let (mut low, mut high) = (0.0, largest_angle_rad);
+          for _ in 0..halvings {
+              let middle = 0.5 * (low + high);
+              // the growth rises with the angle, so one crossing, and the lower end keeps it
+              if whiskbroom_pixel_growth(middle) <= limit { low = middle } else { high = middle }
+          }
+          low
+      }
+  sources:
+    - "Press, Teukolsky, Vetterling and Flannery (1992), Numerical Recipes in C, 2nd ed., Cambridge University Press, section 9.1 (bisection on a function that crosses once, and the range it leaves the answer in)"
+
+- id: whiskbroom_sweep_model
+  layer: domain
+  part: strategy
+  rung: model
+  verb: observe
+  scales: [in_memory]
+  aliases: [the sweep of a whiskbroom scanner, pixel widths across one scan]
+  summary: >-
+    One sweep of the mirror as a model: the columns sit at angles evenly spaced either side
+    of straight down, and each column's footprint is the one below the satellite grown by
+    the geometry of a sphere.
+  hides: >-
+    That the mirror turns at a steady rate and every column is sampled at the same spacing
+    in angle, so a scan that speeds up or slows down is not followed. That the pixel at
+    nadir is one number, where an instrument's own pixel differs a little from band to
+    band. And that it gives the width across the track alone, so the along-track overlap of
+    one scan with the next is not followed.
+  math: "θ_c = θ_half (2c − C + 1)/(C − 1) for columns c = 0 … C − 1, and w_c = w_0 g(θ_c) with g the across-track growth and w_0 the footprint straight below"
+  steps: [whiskbroom_pixel_growth]
+  connective: then
+  contract:
+    inputs:
+      half_angle: {dims: [], units: rad, symbol: '\theta_\text{half}', role: input}
+    outputs:
+      widths: {dims: [transect], units: "{length}", symbol: '\vect{w}', element: 'w_c', index: [c], role: output}
+  sizes: {transect: 'C'}
+  where:
+    - {symbol: 'w_0', means: "how wide the footprint is straight below the satellite", role: parameter, shape: '\mathbb{R}_{> 0}', units: "{length}"}
+    - {symbol: C, means: "how many columns one sweep is sampled at", role: parameter, shape: '\mathbb{N}', units: "1"}
+  # a kilometre at nadir and the 1354 columns of a MODIS-like scan
+  settings: {nadir_sample_m: 1000.0, columns: 1354}
+  satisfies:
+    - {question: point_value, requirement: smallest_resolved_scale}
+  costs:
+    time:
+      expr: "10*C"
+      basis: derived
+      derivation: "the angle of each column, the growth there, and the width it gives"
+    memory: {expr: "2*C", basis: derived, derivation: "the angle and the width of each column"}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [transect]}
+  requires: [light_travels_along_rays]
+  retire_if: >-
+    a scan whose columns are not evenly spaced in angle, or a footprint whose width away
+    from nadir is set by the blur of the optics rather than by the geometry.
+  looked_up: "2026-12-29"
+  model:
+    card: card.satellite
+    keeps:
+      # a model of where the pixels fall counts nothing that flows: the radiance it will
+      # carry is left out of this model entirely
+      - {kept: energy, as: relation, held: left_out}
+    architecture:
+      # the pixels of a sweep are laid across the ground, which the model carves in two
+      space: field_2d
+      time: at_steps
+      edge: closed
+      differences: resolved
+      sharing: one_for_all
+    processes:
+      - process: transport
+        flow: sweep
+        law: light_travels_along_rays
+        reads: own_element
+        form: formula
+        enters: added_term
+        # the rays are a law; the sphere they fall on is an assumption of the card
+        grade: A
+    leaves_out: [advance, drift]
+    uncertainty:
+      - {sits_in: nowhere}
+    data:
+      sample: a_series
+      family: undecided
+      hidden: nothing_hidden
+      grouped_by: ungrouped
+      given: [place]
+      joined: the_average_follows
+      memory: no_past
+  notations:
+    tex:
+      - '\theta_c = \rIn{\theta_\text{half}} \frac{2c - \rPar{C} + 1}{\rPar{C} - 1} \text{ for } c = 0, \ldots, \rPar{C} - 1'
+      - '\rOut{w_c} = \rPar{w_0} g(\theta_c)'
+    numpy: |-
+      angles = half_angle * np.linspace(-1.0, 1.0, columns)
+      widths = nadir_sample_m * whiskbroom_pixel_growth(angles)
+    jax: |-
+      def whiskbroom_sweep_model(
+          half_angle: Float[Array, ""],
+          *,
+          nadir_sample_m: float = 1000.0,
+          columns: int = 1354,
+      ) -> Float[Array, "transect"]:
+          # the columns sit evenly in angle either side of straight down
+          angles = half_angle * jnp.linspace(-1.0, 1.0, columns)
+          # w_c = w₀ g(θ_c), the nadir footprint grown by the geometry of a sphere
+          widths = nadir_sample_m * whiskbroom_pixel_growth(angles)
+          return widths
+    rust: |-
+      fn whiskbroom_sweep_model(half_angle: f64, nadir_sample_m: f64, columns: usize) -> Array1<f64> {
+          Array1::from_shape_fn(columns, |c| {
+              // the columns sit evenly in angle either side of straight down
+              let angle = half_angle * (2.0 * c as f64 - columns as f64 + 1.0) / (columns as f64 - 1.0);
+              // w_c = w₀ g(θ_c)
+              nadir_sample_m * whiskbroom_pixel_growth(angle)
+          })
+      }
+  sources:
+    - "Wolfe, Roy and Vermote (1998), MODIS land data storage, gridding, and compositing methodology: Level 2 grid, IEEE Transactions on Geoscience and Remote Sensing 36, 1324–1338, doi:10.1109/36.701082 (a whiskbroom sweep of 1354 columns, and the footprint of each)"

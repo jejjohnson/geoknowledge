@@ -1,0 +1,48 @@
+# The question the plan is built on. Sizes illustrative: a season of 180 days of training
+# diary, and the five gains, fading times and baseline of a trained athlete.
+id: how_they_will_do_on_race_day
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From this person's training diary for the season and their fitted gains and fading times,
+  give the power they will hold in the time trial on race day.
+
+activity: monitoring
+
+question:
+  kind: point_value
+  requirement: sum_of_unit_responses
+
+declares:
+  # two stores fed by every session, each fading at its own rate
+  forward_model_available: true
+
+given:
+  session_loads: {}
+  response_parameters: {}
+
+# what the forecast leaves out: that the gains and fading times were not fitted to this
+# person, what kind of training it was, and how sure the answer is
+residue: [parameters_not_fitted_here, kind_of_training, error_of_the_forecast]
+
+sizes: {T: 180, p: 5}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: run_the_model
+    status: accepted
+    connective: then
+    clauses:
+      - power_on_race_day
+
+alternatives:
+  - >-
+    Carry the last test forward, which is free and is what a forecast of the race has to
+    beat, and which ignores every session since it.
+  - >-
+    Add up the season's training and fit the power against the total, which forgets when
+    each session was done and so cannot say that a hard last week leaves them tired.

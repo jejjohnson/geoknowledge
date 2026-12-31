@@ -1,0 +1,47 @@
+# From Sheiner, Beal, Rosenberg and Marathe (1979), who fit one patient's pharmacokinetics
+# from a few samples and what other patients turned out to be. Sizes illustrative: the
+# three samples of the first two and a half hours, and eleven other people.
+id: how_fast_does_this_person_clear_it
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the three blood samples taken in the first two and a half hours after one dose, and
+  the rates the other eleven people of the study turned out to have, estimate how fast this
+  person takes the drug up and how fast they clear it.
+
+question:
+  kind: point_value
+  requirement: penalised_least_squares
+
+declares:
+  # the dose, the gut and the blood, as two stores in a row
+  forward_model_available: true
+
+given:
+  early_blood_levels: {}
+  other_peoples_rates: {}
+
+# what the fit leaves out: who this person is, what else they take, and how sure it is
+residue: [weight_and_age, other_drugs_taken, error_of_the_rates]
+
+sizes: {N: 3, K: 11, p: 3}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: fit_it
+    status: accepted
+    connective: then
+    clauses:
+      - fit_the_persons_rates
+
+alternatives:
+  - >-
+    Fit the three rates to the three samples alone, which goes through them exactly and can
+    put the clearance anywhere, since the samples stop before the fall begins.
+  - >-
+    Give this person the average of the others, which costs nothing and is the estimate any
+    other has to beat.

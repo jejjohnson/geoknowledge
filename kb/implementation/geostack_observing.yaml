@@ -1,0 +1,75 @@
+# Implementation layer: the methods a satellite watching the sea brought (29 Dec 2026),
+# looked for in the stack libraries as they are cloned here that day, not at the commits
+# geostack pins. Two of the three questions bind methods the stack already has code for.
+- id: radiomax.whiskbroom_pixel_growth
+  layer: implementation
+  part: implementation
+  strategy: whiskbroom_pixel_growth
+  repo: jejjohnson/radiomax
+  commit: 213db296a860c7ffb3329ecef3e22a9262190e9a
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/radiomax/_src/geometry/scan.py, name: scan_pixel_growth, line: 94}
+  differs: >-
+    It gives three growths at once, along the ground, along the orbit and across the track,
+    where the entry gives the across-track one alone; the entry's growth is its third
+    return. It takes the height and the Earth's radius as arguments of the call, and its
+    companion `scan_angles` builds the angles of a whole swath, which the entry leaves to
+    its caller.
+
+- id: radiomax.whiskbroom_sweep_model
+  layer: implementation
+  part: implementation
+  strategy: whiskbroom_sweep_model
+  repo: jejjohnson/radiomax
+  commit: 213db296a860c7ffb3329ecef3e22a9262190e9a
+  stack_layer: GeoNumerics
+  notation: numpy
+  status: read
+  symbols:
+    - {path: src/radiomax/_src/geometry/scan.py, name: scan_angles, line: 24}
+    - {path: src/radiomax/_src/geometry/scan.py, name: scan_pixel_growth, line: 94}
+  differs: >-
+    The two together are the model's two steps, the angles of the columns and the growth at
+    each, but radiomax places the outer edge of the outermost sample at the half angle and
+    divides by the number of columns, where the entry places the outermost column's centre
+    there and divides by one less, so the two sets of angles differ by half a column. It also
+    takes on-board aggregation zones, which the entry has no slot for, and neither multiplies
+    the growth by a width at nadir, so neither returns the widths in metres the question asks
+    for: that last product is the caller's.
+
+- id: radtrax.linear_error_propagation
+  layer: implementation
+  part: implementation
+  strategy: linear_error_propagation
+  repo: jejjohnson/radtrax
+  commit: 3348a80d90d05f2d683b25647db2222e781ca257
+  stack_layer: GeoModels
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/radtrax/instrument/noise.py, name: NEdTNoise, line: 172}
+  differs: >-
+    It carries a quoted noise-equivalent temperature difference through the slope of the
+    band-integrated Planck function, at the reference temperature or at the scene's, which
+    is this method's Jacobian for that one function; it stops at the noise in radiance,
+    where the question wants the noise back in kelvin at the scene, which is that slope used
+    once each way. It takes one noise per band and returns a diagonal covariance, never a
+    full one.
+
+- id: geostack.widest_scan_within_the_pixel_limit
+  layer: implementation
+  part: implementation
+  strategy: widest_scan_within_the_pixel_limit
+  status: not_found
+  searched: >-
+    radiomax, radtrax, geophysix, functax, integrix, argminax, gaussx, gridax, diagnostix,
+    tracerax, sesmax and plumax, for: bisect, and for swath, scan_width, half_angle and
+    scan_angle. The bisecting itself is optimistix's `Bisection`, which argminax, integrix,
+    radtrax and gauss_flows all list; integrix bisects the worst subinterval of an integral
+    and plumax a zero crossing of the wind. Of the swath hits, radiomax has the angles of a
+    swath and the growth at each, radtrax reads swath-geometry rasters, and the rest only
+    mention a swath in a docstring. Nothing solves either way for the widest angle that a
+    limit on the pixel allows.

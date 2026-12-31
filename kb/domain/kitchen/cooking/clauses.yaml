@@ -1,0 +1,60 @@
+# Domain layer, the kitchen, cooking: the clauses of its three sentences.
+- id: centre_over_the_cook
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the size of the piece, how fast heat spreads through it, what it went in at and the oven's temperature, give the temperature at its centre at each minute
+  input: food_and_oven
+  given: [minutes_in]
+  output: centre_temperature_curve
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    conduction_to_the_centre:
+      inputs: {food: food_and_oven, times: minutes_in}
+      outputs: {centre: centre_temperature_curve}
+      units: {parameter: mixed, value: "K"}
+      dims: {}
+      # the centre wanted at each minute of an eight-hour cook, four numbers for the food
+      sizes: {M: 481, p: 4, N: 5}
+
+- id: first_minute_it_is_safe
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: from that curve and the safe temperature for this food, give the first minute the centre is at or above it
+  input: centre_temperature_curve
+  given: [safe_centre_temperature]
+  output: time_it_is_done
+  preserves: []
+  question: {kind: element_set, requirement: first_crossing}
+  bindings:
+    first_crossing_of_a_level:
+      inputs: {positions: minutes_in, values: centre_temperature_curve, level: safe_centre_temperature}
+      outputs: {crossing: time_it_is_done}
+      units: {position: "s", value: "K"}
+      dims: {sample: [time]}
+      # the centre at each minute of an eight-hour cook
+      sizes: {n: 481}
+
+- id: choose_the_oven_setting
+  layer: domain
+  part: clause
+  rung: step
+  verb: decide
+  text: from the piece of food, the safe temperature and the browning this cook calls burnt, give the hottest oven setting whose crust is still inside the limit when the centre is done
+  input: food_and_oven
+  given: [safe_centre_temperature, browning_limit]
+  output: oven_setting_and_crust
+  preserves: []
+  question: {kind: plan, requirement: most_within_a_limit}
+  bindings:
+    hottest_oven_within_the_browning_limit:
+      inputs: {food: food_and_oven, safe: safe_centre_temperature, limit: browning_limit}
+      outputs: {setting: oven_setting_and_crust.setting, browning: oven_setting_and_crust.browning}
+      units: {parameter: mixed}
+      dims: {}
+      # four numbers for the food, thirty halvings of the range of settings
+      sizes: {p: 4, I: 30, M: 481, N: 5}

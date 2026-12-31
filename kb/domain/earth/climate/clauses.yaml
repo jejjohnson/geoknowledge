@@ -1,0 +1,119 @@
+# Domain layer, Earth, the climate: the four steps its three sentences are made of. The first
+# stands alone; the other three chain, each one's answer the next one's input.
+- id: temperature_of_a_planet_without_its_air
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: >-
+    from the sunlight arriving and the share the planet reflects, give the temperature it
+    would settle at with nothing in the way of the heat leaving
+  input: sunlight_at_the_top
+  given:
+    - share_reflected
+  output: temperature_without_the_air
+  preserves: []
+  question:
+    kind: point_value
+    requirement: temperature_of_a_black_body
+  bindings:
+    radiative_equilibrium_temperature:
+      inputs:
+        irradiance: sunlight_at_the_top
+        reflected_share: share_reflected
+      outputs:
+        temperature: temperature_without_the_air
+      units: {}
+      sizes: {}
+- id: the_heat_the_carbon_holds_back
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: >-
+    from the carbon in the air in each year of a path, and how much the air held before
+    industry, give the heat held back in each of those years
+  input: carbon_along_the_path
+  given:
+    - carbon_before_industry
+  output: forcing_along_the_path
+  preserves: []
+  question:
+    kind: point_value
+    requirement: heating_from_a_gas_concentration
+  bindings:
+    forcing_from_carbon_dioxide:
+      inputs:
+        concentration: carbon_along_the_path
+        reference: carbon_before_industry
+      outputs:
+        forcing: forcing_along_the_path
+      units: {}
+      dims:
+        sample: [time]
+      sizes: {n: 80}
+- id: the_warming_along_the_path
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: >-
+    from the heat held back in each year, where the warming stands today, how much heat the
+    planet radiates for each degree and how much it takes to warm it, give the warming in each
+    of those years
+  input: forcing_along_the_path
+  given:
+    - warming_now
+    - heat_escaping_per_degree
+    - heat_held_per_area
+    - year_length
+  output: warming_along_the_path
+  preserves: []
+  question:
+    kind: function
+    requirement: state_at_lead
+  bindings:
+    one_box_energy_balance:
+      inputs:
+        forcing: forcing_along_the_path
+        start: warming_now
+        feedback: heat_escaping_per_degree
+        capacity: heat_held_per_area
+        step: year_length
+      outputs:
+        warming: warming_along_the_path
+      units: {}
+      dims:
+        sample: [time]
+      sizes: {n: 80}
+- id: the_carbon_it_passes_the_level_at
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: >-
+    from that warming, give how much carbon the air holds in the first year the warming passes
+    the agreed level
+  input: warming_along_the_path
+  given:
+    - carbon_along_the_path
+    - the_agreed_level
+  output: carbon_at_the_level
+  preserves: []
+  question:
+    kind: element_set
+    requirement: first_crossing
+  bindings:
+    first_crossing_of_a_level:
+      inputs:
+        positions: carbon_along_the_path
+        values: warming_along_the_path
+        level: the_agreed_level
+      outputs:
+        crossing: carbon_at_the_level
+      units:
+        position: ppm
+        value: degC
+      dims:
+        sample: [time]
+      sizes: {n: 80}

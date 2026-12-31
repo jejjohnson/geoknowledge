@@ -1717,3 +1717,49 @@
   differs: >-
     Running again is calling the step itself, the operator a Cache would wrap; nothing
     chooses between the two by what a lookup costs.
+
+# --- three methods the maths course names (29 Dec 2026) ---
+- id: functax.simpson_integration
+  layer: implementation
+  part: implementation
+  strategy: simpson_integration
+  repo: jejjohnson/functax
+  commit: 57a96d23a50f371e9c5b03bd5ea72615378a64fc
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/functax/_src/quad/_rules.py, name: simpson, line: 264}
+  differs: >-
+    It returns the nodes and weights as a rule, to be summed against the values. It also
+    takes an even number of samples, with a correction for the last interval, and two
+    samples as a trapezoid.
+
+- id: gauss_flows.bisection
+  layer: implementation
+  part: implementation
+  strategy: bisection
+  repo: jejjohnson/gauss_flows
+  commit: b8adab203da6a3d801409558bc086a8d66f8e3cc
+  stack_layer: Core
+  notation: jax
+  status: read
+  symbols:
+    - {path: packages/gauss-flows-maps/src/gauss_flows_maps/_src/utils.py, name: bisection_inverse, line: 9}
+  differs: >-
+    It solves f(x) = y for a function that rises, where the entry takes a sign change either
+    way. It widens a range that misses the root, and ends with one Newton step from the
+    root so that the gradient is right.
+
+- id: geostack.crank_nicolson_step
+  layer: implementation
+  part: implementation
+  strategy: crank_nicolson_step
+  status: not_found
+  searched: >-
+    The source of every stack library cloned here, by grep for crank, nicolson,
+    semi-implicit, trapezoidal, and implicit beside midpoint. The trapezoidal hits are
+    integrals of samples, not steps in time. The nearest is integrix's `IMEX_SSP2`
+    (src/integrix/_src/march/_imex.py, line 36), read here: a second-order step whose
+    implicit part is solved in two stages, with other weights than the average of the two
+    ends.

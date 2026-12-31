@@ -113,7 +113,7 @@ The other parts use fewer fields.
 | --- | --- |
 | noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
 | clause | `verb`, `input`, `given`, `output`, `preserves`, `question`, `bindings` |
-| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, `compose` when it overrides a chain rule, and `also_on` when it is asked on other platforms too |
+| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, `read_more` when a page outside the knowledge base explains the method (its `title` and `url`), `compose` when it overrides a chain rule, and `also_on` when it is asked on other platforms too |
 | platform | memory and arithmetic rate per worker, bytes per number, workers, seconds per request to its store, languages |
 | scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |

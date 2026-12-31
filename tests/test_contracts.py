@@ -81,12 +81,14 @@ def test_a_contract_one_strategy_names_is_reported(knowledge_base):
 
 def test_two_strategies_with_the_same_inline_contract_are_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
+    changed["epidemic_ensemble_forecast"]["named_contract"] = None
     changed["linear_inverse_model"]["named_contract"] = None
     changed["persistence_forecast"]["named_contract"] = None
     del changed["forecast_from_history"]
     problems = validate.validate(changed)
     assert (
-        "linear_inverse_model, persistence_forecast: share a contract; name it once"
+        "epidemic_ensemble_forecast, linear_inverse_model, persistence_forecast: "
+        "share a contract; name it once"
     ) in problems
 
 

@@ -1,0 +1,66 @@
+# Implementation layer: the methods the epidemic brought (29 Dec 2026), looked for at the
+# commits geostack pins.
+- id: geostack.richardson_lucy_deconvolution
+  layer: implementation
+  part: implementation
+  strategy: richardson_lucy_deconvolution
+  status: not_found
+  searched: >-
+    integrix, functax, gaussx, argminax, filterax, vardax, pyrox, plumax and sesmax at the
+    commits geostack pins, for: richardson lucy, deconvol, convol. integrix
+    has a convolution; nothing undoes one.
+
+- id: geostack.mean_delay_shift
+  layer: implementation
+  part: implementation
+  strategy: mean_delay_shift
+  status: not_found
+  searched: The same search as for the deconvolution. It is one line of indexing, which no library needs to hold.
+
+- id: filterax.ensemble_adjustment_update
+  layer: implementation
+  part: implementation
+  strategy: ensemble_adjustment_update
+  repo: jejjohnson/filterax
+  commit: cb26215e1c5cac2e5a97309fdbb2f2c7922ce3fb
+  stack_layer: GeoML
+  notation: jax
+  status: read
+  symbols:
+    - {path: src/filterax/_filters/_sequential.py, name: EnSRF_Serial, line: 743}
+  differs: >-
+    Written as a gain and a reduced gain (Whitaker and Hamill 2002), the same numbers for one
+    reading. It takes several readings in turn and applies the observation operator again
+    before each.
+
+- id: geostack.susceptible_infected_recovered_model
+  layer: implementation
+  part: implementation
+  strategy: susceptible_infected_recovered_model
+  status: not_found
+  searched: >-
+    sesmax, plumax, integrix, filterax and pyrox at the commits geostack pins, for: epidemi,
+    compartment model, susceptible. The toy models are sesmax-testing's and all physical.
+
+- id: geostack.epidemic_ensemble_forecast
+  layer: implementation
+  part: implementation
+  strategy: epidemic_ensemble_forecast
+  status: not_found
+  searched: The same search as for the model. filterax has the correction and integrix the step; nothing joins them for an epidemic.
+
+- id: geostack.suppression_at_the_limit
+  layer: implementation
+  part: implementation
+  strategy: suppression_at_the_limit
+  status: not_found
+  searched: >-
+    argminax, vardax and sesmax at the commits geostack pins, for: epidemi, optimal control,
+    suppression. None plans a control over time.
+
+- id: geostack.constant_suppression
+  layer: implementation
+  part: implementation
+  strategy: constant_suppression
+  status: not_found
+  searched: The same search as for the policy that holds the limit.

@@ -1,0 +1,48 @@
+# From Boeckmann, Sheiner and Beal (1994), NONMEM Users Guide, Part V, where the theophylline
+# study is fitted with one compartment and first-order absorption. Sizes illustrative: the
+# level wanted at each hour of a day.
+id: how_much_is_in_the_blood_at_six_hours
+layer: domain
+part: sentence
+rung: recipe
+# asked to watch a level we already follow, hour by hour
+activity: monitoring
+text: >-
+  Give the level of the drug in this person's blood at each hour of the day after one dose,
+  six hours included, from the dose swallowed and this person's own rates.
+
+question:
+  kind: function
+  requirement: state_at_lead
+
+declares:
+  forward_model_available: true
+
+given:
+  persons_rates: {}
+  swallowed_dose: {}
+
+# what the curve leaves out: the tissues it spreads into slowly, the food in the gut, and
+# how wide the answer's own error is
+residue: [slow_tissues, food_in_the_gut, error_of_the_level]
+
+sizes: {M: 25, p: 3}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: run_it
+    status: accepted
+    connective: then
+    clauses:
+      - level_over_the_day
+
+alternatives:
+  - >-
+    Join the samples already taken with straight lines, which says nothing past the last of
+    them, and the last is at two and a half hours.
+  - >-
+    Take the average curve of the other people, scaled to the dose, which is right for the
+    group and wrong for anyone unlike it.

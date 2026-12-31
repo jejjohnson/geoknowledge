@@ -31,7 +31,24 @@ NOTE = (
 )
 
 # Each application's page, in the order the index lists them.
-APPLICATIONS = ("ocean", "methane", "extremes", "geoapps", "floods", "catalogue")
+APPLICATIONS = (
+    "ocean",
+    "methane",
+    "extremes",
+    "geoapps",
+    "floods",
+    "catalogue",
+    "solid_earth",
+    "climate",
+    "ice",
+    "groundwater",
+    "epidemic",
+    "drug",
+    "satellite",
+    "exercise",
+    "cooking",
+    "prices_and_jobs",
+)
 TITLES = {
     "ocean": "The ocean",
     "methane": "Methane",
@@ -39,6 +56,16 @@ TITLES = {
     "geoapps": "Geoapps",
     "floods": "Floods",
     "catalogue": "The catalogue",
+    "solid_earth": "The solid Earth",
+    "climate": "The climate",
+    "ice": "The ice",
+    "groundwater": "Water in the ground",
+    "epidemic": "The epidemic",
+    "drug": "A drug in the blood",
+    "satellite": "A satellite watching the sea",
+    "exercise": "A person in training",
+    "cooking": "Cooking a joint of meat",
+    "prices_and_jobs": "Prices and jobs in one economy",
 }
 
 # How a phrase reads in a tag: "for each satellite", "by calendar day".
@@ -257,6 +284,10 @@ def sentence_section(
     if residue:
         dropped = ", ".join(f"`{item}`" for item in residue)
         lines += [f"**Set aside by the parse:** {dropped}.", ""]
+    pages = sentence.get("read_more") or []
+    if pages:
+        links = ", ".join(f"[{page['title']}]({page['url']})" for page in pages)
+        lines += [f"**Read more:** {links}.", ""]
     rows = _verdict_rows(verdicts)
     if rows:
         lines += [

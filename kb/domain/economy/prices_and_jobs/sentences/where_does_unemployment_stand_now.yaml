@@ -1,0 +1,58 @@
+# The vintage rule is the whole point: a figure about a month is published weeks later and
+# revised for years (a_statistic_is_published_late_and_revised), so the answer must be built
+# from what was out on the day and nothing after it. Sizes illustrative: five indicators over
+# two years of months, against every reading ever published of them (FRED-MD keeps one
+# version a month since 1999).
+id: where_does_unemployment_stand_now
+layer: domain
+part: sentence
+rung: recipe
+# asked to say where a system we follow stands right now, from readings that keep arriving
+activity: monitoring
+text: >-
+  Say where unemployment stands this month, from the figures that had been published by the
+  day the question is asked, with the revisions that came later left out.
+
+question:
+  kind: distribution
+  requirement: minimum_variance_linear_estimate
+
+declares:
+  linear_regime: true
+  prior_covariance_declared: true
+  noise: gaussian
+
+given:
+  month_each_slot_is_about: {}
+  publication_days: {}
+  decision_day: {}
+  published_figures: {}
+  figures_known_on_the_day: {}
+
+# what the answer leaves out: that a revision is not noise but a correction, so the later
+# reading and the first one are not two draws of the same thing; the day a figure is published
+# is known in advance and is not random; and nothing here says how large the next revision is
+residue: [revisions_are_corrections, publication_calendar, size_of_the_next_revision]
+
+sizes: {nl: 24, nr: 180, n: 180, m: 24}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: pick_the_vintage_then_fold_it_in
+    status: accepted
+    connective: then
+    clauses:
+      - which_reading_was_out_on_the_day
+      - take_the_readings_that_were_out
+      - fold_the_late_figures_in
+
+alternatives:
+  - >-
+    Read today's figures for every past month, which is the trap: the corrected numbers were
+    not knowable then, and a method tuned on them flatters itself.
+  - >-
+    Wait for the final figure, which is right and arrives years late, by which time the
+    decision it was for has been taken.

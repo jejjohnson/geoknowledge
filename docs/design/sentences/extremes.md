@@ -68,6 +68,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `posterior_sampling` | admitted |  |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `fit_then_compare_climates` | `fit_maxima_against_warming` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `fit_then_compare_climates` | `fit_maxima_against_warming` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -141,11 +142,13 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `take_at_positions` | wrong_answer | asked for one_per_cluster; it gives one_value_per_row |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `variational_inference` | wrong_answer | asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior |
@@ -173,13 +176,16 @@ Beside it, as selection reports them:
 | `map_odds` | `map_the_odds_of_rain` | `laplace_latent_field` | admitted |  |
 | `map_odds` | `map_the_odds_of_rain` | `expectation_propagation` | admitted |  |
 | `map_odds` | `map_the_odds_of_rain` | `binned_detection_fraction` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
+| `map_odds` | `map_the_odds_of_rain` | `difference_in_differences` | wrong_answer | asked for approximate_posterior; it gives effect_against_a_comparison_group |
 | `map_odds` | `map_the_odds_of_rain` | `error_propagated_gaussian_process` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `gaussian_process_regression` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `logistic_regression` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
 | `map_odds` | `map_the_odds_of_rain` | `multilayer_perceptron_regression` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `map_odds` | `map_the_odds_of_rain` | `ordinary_least_squares` | wrong_answer | asked for approximate_posterior; it gives least_squared_misfit, calibrated_interval |
+| `map_odds` | `map_the_odds_of_rain` | `population_prior_fit` | wrong_answer | asked for approximate_posterior; it gives penalised_least_squares |
 | `map_odds` | `map_the_odds_of_rain` | `residual_block_bootstrap` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
 | `map_odds` | `map_the_odds_of_rain` | `stochastic_gradient_descent` | wrong_answer | asked for approximate_posterior; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `map_odds` | `map_the_odds_of_rain` | `two_state_markov_chain` | wrong_answer | asked for approximate_posterior; it gives probability_of_an_outcome |
 :::
 
 (sentence-chance-of-rain-tomorrow)=
@@ -205,14 +211,17 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `chance` | `rain_chance_by_temperature_range` | `binned_detection_fraction` | admitted |  |
 | `chance` | `rain_chance_by_temperature_range` | `logistic_regression` | admitted |  |
+| `chance` | `rain_chance_by_temperature_range` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `chance` | `rain_chance_by_temperature_range` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `rain_chance_by_temperature_range` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `rain_chance_by_temperature_range` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `rain_chance_by_temperature_range` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `chance` | `rain_chance_by_temperature_range` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `rain_chance_by_temperature_range` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `chance` | `rain_chance_by_temperature_range` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-climate-regions-of-stations)=
@@ -407,6 +416,7 @@ Beside it, as selection reports them:
 | `block_maxima` | `take_annual_maximum` | `window_aggregate` | wrong_answer | asked for extreme_of_a_sample; it gives one_value_per_row |
 | `block_maxima` | `fit_annual_maxima` | `posterior_sampling` | admitted |  |
 | `block_maxima` | `fit_annual_maxima` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `block_maxima` | `fit_annual_maxima` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `block_maxima` | `fit_annual_maxima` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `block_maxima` | `fit_annual_maxima` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `block_maxima` | `fit_annual_maxima` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -457,10 +467,12 @@ Beside it, as selection reports them:
 | `peaks_over_threshold` | `keep_cluster_peaks` | `pruned_scan` | wrong_answer | asked for one_per_cluster; it gives key_in_range |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `range_pruning` | wrong_answer | asked for one_per_cluster; it gives may_hold_a_match |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `reservoir_sampling` | wrong_answer | asked for one_per_cluster; it gives uniform_sample |
+| `peaks_over_threshold` | `keep_cluster_peaks` | `take_at_positions` | wrong_answer | asked for one_per_cluster; it gives one_value_per_row |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `uncertainty_sampling` | wrong_answer | asked for one_per_cluster; it gives most_informative_within_budget |
 | `peaks_over_threshold` | `keep_cluster_peaks` | `visits_that_shrink_the_error` | wrong_answer | asked for one_per_cluster; it gives most_error_removed_by_the_visits |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `posterior_sampling` | admitted |  |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `bootstrap_interval` | wrong_answer | needs stationary = True; declared False |
+| `peaks_over_threshold` | `fit_threshold_excesses` | `exponential_wait_from_censored_records` | wrong_answer | asked for calibrated_interval; it gives share_acted_on_by_a_deadline |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `l_moments_fit` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `maximum_likelihood` | wrong_answer | needs asymptotic_regime = True; declared False |
 | `peaks_over_threshold` | `fit_threshold_excesses` | `noise_from_misfits` | wrong_answer | asked for calibrated_interval; it gives noise_that_explains_the_misfits |
@@ -528,6 +540,7 @@ Beside it, as selection reports them:
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `threshold_persist_join_summarise` | `keep_persistent_heat` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `threshold_persist_join_summarise` | `keep_persistent_heat` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `threshold_persist_join_summarise` | `join_into_heatwaves` | `connected_components` | admitted |  |
@@ -573,6 +586,7 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit` | `fit_hottest_day_against_warming` | `maximum_likelihood` | admitted |  |
 | `fit` | `fit_hottest_day_against_warming` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit` | `fit_hottest_day_against_warming` | `exponential_wait_from_censored_records` | wrong_answer | asked for best_estimate; it gives share_acted_on_by_a_deadline |
 | `fit` | `fit_hottest_day_against_warming` | `l_moments_fit` | wrong_answer | needs stationary = True; declared False |
 | `fit` | `fit_hottest_day_against_warming` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit` | `fit_hottest_day_against_warming` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
@@ -598,6 +612,7 @@ Beside it, as selection reports them:
 | `hierarchical` | `fit_hierarchical_gev` | `variational_inference` | admitted |  |
 | `hierarchical` | `fit_hierarchical_gev` | `posterior_sampling` | admitted |  |
 | `hierarchical` | `fit_hierarchical_gev` | `bootstrap_interval` | wrong_answer | asked for approximate_posterior; it gives calibrated_interval |
+| `hierarchical` | `fit_hierarchical_gev` | `exponential_wait_from_censored_records` | wrong_answer | asked for approximate_posterior; it gives share_acted_on_by_a_deadline |
 | `hierarchical` | `fit_hierarchical_gev` | `l_moments_fit` | wrong_answer | asked for approximate_posterior; it gives best_estimate |
 | `hierarchical` | `fit_hierarchical_gev` | `maximum_likelihood` | wrong_answer | asked for approximate_posterior; it gives best_estimate, calibrated_interval |
 | `hierarchical` | `fit_hierarchical_gev` | `noise_from_misfits` | wrong_answer | asked for approximate_posterior; it gives noise_that_explains_the_misfits |
@@ -625,14 +640,17 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `network` | `learn_next_day_from_past_week` | `multilayer_perceptron_regression` | admitted |  |
 | `network` | `learn_next_day_from_past_week` | `binned_detection_fraction` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
+| `network` | `learn_next_day_from_past_week` | `difference_in_differences` | wrong_answer | asked for best_estimate; it gives effect_against_a_comparison_group |
 | `network` | `learn_next_day_from_past_week` | `error_propagated_gaussian_process` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `expectation_propagation` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `gaussian_process_regression` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `laplace_latent_field` | wrong_answer | asked for best_estimate; it gives approximate_posterior |
 | `network` | `learn_next_day_from_past_week` | `logistic_regression` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 | `network` | `learn_next_day_from_past_week` | `ordinary_least_squares` | wrong_answer | asked for best_estimate; it gives least_squared_misfit, calibrated_interval |
+| `network` | `learn_next_day_from_past_week` | `population_prior_fit` | wrong_answer | asked for best_estimate; it gives penalised_least_squares |
 | `network` | `learn_next_day_from_past_week` | `residual_block_bootstrap` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
 | `network` | `learn_next_day_from_past_week` | `stochastic_gradient_descent` | wrong_answer | asked for best_estimate; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `network` | `learn_next_day_from_past_week` | `two_state_markov_chain` | wrong_answer | asked for best_estimate; it gives probability_of_an_outcome |
 :::
 
 (sentence-heatwave-chance-by-soil-moisture)=
@@ -653,14 +671,17 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `chance` | `heatwave_chance_by_deficit` | `binned_detection_fraction` | admitted |  |
 | `chance` | `heatwave_chance_by_deficit` | `logistic_regression` | admitted |  |
+| `chance` | `heatwave_chance_by_deficit` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `chance` | `heatwave_chance_by_deficit` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `chance` | `heatwave_chance_by_deficit` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `chance` | `heatwave_chance_by_deficit` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `heatwave_chance_by_deficit` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `chance` | `heatwave_chance_by_deficit` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `chance` | `heatwave_chance_by_deficit` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `chance` | `heatwave_chance_by_deficit` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-how-alike-are-nearby-stations)=
@@ -967,6 +988,7 @@ Beside it, as selection reports them:
 | `check` | `check_generator_variance` | `standard_error_bound_test` | admitted |  |
 | `check` | `check_generator_variance` | `connected_excess_test` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `cusum_change_point` | wrong_answer | asked for within_sampling_error; it gives first_crossing |
+| `check` | `check_generator_variance` | `first_crossing_of_a_level` | wrong_answer | asked for within_sampling_error; it gives first_crossing |
 | `check` | `check_generator_variance` | `gain_beyond_spread` | wrong_answer | asked for within_sampling_error; it gives gain_beyond_its_spread |
 | `check` | `check_generator_variance` | `learned_scene_classifier` | wrong_answer | asked for within_sampling_error; it gives false_alarm_rate_at_most |
 | `check` | `check_generator_variance` | `mcnemar_test` | wrong_answer | asked for within_sampling_error; it gives difference_at_significance |
@@ -1101,12 +1123,15 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `regress` | `learn_yearly_rain_from_climate` | `gaussian_process_regression` | admitted |  |
 | `regress` | `learn_yearly_rain_from_climate` | `binned_detection_fraction` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
+| `regress` | `learn_yearly_rain_from_climate` | `difference_in_differences` | wrong_answer | asked for calibrated_interval; it gives effect_against_a_comparison_group |
 | `regress` | `learn_yearly_rain_from_climate` | `error_propagated_gaussian_process` | undetermined | needs input_noise_covariance_known, which the sentence does not declare |
 | `regress` | `learn_yearly_rain_from_climate` | `expectation_propagation` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_yearly_rain_from_climate` | `laplace_latent_field` | wrong_answer | asked for calibrated_interval; it gives approximate_posterior |
 | `regress` | `learn_yearly_rain_from_climate` | `logistic_regression` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 | `regress` | `learn_yearly_rain_from_climate` | `multilayer_perceptron_regression` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `regress` | `learn_yearly_rain_from_climate` | `ordinary_least_squares` | undetermined | needs independent_errors, which the sentence does not declare |
+| `regress` | `learn_yearly_rain_from_climate` | `population_prior_fit` | wrong_answer | asked for calibrated_interval; it gives penalised_least_squares |
 | `regress` | `learn_yearly_rain_from_climate` | `residual_block_bootstrap` | unbound | no binding from the clause's nouns to its contract |
 | `regress` | `learn_yearly_rain_from_climate` | `stochastic_gradient_descent` | wrong_answer | asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `regress` | `learn_yearly_rain_from_climate` | `two_state_markov_chain` | wrong_answer | asked for calibrated_interval; it gives probability_of_an_outcome |
 :::

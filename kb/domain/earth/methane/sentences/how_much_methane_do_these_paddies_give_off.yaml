@@ -1,0 +1,52 @@
+# The third biological source, after the tip and the herd, and the one where a farmer's choice
+# of when to drain moves the answer by nearly half.
+id: how_much_methane_do_these_paddies_give_off
+layer: domain
+part: sentence
+rung: recipe
+activity: analysis
+text: >-
+  For each rice paddy in a district, say how much methane it gives off over the season, from its
+  size, the days the rice stands, how it was watered and what was ploughed into it.
+
+question:
+  kind: point_value
+  requirement: gas_a_flooded_field_gives_off
+
+declares:
+  forward_model_available: true
+
+given:
+  size_of_each_paddy: {}
+  days_the_rice_stands: {}
+  what_the_water_does_to_it: {}
+  what_the_months_before_did: {}
+  straw_and_manure_ploughed_in: {}
+  gas_from_a_plain_flooded_paddy: {}
+  what_each_is_worth_in_straw: {}
+
+# what the answer leaves out: that the plain rate is a mean of trials more than twofold wide;
+# that nobody records how a field was drained, so the water's factor is usually a guess from
+# the district's habits; and the nitrous oxide a drained field gives off instead
+residue: [the_plain_rate_is_a_mean, nobody_records_the_draining, nitrous_oxide_goes_the_other_way]
+
+sizes: {n: 500, k: 3}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: paddies_in_one_step
+    status: accepted
+    connective: single
+    clauses:
+      - how_much_gas_the_paddies_give_off
+
+alternatives:
+  - >-
+    Set chambers on a few paddies through the season, which is what the rate and the factors
+    were fitted to, and which answers those paddies only.
+  - >-
+    Run a model of the soil's carbon and oxygen through the season, which follows each draining
+    day by day and needs the soil and the water's depth for every field.

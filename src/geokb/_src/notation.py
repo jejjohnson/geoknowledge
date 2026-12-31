@@ -1,7 +1,7 @@
 """The house notation, written out from the ``symbol`` entries: a page to read and
 refine, a flat index for agents, and a lookup by letter or by words.
 
-The entries are the one source (``kb/general/symbols/``, ``kb/domain/geoscience/``);
+The entries are the one source (``kb/general/symbols/``, ``kb/domain/earth/``);
 the page and the index are generated from them, so a letter changes in one place. The
 lookup answers the two questions a page or an agent asks: *what does this letter mean
 here?* (a letter, in Unicode or LaTeX, or a letter papers use) and *how do we write

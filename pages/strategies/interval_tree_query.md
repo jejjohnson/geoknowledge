@@ -58,6 +58,7 @@ overlapping_{j,i} = [a_i ≤ q_j ≤ b_i]: a centred tree, each node holding the
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives overlaps_the_query).
 - `reuse_pipeline_results`, clause `reuse_stored_results`: wrong answer (asked for same_inputs_same_result; it gives overlaps_the_query).
 - `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives overlaps_the_query).
+- `where_does_unemployment_stand_now`, clause `which_reading_was_out_on_the_day`: wrong answer (asked for latest_at_or_before; it gives overlaps_the_query).
 
 ## In GeoStack
 

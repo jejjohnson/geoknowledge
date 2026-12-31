@@ -1,0 +1,59 @@
+# Domain layer, observing, a satellite: the things its three questions are about. Two
+# thermal bands, a scan that sweeps across the track, and nothing about anyone.
+- id: quoted_noise_covariance
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The noise of the two thermal bands as the maker quotes it, squared and on the diagonal:
+    the temperature noise each band would show over a blackbody at the reference
+    temperature.
+  dims: [channel, channel]
+  declares: {units: K2}
+- id: reference_temperature
+  layer: domain
+  part: noun
+  kind: set
+  summary: The blackbody temperature the maker's noise figure is quoted at.
+  dims: []
+  declares: {units: K}
+- id: pixel_noise_covariance
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The noise of the two bands over the sea the satellite actually looks at, squared, as a
+    covariance a split-window retrieval can carry on with.
+  dims: [channel, channel]
+  declares: {units: K2}
+- id: sweep_half_angle
+  layer: domain
+  part: noun
+  kind: set
+  summary: How far either side of straight down the mirror sweeps in one scan.
+  dims: []
+  declares: {units: rad}
+- id: pixel_widths
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: >-
+    How wide across the track the footprint of each column of one sweep is on the ground.
+  dims: [transect]
+  declares: {units: m}
+- id: widest_scan_half_angle
+  layer: domain
+  part: noun
+  kind: set
+  summary: How far either side of straight down the mirror may sweep and still be allowed.
+  dims: []
+  declares: {units: rad}
+- id: allowed_pixel_growth
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How many times wider than the pixel straight below the satellite a pixel is still
+    allowed to be, as the instrument's requirement sets it.
+  dims: []
+  declares: {units: "1"}

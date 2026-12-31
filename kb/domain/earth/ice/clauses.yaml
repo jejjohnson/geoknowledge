@@ -1,0 +1,92 @@
+# Domain layer, Earth, the ice: the clauses of its three sentences. The front through the
+# season is one step, because the thawing index is part of Stefan's formula; the crossing
+# under it and the crossing in depth are the same general method, in time and in depth.
+- id: the_front_through_the_season
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the surface temperatures of a year, the freezing point and what the ground is made of, give how far down the thaw had reached by each day
+  input: surface_temperature_record
+  given: [freezing_point, day_length, ground_conductivity, latent_heat_per_volume]
+  output: thaw_depth_through_the_year
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    thaw_depth_from_the_summers_warmth:
+      inputs:
+        temperatures: surface_temperature_record
+        freezing: freezing_point
+        step: day_length
+        conductivity: ground_conductivity
+        melting_heat: latent_heat_per_volume
+      outputs: {depth: thaw_depth_through_the_year}
+      units: {temperature: "degC", time: "s", length: "m", power: "W", energy: "J", volume: "m3"}
+      dims: {sample: [time]}
+      # a day at a time through one year
+      sizes: {n: 365}
+
+- id: day_the_front_reaches_the_main
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: from that front and how deep the main is buried, give the first day of the year the thaw is expected to reach it
+  input: thaw_depth_through_the_year
+  given: [days_of_the_year, water_main_depth]
+  output: day_the_thaw_reaches_the_main
+  preserves: []
+  question: {kind: element_set, requirement: first_crossing}
+  bindings:
+    first_crossing_of_a_level:
+      inputs: {positions: days_of_the_year, values: thaw_depth_through_the_year, level: water_main_depth}
+      outputs: {crossing: day_the_thaw_reaches_the_main}
+      units: {position: "s", value: "m"}
+      dims: {sample: [time]}
+      # a day at a time through one year
+      sizes: {n: 365}
+
+- id: how_close_each_depth_comes_to_thawing
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: from the yearly swing at the surface, its average and how fast heat spreads, give how far the warmest day of the year falls short of freezing at each depth
+  input: candidate_depths
+  given: [yearly_swing, mean_ground_temperature, ground_diffusivity, freezing_point]
+  output: freezing_margin_at_each_depth
+  preserves: []
+  question: {kind: function, requirement: state_at_lead}
+  bindings:
+    yearly_wave_in_the_ground:
+      inputs:
+        depths: candidate_depths
+        swing: yearly_swing
+        mean: mean_ground_temperature
+        diffusivity: ground_diffusivity
+        freezing: freezing_point
+      outputs: {margin: freezing_margin_at_each_depth}
+      units: {length: "m", temperature: "degC", time: "s"}
+      dims: {sample: [depth]}
+      # every ten centimetres down to twenty metres
+      sizes: {n: 200}
+
+- id: depth_the_thawing_stops_at
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: from those margins, give the first depth at which the warmest day of the year no longer reaches freezing
+  input: freezing_margin_at_each_depth
+  given: [candidate_depths, no_margin_at_all]
+  output: safe_pile_depth
+  preserves: []
+  question: {kind: element_set, requirement: first_crossing}
+  bindings:
+    first_crossing_of_a_level:
+      inputs: {positions: candidate_depths, values: freezing_margin_at_each_depth, level: no_margin_at_all}
+      outputs: {crossing: safe_pile_depth}
+      units: {position: "m", value: "degC"}
+      dims: {sample: [depth]}
+      # every ten centimetres down to twenty metres
+      sizes: {n: 200}

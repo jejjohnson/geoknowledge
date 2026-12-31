@@ -1,6 +1,8 @@
 # monte_carlo_estimate
 
-Taught in: algorithms (chapter 22), numerical methods (chapter 6).
+Also called: the mean and its standard error.
+
+Taught in: algorithms (chapter 22), numerical methods (chapter 6), maths (chapter 8).
 
 Lives: in memory.
 
@@ -14,7 +16,8 @@ Estimate an average over a distribution by averaging over random draws from it.
 
 That the error falls only as one over the square root of the number of draws: a hundred times the work for one more digit.
 That the draws must be independent, or the stated error is too small.
-And that rare events that matter are rarely drawn.
+That rare events that matter are rarely drawn.
+And that repeated measurements of one thing are draws as well, each counted the same.
 
 ## In maths
 
@@ -49,6 +52,7 @@ And that rare events that matter are rarely drawn.
 
 A step of [`monte_carlo_propagation`](monte_carlo_propagation.md).
 
+- `how_noisy_a_pixel_is_over_the_sea`, clause `noise_over_the_sea_it_looks_at`: wrong answer (asked for spread_through_a_function; it gives mean_with_standard_error, probability_of_a_rare_event).
 - `probability_of_a_record_summer`, clause `estimate_record_probability`: wrong answer (needs draws_per_event = {'min': 10}; declared 1).
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives mean_with_standard_error, probability_of_a_rare_event).
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives mean_with_standard_error, probability_of_a_rare_event).

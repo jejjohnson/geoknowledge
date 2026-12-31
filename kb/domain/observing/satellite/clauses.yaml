@@ -1,0 +1,60 @@
+# Domain layer, observing, a satellite: the clauses of its three questions. Two of the three
+# bind a general method, because only the choice of how wide to sweep is this instrument's own.
+- id: noise_over_the_sea_it_looks_at
+  layer: domain
+  part: clause
+  rung: step
+  verb: propagate_uncertainty
+  text: from the noise the maker quotes at the reference temperature, give the noise of the two bands over the sea the satellite actually looks at
+  input: quoted_noise_covariance
+  given: [reference_temperature]
+  output: pixel_noise_covariance
+  preserves: []
+  question: {kind: distribution, requirement: spread_through_a_function}
+  bindings:
+    linear_error_propagation:
+      inputs: {input_covariance: quoted_noise_covariance}
+      outputs: {output_covariance: pixel_noise_covariance}
+      units: {value: K, signal: K}
+      dims: {input: [channel], output: [channel]}
+      # two thermal bands, carried through the Planck function of each
+      sizes: {n: 2, m: 2}
+
+- id: widths_across_the_sweep
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: from how far the mirror sweeps either side of straight down, give how wide across the track the footprint of each column of the sweep is
+  input: sweep_half_angle
+  given: []
+  output: pixel_widths
+  preserves: []
+  question: {kind: point_value, requirement: smallest_resolved_scale}
+  bindings:
+    whiskbroom_sweep_model:
+      inputs: {half_angle: sweep_half_angle}
+      outputs: {widths: pixel_widths}
+      units: {length: m}
+      dims: {}
+      # the 1354 columns of a MODIS-like sweep
+      sizes: {C: 1354}
+
+- id: widest_sweep_still_allowed
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: from the width a pixel is allowed to reach, give the widest the mirror may sweep either side of straight down
+  input: allowed_pixel_growth
+  given: []
+  output: widest_scan_half_angle
+  preserves: []
+  question: {kind: point_value, requirement: residual_below_tolerance}
+  bindings:
+    widest_scan_within_the_pixel_limit:
+      inputs: {limit: allowed_pixel_growth}
+      outputs: {half_angle: widest_scan_half_angle}
+      units: {}
+      dims: {}
+      sizes: {I: 40}

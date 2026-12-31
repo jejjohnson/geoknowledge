@@ -1,0 +1,46 @@
+# The footprint of a whiskbroom scanner grows away from straight down, because the ground is
+# farther and meets the beam more obliquely; Wolfe, Roy and Vermote (1998) give the growth
+# for MODIS, whose pixels are about four times wider across the track at the edge of its 55
+# degree scan. Sizes illustrative: the 1354 columns of a MODIS-like sweep.
+id: how_wide_the_pixels_of_one_sweep_are
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give how wide across the track the footprint of each column of one sweep is on the ground,
+  from how far either side of straight down the mirror sweeps.
+
+question:
+  kind: point_value
+  requirement: smallest_resolved_scale
+
+declares: {}
+
+given:
+  sweep_half_angle: {}
+
+# what this leaves out: the blur of the optics and of the detector, the terrain under the
+# pixel, and the growth along the track, which is a smaller factor than this one
+residue: [optical_blur, terrain_height, along_track_growth]
+
+sizes: {C: 1354}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: geometry_of_the_sweep
+    status: accepted
+    connective: then
+    clauses:
+      - widths_across_the_sweep
+
+alternatives:
+  - >-
+    Take the ground as flat, which gives a growth of one over the cosine squared and is about
+    a seventh too small by forty degrees, because it forgets that the Earth curves away and
+    the beam meets it more obliquely than the angle it was sent at.
+  - >-
+    Trace the field of view onto an ellipsoid with terrain, which is what a geolocation
+    product does and needs an orbit, an attitude and a terrain model this question has not.

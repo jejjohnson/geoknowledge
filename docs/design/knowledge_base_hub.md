@@ -58,6 +58,7 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 - [The Lexicon](#design-knowledge-base-lexicon): the entries read as four books, each with a progress board; [open it](https://jejjohnson.github.io/geoknowledge/lexicon.html).
 - [The design](#design-knowledge-base): why a grammar, the four books, the four uses and how the design improves with use.
 - [The grammar](#design-knowledge-base-grammar): parts of speech, layers, rungs and connectives, grain.
+- [The shapes that come back](#design-knowledge-base-patterns): a behaviour seen in more than one system, stored as maths, with the one number that decides what it does.
 - [Entries](#design-knowledge-base-entries): the entry format, notations, links to code and the rules against bloat.
 - [Selection](#design-knowledge-base-selection): constraints, verdicts per clause, plans for the chain.
 - [Evidence](#design-knowledge-base-evidence): where the knowledge base stops and the bench starts.
@@ -80,9 +81,9 @@ Open the [Lexicon](#design-knowledge-base-lexicon) and the [first sentence worke
 
 ## The literature
 
-A hundred and seventy-two sentences, in six applications: 73 for the ocean, 42 for methane, 29 for extremes, 12 for geoapps, 11 for floods and 5 for the catalogue.
+Two hundred and seventeen sentences, in sixteen applications. Ten are about the Earth: 79 for the ocean, which gained its chemistry and its biology on 30 December 2026, 49 for methane, which gained its biology and its behaviour the same day, 30 for extremes, 12 for geoapps, 11 for floods, 5 for the catalogue, 3 for the solid Earth, 3 for the ice, 3 for the climate, the one application that is the whole planet rather than a part of it, and 4 for the water in the ground, which shares the land with extremes and floods. The eleventh, the epidemic, is the first about a population, with 3; the twelfth and thirteenth are about one person's body, a drug in the blood and a person in training, with 3 each; the fourteenth, a satellite watching the sea, the first about an instrument we build rather than a system we find, with 3; the fifteenth, cooking a joint of meat, the first about a kitchen, with 3; and the sixteenth, prices and jobs, the first about an economy, whose rates are nobody's law of nature, with 3.
 The Lexicon's literature tab lists every one, and [the sentences pages](#design-knowledge-base-sentences) draw each one from the entries.
-An application may not build on another: what two of them share has to be an entry of the general layer.
+An application may not build on another: what two of them share has to be an entry of the general layer or of their system ([the four levels](#design-knowledge-base-levels)).
 
 ## Where it comes from and where it goes
 

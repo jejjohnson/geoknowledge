@@ -8,7 +8,7 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 
 | Path | Owns |
 |---|---|
-| `kb/` | The entries, as YAML: `core/` (closed lists), `general/` (what any scientific computing uses), `domain/geoscience/` (shared nouns, then a folder per application), `platforms/`, `implementation/` |
+| `kb/` | The entries, as YAML: `core/` (closed lists), `general/` (what any scientific computing uses; the laws of `physics/`, `chemistry/`, `biology/` and `behaviour/`, the reasoning of `evidence/` and the agreements of `made/` in folders of their own), `domain/<system>/` (`earth` and `population`: the rules it obeys, what its applications share, then a folder per application), `platforms/`, `implementation/` |
 | `src/geokb/` | The tool, `python -m geokb <command>`; its logic is in `_src/` |
 | `evidence/geobench/`, `pages/strategies/` | Copies of the bench's metrics files; the generated strategy pages |
 | `gallery/published.dvc` | DVC's pointer to the pictures of the Gallery's figures, which are on Azure and never in git |
@@ -18,10 +18,10 @@ GeoKnowledge holds what the [GeoStack](https://github.com/jejjohnson/geostack) t
 
 ### Boundaries
 
-- **The package imports nothing from the docs, and the docs import nothing from the package**, except through files the package writes (`pages/strategies/`, `docs/courses/shared/kb/`, the literature pages, the Lexicon page) and files it reads (`docs/courses/` for which chapters teach what, and the Decisions table of `docs/design/knowledge_base_notation.md` for the Lexicon's Notation view). Those paths are arguments with defaults at the repository root.
+- **The package imports nothing from the docs, and the docs import nothing from the package**, except through files the package writes (`pages/strategies/`, `docs/courses/shared/kb/`, the literature pages, the Problem Bank's grid and list, the Lexicon page) and files it reads (`docs/courses/` for which chapters teach what, and the Decisions table of `docs/design/knowledge_base_notation.md` for the Lexicon's Notation view). Those paths are arguments with defaults at the repository root.
 - **GeoStack's pages are linked, never copied.** A link into a GeoStack page is a cross-site reference, `[text](xref:geostack#label)`, resolved through `references` in `myst.yml`; a GeoStack page with no label is linked by its URL (`https://jejjohnson.github.io/geostack/<page>`). GeoStack links back the same way (`xref:geoknowledge#label`).
 - **Entries describe code, they do not hold it.** An implementation entry points at a file, a name and a line in a GeoStack library at a fixed commit; the methods live in the libraries, and a change to a method is made there.
-- **An application builds on the core, the general layer and the field's shared nouns, never on another application.** The validator enforces it, so what two applications share belongs in the general layer.
+- **Four levels, and an entry builds only on its own or one below:** the grammar (`core/`), what is universal (`general/`), a system (`domain/<system>/`), an application (`domain/<system>/<application>/`). Never on another system or another application. And only on the kinds of rule its application obeys, which `domain/<system>/system.yaml` lists. The validator enforces it, so what two applications share belongs to their system, or in the general layer if it is still true with the ocean swapped for a bar.
 
 ## Rules by path
 
@@ -57,6 +57,7 @@ pixi run kb-validate                  # check the entries and every stored parse
 pixi run kb-select                    # verdicts and plans for each sentence
 pixi run kb-render                    # regenerate pages/strategies/
 pixi run kb-sentences                 # regenerate the literature pages under docs/design/
+pixi run kb-practice                  # rewrite the Problem Bank page from kb/**/practice/
 pixi run kb-notation                  # regenerate the Notation page and notation.tsv
 pixi run kb-lexicon                   # write the Lexicon page the docs link to
 pixi run data-pull                    # download the pictures the Gallery shows (data-push uploads); needs the AZURE_STORAGE_* variables (.env.example)

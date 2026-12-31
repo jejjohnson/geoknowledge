@@ -206,7 +206,7 @@ The literature has two kinds of wrong reading, and today they live in different 
 A near miss says nothing about the person's loose words: it removes a field from the reading and names the question the check must ask. It is a fact about the sentence, so it belongs on the sentence; the request, the lookup expectation and the outcome stay in the case. All eight cases read as a stored sentence, so every near miss has a home.
 
 ```yaml
-# kb/domain/geoscience/methane/sentences/estimate_annual_emissions_from_overpasses.yaml
+# kb/domain/earth/methane/sentences/estimate_annual_emissions_from_overpasses.yaml
 near_misses:
   - why: no detection curve, so a pass with nothing seen cannot be weighed
     remove: [given.detection_probability_curve]

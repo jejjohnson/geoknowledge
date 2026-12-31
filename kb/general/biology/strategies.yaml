@@ -1,0 +1,428 @@
+# General layer, biology: methods that state a law of living things, open to every system
+# that obeys biology.
+
+- id: michaelis_menten_fit
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  status: seed
+  courses:
+    - {name: chemistry_biology, chapter: 17, family: uptake_kinetics}
+  scales: [in_memory]
+  aliases: [Monod fit, saturating uptake]
+  summary: >-
+    Fit the maximum rate and the half-saturation concentration of an uptake that rises
+    with the substrate and saturates, by nonlinear least squares on the rates measured at
+    several concentrations.
+  hides: >-
+    That the form comes from a quasi-steady state of one enzyme and one substrate: a
+    community of microbes, or a second limiting substrate, can look saturating for other
+    reasons. That the two parameters trade off when no concentration reaches saturation.
+    That linearised fits (Lineweaver–Burk) weight the smallest rates most.
+  math: "v(S) = V_max S / (K_m + S), fitted by least squares: started from the Hanes–Woolf line S/v = K_m/V_max + S/V_max, then 20 Gauss–Newton steps on (V_max, K_m), each a 2 × 2 normal system solved by Cramer's rule"
+  contract:
+    inputs:
+      concentration: {dims: [sample], units: "{concentration}", symbol: '\vect{S}', element: 'S_i', index: [i], role: input}
+      rate: {dims: [sample], units: "{rate}", symbol: '\vect{v}', element: 'v_i', index: [i], role: input}
+    outputs:
+      maximum_rate: {dims: [], units: "{rate}", symbol: 'V_\text{max}', role: output}
+      half_saturation: {dims: [], units: "{concentration}", symbol: 'K_m', role: output}
+  sizes: {sample: 'n'}
+  satisfies:
+    - {question: point_value, requirement: saturating_rate_parameters}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "data_dependent", basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '(\rOut{V_\text{max}}, \rOut{K_m}) = \mathrm{argmin} \sum_i \left( \rIn{v_i} - \frac{\rOut{V_\text{max}} \rIn{S_i}}{\rOut{K_m} + \rIn{S_i}} \right)^2'
+    numpy: "(maximum_rate, half_saturation), _ = scipy.optimize.curve_fit(lambda s, v, k: v * s / (k + s), concentration, rate)"
+    jax: |-
+      def michaelis_menten_fit(
+          concentration: Float[Array, "sample"], rate: Float[Array, "sample"], *, iterations: int = 20
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          # --- start: the Hanes–Woolf line S/v = K_m/V_max + S/V_max ---
+          ratio = concentration / rate
+          centred_concentration = concentration - jnp.mean(concentration)
+          centred_ratio = ratio - jnp.mean(ratio)
+          slope = jnp.sum(centred_concentration * centred_ratio) / jnp.sum(centred_concentration**2)
+          intercept = jnp.mean(ratio) - slope * jnp.mean(concentration)
+          start = jnp.stack([1.0 / slope, intercept / slope])
+
+          # --- Gauss–Newton on (V_max, K_m) ---
+          def step(_, params):
+              maximum, half = params[0], params[1]
+              # S / (K_m + S)
+              saturation = concentration / (half + concentration)
+              # r = v − V_max S / (K_m + S)
+              residual = rate - maximum * saturation
+              # ∂v/∂V_max = S/(K_m+S), ∂v/∂K_m = −V_max S/(K_m+S)²
+              d_maximum = saturation
+              d_half = -maximum * saturation / (half + concentration)
+              # JᵀJ = [[a, b], [b, c]] and Jᵀr = (g_V, g_K)
+              a = jnp.sum(d_maximum**2)
+              b = jnp.sum(d_maximum * d_half)
+              c = jnp.sum(d_half**2)
+              g_maximum = jnp.sum(d_maximum * residual)
+              g_half = jnp.sum(d_half * residual)
+              # Δ = (JᵀJ)⁻¹ Jᵀr by Cramer's rule
+              determinant = a * c - b * b
+              delta_maximum = (c * g_maximum - b * g_half) / determinant
+              delta_half = (a * g_half - b * g_maximum) / determinant
+              return jnp.stack([maximum + delta_maximum, half + delta_half])
+
+          fitted = jax.lax.fori_loop(0, iterations, step, start)
+          return fitted[0], fitted[1]
+    rust: |-
+      fn michaelis_menten_fit(concentration: ArrayView1<f64>, rate: ArrayView1<f64>, iterations: usize) -> (f64, f64) {
+          // --- start: the Hanes–Woolf line S/v = K_m/V_max + S/V_max ---
+          let ratio = &concentration / &rate;
+          let (mean_s, mean_ratio) = (concentration.mean().unwrap(), ratio.mean().unwrap());
+          let covariance: f64 = concentration.iter().zip(&ratio).map(|(&s, &q)| (s - mean_s) * (q - mean_ratio)).sum();
+          let variance: f64 = concentration.iter().map(|&s| (s - mean_s).powi(2)).sum();
+          let slope = covariance / variance;
+          let intercept = mean_ratio - slope * mean_s;
+          let (mut maximum, mut half) = (1.0 / slope, intercept / slope);
+          // --- Gauss–Newton on (V_max, K_m) ---
+          for _ in 0..iterations {
+              let (mut a, mut b, mut c, mut g_maximum, mut g_half) = (0.0, 0.0, 0.0, 0.0, 0.0);
+              for (&s, &v) in concentration.iter().zip(rate.iter()) {
+                  // ∂v/∂V_max = S/(K_m+S), ∂v/∂K_m = −V_max S/(K_m+S)², r = v − V_max S/(K_m+S)
+                  let saturation = s / (half + s);
+                  let d_half = -maximum * saturation / (half + s);
+                  let residual = v - maximum * saturation;
+                  // JᵀJ = [[a, b], [b, c]] and Jᵀr = (g_V, g_K)
+                  a += saturation * saturation;
+                  b += saturation * d_half;
+                  c += d_half * d_half;
+                  g_maximum += saturation * residual;
+                  g_half += d_half * residual;
+              }
+              // Δ = (JᵀJ)⁻¹ Jᵀr by Cramer's rule
+              let determinant = a * c - b * b;
+              maximum += (c * g_maximum - b * g_half) / determinant;
+              half += (a * g_half - b * g_maximum) / determinant;
+          }
+          (maximum, half)
+      }
+  sources:
+    - "Michaelis and Menten (1913), Biochem. Z. 49, 333–369"
+
+- id: first_order_decay_of_a_buried_stock
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [first-order decay model, FOD model, landfill gas model, LandGEM]
+  summary: >-
+    The gas a buried stock of organic matter gives off in a year, and how much of it reaches
+    the air: each deposit decays at a first-order rate, so the gas made is that rate times
+    what each deposit still holds, summed over the deposits, and what escapes is what the
+    cover does not eat.
+  hides: >-
+    That the rate and the gas each unit of stock can give are fits, not measurements of this
+    stock: for municipal waste the measured rate runs from about 0.02 a year in dry ground to
+    0.07 in wet, which is a factor of two and a bit in the answer, and the same tonnage can
+    hold half as much gas again depending on how much of it was food and paper. That the
+    share the cover eats is taken as one number where it varies over a tip by the season and
+    the wind. That the stock is assumed to have been laid down and left: a tip that is dug up,
+    flared or drained does not follow its own curve. And that this answers the gas a stock
+    gives off, which is what a plume would have to carry only if nothing captures it first.
+  math: >-
+    G = sum_i k y M_i exp(-k t_i), the gas made in a year by deposits of mass M_i laid down
+    t_i years ago, each decaying at the first-order rate k and holding y of gas per unit of
+    mass; then E = (1 - x) G, with x the share the cover eats before it reaches the air
+  contract:
+    inputs:
+      stock_placed: {dims: ['{deposit}'], units: '{mass}', symbol: '\vect{M}', element: 'M_i', index: [i], role: input}
+      years_since: {dims: ['{deposit}'], units: '{time}', symbol: '\vect{t}', element: 't_i', index: [i], role: input}
+      decay_rate: {dims: [], units: '{time}-1', symbol: k, element: k, index: [], role: parameter}
+      gas_per_unit: {dims: [], units: '{mass} {mass}-1', symbol: y, element: y, index: [], role: parameter}
+      share_eaten: {dims: [], units: '1', symbol: x, element: x, index: [], role: parameter}
+    outputs:
+      escaping: {dims: [], units: '{mass} {time}-1', symbol: E, element: E, index: [], role: output}
+  sizes: {deposit: 'n'}
+  where:
+    - {symbol: 'G', index: [], means: "the gas the stock makes in a year, before the cover eats any of it", role: estimated, shape: '\mathbb{R}_{>0}', units: "{mass} {time}-1"}
+  satisfies:
+    - {question: point_value, requirement: gas_a_buried_stock_gives_off}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "one exponential and one product per deposit"}
+    memory: {expr: "n", basis: derived, derivation: "one term per deposit"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [buried_matter_gives_up_its_carbon_while_it_lasts]
+  notations:
+    tex:
+      - \rEst{G} = \sum_i \rPar{k} \rPar{y} \rIn{M_i} e^{-\rPar{k} \rIn{t_i}} \text{ so } \rOut{E} = (1 - \rPar{x}) \rEst{G}
+    numpy: |-
+      made = (decay_rate * gas_per_unit * stock_placed * np.exp(-decay_rate * years_since)).sum()
+      escaping = (1.0 - share_eaten) * made
+    jax: |-
+      def first_order_decay_of_a_buried_stock(
+          stock_placed: Float[Array, "deposit"],
+          years_since: Float[Array, "deposit"],
+          decay_rate: Float[Array, ""],
+          gas_per_unit: Float[Array, ""],
+          share_eaten: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # what each deposit still holds, decaying at the same first-order rate
+          holding = stock_placed * jnp.exp(-decay_rate * years_since)
+          made = decay_rate * gas_per_unit * jnp.sum(holding)
+          return (1.0 - share_eaten) * made
+    rust: |-
+      fn first_order_decay_of_a_buried_stock(
+          stock_placed: ArrayView1<f64>,
+          years_since: ArrayView1<f64>,
+          decay_rate: f64,
+          gas_per_unit: f64,
+          share_eaten: f64,
+      ) -> f64 {
+          // what each deposit still holds, decaying at the same first-order rate
+          let holding: f64 = stock_placed
+              .iter()
+              .zip(years_since.iter())
+              .map(|(&m, &t)| m * (-decay_rate * t).exp())
+              .sum();
+          (1.0 - share_eaten) * decay_rate * gas_per_unit * holding
+      }
+  sources:
+    - "Amini, Reinhart and Mackie (2012), Determination of first-order landfill gas modeling parameters and uncertainties, Waste Management 32, 305-316, doi:10.1016/j.wasman.2011.09.021 (the rate and the gas per unit of mass, fitted to collected gas at several tips, with their spread)"
+    - "Chanton, Abichou, Langford, Spokas, Hater, Green, Goldsmith and Barlaz (2011), Observations on the methane oxidation capacity of landfill soils, Waste Management 31, 914-925, doi:10.1016/j.wasman.2010.08.028 (the share a cover eats before the gas reaches the air)"
+    - "Maasakkers, Varon, Elfarsdottir, McKeever, Jervis, Mahapatra, Pandey, Lorente, Borsdorff, Foorthuis, Schuit, Tol, van Kempen, van Hees and Aben (2022), Using satellites to uncover large methane emissions from landfills, Science Advances 8, eabn9683, doi:10.1126/sciadv.abn9683 (that a tip of this size is seen from space, and what the satellites measured over four cities)"
+
+- id: methane_from_what_a_herd_eats
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [enteric fermentation, Tier 2 enteric methane, methane yield]
+  summary: >-
+    The methane a herd of ruminants gives off, from what its animals eat: a share of the
+    energy they take in leaves as methane, and that share of energy divided by the energy a
+    unit of methane carries is the mass they give off.
+  hides: >-
+    That the share lost as methane is a fit to chambers and tracers, about six and a half
+    parts in a hundred for a dairy cow and lower on grain, and that it moves with the feed,
+    the intake and any additive. That the animals are taken as alike: one number for the
+    energy eaten stands for a herd whose animals differ by lactation and size. And that this
+    is what leaves the animals, not what leaves the farm: the manure that follows them gives
+    off methane of its own, often more than the animals, and this says nothing of it.
+  math: >-
+    Q = N G f / e, with N animals each taking in energy G a day, losing the share f of it as
+    methane, and e the energy a unit of methane carries
+  contract:
+    inputs:
+      animals: {dims: ['{herd}'], units: '1', symbol: '\vect{N}', element: 'N_j', index: [j], role: input}
+      energy_eaten: {dims: ['{herd}'], units: '{energy} {time}-1', symbol: '\vect{G}', element: 'G_j', index: [j], role: input}
+      share_lost: {dims: [], units: '1', symbol: f, element: f, index: [], role: parameter}
+      energy_per_mass: {dims: [], units: '{energy} {mass}-1', symbol: e, element: e, index: [], role: parameter}
+    outputs:
+      given_off: {dims: ['{herd}'], units: '{mass} {time}-1', symbol: '\vect{Q}', element: 'Q_j', index: [j], role: output}
+  sizes: {herd: 'n'}
+  satisfies:
+    - {question: point_value, requirement: gas_a_herd_gives_off}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "two products and a division per herd"}
+    memory: {expr: "n", basis: derived, derivation: "one answer per herd"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [herd]}
+  requires: []
+  notations:
+    tex:
+      - \rOut{Q_j} = \frac{\rIn{N_j} \rIn{G_j} \rPar{f}}{\rPar{e}}
+    numpy: "given_off = animals * energy_eaten * share_lost / energy_per_mass"
+    jax: |-
+      def methane_from_what_a_herd_eats(
+          animals: Float[Array, "herd"],
+          energy_eaten: Float[Array, "herd"],
+          share_lost: Float[Array, ""],
+          energy_per_mass: Float[Array, ""],
+      ) -> Float[Array, "herd"]:
+          # the share of the intake that leaves as methane, as a mass
+          return animals * energy_eaten * share_lost / energy_per_mass
+    rust: |-
+      fn methane_from_what_a_herd_eats(
+          animals: ArrayView1<f64>,
+          energy_eaten: ArrayView1<f64>,
+          share_lost: f64,
+          energy_per_mass: f64,
+      ) -> Array1<f64> {
+          // the share of the intake that leaves as methane, as a mass
+          Zip::from(&animals)
+              .and(&energy_eaten)
+              .map_collect(|&n, &g| n * g * share_lost / energy_per_mass)
+      }
+  sources:
+    - "Johnson and Johnson (1995), Methane emissions from cattle, Journal of Animal Science 73, 2483-2492, doi:10.2527/1995.7382483x (the share of the intake lost as methane, and the energy a kilogram of methane carries)"
+    - "Niu, Kebreab, Hristov, Oh, Arndt, Bannink and others (2018), Prediction of enteric methane production, yield, and intensity in dairy cattle using an intercontinental database, Global Change Biology 24, 3368-3389, doi:10.1111/gcb.14094 (that intake is the one predictor that holds across herds and continents)"
+- id: methane_from_flooded_rice_fields
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [rice paddy emission factor, IPCC Tier 1 rice cultivation]
+  looked_up: '2026-12-30'
+  summary: >-
+    The methane a flooded rice field gives off in a season: a daily rate measured on fields
+    kept flooded and given no straw, multiplied by what the farmer does with the water and
+    by what was ploughed in, over the area and the days the crop stands.
+  hides: >-
+    That the daily rate is a mean over field trials, known no better than 0.8 to 1.8
+    kilograms a hectare, and differs between regions, so one field can be far from it. That
+    draining a field once or several times through the season lets oxygen in and takes
+    three tenths to nearly a half off, which makes the water the largest thing a farmer can change, and is
+    also what nobody records. That straw ploughed in just before flooding counts five times
+    what the same straw counts a month earlier, because by then it has rotted in air. And
+    that a drained field gives off more nitrous oxide, which this says nothing of.
+  math: >-
+    E = A t e_0 s_w s_p s_o, with s_o = (1 + sum over k of r_k c_k)^0.59 for the r_k tonnes a
+    hectare of each thing ploughed in, each worth c_k of its weight in fresh straw
+  contract:
+    inputs:
+      area: {dims: ['{field}'], units: 'ha', symbol: '\vect{A}', element: A_i, index: [i], role: input}
+      days_grown: {dims: ['{field}'], units: 'd', symbol: '\vect{t}', element: t_i, index: [i], role: input}
+      water_factor: {dims: ['{field}'], units: '1', symbol: '\vect{s}^w', element: 's^w_i', index: [i], role: input}
+      before_factor: {dims: ['{field}'], units: '1', symbol: '\vect{s}^p', element: 's^p_i', index: [i], role: input}
+      ploughed_in: {dims: ['{field}', '{amendment}'], units: 't ha-1', symbol: '\mat{R}', element: 'R_{ik}', index: [i, k], role: input}
+      baseline: {dims: [], units: 'kg ha-1 d-1', symbol: e_0, element: e_0, index: [], role: parameter}
+      worth_in_straw: {dims: ['{amendment}'], units: '1', symbol: '\vect{c}', element: c_k, index: [k], role: parameter}
+    outputs:
+      given_off: {dims: ['{field}'], units: 'kg', symbol: '\vect{E}', element: E_i, index: [i], role: output}
+  sizes: {field: 'n', amendment: 'k'}
+  where:
+    - {symbol: 's^o_i', index: [i], means: "how many times more a field gives off for what was ploughed into it", role: estimated, shape: '\mathbb{R}_{\geq 1}^{N}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: gas_a_flooded_field_gives_off}
+  costs:
+    time: {expr: "n*k", basis: derived, derivation: "one weighted sum over the amendments per field, then a power and five products"}
+    memory: {expr: "n*k", basis: derived, derivation: "the table of what was ploughed into each field"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [field]}
+  requires: []
+  notations:
+    tex:
+      - \rEst{s^o_i} = \left( 1 + \sum_k \rIn{R_{ik}} \rPar{c_k} \right)^{0.59}
+      - \rOut{E_i} = \rIn{A_i} \rIn{t_i} \rPar{e_0} \rIn{s^w_i} \rIn{s^p_i} \rEst{s^o_i}
+    numpy: |-
+      straw_factor = (1.0 + ploughed_in @ worth_in_straw) ** 0.59
+      given_off = area * days_grown * baseline * water_factor * before_factor * straw_factor
+    jax: |-
+      def methane_from_flooded_rice_fields(
+          area: Float[Array, "field"],
+          days_grown: Float[Array, "field"],
+          water_factor: Float[Array, "field"],
+          before_factor: Float[Array, "field"],
+          ploughed_in: Float[Array, "field amendment"],
+          baseline: Float[Array, ""],
+          worth_in_straw: Float[Array, "amendment"],
+      ) -> Float[Array, "field"]:
+          # everything ploughed in, as tonnes a hectare of fresh straw
+          straw_factor = (1.0 + ploughed_in @ worth_in_straw) ** 0.59
+          return area * days_grown * baseline * water_factor * before_factor * straw_factor
+    rust: |-
+      fn methane_from_flooded_rice_fields(
+          area: ArrayView1<f64>,
+          days_grown: ArrayView1<f64>,
+          water_factor: ArrayView1<f64>,
+          before_factor: ArrayView1<f64>,
+          ploughed_in: ArrayView2<f64>,
+          baseline: f64,
+          worth_in_straw: ArrayView1<f64>,
+      ) -> Array1<f64> {
+          // everything ploughed in, as tonnes a hectare of fresh straw
+          let straw_factor = ploughed_in.dot(&worth_in_straw).mapv(|s| (1.0 + s).powf(0.59));
+          straw_factor * &area * &days_grown * &water_factor * &before_factor * baseline
+      }
+  sources:
+    - "Yan, Yagi, Akiyama and Akimoto (2005), Statistical analysis of the major variables controlling methane emission from rice fields, Global Change Biology 11, 1131-1141, doi:10.1111/j.1365-2486.2005.00976.x (the fit to field trials that the factors for water and straw come from)"
+    - "Wang, Akiyama, Yagi and Yan (2018), Controlling variables and emission factors of methane from global rice fields, Atmospheric Chemistry and Physics 18, 10419-10431, doi:10.5194/acp-18-10419-2018 (the daily rate and the factors as they stand now)"
+- id: methane_from_a_wetland
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  courses:
+    - {name: chemistry_biology, chapter: 16, family: microbial_methane}
+  scales: [in_memory]
+  aliases: [WetCHARTs, Q10 wetland model, wetland methane emission]
+  looked_up: '2026-12-30'
+  summary: >-
+    The methane flooded ground gives off: a share of the carbon that microbes breathe out of
+    the soil, over the part of the ground that is under water, growing by a constant factor
+    for every ten degrees the ground warms.
+  hides: >-
+    That the share is not measured on the ground: it is set so that the whole globe's wetlands
+    add up to a total taken from elsewhere, so it carries that total's error and moves with
+    the factor for warming, and one pair of them may not be mixed with another. That how much
+    ground is under water is the least known of the inputs, and maps of it disagree widely. That the factor for warming hides what warmth changes on the way, the microbes
+    that make the gas and those that eat it. And that plants that pipe the gas up through
+    their stems, and bubbles, are both inside the one share.
+  math: >-
+    F = s A R q^(T / 10), with A the share of the ground under water, R the carbon the soil
+    breathes out, T in degrees Celsius, and s the share leaving as methane at nought degrees
+  contract:
+    inputs:
+      flooded_share: {dims: ['{cell}'], units: '1', symbol: '\vect{A}', element: A_i, index: [i], role: input}
+      respiration: {dims: ['{cell}'], units: 'mg m-2 d-1', symbol: '\vect{R}', element: R_i, index: [i], role: input}
+      temperature: {dims: ['{cell}'], units: 'degC', symbol: '\vect{T}', element: T_i, index: [i], role: input}
+      share_as_methane: {dims: [], units: 'mg mg-1', symbol: s, element: s, index: [], role: parameter}
+      warming_factor: {dims: [], units: '1', symbol: q, element: q, index: [], role: parameter}
+    outputs:
+      flux: {dims: ['{cell}'], units: 'mg m-2 d-1', symbol: '\vect{F}', element: F_i, index: [i], role: output}
+  sizes: {cell: 'n'}
+  where: []
+  satisfies:
+    - {question: point_value, requirement: gas_flooded_ground_gives_off}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "a power and three products per cell"}
+    memory: {expr: "n", basis: derived, derivation: "one flux per cell"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
+  requires: []
+  notations:
+    tex:
+      - \rOut{F_i} = \rPar{s} \rIn{A_i} \rIn{R_i} \rPar{q}^{\rIn{T_i} / 10}
+    numpy: |-
+      warmth = warming_factor ** (temperature / 10.0)
+      flux = share_as_methane * flooded_share * respiration * warmth
+    jax: |-
+      def methane_from_a_wetland(
+          flooded_share: Float[Array, "cell"],
+          respiration: Float[Array, "cell"],
+          temperature: Float[Array, "cell"],
+          share_as_methane: Float[Array, ""],
+          warming_factor: Float[Array, ""],
+      ) -> Float[Array, "cell"]:
+          # q^(T / 10), a constant factor for every ten degrees
+          warmth = warming_factor ** (temperature / 10.0)
+          return share_as_methane * flooded_share * respiration * warmth
+    rust: |-
+      fn methane_from_a_wetland(
+          flooded_share: ArrayView1<f64>,
+          respiration: ArrayView1<f64>,
+          temperature: ArrayView1<f64>,
+          share_as_methane: f64,
+          warming_factor: f64,
+      ) -> Array1<f64> {
+          Zip::from(&flooded_share)
+              .and(&respiration)
+              .and(&temperature)
+              // q^(T / 10), a constant factor for every ten degrees
+              .map_collect(|&a, &r, &t| share_as_methane * a * r * warming_factor.powf(t / 10.0))
+      }
+  sources:
+    - "Bloom, Bowman, Lee, Turner, Schroeder, Worden, Weidner, McDonald and Jacob (2017), A global wetland methane emissions and uncertainty dataset for atmospheric chemical transport models (WetCHARTs version 1.0), Geoscientific Model Development 10, 2141-2156, doi:10.5194/gmd-10-2141-2017 (equation 1, the factors for warming of 1, 2 and 3, and the share set by the global total)"

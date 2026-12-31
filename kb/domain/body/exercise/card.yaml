@@ -1,0 +1,66 @@
+# The card of a person in training: the problem only. Which law each flow follows, and how
+# sure we are of it, belong to a model of it.
+- id: card.exercise
+  layer: domain
+  part: card
+  summary: >-
+    One person training for a race, whose sessions leave behind both a lasting gain and a
+    tiredness that fades faster.
+  state:
+    fitness:
+      what: >-
+        what the training done so far adds to the power this person can hold, before any
+        tiredness is taken off
+      units: W
+    fatigue:
+      what: what the recent training takes off that power while they are still tired
+      units: W
+    season_load:
+      what: the training this person has done so far this season, added up
+      units: "1"
+  balance: >-
+    nothing is conserved here, and that is the point: one session feeds two stores at once,
+    and each fades on its own, so what is kept is only the bookkeeping that today's level
+    is yesterday's, less what faded, plus what today's session added
+  rates:
+    training:
+      what: a session adds to both stores at once, more to fatigue than to fitness
+      changes: [fitness, fatigue, season_load]
+      loop: reinforcing
+    fitness_fades:
+      what: the lasting gain is lost over weeks when the training stops
+      changes: [fitness]
+      loop: balancing
+    fatigue_fades:
+      what: the tiredness is lost over days of easier training or rest
+      changes: [fatigue]
+      loop: balancing
+  observation:
+    time_trial:
+      what: >-
+        the power held in a time trial on a known course, which reads fitness less fatigue
+        and never either on its own
+      of: [fitness, fatigue]
+      may_use: unknown
+      terms: unknown
+      about_people: named
+  boundary: >-
+    one person over one season, with the training they actually did, who is not ill,
+    injured, at altitude or racing in unusual heat
+  decision:
+    week_load:
+      what: how hard to train in the week being planned, as a share of their hardest week
+      touches: rates
+      which: [training]
+      goal: the highest power on race day
+      limit: the fatigue on race day stays under the one this person has raced well with
+      harm: >-
+        the person, if the plan is built from a fit that recovers faster than they do and
+        asks for hard training into the race, so they arrive tired or hurt
+      asked_in: [how_much_training_this_week]
+  scale:
+    size: [one person, a squad]
+    time: [1 day, 1 year]
+    leaves_out: >-
+      what kind of training it was, sleep, food, illness, heat and altitude, and the
+      person's age

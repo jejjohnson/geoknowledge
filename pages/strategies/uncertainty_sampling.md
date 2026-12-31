@@ -64,6 +64,7 @@ Settings: `budget` = `200`.
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives most_informative_within_budget).
 - `mixed_layer_under_a_float`, clause `find_mixed_layer_depth`: wrong answer (asked for depth_of_mixed_layer; it gives most_informative_within_budget).
 - `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives most_informative_within_budget).
+- `where_does_unemployment_stand_now`, clause `take_the_readings_that_were_out`: wrong answer (asked for one_value_per_row; it gives most_informative_within_budget).
 
 ## In GeoStack
 

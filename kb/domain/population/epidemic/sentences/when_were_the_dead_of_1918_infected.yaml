@@ -1,0 +1,42 @@
+# From Goldstein et al. (2009), who dated the infections of the autumn of 1918 in New York
+# and Philadelphia from the daily deaths. Sizes illustrative.
+id: when_were_the_dead_of_1918_infected
+layer: domain
+part: sentence
+rung: recipe
+activity: analysis
+text: >-
+  From the influenza deaths of each day in a city in the autumn of 1918, and how long after
+  infection people died, find how many of them were infected on each day, to within 10 %.
+
+question:
+  kind: point_value
+  requirement: best_estimate
+  needs: [infection_to_death_delay]
+
+given:
+  daily_death_counts: {}
+  infection_to_death_delay: {}
+
+# the infected who did not die are not in the counts; the days still to be reported are
+# few, since the record runs past the end of the wave
+residue: [infections_that_did_not_kill, delay_that_changes_with_time, error_of_each_day]
+
+sizes: {T: 120}
+
+budgets:
+  time_seconds: 10
+  relative_tolerance: 0.1
+platform: workstation_16gb
+
+parses:
+  - id: date_them
+    status: accepted
+    connective: then
+    clauses:
+      - date_the_infections
+
+alternatives:
+  - >-
+    Move the deaths back by the mean delay, which is enough to say which week was the worst
+    and not to say how sharply the infections fell when the schools closed.

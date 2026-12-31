@@ -1,0 +1,204 @@
+# Domain layer, Earth, the floods: how fast water runs in a channel, and which way it runs
+# over the land. Both come from the practice problems of the maths course.
+
+- id: mannings_equation
+  layer: domain
+  part: strategy
+  rung: primitive
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 1, family: the_physics_of_planetary_conditions}
+  scales: [in_memory]
+  aliases: [Manning formula, Gauckler-Manning equation, open channel flow speed]
+  summary: >-
+    The mean speed of water in an open channel from its shape, its slope and how rough it
+    is: the speed goes as the two-thirds power of the flow's area over its wetted edge,
+    and as the root of the slope.
+  hides: >-
+    That the roughness is a number read from a table or a photograph, 0.03 for a clean
+    river and 0.1 for a flood plain with trees, and is the largest error by far. That it
+    is not a pure number: it carries seconds over the cube root of a metre, so a value
+    goes with metres, and the Earth's gravity is folded into it. That the flow is steady
+    and the same along the reach, where the front of a flash flood is steeper than its bed
+    and carries mud and logs. It is the mean speed of the water, and the crest of a flood
+    runs about half as fast again.
+  math: "v = R^(2/3) S^(1/2) / n"
+  contract:
+    inputs:
+      hydraulic_radius: {dims: [], units: "m", symbol: 'R', role: input}
+      slope: {dims: [], units: "1", symbol: 'S', role: input}
+      roughness: {dims: [], units: "s m-1/3", symbol: 'n', role: input}
+    outputs:
+      flow_speed: {dims: [], units: "m s-1", symbol: 'v', role: output}
+  sizes: {}
+  satisfies:
+    - {question: point_value, requirement: speed_of_water_in_a_channel}
+  costs:
+    time:
+      expr: "1"
+      basis: derived
+      derivation: "one evaluation of a closed form"
+    memory:
+      expr: "1"
+      basis: derived
+      derivation: "one number"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{v} = \frac{1}{\rIn{n}} \rIn{R}^{2/3} \rIn{S}^{1/2}'
+    numpy: |-
+      # v = R^(2/3) S^(1/2) / n
+      flow_speed = hydraulic_radius ** (2.0 / 3.0) * np.sqrt(slope) / roughness
+    jax: |-
+      def mannings_equation(
+          hydraulic_radius: Float[Array, ""],
+          slope: Float[Array, ""],
+          roughness: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # v = R^(2/3) S^(1/2) / n
+          flow_speed = hydraulic_radius ** (2.0 / 3.0) * jnp.sqrt(slope) / roughness
+          return flow_speed
+    rust: |-
+      fn mannings_equation(hydraulic_radius: f64, slope: f64, roughness: f64) -> f64 {
+          // v = R^(2/3) S^(1/2) / n
+          hydraulic_radius.powf(2.0 / 3.0) * slope.sqrt() / roughness
+      }
+  sources:
+    - "Arcement and Schneider (1989), Guide for selecting Manning's roughness coefficients for natural channels and flood plains, U.S. Geological Survey Water-Supply Paper 2339, doi:10.3133/wsp2339"
+
+- id: flow_to_the_steepest_neighbour
+  layer: domain
+  part: strategy
+  rung: algorithm
+  verb: flow
+  status: seed
+  courses:
+    - {name: maths, chapter: 12, family: networks_grids_and_meshes}
+  scales: [in_memory]
+  aliases: [D8 flow direction, flow accumulation, drainage network from a DEM]
+  summary: >-
+    Send the rain on each cell of an elevation map to whichever of its eight neighbours
+    lies most steeply below it, and count, from the highest cell down, how many cells
+    drain through each: followed downhill, the first says which valley a drop ends up in,
+    and the high counts draw the rivers.
+  hides: >-
+    That water leaves a cell one way only, in one of eight directions, so a smooth
+    hillside comes out in straight stripes and never spreads. That a cell with no lower
+    neighbour keeps its water: real maps are full of false pits and flats, which have to
+    be filled or cut through first, or the rivers stop at them. That every cell gets the
+    same rain and none soaks in. The count takes in the cell itself, cells are numbered
+    along the rows from nought, and a pit names itself as the next. Of two neighbours
+    equally steep, the first in reading order wins.
+  math: "r_i = argmax_j (z_i − z_j) / d_ij over the eight neighbours that lie lower, or i itself in a pit, and A_i = 1 + Σ_{j ≠ i: r_j = i} A_j"
+  contract:
+    inputs:
+      elevation: {dims: ["{row}", "{column}"], units: "{length}", symbol: '\mat{Z}', element: 'z_i', index: [i], role: input}
+    outputs:
+      next_cell: {dims: ["{row}", "{column}"], units: "1", symbol: '\mat{R}', dtype: int, element: 'r_i', index: [i], role: output}
+      drained_cells: {dims: ["{row}", "{column}"], units: "1", symbol: '\mat{A}', element: 'A_i', index: [i], role: output}
+  sizes: {row: 'I', column: 'J'}
+  where:
+    - {symbol: 'd_{ij}', means: "how far apart two neighbours are, one along a side and the root of two across a corner", shape: '\mathbb{R}_{> 0}', units: "1"}
+  satisfies:
+    - {question: point_value, requirement: cells_that_drain_through_each_cell}
+  costs:
+    time:
+      expr: "8*I*J + I*J*log2(I*J)"
+      basis: derived
+      derivation: "eight slopes for each cell and one sort of the heights"
+    memory:
+      expr: "2*I*J"
+      basis: derived
+      derivation: "a receiver and a count for each cell"
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  looked_up: "2026-12-30"
+  notations:
+    tex:
+      - '\rOut{r_i} = \arg\max_{j \sim i} \frac{\rIn{z_i} - \rIn{z_j}}{d_{ij}} \text{ among the neighbours with } \rIn{z_j} < \rIn{z_i}, \text{ or } i \text{ in a pit}'
+      - '\rOut{A_i} = 1 + \sum_{j \neq i : \rOut{r_j} = i} \rOut{A_j}, \text{ from the highest cell down}'
+    numpy: |-
+      rows, columns = elevation.shape
+      wide = np.pad(elevation, 1, constant_values=np.inf)
+      moves = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i, j) != (0, 0)]
+      # (z_i − z_j) / d_ij to each of the eight neighbours
+      slopes = np.stack([
+          (elevation - wide[1 + i : 1 + i + rows, 1 + j : 1 + j + columns]) / np.hypot(i, j)
+          for i, j in moves
+      ])
+      steepest = slopes.argmax(axis=0)
+      # a pit names itself as the next
+      next_cell = np.arange(rows * columns).reshape(rows, columns)
+      drained_cells = np.ones((rows, columns))
+      # from the highest cell down, each hands its count to the cell it drains to
+      for cell in np.argsort(-elevation, axis=None, kind="stable"):
+          row, column = divmod(int(cell), columns)
+          way = steepest[row, column]
+          if slopes[way, row, column] > 0.0:
+              i, j = moves[way]
+              next_cell[row, column] = next_cell[row + i, column + j]
+              drained_cells[row + i, column + j] += drained_cells[row, column]
+    jax: |-
+      def flow_to_the_steepest_neighbour(
+          elevation: Float[Array, "row column"],
+      ) -> tuple[Int[Array, "row column"], Float[Array, "row column"]]:
+          rows, columns = elevation.shape
+          wide = jnp.pad(elevation, 1, constant_values=jnp.inf)
+          moves = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i, j) != (0, 0)]
+          # (z_i − z_j) / d_ij to each of the eight neighbours
+          slopes = jnp.stack([
+              (elevation - wide[1 + i : 1 + i + rows, 1 + j : 1 + j + columns]) / (i * i + j * j) ** 0.5
+              for i, j in moves
+          ])
+          steps = jnp.array([i * columns + j for i, j in moves])
+          cells = jnp.arange(rows * columns)
+          # where each cell drains to; a pit names itself
+          below = slopes.max(axis=0).ravel() > 0.0
+          receiver = jnp.where(below, cells + steps[slopes.argmax(axis=0)].ravel(), cells)
+
+          def hand_down(counts, cell):
+              return counts.at[receiver[cell]].add(jnp.where(below[cell], counts[cell], 0.0)), None
+
+          # from the highest cell down, each hands its count to the cell it drains to
+          order = jnp.argsort(-elevation.ravel(), stable=True)
+          counts, _ = jax.lax.scan(hand_down, jnp.ones(cells.size), order)
+          next_cell = einx.rearrange("(row column) -> row column", receiver, row=rows)
+          drained_cells = einx.rearrange("(row column) -> row column", counts, row=rows)
+          return next_cell, drained_cells
+    rust: |-
+      fn flow_to_the_steepest_neighbour(elevation: ArrayView2<f64>) -> (Array2<i64>, Array2<f64>) {
+          let (rows, columns) = elevation.dim();
+          // a pit names itself as the next
+          let mut next_cell = Array2::from_shape_fn((rows, columns), |(i, j)| (i * columns + j) as i64);
+          let mut drained_cells = Array2::ones((rows, columns));
+          let mut order: Vec<(usize, usize)> = ndarray::indices((rows, columns)).into_iter().collect();
+          order.sort_by(|&a, &b| elevation[b].total_cmp(&elevation[a]));
+          // from the highest cell down, each hands its count to the cell it drains to
+          for (i, j) in order {
+              let (mut steepest, mut receiver) = (0.0, None);
+              for k in i.saturating_sub(1)..(i + 2).min(rows) {
+                  for l in j.saturating_sub(1)..(j + 2).min(columns) {
+                      // (z_i − z_j) / d_ij, √2 across a corner; the cell itself has no slope
+                      let apart: f64 = if k != i && l != j { 2.0_f64.sqrt() } else { 1.0 };
+                      let slope = (elevation[[i, j]] - elevation[[k, l]]) / apart;
+                      if slope > steepest {
+                          (steepest, receiver) = (slope, Some([k, l]));
+                      }
+                  }
+              }
+              if let Some(cell) = receiver {
+                  let count = drained_cells[[i, j]];
+                  drained_cells[cell] += count;
+                  next_cell[[i, j]] = (cell[0] * columns + cell[1]) as i64;
+              }
+          }
+          (next_cell, drained_cells)
+      }
+  sources:
+    - "O'Callaghan and Mark (1984), The extraction of drainage networks from digital elevation data, Computer Vision, Graphics, and Image Processing 28, 323-344, doi:10.1016/S0734-189X(84)80011-0"
+    - "Tarboton (1997), A new method for the determination of flow directions and upslope areas in grid digital elevation models, Water Resources Research 33, 309-319, doi:10.1029/96WR03137 (what one direction in eight gets wrong)"

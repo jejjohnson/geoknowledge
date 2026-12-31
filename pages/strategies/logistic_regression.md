@@ -21,7 +21,7 @@ Pᵢ = σ(β₀ + β₁ log rᵢ);  β = argmax_β Σᵢ [dᵢ log Pᵢ + (1 −
 
 ## Contract
 
-The contract `weights_from_outcomes`, shared with [`binned_detection_fraction`](binned_detection_fraction.md).
+The contract `weights_from_outcomes`, shared with [`binned_detection_fraction`](binned_detection_fraction.md), [`two_state_markov_chain`](two_state_markov_chain.md).
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
@@ -58,16 +58,21 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 
 - `chance_of_rain_between_the_stations`, clause `map_the_odds_of_rain`: wrong answer (asked for approximate_posterior; it gives probability_of_an_outcome).
 - `chance_of_rain_tomorrow`, clause `rain_chance_by_temperature_range`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `did_the_notices_shorten_the_leaks`, clause `plume_share_either_side_of_the_notices`: wrong answer (asked for effect_against_a_comparison_group; it gives probability_of_an_outcome).
 - `estimate_detection_probability`, clause `fit_detection_curve`: admitted. It is in the plan selection chose.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
 - `forecast_next_day_temperature`, clause `learn_next_day_from_past_week`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `how_fast_does_this_person_clear_it`, clause `fit_the_persons_rates`: wrong answer (asked for penalised_least_squares; it gives probability_of_an_outcome).
+- `how_many_jobs_did_the_wage_rise_cost`, clause `jobs_either_side_of_the_line`: wrong answer (asked for effect_against_a_comparison_group; it gives probability_of_an_outcome).
 - `how_much_el_nino_warms_the_globe`, clause `fit_warming_and_el_nino`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
+- `is_this_person_getting_stronger`, clause `fit_the_power_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `particle_backscatter_profiles_from_floats`, clause `learn_profile_from_surface`: wrong answer (asked for best_estimate; it gives probability_of_an_outcome).
 - `salinity_where_the_float_lost_its_sensor`, clause `learn_salinity_from_temperature`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `sst_from_iasi_with_input_noise`, clause `retrieve_sst_with_input_noise`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
+- `will_the_leak_still_be_on`, clause `chance_seen_again_by_wait`: admitted. It is in the plan selection chose.
 - `yearly_rain_where_there_is_no_gauge`, clause `learn_yearly_rain_from_climate`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 
 ## In GeoStack

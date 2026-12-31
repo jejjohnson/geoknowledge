@@ -6,7 +6,7 @@ Lives: in memory.
 
 Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: algorithm.
-Layer: general.
+Layer: domain.
 
 Turn longitude and latitude on the ellipsoid into flat coordinates in metres.
 

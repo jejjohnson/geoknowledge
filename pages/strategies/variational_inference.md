@@ -61,6 +61,7 @@ The contract `parameter_draws_with_a_covariate`, shared with [`bootstrap_interva
 - `fit_hottest_day_of_the_year`, clause `fit_hottest_day_against_warming`: wrong answer (asked for best_estimate; it gives closest_in_the_family, approximate_posterior).
 - `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. It is in the plan selection chose.
 - `how_big_are_the_large_leaks`, clause `fit_large_leaks`: wrong answer (asked for best_estimate; it gives closest_in_the_family, approximate_posterior).
+- `how_fast_do_the_operators_we_told_stop_their_leaks`, clause `what_share_is_stopped_by_the_deadline`: wrong answer (asked for share_acted_on_by_a_deadline; it gives closest_in_the_family, approximate_posterior).
 - `learn_the_noise_of_an_ocean_section`, clause `learn_unforeseen_sea_level`: wrong answer (asked for noise_that_explains_the_misfits; it gives closest_in_the_family, approximate_posterior).
 
 ## In GeoStack

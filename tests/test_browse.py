@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import browse, entries
+from geokb._src import browse, entries, practice
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
@@ -78,6 +78,71 @@ def test_the_page_holds_the_data_once(knowledge_base, data):
     # "</" is written "<\/" so that no entry can close the script element
     assert "</" not in page[start:end]
     assert json.loads(page[start:end]) == json.loads(json.dumps(data))
+
+
+def test_a_method_s_code_is_held_once(knowledge_base, data):
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        for cell in data["entries"][strategy["id"]]["rosetta"]["notations"].values():
+            # the Rosetta Stone names the entry and the key, and the page looks there
+            for name, key in cell["forms"].values():
+                assert data["entries"][name]["notations"][key]
+
+
+def test_a_model_says_its_choices_on_the_page(data):
+    sir = data["entries"]["susceptible_infected_recovered_model"]
+    assert sir["model"]["card"] == "card.epidemic"
+    assert sir["model_slots"]["space"] == "one_box"
+    assert data["entries"]["card.epidemic"]["place"] == "population/epidemic"
+
+
+def test_a_practice_problem_has_its_place(knowledge_base):
+    problems = practice.load(REPOSITORY / "kb")
+    record = browse.browser_data(knowledge_base, COURSES, practice=problems)
+    shown = {problem["id"]: problem for problem in record["practice"]}
+    assert len(shown) == len(problems)
+    floods = shown["hydrology_flood_frequency"]
+    assert floods["place"] == "earth/floods"
+    assert "_file" not in floods
+    # the ice, the climate and the water in the ground have applications now, so
+    # their problems sit in their own folders and carry no `within`; the air has none
+    # of its own, so its problems stay with the Earth and say which part they are about
+    ice = [each for each in shown.values() if each["id"].startswith("glaciology_")]
+    assert {each["place"] for each in ice} == {"earth/ice"}
+    pipeline = shown["climate_warming_in_the_pipeline"]
+    assert pipeline["place"] == "earth/climate" and "within" not in pipeline
+    well = shown["what_a_pumped_well_says_about_the_ground"]
+    assert well["place"] == "earth/groundwater" and "within" not in well
+    air = [each for each in shown.values() if each.get("within") == "atmosphere"]
+    assert {each["place"] for each in air} == {"earth/atmosphere"}
+
+
+def test_the_page_stays_small_enough_to_open(knowledge_base):
+    page = browse.browser_page(knowledge_base, COURSES, design=DESIGN)
+    # 7.3 MB on 30 December 2026, 6.5 of them the entries, about 7 kB for a method;
+    # past the limit, look for text held twice first
+    assert len(page.encode()) < 8_000_000
+
+
+def test_the_courses_are_counted_in_one_order(knowledge_base, data):
+    names = []
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        taught = {course["name"] for course in strategy.get("courses", [])}
+        names += sorted(taught) or ["none yet"]
+    # a set's order changes from one run of Python to the next, and so did the page
+    assert list(data["progress"]["courses"]) == list(dict.fromkeys(names))
+
+
+def test_the_page_is_put_together_from_every_part():
+    shell = browse.TEMPLATE.read_text(encoding="utf-8")
+    listed = browse.PART_MARK.findall(shell)
+    # a file nobody lists would be edited in vain, and one listed twice would clash
+    on_disk = sorted(path.name for path in browse.TEMPLATE_PARTS.iterdir())
+    assert sorted(listed) == on_disk
+    template = browse.page_template()
+    assert "/*PART" not in template
+    # the script draws the page only after every part has run
+    assert listed[-1] == "events.js"
+    assert template.count(browse.DATA_MARK) == 1
 
 
 def test_the_dictionary_board_counts_the_language_only(data):
@@ -153,7 +218,7 @@ def test_a_symbolised_strategy_carries_its_symbols_to_the_page(knowledge_base, d
 
 
 def test_the_page_draws_the_roles_and_the_code_tabs():
-    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    page = browse.page_template()
     assert "function viewSymbols(entry)" in page
     assert "function viewCodeTabs(entry)" in page
     # .stack sets display: flex, which would otherwise win over [hidden]
@@ -169,6 +234,6 @@ def test_the_dictionary_has_a_notation_view(knowledge_base, data):
     assert sorted(notation["order"]) == sorted(symbols)
     assert notation["decisions"]
     assert all(row["number"].startswith("N") for row in notation["decisions"])
-    page = browse.TEMPLATE.read_text(encoding="utf-8")
+    page = browse.page_template()
     assert "function viewNotation()" in page
     assert "function viewSymbol(entry)" in page

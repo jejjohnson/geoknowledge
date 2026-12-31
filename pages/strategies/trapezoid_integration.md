@@ -23,6 +23,8 @@ I = Σᵢ ½ (fᵢ + f_{i+1}) (x_{i+1} − xᵢ)
 
 ## Contract
 
+The contract `integral_of_samples`, shared with [`simpson_integration`](simpson_integration.md).
+
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `positions` | ({element}) | `{length}` |

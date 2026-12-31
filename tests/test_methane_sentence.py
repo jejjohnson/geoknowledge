@@ -56,16 +56,23 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "band_ratio_index": "wrong_answer",
         "linear_amplitude_fit": "unbound",
         "scale_by_constant": "admitted",
-        # dimensionless groups, the modelling course's, and the change of time
-        # scale, the geospatial course's, also convert units
+        # dimensionless groups, the modelling course's, also convert units; the
+        # change of time scale does too, but rests on a made rule, which methane
+        # does not obey
         "nondimensionalise": "wrong_answer",
-        "time_scale_conversion": "wrong_answer",
         "threshold_mask": "admitted",
         "learned_segmentation": "undetermined",
         # a general word added for the heatwave sentence is offered here too
         "exceeds_reference": "unbound",
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
+        # unmixing a river into its sources is universal chemistry, which methane obeys,
+        # so it is offered here and refused: it answers shares, not a flux
+        "end_member_mixing": "wrong_answer",
+        # the epidemic's two ways to date infections, universal: they also find a
+        # source from what arrives later, and give a best value and no error
+        "richardson_lucy_deconvolution": "wrong_answer",
+        "mean_delay_shift": "wrong_answer",
         "cross_sectional_flux": "admitted",
         # a grid of emissions gives a calibrated interval too, once the cell is
         # left to the binding's dims (#39); the sentence declares no prior

@@ -1,0 +1,80 @@
+# The card of the water under the ground: the problem only. Which law each flow follows, and
+# how sure we are of it, belong to a model of it. Written against a pumping test whose two
+# wells stand a metre and a half apart in water (Yang 2008, example 15.2) and a spring whose
+# water left the rain centuries or millennia ago (Yang 2008, §15.1).
+- id: card.groundwater
+  layer: domain
+  part: card
+  summary: >-
+    The ground under a hill and its valley as a store of water: rain soaks in at the top,
+    water leaves at the spring and at the wells, and what is left holds the water table up.
+  state:
+    height_of_the_water_table:
+      what: "how thick the saturated ground is beneath a place, measured up from the base of the aquifer"
+      units: m
+    water_held_in_the_pores:
+      what: "how much water the gaps in the rock hold over the whole aquifer"
+      units: m3
+  balance: >-
+    the rain that soaks in, less what the spring carries away and what the pumps take, is
+    what the pores gain, and the water table stands where that store leaves it
+  rates:
+    rain_that_soaks_in:
+      what: the share of the rain that reaches the water table instead of running off or evaporating
+      changes: [water_held_in_the_pores, height_of_the_water_table]
+      loop: reinforcing
+    flow_to_the_spring:
+      what: the water that leaves at the spring, which grows as the table rises and so pulls it back down
+      changes: [water_held_in_the_pores, height_of_the_water_table]
+      loop: balancing
+    water_pumped_out:
+      what: the water the wells take, which draws the table down into a funnel around each well
+      changes: [water_held_in_the_pores, height_of_the_water_table]
+      loop: balancing
+    water_the_roots_take:
+      what: the water plants draw back out of the ground where their roots reach the damp above the table
+      changes: [water_held_in_the_pores]
+      loop: balancing
+  observation:
+    levels_in_the_observation_wells:
+      what: how far down the water stands in boreholes, read by tape or by a pressure logger
+      of: [height_of_the_water_table]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    the_flow_at_the_spring:
+      what: what the spring discharges, gauged where it leaves the hill, which stands higher the fuller the ground is
+      of: [height_of_the_water_table]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+    the_chemistry_of_the_river:
+      what: tracers measured in the river below the spring, and in each of the waters that feed it, which say how much of it the ground supplied
+      of: [water_held_in_the_pores]
+      may_use: unknown
+      terms: unknown
+      about_people: nobody
+  boundary: >-
+    one aquifer under one hill, with the rock's conductivity and the share of it that is gaps
+    taken as given rather than modelled, and the rain that soaks in taken as a rate rather
+    than worked out from the weather
+  decision:
+    how_much_to_pump:
+      what: how much water a day to take from the well field
+      touches: rates
+      which: [water_pumped_out]
+      goal: the village has the water it needs and the table stays high enough for the shallow wells and the spring
+      limit: no well in the village is left standing in less water than its pump needs
+      harm: >-
+        the households whose shallow wells go dry, and the spring's own stream, if too much
+        is taken; and the village that goes short, if too little is allowed
+      asked_in: [how_far_will_the_water_table_fall_if_we_pump_this_much]
+  scale:
+    size: [10 m, 50 km]
+    time: [1 day, 10000 years]
+    leaves_out: >-
+      the unsaturated ground above the table, where the rain is delayed and held by surface
+      tension; the rock's own layering, which sends water along bedding planes and fractures
+      rather than through the pores evenly; the sea, which pushes salt water in under a coast
+      when the table falls; and what the water carries with it, which is why anyone asks how
+      old it is

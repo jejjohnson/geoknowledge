@@ -1,0 +1,114 @@
+# Domain layer, Earth, the climate: the things its three sentences are about. One planet
+# averaged into one temperature and one carbon concentration, read against the surface
+# record, the air samples on Mauna Loa and the budget measured from orbit.
+- id: sunlight_at_the_top
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The sunlight falling on the top of the air, per square metre of the disc the planet shows
+    the Sun.
+  dims: []
+  declares: {units: "W m-2"}
+- id: share_reflected
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The share of that sunlight the planet sends straight back, cloud, ice, desert and ocean
+    together, as a number between nought and one.
+  dims: []
+  declares: {units: "1"}
+- id: temperature_without_the_air
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The temperature a planet taking in that much sunlight and radiating as a black body would
+    settle at, with nothing in the way of the heat leaving.
+  dims: []
+  declares: {units: "K"}
+- id: carbon_along_the_path
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much carbon dioxide the air holds in each year of the path being asked about, which
+    may be held at today's value or rising.
+  dims: [time]
+  declares: {units: "ppm"}
+- id: carbon_before_industry
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much carbon dioxide the air held before industry, the value every forcing is measured
+    against.
+  dims: []
+  declares: {units: "ppm"}
+- id: forcing_along_the_path
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The heat that carbon holds back in each year of the path, per square metre of the planet's
+    whole surface, measured against the air before industry.
+  dims: [time]
+  declares: {units: "W m-2"}
+- id: warming_now
+  layer: domain
+  part: noun
+  kind: set
+  summary: How much warmer the surface already is than before industry, where the path starts.
+  dims: []
+  declares: {units: "degC"}
+- id: heat_escaping_per_degree
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much more heat the planet radiates away for each degree it warms, every feedback
+    already counted in: the number that decides where the warming stops.
+  dims: []
+  declares: {units: "W m-2 degC-1"}
+- id: heat_held_per_area
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much heat it takes to warm the part of the planet that answers quickly by one degree,
+    per square metre, which is mostly the ocean's upper few hundred metres.
+  dims: []
+  declares: {units: "J m-2 degC-1"}
+- id: year_length
+  layer: domain
+  part: noun
+  kind: set
+  summary: How long each step of the path stands for, which is a year in seconds.
+  dims: []
+  declares: {units: "s"}
+- id: warming_along_the_path
+  layer: domain
+  part: noun
+  kind: set
+  summary: How much warmer the surface is than before industry in each year of the path.
+  dims: [time]
+  declares: {units: "degC"}
+- id: the_agreed_level
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    The warming the answer is asked against, which is the one and a half degrees the Paris
+    agreement names.
+  dims: []
+  declares: {units: "degC"}
+- id: carbon_at_the_level
+  layer: domain
+  part: noun
+  kind: set
+  summary: >-
+    How much carbon the air holds in the year the warming first passes that level, which is
+    today's value plus everything that may still be put in.
+  dims: []
+  declares: {units: "ppm"}

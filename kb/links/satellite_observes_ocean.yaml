@@ -1,0 +1,27 @@
+# The first link between two systems (29 Dec 2026): the satellite watches the sea.
+# A link sits outside both systems and names their two cards; neither card, nor any law
+# or method, may name it, so deleting this file leaves both systems whole.
+- id: link.satellite_observes_ocean
+  layer: links
+  part: link
+  kind: observes
+  from: observing/satellite
+  to: earth/ocean
+  summary: >-
+    The thermal imager reads the temperature of the top skin of the sea, where there is
+    no cloud, a kilometre at a time, hours after the water was that warm.
+  of: [temperature]
+  sees: >-
+    the temperature of the top tenth of a millimetre of the sea, which is not quite the
+    temperature of the water a metre down that a thermometer reports
+  misses: >-
+    everything under cloud, which over the mid-latitude ocean is most of the sky; every
+    depth below the skin; and the swing between day and night at any one place, because
+    the orbit passes twice a day at fixed hours
+  sample: {size: 1000.0, units: m}
+  delay: {size: 10800.0, units: s}
+  noise: {size: 0.3, units: degC}
+  looked_up: "2026-12-29"
+  sources:
+    - "Donlon et al. (2002), Toward improved validation of satellite sea surface skin temperature measurements for climate research, Journal of Climate, doi:10.1175/1520-0442(2002)015<0353:TIVOSS>2.0.CO;2 (the skin is a few tenths of a kelvin cooler than the water below it, and by how much depends on the wind)"
+    - "Minnett et al. (2019), Half a century of satellite remote sensing of sea-surface temperature, Remote Sensing of Environment, doi:10.1016/j.rse.2019.111366 (what the records are, and what clouds leave out of them)"

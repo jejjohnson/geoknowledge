@@ -68,6 +68,7 @@ A step of [`variational_assimilation_laplace`](variational_assimilation_laplace.
 
 - `map_sea_surface_height`, clause `assimilate_sla`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: wrong answer (asked for calibrated_interval; it gives best_estimate).
+- `where_does_unemployment_stand_now`, clause `fold_the_late_figures_in`: wrong answer (asked for minimum_variance_linear_estimate; it gives best_estimate).
 
 ## In GeoStack
 

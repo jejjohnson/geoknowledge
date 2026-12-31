@@ -1,0 +1,40 @@
+# Implementation layer: what the stack has for the three methods methane's biology and
+# behaviour add (30 December 2026), looked for in the libraries as they are cloned here that
+# day, not at the commits geostack pins. Nothing: the nearest thing is plumax's persistency
+# module, which carries a survival function forward from a fitted intermittency process, and
+# which does not fit a wait from a record in which some waits are still running.
+- id: not_found.first_order_decay_of_a_buried_stock
+  layer: implementation
+  part: implementation
+  strategy: first_order_decay_of_a_buried_stock
+  status: not_found
+  searched: >-
+    grep -rilE "first_order_decay|landfill|enteric|rumen" --include=*.py over every
+    /home/user/*/src/ of the libraries cloned here matches only the letters of "instrument"
+    (diagnostix _src/skill/parametric.py, functax _src/interp/_plan.py, geobench
+    kb/backends/libraries/emissions.py, geobench worlds/); grep -rilE "waste|manure" over the
+    same matches prose in filterax _smc/_tempering.py and plumax population/_src/intensity.py.
+    No library in the stack decays a buried stock.
+- id: not_found.methane_from_what_a_herd_eats
+  layer: implementation
+  part: implementation
+  strategy: methane_from_what_a_herd_eats
+  status: not_found
+  searched: >-
+    the same two greps over every /home/user/*/src/. Nothing turns an animal's energy intake
+    into gas; geobench's kb/backends/libraries/emissions.py is a plume detector's runner over
+    a scenario, not a source model.
+- id: not_found.exponential_wait_from_censored_records
+  layer: implementation
+  part: implementation
+  strategy: exponential_wait_from_censored_records
+  status: not_found
+  searched: >-
+    grep -rilE "censor|survival|time_to_event" --include=*.py over every /home/user/*/src/
+    returns diagnostix _src/climate/events.py (run lengths, no censoring), plumax
+    population/_src/marks.py and fitting_iw.py (marked point processes), and plumax
+    population/_src/persistency.py, which is the nearest thing in the stack:
+    expected_wait_time, occurrence_probability and their conditional forms carry a survival
+    function forward from an already fitted intermittency process over a log-spaced grid.
+    None of them fits a rate from records in which some waits are still running, which is
+    what this method does.

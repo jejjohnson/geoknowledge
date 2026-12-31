@@ -1,0 +1,43 @@
+# Core layer: the closed list of the kinds of link between two systems (29 Dec 2026).
+# A link is a file of its own in `kb/links/`, outside both systems it joins; no card, law
+# or method may name one, so a link can be deleted and both systems still work.
+# `from` is the system that does it and `to` the one it is done to, and `says` is what that
+# kind of link has to say of the pair.
+
+- id: link_kind.observes
+  layer: core
+  part: link_kind
+  summary: An instrument sees part of what another system is doing.
+  from: the instrument
+  to: the thing it watches
+  says: >-
+    which parts of the watched system's state it reads, what it misses, how big one
+    sample is, how long after the fact it arrives and how noisy it is.
+  like: >-
+    a thermometer held over a pot: it reads the surface, not the bottom, and it reads it
+    a moment late.
+
+- id: link_kind.exchanges_with
+  layer: core
+  part: link_kind
+  summary: Two systems pass something between them, both ways.
+  from: one of the pair
+  to: the other
+  says: >-
+    what crosses, in which units, and which direction counts as positive; what leaves one
+    arrives in the other, so a boundary that was given becomes an exchange.
+  like: >-
+    the sea and the air over it: the heat one loses is the heat the other gains.
+
+- id: link_kind.acts_on
+  layer: core
+  part: link_kind
+  summary: Someone with a lever changes another system.
+  from: the one who acts
+  to: the system that changes
+  says: >-
+    which lever of the actor's card is pulled, and which rate or state of the other it
+    changes.
+  like: >-
+    a dose given to a person: the lever is the prescription, what changes is the drug in
+    the blood.

@@ -1,14 +1,14 @@
 ---
 title: "Methane"
-subtitle: "Knowledge base · literature · 42 sentences"
+subtitle: "Knowledge base · literature · 49 sentences"
 short_title: "Methane"
 label: "literature-methane"
-description: "The 42 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
+description: "The 49 sentences of the methane application, each with its parse, its plan and its verdicts, written from the entries."
 ---
 
 % Written by `python -m geokb sentences` from the entries in kb/. Do not edit by hand: edit the entry and write the pages again.
 
-The 42 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
+The 49 sentences filed under `methane`, by id. Each is drawn from its entry, selected as `python -m geokb select` selects it, and written again whenever the entries change.
 
 (sentence-advance-a-plume-by-splitting)=
 ## Advance a plume by splitting
@@ -36,6 +36,7 @@ The 42 sentences filed under `methane`, by id. Each is drawn from its entry, sel
 | `split` | `advance_plume_an_hour` | `particle_advection` | wrong_answer | asked for state_after_the_steps; it gives path_of_each_parcel |
 | `split` | `advance_plume_an_hour` | `runge_kutta_step` | undetermined | needs step_within_stability_limit, which the sentence does not declare |
 | `split` | `advance_plume_an_hour` | `semi_lagrangian_advection` | unbound | no binding from the clause's nouns to its contract |
+| `split` | `advance_plume_an_hour` | `two_step_decay_chain` | unbound | no binding from the clause's nouns to its contract |
 :::
 
 (sentence-attach-wind-to-detections)=
@@ -172,6 +173,7 @@ Beside it, as selection reports them:
 | `blur` | `blur_by_point_spread` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
 | `blur` | `blur_by_point_spread` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
 | `blur` | `blur_by_point_spread` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+| `blur` | `blur_by_point_spread` | `whiskbroom_pixel_growth` | wrong_answer | asked for same_weights_everywhere; it gives smallest_resolved_scale |
 :::
 
 (sentence-coarsen-a-plume-to-a-model-grid)=
@@ -317,6 +319,7 @@ Beside it, as selection reports them:
 | `latest_per_key` | `keep_latest_version` | `range_pruning` | wrong_answer | asked for one_row_per_key; it gives may_hold_a_match |
 | `latest_per_key` | `keep_latest_version` | `reservoir_sampling` | wrong_answer | asked for one_row_per_key; it gives uniform_sample |
 | `latest_per_key` | `keep_latest_version` | `runs_declustering` | wrong_answer | asked for one_row_per_key; it gives one_per_cluster |
+| `latest_per_key` | `keep_latest_version` | `take_at_positions` | wrong_answer | asked for one_row_per_key; it gives one_value_per_row |
 | `latest_per_key` | `keep_latest_version` | `uncertainty_sampling` | wrong_answer | asked for one_row_per_key; it gives most_informative_within_budget |
 | `latest_per_key` | `keep_latest_version` | `visits_that_shrink_the_error` | wrong_answer | asked for one_row_per_key; it gives most_error_removed_by_the_visits |
 :::
@@ -353,12 +356,43 @@ Beside it, as selection reports them:
 | `retrieve_detect` | `detect_plume` | `peak_exceedance_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `connected_excess_test` | admitted |  |
 | `retrieve_detect` | `detect_plume` | `cusum_change_point` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
+| `retrieve_detect` | `detect_plume` | `first_crossing_of_a_level` | wrong_answer | asked for false_alarm_rate_at_most; it gives first_crossing |
 | `retrieve_detect` | `detect_plume` | `gain_beyond_spread` | wrong_answer | asked for false_alarm_rate_at_most; it gives gain_beyond_its_spread |
 | `retrieve_detect` | `detect_plume` | `learned_scene_classifier` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `retrieve_detect` | `detect_plume` | `mcnemar_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
 | `retrieve_detect` | `detect_plume` | `residual_structure_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives residuals_are_not_noise |
 | `retrieve_detect` | `detect_plume` | `standard_error_bound_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives within_sampling_error |
 | `retrieve_detect` | `detect_plume` | `two_proportion_z_test` | wrong_answer | asked for false_alarm_rate_at_most; it gives difference_at_significance |
+:::
+
+(sentence-did-the-notices-shorten-the-leaks)=
+## Did the notices shorten the leaks
+
+> Say what writing to the operators did to how often a plume is seen at the facilities the campaign reached, as their change from before the notices to after, less the change over the same months at the watched facilities nobody was written to.
+
+```{include} parses/did_the_notices_shorten_the_leaks.md
+```
+
+**The chosen plan.** `difference_in_differences`: 1.92e-06 s, 640 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `paths_without_the_change`, `written_to_because_a_plume_was_seen`, `leaks_below_the_limit`, `everything_else_that_reaches_an_operator`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `difference_in_differences` | admitted |  |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `binned_detection_fraction` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `error_propagated_gaussian_process` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `expectation_propagation` | wrong_answer | asked for effect_against_a_comparison_group; it gives approximate_posterior |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `gaussian_process_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `laplace_latent_field` | wrong_answer | asked for effect_against_a_comparison_group; it gives approximate_posterior |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `logistic_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `multilayer_perceptron_regression` | wrong_answer | asked for effect_against_a_comparison_group; it gives best_estimate |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `ordinary_least_squares` | wrong_answer | asked for effect_against_a_comparison_group; it gives least_squared_misfit, calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `population_prior_fit` | wrong_answer | asked for effect_against_a_comparison_group; it gives penalised_least_squares |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `residual_block_bootstrap` | wrong_answer | asked for effect_against_a_comparison_group; it gives calibrated_interval |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `stochastic_gradient_descent` | wrong_answer | asked for effect_against_a_comparison_group; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `two_differences` | `plume_share_either_side_of_the_notices` | `two_state_markov_chain` | wrong_answer | asked for effect_against_a_comparison_group; it gives probability_of_an_outcome |
 :::
 
 (sentence-estimate-annual-emissions-from-overpasses)=
@@ -430,24 +464,33 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_ratio` | admitted |  |
+| `scale_then_fit` | `scale_rates_by_wind` | `arrhenius_rate` | wrong_answer | asked for ratio; it gives rate_constant_at_a_temperature |
 | `scale_then_fit` | `scale_rates_by_wind` | `continuous_ranked_probability_score` | wrong_answer | asked for ratio; it gives proper_score |
 | `scale_then_fit` | `scale_rates_by_wind` | `elementwise_difference` | wrong_answer | asked for ratio; it gives difference |
+| `scale_then_fit` | `scale_rates_by_wind` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for ratio; it gives gas_a_buried_stock_gives_off |
 | `scale_then_fit` | `scale_rates_by_wind` | `front_displacement` | wrong_answer | asked for ratio; it gives distance_out_of_place |
 | `scale_then_fit` | `scale_rates_by_wind` | `geodesic_distance` | wrong_answer | asked for ratio; it gives shortest_path_on_the_ellipsoid |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_a_wetland` | wrong_answer | asked for ratio; it gives gas_flooded_ground_gives_off |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_flooded_rice_fields` | wrong_answer | asked for ratio; it gives gas_a_flooded_field_gives_off |
+| `scale_then_fit` | `scale_rates_by_wind` | `methane_from_what_a_herd_eats` | wrong_answer | asked for ratio; it gives gas_a_herd_gives_off |
+| `scale_then_fit` | `scale_rates_by_wind` | `mineral_saturation_state` | wrong_answer | asked for ratio; it gives saturation_with_a_mineral |
 | `scale_then_fit` | `scale_rates_by_wind` | `mse_skill_score` | wrong_answer | asked for ratio; it gives beats_reference |
 | `scale_then_fit` | `scale_rates_by_wind` | `sharpness_ratio` | wrong_answer | asked for ratio; it gives share_of_the_true_slope |
 | `scale_then_fit` | `scale_rates_by_wind` | `spread_skill_ratio` | wrong_answer | asked for ratio; it gives spread_matches_error |
 | `scale_then_fit` | `scale_rates_by_wind` | `structural_similarity_index` | wrong_answer | asked for ratio; it gives pattern_similarity |
 | `scale_then_fit` | `fit_detection_curve` | `logistic_regression` | admitted |  |
 | `scale_then_fit` | `fit_detection_curve` | `binned_detection_fraction` | wrong_answer | needs well_sampled = True; declared False |
+| `scale_then_fit` | `fit_detection_curve` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
 | `scale_then_fit` | `fit_detection_curve` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
 | `scale_then_fit` | `fit_detection_curve` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
 | `scale_then_fit` | `fit_detection_curve` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `scale_then_fit` | `fit_detection_curve` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
 | `scale_then_fit` | `fit_detection_curve` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
 | `scale_then_fit` | `fit_detection_curve` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
+| `scale_then_fit` | `fit_detection_curve` | `two_state_markov_chain` | undetermined | needs waits_from_a_yes, which the sentence does not declare |
 :::
 
 (sentence-estimate-methane-flux)=
@@ -481,7 +524,6 @@ Beside it, as selection reports them:
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `scale_by_constant` | admitted |  |
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `geoid_height_correction` | wrong_answer | asked for physical_units; it gives height_above_the_geoid |
 | `retrieve_convert_mask_quantify` | `convert_column_units` | `nondimensionalise` | wrong_answer | asked for physical_units; it gives dimensionless_groups |
-| `retrieve_convert_mask_quantify` | `convert_column_units` | `time_scale_conversion` | wrong_answer | asked for physical_units; it gives same_instant_on_a_uniform_scale |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `threshold_mask` | admitted |  |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `exceeds_reference` | unbound | no binding from the clause's nouns to its contract |
 | `retrieve_convert_mask_quantify` | `mask_plume` | `global_mixture` | wrong_answer | asked for one_label; it gives probability |
@@ -490,6 +532,9 @@ Beside it, as selection reports them:
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `ime_flux` | admitted |  |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `cross_sectional_flux` | admitted |  |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `analytical_bayesian_inversion` | undetermined | needs prior_covariance_declared, which the sentence does not declare |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `end_member_mixing` | wrong_answer | asked for calibrated_interval; it gives shares_of_the_sources |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `mean_delay_shift` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `retrieve_convert_mask_quantify` | `quantify_flux` | `richardson_lucy_deconvolution` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `retrieve_convert_mask_quantify` | `quantify_flux` | `steady_mass_balance` | unbound | no binding from the clause's nouns to its contract |
 :::
 
@@ -534,6 +579,7 @@ Beside it, as selection reports them:
 | `baseline_then_summed_excess` | `estimate_baseline_flux` | `thinned_marked_point_process` | wrong_answer | asked for usual_level_and_spread; it gives best_estimate, calibrated_interval |
 | `baseline_then_summed_excess` | `detect_flux_change` | `cusum_change_point` | admitted |  |
 | `baseline_then_summed_excess` | `detect_flux_change` | `connected_excess_test` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
+| `baseline_then_summed_excess` | `detect_flux_change` | `first_crossing_of_a_level` | unbound | no binding from the clause's nouns to its contract |
 | `baseline_then_summed_excess` | `detect_flux_change` | `gain_beyond_spread` | wrong_answer | asked for first_crossing; it gives gain_beyond_its_spread |
 | `baseline_then_summed_excess` | `detect_flux_change` | `learned_scene_classifier` | wrong_answer | asked for first_crossing; it gives false_alarm_rate_at_most |
 | `baseline_then_summed_excess` | `detect_flux_change` | `mcnemar_test` | wrong_answer | asked for first_crossing; it gives difference_at_significance |
@@ -636,13 +682,16 @@ Beside it, as selection reports them:
 | `fit` | `fit_background_model` | `stochastic_gradient_descent` | admitted |  |
 | `fit` | `fit_background_model` | `ordinary_least_squares` | infeasible | declared time 6400 s is over the budget on its own |
 | `fit` | `fit_background_model` | `binned_detection_fraction` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
+| `fit` | `fit_background_model` | `difference_in_differences` | wrong_answer | asked for least_squared_misfit; it gives effect_against_a_comparison_group |
 | `fit` | `fit_background_model` | `error_propagated_gaussian_process` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit` | `fit_background_model` | `expectation_propagation` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `gaussian_process_regression` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
 | `fit` | `fit_background_model` | `laplace_latent_field` | wrong_answer | asked for least_squared_misfit; it gives approximate_posterior |
 | `fit` | `fit_background_model` | `logistic_regression` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 | `fit` | `fit_background_model` | `multilayer_perceptron_regression` | wrong_answer | asked for least_squared_misfit; it gives best_estimate |
+| `fit` | `fit_background_model` | `population_prior_fit` | wrong_answer | asked for least_squared_misfit; it gives penalised_least_squares |
 | `fit` | `fit_background_model` | `residual_block_bootstrap` | wrong_answer | asked for least_squared_misfit; it gives calibrated_interval |
+| `fit` | `fit_background_model` | `two_state_markov_chain` | wrong_answer | asked for least_squared_misfit; it gives probability_of_an_outcome |
 :::
 
 (sentence-footprints-for-a-week-at-a-tower)=
@@ -667,6 +716,7 @@ Beside it, as selection reports them:
 | `by_rows` | `compute_tower_footprints` | `footprint_emulator` | wrong_answer | needs trained_model_available = True; declared False |
 | `by_rows` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `by_rows` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `by_rows` | `compute_tower_footprints` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 :::
 
 (sentence-footprints-for-a-year-at-four-towers)=
@@ -691,6 +741,7 @@ Beside it, as selection reports them:
 | `emulated` | `compute_tower_footprints` | `fft_convolution` | wrong_answer | asked for linear_response_matrix; it gives same_weights_everywhere |
 | `emulated` | `compute_tower_footprints` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `emulated` | `compute_tower_footprints` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `emulated` | `compute_tower_footprints` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 :::
 
 (sentence-group-detections-into-sources)=
@@ -738,6 +789,7 @@ Beside it, as selection reports them:
 | `cluster_locate_flag` | `flag_new_sources` | `range_pruning` | wrong_answer | asked for none_within_radius; it gives may_hold_a_match |
 | `cluster_locate_flag` | `flag_new_sources` | `reservoir_sampling` | wrong_answer | asked for none_within_radius; it gives uniform_sample |
 | `cluster_locate_flag` | `flag_new_sources` | `runs_declustering` | wrong_answer | asked for none_within_radius; it gives one_per_cluster |
+| `cluster_locate_flag` | `flag_new_sources` | `take_at_positions` | wrong_answer | asked for none_within_radius; it gives one_value_per_row |
 | `cluster_locate_flag` | `flag_new_sources` | `uncertainty_sampling` | wrong_answer | asked for none_within_radius; it gives most_informative_within_budget |
 | `cluster_locate_flag` | `flag_new_sources` | `visits_that_shrink_the_error` | wrong_answer | asked for none_within_radius; it gives most_error_removed_by_the_visits |
 :::
@@ -784,10 +836,35 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `fit_the_tail` | `fit_large_leaks` | `maximum_likelihood` | admitted |  |
 | `fit_the_tail` | `fit_large_leaks` | `bootstrap_interval` | wrong_answer | asked for best_estimate; it gives calibrated_interval |
+| `fit_the_tail` | `fit_large_leaks` | `exponential_wait_from_censored_records` | wrong_answer | asked for best_estimate; it gives share_acted_on_by_a_deadline |
 | `fit_the_tail` | `fit_large_leaks` | `l_moments_fit` | undetermined | needs stationary, which the sentence does not declare |
 | `fit_the_tail` | `fit_large_leaks` | `noise_from_misfits` | wrong_answer | asked for best_estimate; it gives noise_that_explains_the_misfits |
 | `fit_the_tail` | `fit_large_leaks` | `posterior_sampling` | wrong_answer | asked for best_estimate; it gives calibrated_interval, approximate_posterior |
 | `fit_the_tail` | `fit_large_leaks` | `variational_inference` | wrong_answer | asked for best_estimate; it gives closest_in_the_family, approximate_posterior |
+:::
+
+(sentence-how-fast-do-the-operators-we-told-stop-their-leaks)=
+## How fast do the operators we told stop their leaks
+
+> We wrote to the operators of forty leaks we saw. Say what share of leaks we report will have stopped within thirty days, from the days since each notice went out and whether that leak was still running when the record ended.
+
+```{include} parses/how_fast_do_the_operators_we_told_stop_their_leaks.md
+```
+
+**The chosen plan.** `exponential_wait_from_censored_records`: 4e-08 s, 320 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `stopped_may_only_be_paused`, `every_operator_alike`, `chosen_by_being_seen`, `the_rate_can_move`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `exponential_wait_from_censored_records` | admitted |  |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `bootstrap_interval` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives calibrated_interval |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `l_moments_fit` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives best_estimate |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `maximum_likelihood` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives best_estimate, calibrated_interval |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `noise_from_misfits` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives noise_that_explains_the_misfits |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `posterior_sampling` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives calibrated_interval, approximate_posterior |
+| `waits_in_one_step` | `what_share_is_stopped_by_the_deadline` | `variational_inference` | wrong_answer | asked for share_acted_on_by_a_deadline; it gives closest_in_the_family, approximate_posterior |
 :::
 
 (sentence-how-ill-conditioned-is-the-background)=
@@ -841,6 +918,134 @@ Beside it, as selection reports them:
 | `spectrum` | `spectrum_of_unit_plumes` | `principal_components` | wrong_answer | asked for condition_number; it gives most_variance_in_fewest_patterns |
 :::
 
+(sentence-how-much-methane-do-these-paddies-give-off)=
+## How much methane do these paddies give off
+
+> For each rice paddy in a district, say how much methane it gives off over the season, from its size, the days the rice stands, how it was watered and what was ploughed into it.
+
+```{include} parses/how_much_methane_do_these_paddies_give_off.md
+```
+
+**The chosen plan.** `methane_from_flooded_rice_fields`: 1.5e-06 s, 12 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_plain_rate_is_a_mean`, `nobody_records_the_draining`, `nitrous_oxide_goes_the_other_way`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_flooded_rice_fields` | admitted |  |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives rate_constant_at_a_temperature |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives proper_score |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `elementwise_difference` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives difference |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives ratio |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_a_buried_stock_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `front_displacement` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives distance_out_of_place |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `geodesic_distance` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_flooded_ground_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives gas_a_herd_gives_off |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives saturation_with_a_mineral |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `mse_skill_score` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives beats_reference |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives share_of_the_true_slope |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives spread_matches_error |
+| `paddies_in_one_step` | `how_much_gas_the_paddies_give_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_flooded_field_gives_off; it gives pattern_similarity |
+:::
+
+(sentence-how-much-methane-does-this-herd-give-off)=
+## How much methane does this herd give off
+
+> For each dairy in a county, say how much methane its animals give off in a day, from how many it holds and the energy one of them takes in, with the share of that energy lost as methane and the energy a kilogram of methane carries.
+
+```{include} parses/how_much_methane_does_this_herd_give_off.md
+```
+
+**The chosen plan.** `methane_from_what_a_herd_eats`: 6e-08 s, 480 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_manure_is_not_the_animals`, `one_intake_for_every_animal`, `the_share_moves_with_the_feed`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_what_a_herd_eats` | admitted |  |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_herd_gives_off; it gives rate_constant_at_a_temperature |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_herd_gives_off; it gives proper_score |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `elementwise_difference` | wrong_answer | asked for gas_a_herd_gives_off; it gives difference |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives ratio |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_a_buried_stock_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `front_displacement` | wrong_answer | asked for gas_a_herd_gives_off; it gives distance_out_of_place |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `geodesic_distance` | wrong_answer | asked for gas_a_herd_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_flooded_ground_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_a_herd_gives_off; it gives gas_a_flooded_field_gives_off |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_herd_gives_off; it gives saturation_with_a_mineral |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `mse_skill_score` | wrong_answer | asked for gas_a_herd_gives_off; it gives beats_reference |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives share_of_the_true_slope |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_herd_gives_off; it gives spread_matches_error |
+| `herds_in_one_step` | `how_much_gas_the_herds_give_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_herd_gives_off; it gives pattern_similarity |
+:::
+
+(sentence-how-much-methane-does-this-marsh-give-off)=
+## How much methane does this marsh give off
+
+> For each square of a marsh, say how much methane it gives off in a day, from the share of it under water, the carbon its soil breathes out and how warm the ground is.
+
+```{include} parses/how_much_methane_does_this_marsh_give_off.md
+```
+
+**The chosen plan.** `methane_from_a_wetland`: 1e-05 s, 80 000 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `the_share_is_the_globes`, `share_and_warmth_go_together`, `maps_of_flooding_disagree`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_a_wetland` | admitted |  |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `arrhenius_rate` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives rate_constant_at_a_temperature |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives proper_score |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `elementwise_difference` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives difference |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `elementwise_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives ratio |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_buried_stock_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `front_displacement` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives distance_out_of_place |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `geodesic_distance` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_flooded_field_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives gas_a_herd_gives_off |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `mineral_saturation_state` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives saturation_with_a_mineral |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `mse_skill_score` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives beats_reference |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `sharpness_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives share_of_the_true_slope |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `spread_skill_ratio` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives spread_matches_error |
+| `marsh_in_one_step` | `how_much_gas_the_marsh_gives_off` | `structural_similarity_index` | wrong_answer | asked for gas_flooded_ground_gives_off; it gives pattern_similarity |
+:::
+
+(sentence-how-much-methane-should-this-tip-be-making)=
+## How much methane should this tip be making
+
+> A satellite has seen methane over a municipal tip. Say how much the waste buried in it should be giving off this year, from the tonnage it took in each year of its life, the rate at which that waste rots, the gas a kilogram of it holds and the share its cover eats.
+
+```{include} parses/how_much_methane_should_this_tip_be_making.md
+```
+
+**The chosen plan.** `first_order_decay_of_a_buried_stock`: 3e-08 s, 240 bytes at most, an error that depends on the data.
+
+**Set aside by the parse:** `what_the_wells_collect`, `the_fitted_rate_is_wide`, `a_year_is_not_an_hour`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `first_order_decay_of_a_buried_stock` | admitted |  |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `arrhenius_rate` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives rate_constant_at_a_temperature |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `continuous_ranked_probability_score` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives proper_score |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `elementwise_difference` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives difference |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `elementwise_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives ratio |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `front_displacement` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives distance_out_of_place |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `geodesic_distance` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives shortest_path_on_the_ellipsoid |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_a_wetland` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_flooded_ground_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_flooded_rice_fields` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_a_flooded_field_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `methane_from_what_a_herd_eats` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives gas_a_herd_gives_off |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `mineral_saturation_state` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives saturation_with_a_mineral |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `mse_skill_score` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives beats_reference |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `sharpness_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives share_of_the_true_slope |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `spread_skill_ratio` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives spread_matches_error |
+| `decay_in_one_step` | `how_much_gas_the_tip_gives_off` | `structural_similarity_index` | wrong_answer | asked for gas_a_buried_stock_gives_off; it gives pattern_similarity |
+:::
+
 (sentence-invert-basin-emissions)=
 ## Invert basin emissions
 
@@ -870,6 +1075,7 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `select_jacobian_invert` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `select_jacobian_invert` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `select_jacobian_invert` | `select_valid_soundings` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `select_jacobian_invert` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `select_jacobian_invert` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `select_jacobian_invert` | `build_transport_jacobian` | `perturbation_jacobian` | admitted |  |
@@ -879,9 +1085,13 @@ Beside it, as selection reports them:
 | `select_jacobian_invert` | `build_transport_jacobian` | `footprint_emulator` | undetermined | needs trained_model_available, which the sentence does not declare |
 | `select_jacobian_invert` | `build_transport_jacobian` | `green_function_superposition` | wrong_answer | asked for linear_response_matrix; it gives sum_of_unit_responses |
 | `select_jacobian_invert` | `build_transport_jacobian` | `sparse_matvec` | wrong_answer | asked for linear_response_matrix; it gives exact_product |
+| `select_jacobian_invert` | `build_transport_jacobian` | `whiskbroom_pixel_growth` | wrong_answer | asked for linear_response_matrix; it gives smallest_resolved_scale |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `analytical_bayesian_inversion` | admitted |  |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `cross_sectional_flux` | undetermined | needs wind_direction_known, which the sentence does not declare |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `end_member_mixing` | wrong_answer | asked for calibrated_interval; it gives shares_of_the_sources |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `ime_flux` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `mean_delay_shift` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
+| `select_jacobian_invert` | `invert_emissions_analytically` | `richardson_lucy_deconvolution` | wrong_answer | asked for calibrated_interval; it gives best_estimate |
 | `select_jacobian_invert` | `invert_emissions_analytically` | `steady_mass_balance` | undetermined | needs wind_uncertainty_declared, which the sentence does not declare |
 :::
 
@@ -937,6 +1147,7 @@ Beside it, as selection reports them:
 | `interpolate` | `select_valid_soundings` | `range_pruning` | wrong_answer | asked for all_that_pass; it gives may_hold_a_match |
 | `interpolate` | `select_valid_soundings` | `reservoir_sampling` | wrong_answer | asked for all_that_pass; it gives uniform_sample |
 | `interpolate` | `select_valid_soundings` | `runs_declustering` | wrong_answer | asked for all_that_pass; it gives one_per_cluster |
+| `interpolate` | `select_valid_soundings` | `take_at_positions` | wrong_answer | asked for all_that_pass; it gives one_value_per_row |
 | `interpolate` | `select_valid_soundings` | `uncertainty_sampling` | wrong_answer | asked for all_that_pass; it gives most_informative_within_budget |
 | `interpolate` | `select_valid_soundings` | `visits_that_shrink_the_error` | wrong_answer | asked for all_that_pass; it gives most_error_removed_by_the_visits |
 | `interpolate` | `map_xch4` | `local_optimal_interpolation` | admitted |  |
@@ -1042,6 +1253,7 @@ Beside it, as selection reports them:
 | `superpose` | `superpose_unit_plumes` | `footprint_emulator` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
 | `superpose` | `superpose_unit_plumes` | `perturbation_jacobian` | wrong_answer | asked for sum_of_unit_responses; it gives linear_response_matrix |
 | `superpose` | `superpose_unit_plumes` | `sparse_matvec` | wrong_answer | asked for sum_of_unit_responses; it gives exact_product |
+| `superpose` | `superpose_unit_plumes` | `whiskbroom_pixel_growth` | wrong_answer | asked for sum_of_unit_responses; it gives smallest_resolved_scale |
 :::
 
 (sentence-plume-pixels-on-the-map)=
@@ -1113,6 +1325,7 @@ Beside it, as selection reports them:
 | `convolve` | `convolve_with_line_shape` | `green_function_superposition` | wrong_answer | asked for same_weights_everywhere; it gives sum_of_unit_responses |
 | `convolve` | `convolve_with_line_shape` | `perturbation_jacobian` | wrong_answer | asked for same_weights_everywhere; it gives linear_response_matrix |
 | `convolve` | `convolve_with_line_shape` | `sparse_matvec` | wrong_answer | asked for same_weights_everywhere; it gives exact_product |
+| `convolve` | `convolve_with_line_shape` | `whiskbroom_pixel_growth` | wrong_answer | asked for same_weights_everywhere; it gives smallest_resolved_scale |
 :::
 
 (sentence-rank-facilities-by-unreported-methane)=
@@ -1169,12 +1382,17 @@ Beside it, as selection reports them:
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `scale_by_constant` | admitted |  |
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `geoid_height_correction` | wrong_answer | asked for physical_units; it gives height_above_the_geoid |
 | `attribute_total_compare_rank` | `convert_rate_to_annual` | `nondimensionalise` | wrong_answer | asked for physical_units; it gives dimensionless_groups |
-| `attribute_total_compare_rank` | `convert_rate_to_annual` | `time_scale_conversion` | wrong_answer | asked for physical_units; it gives same_instant_on_a_uniform_scale |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_difference` | admitted |  |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `arrhenius_rate` | wrong_answer | asked for difference; it gives rate_constant_at_a_temperature |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `continuous_ranked_probability_score` | wrong_answer | asked for difference; it gives proper_score |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `elementwise_ratio` | wrong_answer | asked for difference; it gives ratio |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `first_order_decay_of_a_buried_stock` | wrong_answer | asked for difference; it gives gas_a_buried_stock_gives_off |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `front_displacement` | wrong_answer | asked for difference; it gives distance_out_of_place |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `geodesic_distance` | wrong_answer | asked for difference; it gives shortest_path_on_the_ellipsoid |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_a_wetland` | wrong_answer | asked for difference; it gives gas_flooded_ground_gives_off |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_flooded_rice_fields` | wrong_answer | asked for difference; it gives gas_a_flooded_field_gives_off |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `methane_from_what_a_herd_eats` | wrong_answer | asked for difference; it gives gas_a_herd_gives_off |
+| `attribute_total_compare_rank` | `compute_excess_over_reported` | `mineral_saturation_state` | wrong_answer | asked for difference; it gives saturation_with_a_mineral |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `mse_skill_score` | wrong_answer | asked for difference; it gives beats_reference |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `sharpness_ratio` | wrong_answer | asked for difference; it gives share_of_the_true_slope |
 | `attribute_total_compare_rank` | `compute_excess_over_reported` | `spread_skill_ratio` | wrong_answer | asked for difference; it gives spread_matches_error |
@@ -1203,8 +1421,11 @@ Beside it, as selection reports them:
 | Reading | Clause | Method | Verdict | Reason |
 | --- | --- | --- | --- | --- |
 | `regularise` | `recover_source_rates` | `tikhonov_regularisation` | admitted |  |
+| `regularise` | `recover_source_rates` | `carbonate_system_from_alkalinity` | wrong_answer | asked for stable_least_squares; it gives acidity_of_the_water, partial_pressure_in_the_water |
 | `regularise` | `recover_source_rates` | `cholesky_solve` | wrong_answer | asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system |
 | `regularise` | `recover_source_rates` | `conjugate_gradient` | wrong_answer | asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system |
+| `regularise` | `recover_source_rates` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for stable_least_squares; it gives partial_pressure_in_the_water |
+| `regularise` | `recover_source_rates` | `radiative_equilibrium_temperature` | wrong_answer | asked for stable_least_squares; it gives temperature_of_a_black_body |
 | `regularise` | `recover_source_rates` | `truncated_svd_solve` | undetermined | needs spectral_gap, which the sentence does not declare |
 :::
 
@@ -1299,6 +1520,46 @@ Beside it, as selection reports them:
 | --- | --- | --- | --- | --- |
 | `whiten` | `whiten_target_against_background` | `cholesky_solve` | admitted |  |
 | `whiten` | `whiten_target_against_background` | `conjugate_gradient` | admitted |  |
+| `whiten` | `whiten_target_against_background` | `carbonate_system_from_alkalinity` | wrong_answer | asked for solves_a_positive_definite_system; it gives acidity_of_the_water, partial_pressure_in_the_water |
+| `whiten` | `whiten_target_against_background` | `pressure_from_carbon_and_acidity` | wrong_answer | asked for solves_a_positive_definite_system; it gives partial_pressure_in_the_water |
+| `whiten` | `whiten_target_against_background` | `radiative_equilibrium_temperature` | wrong_answer | asked for solves_a_positive_definite_system; it gives temperature_of_a_black_body |
 | `whiten` | `whiten_target_against_background` | `tikhonov_regularisation` | wrong_answer | asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares |
 | `whiten` | `whiten_target_against_background` | `truncated_svd_solve` | wrong_answer | asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares |
+:::
+
+(sentence-will-the-leak-still-be-on)=
+## Will the leak still be on
+
+> A methane leak was seen from an aircraft over the Permian Basin. Give the probability that the next flight over it sees it again, as a function of the hours between the two, from 18 days of repeated flights that also list the looks that saw nothing.
+
+```{include} parses/will_the_leak_still_be_on.md
+```
+
+**The chosen plan.** `logistic_regression`: 0.00154 s, 62 400 bytes at most, an error that depends on the data.
+
+Beside it, as selection reports them:
+
+- time of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+- memory of logistic_regression used beyond the sizes timed: n = 1 000 (timed down to 20 000, 20×)
+
+1 more plan is feasible.
+
+**Set aside by the parse:** `rate_of_the_leak`, `wind_at_each_look`, `hour_of_the_day`, `looks_before_the_last_one`, `differences_between_sources`.
+
+:::{dropdown} Every verdict
+| Reading | Clause | Method | Verdict | Reason |
+| --- | --- | --- | --- | --- |
+| `chance` | `chance_seen_again_by_wait` | `logistic_regression` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `two_state_markov_chain` | admitted |  |
+| `chance` | `chance_seen_again_by_wait` | `binned_detection_fraction` | undetermined | needs well_sampled, which the sentence does not declare |
+| `chance` | `chance_seen_again_by_wait` | `difference_in_differences` | wrong_answer | asked for probability_of_an_outcome; it gives effect_against_a_comparison_group |
+| `chance` | `chance_seen_again_by_wait` | `error_propagated_gaussian_process` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `expectation_propagation` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `gaussian_process_regression` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `laplace_latent_field` | wrong_answer | asked for probability_of_an_outcome; it gives approximate_posterior |
+| `chance` | `chance_seen_again_by_wait` | `multilayer_perceptron_regression` | wrong_answer | asked for probability_of_an_outcome; it gives best_estimate |
+| `chance` | `chance_seen_again_by_wait` | `ordinary_least_squares` | wrong_answer | asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `population_prior_fit` | wrong_answer | asked for probability_of_an_outcome; it gives penalised_least_squares |
+| `chance` | `chance_seen_again_by_wait` | `residual_block_bootstrap` | wrong_answer | asked for probability_of_an_outcome; it gives calibrated_interval |
+| `chance` | `chance_seen_again_by_wait` | `stochastic_gradient_descent` | wrong_answer | asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit |
 :::

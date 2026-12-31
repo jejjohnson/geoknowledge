@@ -1,0 +1,284 @@
+# Domain layer, Earth, methane: the nouns of what makes the methane, rather than of what
+# sees it. Two of the campaign's targets make their gas biologically, a tip by microbes in
+# buried waste and a dairy by microbes in a rumen, and the third question here is about the
+# people who are told of a leak.
+
+# --- a tip -------------------------------------------------------------------------
+- id: waste_buried_each_year
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [load]
+  summary: >-
+    The mass of waste the tip took in each year of its life, from the operator's returns or
+    from the city's own figures.
+  declares:
+    units: "kg"
+
+- id: years_since_each_load
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [load]
+  summary: The years between the middle of the year each load was buried and today.
+  declares:
+    units: "yr"
+
+- id: how_fast_the_waste_rots
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The first-order rate at which buried waste gives up its carbon, about 0.02 a year in dry
+    ground and 0.07 in wet, which is the largest uncertainty in the answer.
+  declares:
+    units: "yr-1"
+
+- id: gas_a_kilogram_of_waste_holds
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The methane a kilogram of this waste can give off over its whole life, about 0.067 kg for
+    municipal waste, which is a hundred cubic metres a tonne.
+  declares:
+    units: "kg kg-1"
+
+- id: share_the_cover_eats
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The share of the gas that the microbes in the tip's cover soil eat before it reaches the
+    air, a tenth by the usual default.
+  declares:
+    units: "1"
+
+- id: gas_the_tip_gives_off
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: The methane the tip puts into the air in a year, after the cover has eaten its share.
+  declares:
+    units: "kg yr-1"
+
+# --- a herd ------------------------------------------------------------------------
+- id: animals_in_each_herd
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [herd]
+  summary: How many ruminants each farm holds, from the county's returns or a count on a picture.
+  declares:
+    units: "1"
+
+- id: energy_each_animal_eats
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [herd]
+  summary: >-
+    The gross energy one animal of the herd takes in a day, about 300 megajoules for a dairy
+    cow in milk and half that for a grazing beef animal.
+  declares:
+    units: "MJ d-1"
+
+- id: share_of_the_feed_lost_as_methane
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The share of the energy an animal takes in that leaves it as methane, about 0.065 on
+    forage and nearer 0.03 on grain.
+  declares:
+    units: "1"
+
+- id: energy_a_kilogram_of_methane_carries
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: The energy of combustion of a kilogram of methane, 55.65 megajoules.
+  declares:
+    units: "MJ kg-1"
+
+- id: gas_each_herd_gives_off
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [herd]
+  summary: The methane the animals of each herd give off in a day, which is not what the farm gives off.
+  declares:
+    units: "kg d-1"
+
+# --- the operators we told -----------------------------------------------------------
+- id: days_since_we_told_them
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [notice]
+  summary: >-
+    For each notice sent, the days between sending it and the leak stopping, or, where the
+    leak is still running, between sending it and the end of the record.
+  declares:
+    units: "d"
+
+- id: whether_it_is_still_leaking
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [notice]
+  summary: >-
+    One for each notice whose leak was still there at the end of the record, nought for each
+    one that stopped, which is what makes the record a censored one.
+  declares:
+    units: "1"
+
+- id: the_deadline_we_promised
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: The days within which the programme says a notified leak should be dealt with.
+  declares:
+    units: "d"
+
+- id: share_stopped_by_the_deadline
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: The share of notified leaks that will have stopped by the deadline, at the rate the record shows.
+  declares:
+    units: "1"
+# --- rice paddies ------------------------------------------------------------------
+- id: size_of_each_paddy
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [paddy]
+  summary: >-
+    The area of each flooded field planted to rice, from the district's returns or a map of the
+    crop.
+  declares: {units: "ha"}
+- id: days_the_rice_stands
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [paddy]
+  summary: >-
+    The days between planting and harvest on each paddy, about a hundred for one crop.
+  declares: {units: "d"}
+- id: what_the_water_does_to_it
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [paddy]
+  summary: >-
+    The factor for how each paddy is watered through the season: 1 when it is kept flooded, 0.71
+    when it is drained once and 0.55 when it is drained several times.
+  declares: {units: "1"}
+- id: what_the_months_before_did
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [paddy]
+  summary: >-
+    The factor for how each paddy stood before planting: 1 when it was dry for less than half a
+    year and 0.89 when it was dry for longer.
+  declares: {units: "1"}
+- id: straw_and_manure_ploughed_in
+  layer: domain
+  part: noun
+  kind: set
+  dims: [paddy, amendment]
+  summary: >-
+    What was ploughed into each paddy before it was flooded, in tonnes a hectare: straw dry,
+    everything else fresh.
+  declares: {units: "t ha-1"}
+- id: gas_from_a_plain_flooded_paddy
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The methane a hectare kept flooded, with nothing ploughed in, gives off in a day: 1.19 kg
+    over the world's trials, 0.85 in South Asia and 0.65 in North America.
+  declares: {units: "kg ha-1 d-1"}
+- id: what_each_is_worth_in_straw
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [amendment]
+  summary: >-
+    What a tonne of each thing ploughed in is worth in fresh straw: 1 for straw put in within a
+    month of planting, 0.19 for straw put in earlier, 0.17 for compost, 0.21 for farmyard
+    manure.
+  declares: {units: "1"}
+- id: gas_each_paddy_gives_off
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [paddy]
+  summary: >-
+    The methane each paddy gives off over the season the rice stands in it.
+  declares: {units: "kg"}
+
+# --- a wetland --------------------------------------------------------------------
+- id: share_of_the_ground_under_water
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [marsh_cell]
+  summary: >-
+    The share of each square of the marsh that stands under water or is soaked to the surface,
+    from a radar map or a flood map.
+  declares: {units: "1"}
+- id: carbon_the_soil_breathes_out
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [marsh_cell]
+  summary: >-
+    The carbon microbes breathe out of a square metre of soil in a day, from a model of the
+    land's carbon.
+  declares: {units: "mg m-2 d-1"}
+- id: warmth_of_the_ground
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [marsh_cell]
+  summary: >-
+    The temperature of the skin of the ground over each square, averaged over the same days.
+  declares: {units: "degC"}
+- id: share_of_that_carbon_leaving_as_methane
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    The milligrams of methane that leave for each milligram of carbon breathed out, at nought
+    degrees, set beforehand so that all the world's wetlands add up to a known total.
+  declares: {units: "mg mg-1"}
+- id: how_much_ten_degrees_does
+  layer: domain
+  part: noun
+  kind: set
+  dims: []
+  summary: >-
+    How many times more methane leaves for every ten degrees the ground warms, between 1 and 3
+    and usually taken as 2.
+  declares: {units: "1"}
+- id: gas_the_marsh_gives_off
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [marsh_cell]
+  summary: >-
+    The methane a square metre of each square gives off in a day, its dry ground counted in.
+  declares: {units: "mg m-2 d-1"}

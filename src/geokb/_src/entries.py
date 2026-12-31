@@ -21,7 +21,9 @@ KnowledgeBase = dict[str, Entry]
 # it has only the Python one.
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
-LAYERS = ("core", "general", "domain", "implementation")
+# A link sits above the systems it joins, so that it may name two of them, and below
+# the implementation layer, which may name anything.
+LAYERS = ("core", "general", "domain", "links", "implementation")
 # The status of a strategy that a course teaches and no clause has bound.
 SEED = "seed"
 # A commit an entry points at, written in full so that it cannot move.
@@ -167,22 +169,126 @@ def walk(parse: Entry) -> tuple[Step, ...]:
 def application(entry: Entry) -> str | None:
     """The application a domain entry belongs to, read from the folder it is filed in.
 
-    ``domain/<field>/<application>/…`` gives the application; an entry filed directly
-    under ``domain/<field>/`` is shared by the field's applications, and an entry of
+    ``domain/<system>/<application>/…`` gives the application; an entry filed directly
+    under ``domain/<system>/`` is shared by the system's applications, and an entry of
     another layer belongs to none.
 
     Examples:
-        >>> application({"_file": "domain/geoscience/methane/nouns.yaml"})
+        >>> application({"_file": "domain/earth/methane/nouns.yaml"})
         'methane'
-        >>> application({"_file": "domain/geoscience/nouns.yaml"}) is None
+        >>> application({"_file": "domain/earth/nouns.yaml"}) is None
         True
         >>> application({"_file": "general/verbs.yaml"}) is None
         True
     """
-    folders = Path(entry["_file"]).parts[:-1]
-    if len(folders) >= 3 and folders[0] == "domain":
-        return folders[2]
-    return None
+    return home(entry)[1]
+
+
+def home(entry: Entry) -> tuple[str | None, str | None]:
+    """The system and the application a domain entry is filed under.
+
+    Examples:
+        >>> home({"_file": "domain/earth/methane/nouns.yaml"})
+        ('earth', 'methane')
+        >>> home({"_file": "domain/earth/nouns.yaml"})
+        ('earth', None)
+        >>> home({"_file": "general/verbs.yaml"})
+        (None, None)
+    """
+    folders = Path(entry.get("_file", "")).parts[:-1]
+    if len(folders) < 2 or folders[0] != "domain":
+        return None, None
+    return folders[1], folders[2] if len(folders) > 2 else None
+
+
+# What is filed in ``general/`` itself.
+COMPUTATION = "rule.computation"
+# The kinds of rule that hold for every system, and are never declared.
+EVERYWHERE = frozenset({COMPUTATION, "rule.evidence"})
+
+
+def rule(entry: Entry) -> str:
+    """The kind of rule a universal entry is, read from its folder.
+
+    ``general/<rule>/…`` gives the rule; what is filed in ``general/`` itself, or with
+    the house notation, is computation.
+
+    Examples:
+        >>> rule({"_file": "general/physics/principles.yaml"})
+        'rule.physics'
+        >>> rule({"_file": "general/principles.yaml"})
+        'rule.computation'
+    """
+    folders = Path(entry.get("_file", "")).parts[1:-1]
+    if not folders or folders[0] == "symbols":
+        return COMPUTATION
+    return f"rule.{folders[0]}"
+
+
+def obeys(knowledge_base: KnowledgeBase, entry: Entry) -> set[str]:
+    """The kinds of rule a domain entry may build on: those its application declares in
+    its system's ``system.yaml``, and what holds everywhere (:data:`EVERYWHERE`).
+
+    An entry the whole system shares may build on what any of its applications obeys.
+
+    Examples:
+        >>> kb = {"system.earth": {"applications": {
+        ...     "ocean": {"obeys": ["rule.physics"]},
+        ...     "methane": {"obeys": ["rule.physics", "rule.chemistry"]}}}}
+        >>> sorted(obeys(kb, {"_file": "domain/earth/ocean/nouns.yaml"}))
+        ['rule.computation', 'rule.evidence', 'rule.physics']
+        >>> len(obeys(kb, {"_file": "domain/earth/nouns.yaml"}))
+        4
+    """
+    system, own = home(entry)
+    applications = knowledge_base.get(f"system.{system}", {}).get("applications", {})
+    declared = [applications.get(own, {})] if own else applications.values()
+    return {*EVERYWHERE, *(name for each in declared for name in each.get("obeys", []))}
+
+
+def may_build_on(knowledge_base: KnowledgeBase, entry: Entry, target: Entry) -> bool:
+    """Whether one entry may build on another, by the four levels and the rules.
+
+    From the most general, the levels are the grammar (``core``), what is universal
+    (``general``), a system (``domain/<system>/``) and an application
+    (``domain/<system>/<application>/``). An entry builds on its own level or one
+    below it, and inside the domain only on its own system and its own application.
+    A universal entry of a kind of rule (``general/physics/``) builds on that kind and
+    on what holds everywhere, and only what obeys that kind builds on it.
+    An implementation or a platform may point at any entry.
+
+    Examples:
+        >>> kb = {"system.earth": {"applications": {
+        ...     "methane": {"obeys": ["rule.physics"]}}}}
+        >>> def filed(layer, file):
+        ...     return {"layer": layer, "_file": file}
+        >>> methane = filed("domain", "domain/earth/methane/nouns.yaml")
+        >>> earth = filed("domain", "domain/earth/nouns.yaml")
+        >>> population = filed("domain", "domain/population/nouns.yaml")
+        >>> general = filed("general", "general/nouns.yaml")
+        >>> may_build_on(kb, methane, earth), may_build_on(kb, methane, general)
+        (True, True)
+        >>> may_build_on(kb, earth, methane), may_build_on(kb, general, earth)
+        (False, False)
+        >>> may_build_on(kb, population, earth)
+        False
+        >>> physics = filed("general", "general/physics/principles.yaml")
+        >>> may_build_on(kb, methane, physics), may_build_on(kb, population, physics)
+        (True, False)
+    """
+    if LAYERS.index(target["layer"]) > LAYERS.index(entry["layer"]):
+        return False
+    if target["layer"] == "general" and entry["layer"] == "general":
+        return rule(target) in {*EVERYWHERE, rule(entry)}
+    if entry["layer"] != "domain":
+        return True
+    if target["layer"] == "general":
+        return rule(target) in obeys(knowledge_base, entry)
+    if target["layer"] == "core":
+        return True
+    system, own = home(entry)
+    target_system, target_application = home(target)
+    return system == target_system and target_application in (None, own)
 
 
 def core_verb(knowledge_base: KnowledgeBase, verb: str) -> str:

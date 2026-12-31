@@ -51,7 +51,10 @@ Settings: `observation_error_ppb` = `15.0`, `regularisation_factor` = `1.0`.
 ## Where it is used
 
 - `estimate_methane_flux`, clause `quantify_flux`: undetermined (needs prior_covariance_declared, which the sentence does not declare).
+- `how_much_magma_is_under_the_field`, clause `volume_from_the_uplift`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
+- `how_much_of_the_river_came_from_the_volcano`, clause `what_share_each_water_supplied`: wrong answer (asked for shares_of_the_sources; it gives calibrated_interval).
 - `invert_basin_emissions`, clause `invert_emissions_analytically`: admitted. It is in the plan selection chose.
+- `when_were_the_dead_of_1918_infected`, clause `date_the_infections`: wrong answer (asked for best_estimate; it gives calibrated_interval).
 
 ## In GeoStack
 

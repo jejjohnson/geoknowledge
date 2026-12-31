@@ -37,6 +37,7 @@ def _figure(**changes) -> entries.Entry:
         "teaches": "one idea",
         "shows": "a map",
         "methods": ["kriging"],
+        "plots": ["field-map"],
         "data": {"dataset": "GHCN", "variable": "rain", "structure": "point_network"},
         "captions": {"intro": "a", "working": "b", "deep": "c"},
         "source": {
@@ -58,6 +59,7 @@ def _figure(**changes) -> entries.Entry:
         ({"captions": {"intro": "a", "deep": "c"}}, "one caption each"),
         ({"captions": {"intro": "", "working": "b", "deep": "c"}}, "one caption each"),
         ({"methods": []}, "names the methods"),
+        ({"plots": ["pie-chart"]}, "'pie-chart' is not a standard plot"),
         ({"methods": ["rain"]}, "'rain' is not a method"),
         ({"data": {"dataset": "GHCN", "variable": "rain"}}, "unknown data structure"),
         ({"source": {"repo": "o/r", "commit": "main", "script": "s"}}, "full commit"),
@@ -68,6 +70,14 @@ def test_a_wrong_record_is_reported(changes, said):
     known = {"kriging": {"part": "strategy"}}
     assert figures.check(known, _figure()) == []
     assert any(said in line for line in figures.check(known, _figure(**changes)))
+
+
+def test_a_figure_says_so_when_no_standard_plot_fits():
+    known = {"kriging": {"part": "strategy"}}
+    assert figures.check(known, _figure(plots=[])) == []
+    untagged = _figure()
+    del untagged["plots"]
+    assert "names its standard plots" in figures.check(known, untagged)[0]
 
 
 def test_dvc_tracks_the_files_of_every_picture(knowledge_base):
@@ -114,6 +124,7 @@ def test_the_lexicon_shows_a_figure_and_does_not_count_it_as_a_use(
     assert figure["pictures"] == ["madrid_wet_days"]
     assert figure["shown_in"] == ["page.md"]
     assert figure["text"] == figure["teaches"]
+    assert figure["answers"] == {"filled-gap": figures.PLOTS["filled-gap"]}
     assert "kalman_smoother" in figure["points_at"]
     assert "fig.madrid_wet_days" not in record["kalman_smoother"]["pointed_at_by"]
     users = concordance.concordance_index(knowledge_base)["kalman_smoother"]

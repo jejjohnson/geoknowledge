@@ -117,6 +117,20 @@ def test_an_unknown_clause_is_offered_the_closest_ones(knowledge_base, flux):
     assert "`retrieve_column`" in outcome.questions[0].text
 
 
+def test_a_replaced_clause_is_refused_and_its_successor_named(knowledge_base, flux):
+    replaced = {**knowledge_base["retrieve_column"], "replaced_by": "newer_retrieval"}
+    newer = {**knowledge_base["retrieve_column"], "id": "newer_retrieval"}
+    trial = {
+        **knowledge_base,
+        "retrieve_column": replaced,
+        "newer_retrieval": newer,
+    }
+    outcome = check.check(trial, flux)
+    assert outcome.plans == ()
+    said = [question.text for question in outcome.questions]
+    assert any("retrieve_column, replaced by newer_retrieval" in text for text in said)
+
+
 def test_a_broken_join_names_the_clause_that_would_join_it(knowledge_base, flux):
     # The design doc's first parse of the flux sentence: no unit conversion.
     candidate = copy.deepcopy(flux)

@@ -1,0 +1,197 @@
+# Universal layer, evidence: methods whose answer is about what a change did, not about what
+# a system will do next. They lean on the evidence principles beside them, which hold for
+# every system and are never declared.
+
+- id: difference_in_differences
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  scales: [in_memory]
+  aliases: [difference in differences, two-way comparison of before and after]
+  summary: >-
+    What a change did to the group it reached: each unit's change from before to after, then
+    the average of those changes where the change arrived, less the average where it did not,
+    with the standard error taken over units so that one group moving together is not counted
+    as evidence.
+  hides: >-
+    That the comparison group stands in for a world that did not happen, which nothing in the
+    record can show. That every unit counts the same, whatever its size, so one small county
+    weighs as much as a city. That a level shift is all it finds: a change whose effect grows
+    over the window is reported as its average over that window. And that with one unit on a
+    side there is no spread to take, so the answer comes with no error at all.
+  math: "τ̂ = mean_{i in treated} Δ_i − mean_{i in control} Δ_i, with Δ_i = mean_{t ≥ t_0} y_it − mean_{t < t_0} y_it, and the standard error the two-sample one over the Δ_i"
+  steps: []
+  connective: then
+  contract:
+    inputs:
+      values: {dims: ["{period}", "{unit}"], units: '{value}', symbol: '\mat{Y}', element: 'y_{t i}', index: [t, i], role: input}
+      reached: {dims: ["{unit}"], units: "1", dtype: bool, symbol: '\vect{d}', element: 'd_i', index: [i], role: input}
+      after: {dims: ["{period}"], units: "1", dtype: bool, symbol: '\vect{a}', element: 'a_t', index: [t], role: input}
+    outputs:
+      effect: {dims: [], units: '{value}', symbol: '\hat{\tau}', role: output}
+      spread: {dims: [], units: '{value}', symbol: '\hat{\sigma}_\tau', role: output}
+  sizes: {period: 'T', unit: 'n'}
+  where:
+    - {symbol: '\Delta_i', index: [i], means: "unit i's change, its average after less its average before", role: estimated, shape: '\mathbb{R}', units: '{value}'}
+    - {symbol: 'n_1', means: "how many units the change reached", role: estimated, shape: '\mathbb{N}', units: "1"}
+    - {symbol: 'n_0', means: "how many it did not", role: estimated, shape: '\mathbb{N}', units: "1"}
+  satisfies:
+    - question: distribution
+      requirement: effect_against_a_comparison_group
+      preconditions: {comparison_group_available: true, units_per_group: {min: 2}}
+  costs:
+    time:
+      expr: "T*n"
+      basis: derived
+      derivation: "each value is read once into one of the two averages of its own unit, then the units are averaged twice"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "one change per unit"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [counterfactual, parallel_paths_without_the_change]
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rEst{\Delta_i} = \frac{\sum_t \rIn{a_t} \rIn{y_{t i}}}{\sum_t \rIn{a_t}} - \frac{\sum_t (1 - \rIn{a_t}) \rIn{y_{t i}}}{\sum_t (1 - \rIn{a_t})}'
+      - '\rOut{\hat{\tau}} = \frac{1}{\rEst{n_1}} \sum_i \rIn{d_i} \rEst{\Delta_i} - \frac{1}{\rEst{n_0}} \sum_i (1 - \rIn{d_i}) \rEst{\Delta_i}'
+      - '\rOut{\hat{\sigma}_\tau} = \sqrt{\frac{s_1^2}{\rEst{n_1}} + \frac{s_0^2}{\rEst{n_0}}}, \text{ with } s_1^2 \text{ and } s_0^2 \text{ the spreads of the } \rEst{\Delta_i} \text{ in each group}'
+    numpy: |-
+      # each unit's change: its average after, less its average before
+      change = values[after].mean(axis=0) - values[~after].mean(axis=0)
+      one, nil = change[reached], change[~reached]
+      effect = one.mean() - nil.mean()
+      # the spread over units, so that a group moving together is not evidence
+      spread = np.sqrt(one.var(ddof=1) / one.size + nil.var(ddof=1) / nil.size)
+    jax: |-
+      def difference_in_differences(
+          values: Float[Array, "period unit"],
+          reached: Bool[Array, "unit"],
+          after: Bool[Array, "period"],
+      ) -> tuple[Float[Array, ""], Float[Array, ""]]:
+          # each unit's change: its average after, less its average before
+          late = jnp.average(values, axis=0, weights=after)
+          early = jnp.average(values, axis=0, weights=~after)
+          change = late - early
+
+          def moments(mask):
+              size = jnp.sum(mask)
+              mean = jnp.average(change, weights=mask)
+              # the unbiased spread over the units of one group, nan with fewer than two
+              spread = jnp.sum(mask * (change - mean) ** 2) / (size - 1)
+              return mean, spread / size
+
+          mean_one, var_one = moments(reached)
+          mean_nil, var_nil = moments(~reached)
+          return mean_one - mean_nil, jnp.sqrt(var_one + var_nil)
+    rust: |-
+      fn difference_in_differences(
+          values: ArrayView2<f64>, reached: ArrayView1<bool>, after: ArrayView1<bool>,
+      ) -> (f64, f64) {
+          // each unit's change: its average after, less its average before
+          let mean_over = |column: ArrayView1<f64>, mask: ArrayView1<bool>| -> f64 {
+              let kept: Vec<f64> = column.iter().zip(mask).filter(|(_, m)| **m).map(|(v, _)| *v).collect();
+              kept.iter().sum::<f64>() / kept.len() as f64
+          };
+          let change: Vec<f64> = (0..values.ncols())
+              .map(|i| mean_over(values.column(i), after) - mean_over(values.column(i), after.mapv(|a| !a).view()))
+              .collect();
+          // the mean and the squared standard error of one group's changes
+          let moments = |want: bool| -> (f64, f64) {
+              let kept: Vec<f64> = change.iter().zip(reached).filter(|(_, d)| **d == want).map(|(c, _)| *c).collect();
+              let size = kept.len() as f64;
+              let mean = kept.iter().sum::<f64>() / size;
+              let spread = kept.iter().map(|c| (c - mean).powi(2)).sum::<f64>() / (size - 1.0);
+              (mean, spread / size)
+          };
+          let ((mean_one, var_one), (mean_nil, var_nil)) = (moments(true), moments(false));
+          (mean_one - mean_nil, (var_one + var_nil).sqrt())
+      }
+  sources:
+    - "Card and Krueger (1994), Minimum Wages and Employment: A Case Study of the Fast-Food Industry in New Jersey and Pennsylvania, American Economic Review 84(4), 772–793 (the two differences, over restaurants either side of a state line)"
+    - "Bertrand, Duflo and Mullainathan (2004), How Much Should We Trust Differences-in-Differences Estimates?, The Quarterly Journal of Economics 119(1), 249–275, doi:10.1162/003355304772839588 (why the standard error is taken over units, and what happens when it is not)"
+
+- id: exponential_wait_from_censored_records
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: fit_distribution
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
+  scales: [in_memory]
+  aliases: [censored exponential fit, time-to-event rate, survival by a deadline]
+  summary: >-
+    The share of a set of waits that will have ended by a deadline, from a record in which
+    some have ended and the rest are still running: the rate is how many ended divided by all
+    the waiting there has been, ended or not, and the share by the deadline follows from it.
+  hides: >-
+    That the waits still running carry as much of the answer as the ones that ended, and that
+    leaving them out is the usual way to get this wrong: a record of waits that ended is a
+    record of the short ones. That one rate is fitted for every wait, so nothing here says
+    some wait longer than others, and nothing lets the rate change as the wait goes on, which
+    is what a Weibull or a hazard with covariates would. And that the rate is fitted to a
+    record of what happened, so it holds only while whatever set it stays as it was.
+  math: >-
+    lambda = sum_j (1 - c_j) / sum_j w_j, the number of waits that ended over all the waiting
+    in the record, with c_j marking a wait still running; then s = 1 - exp(-lambda D) is the
+    share ended by the deadline D, and 1 / lambda the mean wait
+  contract:
+    inputs:
+      waits: {dims: ['{record}'], units: '{time}', symbol: '\vect{w}', element: 'w_j', index: [j], role: input}
+      still_running: {dims: ['{record}'], units: '1', symbol: '\vect{c}', element: 'c_j', index: [j], role: input}
+      deadline: {dims: [], units: '{time}', symbol: D, element: D, index: [], role: input}
+    outputs:
+      share_by_the_deadline: {dims: [], units: '1', symbol: s, element: s, index: [], role: output}
+  sizes: {record: 'n'}
+  where:
+    - {symbol: '\lambda', index: [], means: "the rate at which a wait ends, fitted from the record", role: estimated, shape: '\mathbb{R}_{\geq 0}', units: "{time}-1"}
+  satisfies:
+    - {question: point_value, requirement: share_acted_on_by_a_deadline}
+  costs:
+    time: {expr: "n", basis: derived, derivation: "two sums over the record"}
+    memory: {expr: "n", basis: derived, derivation: "the record itself"}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - \rEst{\lambda} = \frac{\sum_j \left( 1 - \rIn{c_j} \right)}{\sum_j \rIn{w_j}} \text{ so } \rOut{s} = 1 - e^{-\rEst{\lambda} \rIn{D}}
+    numpy: |-
+      ended = (1.0 - still_running).sum()
+      waiting = waits.sum()
+      # no waiting at all is no record, and no answer; the guard keeps the gradient finite
+      safe = np.where(waiting > 0.0, waiting, 1.0)
+      rate = np.where(waiting > 0.0, ended / safe, np.nan)
+      share_by_the_deadline = 1.0 - np.exp(-rate * deadline)
+    jax: |-
+      def exponential_wait_from_censored_records(
+          waits: Float[Array, "record"],
+          still_running: Float[Array, "record"],
+          deadline: Float[Array, ""],
+      ) -> Float[Array, ""]:
+          # every wait counts its time, whether it ended or is still running; only the ones
+          # that ended count as events
+          ended = jnp.sum(1.0 - still_running)
+          waiting = jnp.sum(waits)
+          safe = jnp.where(waiting > 0.0, waiting, 1.0)
+          rate = jnp.where(waiting > 0.0, ended / safe, jnp.nan)
+          return 1.0 - jnp.exp(-rate * deadline)
+    rust: |-
+      fn exponential_wait_from_censored_records(
+          waits: ArrayView1<f64>,
+          still_running: ArrayView1<f64>,
+          deadline: f64,
+      ) -> f64 {
+          // every wait counts its time; only the ones that ended count as events
+          let ended: f64 = still_running.iter().map(|&c| 1.0 - c).sum();
+          let waiting: f64 = waits.iter().sum();
+          if waiting <= 0.0 {
+              return f64::NAN;
+          }
+          let rate = ended / waiting;
+          1.0 - (-rate * deadline).exp()
+      }
+  sources:
+    - "Kalbfleisch and Prentice (2002), The Statistical Analysis of Failure Time Data, 2nd edition, Wiley, doi:10.1002/9781118032985 (the likelihood of a record with waits still running, and the rate it gives for an exponential wait)"

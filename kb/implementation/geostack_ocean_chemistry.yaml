@@ -1,0 +1,65 @@
+# Implementation layer: what the stack has for the three methods the ocean's chemistry and
+# biology add (30 December 2026), looked for in the libraries as they are cloned here that
+# day, not at the commits geostack pins. The stack carries these quantities as data and does
+# not compute any of them: there is a variable contract for the pressure of carbon in the sea
+# and a product preset that reads it, and a retrieval that turns colour into chlorophyll, but
+# nothing that turns carbon and alkalinity into a pressure, a pressure difference into a flux,
+# or chlorophyll into production.
+- id: not_found.carbonate_system_from_alkalinity
+  layer: implementation
+  part: implementation
+  strategy: carbonate_system_from_alkalinity
+  status: not_found
+  searched: >-
+    grep -rinE "alkalinit|carbonate|dissolved_inorganic|pco2|\bdic\b" over the src/ and
+    packages/*/src of every library cloned here returns three things, none of them this
+    method: geotoolz's variable contract for SPCO2, the surface pressure of carbon dioxide
+    (packages/geotoolz-contracts/src/geocontracts/_src/variable.py, line 830, at
+    c2ca966846b84e0a30381f86acc6c410f0058d99), which names and checks the field; the CMEMS
+    biogeochemistry preset that reads such fields from a store
+    (packages/geotoolz-products/src/geoproducts/cmems/_src/presets/bgc.py, same commit); and
+    pyrox-lgm's DIC, which is the deviance information criterion and has nothing to do with
+    dissolved carbon. Carrying the answer is not computing it: no library in the stack solves
+    the speciation.
+- id: not_found.gas_transfer_with_the_wind
+  layer: implementation
+  part: implementation
+  strategy: gas_transfer_with_the_wind
+  status: not_found
+  searched: >-
+    grep -rinE "schmidt|gas_transfer|piston_velocity|wanninkhof" over the same sources returns
+    one hit, and it is a different Schmidt: functax's Schmidt semi-normalised Legendre
+    functions (src/functax/_src/basis/_legendre.py, the normalisation of a basis, not the
+    ratio of viscosity to diffusivity). radiomax owns the empirical formulas with given
+    coefficients that are applied pixel by pixel, which is exactly this method's shape, and it
+    has nothing for air-sea exchange: over its src/ at
+    213db296a860c7ffb3329ecef3e22a9262190e9a, grep -rinE "transfer_velocity|piston" and even
+    grep -rilE "flux" return no file at all. If this method is ever written in the stack,
+    radiomax is where it goes.
+- id: not_found.depth_integrated_production
+  layer: implementation
+  part: implementation
+  strategy: depth_integrated_production
+  status: not_found
+  searched: >-
+    grep -rinE "chlorophyll|\bchl\b|euphotic|primary_production|\bnpp\b" over the same sources
+    finds radiomax's band_ratio_chlorophyll (src/radiomax/_src/retrievals/ocean_colour.py,
+    line 26, at 213db296a860c7ffb3329ecef3e22a9262190e9a), the band-ratio polynomial that
+    turns a ratio of reflectances into chlorophyll, and nothing about production. That
+    retrieval gives this method its first input and stops there: it says how much chlorophyll
+    the surface holds, not what the column below it fixes. The knowledge base's own
+    band_ratio_index is the generic two-channel ratio used for methane plumes, and is not that
+    polynomial either.
+- id: not_found.pressure_from_carbon_and_acidity
+  layer: implementation
+  part: implementation
+  strategy: pressure_from_carbon_and_acidity
+  status: not_found
+  searched: >-
+    the same grep as the carbonate method above, grep -rinE
+    "alkalinit|carbonate|dissolved_inorganic|pco2|\bdic\b" over the src/ and packages/*/src of
+    every library cloned here: the only hits are geotoolz's SPCO2 variable contract and the
+    CMEMS preset that reads it, which carry the pressure as a field, and pyrox-lgm's unrelated
+    DIC. Nothing in the stack computes a pressure from either pair, and this one is three
+    lines of arithmetic with no solve in it, so it would sit in radiomax beside the other
+    formulas with given coefficients rather than in a numerics library.

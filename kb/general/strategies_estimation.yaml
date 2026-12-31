@@ -124,6 +124,17 @@
       plan: [optimal_interpolation]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy, representativeness_error]
+  model:  # no card and no physics: it is described from the data alone
+    data:
+      sample: a_point
+      # The best linear estimate needs the covariance alone; its spread, read as an
+      # interval, needs bell-shaped values.
+      family: undecided
+      hidden: a_noisy_truth
+      grouped_by: ungrouped
+      given: [place]
+      joined: nearby_samples_inform
+      memory: no_past
   notations:
     tex:
       - '\rEst{\mat{K}_{yy}} = [k(\rIn{\vect{s}_{y,i}}, \rIn{\vect{s}_{y,j}})]_{i,j}, \text{ and } \rEst{\vect{k}_c} = [k(\rIn{\vect{s}_{x,c}}, \rIn{\vect{s}_{y,i}})]_{i}'
@@ -1068,6 +1079,142 @@
       }
   sources:
     - "Sherwin et al. (2021), Single-blind test of airplane-based hyperspectral methane detection via controlled releases, Elementa: Science of the Anthropocene 9, 00063, doi:10.1525/elementa.2021.00063 (detection rates read in ranges of emission over wind speed)"
+
+- id: two_state_markov_chain
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  aliases: [on-off process, random telegraph process, two-state continuous-time Markov model]
+  summary: >-
+    Fit how the chance of seeing a thing again falls with the time since it was last seen,
+    for a thing that switches on and off at random: from the chance of seeing it while it
+    is on, down to that chance times the share of the time it is on.
+  hides: >-
+    That every member of the sample shares one pair of switching rates. Where some are
+    nearly always on and others rarely, the curve falls and levels off for that reason
+    too, and the memory it gives is not that of any one of them. That the switching has
+    no clock: neither how long it has been on nor the hour of the day matters. That only
+    the last look counts, though the looks before it say more. And that a look that saw
+    nothing is either a miss or a thing that is off, which only looks much closer
+    together than the memory can tell apart.
+  math: "Pᵢ = p [π + (1 − π) exp(−rᵢ / T)], T = 1 / (a + b), π = a / (a + b), a and b the rates of switching on and off;  β = (p, π, T) = argmax Σᵢ [dᵢ log Pᵢ + (1 − dᵢ) log(1 − Pᵢ)], by Fisher scoring on (logit p, logit π, log T)"
+  contract: weights_from_outcomes
+  sizes: {sample: 'N'}
+  where:
+    - {symbol: '\gvect{\beta}', means: "the chance of a sighting while on, the share of the time on, and the memory", role: output, shape: '\mathbb{R}^3', units: "one per parameter"}
+    - {symbol: '\beta_j', index: [j], means: "one of the three weights, p, π and T in that order", role: output, shape: '\mathbb{R}', units: "one per parameter"}
+    - {symbol: P_i, means: "the probability of the outcome at element i", role: estimated, shape: '[0, 1]', units: "1"}
+    - {symbol: '\gvect{\theta}', means: "the weights without their limits, (logit p, logit π, log T)", role: estimated, shape: '\mathbb{R}^3', units: "one per parameter"}
+    - {symbol: '\theta_j', index: [j], means: "one of the three parameters θ", role: estimated, shape: '\mathbb{R}', units: "one per parameter"}
+    - {symbol: '\vect{P}', means: "the probability of the outcome at every element", role: estimated, shape: '[0, 1]^N', units: "1"}
+    - {symbol: '\mat{J}', means: "the derivative of every probability in the three parameters θ", role: estimated, shape: '\mathbb{R}^{N \times 3}', units: "one per parameter"}
+    - {symbol: '\mat{W}', means: "the diagonal matrix of 1 / (Pᵢ (1 − Pᵢ)), the precision of each outcome", role: estimated, shape: '\mathbb{R}^{N \times N}', units: "1"}
+  settings: {misses: fitted}
+  satisfies:
+    - question: function
+      requirement: probability_of_an_outcome
+      preconditions: {waits_from_a_yes: true}
+  costs:
+    time:
+      expr: "I*n*(10 + 6*p + 2*p**2)"
+      basis: derived
+      derivation: "each of the I scoring steps evaluates n probabilities with one exponential, about ten operations, their p derivatives, about six each, and the p by p information, a product and a sum for each of its entries"
+    memory:
+      expr: "n*(p + 3)"
+      basis: derived
+      derivation: "the n by p derivatives, beside the waits, the outcomes and the probabilities"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: leak_seen_again_v1
+      realism: real_truth
+      evidence: geobench/leak_seen_again_v1.json
+      sentence: will_the_leak_still_be_on
+      plan: [two_state_markov_chain]
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [intermittency, detection_bias, sampling_adequacy]
+  notations:
+    tex:
+      - '\rEst{P_i} = \rOut{\beta_1} \left[ \rOut{\beta_2} + (1 - \rOut{\beta_2}) \exp(-\rIn{r_i} / \rOut{\beta_3}) \right]'
+      - '\rEst{\gvect{\theta}} \leftarrow \rEst{\gvect{\theta}} + (\rEst{\mat{J}}^\top \rEst{\mat{W}} \rEst{\mat{J}})^{-1} \rEst{\mat{J}}^\top \rEst{\mat{W}} (\rIn{\vect{d}} - \rEst{\vect{P}}), \text{ then } \rOut{\gvect{\beta}} = (\sigma(\rEst{\theta_1}), \sigma(\rEst{\theta_2}), \exp \rEst{\theta_3})'
+    scipy: "optimize.curve_fit(lambda r, p, share, memory: p * (share + (1 - share) * np.exp(-r / memory)), predictor, outcome, p0=(0.7, 0.5, np.median(predictor)), bounds=(0, [1, 1, np.inf]))[0]  # least squares, not likelihood"
+    jax: |-
+      def two_state_markov_chain(
+          predictor: Float[Array, "sample"],
+          outcome: Bool[Array, "sample"],
+          *,
+          iterations: int = 50,
+      ) -> Float[Array, "param"]:
+          hits = outcome.astype(predictor.dtype)
+
+          def natural(theta):
+              # β = (σ(θ₁), σ(θ₂), exp θ₃), so that no step leaves the limits
+              return jax.nn.sigmoid(theta[0]), jax.nn.sigmoid(theta[1]), jnp.exp(theta[2])
+
+          def chance(theta):
+              # Pᵢ = p [π + (1 − π) exp(−rᵢ / T)]
+              seen, share, memory = natural(theta)
+              return seen * (share + (1 - share) * jnp.exp(-predictor / memory))
+
+          def scoring(_, theta):
+              probability = chance(theta)
+              slopes = jax.jacfwd(chance)(theta)
+              # W = diag(1 / (Pᵢ (1 − Pᵢ)))
+              precision = 1 / (probability * (1 - probability))
+              weighted = einx.multiply("sample a, sample -> sample a", slopes, precision)
+              # ∇ = Jᵀ W (d − P) and the information Jᵀ W J
+              gradient = einx.dot("sample a, sample -> a", weighted, hits - probability)
+              information = einx.dot("sample a, sample b -> a b", weighted, slopes)
+              operator = lx.MatrixLinearOperator(information, lx.positive_semidefinite_tag)
+              # θ ← θ + (Jᵀ W J)⁻¹ ∇
+              return theta + lx.linear_solve(operator, gradient).value
+
+          start = jnp.array([1.0, 0.0, 0.0], dtype=predictor.dtype)
+          start = start.at[2].set(jnp.log(jnp.median(predictor)))
+          theta = jax.lax.fori_loop(0, iterations, scoring, start)
+          weights = jnp.stack(natural(theta))
+          return weights
+    rust: |-
+      fn two_state_markov_chain(
+          predictor: ArrayView1<f64>,
+          outcome: ArrayView1<bool>,
+          iterations: usize,
+      ) -> Array1<f64> {
+          let sigmoid = |x: f64| 1.0 / (1.0 + (-x).exp());
+          // θ = (logit p, logit π, log T), started at the mean wait
+          let mut theta = array![1.0, 0.0, predictor.mean().unwrap().ln()];
+          for _ in 0..iterations {
+              let (seen, share, memory) = (sigmoid(theta[0]), sigmoid(theta[1]), theta[2].exp());
+              let mut gradient = Array1::<f64>::zeros(3);
+              let mut information = Array2::<f64>::zeros((3, 3));
+              for (&wait, &hit) in predictor.iter().zip(outcome.iter()) {
+                  let kept = (-wait / memory).exp();
+                  // Pᵢ = p [π + (1 − π) exp(−rᵢ / T)]
+                  let probability = seen * (share + (1.0 - share) * kept);
+                  // the row of J: ∂Pᵢ/∂θ
+                  let slopes = [
+                      (1.0 - seen) * probability,
+                      seen * share * (1.0 - share) * (1.0 - kept),
+                      seen * (1.0 - share) * kept * wait / memory,
+                  ];
+                  let precision = 1.0 / (probability * (1.0 - probability));
+                  let residual = if hit { 1.0 } else { 0.0 } - probability;
+                  for a in 0..3 {
+                      // Jᵀ W (d − P) and Jᵀ W J
+                      gradient[a] += precision * residual * slopes[a];
+                      for b in 0..3 {
+                          information[[a, b]] += precision * slopes[a] * slopes[b];
+                      }
+                  }
+              }
+              // θ ← θ + (Jᵀ W J)⁻¹ ∇
+              theta = &theta + &information.solve(&gradient).unwrap();
+          }
+          array![sigmoid(theta[0]), sigmoid(theta[1]), theta[2].exp()]
+      }
+  sources:
+    - "Kalbfleisch and Lawless (1985), The Analysis of Panel Data under a Markov Assumption, Journal of the American Statistical Association 80(392), 863–871, doi:10.1080/01621459.1985.10478195 (continuous-time Markov models fitted to states seen only at some times)"
+    - "Jackson (2011), Multi-State Models for Panel Data: The msm Package for R, Journal of Statistical Software 38(8), doi:10.18637/jss.v038.i08 (the same models when a state can be misread, as a leak that was missed)"
 
 # What a year of overpasses says about a source that is not always on.
 - id: persistence_weighted_mean
@@ -2147,3 +2294,132 @@
   sources:
     - "Watanabe (1960), Information Theoretical Analysis of Multivariate Correlation, IBM Journal of Research and Development 4, 66–82, doi:10.1147/rd.41.0066"
     - "Paninski (2003), Estimation of Entropy and Mutual Information, Neural Computation 15, 1191–1253, doi:10.1162/089976603321780272"
+
+# Fitting one case too thin to fit on its own, by letting the other cases say what to
+# expect (29 Dec 2026).
+- id: population_prior_fit
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  scales: [in_memory]
+  aliases: [Bayesian feedback, maximum a posteriori fit, shrinkage to the population, empirical Bayes fit of one case]
+  summary: >-
+    Fit a model's parameters to a few readings of one case by balancing the misfit against
+    the mean and spread of the parameters the other cases turned out to have.
+  hides: >-
+    That the other cases are taken to be like this one: the answer is pulled towards their
+    mean, and a case that is genuinely unlike them is fitted worst of all. That their mean
+    and spread are treated as known, though they were estimated from as few cases as there
+    are. That the readings are taken to be independent with one error each, and that the
+    pull is a Gaussian prior on the parameters as they are written, so writing a rate as
+    its logarithm is a different prior.
+  math: "θ̂ = argmin_θ Σᵢ ((yᵢ − fᵢ(θ)) / σ)² + Σⱼ ((θⱼ − mⱼ) / sⱼ)², with mⱼ and sⱼ the mean and spread over the K other cases of Θ; I Gauss–Newton steps from θ = m, the slopes by central differences of one hundredth of sⱼ"
+  contract:
+    inputs:
+      readings: {dims: [obs], units: '{value}', symbol: '\vect{y}', element: 'y_i', index: [i], role: input}
+      others: {dims: [sample, param], units: '{parameter}', symbol: '\mat{\Theta}', element: '\gvect{\theta}_k', index: [k], role: input}
+    outputs:
+      parameters: {dims: [param], units: '{parameter}', symbol: '\hat{\gvect{\theta}}', role: output}
+  sizes: {obs: 'N', sample: 'K', param: 'p'}
+  where:
+    - {symbol: '\vect{f}', means: "what the model answers at the points of the readings, for a set of parameters", role: estimated, shape: '\mathbb{R}^{p} \to \mathbb{R}^{N}', units: '{value}'}
+    - {symbol: '\vect{m}', means: "the mean of the other cases' parameters", role: estimated, shape: '\mathbb{R}^{p}', units: '{parameter}'}
+    - {symbol: '\vect{s}', means: "the spread of the other cases' parameters, one per parameter", role: estimated, shape: '\mathbb{R}_{> 0}^{p}', units: '{parameter}'}
+    - {symbol: '\sigma', means: "the error of one reading", role: parameter, shape: '\mathbb{R}_{> 0}', units: '{value}'}
+    - {symbol: 'I', means: "the number of Gauss–Newton steps", role: parameter, shape: '\mathbb{N}', units: "1"}
+  settings: {steps: 20}
+  satisfies:
+    - {question: point_value, requirement: penalised_least_squares}
+  costs:
+    time:
+      expr: "K*p + I*(2*p*N + 2*p**2*N + p**3)"
+      basis: derived
+      derivation: "the mean and spread of K rows of p parameters, then I steps, each 2 p answers of N readings by central differences, their p by p normal matrix and its factorisation"
+    memory:
+      expr: "K*p + p**2 + N"
+      basis: derived
+      derivation: "the other cases, the normal matrix of the p parameters, and the readings"
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [regression_to_the_mean, non_uniqueness, sampling_adequacy]
+  looked_up: "2026-12-29"
+  notations:
+    tex:
+      - '\rEst{\vect{m}} = \frac{1}{K} \sum_{k} \rIn{\gvect{\theta}_k}'
+      - '\rEst{\vect{s}}^2 = \frac{1}{K - 1} \sum_{k} (\rIn{\gvect{\theta}_k} - \rEst{\vect{m}})^2'
+      - '\rOut{\hat{\gvect{\theta}}} = \mathrm{argmin}_{\gvect{\theta}} \sum_i \left( \frac{\rIn{y_i} - \rEst{\vect{f}}(\gvect{\theta})_i}{\rPar{\sigma}} \right)^2 + \sum_j \left( \frac{\theta_j - \rEst{\vect{m}}_j}{\rEst{\vect{s}}_j} \right)^2, \text{ in } \rPar{I} \text{ steps}'
+    numpy: "fitted = scipy.optimize.least_squares(lambda t: np.r_[(answer(t) - readings) / noise, (t - others.mean(0)) / others.std(0, ddof=1)], others.mean(0)).x"
+    jax: |-
+      def population_prior_fit(
+          readings: Float[Array, "obs"],
+          others: Float[Array, "sample param"],
+          *,
+          answer: Callable[[Float[Array, "param"]], Float[Array, "obs"]],
+          noise: float,
+          steps: int = 20,
+      ) -> Float[Array, "param"]:
+          # m and s: what the other cases turned out to be
+          mean = einx.mean("[sample] param", others)
+          spread = jnp.std(others, axis=0, ddof=1)
+
+          def misfit(parameters: Float[Array, "param"]) -> Float[Array, "obs+param"]:
+              # the readings in errors, then the parameters in spreads of the others
+              return jnp.concatenate([
+                  (answer(parameters) - readings) / noise,
+                  (parameters - mean) / spread,
+              ])
+
+          def step(parameters, _):
+              # J by central differences of a hundredth of each parameter's spread
+              nudge = jnp.diag(spread / 100.0)
+              up = jax.vmap(lambda d: misfit(parameters + d))(nudge)
+              down = jax.vmap(lambda d: misfit(parameters - d))(nudge)
+              jacobian = einx.rearrange("param row -> row param", (up - down) / (spread[:, None] / 50.0))
+              # Δ = (JᵀJ)⁻¹ Jᵀ r, one Gauss–Newton step
+              normal = einx.dot("row a, row b -> a b", jacobian, jacobian)
+              gradient = einx.dot("row param, row -> param", jacobian, misfit(parameters))
+              operator = lx.MatrixLinearOperator(normal, lx.positive_semidefinite_tag)
+              return parameters - lx.linear_solve(operator, gradient).value, None
+
+          parameters, _ = jax.lax.scan(step, mean, None, length=steps)
+          return parameters
+    rust: |-
+      fn population_prior_fit(
+          readings: ArrayView1<f64>,
+          others: ArrayView2<f64>,
+          answer: impl Fn(ArrayView1<f64>) -> Array1<f64>,
+          noise: f64,
+          steps: usize,
+      ) -> Array1<f64> {
+          // m and s: what the other cases turned out to be
+          let mean = others.mean_axis(Axis(0)).unwrap();
+          let spread = others.std_axis(Axis(0), 1.0);
+          // the readings in errors, then the parameters in spreads of the others
+          let misfit = |theta: ArrayView1<f64>| {
+              let mut all = (&answer(theta) - &readings) / noise;
+              all.append(Axis(0), ((&theta.to_owned() - &mean) / &spread).view()).unwrap();
+              all
+          };
+          let mut theta = mean.clone();
+          for _ in 0..steps {
+              let residual = misfit(theta.view());
+              let mut jacobian = Array2::zeros((residual.len(), theta.len()));
+              for j in 0..theta.len() {
+                  // central differences of a hundredth of this parameter's spread
+                  let (mut up, mut down) = (theta.clone(), theta.clone());
+                  up[j] += spread[j] / 100.0;
+                  down[j] -= spread[j] / 100.0;
+                  let slope = (&misfit(up.view()) - &misfit(down.view())) / (spread[j] / 50.0);
+                  jacobian.column_mut(j).assign(&slope);
+              }
+              // Δ = (JᵀJ)⁻¹ Jᵀ r, one Gauss–Newton step
+              let normal = jacobian.t().dot(&jacobian);
+              let gradient = jacobian.t().dot(&residual);
+              let delta = normal.factorizec(UPLO::Lower).unwrap().solvec(&gradient).unwrap();
+              theta = &theta - &delta;
+          }
+          theta
+      }
+  sources:
+    - "Sheiner, Beal, Rosenberg and Marathe (1979), Forecasting individual pharmacokinetics, Clinical Pharmacology & Therapeutics 26, 294–305, doi:10.1002/cpt1979263294"

@@ -6,7 +6,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  places: [{level: inference_target, step: model_error}, {level: model_uncertainty, step: additive_noise}]
+  places: [{level: inference_target, step: model_error}, {level: model_uncertainty, step: the_step}]
   verb: fit_distribution
   scales: [in_memory]
   aliases: [learning the model error, innovation likelihood, evidence maximisation, adaptive filtering]

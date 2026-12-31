@@ -215,10 +215,16 @@ def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
         # the detection curves of the methane sentences: a probability, not a trend
         "logistic_regression": "wrong_answer",
         "binned_detection_fraction": "wrong_answer",
+        # the chance of seeing a leak again: a probability as well
+        "two_state_markov_chain": "wrong_answer",
         # the methane background's minibatches: a misfit, without an interval
         "stochastic_gradient_descent": "wrong_answer",
         # the backscattering profiles' network: a best estimate, without an interval
         "multilayer_perceptron_regression": "wrong_answer",
+        # fitting one person's rates against the others': a best estimate as well
+        "population_prior_fit": "wrong_answer",
+        # the wage rise either side of a line: an effect against a comparison group
+        "difference_in_differences": "wrong_answer",
         # the IASI retrieval's regressions give a calibrated interval as well, once
         # the query axis is left to the binding's dims (#39); each waits on what it
         # assumes of the input noise, which the sentence does not say

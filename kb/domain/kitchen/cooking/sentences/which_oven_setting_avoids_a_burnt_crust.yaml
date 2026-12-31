@@ -1,0 +1,49 @@
+# A choice of what to do, so no activity: the activities label questions about a system we
+# watch, and this one asks what to set. Browning as a reaction whose rate follows the
+# surface temperature is Purlis and Salvadori (2007, 2009). Sizes illustrative: thirty
+# halvings of the range between 100 °C and 250 °C.
+id: which_oven_setting_avoids_a_burnt_crust
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Say how hot to set the oven for this piece of food: the hottest setting whose crust is
+  still not burnt by the time the centre reaches the safe temperature.
+
+question:
+  kind: plan
+  requirement: most_within_a_limit
+
+declares:
+  forward_model_available: true
+
+given:
+  food_and_oven: {}
+  safe_centre_temperature: {}
+  browning_limit: {}
+
+# what the answer leaves out: the gentler browning of the first minutes, before the surface
+# is as hot as the oven; turning the oven down part way through; and the fat and the sugar
+# of this particular recipe, which decide how fast it browns at all
+residue: [browning_while_the_surface_warms, changing_the_setting_part_way, the_recipe_itself]
+
+sizes: {p: 4, I: 30, M: 481}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: search_the_setting
+    status: accepted
+    connective: then
+    clauses:
+      - choose_the_oven_setting
+
+alternatives:
+  - >-
+    The setting the recipe says, which is the answer for the recipe's own piece of food and
+    not for one twice as thick.
+  - >-
+    The hottest setting the oven has, with foil over the crust once it has coloured, which
+    works and is a different plan from the one the question asks for.

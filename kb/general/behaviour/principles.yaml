@@ -1,0 +1,10 @@
+# General layer, behaviour: principles about how people act. They are habits and not laws,
+# so a rate fitted to them can change as soon as people have a reason to change it.
+
+- id: people_react_to_what_they_see
+  layer: general
+  part: principle
+  statement: People change what they do when they learn of a danger or are told a forecast, so a rate fitted before they knew does not hold after.
+  reveals: [a contact rate that drifts as the news spreads, a forecast proved wrong by those who acted on it]
+  sources:
+    - "Funk, Salathé and Jansen (2010), Modelling the influence of human behaviour on the spread of infectious diseases: a review, Journal of the Royal Society Interface 7, 1247–1256, doi:10.1098/rsif.2010.0142"
