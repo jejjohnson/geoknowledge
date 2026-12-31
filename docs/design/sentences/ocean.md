@@ -212,7 +212,12 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `visits_that_shrink_the_error`: 6.91e-06 s, 9 220 bytes at most, an error that depends on the data.
 
-**Set aside by the parse:** `the_cost_of_the_trip`, `cycles_after_the_next`, `not_tested_in_geobench`.
+Beside it, as selection reports them:
+
+- bench, gulf_stream_visits_chosen_v1 (real truth rung): skill 0.36 (baseline), 0.15 (one_size_of_noise), -0.08 (noise_the_wrong_way_round), 0.37 (noise_of_the_full_maps), 0.01 (against_the_largest_error_bar), 0.06 (against_a_rota_of_the_noisy_half), 0.24 (against_a_rota_that_spreads_out), 0.00 (one_size_against_a_rota_that_spreads_out), 0.25 (against_choosing_with_one_size), 0.04 (against_the_noisy_half_spread_out)
+
+
+**Set aside by the parse:** `the_cost_of_the_trip`, `cycles_after_the_next`.
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |
@@ -1562,7 +1567,12 @@ Beside it, as selection reports them:
 
 **The chosen plan.** `noise_from_misfits`: 2.35 s, 2.088·10⁶ bytes at most, an error that depends on the data.
 
-**Set aside by the parse:** `what_the_model_gets_wrong`, `observation_error_taken_as_known`, `not_tested_in_geobench`.
+Beside it, as selection reports them:
+
+- bench, gulf_stream_noise_learned_v1 (real truth rung): skill 0.01 (baseline), 0.01 (against_the_spread_of_the_readings), -0.00 (against_the_noise_of_the_full_maps), -0.35 (tuned_on_its_own_error_bars), 0.00 (a_model_that_forgets_nothing), 0.01 (first_guess_of_4_cm), 0.01 (one_year_of_readings)
+
+
+**Set aside by the parse:** `what_the_model_gets_wrong`, `observation_error_taken_as_known`.
 
 :::{dropdown} Every verdict
 | Reading | Clause | Method | Verdict | Reason |

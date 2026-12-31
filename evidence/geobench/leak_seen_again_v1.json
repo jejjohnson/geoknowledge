@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "47e0573b97c1718f27709f385d174e11bd493e34",
+    "commit": "aa4acf73b2f324ecf0b1085730f4fe6b22f832a1",
     "path": "results/metrics/kb/leak_seen_again_v1.json"
   },
   "metrics": {

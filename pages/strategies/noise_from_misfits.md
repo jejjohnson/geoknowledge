@@ -16,10 +16,11 @@ Run the filter over the record with a guess of the noise, score every forecast a
 ## What the name hides
 
 That everything else in the filter is right: whatever the model gets wrong is booked as noise.
-In the simulated ocean of its background page, with a drift the model had wrong, learning the noise bought nothing.
-That the score has to be the misfits of data not yet used, and never the filter's own error bars: tuned on those, the filter reported an error of 0.23 cm where the real one was 7.7 cm.
+That a better noise hardly helps by itself.
+On real sea level across the Gulf Stream, read on a fixed round, the map missed by 18.6 cm with the noise learned and by 18.7 cm with one size everywhere, and even the noise measured on the full maps gave 18.6 cm.
+It pays once the filter uses it to choose where to look: 14.9 against 17.2 cm.
+That the score has to be the misfits of data not yet used, and never the filter's own error bars: tuned on those, the filter reported an error of 1.2 cm where the real one was 21.7 cm.
 And that a part seldom seen is set by the prior.
-Not yet tested in GeoBench.
 
 ## In maths
 
@@ -50,6 +51,14 @@ Settings: `first_guess` = `4`.
 | time | `4*I*T*(4*N**3 + 2*N**2*M + M**3)` | derived: I iterations, each a gradient by automatic differentiation, about four runs of the filter; a time step carries the covariance forward with two products of N by N matrices, 2 N³ operations each, takes the product of the M columns seen off it, 2 N² M, and factors the M by M covariance of the misfits |
 | memory | `T*(2*N**2 + 2*N*M + M**2)` | derived: the reverse sweep keeps, for every time step, the covariance before and after the update, its M columns as they are and divided by the factor, and that factor |
 | accuracy | `data_dependent` | data dependent |
+
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `gulf_stream_noise_learned_v1` | real truth | noise_from_misfits | skill 0.01 (baseline), 0.01 (against_the_spread_of_the_readings), -0.00 (against_the_noise_of_the_full_maps), -0.35 (tuned_on_its_own_error_bars), 0.00 (a_model_that_forgets_nothing), 0.01 (first_guess_of_4_cm), 0.01 (one_year_of_readings) | `evidence/geobench/gulf_stream_noise_learned_v1.json` |
 
 ## Where it is used
 
