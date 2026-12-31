@@ -11,7 +11,7 @@ keywords: [protocol, datasets, benchmarks, categories, testing]
 [The method loop](#method-loop) follows one method around GeoKnowledge, GeoBench and GeoStack. This page is about the parts it passes through: what a new dataset, bench problem, method, category or piece of software must show before it comes in, and who says yes.
 
 :::{note} Where each rule stands
-Each rule below carries one of two tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 25 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. What nobody has settled is under [Open question](#method-loop-growth-open). Counts were read on 22 December 2026.
+Each rule below carries one of two tags. **(rule today)** is already written in a repository and followed. **(agreed)** was agreed on 25 December 2026, but is not yet written into the repository it concerns, so nothing checks it there. What nobody has settled is under [Open question](#method-loop-growth-open). Counts were read on 22 December 2026, unless a line gives another date.
 :::
 
 (method-loop-growth-routes)=
@@ -77,16 +77,16 @@ A dataset belongs in GeoBench only if some of it can be hidden from the method a
 
 :::{table} The shapes of small real data, and what has run.
 :label: tbl-method-loop-growth-shapes
-| Shape of the data | Run so far | Ready to go |
-| --- | --- | --- |
-| **One place, many days** | Florida Current, Madrid | Climate indices |
-| **Many places, one moment** | Spanish stations | none listed |
-| **Events** | Madrid hot spells | Methane plumes seen from aircraft over the Permian |
-| **A map for every day** | Gulf Stream temperature | Sea level and temperature together, with drifters |
-| **A profile with depth** | One Argo float | none listed |
+| Shape of the data | Run so far |
+| --- | --- |
+| **One place, many days** | Florida Current, Madrid, climate indices with global temperature |
+| **Many places, one moment** | Spanish stations |
+| **Events** | Madrid hot spells, methane leaks seen from aircraft over the Permian |
+| **A map for every day** | Gulf Stream temperature, and sea level with temperature and drifters |
+| **A profile with depth** | One Argo float |
 :::
 
-The Argo float was the last empty shape when we drafted this page, and it has since run, so every shape now holds something. The next dataset is open again. GeoBench keeps a [list of eight small candidates](https://github.com/jejjohnson/geobench/blob/main/docs/toy/candidates.md), and the three in the right-hand column are still waiting.
+By 31 December 2026 every shape had run at least once, so the next dataset is open again. GeoBench keeps the [list of small records and their tests](https://github.com/jejjohnson/geobench/blob/main/docs/toy/candidates.md).
 
 (method-loop-growth-benches)=
 ## Benches
@@ -147,7 +147,7 @@ Categories are the words everything else is filed under. They should grow slowes
 | --- | --- | --- |
 | **The core** | 11 verbs, 11 kinds of question, 9 kinds of noun, 14 ways to compare methods, 5 connecting words | Almost never, and only after a review |
 | **General words** | "Map", "detect", "scalar grid field": words any scientist would know | When two questions need the word |
-| **Field words** | "Plume", "along-track sea level", in 6 applications such as methane and ocean | More freely, built from general words |
+| **Field words** | "Plume", "along-track sea level", in applications such as methane and the ocean, grouped into [systems](#design-knowledge-base-grammar) such as the Earth | More freely, built from general words |
 :::
 
 - **Second use (rule today).** A word comes in when two questions need it. Until then it stays inside the one question that uses it.
@@ -155,7 +155,7 @@ Categories are the words everything else is filed under. They should grow slowes
 - **Prefer a narrower word (rule today).** A heatwave is an event with extra properties, not a new kind of thing.
 - **For the core, two questions from two different applications (agreed).** If only the ocean needs a word, it is an ocean word.
 - **Show the nearest word we have, and a question it gets wrong (agreed).** That is the whole case for a new one.
-- **A new application needs three questions (agreed)** that the six we have can't hold.
+- **A new application needs three questions (agreed)** that the ones we have can't hold.
 
 One word is waiting now: a review of deep learning in oceanography asks to compare methods by the **energy** they use. None of the 14 ways does that. It has one use so far, so by the second-use rule it waits.
 
