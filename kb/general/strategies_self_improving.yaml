@@ -1,7 +1,7 @@
 # General layer: how a filter improves its own rules, from the background page on the
 # self-improving filter (docs/background/self_improving_filter.md): it learns how
 # unpredictable the system is from its own misfits, and it chooses where to look next.
-# Neither has been put to GeoBench, which each entry says until it has.
+# GeoBench has put both to real sea level across the Gulf Stream.
 - id: noise_from_misfits
   layer: general
   part: strategy
@@ -17,11 +17,13 @@
     can be.
   hides: >-
     That everything else in the filter is right: whatever the model gets wrong is booked as
-    noise. In the simulated ocean of its background page, with a drift the model had wrong,
-    learning the noise bought nothing. That the score has to be the misfits of data not yet
-    used, and never the filter's own error bars: tuned on those, the filter reported an
-    error of 0.23 cm where the real one was 7.7 cm. And that a part seldom seen is set by
-    the prior. Not yet tested in GeoBench.
+    noise. That a better noise hardly helps by itself. On real sea level across the Gulf
+    Stream, read on a fixed round, the map missed by 18.6 cm with the noise learned and by
+    18.7 cm with one size everywhere, and even the noise measured on the full maps gave
+    18.6 cm. It pays once the filter uses it to choose where to look: 14.9 against 17.2 cm.
+    That the score has to be the misfits of data not yet used, and never the filter's own
+    error bars: tuned on those, the filter reported an error of 1.2 cm where the real one
+    was 21.7 cm. And that a part seldom seen is set by the prior.
   math: "σ̂ = σ₀ exp(θ̂), θ̂ = argmin_θ 𝒥(θ) = ½ Σ_t (r_tᵀ Σ_{y,t}⁻¹ r_t + log|2π Σ_{y,t}|) + ½ θᵀ Λ θ, by BFGS from θ = 0; r_t = y_t − μ_t[a_t] and Σ_{y,t} = P_t[a_t, a_t] + σ_ε² I, at the cells a_t seen at time t, come from a Kalman filter run with the model F and the noise Σ_η = diag(σ) C diag(σ), C the correlation of the noise between cells, from a start covariance P₀"
   contract:
     inputs:
@@ -55,6 +57,12 @@
       basis: derived
       derivation: "the reverse sweep keeps, for every time step, the covariance before and after the update, its M columns as they are and divided by the factor, and that factor"
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: gulf_stream_noise_learned_v1
+      realism: real_truth
+      evidence: geobench/gulf_stream_noise_learned_v1.json
+      sentence: learn_the_noise_of_an_ocean_section
+      plan: [noise_from_misfits]
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness, sampling_adequacy, marking_its_own_work]
   notations:
@@ -128,14 +136,16 @@
     would shrink the total error variance the most, update the map as if it had been read,
     and choose again until the visits run out.
   hides: >-
-    That the error map is right, since that is all it goes by: with the same noise assumed
-    in every cell the visits are close to ties and it does little better than a rota. In the
-    simulated ocean of its background page (docs/background/self_improving_filter.md),
-    once the drift was learned, choosing the
-    visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm. That it looks one step ahead and takes
-    one cell at a time, so another set can be better. That a cell the filter wrongly thinks
-    it knows is never visited. And that the readings it brings home are no fair sample: their
-    plain average misfit says how the interesting cells do. Not yet tested in GeoBench.
+    That the error map is right, since that is all it goes by. On real sea level across the
+    Gulf Stream the map missed by 14.9 cm with the noise of each box learned, against 17.1 cm
+    for the best of five fixed rotas. With one size of noise in every box it missed by
+    17.2 cm, no better than a rota, and with the noise turned end to end by 19.5 cm. That
+    most of the gain is in knowing which half of the boxes is restless: a rota of that half
+    alone, well spaced, missed by 15.2 cm, which counts as a tie. That it looks one step
+    ahead and takes one cell at a time, so another set can be better. That the quiet cells
+    pay: it seldom or never visits them, also where the filter only thinks it knows them.
+    And that the readings it brings home are no fair sample: their plain average misfit says
+    how the interesting cells do.
   math: "repeat k times: j* = argmax_j Σ_i P_ij² / (P_jj + σ_ε²) over the cells not yet chosen, the drop in tr P from one reading of cell j; c_{j*} = 1; P ← P − P_{:j*} P_{:j*}ᵀ / (P_{j*j*} + σ_ε²)"
   contract:
     inputs:
@@ -160,6 +170,12 @@
       basis: derived
       derivation: "the covariance and its update"
     accuracy: {expr: data_dependent, basis: data_dependent}
+  exercised_in:
+    - scenario: gulf_stream_visits_chosen_v1
+      realism: real_truth
+      evidence: geobench/gulf_stream_visits_chosen_v1.json
+      sentence: choose_the_next_boxes_to_visit
+      plan: [visits_that_shrink_the_error]
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [error_propagation, sampling_bias, marking_its_own_work]
   notations:

@@ -14,12 +14,13 @@ Choose where to look next from the error map of a filter: take the cell whose re
 
 ## What the name hides
 
-That the error map is right, since that is all it goes by: with the same noise assumed in every cell the visits are close to ties and it does little better than a rota.
-In the simulated ocean of its background page (docs/background/self_improving_filter.md), once the drift was learned, choosing the visits saved 0.11 cm alone, learning the noise 0.11 cm alone, and both together 1.21 cm.
+That the error map is right, since that is all it goes by.
+On real sea level across the Gulf Stream the map missed by 14.9 cm with the noise of each box learned, against 17.1 cm for the best of five fixed rotas.
+With one size of noise in every box it missed by 17.2 cm, no better than a rota, and with the noise turned end to end by 19.5 cm.
+That most of the gain is in knowing which half of the boxes is restless: a rota of that half alone, well spaced, missed by 15.2 cm, which counts as a tie.
 That it looks one step ahead and takes one cell at a time, so another set can be better.
-That a cell the filter wrongly thinks it knows is never visited.
+That the quiet cells pay: it seldom or never visits them, also where the filter only thinks it knows them.
 And that the readings it brings home are no fair sample: their plain average misfit says how the interesting cells do.
-Not yet tested in GeoBench.
 
 ## In maths
 
@@ -49,6 +50,14 @@ Settings: `visits` = `3`.
 | time | `4*k*N**2` | derived: for each visit, the squares of the N² covariances summed by column, and one outer product taken off them |
 | memory | `2*N**2` | derived: the covariance and its update |
 | accuracy | `data_dependent` | data dependent |
+
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `gulf_stream_visits_chosen_v1` | real truth | visits_that_shrink_the_error | skill 0.36 (baseline), 0.15 (one_size_of_noise), -0.08 (noise_the_wrong_way_round), 0.37 (noise_of_the_full_maps), 0.01 (against_the_largest_error_bar), 0.06 (against_a_rota_of_the_noisy_half), 0.24 (against_a_rota_that_spreads_out), 0.00 (one_size_against_a_rota_that_spreads_out), 0.25 (against_choosing_with_one_size), 0.04 (against_the_noisy_half_spread_out) | `evidence/geobench/gulf_stream_visits_chosen_v1.json` |
 
 ## Where it is used
 

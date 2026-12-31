@@ -1,5 +1,6 @@
 # From the background page on the self-improving filter: its second loop, the filter's own
-# settings learned from its misfits. Tried on a simulated ocean only, not in GeoBench.
+# settings learned from its misfits. GeoBench ran it on real sea level, with 20 boxes and
+# three visits every ten days (gulf_stream_noise_learned_v1).
 id: learn_the_noise_of_an_ocean_section
 layer: domain
 part: sentence
@@ -17,7 +18,7 @@ question:
 given:
   section_visit_record: {}
 
-residue: [what_the_model_gets_wrong, observation_error_taken_as_known, not_tested_in_geobench]
+residue: [what_the_model_gets_wrong, observation_error_taken_as_known]
 
 sizes: {}
 
@@ -33,6 +34,7 @@ parses:
       - learn_unforeseen_sea_level
 
 alternatives:
+  - Keep one size of noise if the visits follow a fixed round anyway, since a better noise then changed the map by about 1 % in GeoBench. Learn it when the filter also chooses where to look.
   - Correct the model first where the misfits keep the same shape, such as eddies that always arrive early, since the noise will otherwise take the blame.
   - Compare the misfits before and after the analysis (Desroziers), which needs no optimiser and checks the size of the assumed errors.
   - Don't tune on the filter's own error bars, which are smallest when the model is assumed perfect and the readings are ignored.
